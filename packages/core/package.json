@@ -42,6 +42,7 @@
     "./brands/academy/build-academy": "./src/brands/academy/build-academy.ts",
     "./brands/academy/draft-academy": "./src/brands/academy/draft-academy.ts",
     "./brands/academy/draw-course-picture": "./src/brands/academy/draw-course-picture.ts",
+    "./brands/academy/first-lesson": "./src/brands/academy/first-lesson.ts",
     "./brands/academy/get-academy": "./src/brands/academy/get-academy.ts",
     "./brands/academy/get-brand-academy": "./src/brands/academy/get-brand-academy.ts",
     "./brands/academy/owe-academy": "./src/brands/academy/owe-academy.ts",

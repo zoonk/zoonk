@@ -1,11 +1,13 @@
 import { type AcademyWork } from "@zoonk/core/brands/academy/owe-academy";
 import { getWorkflowMetadata, sleep } from "workflow";
+import { start } from "workflow/api";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { repeatUntil } from "../../_shared/repeat-until";
 import { waitForRunToken } from "../../_shared/run-token";
 import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import { sendReadyMailStep } from "../steps/setup-mail-steps";
+import { firstLessonWorkflow } from "./first-lesson-workflow";
 import {
   checkAcademyGroupStep,
   draftAcademyStep,
@@ -138,6 +140,8 @@ async function writeMain(run: Run, work: AcademyWork): Promise<void> {
   } finally {
     await sendReadyMailStep(run.organizationId);
   }
+
+  await start(firstLessonWorkflow, [run.organizationId]);
 }
 
 /**

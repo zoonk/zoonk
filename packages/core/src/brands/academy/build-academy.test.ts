@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -9,6 +9,7 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { claimReadyMail, claimWaitingMail, returnSetupMail } from "../pages/setup-mail";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { buildAcademy } from "./build-academy";
+import { findFirstLesson, findLeadCourse } from "./first-lesson";
 import { endAcademyWork, takeAcademyWork } from "./owe-academy";
 import { takeSetupFindings } from "./take-setup-findings";
 
@@ -188,6 +189,36 @@ describe(buildAcademy, () => {
         [second.id, "completed"],
       ]),
     );
+  });
+});
+
+describe(findLeadCourse, () => {
+  it("gives one lesson to each company, before it's live and before anyone started a course", async () => {
+    const { organizationId, product } = await gathered();
+    await buildAcademy({ organizationId });
+    const place = { organizationId, productId: product.id };
+    const lead = await academyCourseFixture(place);
+
+    await expect(findLeadCourse(organizationId)).resolves.toBe(lead.id);
+    await expect(findFirstLesson(lead.id)).resolves.toBeNull();
+
+    const { chapter, course, lessons } = await companyCourseFixture({ organizationId });
+
+    await prisma.courseChapter.update({
+      data: { courseId: lead.id },
+      where: { courseId_chapterId: { chapterId: chapter.id, courseId: course.id } },
+    });
+
+    await expect(findFirstLesson(lead.id)).resolves.toBe(lessons[0]?.lesson.id);
+    await expect(findLeadCourse(organizationId)).resolves.toBeNull();
+  });
+
+  it("gives none to a page that's live", async () => {
+    const { organizationId, product } = await gathered();
+    await academyCourseFixture({ organizationId, productId: product.id });
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+    await expect(findLeadCourse(organizationId)).resolves.toBeNull();
   });
 });
 
