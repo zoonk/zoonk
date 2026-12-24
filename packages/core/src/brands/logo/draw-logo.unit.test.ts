@@ -110,6 +110,7 @@ describe(drawLogo, () => {
     ["a filter in a compressed file", gzipSync(svg(FILTER))],
     ["a drawing inside it", svg(`<image href="data:image/svg+xml;base64,PHN2Zy8+"/>`)],
     ["a style split in two", svg("<style>rect{fil<![CDATA[ter]]>:blur(500px)}</style><rect/>")],
+    ["a mask of a mask", svg(`<mask id="m"><g mask="url(#m)"/></mask><rect mask="url(#m)"/>`)],
     [
       "another file",
       svg(`<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="file:///etc/hosts"/>`),
