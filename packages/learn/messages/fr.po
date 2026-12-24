@@ -703,7 +703,6 @@ msgstr "Dans ton plan"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -5896,21 +5895,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Révision"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "Tes appels"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Rappeler"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5925,6 +5909,11 @@ msgstr "Rappelle ou termine l’appel pour recevoir un retour sur ce que tu as d
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Quitter l’appel"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Rappeler"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5985,11 +5974,6 @@ msgstr "Pas de score pour cet examen blanc"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Essaie un autre examen blanc quand tu veux."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Essayer un autre examen blanc"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6368,6 +6352,12 @@ msgstr "Appeler maintenant"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "Unités précédentes"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tes appels"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"

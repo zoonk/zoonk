@@ -703,7 +703,6 @@ msgstr "W twoim planie"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -5896,21 +5895,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Powtórka"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "Twoje rozmowy"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Zadzwoń ponownie"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5925,6 +5909,11 @@ msgstr "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrot
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Zakończ rozmowę"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Zadzwoń ponownie"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5985,11 +5974,6 @@ msgstr "Brak wyniku tego egzaminu próbnego"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Podejdź do kolejnego, gdy poczujesz, że to dobry moment."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Podejdź do kolejnego egzaminu próbnego"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6368,6 +6352,12 @@ msgstr "Rozpocznij rozmowę"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "Wcześniejsze działy"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Twoje rozmowy"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"

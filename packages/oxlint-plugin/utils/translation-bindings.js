@@ -78,6 +78,11 @@ function getTranslationVariableNames({ node, sourceCode }) {
   return [];
 }
 
+/** Whether a file can bind a translation function. Looking one up makes Oxlint analyze the file's scopes, which costs more than most rules. */
+export function bindsTranslations(sourceCode) {
+  return sourceCode.text.includes("getExtracted") || sourceCode.text.includes("useExtracted");
+}
+
 export function isTranslationIdentifier({ node, sourceCode }) {
   if (node.type !== "Identifier") {
     return false;

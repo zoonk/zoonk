@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { z } from "zod";
 import { readPrFacts } from "../pr/pr-facts.mts";
-import { prProgress, summarize } from "../pr/status.mts";
+import { runningWork, summarize } from "../pr/status.mts";
 
 const threadSchema = z.object({
   thread: z.object({
@@ -220,7 +220,7 @@ async function threadPullRequests(listed: ThreadFacts["prs"]): Promise<ThreadPr[
     .filter(({ pr }) => pr.open && !pr.isDraft)
     .map(({ pr, watching }) => ({
       number: pr.number,
-      running: prProgress(pr).running,
+      running: runningWork(pr),
       unresolvedThreads: pr.unresolvedThreads,
       url: pr.url,
       watching,

@@ -12,7 +12,7 @@ on:
         description: Seeded learner to sign in as; use none to measure signed out
         default: v2-exam@zoonk.test
       app:
-        description: App to measure, such as api or admin; empty measures Main
+        description: App to measure, such as api, admin or sites; empty measures Main
         default: ""
       base:
         description: Ref measured first on the same runner, to compare with; use none to skip it

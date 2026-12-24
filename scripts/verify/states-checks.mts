@@ -1,7 +1,7 @@
 import { type Finding } from "./checks.mts";
 import { lead } from "./craft-rules.mts";
 import { type Moved } from "./states-probe.mts";
-import { type Step } from "./states.mts";
+import { type Step } from "./states-step.mts";
 
 const MIN_PX = 2;
 const LISTED = 3;
