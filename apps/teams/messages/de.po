@@ -1252,14 +1252,13 @@ msgctxt "iK99wP"
 msgid "Tell it why"
 msgstr "Sag der KI, warum"
 
-#. Somebody opened this.
 #. Somebody opened this lesson.
 #: src/components/approve/part-row.tsx
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/course-part.tsx
-msgctxt "filwqD"
-msgid "Read"
-msgstr "Gelesen"
+msgctxt "FuaR0r"
+msgid "Already read"
+msgstr "Schon gelesen"
 
 #. Title over courses and changes that wait for somebody to read them.
 #: src/components/approve/part-row.tsx
@@ -1457,7 +1456,7 @@ msgstr "Monatslimit"
 #: src/components/billing/limit-row.tsx
 msgctxt "H4wxXC"
 msgid "Only an owner can raise it."
-msgstr "Nur Inhaber der Seite können es erhöhen."
+msgstr "Nur Inhaber des Kontos können es erhöhen."
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
@@ -1673,7 +1672,7 @@ msgstr "An {name} senden"
 #: src/components/billing/start-paying.tsx
 msgctxt "uIahGH"
 msgid "the owner"
-msgstr "Inhaber der Seite"
+msgstr "Inhaber des Kontos"
 
 #: src/components/billing/start-paying.tsx
 #: src/components/send/send-to-chat.tsx
@@ -2449,9 +2448,9 @@ msgstr "Warten auf {name}"
 
 #. Answers a question in somebody's own words, in place of the choices.
 #: src/components/courses/course-question.tsx
-msgctxt "qm_eL5"
-msgid "Something else"
-msgstr "Etwas anderes"
+msgctxt "tL6B_t"
+msgid "Another answer"
+msgstr "Andere Antwort"
 
 #: src/components/courses/course-question.tsx
 msgctxt "bLsloF"
@@ -2888,11 +2887,6 @@ msgstr "Unsere Leute machen das woanders"
 msgctxt "UYAPkv"
 msgid "Take it off the list"
 msgstr "Von der Liste nehmen"
-
-#: src/components/courses/take-off.tsx
-msgctxt "4r0NB1"
-msgid "Take it off"
-msgstr "Entfernen"
 
 #. Asks before a course leaves a company's list. {title} is the course.
 #: src/components/courses/take-off.tsx
@@ -5941,10 +5935,11 @@ msgctxt "1gKsgw"
 msgid "{name} is away"
 msgstr "{name} ist abwesend"
 
+#. Label over the first day somebody at work is out.
 #: src/components/people/away-sheet.tsx
-msgctxt "dM-p3_"
-msgid "From"
-msgstr "Quelle"
+msgctxt "KbjUX8"
+msgid "First day away"
+msgstr "Erster Tag der Abwesenheit"
 
 #. Label over the day somebody who is away comes back to work.
 #: src/components/people/away-sheet.tsx
@@ -6055,8 +6050,10 @@ msgstr "Personen in {team}"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
+#. [more-people] Opens the rest of a list of people who left a company.
 #: src/components/people/list-notes.tsx
 #: src/components/people/listed-people.tsx
+#: src/components/people/who-left.tsx
 #: src/components/required/past-found.tsx
 msgctxt "morePeople"
 msgid "{count, number} more"
@@ -6225,12 +6222,12 @@ msgstr "Rückgängig gemacht"
 #: src/components/people/people-lists.tsx
 msgctxt "j_NEu0"
 msgid "The only owner is on that list. Make somebody else an owner first."
-msgstr "Der einzige Inhaber der Seite steht auf dieser Liste. Mach zuerst eine andere Person zum Inhaber."
+msgstr "Der einzige Inhaber des Kontos steht auf dieser Liste. Mach zuerst eine andere Person zum Inhaber."
 
 #: src/components/people/people-lists.tsx
 msgctxt "Cry5_6"
 msgid "An owner is on that list, so only an owner can undo it."
-msgstr "Ein Inhaber der Seite steht auf dieser Liste, daher kann nur ein Inhaber sie rückgängig machen."
+msgstr "Ein Inhaber des Kontos steht auf dieser Liste, daher kann nur ein Inhaber sie rückgängig machen."
 
 #: src/components/people/people-lists.tsx
 msgctxt "eT4u2P"
@@ -6267,12 +6264,12 @@ msgstr "{name} ist nicht mehr dabei"
 #: src/components/settings/role-people.tsx
 msgctxt "_dYS0Q"
 msgid "A company always has an owner. Make somebody else one first."
-msgstr "Ein Unternehmen hat immer einen Inhaber der Seite. Mach zuerst eine andere Person dazu."
+msgstr "Das Konto eines Unternehmens hat immer einen Inhaber. Mach zuerst eine andere Person dazu."
 
 #: src/components/people/person-actions.tsx
 msgctxt "t8ls-g"
 msgid "Only an owner can take an owner out."
-msgstr "Nur ein Inhaber der Seite kann einen Inhaber entfernen."
+msgstr "Nur ein Inhaber des Kontos kann einen Inhaber entfernen."
 
 #: src/components/people/person-actions.tsx
 msgctxt "Y0_rcP"
@@ -6585,13 +6582,6 @@ msgstr "Zurückholen"
 msgctxt "OshB-l"
 msgid "Left in the last 30 days"
 msgstr "In den letzten 30 Tagen ausgeschieden"
-
-#. Opens the rest of a list of people who left a company.
-#: src/components/people/who-left.tsx
-#: src/components/results/progress.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# mehr}}"
 
 #. A button. Sends a message to the people counted beside it.
 #: src/components/people/write-sheet.tsx
@@ -9487,6 +9477,11 @@ msgctxt "h52Pef"
 msgid "What would make it better"
 msgstr "Was den Kurs besser machen würde"
 
+#: src/components/results/progress.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, other {# mehr}}"
+
 #. How much a team knows of a subject: most of it.
 #: src/components/results/results.tsx
 msgctxt "zr7Yry"
@@ -9819,7 +9814,7 @@ msgstr "{count, plural, one {An # Person senden} other {An # Personen senden}}"
 #: src/components/settings/role-people.tsx
 msgctxt "i5nZ4v"
 msgid "Only an owner can change who owns it."
-msgstr "Nur Inhaber der Seite können ändern, wer Inhaber ist."
+msgstr "Nur Inhaber des Kontos können ändern, wer Inhaber ist."
 
 #. Takes a role away from somebody, who stays at the company.
 #: src/components/settings/role-people.tsx
@@ -10267,7 +10262,7 @@ msgstr "hat {company} eröffnet"
 #: src/lib/history/company-words.ts
 msgctxt "history.lJb-5T"
 msgid "made {name} the owner, by the company’s email"
-msgstr "hat {name} über die E-Mail-Adresse des Unternehmens zum Inhaber der Seite gemacht"
+msgstr "hat {name} über die E-Mail-Adresse des Unternehmens zum Inhaber des Kontos gemacht"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.jOp1u5"

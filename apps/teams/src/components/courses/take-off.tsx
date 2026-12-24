@@ -119,8 +119,10 @@ export function useTakeOff({
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
+  const label = t("Take it off the list");
+
   return {
-    label: t("Take it off the list"),
+    label,
     press: () => setIsOpen(true),
     sheet:
       isOpen &&
@@ -128,7 +130,7 @@ export function useTakeOff({
         <AskedSheet company={company} onClose={close} />
       ) : (
         <ConfirmDialog
-          action={t("Take it off")}
+          action={label}
           busy={pending}
           description={words}
           onClose={close}

@@ -82,7 +82,7 @@ function NewVersions({ company, trainingId, waiting }: OfTraining & Pick<Changes
                 <StatusMark
                   label={
                     isRead
-                      ? t({ description: "Somebody opened this lesson.", message: "Read" })
+                      ? t({ description: "Somebody opened this lesson.", message: "Already read" })
                       : t("To read")
                   }
                   status={isRead ? "done" : "next"}

@@ -54,7 +54,7 @@ export function PartRow({
           <StatusMark
             label={
               wasOpened
-                ? t({ description: "Somebody opened this.", message: "Read" })
+                ? t({ description: "Somebody opened this lesson.", message: "Already read" })
                 : t("To read")
             }
             status={wasOpened ? "done" : "next"}

@@ -96,8 +96,9 @@ export function WhoLeft({ company, people, today }: Left & { company: string }) 
       {more.length > 0 && (
         <QuietDisclosure
           label={t({
-            description: "Opens the rest of a list of people who left a company.",
-            message: "{count, plural, one {# more} other {# more}}",
+            description: "[more-people] Opens the rest of a list of people who left a company.",
+            id: "morePeople",
+            message: "{count, number} more",
             values: { count: more.length },
           })}
         >

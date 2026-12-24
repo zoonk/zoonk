@@ -80,7 +80,7 @@ export function CourseQuestion({
           >
             {t({
               description: "Answers a question in somebody's own words, in place of the choices.",
-              message: "Something else",
+              message: "Another answer",
             })}
           </Button>
           <Button

@@ -56,7 +56,12 @@ function AwaySheet({
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-6 pt-2">
           <Field>
-            <FieldLabel htmlFor={`${id}-from`}>{t("From")}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-from`}>
+              {t({
+                description: "Label over the first day somebody at work is out.",
+                message: "First day away",
+              })}
+            </FieldLabel>
             <Input
               className="w-44"
               id={`${id}-from`}

@@ -1252,14 +1252,13 @@ msgctxt "iK99wP"
 msgid "Tell it why"
 msgstr "Dile por qué"
 
-#. Somebody opened this.
 #. Somebody opened this lesson.
 #: src/components/approve/part-row.tsx
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/course-part.tsx
-msgctxt "filwqD"
-msgid "Read"
-msgstr "Leída"
+msgctxt "FuaR0r"
+msgid "Already read"
+msgstr "Ya leída"
 
 #. Title over courses and changes that wait for somebody to read them.
 #: src/components/approve/part-row.tsx
@@ -2449,9 +2448,9 @@ msgstr "Esperando la respuesta de {name}"
 
 #. Answers a question in somebody's own words, in place of the choices.
 #: src/components/courses/course-question.tsx
-msgctxt "qm_eL5"
-msgid "Something else"
-msgstr "Otra cosa"
+msgctxt "tL6B_t"
+msgid "Another answer"
+msgstr "Otra respuesta"
 
 #: src/components/courses/course-question.tsx
 msgctxt "bLsloF"
@@ -2888,11 +2887,6 @@ msgstr "Lo toman en otro lugar"
 msgctxt "UYAPkv"
 msgid "Take it off the list"
 msgstr "Quitarlo de la lista"
-
-#: src/components/courses/take-off.tsx
-msgctxt "4r0NB1"
-msgid "Take it off"
-msgstr "Quitarla"
 
 #. Asks before a course leaves a company's list. {title} is the course.
 #: src/components/courses/take-off.tsx
@@ -5941,10 +5935,11 @@ msgctxt "1gKsgw"
 msgid "{name} is away"
 msgstr "{name} está ausente"
 
+#. Label over the first day somebody at work is out.
 #: src/components/people/away-sheet.tsx
-msgctxt "dM-p3_"
-msgid "From"
-msgstr "Fuente"
+msgctxt "KbjUX8"
+msgid "First day away"
+msgstr "Primer día fuera"
 
 #. Label over the day somebody who is away comes back to work.
 #: src/components/people/away-sheet.tsx
@@ -6055,8 +6050,10 @@ msgstr "Personas en {team}"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
+#. [more-people] Opens the rest of a list of people who left a company.
 #: src/components/people/list-notes.tsx
 #: src/components/people/listed-people.tsx
+#: src/components/people/who-left.tsx
 #: src/components/required/past-found.tsx
 msgctxt "morePeople"
 msgid "{count, number} more"
@@ -6585,13 +6582,6 @@ msgstr "Traer de vuelta"
 msgctxt "OshB-l"
 msgid "Left in the last 30 days"
 msgstr "Salieron en los últimos 30 días"
-
-#. Opens the rest of a list of people who left a company.
-#: src/components/people/who-left.tsx
-#: src/components/results/progress.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# más}}"
 
 #. A button. Sends a message to the people counted beside it.
 #: src/components/people/write-sheet.tsx
@@ -9486,6 +9476,11 @@ msgstr "La mayoría dijo que le ayudó en el trabajo"
 msgctxt "h52Pef"
 msgid "What would make it better"
 msgstr "Qué lo mejoraría"
+
+#: src/components/results/progress.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, other {# más}}"
 
 #. How much a team knows of a subject: most of it.
 #: src/components/results/results.tsx

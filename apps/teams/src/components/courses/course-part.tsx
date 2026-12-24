@@ -34,7 +34,7 @@ export function PartMark({
 
   return isRead ? (
     <StatusMark
-      label={t({ description: "Somebody opened this lesson.", message: "Read" })}
+      label={t({ description: "Somebody opened this lesson.", message: "Already read" })}
       status="done"
     />
   ) : (

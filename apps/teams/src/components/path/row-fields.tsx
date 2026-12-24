@@ -221,7 +221,7 @@ export function PickWhen({
 
   return (
     <div className="flex flex-wrap gap-4">
-      <Field className="w-44">
+      <Field className="w-fit min-w-44">
         <FieldLabel htmlFor={`${id}-day`}>
           {t({ description: "Label over a day of a first month.", message: "Day" })}
         </FieldLabel>
