@@ -1242,6 +1242,7 @@
     "./teams/results/see-progress": "./src/teams/results/see-progress.ts",
     "./teams/results/see-results": "./src/teams/results/see-results.ts",
     "./teams/results/write-to-people": "./src/teams/results/write-to-people.ts",
+    "./teams/search/search-company": "./src/teams/search/search-company.ts",
     "./teams/settings/history": "./src/teams/settings/history.ts",
     "./teams/settings/history-kinds": "./src/teams/settings/history-kinds.ts",
     "./teams/settings/notice": "./src/teams/settings/notice.ts",
