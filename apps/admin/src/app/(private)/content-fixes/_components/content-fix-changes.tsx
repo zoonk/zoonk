@@ -4,10 +4,12 @@ import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import { connection } from "next/server";
 import { CollectionChange } from "./content-fix-collection";
+import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./content-fix-company";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
+import { type SchoolChange, SchoolChangeWords, isSchoolChange } from "./content-fix-school";
 import { ScreenListChange } from "./content-fix-screens";
 import { type FieldChange, FieldChanges, type Names } from "./content-fix-values";
 
@@ -25,6 +27,8 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   ChapterMindMap: "Chapter mind map",
   ConversationScenario: "Conversation scenario",
   Course: "Course",
+  CurriculumItem: "Official item",
+  CurriculumItemLesson: "Lesson of an official item",
   ExamBlueprint: "Exam blueprint",
   ExamBlueprintWords: "Exam words",
   ExamCourseWeights: "Exam course weights",
@@ -49,6 +53,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Step: "Screen",
   StepSource: "Screen citations",
   TargetCutoff: "Target cutoff",
+  TeachingPlan: "School class",
   TutorFigure: "Tutor drawing",
   TutorSharedAnswer: "Shared tutor answer",
   Word: "Word",
@@ -79,65 +84,14 @@ function ChangeBody({
     return <CompanyRowChange change={change} />;
   }
 
+  if (isSchoolChange(change)) {
+    return <SchoolChangeWords change={change} />;
+  }
+
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
     <OperationChange change={change} compact={compact} names={names} pictures={pictures} />
-  );
-}
-
-/** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
-type CompanyChange = Extract<
-  StoredChange,
-  | { op: "archive" | "create" | "forget" | "moveToRelease" | "putBack" | "remove" | "rewrite" }
-  | { state: unknown }
->;
-
-const COMPANY_OPS: ReadonlySet<string> = new Set([
-  "archive",
-  "create",
-  "forget",
-  "moveToRelease",
-  "putBack",
-  "remove",
-  "rewrite",
-]);
-
-function isCompanyChange(change: FieldsChange): change is CompanyChange {
-  return COMPANY_OPS.has(change.op) || "state" in change;
-}
-
-function CompanyRowChange({ change }: { change: CompanyChange }) {
-  if (change.op === "create") {
-    return <AdminJson label="Added" value={change.row} />;
-  }
-
-  if (change.op === "remove") {
-    return <AdminJson label="Removed" value={change.row} />;
-  }
-
-  if (change.op === "putBack") {
-    return <AdminJson label="Put back" value={change.row} />;
-  }
-
-  if (change.op === "forget") {
-    return <p className="text-sm">Deletes our AI’s explanations here of answers people typed.</p>;
-  }
-
-  if (change.op === "moveToRelease") {
-    return <p className="text-sm">Moves this course to {change.comparison.release}.</p>;
-  }
-
-  if (change.op === "rewrite") {
-    return <p className="text-sm">Writes this lesson again. {change.why}</p>;
-  }
-
-  return (
-    <p className="text-sm">
-      {change.op === "archive"
-        ? "Takes this out of the company’s page and lists."
-        : "Puts this back where the company had it."}
-    </p>
   );
 }
 
@@ -161,7 +115,10 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, CompanyChange | { model: "ItemSet" } | { op: "mergeInto" }>;
+  change: Exclude<
+    FieldsChange,
+    CompanyChange | SchoolChange | { model: "ItemSet" } | { op: "mergeInto" }
+  >;
   compact: boolean;
   names: Names;
   pictures: ReviewPictures;

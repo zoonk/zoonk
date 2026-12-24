@@ -2,9 +2,11 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { startWriting } from "@/workflows/schools/start-writing";
+import { findSchoolContent } from "@zoonk/core/staff/find-school-content";
 import { requestSchoolContent } from "@zoonk/core/staff/write-school-content";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { staffResponse } from "../_utils/response";
 import { loginRefusal } from "../content-fixes/_utils/response";
 
 const name = z.string().trim().min(1);
@@ -16,6 +18,10 @@ const inputSchema = z.strictObject({
   grade: name,
   subject: name,
 });
+
+export const GET = withApiErrorBoundary("/staff/school-content", async (request: Request) =>
+  staffResponse(await findSchoolContent(new URL(request.url).searchParams.get("item"))),
+);
 
 export const POST = withApiErrorBoundary("/staff/school-content", async (request: Request) => {
   const result = await requestSchoolContent({

@@ -1,0 +1,68 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeCurriculum } from "../_test-utils/followed-items";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { reportContent } from "./report-content";
+
+const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] } as const;
+
+async function askedAbout() {
+  const [school, { itemIds }] = await Promise.all([
+    makeOneSchool({ classes: [CLASS] }),
+    makeCurriculum({ items: 1 }),
+  ]);
+
+  const [itemId = ""] = itemIds;
+
+  const readReports = () =>
+    prisma.feedback.findMany({
+      select: { message: true },
+      where: { context: { equals: `/library/${itemId}`, path: ["url"] } },
+    });
+
+  return { itemId, readReports, school };
+}
+
+describe("saying what's wrong with what we wrote", () => {
+  beforeEach(() => {
+    vi.mocked(sendEmail).mockResolvedValue({ data: Response.json({ ok: true }), error: null });
+  });
+
+  it("reaches our team without a student's name", async () => {
+    const { itemId, readReports, school } = await askedAbout();
+    await school.signIn();
+
+    await expect(
+      reportContent({
+        itemId,
+        message: "Step 3 is wrong, Ava found it.",
+        schoolId: school.schoolId,
+      }),
+    ).resolves.toBe(true);
+
+    await expect(readReports()).resolves.toStrictEqual([
+      { message: "Step 3 is wrong, … found it." },
+    ]);
+  });
+
+  it("refuses somebody who isn't in the school, and an item that isn't ours", async () => {
+    const [{ itemId, readReports, school }, other] = await Promise.all([
+      askedAbout(),
+      makeOneSchool({ classes: [CLASS] }),
+    ]);
+
+    await school.signIn();
+
+    await expect(
+      reportContent({ itemId: randomUUID(), message: "Wrong.", schoolId: school.schoolId }),
+    ).resolves.toBe(false);
+
+    await expect(
+      reportContent({ itemId, message: "Wrong.", schoolId: other.schoolId }),
+    ).resolves.toBe(false);
+
+    await expect(readReports()).resolves.toStrictEqual([]);
+  });
+});

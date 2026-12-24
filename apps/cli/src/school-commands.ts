@@ -38,6 +38,13 @@ export function loadCurricula(
   };
 }
 
+export function findSchoolContent([itemId = ""]: string[]): Command {
+  return {
+    name: "request",
+    request: { method: "GET", path: `/staff/school-content?item=${encodeURIComponent(itemId)}` },
+  };
+}
+
 export function writeSchoolContent(args: string[], { apply }: Options): Command {
   const [curriculum, grade, subject, from = null, ...rest] = args;
 

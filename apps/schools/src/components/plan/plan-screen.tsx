@@ -3,6 +3,7 @@
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
@@ -11,6 +12,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarDaysIcon, PrinterIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ContentReports } from "../library/content-reports";
 import { BringList } from "./bring-list";
 import { ChangeIt } from "./change-it";
 import { NewerNotice } from "./newer-notice";
@@ -57,34 +59,39 @@ function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
 function PlanMenu({
   onPick,
   onRemove,
-  view: { draft, schoolClass, seen },
+  view: { draft, page, schoolClass, seen },
 }: {
   onPick: () => void;
   onRemove: () => void;
   view: PlanView;
 }) {
   const t = useExtracted();
-  const canMove = schoolClass.times.length > 1;
+  const mayRemove = Boolean(seen?.may.change);
+  const canMove = (draft !== null || mayRemove) && schoolClass.times.length > 1;
+  const mayReport = page.item.isShared && page.content !== null;
 
-  if (!(draft ? canMove : seen?.may.change)) {
+  if (!canMove && !mayRemove && !mayReport) {
     return null;
   }
 
   return (
-    <TaskHeaderMenu>
-      {canMove && (
-        <DropdownMenuItem onClick={onPick}>
-          <CalendarDaysIcon aria-hidden="true" />
-          {t("Another time")}
-        </DropdownMenuItem>
-      )}
-      {seen && (
-        <DropdownMenuItem onClick={onRemove}>
-          <Trash2Icon aria-hidden="true" />
-          {t("Take it off the calendar")}
-        </DropdownMenuItem>
-      )}
-    </TaskHeaderMenu>
+    <ContentReports itemId={page.item.id}>
+      <TaskHeaderMenu>
+        {canMove && (
+          <DropdownMenuItem onClick={onPick}>
+            <CalendarDaysIcon aria-hidden="true" />
+            {t("Another time")}
+          </DropdownMenuItem>
+        )}
+        {mayRemove && (
+          <DropdownMenuItem onClick={onRemove}>
+            <Trash2Icon aria-hidden="true" />
+            {t("Take it off the calendar")}
+          </DropdownMenuItem>
+        )}
+        {mayReport && <ReportProblemItem screen="plan" />}
+      </TaskHeaderMenu>
+    </ContentReports>
   );
 }
 

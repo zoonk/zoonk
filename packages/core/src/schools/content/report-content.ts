@@ -1,0 +1,70 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { saveFeedbackMessage } from "../../feedback/_utils/save-feedback-message";
+import { MAX_FEEDBACK_MESSAGE_LENGTH } from "../../feedback/feedback-fields";
+import { getSession } from "../../users/get-session";
+import { takeTry } from "../access/daily-tries";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { askSchoolNow } from "../access/run-school-capability";
+import { getSharedItem } from "../library/shared-items";
+import { hideNames } from "../messages/hide-names";
+import { listNameWords } from "../messages/names-of-school";
+
+const MOST_A_DAY = 30;
+
+const reportSchema = z.strictObject({
+  itemId: uuidSchema(),
+  message: z.string().trim().min(1).max(MAX_FEEDBACK_MESSAGE_LENGTH),
+  schoolId: uuidSchema(),
+});
+
+/** A teacher's words without anybody's name, since they leave the school for our team to read. */
+export const seeWithoutNames = defineSchoolRead({
+  area: "teaching",
+  input: reportSchema.pick({ message: true, schoolId: true }),
+  name: "seeWithoutNames",
+  output: z.object({ message: z.string() }),
+  run: async ({ db }, { message }) => ({
+    message: hideNames(message, await listNameWords(db)).text.replaceAll(/⟦\d+⟧/gu, "…"),
+  }),
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/**
+ * Something's wrong with a class, a lesson's place or a short title we wrote. It joins what learners report,
+ * where a fix is proposed, approved, and reaches every school that has it.
+ */
+export async function reportContent(sent: z.input<typeof reportSchema>): Promise<boolean> {
+  const { data } = reportSchema.safeParse(sent);
+
+  if (!data) {
+    return false;
+  }
+
+  const { itemId, message, schoolId } = data;
+
+  const [answer, item, session] = await Promise.all([
+    askSchoolNow(seeWithoutNames, { message, schoolId }),
+    getSharedItem(itemId),
+    getSession(),
+  ]);
+
+  // A school's own curriculum is its own to put right.
+  if (answer.status !== "ready" || !item) {
+    return false;
+  }
+
+  if (!(await takeTry({ key: `school-content-report:${schoolId}`, limit: MOST_A_DAY }))) {
+    return false;
+  }
+
+  await saveFeedbackMessage({
+    context: { platform: "web", screen: item.code ?? "library", url: `/library/${itemId}` },
+    email: session?.user.email ?? null,
+    message: answer.data.message,
+    userId: null,
+  });
+
+  return true;
+}

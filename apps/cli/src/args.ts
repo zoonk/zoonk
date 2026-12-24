@@ -16,7 +16,13 @@ import {
 } from "./query-options.ts";
 import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
-import { findSchools, givePlan, loadCurricula, writeSchoolContent } from "./school-commands.ts";
+import {
+  findSchoolContent,
+  findSchools,
+  givePlan,
+  loadCurricula,
+  writeSchoolContent,
+} from "./school-commands.ts";
 
 export type Command =
   | { name: "help" }
@@ -76,6 +82,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],
   ["staff load-curricula", { arguments: "any", build: loadCurricula, options: ["apply"] }],
+  ["staff school-content", { arguments: 1, build: findSchoolContent, options: [] }],
   [
     "staff write-school-content",
     { arguments: "any", build: writeSchoolContent, options: ["apply"] },

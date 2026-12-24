@@ -86,6 +86,9 @@ Official curricula
                                            Load our texts to read aloud, each with its level. Free.
 
 Content for schools
+  staff school-content <itemId>            What every school gets for one official item: its short
+                                           title, its lessons and its newest classes, with the ids
+                                           a fix names. A teacher's report ends in the item's id.
   staff write-school-content <curriculum> <grade> <subject> [code]
                                            The next five official items nobody has written, or the
                                            five from a code, with what writing them would cost and
