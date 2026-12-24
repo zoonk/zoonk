@@ -46,3 +46,23 @@ data class RoomPage(
 ) : SchoolPage {
     override val isTask get() = true
 }
+
+/** Writing to families: of one class, starting with [personId]'s, or of a whole school when [classId] is null. */
+@Serializable
+data class NewMessagePage(
+    val schoolId: String,
+    val classId: String? = null,
+    val personId: String? = null,
+) : SchoolPage
+
+/** A message that went to many, by any of its deliveries: who read it and what they answered. */
+@Serializable
+data class SentMessagePage(
+    val deliveryId: String,
+) : SchoolPage
+
+/** The times a teacher offers families of one school. */
+@Serializable
+data class MeetingsPage(
+    val schoolId: String,
+) : SchoolPage

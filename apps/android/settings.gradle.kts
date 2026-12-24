@@ -55,4 +55,5 @@ include(
     ":schools:room",
     ":schools:tests",
     ":schools:today",
+    ":schools:writing",
 )

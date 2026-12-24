@@ -10,9 +10,11 @@ import com.zoonk.schools.data.PeopleHere
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.PlaceRoot
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.room.roomEntries
 import com.zoonk.schools.tests.testsEntries
 import com.zoonk.schools.today.TodayScreen
+import com.zoonk.schools.writing.writingEntries
 
 /** Every page of the app. A module adds its own with one line here, and a place's first page in its branch. */
 internal fun schoolEntries(
@@ -34,6 +36,7 @@ internal fun schoolEntries(
         classesEntries(app, navigator)
         roomEntries(app, navigator)
         testsEntries(app, navigator)
+        writingEntries(app, navigator, onTalk = { navigator.open(SentMessagePage(it)) })
     }
 
 /** The places [here] opens, in the bar's order. One joins with its page, so nothing leads nowhere. */

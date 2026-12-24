@@ -38,6 +38,7 @@ import com.zoonk.schools.data.TestsStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
+import com.zoonk.schools.data.WritingStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -86,6 +87,7 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val writing = WritingStore(api, cache)
 
     private val attendanceApi = LiveAttendanceApi(api)
     private val rollKind: RollKind =

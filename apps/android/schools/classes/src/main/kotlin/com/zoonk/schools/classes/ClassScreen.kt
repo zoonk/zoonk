@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,6 +67,7 @@ import com.zoonk.schools.api.models.SkillState
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
+import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
@@ -100,6 +102,11 @@ internal fun ClassScreen(
         onBack = { navigator.back() },
         title = { Text(page.name) },
         actions = {
+            if (seen?.may?.writeFamilies == true) {
+                IconButton(onClick = { navigator.open(NewMessagePage(seen.schoolId, page.classId)) }) {
+                    Icon(painterResource(ZoonkR.drawable.ic_chat_bubble), stringResource(R.string.school_writing_to_families))
+                }
+            }
             if (seen?.may?.seeAttendance == true) {
                 OutlinedButton(
                     onClick = { navigator.open(AttendancePage(page.classId)) },

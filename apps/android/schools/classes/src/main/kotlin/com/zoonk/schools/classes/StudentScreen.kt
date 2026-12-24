@@ -28,6 +28,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -35,6 +36,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
@@ -54,16 +56,19 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.SeeNotesOutput
 import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
 import com.zoonk.schools.api.models.SeePersonOutputStudent
 import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
 import com.zoonk.schools.api.models.SeeStudentLearningOutput
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
 import kotlinx.coroutines.launch
@@ -84,7 +89,29 @@ internal fun StudentScreen(
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
 
-    PageScaffold(onBack = { navigator.back() }, title = { Text(page.name) }, columnWidth = PAGE_WIDTH) { bars ->
+    val seen = state.value
+    val schoolClass = seen?.student?.classes?.firstOrNull()
+    val writes =
+        LocalPeopleHere.current.current
+            ?.who
+            ?.schools
+            ?.firstOrNull { it.id == seen?.schoolId }
+            ?.areas
+            ?.get("messages") == SchoolAreaAction.CHANGE
+
+    PageScaffold(
+        onBack = { navigator.back() },
+        title = { Text(page.name) },
+        actions = {
+            if (writes && seen != null && schoolClass != null) {
+                OutlinedButton(
+                    onClick = { navigator.open(NewMessagePage(seen.schoolId, schoolClass.id, page.personId)) },
+                    leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_chat_bubble) },
+                ) { Text(stringResource(R.string.school_writing_to_family)) }
+            }
+        },
+        columnWidth = PAGE_WIDTH,
+    ) { bars ->
         Box(Modifier.padding(bars)) {
             when (val shown = state) {
                 is LoadState.Loaded -> {
