@@ -1,0 +1,248 @@
+import { useSettingsPages } from "@/components/settings/use-settings-pages";
+import { canKeepClasses, canOpenSettings, canSeeContract } from "@/lib/can-open";
+import { getSetupPath } from "@/lib/setup-paths";
+import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import {
+  BookOpenIcon,
+  CalendarDaysIcon,
+  ClockIcon,
+  EarIcon,
+  FileSpreadsheetIcon,
+  FileTextIcon,
+  type LucideIcon,
+  MailPlusIcon,
+  MessageCircleIcon,
+  PlusIcon,
+  SettingsIcon,
+  UserXIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { type SchoolMenu, useSchoolPlaces } from "../app/school-navigation";
+import { usePageWords } from "./use-page-words";
+
+export type PageTask = {
+  href: string;
+  icon: LucideIcon;
+  id: string;
+  /** The sidebar lists it too, so it's there before anybody types. */
+  isPlace: boolean;
+  label: string;
+  words: string;
+};
+
+type OtherPage = Omit<PageTask, "isPlace">;
+
+/** Pages the sidebar has no room for, which open from another one: a teacher's. */
+function useTeachingPages(areas: SchoolAreas): OtherPage[] {
+  const t = useExtracted();
+
+  const pages: OtherPage[] = [
+    {
+      href: "/week",
+      icon: CalendarDaysIcon,
+      id: "week",
+      label: t({ description: "A teacher's classes of one week.", message: "Week" }),
+      words: t({
+        description:
+          "[search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "week, my week, schedule, timetable, tomorrow",
+      }),
+    },
+    {
+      href: "/plans",
+      icon: FileTextIcon,
+      id: "plans",
+      label: t("Lesson plans"),
+      words: t({
+        description:
+          "[search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "lesson plans, my plans, approve plans, read plans, taught",
+      }),
+    },
+    {
+      href: "/library/courses",
+      icon: BookOpenIcon,
+      id: "courses",
+      label: t("Add a course"),
+      words: t({
+        description:
+          "[search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "add course, courses, programming, English course, elective",
+      }),
+    },
+    {
+      href: "/library/from-file",
+      icon: FileTextIcon,
+      id: "from-file",
+      label: t("A lesson from your own file"),
+      words: t({
+        description:
+          "[search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "upload file, my own material, slides, document, handout",
+      }),
+    },
+  ];
+
+  return areas.teaching === "change" ? pages : [];
+}
+
+/** The same for whoever runs the school. */
+function useOfficePages({
+  areas,
+  hasMessages,
+  schoolId,
+}: {
+  areas: SchoolAreas;
+  hasMessages: boolean;
+  schoolId: string;
+}): OtherPage[] {
+  const t = useExtracted();
+
+  const pages: (OtherPage | false)[] = [
+    areas.attendance === "change" &&
+      areas.people === "change" && {
+        href: "/absences",
+        icon: UserXIcon,
+        id: "absences",
+        label: t({ description: "Students who aren't at school today.", message: "Not here" }),
+        words: t({
+          description:
+            "[search-words] What people in a school's office type to find the students who aren't at school today. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+          message: "absent today, absences, missing students, who is absent",
+        }),
+      },
+    hasMessages &&
+      areas.messages === "change" && {
+        href: "/messages/meetings",
+        icon: ClockIcon,
+        id: "meetings",
+        label: t("Meetings"),
+        words: t({
+          description:
+            "[search-words] What teachers type to offer families times to meet. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+          message: "meetings, parent teacher conference, appointment, meet parents, open house",
+        }),
+      },
+    hasMessages &&
+      areas.messages === "change" &&
+      areas.people === "change" && {
+        href: `/messages/new?school=${schoolId}`,
+        icon: MessageCircleIcon,
+        id: "whole-school",
+        label: t({
+          description: "Writes one message to every family of a school.",
+          message: "Write to every family",
+        }),
+        words: t({
+          description:
+            "[search-words] What people in a school's office type to write to all its families at once. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+          message: "all families, whole school, everyone, announcement, notice, no school tomorrow",
+        }),
+      },
+    areas.people === "change" && {
+      href: getSetupPath(schoolId, "people"),
+      icon: FileSpreadsheetIcon,
+      id: "bring-people",
+      label: t("Bring your people"),
+      words: t({
+        description:
+          "[search-words] What people in a school's office type to bring a whole list of students from a file. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "import, spreadsheet, list students, upload list, Excel, CSV, many students",
+      }),
+    },
+    (areas.roles === "change" || areas.contacts === "change") && {
+      href: "/people/invite",
+      icon: MailPlusIcon,
+      id: "invite",
+      label: t("Invite people"),
+      words: t({
+        description:
+          "[search-words] What people at a school type to let a teacher or a family in. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message:
+          "invite, invitation, new teacher, add teacher, new staff, family access, parent can't log in, teacher can't log in",
+      }),
+    },
+    areas.care !== undefined && {
+      href: `/people/talks?school=${schoolId}`,
+      icon: EarIcon,
+      id: "talks",
+      label: t({
+        description: "Students the school's team talks about in its weekly meeting.",
+        message: "To talk about this week",
+      }),
+      words: t({
+        description:
+          "[search-words] What a school's team types to find the students it talks about in its weekly meeting. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "weekly meeting, worried, at risk, struggling students, follow up, dropout",
+      }),
+    },
+    canKeepClasses(areas) && {
+      href: "/classes/new",
+      icon: PlusIcon,
+      id: "new-class",
+      label: t("New class"),
+      words: t({
+        description:
+          "[search-words] What people in a school's office type to make a class. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "new class, add class, create class, open class",
+      }),
+    },
+    canSeeContract(areas) && {
+      href: "/settings/contract",
+      icon: FileTextIcon,
+      id: "contract",
+      label: t("Plan and billing"),
+      words: t({
+        description:
+          "[search-words] What people at a school type to find its plan with us and what it pays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "billing, invoice, pay, price, contract, subscription, cancel, trial, credit card",
+      }),
+    },
+  ];
+
+  return pages.filter((page) => page !== false);
+}
+
+/** Every page this person may open that isn't about one class or one person. */
+export function usePageTasks({
+  menu,
+  school,
+}: {
+  menu: SchoolMenu;
+  school: Pick<MySchool, "id" | "keepsRecords" | "kind" | "name">;
+}): PageTask[] {
+  const t = useExtracted();
+  const { areas = {}, hasMessages = false } = menu;
+  const words = usePageWords();
+  const places = useSchoolPlaces(menu);
+
+  const settings = useSettingsPages({
+    areas,
+    hasTools: school.kind !== "solo",
+    schoolName: school.name,
+  });
+
+  const teaching = useTeachingPages(areas);
+  const office = useOfficePages({ areas, hasMessages, schoolId: school.id });
+
+  const listed = [
+    ...places,
+    ...(canOpenSettings(areas)
+      ? [{ href: "/settings", icon: SettingsIcon, label: t("Settings") }]
+      : []),
+  ];
+
+  const named = [
+    ...listed.map((place) => ({ ...place, isPlace: true })),
+    ...settings.map((page) => ({ ...page, isPlace: false })),
+  ].map(({ href, icon, isPlace, label }) => ({
+    href,
+    icon,
+    id: href,
+    isPlace,
+    label,
+    words: words[href] ?? "",
+  }));
+
+  return [...named, ...[...teaching, ...office].map((page) => ({ ...page, isPlace: false }))];
+}

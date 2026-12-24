@@ -1,0 +1,184 @@
+import {
+  getAskPath,
+  getAttendancePath,
+  getClassKeysPath,
+  getClassPath,
+  getClassPlanPath,
+  getClassWorkPath,
+  getGivePath,
+  getGradesPath,
+  getNewMessagePath,
+  getPapersPath,
+  getReportsPath,
+  getRollPath,
+} from "@/lib/school-paths";
+import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
+import { type Words } from "@zoonk/core/schools/places/place-words-schema";
+import {
+  CalendarDaysIcon,
+  ClipboardCheckIcon,
+  ClipboardListIcon,
+  HandIcon,
+  KeyRoundIcon,
+  type LucideIcon,
+  MessageCircleIcon,
+  NotebookPenIcon,
+  PencilIcon,
+  PlusIcon,
+  PrinterIcon,
+  SettingsIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useClassWords } from "./use-class-words";
+
+/** What a sentence can fill in besides the class. */
+export type Filled = {
+  /** A day nobody is counted ahead of. */
+  day?: string;
+  personId?: string;
+  subjectId?: string;
+};
+
+export type ClassTask = {
+  /** Whether this person may, in this class. */
+  canIn: (one: SearchClass) => boolean;
+  fills?: readonly (keyof Filled)[];
+  icon: LucideIcon;
+  id: string;
+  label: string;
+  toPath: (one: SearchClass, filled: Filled) => `/${string}`;
+  words: string;
+};
+
+const seesMarks = ({ areas, subjects }: SearchClass) => Boolean(areas.marks) && subjects.length > 0;
+
+/**
+ * What's done in one class, by the words people use for it. Each opens its own page with what the sentence
+ * said filled in: nothing here changes, sends or prints by itself.
+ */
+export function useClassTasks({
+  canWriteFamilies,
+  words,
+}: {
+  canWriteFamilies: boolean;
+  /** What the school's place calls its grades and papers. */
+  words: Words | null;
+}): ClassTask[] {
+  const t = useExtracted();
+  const attendance = t("Attendance");
+  const said = useClassWords(words);
+
+  const tasks: (ClassTask | false | null)[] = [
+    {
+      canIn: ({ areas }) => areas.attendance !== undefined,
+      fills: ["day"],
+      icon: ClipboardCheckIcon,
+      id: "attendance",
+      label: attendance,
+      toPath: ({ id }, { day }) =>
+        day ? getRollPath({ classId: id, day }) : getAttendancePath(id),
+      words: said.attendance,
+    },
+    words && {
+      canIn: seesMarks,
+      fills: ["subjectId"],
+      icon: ClipboardListIcon,
+      id: "grades",
+      label: words.marks,
+      toPath: ({ id }, { subjectId }) => getGradesPath({ classId: id, subjectId }),
+      words: said.grades,
+    },
+    words && {
+      canIn: (one) => seesMarks(one) && one.hasAll,
+      icon: PrinterIcon,
+      id: "papers",
+      label: words.reportCard,
+      toPath: ({ id }) => getPapersPath(id),
+      words: said.papers,
+    },
+    {
+      canIn: (one) => seesMarks(one) && one.areas.marks === "change",
+      fills: ["subjectId"],
+      icon: PencilIcon,
+      id: "comments",
+      label: t({ description: "What a teacher writes in each report.", message: "Comments" }),
+      toPath: ({ id }, { subjectId }) => getReportsPath({ classId: id, subjectId }),
+      words: said.comments,
+    },
+    {
+      canIn: ({ areas }) => areas.teaching === "change",
+      icon: CalendarDaysIcon,
+      id: "plan",
+      label: t({ description: "What a class is going to be taught.", message: "Plan" }),
+      toPath: ({ id }) => getClassPlanPath(id),
+      words: said.plan,
+    },
+    {
+      canIn: ({ areas, subjects }) => areas.work === "change" && subjects.length > 0,
+      fills: ["subjectId"],
+      icon: PlusIcon,
+      id: "give",
+      label: t({
+        description: "[button] A teacher gives a class something to do.",
+        message: "Give work",
+      }),
+      toPath: ({ id }, { subjectId }) => getGivePath({ classId: id, subjectId }),
+      words: said.give,
+    },
+    {
+      canIn: ({ areas }) => areas.work !== undefined,
+      icon: ClipboardListIcon,
+      id: "work",
+      label: t({ description: "What a class was given to do.", message: "Work" }),
+      toPath: ({ id }) => getClassWorkPath(id),
+      words: said.work,
+    },
+    {
+      canIn: ({ areas }) => areas.teaching === "change",
+      fills: ["subjectId"],
+      icon: HandIcon,
+      id: "ask",
+      label: t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" }),
+      toPath: ({ id }, { subjectId }) => getAskPath({ classId: id, subjectId }),
+      words: said.ask,
+    },
+    {
+      canIn: ({ areas }) => areas.keys !== undefined,
+      icon: KeyRoundIcon,
+      id: "keys",
+      label: t("How students log in"),
+      toPath: ({ id }) => getClassKeysPath(id),
+      words: said.keys,
+    },
+    canWriteFamilies && {
+      canIn: ({ areas }) => areas.messages === "change",
+      fills: ["personId"],
+      icon: MessageCircleIcon,
+      id: "message",
+      label: t("Write to the families"),
+      toPath: ({ id }, { personId }) => getNewMessagePath({ classId: id, personId }),
+      words: said.message,
+    },
+    {
+      canIn: ({ areas }) => areas.notes === "change",
+      icon: NotebookPenIcon,
+      id: "note",
+      label: t({
+        description: "Writes something down about a student, for the school to remember.",
+        message: "Write a note",
+      }),
+      toPath: ({ id }) => getClassPath(id),
+      words: said.note,
+    },
+    {
+      canIn: ({ areas }) => areas.classes === "change",
+      icon: SettingsIcon,
+      id: "setup",
+      label: t({ description: "The page that sets up one class.", message: "Class setup" }),
+      toPath: ({ id }) => `/classes/${id}/edit`,
+      words: said.setup,
+    },
+  ];
+
+  return tasks.filter((task): task is ClassTask => Boolean(task));
+}
