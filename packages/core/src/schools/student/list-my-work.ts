@@ -7,7 +7,7 @@ import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
-import { isLeftOver } from "../tests/test-clock";
+import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { readSubjectGrades } from "../work/class-course";
@@ -190,11 +190,11 @@ export const listMyWork = defineSchoolList({
           givenAt: row.createdAt.toISOString(),
           givenOn: toSchoolDay(row.createdAt, timeZone),
           id: row.id,
+          // A test goes on with its latest try, whatever the one before got.
           isDone:
-            isWorkDone(tries) ||
-            (row.kind === "test" &&
-              latest !== null &&
-              isLeftOver({ closesAt: row.dueAt, now, work: latest })),
+            row.kind === "test"
+              ? latest !== null && isTryOver({ closesAt: row.dueAt, now, work: latest })
+              : isWorkDone(tries),
           isForClass: isForWholeClass(row),
           isGiven: row.givenById !== null,
           isStarted: latest?.state === "started",
