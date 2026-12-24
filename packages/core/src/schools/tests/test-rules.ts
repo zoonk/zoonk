@@ -22,8 +22,6 @@ export const SHORT_VERSION = "S";
 
 const fitSchema = z.object({ isLarge: z.boolean(), isShort: z.boolean() });
 
-export type TestFit = z.infer<typeof fitSchema>;
-
 const sheetSchema = z.object({
   /** Null for one printed with no name, for whoever has none. */
   enrollmentId: uuidSchema().nullable(),

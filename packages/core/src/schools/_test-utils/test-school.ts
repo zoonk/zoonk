@@ -12,7 +12,7 @@ type Name = readonly [string, string];
 
 export const ANA: Name = ["Ana", "Sol"];
 export const BO: Name = ["Bo", "Lund"];
-export const CY: Name = ["Cy", "Okafor"];
+const CY: Name = ["Cy", "Okafor"];
 /** In another class. */
 export const DEE: Name = ["Dee", "Haddad"];
 

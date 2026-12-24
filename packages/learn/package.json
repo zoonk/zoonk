@@ -1,13 +1,4 @@
 {
-  "name": "@zoonk/learn",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#math-renderer": {
-      "browser": "./src/rich-text/math-renderer.browser.ts",
-      "default": "./src/rich-text/math-renderer.ts"
-    }
-  },
   "exports": {
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
@@ -125,8 +116,8 @@
     "./_utils/use-press-guard": "./src/_utils/use-press-guard.ts",
     "./_utils/use-report-shown-failure": "./src/_utils/use-report-shown-failure.ts",
     "./_utils/use-side-column": "./src/_utils/use-side-column.ts",
-    "./_utils/verdict-reason": "./src/_utils/verdict-reason.ts",
     "./_utils/use-time-left": "./src/_utils/use-time-left.ts",
+    "./_utils/verdict-reason": "./src/_utils/verdict-reason.ts",
     "./appearance/appearance-screen": "./src/appearance/appearance-screen.tsx",
     "./buddies/buddy-art": "./src/buddies/buddy-art.tsx",
     "./buddies/buddy-identity-row": "./src/buddies/buddy-identity-row.tsx",
@@ -400,6 +391,15 @@
     "./writing/writing-start": "./src/writing/writing-start.tsx",
     "./writing/writing-walk": "./src/writing/writing-walk.ts",
     "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx"
+  },
+  "name": "@zoonk/learn",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#math-renderer": {
+      "browser": "./src/rich-text/math-renderer.browser.ts",
+      "default": "./src/rich-text/math-renderer.ts"
+    }
   },
   "scripts": {
     "i18n:lint": "eloqnt lint --strict",

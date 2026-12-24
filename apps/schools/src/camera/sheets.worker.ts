@@ -6,7 +6,7 @@ import { cutOut, findSheet, readSheet } from "@zoonk/paper-scan/read-sheet";
 
 type Point = { x: number; y: number };
 
-export type SheetRow = {
+type SheetRow = {
   /** The filled bubble, from the first. Null for a blank or a doubt. */
   answer: number | null;
   /** Where each one is in the frame. */

@@ -60,7 +60,9 @@ test("a set printed for the class is read back from a scanner's file, every shee
   // Nobody wrote on them, and a student who wasn't there gets no zero without a person saying so.
   for (const { number } of enrollments) {
     /* oxlint-disable no-await-in-loop -- One sheet after another, as they're asked about. */
-    await expect(page.getByText(`Student ${number}`, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText(`Student ${number}`, { exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Left it blank" }).click();
     /* oxlint-enable no-await-in-loop */
@@ -129,10 +131,18 @@ test("a student's answers outlive a lost connection and a closed page, and reach
 
   const again = await tablet.newPage();
   await again.goto(`/test/${assignmentId}`);
-  await again.getByRole("radio", { name: /15 meters|8 cups/u }).click();
+  const answer = again.getByRole("radio", { name: /15 meters|8 cups/u });
+
+  // What the closed page couldn't send is still said here.
+  await expect(answer).toBeChecked();
+
   await again.getByRole("button", { exact: true, name: "Next" }).click();
 
-  // The first page's answer went by itself, so only what this page opened on was left.
+  await expect(answer).not.toBeChecked();
+
+  await answer.click();
+  await again.getByRole("button", { exact: true, name: "Next" }).click();
+
   await expect(again.getByText("Every question has an answer")).toBeVisible();
 
   await again.getByRole("button", { exact: true, name: "Hand in" }).click();

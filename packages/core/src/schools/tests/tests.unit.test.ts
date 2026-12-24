@@ -46,7 +46,6 @@ function question(id: string, over: Partial<GivenQuestion> = {}): GivenQuestion 
     ...over,
   };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One whole question, as it's saved.
   return made as GivenQuestion;
 }
 
