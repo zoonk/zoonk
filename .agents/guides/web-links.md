@@ -4,7 +4,7 @@ What a tap shows at once, and why a page that should be there opens on a skeleto
 
 ## What is ready before a tap
 
-A page arrives in stages. What a part of it reads decides its stage; the link only decides how many stages load ahead.
+A page arrives in stages. What a part of it reads decides the earliest stage it can be in, and the link decides how many stages load ahead: the shell on its own (`next/link`'s default, `"auto"`), the page for its address (`prefetch={true}`, or `router.prefetch(href, { kind: "full" })` for a button), or also what the page holds back with `navigation()` (`"navigation"`).
 
 | A part that reads                                           | Is ready                                                | Loaded ahead by        |
 | ----------------------------------------------------------- | ------------------------------------------------------- | ---------------------- |
@@ -13,7 +13,7 @@ A page arrives in stages. What a part of it reads decides its stage; the link on
 | the session, through `"use cache: private"`                 | in that one link's prefetch                             | `prefetch={true}` only |
 | anything uncached, `connection()`, the clock                | after the tap, behind the nearest `Suspense`'s skeleton | nothing                |
 
-- **`prefetch={true}` isn't "the whole page, whatever it reads".** It stops at the first uncached read. So a skeleton after a prefetched tap is a read to cache, never a link to change.
+- **`prefetch={true}` isn't "the whole page, whatever it reads".** It stops at the first uncached read. When a tap opens on a skeleton, check in this order: does the link load the full page, had that finished before the tap, and does the part under the skeleton read anything uncached, or cached for under 5 minutes?
 - **There is one `"use cache"`.** A result that depends on the URL is cached like any other, but the shell is shared by every link to the route, so it can't hold it.
 - **`next/link` on its own loads only the shell**, so `/users/[id]` opens on its skeleton. Our `Link` components pass `prefetch={true}`, and lint (`zoonk/app-link`) keeps `next/link` out of the apps that have one.
 - The session row holds because Main's and Sites' root layouts set `ensureStatic = "shell"`, which keeps their shells free of requests. In Admin, which doesn't, the session's cached reads ride in the shell too.
@@ -24,7 +24,7 @@ Next's own pages, for the version installed: `node_modules/next/dist/docs/app/gu
 ## Which links opt out
 
 - Links to app pages prefetch in full, so a tap shows the page at once. Opt out only for a destination that does something when opened (`prefetch={false}` for practice, which picks a fresh set; `prefetch="auto"` for content that may still be being written, such as a lesson).
-- A long list prefetches in full too: Next prefetches only the rows in view, and a prefetch that starts on hover or touch lands after a phone's tap, so the tap waits.
+- A long list prefetches in full too: Next prefetches only the rows in or near view, and a prefetch that starts on hover or touch lands after a phone's tap, so the tap waits.
 - A tap shows at once even when its page isn't there yet: tabs, sidebar links and list rows give way while pressed (`press`), and a tab whose page is still on its way after 400 ms takes the current tab's look (`useLinkStatus` in main's `LearningLink`; a prefetched page renders before then).
 - A plain link that loads another document in the tab, such as sign-in on the API, is a `PendingLink` (`@zoonk/ui/patterns/links/pending-link`): the browser keeps the old page up until the new one answers, and its head script marks it busy even before hydration.
 
