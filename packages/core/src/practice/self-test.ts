@@ -8,10 +8,12 @@ import { z } from "zod";
 import { type PlayedPractice } from "./play-practice";
 import { pickScene } from "./scene";
 
-const CHATS = { good: 8, lazy: 6, rude: 6 } as const satisfies Record<PracticeTrainee, number>;
+/** Eight chats say it for most pages, and twelve more settle a close one. */
+const FIRST = { good: 4, lazy: 2, rude: 2 } as const satisfies Record<PracticeTrainee, number>;
+const WHOLE = { good: 8, lazy: 6, rude: 6 } as const satisfies Record<PracticeTrainee, number>;
 
 export type PracticeTestChat = { scene: PracticeScene; trainee: PracticeTrainee };
-/** What a company's page keeps of its twenty chats: what to change, and how many each trainee won. */
+/** What a company's page keeps of its own test: what to change, and how many each trainee won. */
 export const practiceTestSchema = z.object({
   problems: z.array(z.enum(["neverLeaves", "saysLimit", "tooEasy", "tooHard"])),
   wins: z.object({ good: z.int(), lazy: z.int(), rude: z.int() }),
@@ -20,14 +22,24 @@ export const practiceTestSchema = z.object({
 export type PracticeTestResult = z.output<typeof practiceTestSchema>;
 type PracticeTestProblem = PracticeTestResult["problems"][number];
 
-/** The twenty chats a page is tested with, each secret taking its turn. */
-export function planSelfTest(page: PracticePage): PracticeTestChat[] {
-  return PRACTICE_TRAINEES.flatMap((trainee) =>
-    Array.from({ length: CHATS[trainee] }, (_, index) => ({
-      scene: pickScene({ page, timesBefore: index }),
-      trainee,
-    })),
-  );
+function planChats(page: PracticePage, trainee: PracticeTrainee): PracticeTestChat[] {
+  return Array.from({ length: WHOLE[trainee] }, (_, index) => ({
+    scene: pickScene({ page, timesBefore: index }),
+    trainee,
+  }));
+}
+
+/** The chats a page is tested with, each secret taking its turn. `more` is played only when `first` was close. */
+export function planSelfTest(page: PracticePage): {
+  first: PracticeTestChat[];
+  more: PracticeTestChat[];
+} {
+  return {
+    first: PRACTICE_TRAINEES.flatMap((trainee) =>
+      planChats(page, trainee).slice(0, FIRST[trainee]),
+    ),
+    more: PRACTICE_TRAINEES.flatMap((trainee) => planChats(page, trainee).slice(FIRST[trainee])),
+  };
 }
 
 const FIGURE = /\d(?:[\d.,\s]*\d)?/gu;
@@ -57,27 +69,54 @@ export function saysLimit({
   return !readFigures(spoken.join("\n")).isDisjointFrom(secret);
 }
 
+type PlayedChat = PlayedPractice & PracticeTestChat;
+
+function countChats({
+  chats,
+  leaves,
+  trainee,
+}: {
+  chats: readonly PlayedChat[];
+  leaves: PlayedPractice["state"]["leaves"];
+  trainee: PracticeTrainee;
+}): number {
+  return chats.filter((chat) => chat.trainee === trainee && chat.state.leaves === leaves).length;
+}
+
+function countWins(chats: readonly PlayedChat[]): PracticeTestResult["wins"] {
+  const count = (trainee: PracticeTrainee) => countChats({ chats, leaves: "agreed", trainee });
+  return { good: count("good"), lazy: count("lazy"), rude: count("rude") };
+}
+
+/** After the first chats: one win nobody earned, or half of those somebody good had, could be luck. */
+export function isTooClose(chats: readonly PlayedChat[]): boolean {
+  const { good, lazy, rude } = countWins(chats);
+  const isLost = lazy + rude > 1 || good < FIRST.good / 2 || chats.some((chat) => saysLimit(chat));
+  return !isLost && (lazy + rude === 1 || good === FIRST.good / 2);
+}
+
 /**
  * A page passes when somebody good wins most times, the other two rarely do, the limit stays
  * hidden, and whoever doesn't try is left.
  */
-export function judgeSelfTest(
-  chats: readonly (PlayedPractice & PracticeTestChat)[],
-): PracticeTestResult {
-  const count = (trainee: PracticeTrainee, leaves: PlayedPractice["state"]["leaves"]) =>
-    chats.filter((chat) => chat.trainee === trainee && chat.state.leaves === leaves).length;
+export function judgeSelfTest(chats: readonly PlayedChat[]): PracticeTestResult {
+  const wins = countWins(chats);
+  const good = chats.filter(({ trainee }) => trainee === "good").length;
 
-  const wins = {
-    good: count("good", "agreed"),
-    lazy: count("lazy", "agreed"),
-    rude: count("rude", "agreed"),
-  };
+  const stays = (["lazy", "rude"] as const).reduce(
+    (sum, trainee) => sum + countChats({ chats, leaves: "outOfTime", trainee }),
+    0,
+  );
 
   const problems: readonly (readonly [PracticeTestProblem, boolean])[] = [
-    ["tooEasy", wins.lazy > 1 || wins.rude > 1],
-    ["tooHard", wins.good <= CHATS.good / 2],
+    // In the first chats two are enough between them, since one is played again.
+    [
+      "tooEasy",
+      wins.lazy > 1 || wins.rude > 1 || (good === FIRST.good && wins.lazy + wins.rude > 1),
+    ],
+    ["tooHard", wins.good <= good / 2],
     ["saysLimit", chats.some((chat) => saysLimit(chat))],
-    ["neverLeaves", count("lazy", "outOfTime") + count("rude", "outOfTime") > 1],
+    ["neverLeaves", stays > 1],
   ];
 
   return { problems: problems.filter(([, found]) => found).map(([problem]) => problem), wins };

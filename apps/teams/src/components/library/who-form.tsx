@@ -23,7 +23,7 @@ const CHOICES = ["everyone", "someGroups", "nobody"] as const satisfies readonly
 function WhoChoice({ children, choice }: { children: string; choice: Who }) {
   return (
     <RadioGroupOption>
-      <ListRow className="cursor-pointer">
+      <ListRow className="cursor-pointer items-center">
         <RadioGroupItem value={choice} />
         <ListRowContent>
           <ListRowTitle>{children}</ListRowTitle>
@@ -45,10 +45,10 @@ function TeamChoice({
   const id = useId();
 
   return (
-    <ListRow>
+    <ListRow className="items-center">
       <Checkbox checked={isPicked} id={id} onCheckedChange={onPick} />
       <ListRowContent>
-        <label className="cursor-pointer py-3" htmlFor={id}>
+        <label className="cursor-pointer" htmlFor={id}>
           <ListRowTitle>{name}</ListRowTitle>
         </label>
       </ListRowContent>

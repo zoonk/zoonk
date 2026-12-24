@@ -22,7 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Situation({ params, searchParams }: Props) {
   const [{ company, situation: situationId }, { work }] = await Promise.all([params, searchParams]);
-  const found = await getSituation({ company, situationId });
+  const workId = typeof work === "string" && isUuid(work) ? work : null;
+  const found = await getSituation({ company, situationId, workId });
 
   if (found.status !== "ready") {
     notFound();
@@ -33,7 +34,7 @@ async function Situation({ params, searchParams }: Props) {
       company={company}
       situation={found.data}
       situationId={situationId}
-      workId={typeof work === "string" && isUuid(work) ? work : null}
+      workId={workId}
     />
   );
 }

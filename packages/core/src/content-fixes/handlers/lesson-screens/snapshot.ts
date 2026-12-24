@@ -1,6 +1,7 @@
 import { type Step, type TransactionClient } from "@zoonk/db";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
+import { isOurTeamsLesson } from "../../_utils/fix-scope";
 import { type ScreenSnapshot, snapshotSchema } from "./schema";
 
 function provenanceOf({
@@ -28,6 +29,7 @@ async function findLessonScreens(db: TransactionClient, id: string) {
   return db.lesson.findUnique({
     select: {
       language: true,
+      organization: { select: { slug: true } },
       sentences: { include: { sentence: true }, orderBy: { position: "asc" } },
       skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }], select: { skillId: true } },
       steps: {
@@ -71,6 +73,7 @@ function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLesson
 
   return {
     before,
+    goesToCompanies: isOurTeamsLesson(lesson),
     items: new Map(lesson.steps.flatMap(({ item }) => (item ? [[item.id, item] as const] : []))),
     language: lesson.language,
     skillIds: lesson.skills.map((link) => link.skillId),
@@ -91,7 +94,7 @@ const NO_SCREENS: ScreenSnapshot = {
 export function toNewScreenLesson(
   lesson: Pick<ScreenLesson, "language" | "skillIds" | "targetLanguage" | "title">,
 ): ScreenLesson {
-  return { ...lesson, before: NO_SCREENS, items: new Map(), tables: [] };
+  return { ...lesson, before: NO_SCREENS, goesToCompanies: true, items: new Map(), tables: [] };
 }
 
 export type ScreenLesson = Omit<

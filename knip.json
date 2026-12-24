@@ -100,6 +100,7 @@
     "packages/core": {
       "entry": [
         "scripts/build-sandbox-bases.ts!",
+        "scripts/law-lessons.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts"
       ],

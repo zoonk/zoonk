@@ -6,9 +6,11 @@ import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
 import { runOwn } from "./_utils/run-own";
+import { listLessonsBehind } from "./lesson-behind";
 import { findTurningLines } from "./mood";
 import {
   countedLines,
+  lessonBehindSchema,
   lockRun,
   playRun,
   readRun,
@@ -23,6 +25,7 @@ const askSchema = z.object({
   ending: z.enum(["agreed", "fedUp", "outOfTime", "personLeft"]),
   goalsDone: z.array(z.boolean()),
   holdId: z.string().nullable(),
+  lessons: z.array(lessonBehindSchema),
   /** Which lines were there, so a review of other lines is never kept. */
   lines: z.array(
     z.object({ position: z.int(), side: z.enum(["person", "other"]), words: z.string() }),
@@ -37,7 +40,7 @@ export const claimPracticeReview = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "claimPracticeReview",
   output: z.object({ ask: askSchema.nullable(), review: runResultSchema.shape.review.unwrap() }),
-  run: async ({ actor, db, now }, { runId }) => {
+  run: async ({ actor, db, now, tx }, { runId }) => {
     const open = await lockRun(db, runId);
     const { page, result, run } = open;
     const end = readEnd(open);
@@ -75,6 +78,10 @@ export const claimPracticeReview = defineOwnChange({
         ending: z.enum(askSchema.shape.ending.options).parse(end.how),
         goalsDone: end.goals.map(({ isDone }) => isDone),
         holdId: run.holdId,
+        lessons: await listLessonsBehind(
+          { client: tx, db, organizationId: actor.organizationId },
+          run,
+        ),
         lines,
         moments,
         page,
@@ -126,7 +133,7 @@ export async function reviewRun({
     return claimed;
   }
 
-  const { ending, goalsDone, holdId, lines, moments, page, userId } = claimed.data.ask;
+  const { ending, goalsDone, holdId, lessons, lines, moments, page, userId } = claimed.data.ask;
   const [first, ...others] = moments;
 
   if (first === undefined) {
@@ -138,7 +145,7 @@ export async function reviewRun({
     ending,
     goalsDone,
     language: page.language,
-    lessons: [],
+    lessons: lessons.map(({ title }) => title),
     moments: [first, ...others],
     said: lines,
     scene: page.scene,
@@ -150,6 +157,7 @@ export async function reviewRun({
     sent: {
       positions: lines.map(({ position }) => position),
       review: {
+        lesson: data.lesson === null ? null : (lessons[data.lesson] ?? null),
         moment: lines[data.moment]?.position ?? 0,
         note: data.note,
         title: data.title,

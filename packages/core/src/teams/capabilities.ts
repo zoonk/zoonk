@@ -1,4 +1,5 @@
 import { savePracticeAnswer } from "../practice/answer-line";
+import { seeWhatToShow } from "../practice/asked-to-show";
 import { claimPracticeLine } from "../practice/claim-line";
 import { claimSituation, keepSituation } from "../practice/company-situation";
 import { deletePractice } from "../practice/delete-practice";
@@ -47,6 +48,7 @@ import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/peop
 import { undoPeopleList } from "./joining/undo-people-list";
 import { changeLastDay, seePlace } from "./leaving/change-last-day";
 import { seeLeaving } from "./leaving/see-leaving";
+import { saveMark, startMark } from "./lessons/answer-given";
 import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
@@ -77,19 +79,23 @@ import {
   readInspectorFile,
   stopInspectorLink,
 } from "./proof/inspector";
+import { seeProofFile, seeSentFile } from "./proof/open-file";
 import {
   addPastTraining,
+  listPastLists,
   readPastTraining,
   startPastTraining,
   undoPastTraining,
 } from "./proof/past-training";
 import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
+import { startReadingPhoto } from "./proof/read-certificate-photo";
 import {
   answerCertificate,
   listSentCertificates,
   seeMyCertificates,
   sendCertificate,
 } from "./proof/sent-certificates";
+import { changeLawCourse } from "./required/change-law-course";
 import { excusePerson } from "./required/excuse";
 import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
 import { seeLawChange, tellLawChange } from "./required/law-changes";
@@ -97,9 +103,11 @@ import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
 import { readRequired } from "./required/read-required";
+import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { sayStillRight } from "./results/say-still-right";
 import { seeHome } from "./results/see-home";
 import { seeMyTeam } from "./results/see-my-team";
 import { openPerson, seePerson } from "./results/see-person";
@@ -137,6 +145,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   changeCompanySettings,
   changeGroupPeople,
   changeLastDay,
+  changeLawCourse,
   changeNoticeLine,
   changeRole,
   changeWhoLearnsAlone,
@@ -156,6 +165,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listInspectorLinks,
   listJoinLinks,
   listPaidMinutes,
+  listPastLists,
   listPeople,
   listPeopleLists,
   listProgress,
@@ -183,6 +193,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   readPastTraining,
   readPeopleList,
   readRequired,
+  readSheets,
   recordPlanChange,
   recordTaught,
   renameGroup,
@@ -193,6 +204,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeClosing,
   seeDayOne,
   seeGroup,
+  sayStillRight,
   seeHome,
   seeLawChange,
   seeMyTeam,
@@ -200,8 +212,10 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seePerson,
   seePlace,
   seeProgress,
+  seeProofFile,
   seeProofFolder,
   seeResults,
+  seeSentFile,
   seeShownPractice,
   seeSituationPage,
   seeTeamPractice,
@@ -230,6 +244,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   fillOwnSituation,
   listMyShown,
   seeColleaguePart,
+  seeWhatToShow,
   seeWhoToShow,
   showPractice,
   takePracticeBack,
@@ -270,7 +285,9 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeReturns,
   seeToday,
   settlePracticeLine,
+  saveMark,
   startHelp,
+  startMark,
   startLanguage,
   startPractice,
   tickWork,
@@ -284,4 +301,5 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   markNoticeRead,
   seeNotice,
   seeLeaving,
+  startReadingPhoto,
 ];

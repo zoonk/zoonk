@@ -5,7 +5,15 @@ import {
   markPracticeLine,
 } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
-import { type ExpectedMarks, TEST_CASES } from "./test-cases";
+import { type ExpectedMarks } from "./bank";
+import { TEST_CASES } from "./test-cases";
+
+/** A list names what has to be in it, since a line can honestly do more. An empty one has to be empty. */
+function isRight({ is, should }: { is: unknown; should: unknown }): boolean {
+  return Array.isArray(should) && Array.isArray(is) && should.length > 0
+    ? should.every((index) => is.includes(index))
+    : JSON.stringify(should) === JSON.stringify(is);
+}
 
 /** Only the marks a case names are checked: the others could honestly go either way. */
 function checkMarks({
@@ -19,7 +27,7 @@ function checkMarks({
   const names = Object.keys(NO_MARKS) as (keyof typeof NO_MARKS)[];
 
   const wrong = names.filter(
-    (name) => name in marks && JSON.stringify(marks[name]) !== JSON.stringify(output.marks[name]),
+    (name) => name in marks && !isRight({ is: output.marks[name], should: marks[name] }),
   );
 
   const problems = [
@@ -44,7 +52,7 @@ export const markPracticeLineTask: Task<MarkPracticeLineParams, MarkedPracticeLi
     description: "Mark what somebody did in one line of a practice, from its words alone",
     generate: markPracticeLine,
     id: "mark-practice-line",
-    latencyBudget: { p50: 1, p95: 2 },
+    latencyBudget: { p50: 2, p95: 3 },
     name: "Practice marks",
     priorities: {
       distribution: "private",

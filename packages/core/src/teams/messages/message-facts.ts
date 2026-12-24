@@ -10,6 +10,12 @@ import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
 import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 import {
+  type ShownAnswerFacts,
+  type ShownFacts,
+  readShown,
+  readShownAnswer,
+} from "./read-practice-messages";
+import {
   type DueSoonFacts,
   type GivenFacts,
   type LeadWeekFacts,
@@ -53,6 +59,10 @@ export type TeamsMessageFacts = {
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
+  /** To whoever somebody picked to show a practice to. */
+  shown: ShownFacts;
+  /** To whoever showed it: what was said back. */
+  shownAnswer: ShownAnswerFacts;
   /** Somebody said a course they keep is wrong. */
   wrong: { from: string | null; path: string; words: string };
   /** Whoever keeps the course answered that. */
@@ -279,6 +289,10 @@ export const MESSAGE_READERS: Readers = {
     },
     to: "themselves",
   },
+
+  shown: { read: readShown, to: "leads" },
+
+  shownAnswer: { read: readShownAnswer, to: "themselves" },
 
   wrong: {
     read: async ({ db, message, person }) => {

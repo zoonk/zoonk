@@ -152,7 +152,8 @@ describe("what’s left after the lessons", () => {
 
     const seen = await get(world, { capability: readRequired, sent: { trainingId } });
 
-    expect(JSON.stringify([seen, proof])).not.toMatch(/171|10260/u);
+    // On its own, since a random code or id can hold the same digits.
+    expect(JSON.stringify([seen, proof])).not.toMatch(/\b(?:171|10260)\b/u);
   });
 });
 
@@ -311,7 +312,11 @@ describe("a certificate from another school", () => {
     ]);
 
     await expect(get(world, { as: "noah", capability: seeMyCertificates })).resolves.toMatchObject({
-      certificates: [{ isWaiting: true, title: "First aid" }, { title: "First aid" }],
+      certificates: [
+        { isWaiting: true, title: "First aid" },
+        { isWaiting: true, title: "First aid" },
+        { isWaiting: false, title: "First aid" },
+      ],
     });
 
     expect(noah.id).not.toBe(nina.id);

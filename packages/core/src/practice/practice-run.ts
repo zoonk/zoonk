@@ -1,6 +1,7 @@
 import { PRACTICE_DANGERS, practiceMarksSchema } from "@zoonk/ai/tasks/practice/practice-marks";
 import { practiceSceneSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { type TeamsRow } from "@zoonk/db/teams-models";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
@@ -21,7 +22,19 @@ export type PracticeRun = TeamsRow<"PracticeRun">;
 export const SILENCE = "silence";
 export const heardSchema = z.union([z.literal(SILENCE), practiceMarksSchema]);
 
+/** A lesson of theirs about what to try next. */
+export const lessonBehindSchema = z.object({
+  givenId: uuidSchema(),
+  lessonId: uuidSchema(),
+  minutes: z.int(),
+  title: z.string(),
+});
+
+export type LessonBehind = z.output<typeof lessonBehindSchema>;
+
 const reviewSchema = z.object({
+  /** The one about what to try, from the course this belongs to. */
+  lesson: lessonBehindSchema.nullable().default(null),
   /** The position of the person's line that turned it. */
   moment: z.int(),
   note: z.string().nullable(),
@@ -102,7 +115,7 @@ export function playRun({
 }): PracticeState[] {
   return playMoods({
     lines: countedLines(lines).map(({ heard }) => heard),
-    start: { isHard: page.isHard, starts: page.scene.starts },
+    start: { ...page.scene, isHard: page.isHard },
   });
 }
 

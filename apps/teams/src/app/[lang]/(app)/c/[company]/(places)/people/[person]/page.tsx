@@ -41,7 +41,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       actions={
         <>
-          <Give company={address} from={{ people: [{ id, name }] }} today={today} />
+          <Give company={address} from={{ people: [{ id, name }] }} size="bar" today={today} />
           {place?.status === "ready" && (
             <PersonActions company={address} person={{ ...place.data, id, name }} />
           )}
@@ -49,7 +49,13 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       }
       back={await getPeopleBack(mine)}
       className="gap-9"
-      subtitle={<PersonFacts company={address} {...seen.data} />}
+      subtitle={
+        <PersonFacts
+          company={address}
+          lastDay={place?.status === "ready" ? place.data.lastDay : null}
+          {...seen.data}
+        />
+      }
       title={
         <span className="flex items-center gap-4">
           <PersonAvatar className="size-11" person={{ name }} size="default" />

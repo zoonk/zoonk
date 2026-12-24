@@ -67,12 +67,45 @@ function keepWhoColumns(rows: Rows, header: number): Rows {
   return named ? [named, ...rows.slice(header + 1)] : rows;
 }
 
+const MOST = 0.6;
+const LETTERS = /\p{L}/u;
+
+/**
+ * In a list with nothing over it, a day and a training are known by what's in them: the first column of dates is
+ * when, a second one is until when, and the first words that aren't about who somebody is are the training.
+ */
+function guessColumns(people: Rows, { country, who }: { country: string; who: Set<number> }) {
+  const width = Math.max(0, ...people.map((row) => row.length));
+  const free = Array.from({ length: width }, (_, index) => index).filter((at) => !who.has(at));
+
+  const holds = (index: number, test: (cell: string) => boolean) => {
+    const cells = people.map((row) => row[index]?.trim() ?? "").filter((cell) => cell !== "");
+    return cells.length > 0 && cells.filter((cell) => test(cell)).length / cells.length >= MOST;
+  };
+
+  const [doneOn, validUntil] = free.filter((index) => {
+    const order = findDateOrder(
+      people.map((row) => row[index] ?? null),
+      country,
+    );
+
+    return holds(index, (cell) => readDate(cell, order) !== null);
+  });
+
+  const training = free.find(
+    (index) =>
+      index !== doneOn && index !== validUntil && holds(index, (cell) => LETTERS.test(cell)),
+  );
+
+  return { doneOn, training, validUntil };
+}
+
 /**
  * Every line of a list of past training, as code reads it: who, what, when and until when. Null when no column
  * names people.
  */
 export function readPast(rows: Rows, { country }: { country: string }): PastLine[] | null {
-  const { columns, index: header } = findHeader(rows);
+  const { columns: named, index: header } = findHeader(rows);
   const matched = matchColumns(keepWhoColumns(rows, header));
 
   if (!matched) {
@@ -80,8 +113,13 @@ export function readPast(rows: Rows, { country }: { country: string }): PastLine
   }
 
   // A list's own day isn't somebody's first day at work, whatever the importer of people makes of it.
-  const { firstDay: _, ...who } = matched.columns;
+  const { firstDay: _day, team: _team, ...who } = matched.columns;
   const people = readPeople({ columns: who, people: matched.people }, { country });
+
+  const columns: PastColumns =
+    header === -1
+      ? guessColumns(matched.people, { country, who: new Set(Object.values(who)) })
+      : named;
 
   const cell = (row: readonly string[] | undefined, column: PastColumn) => {
     const index = columns[column];

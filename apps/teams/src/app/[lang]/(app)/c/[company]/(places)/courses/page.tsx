@@ -3,6 +3,7 @@ import { EmptyPlace } from "@/components/app/empty-place";
 import { CompanyCourses } from "@/components/courses/company-courses";
 import { MyCourses } from "@/components/given/my-courses";
 import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
+import { CertificatesRow } from "@/components/required/certificates-row";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCourses } from "@/lib/my-learning";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -40,6 +41,7 @@ async function Courses({ params }: Pick<Props, "params">) {
       {writes && <CompanyCourses company={address} />}
       {!isEmpty && <MyCourses company={address} {...seen.data} />}
       {isEmpty && !writes && <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />}
+      <CertificatesRow company={address} />
       <OwnZoonkRow withWords />
     </>
   );

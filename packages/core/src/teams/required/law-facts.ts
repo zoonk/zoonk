@@ -10,7 +10,7 @@ import {
 const MAX_RISK_GRADE = 4;
 
 /** What `TeamsCompany.lawFacts` holds: what a company answered that its place, size and work don't say. */
-export const lawFactsSchema = z.object({
+const lawFactsSchema = z.object({
   company: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).default({}),
   people: z.partialRecord(z.enum(["region", "workplace"]), z.int().nonnegative()).default({}),
   riskGrade: z.int().min(1).max(MAX_RISK_GRADE).optional(),
@@ -35,6 +35,23 @@ function isKindOfWork(kind: string): kind is KindOfWork {
   return KINDS_OF_WORK.some((known) => known === kind);
 }
 
+/** How people write a city whose own law a card names. */
+const CITY_NAMES: Readonly<Record<string, string>> = {
+  bronx: "New York",
+  brooklyn: "New York",
+  chicago: "Chicago",
+  manhattan: "New York",
+  "new york": "New York",
+  "new york city": "New York",
+  nyc: "New York",
+  queens: "New York",
+  "staten island": "New York",
+};
+
+function toCity(typed: string): string {
+  return CITY_NAMES[typed.trim().toLowerCase()] ?? typed;
+}
+
 /** What a company said of itself, as a law's card asks it. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   const { city, country, region, size } = company;
@@ -44,7 +61,7 @@ export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   return {
     company: facts,
     people: { ...people, ...(size !== null && { company: size }) },
-    place: { country, ...(city && { city }), ...(region && { region }) },
+    place: { country, ...(city && { city: toCity(city) }), ...(region && { region }) },
     riskGrade,
     ...((work.length > 0 || saidWork) && { work }),
   };

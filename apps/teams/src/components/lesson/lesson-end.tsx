@@ -3,8 +3,9 @@
 import { useCompany } from "@/components/app/company-context";
 import { TeamsLink } from "@/components/app/teams-link";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getGivenPath, getLessonPath, getPracticePath } from "@/lib/learn-paths";
+import { getLessonPath, getPracticePath } from "@/lib/learn-paths";
 import { getOwnCoursePath, toOwnZoonk } from "@/lib/own-zoonk";
+import { getFinishPath } from "@/lib/required-paths";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -32,7 +33,7 @@ import { CheckIcon, LockIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DidItHelp } from "./did-it-help";
 
-export type EndPlace = {
+type EndPlace = {
   company: string;
   courseTitle: string;
   givenId: string;
@@ -142,7 +143,7 @@ function useNext({ finished, place }: { finished: FinishedLesson; place: EndPlac
 
   return waitsFor.length > 0
     ? {
-        href: getGivenPath(company, givenId),
+        href: getFinishPath(company, givenId),
         label: t({
           description: "[button] Opens a course's page, which says what's left of it.",
           message: "What’s left",

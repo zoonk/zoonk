@@ -22,6 +22,14 @@ Total;4;;;;
 `;
 
 describe("reading a list of people", () => {
+  it("keeps one line about one person whole, and cuts one with many names", async () => {
+    await expect(readPastedRows("Nina Park, Forklifts, 2025-11-04")).resolves.toStrictEqual([
+      ["Nina Park", "Forklifts", "2025-11-04"],
+    ]);
+
+    await expect(readPastedRows("Nina Park, Leo Martins, Marcus Lee")).resolves.toHaveLength(3);
+  });
+
   it("finds the columns under two rows of headers and copies each line", async () => {
     const people = await readList(FINCH);
 

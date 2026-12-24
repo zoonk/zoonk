@@ -6,8 +6,9 @@ export const firstCall: ReadySituation = {
   language: "en",
   page: {
     goals: ["Say why you called her", "Ask about her clinic", "Ask for one small next step"],
+    needsAsking: true,
     offer:
-      "With your software patients book and move their own visits online, and get a reminder the day before. It costs $90 a month and it’s running in two days. You can show it in 15 minutes, or give her a month free beside her paper book.",
+      "With your software patients book and move their own visits online, and get a reminder the day before. It costs $90 a month, and your team sets it up in two days. You can show it in 15 minutes, or give her a month free beside her paper book.",
     opening: "Lin Dental, this is Grace. I have a patient in a minute.",
     person: {
       about: "busy, gives you a minute",

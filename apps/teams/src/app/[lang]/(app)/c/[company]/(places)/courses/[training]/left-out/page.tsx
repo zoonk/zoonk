@@ -1,4 +1,5 @@
 import { LeftOut } from "@/components/courses/left-out";
+import { OpenPointsWords } from "@/components/courses/open-points-words";
 import { getPoints, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
@@ -24,19 +25,27 @@ async function Points({ params }: Pick<Props, "params">) {
   ]);
 
   const open = points.filter(({ state }) => state === "open").length;
+  const isLaw = points.length > 0 && points.every((point) => point.isLaw);
+
+  const settled = isLaw
+    ? t({
+        description: "Over the questions about one law on training.",
+        message: "What the law asks",
+      })
+    : t("Nothing is left open");
 
   return (
     <PlaceChildPage
       back={{ href: getDraftPath({ company, trainingId }), label: title }}
       title={
-        open > 0
-          ? t({
-              description: "Title of what a company's documents say that its course doesn't.",
-              message:
-                "{count, plural, one {# thing in your documents isn’t in the course} other {# things in your documents aren’t in the course}}",
-              values: { count: open },
-            })
-          : t("Everything your documents say is settled")
+        open > 0 ? (
+          <OpenPointsWords
+            count={open}
+            files={new Set(points.flatMap(({ document }) => document ?? [])).size}
+          />
+        ) : (
+          settled
+        )
       }
     >
       <LeftOut company={company} cost={cost} points={points} trainingId={trainingId} />

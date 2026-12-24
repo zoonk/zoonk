@@ -40,7 +40,7 @@ export function FoundLanguage({
 
   return (
     <ListGroup>
-      <ListRow>
+      <ListRow className="items-center">
         <ListRowIcon>
           <LanguagesIcon />
         </ListRowIcon>

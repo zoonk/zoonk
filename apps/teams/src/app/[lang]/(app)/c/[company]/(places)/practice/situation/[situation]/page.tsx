@@ -1,5 +1,7 @@
+import { GiveSituation } from "@/components/practice/give-situation";
 import { SituationEditor } from "@/components/practice/situation-editor";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
@@ -15,17 +17,36 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Situation({ params }: Props) {
-  const [t, { company, situation: situationId }] = await Promise.all([getExtracted(), params]);
+  const [t, { company, situation: situationId }, mine] = await Promise.all([
+    getExtracted(),
+    params,
+    getMyCompany(params),
+  ]);
+
   const found = await getSituationPage({ company, situationId });
 
   if (found.status !== "ready") {
     notFound();
   }
 
+  const { isTested, page, today } = found.data;
+  const mayGive = mine?.leads || mine?.role === "runs" || mine?.role === "owns";
+
   return (
     <PlaceChildPage
+      actions={
+        mayGive &&
+        isTested && (
+          <GiveSituation
+            company={company}
+            situation={{ id: situationId, title: page.title }}
+            size="bar"
+            today={today}
+          />
+        )
+      }
       back={{ href: getCompanyPath(company, "/practice"), label: t("Practice") }}
-      title={found.data.page.title}
+      title={page.title}
     >
       <SituationEditor company={company} situation={found.data} />
     </PlaceChildPage>

@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../teams/access/define-teams-capability";
+import { readToday } from "../teams/results/_utils/read-today";
 import { hardTopicsSchema } from "./hard-topics";
 
 /**
@@ -17,10 +18,11 @@ export const seeTeamPractice = defineTeamsRead({
     situations: z.array(
       z.object({ done: z.int(), given: z.int(), id: uuidSchema(), title: z.string() }),
     ),
+    today: z.date(),
   }),
   reach: "people",
-  run: async ({ db }) => {
-    const [works, topics] = await Promise.all([
+  run: async ({ db, now }) => {
+    const [works, topics, today] = await Promise.all([
       db.teamsWork.findMany({
         include: { situation: { select: { title: true } } },
         where: { kind: "situation" },
@@ -30,6 +32,7 @@ export const seeTeamPractice = defineTeamsRead({
         orderBy: { week: "desc" },
         where: { groupId: { not: null }, kind: "hardPractice" },
       }),
+      readToday(db, now),
     ]);
 
     const newest = [...Map.groupBy(topics, ({ groupId }) => groupId).values()];
@@ -54,6 +57,7 @@ export const seeTeamPractice = defineTeamsRead({
             ]
           : [],
       ),
+      today,
     };
   },
   tool: true,

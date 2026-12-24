@@ -22,6 +22,7 @@ export function ConfirmDialog({
   onClose,
   onConfirm,
   title,
+  variant = "destructive",
 }: {
   action: string;
   busy: boolean;
@@ -33,6 +34,8 @@ export function ConfirmDialog({
   onClose: () => void;
   onConfirm: () => void;
   title: string;
+  /** Red, unless nothing is lost. */
+  variant?: "default" | "destructive";
 }) {
   const t = useExtracted();
 
@@ -58,7 +61,7 @@ export function ConfirmDialog({
             disabled={disabled}
             enter="off"
             onClick={onConfirm}
-            variant="destructive"
+            variant={variant}
           >
             {action}
           </AlertDialogAction>

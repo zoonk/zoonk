@@ -92,7 +92,8 @@ function useCourseQuestions(card: LawCard): Question[] {
     {
       answer: t({
         description: "Answers “What are the lessons?”, over their names. {count} is a number.",
-        message: "{count, plural, one {# lesson} other {# lessons}}, of a few minutes each.",
+        message:
+          "{count, plural, one {# lesson} other {# lessons}} of a few minutes each, and questions on all of it at the end.",
         values: { count: card.lessons.length },
       }),
       more: (

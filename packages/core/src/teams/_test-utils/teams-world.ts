@@ -239,7 +239,7 @@ export async function makeTeamsWorld({
     },
   });
 
-  const practices = await makePractices({ db, people });
+  const practices = await makePractices({ db, isAsked: hasOwnThings, people });
 
   const required = await addRequired({
     db,

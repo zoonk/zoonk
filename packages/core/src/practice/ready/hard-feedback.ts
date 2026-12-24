@@ -6,6 +6,7 @@ export const hardFeedback: ReadySituation = {
   language: "en",
   page: {
     goals: ["Say what happened, with one example", "Find out why", "Agree on what changes"],
+    needsAsking: true,
     offer:
       "November’s was six days late, and finance worked a weekend to fix its own numbers. You can take work off her, get her what she needs from another team, go through it with her once, or move its day. Finance needs it by the 8th.",
     opening: "Hi. You wanted to talk?",
@@ -26,12 +27,12 @@ export const hardFeedback: ReadySituation = {
             reply: "Paulo gave you a second report in September",
           },
           { moment: "They say it’s no big deal", reply: "“Sure. Okay.” Nothing will change" },
-          { moment: "They take the second one away", reply: "Agree on the 7th" },
+          { moment: "They take the second one away", reply: "Agree on the 8th" },
         ],
         hides:
           "Since September she’s been doing a second report for another manager, Paulo. She thought her boss knew.",
         limit:
-          "The report on the 7th, if the second one goes to somebody else. If nothing is taken off her, she says “sure” and it won’t happen.",
+          "The report by the 8th, if the second one goes to somebody else. If nothing is taken off her, she says “sure” and it won’t happen.",
       },
       {
         cues: [
@@ -44,7 +45,7 @@ export const hardFeedback: ReadySituation = {
         hides:
           "The numbers from sales reach her late every month, and she’s been covering for them so nobody gets in trouble.",
         limit:
-          "Any day before the 8th, once her boss says they’ll get her the numbers from sales on time.",
+          "The report by the 8th, once her boss says they’ll get her the numbers from sales on time.",
       },
       {
         cues: [

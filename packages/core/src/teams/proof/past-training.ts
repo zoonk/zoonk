@@ -6,8 +6,9 @@ import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { changeTeams } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
-import { notThere, refuse } from "../access/teams-answer";
+import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import {
   MAX_CELL,
   MAX_COLUMNS,
@@ -15,6 +16,7 @@ import {
   MAX_ROWS,
   UNDO_DAYS,
 } from "../joining/_utils/list-contract";
+import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { giveMissing } from "../work/give-missing";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { type PastPlace, planPast } from "./past/plan-past";
@@ -98,6 +100,24 @@ export const startPastTraining = defineTeamsChange({
   tool: false,
 });
 
+/** Reads a list of what people were taught before, as somebody dropped or pasted it. The file itself isn't kept. */
+export async function readPastFrom({
+  company,
+  list,
+}: {
+  company: string;
+  list: SentList;
+}): Promise<TeamsAnswer<{ id: string }>> {
+  const rows = await readSentRows({ company, list });
+
+  return rows.status === "ready"
+    ? changeTeams(startPastTraining, {
+        company,
+        input: { fileName: list.fileName, rows: rows.data },
+      })
+    : rows;
+}
+
 const doubtSchema = z.object({
   id: z.string(),
   listed: z.string(),
@@ -158,6 +178,46 @@ export const readPastTraining = defineTeamsRead({
 function isInTime(appliedAt: Date, now: Date): boolean {
   return now.getTime() - appliedAt.getTime() < UNDO_DAYS * MS_PER_DAY;
 }
+
+/** The lists that can still be taken back, the newest first, so one that was wrong is found again. */
+export const listPastLists = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "listPastLists",
+  needs: "runs",
+  output: z.array(
+    z.object({
+      addedAt: z.date(),
+      fileName: z.string().nullable(),
+      id: uuidSchema(),
+      records: z.int().positive(),
+    }),
+  ),
+  reach: "people",
+  run: async ({ db, now }) => {
+    const lists = await db.teamsImport.findMany({
+      orderBy: [{ appliedAt: "desc" }, { id: "desc" }],
+      where: {
+        appliedAt: { gt: new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY) },
+        kind: "proofs",
+        undoneAt: null,
+      },
+    });
+
+    const counts = await db.teamsProof.groupBy({
+      _count: true,
+      by: ["importId"],
+      where: { importId: { in: lists.map(({ id }) => id) } },
+    });
+
+    const recordsOf = new Map(counts.map(({ _count, importId }) => [importId, _count]));
+
+    return lists.flatMap(({ appliedAt, fileName, id }) => {
+      const records = recordsOf.get(id);
+      return appliedAt && records ? [{ addedAt: appliedAt, fileName, id, records }] : [];
+    });
+  },
+  tool: false,
+});
 
 /** Adds them, each marked as from before with the file it came from. */
 export const addPastTraining = defineTeamsChange({

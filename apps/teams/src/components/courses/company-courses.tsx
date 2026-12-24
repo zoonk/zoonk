@@ -52,7 +52,7 @@ type ToRead = {
 };
 
 /** Where whoever writes for a company says what its people need. */
-export async function CourseBox({ company }: { company: string }) {
+async function CourseBox({ company }: { company: string }) {
   const t = await getExtracted();
 
   return (
@@ -230,7 +230,11 @@ export async function CompanyCourses({ company }: { company: string }) {
             {t({ description: "Title over the courses a company has.", message: "Yours" })}
           </PageSectionTitle>
           <LearnLink
-            className={buttonVariants({ size: "sm", variant: "ghost" })}
+            className={buttonVariants({
+              className: "edge -me-(--edge-pull)",
+              size: "sm",
+              variant: "ghost",
+            })}
             href={getCompanyPath(company, DOCUMENTS_PATH)}
           >
             {t("Documents")}

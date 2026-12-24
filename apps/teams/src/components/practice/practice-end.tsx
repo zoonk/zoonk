@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import {
   ListGroup,
@@ -18,9 +19,10 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { EyeOffIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ComesBackRow, LessonRow } from "./after-rows";
 import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
-import { GoalMark, OtherWords, QuietLine, getFirstName } from "./practice-parts";
+import { GoalMark, OtherWords, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 type Line = SeenPractice["lines"][number];
@@ -138,7 +140,7 @@ export function PracticeEndScreen({
   end,
   isReviewing,
   onReview,
-  practice: { isHard, lines, person, situationId, workId },
+  practice: { channel, comesBack, isHard, lines, person, situationId, whoAsked, workId },
   runId,
   title,
 }: {
@@ -236,18 +238,24 @@ export function PracticeEndScreen({
         </Button>
       )}
 
-      {lines.some(({ side }) => side === "person") && (
-        <ListGroup>
+      <ListGroup>
+        {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
+        {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
+        {lines.some(({ side }) => side === "person") && (
           <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
             <ListRowIcon>
               <SendIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{t("Show this one to somebody")}</ListRowTitle>
+              <ListRowTitle>
+                {whoAsked
+                  ? t("Show this one to {name}", { name: getFirstName(whoAsked) })
+                  : t("Show this one to somebody")}
+              </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
-        </ListGroup>
-      )}
+        )}
+      </ListGroup>
 
       {lines.length > 0 && (
         <WholeChat company={company} lines={lines} onDropped={onReview} runId={runId} />

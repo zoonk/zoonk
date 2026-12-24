@@ -65,7 +65,7 @@ export async function playPractice({
     parts,
     played: {
       said: [{ side: "other", words: scene.opening }],
-      state: startMood({ isHard, starts: scene.starts }),
+      state: startMood({ ...scene, isHard }),
     },
   });
 }

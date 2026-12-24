@@ -66,7 +66,7 @@ function OpenPoint({
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
   const [isLeaving, setIsLeaving] = useState(false);
-  const { earlierWords, id, words } = point;
+  const { earlierWords, id, isLaw, words } = point;
   const isGone = words === "";
 
   return (
@@ -74,7 +74,7 @@ function OpenPoint({
       <ListRowLeading>
         <StatusMark status="todo" />
       </ListRowLeading>
-      <ListRowContent className="basis-56 py-3">
+      <ListRowContent className="basis-56 py-3 max-sm:pb-0">
         <ListRowTitle>
           {earlierWords && <s className="text-muted-foreground font-normal">{earlierWords}</s>}
           {earlierWords && !isGone && " "}
@@ -82,19 +82,39 @@ function OpenPoint({
         </ListRowTitle>
         <ListRowDescription>{toPlace(point)}</ListRowDescription>
       </ListRowContent>
-      <span className="flex items-center gap-2 self-center py-2">
-        <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
-          {isGone
-            ? t({
-                description:
-                  "The document stopped saying something, and the lesson about it is fine.",
-                message: "Keep the lesson",
-              })
-            : t({
-                description: "Leaves something a document says out of a course, on purpose.",
-                message: "Leave out",
-              })}
-        </Button>
+      <span className="flex items-center gap-2 self-center max-sm:basis-full max-sm:ps-7 max-sm:pb-3 sm:py-2">
+        {isLaw ? (
+          <Button
+            busy={pending}
+            disabled={isBusy}
+            onClick={() =>
+              change(
+                () => settlePointsAction(company, { as: "taught", pointIds: [id], trainingId }),
+                { refusals },
+              )
+            }
+            variant="outline"
+          >
+            {t({
+              description:
+                "[button] Somebody read a lesson they changed, and it still teaches what the law asks.",
+              message: "It’s still there",
+            })}
+          </Button>
+        ) : (
+          <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
+            {isGone
+              ? t({
+                  description:
+                    "The document stopped saying something, and the lesson about it is fine.",
+                  message: "Keep the lesson",
+                })
+              : t({
+                  description: "Leaves something a document says out of a course, on purpose.",
+                  message: "Leave out",
+                })}
+          </Button>
+        )}
         <Button disabled={isBusy || pending} onClick={onAdd} variant="outline">
           {isGone
             ? t({
@@ -279,13 +299,11 @@ export function LeftOut({
               disabled={cost.kind === "noPlan"}
               onClick={() => add(about)}
             >
-              {about.length === 1
-                ? t({ description: "Puts something a document says in a course.", message: "Add" })
-                : t({
-                    description: "Puts everything a document says that a course doesn't in it.",
-                    message: "Add all {count}",
-                    values: { count: String(about.length) },
-                  })}
+              {t({
+                description: "Puts everything a document says that a course doesn't in it.",
+                message: "{count, plural, one {Add} =2 {Add both} other {Add all #}}",
+                values: { count: about.length },
+              })}
             </EnterButton>
           ) : (
             <EnterLink href={getDraftPath({ company, trainingId })}>

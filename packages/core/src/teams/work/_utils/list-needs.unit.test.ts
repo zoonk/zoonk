@@ -52,12 +52,14 @@ function needs({
 }
 
 describe("what a course waits for", () => {
-  it("is nothing for whoever proved they know it, unless a law fixes the time", () => {
+  it("is nothing for whoever proved they know it, unless a law asks for the course", () => {
     const hour = law({ time: { minimum: [{ from, minutes: 60 }], words: { en: "An hour" } } });
     const twoHours = law({ time: { minimum: [{ from, minutes: 120 }], words: { en: "Two" } } });
     const passed = { work: { result: "passed" } } as const;
 
     expect(needs(passed)).toStrictEqual([]);
+    expect(needs({ ...passed, card: law({}), read: 1 })).toStrictEqual(["lessons"]);
+    expect(needs({ ...passed, card: law({}), read: 3 })).toStrictEqual([]);
     expect(needs({ ...passed, card: hour })).toStrictEqual(["lessons"]);
     expect(needs({ ...passed, card: hour, read: 3 })).toStrictEqual([]);
     expect(needs({ ...passed, card: twoHours, read: 3 })).toStrictEqual(["time"]);

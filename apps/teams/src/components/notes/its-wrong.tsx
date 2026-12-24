@@ -1,6 +1,7 @@
 "use client";
 
 import { openPhotoAction, sayItsWrongAction, seeWhoKeepsAction } from "@/lib/actions/note-actions";
+import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -128,7 +129,7 @@ export function ItsWrongSheet({
             <CameraIcon aria-hidden="true" />
             {photo ? photo.name : t("Photo")}
           </FileButton>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 pb-2">
             <Label htmlFor={nameId}>{t("With my name")}</Label>
             <Switch checked={showsName} id={nameId} onCheckedChange={setShowsName} />
           </div>
@@ -140,7 +141,7 @@ export function ItsWrongSheet({
                   description:
                     "Sends something to a colleague. {name} is whoever keeps the course right.",
                   message: "Tell {name}",
-                  values: { name: keeper.split(" ")[0] ?? keeper },
+                  values: { name: getFirstName(keeper) },
                 })
               : t({ description: "Sends what somebody wrote.", message: "Send" })}
           </EnterButton>

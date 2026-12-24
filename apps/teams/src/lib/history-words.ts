@@ -1,5 +1,6 @@
 import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { getExtracted } from "next-intl/server";
 import { getCourseWords } from "./history/course-words";
 import { type HistoryEntry, type Said } from "./history/history-entry";
@@ -47,5 +48,7 @@ export async function getHistoryWords(locale: SupportedLocale) {
     t({ description: "Column of a table: what each change was.", message: "What" }),
   ];
 
-  return { columns, toWhat: (entry: HistoryEntry) => words[entry.kind](entry), toWho };
+  const toWhat = (entry: HistoryEntry) => capitalizeFirst(words[entry.kind](entry));
+
+  return { columns, toWhat, toWho };
 }

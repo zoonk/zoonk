@@ -11,7 +11,7 @@ import { useState } from "react";
 import { type When, getFridays } from "./giving";
 
 /** Days after each person starts there, for something whoever joins gets. */
-const DAYS_IN = [1, 7, 14, 30, 60, 90] as const;
+const DAYS_IN: readonly number[] = [1, 7, 14, 30, 60, 90];
 const FIRST_MONTH = 30;
 
 function WhenChip({
@@ -43,11 +43,14 @@ function WhenChip({
 
 /** By when. A day for everybody, days after each one starts, or none. */
 export function GiveWhen({
+  lawDays,
   onChange,
   today,
   when,
   withDaysIn,
 }: {
+  /** So many days as a law gives somebody new. 0 is before they start. */
+  lawDays: number | null;
   onChange: (when: When) => void;
   today: Date;
   when: When;
@@ -64,6 +67,11 @@ export function GiveWhen({
   });
 
   const fridays = getFridays(today);
+
+  const daysIn = [...new Set([...DAYS_IN, ...(lawDays === null ? [] : [lawDays])])].toSorted(
+    (a, b) => a - b,
+  );
+
   const day = when.kind === "day" ? when.day : fridays.next;
 
   return (
@@ -91,7 +99,7 @@ export function GiveWhen({
         {withDaysIn && (
           <WhenChip
             checked={when.kind === "daysIn"}
-            onPick={() => onChange({ days: FIRST_MONTH, kind: "daysIn" })}
+            onPick={() => onChange({ days: lawDays ?? FIRST_MONTH, kind: "daysIn" })}
           >
             {t({
               description:
@@ -123,9 +131,15 @@ export function GiveWhen({
           onChange={(event) => onChange({ days: Number(event.target.value), kind: "daysIn" })}
           value={String(when.days)}
         >
-          {DAYS_IN.map((days) => (
+          {daysIn.map((days) => (
             <NativeSelectOption key={days} value={String(days)}>
-              {t("{days, plural, one {# day} other {# days}}", { days })}
+              {days === 0
+                ? t({
+                    description:
+                      "By when a new person has to do something: the day they start there.",
+                    message: "The day they start",
+                  })
+                : t("{days, plural, one {# day} other {# days}}", { days })}
             </NativeSelectOption>
           ))}
         </NativeSelect>

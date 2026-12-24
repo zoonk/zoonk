@@ -8,9 +8,11 @@ import {
   PendingLinkScript,
 } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
+import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { getBaseUrl } from "@zoonk/utils/origin";
+import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -25,12 +27,15 @@ export const instant = {
         { name: "__Secure-better-auth.session_token", value: null },
         { name: "better-auth.session_token", value: null },
         { name: "teams-company", value: null },
+        { name: "teams-inspector", value: null },
+        { name: "tz", value: null },
       ],
       headers: [
         ["authorization", null],
         ["host", "teams.zoonk.com"],
         ["next-action", null],
         ["rsc", null],
+        ["x-vercel-ip-timezone", null],
         // Every session read looks for it, and only a company's public page has it.
         ["x-zoonk-site", null],
       ],
@@ -65,6 +70,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
+        <InlineScript script={timeZoneCookieScript()} />
         <SidebarStateScript />
         <KeepTypingScript />
         <PendingLinkScript />
