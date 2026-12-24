@@ -1,8 +1,6 @@
 "use client";
 
 import { MoreMenu } from "@/components/more-menu";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { CalendarOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type AwayPerson, useAway } from "./away-sheet";
 
@@ -22,10 +20,7 @@ export function LedPersonMenu({ company, person }: { company: string; person: Aw
           values: { name: person.name },
         })}
       >
-        <DropdownMenuItem onClick={away.press}>
-          <CalendarOffIcon aria-hidden="true" />
-          {away.label}
-        </DropdownMenuItem>
+        {away.item}
       </MoreMenu>
       {away.sheet}
     </>

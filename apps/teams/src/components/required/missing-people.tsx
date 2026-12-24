@@ -22,7 +22,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { CalendarOffIcon, UndoIcon, UserMinusIcon } from "lucide-react";
+import { UndoIcon, UserMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type Requirement } from "./part-words";
@@ -133,10 +133,7 @@ function PersonMenu({ company, person, today }: { company: string; person: Perso
         })}
         row
       >
-        <DropdownMenuItem onClick={away.press}>
-          <CalendarOffIcon aria-hidden="true" />
-          {away.label}
-        </DropdownMenuItem>
+        {away.item}
         {workId && excused && !isAway && (
           <DropdownMenuItem onClick={() => excuse(null, null)}>
             <UndoIcon aria-hidden="true" />

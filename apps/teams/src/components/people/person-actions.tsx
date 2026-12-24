@@ -15,13 +15,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import {
-  CalendarOffIcon,
-  MailIcon,
-  UserMinusIcon,
-  UserRoundCheckIcon,
-  UsersIcon,
-} from "lucide-react";
+import { MailIcon, UserMinusIcon, UserRoundCheckIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
@@ -189,10 +183,7 @@ export function PersonActions({
             message: "Change teams",
           })}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={away.press}>
-          <CalendarOffIcon aria-hidden="true" />
-          {away.label}
-        </DropdownMenuItem>
+        {away.item}
         <DropdownMenuItem onClick={() => setLeaving(true)} variant="destructive">
           <UserMinusIcon aria-hidden="true" />
           {t("Take out")}
