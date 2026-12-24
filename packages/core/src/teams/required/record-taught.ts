@@ -9,6 +9,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { isProofFile } from "../proof/proof-files";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { type WorkFacts } from "../work/work-facts";
+import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { getLawDates } from "./law-dates";
 import { toRequirementFacts } from "./law-facts";
@@ -114,6 +115,8 @@ export const recordTaught = defineTeamsChange({
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { at, by, day, personIds, sheet, trainingId }) => {
+    refuseThemselves(actor, personIds);
+
     const { organizationId } = actor;
     const ids = [...new Set(personIds)].toSorted();
     const taughtOn = new Date(day);
@@ -165,7 +168,7 @@ export const recordTaught = defineTeamsChange({
 export const addSignedSheet = defineTeamsChange({
   input: z.strictObject({ sheet: z.string(), workIds: z.array(uuidSchema()).min(1).max(MAX_ROOM) }),
   name: "addSignedSheet",
-  needs: "runs",
+  needs: "leads",
   output: z.object({ done: z.int().nonnegative(), open: z.int().nonnegative() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { sheet, workIds }) => {
@@ -179,6 +182,11 @@ export const addSignedSheet = defineTeamsChange({
     if (works.length < new Set(workIds).size || !isProofFile(organizationId, sheet)) {
       return notThere();
     }
+
+    refuseThemselves(
+      actor,
+      works.map(({ personId }) => personId),
+    );
 
     const answers = await finishAll(tx, {
       facts: { signature: { sheet: { at: now.toISOString(), fileUrl: sheet } } },

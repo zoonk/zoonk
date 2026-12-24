@@ -1,5 +1,5 @@
 import "server-only";
-import { del, get, put, setTtl } from "@vercel/blob";
+import { get, put, setTtl } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getPrivateBlobPathname, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { z } from "zod";
@@ -145,25 +145,12 @@ export async function storeProofFile({
 }
 
 /**
- * Runs a change that records a file. The file is kept first, so what a record names can't expire, and goes at
- * once when the change is refused.
+ * Keeps a file for good, before the change that records it, so what a record names can't expire. It's never
+ * deleted here, whatever the change answers: whoever sends an address may be sending the one of a sheet that's
+ * recorded already.
  */
-export async function recordWithFile<Answer extends { status: string }>(
-  { isInFolder: isTheirs, url }: { isInFolder: boolean; url: string | undefined },
-  change: () => Promise<Answer>,
-): Promise<Answer> {
-  if (!url || !isTheirs) {
-    return change();
-  }
-
+export async function keepProofFile(url: string): Promise<void> {
   await setTtl(url, { ttlDays: null, ...getPrivateBlobStore() });
-  const answer = await change();
-
-  if (answer.status !== "ready") {
-    await del(url, getPrivateBlobStore());
-  }
-
-  return answer;
 }
 
 /** The bytes of a file a record names. Whoever calls it has checked that this person may open that record. */

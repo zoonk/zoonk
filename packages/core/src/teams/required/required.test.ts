@@ -233,6 +233,31 @@ describe("a day in the room", () => {
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 
+  it("isn’t recorded, signed or excused by a lead for themselves", async () => {
+    const itself = { reason: "notYourself", status: "refused" };
+    const day = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
+
+    const answers = await Promise.all([
+      ask(world, {
+        as: "leo",
+        capability: recordTaught,
+        sent: { ...day, personIds: [world.people.leo.id], trainingId: world.refunds.trainingId },
+      }),
+      ask(world, {
+        as: "leo",
+        capability: addSignedSheet,
+        sent: { sheet: sheetOf(world.organizationId), workIds: [world.refunds.workOf("leo")] },
+      }),
+      ask(world, {
+        as: "leo",
+        capability: excusePerson,
+        sent: { until: "2099-01-01", why: null, workId: world.refunds.workOf("leo") },
+      }),
+    ]);
+
+    expect(answers).toStrictEqual([itself, itself, itself]);
+  });
+
   it("leaves out somebody on leave until their day, with the reason", async () => {
     const { missing } = await get(world, { capability: readRequired, sent: { trainingId } });
     const [person] = missing;

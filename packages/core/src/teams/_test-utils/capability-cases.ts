@@ -25,7 +25,11 @@ export function sheetOf(organizationId: string): string {
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   addSignedSheet: {
-    can: RUN,
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting, organizationId }) => ({
+      sheet: sheetOf(organizationId),
+      workIds: [lifting.workOf("carla")],
+    }),
     input: ({ organizationId, refunds }) => ({
       sheet: sheetOf(organizationId),
       workIds: [refunds.workOf("noah")],

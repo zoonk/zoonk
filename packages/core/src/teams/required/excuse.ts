@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { refuseThemselves } from "./_utils/themselves";
 
 const MAX_WHY = 200;
 
@@ -17,13 +18,14 @@ export const excusePerson = defineTeamsChange({
   needs: "leads",
   output: z.object({ workId: uuidSchema() }),
   reach: "people",
-  run: async ({ db }, { until, why, workId }) => {
+  run: async ({ actor, db }, { until, why, workId }) => {
     const work = await db.teamsWork.findFirst({ where: { doneOn: null, id: workId } });
 
     if (!work) {
       return notThere();
     }
 
+    refuseThemselves(actor, [work.personId]);
     const excusedWhy = until && why ? why : null;
 
     await db.teamsWork.updateMany({
