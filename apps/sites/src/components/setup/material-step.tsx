@@ -13,11 +13,14 @@ import { FinishLater } from "./finish-later";
 import { MaterialList, useSendFiles } from "./material-list";
 import { SetupScreen } from "./setup-screen";
 
-/** What another website sells decides which courses there are. The rest of it is read meanwhile. */
+/**
+ * What another website sells decides which courses there are, and it's known within seconds. The rest
+ * of its pages are read while the academy is being built.
+ */
 function isFindingProducts({ sources }: AcademyMaterial): boolean {
   return sources.some(
-    ({ finds, reading, website }) =>
-      reading && website !== null && !website.isMain && finds.length === 0,
+    ({ readAt, reading, website }) =>
+      reading && website !== null && !website.isMain && readAt === null,
   );
 }
 
