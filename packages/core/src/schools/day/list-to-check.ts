@@ -8,7 +8,7 @@ export const toCheckSchema = z.object({
   assignmentId: z.string().nullable(),
   classId: z.string(),
   className: z.string(),
-  /** Students whose work a person has to read. */
+  /** One for each student's own piece of work. */
   count: z.int(),
 });
 

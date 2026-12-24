@@ -126,15 +126,12 @@ export function AlsoWaiting({
             <ListRowContent>
               <ListRowTitle>
                 {t({
-                  description:
-                    "On a teacher's day: how many students handed in something the teacher hasn't read yet.",
-                  message:
-                    "{count, plural, one {# student handed in work} other {# students handed in work}}",
-                  values: { count },
+                  description: "On a teacher's day: what students handed in and nobody read yet.",
+                  message: "Students’ work to read",
                 })}
               </ListRowTitle>
             </ListRowContent>
-            <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
+            <ListRowTrailing className="font-sans">{`${className} · ${count}`}</ListRowTrailing>
           </ListRowLink>
         ))}
         {fixedTests.map(({ assignmentId, className, isWaiting, title }) => (
