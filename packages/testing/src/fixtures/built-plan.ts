@@ -6,9 +6,9 @@ import { skillFixture } from "./skills";
 export async function builtPlanFixture({ goalId }: { goalId: string }) {
   const graph = { skills: plannedSkills([await skillFixture()]) };
 
-  return prisma.plan.upsert({
+  return prisma.orm.public.Plan.upsert({
+    conflictOn: ["goalId"],
     create: { goalId, graph, inputsKey: "stages:fixture" },
     update: { graph },
-    where: { goalId },
   });
 }

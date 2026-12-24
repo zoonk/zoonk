@@ -40,7 +40,7 @@ export async function createE2EPersona(
 
   const [storageState, goal] = await Promise.all([
     signIn({ baseURL, email }),
-    prisma.goal.findUniqueOrThrow({ select: { timezone: true }, where: { id: goalId } }),
+    prisma.orm.public.Goal.where({ id: goalId }).select("timezone").firstOrThrow(),
   ]);
 
   return {

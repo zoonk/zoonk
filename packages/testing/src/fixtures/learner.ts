@@ -1,7 +1,7 @@
 import { type Attempt, type LearnerSkill, type Mistake, prisma } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
-import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, jsonAttrs } from "./_utils/fixture-attrs";
 import { choiceItemContent, itemFixture, skillFixture } from "./skills";
 
 const DEFAULT_ATTEMPT_DURATION_MS = 5000;
@@ -9,7 +9,7 @@ const DEFAULT_ATTEMPT_DURATION_MS = 5000;
 export async function learnerSkillFixture(
   attrs: FixtureAttrs<LearnerSkill> & Pick<LearnerSkill, "skillId" | "userId">,
 ) {
-  return prisma.learnerSkill.create({ data: attrs });
+  return prisma.orm.public.LearnerSkill.create(attrs);
 }
 
 /** The local date, hour and weekday come from `answeredAt` in UTC. */
@@ -18,24 +18,22 @@ export async function attemptFixture(
 ) {
   const answeredAt = attrs.answeredAt ?? new Date();
 
-  return prisma.attempt.create({
-    data: {
-      answer: { selectedIndex: 0 },
-      durationMs: DEFAULT_ATTEMPT_DURATION_MS,
-      fromLesson: Boolean(attrs.stepId),
-      hour: answeredAt.getUTCHours(),
-      isCorrect: true,
-      localDate: toUTCMidnight(answeredAt),
-      weekday: answeredAt.getUTCDay(),
-      ...attrs,
-      answeredAt,
-    },
+  return prisma.orm.public.Attempt.create({
+    answer: { selectedIndex: 0 },
+    durationMs: DEFAULT_ATTEMPT_DURATION_MS,
+    fromLesson: Boolean(attrs.stepId),
+    hour: answeredAt.getUTCHours(),
+    isCorrect: true,
+    localDate: toUTCMidnight(answeredAt),
+    weekday: answeredAt.getUTCDay(),
+    ...jsonAttrs(attrs),
+    answeredAt,
   });
 }
 
 async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Promise<string> {
   if (attrs.stepId) {
-    const step = await prisma.step.findUnique({ where: { id: attrs.stepId } });
+    const step = await prisma.orm.public.Step.where({ id: attrs.stepId }).first();
 
     if (step) {
       const question = getString(step.content, "question") ?? getString(step.content, "template");
@@ -46,10 +44,12 @@ async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Prom
       }
 
       if (step.sentenceId && (step.kind === "reading" || step.kind === "listening")) {
-        const link = await prisma.lessonSentence.findUnique({
-          include: { sentence: true },
-          where: { lessonId_sentenceId: { lessonId: step.lessonId, sentenceId: step.sentenceId } },
-        });
+        const link = await prisma.orm.public.LessonSentence.where({
+          lessonId: step.lessonId,
+          sentenceId: step.sentenceId,
+        })
+          .include("sentence")
+          .first();
 
         if (link) {
           return step.kind === "reading" ? link.translation : link.sentence.sentence;
@@ -57,10 +57,12 @@ async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Prom
       }
 
       if (step.wordId && step.kind === "translation") {
-        const link = await prisma.lessonWord.findUnique({
-          select: { translation: true },
-          where: { lessonId_wordId: { lessonId: step.lessonId, wordId: step.wordId } },
-        });
+        const link = await prisma.orm.public.LessonWord.where({
+          lessonId: step.lessonId,
+          wordId: step.wordId,
+        })
+          .select("translation")
+          .first();
 
         if (link) {
           return link.translation;
@@ -76,10 +78,7 @@ async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Prom
   }
 
   if (attrs.itemId) {
-    const item = await prisma.item.findUnique({
-      select: { content: true },
-      where: { id: attrs.itemId },
-    });
+    const item = await prisma.orm.public.Item.where({ id: attrs.itemId }).select("content").first();
 
     if (item) {
       return (
@@ -101,8 +100,10 @@ export async function mistakeFixture(
     stepId: attrs.stepId ?? null,
   });
 
-  return prisma.mistake.create({
-    data: { missedAt: attrs.createdAt, snapshot: { answer: "Wrong answer", question }, ...attrs },
+  return prisma.orm.public.Mistake.create({
+    missedAt: attrs.createdAt,
+    snapshot: { answer: "Wrong answer", question },
+    ...jsonAttrs(attrs),
   });
 }
 

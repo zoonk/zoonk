@@ -68,10 +68,14 @@ export async function companyCourseFixture({
       await Promise.all([
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
         lessonSkillFixture({ lessonId: lesson.id, skillId }),
-        prisma.step.updateMany({
-          data: { itemId: item.id, skillId },
-          where: { id: steps.at(-1)?.id },
-        }),
+        ...steps
+          .slice(-1)
+          .map((step) =>
+            prisma.orm.public.Step.where({ id: step.id }).updateAndCount({
+              itemId: item.id,
+              skillId,
+            }),
+          ),
       ]);
 
       return { item, lesson, skillId };
@@ -90,47 +94,42 @@ export async function brandSiteFixture({
   const organizationId = organization.id;
 
   const [brandSite, product, answer, member] = await Promise.all([
-    prisma.brandSite.create({
-      data: {
-        claimedAt: new Date(),
-        color: "#2f6f4f",
-        languages: ["en"],
-        previewKey: randomUUID(),
-        state: "ready",
-        ...site,
-        organizationId,
-      },
+    prisma.orm.public.BrandSite.create({
+      claimedAt: new Date(),
+      color: "#2f6f4f",
+      languages: ["en"],
+      previewKey: randomUUID(),
+      state: "ready",
+      ...site,
+      organizationId,
     }),
     productFixture({ name: `${name} Invoices`, organizationId }),
     companyCourseFixture({ organizationId }),
-    prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } }),
+    prisma.orm.public.Member.create({ organizationId, role: "owner", userId: owner.id }),
   ]);
 
   const [page, problem] = await Promise.all([
-    prisma.brandPage.create({
-      data: {
-        example: "get paid by my customers on time",
-        language: "en",
-        organizationId,
-        productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],
-        question: "What's slowing down your invoices?",
-      },
+    prisma.orm.public.BrandPage.create({
+      example: "get paid by my customers on time",
+      language: "en",
+      organizationId,
+      productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],
+      question: "What's slowing down your invoices?",
     }),
-    prisma.brandProblem.create({
-      data: {
-        answerable: true,
-        courseId: answer.course.id,
-        identityKey: normalizeString(PROBLEM),
-        language: "en",
-        organizationId,
-        products: {
-          create: { line: "It reminds customers for you.", position: 0, productId: product.id },
-        },
-        starterPosition: 0,
-        summary: "Customers pay late because invoices go out late or miss the due date.",
-        title: PROBLEM,
-        ...fixtureProvenance(),
-      },
+    prisma.orm.public.BrandProblem.create({
+      answerable: true,
+      courseId: answer.course.id,
+      identityKey: normalizeString(PROBLEM),
+      language: "en",
+      organizationId,
+      products: (products) =>
+        products.create([
+          { line: "It reminds customers for you.", position: 0, productId: product.id },
+        ]),
+      starterPosition: 0,
+      summary: "Customers pay late because invoices go out late or miss the due date.",
+      title: PROBLEM,
+      ...fixtureProvenance(),
     }),
   ]);
 

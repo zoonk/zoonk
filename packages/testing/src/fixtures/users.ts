@@ -19,21 +19,20 @@ export async function userFixture(attrs?: Partial<UserAttrs>) {
   const params = userAttrs(attrs);
   const userId = randomUUID();
 
-  const user = await prisma.user.create({
-    data: {
-      accounts: {
-        create: {
+  const user = await prisma.orm.public.User.create({
+    accounts: (accounts) =>
+      accounts.create([
+        {
           accountId: userId,
           id: randomUUID(),
           password: params.password,
           providerId: CREDENTIAL_PROVIDER_ID,
         },
-      },
-      email: params.email,
-      id: userId,
-      name: params.name,
-      role: params.role,
-    },
+      ]),
+    email: params.email,
+    id: userId,
+    name: params.name,
+    role: params.role,
   });
 
   return { ...user, password: params.password };

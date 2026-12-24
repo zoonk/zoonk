@@ -10,7 +10,10 @@ export function appleAccountFixture({
   accountId?: string;
   userId: string;
 }) {
-  return prisma.account.create({
-    data: { accountId, id: randomUUID(), providerId: APPLE_PROVIDER_ID, userId },
+  return prisma.orm.public.Account.create({
+    accountId,
+    id: randomUUID(),
+    providerId: APPLE_PROVIDER_ID,
+    userId,
   });
 }

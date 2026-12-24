@@ -1,5 +1,5 @@
 import { type Certificate, prisma } from "@zoonk/db";
-import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, jsonAttrs } from "./_utils/fixture-attrs";
 
 const CODE_LENGTH = 12;
 
@@ -11,24 +11,22 @@ function testCertificateCode(): string {
 export async function certificateFixture(
   attrs: FixtureAttrs<Certificate, "details"> & Pick<Certificate, "userId">,
 ) {
-  return prisma.certificate.create({
-    data: {
-      code: testCertificateCode(),
-      completedOn: new Date("2026-11-03T00:00:00Z"),
-      courseLevel: "beginner",
-      details: {
-        category: "science",
-        lessonsStudied: 12,
-        lessonsTestedOut: 0,
-        minutes: 90,
-        topics: ["Light and matter"],
-      },
-      issuedAt: new Date("2026-11-03T12:00:00Z"),
-      key: crypto.randomUUID(),
-      kind: "course",
-      language: "en",
-      title: "Quantum physics from scratch",
-      ...attrs,
+  return prisma.orm.public.Certificate.create({
+    code: testCertificateCode(),
+    completedOn: new Date("2026-11-03T00:00:00Z"),
+    courseLevel: "beginner",
+    details: {
+      category: "science",
+      lessonsStudied: 12,
+      lessonsTestedOut: 0,
+      minutes: 90,
+      topics: ["Light and matter"],
     },
+    issuedAt: new Date("2026-11-03T12:00:00Z"),
+    key: crypto.randomUUID(),
+    kind: "course",
+    language: "en",
+    title: "Quantum physics from scratch",
+    ...jsonAttrs(attrs),
   });
 }

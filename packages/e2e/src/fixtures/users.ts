@@ -40,26 +40,27 @@ export async function createE2EUser(
     throw new Error(`Sign-up failed for ${email}: ${signupResponse.status()} - ${body}`);
   }
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  const user = await prisma.orm.public.User.where({ email }).firstOrThrow();
 
   if (options?.orgRole) {
     const org = await getAiOrganization();
 
-    await prisma.member.create({
-      data: { id: randomUUID(), organizationId: org.id, role: options.orgRole, userId: user.id },
+    await prisma.orm.public.Member.create({
+      id: randomUUID(),
+      organizationId: org.id,
+      role: options.orgRole,
+      userId: user.id,
     });
   }
 
   if (options?.withSubscription) {
-    await prisma.subscription.create({
-      data: {
-        id: randomUUID(),
-        plan: "plus",
-        referenceId: user.id,
-        status: "active",
-        stripeCustomerId: `cus_e2e_${uniqueId}`,
-        stripeSubscriptionId: `sub_e2e_${uniqueId}`,
-      },
+    await prisma.orm.public.Subscription.create({
+      id: randomUUID(),
+      plan: "plus",
+      referenceId: user.id,
+      status: "active",
+      stripeCustomerId: `cus_e2e_${uniqueId}`,
+      stripeSubscriptionId: `sub_e2e_${uniqueId}`,
     });
   }
 

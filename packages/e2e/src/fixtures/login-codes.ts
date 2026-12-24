@@ -12,10 +12,9 @@ export async function getOTPForEmail(email: string, maxRetries = 10): Promise<st
 
   for (let i = 0; i < maxRetries; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Polls until Better Auth has stored the code it emailed.
-    const verification = await prisma.verification.findFirst({
-      orderBy: { createdAt: "desc" },
-      where: { identifier },
-    });
+    const verification = await prisma.orm.public.Verification.where({ identifier })
+      .orderBy((row) => row.createdAt.desc())
+      .first();
 
     if (verification?.value) {
       const otp = verification.value.split(":")[0];

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, prisma, toJson } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, jsonAttrs } from "./_utils/fixture-attrs";
 
 function learnUnderstanding(prompt: string): object {
   return {
@@ -57,16 +57,14 @@ export async function onboardingDraftFixture({
   const status = attrs.status ?? "understood";
   const card = understanding ?? learnUnderstanding(prompt);
 
-  return prisma.onboardingDraft.create({
-    data: {
-      language: "en",
-      timeZone: "UTC",
-      ...attrs,
-      id,
-      prompt,
-      status,
-      understanding:
-        status === "understood" ? withOnboardingId({ id, understanding: card }) : undefined,
-    },
+  return prisma.orm.public.OnboardingDraft.create({
+    language: "en",
+    timeZone: "UTC",
+    ...jsonAttrs(attrs),
+    id,
+    prompt,
+    status,
+    understanding:
+      status === "understood" ? toJson(withOnboardingId({ id, understanding: card })) : undefined,
   });
 }

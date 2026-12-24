@@ -1,8 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { type Item, type ItemSet, type Skill, type SkillPrerequisite, prisma } from "@zoonk/db";
+import {
+  type Item,
+  type ItemSet,
+  type Skill,
+  type SkillPrerequisite,
+  prisma,
+  toJson,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
-import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, fixtureProvenance, jsonAttrs } from "./_utils/fixture-attrs";
 
 function skillData(attrs?: FixtureAttrs<Skill>) {
   const name = attrs?.name ?? `Test skill ${randomUUID()}`;
@@ -14,27 +21,27 @@ function skillData(attrs?: FixtureAttrs<Skill>) {
     name,
     normalizedName: normalizeString(name),
     ...fixtureProvenance(),
-    ...attrs,
+    ...jsonAttrs(attrs),
   };
 }
 
 export async function skillFixture(attrs?: FixtureAttrs<Skill>) {
-  return prisma.skill.create({ data: skillData(attrs) });
+  return prisma.orm.public.Skill.create(skillData(attrs));
 }
 
 export async function skillsFixture(
   names: readonly string[],
   attrs?: Omit<FixtureAttrs<Skill>, "identityKey" | "name" | "normalizedName">,
 ) {
-  return prisma.skill.createManyAndReturn({
-    data: names.map((name) => skillData({ ...attrs, name })),
-  });
+  return prisma.orm.public.Skill.createAll(
+    names.map((name) => skillData({ ...jsonAttrs(attrs), name })),
+  );
 }
 
 export async function skillPrerequisiteFixture(
   attrs: Pick<SkillPrerequisite, "prerequisiteId" | "skillId">,
 ) {
-  return prisma.skillPrerequisite.create({ data: attrs });
+  return prisma.orm.public.SkillPrerequisite.create(attrs);
 }
 
 /** The right option is stored first, but each showing lays the options out in its own order: tap one by its text. */
@@ -105,14 +112,12 @@ function completeItemContent(content: object, format: Item["format"]): object {
 export async function itemFixture(attrs: FixtureAttrs<Item, "content"> & Pick<Item, "skillId">) {
   const { content = choiceItemContent("Test question?"), format = "multipleChoice" } = attrs;
 
-  return prisma.item.create({
-    data: {
-      language: "en",
-      ...fixtureProvenance(),
-      ...attrs,
-      content: completeItemContent(content, format),
-      format,
-    },
+  return prisma.orm.public.Item.create({
+    language: "en",
+    ...fixtureProvenance(),
+    ...jsonAttrs(attrs),
+    content: toJson(completeItemContent(content, format)),
+    format,
   });
 }
 
@@ -125,13 +130,11 @@ export function textSetContent(title = `Test passage ${randomUUID()}`) {
 }
 
 export async function itemSetFixture(attrs?: FixtureAttrs<ItemSet, "content">) {
-  return prisma.itemSet.create({
-    data: {
-      content: textSetContent(),
-      kind: "text",
-      language: "en",
-      ...fixtureProvenance(),
-      ...attrs,
-    },
+  return prisma.orm.public.ItemSet.create({
+    content: textSetContent(),
+    kind: "text",
+    language: "en",
+    ...fixtureProvenance(),
+    ...jsonAttrs(attrs),
   });
 }

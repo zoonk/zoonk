@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type DataTable, prisma } from "@zoonk/db";
-import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, jsonAttrs } from "./_utils/fixture-attrs";
 import { sourceFixture } from "./sources";
 
 const CENSO_REGION_OBSERVATIONS = [
@@ -21,28 +21,26 @@ export async function dataTableFixture(attrs?: FixtureAttrs<DataTable, "cells" |
         })
       : null;
 
-  return prisma.dataTable.create({
-    data: {
-      checkedAt: new Date(),
-      geography: "Brasil e Grandes Regiões",
-      language: "pt",
-      measure: "Taxa de alfabetização",
-      observations: CENSO_REGION_OBSERVATIONS,
-      period: "2022",
-      population: "Pessoas de 15 anos ou mais de idade",
-      publication: "Censo Demográfico 2022",
-      publisher: "IBGE",
-      requestKey: `test-data-${randomUUID()}`,
-      sourceHash: source?.contentHash ?? null,
-      sourceId: source?.id ?? null,
-      title: "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
-      unit: "%",
-      url: "https://sidra.ibge.gov.br/tabela/10091",
-      ...attrs,
-    },
+  return prisma.orm.public.DataTable.create({
+    checkedAt: new Date(),
+    geography: "Brasil e Grandes Regiões",
+    language: "pt",
+    measure: "Taxa de alfabetização",
+    observations: CENSO_REGION_OBSERVATIONS,
+    period: "2022",
+    population: "Pessoas de 15 anos ou mais de idade",
+    publication: "Censo Demográfico 2022",
+    publisher: "IBGE",
+    requestKey: `test-data-${randomUUID()}`,
+    sourceHash: source?.contentHash ?? null,
+    sourceId: source?.id ?? null,
+    title: "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+    unit: "%",
+    url: "https://sidra.ibge.gov.br/tabela/10091",
+    ...jsonAttrs(attrs),
   });
 }
 
 export async function lessonDataTableFixture(attrs: { dataTableId: string; lessonId: string }) {
-  return prisma.lessonDataTable.create({ data: attrs });
+  return prisma.orm.public.LessonDataTable.create(attrs);
 }

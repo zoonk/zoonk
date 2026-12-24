@@ -23,8 +23,10 @@ function organizationAttrs(
 export async function organizationFixture(attrs?: Partial<Organization>) {
   const params = organizationAttrs(attrs);
 
-  const org = await prisma.organization.create({
-    data: { ...params, createdAt: new Date(), id: randomUUID() },
+  const org = await prisma.orm.public.Organization.create({
+    ...params,
+    createdAt: new Date(),
+    id: randomUUID(),
   });
 
   return org;
@@ -32,10 +34,10 @@ export async function organizationFixture(attrs?: Partial<Organization>) {
 
 export async function aiOrganizationFixture() {
   // One statement that waits for another writer of the organization instead of failing on it.
-  await prisma.organization.createMany({
-    data: [{ id: randomUUID(), kind: "brand", name: "Zoonk AI", slug: AI_ORG_SLUG }],
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.Organization.createAndCount(
+    [{ id: randomUUID(), kind: "brand", name: "Zoonk AI", slug: AI_ORG_SLUG }],
+    { onConflict: "skip" },
+  );
 
-  return prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
+  return prisma.orm.public.Organization.where({ slug: AI_ORG_SLUG }).firstOrThrow();
 }

@@ -5,16 +5,20 @@ import {
   type LearnerSource,
   type Source,
   type SourceChangeNotice,
+  found,
+  newSource,
   prisma,
 } from "@zoonk/db";
-import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, fixtureProvenance, jsonAttrs } from "./_utils/fixture-attrs";
 
-export async function sourceFixture(attrs?: FixtureAttrs<Source, "reusePolicy" | "structure">) {
+export async function sourceFixture(
+  attrs?: FixtureAttrs<Omit<Source, "hasReadableText">, "reusePolicy" | "structure">,
+) {
   const key = randomUUID();
   const url = `https://example.test/sources/${key}`;
 
-  return prisma.source.create({
-    data: {
+  return prisma.orm.public.Source.create(
+    newSource({
       contentHash: `test-hash-${key}`,
       fetchedAt: new Date(),
       identityKey: url,
@@ -22,9 +26,9 @@ export async function sourceFixture(attrs?: FixtureAttrs<Source, "reusePolicy" |
       language: "en",
       title: "Test source",
       url,
-      ...attrs,
-    },
-  });
+      ...jsonAttrs(attrs),
+    }),
+  );
 }
 
 export const DISCIPLINE = "Discipline";
@@ -48,16 +52,14 @@ export const FE_STRUCTURE = {
 export async function examBlueprintFixture(
   attrs?: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency">,
 ) {
-  return prisma.examBlueprint.create({
-    data: {
-      country: "BR",
-      identityKey: `test-exam-${randomUUID()}`,
-      language: "en",
-      name: "Test Exam",
-      structure: { formats: ["multipleChoice"], subjects: [{ name: "Test subject", weight: 1 }] },
-      ...fixtureProvenance(),
-      ...attrs,
-    },
+  return prisma.orm.public.ExamBlueprint.create({
+    country: "BR",
+    identityKey: `test-exam-${randomUUID()}`,
+    language: "en",
+    name: "Test Exam",
+    structure: { formats: ["multipleChoice"], subjects: [{ name: "Test subject", weight: 1 }] },
+    ...fixtureProvenance(),
+    ...jsonAttrs(attrs),
   });
 }
 
@@ -67,7 +69,10 @@ export async function learnerSourceFixture({
   ...attrs
 }: FixtureAttrs<LearnerSource> &
   Pick<LearnerSource, "sourceId" | "userId"> & { goalId?: string | null }) {
-  const link = await prisma.learnerSource.create({ data: { origin: "upload", ...attrs } });
+  const link = await prisma.orm.public.LearnerSource.create({
+    origin: "upload",
+    ...jsonAttrs(attrs),
+  });
 
   if (goalId) {
     await goalSourceFixture({ goalId, origin: link.origin, sourceId: link.sourceId });
@@ -79,22 +84,20 @@ export async function learnerSourceFixture({
 export async function goalSourceFixture(
   attrs: FixtureAttrs<GoalSource> & Pick<GoalSource, "goalId" | "sourceId">,
 ) {
-  return prisma.goalSource.create({ data: { origin: "upload", ...attrs } });
+  return prisma.orm.public.GoalSource.create({ origin: "upload", ...jsonAttrs(attrs) });
 }
 
 export async function sourceChangeNoticeFixture(
   attrs: FixtureAttrs<SourceChangeNotice> & Pick<SourceChangeNotice, "sourceId">,
 ) {
-  return prisma.sourceChangeNotice.create({
-    data: {
-      contentHash: `test-hash-${randomUUID()}`,
-      fields: ["edition.questionCount"],
-      language: "en",
-      message: "The exam notice changed: the test now has 60 questions.",
-      previousHash: `test-hash-${randomUUID()}`,
-      ...fixtureProvenance(),
-      ...attrs,
-    },
+  return prisma.orm.public.SourceChangeNotice.create({
+    contentHash: `test-hash-${randomUUID()}`,
+    fields: ["edition.questionCount"],
+    language: "en",
+    message: "The exam notice changed: the test now has 60 questions.",
+    previousHash: `test-hash-${randomUUID()}`,
+    ...fixtureProvenance(),
+    ...jsonAttrs(attrs),
   });
 }
 
@@ -109,15 +112,14 @@ export async function unnoticedSourceChangeFixture({
   previousHash?: string;
   sourceId: string;
 }) {
-  const source = await prisma.source.update({
-    data: {
+  const source = await found(
+    prisma.orm.public.Source.where({ id: sourceId }).updateAll((current, { fns }) => ({
       unnoticedChangedAt: changedAt,
       unnoticedChanges: changes,
       unnoticedFromHash: previousHash,
-      unnoticedRevision: { increment: 1 },
-    },
-    where: { id: sourceId },
-  });
+      unnoticedRevision: fns.add(current.unnoticedRevision, 1),
+    })),
+  );
 
   return { previousHash, revision: source.unnoticedRevision };
 }

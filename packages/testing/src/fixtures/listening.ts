@@ -113,14 +113,12 @@ export async function listeningExamFixture() {
     })),
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      ...fixtureProvenance(),
-    },
+  await prisma.orm.public.ExamSkillGraph.create({
+    examBlueprintId: blueprint.id,
+    generatedAt: new Date(),
+    graph,
+    language: blueprint.language,
+    ...fixtureProvenance(),
   });
 
   return { blueprint, graph, listeningSkills: [listeningDetail, listeningGist], reading };

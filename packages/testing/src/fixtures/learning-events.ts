@@ -1,6 +1,6 @@
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
-import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, jsonAttrs } from "./_utils/fixture-attrs";
 
 const DEFAULT_LESSON_SECONDS = 180;
 
@@ -14,16 +14,14 @@ export async function learningEventFixture(
   const endedAt = attrs.endedAt ?? new Date();
   const seconds = attrs.seconds ?? DEFAULT_LESSON_SECONDS;
 
-  return prisma.learningEvent.create({
-    data: {
-      hour: endedAt.getUTCHours(),
-      kind: "lesson",
-      localDate: toUTCMidnight(endedAt),
-      startedAt: new Date(endedAt.getTime() - seconds * 1000),
-      weekday: endedAt.getUTCDay(),
-      ...attrs,
-      endedAt,
-      seconds,
-    },
+  return prisma.orm.public.LearningEvent.create({
+    hour: endedAt.getUTCHours(),
+    kind: "lesson",
+    localDate: toUTCMidnight(endedAt),
+    startedAt: new Date(endedAt.getTime() - seconds * 1000),
+    weekday: endedAt.getUTCDay(),
+    ...jsonAttrs(attrs),
+    endedAt,
+    seconds,
   });
 }

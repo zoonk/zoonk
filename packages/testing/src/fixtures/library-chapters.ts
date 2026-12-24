@@ -4,10 +4,11 @@ import {
   type ChapterSkill,
   type CourseChapter,
   type CourseLevel,
+  countRows,
   prisma,
 } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, fixtureProvenance, jsonAttrs } from "./_utils/fixture-attrs";
 import { chapterLessonFixture, lessonSkillFixture, libraryLessonFixture } from "./library-lessons";
 import { skillFixture } from "./skills";
 
@@ -15,19 +16,17 @@ export async function libraryChapterFixture(attrs?: FixtureAttrs<Chapter, "tools
   const key = randomUUID();
   const title = attrs?.title ?? "Test Library Chapter";
 
-  return prisma.chapter.create({
-    data: {
-      description: "Test library chapter description",
-      identityKey: `test-chapter-${key}`,
-      language: "en",
-      level: "beginner",
-      normalizedTitle: normalizeString(title),
-      objectives: ["Explain the test objective"],
-      slug: `test-library-chapter-${key}`,
-      title,
-      ...fixtureProvenance(),
-      ...attrs,
-    },
+  return prisma.orm.public.Chapter.create({
+    description: "Test library chapter description",
+    identityKey: `test-chapter-${key}`,
+    language: "en",
+    level: "beginner",
+    normalizedTitle: normalizeString(title),
+    objectives: ["Explain the test objective"],
+    slug: `test-library-chapter-${key}`,
+    title,
+    ...fixtureProvenance(),
+    ...jsonAttrs(attrs),
   });
 }
 
@@ -39,13 +38,13 @@ export async function courseChapterFixture(
 
   const position =
     attrs.position ??
-    (await prisma.courseChapter.count({ where: { courseId: attrs.courseId, level } }));
+    (await countRows(prisma.orm.public.CourseChapter.where({ courseId: attrs.courseId, level })));
 
-  return prisma.courseChapter.create({ data: { ...attrs, level, position } });
+  return prisma.orm.public.CourseChapter.create({ ...jsonAttrs(attrs), level, position });
 }
 
 export async function chapterSkillFixture(attrs: Pick<ChapterSkill, "chapterId" | "skillId">) {
-  return prisma.chapterSkill.create({ data: attrs });
+  return prisma.orm.public.ChapterSkill.create(attrs);
 }
 
 export async function courseBandsFixture({

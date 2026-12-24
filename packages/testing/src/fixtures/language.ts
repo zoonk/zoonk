@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma, toJson } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { fixtureProvenance } from "./_utils/fixture-attrs";
 import { courseFixture } from "./courses";
@@ -62,7 +62,7 @@ function unitOf(index: number) {
 
 export async function languageGoalFixture({ userId }: { userId?: string } = {}) {
   const [user, course] = await Promise.all([
-    userId ? prisma.user.findUniqueOrThrow({ where: { id: userId } }) : userFixture(),
+    userId ? prisma.orm.public.User.where({ id: userId }).firstOrThrow() : userFixture(),
     courseFixture({ language: "pt" }),
   ]);
 
@@ -145,15 +145,13 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
 
   const laidOut = await layOutPlanFixture(plan.id);
 
-  await prisma.conversationScenario.create({
-    data: {
-      chapterId: renting.id,
-      content: RENTING_SCENARIO,
-      level: "A2",
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-    },
+  await prisma.orm.public.ConversationScenario.create({
+    chapterId: renting.id,
+    content: RENTING_SCENARIO,
+    level: "A2",
+    model: "test",
+    promptVersion: "test",
+    runId: "test",
   });
 
   return {
@@ -191,11 +189,10 @@ export async function reachLanguageCheckpointFixture({
 
   await Promise.all([
     lessonSkillFixture({ lessonId: next.lesson.id, skillId: skill.id }),
-    prisma.goal.update({ data: { timezone: "UTC" }, where: { id: goal.id } }),
-    prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { not: checkpoint.id }, planId: plan.id },
-    }),
+    found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ timezone: "UTC" })),
+    prisma.orm.public.PlanItem.where((row) =>
+      and(row.id.neq(checkpoint.id), row.planId.eq(plan.id)),
+    ).updateAndCount({ status: "done" }),
   ]);
 
   const nextItem = await planItemFixture({
@@ -251,7 +248,8 @@ export async function alphabetLessonFixture({
   const { letters, script } = FIRST_LETTERS[targetLanguage];
   const title = `Seu primeiro ${script}`;
 
-  const lesson = await prisma.lesson.upsert({
+  const lesson = await prisma.orm.public.Lesson.upsert({
+    conflictOn: ["language", "identityKey"],
     create: {
       canDo: `Ler e dizer as primeiras letras do ${script}`,
       contentStatus: "completed",
@@ -267,7 +265,6 @@ export async function alphabetLessonFixture({
       ...fixtureProvenance(),
     },
     update: {},
-    where: { languageIdentity: { identityKey, language: "pt" } },
   });
 
   const steps = [
@@ -299,15 +296,16 @@ export async function alphabetLessonFixture({
     },
   ];
 
-  await prisma.step.createMany({
-    data: steps.map((step, position) => ({
+  await prisma.orm.public.Step.createAndCount(
+    steps.map((step, position) => ({
       ...step,
+      content: toJson(step.content),
       ...fixtureProvenance(),
       lessonId: lesson.id,
       position,
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
   return lesson;
 }

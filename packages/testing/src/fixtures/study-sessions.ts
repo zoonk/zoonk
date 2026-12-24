@@ -1,7 +1,14 @@
-import { type Goal, type StudySession, type StudySessionBlock, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySession,
+  type StudySessionBlock,
+  countRows,
+  prisma,
+  toJson,
+} from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
-import { type FixtureAttrs } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, jsonAttrs } from "./_utils/fixture-attrs";
 import { goalFixture, planFixture, planItemFixture, plannedSkills } from "./goals";
 import { learningProfileFixture } from "./learning-profiles";
 import { libraryChapterFixture } from "./library-chapters";
@@ -13,8 +20,10 @@ export async function studySessionFixture(
 ) {
   const { missions = { picks: [], version: 1 }, ...data } = attrs;
 
-  return prisma.studySession.create({
-    data: { localDate: toUTCMidnight(new Date()), missions, ...data },
+  return prisma.orm.public.StudySession.create({
+    localDate: toUTCMidnight(new Date()),
+    missions: toJson(missions),
+    ...data,
   });
 }
 
@@ -33,10 +42,10 @@ async function getFinishedOn({
     return finishedOn ?? null;
   }
 
-  const session = await prisma.studySession.findUniqueOrThrow({
-    select: { goal: { select: { timezone: true } } },
-    where: { id: sessionId },
-  });
+  const session = await prisma.orm.public.StudySession.where({ id: sessionId })
+    .select("id")
+    .include("goal", (goal) => goal.select("timezone"))
+    .firstOrThrow();
 
   const zone = session.goal?.timezone;
   const timeZone = zone && isValidTimeZone(zone) ? zone : "UTC";
@@ -52,7 +61,8 @@ export async function studySessionBlockFixture(
   attrs: FixtureAttrs<StudySessionBlock, "payload"> & Pick<StudySessionBlock, "sessionId">,
 ) {
   const [position, finishedOn] = await Promise.all([
-    attrs.position ?? prisma.studySessionBlock.count({ where: { sessionId: attrs.sessionId } }),
+    attrs.position ??
+      countRows(prisma.orm.public.StudySessionBlock.where({ sessionId: attrs.sessionId })),
     getFinishedOn(attrs),
   ]);
 
@@ -66,8 +76,12 @@ export async function studySessionBlockFixture(
       ? { separatesMatches: true, sortsOptions: true, ...payload, shufflesOptions: true }
       : payload;
 
-  return prisma.studySessionBlock.create({
-    data: { kind: "learn", ...attrs, finishedOn, payload: madeNow, position },
+  return prisma.orm.public.StudySessionBlock.create({
+    kind: "learn",
+    ...jsonAttrs(attrs),
+    finishedOn,
+    payload: toJson(madeNow),
+    position,
   });
 }
 

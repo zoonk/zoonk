@@ -1,7 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { type NewRow, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
-type UnderstandingResult = Parameters<typeof prisma.goalUnderstanding.create>[0]["data"]["result"];
+type UnderstandingResult = NewRow<"GoalUnderstanding">["result"];
 
 export async function goalUnderstandingFixture({
   goal,
@@ -18,9 +18,9 @@ export async function goalUnderstandingFixture({
 
   const data = { generatedAt: new Date(), model: "test", promptVersion: "test", result };
 
-  return prisma.goalUnderstanding.upsert({
+  return prisma.orm.public.GoalUnderstanding.upsert({
+    conflictOn: ["userId", "language", "normalizedPrompt"],
     create: { ...data, language, normalizedPrompt, userId },
     update: data,
-    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
   });
 }

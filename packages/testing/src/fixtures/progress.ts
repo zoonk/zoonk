@@ -12,8 +12,8 @@ export async function dailyProgressFixtureMany(
     userId: string;
   }[],
 ) {
-  return prisma.dailyProgress.createMany({
-    data: inputs.map((input) => ({
+  return prisma.orm.public.DailyProgress.createAndCount(
+    inputs.map((input) => ({
       brainPowerEarned: input.brainPowerEarned ?? 0,
       correctAnswers: input.correctAnswers ?? 0,
       date: input.date,
@@ -24,7 +24,7 @@ export async function dailyProgressFixtureMany(
       timeSpentSeconds: input.timeSpentSeconds ?? 0,
       userId: input.userId,
     })),
-  });
+  );
 }
 
 const DEFAULT_ENERGY = 50;
@@ -41,9 +41,9 @@ export async function userProgressFixture(attrs: {
     totalBrainPower: attrs.totalBrainPower ?? 0n,
   };
 
-  return prisma.userProgress.upsert({
+  return prisma.orm.public.UserProgress.upsert({
+    conflictOn: ["userId"],
     create: { ...data, userId: attrs.userId },
     update: data,
-    where: { userId: attrs.userId },
   });
 }

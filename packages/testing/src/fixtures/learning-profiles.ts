@@ -6,9 +6,9 @@ type LearningProfileAttrs = FixtureAttrs<UserLearningProfile> & Pick<UserLearnin
 export async function learningProfileFixture(attrs: LearningProfileAttrs) {
   const { userId, ...data } = attrs;
 
-  return prisma.userLearningProfile.upsert({
+  return prisma.orm.public.UserLearningProfile.upsert({
+    conflictOn: ["userId"],
     create: { ...data, userId },
     update: data,
-    where: { userId },
   });
 }
