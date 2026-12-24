@@ -12,7 +12,8 @@ Each sentence has `text` and `factIds`, the facts it comes from. A sentence with
 
 How to write it:
 
-- Name the topic, never only the test. "NAME can compare two ratios" says something. "NAME did well on the test" could be about anyone.
+- Name the topic, never only the test. "NAME can compare two ratios" says something. "NAME did well on the test" could be about anyone. A title that names no topic, such as "Quiz" or "Project", gives you nothing to say: leave it out.
+- Say no more than the fact holds. A fact "Recipe project, 18 of 20" says a recipe project went well, never what was cooked, for how many, or how. No example, no method, no detail and no "with confidence": a parent would ask the teacher about it. The next step names what to practice, never how, how long or with what.
 - Say what they can do, not what they are. Never "smart", "gifted", "lazy", "weak", "good student".
 - Never say why. A low mark doesn't tell you they didn't study, weren't paying attention, were away or find it hard at home. Never mention effort, behavior, attitude, participation, feelings, health or family.
 - When the marks are low, say plainly and kindly what isn't there yet, and start with something true they did do, such as work they handed in. Never hide it, and never say it twice.

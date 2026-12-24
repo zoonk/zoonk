@@ -38,10 +38,12 @@ type Answer = { answeredAt: Date; isRight: boolean; personId: string; skillId: s
 
 type SkillFact = Extract<ReportFact, { is: "skill" }>;
 
-function toSkillFact(answers: readonly Answer[], isKnown: boolean): SkillFact | null {
+/** What a term's answers say of one skill. One lucky answer says nothing either way. */
+function toSkillFact(answers: readonly Answer[]): SkillFact | null {
   const [first] = answers;
   const lastWrong = answers.findLastIndex(({ isRight }) => !isRight);
-  const since = answers[lastWrong + 1];
+  const rightSince = answers.slice(lastWrong + 1);
+  const [since] = rightSince;
 
   if (!first) {
     return null;
@@ -53,15 +55,13 @@ function toSkillFact(answers: readonly Answer[], isKnown: boolean): SkillFact | 
     return { ...base, how: "working", on: null };
   }
 
-  if (!isKnown) {
+  if (rightSince.length < FEWEST_RIGHT) {
     return null;
   }
 
-  if (lastWrong !== -1) {
-    return { ...base, how: "sortedOut", on: toDay(since.answeredAt) };
-  }
-
-  return answers.length >= FEWEST_RIGHT ? { ...base, how: "strong", on: null } : null;
+  return lastWrong === -1
+    ? { ...base, how: "strong", on: null }
+    : { ...base, how: "sortedOut", on: toDay(since.answeredAt) };
 }
 
 function pickSkills(facts: readonly SkillFact[]): SkillFact[] {
@@ -75,7 +75,7 @@ function pickSkills(facts: readonly SkillFact[]): SkillFact[] {
   ];
 }
 
-/** What each student got right and wrong this term, by skill, and which of those they know now. */
+/** What each student got right and wrong this term, by skill. */
 async function readSkillFacts({
   classSubjectId,
   db,
@@ -99,16 +99,10 @@ async function readSkillFacts({
       AND answer.answered_at < ${toDate(addIsoDays({ day: term.ends, days: 1 }))}::timestamp
     ORDER BY answer.answered_at, answer.id`;
 
-  const known = await db.mastery.findMany({
-    select: { personId: true, skillId: true },
-    where: { personId: { in: ids }, state: { in: ["mastered", "solid"] } },
-  });
-
-  const knows = new Set(known.map(({ personId, skillId }) => `${personId}:${skillId}`));
   const bySkill = Map.groupBy(answers, ({ personId, skillId }) => `${personId}:${skillId}`);
 
-  const facts = [...bySkill].flatMap(([key, own]) => {
-    const fact = toSkillFact(own, knows.has(key));
+  const facts = [...bySkill.values()].flatMap((own) => {
+    const fact = toSkillFact(own);
     return fact && own[0] ? [{ fact, personId: own[0].personId }] : [];
   });
 
@@ -117,6 +111,16 @@ async function readSkillFacts({
       personId,
       pickSkills(own.map(({ fact }) => fact)),
     ]),
+  );
+}
+
+/**
+ * Whether anything here says what it was about. "Quiz: 77" and a count of homework fit any child, so nobody
+ * writes a comment from them alone.
+ */
+export function saysWhatAbout(facts: readonly ReportFact[]): boolean {
+  return facts.some(
+    (fact) => fact.is === "skill" || fact.kind === "test" || fact.kind === "handIn",
   );
 }
 

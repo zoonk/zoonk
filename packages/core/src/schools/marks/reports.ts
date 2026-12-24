@@ -11,7 +11,7 @@ import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { findTerm, holdSubject, saveResult } from "./hold-subject";
 import { readMarkBook } from "./read-mark-book";
-import { readReportFacts, reportFactSchema } from "./report-facts";
+import { readReportFacts, reportFactSchema, saysWhatAbout } from "./report-facts";
 import { findCurrentTerm } from "./term-days";
 
 const MAX_COMMENT = 1500;
@@ -245,9 +245,9 @@ export const draftComments = defineSchoolChange({
     for (const student of wanted) {
       const gate = { db, enrollmentId: student.enrollmentId, school, tool: "comments" } as const;
 
-      // With nothing in the record there's nothing true to write, so nobody is asked.
+      // With nothing of their own in the record, a comment would fit anyone, so none is asked for.
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      if ((facts.get(student.personId) ?? []).length > 0 && (await mayTeacherUseAi(gate))) {
+      if (saysWhatAbout(facts.get(student.personId) ?? []) && (await mayTeacherUseAi(gate))) {
         // oxlint-disable-next-line no-await-in-loop -- See above.
         const rowId = await saveResult(db, {
           classId: book.classId,
