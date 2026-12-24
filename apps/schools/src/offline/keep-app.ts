@@ -17,9 +17,26 @@ function listWorkerFiles(script: string): string[] {
   return listAssets([...script.matchAll(WORKER)].map(([files]) => files).join(" "));
 }
 
-async function readText(path: string): Promise<string> {
-  const response = await fetch(path);
-  return response.ok ? response.text() : "";
+async function readAsset(cache: Cache, path: string) {
+  const kept = await cache.match(path);
+  const response = kept ?? (await fetch(path));
+
+  if (!response.ok) {
+    throw new Error(`Could not keep ${path} offline (${response.status})`);
+  }
+
+  const name = path.split("?")[0];
+  const read = () => (kept ?? response.clone()).text();
+
+  let dependencies: string[] = [];
+
+  if (name?.endsWith(".css")) {
+    dependencies = listAssets(await read());
+  } else if (name?.endsWith(".js")) {
+    dependencies = listWorkerFiles(await read());
+  }
+
+  return { dependencies, path, save: kept ? null : response };
 }
 
 /**
@@ -46,27 +63,19 @@ export async function keepApp(offlinePath: string): Promise<void> {
       return;
     }
 
-    const styles = files.filter((path) => path.split("?")[0]?.endsWith(".css"));
-    const inStyles = await Promise.all(styles.map((path) => readText(path)));
-    const scripts = files.filter((path) => path.split("?")[0]?.endsWith(".js"));
-    const inScripts = await Promise.all(scripts.map((path) => readText(path)));
+    const assets = await Promise.all(files.map((path) => readAsset(cache, path)));
+    const linked = new Set(assets.flatMap(({ dependencies }) => dependencies));
+    const wanted = new Set([...files, ...linked]);
 
-    const wanted = [
-      ...new Set([
-        ...files,
-        ...inStyles.flatMap((text) => listAssets(text)),
-        ...inScripts.flatMap((text) => listWorkerFiles(text)),
-      ]),
-    ];
-
-    await cache.addAll(wanted.filter((path) => !paths.has(path)));
+    await cache.addAll([...linked].filter((path) => !paths.has(path) && !files.includes(path)));
+    await Promise.all(assets.flatMap(({ path, save }) => (save ? [cache.put(path, save)] : [])));
     await cache.put(offlinePath, page);
 
     await Promise.all(
       kept
         .filter(({ url }) => {
           const { pathname, search } = new URL(url);
-          return pathname !== offlinePath && !wanted.includes(pathname + search);
+          return pathname !== offlinePath && !wanted.has(pathname + search);
         })
         .map((request) => cache.delete(request)),
     );
