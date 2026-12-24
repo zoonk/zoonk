@@ -1877,7 +1877,7 @@ msgstr "Energía de {buddy}"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "De estrella"
+msgstr "Estrella"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -8919,7 +8919,7 @@ msgstr "Se acabó el tiempo"
 #: src/mock/mock-sheet-sections.tsx
 msgctxt "QT1r8L"
 msgid "Handed in"
-msgstr "Entregada"
+msgstr "Se entregó"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "YaAVNM"

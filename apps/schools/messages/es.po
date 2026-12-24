@@ -94,7 +94,7 @@ msgstr "Materias"
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 msgctxt "35iTHY"
 msgid "Your family"
-msgstr "Tu familia"
+msgstr "Su familia"
 
 #. A family's page about one child.
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
@@ -103,14 +103,14 @@ msgstr "Tu familia"
 #: src/app/[lang]/(app)/children/[personId]/report/paper/page.tsx
 msgctxt "WbToum"
 msgid "Your child"
-msgstr "Tu hija o hijo"
+msgstr "Su hijo o hija"
 
 #. The title of a family's page with how their child is doing at school.
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 #: src/components/family/child-report.tsx
 msgctxt "an00lm"
 msgid "How {name} is doing"
-msgstr "Cómo le va a {name}"
+msgstr "Cómo va {name}"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
@@ -170,7 +170,7 @@ msgstr "Todas las materias"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "iCJbcZ"
 msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr "{count, plural, one {# día sin asistencia} other {# días sin asistencia}}"
+msgstr "{count, plural, one {# día sin pasar lista} other {# días sin pasar lista}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -284,12 +284,12 @@ msgstr "Planes de clase"
 #: src/app/[lang]/(app)/plans/page.tsx
 msgctxt "130sMe"
 msgid "Taught"
-msgstr "Impartidas"
+msgstr "Ya dadas"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "Asigna un plan de estudios a las materias de este grupo y aquí aparecerá lo que sigue."
+msgstr "Dales un plan de estudios a las materias de este grupo y aquí aparece lo que sigue."
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -361,12 +361,12 @@ msgstr "Nuevo estudiante"
 #: src/components/today/also-waiting.tsx
 msgctxt "lRqMEO"
 msgid "{name} joins {className}"
-msgstr "{name} se une al grupo {className}"
+msgstr "{name} entra al grupo {className}"
 
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 msgctxt "uDgO_H"
 msgid "Welcome their family"
-msgstr "Dar la bienvenida a su familia"
+msgstr "Darle la bienvenida a su familia"
 
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 #: src/app/[lang]/(app)/settings/students/page.tsx
@@ -377,7 +377,7 @@ msgstr "Dar la bienvenida a su familia"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "Z0sD8D"
 msgid "How students log in"
-msgstr "Cómo ingresan los estudiantes"
+msgstr "Cómo entran los estudiantes"
 
 #. A school's official topics.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -412,7 +412,7 @@ msgstr "Dárselo a {name}"
 #: src/components/today/late-changes.tsx
 msgctxt "f29Pd3"
 msgid "Quick check"
-msgstr "Comprobación rápida"
+msgstr "Preguntas rápidas"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "xjC_4f"
@@ -422,7 +422,7 @@ msgstr "Agregar cursos"
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "wivscR"
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, one {# habilidad} many {# habilidades} other {# habilidades}}"
+msgstr "{count, plural, one {# habilidad} other {# habilidades}}"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 #: src/components/training/training-view.tsx
@@ -436,7 +436,7 @@ msgstr "{count, plural, one {# lección} other {# lecciones}}"
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
 msgid "A lesson from your own file"
-msgstr "Una lección de tu propio archivo"
+msgstr "Una lección a partir de tu archivo"
 
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/components/room/room-start.tsx
@@ -481,7 +481,7 @@ msgstr "Mensaje nuevo"
 #: src/app/[lang]/(app)/messages/new/page.tsx
 msgctxt "KCy-Aw"
 msgid "Welcome! {name} is in {className} from now on. Write to me here whenever you need to."
-msgstr "¡Te damos la bienvenida! {name} ahora forma parte del grupo {className}. Escríbeme por aquí cuando quieras."
+msgstr "¡Le damos la bienvenida! {name} ya está en el grupo {className}. Escríbame aquí cuando lo necesite."
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -565,7 +565,7 @@ msgstr "Aún no hay nadie"
 #: src/components/today/first-day.tsx
 msgctxt "oHdI9y"
 msgid "Bring your people"
-msgstr "Agregar a tu comunidad"
+msgstr "Traer a tu gente"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -600,7 +600,7 @@ msgstr "Familias"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "ubYml-"
 msgid "To talk about"
-msgstr "Para hablar"
+msgstr "Seguimiento"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
@@ -641,7 +641,7 @@ msgstr "Siguiente"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Para hablar esta semana"
+msgstr "Seguimiento de esta semana"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -782,7 +782,7 @@ msgstr "Aún no hay nada"
 #: src/app/[lang]/(app)/settings/history/page.tsx
 msgctxt "0AmuRl"
 msgid "Earlier"
-msgstr "Antes"
+msgstr "Anteriores"
 
 #: src/app/[lang]/(app)/settings/messages/page.tsx
 #: src/components/data/how-long.tsx
@@ -849,12 +849,12 @@ msgstr "Próximo año escolar"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "oC-gQ2"
 msgid "School year"
-msgstr "Ciclo escolar"
+msgstr "Año escolar"
 
 #: src/app/[lang]/(app)/settings/year/page.tsx
 msgctxt "DWaHct"
 msgid "School years"
-msgstr "Ciclos escolares"
+msgstr "Años escolares"
 
 #. A school subject, such as math.
 #. Over a column of school subjects.
@@ -917,7 +917,7 @@ msgstr "Enviado después de que se fueron"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "2P1alp"
 msgid "Attendance not taken"
-msgstr "No se pasó lista"
+msgstr "Falta pasar lista"
 
 #. A teacher's classes of one week.
 #: src/app/[lang]/(app)/today/page.tsx
@@ -977,7 +977,7 @@ msgstr "Usar mi tarjeta"
 #: src/app/[lang]/(enter)/m/page.tsx
 msgctxt "Qe6eYh"
 msgid "A message from your school"
-msgstr "Un mensaje de tu escuela"
+msgstr "Un mensaje de la escuela"
 
 #: src/app/[lang]/(enter)/student/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -3044,7 +3044,7 @@ msgstr "Estudiante"
 #: src/components/attention/talks.tsx
 msgctxt "BKlOTx"
 msgid "Nobody to talk about this week"
-msgstr "Nadie de quien hablar esta semana"
+msgstr "Nadie en seguimiento esta semana"
 
 #. What was seen of a student: how many of the last school days they missed.
 #: src/components/attention/use-reason-text.ts
@@ -6663,7 +6663,7 @@ msgstr "Tu impresora imprime en"
 #: src/components/marks/report-facts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "Convincente"
+msgstr "Fuerte"
 
 #. A skill a student is still learning.
 #: src/components/marks/report-facts.tsx
@@ -7235,7 +7235,7 @@ msgstr "Este examen ya cerró"
 #: src/components/work/hand-in-for-student.tsx
 msgctxt "QT1r8L"
 msgid "Handed in"
-msgstr "Entregada"
+msgstr "Se entregó"
 
 #: src/components/own-test/test-stops.tsx
 msgctxt "ocbCYR"
@@ -8119,7 +8119,7 @@ msgstr "Se quitó"
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
-msgstr "hasta las {time}"
+msgstr "hasta {time}"
 
 #: src/components/plan/teach-class.tsx
 #: src/components/room/room-screen.tsx
@@ -9650,7 +9650,7 @@ msgstr "Tarjeta y facturas"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "Se envía a {email}"
+msgstr "Enviado a {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9738,7 +9738,7 @@ msgstr "al año, hasta el {day}"
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "hasta el {day}"
+msgstr "hasta {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -12498,7 +12498,7 @@ msgstr "Cambiar los criterios"
 #: src/components/writing/rubric-fields.tsx
 msgctxt "JVsiOv"
 msgid "Add a point"
-msgstr "Agregar un criterio"
+msgstr "Agregar un punto"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx

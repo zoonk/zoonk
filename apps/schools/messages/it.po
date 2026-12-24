@@ -73,7 +73,7 @@ msgstr "Durante la tua assenza"
 #: src/components/student-app/student-certificate.tsx
 msgctxt "TgalCJ"
 msgid "Your certificate"
-msgstr "Il tuo attestato"
+msgstr "Il tuo certificato"
 
 #: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
 #: src/app/[lang]/(app)/my-marks/page.tsx
@@ -94,7 +94,7 @@ msgstr "Materie"
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 msgctxt "35iTHY"
 msgid "Your family"
-msgstr "La tua famiglia"
+msgstr "La sua famiglia"
 
 #. A family's page about one child.
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
@@ -103,14 +103,14 @@ msgstr "La tua famiglia"
 #: src/app/[lang]/(app)/children/[personId]/report/paper/page.tsx
 msgctxt "WbToum"
 msgid "Your child"
-msgstr "Tuo figlio o tua figlia"
+msgstr "Suo figlio o sua figlia"
 
 #. The title of a family's page with how their child is doing at school.
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 #: src/components/family/child-report.tsx
 msgctxt "an00lm"
 msgid "How {name} is doing"
-msgstr "Come va a scuola {name}"
+msgstr "Come va {name}"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
@@ -170,7 +170,7 @@ msgstr "Tutte le materie"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "iCJbcZ"
 msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr "{count, plural, one {# giorno in cui non è stato fatto l’appello} other {# giorni in cui non è stato fatto l’appello}}"
+msgstr "{count, plural, one {# giorno senza appello} other {# giorni senza appello}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -289,7 +289,7 @@ msgstr "Svolte"
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "Aggiungi un programma alle materie della classe: qui vedrai cosa c’è in programma."
+msgstr "Dai un programma alle materie di questa classe e qui appare cosa viene dopo."
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -366,7 +366,7 @@ msgstr "{name} entra in {className}"
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 msgctxt "uDgO_H"
 msgid "Welcome their family"
-msgstr "Accogli la famiglia"
+msgstr "Dai il benvenuto alla famiglia"
 
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 #: src/app/[lang]/(app)/settings/students/page.tsx
@@ -412,7 +412,7 @@ msgstr "Assegna a {name}"
 #: src/components/today/late-changes.tsx
 msgctxt "f29Pd3"
 msgid "Quick check"
-msgstr "Verifica rapida"
+msgstr "Domande rapide"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "xjC_4f"
@@ -422,7 +422,7 @@ msgstr "Aggiungi corsi"
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "wivscR"
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, one {# abilità} many {# abilità} other {# abilità}}"
+msgstr "{count, plural, one {# competenza} other {# competenze}}"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 #: src/components/training/training-view.tsx
@@ -481,7 +481,7 @@ msgstr "Nuovo messaggio"
 #: src/app/[lang]/(app)/messages/new/page.tsx
 msgctxt "KCy-Aw"
 msgid "Welcome! {name} is in {className} from now on. Write to me here whenever you need to."
-msgstr "Ciao! Da oggi {name} fa parte della classe {className}. Scrivetemi qui quando ne avete bisogno."
+msgstr "Che piacere avervi con noi! Da oggi {name} è in {className}. Mi scriva qui quando ne ha bisogno."
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -565,7 +565,7 @@ msgstr "Qui non c’è ancora nessuno"
 #: src/components/today/first-day.tsx
 msgctxt "oHdI9y"
 msgid "Bring your people"
-msgstr "Invita le persone"
+msgstr "Aggiungi le persone"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -600,7 +600,7 @@ msgstr "Famiglie"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "ubYml-"
 msgid "To talk about"
-msgstr "Di cui parlare"
+msgstr "Da seguire"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
@@ -641,7 +641,7 @@ msgstr "Avanti"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Di cui parlare questa settimana"
+msgstr "Da seguire questa settimana"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -965,7 +965,7 @@ msgstr "Settimana successiva"
 #: src/components/today/teacher-day.tsx
 msgctxt "5w4HAJ"
 msgid "No classes coming up"
-msgstr "Nessuna classe in programma"
+msgstr "Nessuna lezione in programma"
 
 #: src/app/[lang]/(enter)/card/page.tsx
 #: src/components/enter/enter-rows.tsx
@@ -977,13 +977,13 @@ msgstr "Usa la mia tessera"
 #: src/app/[lang]/(enter)/m/page.tsx
 msgctxt "Qe6eYh"
 msgid "A message from your school"
-msgstr "Un messaggio dalla tua scuola"
+msgstr "Un messaggio dalla scuola"
 
 #: src/app/[lang]/(enter)/student/page.tsx
 #: src/components/app/sign-in-gate.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr "Studio"
+msgstr "Studio qui"
 
 #: src/app/[lang]/(setup)/new/page.tsx
 #: src/components/setup/search-step.tsx
@@ -3044,7 +3044,7 @@ msgstr "Studente"
 #: src/components/attention/talks.tsx
 msgctxt "BKlOTx"
 msgid "Nobody to talk about this week"
-msgstr "Nessuno di cui parlare questa settimana"
+msgstr "Nessuno da seguire questa settimana"
 
 #. What was seen of a student: how many of the last school days they missed.
 #: src/components/attention/use-reason-text.ts
@@ -3141,7 +3141,7 @@ msgstr "Scrivi una nota su {name}"
 #: src/components/class/student-list.tsx
 msgctxt "MJNE_x"
 msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr "Conosce {known, number} abilità su {all, number} e ne sta imparando {learning, number}"
+msgstr "Conosce {known, number} competenze su {all, number} e ne sta imparando {learning, number}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
@@ -4524,7 +4524,7 @@ msgstr "Aggiungi"
 #: src/components/grading/curriculum-choices.tsx
 msgctxt "450Fty"
 msgid "None"
-msgstr "Nessuna"
+msgstr "Nessuno"
 
 #. A subject whose grades follow different curricula.
 #: src/components/grading/curriculum-choices.tsx
@@ -4716,7 +4716,7 @@ msgstr "Aggiungine uno"
 #: src/components/grading/number-fields.tsx
 msgctxt "LQYgrr"
 msgid "To pass"
-msgstr "Per la sufficienza"
+msgstr "Per passare"
 
 #: src/components/grading/level-fields.tsx
 msgctxt "owbCuA"
@@ -4984,7 +4984,7 @@ msgstr "Riga {number}"
 #: src/components/grading/skill-reports.tsx
 msgctxt "ib7bXw"
 msgid "Report cards by skill"
-msgstr "Pagelle per abilità"
+msgstr "Pagelle per competenze"
 
 #: src/components/grading/use-grading-change.tsx
 msgctxt "E87DJo"
@@ -6056,13 +6056,13 @@ msgstr "Vai alla prossima lezione"
 #: src/components/training/training-end.tsx
 msgctxt "3AFes8"
 msgid "Your certificate is ready"
-msgstr "Il tuo attestato è pronto"
+msgstr "Il tuo certificato è pronto"
 
 #: src/components/lesson/lesson-end.tsx
 #: src/components/training/training-end.tsx
 msgctxt "qy0GP3"
 msgid "Open certificate"
-msgstr "Apri l’attestato"
+msgstr "Apri il certificato"
 
 #: src/components/lesson/lesson-stops.tsx
 msgctxt "jLFDyL"
@@ -6663,7 +6663,7 @@ msgstr "La tua stampante stampa su"
 #: src/components/marks/report-facts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "Convincente"
+msgstr "Forte"
 
 #. A skill a student is still learning.
 #: src/components/marks/report-facts.tsx
@@ -8119,7 +8119,7 @@ msgstr "Tolto"
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
-msgstr "fino alle {time}"
+msgstr "fine: {time}"
 
 #: src/components/plan/teach-class.tsx
 #: src/components/room/room-screen.tsx
@@ -9650,7 +9650,7 @@ msgstr "Dati della carta e fatture"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "Inviata a {email}"
+msgstr "Inviato a {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9670,7 +9670,7 @@ msgstr "Verde"
 #: src/components/settings/color-field.tsx
 msgctxt "5Tw3Ta"
 msgid "Yellow"
-msgstr "Gialla"
+msgstr "Giallo"
 
 #: src/components/settings/color-field.tsx
 msgctxt "n3m1xt"
@@ -9680,7 +9680,7 @@ msgstr "Arancione"
 #: src/components/settings/color-field.tsx
 msgctxt "D-ZFS_"
 msgid "Red"
-msgstr "Rossa"
+msgstr "Rosso"
 
 #: src/components/settings/color-field.tsx
 msgctxt "KIm2E5"
@@ -9695,7 +9695,7 @@ msgstr "Viola"
 #: src/components/settings/color-field.tsx
 msgctxt "Yp7v0H"
 msgid "Gray"
-msgstr "Grigia"
+msgstr "Grigio"
 
 #: src/components/settings/color-field.tsx
 msgctxt "_dMpyu"
@@ -9738,7 +9738,7 @@ msgstr "all’anno, fino al {day}"
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "fino al {day}"
+msgstr "fine: {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -10336,7 +10336,7 @@ msgstr "In quale Paese si trova?"
 #: src/components/site/prices.tsx
 msgctxt "4D1yJQ"
 msgid "Another country"
-msgstr "Un altro paese"
+msgstr "Un altro Paese"
 
 #: src/components/setup/country-step.tsx
 msgctxt "vONi-O"
@@ -11261,7 +11261,7 @@ msgstr "Mostra tutte e {count, number}"
 #: src/components/tests/by-skill.tsx
 msgctxt "_rE8i8"
 msgid "By skill"
-msgstr "Per abilità"
+msgstr "Per competenza"
 
 #: src/components/tests/draft-questions.tsx
 msgctxt "o9zWRO"
@@ -12498,7 +12498,7 @@ msgstr "Cambia i criteri"
 #: src/components/writing/rubric-fields.tsx
 msgctxt "JVsiOv"
 msgid "Add a point"
-msgstr "Aggiungi un criterio"
+msgstr "Aggiungi un punto"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
