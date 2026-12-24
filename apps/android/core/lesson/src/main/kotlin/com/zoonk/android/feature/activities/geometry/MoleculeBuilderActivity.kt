@@ -264,6 +264,8 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
             onPress = ::press,
         )
 
+        if (props.preview) return@ActivityCanvas
+
         MoleculeStatus(build, announcement, atomName, Modifier.fillMaxWidth())
         Row(
             Modifier.fillMaxWidth(),

@@ -36,7 +36,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.LocalPracticeHelp
-import com.zoonk.android.feature.activities.PracticeHintRow
+import com.zoonk.android.feature.activities.PracticeHelp
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.navigation.AppNavigator
@@ -315,7 +315,7 @@ internal fun rememberSandboxHints(
     isCorrect: Boolean?,
     isRunning: Boolean,
 ): HintsModel? {
-    if (LocalPracticeHelp.current?.personal == false) return null
+    if (LocalPracticeHelp.current == PracticeHelp.Solution) return null
     val help = LocalExerciseHelp.current
     val hints = help?.hints?.takeIf { !isExploring && stepId.isNotEmpty() } ?: return null
     val tracker = LocalEventTracker.current
@@ -363,15 +363,13 @@ internal fun SandboxHints(
     work: () -> ActivityHintRequestWork,
     onSolution: () -> Unit,
 ) {
-    val practice = LocalPracticeHelp.current
-    LaunchedEffect(practice, runHint) { practice?.runHint = runHint }
-    if ((practice != null && !practice.personal) || (model == null && runHint == null)) return
+    if (model == null && runHint == null) return
     Column(
         modifier = if (isChecked) Modifier.holdsRoomOnly() else Modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (model != null) HintButton(model, isRunning || isChecked, { model.ask(work()) }, onSolution)
-        HintNote(model, practice?.hint ?: runHint, navigator)
+        HintNote(model, runHint, navigator)
     }
 }
 
@@ -445,7 +443,7 @@ private fun HintNote(
             }
 
             hint != null -> {
-                if (LocalPracticeHelp.current == null) ActivityHintRow(hint) else PracticeHintRow(hint)
+                ActivityHintRow(hint)
             }
         }
     }

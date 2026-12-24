@@ -163,7 +163,6 @@ internal fun ReopenSketch(
                     step,
                     content.fields.reference.alt,
                     content.fields.construction.alt,
-                    false,
                     result,
                     reading?.strokes ?: drawing,
                     busy,

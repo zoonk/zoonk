@@ -165,6 +165,8 @@ data class LessonPlayerState(
     val localPlace: LessonPlace? = null,
     val startedPractices: Set<String> = emptySet(),
     val practiceWork: Map<String, String> = emptyMap(),
+    /** The practice's turn the learner went back to; null on the furthest one. */
+    val viewedTurn: Int? = null,
     val notebook: Boolean = false,
     val original: LessonPlayerState? = null,
 ) {

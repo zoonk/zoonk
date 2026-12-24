@@ -35,6 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -80,6 +84,7 @@ import com.zoonk.android.ui.components.CodeWords
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
+import com.zoonk.android.ui.richtext.lineSpans
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -205,6 +210,7 @@ fun styledCodeLine(
         var leading = true
 
         tokens.forEach { token ->
+            if (token.inGap) pushStringAnnotation(CODE_GAP, "")
             withStyle(colors.style(token.kind)) {
                 token.text.forEachIndexed { index, char ->
                     val splittable = index == 0 || token.kind == CodeTokenKind.Plain
@@ -225,6 +231,7 @@ fun styledCodeLine(
                     previous = char
                 }
             }
+            if (token.inGap) pop()
         }
     }
 
@@ -381,6 +388,7 @@ fun CodeLineText(
     wraps: Boolean,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.zoonkType.code,
+    gap: CodeGapLook? = null,
     snippet: Boolean = false,
     column: TextUnit = codeColumnWidth(style),
     deepest: Int = 0,
@@ -399,7 +407,7 @@ fun CodeLineText(
     Text(
         text = text,
         modifier =
-            modifier.then(
+            modifier.codeGap(text, gap) { layout }.then(
                 if (wraps) {
                     val marks =
                         if (snippet) {
@@ -452,6 +460,44 @@ private fun Modifier.codeFocus(shape: Shape): Modifier {
         onDrawBehind { clipPath(outline) { drawRect(highlight, size = Size(CURRENT_MARK.toPx(), size.height)) } }
     }
 }
+
+/** The part of a line the learner fills: its ground once something is in it, and the line under it. */
+@Immutable
+data class CodeGapLook(
+    val fill: Color,
+    val line: Color,
+)
+
+private const val CODE_GAP = "gap"
+private val GAP_LINE = 2.dp
+private val GAP_ROOM = 2.dp
+
+private fun Modifier.codeGap(
+    text: AnnotatedString,
+    look: CodeGapLook?,
+    layout: () -> TextLayoutResult?,
+): Modifier =
+    if (look == null) {
+        this
+    } else {
+        drawBehind {
+            val shown = layout() ?: return@drawBehind
+            val parts = text.getStringAnnotations(CODE_GAP, 0, text.length)
+            if (parts.isEmpty()) return@drawBehind
+            shown.lineSpans(parts.minOf { it.start }, parts.maxOf { it.end }).forEach { span ->
+                val line = shown.getLineForOffset(span.start)
+                val top = shown.getLineTop(line)
+                val bottom = shown.getLineBottom(line)
+                val radius = CornerRadius(ZoonkRadius.sm.toPx())
+                val left = span.left - GAP_ROOM.toPx()
+                val right = span.right + GAP_ROOM.toPx()
+                val fill = Path().apply { addRoundRect(RoundRect(Rect(left, top, right, bottom), topLeft = radius, topRight = radius)) }
+                drawPath(fill, look.fill)
+                val y = bottom - GAP_LINE.toPx() / 2
+                drawLine(look.line, Offset(left, y), Offset(right, y), strokeWidth = GAP_LINE.toPx())
+            }
+        }
+    }
 
 /** What a [CodeFrame] that scrolls gives its lines: its scroll, the ground under its numbers, and where they end. */
 private class CodeScroll(

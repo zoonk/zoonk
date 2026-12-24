@@ -131,7 +131,7 @@ val boardRenderer =
                             val cards = fields.value.cards
                             val pairs = answer.assignmentPairs.orEmpty()
                             val placed = cards.indices.count { index -> stages.any { it.value == pairs["$index"] } }
-                            PracticeReading(placed == cards.size && pairs.size == placed, (cards.size - placed).toDouble())
+                            PracticeReading(placed == cards.size && pairs.size == placed)
                         }
                     }
                 },
@@ -161,9 +161,8 @@ private fun BoardActivity(props: ActivityProps) {
 private fun Fields.readRun(answer: ActivityAnswer?): PracticeReading {
     val run = runFor(answer) ?: Run(0, limits.high)
     val done = run.day == days
-    val remaining = days * (if (run.previous == null) 2 else 1) - run.day
     val turn = if (done) null else PracticeTurn(R.string.player_board_advance, run.copy(day = run.day + 1).answer())
-    return PracticeReading(done, remaining.toDouble(), turn)
+    return PracticeReading(done, turn)
 }
 
 @Composable
@@ -215,7 +214,7 @@ private fun RunBoard(
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val style = MaterialTheme.typography.bodyMedium
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            if (!props.preview) Text(stringResource(R.string.player_board_day, run.day, fields.days), color = muted, style = style)
+            Text(stringResource(R.string.player_board_day, run.day, fields.days), color = muted, style = style)
             Columns(groups, fields.cards.map { it.label }, (fields.cards.size * 48 - 8).dp) { jobs -> Cards(fields, jobs, progress) }
         }
         if (!props.preview) {

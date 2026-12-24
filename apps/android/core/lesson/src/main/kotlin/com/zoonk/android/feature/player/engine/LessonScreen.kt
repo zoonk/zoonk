@@ -77,6 +77,7 @@ private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Completed || run is LessonRun.Refused) return null
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
+    if (guided != null) return null
     if (bridge) return PrimaryAction(false, PrimaryLabel.Start)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
@@ -177,9 +178,14 @@ private fun LessonPlayerState.segments(): List<TaskSegment> =
     queue.indices.flatMap { index ->
         val id = queue[index]
         val status = segment(index)
+        val guide = steps[id]?.guide
         when {
             steps[id]?.practice == null || queue.indexOf(id) != index -> {
                 listOf(status)
+            }
+
+            guide != null -> {
+                guideSegments(guide, status)
             }
 
             status == TaskSegment.Ahead -> {
@@ -213,10 +219,10 @@ fun LessonPlayerState.screen(): LessonScreen {
         canExplainFirst =
             isPlaying && step != null && step.practice == null && step.isQuestionStep && step.id !in answers &&
                 explanationsAfter().isNotEmpty(),
-        canGoBack = original != null || (step != null && canGoBack),
+        canGoBack = original != null || previousTurn() != null || (step != null && canGoBack),
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
+                (phase == LessonPhase.Feedback || nextTurn() != null || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (original == null && phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,6 +36,7 @@ import com.zoonk.android.feature.activities.PracticeReading
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
+import com.zoonk.android.feature.guide.LocalToolTaps
 import com.zoonk.android.feature.maps.BaseMap
 import com.zoonk.android.feature.maps.MapBox
 import com.zoonk.android.feature.maps.MapFit
@@ -111,7 +114,7 @@ internal val regionPractice =
                 val count = target.count.toInt()
                 val choices = regions[fields.baseMapId].orEmpty()
                 val valid = picked.size == count && picked.distinct().size == count && choices.keys.containsAll(picked)
-                PracticeReading(valid, (count - picked.size).toDouble())
+                PracticeReading(valid)
             }
         },
     )
@@ -294,7 +297,8 @@ private fun RegionMap(
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
     val wrong = MaterialTheme.zoonk.destructive
-    val marked = if (checked) picked + correct else picked
+    val taps = LocalToolTaps.current
+    val marked = if (checked) picked + correct else picked + listOfNotNull(taps?.wrong)
     val height =
         when {
             props.preview -> 440.dp
@@ -314,12 +318,23 @@ private fun RegionMap(
         Modifier
             .heightIn(max = height)
             .aspectRatio((crop.width / crop.height).toFloat())
-            .semantics { contentDescription = prompt }
-            .then(pick),
+            .semantics {
+                contentDescription = prompt
+                if (taps != null && !props.isLocked) {
+                    customActions =
+                        taps.names.filterKeys { it in ids && it !in picked }.map { (id, name) ->
+                            CustomAccessibilityAction(name) {
+                                tap(id)
+                                true
+                            }
+                        }
+                }
+            }.then(pick),
     ) {
         drawBaseMap(map, MapFit(crop, size), fill = { region ->
             when {
                 region.id !in ids -> colors.surfaceContainerHigh
+                region.id == taps?.wrong -> wrong.copy(alpha = 0.2f)
                 !checked && region.id in picked -> accent
                 checked && region.id in legend -> legend[region.id]
                 checked && region.id in correct -> colors.tertiary.copy(alpha = 0.4f)
@@ -331,7 +346,7 @@ private fun RegionMap(
             map.regions.filter { it.id in marked }.forEach { region ->
                 val color =
                     if (!checked) {
-                        accent
+                        if (region.id == taps?.wrong) wrong else accent
                     } else if (region.id in correct) {
                         colors.tertiary
                     } else {

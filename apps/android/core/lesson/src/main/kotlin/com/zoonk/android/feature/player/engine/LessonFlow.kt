@@ -68,6 +68,7 @@ fun LessonPlayerState.enterPosition(
         phase = if (answered) LessonPhase.Feedback else LessonPhase.Playing,
         position = position,
         reviewing = answered,
+        viewedTurn = null,
         enteredByContinue = byContinue,
         stepStartedAt = now,
     )
@@ -202,6 +203,7 @@ fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
         phase = if (reviewingPrevious) LessonPhase.Feedback else LessonPhase.Playing,
         position = position - 1,
         reviewing = reviewingPrevious,
+        viewedTurn = null,
         stepStartedAt = now,
     )
 }
@@ -264,12 +266,15 @@ fun LessonPlayerState.resolveCheck(
         return offerSelfCorrection(stepId, result)
     }
 
+    // Every miss on a practice's turns was put right on the spot, so the lesson's end doesn't ask it again.
     val willRetry =
-        isMiss && quickCheck == null && step != null && step.isRetryStep && stepId !in retried && stepId !in unavailableStepIds
+        isMiss && quickCheck == null && step != null && step.isRetryStep && !answers[stepId].isPlayedTurns &&
+            stepId !in retried && stepId !in unavailableStepIds
 
     return copy(
         checkFailed = false,
         practiceWork = emptyMap(),
+        viewedTurn = null,
         firstVerdicts = if (isFirst) firstVerdicts + (stepId to result.isCorrect) else firstVerdicts,
         missedTry = null,
         misses = missesAfter(counts, result.isCorrect, step),
