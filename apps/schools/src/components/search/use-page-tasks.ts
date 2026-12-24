@@ -58,7 +58,7 @@ function useTeachingPages(areas: SchoolAreas): OtherPage[] {
       words: t({
         description:
           "[search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "lesson plans, my plans, approve plans, read plans, taught",
+        message: "lesson plans, class plans, my plans, approve plans, read plans, taught",
       }),
     },
     {
@@ -161,7 +161,7 @@ function useOfficePages({
         description:
           "[search-words] What people at a school type to let a teacher or a family in. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
         message:
-          "invite, invitation, new teacher, add teacher, new staff, family access, parent can't log in, teacher can't log in",
+          "invite, invitation, new teacher, add teacher, new staff, family access, parent can't log in, teacher can't log in, can't sign in",
       }),
     },
     areas.care !== undefined && {

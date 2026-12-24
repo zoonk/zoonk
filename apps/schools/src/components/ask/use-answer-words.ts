@@ -19,7 +19,7 @@ export function useNumberNames(words: Words | null) {
       description: "The next day a class has nothing planned.",
       message: "Next free class",
     }),
-    plans: t({ description: "What a class is going to be taught.", message: "Plan" }),
+    plans: t("Lesson plans"),
     questionsRight: t({
       description: "What a school's results are counted by: the questions its students got right.",
       message: "Questions right",
