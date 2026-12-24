@@ -191,7 +191,7 @@ async function refundMonth({
   });
 }
 
-function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
+export function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
   if (object.object === "subscription") {
     return object.id;
   }

@@ -18,6 +18,7 @@ import {
   HeartHandshakeIcon,
   type LucideIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -45,6 +46,7 @@ function NextJob({ action, href, icon: Icon, label }: Job) {
 
 export function hasFirstDay(facts: FirstDayFacts): boolean {
   return (
+    facts.hasNoPlan ||
     facts.needsHelperFor !== null ||
     !facts.hasYear ||
     facts.students === 0 ||
@@ -55,7 +57,16 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
 }
 
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
-export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; schoolId: string }) {
+export async function FirstDay({
+  facts,
+  paysFor,
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  /** Whether this person handles the school's money. */
+  paysFor: boolean;
+  schoolId: string;
+}) {
   const t = await getExtracted();
 
   const jobs: Job[] = [
@@ -103,6 +114,13 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
       icon: ShieldCheckIcon,
       label: t("Say who answers for your students’ records"),
     },
+    facts.hasNoPlan &&
+      paysFor && {
+        action: t({ description: "Opens the page where a school's trial starts.", message: "See" }),
+        href: "/settings/contract",
+        icon: SparklesIcon,
+        label: t("Try everything for 60 days"),
+      },
   ].filter((job) => job !== false);
 
   const canWait = facts.isSolo && facts.hasYear && facts.students > 0;

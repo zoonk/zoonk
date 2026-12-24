@@ -140,6 +140,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     ...onPerson,
     input: ({ personId }) => ({ facts: { givenName: "Ava" }, personId }),
   },
+  changePlan: {
+    can: ["finance", "principal"],
+    canElsewhere: ["finance", "principal"],
+    input: ({ schoolId }) => ({ schoolId, what: "stop" }),
+  },
   changeSchoolCrest: {
     can: ["principal"],
     canElsewhere: ["principal"],

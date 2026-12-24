@@ -9,6 +9,7 @@ import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { takeTry } from "../access/daily-tries";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
+import { getSchoolFolder } from "../data/school-files";
 import { getFamilyWords } from "./family-words/family-words";
 import { hideNames, readNamesAs } from "./hide-names";
 import { listNameWords } from "./names-of-school";
@@ -27,7 +28,7 @@ function toPathname({
   text: string;
 }): string {
   const digest = createHash("sha256").update(`${language}\n${text}`).digest("hex");
-  return `schools/${schoolId}/voices/${language}/${digest}.mp3`;
+  return `${getSchoolFolder(schoolId)}voices/${language}/${digest}.mp3`;
 }
 
 /** Everything the reader sees, in the order it's on the page, with "your child" where a name was. */

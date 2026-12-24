@@ -4,6 +4,7 @@ import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
+import { FamilyAsks } from "../data/family-asks";
 import { ContactRows } from "./contact-rows";
 import { PersonAi } from "./person-ai";
 import { PersonClasses } from "./person-classes";
@@ -49,6 +50,17 @@ export async function OfficeParts({ person }: { person: SeenPerson }) {
         </PageSection>
       )}
       {person.keepsRecords && noes.status === "ready" && <PersonAi {...noes.data} personId={id} />}
+      {areas.exports && person.keepsRecords && (
+        <FamilyAsks
+          hasLeft={
+            person.enrollments.length > 0 &&
+            person.enrollments.every(({ endsOn }) => endsOn !== null)
+          }
+          name={person.name}
+          personId={id}
+          schoolId={schoolId}
+        />
+      )}
       <SamePerson person={person} />
     </>
   );

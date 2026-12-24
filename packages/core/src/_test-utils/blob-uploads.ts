@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type GetBlobResult, type PutBlobResult, get, put } from "@vercel/blob";
+import { type GetBlobResult, type PutBlobResult, del, get, list, put } from "@vercel/blob";
 import { vi } from "vitest";
 
 export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
@@ -77,4 +77,33 @@ export function keepPrivateBlobsInMemory(
     const blob = blobs.get(pathname);
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
+
+  return blobs;
+}
+
+/** The same, for what also lists and deletes files. */
+export function keepBlobStoreInMemory() {
+  const blobs = keepPrivateBlobsInMemory();
+
+  vi.mocked(list).mockImplementation(async ({ prefix = "" } = {}) => ({
+    blobs: [...blobs]
+      .filter(([pathname]) => pathname.startsWith(prefix))
+      .map(([pathname, { bytes }]) => ({
+        downloadUrl: pathname,
+        etag: "",
+        pathname,
+        size: bytes.byteLength,
+        uploadedAt: new Date(),
+        url: pathname,
+      })),
+    hasMore: false,
+  }));
+
+  vi.mocked(del).mockImplementation(async (paths) => {
+    for (const path of [paths].flat()) {
+      blobs.delete(path);
+    }
+  });
+
+  return blobs;
 }

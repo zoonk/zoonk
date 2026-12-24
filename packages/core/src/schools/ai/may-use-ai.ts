@@ -1,7 +1,7 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { listSamePersonIds } from "../people/person-ids";
+import { listWholePerson } from "../people/person-ids";
 import { limitAiHelp } from "../places/ai-help";
 import { yearRulesSchema } from "../places/year-schema";
 import { type AiTool } from "../schools/school-settings";
@@ -16,7 +16,7 @@ export const AI_CONSENT = "ai";
  */
 export async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
   const consents = await db.schoolConsent.findMany({
-    where: { personId: { in: await listSamePersonIds(db, personId) }, purpose: AI_CONSENT },
+    where: { personId: { in: await listWholePerson(db, personId) }, purpose: AI_CONSENT },
   });
 
   return consents.some(({ answer, withdrawnAt }) => answer === (withdrawnAt !== null));

@@ -1,14 +1,14 @@
+import { LARGE_SCHOOL, PRICES } from "@zoonk/core/schools/billing/prices";
 import { type MarkdownSite } from "@zoonk/page-markdown/site";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
-import { LARGE_SCHOOL, PRICES } from "./prices";
 
 /** Every place's prices, since the page shows the first and the rest are behind its menu. */
 const getPriceFacts = () => ({
   ...Object.fromEntries(
-    Object.entries(PRICES).map(([place, { currency, lessons, school, smallestBill }]) => [
+    Object.entries(PRICES).map(([place, { currency, schoolAndLessons, school, smallestBill }]) => [
       `price ${place}`,
-      `${currency.toUpperCase()}: School ${school}, School and lessons ${lessons}, for each student each year; smallest bill ${smallestBill} a year`,
+      `${currency.toUpperCase()}: School ${school}, School and lessons ${schoolAndLessons}, for each student each year; smallest bill ${smallestBill} a year`,
     ]),
   ),
   discount: `School and lessons is a third off from ${LARGE_SCHOOL} students, except br-public`,

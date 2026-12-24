@@ -27,7 +27,7 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
         <FileTextIcon aria-hidden="true" />
       </ListRowIcon>
       <ListRowContent>
-        <ListRowTitle>{t("Contract")}</ListRowTitle>
+        <ListRowTitle>{t("Plan and billing")}</ListRowTitle>
         <ListRowDescription>
           {ends ? t("Your plan ended") : [name, leftOut].filter(Boolean).join(". ")}
         </ListRowDescription>
