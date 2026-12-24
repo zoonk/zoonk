@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Organization, prisma } from "@zoonk/db";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import {
   courseChapterFixture,
@@ -8,6 +8,7 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 
@@ -29,6 +30,35 @@ const CHAPTER_MAP = {
   summary: "Ask early and kindly.",
   title: "Getting paid faster",
 };
+
+/** Another website of the company's, just read, with one product its page doesn't have. */
+async function secondWebsite({ domain, id }: Pick<Organization, "domain" | "id">) {
+  const source = await sourceFixture();
+  const url = `https://shop.${domain ?? ""}`;
+
+  return prisma.brandDocument.create({
+    data: {
+      findings: {
+        products: [
+          {
+            customersKnow: "They sell to other companies.",
+            key: "P1",
+            lines: { en: "Pays you back for a trip.", pt: "Devolve o que você gastou na viagem." },
+            name: "Papertrail Travel",
+            sourceId: source.id,
+            website: url,
+          },
+        ],
+        revision: "reading",
+      },
+      organizationId: id,
+      origin: "site",
+      state: "ready",
+      title: "Shop",
+      url,
+    },
+  });
+}
 
 /** A subscribed company with one of everything its team can change. */
 export async function companyWorld() {
@@ -150,6 +180,8 @@ export async function companyWorld() {
     }),
   ]);
 
+  const website = await secondWebsite(site.organization);
+
   return {
     ...site,
     answerExplanation: answer,
@@ -170,6 +202,7 @@ export async function companyWorld() {
     screens: { check, explanation, hook, worked },
     skillId: first.skillId,
     stepIds: steps.map((step) => step.id),
+    website,
   };
 }
 

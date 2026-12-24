@@ -55,6 +55,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     model: "BrandDocument",
     set: { title: "Help and guides" },
   }),
+  "BrandDocument takeFindings": ({ website }) => ({
+    id: website.id,
+    model: "BrandDocument",
+    takeFindings: { products: ["P1"], revision: "reading" },
+  }),
   "BrandOpening create": () => ({
     create: {
       applicantsKnow: "They have sold to small companies.",

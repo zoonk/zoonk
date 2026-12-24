@@ -9,7 +9,11 @@ export function startDocumentReading({
   revision,
 }: Pick<Extract<OwedFollowUp, { kind: "readBrandDocument" }>, "id" | "input" | "revision">) {
   // A file sent while another is read is an ask of its own, which waits its turn.
-  return startOnce(brandDocumentWorkflow, [input], `brand-document-ask:${id}:${revision}`);
+  return startOnce(
+    brandDocumentWorkflow,
+    [{ ...input, isAsked: true }],
+    `brand-document-ask:${id}:${revision}`,
+  );
 }
 
 /** Every address whose week is up, and every document still waiting to be read. */

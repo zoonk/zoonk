@@ -12,6 +12,10 @@ export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } a
 export type DocumentToRead = {
   /** The addresses its last reading kept. */
   known: string[];
+  /** The company pays for its page, so the whole address is read, and again each week. */
+  isPaid: boolean;
+  /** An address for customers, which can be a website of the company's own. */
+  isWebsite: boolean;
   organizationId: string;
   origin: BrandDocumentOrigin;
   /** What its company chose to use, without the pages that couldn't be read. */
@@ -23,7 +27,7 @@ export type DocumentToRead = {
 
 /**
  * Internal workflow bridge: the run holds the document's token, so it's the only one reading it.
- * Null when the company took the document out or stopped paying.
+ * Null when the company took the document out, or doesn't pay and it isn't a website.
  */
 export async function startDocumentReading({
   documentId,
@@ -39,7 +43,12 @@ export async function startDocumentReading({
     where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
   });
 
-  if (!document || !(await findBrandSubscription({ organizationId: document.organizationId }))) {
+  const subscription =
+    document && (await findBrandSubscription({ organizationId: document.organizationId }));
+
+  const isWebsite = document?.origin === "site" && document.audience === "public";
+
+  if (!document || (!subscription && !isWebsite)) {
     return null;
   }
 
@@ -50,6 +59,8 @@ export async function startDocumentReading({
     });
 
   return {
+    isPaid: subscription !== null,
+    isWebsite,
     known: document.sources.flatMap(({ source }) => source.url ?? []),
     organizationId: document.organizationId,
     origin,
@@ -62,6 +73,8 @@ export async function startDocumentReading({
 export type ReadingOutcome =
   /** `gone` are addresses that don't exist anymore, and `found` how many pages it has in all. */
   | { found: number; gone: string[]; status: "read" }
+  /** Only a website's first pages. The rest waits for the company to pay for its page. */
+  | { status: "started" }
   | { problem: BrandDocumentProblem; status: "failed" }
   /** Some of a file's pages, by number, and what the others say. */
   | { pagesRead: PageReading[]; status: "partlyRead"; unreadPages: number[] }
@@ -71,6 +84,7 @@ export type ReadingOutcome =
 function toState(outcome: ReadingOutcome, now: Date) {
   switch (outcome.status) {
     case "read":
+    case "started":
       return { problem: null, readAt: now, state: "ready" as const, ...NOTHING_UNREAD };
     case "failed":
       return {
@@ -92,6 +106,23 @@ function toState(outcome: ReadingOutcome, now: Date) {
     default:
       return outcome satisfies never;
   }
+}
+
+/** One that only started is due as soon as its company pays, since the sweep reads only theirs. */
+function toNextReading({
+  now,
+  origin,
+  outcome,
+}: {
+  now: Date;
+  origin: BrandDocumentOrigin;
+  outcome: ReadingOutcome;
+}): Date | null {
+  if (origin === "upload") {
+    return null;
+  }
+
+  return outcome.status === "started" ? now : new Date(now.getTime() + MS_PER_WEEK);
 }
 
 /**
@@ -139,7 +170,7 @@ export async function finishDocumentReading({
 
     await tx.brandDocument.update({
       data: {
-        nextReadAt: document.origin === "upload" ? null : new Date(now.getTime() + MS_PER_WEEK),
+        nextReadAt: toNextReading({ now, origin: document.origin, outcome }),
         ...(outcome.status === "read" && { pagesFound: found }),
       },
       where: { id: documentId },

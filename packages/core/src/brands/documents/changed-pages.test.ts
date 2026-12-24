@@ -16,6 +16,8 @@ function answer(changed: { lesson: number; reason: string }[]) {
   } as unknown as Awaited<ReturnType<typeof findChangedLessons>>);
 }
 
+const RUN = "reading";
+
 function page(name: string, text: string) {
   return {
     contentHash: text,
@@ -38,11 +40,16 @@ async function teachFrom({ lessonId, source }: { lessonId: string; source: Sourc
 async function taughtDocument(document: Partial<Pick<BrandDocument, "audience" | "title">> = {}) {
   const world = await companyWorld();
   const documentId = world.document.id;
-  await prisma.brandDocument.update({ data: document, where: { id: documentId } });
+
+  await prisma.brandDocument.update({
+    data: { ...document, runId: RUN },
+    where: { id: documentId },
+  });
 
   await saveDocumentPages({
     documentId,
     pages: [page("refunds", "Refunds take 30 days."), page("chain", "Clean it monthly.")],
+    runId: RUN,
   });
 
   const sources = await prisma.source.findMany({
@@ -91,7 +98,7 @@ async function waitingFor(organizationId: string) {
 }
 
 const change = (documentId: string, ...pages: ReturnType<typeof page>[]) =>
-  saveDocumentPages({ documentId, pages });
+  saveDocumentPages({ documentId, pages, runId: RUN });
 
 describe("a page its lessons were written from changes", () => {
   beforeEach(() => {

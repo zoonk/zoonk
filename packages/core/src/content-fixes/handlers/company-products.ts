@@ -1,7 +1,8 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type Product, type TransactionClient, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
+import { findWebsiteOf, listOwnWebsites } from "../../brands/websites/own-websites";
 import { toNameKey, whereProductNamed } from "../../library/products/product-keys";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { archiveHandlers } from "./company-archive";
@@ -44,33 +45,87 @@ export async function productNameProblem(
 }
 
 /**
- * A company's addresses stay on the domain it proved is its own, so nobody clicks through to another
- * company's site, and research, which takes a product for the one a learner named when its site is
- * that product's, never mistakes it for another's. `current` is where research found it.
+ * Where a product's address puts it: the connected website it's on, whose removal takes it along.
+ * The address stays on the company's own websites, so nobody clicks through to another company's,
+ * and research, which takes a product for the one a learner named when its site is that product's,
+ * never mistakes it for another's.
  */
-export async function companyWebsiteProblem(
+export async function findProductWebsite(
   db: TransactionClient,
   {
     current,
     organizationId,
     website,
-  }: { current?: string; organizationId: string; website: string },
+  }: {
+    /** Where the product is now. Research can have found it on a domain of its own. */
+    current?: string;
+    organizationId: string;
+    website: string;
+  },
+): Promise<{ problem: string } | { websiteDocumentId: string | null }> {
+  const { domain, websites } = await listOwnWebsites(organizationId, db);
+  const found = findWebsiteOf({ domain, url: website, websites });
+
+  const asked = toRegistrableDomain(website);
+  const known = [domain, current ? toRegistrableDomain(current) : null];
+
+  if (found || (asked !== null && known.includes(asked))) {
+    return { websiteDocumentId: found?.id ?? null };
+  }
+
+  const own = [...known, ...websites.map(({ url }) => new URL(url).hostname)].filter(Boolean);
+
+  return {
+    problem: `website must be a page on ${[...new Set(own)].join(" or ")}. Connect another website of yours first.`,
+  };
+}
+
+/** The company's own link stays on the domain its page was claimed with. */
+export async function companyWebsiteProblem(
+  db: TransactionClient,
+  { organizationId, website }: { organizationId: string; website: string },
 ): Promise<string | null> {
   const { domain } = await db.organization.findUniqueOrThrow({
     select: { domain: true },
     where: { id: organizationId },
   });
 
-  const own = [domain, current && toRegistrableDomain(current)].filter(Boolean);
-  const asked = toRegistrableDomain(website);
+  return domain !== null && toRegistrableDomain(website) === domain
+    ? null
+    : `website must be a page on ${domain ?? "your own domain"}.`;
+}
 
-  return asked && own.includes(asked) ? null : `website must be a page on ${own.join(" or ")}.`;
+/** One a connected website brought comes back only while that website is still the company's. */
+async function lostItsWebsite(
+  db: TransactionClient,
+  { organizationId, websiteDocumentId }: Pick<Product, "organizationId" | "websiteDocumentId">,
+): Promise<boolean> {
+  if (!websiteDocumentId) {
+    return false;
+  }
+
+  const { websites } = await listOwnWebsites(organizationId, db);
+  return websites.every((website) => website.id !== websiteDocumentId);
 }
 
 export const productArchive = archiveHandlers({
   load: async (db, id) => {
     const product = await db.product.findUnique({ where: { id } });
-    return product && { archived: product.archivedAt !== null, state: {} };
+
+    if (!product) {
+      return null;
+    }
+
+    const archived = product.archivedAt !== null;
+    const isGone = archived && (await lostItsWebsite(db, product));
+
+    return {
+      archived,
+      gone: isGone
+        ? "The website it came from isn't connected anymore, or isn't shown to be yours."
+        : undefined,
+      state: {},
+    };
   },
   model: "Product",
   rules: "It leaves the company's page, and Zoonk stops reading its site. Its courses stay.",
@@ -97,11 +152,14 @@ export const productCreate = createHandler({
   fields: productFields,
   model: "Product",
   prepare: async (db, { fields, organizationId }) => {
-    const problem =
-      (await productNameProblem(db, { name: fields.name, organizationId })) ??
-      (await companyWebsiteProblem(db, { organizationId, website: fields.website }));
+    const problem = await productNameProblem(db, { name: fields.name, organizationId });
 
-    return problem ? { problem } : { row: fields };
+    if (problem) {
+      return { problem };
+    }
+
+    const place = await findProductWebsite(db, { organizationId, website: fields.website });
+    return "problem" in place ? place : { row: fields };
   },
   row: productFields,
   rules: "create: { name, description, website, customersKnow? } adds a product.",
@@ -113,10 +171,12 @@ export const productCreate = createHandler({
     const taken = await tx.product.findMany({ select: { slug: true }, where: { organizationId } });
 
     const normalizedName = toNameKey(row.name);
+    const place = await findProductWebsite(tx, { organizationId, website: row.website });
 
     await tx.product.create({
       data: {
         ...row,
+        ...("problem" in place ? {} : place),
         generatedAt: now,
         id,
         model: "company",

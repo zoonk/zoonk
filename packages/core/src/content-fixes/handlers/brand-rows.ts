@@ -4,7 +4,12 @@ import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Json } from "../_utils/resolved-change";
-import { companyWebsiteProblem, customersKnowSchema, productNameProblem } from "./company-products";
+import {
+  companyWebsiteProblem,
+  customersKnowSchema,
+  findProductWebsite,
+  productNameProblem,
+} from "./company-products";
 import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
@@ -44,14 +49,34 @@ async function companyProductProblem(
     row,
   }: { id: string; next: Record<string, Json>; organizationId: string; row: Record<string, Json> },
 ) {
-  const [current, website] = [text.parse(row.website), text.parse(next.website)];
+  const problem = await productNameProblem(db, { id, name: text.parse(next.name), organizationId });
 
-  return (
-    (await productNameProblem(db, { id, name: text.parse(next.name), organizationId })) ??
-    (current === website
-      ? null
-      : await companyWebsiteProblem(db, { current, organizationId, website }))
-  );
+  if (problem || row.website === next.website) {
+    return problem;
+  }
+
+  const place = await findProductWebsite(db, {
+    current: text.parse(row.website),
+    organizationId,
+    website: text.parse(next.website),
+  });
+
+  return "problem" in place ? place.problem : null;
+}
+
+/** A product that moved to another website leaves with that one, and stops reading the former's page. */
+async function moved(tx: TransactionClient, { id, website }: { id: string; website?: string }) {
+  if (!website) {
+    return {};
+  }
+
+  const product = await tx.product.findUniqueOrThrow({ where: { id } });
+  const { organizationId, website: current, websiteDocumentId } = product;
+  const place = await findProductWebsite(tx, { current, organizationId, website });
+
+  return "problem" in place || place.websiteDocumentId === websiteDocumentId
+    ? {}
+    : { ...place, websiteSourceId: null };
 }
 
 /** Research keeps finding a renamed product by the name its pages still use. */
@@ -130,7 +155,11 @@ export const productSet = sharedRowHandler({
     const data = z.object(productFields).partial().parse(values);
 
     await tx.product.update({
-      data: { ...data, ...(await renamed(tx, { id, ...data })) },
+      data: {
+        ...data,
+        ...(await renamed(tx, { id, ...data })),
+        ...(await moved(tx, { id, ...data })),
+      },
       where: { id },
     });
   },
