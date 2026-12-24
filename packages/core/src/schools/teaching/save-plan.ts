@@ -217,5 +217,3 @@ export const movePlan = defineSchoolChange({
   },
   target: aboutPlan,
 });
-
-export type SavePlans = z.input<typeof savePlans.input>;

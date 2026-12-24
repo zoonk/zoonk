@@ -136,7 +136,7 @@ function pickTrack({
   return { others: fits.filter((one) => one !== track), track };
 }
 
-export type ItemState = "notWritten" | "ready" | "writing";
+type ItemState = "notWritten" | "ready" | "writing";
 
 export type LibraryPage = {
   item: LibraryItem;

@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSchool } from "../access/run-school-capability";
+import { changeSharedLibrary } from "../access/shared-library";
 import { sayHowItWent } from "../day/say-how-it-went";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changePlan, undoPlanChange } from "./change-plan";
 import { getPlan } from "./get-plan";
 import { getWeek } from "./get-week";
+import { getPlanForSkill } from "./plan-for-skill";
 import { getPlanNews } from "./plan-news";
 import { answerPlan, sendPlans } from "./review-plans";
 import { movePlan, removePlan } from "./save-plan";
@@ -101,6 +103,36 @@ describe("a teacher's plans", () => {
 
     expect(after.classes.at(-1)?.title).toBe("Item 1");
     expect(after.progress).toStrictEqual([{ of: 3, taught: 0 }]);
+  });
+
+  it("finds where a class would learn one skill, and says when it already did", async () => {
+    const { classSubjectId, items, planOne } = await makeMathTeacher();
+    const skillId = randomUUID();
+
+    await changeSharedLibrary((db) =>
+      db.curriculumItemSkill.create({
+        data: { itemId: items.first, linkedBy: "test", share: 1, skillId },
+      }),
+    );
+
+    const find = (id: string) => getPlanForSkill({ classSubjectId, gradeKey: "6", skillId: id });
+    const place = { isWritten: true, itemId: items.first, title: "Item 1" };
+
+    await expect(find(skillId)).resolves.toStrictEqual({ ...place, wasTaught: false });
+    await expect(find(randomUUID())).resolves.toBeNull();
+
+    await planOne("2026-09-14");
+
+    await changeSchool(sayHowItWent, {
+      classSubjectId,
+      day: "2026-09-14",
+      isFinished: true,
+      note: "",
+      slot: 1,
+      state: "taught",
+    });
+
+    await expect(find(skillId)).resolves.toStrictEqual({ ...place, wasTaught: true });
   });
 
   it("suggests nothing on a holiday, and takes no plan there", async () => {

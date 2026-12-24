@@ -129,7 +129,7 @@ export type ListedItem = NamedItem & {
 export type GradeItems = { curriculum: string; gradeKey: string; subjectKey: string };
 
 /** What one subject asks of a grade, in the curriculum's own order. */
-export function findGradeItems(
+function findGradeItems(
   db: Pick<SchoolsDb, "curriculumItem">,
   { curriculum, gradeKey, subjectKey }: GradeItems,
 ) {
@@ -153,7 +153,7 @@ export function findGradeItems(
   });
 }
 
-export function toListedItems({
+function toListedItems({
   rows,
   writtenIds,
 }: {

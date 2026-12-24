@@ -1278,17 +1278,17 @@ model CurriculumItemLesson {
 /// A lesson written from a file one of its teachers brought, which only this school sees.
 model OwnLesson {
   /// The lesson's own id, which is a plain one.
-  id             String       @id @db.Uuid
-  schoolId       String       @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  subjectKey     String       @map("subject_key")
-  gradeKey       String       @map("grade_key")
-  title          String
+  id         String   @id @db.Uuid
+  schoolId   String   @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  subjectKey String   @map("subject_key")
+  gradeKey   String   @map("grade_key")
+  title      String
   /// The official item it teaches, which is mostly everyone's. A plain id. Null for something of the school's own.
-  itemId         String?      @map("item_id") @db.Uuid
+  itemId     String?  @map("item_id") @db.Uuid
   /// Who brought the file and said they may use it. A plain id.
-  madeById       String       @map("made_by_id") @db.Uuid
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+  madeById   String   @map("made_by_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([schoolId])
   @@map("own_lessons")

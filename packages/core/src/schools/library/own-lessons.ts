@@ -49,7 +49,6 @@ const ownLessonSchema = z.object({
   subjectKey: z.string(),
   title: z.string(),
 });
-export type OwnLesson = z.output<typeof ownLessonSchema>;
 
 /** The lessons one school's teachers brought themselves, the newest first. */
 export const listOwnLessons = defineSchoolList({

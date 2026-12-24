@@ -29,7 +29,7 @@ function usePlanWords(): ClassPlanWords {
     ahead: t({ description: "Students who finish before the others.", message: "Done early" }),
     ask: t({ description: "[verb] What a teacher asks a student.", message: "Ask" }),
     before: t("Before class"),
-    behind: t({ description: "Students who need less in the way.", message: "Behind" }),
+    behind: t("If it’s hard"),
     board: t({ description: "The classroom's chalkboard.", message: "On the board" }),
     bring: t({ description: "[verb] What a teacher takes to class.", message: "Bring" }),
     careful: t({ description: "What to be careful with in an activity.", message: "Careful" }),

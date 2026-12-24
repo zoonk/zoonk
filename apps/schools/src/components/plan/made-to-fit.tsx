@@ -68,9 +68,7 @@ export async function MadeToFit({
           {behind.length > 0 && <Faces students={behind} />}
           <ListRowContent>
             <ListRowTitle>
-              {behind.length > 0
-                ? nameAll({ locale, students: behind })
-                : t({ description: "Students who need less in the way.", message: "Behind" })}
+              {behind.length > 0 ? nameAll({ locale, students: behind }) : t("If it’s hard")}
             </ListRowTitle>
             <ListRowDescription className="leading-5" lang={shared.language}>
               {content.plan.behind}

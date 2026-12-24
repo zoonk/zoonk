@@ -3,7 +3,7 @@ import { type OwnClass } from "./own-plan";
 
 type Step = SchoolClass["steps"][number];
 
-export type StepChange = {
+type StepChange = {
   /** What it said before, when its words changed. */
   isNew: boolean;
   /** Its minutes before, when they changed. */

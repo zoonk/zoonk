@@ -96,7 +96,7 @@ export function WeekClassCard({
   const isMovable = canMove(shown);
 
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Dragging is a shortcut: the button on each card moves it from a keyboard, a phone or a screen reader.
+    // Dragging is a shortcut: the button on each card moves it from a keyboard, a phone or a screen reader.
     <div
       className={cn(
         "group/class relative flex h-full min-h-24 flex-col rounded-xl",

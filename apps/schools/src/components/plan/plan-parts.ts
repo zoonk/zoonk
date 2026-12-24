@@ -4,7 +4,7 @@ import { type PlanClass, type SeenPlan } from "@zoonk/core/schools/teaching/see-
 export type PlanTime = PlanClass["times"][number];
 
 /** A class about to be planned, before anything is saved. */
-export type PlanDraft = {
+type PlanDraft = {
   /** Null for the whole class. */
   gradeKey: string | null;
   itemId: string;

@@ -47,7 +47,7 @@ export function ChangeIt({
           disabled={busy}
           maxLength={MOST_WORDS}
           onChange={(event) => setWords(event.target.value)}
-          placeholder={suggested ?? t("Shorter, outdoors, no paper…")}
+          placeholder={suggested ?? t("Shorter, no paper…")}
           value={words}
         />
         <Button busy={busy} disabled={!asked} size="lg" type="submit" variant="outline">

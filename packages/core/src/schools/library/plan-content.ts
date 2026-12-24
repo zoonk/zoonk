@@ -56,7 +56,6 @@ export const planChecksSchema = z.object({
   /** A stopped one keeps why, and no teacher ever sees it. */
   status: z.enum(["ready", "stopped"]),
 });
-export type PlanChecks = z.infer<typeof planChecksSchema>;
 
 /** Only what its readers let through. */
 export const READY_PLAN = { checks: { equals: "ready", path: ["status"] } } as const;
