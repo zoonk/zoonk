@@ -1,7 +1,7 @@
 import "server-only";
 import { getAddressWhere, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
-import { siteTag } from "../../cache/tags";
+import { companyNameTag, siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
 import { asksSchema } from "./_utils/asks";
 import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";
@@ -29,6 +29,7 @@ function findPublicCompany(brandSlug: string) {
 /** The jobs a company takes applications for now, by title. Null when it has no public page. */
 export async function listBrandOpenings(brandSlug: string): Promise<BrandOpeningSummary[] | null> {
   "use cache";
+  cacheTag(companyNameTag(brandSlug));
 
   const company = await findPublicCompany(brandSlug);
 
@@ -57,6 +58,7 @@ export async function getBrandOpening({
   openingSlug: string;
 }): Promise<BrandOpeningView | null> {
   "use cache";
+  cacheTag(companyNameTag(brandSlug));
 
   const company = await findPublicCompany(brandSlug);
 

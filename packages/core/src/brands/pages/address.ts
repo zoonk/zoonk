@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { type Sql, type TransactionClient, getAddressWhere, prisma, sql } from "@zoonk/db";
 import { parse } from "tldts";
-import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
+import { COURSE_LIST_CACHE_TAG, companyNameTag } from "../../cache/tags";
 import { isPublicUrl } from "../../library/sources/_utils/public-url";
-import { siteHostTag, sitePageTags } from "../sites/get-site";
+import { sitePageTags } from "../sites/get-site";
 import { siteAddress } from "../sites/host";
 import { readVerdict } from "./address-verdict";
 
@@ -256,8 +256,9 @@ export async function moveAddress({
   return [
     COURSE_LIST_CACHE_TAG,
     ...sitePageTags(organizationId),
-    ...[before, slug].map((name) => siteHostTag(`${name}.zoonk.app`)),
-    ...moved.flatMap((page) => [...sitePageTags(page.id), siteHostTag(`${page.slug}.zoonk.app`)]),
+    companyNameTag(before),
+    companyNameTag(slug),
+    ...moved.flatMap((page) => [...sitePageTags(page.id), companyNameTag(page.slug)]),
   ];
 }
 

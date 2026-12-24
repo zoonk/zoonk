@@ -2,7 +2,7 @@ import "server-only";
 import { getAddressWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
-import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
+import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
 import { siteUrl } from "../sites/site-url";
 import { getPageLine } from "./_utils/page-line";
 import { type BrandProfile } from "./contract";
@@ -44,7 +44,7 @@ export async function getBrandProfile({
   language: string;
 }): Promise<BrandProfile | null> {
   "use cache";
-  cacheTag(COURSE_LIST_CACHE_TAG);
+  cacheTag(COURSE_LIST_CACHE_TAG, companyNameTag(brandSlug));
 
   const brand = await findBrand({ brandSlug, language });
 

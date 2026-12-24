@@ -1,20 +1,15 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { getAddressWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
-import { BRAND_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
+import { BRAND_LIST_CACHE_TAG, siteHostTag, siteTag } from "../../cache/tags";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
 import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
-
-export function siteHostTag(hostname: string) {
-  return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
-}
 
 /** What a write to a company's page expires: its own reads and the list of brands that shows it. */
 export function sitePageTags(organizationId: string) {

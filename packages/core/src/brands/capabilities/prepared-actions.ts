@@ -6,8 +6,8 @@ import { type BrandActionInput } from "../approvals/brand-actions";
 import { type BrandActionProblem } from "../approvals/define-brand-action";
 import { storeBrandAction } from "../approvals/request-brand-action";
 import { MONTHLY_LIMIT_CENTS } from "../billing/limit-contract";
-import { addressSchema } from "../pages/change-address";
-import { storeAddressChange } from "../pages/request-address-change";
+import { addressSchema, readAddressOwner, refuseAddress } from "../pages/change-address";
+import { checkPickedAddress } from "../pages/check-picked-address";
 import { defineCapability } from "./define-capability";
 
 const preparedSchema = z.object({
@@ -132,7 +132,15 @@ export const preparePageAddress = defineCapability({
   output: preparedSchema,
   path: "/page/address",
   role: "owner",
-  run: async (actor, { name }) => answer(await storeAddressChange(actor, name)),
+  run: async (actor, { name }) => {
+    const owner = await readAddressOwner(actor);
+    // The dashboard's field asked this already. A tool's name is judged here, before it's stored.
+    const status = owner ? await checkPickedAddress({ owner, slug: name }) : "refused";
+
+    return status === "available"
+      ? prepare(actor, { input: { slug: name }, kind: "changeAddress" })
+      : answer(refuseAddress(status));
+  },
   summary: "Prepare another address for your page, for an owner to approve",
   title: "Prepare a page address",
 });

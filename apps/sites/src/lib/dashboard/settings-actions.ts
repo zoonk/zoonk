@@ -5,7 +5,6 @@ import { requestBrandAction } from "@zoonk/core/brands/approvals/request-brand-a
 import { endBrandConnection } from "@zoonk/core/brands/connections/end-connection";
 import { checkBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { setBrandLanguage } from "@zoonk/core/brands/pages/manage";
-import { requestAddressChange } from "@zoonk/core/brands/pages/request-address-change";
 import { cancelInvitation } from "@zoonk/core/brands/team/invitations";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -60,9 +59,4 @@ export async function cancelInvitationAction(invitationId: Unchecked<string>) {
 /** Core checks the kind, the inputs and the person's role before anything opens for approval. */
 export async function requestProtectedAction(action: Unchecked<BrandActionInput>) {
   return requestBrandAction({ action });
-}
-
-/** Apart from the others, since a name may need judging before anything opens for approval. */
-export async function changeAddressAction(slug: Unchecked<string>) {
-  return requestAddressChange(slug);
 }

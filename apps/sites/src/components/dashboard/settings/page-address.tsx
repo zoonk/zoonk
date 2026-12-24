@@ -2,7 +2,7 @@
 
 import { AddressField } from "@/components/address-field";
 import { useAddress } from "@/components/use-address";
-import { changeAddressAction } from "@/lib/dashboard/settings-actions";
+import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useProtectedAction } from "../use-protected-action";
@@ -20,7 +20,9 @@ export function PageAddress({ slug }: { slug: string }) {
         event.preventDefault();
 
         if (isFree) {
-          ask(() => changeAddressAction(address.name));
+          ask(() =>
+            requestProtectedAction({ input: { slug: address.name }, kind: "changeAddress" }),
+          );
         }
       }}
     >

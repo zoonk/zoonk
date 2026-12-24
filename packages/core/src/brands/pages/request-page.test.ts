@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { getCourse } from "../../courses/get-course-by-slug";
 import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import { countOnceToday } from "../_utils/daily-count";
 import { listBrandPages } from "./manage";
@@ -111,6 +114,18 @@ describe("Asking for company pages", () => {
     await expect(requestBrandPage({ locale: "en", website: scam })).resolves.toStrictEqual({
       status: "invalid",
     });
+  });
+
+  it("keeps the links to a brand's courses when someone makes a page for it", async () => {
+    const domain = `get${newDomain()}`;
+    const { id, slug } = await organizationFixture({ domain });
+    const course = await companyCourseFixture({ organizationId: id });
+    const link = { brandSlug: slug, courseSlug: course.course.slug };
+
+    const page = await requestBrandPage({ locale: "en", website: domain });
+
+    expect(page).toMatchObject({ slug: domain.replaceAll(".", "-"), status: "accepted" });
+    await expect(getCourse(link)).resolves.toMatchObject({ id: course.course.id });
   });
 
   it("finds the pages whose writing was lost, and gives up on a language that keeps failing", async () => {

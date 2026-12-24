@@ -141,6 +141,30 @@ describe("Changing a page's address", () => {
     await expect(findAt(wanted)).resolves.toHaveLength(1);
   });
 
+  it("moves a page once when its owner approves two addresses at the same time", async () => {
+    const own = await company();
+    const names = [newName("one"), newName("two")];
+    const key = await signInWithPasskey(own.owner);
+    const signed = [];
+
+    for (const name of names) {
+      // oxlint-disable-next-line no-await-in-loop -- One person asks and signs one after another.
+      await own.pick(name);
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      const requestId = await openBrandAction(own.action(name));
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      signed.push(await signBrandAction({ key, requestId }));
+    }
+
+    const answers = await Promise.all(signed.map((approval) => approveBrandAction(approval)));
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["done", "refused"]);
+
+    await expect(
+      prisma.brandPastAddress.findMany({ where: { organizationId: own.organizationId } }),
+    ).resolves.toMatchObject([{ slug: own.slug }]);
+  });
+
   it("opens no approval for a name nobody judged, and none for an admin", async () => {
     const { action, organizationId, owner, pick } = await company();
     const next = newName();

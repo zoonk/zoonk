@@ -188,7 +188,7 @@ export function ClaimForm({
         <EnterButton
           busy={busy}
           className="w-full"
-          disabled={address.problem !== null}
+          disabled={address.status !== "available"}
           enter="host"
           size="lg"
           type="submit"

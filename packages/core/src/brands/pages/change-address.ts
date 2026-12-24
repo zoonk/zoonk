@@ -75,7 +75,10 @@ export const changeAddress = defineBrandAction({
       await lockNames(tx);
       await lockTeam(tx, organizationId);
 
-      if (!(await isStillOwner(tx, actor))) {
+      // Two approvals at once both start from the address it had: the second reads again.
+      const current = await tx.organization.findUniqueOrThrow({ where: { id: organizationId } });
+
+      if (current.slug !== actor.slug || !(await isStillOwner(tx, actor))) {
         return refuseAddress("refused");
       }
 

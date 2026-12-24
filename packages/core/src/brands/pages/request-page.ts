@@ -5,11 +5,17 @@ import { type BrandSite, type Organization, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { siteTag } from "../../cache/tags";
+import { companyNameTag, siteTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { countOnceToday } from "../_utils/daily-count";
-import { siteHostTag } from "../sites/get-site";
-import { checkName, companyAddress, isNameOfDomain, lockNames, reserveName } from "./address";
+import {
+  checkName,
+  companyAddress,
+  isNameOfDomain,
+  lockNames,
+  moveAddress,
+  reserveName,
+} from "./address";
 import { startPages } from "./start-pages";
 
 const KEY_BYTES = 32;
@@ -61,6 +67,7 @@ async function requestPage({
   }
 
   const { domain } = address;
+  const moved: string[] = [];
 
   const result = await prisma.$transaction<Admission>(async (tx) => {
     await lockNames(tx);
@@ -110,7 +117,8 @@ async function requestPage({
         },
       }));
 
-    // A brand we wrote about before keeps its address only when its own website spells it.
+    // A brand we wrote about before keeps its address only when its own website spells it. Links to
+    // its courses there keep working.
     const keepsName =
       isNameOfDomain({ domain, slug: company.slug }) &&
       (await checkName({ domain, organizationId: company.id, slug: company.slug, tx })) ===
@@ -118,7 +126,7 @@ async function requestPage({
 
     if (existing && !keepsName) {
       const slug = await reserveName({ domain, tx });
-      await tx.organization.update({ data: { slug }, where: { id: company.id } });
+      moved.push(...(await moveAddress({ organizationId: company.id, slug, tx })));
       company.slug = slug;
     }
 
@@ -140,7 +148,8 @@ async function requestPage({
 
   if (result.status === "accepted" && result.job) {
     revalidateCourseContent([
-      siteHostTag(`${result.slug}.zoonk.app`),
+      ...moved,
+      companyNameTag(result.slug),
       siteTag(result.job.organizationId),
     ]);
   }
