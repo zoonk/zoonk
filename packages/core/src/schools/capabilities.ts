@@ -77,10 +77,7 @@ import { seePerson } from "./people/see-person";
 import { seeContract } from "./plans/see-contract";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
-import { openBoard, showOnBoard } from "./room/board";
-import { seeBoardLesson } from "./room/board-lesson";
-import { saveRoom } from "./room/save-room";
-import { seeRoom } from "./room/see-room";
+import { ROOM_CAPABILITIES } from "./room/room-capabilities";
 import { askForPerson, countAsks, goToStudent, sayWeTalked, seeAsks, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { seeFirstDay } from "./schools/first-day";
@@ -304,10 +301,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
-  openBoard,
-  saveRoom,
-  seeBoardLesson,
-  seeRoom,
-  showOnBoard,
+  ...ROOM_CAPABILITIES,
   ...MARKS_CAPABILITIES,
 ];

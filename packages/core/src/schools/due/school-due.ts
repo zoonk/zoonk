@@ -27,9 +27,10 @@ export async function oweSchoolWork(
   await db.schoolDue.createMany({ data: { ...work, dueAt }, skipDuplicates: true });
 }
 
-/** In the transaction that did the work, or that found there was nothing left to do. */
-export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<void> {
-  await db.schoolDue.deleteMany({ where: work });
+/** In the transaction that did the work, or that found there was nothing left to do. False when nobody owed it anymore. */
+export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<boolean> {
+  const { count } = await db.schoolDue.deleteMany({ where: work });
+  return count > 0;
 }
 
 /** Looks again at that time, when the work isn't over yet. */

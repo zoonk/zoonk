@@ -97,7 +97,12 @@ export function ReportsScreen({ reports, title }: { reports: ClassReports; title
   const t = useExtracted();
   const { canDraft, classId, className, classSubjectId, mayWrite, students, termKey } = reports;
   const { ask, drafts, isAsking, keep } = useDrafts(reports);
-  const { change, pending } = useChange({ yearClosed: t("This school year is closed.") });
+
+  const { change, pending } = useChange({
+    alreadySeen: t("Students already have it. Ask whoever leads the school to change it."),
+    termClosed: t("A closed term keeps its comments."),
+    yearClosed: t("This school year is closed."),
+  });
 
   const stateOf = (id: string) => drafts.find(({ enrollmentId }) => enrollmentId === id);
   const isDone = (id: string) => stateOf(id)?.state === "done";

@@ -60,8 +60,10 @@ async function readToDraft({
     where: { id: rowId },
   });
 
-  // The teacher wrote their own meanwhile.
-  if (!row?.classSubjectId || !row.termKey || row.comment) {
+  // The teacher kept their own words meanwhile, so nobody owes this one anymore.
+  const isOwed = await db.schoolDue.count({ where: { kind: KIND, rowId } });
+
+  if (!row?.classSubjectId || !row.termKey || isOwed === 0) {
     return null;
   }
 
@@ -92,7 +94,7 @@ async function readToDraft({
 
   return {
     age: grades.find(({ key }) => key === student.gradeKey)?.age ?? null,
-    earlier: row.commentDraft,
+    earlier: row.commentDraft ?? row.comment,
     enrollmentId,
     facts: facts.get(personId) ?? [],
     language: book.rules.languages[0] ?? "en",
@@ -165,14 +167,11 @@ export async function draftComment({ rowId, schoolId, tries }: Draft): Promise<v
 
   const finish = (commentDraft: string | null) =>
     workInSchool(schoolId, async ({ db }) => {
-      if (commentDraft) {
-        await db.termResult.updateMany({
-          data: { commentDraft },
-          where: { comment: null, id: rowId },
-        });
-      }
+      const isOwed = await finishSchoolWork(db, { kind: KIND, rowId });
 
-      await finishSchoolWork(db, { kind: KIND, rowId });
+      if (isOwed && commentDraft) {
+        await db.termResult.updateMany({ data: { commentDraft }, where: { id: rowId } });
+      }
     });
 
   if (!found || found.facts.length === 0 || tries > MOST_TRIES) {

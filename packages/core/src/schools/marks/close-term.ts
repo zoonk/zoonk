@@ -13,6 +13,7 @@ import {
   findMark,
   fitTyped,
   isMarkClosed,
+  isYearClosed,
   markToSaveSchema,
   sayTyped,
   writeMarks,
@@ -236,6 +237,11 @@ export const saveBroughtResult = defineSchoolChange({
 
     if (where === "here" || sent.is === "excused") {
       return refuse("wereHere");
+    }
+
+    // How they ended the year was worked out with it.
+    if (await isYearClosed(db, book)) {
+      return refuse("termClosed");
     }
 
     const typed = fitTyped(student.scale, sent);

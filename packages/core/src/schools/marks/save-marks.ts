@@ -31,6 +31,16 @@ export function findMark(book: MarkBook, mark: MarkToSave): Found {
   return column && student ? { ...mark, column, student } : refuse("notFound");
 }
 
+/** Whether somebody already wrote down how this class ended the year. */
+export async function isYearClosed(db: SchoolsDb, book: MarkBook): Promise<boolean> {
+  const years = await readSavedYears(
+    db,
+    book.students.map(({ enrollmentId }) => enrollmentId),
+  );
+
+  return [...years.values()].some(({ calculated }) => calculated !== null);
+}
+
 /** Whether the mark's term, or the year for a second exam, was already closed for this student's class. */
 export async function isMarkClosed({
   book,
@@ -43,16 +53,9 @@ export async function isMarkClosed({
   db: SchoolsDb;
   subjectKey: string;
 }): Promise<boolean> {
-  if (!column.isRecovery) {
-    return isTermClosed({ book, subjectKey, termKey: column.termKey });
-  }
-
-  const years = await readSavedYears(
-    db,
-    book.students.map(({ enrollmentId }) => enrollmentId),
-  );
-
-  return [...years.values()].some(({ calculated }) => calculated !== null);
+  return column.isRecovery
+    ? isYearClosed(db, book)
+    : isTermClosed({ book, subjectKey, termKey: column.termKey });
 }
 
 /** On this scale, or refused: no screen offers a mark the scale can't hold. */

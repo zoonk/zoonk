@@ -80,12 +80,24 @@ function SharingBar({
 
   const shared = { classSubjectId, termKey: term.key };
 
+  const reportsPath = getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key });
+
+  const reportsLabel = t({
+    description: "[button] Opens the comments a teacher writes.",
+    message: "Comments",
+  });
+
+  // A report here has words, and somebody's are still to be written.
+  const owesComments =
+    hasReports &&
+    grades.students.some(
+      ({ hasLeft, terms }) =>
+        !hasLeft && terms[term.key]?.where === "here" && !terms[term.key]?.hasComment,
+    );
+
   const reports = hasReports && (
-    <LearnLink
-      className={buttonVariants({ size: "xl", variant: "outline" })}
-      href={getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key })}
-    >
-      {t({ description: "[button] Opens the comments a teacher writes.", message: "Comments" })}
+    <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={reportsPath}>
+      {reportsLabel}
     </LearnLink>
   );
 
@@ -119,17 +131,30 @@ function SharingBar({
     );
   }
 
+  const share = () => change(() => shareTermAction(shared));
+
+  const shareLabel = t({
+    description: "[button] Sends a class's results to students, then families.",
+    message: "Share",
+  });
+
   return (
     <BottomBar>
-      <BottomBarActions>
-        {reports}
-        <EnterButton busy={pending} onClick={() => change(() => shareTermAction(shared))}>
-          {t({
-            description: "[button] Sends a class's results to students, then families.",
-            message: "Share",
-          })}
-        </EnterButton>
-      </BottomBarActions>
+      {owesComments ? (
+        <BottomBarActions>
+          <Button busy={pending} onClick={share} size="xl" variant="outline">
+            {shareLabel}
+          </Button>
+          <EnterLink href={reportsPath}>{reportsLabel}</EnterLink>
+        </BottomBarActions>
+      ) : (
+        <BottomBarActions>
+          {reports}
+          <EnterButton busy={pending} onClick={share}>
+            {shareLabel}
+          </EnterButton>
+        </BottomBarActions>
+      )}
     </BottomBar>
   );
 }
