@@ -137,9 +137,13 @@
         "title": "Mixes that match",
         "goal": "Fill in a table of equal ratios and use it to tell whether two mixes are the same color.",
         "bring": [
-          "52 blue and 78 yellow counters, or two colors of paper squares",
-          "13 worksheets, one for each pair",
-          "Pencils and chalk"
+          { "who": "class", "thing": "Chalk" },
+          {
+            "who": "pair",
+            "thing": "4 blue and 6 yellow counters, or paper squares in two colors"
+          },
+          { "who": "pair", "thing": "1 worksheet" },
+          { "who": "student", "thing": "A pencil" }
         ],
         "steps": [
           {
@@ -190,7 +194,8 @@
         ],
         "activity": {
           "title": "Mix it by hand",
-          "groups": "13 pairs. One lays out the counters, the other writes the table. They switch after each new mix.",
+          "groupSize": 2,
+          "groups": "One lays out the counters, the other writes the table. They switch after each new mix.",
           "prepare": "Count out 4 blue and 6 yellow counters for each pair.",
           "steps": [
             "Lay out one mix: 2 blue and 3 yellow. Write it in the first row of the table.",

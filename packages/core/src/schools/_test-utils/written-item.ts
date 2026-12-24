@@ -3,8 +3,9 @@ import { type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { type TeachingPlan } from "../../library/official-units/school-unit-contract";
 import { changeSharedLibrary } from "../access/shared-library";
 import { loadCurriculum } from "../curricula/load-curriculum";
+import { addPlanVersion } from "../library/add-plan-version";
 import { type PlanContent } from "../library/plan-content";
-import { addPlanVersion } from "../library/store-unit";
+import { storeWritingTask } from "../library/store-writing-task";
 
 const MINUTES = { activity: 25, check: 8, discuss: 6, practice: 12, start: 5 } as const;
 
@@ -23,7 +24,8 @@ function step(kind: SchoolClass["steps"][number]["kind"]) {
 const CLASS: SchoolClass = {
   activity: {
     answer: "They match.",
-    groups: "Pairs",
+    groupSize: 2,
+    groups: "One folds, the other marks.",
     prepare: null,
     question: "What matches?",
     safety: null,
@@ -33,7 +35,10 @@ const CLASS: SchoolClass = {
   },
   ahead: "Try eighths.",
   behind: "Fold the first one for them.",
-  bring: ["26 paper strips", "Chalk"],
+  bring: [
+    { thing: "Chalk", who: "class" },
+    { thing: "1 paper strip", who: "pair" },
+  ],
   goal: "Say which of two folds is bigger.",
   mistakes: [{ ask: "Which is longer?", noticed: "Half is.", seen: "1/4 is more than 1/2." }],
   rooms: { projector: [], tablets: [{ change: "Do the lesson.", step: 3 }] },
@@ -109,8 +114,35 @@ export function writePlan({
   );
 }
 
-/** A curriculum of its own with three items in grade 6 math, and a plan for the first. */
-export async function writeItems() {
+/** Something to write for an item, as its readers let it through. */
+function writeTask(itemId: string) {
+  return storeWritingTask({
+    itemId,
+    task: {
+      findings: [],
+      fixes: 0,
+      kind: "opinion",
+      language: "en",
+      models: ["test"],
+      request: "Write to the principal and say which plan you’d choose.",
+      stage: "youngTeens",
+      status: "ready",
+      texts: [
+        {
+          author: null,
+          source: null,
+          text: "Two classes tried it for three weeks.",
+          textId: null,
+          title: "What they tried",
+        },
+      ],
+      title: "One recess or two?",
+    },
+  });
+}
+
+/** A curriculum of its own with three items in grade 6 math, and a plan for the first, with something to write. */
+export async function writeItems({ isWriting = false }: { isWriting?: boolean } = {}) {
   const curriculum = randomUUID();
   const codes = ["one", "two", "three"].map((name) => `${curriculum}.${name}`);
 
@@ -133,6 +165,7 @@ export async function writeItems() {
       code,
       grades: ["6"],
       id: code,
+      isWriting,
       kind: "standard",
       order,
       otherCodes: [],
@@ -154,6 +187,10 @@ export async function writeItems() {
   );
 
   const [first = "", second = "", third = ""] = rows.map(({ id }) => id);
+
+  if (isWriting) {
+    await writeTask(first);
+  }
 
   return { curriculum, first, planId: await writePlan({ itemId: first }), second, third };
 }

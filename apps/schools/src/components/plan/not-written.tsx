@@ -5,7 +5,11 @@ import { type ItemWait } from "@zoonk/core/schools/library/library-contract";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 
-export function useWaitWords(): (wait: ItemWait) => { more: string; title: string } {
+/** `isWriting`: something for the class to write comes with it too. */
+export function useWaitWords(): (
+  wait: ItemWait,
+  isWriting?: boolean,
+) => { more: string; title: string } {
   const t = useExtracted();
   const formatDay = useFormatIsoDate();
 
@@ -14,7 +18,7 @@ export function useWaitWords(): (wait: ItemWait) => { more: string; title: strin
     message: "Not written yet",
   });
 
-  return (wait) => {
+  return (wait, isWriting = false) => {
     switch (wait.kind) {
       case "writing":
         return {
@@ -43,15 +47,22 @@ export function useWaitWords(): (wait: ItemWait) => { more: string; title: strin
           ),
           title: notYet,
         };
-      case "notWritten":
+      case "notWritten": {
+        const asSoon = isWriting
+          ? t(
+              "We write the lesson plan, an activity, a worksheet and something for the class to write as soon as you plan it.",
+            )
+          : t("We write the lesson plan, an activity and a worksheet as soon as you plan it.");
+
         return {
           more: wait.opensOn
             ? t("Plan it, and we write it from {day}.", {
                 day: formatDay(wait.opensOn, "sentence"),
               })
-            : t("We write the lesson plan, an activity and a worksheet as soon as you plan it."),
+            : asSoon,
           title: notYet,
         };
+      }
       default:
         return wait satisfies never;
     }
@@ -59,8 +70,8 @@ export function useWaitWords(): (wait: ItemWait) => { more: string; title: strin
 }
 
 /** Nobody has written it yet, or somebody is. It says what happens next, once. */
-export function NotWritten({ wait }: { wait: ItemWait }) {
-  const { more, title } = useWaitWords()(wait);
+export function NotWritten({ isWriting, wait }: { isWriting: boolean; wait: ItemWait }) {
+  const { more, title } = useWaitWords()(wait, isWriting);
   useLookAgain(wait.kind === "writing");
 
   return (

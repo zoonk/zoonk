@@ -12,8 +12,16 @@ import { sumOf } from "@zoonk/utils/number";
 /** What's written of an official item, which is everyone's. */
 export type ItemPiece = Exclude<ContentPiece, "ownLesson">;
 
-/** Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. */
-const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lessons: 1.65, ownLesson: 1 };
+/**
+ * Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. Nobody has
+ * run `writingTask` yet, so its own is worked out from what the same models took for a class.
+ */
+const FORECAST_USD: Record<ContentPiece, number> = {
+  classPlan: 1,
+  lessons: 1.65,
+  ownLesson: 1,
+  writingTask: 0.35,
+};
 
 /** The most that may be spent on some of what's written, and which. Dollars. */
 export type ContentLimit = {

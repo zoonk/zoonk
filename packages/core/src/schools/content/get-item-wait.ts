@@ -10,7 +10,15 @@ import { readContentState } from "./content-state";
 /** `opensAt` is when it has room again. Null when its plan has nothing left. */
 type Room = { isFull: false } | { isFull: true; opensAt: Date | null };
 
-async function readRoom({ now, schoolId }: { now: Date; schoolId: string }): Promise<Room> {
+async function readRoom({
+  isWriting,
+  now,
+  schoolId,
+}: {
+  isWriting: boolean;
+  now: Date;
+  schoolId: string;
+}): Promise<Room> {
   const school = await readSchoolFacts(schoolId);
   const payment = school && (await findPayment({ now, school }));
 
@@ -18,7 +26,7 @@ async function readRoom({ now, schoolId }: { now: Date; schoolId: string }): Pro
     return { isFull: true, opensAt: null };
   }
 
-  const full = await listFullLimits({ payment, pieces: listPieces(school) });
+  const full = await listFullLimits({ payment, pieces: listPieces(school, { isWriting }) });
   const { endsAt } = school.plan;
 
   // A plan that's over by then has nothing to wait for.
@@ -31,8 +39,8 @@ async function readRoom({ now, schoolId }: { now: Date; schoolId: string }): Pro
     : { isFull: true, opensAt: opens.includes(null) ? null : (opens[0] ?? null) };
 }
 
-/** Whether lessons of this item aren't there yet, while another one can be used. */
-export async function hasLessonsToCome({
+/** What of this item isn't there yet, while something else of it can be used. */
+export async function listPiecesToCome({
   age,
   itemId,
   language,
@@ -40,22 +48,28 @@ export async function hasLessonsToCome({
   age: number | null;
   itemId: string;
   language: string;
-}): Promise<boolean> {
+}): Promise<("lessons" | "writingTask")[]> {
   const stage = age === null ? null : pickStage(age);
 
   if (stage === undefined) {
-    return false;
+    return [];
   }
 
   const state = await readContentState({ itemIds: [itemId], language, stage });
-  const lessons = state.get(itemId)?.lessons;
-  return lessons === "writing" || lessons === "stopped";
+  const { lessons, writingTask } = state.get(itemId) ?? {};
+
+  return [
+    // One that failed waits for our team, and the others stay.
+    ...(lessons === "writing" || lessons === "stopped" ? (["lessons"] as const) : []),
+    ...(writingTask === "writing" ? (["writingTask"] as const) : []),
+  ];
 }
 
 export async function getItemWait({
   age,
   isAsked,
   isShared,
+  isWriting,
   itemId,
   language,
   schoolId,
@@ -66,6 +80,7 @@ export async function getItemWait({
   isAsked: boolean;
   /** False for an item of the school's own curriculum. */
   isShared: boolean;
+  isWriting: boolean;
   itemId: string;
   language: string;
   schoolId: string;
@@ -84,7 +99,7 @@ export async function getItemWait({
 
   const [state, room] = await Promise.all([
     readContentState({ itemIds: [itemId], language, stage }),
-    readRoom({ now, schoolId }),
+    readRoom({ isWriting, now, schoolId }),
   ]);
 
   const { classPlan = "none" } = state.get(itemId) ?? {};

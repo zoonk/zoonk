@@ -7,18 +7,15 @@ import { pickStage } from "../work/practice-to-give";
 export async function listCandidates({
   age,
   examBlueprintId = null,
-  isExam = examBlueprintId !== null,
   skillIds,
 }: {
   age: number;
   /** An official exam whose own questions may be asked too. */
   examBlueprintId?: string | null;
-  isExam?: boolean;
   skillIds: readonly string[];
 }): Promise<BankCandidate[]> {
   const candidates = await readTestCandidates({
     examBlueprintId,
-    isExam,
     skillIds,
     stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
   });

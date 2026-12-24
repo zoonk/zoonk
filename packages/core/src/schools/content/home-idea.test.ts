@@ -10,8 +10,8 @@ import { askSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { toDate } from "../day/day-date";
 import { seeHomeNeeds } from "../families/see-home-needs";
+import { claimOwedContent } from "./claim-owed-content";
 import { getHomeIdea } from "./home-idea";
-import { claimOwedContent } from "./take-content-work";
 import { translateHomeIdea } from "./translate-home-idea";
 
 const ai = vi.hoisted(() => ({ translate: vi.fn() }));

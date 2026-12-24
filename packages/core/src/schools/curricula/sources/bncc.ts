@@ -51,7 +51,7 @@ export const bnccFilesSchema = z.object({
 });
 type BnccFiles = z.infer<typeof bnccFilesSchema>;
 
-type Leaf = Pick<CurriculumItem, "grades" | "subjects" | "text"> & {
+type Leaf = Pick<CurriculumItem, "grades" | "isWriting" | "subjects" | "text"> & {
   code: string;
   kind: string;
   parent: string | null;
@@ -84,6 +84,20 @@ const SUBJECTS: Record<string, string[]> = {
   "em-area-mat": ["math"],
   "em-comp-lp": ["portuguese"],
 };
+
+/** What the first nine years call the practice of writing in Portuguese. */
+const WRITING_PRACTICES = /^(?:Escrita|Produção de textos)\b/u;
+/** They sit there, and what they ask is to read or to act. */
+const NOT_WRITTEN = new Set(["EF04LP25", "EF35LP26", "EF35LP27"]);
+/** High school has no such heading. These are the ones that ask for a text of the student's own. */
+const WRITTEN_IN_HIGH_SCHOOL = new Set([
+  "EM13LP15",
+  "EM13LP17",
+  "EM13LP34",
+  "EM13LP45",
+  "EM13LP53",
+  "EM13LP54",
+]);
 
 const HIGH_SCHOOL = ["EM1", "EM2", "EM3"];
 const CREDIT = "Textos da BNCC reunidos por bncc.dev (mantido pela Profy), licença CC BY 4.0.";
@@ -156,12 +170,20 @@ function listEarlyChildhood({ early }: BnccFiles): Leaf[] {
 }
 
 function listPrimary({ primary }: BnccFiles): Leaf[] {
+  const headings = toNames(primary.contextos_organizacao);
+
   return primary.habilidades.map((skill) => {
     const { eixo, pratica_linguagem: practice, unidade_tematica: unit } = skill.organizacao;
+
+    const isWriting =
+      practice !== undefined &&
+      WRITING_PRACTICES.test(find(headings, practice)) &&
+      !NOT_WRITTEN.has(skill.codigo);
 
     return {
       code: skill.codigo,
       grades: skill.anos.map(String),
+      ...(isWriting && { isWriting }),
       kind: "habilidade",
       parent: practice ?? unit ?? eixo ?? null,
       subjects: find(SUBJECTS, skill.componente),
@@ -174,6 +196,7 @@ function listHighSchool({ high }: BnccFiles): Leaf[] {
   return high.habilidades.map((skill) => ({
     code: skill.codigo,
     grades: HIGH_SCHOOL,
+    ...(WRITTEN_IN_HIGH_SCHOOL.has(skill.codigo) && { isWriting: true }),
     kind: "habilidade",
     parent: skill.campos_atuacao_social?.[0] ?? skill.competencias_especificas[0] ?? null,
     subjects: find(SUBJECTS, skill.componente ?? skill.area),

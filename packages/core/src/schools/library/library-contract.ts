@@ -1,6 +1,7 @@
 import { ContentStage } from "@zoonk/db/enums";
 import { z } from "zod";
 import { planContentSchema, swapSchema } from "./plan-content";
+import { writingTaskContentSchema } from "./writing-task-content";
 
 export const contentStageSchema = z.enum(ContentStage).meta({ id: "ContentStage" });
 
@@ -30,6 +31,8 @@ export const libraryItemSchema = namedItemSchema
     isOffered: z.boolean(),
     /** False for a curriculum the school brought itself. */
     isShared: z.boolean(),
+    /** Whether it's about writing, so it comes with something to write. */
+    isWriting: z.boolean(),
     language: z.string(),
     link: z.string().nullable(),
     subjectKeys: z.array(z.string()),
@@ -43,6 +46,7 @@ export const listedItemSchema = namedItemSchema
   .extend({
     /** Null when the title is ours, or its license asks for nothing. */
     credit: creditSchema.nullable(),
+    isWriting: z.boolean(),
     /** Whether a class can be given from it now. */
     isWritten: z.boolean(),
     skillIds: z.array(z.string()),
@@ -64,6 +68,18 @@ export const sharedPlanSchema = z
   })
   .meta({ id: "SharedPlan" });
 export type SharedPlan = z.output<typeof sharedPlanSchema>;
+
+/** One version of something to give a class to write. */
+export const sharedTaskSchema = z
+  .object({
+    content: writingTaskContentSchema,
+    id: z.string(),
+    itemId: z.string(),
+    language: z.string(),
+    stage: contentStageSchema.nullable(),
+  })
+  .meta({ id: "SharedWritingTask" });
+export type SharedTask = z.output<typeof sharedTaskSchema>;
 
 export const writtenLessonSchema = z
   .object({

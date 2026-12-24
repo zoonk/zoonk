@@ -25379,7 +25379,26 @@
           "bring": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "who": {
+                  "type": "string",
+                  "enum": [
+                    "class",
+                    "group",
+                    "pair",
+                    "student"
+                  ]
+                },
+                "thing": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "who",
+                "thing"
+              ],
+              "additionalProperties": false
             }
           },
           "steps": {
@@ -25438,6 +25457,12 @@
               "title": {
                 "type": "string"
               },
+              "groupSize": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
               "groups": {
                 "type": "string"
               },
@@ -25467,6 +25492,7 @@
             },
             "required": [
               "title",
+              "groupSize",
               "groups",
               "prepare",
               "steps",
@@ -27556,6 +27582,48 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/components/schemas/RubricPoint"
+                    }
+                  },
+                  "texts": {
+                    "default": [],
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "textId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "required": [
+                            "textId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 6000
+                            },
+                            "title": {
+                              "type": "string",
+                              "maxLength": 120
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
                   }
                 },
@@ -34637,6 +34705,9 @@
           "isShared": {
             "type": "boolean"
           },
+          "isWriting": {
+            "type": "boolean"
+          },
           "language": {
             "type": "string"
           },
@@ -34667,6 +34738,7 @@
           "isExam",
           "isOffered",
           "isShared",
+          "isWriting",
           "language",
           "link",
           "subjectKeys",
@@ -36459,6 +36531,9 @@
             ],
             "additionalProperties": false
           },
+          "isWriting": {
+            "type": "boolean"
+          },
           "isWritten": {
             "type": "boolean"
           },
@@ -36474,6 +36549,7 @@
           "id",
           "title",
           "credit",
+          "isWriting",
           "isWritten",
           "skillIds"
         ],
@@ -37856,6 +37932,9 @@
           "moreLessons": {
             "type": "boolean"
           },
+          "moreWriting": {
+            "type": "boolean"
+          },
           "others": {
             "type": "array",
             "items": {
@@ -37875,6 +37954,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/PlannedClass"
+              }
+            ]
+          },
+          "task": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SharedWritingTask"
               }
             ]
           },
@@ -37908,9 +37995,11 @@
           "item",
           "lessons",
           "moreLessons",
+          "moreWriting",
           "others",
           "plan",
           "planned",
+          "task",
           "time",
           "track",
           "wait"
@@ -40318,7 +40407,26 @@
           "bring": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "who": {
+                  "type": "string",
+                  "enum": [
+                    "class",
+                    "group",
+                    "pair",
+                    "student"
+                  ]
+                },
+                "thing": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "who",
+                "thing"
+              ],
+              "additionalProperties": false
             }
           },
           "gone": {
@@ -61886,6 +61994,12 @@
               "minLength": 1
             }
           },
+          "texts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextToReadFirst"
+            }
+          },
           "today": {
             "type": "string",
             "format": "date",
@@ -61912,6 +62026,7 @@
           "stuck",
           "students",
           "subjectName",
+          "texts",
           "today"
         ],
         "additionalProperties": false
@@ -64013,6 +64128,12 @@
           "text": {
             "type": "string"
           },
+          "texts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextToReadFirst"
+            }
+          },
           "title": {
             "type": "string"
           },
@@ -64035,6 +64156,7 @@
           "subjectKey",
           "subjectName",
           "text",
+          "texts",
           "title",
           "workId"
         ],
@@ -70231,6 +70353,97 @@
         ],
         "additionalProperties": false
       },
+      "SharedWritingTask": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "nullable": true,
+                "type": "string",
+                "enum": [
+                  "story",
+                  "opinion",
+                  "report"
+                ]
+              },
+              "request": {
+                "type": "string"
+              },
+              "texts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "author": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "source": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "textId": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "author",
+                    "source",
+                    "text",
+                    "title",
+                    "textId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "request",
+              "texts",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "stage": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentStage"
+              }
+            ]
+          }
+        },
+        "required": [
+          "content",
+          "id",
+          "itemId",
+          "language",
+          "stage"
+        ],
+        "additionalProperties": false
+      },
       "SheetRow": {
         "type": "object",
         "properties": {
@@ -72995,6 +73208,32 @@
         "required": [
           "end",
           "start"
+        ],
+        "additionalProperties": false
+      },
+      "TextToReadFirst": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "nullable": true,
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "source",
+          "text",
+          "title"
         ],
         "additionalProperties": false
       },

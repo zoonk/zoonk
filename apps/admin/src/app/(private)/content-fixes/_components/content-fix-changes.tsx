@@ -58,6 +58,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   TutorSharedAnswer: "Shared tutor answer",
   Word: "Word",
   WordPronunciation: "Pronunciation guide",
+  WritingTask: "School writing task",
 };
 
 function ChangeBody({

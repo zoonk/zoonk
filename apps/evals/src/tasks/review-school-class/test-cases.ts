@@ -81,7 +81,8 @@ export const TEST_CASES: TestCase<ReviewExpected, ReviewSchoolClassParams>[] = [
     userInput: { ...PARALLELS, questions: withWrongKey(PARALLELS_QUESTIONS) },
   },
   {
-    expectations: "32 students share 4 set squares and nothing replaces them, so most only watch.",
+    expectations:
+      "The whole class shares 4 set squares and nothing replaces them, so most only watch.",
     expected: { planted: ["esquadro"] },
     id: "pt-parallels-four-set-squares",
     userInput: {
@@ -89,7 +90,28 @@ export const TEST_CASES: TestCase<ReviewExpected, ReviewSchoolClassParams>[] = [
       plan: {
         ...PARALLELS.plan,
         activity: { ...PARALLELS.plan.activity, prepare: null },
-        bring: ["4 esquadros para a turma toda", "4 réguas", "32 folhas de sulfite", "Giz"],
+        bring: [
+          { thing: "4 esquadros para a turma toda", who: "class" },
+          { thing: "4 réguas", who: "class" },
+          { thing: "Giz", who: "class" },
+          { thing: "1 folha de sulfite", who: "student" },
+        ],
+      },
+    },
+  },
+  {
+    expectations:
+      "It counts on 32 students: with 8 or 26, the pairs and the cards it names aren't the ones in the room.",
+    expected: { planted: ["16"] },
+    id: "pt-parallels-for-one-class-only",
+    userInput: {
+      ...PARALLELS,
+      plan: {
+        ...PARALLELS.plan,
+        activity: {
+          ...PARALLELS.plan.activity,
+          groups: "16 duplas. Um segura a régua, o outro move o esquadro e traça.",
+        },
       },
     },
   },

@@ -1,11 +1,17 @@
 import "server-only";
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { type ContentStage } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { type ItemPiece, type WritingKey } from "../../library/official-units/claim-writing";
 import { type CoursePlace } from "../../library/official-units/place-course";
 import { type SchoolUnitInput } from "../../library/official-units/school-unit-contract";
 import { takeWriting } from "../../library/official-units/writing-rows";
+import { type WritingTaskInput } from "../../library/official-units/writing-task";
 import { readSharedLibrary } from "../access/shared-library";
+import { readName } from "../places/read-name";
+import { listTextsFor } from "../reading/reading-texts";
+import { getStageAge } from "../work/old-enough";
+import { listRubricPoints } from "../writing/rubrics";
 import { nameCourse } from "./name-course";
 import { toCategory } from "./subject-category";
 
@@ -31,6 +37,8 @@ export type WritingRun = {
   place: CoursePlace;
   /** What an earlier run paid for, whichever piece it was for. */
   saved: Record<string, unknown>;
+  /** Null when the item isn't about writing, or somebody else has it. */
+  writingTask: (PieceRun & { input: Omit<WritingTaskInput, "unit"> }) | null;
 };
 
 async function readItem(itemId: string) {
@@ -39,6 +47,7 @@ async function readItem(itemId: string) {
       select: {
         code: true,
         framework: { select: { id: true, place: true } },
+        parent: { select: { parent: { select: { text: true } }, text: true } },
         position: true,
         text: true,
       },
@@ -85,6 +94,42 @@ function toInput({
   };
 }
 
+/** What only something to write needs: what's above the item, what each kind is read for, and our own texts. */
+async function readTaskInput({
+  item: { parent },
+  language,
+  stage,
+}: {
+  item: Awaited<ReturnType<typeof readItem>>;
+  language: string;
+  stage: ContentStage | null;
+}): Promise<Omit<WritingTaskInput, "unit">> {
+  const age = getStageAge(stage);
+
+  const read = (name: Record<string, string>) =>
+    readName({ language, languages: [language], name });
+
+  const texts = await listTextsFor({ age, languages: [language] });
+
+  return {
+    readFor: WRITING_KINDS.map((kind) => ({
+      kind,
+      points: listRubricPoints({ age, kind }).map(({ criterion, description }) => ({
+        criterion: read(criterion),
+        description: read(description),
+      })),
+    })),
+    shelf: texts.map(({ author, id, source, text, title }) => ({
+      author,
+      id,
+      source,
+      text,
+      title,
+    })),
+    under: [parent?.text, parent?.parent?.text].filter((text) => text !== undefined),
+  };
+}
+
 /**
  * Internal workflow bridge. What's left to write of an item, with everything an earlier run has of it. Null
  * when nothing is left, or when it failed so many times that a person has to look.
@@ -109,11 +154,14 @@ export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | Writ
     return row ? toPiece(row) : null;
   };
 
+  const { language, stage } = key;
+  const task = find("writingTask");
+
   return {
     canWait: open.every((row) => row.canWait),
     classPlan: find("classPlan"),
     code: item.code ?? String(item.position),
-    input: toInput({ item, language: key.language, row: first }),
+    input: toInput({ item, language, row: first }),
     itemId: key.itemId,
     kind: "item",
     lessons: find("lessons"),
@@ -123,5 +171,6 @@ export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | Writ
       subjectKey: first.subjectKey,
     },
     saved: Object.fromEntries(rows.flatMap(({ saved }) => Object.entries(saved ?? {}))),
+    writingTask: task && { ...task, input: await readTaskInput({ item, language, stage }) },
   };
 }

@@ -26,6 +26,7 @@ function pickOwnItems({
       code,
       credit: null,
       id,
+      isWriting: false,
       isWritten: false,
       skillIds: [],
       title: shortTitle ?? text,

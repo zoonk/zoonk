@@ -6,11 +6,14 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { planSchoolUnit } from "@zoonk/ai/tasks/schools/plan-school-unit";
 import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
+import { reviewWritingTask } from "@zoonk/ai/tasks/schools/review-writing-task";
 import { writeClassQuestions } from "@zoonk/ai/tasks/schools/write-class-questions";
 import { writeSchoolClass } from "@zoonk/ai/tasks/schools/write-school-class";
+import { writeWritingTask } from "@zoonk/ai/tasks/schools/write-writing-task";
 import { claimWriting } from "@zoonk/core/library/official-units/claim-writing";
 import { type TeachingPlan } from "@zoonk/core/library/official-units/school-unit-contract";
 import { getSharedItem, listItemPlans } from "@zoonk/core/schools/library/shared-items";
+import { listItemTasks } from "@zoonk/core/schools/library/shared-tasks";
 import { prisma } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -19,6 +22,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { makeCurriculum } from "../../../../../packages/core/src/schools/_test-utils/followed-items";
 import { readSharedLibrary } from "../../../../../packages/core/src/schools/access/shared-library";
+import { loadReadingTexts } from "../../../../../packages/core/src/schools/reading/load-reading-texts";
+import {
+  readWritingSamples,
+  toWrittenTask,
+} from "../../../../../packages/core/src/schools/seed/writing-samples";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { writeContentWorkflow } from "./write-content-workflow";
@@ -29,6 +37,8 @@ vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/plan-school-unit", () => ({ planSchoolUnit: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/read-as-student", () => ({ readAsStudent: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/review-school-class", () => ({ reviewSchoolClass: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/review-writing-task", () => ({ reviewWritingTask: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/write-writing-task", () => ({ writeWritingTask: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/write-class-questions", () => ({ writeClassQuestions: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/write-school-class", () => ({ writeSchoolClass: vi.fn() }));
 
@@ -74,11 +84,12 @@ async function paid<T>({ analytics }: Analytics, data: T) {
 }
 
 async function claimItem(
-  pieces: ("classPlan" | "lessons")[],
+  pieces: ("classPlan" | "lessons" | "writingTask")[],
   {
     canWait = false,
+    language = "pt",
     ...curriculum
-  }: { canWait?: boolean } & Parameters<typeof makeCurriculum>[0] = {},
+  }: { canWait?: boolean; language?: string } & Parameters<typeof makeCurriculum>[0] = {},
 ) {
   const { itemIds } = await makeCurriculum({ items: 1, place: "BR", ...curriculum });
   const [itemId = ""] = itemIds;
@@ -90,7 +101,7 @@ async function claimItem(
       {
         gradeKey: "6",
         itemId,
-        language: "pt",
+        language,
         minutes: 50,
         pieces,
         stage: "youngTeens",
@@ -278,6 +289,92 @@ describe("writing what a school asked for", () => {
 
     await expect(listItemPlans(itemId)).resolves.toHaveLength(1);
     await expect(getSharedItem(itemId)).resolves.toMatchObject({ text: null, title: "Item 1" });
+  });
+
+  it("writes something to write from what a model answered, with an author's words from our library", async () => {
+    await loadReadingTexts();
+    const samples = await readWritingSamples();
+
+    vi.mocked(reviewWritingTask)
+      .mockReset()
+      .mockImplementation(
+        (input) =>
+          paid(input, { evidence: "The request", isAsked: true, problems: [], tried: "" }) as never,
+      );
+
+    for (const sample of samples) {
+      vi.mocked(writeWritingTask)
+        .mockReset()
+        .mockImplementation(
+          (input) => paid(input, toWrittenTask({ sample, shelf: input.shelf })) as never,
+        );
+
+      // oxlint-disable-next-line no-await-in-loop -- Each has an answer of its own from the one mock.
+      const { itemId, key, readRows } = await claimItem(["writingTask"], {
+        isWriting: true,
+        language: sample.language,
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await run(key);
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      const [task] = await listItemTasks(itemId);
+      const { kind, request, texts, title } = sample.written;
+
+      expect(task).toMatchObject({
+        content: { kind, request, texts: texts.map((text) => ({ title: text.title })), title },
+        language: sample.language,
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await expect(readRows()).resolves.toMatchObject([
+        { piece: "writingTask", state: "written", tries: 1 },
+      ]);
+    }
+
+    const [brazil] = samples;
+    const [, shelved] = brazil?.written.texts ?? [];
+
+    expect(shelved).toStrictEqual({ from: "shelf", title: "A coruja e a águia" });
+    // Nobody needs the unit for it, nor its lessons or its class.
+    expect(planSchoolUnit).not.toHaveBeenCalled();
+    expect(readAsStudent).toHaveBeenCalledTimes(2);
+  });
+
+  it("holds back something to write that lets students skip what the item asks", async () => {
+    const [sample] = await readWritingSamples();
+
+    if (!sample) {
+      throw new Error("Expected something to write");
+    }
+
+    vi.mocked(writeWritingTask)
+      .mockReset()
+      .mockImplementation(
+        (input) => paid(input, toWrittenTask({ sample, shelf: input.shelf })) as never,
+      );
+
+    vi.mocked(reviewWritingTask)
+      .mockReset()
+      .mockImplementation(
+        (input) =>
+          paid(input, {
+            evidence: "Nobody has to make anybody speak.",
+            isAsked: false,
+            problems: [],
+            tried: "",
+          }) as never,
+      );
+
+    const { itemId, key, readRows } = await claimItem(["writingTask"], { isWriting: true });
+    await run(key);
+
+    await expect(listItemTasks(itemId)).resolves.toStrictEqual([]);
+    await expect(readRows()).resolves.toMatchObject([{ state: "stopped" }]);
+
+    // The first, and the two rewrites a class gets too.
+    expect(writeWritingTask).toHaveBeenCalledTimes(3);
   });
 
   it("gives schools the lessons before the class is written, by what each was proven to teach", async () => {

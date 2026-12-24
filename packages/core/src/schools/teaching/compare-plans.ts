@@ -1,5 +1,6 @@
 import { type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { z } from "zod";
+import { classPlanSchema } from "../library/plan-content";
 import { type OwnClass } from "./own-plan";
 
 type Step = SchoolClass["steps"][number];
@@ -16,7 +17,7 @@ export const planChangesSchema = z
   .object({
     activity: z.boolean(),
     /** Things to bring that weren't there. */
-    bring: z.array(z.string()),
+    bring: classPlanSchema.shape.bring,
     /** Steps that left the class. */
     gone: z.array(z.object({ minutes: z.number(), title: z.string() })),
     /** One for each step of the class as it is now. */
@@ -59,7 +60,7 @@ export function comparePlans({
 
   return {
     activity: !isSame(after.plan.activity, before.plan.activity),
-    bring: after.plan.bring.filter((thing) => !before.plan.bring.includes(thing)),
+    bring: after.plan.bring.filter((thing) => !before.plan.bring.some((old) => isSame(old, thing))),
     gone: earlier
       .filter((step) => !matched.includes(step))
       .map(({ minutes, title }) => ({ minutes, title })),

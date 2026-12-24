@@ -13,7 +13,7 @@ const KEPT_KEYS: Record<string, Record<string, string>> = {
 /** The packages whose list decides something: core's is the authorization boundary. */
 const LISTED = new Set(["@zoonk/core", "@zoonk/learn", "@zoonk/ui"]);
 
-const manifestSchema = z.looseObject({
+const manifestSchema = z.object({
   exports: z.record(z.string(), z.string()).optional(),
   name: z.string(),
 });
@@ -54,23 +54,22 @@ function isFile(path: string): boolean {
 
 /** Sorted by key, so two branches rarely add an export at the same line. */
 function sortExports(path: string): string[] {
-  const manifest = manifestSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+  const file = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(path, "utf8")));
+  const { exports, name } = manifestSchema.parse(file);
 
-  if (!manifest.exports) {
+  if (!exports) {
     return [];
   }
 
-  const keys = Object.keys(manifest.exports);
+  const keys = Object.keys(exports);
   const sorted = keys.toSorted();
 
   if (keys.some((key, index) => key !== sorted[index])) {
-    const exports = Object.fromEntries(sorted.map((key) => [key, manifest.exports?.[key]]));
-    writeFileSync(path, `${JSON.stringify({ ...manifest, exports }, null, 2)}\n`);
+    const listed = Object.fromEntries(sorted.map((key) => [key, exports[key]]));
+    writeFileSync(path, `${JSON.stringify({ ...file, exports: listed }, null, 2)}\n`);
   }
 
-  return exportListProblems({ exports: manifest.exports, name: manifest.name }, (target) =>
-    isFile(join(path, "..", target)),
-  );
+  return exportListProblems({ exports, name }, (target) => isFile(join(path, "..", target)));
 }
 
 if (import.meta.main) {

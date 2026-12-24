@@ -7,7 +7,6 @@ import {
   getSkillsBefore,
   toIdKey,
 } from "../../library/_utils/shared-rows";
-import { countOptions } from "../../library/exams/exam-choice-format";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -19,7 +18,7 @@ import { seeToGive } from "../work/see-to-give";
 import { toJson } from "../work/to-json";
 import { changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
-import { draftExams } from "./official-exams";
+import { draftExam } from "./official-exams";
 import { pickFirstTest, pickSwap, pickTest } from "./pick-test";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -133,8 +132,7 @@ export async function makeTestDraft({
   }
 
   if (examKey !== undefined) {
-    const exams = await draftExams(room);
-    const exam = exams.find(({ key }) => key === examKey);
+    const exam = await draftExam({ examKey, room });
 
     if (!exam) {
       return { reason: "noQuestions", status: "refused" };
@@ -188,7 +186,7 @@ export async function swapTestQuestion({
 
   // An exam's questions keep the exam's number of choices.
   const candidates = exam
-    ? found.filter(({ content }) => (countOptions(content) ?? 0) === question.choices.length)
+    ? found.filter(({ options }) => (options ?? 0) === question.choices.length)
     : found;
 
   const from = candidates.find((item) => item.id === id) ?? { difficulty: 0, id: "", skillId };

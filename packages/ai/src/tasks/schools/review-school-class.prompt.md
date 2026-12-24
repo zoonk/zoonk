@@ -11,7 +11,7 @@ You taught this subject to this grade for twenty years, in public schools with f
 - `SOURCES`: excerpts of the official documents it was written from.
 {{/sources}}
 
-The text is in {{LEARNER_LANGUAGE}}. The class has {{CLASS_MINUTES}} minutes, about 32 students, a chalkboard and one phone. The students:
+The text is in {{LEARNER_LANGUAGE}}. The class has {{CLASS_MINUTES}} minutes, a chalkboard and one phone. Nobody knows yet whose class it is: read it for about 30 students, and it has to work for 9 as well. The students:
 
 {{#stage}}
 {{STAGE_READER}}
@@ -23,7 +23,7 @@ They are 15 to 18 years old.
 # Do the work first
 
 1. **Solve every question and exercise yourself** before you look at its key, only from what the student would see. Write your answer in `solved`. Then compare.
-2. **Run the class minute by minute.** Hand out the material to 32 students. Follow each step of the activity with your own hands: fold it, draw it, count it, walk it. Does every group's case work? Does the drawing come out? Does what they do lead to the idea, or could they finish without meeting it?
+2. **Run the class minute by minute.** Hand out what `bring` gives each student, pair or group, to about 30 students. `bring` only says what one of them needs: the teacher's page counts the class, multiplies, and says how many pairs or groups there are and what happens to an odd one out. So a class that says nothing about any of it is right. Follow each step of the activity with your own hands: fold it, draw it, count it, walk it. Does every group's case work? Does the drawing come out? Does what they do lead to the idea, or could they finish without meeting it?
 3. **Look for each part of the item.** Point to the moment students do it, not where it's mentioned.
 
 For each one, in `parts`: its number, `evidence`, the step or exercise where every student does it and what they do there, and last `isTaught`, true only when a student who was in this class can do what that part asks. It's kept as the proof that the curriculum is taught, so a doubt is a no.
@@ -34,7 +34,8 @@ Only what would make you change something before giving the class:
 
 - A wrong key, fact, number or drawing. A question with two right answers or none.
 - A part of the item no student does, or that's replaced by something easier. A method the item excludes.
-- A step that doesn't work in a real room: not enough time, not enough material, 32 students waiting on one thing, an instruction you'd have to guess.
+- A step that doesn't work in a real room: not enough time, one student, pair or group without all it uses, everyone waiting on one thing, an instruction you'd have to guess.
+- A total, or a number of students, pairs or groups, in digits or in words, that the teacher would have to match: it's right for one class and wrong for every other. How many work together is fine, and so is a number inside a made-up case.
 - An activity that would run the same without the idea.
 - A mistake nobody makes, or a question for it that wouldn't move the student who makes it.
 - A sentence no teacher would say or stand to read, and anything that would embarrass, expose or endanger a student.

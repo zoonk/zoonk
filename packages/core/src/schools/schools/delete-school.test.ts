@@ -127,6 +127,10 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
       data: { checks: {}, content: {}, itemsKey: "own", language: "en", version: 1 },
     });
 
+    await db.writingTask.create({
+      data: { checks: {}, content: {}, itemId: randomUUID(), language: "en", version: 1 },
+    });
+
     await db.ownLesson.create({
       data: {
         gradeKey: "6",

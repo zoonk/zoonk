@@ -32,6 +32,7 @@ export const DELETED_IN_ORDER = [
   "school_people",
   "own_lessons",
   "teaching_plans",
+  "writing_tasks",
   "curriculum_item_lessons",
   "curriculum_item_skills",
   "curriculum_items",

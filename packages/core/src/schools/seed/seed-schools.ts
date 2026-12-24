@@ -12,6 +12,7 @@ import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
+import { seedWritingTasks } from "./seed-writing-tasks";
 import { seededId } from "./seeded-ids";
 import {
   type SeededAdult,
@@ -574,6 +575,7 @@ export async function seedSchools(): Promise<void> {
   );
 
   await seedCurricula();
+  await seedWritingTasks();
 
   // The town comes before the schools that name it.
   await writeSchool(TOWN);

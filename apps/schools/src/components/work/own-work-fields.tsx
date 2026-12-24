@@ -1,5 +1,6 @@
 "use client";
 
+import { type WritingTaskContent } from "@zoonk/core/schools/library/writing-task-content";
 import { FILE_ANSWERS, type FileAnswer, MAX_PROMPT } from "@zoonk/core/schools/work/file-answers";
 import { type RubricPoint } from "@zoonk/core/schools/writing/rubric-point";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -19,6 +20,8 @@ export type OwnWork = {
   prompt: string;
   /** What a text is read for. Empty when it's read as it is. */
   rubric: RubricPoint[];
+  /** What a class reads before it writes. */
+  texts: WritingTaskContent["texts"];
   title: string;
 };
 

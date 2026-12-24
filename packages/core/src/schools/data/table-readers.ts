@@ -52,4 +52,5 @@ export const TABLE_READERS: Record<
   training_lessons: (db, page) => db.trainingLesson.findMany({ ...page, omit: { place: true } }),
   work_answers: (db, page) => db.workAnswer.findMany(page),
   works: (db, page) => db.work.findMany(page),
+  writing_tasks: (db, page) => db.writingTask.findMany(page),
 };

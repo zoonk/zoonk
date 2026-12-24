@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
-import { signInTeacher } from "./teacher";
+import { signInMathTeacher, signInTeacher } from "./teacher";
 
 const TEXT =
   "We put one plant in the light and one in a box. Both got the same water. The one in the light grew six leaves.";
@@ -82,6 +82,51 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await expect(student.getByText("Says what, not yet why")).toBeVisible();
   await expect(student.getByText("The one in the light grew six leaves.")).toBeVisible();
+
+  await tablet.close();
+});
+
+test("something to write goes from the library to a student, with what to read first", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { enrollments, itemId, schoolId } = await signInMathTeacher({
+    baseURL,
+    context,
+    isWriting: true,
+    students: 1,
+  });
+
+  const { personId = "" } = enrollments[0] ?? {};
+
+  await page.goto(`/library/${itemId}`);
+  await page.getByRole("link", { name: /One recess or two\?/u }).click();
+  await page.getByRole("link", { name: /^Give it to/u }).click();
+
+  // All of it is filled in, and all of it is the teacher's to change.
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("One recess or two?");
+
+  await expect(page.getByRole("button", { name: "Opinion" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await page.getByRole("textbox", { name: "What to do" }).fill("Write to Ms. Adeyemi.");
+  await page.getByRole("button", { name: "Any day" }).click();
+  await page.getByRole("button", { name: "Give it" }).click();
+
+  await expect(page.getByRole("link", { name: "One recess or two?" })).toBeVisible();
+
+  const tablet = await browser.newContext({ baseURL });
+  await signInStudent({ baseURL, context: tablet, personId, schoolId });
+  const student = await tablet.newPage();
+  await student.goto("/today");
+  await student.getByRole("link", { name: "Start" }).click();
+
+  await expect(student.getByText("Write to Ms. Adeyemi.")).toBeVisible();
+  await expect(student.getByText("Two classes tried it for three weeks.")).toBeVisible();
 
   await tablet.close();
 });

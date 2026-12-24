@@ -9,6 +9,7 @@ import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { SheetPages } from "./sheet-pages";
 import { findRoomChange } from "./step-list";
+import { useClassSets, useGroupsLine } from "./use-class-sets";
 
 type Content = NonNullable<PlanPage["content"]>;
 
@@ -66,7 +67,7 @@ export function ClassPages({
   content,
   details,
   language,
-  schoolClass: { place, room, school },
+  schoolClass: { place, room, school, students },
   starts,
   title,
 }: {
@@ -81,12 +82,27 @@ export function ClassPages({
   const locale = useAppLocale();
   const words = usePlanWords();
   const times = listStarts({ starts, steps: content.plan.steps });
+  const sets = useClassSets({ plan: content.plan, students });
+  const groups = useGroupsLine({ groupSize: content.plan.activity.groupSize, students });
 
   return (
     <>
       <ClassPlan
+        bring={sets.map(({ count, name, things }) => ({
+          name:
+            count === null
+              ? name
+              : t({
+                  description:
+                    "Who some things are for and how many to bring, on paper: “For each pair × 13”.",
+                  message: "{who} × {count, number}",
+                  values: { count, who: name },
+                }),
+          things,
+        }))}
         check={content.hasCheck ? content.check : []}
         details={details}
+        groups={groups}
         icons={content.icons}
         id="class-plan"
         lang={language}

@@ -12,6 +12,7 @@ type LibraryDb = Pick<
   | "curriculumItemSkill"
   | "readingText"
   | "teachingPlan"
+  | "writingTask"
 >;
 
 /** What's everyone's: official curricula, their links and Zoonk's plans, and no school's own. */

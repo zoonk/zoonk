@@ -15,6 +15,11 @@ export function pickStage(age: number): ContentStage | null | undefined {
   return STAGES.find((stage) => isOldEnough({ age, stage }));
 }
 
+/** The youngest reader of what's written for a stage, whom all of it must suit. */
+export function getStageAge(stage: ContentStage | null): number {
+  return YOUNGEST[stage ?? "everyoneElse"];
+}
+
 export function canWriteFor(age: number): boolean {
   return pickStage(age) !== undefined;
 }
