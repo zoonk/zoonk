@@ -1,8 +1,9 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
+import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import { type SharedExam, getSharedExam } from "../../exams/papers/shared-exam";
 import { findSubjectPaper, pickSubjectPaper } from "../../exams/papers/subject-paper";
-import { countOptions } from "../../library/exams/exam-choice-format";
 import { listExamAsks } from "../library/exam-lists";
 import { findPlace } from "../places/find-place";
 import { type OfficialExam } from "../places/official-exam-schema";
@@ -28,14 +29,19 @@ export const examToGiveSchema = z
   })
   .meta({ id: "ExamToGive" });
 
+type ExamToGive = z.output<typeof examToGiveSchema>;
+
 /** An exam's questions for one class, picked by the exam's own numbers. */
-export type ExamDraft = z.output<typeof examToGiveSchema> & {
+export type ExamDraft = ExamToGive & {
   examBlueprintId: string | null;
   framework: string | null;
   itemIds: string[];
 };
 
-type Wanted = { age: number; gradeKey: string; room: Room };
+/** All an exam's paper depends on. What the class was asked before only changes which questions, never how many. */
+type ExamRoom = Pick<Room, "askedItemIds" | "gradeKeys" | "languages" | "place" | "subjectKey">;
+
+type Wanted = { age: number; gradeKey: string; room: ExamRoom };
 
 /** The youngest here, whom every question must suit. */
 function getYoungestStudent({ students }: Room): number | null {
@@ -82,7 +88,7 @@ async function draftPrepared(
 
   const { option, skillIds } = paper;
   const { examBlueprintId } = shared;
-  const candidates = await listCandidates({ age, examBlueprintId, isExam: true, skillIds });
+  const candidates = await listCandidates({ age, examBlueprintId, skillIds });
 
   const itemIds = pickSubjectPaper({
     candidates: pickInTurns({
@@ -110,7 +116,7 @@ function findExam({
   room: { languages, place },
 }: {
   exam: Extract<OfficialExam, { kind: "prepared" }>;
-  room: Room;
+  room: ExamRoom;
 }): Promise<SharedExam | null> {
   const [country = place] = place.split("-", 1);
   return getSharedExam({ country, language: languages[0] ?? "en", names });
@@ -156,7 +162,6 @@ async function draftListed(
 
   const candidates = await listCandidates({
     age,
-    isExam: true,
     skillIds: [...new Set(asks.flatMap(({ skillIds }) => skillIds))],
   });
 
@@ -164,7 +169,7 @@ async function draftListed(
     askedItemIds: new Set(room.askedItemIds),
     asks,
     candidates: candidates.filter(
-      ({ content, format }) => format === "multipleChoice" && countOptions(content) === choices,
+      ({ format, options }) => format === "multipleChoice" && options === choices,
     ),
     questions,
   });
@@ -180,14 +185,9 @@ async function draftListed(
   });
 }
 
-/** The official exams students of this class sit in this subject, with the questions each would have today. */
-export async function draftExams(room: Room): Promise<ExamDraft[]> {
-  const age = getYoungestStudent(room);
+/** The official exams a class of this age sits in this subject, with the questions each would have now. */
+async function readDrafts({ age, room }: { age: number; room: ExamRoom }): Promise<ExamDraft[]> {
   const { exams, stages } = findPlace({ code: room.place });
-
-  if (age === null) {
-    return [];
-  }
 
   const drafts = await Promise.all(
     exams.flatMap((exam) => {
@@ -205,4 +205,33 @@ export async function draftExams(room: Room): Promise<ExamDraft[]> {
   );
 
   return drafts.filter((draft) => draft !== null).filter(({ itemIds }) => itemIds.length > 0);
+}
+
+/** For making the test: from the bank as it is now, with what the class wasn't asked first. */
+export async function draftExams(room: Room): Promise<ExamDraft[]> {
+  const age = getYoungestStudent(room);
+  return age === null ? [] : readDrafts({ age, room });
+}
+
+/**
+ * For the page a test starts on, the same for every class of a grade. Lessons and mocks add and retire questions
+ * all day and tell nobody, so it's kept for an hour, never until something changes.
+ */
+async function getOffers({
+  age,
+  ...room
+}: Omit<ExamRoom, "askedItemIds"> & { age: number }): Promise<ExamToGive[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
+
+  const drafts = await readDrafts({ age, room: { ...room, askedItemIds: [] } });
+  return drafts.map((draft) => examToGiveSchema.parse(draft));
+}
+
+/** The official exams this class sits, those with something to ask. */
+export async function listExamsToGive(room: Room): Promise<ExamToGive[]> {
+  const age = getYoungestStudent(room);
+  const { gradeKeys, languages, place, subjectKey } = room;
+  return age === null ? [] : getOffers({ age, gradeKeys, languages, place, subjectKey });
 }

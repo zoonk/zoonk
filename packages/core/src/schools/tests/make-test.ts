@@ -7,7 +7,6 @@ import {
   getSkillsBefore,
   toIdKey,
 } from "../../library/_utils/shared-rows";
-import { countOptions } from "../../library/exams/exam-choice-format";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -188,7 +187,7 @@ export async function swapTestQuestion({
 
   // An exam's questions keep the exam's number of choices.
   const candidates = exam
-    ? found.filter(({ content }) => (countOptions(content) ?? 0) === question.choices.length)
+    ? found.filter(({ options }) => (options ?? 0) === question.choices.length)
     : found;
 
   const from = candidates.find((item) => item.id === id) ?? { difficulty: 0, id: "", skillId };

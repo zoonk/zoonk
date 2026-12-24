@@ -104,13 +104,19 @@ export function planOptionMock({
       area ? listAreaParts({ area, structure }) : [],
     );
 
-    const own = candidates.flatMap((candidate) => {
-      if (candidate.area === null || !isOptionArea({ area: candidate.area, option, structure })) {
-        return [];
-      }
+    // Areas are matched by their words, so each is matched once and not for every question.
+    const seats = new Map(
+      [...new Set(candidates.flatMap(({ area }) => area ?? []))]
+        .filter((area) => isOptionArea({ area, option, structure }))
+        .map((area) => {
+          const subject = findAreaSubject({ area, structure })?.name;
+          return [area, subject && parts.includes(subject) ? subject : section] as const;
+        }),
+    );
 
-      const subject = findAreaSubject({ area: candidate.area, structure })?.name;
-      return [{ ...candidate, area: subject && parts.includes(subject) ? subject : section }];
+    const own = candidates.flatMap((candidate) => {
+      const area = candidate.area === null ? undefined : seats.get(candidate.area);
+      return area === undefined ? [] : [{ ...candidate, area }];
     });
 
     const subjectShares = getSubjectShares(structure).filter((share) =>
