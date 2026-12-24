@@ -79,33 +79,6 @@ ALTER TYPE "ContentFixUnit" ADD VALUE 'official_item';
 -- AlterEnum
 ALTER TYPE "FollowUpKind" ADD VALUE 'correct_given_questions';
 
--- AlterTable
-ALTER TABLE "ai_calls" ADD COLUMN     "content_writing_id" UUID;
-
--- AlterTable
-ALTER TABLE "certificates" ADD COLUMN     "holder_id" UUID,
-ADD COLUMN     "issuer_id" UUID,
-ADD COLUMN     "issuer_name" TEXT,
-ADD COLUMN     "public_name" TEXT,
-ALTER COLUMN "user_id" DROP NOT NULL;
-
--- AlterTable
-ALTER TABLE "courses" ADD COLUMN     "curriculum_id" UUID,
-ADD COLUMN     "grade_key" TEXT,
-ADD COLUMN     "is_training" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "stage" "ContentStage",
-ADD COLUMN     "subject_key" TEXT;
-
--- AlterTable
-ALTER TABLE "items" ADD COLUMN     "stage" "ContentStage";
-
--- AlterTable
-ALTER TABLE "library_lessons" ADD COLUMN     "stage" "ContentStage";
-
--- AlterTable
-ALTER TABLE "organization_contracts" ADD COLUMN     "content_usd" INTEGER,
-ALTER COLUMN "covered_ids" SET DEFAULT ARRAY[]::UUID[];
-
 -- CreateTable
 CREATE TABLE "content_writings" (
     "id" UUID NOT NULL DEFAULT uuidv7(),
@@ -1433,21 +1406,6 @@ CREATE INDEX "reading_texts_language_level_idx" ON "reading_texts"("language", "
 -- CreateIndex
 CREATE UNIQUE INDEX "reading_texts_school_id_key_key" ON "reading_texts"("school_id", "key");
 
--- CreateIndex
-CREATE INDEX "ai_calls_content_writing_id_idx" ON "ai_calls"("content_writing_id") WHERE (content_writing_id IS NOT NULL);
-
--- CreateIndex
-CREATE INDEX "certificates_issuer_id_idx" ON "certificates"("issuer_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "certificates_holder_id_kind_key_key" ON "certificates"("holder_id", "kind", "key");
-
--- CreateIndex
-CREATE INDEX "courses_curriculum_idx" ON "courses"("curriculum_id", "grade_key", "subject_key", "language") WHERE (curriculum_id IS NOT NULL);
-
--- AddForeignKey
-ALTER TABLE "schools" ADD CONSTRAINT "schools_id_fkey" FOREIGN KEY ("id") REFERENCES "organizations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
 -- AddForeignKey
 ALTER TABLE "schools" ADD CONSTRAINT "schools_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "schools"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
@@ -1459,9 +1417,6 @@ ALTER TABLE "school_agreements" ADD CONSTRAINT "school_agreements_school_id_fkey
 
 -- AddForeignKey
 ALTER TABLE "school_logins" ADD CONSTRAINT "school_logins_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "school_logins" ADD CONSTRAINT "school_logins_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "school_logins" ADD CONSTRAINT "school_logins_school_id_person_id_fkey" FOREIGN KEY ("school_id", "person_id") REFERENCES "school_people"("school_id", "id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -1796,43 +1751,6 @@ GRANT SELECT (id, school_id, version, accepted_at, accepted_by_id, accepted_by_n
   INSERT (school_id, version, accepted_at, accepted_by_id, accepted_by_name, accepted_as, created_at, updated_at)
   ON school_agreements TO zoonk_schools;
 
--- It names a lesson and a version, and no school.
-ALTER TABLE lesson_pins ENABLE ROW LEVEL SECURITY;
-CREATE POLICY school_read ON lesson_pins FOR SELECT TO zoonk_schools USING (TRUE);
-CREATE POLICY school_insert ON lesson_pins FOR INSERT TO zoonk_schools WITH CHECK (TRUE);
-CREATE POLICY school_update ON lesson_pins FOR UPDATE TO zoonk_schools USING (TRUE) WITH CHECK (TRUE);
-GRANT SELECT, INSERT, UPDATE (until, updated_at) ON lesson_pins TO zoonk_schools;
-
--- A question keeps the skill it was given with. A school's answer reads what that skill is called now.
-GRANT SELECT (id, merged_into_id) ON skills TO zoonk_schools;
-
--- A list nobody filled was null, which neither "is it empty" nor "does it have" finds.
-UPDATE organization_contracts SET covered_ids = ARRAY[]::UUID[] WHERE covered_ids IS NULL;
-
--- What a school or a network signed, for whoever handles its money. Our notes, who we call and why a contract
--- ended stay ours, and nothing here is theirs to change.
-ALTER TABLE organization_contracts ENABLE ROW LEVEL SECURITY;
-CREATE POLICY school_read ON organization_contracts FOR SELECT TO zoonk_schools
-  USING (product = 'schools' AND organization_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
-GRANT SELECT (id, product, state, organization_id, covered_ids, people, price, price_unit, currency, starts_on, ends_on, pay_how, pay_every_months, order_number, file_url, file_name, subscription_id, given_at, created_at, updated_at)
-  ON organization_contracts TO zoonk_schools;
-
-ALTER TABLE contract_payments ENABLE ROW LEVEL SECURITY;
-CREATE POLICY school_read ON contract_payments FOR SELECT TO zoonk_schools
-  USING (contract_id IN (SELECT id FROM organization_contracts));
-GRANT SELECT (id, contract_id, due_on, amount, paid_on, file_url, file_name, created_at, updated_at) ON contract_payments TO zoonk_schools;
-
--- A school reads and gives its own, and only the name on one can change: a certificate is never taken back.
-ALTER TABLE certificates ENABLE ROW LEVEL SECURITY;
-CREATE POLICY school_read ON certificates FOR SELECT TO zoonk_schools
-  USING (issuer_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
-CREATE POLICY school_insert ON certificates FOR INSERT TO zoonk_schools
-  WITH CHECK (user_id IS NULL AND issuer_id = (SELECT current_setting('app.school_id')::uuid));
-CREATE POLICY school_update ON certificates FOR UPDATE TO zoonk_schools
-  USING (issuer_id = (SELECT current_setting('app.school_id')::uuid))
-  WITH CHECK (issuer_id = (SELECT current_setting('app.school_id')::uuid));
-GRANT SELECT, INSERT, UPDATE (public_name) ON certificates TO zoonk_schools;
-
 -- Until we know who answers for a school, and have read its place's privacy law, it's a practice space:
 -- first names or numbers, and no birth date, official number, photo, family, health note or way for a child
 -- to sign in, added or changed. `inSchools` says which it is, so no way in can forget to ask.
@@ -1897,3 +1815,88 @@ REVOKE EXECUTE ON FUNCTION move_school_skill(UUID, UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO SESSION_USER;
 
 RESET ROLE;
+
+-- Everything that touches a table that was already here comes last, since each stays locked until this file ends.
+-- `ai_calls` goes first: its index reads every row, and the others would wait for it.
+
+-- AlterTable
+ALTER TABLE "ai_calls" ADD COLUMN     "content_writing_id" UUID;
+
+-- CreateIndex
+CREATE INDEX "ai_calls_content_writing_id_idx" ON "ai_calls"("content_writing_id") WHERE (content_writing_id IS NOT NULL);
+
+-- AlterTable
+ALTER TABLE "certificates" ADD COLUMN     "holder_id" UUID,
+ADD COLUMN     "issuer_id" UUID,
+ADD COLUMN     "issuer_name" TEXT,
+ADD COLUMN     "public_name" TEXT,
+ALTER COLUMN "user_id" DROP NOT NULL;
+
+-- AlterTable
+ALTER TABLE "courses" ADD COLUMN     "curriculum_id" UUID,
+ADD COLUMN     "grade_key" TEXT,
+ADD COLUMN     "is_training" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "stage" "ContentStage",
+ADD COLUMN     "subject_key" TEXT;
+
+-- AlterTable
+ALTER TABLE "items" ADD COLUMN     "stage" "ContentStage";
+
+-- AlterTable
+ALTER TABLE "library_lessons" ADD COLUMN     "stage" "ContentStage";
+
+-- AlterTable
+ALTER TABLE "organization_contracts" ADD COLUMN     "content_usd" INTEGER,
+ALTER COLUMN "covered_ids" SET DEFAULT ARRAY[]::UUID[];
+
+-- CreateIndex
+CREATE INDEX "certificates_issuer_id_idx" ON "certificates"("issuer_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "certificates_holder_id_kind_key_key" ON "certificates"("holder_id", "kind", "key");
+
+-- CreateIndex
+CREATE INDEX "courses_curriculum_idx" ON "courses"("curriculum_id", "grade_key", "subject_key", "language") WHERE (curriculum_id IS NOT NULL);
+
+-- AddForeignKey
+ALTER TABLE "schools" ADD CONSTRAINT "schools_id_fkey" FOREIGN KEY ("id") REFERENCES "organizations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "school_logins" ADD CONSTRAINT "school_logins_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- A list nobody filled was null, which neither "is it empty" nor "does it have" finds.
+UPDATE organization_contracts SET covered_ids = ARRAY[]::UUID[] WHERE covered_ids IS NULL;
+
+-- It names a lesson and a version, and no school.
+ALTER TABLE lesson_pins ENABLE ROW LEVEL SECURITY;
+CREATE POLICY school_read ON lesson_pins FOR SELECT TO zoonk_schools USING (TRUE);
+CREATE POLICY school_insert ON lesson_pins FOR INSERT TO zoonk_schools WITH CHECK (TRUE);
+CREATE POLICY school_update ON lesson_pins FOR UPDATE TO zoonk_schools USING (TRUE) WITH CHECK (TRUE);
+GRANT SELECT, INSERT, UPDATE (until, updated_at) ON lesson_pins TO zoonk_schools;
+
+-- A question keeps the skill it was given with. A school's answer reads what that skill is called now.
+GRANT SELECT (id, merged_into_id) ON skills TO zoonk_schools;
+
+-- What a school or a network signed, for whoever handles its money. Our notes, who we call and why a contract
+-- ended stay ours, and nothing here is theirs to change.
+ALTER TABLE organization_contracts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY school_read ON organization_contracts FOR SELECT TO zoonk_schools
+  USING (product = 'schools' AND organization_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
+GRANT SELECT (id, product, state, organization_id, covered_ids, people, price, price_unit, currency, starts_on, ends_on, pay_how, pay_every_months, order_number, file_url, file_name, subscription_id, given_at, created_at, updated_at)
+  ON organization_contracts TO zoonk_schools;
+
+ALTER TABLE contract_payments ENABLE ROW LEVEL SECURITY;
+CREATE POLICY school_read ON contract_payments FOR SELECT TO zoonk_schools
+  USING (contract_id IN (SELECT id FROM organization_contracts));
+GRANT SELECT (id, contract_id, due_on, amount, paid_on, file_url, file_name, created_at, updated_at) ON contract_payments TO zoonk_schools;
+
+-- A school reads and gives its own, and only the name on one can change: a certificate is never taken back.
+ALTER TABLE certificates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY school_read ON certificates FOR SELECT TO zoonk_schools
+  USING (issuer_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
+CREATE POLICY school_insert ON certificates FOR INSERT TO zoonk_schools
+  WITH CHECK (user_id IS NULL AND issuer_id = (SELECT current_setting('app.school_id')::uuid));
+CREATE POLICY school_update ON certificates FOR UPDATE TO zoonk_schools
+  USING (issuer_id = (SELECT current_setting('app.school_id')::uuid))
+  WITH CHECK (issuer_id = (SELECT current_setting('app.school_id')::uuid));
+GRANT SELECT, INSERT, UPDATE (public_name) ON certificates TO zoonk_schools;
