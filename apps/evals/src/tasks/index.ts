@@ -144,6 +144,7 @@ import { unsafePromptTask } from "./unsafe-prompt/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
+import { writeAcademyLessonsTask } from "./write-academy-lessons/task";
 import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
 import { writeBrandExplorerTask } from "./write-brand-explorer/task";
@@ -177,6 +178,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       writeBrandExplorerTask,
+      writeAcademyLessonsTask,
       writeBrandAcademyTask,
       writeBrandPageTask,
       writeBrandCultureTask,

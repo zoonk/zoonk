@@ -167,6 +167,8 @@
     "./brands/problems/pick-answer-pages": "./src/brands/problems/pick-answer-pages.ts",
     "./brands/problems/problem-request": "./src/brands/problems/problem-request.ts",
     "./brands/problems/request-course": "./src/brands/problems/request-course.ts",
+    "./brands/problems/save-academy-lessons": "./src/brands/problems/save-academy-lessons.ts",
+    "./brands/problems/save-problem": "./src/brands/problems/save-problem.ts",
     "./brands/problems/start-academy-course": "./src/brands/problems/start-academy-course.ts",
     "./brands/problems/start-brand-plan": "./src/brands/problems/start-brand-plan.ts",
     "./brands/problems/start-brand-request": "./src/brands/problems/start-brand-request.ts",

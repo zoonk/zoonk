@@ -13,6 +13,7 @@ import {
   completeRequestStep,
   failRequestStep,
   findRequestAnswerStep,
+  joinMatchStep,
   linkHelpingProductsStep,
   readLatestProblemStep,
   readRequestStep,
@@ -64,12 +65,13 @@ async function findProblem({
       searchTerms: reading.need.searchTerms,
     });
 
-    if (resolution.kind === "existing") {
-      await linkHelpingProductsStep({ problemId: resolution.id, reading });
-      return resolution.id;
-    }
+    const input = { latestId, reading, request };
 
-    const saved = await saveProblemStep({ latestId, reading, request });
+    const saved =
+      resolution.kind === "existing"
+        ? await joinMatchStep({ ...input, matchId: resolution.id })
+        : await saveProblemStep(input);
+
     return saved.status === "saved" ? saved.problemId : null;
   };
 

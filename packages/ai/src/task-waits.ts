@@ -154,6 +154,7 @@ export const TASK_WAITS = {
   "upload-visibility": "later",
   "word-ipa": "soon",
   "work-field": "later",
+  "write-academy-lessons": "learner",
   "write-brand-academy": "learner",
   "write-brand-culture": "learner",
   "write-brand-explorer": "learner",

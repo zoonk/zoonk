@@ -53,14 +53,10 @@ import { findReadyPractice, savePractice, writePractice } from "./first-stop-pra
 import { findFirstStop } from "./first-stop-target";
 import { getBrandRequest } from "./get-brand-request";
 import { toProblemRequest } from "./problem-request";
+import { linkHelpingProducts, readLatestProblem, saveProblem } from "./save-problem";
 import { startBrandPlan } from "./start-brand-plan";
 import { startBrandRequest } from "./start-brand-request";
-import {
-  linkHelpingProducts,
-  readLatestProblem,
-  readRequest,
-  saveProblem,
-} from "./understand-request";
+import { readRequest } from "./understand-request";
 
 const SALES = "Hour,Visitors\n8 am,900\n9 am,48213\n10 am,8200\n";
 
