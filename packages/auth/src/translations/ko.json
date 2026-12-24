@@ -23,5 +23,9 @@
   "plusTwiceIntro": "방금 Zoonk Plus를 구독했는데 계정에 이미 Plus가 있어서, 지금은 요금을 두 번 내고 있어요.",
   "plusTwiceSubject": "Zoonk Plus 요금을 두 번 내고 있어요",
   "plusWebEndedBesideApple": "이미 App Store에서 Zoonk Plus를 이용 중이라서 웹사이트에서 구매한 Plus를 해지했어요.",
-  "plusWebEndedBesideGoogle": "이미 Google Play에서 Zoonk Plus를 이용 중이라서 웹사이트에서 구매한 Plus를 해지했어요."
+  "plusWebEndedBesideGoogle": "이미 Google Play에서 Zoonk Plus를 이용 중이라서 웹사이트에서 구매한 Plus를 해지했어요.",
+  "schoolJoinAction": "추가하기",
+  "schoolJoinIgnore": "모르는 사람인가요? 아무것도 하지 않으면 들어올 수 없어요.",
+  "schoolJoinIntro": "{school}에서 일한다는 사람이 학교용 Zoonk에 참여를 요청했어요: {person} ({email})",
+  "schoolJoinSubject": "참여 요청이 왔어요: {school}"
 }
