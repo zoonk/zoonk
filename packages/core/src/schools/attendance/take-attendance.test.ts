@@ -146,6 +146,8 @@ describe("taking attendance", () => {
       await db.schoolMessage.create({
         data: { absenceId: id, language: "en", words: "Is Ben coming today?" },
       });
+
+      await db.schoolDue.deleteMany();
     });
 
     await take(await see(), { [ben]: "tardy" });

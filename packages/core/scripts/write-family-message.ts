@@ -1,0 +1,86 @@
+import { text } from "node:stream/consumers";
+import { prisma } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { workInSchool } from "../src/schools/access/work-in-school";
+import { toDate } from "../src/schools/day/day-date";
+import { type MessageAsks } from "../src/schools/messages/message-asks";
+import { listFamilies, writeMessage } from "../src/schools/messages/write-message";
+import { makeDeliveryLink } from "../src/schools/sessions/delivery-link";
+import { toJson } from "../src/schools/work/to-json";
+
+export type FamilyMessage = {
+  asks: MessageAsks | null;
+  childId: string;
+  language?: string;
+  schoolId: string;
+  /** Null for what the school's own rules send. */
+  senderId?: string | null;
+  translations?: Record<string, { options: string[]; words: string }>;
+  words: string;
+};
+
+/**
+ * Writes a message to a child's family as if it had gone out, for the browser suites, which run outside core's
+ * server code and send nothing. Answers with each adult's link, which only their phone would have.
+ */
+async function write({
+  asks,
+  childId,
+  language = "en",
+  schoolId,
+  senderId = null,
+  translations = {},
+  words,
+}: FamilyMessage) {
+  const now = new Date();
+
+  return workInSchool(schoolId, async ({ db, school }) => {
+    const today = toDate(getIsoDay({ now, timeZone: school.timeZone }));
+
+    const absence =
+      asks?.kind === "absence"
+        ? await db.absence.create({
+            data: { endsOn: today, personId: childId, startsOn: today, state: "asked" },
+          })
+        : null;
+
+    const { recipients } = await listFamilies(db, [childId]);
+
+    const messageId = await writeMessage({
+      db,
+      dueAt: now,
+      message: {
+        aboutId: childId,
+        absenceId: absence?.id,
+        asks,
+        isUrgent: absence !== null,
+        language,
+        senderId,
+        words,
+      },
+      recipients,
+      school,
+    });
+
+    await db.schoolMessage.update({
+      data: { translations: toJson(translations) },
+      where: { id: messageId ?? "" },
+    });
+
+    const deliveries = await db.messageDelivery.updateManyAndReturn({
+      data: { state: "sent" },
+      where: { messageId: messageId ?? "" },
+    });
+
+    return deliveries.map(({ id, personId }) => ({
+      deliveryId: id,
+      link: makeDeliveryLink({ deliveryId: id, now, schoolId }),
+      personId,
+    }));
+  });
+}
+
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The suite's own helper wrote it.
+const written = await write(JSON.parse(await text(process.stdin)) as FamilyMessage);
+process.stdout.write(JSON.stringify(written));
+await prisma.$disconnect();

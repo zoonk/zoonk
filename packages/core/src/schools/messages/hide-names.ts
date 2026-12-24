@@ -42,14 +42,14 @@ export function hideNames(text: string, words: Iterable<string>): HiddenText {
   const known = [...new Set(words)].toSorted((a, b) => b.length - a.length);
   const names: string[] = [];
 
-  const put = (name: string) => {
+  const hide = (name: string) => {
     const index = names.indexOf(name);
     return `⟦${index === -1 ? names.push(name) - 1 : index}⟧`;
   };
 
   const withoutAddresses = text
     .replaceAll(/[⟦⟧]/gu, "")
-    .replaceAll(ADDRESSES, (address) => put(address));
+    .replaceAll(ADDRESSES, (address) => hide(address));
 
   if (known.length === 0) {
     return { names, text: withoutAddresses };
@@ -67,7 +67,7 @@ export function hideNames(text: string, words: Iterable<string>): HiddenText {
 
   const hidden = withoutAddresses
     .normalize("NFD")
-    .replaceAll(new RegExp(parts.join("|"), "giu"), (name) => put(name.normalize("NFC")))
+    .replaceAll(new RegExp(parts.join("|"), "giu"), (name) => hide(name.normalize("NFC")))
     .normalize("NFC");
 
   return { names, text: hidden };
