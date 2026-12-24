@@ -84,6 +84,9 @@ export async function AcademyPartLinks({ shelves }: Pick<Academy, "shelves">) {
   );
 }
 
+/** What COURSE_GRID_CLASS puts side by side on a computer, and what the large course takes with its two. */
+const CARDS_IN_A_LINE = 3;
+
 function ShelfCourses({
   children,
   color,
@@ -98,21 +101,29 @@ function ShelfCourses({
   id: string;
   title: string | null;
 }) {
+  // Three fill a line on a computer. Hiding one course, or keeping one someone started, leaves a line short.
+  const fillsLines = courses.length % CARDS_IN_A_LINE === 0;
+  const grid = fillsLines ? courses : courses.slice(0, CARDS_IN_A_LINE);
+  const rest = fillsLines ? [] : courses.slice(CARDS_IN_A_LINE);
+
   return (
     <section aria-label={title ?? undefined} className="flex scroll-mt-6 flex-col gap-6" id={id}>
       {children}
-      <ul className={COURSE_GRID_CLASS}>
-        {courses.map((course, index) => (
-          <li className={cn(index === 0 && LEAD_COURSE_CLASS)} key={course.id}>
-            <CourseCard
-              color={color}
-              course={course}
-              href={toCourseHref({ course, coursesPath })}
-              size={index === 0 ? "lead" : "small"}
-            />
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-6 lg:gap-10">
+        <ul className={COURSE_GRID_CLASS}>
+          {grid.map((course, index) => (
+            <li className={cn(index === 0 && LEAD_COURSE_CLASS)} key={course.id}>
+              <CourseCard
+                color={color}
+                course={course}
+                href={toCourseHref({ course, coursesPath })}
+                size={index === 0 ? "lead" : "small"}
+              />
+            </li>
+          ))}
+        </ul>
+        {rest.length > 0 && <CourseCards color={color} courses={rest} coursesPath={coursesPath} />}
+      </div>
     </section>
   );
 }
