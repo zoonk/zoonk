@@ -4374,7 +4374,7 @@ msgstr "사진이나 파일 보내기"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "학교에 답장하기"
+msgstr "학교에 답하기"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -6549,7 +6549,7 @@ msgstr "제출함, 채점 전"
 #: src/components/marks/marks-table.tsx
 msgctxt "g-oMaU"
 msgid "Left the class"
-msgstr "이 반에 없음"
+msgstr "반을 떠남"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
