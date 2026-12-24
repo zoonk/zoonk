@@ -16,7 +16,7 @@ import { formatDay } from "@/lib/format";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { readEnumQueryParam } from "@/lib/query-param";
-import { type TeamsCustomer } from "@zoonk/core/teams/staff/customer-row";
+import { type ListedTeamsCustomer } from "@zoonk/core/teams/staff/customer-row";
 import { TEAMS_VIEWS, type TeamsView } from "@zoonk/core/teams/staff/list-teams-customers";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -70,7 +70,7 @@ export async function TeamViews({ searchParams }: { searchParams: SearchParams }
   );
 }
 
-function TeamRow({ customer }: { customer: TeamsCustomer }) {
+function TeamRow({ customer }: { customer: ListedTeamsCustomer }) {
   const { color, country, endsOn, id, learned, logo, month, name, needs, payHow, people, stage } =
     customer;
 

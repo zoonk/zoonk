@@ -8,7 +8,7 @@ import { readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readShownCeiling } from "../money/_utils/read-ceiling";
-import { type TeamMonth, readTeamMonth } from "../money/_utils/read-team-month";
+import { type TeamMonth, readTeamMonths } from "../money/_utils/read-team-month";
 import { getTeamsStage } from "./customer-row";
 import { countTeams, readCompanies } from "./teams-customers-db";
 
@@ -40,7 +40,7 @@ async function readUse(organizationId: string, now: Date) {
     where: { organizationId },
   });
 
-  const months = await Promise.all(periods.map((period) => readTeamMonth(prisma, { now, period })));
+  const months = await readTeamMonths(prisma, { now, periods });
 
   const costs = await readAiCosts(organizationId, months);
 
