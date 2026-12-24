@@ -32,27 +32,50 @@ export function Give(props: React.ComponentProps<typeof GiveSheet>) {
 function GiveSheet({
   busy = false,
   children,
-  company,
   disabled = false,
-  from,
-  onGiven,
   size,
-  today,
   variant = "outline",
-}: {
+  ...given
+}: Given & {
   /** What it gives is still being made. */
   busy?: boolean;
   /** The button's words, in place of "Give". */
   children?: React.ReactNode;
-  company: string;
   disabled?: boolean;
+  size?: React.ComponentProps<typeof Button>["size"];
+  variant?: React.ComponentProps<typeof Button>["variant"];
+}) {
+  const t = useExtracted();
+  const { press, sheet } = useGive(given);
+
+  return (
+    <>
+      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
+        {children ?? (
+          <>
+            <PlusIcon aria-hidden="true" data-icon="inline-start" />
+            {t({
+              description: "[button] Gives a course or something else to do to people at work.",
+              message: "Give",
+            })}
+          </>
+        )}
+      </Button>
+      {sheet}
+    </>
+  );
+}
+
+type Given = {
+  company: string;
   from: GiveFrom;
   /** Once somebody has it. */
   onGiven?: () => void;
-  size?: React.ComponentProps<typeof Button>["size"];
   today: Date;
-  variant?: React.ComponentProps<typeof Button>["variant"];
-}) {
+};
+
+/** The same sheet for whatever opens it, such as a menu: what a press does, and what it opens. */
+export function useGive({ company, from, onGiven, today }: Given) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
   const [choices, setChoices] = useState<GiveChoices | null>(null);
@@ -87,19 +110,8 @@ function GiveSheet({
     });
   };
 
-  return (
+  const sheet = (
     <>
-      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
-        {children ?? (
-          <>
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] Gives a course or something else to do to people at work.",
-              message: "Give",
-            })}
-          </>
-        )}
-      </Button>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <SheetHeader>
@@ -148,6 +160,8 @@ function GiveSheet({
       )}
     </>
   );
+
+  return { press, sheet };
 }
 
 function useSheetTitle({ from, what }: { from: GiveFrom; what: NamedThing | null }): string {

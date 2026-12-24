@@ -9,7 +9,15 @@ import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** Gives what's new to whoever took the course before. */
-export function TellChange({ company, trainingId }: { company: string; trainingId: string }) {
+export function TellChange({
+  company,
+  people,
+  trainingId,
+}: {
+  company: string;
+  people: number;
+  trainingId: string;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
@@ -34,8 +42,9 @@ export function TellChange({ company, trainingId }: { company: string; trainingI
           size="xl"
         >
           {t({
-            description: "[button] Adds the training on the page to the company's own.",
-            message: "Set it up",
+            description: "[button] Tells people who took a course what a law changed in it.",
+            message: "{count, plural, one {Tell # person} other {Tell # people}}",
+            values: { count: people },
           })}
         </EnterButton>
       </BottomBarActions>

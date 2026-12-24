@@ -1,9 +1,12 @@
 import { Give } from "@/components/give/give";
+import { type GiveFrom } from "@/components/give/giving";
+import { toIsoDay } from "@/lib/days";
 import { readWords } from "@/lib/laws";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowContent,
@@ -13,13 +16,15 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeCourse } from "./change-course";
 import { Coming } from "./coming";
 import { CoveredBar } from "./covered";
+import { Duties } from "./duties";
+import { FillNext } from "./fill-next";
 import { LawColumns, LawFacts } from "./law-facts";
-import { LawLessons } from "./law-lessons";
 import { LawLines } from "./law-lines";
 import { MissingPeople } from "./missing-people";
 import { NoCourseNote } from "./no-course";
@@ -31,6 +36,16 @@ import { WaitingSheets } from "./waiting-sheets";
 
 type Shown = { company: string; required: Requirement };
 
+/** A company's own copy is as long as the company makes it. */
+function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
+  return taught === "here" || isOwnCourse;
+}
+
+/** Whoever has something to do, and not only a paper to sign. */
+function listOpen({ missing }: Requirement) {
+  return missing.filter(({ excused, waitsForSheet }) => !excused && !waitsForSheet);
+}
+
 /** The day most of them share is the soonest one that hasn't passed. */
 function getNextDay({ missing, today }: Requirement): Date | null {
   const [first] = missing
@@ -41,11 +56,9 @@ function getNextDay({ missing, today }: Requirement): Date | null {
   return first ?? null;
 }
 
-/** How many have it, and the message for whoever doesn't. */
-function PeopleCovered({ company, required }: Shown) {
+/** How many have it. */
+function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
   const t = useExtracted();
-  const { all, done, id, missing, title, today } = required;
-  const waiting = missing.filter(({ excused, waitsForSheet }) => !excused && !waitsForSheet);
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,20 +70,6 @@ function PeopleCovered({ company, required }: Shown) {
         })}
       </BigQuantity>
       <CoveredBar all={all} done={done} />
-      {waiting.length > 0 && (
-        <Reminder
-          company={company}
-          thing={{
-            dueOn: getNextDay(required),
-            id,
-            kind: "training",
-            minutes: null,
-            people: waiting.map((person) => ({ id: person.id, name: person.name })),
-            title,
-          }}
-          today={today}
-        />
-      )}
     </div>
   );
 }
@@ -80,42 +79,95 @@ function isForEveryone({ who }: LawCard): boolean {
   return who.conditions.every(({ roles }) => !roles);
 }
 
-function GiveIt({ company, required }: Shown) {
-  const { cardId, dates, id, title, today } = required;
+/** What the sheet that gives it starts from, with how often and by when its law wants it. */
+export function getGiveFrom({ cardId, dates, id, title }: Requirement): GiveFrom {
   const card = cardId ? findLawCard(cardId) : null;
 
+  return {
+    ...(card && {
+      law: {
+        days: dates?.dueInDays ?? null,
+        everyMonths: dates?.everyMonths ?? null,
+        everyone: isForEveryone(card),
+      },
+    }),
+    what: { thing: { kind: "training", trainingId: id }, title },
+  };
+}
+
+/** Whether giving it to somebody is one of the things to do here, now or later. */
+export function canGive(required: Requirement): boolean {
+  return required.isReady && isTaughtHere(required);
+}
+
+function RecordAction({ company, required }: Shown) {
+  const t = useExtracted();
+
   return (
-    <Give
-      company={company}
-      from={{
-        ...(card && {
-          law: {
-            days: dates?.dueInDays ?? null,
-            everyMonths: dates?.everyMonths ?? null,
-            everyone: isForEveryone(card),
-          },
-        }),
-        what: { thing: { kind: "training", trainingId: id }, title },
-      }}
-      today={today}
-      variant={required.isGiven ? "outline" : "default"}
-    />
+    <EnterLink href={getRequirementPath(company, required.id, "/taught")}>
+      {required.taught === "elsewhere"
+        ? t({
+            description:
+              "Row that opens the page where somebody records who took a training outside Zoonk.",
+            message: "Record who took it",
+          })
+        : t({
+            description:
+              "[navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
+            message: "Record a class",
+          })}
+    </EnterLink>
   );
 }
 
-function LawPart({ card, company, required }: Shown & { card: LawCard }) {
-  const { id, part } = required;
-  const rows = usePartRows(card, part);
+/** The one next step: write to whoever still has it, give it, or say who was in the room. */
+function NextStep({ company, required }: Shown) {
+  const { id, isGiven, isReady, title, today } = required;
+  const open = listOpen(required);
 
-  return rows.length > 0 && <PartRows company={company} part={part} rows={rows} trainingId={id} />;
+  if (!isReady) {
+    return null;
+  }
+
+  if (!isTaughtHere(required)) {
+    return <RecordAction company={company} required={required} />;
+  }
+
+  if (!isGiven) {
+    return (
+      <Give
+        company={company}
+        from={getGiveFrom(required)}
+        size="xl"
+        today={today}
+        variant="default"
+      />
+    );
+  }
+
+  return (
+    open.length > 0 && (
+      <Reminder
+        company={company}
+        dueOn={getNextDay(required)}
+        id={id}
+        people={open.map((person) => ({ id: person.id, name: person.name }))}
+        title={title}
+        today={today}
+      />
+    )
+  );
 }
 
-/** Who has it, and what whoever leads them does next. */
-function PeoplePart({ card, company, required }: Shown & { card: LawCard | null }) {
-  const { isGiven, isReady, missing, today } = required;
-  // A company's own copy is as long as the company makes it.
-  const isTaughtHere = required.taught === "here" || required.isOwnCourse;
-  const hasRoom = !card || !isTaughtHere || card.asks.some(({ by }) => by === "person");
+function hasNextStep(required: Requirement): boolean {
+  return (
+    required.isReady &&
+    (!isTaughtHere(required) || !required.isGiven || listOpen(required).length > 0)
+  );
+}
+
+/** Who's done but for a paper, and who still has it. */
+function OpenPeople({ company, required: { id: trainingId, missing, today } }: Shown) {
   const others = missing.filter(({ waitsForSheet }) => !waitsForSheet);
 
   const waiting = missing.flatMap(({ id, name, waitsForSheet, workId }) =>
@@ -124,20 +176,8 @@ function PeoplePart({ card, company, required }: Shown & { card: LawCard | null 
 
   return (
     <>
-      {isGiven && <PeopleCovered company={company} required={required} />}
-      {isReady && isTaughtHere && (
-        <div>
-          <GiveIt company={company} required={required} />
-        </div>
-      )}
-      {isReady && hasRoom && (
-        <RecordRow
-          href={getRequirementPath(company, required.id, "/taught")}
-          isElsewhere={required.taught === "elsewhere"}
-        />
-      )}
       {waiting.length > 0 && (
-        <WaitingSheets company={company} people={waiting} trainingId={required.id} />
+        <WaitingSheets company={company} people={waiting} trainingId={trainingId} />
       )}
       {others.length > 0 && <MissingPeople company={company} people={others} today={today} />}
     </>
@@ -165,10 +205,133 @@ function LawChange({ card, company, required: { changesOn, id } }: Shown & { car
   );
 }
 
+/** A course the company made and asks for every so often. No law stands behind it. */
+function OwnTraining({ company, required }: Shown) {
+  return (
+    <>
+      {required.isGiven && <PeopleCovered required={required} />}
+      <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
+      <OpenPeople company={company} required={required} />
+      {hasNextStep(required) && (
+        <BottomBar>
+          <BottomBarActions>
+            <NextStep company={company} required={required} />
+          </BottomBarActions>
+        </BottomBar>
+      )}
+    </>
+  );
+}
+
+type OfLaw = Shown & { card: LawCard; runs: boolean };
+
+/** What only the company can say, for whoever runs training. */
+function CompanyPart({ card, company, required: { id, part }, runs }: OfLaw) {
+  const rows = usePartRows(card, part);
+
+  return (
+    runs &&
+    rows.length > 0 && <PartRows company={company} part={part} rows={rows} trainingId={id} />
+  );
+}
+
+/** The page's main action: fill in what's missing, and once nothing is, the next step with its people. */
+function MainAction({ card, company, required, runs }: OfLaw) {
+  const { id, isReady, part } = required;
+  const rows = usePartRows(card, part);
+  const fills = runs && !isReady;
+
+  return (
+    (fills || hasNextStep(required)) && (
+      <BottomBar>
+        <BottomBarActions>
+          {fills ? (
+            <FillNext company={company} part={part} rows={rows} trainingId={id} />
+          ) : (
+            <NextStep company={company} required={required} />
+          )}
+        </BottomBarActions>
+      </BottomBar>
+    )
+  );
+}
+
+/** What the law asks people to learn, with what somebody may do about each part of it. */
+function Learned({
+  card,
+  company,
+  lessons,
+  required,
+  runs,
+}: OfLaw & { lessons: readonly OurLesson[] | null }) {
+  const { askIds, id, isOwnCourse, isReady, taught, untaughtIds } = required;
+  const isHere = isTaughtHere(required);
+  const canChange = runs && isHere && isReady;
+
+  return (
+    <>
+      <LawLines
+        action={
+          canChange && <ChangeCourse company={company} isOwnCourse={isOwnCourse} trainingId={id} />
+        }
+        askIds={askIds}
+        card={card}
+        company={company}
+        isTaughtHere={isHere}
+        lessons={lessons}
+        recordFor={isReady && isHere ? id : undefined}
+        untaughtIds={isOwnCourse ? untaughtIds : undefined}
+      />
+      {!isHere && <NoCourseNote card={card} taught={taught} />}
+    </>
+  );
+}
+
 /**
- * One thing a law or the company makes its people do. What it still needs comes first, then who has it, and what
- * the law asks beside the lesson that covers it.
+ * One thing a law makes a company's people do. What it still needs from the company comes first, then who has it, what
+ * the company itself has to do, and what the law asks people to learn.
  */
+function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesson[] | null }) {
+  const { card, company, required, runs } = given;
+  const { dates, duties, id, isGiven, isReady, keepYears, part, today } = required;
+
+  return (
+    <>
+      <LawColumns
+        aside={
+          <LawFacts
+            answerers={[part.answerer, part.otherAnswerer].flatMap((person) => person?.name ?? [])}
+            card={card}
+            everyMonths={dates?.everyMonths ?? null}
+            isCompanysChoice={dates?.isCompanysChoice}
+            keepYears={keepYears}
+          />
+        }
+      >
+        {!isReady && <CompanyPart {...given} />}
+        {runs && <LawChange card={card} company={company} required={required} />}
+        {runs && <Coming card={card} />}
+        {isGiven && <PeopleCovered required={required} />}
+        {/* What the company itself does isn't for whoever leads a team. */}
+        {runs && (
+          <Duties
+            card={card}
+            company={company}
+            duties={duties}
+            today={toIsoDay(today)}
+            trainingId={id}
+          />
+        )}
+        <OpenPeople company={company} required={required} />
+        <Learned lessons={lessons} {...given} />
+        {isReady && <CompanyPart {...given} />}
+      </LawColumns>
+      <MainAction {...given} />
+    </>
+  );
+}
+
+/** One thing a law or the company makes its people do, for whoever runs training or leads some of them. */
 export function RequirementView({
   company,
   lessons,
@@ -179,57 +342,11 @@ export function RequirementView({
   lessons: readonly OurLesson[] | null;
   runs: boolean;
 }) {
-  const { askIds, cardId, dates, isReady, keepYears, part } = required;
-  const card = cardId ? findLawCard(cardId) : null;
-  const people = <PeoplePart card={card} company={company} required={required} />;
+  const card = required.cardId ? findLawCard(required.cardId) : null;
 
-  if (!card) {
-    return people;
-  }
-
-  const said = runs && <LawPart card={card} company={company} required={required} />;
-
-  const isTaughtHere = required.taught === "here" || required.isOwnCourse;
-
-  return (
-    <LawColumns
-      aside={
-        <LawFacts
-          answerers={[part.answerer, part.otherAnswerer].flatMap((person) => person?.name ?? [])}
-          card={card}
-          everyMonths={dates?.everyMonths ?? null}
-          isCompanysChoice={dates?.isCompanysChoice}
-          keepYears={keepYears}
-        />
-      }
-    >
-      {runs && <LawChange card={card} company={company} required={required} />}
-      {runs && <Coming card={card} />}
-      {people}
-      {!isReady && said}
-      <LawLines
-        action={
-          runs &&
-          isTaughtHere &&
-          isReady && (
-            <ChangeCourse
-              company={company}
-              isOwnCourse={required.isOwnCourse}
-              trainingId={required.id}
-            />
-          )
-        }
-        // What the company itself does isn't for whoever leads a team.
-        asks={card.asks.filter(({ by, id }) => askIds.includes(id) && (runs || by !== "company"))}
-        card={card}
-        hasPolicy={part.policy !== null}
-        isTaughtHere={isTaughtHere}
-        own={required.isOwnCourse ? { untaughtIds: required.untaughtIds } : undefined}
-        readsAt={lessons ? company : undefined}
-      />
-      {lessons && <LawLessons cardId={card.id} company={company} lessons={lessons} />}
-      {!isTaughtHere && <NoCourseNote card={card} taught={required.taught} />}
-      {isReady && said}
-    </LawColumns>
+  return card ? (
+    <LawTraining card={card} company={company} lessons={lessons} required={required} runs={runs} />
+  ) : (
+    <OwnTraining company={company} required={required} />
   );
 }

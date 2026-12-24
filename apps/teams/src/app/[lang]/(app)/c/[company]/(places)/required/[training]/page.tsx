@@ -1,4 +1,4 @@
-import { RequirementView } from "@/components/required/requirement";
+import { RequirementView, canGive, getGiveFrom } from "@/components/required/requirement";
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
@@ -58,7 +58,12 @@ async function Requirement({ params }: Pick<Props, "params">) {
                 })}
               </LearnLink>
             )}
-            <RequirementMenu company={address} course={required} />
+            <RequirementMenu
+              company={address}
+              course={required}
+              give={required.isGiven && canGive(required) ? getGiveFrom(required) : undefined}
+              today={required.today}
+            />
           </>
         )
       }
