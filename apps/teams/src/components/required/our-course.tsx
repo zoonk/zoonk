@@ -3,7 +3,6 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { LawColumns, LawFacts } from "./law-facts";
-import { LawLessons } from "./law-lessons";
 import { LawLines } from "./law-lines";
 import { NoCourseNote } from "./no-course";
 
@@ -30,12 +29,12 @@ export async function OurCourse({
     card && (
       <LawColumns aside={<LawFacts card={card} {...often} />}>
         <LawLines
-          asks={card.asks.filter(({ by, id }) => askIds.includes(id) && by !== "company")}
+          askIds={askIds}
           card={card}
+          company={company}
           isTaughtHere={isTaughtHere}
-          readsAt={lessons ? company : undefined}
+          lessons={lessons}
         />
-        {lessons && <LawLessons cardId={cardId} company={company} lessons={lessons} />}
         <NoCourseNote card={card} taught={taught} />
       </LawColumns>
     )

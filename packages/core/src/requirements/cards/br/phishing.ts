@@ -65,6 +65,11 @@ export const brPhishing: Requirement = {
       by: "company",
       from: [guide("3.1.2, item 29")],
       id: "safe-to-tell",
+      keptAs: "part",
+      todo: {
+        en: "Give people a place to report a mistake",
+        pt: "Ter um lugar para avisar de um erro",
+      },
       words: {
         en: "A place to report a mistake, where people feel free to do it",
         pt: "Um lugar para avisar de um erro, sem medo de avisar",
@@ -74,6 +79,7 @@ export const brPhishing: Requirement = {
       by: "company",
       from: [guide("3.1.1"), { article: "art. 46", text: LGPD.id }],
       id: "security-policy",
+      todo: { en: "Write simple security rules", pt: "Escrever regras simples de segurança" },
       words: {
         en: "Simple security rules: passwords, email, backups and who can see what",
         pt: "Regras simples de segurança: senhas, e-mail, cópias de segurança e quem pode ver o quê",

@@ -24,7 +24,10 @@ type Thing = {
 };
 
 /** The message, written for them. A day that passed isn't said: it's theirs to do, and never late. */
-function useWritten({ dueOn, minutes, title }: Thing, today: Date): string {
+export function useWritten(
+  { dueOn, minutes, title }: Pick<Thing, "dueOn" | "minutes" | "title">,
+  today: Date,
+): string {
   const t = useExtracted();
   const words = useDayWords(today);
 

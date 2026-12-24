@@ -5,7 +5,7 @@ import { pickClause } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
 import { getCompanyDay } from "../../required/_utils/today";
-import { toRequirementFacts } from "../../required/law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 import { addDays, addMonths } from "../../work/_utils/days";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
 import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
@@ -44,7 +44,7 @@ export async function addOutsideProofs(
   const db = systemDb(tx, organizationId);
 
   const [company, people, trainings] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
+    readPlacedCompany(db),
     db.teamsPerson.findMany({ where: { id: { in: proofs.map(({ personId }) => personId) } } }),
     db.teamsTraining.findMany({
       where: { id: { in: proofs.flatMap(({ trainingId }) => trainingId ?? []) } },

@@ -63,6 +63,11 @@ export const brPersonalData: Requirement = {
         { article: "art. 3º e 11", text: ANPD_SMALL_AGENTS.id },
       ],
       id: "data-officer",
+      keptAs: "part",
+      todo: {
+        en: "Put somebody in charge of personal data",
+        pt: "Escolher quem cuida dos dados pessoais",
+      },
       words: {
         en: "Somebody in charge of personal data, with a public contact. Most small companies may offer just the contact",
         pt: "Alguém encarregado dos dados pessoais, com contato público. A maioria das empresas pequenas pode oferecer só o canal de contato",
@@ -76,6 +81,7 @@ export const brPersonalData: Requirement = {
         { article: "art. 3º e art. 14, II", text: ANPD_SMALL_AGENTS.id },
       ],
       id: "report-leaks",
+      todo: { en: "Know who to tell about a leak", pt: "Saber a quem avisar de um vazamento" },
       words: {
         en: "Telling the data protection agency and the people affected within 3 working days, or 6 for most small companies, when a leak can seriously harm them",
         pt: "Aviso à ANPD e às pessoas afetadas em até 3 dias úteis, ou 6 para a maioria das empresas pequenas, quando o vazamento pode causar risco ou dano relevante",

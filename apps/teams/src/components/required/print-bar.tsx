@@ -5,13 +5,13 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
 /** Any browser turns the page into a PDF or paper by itself. */
-export function PrintBar({ back }: { back?: React.ReactNode }) {
+export function PrintBar() {
   const t = useExtracted();
 
   return (
     <div className="contents print:hidden">
       <BottomBar>
-        <BottomBarActions secondary={back}>
+        <BottomBarActions>
           <EnterButton onClick={() => globalThis.print()}>
             {t({
               description:

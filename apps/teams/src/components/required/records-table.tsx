@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@zoonk/ui/components/table";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
   useLanguageName,
@@ -18,47 +19,79 @@ import {
 
 type RenderAction = (record: ProofRecord) => React.ReactNode;
 
-function RecordRow({ record, renderAction }: { record: ProofRecord; renderAction?: RenderAction }) {
+type Column = { head: string; isDay?: boolean; read: (record: ProofRecord) => string };
+
+/** What there is to say of a record beside its name, each under its own head. */
+function useColumns(): Column[] {
   const t = useExtracted();
   const day = useRecordDay();
   const language = useLanguageName();
   const signIn = useSignInName();
   const signed = useSignedWords();
-  const shows = useRecordShows();
-  const { corrected, doneOn, name, number, passed, source, validUntil } = record;
+
+  return [
+    {
+      head: t({ description: "Over the days people finished a training.", message: "Done" }),
+      isDay: true,
+      read: ({ doneOn }) => day(doneOn),
+    },
+    {
+      head: t({ description: "Over the days a training is good until.", message: "Good until" }),
+      isDay: true,
+      read: ({ validUntil }) => day(validUntil),
+    },
+    {
+      head: t({ description: "Over whether people passed a training's test.", message: "Test" }),
+      read: ({ passed }) =>
+        passed
+          ? t({ description: "Beside somebody who passed a course's test.", message: "Passed" })
+          : "",
+    },
+    {
+      head: t({ description: "Over how and when people signed a training.", message: "Signed" }),
+      read: signed,
+    },
+    { head: t("Language"), read: (record) => language(record.language) },
+    {
+      head: t({
+        description: "Over how people signed in to take a training, such as Google.",
+        message: "Logged in with",
+      }),
+      read: ({ signedInWith, source }) => (source === "here" ? signIn(signedInWith) : ""),
+    },
+  ];
+}
+
+function Who({ record }: { record: ProofRecord }) {
+  const { name, number } = record;
 
   return (
-    <TableRow className="break-inside-avoid align-top">
-      <TableCell className="min-w-44 whitespace-normal">
-        <span className="font-medium">{name}</span>
-        {number && <span className="text-muted-foreground ms-2 font-mono text-xs">{number}</span>}
-        <span className="text-muted-foreground block text-xs">{shows(record)}</span>
-        {corrected && (
-          <span className="block text-xs">
-            {t({
-              description:
-                "Under a record that takes the place of a wrong one. {why} is what was wrong, in somebody's words.",
-              message: "Corrected: {why}",
-              values: { why: corrected },
-            })}
-          </span>
-        )}
-      </TableCell>
-      <TableCell className="font-mono text-xs">{day(doneOn)}</TableCell>
-      <TableCell className="font-mono text-xs">{day(validUntil)}</TableCell>
-      <TableCell className="text-xs">
-        {passed &&
-          t({ description: "Beside somebody who passed a course's test.", message: "Passed" })}
-      </TableCell>
-      <TableCell className="text-xs">{signed(record)}</TableCell>
-      <TableCell className="text-xs">{language(record.language)}</TableCell>
-      <TableCell className="text-xs">{source === "here" && signIn(record.signedInWith)}</TableCell>
-      {renderAction && <TableCell className="py-1 text-end">{renderAction(record)}</TableCell>}
-    </TableRow>
+    <>
+      <span className="font-medium">{name}</span>
+      {number && <span className="text-muted-foreground ms-2 font-mono text-xs">{number}</span>}
+    </>
   );
 }
 
-/** One line for each record, with what it shows and how that person signed in. */
+function Corrected({ why }: { why: string }) {
+  const t = useExtracted();
+
+  return (
+    <span className="block text-xs">
+      {t({
+        description:
+          "Under a record that takes the place of a wrong one. {why} is what was wrong, in somebody's words.",
+        message: "Corrected: {why}",
+        values: { why },
+      })}
+    </span>
+  );
+}
+
+/**
+ * One line for each record, with what it shows and how that person signed in. A column nobody fills isn't there. On a
+ * phone each line stands on its own, its days under the name, so nothing an inspector came for is off the edge.
+ */
 export function RecordsTable({
   name,
   records,
@@ -70,33 +103,49 @@ export function RecordsTable({
   renderAction?: RenderAction;
 }) {
   const t = useExtracted();
-
-  const heads = [
-    t("Name"),
-    t({ description: "Over the days people finished a training.", message: "Done" }),
-    t({ description: "Over the days a training is good until.", message: "Good until" }),
-    t({ description: "Over whether people passed a training's test.", message: "Test" }),
-    t({ description: "Over how and when people signed a training.", message: "Signed" }),
-    t("Language"),
-    t({
-      description: "Over how people signed in to take a training, such as Google.",
-      message: "Logged in with",
-    }),
-  ];
+  const shows = useRecordShows();
+  const columns = useColumns().filter(({ read }) => records.some((record) => read(record) !== ""));
 
   return (
-    <Table scrollLabel={name}>
-      <TableHeader>
+    <Table className="max-sm:block" scrollLabel={name}>
+      <TableHeader className="max-sm:sr-only">
         <TableRow>
-          {heads.map((head) => (
+          <TableHead>{t("Name")}</TableHead>
+          {columns.map(({ head }) => (
             <TableHead key={head}>{head}</TableHead>
           ))}
           {renderAction && <TableHead aria-hidden="true" />}
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className="max-sm:block">
         {records.map((record) => (
-          <RecordRow key={record.id} record={record} renderAction={renderAction} />
+          <TableRow
+            className="relative break-inside-avoid align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:py-3"
+            key={record.id}
+          >
+            <TableCell className="whitespace-normal max-sm:col-span-2 max-sm:p-0 max-sm:pe-10 sm:min-w-44">
+              <Who record={record} />
+              <span className="text-muted-foreground block text-xs">{shows(record)}</span>
+              {record.corrected && <Corrected why={record.corrected} />}
+            </TableCell>
+            {columns.map(({ head, isDay, read }) => (
+              <TableCell
+                className={cn(
+                  "max-sm:before:text-muted-foreground text-xs max-sm:p-0 max-sm:whitespace-normal max-sm:before:block max-sm:before:font-sans max-sm:before:content-[attr(data-head)] max-sm:empty:hidden",
+                  isDay && "font-mono",
+                )}
+                data-head={head}
+                key={head}
+              >
+                {read(record)}
+              </TableCell>
+            ))}
+            {renderAction && (
+              <TableCell className="py-1 text-end max-sm:absolute max-sm:inset-e-0 max-sm:top-1.5 max-sm:p-0">
+                {renderAction(record)}
+              </TableCell>
+            )}
+          </TableRow>
         ))}
       </TableBody>
     </Table>

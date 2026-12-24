@@ -1,5 +1,8 @@
+import { readWords } from "@/lib/laws";
+import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type InspectorFile } from "@zoonk/core/teams/proof/inspector";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLanguageName, useRecordDay } from "./record-words";
 import { RecordsTable } from "./records-table";
@@ -99,7 +102,48 @@ function NoRecords() {
   );
 }
 
-function TrainingProof({ training: { law, missing, records, title } }: { training: Training }) {
+/** What the law asks of the company itself, by whoever said it's done. */
+export function DoneDuties({ cardId, duties }: Pick<Training, "cardId" | "duties">) {
+  const t = useExtracted();
+  const day = useRecordDay();
+  const locale = useAppLocale();
+  const card = cardId ? findLawCard(cardId) : null;
+
+  const done = duties.flatMap(({ by, id, on }) => {
+    const ask = card?.asks.find((line) => line.id === id);
+    return ask?.by === "company" ? [{ by, id, on, words: readWords(ask.todo, locale) }] : [];
+  });
+
+  return (
+    done.length > 0 && (
+      <div className="flex flex-col gap-1 text-sm">
+        <h3 className="font-medium">
+          {t({
+            description:
+              "In proof of training, over what a law asks of the company itself, such as hanging a poster, and who said it's done.",
+            message: "Done by the company",
+          })}
+        </h3>
+        <ul className="flex flex-col gap-1">
+          {done.map(({ by, id, on, words }) => (
+            <li className="flex flex-wrap items-baseline justify-between gap-x-4" key={id}>
+              <span>{words}</span>
+              <span className="text-muted-foreground text-xs">
+                {[by, day(on)].filter(Boolean).join(", ")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  );
+}
+
+function TrainingProof({
+  training: { cardId, duties, law, missing, records, title },
+}: {
+  training: Training;
+}) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -114,17 +158,18 @@ function TrainingProof({ training: { law, missing, records, title } }: { trainin
         )}
       </div>
       <Missing missing={missing} />
+      <DoneDuties cardId={cardId} duties={duties} />
       {records.length > 0 ? <RecordsTable name={title} records={records} /> : <NoRecords />}
     </section>
   );
 }
 
 /** What a record is worth, said once for all of them. */
-export function useWhatRecordsShow(): string {
+function useWhatRecordsShow(): string {
   const t = useExtracted();
 
   return t({
-    description: "Over records of training, for a government inspector.",
+    description: "At the foot of records of training, for a government inspector.",
     message:
       "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen.",
   });
@@ -168,7 +213,6 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
             .filter(Boolean)
             .join(", ")}
         </p>
-        <p className="max-w-prose text-sm">{shows}</p>
       </header>
       {trainings.length === 0 && <NoRecords />}
       {trainings.map((training) => (
@@ -194,6 +238,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
           ))}
         </PageSection>
       )}
+      <p className="text-muted-foreground max-w-prose text-sm">{shows}</p>
     </div>
   );
 }

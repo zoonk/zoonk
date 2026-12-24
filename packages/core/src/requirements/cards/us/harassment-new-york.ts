@@ -89,6 +89,8 @@ export const usHarassmentNewYork: Requirement = {
       by: "company",
       from: [law("1(a) and 1(b)")],
       id: "policy",
+      keptAs: "part",
+      todo: { en: "Write your policy", es: "Escribir tu política" },
       words: {
         en: "Your written policy, with a complaint form and how you investigate",
         es: "Tu política por escrito, con un formulario de denuncia y cómo investigas",
@@ -98,6 +100,10 @@ export const usHarassmentNewYork: Requirement = {
       by: "company",
       from: [law("2-a(a) and 2-a(c)"), state("Languages, question 2")],
       id: "written-notice",
+      todo: {
+        en: "Give the policy in writing every year",
+        es: "Dar la política por escrito cada año",
+      },
       words: {
         en: "The policy and what the training says, in writing, at hiring and every year: in English and in the person’s main language, when the state has a template in it",
         es: "La política y lo que dice la capacitación, por escrito, al contratar y cada año: en inglés y en el idioma principal de la persona, cuando el estado tiene un modelo en ese idioma",
@@ -108,9 +114,13 @@ export const usHarassmentNewYork: Requirement = {
       from: [law("3(a), from February 18, 2027")],
       id: "receipt",
       since: RECEIPTS_START,
+      todo: {
+        en: "Keep a signed receipt from each person",
+        es: "Guardar un recibo firmado de cada persona",
+      },
       words: {
-        en: "A signed and dated receipt for that notice, on paper or on a screen, that confirms its language",
-        es: "Un recibo de ese aviso, firmado y con fecha, en papel o en pantalla, que confirme el idioma",
+        en: "From each person, a signed and dated receipt for the policy and what the training says, on paper or on a screen, that confirms it came in their language",
+        es: "De cada persona, un recibo firmado y con fecha de la política y de lo que dice la capacitación, en papel o en pantalla, que confirme que llegó en su idioma",
       },
     },
     {
@@ -118,6 +128,7 @@ export const usHarassmentNewYork: Requirement = {
       for: { places: [NEW_YORK_CITY] },
       from: [city("questions 28, 31 and 33")],
       id: "city-poster",
+      todo: { en: "Hang the city’s poster", es: "Colgar el cartel de la ciudad" },
       words: {
         en: "The city’s poster in English and Spanish, and its fact sheet for everybody you hire",
         es: "El cartel de la ciudad en inglés y español, y su hoja informativa para cada persona que contratas",
@@ -129,10 +140,18 @@ export const usHarassmentNewYork: Requirement = {
     {
       from: [law("3(a) and 3(b), from February 18, 2027")],
       inLessons: false,
+      means: {
+        en: "Each year, every person signs and dates a receipt for your harassment policy and what the training says, and confirms it came in their language.",
+        es: "Cada año, cada persona firma con fecha un recibo de tu política sobre acoso y de lo que dice la capacitación, y confirma que llegó en su idioma.",
+      },
       since: RECEIPTS_START,
+      weDo: {
+        en: "People sign your policy here. We keep the day and its language.",
+        es: "Tu gente firma tu política aquí. Guardamos el día y el idioma.",
+      },
       words: {
-        en: "New York asks for a signature from February 18, 2027",
-        es: "Nueva York pide una firma desde el 18 de febrero de 2027",
+        en: "From February 18, 2027, everybody signs that they got your policy",
+        es: "Desde el 18 de febrero de 2027, cada persona firma que recibió tu política",
       },
     },
   ],

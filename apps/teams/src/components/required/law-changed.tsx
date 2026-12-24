@@ -2,66 +2,75 @@ import { readWords } from "@/lib/laws";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type seeLawChange } from "@zoonk/core/teams/required/law-changes";
 import {
-  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowIcon,
-  ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { BellIcon, type LucideIcon, PenLineIcon, RefreshCwIcon, ScaleIcon } from "lucide-react";
+import { BellIcon, type LucideIcon, PenLineIcon, RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { Duties } from "./duties";
+import { OfficialPages } from "./official-pages";
 import { TellChange } from "./tell-change";
 
 type Change = z.output<typeof seeLawChange.output>;
 
-/** What changes and from when, in the law's own page's words. Its training's name when nothing does. */
-export function useChangeTitle({
-  cardId,
-  changes: [first],
-  title,
-}: Pick<Change, "cardId" | "changes" | "title">): string {
-  const locale = useAppLocale();
-  const change = findLawCard(cardId)?.changes?.find(({ since }) => since === first?.since);
-  return change ? readWords(change.words, locale) : title;
-}
-
-type Line = {
-  /** Null: whenever they press the button. */
-  day: string | null;
-  icon: LucideIcon;
-  what: string;
-};
-
-function useLines({ cardId, changes, hasNews }: Change): Line[] {
-  const t = useExtracted();
-  const locale = useAppLocale();
+function useChanges({ cardId, changes }: Pick<Change, "cardId" | "changes">) {
   const card = findLawCard(cardId);
 
-  const news: Line[] = hasNews
-    ? [
-        {
-          day: null,
-          icon: RefreshCwIcon,
-          what: t({
-            description:
-              "A step after a law changed: people who took the course before read what's new in it.",
-            message: "Whoever took it before reads what’s new",
-          }),
-        },
-      ]
-    : [];
+  return changes.flatMap(
+    ({ since }) => card?.changes?.filter((change) => change.since === since) ?? [],
+  );
+}
+
+/** The day and what changes, in the law's own page's words. Its training's name when nothing does. */
+export function useChangeTitle({
+  title,
+  ...change
+}: Pick<Change, "cardId" | "changes" | "title">): string {
+  const locale = useAppLocale();
+  const [first] = useChanges(change);
+  return first ? readWords(first.words, locale) : title;
+}
+
+/** What it means for the company's people, in one sentence. */
+export function ChangeMeans(change: Pick<Change, "cardId" | "changes">) {
+  const locale = useAppLocale();
+  const [first] = useChanges(change);
+  return first && readWords(first.means, locale);
+}
+
+type Line = { day?: string; icon: LucideIcon; what: string };
+
+/** What happens with nobody doing a thing, or with the one press at the foot of the page. */
+function useOurLines(change: Change): Line[] {
+  const t = useExtracted();
+  const locale = useAppLocale();
 
   return [
-    ...news,
-    ...changes.flatMap(({ askIds, hearBy, since }) => [
-      ...(hearBy
+    ...useChanges(change).flatMap(({ weDo }) =>
+      weDo ? [{ icon: PenLineIcon, what: readWords(weDo, locale) }] : [],
+    ),
+    ...(change.hasNews
+      ? [
+          {
+            icon: RefreshCwIcon,
+            what: t({
+              description:
+                "A step after a law changed: people who took the course before read what's new in it.",
+              message: "Whoever took it before reads what’s new",
+            }),
+          },
+        ]
+      : []),
+    ...change.changes.flatMap(({ hearBy }) =>
+      hearBy
         ? [
             {
               day: hearBy,
@@ -73,16 +82,49 @@ function useLines({ cardId, changes, hasNews }: Change): Line[] {
               }),
             },
           ]
-        : []),
-      ...askIds.flatMap((id) => {
-        const ask = card?.asks.find((line) => line.id === id);
-        return ask ? [{ day: since, icon: PenLineIcon, what: readWords(ask.words, locale) }] : [];
-      }),
-    ]),
+        : [],
+    ),
   ];
 }
 
-/** A law changed: what, for whom and by when. Nothing changes before somebody reads this. */
+function OurLines({ change }: { change: Change }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const lines = useOurLines(change);
+
+  return (
+    lines.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>
+          {t({
+            description:
+              "On the page of a law that changes, over what Zoonk already does about it. Beside “Yours to do”.",
+            message: "We do this",
+          })}
+        </PageSectionTitle>
+        <ListGroup>
+          {lines.map(({ day, icon: Icon, what }) => (
+            <ListRow className="items-center" key={what}>
+              <ListRowIcon>
+                <Icon aria-hidden="true" />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{what}</ListRowTitle>
+              </ListRowContent>
+              {day && (
+                <ListRowTrailing>
+                  {formatIsoDate({ isoDate: day, locale, role: "row", today: day })}
+                </ListRowTrailing>
+              )}
+            </ListRow>
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
+  );
+}
+
+/** A law changed: what it means here, what we do and what's left for the company, with its texts one press away. */
 export function LawChanged({
   change,
   company,
@@ -92,64 +134,23 @@ export function LawChanged({
   company: string;
   trainingId: string;
 }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const lines = useLines(change);
   const card = findLawCard(change.cardId);
 
   return (
-    <>
-      <ListGroup>
-        {lines.map(({ day, icon: Icon, what }) => (
-          <ListRow className="items-center" key={what}>
-            <ListRowLeading className="text-muted-foreground w-14 justify-start font-mono text-xs">
-              {day
-                ? formatIsoDate({ isoDate: day, locale, role: "row", today: day })
-                : t({ description: "When something can be done: right away.", message: "Now" })}
-            </ListRowLeading>
-            <ListRowIcon>
-              <Icon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{what}</ListRowTitle>
-            </ListRowContent>
-            {change.people > 0 && (
-              <ListRowTrailing>
-                {t("{count, plural, one {# person} other {# people}}", { count: change.people })}
-              </ListRowTrailing>
-            )}
-          </ListRow>
-        ))}
-      </ListGroup>
-      {card && (
-        <ListGroup>
-          {card.texts.map(({ id, name, readOn, url }) => (
-            <a
-              className={LIST_ROW_INTERACTIVE_CLASS}
-              href={url}
-              key={id}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <ListRowIcon>
-                <ScaleIcon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>
-                {t({
-                  description: "Beside a law's official text. {day} is a date.",
-                  message: "Read {day}",
-                  values: { day: formatIsoDate({ isoDate: readOn, locale, today: readOn }) },
-                })}
-              </ListRowTrailing>
-              <RowChevron />
-            </a>
-          ))}
-        </ListGroup>
-      )}
-      {change.hasNews && <TellChange company={company} trainingId={trainingId} />}
-    </>
+    card && (
+      <>
+        <Duties
+          card={card}
+          company={company}
+          duties={change.changes.flatMap(({ duties }) => duties)}
+          trainingId={trainingId}
+        />
+        <OurLines change={change} />
+        <OfficialPages card={card} />
+        {change.hasNews && (
+          <TellChange company={company} people={change.people} trainingId={trainingId} />
+        )}
+      </>
+    )
   );
 }

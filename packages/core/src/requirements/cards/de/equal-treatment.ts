@@ -62,6 +62,7 @@ export const deEqualTreatment: Requirement = {
       by: "company",
       from: [source("§ 12 Abs. 3 und 4")],
       id: "act",
+      todo: { de: "Eingreifen, wenn jemand benachteiligt wird", en: "Step in when it happens" },
       words: {
         de: "Eingreifen, wenn jemand benachteiligt wird, auch durch Kundschaft",
         en: "Stepping in when somebody is discriminated against, by customers too",
@@ -71,6 +72,7 @@ export const deEqualTreatment: Requirement = {
       by: "company",
       from: [source("§ 13 Abs. 1")],
       id: "complaints",
+      todo: { de: "Eine Beschwerdestelle einrichten", en: "Open a place for complaints" },
       words: {
         de: "Eine Stelle für Beschwerden, die jede prüft und das Ergebnis mitteilt",
         en: "A place for complaints that looks into each one and shares the result",
@@ -80,6 +82,7 @@ export const deEqualTreatment: Requirement = {
       by: "company",
       from: [source("§ 12 Abs. 5")],
       id: "notice-board",
+      todo: { de: "Das Gesetz sichtbar aushängen", en: "Put the law up where everybody sees it" },
       words: {
         de: "Das Gesetz und die Beschwerdestelle dort bekannt machen, wo alle es sehen, am Brett oder im Intranet",
         en: "The law and the place for complaints where everybody sees them, on a board or on the intranet",

@@ -65,6 +65,7 @@ export const brPreventiveHealth: Requirement = {
       by: "company",
       from: [INFORM],
       id: "awareness",
+      todo: { en: "Run your own awareness campaigns", pt: "Fazer suas ações de conscientização" },
       words: {
         en: "Awareness campaigns of your own, following the Ministry of Health",
         pt: "Ações de conscientização, seguindo o Ministério da Saúde",

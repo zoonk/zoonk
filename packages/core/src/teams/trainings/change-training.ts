@@ -6,6 +6,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { listGivings } from "../giving/give-what-waited";
 import { isAsked } from "../required/_utils/is-asked";
+import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -276,7 +277,7 @@ export const retireTraining = defineTeamsChange({
       return { aboutId: trainingId, after: null, before, output };
     }
 
-    if (isAsked(await db.teamsCompany.findFirstOrThrow(), training)) {
+    if (isAsked(await readPlacedCompany(db), training)) {
       return refuse("required");
     }
 

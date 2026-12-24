@@ -43,6 +43,7 @@ export const gbBribery: Requirement = {
       by: "company",
       from: [act("section 7(2)"), guidance("Principles 1 to 6")],
       id: "procedures",
+      todo: { en: "Set rules against bribery" },
       words: { en: "Rules that match your risk, backed by whoever runs the company" },
     },
   ],

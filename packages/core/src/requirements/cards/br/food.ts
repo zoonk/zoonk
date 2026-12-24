@@ -54,6 +54,11 @@ export const brFood: Requirement = {
       by: "company",
       from: [source("4.11.1, 4.11.4 e 4.11.8")],
       id: "procedures",
+      keptAs: "part",
+      todo: {
+        en: "Write your manual and procedures",
+        pt: "Escrever seu manual e seus procedimentos",
+      },
       words: {
         en: "Your manual and written procedures, with the hours, the content and how often you train",
         pt: "Seu manual e seus procedimentos por escrito, com as horas, o conteúdo e a frequência do treinamento",
@@ -63,6 +68,7 @@ export const brFood: Requirement = {
       by: "company",
       from: [source("4.6.7")],
       id: "supervision",
+      todo: { en: "Pick who watches over the food", pt: "Escolher quem acompanha a manipulação" },
       words: {
         en: "Somebody who watches over how food is handled",
         pt: "Alguém que acompanhe a manipulação dos alimentos",
@@ -72,6 +78,8 @@ export const brFood: Requirement = {
       by: "company",
       from: [source("4.12.1")],
       id: "lead",
+      keptAs: "part",
+      todo: { en: "Put somebody trained in charge", pt: "Pôr alguém treinado como responsável" },
       words: {
         en: "The owner or a trained employee in charge of handling",
         pt: "O dono ou alguém treinado, responsável pela manipulação",

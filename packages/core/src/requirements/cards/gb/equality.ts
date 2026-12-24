@@ -65,6 +65,7 @@ export const gbEquality: Requirement = {
       by: "company",
       from: [prevention("Put policies and procedures in place")],
       id: "policy",
+      todo: { en: "Keep your policies up to date" },
       words: { en: "Your policies kept up to date, and a fair way to handle a complaint" },
     },
   ],

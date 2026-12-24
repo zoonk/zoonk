@@ -10,7 +10,13 @@ import {
 } from "../../requirements/requirement-contract";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { getLawDates } from "./law-dates";
-import { type LawFacts, type PlacedCompany, readLawFacts, toRequirementFacts } from "./law-facts";
+import {
+  type LawFacts,
+  type PlacedCompany,
+  readLawFacts,
+  readPlacedCompany,
+  toRequirementFacts,
+} from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
 const MAX_PEOPLE = 5_000_000;
@@ -82,7 +88,7 @@ export const readLawList = defineTeamsRead({
   reach: "company",
   run: async ({ db }) => {
     const [company, trainings, ours] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsTraining.findMany({
         select: { cardId: true, id: true },
         where: { cardId: { not: null }, state: { not: "retired" } },
@@ -104,7 +110,7 @@ export const readLawList = defineTeamsRead({
       })),
       place: company,
       question: getQuestion(company),
-      size: company.size,
+      size: company.headcount,
       work: company.work,
     };
   },
@@ -153,7 +159,7 @@ export const answerLawQuestion = defineTeamsChange({
   output: z.object({ question: questionSchema.nullable() }),
   reach: "company",
   run: async ({ db }, { answer }) => {
-    const company = await db.teamsCompany.findFirstOrThrow();
+    const company = await readPlacedCompany(db);
     const before = readLawFacts(company);
     const lawFacts = withAnswer(before, answer);
 
@@ -168,7 +174,13 @@ export const answerLawQuestion = defineTeamsChange({
     return {
       after: { answer: z.json().parse(answer) },
       before: null,
-      output: { question: getQuestion({ ...company, ...changed }) },
+      output: {
+        question: getQuestion({
+          ...company,
+          ...changed,
+          headcount: changed.size ?? company.headcount,
+        }),
+      },
     };
   },
   tool: false,

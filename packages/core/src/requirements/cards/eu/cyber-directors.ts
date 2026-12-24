@@ -99,6 +99,15 @@ export const euCyberDirectors: Requirement = {
       by: "company",
       from: [source("art. 21(1) and (2)")],
       id: "security-measures",
+      todo: {
+        de: "Schutzmaßnahmen treffen, die passen",
+        en: "Put security measures in place",
+        es: "Tomar medidas de seguridad",
+        fr: "Prendre des mesures de sécurité",
+        it: "Adottare misure di sicurezza",
+        pl: "Wprowadzić środki bezpieczeństwa",
+        pt: "Adotar medidas de segurança",
+      },
       words: {
         de: "Schutzmaßnahmen, die zu euren Risiken passen",
         en: "Security measures that fit your risks",
@@ -113,6 +122,15 @@ export const euCyberDirectors: Requirement = {
       by: "company",
       from: [source("art. 20(2)"), source("art. 21(2)(g)")],
       id: "staff-training",
+      todo: {
+        de: "Auch das Team schulen",
+        en: "Train the team too",
+        es: "Formar también al equipo",
+        fr: "Former aussi l’équipe",
+        it: "Formare anche il team",
+        pl: "Przeszkolić też zespół",
+        pt: "Treinar a equipe também",
+      },
       words: {
         de: "Schulungen zur Cybersicherheit auch für das Team",
         en: "Cybersecurity training for the team too",
@@ -128,6 +146,16 @@ export const euCyberDirectors: Requirement = {
       for: POLAND,
       from: [{ article: "art. 8e ust. 3", text: POLAND_CYBERSECURITY.id }],
       id: "poland-record",
+      keptAs: "record",
+      todo: {
+        de: "Die Schulung dokumentieren",
+        en: "Keep a record of the training",
+        es: "Guardar un registro de la formación",
+        fr: "Garder une trace de la formation",
+        it: "Conservare un registro della formazione",
+        pl: "Udokumentować szkolenie",
+        pt: "Guardar um registro do treinamento",
+      },
       words: {
         de: "Polen: ein Nachweis über die Schulung",
         en: "Poland: a record of the training",

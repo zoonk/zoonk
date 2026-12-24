@@ -362,6 +362,7 @@
     "./shell/make-room-sheet": "./src/shell/make-room-sheet.tsx",
     "./shell/palette": "./src/shell/palette.tsx",
     "./shell/place-account": "./src/shell/place-account.tsx",
+    "./shell/place-back": "./src/shell/place-back.tsx",
     "./shell/place-frame": "./src/shell/place-frame.tsx",
     "./shell/place-identity": "./src/shell/place-identity.tsx",
     "./shell/place-navigation": "./src/shell/place-navigation.tsx",

@@ -89,7 +89,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
 
   await expect(page.getByRole("heading", { name: "1 person still has to sign" })).toBeVisible();
 
-  await page.getByRole("button", { name: "See the reminder" }).click();
+  await page.getByRole("button", { name: "Remind 1 person" }).click();
   await page.getByRole("button", { exact: true, name: "Send" }).click();
 
   await expect(page.getByText("They get it in their work hours")).toBeVisible();

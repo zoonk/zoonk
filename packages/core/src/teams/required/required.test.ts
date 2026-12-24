@@ -5,6 +5,7 @@ import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { readCompanySettings } from "../company/change-company";
 import { takeMessage } from "../messages/send-messages";
 import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
@@ -27,6 +28,7 @@ import { listRequired } from "./list-required";
 import { readRequired } from "./read-required";
 import { addSignedSheet, recordTaught } from "./record-taught";
 import { saveLawPart, setUpLaws } from "./set-up-laws";
+import { tickDuty } from "./tick-duty";
 
 const YORK = "us-harassment-new-york";
 const CALIFORNIA = "us-work-violence-california";
@@ -101,6 +103,38 @@ describe("what the law asks of a company", () => {
     expect(lawOf("us-shop-violence-new-york")).toMatchObject({ isOrdered: true, taught: "soon" });
     expect(lawOf("us-health-privacy")).toMatchObject({ isUnsure: true });
     expect(lawOf("us-customer-data")).toMatchObject({ isOrdered: false });
+  });
+
+  it("counts whoever is on the team as the company’s size, unless it typed a bigger one", async () => {
+    const world = await makeTeamsWorld();
+
+    const team = await world.db.teamsPerson.count({
+      where: { approvedAt: { not: null }, leftOn: null },
+    });
+
+    const readSizes = async () => {
+      const [list, settings] = await Promise.all([
+        get(world, { capability: readLawList }),
+        get(world, { capability: readCompanySettings }),
+      ]);
+
+      return [list.size, settings.size];
+    };
+
+    const type = (size: number | null) =>
+      world.db.teamsCompany.updateMany({ data: { size }, where: {} });
+
+    await type(null);
+
+    await expect(readSizes()).resolves.toStrictEqual([team, team]);
+
+    await type(1);
+
+    await expect(readSizes()).resolves.toStrictEqual([team, team]);
+
+    await type(148);
+
+    await expect(readSizes()).resolves.toStrictEqual([148, 148]);
   });
 
   it("can’t be given before the company says its own part, nor once that’s taken away", async () => {
@@ -219,6 +253,57 @@ describe("what the law asks of a company", () => {
     await expect(world.db.teamsProof.findFirst({ where: { trainingId } })).resolves.toMatchObject({
       minimumMet: null,
     });
+  });
+
+  it("keeps who ticked what the company does itself, until somebody else says it isn’t done", async () => {
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, YORK);
+    const policy = { language: "en", title: "Respect at Finch", words: "Tell Leo or Elena." };
+
+    const tick = (as: Persona, isDone: boolean) =>
+      ask(world, {
+        as,
+        capability: tickDuty,
+        sent: { askId: "written-notice", isDone, trainingId },
+      });
+
+    const dutyOf = async (id: string) => {
+      const { duties } = await get(world, { capability: readRequired, sent: { trainingId } });
+      return duties.find((duty) => duty.id === id)?.done;
+    };
+
+    // What the company writes at the same moment doesn't take the tick with it.
+    const [ticked] = await Promise.all([
+      tick("maya", true),
+      get(world, { capability: saveLawPart, sent: { policy, trainingId, words: PART } }),
+    ]);
+
+    expect(ticked).toMatchObject({ status: "ready" });
+
+    await expect(dutyOf("written-notice")).resolves.toMatchObject({
+      by: "Maya Torres",
+      how: "ticked",
+    });
+
+    // The policy is one of the things it fills in, so it isn't asked for twice.
+    await expect(dutyOf("policy")).resolves.toBeUndefined();
+
+    const readFile = async () => {
+      const { trainings } = await get(world, { capability: readInspectorFile });
+      return trainings.find(({ id }) => id === trainingId)?.duties;
+    };
+
+    await expect(readFile()).resolves.toMatchObject([{ by: "Maya Torres", id: "written-notice" }]);
+
+    await expect(tick("victor", true)).resolves.toStrictEqual({
+      reason: "already",
+      status: "refused",
+    });
+
+    await expect(tick("victor", false)).resolves.toMatchObject({ status: "ready" });
+    await expect(dutyOf("written-notice")).resolves.toBeNull();
+    await expect(readFile()).resolves.toStrictEqual([]);
   });
 
   it("asked twice at once is on the list once", async () => {
@@ -855,7 +940,7 @@ describe("a law that changes", () => {
     await expect(
       get(world, { capability: seeLawChange, sent: { trainingId } }),
     ).resolves.toMatchObject({
-      changes: [{ askIds: ["receipt"], hearBy: null, since: "2027-02-18" }],
+      changes: [{ duties: [{ done: null, id: "receipt" }], hearBy: null, since: "2027-02-18" }],
       hasNews: false,
     });
 

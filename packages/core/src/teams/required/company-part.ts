@@ -1,4 +1,5 @@
 import { type TeamsTraining } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard, type LawNeed, NEEDS } from "../../requirements/requirement-contract";
 
@@ -23,9 +24,15 @@ const writtenNeeds = NEEDS.filter(
   (need): need is WrittenNeed => !ANSWERED_ELSEWHERE.some((other) => other === need),
 );
 
-/** What `TeamsTraining.companyFacts` holds: what only this company can say, shown beside the lessons. */
+const tickSchema = z.object({ byId: uuidSchema(), on: z.iso.date() });
+
+/**
+ * What `TeamsTraining.companyFacts` holds: what only this company can say, shown beside the lessons, and what its law
+ * asks the company to do that somebody ticked, by the line of its card.
+ */
 export const companyPartSchema = z.object({
   technicalLead: technicalLeadSchema.optional(),
+  ticks: z.record(z.string(), tickSchema).default({}),
   words: z.partialRecord(z.enum(writtenNeeds), wordsSchema).default({}),
 });
 

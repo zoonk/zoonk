@@ -8,9 +8,10 @@ import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { lockTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
-import { toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
 const MAX_POLICY = 60_000;
@@ -86,10 +87,7 @@ export const setUpLaws = defineTeamsChange({
       return notThere();
     }
 
-    const [company, ours] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
-      findOurTrainings(tx),
-    ]);
+    const [company, ours] = await Promise.all([readPlacedCompany(db), findOurTrainings(tx)]);
 
     const facts = toRequirementFacts(company);
 
@@ -173,16 +171,14 @@ export const saveLawPart = defineTeamsChange({
   output: z.object({ isReady: z.boolean(), missing: z.array(z.enum(NEEDS)) }),
   reach: "people",
   run: async (
-    { db },
+    { actor: { organizationId }, db, tx },
     { answererId, otherAnswererId, policy, technicalLead, trainingId, words = {} },
   ) => {
-    const training = await db.teamsTraining.findFirst({
-      where: { cardId: { not: null }, id: trainingId, state: { not: "retired" } },
-    });
-
+    // Held, so what somebody ticks at the same moment isn't written over.
+    const training = await lockTraining(tx, { organizationId, trainingId });
     const card = training?.cardId ? findLawCard(training.cardId) : null;
 
-    if (!training || !card) {
+    if (!training || !card || training.state === "retired") {
       return notThere();
     }
 
@@ -197,6 +193,7 @@ export const saveLawPart = defineTeamsChange({
     const asked = Object.entries({ ...before.words, ...words }).filter(([, said]) => said !== "");
 
     const parsed = companyPartSchema.safeParse({
+      ...before,
       technicalLead: technicalLead ?? before.technicalLead,
       words: Object.fromEntries(asked),
     });

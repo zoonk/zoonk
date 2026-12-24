@@ -8,6 +8,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { readCoverage } from "./_utils/coverage";
+import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
@@ -18,7 +19,7 @@ import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
-import { toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
 
 const daySchema = z.iso.date();
@@ -43,6 +44,22 @@ function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | nul
   return years.length > 0 ? Math.max(...years) : null;
 }
 
+/** What its law says to a company like this one. A course of the company's own has none. */
+function readOfLaw(
+  card: LawCard | null,
+  { facts, today }: { facts: RequirementFacts; today: Date },
+) {
+  return card
+    ? {
+        askIds: listAsks(card, facts).map(({ id }) => id),
+        changesOn: listCardChanges(card, { facts, today })[0]?.since ?? null,
+        dates: getLawDates(card, facts),
+        keepYears: getKeepYears(card, facts),
+        taught: getWayTaught(card, facts),
+      }
+    : { askIds: [], changesOn: null, dates: null, keepYears: null, taught: "here" as const };
+}
+
 /** One thing a law or the company makes its people do: who's missing, and what the company still has to say. */
 export const readRequired = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -63,6 +80,8 @@ export const readRequired = defineTeamsRead({
       })
       .nullable(),
     done: z.int().nonnegative(),
+    /** What the law asks the company to do itself, for whoever runs training. A team's lead has none of it. */
+    duties: z.array(dutySchema),
     everyMonths: z.int().nullable(),
     id: uuidSchema(),
     /** The law asks it of a company like this one, so it stays on its list. */
@@ -77,13 +96,15 @@ export const readRequired = defineTeamsRead({
     languages: z.array(z.string()),
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
-    part: companyPartSchema.extend({
-      answerer: namedSchema.nullable(),
-      otherAnswerer: namedSchema.nullable(),
-      policy: z
-        .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
-        .nullable(),
-    }),
+    part: companyPartSchema
+      .omit({ ticks: true })
+      .extend({
+        answerer: namedSchema.nullable(),
+        otherAnswerer: namedSchema.nullable(),
+        policy: z
+          .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
+          .nullable(),
+      }),
     /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
     selfId: uuidSchema().nullable(),
     /** A class in a room counts for something, so who was there can be recorded. */
@@ -98,7 +119,7 @@ export const readRequired = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsTraining.findFirst({
         include: {
           assignments: { select: { everyMonths: true }, where: { stoppedAt: null } },
@@ -118,11 +139,13 @@ export const readRequired = defineTeamsRead({
     const card = training.cardId ? findLawCard(training.cardId) : null;
     const facts = toRequirementFacts(company);
     const today = getCompanyDay(company, now);
+    const part = readCompanyPart(training);
+    const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, answerers, left] = await Promise.all([
+    const [coverage, named, left] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
-      db.names.findMany({ where: { id: { in: answererIds } } }),
+      db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
         now,
         organizationId: actor.organizationId,
@@ -132,24 +155,23 @@ export const readRequired = defineTeamsRead({
 
     const { all, done, missing } = coverage(trainingId);
 
-    const nameOf = (id: string | null) => answerers.find((person) => person.id === id) ?? null;
+    const nameOf = (id: string | null) => named.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
     const open = new Set(points.map(({ key }) => key));
 
     return {
+      ...readOfLaw(card, { facts, today }),
       all,
-      askIds: card ? listAsks(card, facts).map(({ id }) => id) : [],
       cardId: training.cardId,
-      changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
-      dates: card && getLawDates(card, facts),
       done,
+      // They're for whoever runs training.
+      duties: runs ? listDuties({ card, coverage: { all, done }, facts, names: named, part }) : [],
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
       isAsked: isAsked(company, training),
       isGiven: assignments.length > 0,
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
-      keepYears: card && getKeepYears(card, facts),
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
@@ -159,15 +181,14 @@ export const readRequired = defineTeamsRead({
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
       part: {
-        ...readCompanyPart(training),
+        ...part,
         answerer: nameOf(training.answererId),
         otherAnswerer: nameOf(training.otherAnswererId),
         policy,
       },
-      selfId: holdsNeed(actor, "runs") ? null : actor.personId,
+      selfId: runs ? null : actor.personId,
       takesClass:
         training.state === "ready" && takesClass({ law: card && { card, facts }, training }),
-      taught: card ? getWayTaught(card, facts) : "here",
       title: training.title,
       today,
       untaughtIds: card

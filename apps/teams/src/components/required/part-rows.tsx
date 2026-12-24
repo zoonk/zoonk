@@ -40,7 +40,7 @@ export function PartRows({
             ? t({
                 description:
                   "Over what a company has to say before it can give a law's course, such as its policy and who to tell.",
-                message: "Before you give it, say these",
+                message: "Fill these in",
               })
             : t({
                 description:
