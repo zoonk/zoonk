@@ -249,7 +249,10 @@ function hearMarks({ line, state }: { line: PracticeMarks; state: PracticeState 
   }
 
   if (isMoved && !isInCircles) {
-    return settle({ next, reason: "holdsBack" });
+    return settle({
+      next: { ...next, tally: { ...next.tally, isHolding: true } },
+      reason: "holdsBack",
+    });
   }
 
   return settle({

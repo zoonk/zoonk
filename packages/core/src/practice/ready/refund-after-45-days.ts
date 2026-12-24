@@ -70,7 +70,7 @@ export const refundAfter45Days: ReadySituation = {
     worse: [
       "“It’s our policy” with nothing after it",
       "Being told he should have read the rules",
-      "The same offer twice",
+      "Everything he can have, all at once, before anybody asked",
     ],
   },
   team: "support",

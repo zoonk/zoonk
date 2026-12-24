@@ -52,7 +52,7 @@ export function ChangeIt({
   const { change } = useChange();
   const { push } = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const barSize = isInBar ? "default" : "lg";
+  const barSize = isInBar ? "bar" : "lg";
 
   return (
     <>

@@ -2,7 +2,7 @@ import "server-only";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { listInspectorLinks, readInspectorFile } from "@zoonk/core/teams/proof/inspector";
-import { readPastTraining } from "@zoonk/core/teams/proof/past-training";
+import { listPastLists, readPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { listSentCertificates, seeMyCertificates } from "@zoonk/core/teams/proof/sent-certificates";
 import { seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { seeLawChange } from "@zoonk/core/teams/required/law-changes";
@@ -41,6 +41,11 @@ export async function getLawChange(company: string, trainingId: string) {
 export async function getSentCertificates(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(listSentCertificates, { company, input: {} }));
+}
+
+export async function getPastLists(company: string) {
+  "use cache: private";
+  return readyOrMissing(await askTeams(listPastLists, { company, input: {} }));
 }
 
 export async function getPastList(company: string, listId: string) {

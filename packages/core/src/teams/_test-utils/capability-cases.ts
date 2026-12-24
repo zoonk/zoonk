@@ -119,6 +119,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },
+  listPastLists: { can: RUN, input: () => ({}) },
   listPeople: {
     can: LEAD,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),

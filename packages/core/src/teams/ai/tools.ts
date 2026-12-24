@@ -47,7 +47,7 @@ async function ask<Input extends z.ZodObject, Output extends z.ZodType>(
     : { message: REFUSALS.notFound, status: "notFound" };
 }
 
-export const getWorkplace = defineCapability({
+const getWorkplace = defineCapability({
   command: "workplace",
   description:
     "The company this connection works for: what it does, its teams with their ids and how many people, the words it uses and avoids, and how much waits for a person's yes. Start here. Nobody's name is ever here: ask for teams, never for people.",
@@ -64,7 +64,7 @@ export const getWorkplace = defineCapability({
   title: "Company",
 });
 
-export const getTrainings = defineCapability({
+const getTrainings = defineCapability({
   command: "trainings",
   description:
     "Every course the company's people can be given, drafts included, and how much of each is still open. `courses` come from list_courses; a training is a course in each of its languages, and it's what people get.",
@@ -84,7 +84,7 @@ export const getTrainings = defineCapability({
   title: "Trainings",
 });
 
-export const getTraining = defineCapability({
+const getTraining = defineCapability({
   command: "training",
   description:
     "One training: its courseId in each language, its lessons, its documents and what stands between it and a person's yes. How it goes is counted for the whole company or the teams this person leads, never by name.",
@@ -117,7 +117,7 @@ export const getTraining = defineCapability({
   title: "Training",
 });
 
-export const getPoints = defineCapability({
+const getPoints = defineCapability({
   command: "training points",
   description:
     "Every rule a course's documents hold, in their own words and with the page, and whether a lesson teaches it. An `open` one is missing: a person adds it or leaves it out, and until then nobody can be given the course.",
@@ -134,7 +134,7 @@ export const getPoints = defineCapability({
   title: "What's left out",
 });
 
-export const getWorkDocuments = defineCapability({
+const getWorkDocuments = defineCapability({
   command: "work-documents",
   description:
     "The files, sites and folders the company's courses are written from, and which courses each one has. A course reads only the ones a person picked for it.",
@@ -154,7 +154,7 @@ export const getWorkDocuments = defineCapability({
   title: "Documents",
 });
 
-export const getSituations = defineCapability({
+const getSituations = defineCapability({
   command: "situations",
   description:
     "The conversations this company's people can practice, and the ready ones it doesn't use yet.",
@@ -171,7 +171,7 @@ export const getSituations = defineCapability({
   title: "Situations",
 });
 
-export const getRequired = defineCapability({
+const getRequired = defineCapability({
   command: "required",
   description: "What a law or the company's own date asks people to do, and how much is done.",
   effect: "read",
@@ -187,7 +187,7 @@ export const getRequired = defineCapability({
   title: "Required",
 });
 
-export const getResults = defineCapability({
+const getResults = defineCapability({
   command: "results",
   description:
     "What each team knows and what's hard for it, by subject, and how many people learned something this month. Only for five people or more, so it says nothing of anybody.",
@@ -204,7 +204,7 @@ export const getResults = defineCapability({
   title: "Results",
 });
 
-export const getTeamBill = defineCapability({
+const getTeamBill = defineCapability({
   command: "team-bill",
   description:
     "What the company pays this month: its people and the AI it used. An owner changes the plan and the limit in Zoonk; no tool does.",

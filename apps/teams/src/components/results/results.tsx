@@ -158,7 +158,7 @@ export function Results({
         >
           {t({
             description: "Under a count of people, as in 7 to go.",
-            message: "on what the law asks",
+            message: "on required training",
           })}
         </Fact>
         <Fact value={t("{count, plural, one {# person} other {# people}}", { count: learned })}>

@@ -163,6 +163,13 @@ describe("somebody who offers everything and never asks", () => {
     expect(last.leaves).not.toBe("agreed");
   });
 
+  it("wears them out by never asking on what", () => {
+    const { last, moods } = play([recites, ANSWERS_THE_DOUBT, recites, recites, recites, recites]);
+
+    expect(moods.slice(1, 4)).toStrictEqual(["listening", "annoyed", "angry"]);
+    expect(last.leaves).toBe("fedUp");
+  });
+
   it("wins once they ask on what", () => {
     const asksOnWhat: Said = ["On what?", { asked: true, goalsMet: [0] }];
 

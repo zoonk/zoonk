@@ -82,6 +82,7 @@ import {
 import { seeProofFile, seeSentFile } from "./proof/open-file";
 import {
   addPastTraining,
+  listPastLists,
   readPastTraining,
   startPastTraining,
   undoPastTraining,
@@ -164,6 +165,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listInspectorLinks,
   listJoinLinks,
   listPaidMinutes,
+  listPastLists,
   listPeople,
   listPeopleLists,
   listProgress,

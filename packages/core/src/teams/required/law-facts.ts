@@ -10,7 +10,7 @@ import {
 const MAX_RISK_GRADE = 4;
 
 /** What `TeamsCompany.lawFacts` holds: what a company answered that its place, size and work don't say. */
-export const lawFactsSchema = z.object({
+const lawFactsSchema = z.object({
   company: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).default({}),
   people: z.partialRecord(z.enum(["region", "workplace"]), z.int().nonnegative()).default({}),
   riskGrade: z.int().min(1).max(MAX_RISK_GRADE).optional(),

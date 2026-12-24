@@ -7,6 +7,7 @@ import { listRequired } from "../required/list-required";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import {
   addPastTraining,
+  listPastLists,
   readPastTraining,
   startPastTraining,
   undoPastTraining,
@@ -109,10 +110,16 @@ describe("last year's training", () => {
 
     await get(world, { capability: addPastTraining, sent: { listId, places } });
 
+    await expect(get(world, { capability: listPastLists })).resolves.toMatchObject([
+      { id: listId, records: 3 },
+    ]);
+
     await world.db.teamsImport.updateMany({
       data: { appliedAt: new Date(NOW.getTime() - 31 * 86_400_000) },
       where: { id: listId },
     });
+
+    await expect(get(world, { capability: listPastLists })).resolves.toStrictEqual([]);
 
     await expect(
       ask(world, { capability: undoPastTraining, sent: { listId } }),

@@ -79,7 +79,11 @@ function LanguageRow({
     <>
       <ListRowButton onClick={() => setIsOpen(true)}>
         <ListRowLeading>
-          {isGoing ? <Spinner aria-hidden="true" /> : <LanguageFlag language={language} />}
+          {isGoing ? (
+            <Spinner aria-hidden="true" />
+          ) : (
+            <LanguageFlag className="w-5" language={language} />
+          )}
         </ListRowLeading>
         <ListRowContent>
           <ListRowTitle>{name}</ListRowTitle>
@@ -162,7 +166,7 @@ function NewLanguage({
   return (
     <ListRowButton chevron={false} disabled={busy} onClick={onPick}>
       <ListRowLeading>
-        <LanguageFlag language={language} />
+        <LanguageFlag className="w-5" language={language} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>

@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type RequirementFacts, decideConditions, holdsFor } from "../../requirements/applies-to";
+import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
 import { isOrderedFor } from "../../requirements/company-laws";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
@@ -8,6 +8,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { readCoverage } from "./_utils/coverage";
 import { toLawPointKey } from "./_utils/law-lessons";
+import { listAsks } from "./_utils/list-asks";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { listWaitingSheets } from "./_utils/waiting-sheets";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
@@ -26,13 +27,6 @@ const missingSchema = namedSchema.extend({
   waitsForSheet: z.boolean(),
   workId: uuidSchema().nullable(),
 });
-
-/** What isn't known yet stays on the list. */
-function listAsks(card: LawCard, facts: RequirementFacts): string[] {
-  return card.asks
-    .filter((ask) => !ask.for || decideConditions([ask.for], facts).reaches !== "no")
-    .map(({ id }) => id);
-}
 
 function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | null {
   const years = proof.keep
@@ -135,7 +129,7 @@ export const readRequired = defineTeamsRead({
 
     return {
       all,
-      askIds: card ? listAsks(card, facts) : [],
+      askIds: card ? listAsks(card, facts).map(({ id }) => id) : [],
       cardId: training.cardId,
       changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
       dates: card && getLawDates(card, facts),
