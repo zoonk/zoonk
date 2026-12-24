@@ -8,8 +8,8 @@ const POLL = "10m";
 const MAX_POLLS = 150;
 
 /**
- * One model call for work somebody may need now, or that can wait a day for about half the price. A batch that
- * never answered is asked for at the usual price, by the step that reads it.
+ * One model call for work somebody may need now, or that can wait a day for about half the price. The step that
+ * reads a batch stops one that never ended, and asks at the usual price for what it didn't answer.
  */
 export async function askModel<T>({
   ask,
