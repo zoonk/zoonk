@@ -29,6 +29,7 @@ import {
 } from "./family-people";
 import { listChildren, listQuestions } from "./list-children";
 import { addOwnContact, removeOwnContact } from "./own-contacts";
+import { seeHomeNeeds } from "./see-home-needs";
 import { seeReportWords } from "./see-report";
 
 /** Families: messages, absences, their own page and meetings. */
@@ -45,6 +46,7 @@ export const FAMILY_CAPABILITIES = [
   seeFamilyRequests,
   listChildren,
   listQuestions,
+  seeHomeNeeds,
   seeReportWords,
   recordAiChoice,
   sayAiChoice,

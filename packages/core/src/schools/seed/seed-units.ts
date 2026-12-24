@@ -222,12 +222,12 @@ async function seedUnit({
 
   await storeSchoolUnit({
     courseId,
-    curriculum,
     gradeKey,
     itemSkills: unit.itemSkills.map(({ code, skills }) => ({
       code,
       skillIds: skills.map((skill) => skillId(skill)),
     })),
+    items: { curriculum },
     lessons: unit.lessons.map(({ proofs, status }, index) => ({
       lessonId: lessonId(index),
       proofs: proofs.map((proof) => ({ ...proof, lessonId: lessonId(index) })),
@@ -279,9 +279,9 @@ async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: 
 
   await storeSchoolUnit({
     courseId,
-    curriculum: await nameRatios(),
     gradeKey: "6",
     itemSkills: [{ code: RATIO_TABLES, skillIds: skills.map(({ skillId }) => skillId) }],
+    items: { curriculum: await nameRatios() },
     lessons: [{ lessonId, proofs, status: "ready" }],
     plans,
     subjectKey: "math",

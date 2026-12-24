@@ -63,7 +63,7 @@ export async function getCourseShelf({
     return answer;
   }
 
-  const { classes, grades, languages } = answer.data;
+  const { classes, grades, languages, writesLessons } = answer.data;
   const shown = grades.find(({ key }) => key === grade) ?? grades[0];
   const language = getContentLocale(languages[0] ?? "") ?? DEFAULT_LOCALE;
 
@@ -100,7 +100,7 @@ export async function getCourseShelf({
         curriculumId === curriculum?.id && subjectKey === subject.key,
     );
 
-    return items
+    return items && (course || writesLessons)
       ? [
           {
             classes: listHas({

@@ -243,7 +243,10 @@ describe("a teacher's plans", () => {
     await changeWords(sessionId, { goal: "Our own goal", revision: 0 });
 
     const swap = { from: "Fold the strip.", to: "Fold the strip in half." };
-    const corrected = await correctPlan({ planId: items.planId, swap });
+
+    const corrected = await changeSharedLibrary((db) =>
+      correctPlan({ db, planId: items.planId, swap }),
+    );
 
     await expect(getPlanNews()).resolves.toMatchObject([
       { id: sessionId, kind: "corrected", title: "Item 1" },
@@ -251,10 +254,10 @@ describe("a teacher's plans", () => {
 
     const { newer } = await readPlan(sessionId);
 
-    expect(newer).toStrictEqual({ corrects: [swap], planId: corrected?.planId });
+    expect(newer).toStrictEqual({ corrects: [swap], planId: corrected });
 
     await changeSchool(answerNewerPlan, {
-      planId: corrected?.planId ?? "",
+      planId: corrected ?? "",
       revision: 1,
       sessionId,
       take: true,

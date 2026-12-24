@@ -15,10 +15,10 @@ import { type LibraryIdentityResolution } from "../identity/resolve-library-iden
 import { createHomeChapterLessons } from "../lessons/create-library-lesson";
 import { placeChapterLessons } from "../lessons/place-chapter-lessons";
 import {
-  type ItemSkills,
   type PlannedUnit,
   type SchoolUnitInput,
   type UnitLesson,
+  type UnitSkills,
 } from "./school-unit-contract";
 import { toLessonCurriculum } from "./unit-parts";
 
@@ -120,24 +120,53 @@ export function planUnitSkills({ input, unit }: { input: SchoolUnitInput; unit: 
   });
 }
 
+/** Internal workflow bridge. A class is found by its skills even when nobody has written its lessons. */
+export async function saveUnitSkills({
+  resolutions,
+  skills,
+  unit,
+}: {
+  resolutions: LibraryIdentityResolution[];
+  skills: ReturnType<typeof planUnitSkills>;
+  unit: PlannedUnit;
+}): Promise<UnitSkills> {
+  const rows = await storeScopeSkills({ plan: skills, resolutions });
+  const ids = skills.skills.map(({ name }, index) => ({ id: rows[index]?.id ?? "", name }));
+
+  return {
+    itemSkills: unit.items.map(({ code, skills: asked }) => ({
+      code,
+      skillIds: pickSkillIds({ asked, ids }),
+    })),
+    skillIds: ids,
+  };
+}
+
+function pickSkillIds({
+  asked,
+  ids,
+}: {
+  asked: readonly string[];
+  ids: UnitSkills["skillIds"];
+}): string[] {
+  return asked.flatMap((name) => ids.find((skill) => skill.name === name)?.id || []);
+}
+
 /**
  * Internal workflow bridge. The unit's lessons are always its own: one written for something else
  * could match by its skills and still leave out what the official text asks.
  */
 export async function saveSchoolUnit({
   input,
-  resolutions,
   skills,
   unit,
 }: {
   input: SchoolUnitInput;
-  resolutions: LibraryIdentityResolution[];
-  skills: ReturnType<typeof planUnitSkills>;
+  skills: UnitSkills;
   unit: PlannedUnit;
-}): Promise<{ courseId: string; itemSkills: ItemSkills[]; lessons: UnitLesson[] }> {
+}): Promise<{ courseId: string; lessons: UnitLesson[] }> {
   const course = await ensureCourse({ input, unit });
   const provenance = toProvenance(unit);
-  const skillRows = await storeScopeSkills({ plan: skills, resolutions });
   const { language, stage } = input;
 
   const { chapter } = await createLibraryChapter({
@@ -160,10 +189,7 @@ export async function saveSchoolUnit({
     position: await prisma.courseChapter.count({ where: { courseId: course.id } }),
   });
 
-  const names = skills.skills.map(({ name }) => name);
-
-  const toSkillIds = (asked: readonly string[]) =>
-    asked.flatMap((name) => skillRows[names.indexOf(name)]?.id ?? []);
+  const toSkillIds = (asked: readonly string[]) => pickSkillIds({ asked, ids: skills.skillIds });
 
   const created = await createHomeChapterLessons({
     homeChapterId: chapter.id,
@@ -206,12 +232,5 @@ export async function saveSchoolUnit({
     tools: [],
   });
 
-  return {
-    courseId: course.id,
-    itemSkills: unit.items.map(({ code, skills: asked }) => ({
-      code,
-      skillIds: toSkillIds(asked),
-    })),
-    lessons,
-  };
+  return { courseId: course.id, lessons };
 }

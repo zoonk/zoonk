@@ -4,6 +4,7 @@ import {
   type ClassQuestions,
   type SchoolClass,
 } from "@zoonk/ai/tasks/schools/school-class-schema";
+import { type DraftedClass } from "./class-draft";
 import { type PlanFinding } from "./school-unit-contract";
 
 type Piece = PlanFinding["piece"];
@@ -81,12 +82,10 @@ export function listStudentPieces({
 
 /** Every text of a class, by the piece it's in. */
 export function listClassTexts({
+  atHome,
   plan,
   questions,
-}: {
-  plan: SchoolClass;
-  questions: ClassQuestions;
-}): { piece: Piece; text: string }[] {
+}: Pick<DraftedClass, "atHome" | "plan" | "questions">): { piece: Piece; text: string }[] {
   const { activity, ...rest } = plan;
 
   const toTexts = (piece: Piece, value: unknown): { piece: Piece; text: string }[] => {
@@ -104,5 +103,6 @@ export function listClassTexts({
     ...toTexts("activity", activity),
     ...toTexts("check", questions.check),
     ...toTexts("worksheet", questions.worksheet),
+    ...toTexts("home", atHome),
   ];
 }

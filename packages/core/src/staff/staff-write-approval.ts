@@ -11,6 +11,7 @@ import { type StaffWriteHold } from "./staff-write-hold";
 export type StaffWrite = {
   kind:
     | "banUser"
+    | "changeContentLimit"
     | "changePlan"
     | "endContract"
     | "eraseMemoryFact"

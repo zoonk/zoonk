@@ -21,6 +21,7 @@ const ITEM_SELECT = {
       license: true,
       name: true,
       publisherId: true,
+      schoolId: true,
       source: true,
       textUse: true,
     },
@@ -41,6 +42,7 @@ type ItemRow = {
     license: string | null;
     name: string;
     publisherId: string;
+    schoolId: string;
     source: string | null;
     textUse: CurriculumTextUse;
   };
@@ -63,6 +65,8 @@ export type LibraryItem = NamedItem & {
   gradeKeys: string[];
   /** What it sits under, for a curriculum with no codes. Null when we may not show it. */
   heading: string | null;
+  /** False for a curriculum the school brought itself. */
+  isShared: boolean;
   language: string;
   link: string | null;
   subjectKeys: string[];
@@ -98,6 +102,7 @@ export function toLibraryItem(row: ItemRow): LibraryItem {
     gradeKeys,
     heading: parent && (toShown({ ...parent, code: null, framework }).title || null),
     id,
+    isShared: framework.schoolId === SHARED_LIBRARY,
     language: framework.language,
     subjectKeys,
   };

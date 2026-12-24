@@ -1,3 +1,5 @@
+import { type OfficialItem } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
+
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 
 /**
@@ -54,4 +56,17 @@ export function findCopiedRuns({ sources, text }: { sources: string; text: strin
   }, []);
 
   return passages.map(({ from, to }) => text.slice(words[from]?.start, words[to]?.end));
+}
+
+/** Everything a school's text must say in its own words: the curriculum it answers, and what it was written from. */
+export function listOfficialTexts(
+  items: readonly OfficialItem[],
+  sources: string | null | undefined,
+): string {
+  return [
+    sources,
+    ...items.flatMap(({ examples, explanation, text }) => [text, explanation, examples]),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

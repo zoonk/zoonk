@@ -4,13 +4,14 @@ import { type SolvableItem, solveItems } from "@zoonk/ai/tasks/items/solve-items
 import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import {
+  findAtHomeProblems,
   findClassProblems,
   findLongTexts,
   findQuestionsProblems,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type CheckQuestion } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { findKeyMismatch } from "../items/key-mismatch";
-import { findCopiedRuns } from "../sources/copied-words";
+import { findCopiedRuns, listOfficialTexts } from "../sources/copied-words";
 import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
 import { describeSetup, listClassTexts, listStudentPieces } from "./class-texts";
@@ -24,21 +25,25 @@ type Read = Judged & { earlier?: readonly PlanFinding[] };
 /** What code can tell: the class holds together, and none of it repeats its sources. */
 export function checkClass({ draft, input }: Judged): PlanFinding[] {
   const { minutes } = input.unit;
-  const { plan, questions } = draft;
+  const { atHome, plan, questions } = draft;
 
   const problems = [
     ...findClassProblems({ minutes, plan }),
     ...findQuestionsProblems({ partCount: input.parts.length, questions }),
+    ...findAtHomeProblems(atHome),
   ];
 
-  const copied = input.sources
-    ? listClassTexts(draft).flatMap(({ piece, text }) =>
-        findCopiedRuns({ sources: input.sources ?? "", text }).map((run) => ({
-          piece,
-          problem: `Copies its source word for word: "${run}". Say it in your own words.`,
-        })),
-      )
-    : [];
+  const sources = listOfficialTexts(
+    input.unit.items.filter(({ code }) => code === input.code),
+    input.sources,
+  );
+
+  const copied = listClassTexts(draft).flatMap(({ piece, text }) =>
+    findCopiedRuns({ sources, text }).map((run) => ({
+      piece,
+      problem: `Copies its source word for word: "${run}". Say it in your own words.`,
+    })),
+  );
 
   const found = [...problems, ...copied].map((problem) => ({
     ...problem,
@@ -122,6 +127,7 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
 
   const { data, provenance } = await reviewSchoolClass({
     ...toClassContext(input),
+    atHome: draft.atHome,
     earlier: read.earlier?.map(({ problem }) => problem),
     plan: draft.plan,
     questions: draft.questions,

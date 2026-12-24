@@ -13,7 +13,7 @@ import {
 } from "./format-school-class";
 import promptTemplate from "./review-school-class.prompt.md";
 import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
-import { type ClassQuestions, type SchoolClass } from "./school-class-schema";
+import { type AtHome, type ClassQuestions, type SchoolClass } from "./school-class-schema";
 
 /**
  * The writer is Claude, so its reader is from another family. On 4 classes, 1 run each (23 Dec
@@ -28,7 +28,7 @@ const schema = z.object({
   parts: z.array(z.object({ part: z.number().int(), evidence: z.string(), isTaught: z.boolean() })),
   problems: z.array(
     z.object({
-      piece: z.enum(["plan", "activity", "check", "worksheet"]),
+      piece: z.enum(["plan", "activity", "check", "worksheet", "home"]),
       where: z.string(),
       quote: z.string(),
       problem: z.string(),
@@ -44,6 +44,7 @@ export type SchoolClassReview = z.infer<typeof schema>;
 
 export type ReviewSchoolClassParams = SchoolTaskOptions &
   Omit<ClassContext, "country"> & {
+    atHome?: AtHome | null;
     /** What the last reading found, when this draft was fixed for it. */
     earlier?: readonly string[];
     /** The titles of the lessons a room with tablets can use. */
@@ -57,7 +58,7 @@ export type ReviewSchoolClassParams = SchoolTaskOptions &
 
 /** Reads a class as a teacher of that subject and grade who'd give it tomorrow. */
 export function reviewSchoolClass(params: ReviewSchoolClassParams) {
-  const { earlier, grade, inClass, item, lessons } = params;
+  const { atHome, earlier, grade, inClass, item, lessons } = params;
   const { parts, plan, questions, sources, subject } = params;
 
   const lines = [
@@ -70,6 +71,7 @@ export function reviewSchoolClass(params: ReviewSchoolClassParams) {
     `LESSONS: ${lessons.map(({ title }) => `"${title}"`).join(", ") || "none"}`,
     `CLASS:\n${JSON.stringify(plan, null, 1)}`,
     `QUESTIONS:\n${JSON.stringify(questions, null, 1)}`,
+    ...(atHome ? [`AT_HOME:\n${JSON.stringify(atHome, null, 1)}`] : []),
     ...formatEarlier(earlier),
   ];
 
@@ -86,6 +88,6 @@ export function reviewSchoolClass(params: ReviewSchoolClassParams) {
     template: promptTemplate,
     useFallback: params.useFallback,
     userPrompt: lines.join("\n\n"),
-    variants: { again: Boolean(earlier), sources: Boolean(sources) },
+    variants: { again: Boolean(earlier), home: Boolean(atHome), sources: Boolean(sources) },
   });
 }

@@ -12,7 +12,8 @@ import { prisma } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
-import { writeSchoolUnitWorkflow } from "../../src/workflows/schools/write-school-unit-workflow";
+import { writeContentWorkflow } from "../../src/workflows/schools/write-content-workflow";
+import { type ItemInput, readWritten, setUpItems } from "./item-rows";
 import { saveAnswers } from "./saved-answers";
 
 const out = process.env.SCHOOL_UNIT_OUT ?? "";
@@ -70,7 +71,7 @@ vi.mock("@zoonk/ai/tasks/schools/review-school-class", async (importOriginal) =>
   return { reviewSchoolClass: keepReading("teacher", original.reviewSchoolClass) };
 });
 
-type SavedRun = Pick<Awaited<ReturnType<typeof writeSchoolUnitWorkflow>>, "plans" | "unit">;
+type SavedRun = Pick<Awaited<ReturnType<typeof readWritten>>, "plans" | "unit">;
 
 /** What an earlier run already paid for: its plan of the unit, and its class with what its readers said. */
 const kept = vi.hoisted(() => {
@@ -121,7 +122,11 @@ vi.mock("@zoonk/core/library/official-units/write-class", async (importOriginal)
 
   return plan
     ? {
-        writePlan: async () => ({ model: plan.models[0], plan: plan.plan }),
+        writePlan: async () => ({
+          atHome: plan.atHome ?? { ask: "", do: "" },
+          model: plan.models[0],
+          plan: plan.plan,
+        }),
         writeQuestions: async () => ({
           model: plan.models[0],
           questions: { check: plan.check, worksheet: plan.worksheet },
@@ -256,26 +261,25 @@ test(
     mkdirSync(dirname(join(out, "files", "any")), { recursive: true });
 
     const input = z
-      .custom<SchoolUnitInput>()
+      .custom<ItemInput>()
       .parse(JSON.parse(readFileSync(process.env.SCHOOL_UNIT_INPUT ?? "", "utf8")));
 
     const startedAt = Date.now();
-    const run = await start(writeSchoolUnitWorkflow, [input]);
+    const keys = await setUpItems(input);
+    const runs = await Promise.all(keys.map((key) => start(writeContentWorkflow, [key])));
 
     try {
-      const result = await run.returnValue;
-      await save("unit.json", { input, minutes: (Date.now() - startedAt) / MINUTE_MS, ...result });
-
-      console.log(
-        result.lessons.map(({ status, title }) => `lesson ${status}: ${title}`).join("\n"),
-      );
+      await Promise.all(runs.map((run) => run.returnValue));
+      const written = await readWritten(keys);
+      await save("unit.json", { input, minutes: (Date.now() - startedAt) / MINUTE_MS, ...written });
 
       console.log(
         [
-          ...result.plans.map(
+          ...written.lessons.map(({ status, title }) => `lesson ${status}: ${title}`),
+          ...written.plans.map(
             ({ codes, fixes, status }) => `plan ${codes.join(", ")} ${status}, ${fixes} fixes`,
           ),
-          `missing: ${result.missing.join(", ") || "none"}`,
+          `missing: ${written.missing.join(", ") || "none"}`,
         ].join("\n"),
       );
     } finally {
@@ -283,7 +287,9 @@ test(
       console.log(`Spent $${spend.usd.toFixed(2)}.`);
     }
 
-    await expect(run.status).resolves.toBe("completed");
+    const states = await Promise.all(runs.map((run) => run.status));
+
+    expect(states.every((state) => state === "completed")).toBe(true);
   },
   RUN_TIMEOUT_MS,
 );

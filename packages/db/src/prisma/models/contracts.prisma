@@ -49,6 +49,8 @@ model OrganizationContract {
   /// Null when it's paid at once.
   payEveryMonths Int?              @map("pay_every_months") @db.SmallInt
   orderNumber    String?           @map("order_number")
+  /// The most our AI may write for it, in dollars. Null for our usual amount.
+  contentUsd     Int?              @map("content_usd")
   fileUrl        String?           @map("file_url")
   fileName       String?           @map("file_name")
   notes          String?

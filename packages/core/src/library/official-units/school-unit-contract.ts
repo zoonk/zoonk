@@ -3,7 +3,11 @@ import {
   type LessonCurriculum,
   type OfficialItem,
 } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
-import { type ClassQuestions, type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
+import {
+  type AtHome,
+  type ClassQuestions,
+  type SchoolClass,
+} from "@zoonk/ai/tasks/schools/school-class-schema";
 import { type SchoolUnit } from "@zoonk/ai/tasks/schools/school-unit-schema";
 import { type ContentStage } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
@@ -13,15 +17,15 @@ import { type ContentAnalytics } from "../generation/content-analytics";
 export type SchoolUnitInput = {
   analytics?: ContentAnalytics;
   category: CourseCategory;
-  /** The country whose curriculum it is, as an ISO code. */
-  country: string;
+  /** The country whose curriculum it is, as an ISO code. Null for one that belongs to none. */
+  country: string | null;
   /** As the country names it ("6º ano", "Grade 6"). */
   grade: string;
   items: OfficialItem[];
   language: string;
   /** How long one of the school's classes lasts. */
   minutes: number;
-  stage: ContentStage;
+  stage: ContentStage | null;
   subject: string;
 };
 
@@ -45,6 +49,9 @@ export type TaughtPart = CurriculumPart & {
 /** An official item reaches its lessons through the skills it asks for. */
 export type ItemSkills = { code: string; skillIds: string[] };
 
+/** The library's own rows for the skills a unit names. */
+export type UnitSkills = { itemSkills: ItemSkills[]; skillIds: { id: string; name: string }[] };
+
 /**
  * The proof that a lesson or a plan teaches a piece of an official item: which piece, and the
  * reviewer that said yes or no.
@@ -60,7 +67,7 @@ export type TaughtProof = {
 
 /** Something wrong with a teaching plan, and whether it keeps the class from being given. */
 export type PlanFinding = {
-  piece: "activity" | "check" | "plan" | "worksheet";
+  piece: "activity" | "check" | "home" | "plan" | "worksheet";
   problem: string;
   reviewer: "code" | "solver" | "student" | "teacher";
   stops: boolean;
@@ -77,6 +84,8 @@ export type PlanSource = { publisher: string | null; title: string; url: string 
  * their own copy of every question.
  */
 export type TeachingPlan = {
+  /** Null when a reader wouldn't send it to a family. */
+  atHome: AtHome | null;
   check: ClassQuestions["check"];
   codes: string[];
   /** What its readers still found; on a stopped plan, why no teacher sees it. */
@@ -92,7 +101,7 @@ export type TeachingPlan = {
   parts: TaughtPart[];
   plan: SchoolClass;
   sources: PlanSource[];
-  stage: ContentStage;
+  stage: ContentStage | null;
   status: "ready" | "stopped";
   worksheet: ClassQuestions["worksheet"];
 };

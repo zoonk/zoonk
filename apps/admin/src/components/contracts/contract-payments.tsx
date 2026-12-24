@@ -14,7 +14,7 @@ type Payment = ShownContract["payments"][number];
 const COLUMNS: AdminTableColumn[] = [
   { label: "Due" },
   { align: "right", label: "Amount", phone: "hide", size: "wide" },
-  { label: "State", phone: "fact", size: "wide" },
+  { fill: true, label: "State", phone: "fact" },
   { label: "Invoice", phone: "hide" },
   { align: "right", label: "" },
 ];

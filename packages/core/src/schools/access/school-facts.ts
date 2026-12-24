@@ -82,6 +82,17 @@ export async function listSchoolIds(): Promise<string[]> {
   return rows.map(({ id }) => id);
 }
 
+/** This school and every other one the same accounts open, for what's given once to a person. */
+export async function listSchoolsOfItsPeople(id: string): Promise<string[]> {
+  const logins = await prisma.schoolLogin.findMany({
+    distinct: ["schoolId"],
+    select: { schoolId: true },
+    where: { user: { schoolLogins: { some: { schoolId: id } } } },
+  });
+
+  return [...new Set([id, ...logins.map(({ schoolId }) => schoolId)])];
+}
+
 export async function readSchoolFacts(id: string): Promise<SchoolFacts | null> {
   const row = await prisma.school.findUnique({ include, where: { id } });
   const [facts] = await readFacts(row ? [row] : []);

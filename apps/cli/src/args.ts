@@ -5,7 +5,7 @@ import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type ApiRequest } from "./http.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
-import { type Note, planNote, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
+import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
 import {
   countCommand,
@@ -16,6 +16,13 @@ import {
 } from "./query-options.ts";
 import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
+import {
+  findSchoolContent,
+  findSchools,
+  givePlan,
+  loadCurricula,
+  writeSchoolContent,
+} from "./school-commands.ts";
 
 export type Command =
   | { name: "help" }
@@ -74,14 +81,11 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],
+  ["staff load-curricula", { arguments: "any", build: loadCurricula, options: ["apply"] }],
+  ["staff school-content", { arguments: 1, build: findSchoolContent, options: [] }],
   [
-    "staff load-curricula",
-    {
-      arguments: "any",
-      build: ([source, release = null], { apply }) =>
-        post("/staff/curricula", { apply: apply === true, release, source }),
-      options: ["apply"],
-    },
+    "staff write-school-content",
+    { arguments: "any", build: writeSchoolContent, options: ["apply"] },
   ],
   [
     "staff lesson-activities",
@@ -188,33 +192,8 @@ const COMMANDS = new Map<string, CommandSpec>([
       options: ["batch"],
     },
   ],
-  [
-    "staff schools",
-    {
-      arguments: "any",
-      build: (words) =>
-        get(
-          words.length > 0
-            ? `/staff/schools?search=${encodeURIComponent(words.join(" "))}`
-            : "/staff/schools",
-        ),
-      options: [],
-    },
-  ],
-  [
-    "staff give-plan",
-    {
-      arguments: 1,
-      build: ([file = ""]) => ({
-        ...post(
-          "/staff/school-plans",
-          readJsonObject(file, "{ schoolId, terms, coveredIds?, orderNumber? }"),
-        ),
-        note: planNote,
-      }),
-      options: [],
-    },
-  ],
+  ["staff schools", { arguments: "any", build: findSchools, options: [] }],
+  ["staff give-plan", { arguments: 1, build: givePlan, options: [] }],
   [
     "staff count",
     { arguments: 1, build: countCommand, options: ["where", "by", "limit", "offset", "sum"] },

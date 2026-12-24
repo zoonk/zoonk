@@ -1,4 +1,5 @@
 import { type BrowserContext } from "@playwright/test";
+import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
@@ -63,6 +64,29 @@ test("a class goes from what's next to paper in four taps, and is there to teach
   await page.getByRole("link", { name: /Item 1/u }).click();
 
   await expect(page.getByText("The activity")).toBeVisible();
+});
+
+test("a teacher says what's wrong with a class, and our team reads it without a student's name", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classSubjectId, itemId } = await signInMathTeacher({ baseURL, context });
+
+  await page.goto(`/library/${itemId}/plan?class=${classSubjectId}`);
+  await page.getByRole("button", { name: "Screen options" }).click();
+  await page.getByRole("menuitem", { name: "Report a problem" }).click();
+  await page.getByRole("textbox", { name: "Message" }).fill("Step 2 is wrong. Student 3 saw it.");
+  await page.getByRole("button", { name: "Send message" }).click();
+
+  await expect(page.getByText("Thanks! We got your message.")).toBeVisible();
+
+  const [report] = await prisma.feedback.findMany({
+    where: { context: { equals: `/library/${itemId}`, path: ["url"] } },
+  });
+
+  expect(report?.message).toContain("Step 2 is wrong.");
+  expect(report?.message).not.toContain("Student");
 });
 
 test("a planned class moves to another day with the keyboard alone", async ({

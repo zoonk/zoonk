@@ -3,6 +3,7 @@ import { type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { sitePageTags } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
+  SCHOOL_LIBRARY_CACHE_TAG,
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
   getCourseRouteCacheTag,
@@ -47,6 +48,8 @@ const UNIT_TABLES = {
   levelTest: sql`language_level_tests`,
   mediaAsset: sql`media_assets`,
   mindMap: sql`mind_maps`,
+  // Its own table is closed to this connection, and its handlers take their locks.
+  officialItem: sql`content_writings`,
   organization: sql`organizations`,
   product: sql`products`,
   sentence: sql`sentences`,
@@ -265,6 +268,10 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
 
   if (company) {
     return companyOf(company, unit.id);
+  }
+
+  if (unit.kind === "officialItem") {
+    return [SCHOOL_LIBRARY_CACHE_TAG];
   }
 
   if (

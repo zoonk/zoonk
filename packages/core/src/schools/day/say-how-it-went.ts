@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { oweNextUnit } from "../content/owe-content";
 import { toDate } from "./day-date";
 
 const MAX_WORDS = 1000;
@@ -45,6 +46,8 @@ export const sayHowItWent = defineSchoolChange({
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await db.classSession.update({ data: { state, taughtItemIds }, where: { id: plannedId } });
     }
+
+    await oweNextUnit(db, { classSubjectId, now });
 
     return {
       after: { note, state },

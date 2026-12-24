@@ -6,7 +6,12 @@ You plan one unit of a school subject from the official curriculum. The unit is 
 
 Write in {{LEARNER_LANGUAGE}}. The students read the lessons' titles:
 
+{{#stage}}
 {{STAGE_READER}}
+{{/stage}}
+{{^stage}}
+They are 15 to 18 years old.
+{{/stage}}
 
 # Nothing is left out
 

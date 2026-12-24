@@ -1,5 +1,9 @@
 import "server-only";
-import { type ClassQuestions, type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
+import {
+  type ClassQuestions,
+  type SchoolClass,
+  type WrittenClass,
+} from "@zoonk/ai/tasks/schools/school-class-schema";
 import { writeClassQuestions } from "@zoonk/ai/tasks/schools/write-class-questions";
 import { writeSchoolClass } from "@zoonk/ai/tasks/schools/write-school-class";
 import { type ClassInput, toClassContext } from "./class-context";
@@ -17,14 +21,15 @@ export async function writePlan({
 }: {
   findings?: readonly PlanFinding[];
   input: ClassInput;
-  previous?: SchoolClass;
-}): Promise<{ model: string; plan: SchoolClass }> {
+  previous?: WrittenClass;
+}): Promise<{ atHome: WrittenClass["atHome"]; model: string; plan: SchoolClass }> {
   const { data, provenance } = await writeSchoolClass({
     ...toClassContext(input),
     fix: previous && { draft: previous, problems: toProblems(findings) },
   });
 
-  return { model: provenance.model, plan: data };
+  const { atHome, ...plan } = data;
+  return { atHome, model: provenance.model, plan };
 }
 
 /** Internal workflow bridge; one model call. */

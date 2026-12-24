@@ -1,5 +1,9 @@
 import { type ClassInput } from "@zoonk/core/library/official-units/class-context";
-import { type DraftedClass, isPlanFinding } from "@zoonk/core/library/official-units/class-draft";
+import {
+  type DraftedClass,
+  isPlanFinding,
+  stopsClass,
+} from "@zoonk/core/library/official-units/class-draft";
 import { listClassLooks } from "@zoonk/core/library/official-units/class-texts";
 import {
   type PlanFinding,
@@ -8,9 +12,11 @@ import {
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { swapWords } from "@zoonk/core/library/official-units/swap-words";
 import { getWorkflowMetadata } from "workflow";
+import { askModel } from "../_shared/ask-model";
 import { repeatUntil } from "../_shared/repeat-until";
 import { drawLooks } from "../icons/draw-looks";
 import { readClassIconsStep, toLookNeedsStep } from "../icons/steps/look-icon-steps";
+import { type KeepAnswer, askEachTime } from "./keep-answer";
 import {
   checkClassStep,
   readClassAsStudentStep,
@@ -33,35 +39,53 @@ type Round = {
   rewrites: number;
 };
 
-async function judge(judged: {
+/** The input, whether its writer may answer hours later, how paid answers are kept, and its round, from 0. */
+type Turn = { canWait: boolean; input: ClassInput; keep: KeepAnswer; round: number };
+
+async function judge({
+  draft,
+  earlier,
+  turn: { input, keep, round },
+}: {
   draft: DraftedClass;
   earlier?: PlanFinding[];
-  input: ClassInput;
+  turn: Turn;
 }): Promise<Pick<Round, "findings" | "proofs">> {
+  const judged = { draft, earlier, input };
+
   const [teacher, ...others] = await Promise.all([
-    readClassAsTeacherStep(judged),
+    keep(`teacher:${round}`, () => readClassAsTeacherStep(judged)),
     checkClassStep(judged),
-    solveCheckStep(judged),
-    judged.earlier ? [] : readClassAsStudentStep(judged),
+    keep(`solver:${round}`, () => solveCheckStep(judged)),
+    earlier ? [] : keep("student", () => readClassAsStudentStep(judged)),
   ]);
 
   return { findings: [...teacher.findings, ...others.flat()], proofs: teacher.proofs };
 }
 
-async function writeFirst(input: ClassInput): Promise<Round> {
-  const written = await writePlanStep({ input });
-  const asked = await writeQuestionsStep({ input, plan: written.plan });
+async function writeFirst(turn: Turn): Promise<Round> {
+  const { canWait, input, keep } = turn;
+
+  const written = await keep("plan:0", () =>
+    askModel({ ask: (call) => writePlanStep({ input }, call), canWait }),
+  );
+
+  const asked = await keep("questions:0", () =>
+    askModel({ ask: (call) => writeQuestionsStep({ input, plan: written.plan }, call), canWait }),
+  );
 
   const draft = {
+    atHome: written.atHome,
     models: [...new Set([written.model, asked.model])],
     plan: written.plan,
     questions: asked.questions,
   };
 
-  return { draft, fixes: 0, rewrites: 0, ...(await judge({ draft, input })) };
+  return { draft, fixes: 0, rewrites: 0, ...(await judge({ draft, turn })) };
 }
 
-const hasStop = (findings: readonly PlanFinding[]) => findings.some(({ stops }) => stops);
+const hasStop = (findings: readonly PlanFinding[]) =>
+  findings.some((finding) => stopsClass(finding));
 
 /** On the first draft everything found is worth writing again for; after it, only what stops it. */
 function needsRewrite({ fixes, left }: { fixes: number; left: readonly PlanFinding[] }): boolean {
@@ -71,28 +95,47 @@ function needsRewrite({ fixes, left }: { fixes: number; left: readonly PlanFindi
 async function rewrite({
   draft,
   findings,
-  input,
+  turn: { canWait, input, keep, round },
 }: {
   draft: DraftedClass;
   findings: readonly PlanFinding[];
-  input: ClassInput;
+  turn: Turn;
 }): Promise<DraftedClass> {
   const ofPlan = findings.filter((finding) => isPlanFinding(finding));
   const ofQuestions = findings.filter((finding) => !isPlanFinding(finding));
 
   const written =
     ofPlan.length > 0
-      ? await writePlanStep({ findings: ofPlan, input, previous: draft.plan })
+      ? await keep(`plan:${round}`, () =>
+          askModel({
+            ask: (call) =>
+              writePlanStep(
+                { findings: ofPlan, input, previous: { ...draft.plan, atHome: draft.atHome } },
+                call,
+              ),
+            canWait,
+          }),
+        )
       : null;
 
   const plan = written?.plan ?? draft.plan;
 
   const asked =
     ofQuestions.length > 0
-      ? await writeQuestionsStep({ findings: ofQuestions, input, plan, previous: draft.questions })
+      ? await keep(`questions:${round}`, () =>
+          askModel({
+            ask: (call) =>
+              writeQuestionsStep(
+                { findings: ofQuestions, input, plan, previous: draft.questions },
+                call,
+              ),
+            canWait,
+          }),
+        )
       : null;
 
   return {
+    atHome: written?.atHome ?? draft.atHome,
     models: [
       ...new Set([
         ...draft.models,
@@ -105,18 +148,18 @@ async function rewrite({
   };
 }
 
-async function fix({ input, previous }: { input: ClassInput; previous: Round }): Promise<Round> {
+async function fix({ previous, turn }: { previous: Round; turn: Turn }): Promise<Round> {
   const { findings, fixes } = previous;
   const { draft: swapped, left } = swapWords({ draft: previous.draft, findings });
   const rewrites = needsRewrite({ fixes, left });
 
-  const draft = rewrites ? await rewrite({ draft: swapped, findings: left, input }) : swapped;
+  const draft = rewrites ? await rewrite({ draft: swapped, findings: left, turn }) : swapped;
 
   return {
     draft,
     fixes: fixes + 1,
     rewrites: previous.rewrites + (rewrites ? 1 : 0),
-    ...(await judge({ draft, earlier: findings, input })),
+    ...(await judge({ draft, earlier: findings, turn })),
   };
 }
 
@@ -138,12 +181,18 @@ function isDone({ draft, findings, fixes, rewrites }: Round): boolean {
  * it back, since readers always find one more thing to like better. One that still can't be given is
  * kept with its reasons and shown to no one.
  */
-export async function writeSchoolClass(input: ClassInput): Promise<TeachingPlan> {
+export async function writeSchoolClass(
+  input: ClassInput,
+  { canWait = false, keep = askEachTime }: { canWait?: boolean; keep?: KeepAnswer } = {},
+): Promise<TeachingPlan> {
   const { workflowRunId } = getWorkflowMetadata();
 
   const { draft, findings, fixes, proofs } = await repeatUntil<Round>({
     done: isDone,
-    run: (previous) => (previous ? fix({ input, previous }) : writeFirst(input)),
+    run: (previous) =>
+      previous
+        ? fix({ previous, turn: { canWait, input, keep, round: previous.fixes + 1 } })
+        : writeFirst({ canWait, input, keep, round: 0 }),
     times: MAX_ROUNDS,
   });
 
@@ -156,7 +205,10 @@ export async function writeSchoolClass(input: ClassInput): Promise<TeachingPlan>
     runId: workflowRunId,
   });
 
+  const isSentHome = !findings.some(({ piece, stops }) => piece === "home" && stops);
+
   return {
+    atHome: isSentHome ? draft.atHome : null,
     check: draft.questions.check,
     codes: [input.code],
     findings,
