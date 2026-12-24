@@ -30,7 +30,7 @@ export function TeamsPlayer({
   /** A law's course or a check: nothing in it is skipped. */
   asksEverything?: boolean;
   exit: string;
-  slots: Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion">;
+  slots: Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion" | "reportMenuItem">;
 }) {
   const t = useExtracted();
 

@@ -3,7 +3,7 @@ import {
   type LessonCompanyContext,
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { getScreenSteps, toStepContext } from "../../../lesson-player/_utils/step-context";
 import { getStepSampleAnswer } from "../../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../../lesson-player/_utils/stored-answer";
@@ -20,7 +20,7 @@ const MOST_RULES = 200;
 
 /** The rules somebody said yes to for this course, with the page each is on. A document itself is never read. */
 export async function readCompanyContext(
-  db: OwnDb,
+  { db, tx }: { db: OwnDb; tx: TransactionClient },
   { keeperId, trainingId }: { keeperId: string | null; trainingId: string },
 ): Promise<LessonCompanyContext> {
   const [points, keeper] = await Promise.all([
@@ -32,7 +32,7 @@ export async function readCompanyContext(
     keeperId ? db.names.findFirst({ where: { id: keeperId } }) : null,
   ]);
 
-  const sources = await prisma.source.findMany({
+  const sources = await tx.source.findMany({
     select: { id: true, title: true },
     where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
   });

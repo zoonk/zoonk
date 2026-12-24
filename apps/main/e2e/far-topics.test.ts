@@ -1,6 +1,7 @@
 import { instant } from "@next/playwright";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -9,7 +10,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { type Page, expect, test } from "./fixtures";
-import { waitForFullPrefetch } from "./full-prefetch";
 import { openAs } from "./study-flow";
 
 const GENERATIONS_URL = "**/v1/goals/*/skills/*/outline/generations";

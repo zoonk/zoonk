@@ -79,7 +79,7 @@ const aiSchema = z
   .refine(({ inside, upTo }) => inside === (upTo !== null), { path: ["upTo"] });
 
 /** Days are the customer's own, and both the first and the last count. */
-export const contractTermsSchema = z
+const contractTermsSchema = z
   .strictObject({
     ai: aiSchema.nullable().default(null).describe("Null for a product whose AI isn't sold apart"),
     endsOn: z.iso.date(),

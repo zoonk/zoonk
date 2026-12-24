@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@zoonk/ui/lib/utils";
 import { BoldWords } from "./bold-words";
 import { compareText } from "./compare-text";

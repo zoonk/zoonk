@@ -12,7 +12,6 @@ import {
 } from "@zoonk/core/brands/documents/list-brand-documents";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
-import { refresh } from "next/cache";
 
 const MAX_FILE_NAME = 200;
 
@@ -40,7 +39,6 @@ export async function readDocumentAgainAction(documentId: Unchecked<string>) {
   }
 
   const { status } = await readDocumentAgain({ documentId });
-  refresh();
   return { status };
 }
 
@@ -50,7 +48,6 @@ export async function skipUnreadPagesAction(documentId: Unchecked<string>) {
   }
 
   const { status } = await skipUnreadPages({ documentId });
-  refresh();
   return { status };
 }
 

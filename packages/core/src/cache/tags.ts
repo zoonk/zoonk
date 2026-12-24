@@ -119,3 +119,8 @@ export function getSourceCacheTag(sourceId: string): string {
 export function siteTag(organizationId: string): string {
   return `site:${organizationId}`;
 }
+
+/** What only a company's team sees, in its dashboard. */
+export function brandTeamTag(organizationId: string): string {
+  return `brand-team:${organizationId}`;
+}

@@ -29,7 +29,7 @@ describe("giving", () => {
     });
 
   beforeAll(async () => {
-    world = await makeTeamsWorld();
+    world = await makeTeamsWorld({ isPaid: false });
   });
 
   it("needs a plan from the second person on, even for a lead whose team is one person", async () => {

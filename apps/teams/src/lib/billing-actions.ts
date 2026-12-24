@@ -9,7 +9,7 @@ import {
   openCardPage,
   openCheckout,
 } from "@zoonk/core/teams/money/change-plan";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -26,6 +26,9 @@ const limitSchema = z.object({ company: addressSchema, limitCents: z.int().posit
 const wordsSchema = z.object({ company: addressSchema, words: z.string().trim().min(1) });
 
 const planSchema = z.object({ change: z.enum(["canceled", "resumed"]), company: addressSchema });
+
+/** An action can't ask which language its page is in, so the page says it. */
+const checkoutSchema = wordsSchema.extend({ locale: z.enum(SUPPORTED_LOCALES) });
 
 type Saved = { status: "failed" | "saved" };
 
@@ -66,9 +69,9 @@ export async function setLimitAction(sent: Unchecked<z.input<typeof limitSchema>
 
 /** Stripe's page to add a card, or null when there's none to open. */
 export async function openCheckoutAction(
-  sent: Unchecked<z.input<typeof wordsSchema>>,
+  sent: Unchecked<z.input<typeof checkoutSchema>>,
 ): Promise<string | null> {
-  const { data } = wordsSchema.safeParse(sent);
+  const { data } = checkoutSchema.safeParse(sent);
 
   if (!data) {
     return null;
@@ -76,7 +79,7 @@ export async function openCheckoutAction(
 
   const opened = await openCheckout({
     company: data.company,
-    locale: await getAppLocale(),
+    locale: data.locale,
     words: data.words,
   });
 

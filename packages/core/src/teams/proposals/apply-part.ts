@@ -7,6 +7,7 @@ import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { stopWith, toOutcome } from "../access/teams-answer";
 import { give } from "../giving/give";
+import { shareCompany } from "../people/_utils/lock-company";
 import { writeToPeople } from "../results/write-to-people";
 import { approveTraining } from "../trainings/change-training";
 import { makeSentSituation } from "./make-sent-situation";
@@ -117,6 +118,8 @@ export async function applyPart(applying: Applying): Promise<string | null> {
 
   const outcome = await prisma
     .$transaction(async (tx) => {
+      await shareCompany(tx, organizationId);
+
       const { count } = await systemDb(tx, organizationId).teamsProposal.updateMany({
         data: { appliedParts: index + 1 },
         where: { appliedParts: index, id: proposalId, state: "approved" },

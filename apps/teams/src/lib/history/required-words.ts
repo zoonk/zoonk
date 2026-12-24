@@ -1,6 +1,6 @@
 import "server-only";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type Said, toNames, toText } from "./history-entry";
 
@@ -16,11 +16,12 @@ type Kind =
   | "saveLawPart"
   | "setUpLaws"
   | "stopInspectorLink"
+  | "tellLawChange"
   | "undoPastTraining";
 
 /** What the law asks, and the proof of it. */
-export async function getRequiredWords(): Promise<Said<Kind>> {
-  const [t, locale] = await Promise.all([getExtracted("history"), getAppLocale()]);
+export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const t = await getExtracted({ locale, namespace: "history" });
 
   return {
     addPastTraining: ({ after }) =>
@@ -61,6 +62,7 @@ export async function getRequiredWords(): Promise<Said<Kind>> {
         { count: toNames(after.cardIds).length },
       ),
     stopInspectorLink: () => t("stopped an inspector’s link"),
+    tellLawChange: ({ about }) => t("told people what’s new in {course}", { course: about ?? "" }),
     undoPastTraining: () => t("took back a list of courses from before Zoonk"),
   };
 }

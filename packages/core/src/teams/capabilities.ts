@@ -32,6 +32,8 @@ import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { seeDayOne } from "./company/day-one";
+import { markClosed, openAgain, seeClosing } from "./data/close-company";
+import { listCourseWords, listEveryProof } from "./data/take-out";
 import { give } from "./giving/give";
 import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
@@ -142,6 +144,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   give,
   inviteAgain,
   keepSituation,
+  listCourseWords,
+  listEveryProof,
   listEverythingGiven,
   listGiveable,
   listGroups,
@@ -162,6 +166,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   makeGroup,
   makeInspectorLink,
   makeJoinLink,
+  markClosed,
+  openAgain,
   openPerson,
   openSituation,
   previewGiving,
@@ -180,6 +186,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   saveSituationPage,
   seeAi,
   seeBill,
+  seeClosing,
   seeDayOne,
   seeGroup,
   seeHome,

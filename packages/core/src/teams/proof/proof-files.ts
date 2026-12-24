@@ -1,7 +1,11 @@
 import "server-only";
 import { del, get, put, setTtl } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { getPrivateBlobPathname, isFileInFolder } from "@zoonk/utils/user-blobs";
+import {
+  getPrivateBlobPathname,
+  getUserBlobFolders,
+  isFileInFolder,
+} from "@zoonk/utils/user-blobs";
 import { z } from "zod";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { defineOwnRead, defineTeamsRead } from "../access/define-teams-capability";
@@ -51,6 +55,15 @@ function getPersonFolder({
   personId: string;
 }) {
   return `teams-people/${organizationId}-${personId}/`;
+}
+
+/** Where all of a company's private files are: what its people sent, its documents and its pictures. */
+export function listCompanyFolders(organizationId: string): string[] {
+  return [
+    getCompanyFolder(organizationId),
+    `teams-people/${organizationId}-`,
+    ...getUserBlobFolders(organizationId),
+  ];
 }
 
 const FILE_HOST = "https://files.private.blob.vercel-storage.com";

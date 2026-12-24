@@ -6,6 +6,7 @@ import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
 import { getBill, getBillPages, getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getClosing } from "@/lib/reads";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -65,16 +66,19 @@ async function Bills({
 }
 
 async function Bill({ params, searchParams }: Props) {
-  const [t, { company }, bill, search] = await Promise.all([
+  const { company } = await params;
+
+  const [t, bill, { closedAt }, search] = await Promise.all([
     getExtracted(),
-    params,
     getBill(params),
+    getClosing(company),
     searchParams,
   ]);
 
   const { bills, currency, month, plan } = bill;
   // One amount for everybody, paid when it was agreed, has no month to add up.
   const isOnePrice = plan.kind === "contract" && plan.unit === "everyone";
+  const isOffered = plan.kind === "none" && closedAt === null;
 
   if (plan.kind === "none" && search[PAID_PARAM]) {
     return <ConfirmingPayment company={company} />;
@@ -82,9 +86,9 @@ async function Bill({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-10">
-      {plan.kind === "none" ? (
-        <TeamPrice params={params} />
-      ) : (
+      {isOffered && <TeamPrice params={params} />}
+      {closedAt && <p>{t("This company is closed.")}</p>}
+      {plan.kind !== "none" && (
         <>
           <PlanNotice company={company} plan={plan} />
           {month && (
@@ -118,7 +122,7 @@ async function Bill({ params, searchParams }: Props) {
       {plan.kind === "card" && month && (
         <PlanActions company={company} monthEndsAt={month.endsAt} plan={plan} />
       )}
-      {plan.kind === "none" && <AddCardBar params={params} />}
+      {isOffered && <AddCardBar params={params} />}
     </div>
   );
 }

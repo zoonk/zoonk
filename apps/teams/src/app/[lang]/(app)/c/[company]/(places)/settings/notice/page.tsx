@@ -21,10 +21,16 @@ export default async function NoticePage({ params }: Props) {
     <SettingsPage
       params={params}
       render={async (company) => {
-        const { line, people, read } = await getNotice(company.address);
+        const { line, people, read, unread } = await getNotice(company.address);
 
         return (
-          <NoticeSettings company={company.address} line={line} people={people} read={read}>
+          <NoticeSettings
+            company={company.address}
+            line={line}
+            people={people}
+            read={read}
+            unread={unread}
+          >
             <Surface className="flex flex-col gap-8 p-5 sm:p-8">
               <CompanyName {...company} />
               <WhatTheySee line={line} />

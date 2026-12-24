@@ -34,10 +34,11 @@ function Faces({ names, total }: Day["others"]) {
     <span aria-hidden="true" className="flex items-center">
       {names.map((name, index) => (
         <PersonAvatar
-          className="ring-background size-10 ring-2 not-first:-ml-2"
+          className="ring-background ring-2 not-first:-ml-1"
           // oxlint-disable-next-line react/no-array-index-key -- Two people can have one name, and the list never moves.
           key={index}
           person={{ name }}
+          size="default"
         />
       ))}
       {total > names.length && (

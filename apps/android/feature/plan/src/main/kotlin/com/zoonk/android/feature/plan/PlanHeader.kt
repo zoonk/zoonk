@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.plan
 
-import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +46,7 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.shareLink
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.datetime.toJavaLocalDate
 import java.time.temporal.ChronoUnit
@@ -204,7 +204,6 @@ private fun PlanItems(
     closing: (() -> Unit) -> () -> Unit,
 ) {
     val context = LocalContext.current
-    val shareTitle = stringResource(R.string.plan_share)
     val shareUrl = AppLink.shareUrl("/plan-link/${page.plan.planId}")
     val libraryCourse = page.libraryCourse
     val buddy = page.summary.buddy
@@ -224,16 +223,8 @@ private fun PlanItems(
     if (page.plan.shareable != false) {
         MenuItem(
             R.drawable.ic_share,
-            shareTitle,
-            closing {
-                val send =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TITLE, page.goal.displayName)
-                        putExtra(Intent.EXTRA_TEXT, shareUrl)
-                    }
-                context.startActivity(Intent.createChooser(send, shareTitle))
-            },
+            stringResource(R.string.plan_share),
+            closing { context.shareLink(shareUrl, page.goal.displayName) },
         )
     }
     MenuItem(

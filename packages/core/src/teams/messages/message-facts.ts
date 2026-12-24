@@ -283,7 +283,7 @@ export const MESSAGE_READERS: Readers = {
       return (
         note && {
           from: note.showsName ? note.from.name : null,
-          path: `/notes/${note.id}`,
+          path: `/courses/notes/${note.id}`,
           words: note.words,
         }
       );

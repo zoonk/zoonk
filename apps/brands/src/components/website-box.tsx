@@ -9,6 +9,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
 import { useActionState, useRef, useState } from "react";
+import { MakingPage } from "./making-page";
 
 type Answer = "failed" | "invalid" | null;
 
@@ -19,25 +20,26 @@ export function WebsiteBox({ id }: { id: string }) {
   const field = useRef<HTMLInputElement>(null);
   const noteId = `${id}-note`;
   const [website, setWebsite] = useState("");
+  // Read from the field, since what the action sets shows only once it ends.
+  const address = parseWebsiteAddress(website);
   const { leave, leaving } = useLeavePage();
 
   const [problem, send, sending] = useActionState(
     async (_previous: Answer, form: FormData): Promise<Answer> => {
-      const address = parseWebsiteAddress(parseFormField(form, "website") ?? "");
+      const sent = parseWebsiteAddress(parseFormField(form, "website") ?? "");
 
-      if (!address) {
+      if (!sent) {
         field.current?.focus();
         return "invalid";
       }
 
-      const { data } = await safeAsync(() => makePageAction({ locale, website: address }));
+      const { data } = await safeAsync(() => makePageAction({ locale, website: sent }));
 
       if (data?.status === "ready") {
         leave(data.url);
         return null;
       }
 
-      field.current?.focus();
       return data?.status ?? "failed";
     },
     null,
@@ -100,6 +102,12 @@ export function WebsiteBox({ id }: { id: string }) {
           })
         )}
       </p>
+      {address && (sending || leaving) && (
+        <MakingPage
+          returnFocus={field}
+          website={new URL(address).hostname.replace(/^www\./u, "")}
+        />
+      )}
     </div>
   );
 }

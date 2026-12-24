@@ -1,40 +1,26 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import sharp from "sharp";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { optimizeImage } from "../../images/optimize-image";
 import { uploadImage } from "../../images/upload-image";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { drawLogo } from "../logo/draw-logo";
 import { sitePageTags } from "../sites/get-site";
 
-/** Twice what the largest mark on a page draws. */
-const EDGE = 512;
 /** A smaller picture blurs on a phone. */
 const MIN_EDGE = 96;
-/** A picture that opens to more than this would take the server's memory. */
-const MAX_PIXELS = 50_000_000;
-/** An SVG can point at files and addresses, so only pictures made of pixels are read. */
-const FORMATS: ReadonlySet<string> = new Set(["avif", "gif", "heif", "jpeg", "png", "webp"]);
 
 type Refused = { status: "subscriptionNeeded" | "tooSmall" | "unreadable" };
 
 async function readLogo(image: Uint8Array): Promise<Buffer | Refused> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- The person hears that this file can't be used.
-  const { data: read } = await safeAsync(() =>
-    sharp(image, { limitInputPixels: MAX_PIXELS }).metadata(),
-  );
+  const { data: logo } = await safeAsync(() => drawLogo(image));
 
-  if (!read || !FORMATS.has(read.format)) {
+  if (!logo) {
     return { status: "unreadable" };
   }
 
-  if (Math.min(read.width, read.height) < MIN_EDGE) {
-    return { status: "tooSmall" };
-  }
-
-  const { data } = await optimizeImage({ image, limitInputPixels: MAX_PIXELS, maxEdge: EDGE });
-  return data ?? { status: "unreadable" };
+  return logo.edge < MIN_EDGE ? { status: "tooSmall" } : logo.image;
 }
 
 /** Puts a picture an admin chose in every place the company's mark shows; null goes back to its initials. */
@@ -64,7 +50,11 @@ export async function changeBrandLogo({
     throw uploaded.error;
   }
 
-  await prisma.organization.update({ data: { logo: uploaded?.data ?? null }, where: { id } });
+  await prisma.organization.update({
+    data: { logo: uploaded?.data ?? null, logoOwedAt: null },
+    where: { id },
+  });
+
   revalidateCourseContent(sitePageTags(id));
 
   return { status: "saved" };

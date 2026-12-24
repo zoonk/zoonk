@@ -8,6 +8,7 @@ import { type HistoryFields, defineTeamsChange } from "../access/define-teams-ca
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { getEdition } from "../trainings/get-edition";
+import { findGivingProblem } from "../trainings/whats-left";
 import {
   type GivenThing,
   everyMonthsSchema,
@@ -38,11 +39,13 @@ async function readThing(
       return notThere();
     }
 
-    const isReady =
-      training.state === "ready" &&
-      (await getEdition({ language: null, organizationId, trainingId }, tx));
+    const problem = await findGivingProblem(tx, { organizationId, trainingId });
 
-    if (!isReady) {
+    if (problem) {
+      return refuse(problem);
+    }
+
+    if (!(await getEdition({ language: null, organizationId, trainingId }, tx))) {
       return refuse("notReady");
     }
 

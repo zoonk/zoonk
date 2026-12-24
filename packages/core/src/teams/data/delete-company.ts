@@ -1,0 +1,139 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { lockBill } from "../../brands/billing/_utils/lock-bill";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getCompanyCaller } from "../../companies/company-caller";
+import { deleteFolders, deleteStoredFiles } from "../../files/delete-stored-files";
+import { findCompanyId } from "../access/find-company";
+import { getTeamsTag } from "../access/run-teams-capability";
+import { systemDb } from "../access/system-db";
+import { findTeamsActor, holdsNeed } from "../access/teams-actor";
+import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
+import { lockCompany } from "../people/_utils/lock-company";
+import { listCompanyFolders } from "../proof/proof-files";
+
+const TIMEOUT_MS = 120_000;
+
+/** An open month counts days this would delete, and a contract is our team's to end. */
+async function owesBill(tx: TransactionClient, organizationId: string): Promise<boolean> {
+  const [months, contracts] = await Promise.all([
+    tx.brandPeriod.count({ where: { closedAt: null, organizationId } }),
+    tx.subscription.count({
+      where: { canceledAt: null, endedAt: null, provider: "zoonk", referenceId: organizationId },
+    }),
+  ]);
+
+  return months + contracts > 0;
+}
+
+/**
+ * The organization stays, empty, because its bills are records we have to keep. Everything else that names it goes:
+ * a test reads the database's own list, and fails on a table that isn't here.
+ */
+async function deleteRows(tx: TransactionClient, organizationId: string): Promise<void> {
+  const where = { organizationId };
+  const db = systemDb(tx, organizationId);
+
+  await db.teamsOwnPart.deleteMany({ where: {} });
+  await db.practiceRun.deleteMany({ where: {} });
+  // Its proof and its history can only go with the whole company, so it goes in one statement.
+  await db.teamsCompany.deleteMany({ where: {} });
+
+  await tx.course.deleteMany({ where });
+  await tx.chapter.deleteMany({ where });
+  await tx.lesson.deleteMany({ where });
+  await tx.item.deleteMany({ where });
+  await tx.skill.deleteMany({ where });
+  await tx.brandDocument.deleteMany({ where });
+  await tx.source.deleteMany({ where });
+  await tx.mediaAsset.deleteMany({ where });
+  await tx.sentence.deleteMany({ where });
+  await tx.word.deleteMany({ where });
+  await tx.product.deleteMany({ where });
+  await tx.member.deleteMany({ where });
+  await tx.invitation.deleteMany({ where });
+
+  await tx.organization.update({
+    data: { description: null, domain: null, logo: null, metadata: null, website: null },
+    where: { id: organizationId },
+  });
+}
+
+async function listFiles(tx: TransactionClient, organizationId: string): Promise<string[]> {
+  const [media, sources] = await Promise.all([
+    tx.mediaAsset.findMany({ select: { url: true }, where: { organizationId } }),
+    tx.source.findMany({ select: { blobUrl: true }, where: { organizationId } }),
+  ]);
+
+  return [...media.map(({ url }) => url), ...sources.flatMap(({ blobUrl }) => blobUrl ?? [])];
+}
+
+/**
+ * Deletes a closed company, its people's records and its proofs included, once an owner wrote its name. Its files go
+ * before the write ends, so one that couldn't be deleted leaves the rows for another try.
+ */
+export async function deleteCompany({
+  company,
+  name,
+}: {
+  company: string;
+  name: string;
+}): Promise<TeamsAnswer<object>> {
+  const organizationId = await findCompanyId(prisma, company);
+
+  if (!organizationId) {
+    return NOT_FOUND;
+  }
+
+  const caller = await getCompanyCaller({ organizationId });
+
+  if ("status" in caller) {
+    return caller;
+  }
+
+  const answer = await prisma.$transaction(
+    async (tx): Promise<TeamsAnswer<object>> => {
+      await lockCompany(tx, organizationId);
+      await lockBill(tx, organizationId);
+      const actor = await findTeamsActor(tx, caller);
+
+      if (!actor) {
+        return NOT_FOUND;
+      }
+
+      if (!holdsNeed(actor, "owns")) {
+        return { status: "forbidden" };
+      }
+
+      const [organization, { closedAt }] = await Promise.all([
+        tx.organization.findUniqueOrThrow({ where: { id: organizationId } }),
+        systemDb(tx, organizationId).teamsCompany.findFirstOrThrow(),
+      ]);
+
+      if (!closedAt) {
+        return { reason: "open", status: "refused" };
+      }
+
+      if (organization.name.trim() !== name.trim()) {
+        return { reason: "name", status: "refused" };
+      }
+
+      if (await owesBill(tx, organizationId)) {
+        return { reason: "bill", status: "refused" };
+      }
+
+      const files = await listFiles(tx, organizationId);
+      await deleteRows(tx, organizationId);
+      await deleteStoredFiles(files);
+      await deleteFolders(listCompanyFolders(organizationId));
+      return { data: {}, status: "ready" };
+    },
+    { timeout: TIMEOUT_MS },
+  );
+
+  if (answer.status === "ready") {
+    revalidateCacheTags([getTeamsTag(organizationId)]);
+  }
+
+  return answer;
+}

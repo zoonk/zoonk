@@ -150,6 +150,7 @@ describe("a company's morning", () => {
     const { db, organizationId, people } = world;
     const longAfter = new Date("2027-04-10T08:12:00Z");
     const yesterday = new Date("2027-04-09");
+    const herRuns = await db.practiceRun.count({ where: { userId: people.nina.userId } });
 
     await Promise.all([
       db.teamsCompany.updateMany({ data: { closedAt: WEDNESDAY }, where: {} }),
@@ -187,7 +188,9 @@ describe("a company's morning", () => {
     expect(victor?.leftOn).toBeNull();
     expect(runs).toStrictEqual([{ organizationId: elsewhere.organizationId }]);
     // Whoever is still there keeps theirs.
-    await expect(db.practiceRun.count({ where: { userId: people.nina.userId } })).resolves.toBe(1);
+    await expect(db.practiceRun.count({ where: { userId: people.nina.userId } })).resolves.toBe(
+      herRuns,
+    );
   });
 
   it("writes to a lead on a Monday about whoever is in their team as it leaves", async () => {

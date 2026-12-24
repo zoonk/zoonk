@@ -1,44 +1,71 @@
 import "server-only";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { type HistoryEntry, type Said, toText } from "./history-entry";
 
 type Kind =
+  | "addLanguage"
   | "addPoints"
   | "answerCourseQuestion"
   | "approveEdition"
   | "approveTraining"
+  | "askColleague"
+  | "changeInWords"
   | "changeTraining"
+  | "dropCourseChanges"
   | "give"
+  | "publishCourseChanges"
   | "retireTraining"
   | "settlePoints"
   | "startBlankCourse"
   | "startCourse"
   | "stopGiving"
   | "takeLibraryCourse"
-  | "writeToPeople";
+  | "updateLanguage"
+  | "writeToPeople"
+  | "writeWhatFailed";
 
 /** What it teaches, and who gets it. */
-export async function getCourseWords(): Promise<Said<Kind>> {
-  const [t, format] = await Promise.all([getExtracted("history"), getFormatter()]);
+export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const [t, format] = await Promise.all([
+    getExtracted({ locale, namespace: "history" }),
+    getFormatter({ locale }),
+  ]);
+
+  const languages = new Intl.DisplayNames(locale, { type: "language" });
+  const toLanguage = (code: unknown) => (toText(code) ? (languages.of(toText(code)) ?? "") : "");
 
   const toStart = ({ about, after }: HistoryEntry) =>
     t("started a course: {title}", { title: about ?? toText(after.title) });
 
   return {
+    addLanguage: ({ about, after }) =>
+      t("added {language} to {course}", {
+        course: about ?? "",
+        language: toLanguage(after.language),
+      }),
     addPoints: ({ about }) => t("added what was missing to {course}", { course: about ?? "" }),
     answerCourseQuestion: ({ about }) =>
       t("answered a question about {course}", { course: about ?? "" }),
     approveEdition: ({ about }) =>
       t("said yes to another language of {course}", { course: about ?? "" }),
     approveTraining: ({ about }) => t("said yes to {course}", { course: about ?? "" }),
+    askColleague: ({ about, after }) =>
+      t("asked {name} a question about {course}", {
+        course: about ?? "",
+        name: toText(after.asked),
+      }),
+    changeInWords: ({ about }) => t("asked for a change in {course}", { course: about ?? "" }),
     changeTraining: ({ about, after }) =>
       after.isOpen === undefined
         ? t("changed {course}", { course: about ?? "" })
         : t("changed who can take {course}", { course: about ?? "" }),
+    dropCourseChanges: ({ about }) => t("left {course} as it was", { course: about ?? "" }),
     give: ({ after, to }) =>
       to.length > 0
         ? t("gave {title} to {names}", { names: format.list(to), title: toText(after.title) })
         : t("gave {title} to everybody", { title: toText(after.title) }),
+    publishCourseChanges: ({ about }) => t("updated {course}", { course: about ?? "" }),
     retireTraining: ({ about }) => t("retired {course}", { course: about ?? "" }),
     settlePoints: ({ about, after }) =>
       after.as === "leftOut"
@@ -49,10 +76,17 @@ export async function getCourseWords(): Promise<Said<Kind>> {
     stopGiving: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
     takeLibraryCourse: ({ about, after }) =>
       t("added a course from Zoonk: {title}", { title: about ?? toText(after.title) }),
+    updateLanguage: ({ about, after }) =>
+      t("brought {course} up to date in {language}", {
+        course: about ?? "",
+        language: toLanguage(after.language),
+      }),
     writeToPeople: ({ after }) =>
       t("{count, plural, one {wrote to # person} other {wrote to # people}} about {title}", {
         count: Number(toText(after.people)),
         title: toText(after.title),
       }),
+    writeWhatFailed: ({ about }) =>
+      t("had the missing lessons of {course} written again", { course: about ?? "" }),
   };
 }

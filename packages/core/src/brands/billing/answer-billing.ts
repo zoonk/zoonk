@@ -1,6 +1,7 @@
 import "server-only";
 import {
   cancelTeamsPlan,
+  endTeamsCard,
   openTeamsCheckout,
   openTeamsPortal,
   resumeTeamsPlan,
@@ -17,6 +18,8 @@ export async function answerBilling(asked: BillingAsk): Promise<BillingAnswer> {
   switch (asked.ask) {
     case "cancelTeamsPlan":
       return cancelTeamsPlan(organizationId);
+    case "endTeamsCard":
+      return endTeamsCard(organizationId);
     case "openTeamsCheckout":
       return openTeamsCheckout(asked);
     case "openTeamsPortal":

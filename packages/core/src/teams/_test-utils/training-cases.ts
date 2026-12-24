@@ -44,7 +44,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft, people }) => ({
       personId: people.leo.id,
-      questionId: draft.questionId,
+      questionId: draft.unansweredId,
       trainingId: draft.trainingId,
     }),
   },
@@ -66,6 +66,9 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ draft }) => ({ proposalId: draft.proposalId, why: "Not now" }),
   },
   dropCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  findColleagues: { can: WRITE, input: () => ({ search: "le" }) },
+  hideNamesFromAi: { can: ["victor"], input: () => ({}) },
+  letAiPropose: { can: RUN, input: () => ({ allowed: true }) },
   listDocuments: { can: WRITE, input: () => ({}) },
   listPoints: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   listProposals: { can: WRITE, input: () => ({}) },
@@ -88,6 +91,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   // A law's, which nobody retires here, so the others still find theirs.
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeOwnAi: { can: WRITE, input: () => ({}) },
   seeProposal: { can: WRITE, input: ({ draft: { proposalId } }) => ({ proposalId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeWorkplace: { can: WRITE, input: () => ({}) },

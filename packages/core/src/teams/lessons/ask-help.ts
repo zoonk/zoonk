@@ -58,7 +58,7 @@ export const startHelp = defineOwnChange({
     const { part } = lesson;
 
     const [company, answers] = await Promise.all([
-      readCompanyContext(db, { keeperId: training.keeperId, trainingId: training.id }),
+      readCompanyContext(asking, { keeperId: training.keeperId, trainingId: training.id }),
       part ? readAnswers(db, part) : [],
     ]);
 

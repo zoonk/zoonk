@@ -17,9 +17,11 @@ const MAX_LISTED = 100;
 const MAX_WHY = 1000;
 
 const partSchema = z.object({
+  fixId: uuidSchema().nullable(),
   id: uuidSchema(),
   isOpened: z.boolean(),
   isUnwritten: z.boolean(),
+  place: z.int().nullable(),
   title: z.string().nullable(),
 });
 
