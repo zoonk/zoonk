@@ -118,9 +118,7 @@ export function AfterRoom({
       </div>
       <BottomBar>
         <BottomBarActions>
-          <EnterButton onClick={() => router.push(back)} size="xl">
-            {t("Done")}
-          </EnterButton>
+          <EnterButton onClick={() => router.push(back)}>{t("Done")}</EnterButton>
         </BottomBarActions>
       </BottomBar>
     </>
