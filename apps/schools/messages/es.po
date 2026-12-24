@@ -1916,12 +1916,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Lección"
 
-#. [noun] A few questions a teacher gave.
+#. [class-exercises] A few questions a teacher gives a class.
 #: src/app/[lang]/(task)/practice/[assignmentId]/page.tsx
 #: src/components/work/give-menu.tsx
-msgctxt "KV-O0y"
+msgctxt "schoolPractice"
 msgid "Practice"
-msgstr "Práctica"
+msgstr ""
 
 #. [button] Reads a pile of paper tests with the phone's camera.
 #: src/app/[lang]/(task)/tests/[assignmentId]/scan/page.tsx
@@ -6315,9 +6315,9 @@ msgstr ""
 #. Sends a class's results to students, then families.
 #: src/components/marks/grades-bar.tsx
 #: src/components/tests/test-steps.tsx
-msgctxt "OKhRC6"
-msgid "Share"
-msgstr "Compartir"
+msgctxt "Pkx-Wj"
+msgid "Share results"
+msgstr ""
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "-VNbSZ"

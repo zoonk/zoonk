@@ -86,7 +86,11 @@ export function GiveMenu({
       {skills.length > 0 && (
         <PageSection>
           <PageSectionTitle>
-            {t({ description: "[noun] A few questions a teacher gave.", message: "Practice" })}
+            {t({
+              description: "[class-exercises] A few questions a teacher gives a class.",
+              id: "schoolPractice",
+              message: "Practice",
+            })}
           </PageSectionTitle>
           <ListGroup>
             {skills.map(({ id, name }) => (

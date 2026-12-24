@@ -1916,12 +1916,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Aula"
 
-#. [noun] A few questions a teacher gave.
+#. [class-exercises] A few questions a teacher gives a class.
 #: src/app/[lang]/(task)/practice/[assignmentId]/page.tsx
 #: src/components/work/give-menu.tsx
-msgctxt "KV-O0y"
+msgctxt "schoolPractice"
 msgid "Practice"
-msgstr "Prática"
+msgstr "Exercícios"
 
 #. [button] Reads a pile of paper tests with the phone's camera.
 #: src/app/[lang]/(task)/tests/[assignmentId]/scan/page.tsx
@@ -6315,9 +6315,9 @@ msgstr "Não divulgar ainda"
 #. Sends a class's results to students, then families.
 #: src/components/marks/grades-bar.tsx
 #: src/components/tests/test-steps.tsx
-msgctxt "OKhRC6"
-msgid "Share"
-msgstr "Compartilhar"
+msgctxt "Pkx-Wj"
+msgid "Share results"
+msgstr "Divulgar resultados"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "-VNbSZ"
@@ -10021,7 +10021,7 @@ msgstr "Os registros de cada escola ficam separados e criptografados, no envio e
 #: src/components/setup/agreement-words.tsx
 msgctxt "ZsNtUO"
 msgid "Yours to take or delete"
-msgstr "Você pode pegar ou apagar"
+msgstr "Você pode baixar ou apagar"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "pKXn-N"
@@ -11697,7 +11697,7 @@ msgstr "Esse ano letivo está fechado. Você pode jogar essa fora."
 #: src/components/today/late-changes.tsx
 msgctxt "9Xb0Qn"
 msgid "Nothing came late"
-msgstr "Nada chegou atrasado"
+msgstr "Nada chegou depois"
 
 #: src/components/today/late-changes.tsx
 msgctxt "-ttbqw"

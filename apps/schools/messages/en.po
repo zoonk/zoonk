@@ -1916,10 +1916,10 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Lesson"
 
-#. [noun] A few questions a teacher gave.
+#. [class-exercises] A few questions a teacher gives a class.
 #: src/app/[lang]/(task)/practice/[assignmentId]/page.tsx
 #: src/components/work/give-menu.tsx
-msgctxt "KV-O0y"
+msgctxt "schoolPractice"
 msgid "Practice"
 msgstr "Practice"
 
@@ -6315,9 +6315,9 @@ msgstr "Don’t share yet"
 #. Sends a class's results to students, then families.
 #: src/components/marks/grades-bar.tsx
 #: src/components/tests/test-steps.tsx
-msgctxt "OKhRC6"
-msgid "Share"
-msgstr "Share"
+msgctxt "Pkx-Wj"
+msgid "Share results"
+msgstr "Share results"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "-VNbSZ"
