@@ -1,0 +1,142 @@
+"use client";
+
+import { getSchoolSubject } from "@/lib/school-subject";
+import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { CommandItem } from "@zoonk/ui/components/command";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { BookOpenIcon, PresentationIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { ItemCode } from "../library/item-code";
+import { useRoleName } from "../people/role-name";
+import { type SearchRow } from "./build-groups";
+
+/** A phone has no room for a row's detail beside its name, so it goes under it there. */
+function RowText({ children, detail }: { children: React.ReactNode; detail?: string }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-2">
+      <span className="min-w-0 truncate sm:flex-1">{children}</span>
+      {detail && (
+        <span className="text-muted-foreground text-xs max-sm:truncate sm:max-w-1/2 sm:truncate sm:text-right">
+          {detail}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function PersonText({ person }: { person: Extract<SearchRow, { kind: "person" }>["person"] }) {
+  const t = useExtracted();
+  const nameRole = useRoleName();
+  const { children, classes, family, hasLeft, name, roles } = person;
+
+  const detail = [
+    family,
+    ...classes.map((one) => one.name),
+    ...new Set(roles.map((role) => nameRole(role))),
+    ...children,
+    hasLeft && t({ description: "A student who isn't at the school anymore.", message: "Left" }),
+  ];
+
+  return (
+    <>
+      {/* The room of a row's icon, so names line up with everything else. */}
+      <span className="-mx-1 flex shrink-0">
+        <PersonAvatar person={{ name }} />
+      </span>
+      <RowText detail={detail.filter(Boolean).join(", ")}>{name}</RowText>
+    </>
+  );
+}
+
+function TaskText({
+  row: { filled, icon: Icon, label },
+}: {
+  row: Extract<SearchRow, { kind: "task" }>;
+}) {
+  const formatDate = useFormatIsoDate();
+  const { className, day, person, subject } = filled;
+
+  return (
+    <>
+      <Icon aria-hidden="true" />
+      <RowText
+        detail={[person ?? className, subject, day && formatDate(day, "row")]
+          .filter(Boolean)
+          .join(", ")}
+      >
+        {label}
+      </RowText>
+    </>
+  );
+}
+
+function RowContent({ row }: { row: SearchRow }) {
+  switch (row.kind) {
+    case "class":
+      return (
+        <>
+          <PresentationIcon aria-hidden="true" />
+          <RowText>{row.name}</RowText>
+        </>
+      );
+    case "item":
+      return (
+        <>
+          <BookOpenIcon aria-hidden="true" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            {row.item.code && <ItemCode>{row.item.code}</ItemCode>}
+            <span className="truncate">
+              <ItemLine text={row.item.title} />
+            </span>
+          </span>
+        </>
+      );
+    case "person":
+      return <PersonText person={row.person} />;
+    case "pick":
+      return (
+        <>
+          <row.icon aria-hidden="true" />
+          <RowText>{row.label}</RowText>
+        </>
+      );
+    case "subject":
+      return (
+        <>
+          <span className="flex size-4 shrink-0 items-center justify-center">
+            <SubjectGlyph subject={getSchoolSubject(row.subjectKey)} />
+          </span>
+          <RowText>
+            <ItemLine text={row.name} />
+          </RowText>
+        </>
+      );
+    case "task":
+    default:
+      return <TaskText row={row} />;
+  }
+}
+
+/** Its page opens with what was said filled in. Choosing a class keeps the box open. */
+export function SearchOption({
+  onOpen,
+  onPick,
+  row,
+}: {
+  onOpen: () => void;
+  onPick: (row: Extract<SearchRow, { kind: "pick" }>) => void;
+  row: SearchRow;
+}) {
+  return row.kind === "pick" ? (
+    <CommandItem aria-haspopup="listbox" onClick={() => onPick(row)} value={row}>
+      <RowContent row={row} />
+    </CommandItem>
+  ) : (
+    <CommandItem onClick={onOpen} render={<LearnLink href={row.href} />} value={row}>
+      <RowContent row={row} />
+    </CommandItem>
+  );
+}
