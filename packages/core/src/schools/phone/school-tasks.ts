@@ -20,6 +20,7 @@ import { askForOwnLessons, sendTeacherFile } from "../library/teacher-file";
 import { hearMyAnswer, sendAnswerFile } from "../messages/message-tasks";
 import { sendPieceOfVoice } from "../reading/hear-piece";
 import { openRoom, openTestRoom } from "../room/get-room";
+import { writeToZoonk } from "../schools/ask-zoonk";
 import { whoAmI } from "../schools/who-am-i";
 import { openMyDay } from "../student/get-my-day";
 import { openMySubject, openMySubjects } from "../student/get-my-subjects";
@@ -95,4 +96,5 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   signOutEverywhere,
   swapQuestion,
   whoAmI,
+  writeToZoonk,
 ];

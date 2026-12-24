@@ -18965,6 +18965,78 @@
           }
         }
       }
+    },
+    "/schools/writeToZoonk": {
+      "post": {
+        "operationId": "writeToZoonk",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Write to zoonk",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteToZoonkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WriteToZoonkOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -21082,6 +21154,13 @@
           "next"
         ],
         "additionalProperties": false
+      },
+      "AppPlatform": {
+        "type": "string",
+        "enum": [
+          "android",
+          "ios"
+        ]
       },
       "AppleSessionRequest": {
         "type": "object",
@@ -55975,12 +56054,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 5000
+          },
+          "platform": {
+            "$ref": "#/components/schemas/AppPlatform"
           }
         },
         "required": [
           "classSubjectId",
           "itemId",
-          "message"
+          "message",
+          "platform"
         ],
         "additionalProperties": false
       },
@@ -60470,6 +60553,9 @@
           "givenName": {
             "type": "string"
           },
+          "hasLeft": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -60550,6 +60636,7 @@
           "enrollments",
           "familyName",
           "givenName",
+          "hasLeft",
           "id",
           "isJoinedTo",
           "joined",
@@ -72231,6 +72318,44 @@
         "required": [
           "deliveryId"
         ],
+        "additionalProperties": false
+      },
+      "WriteToZoonkInput": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "schoolId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "question",
+              "problem",
+              "idea"
+            ]
+          },
+          "platform": {
+            "$ref": "#/components/schemas/AppPlatform"
+          }
+        },
+        "required": [
+          "message",
+          "schoolId",
+          "platform"
+        ],
+        "additionalProperties": false
+      },
+      "WriteToZoonkOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "WrittenLesson": {

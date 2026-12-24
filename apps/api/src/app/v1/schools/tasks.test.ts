@@ -20,6 +20,11 @@ vi.mock("next/headers", () => ({
   headers: vi.fn(async () => new Headers()),
 }));
 
+vi.mock("@zoonk/mailer", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  sendEmail: async () => ({ data: new Response(), error: null }),
+}));
+
 const errorSchema = z.object({
   error: z.object({ code: z.string(), details: z.object({ reason: z.string() }).optional() }),
 });
@@ -158,6 +163,7 @@ const CASES: Record<string, TaskCase> = {
       ...inSubject(world),
       itemId: world.home.ownItemId,
       message: "It isn't about our river",
+      platform: "ios",
     }),
     says: "NOT_FOUND",
   },
@@ -214,6 +220,10 @@ const CASES: Record<string, TaskCase> = {
     says: "nothingElse",
   },
   whoAmI: TEACHER,
+  writeToZoonk: {
+    ...TEACHER,
+    input: (world) => ({ ...inSchool(world), message: "The bell is wrong", platform: "android" }),
+  },
 };
 
 function toSaid({ body, status }: Awaited<ReturnType<typeof sendToDoor>>): string {
