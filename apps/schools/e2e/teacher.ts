@@ -1,10 +1,8 @@
-import { randomUUID } from "node:crypto";
 import { type BrowserContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-utils/school-class";
 import { openYear } from "../../../packages/core/src/schools/places/open-year";
-import { writeContract } from "../../../packages/core/src/schools/seed/write-contract";
 import { signInNewPerson } from "./account";
 
 const DAYS_AROUND_NOW = 30;
@@ -67,10 +65,15 @@ export async function signInTeacher({
 
   await prisma.schoolLogin.create({ data: { personId, schoolId, userId } });
 
-  await writeContract({
-    contract: { endsOn: "2099-12-31", plan: "schoolAndLessons", startsOn: "2020-01-01" },
-    ids: { contractId: randomUUID(), organizationId: schoolId, subscriptionId: randomUUID() },
-    timeZone: "America/Los_Angeles",
+  await prisma.subscription.create({
+    data: {
+      periodEnd: new Date("2099-12-31"),
+      periodStart: new Date("2020-01-01"),
+      plan: "schoolAndLessons",
+      provider: "zoonk",
+      referenceId: schoolId,
+      status: "active",
+    },
   });
 
   return schoolClass;
