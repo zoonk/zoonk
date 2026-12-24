@@ -71,7 +71,6 @@ async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
   );
 }
 
-/** Primitive props make each filtered list its own cache entry. */
 export async function LibraryLessonList({
   limit,
   model,
@@ -87,8 +86,6 @@ export async function LibraryLessonList({
   search?: string;
   status: LibraryLessonStatus;
 }) {
-  "use cache: private";
-
   const {
     lessons,
     page: shownPage,

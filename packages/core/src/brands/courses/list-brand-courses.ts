@@ -1,8 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
-import { brandTeamTag } from "../../cache/tags";
-import { getCompanyEditor } from "../../companies/get-company-editor";
+import { getCompanyReader } from "../../companies/get-company-reader";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
 
@@ -28,13 +26,12 @@ export async function listBrandCourses({
 > {
   "use cache: private";
 
-  const reader = await getCompanyEditor({ organizationId, role: "member" });
+  const reader = await getCompanyReader(organizationId);
 
   if (reader.status !== "ready") {
     return reader;
   }
 
-  cacheTag(brandTeamTag(reader.organizationId));
   const page = toListPage(askedPage);
 
   const rows = await prisma.$queryRaw<(ListedCourse & { total: number })[]>`

@@ -42,8 +42,6 @@ function OnOff({ on }: { on: boolean }) {
 }
 
 export async function UserSettings({ userId }: { userId: string }) {
-  "use cache: private";
-
   const profile = await getUserLearningProfile(userId);
 
   return (
@@ -68,8 +66,6 @@ export async function UserSettings({ userId }: { userId: string }) {
 }
 
 export async function UserReminders({ userId }: { userId: string }) {
-  "use cache: private";
-
   const reminder = await getUserStudyReminder(userId);
 
   if (!reminder) {

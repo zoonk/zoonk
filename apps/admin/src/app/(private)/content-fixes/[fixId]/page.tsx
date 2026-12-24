@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { getContentFix, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
@@ -15,7 +16,6 @@ import { LINK_CLASS } from "@/lib/link-class";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContentFixChanges } from "../_components/content-fix-changes";
@@ -82,7 +82,7 @@ function ContentPlace({ href, place }: { href: string | null; place: string }) {
   }
 
   return href ? (
-    <Link className={LINK_CLASS} href={href} prefetch>
+    <Link className={LINK_CLASS} href={href}>
       {place}
     </Link>
   ) : (
@@ -161,7 +161,7 @@ function Why({ fix, timeZone }: { fix: ContentFixDetail; timeZone: string }) {
         <DetailFields>
           {fix.batchSize > 1 && (
             <DetailField label="Proposed with">
-              <Link className={LINK_CLASS} href={`/content-fixes/batches/${fix.batchId}`} prefetch>
+              <Link className={LINK_CLASS} href={`/content-fixes/batches/${fix.batchId}`}>
                 {fix.batchSize - 1 === 1
                   ? "1 other fix"
                   : `${String(fix.batchSize - 1)} other fixes`}
@@ -170,14 +170,14 @@ function Why({ fix, timeZone }: { fix: ContentFixDetail; timeZone: string }) {
           )}
           {fix.reverts && (
             <DetailField label="Undoes">
-              <Link className={LINK_CLASS} href={`/content-fixes/${fix.reverts.id}`} prefetch>
+              <Link className={LINK_CLASS} href={`/content-fixes/${fix.reverts.id}`}>
                 An earlier fix
               </Link>
             </DetailField>
           )}
           {fix.feedback && (
             <DetailField label="A learner wrote">
-              <Link className={LINK_CLASS} href={`/feedback/messages/${fix.feedback.id}`} prefetch>
+              <Link className={LINK_CLASS} href={`/feedback/messages/${fix.feedback.id}`}>
                 Message from {formatDate(fix.feedback.createdAt, { timeZone })}
               </Link>
               <span className="text-muted-foreground mt-1 line-clamp-4 block whitespace-pre-wrap">

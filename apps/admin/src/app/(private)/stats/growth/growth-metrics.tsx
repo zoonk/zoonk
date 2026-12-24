@@ -21,8 +21,6 @@ export async function GrowthMetrics({
   statsPeriod: StatsPeriod;
   view: GrowthAnalysisView;
 }) {
-  "use cache: private";
-
   if (view.id === "subscribers-by-plan") {
     const subscribers = await countSubscribersByPlan();
 

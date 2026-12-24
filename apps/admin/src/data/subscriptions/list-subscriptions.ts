@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type SubscriptionFilter } from "@/lib/subscription";
 import { type Subscription, prisma, sql } from "@zoonk/db";
 
@@ -8,36 +8,37 @@ type SubscriptionUser = Awaited<ReturnType<typeof findSubscriptionUsers>>[number
 type SubscriptionWithUser = Subscription & { user: SubscriptionUser };
 type SubscriptionPageReference = Pick<Subscription, "id" | "referenceId">;
 
-const cachedListSubscriptions = cacheAdminData(
-  async (filter: SubscriptionFilter, limit: number, offset: number) => {
-    const [pageReferences, total] = await Promise.all([
-      findSubscriptionPageReferences({ filter, limit, offset }),
-      countUserSubscriptions(filter),
-    ]);
+async function cachedListSubscriptions(filter: SubscriptionFilter, limit: number, offset: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    if (pageReferences.length === 0) {
-      return { subscriptions: [], total };
-    }
+  const [pageReferences, total] = await Promise.all([
+    findSubscriptionPageReferences({ filter, limit, offset }),
+    countUserSubscriptions(filter),
+  ]);
 
-    const [subscriptionRows, users] = await Promise.all([
-      prisma.subscription.findMany({ where: { id: { in: getSubscriptionIds(pageReferences) } } }),
-      findSubscriptionUsers({ subscriptions: pageReferences }),
-    ]);
+  if (pageReferences.length === 0) {
+    return { subscriptions: [], total };
+  }
 
-    const subscriptions = orderSubscriptionsByPage({
-      pageReferences,
-      subscriptions: subscriptionRows,
-    });
+  const [subscriptionRows, users] = await Promise.all([
+    prisma.subscription.findMany({ where: { id: { in: getSubscriptionIds(pageReferences) } } }),
+    findSubscriptionUsers({ subscriptions: pageReferences }),
+  ]);
 
-    const usersById = new Map(users.map((user) => [user.id, user]));
+  const subscriptions = orderSubscriptionsByPage({
+    pageReferences,
+    subscriptions: subscriptionRows,
+  });
 
-    const subscriptionsWithUsers = subscriptions
-      .map((subscription) => addUserToSubscription({ subscription, usersById }))
-      .filter((subscription) => isSubscriptionWithUser(subscription));
+  const usersById = new Map(users.map((user) => [user.id, user]));
 
-    return { subscriptions: subscriptionsWithUsers, total };
-  },
-);
+  const subscriptionsWithUsers = subscriptions
+    .map((subscription) => addUserToSubscription({ subscription, usersById }))
+    .filter((subscription) => isSubscriptionWithUser(subscription));
+
+  return { subscriptions: subscriptionsWithUsers, total };
+}
 
 export type AdminSubscription = Awaited<
   ReturnType<typeof listSubscriptions>

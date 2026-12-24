@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { prisma } from "@zoonk/db";
 
@@ -32,7 +32,10 @@ async function countExamRows(examIds: string[]) {
   });
 }
 
-const cachedListExams = cacheAdminData(async (limit: number, offset: number) => {
+async function cachedListExams(limit: number, offset: number) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [exams, total] = await Promise.all([
     prisma.examBlueprint.findMany({
       omit: { structure: true, topicFrequency: true },
@@ -53,7 +56,7 @@ const cachedListExams = cacheAdminData(async (limit: number, offset: number) => 
     })),
     total,
   };
-});
+}
 
 export type ListedExam = Awaited<ReturnType<typeof listExams>>["exams"][number];
 

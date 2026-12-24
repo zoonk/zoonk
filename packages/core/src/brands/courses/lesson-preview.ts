@@ -5,6 +5,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getCompanyEditor } from "../../companies/get-company-editor";
+import { getCompanyReader } from "../../companies/get-company-reader";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
@@ -95,7 +96,9 @@ export async function getLessonPreview({
   lessonId: string;
   organizationId?: string;
 }): Promise<BrandRefusal | { preview: LessonPreview; status: "ready" }> {
-  const actor = await getCompanyEditor({ organizationId, role: "member" });
+  "use cache: private";
+
+  const actor = await getCompanyReader(organizationId);
 
   if (actor.status !== "ready") {
     return actor;

@@ -5,7 +5,7 @@ import {
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getCompanyEditor } from "../../companies/get-company-editor";
+import { getCompanyReader } from "../../companies/get-company-reader";
 import { type BrandRefusal } from "../_utils/brand-actor";
 
 type OutlineLesson = {
@@ -71,7 +71,7 @@ export async function getBrandCourse({
 }): Promise<BrandRefusal | { course: BrandCourseDetail; status: "ready"; subscribed: boolean }> {
   "use cache: private";
 
-  const editor = await getCompanyEditor({ organizationId, role: "member" });
+  const editor = await getCompanyReader(organizationId);
 
   if (editor.status !== "ready") {
     return editor;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "@/components/link";
 import {
   Command,
   CommandCollection,
@@ -18,7 +19,6 @@ import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { safeAsync } from "@zoonk/utils/error";
 import { FileIcon, type LucideIcon } from "lucide-react";
 import { type Route } from "next";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { searchAdminAction } from "./_actions/search-admin";
 import { adminPages } from "./admin-navigation";
@@ -184,7 +184,7 @@ function PaletteOption({
           closePalette();
         }
       }}
-      render={<Link href={item.href} prefetch />}
+      render={<Link href={item.href} />}
       value={item}
     >
       <Icon aria-hidden="true" />

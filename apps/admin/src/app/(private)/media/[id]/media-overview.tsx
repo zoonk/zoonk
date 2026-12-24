@@ -1,13 +1,13 @@
 import { AdminJson } from "@/components/admin-json";
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { ProvenanceFields } from "@/components/provenance";
 import { type AdminMediaAsset } from "@/data/media/get-media";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 import { formatMediaSize } from "../_utils/media-format";
 
 /** What the picture or clip was asked to be. */
@@ -58,7 +58,7 @@ export async function MediaDetails({ asset }: { asset: AdminMediaAsset }) {
         <DetailField label="Palette">{asset.palette}</DetailField>
         <DetailField label="Open to">
           {asset.owner ? (
-            <Link className={LINK_CLASS} href={`/users/${asset.owner.id}`} prefetch>
+            <Link className={LINK_CLASS} href={`/users/${asset.owner.id}`}>
               Only {asset.owner.name || asset.owner.email}
             </Link>
           ) : (

@@ -1,3 +1,4 @@
+import { NotFoundPage } from "@/components/not-found-page";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { readDoc } from "@/docs/docs";
@@ -6,6 +7,7 @@ import { DOC_SLUGS } from "@/docs/slugs";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { LoadDocs } from "@zoonk/ui/components/load-docs";
+import { NotFoundStatus } from "@zoonk/ui/components/not-found-status";
 import { DocArticle, DocNav, DocNavBar } from "@zoonk/ui/components/site-docs";
 import {
   FIRST_DOC,
@@ -16,12 +18,15 @@ import {
 } from "@zoonk/ui/lib/site-docs";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { type Metadata, type Route } from "next";
-import { notFound } from "next/navigation";
+import { getExtracted } from "next-intl/server";
 import "./docs.css";
 
 type Props = PageProps<"/[lang]/docs/[[...page]]">;
 
-export const dynamicParams = false;
+export const ensureStatic = "navigation";
+
+/** All one static answer, so it reads its address outside any boundary, which would put a skeleton in the HTML. */
+export const instant = { unstable_disableValidation: true };
 
 export function generateStaticParams() {
   return DOC_SLUGS.map((slug) => ({ page: slug === FIRST_DOC ? [] : [slug] }));
@@ -32,7 +37,7 @@ async function getDoc(params: Props["params"]) {
   const slug = findDocSlug(DOC_SLUGS, page);
 
   if (!slug) {
-    notFound();
+    return null;
   }
 
   return { markdown: await readDoc(slug), slug };
@@ -40,7 +45,14 @@ async function getDoc(params: Props["params"]) {
 
 /** The guide is in English in every language, so each page is one address in search. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { markdown, slug } = await getDoc(params);
+  const doc = await getDoc(params);
+
+  if (!doc) {
+    const t = await getExtracted();
+    return { robots: { follow: false, index: false }, title: t("Page not found") };
+  }
+
+  const { markdown, slug } = doc;
   const { lead, title } = readDocHead(markdown);
 
   return {
@@ -54,12 +66,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DocPage({ params }: Props) {
-  const [{ markdown, slug }, index, locale] = await Promise.all([
+  const [doc, index, locale] = await Promise.all([
     getDoc(params),
     readDoc(FIRST_DOC),
     getAppLocale(),
   ]);
 
+  if (!doc) {
+    return (
+      <>
+        <NotFoundPage />
+        <NotFoundStatus />
+      </>
+    );
+  }
+
+  const { markdown, slug } = doc;
   const map = getDocMap(DOC_SLUGS, index);
 
   const paths = DOC_SLUGS.map((other) => {

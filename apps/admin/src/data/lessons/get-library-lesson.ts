@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
 import { prisma } from "@zoonk/db";
 
@@ -91,7 +91,10 @@ async function countStepRows(stepIds: string[]) {
   });
 }
 
-export const getLibraryLesson = cacheAdminData(async (lessonId: string) => {
+export async function getLibraryLesson(lessonId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const lesson = await prisma.lesson.findUnique({
     include: libraryLessonInclude,
     where: { id: lessonId },
@@ -115,7 +118,7 @@ export const getLibraryLesson = cacheAdminData(async (lessonId: string) => {
       steps: lesson.steps.map((step) => ({ ...step, _count: stepCounts(step.id) })),
     },
   };
-});
+}
 
 export type LibraryLessonDetail = NonNullable<Awaited<ReturnType<typeof getLibraryLesson>>>;
 export type LibraryLessonStep = LibraryLessonDetail["lesson"]["steps"][number];

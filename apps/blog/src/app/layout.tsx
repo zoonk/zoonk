@@ -9,6 +9,9 @@ import { BLOG_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import "./globals.css";
 
+/** Every page is written at build, so the build fails on one that reads a request. */
+export const ensureStatic = "navigation";
+
 export const metadata: Metadata = {
   alternates: { canonical: "./" },
   description:

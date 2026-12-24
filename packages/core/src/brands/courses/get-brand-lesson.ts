@@ -2,7 +2,7 @@ import "server-only";
 import { type GenerationStatus, type ItemFormat, prisma } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getCompanyEditor } from "../../companies/get-company-editor";
+import { getCompanyReader } from "../../companies/get-company-reader";
 import { toOriginId } from "../../content-fixes/_utils/origin-id";
 import { isSkillShared } from "../../content-fixes/_utils/shared-skill";
 import { type BrandRefusal } from "../_utils/brand-actor";
@@ -79,7 +79,7 @@ export async function getBrandLesson({
 }): Promise<BrandRefusal | { lesson: BrandLessonDetail; status: "ready"; subscribed: boolean }> {
   "use cache: private";
 
-  const editor = await getCompanyEditor({ organizationId, role: "member" });
+  const editor = await getCompanyReader(organizationId);
 
   if (editor.status !== "ready") {
     return editor;

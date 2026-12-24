@@ -6,6 +6,13 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/docs/[[...page]]/page.tsx
+#: src/app/global-not-found.tsx
+#: src/components/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Nie znaleziono strony"
+
 #: src/app/[lang]/layout.tsx
 msgctxt "-l-zqQ"
 msgid "Zoonk for Brands"
@@ -51,12 +58,6 @@ msgstr "Na co zgadza się twoja firma, mając stronę w Zoonku: dane użytkowni
 msgctxt "7k9Z3B"
 msgid "Terms for companies"
 msgstr "Regulamin dla firm"
-
-#: src/app/global-not-found.tsx
-#: src/components/not-found-page.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
-msgstr "Nie znaleziono strony"
 
 #. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
 #: src/components/bill-card.tsx

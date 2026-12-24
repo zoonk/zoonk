@@ -10,20 +10,19 @@ import {
   startWritingFromBrowser,
 } from "../lib/essays/writing-requests";
 import { postToApp } from "../lib/http/post-to-app";
+import { useReadAgainAfterWrites } from "../lib/http/use-read-again-after-writes";
 import { finishStudyBlockAction } from "../lib/session/study-session-actions";
 import { useTellStory } from "../lib/session/use-tell-story";
+import { EssaySkeleton } from "./essay-skeleton";
 
 /**
  * Every answer still being graded is recorded before the block is finished, so the block counts
  * it. An answer sent again while its earlier send is out joins that request.
  */
-export function EssayClient({
-  answersHref,
-  essay,
-}: {
-  answersHref: string | null;
-  essay: EssayView;
-}) {
+type EssayProps = { answersHref: string | null; essay: EssayView };
+
+function EssayVisit({ answersHref, essay }: EssayProps) {
+  const waiting = useReadAgainAfterWrites(essay);
   const tellStory = useTellStory();
   const router = useRouter();
   const grading = useRef<Promise<unknown>>(Promise.resolve());
@@ -75,6 +74,10 @@ export function EssayClient({
     },
   };
 
+  if (waiting) {
+    return <EssaySkeleton />;
+  }
+
   return (
     <WritingScreen
       actions={actions}
@@ -82,4 +85,9 @@ export function EssayClient({
       hrefs={{ answers: answersHref, exit: "/today" }}
     />
   );
+}
+
+export function EssayClient(props: EssayProps) {
+  const { bfcacheId } = useRouter();
+  return <EssayVisit key={bfcacheId} {...props} />;
 }

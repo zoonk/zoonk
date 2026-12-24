@@ -8,7 +8,6 @@ import { AdminPagination } from "@/components/pagination";
 import { listSkills } from "@/data/skills/list-skills";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { type LibraryVisibility } from "@zoonk/db";
 import { getSkillListQueryParams, parseSkillListFilters } from "./_utils/skill-list-params";
 import { SkillRow } from "./skill-row";
 
@@ -19,40 +18,10 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Learners", phone: "hide" },
 ];
 
-/** Resolves the URL into primitive filters so each list state is its own cache entry. */
 export async function SkillList({ searchParams }: Pick<PageProps<"/skills">, "searchParams">) {
   const params = await searchParams;
   const { limit, page } = parseSearchParams(params);
-  const filters = parseSkillListFilters(params);
-
-  return (
-    <CachedSkillList
-      includeMerged={filters.includeMerged}
-      language={filters.language}
-      limit={limit}
-      page={page}
-      search={filters.search}
-      visibility={filters.visibility}
-    />
-  );
-}
-
-async function CachedSkillList({
-  includeMerged,
-  language,
-  limit,
-  page,
-  search,
-  visibility,
-}: {
-  includeMerged: boolean;
-  language?: string;
-  limit: number;
-  page: number;
-  search?: string;
-  visibility?: LibraryVisibility;
-}) {
-  "use cache: private";
+  const { includeMerged, language, search, visibility } = parseSkillListFilters(params);
 
   const {
     skills,

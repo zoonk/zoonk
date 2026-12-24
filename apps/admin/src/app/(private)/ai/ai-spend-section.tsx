@@ -213,7 +213,7 @@ async function loadRanking({ by, days }: Pick<View, "by" | "days">) {
           </TableCell>
           <TableCell>
             {row.goal ? (
-              <AdminTableRowLink href={`/users/${row.goal.user.id}?tab=plan`} prefetch>
+              <AdminTableRowLink href={`/users/${row.goal.user.id}?tab=plan`}>
                 {row.goal.user.email}
               </AdminTableRowLink>
             ) : null}

@@ -1,10 +1,10 @@
 import { ClipPlayer } from "@/components/clip-player";
 import { textOf } from "@/components/content-words";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
 import { getStepImageRequest } from "@zoonk/core/library/media/_utils/step-image-request";
 import Image from "next/image";
-import Link from "next/link";
 import { CheckAgainButton } from "./check-again-button";
 import { type ScreenContext } from "./content-fix-screen-row";
 import { type SnapshotScreen } from "./screen-list";

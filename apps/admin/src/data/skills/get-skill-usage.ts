@@ -1,11 +1,14 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { MasteryState, prisma } from "@zoonk/db";
 
 export const MAX_SKILL_USAGE_ROWS = 50;
 
-const cachedGetSkillUsage = cacheAdminData(async (skillId: string) => {
+export async function getSkillUsage(skillId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [lessons, chapters, items] = await Promise.all([
     prisma.lessonSkill.findMany({
       orderBy: { createdAt: "asc" },
@@ -36,13 +39,13 @@ const cachedGetSkillUsage = cacheAdminData(async (skillId: string) => {
     items,
     lessons: lessons.map((row) => row.lesson),
   };
-});
-
-export async function getSkillUsage(skillId: string) {
-  return cachedGetSkillUsage(skillId);
 }
 
-const cachedCountSkillLearnersByState = cacheAdminData(async (skillId: string) => {
+/** Counts only: the learners themselves are personal data and live on their user pages. */
+export async function countSkillLearnersByState(skillId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const rows = await prisma.learnerSkill.groupBy({
     _count: { id: true },
     by: ["state"],
@@ -53,9 +56,4 @@ const cachedCountSkillLearnersByState = cacheAdminData(async (skillId: string) =
     count: rows.find((row) => row.state === state)?._count.id ?? 0,
     state,
   }));
-});
-
-/** Counts only: the learners themselves are personal data and live on their user pages. */
-export async function countSkillLearnersByState(skillId: string) {
-  return cachedCountSkillLearnersByState(skillId);
 }

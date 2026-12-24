@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getSubscriptionOrderBy } from "@/data/subscriptions/_utils/subscription-order";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { prisma } from "@zoonk/db";
 
-export const getUserSubscriptions = cacheAdminData(async (userId: string) => {
+export async function getUserSubscriptions(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [activeSubscriptions, canceled, incomplete] = await Promise.all([
     prisma.subscription.findMany({
       where: { referenceId: userId, status: { in: ["active", "trialing"] } },
@@ -20,7 +23,7 @@ export const getUserSubscriptions = cacheAdminData(async (userId: string) => {
   ]);
 
   return { active: findUserActiveSubscription(activeSubscriptions), canceled, incomplete };
-});
+}
 
 /** End dates only break ties for legacy rows without a recorded cancellation time. */
 function getCanceledSubscriptionOrderBy() {

@@ -9,7 +9,6 @@ import { getItemAnswerStats, readItemAnswerStats } from "@/data/items/get-item-a
 import { listItems } from "@/data/items/list-items";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { type ItemFormat } from "@zoonk/db";
 import { parseItemListFilters } from "./_utils/item-list-params";
 import { ItemRow } from "./item-row";
 
@@ -21,37 +20,10 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Right", phone: "hide" },
 ];
 
-/** Resolves the URL into primitive filters so each list state is its own cache entry. */
 export async function ItemList({ searchParams }: Pick<PageProps<"/items">, "searchParams">) {
   const params = await searchParams;
   const { limit, page } = parseSearchParams(params);
-  const filters = parseItemListFilters(params);
-
-  return (
-    <CachedItemList
-      format={filters.format}
-      language={filters.language}
-      limit={limit}
-      page={page}
-      search={filters.search}
-    />
-  );
-}
-
-async function CachedItemList({
-  format,
-  language,
-  limit,
-  page,
-  search,
-}: {
-  format?: ItemFormat;
-  language?: string;
-  limit: number;
-  page: number;
-  search?: string;
-}) {
-  "use cache: private";
+  const { format, language, search } = parseItemListFilters(params);
 
   const {
     items,

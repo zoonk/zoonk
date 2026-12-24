@@ -13,7 +13,7 @@ export function LoadDocs({ paths }: { paths: readonly Route[] }) {
 
   useEffect(() => {
     for (const path of paths) {
-      router.prefetch(path);
+      router.prefetch(path, { kind: "full" });
     }
   }, [paths, router]);
 

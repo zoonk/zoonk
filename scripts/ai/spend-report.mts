@@ -4,6 +4,7 @@ import {
   LOCAL_AI_BUDGET,
   MISSING_LOCAL_KEY,
   type SpendRow,
+  dailyWarning,
   describeLocalSpend,
   formatUsd,
   localGatewayKey,
@@ -69,10 +70,13 @@ async function main(): Promise<void> {
 
   const recent = days.toSorted((a, b) => b.label.localeCompare(a.label)).slice(0, RECENT_DAYS);
 
+  const spend = sumDays(days);
+
   process.stdout.write(
     `${[
-      describeLocalSpend(sumDays(days)),
-      `Every machine and cloud agent that uses the local AI key, at list price. The budget (${formatUsd(LOCAL_AI_BUDGET.monthlyUsd)} a month, ${formatUsd(LOCAL_AI_BUDGET.dailyUsd)} a day) is the key's budget in Vercel and LOCAL_AI_BUDGET in packages/ai/src/local-spend/local-budget.ts; only the owner changes them.`,
+      describeLocalSpend(spend),
+      ...[dailyWarning(spend)].filter((line) => line !== null),
+      `Every machine and cloud agent that uses the local AI key, at list price. The budget (${formatUsd(LOCAL_AI_BUDGET.monthlyUsd)} a month, with a warning past ${formatUsd(LOCAL_AI_BUDGET.dailyUsd)} in a day) is the key's budget in Vercel and LOCAL_AI_BUDGET in packages/ai/src/local-spend/local-budget.ts; only the owner changes them.`,
       ...table("Recent days (UTC)", recent),
       ...table("This month by branch", branches),
       ...table("This month by model", models),
