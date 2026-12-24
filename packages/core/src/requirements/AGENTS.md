@@ -8,6 +8,7 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - Never say or hint that a course makes a company meet the law.
 - Leave out what the text doesn't settle, and tell whoever asked for the card which sentence leaves it open. An empty list means the text says nothing, and its `words` say so.
 - A line is `lesson` only when a screen may teach it. What needs somebody in the room is `person`, with who may do it.
+- What the company does itself (`by: "company"`) also has a `todo`: the same as one short thing to tick ("Hang the city's poster"), since whoever runs training sees only that until they open it. Set `keptAs` only when what we keep is that very thing, and leave it out when the line asks for more, such as a poster beside the policy.
 - When a real law doesn't fit, change the format and every card in the same change.
 - Texts that several cards of a country share live in its `texts.ts`.
 - `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one, and open by hand those that ask for a browser.
@@ -15,4 +16,4 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - EUR-Lex refuses scripts. Read an act at `https://publications.europa.eu/resource/celex/<CELEX number>`, and link EUR-Lex's consolidated version when the act has been amended.
 - A law only a person can teach has a card with no `lessons`, whose lines are all `person` or `company`. We have no course for it: the company records who taught it, and we keep its dates.
 - [company-laws.ts](company-laws.ts) decides a company's list from its place, size and kinds of work, and what to ask it next. A new company fact or kind of work needs its question's words in the app, which won't compile without them.
-- **When a law changes,** its page waits in Admin's Law changes, which a weekly reading fills. Read the page, change the card and its `readOn`, and add a line to its `changes`: what's new and from which day, in the card's languages. Companies see it by its day. Set `inLessons` only once our lessons say it too, since that's what tells people who took the old ones.
+- **When a law changes,** its page waits in Admin's Law changes, which a weekly reading fills. Read the page, change the card and its `readOn`, and add a line to its `changes`: what's new and from which day, in the card's languages. Its `words` are the day and the thing as a title, `means` says it in one sentence that stands alone, naming whatever it speaks of, and `weDo` only what our code does with nobody pressing anything. Companies see it by its day. Set `inLessons` only once our lessons say it too, since that's what tells people who took the old ones.
