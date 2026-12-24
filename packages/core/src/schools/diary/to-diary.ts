@@ -1,3 +1,4 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { NOT_IN_CLASS } from "../places/attendance";
 import { readName } from "../places/read-name";
 import { type DiaryDocument, type DiaryFacts } from "./diary-schema";
@@ -187,7 +188,7 @@ export function toDiary({
     signatures: [...asks.signs.map((signer) => signers[signer]), words.date],
     subjects: document.classSubjectIds.map((id) => nameSubject(id)).join(", "),
     taught: document.taught.map(({ classSubjectId, day, isSkipped, items }) => ({
-      day: formatDay.format(new Date(`${day}T00:00:00Z`)),
+      day: formatDay.format(parseIsoDay(day)),
       items: items.map(({ code, title }) => ({ code: title === code ? null : code, title })),
       note: isSkipped ? words.noClass : null,
       subject: isAboutOne ? null : classSubjectId && nameSubject(classSubjectId),

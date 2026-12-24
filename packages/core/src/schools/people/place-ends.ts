@@ -1,5 +1,6 @@
 import "server-only";
 import { type Enrollment } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 
@@ -15,7 +16,7 @@ export function toEnd({
   id,
   whyEnded,
 }: Pick<Enrollment, "endsOn" | "id" | "whyEnded">): End {
-  return { endsOn: endsOn?.toISOString().slice(0, 10) ?? null, id, whyEnded };
+  return { endsOn: endsOn ? toIsoDay(endsOn) : null, id, whyEnded };
 }
 
 export async function readEnds(

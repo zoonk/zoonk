@@ -3,7 +3,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { isSealed } from "../history/shown-changes";
-import { toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { RECORD_TABLES, type RecordTable } from "./record-tables";
 import { type RecordRow, TABLE_READERS } from "./table-readers";
 
@@ -33,7 +33,7 @@ export type TablePage = { header: string[]; name: RecordTable; rows: string[][] 
 /** By the id of a person, of an enrollment, of a class, or of what was given and marked there. */
 async function readNames(db: SchoolsDb, schoolId: string): Promise<Map<string, string>> {
   const people = await db.schoolPerson.findMany({
-    select: { calledName: true, familyName: true, givenName: true, id: true },
+    select: { ...NAME_PARTS, id: true },
     where: { schoolId },
   });
 

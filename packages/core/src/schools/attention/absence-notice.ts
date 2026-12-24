@@ -1,10 +1,10 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { readAttendanceCounts } from "../attendance/count-attendance";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { getAttendanceShare } from "../places/attendance";
@@ -128,15 +128,15 @@ export const seeAbsenceNotice = defineSchoolRead({
           unexcused: sum("unexcused"),
         }),
       },
-      birthDate: person.birthDate && toDay(person.birthDate),
+      birthDate: person.birthDate && toIsoDay(person.birthDate),
       className: schoolClass.name,
       counted:
         first && last
           ? {
               days: rolls.length,
-              from: toDay(first.day),
+              from: toIsoDay(first.day),
               label: absenceNotice.counted,
-              to: toDay(last.day),
+              to: toIsoDay(last.day),
             }
           : null,
       done: { label: absenceNotice.done, steps: listStepsTaken(talks) },
@@ -151,7 +151,7 @@ export const seeAbsenceNotice = defineSchoolRead({
       signs: words.principal,
       title: absenceNotice.title,
       to: absenceNotice.to,
-      today: toDay(getSchoolDay({ now, timeZone: school.timeZone })),
+      today: toIsoDay(getSchoolDay({ now, timeZone: school.timeZone })),
     };
   },
   target: ({ personId }) => ({ person: personId }),

@@ -47,7 +47,8 @@ export function PlaceRootPage({
           <PageHeaderContent>
             <PageTitle>{title}</PageTitle>
           </PageHeaderContent>
-          {action}
+          {/* A button is taller than its row on a phone, so every page's title starts at one height. */}
+          {action && <div className="flex h-8 items-center">{action}</div>}
         </PageHeader>
         {children}
       </Page>

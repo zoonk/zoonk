@@ -1,5 +1,6 @@
 import "server-only";
 import { type Absence, type Enrollment } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { readStory } from "../absences/absence-story";
@@ -7,7 +8,6 @@ import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
 import { readLooks } from "../attendance/read-seen";
-import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
@@ -93,7 +93,7 @@ function readSaidAway({
   const spans = Map.groupBy(days, ({ story }) => readStory(story).at(0)?.at.getTime());
 
   return [...spans.values()].map((span) => {
-    const inOrder = span.map(({ day }) => toDay(day)).toSorted();
+    const inOrder = span.map(({ day }) => toIsoDay(day)).toSorted();
     const [startsOn = today, endsOn = startsOn] = [inOrder.at(0), inOrder.at(-1)];
     return { canTakeBack: !isCounted || endsOn > today, endsOn, startsOn };
   });
@@ -176,8 +176,8 @@ export const listChildren = defineSchoolList({
       if (school) {
         const rules = yearRulesSchema.parse(schoolClass.year.rules);
         const date = getSchoolDay({ now, timeZone: school.timeZone });
-        const today = toDay(date);
-        const last = toDay(new Date(date.getTime() + AHEAD_DAYS * MS_PER_DAY));
+        const today = toIsoDay(date);
+        const last = toIsoDay(new Date(date.getTime() + AHEAD_DAYS * MS_PER_DAY));
 
         const own = places.filter(({ personId }) => personId === person.id);
         const ids = own.map((place) => place.id);
@@ -230,7 +230,7 @@ export const listChildren = defineSchoolList({
               (one.enrollmentIds.length === 0 || one.enrollmentIds.includes(id)),
           )
           .map(({ dueAt, kind, lessonId, title }) => ({
-            day: toDay(getSchoolDay({ now: dueAt ?? now, timeZone: school.timeZone })),
+            day: toIsoDay(getSchoolDay({ now: dueAt ?? now, timeZone: school.timeZone })),
             kind: kind === "test" ? ("test" as const) : ("work" as const),
             lessonId,
             name: null,

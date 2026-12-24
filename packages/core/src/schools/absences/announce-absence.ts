@@ -1,4 +1,5 @@
 import "server-only";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -8,7 +9,7 @@ import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
 import { readSeenDays } from "../attendance/read-seen";
-import { toDate, toDay } from "../day/day-date";
+import { holdPerson } from "../people/enroll";
 import { listPersonIds, listWholePerson } from "../people/person-ids";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
@@ -51,11 +52,6 @@ async function listSchoolDays({
     : [];
 }
 
-/** As a roll does, so what the class says and what the family says never cross. */
-async function holdPerson(db: SchoolsDb, personId: string): Promise<void> {
-  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
-}
-
 /** A family says ahead that their child won't come, so the class already knows and nobody asks them. */
 export const announceAbsence = defineSchoolChange({
   area: "attendance",
@@ -74,7 +70,7 @@ export const announceAbsence = defineSchoolChange({
     { endsOn, personId: askedId, reason, startsOn, words },
   ) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
-    const [from, to] = [toDate(startsOn), toDate(endsOn)];
+    const [from, to] = [parseIsoDay(startsOn), parseIsoDay(endsOn)];
     const days = (to.getTime() - from.getTime()) / MS_PER_DAY;
 
     if (from < today || days < 0 || days >= MOST_DAYS) {
@@ -104,14 +100,14 @@ export const announceAbsence = defineSchoolChange({
 
     // "Until Tuesday" takes back the "until Friday" said before, or nobody would ask about Wednesday.
     const announced = new Set(
-      known.filter(({ state }) => state === "announced").map(({ day }) => toDay(day)),
+      known.filter(({ state }) => state === "announced").map(({ day }) => toIsoDay(day)),
     );
 
     const kept = next.findIndex((day) => !announced.has(day));
     const takenBack = next.slice(0, kept === -1 ? undefined : kept);
 
     await db.absence.deleteMany({
-      where: { day: { in: [...away, ...takenBack].map((day) => toDate(day)) }, personId },
+      where: { day: { in: [...away, ...takenBack].map((day) => parseIsoDay(day)) }, personId },
     });
 
     const step: StoryStep = {
@@ -125,7 +121,7 @@ export const announceAbsence = defineSchoolChange({
     const data = startCase([step]);
 
     await db.absence.createMany({
-      data: away.map((day) => ({ ...data, day: toDate(day), personId })),
+      data: away.map((day) => ({ ...data, day: parseIsoDay(day), personId })),
     });
 
     const [first] = known;
@@ -136,9 +132,9 @@ export const announceAbsence = defineSchoolChange({
       before:
         first && lastKnown
           ? {
-              endsOn: toDay(lastKnown.day),
+              endsOn: toIsoDay(lastKnown.day),
               reason: readCase(lastKnown).reason,
-              startsOn: toDay(first.day),
+              startsOn: toIsoDay(first.day),
             }
           : null,
       output: {},
@@ -169,7 +165,7 @@ export const takeBackAbsence = defineSchoolChange({
     await db.absence.deleteMany({
       where: {
         AND: [{ day: isCounted ? { gt: today } : { gte: today } }],
-        day: { gte: toDate(startsOn), lte: toDate(endsOn) },
+        day: { gte: parseIsoDay(startsOn), lte: parseIsoDay(endsOn) },
         personId,
         state: "announced",
       },

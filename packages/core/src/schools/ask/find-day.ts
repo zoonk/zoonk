@@ -1,4 +1,4 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isWordSaid, toWords } from "./words";
 
@@ -17,10 +17,6 @@ function findPhrase(words: readonly string[], phrase: readonly string[]): number
   return start === -1 || phrase.length === 0 ? null : phrase.map((_, index) => start + index);
 }
 
-function toUtc(day: string): Date {
-  return new Date(`${day}T00:00:00Z`);
-}
-
 /** What the language calls seven days: "today", "ontem", "Tuesday", "segunda" for "segunda-feira". */
 function listDayNames({
   isAhead,
@@ -37,7 +33,7 @@ function listDayNames({
   return Array.from({ length: DAYS_PER_WEEK }, (_, far) => {
     const days = isAhead ? far : -far;
     const day = addIsoDays({ day: today, days });
-    const name = toWords(weekday.format(toUtc(day)));
+    const name = toWords(weekday.format(parseIsoDay(day)));
     const said = relative.format(days, "day");
     // Without a word of its own it's "3 days ago", which nobody types.
     const own = /\d/u.test(said) ? [] : [toWords(said)];

@@ -1,7 +1,6 @@
-import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, daysBetweenIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type CalendarDay } from "./calendar";
-import { getWeekday } from "./date-rules";
 import { type YearRules } from "./year-schema";
 
 function getDayOfWeek(date: string): number {

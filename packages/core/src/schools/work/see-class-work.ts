@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { AWAY_MEANINGS } from "../attendance/away";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
@@ -31,8 +32,6 @@ import { findLatestTry } from "./work-decision";
 const MOST_WORK = 60;
 const MOST_STUCK = 3;
 const FEWEST_STUCK = 2;
-
-const AWAY = ["excused", "unexcused"] as const;
 
 const givenSchema = z.object({
   classSubjectId: z.string(),
@@ -252,7 +251,7 @@ export const seeAssignment = defineSchoolRead({
 
     const away = await db.attendanceMark.findMany({
       select: { enrollmentId: true },
-      where: { classId: row.classId, meaning: { in: [...AWAY] }, roll: { day: givenDay } },
+      where: { classId: row.classId, meaning: { in: [...AWAY_MEANINGS] }, roll: { day: givenDay } },
     });
 
     const task = await readHandInTask(db, assignmentId);

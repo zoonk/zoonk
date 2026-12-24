@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -52,7 +53,7 @@ export const seeSchoolData = defineSchoolRead({
           askedBy,
           id,
           name: person && toFullName(person),
-          until: until.toISOString().slice(0, "YYYY-MM-DD".length),
+          until: toIsoDay(until),
         })) ?? null,
       keeps: KEPT.map((kind) => ({
         kind,

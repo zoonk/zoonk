@@ -62,11 +62,14 @@ type Answers = { answers: boolean; id: string; talks: boolean };
 
 async function readCounts(schools: readonly Answers[]): Promise<PrivateCount[]> {
   return Promise.all(
-    schools.map(async ({ answers, id: schoolId, talks }) => ({
-      asks: answers ? await readAskCount(schoolId) : 0,
-      schoolId,
-      talks: talks ? await readTalkCount(schoolId) : 0,
-    })),
+    schools.map(async ({ answers, id: schoolId, talks }) => {
+      const [asks, waiting] = await Promise.all([
+        answers ? readAskCount(schoolId) : 0,
+        talks ? readTalkCount(schoolId) : 0,
+      ]);
+
+      return { asks, schoolId, talks: waiting };
+    }),
   );
 }
 
@@ -86,17 +89,7 @@ function getOrder(roles: Mine["schools"][number]["roles"]): WaitingSchool["reads
 }
 
 /** What waits for this person at every school they work at, and the day of the one the menu shows. */
-export async function readWaiting({
-  goneHelper,
-  mine,
-  ownClassIds,
-}: {
-  /** At the current school, for whoever runs it. */
-  goneHelper: string | null;
-  mine: Mine;
-  /** Classes whose attendance is already in their own day. */
-  ownClassIds: ReadonlySet<string>;
-}): Promise<{
+export async function readWaiting(mine: Mine): Promise<{
   counts: Promise<PrivateCount[]> | null;
   day: SchoolDay | null;
   schools: WaitingSchool[];
@@ -105,16 +98,7 @@ export async function readWaiting({
 }> {
   const working = mine.schools.filter(({ roles }) => roles.length > 0);
 
-  const [lockedOut, days, families, late, areas] = await Promise.all([
-    getLockedOut(),
-    Promise.all(working.map((school) => readDay(school))),
-    Promise.all(working.map(({ id }) => readFamilies(id))),
-    Promise.all(working.map(({ id }) => readLate(id))),
-    Promise.all(working.map(({ id }) => getMyAreas({ schoolId: id }))),
-  ]);
-
-  const { guessedAt, students } =
-    lockedOut.status === "ready" ? lockedOut.data : { guessedAt: [], students: [] };
+  const areas = await Promise.all(working.map(({ id }) => getMyAreas({ schoolId: id })));
 
   const counted = working
     .map(({ id }, index) => ({
@@ -124,45 +108,75 @@ export async function readWaiting({
     }))
     .filter(({ answers, talks }) => answers || talks);
 
-  const plans = await Promise.all(
-    working.map(async ({ id }, index) => {
-      const own = areas[index];
-      return own && canKeepClasses(own) ? countPlans(id) : 0;
-    }),
-  );
+  const counts = counted.length > 0 ? readCounts(counted) : null;
 
-  const joinAsks = await Promise.all(
-    working.map(async ({ id }, index) =>
-      areas[index]?.roles === "change" ? getJoinAsks({ schoolId: id }) : [],
+  const [lockedOut, days, families, late, plans, joinAsks, steps] = await Promise.all([
+    getLockedOut(),
+    Promise.all(working.map((school) => readDay(school))),
+    Promise.all(working.map(({ id }) => readFamilies(id))),
+    Promise.all(working.map(({ id }) => readLate(id))),
+    Promise.all(
+      working.map(async ({ id }, index) => {
+        const own = areas[index];
+        return own && canKeepClasses(own) ? countPlans(id) : 0;
+      }),
     ),
-  );
+    Promise.all(
+      working.map(async ({ id }, index) =>
+        areas[index]?.roles === "change" ? getJoinAsks({ schoolId: id }) : [],
+      ),
+    ),
+    Promise.all(
+      working
+        .filter((_, index) => areas[index]?.notes === "change")
+        .map(({ id }) => getMySteps({ schoolId: id })),
+    ),
+  ]);
 
-  const steps = await Promise.all(
-    working
-      .filter((_, index) => areas[index]?.notes === "change")
-      .map(({ id }) => getMySteps({ schoolId: id })),
-  );
+  const { guessedAt, students } =
+    lockedOut.status === "ready" ? lockedOut.data : { guessedAt: [], students: [] };
 
   return {
-    counts: counted.length > 0 ? readCounts(counted) : null,
+    counts,
     day: days[working.findIndex(({ id }) => id === mine.current?.id)] ?? null,
     schools: working.map(({ color, crestUrl, id, name, roles }, index) => ({
       absent: families[index]?.absent ?? { count: 0, isAlarm: false },
       crest: { color, crestUrl, name },
       families: families[index]?.families ?? 0,
-      goneHelper: id === mine.current?.id ? goneHelper : null,
+      goneHelper: null,
       guessedAt: guessedAt.filter(({ schoolId }) => schoolId === id),
       id,
       joinAsks: (joinAsks[index] ?? []).map((ask) => ({ id: ask.id, name: ask.name })),
       late: late[index] ?? [],
       lockedOut: students.filter(({ schoolId }) => schoolId === id),
-      notTaken: {
-        today: days[index]?.today ?? "",
-        untaken: (days[index]?.untaken ?? []).filter(({ classId }) => !ownClassIds.has(classId)),
-      },
+      notTaken: { today: days[index]?.today ?? "", untaken: days[index]?.untaken ?? [] },
       plansToRead: plans[index] ?? 0,
       reads: getOrder(roles),
     })),
     steps: steps.flatMap((answer) => (answer.status === "ready" ? answer.data.steps : [])),
   };
+}
+
+/** The same schools, once the person's own day and their school's first one are here too. */
+export function withOwnDay({
+  goneHelper,
+  ownClassIds,
+  schoolId,
+  schools,
+}: {
+  /** At the school they have open, for whoever runs it. */
+  goneHelper: string | null;
+  /** Classes whose attendance is already in their own day. */
+  ownClassIds: ReadonlySet<string>;
+  schoolId: string;
+  schools: readonly WaitingSchool[];
+}): WaitingSchool[] {
+  return schools.map((school) => ({
+    ...school,
+    goneHelper: school.id === schoolId ? goneHelper : null,
+    notTaken: {
+      ...school.notTaken,
+      untaken: school.notTaken.untaken.filter(({ classId }) => !ownClassIds.has(classId)),
+    },
+  }));
 }

@@ -3,6 +3,7 @@
 import { FormSheet } from "@/components/app/form-sheet";
 import { giveRoleAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
+import { splitName } from "@zoonk/core/schools/people/split-name";
 import { type RoleReach } from "@zoonk/core/schools/roles/role-list";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
@@ -38,11 +39,6 @@ function PickedPerson({ onClear, person }: { onClear: () => void; person: Picked
       </Button>
     </div>
   );
-}
-
-function splitName(name: string): { familyName: string; givenName: string } {
-  const [givenName = "", ...rest] = name.split(/\s+/u);
-  return { familyName: rest.join(" "), givenName };
 }
 
 /** Gives a role to one of the staff, or to someone new, for what the role is about. Asks which when there are more. */

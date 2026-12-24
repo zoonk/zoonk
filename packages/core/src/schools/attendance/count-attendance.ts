@@ -1,6 +1,6 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
-import { toDay } from "../day/day-date";
 import { type AttendanceCount, countAttendance } from "../places/attendance";
 import { type YearRules } from "../places/year-schema";
 
@@ -69,7 +69,7 @@ export async function readAttendanceCounts({
           : [],
       );
 
-      const [since = ""] = rows.map((row) => toDay(row.since)).toSorted();
+      const [since = ""] = rows.map((row) => toIsoDay(row.since)).toSorted();
 
       return [enrollmentId, { all: count(rows, own), bySubject: new Map(bySubject), since }];
     }),

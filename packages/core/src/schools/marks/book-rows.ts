@@ -119,6 +119,28 @@ async function readYearPlaces({
   return { others, places, placesOf: Map.groupBy(every, ({ personId }) => personId) };
 }
 
+async function readColumnsAndWork({
+  db,
+  now,
+  subjectIds,
+}: Pick<BookAsked, "db" | "now"> & { subjectIds: string[] }) {
+  const saved = await readColumns(db, subjectIds);
+  const gradesOf = await readSkillGrades(db, saved);
+  const columns = saved.map((column) => toColumnRow(column, gradesOf));
+
+  const homework = columns.some((column) => isHomework(column))
+    ? await readHomework(db, subjectIds)
+    : [];
+
+  const work = await readWorkSays({
+    asked: [...columns.flatMap(({ assignment }) => assignment ?? []), ...homework],
+    db,
+    now,
+  });
+
+  return { columns, homework, work };
+}
+
 /** Everything a class's marks are worked out from, read once. */
 export async function readBookRows({ classId, classSubjectIds, db, now, school }: BookAsked) {
   const {
@@ -151,25 +173,16 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
   );
 
   const subjectIds = [...subjectKeyOf.keys()];
-  const saved = await readColumns(db, subjectIds);
-  const gradesOf = await readSkillGrades(db, saved);
-  const columns = saved.map((column) => toColumnRow(column, gradesOf));
 
-  const homework = columns.some((column) => isHomework(column))
-    ? await readHomework(db, subjectIds)
-    : [];
-
-  const work = await readWorkSays({
-    asked: [...columns.flatMap(({ assignment }) => assignment ?? []), ...homework],
-    db,
-    now,
-  });
-
-  const results = await db.termResult.findMany({
-    where: {
-      enrollment: { personId: { in: [...placesOf.keys()] }, schoolClass: { yearId: year.id } },
-    },
-  });
+  // What was closed waits for nothing the columns say, so both go together.
+  const [{ columns, homework, work }, results] = await Promise.all([
+    readColumnsAndWork({ db, now, subjectIds }),
+    db.termResult.findMany({
+      where: {
+        enrollment: { personId: { in: [...placesOf.keys()] }, schoolClass: { yearId: year.id } },
+      },
+    }),
+  ]);
 
   const days = new Map<number, Date>();
 

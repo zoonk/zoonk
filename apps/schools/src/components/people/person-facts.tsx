@@ -19,6 +19,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { NameFields } from "./name-fields";
 import { usePersonReasons } from "./use-person-reasons";
 
 function FactsForm({
@@ -66,27 +67,12 @@ function FactsForm({
       open={open}
       title={person.name}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-given`}>{t("First name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-given`}
-          onChange={(event) => setGivenName(event.target.value)}
-          required
-          value={givenName}
-        />
-      </Field>
-      {(person.keepsRecords || !isStudent) && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
-          <Input
-            autoComplete="off"
-            id={`${id}-family`}
-            onChange={(event) => setFamilyName(event.target.value)}
-            value={familyName}
-          />
-        </Field>
-      )}
+      <NameFields
+        family={
+          person.keepsRecords || !isStudent ? { onChange: setFamilyName, value: familyName } : null
+        }
+        given={{ onChange: setGivenName, value: givenName }}
+      />
       <Field>
         <FieldLabel htmlFor={`${id}-called`}>{t("What people call them")}</FieldLabel>
         <Input

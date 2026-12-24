@@ -1,4 +1,4 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type SchoolQuery } from "./school-query";
 
@@ -9,7 +9,7 @@ const MONTH = "YYYY-MM".length;
 
 /** Monday's, as a timetable's week begins. */
 function getWeekStart(day: string): string {
-  const weekday = (new Date(`${day}T00:00:00Z`).getUTCDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
+  const weekday = (getWeekday(day) + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
   return addIsoDays({ day, days: -weekday });
 }
 

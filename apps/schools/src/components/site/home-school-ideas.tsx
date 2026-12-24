@@ -5,6 +5,7 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Cast, Piece } from "./pieces";
+import { AiScene, ReportScene } from "./scenes";
 
 export async function FamiliesIdea() {
   const t = await getExtracted();
@@ -22,20 +23,7 @@ export async function FamiliesIdea() {
         description: "Under “Families know. No app needed.”",
         message: "Reports arrive in the language they read. A grandmother can listen to hers.",
       })}
-      scene={
-        <Scene height={590} phone={410}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A child’s report in Spanish.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={440}
-            name="report"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
+      scene={<ReportScene />}
       tone="mint"
     />
   );
@@ -76,12 +64,17 @@ export async function PrincipalIdea() {
   );
 }
 
-export async function ListIdea() {
+/** `flip` puts the picture first on a computer, as every second idea of a page does. */
+export async function ListIdea({
+  flip = false,
+  tone,
+}: Pick<React.ComponentProps<typeof IdeaField>, "flip" | "tone">) {
   const t = await getExtracted();
+  const left = flip ? 60 : 100;
 
   return (
     <IdeaField
-      flip
+      flip={flip}
       headline={t.rich({
         description:
           "A school gives us its list of students in any file. <em> marks the part on its own line.",
@@ -100,15 +93,20 @@ export async function ListIdea() {
               description: "Describes a picture for people who can't see it.",
               message: "A list that was read: 412 students, and two questions.",
             })}
-            at={[60, 60, 400, 4]}
+            at={[left, 60, 400, 4]}
             cut={400}
             name="list"
             phone={[50, 20, 290, 4]}
           />
-          <Cast at={[462, 400, 150, 6]} layer={4} name="zu-think" phone={[14, 330, 96, -6]} />
+          <Cast
+            at={[left + 400, 400, 150, 6]}
+            layer={4}
+            name="zu-think"
+            phone={[14, 330, 96, -6]}
+          />
         </Scene>
       }
-      tone="peach"
+      tone={tone}
     />
   );
 }
@@ -129,20 +127,7 @@ export async function DataIdea() {
         message:
           "No ads, nothing sold, and no AI trained on students’ work. You decide which grades can use AI, and a teacher has the last word.",
       })}
-      scene={
-        <Scene height={820} phone={580}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "What AI may and may never do in the school.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={660}
-            name="ai"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
+      scene={<AiScene />}
       tone="violet"
     >
       <Link className="st-more st-idea-link" href="/safety">

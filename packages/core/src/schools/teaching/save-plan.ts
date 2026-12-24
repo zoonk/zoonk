@@ -1,12 +1,12 @@
 import "server-only";
 import { type ClassSession, DbNull } from "@zoonk/db";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { oweNextUnit } from "../content/owe-content";
-import { toDate, toDay } from "../day/day-date";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { type SharedPlan } from "../library/library-contract";
 import { getSharedPlan } from "../library/shared-items";
@@ -188,7 +188,7 @@ export const removePlan = defineSchoolChange({
       await finishSchoolWork(db, { kind: "writeItem", rowId: itemId });
     }
 
-    return { after: { items: [] }, before: { days: [toDay(day)], items: itemIds }, output: {} };
+    return { after: { items: [] }, before: { days: [toIsoDay(day)], items: itemIds }, output: {} };
   },
   target: aboutPlan,
 });
@@ -205,14 +205,14 @@ export const movePlan = defineSchoolChange({
   run: async ({ db, now, school }, { itemId, sessionId, to }) => {
     const { classSubjectId, day, gradeKey, slot } = await lockItem({ db, itemId, sessionId });
     const { classDays, subject } = await readPlannedClass({ classSubjectId, db });
-    const from: PlanPlace = { day: toDay(day), slot };
+    const from: PlanPlace = { day: toIsoDay(day), slot };
 
     if (from.day === to.day && from.slot === to.slot) {
       return { after: { ...to }, before: { ...from }, output: {} };
     }
 
     if (
-      toDate(to.day) < getSchoolDay({ now, timeZone: school.timeZone }) ||
+      parseIsoDay(to.day) < getSchoolDay({ now, timeZone: school.timeZone }) ||
       !meetsAt({ classDays, meets: subject.meets, place: to })
     ) {
       return refuse("notThere");
@@ -225,7 +225,10 @@ export const movePlan = defineSchoolChange({
     }
 
     const settle = (id: string, place: PlanPlace) =>
-      db.classSession.update({ data: { day: toDate(place.day), slot: place.slot }, where: { id } });
+      db.classSession.update({
+        data: { day: parseIsoDay(place.day), slot: place.slot },
+        where: { id },
+      });
 
     // The place is unique, so one steps aside for the other.
     await settle(sessionId, { day: to.day, slot: NOWHERE });

@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -11,7 +11,6 @@ import { inClassOn, readInClassNow } from "../attendance/expected-students";
 import { roomSchema, roomThingSchema } from "../classes/class-shape";
 import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
-import { toDay } from "../day/day-date";
 import { nameClassmates } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
@@ -90,7 +89,7 @@ async function readPlanClass({
   });
 
   const day = getSchoolDay({ now, timeZone: school.timeZone });
-  const today = toDay(day);
+  const today = toIsoDay(day);
   const until = addIsoDays({ day: today, days: DAYS_AHEAD });
 
   const planned = await db.classSession.findMany({
@@ -142,8 +141,8 @@ async function readPlanClass({
           ...time,
           day: date,
           itemId:
-            planned.find((one) => toDay(one.day) === date && one.slot === index + 1)?.itemIds[0] ??
-            null,
+            planned.find((one) => toIsoDay(one.day) === date && one.slot === index + 1)
+              ?.itemIds[0] ?? null,
           slot: index + 1,
         })),
       )
@@ -259,7 +258,7 @@ export const seePlan = defineSchoolRead({
     }
 
     const { classSubjectId, gradeKey, plannedById, slot } = row;
-    const day = toDay(row.day);
+    const day = toIsoDay(row.day);
 
     const {
       classDays: { calendar, isOpen, rules },

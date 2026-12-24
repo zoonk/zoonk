@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -247,11 +248,7 @@ export const openFirstYear = defineSchoolChange({
     const { endsOn, name, startsOn } = await db.schoolYear.findUniqueOrThrow({ where: { id } });
 
     return {
-      after: {
-        ends: endsOn.toISOString().slice(0, 10),
-        name,
-        starts: startsOn.toISOString().slice(0, 10),
-      },
+      after: { ends: toIsoDay(endsOn), name, starts: toIsoDay(startsOn) },
       before: null,
       output: {},
     };

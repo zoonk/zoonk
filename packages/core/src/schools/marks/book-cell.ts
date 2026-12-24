@@ -1,6 +1,6 @@
 import "server-only";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { isOpenOnDay } from "../access/school-day";
-import { toDate } from "../day/day-date";
 import { isBySkill } from "../places/passing-rule";
 import { type Scale } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
@@ -91,8 +91,8 @@ function readHomeworkCell({
       return (
         one.classSubjectId === classSubjectId &&
         term !== undefined &&
-        toDate(term.starts) <= day &&
-        day <= toDate(term.ends) &&
+        parseIsoDay(term.starts) <= day &&
+        day <= parseIsoDay(term.ends) &&
         isOpenOnDay(place, day)
       );
     });

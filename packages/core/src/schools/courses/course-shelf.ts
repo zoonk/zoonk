@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -96,7 +97,7 @@ export const listCourseGrades = defineSchoolList({
             (subject) => ({
               ...subject,
               curriculum: findCurriculum({
-                day: day.toISOString().slice(0, 10),
+                day: toIsoDay(day),
                 grade: grade.key,
                 place: rules,
                 subject: subject.key,

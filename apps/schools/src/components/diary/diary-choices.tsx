@@ -1,9 +1,8 @@
 "use client";
 
 import { getDiaryPath } from "@/lib/school-paths";
+import { usePickedPath } from "@/lib/use-picked-path";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { useRouter } from "next/navigation";
-import { useOptimistic, useTransition } from "react";
 
 const ALL = "";
 
@@ -28,24 +27,9 @@ export function DiaryChoices({
   termLabel: string;
   terms: readonly Choice[];
 }) {
-  const router = useRouter();
-  const [isOpening, startOpening] = useTransition();
-  const [picked, setPicked] = useOptimistic(shown);
-
-  const pick = (next: Partial<typeof shown>) => {
-    const { subjectId, termKey } = { ...picked, ...next };
-
-    const path: `/${string}` = getDiaryPath({
-      classId,
-      subjectId: subjectId ?? undefined,
-      termKey,
-    });
-
-    startOpening(() => {
-      setPicked({ subjectId, termKey });
-      router.replace(path, { scroll: false });
-    });
-  };
+  const { isOpening, pick, picked } = usePickedPath(shown, ({ subjectId, termKey }) =>
+    getDiaryPath({ classId, subjectId: subjectId ?? undefined, termKey }),
+  );
 
   return (
     <div aria-busy={isOpening} className="flex min-w-0 flex-wrap gap-2">

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
-import { MOST_WRONG_TRIES, toFullName } from "./key-students";
+import { MOST_WRONG_TRIES, NAME_PARTS, toFullName } from "./key-students";
 
 /** A key of either kind that wrong tries stopped, with no other made since. */
 const LOCKED_OUT = (["card", "pictures"] as const).map((kind) => ({
@@ -64,10 +64,7 @@ export const listLockedOut = defineSchoolList({
     });
 
     const enrollments = await reach.enrollment.findMany({
-      include: {
-        person: { select: { calledName: true, familyName: true, givenName: true } },
-        schoolClass: { select: { name: true } },
-      },
+      include: { person: { select: NAME_PARTS }, schoolClass: { select: { name: true } } },
       orderBy: { person: { searchName: "asc" } },
       where: { AND: [openOn({ now, schools }), { OR: LOCKED_OUT }] },
     });

@@ -220,39 +220,37 @@ export const seeGrades = defineSchoolRead({
     });
 
     const [subject = { id: classSubjectId, key: "", name: {} }] = book.subjects;
-    const terms = [];
-
-    for (const term of book.rules.terms) {
-      const asked = { book, db, now, subjectKey: subject.key, term, timeZone: school.timeZone };
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      terms.push(await toShownTerm(asked));
-    }
-
     const { columns, rules, students, year } = book;
-    const attendance = await readYearAttendance({ book, db });
 
-    const years = await readSavedYears(
-      db,
-      students.map(({ enrollmentId }) => enrollmentId),
-    );
+    // None needs another, so they share a trip.
+    const [terms, attendance, years, hasWholeClass, asked] = await Promise.all([
+      Promise.all(
+        rules.terms.map((term) =>
+          toShownTerm({ book, db, now, subjectKey: subject.key, term, timeZone: school.timeZone }),
+        ),
+      ),
+      readYearAttendance({ book, db }),
+      readSavedYears(
+        db,
+        students.map(({ enrollmentId }) => enrollmentId),
+      ),
+      readTheirSubjects({
+        area: "marks",
+        classId: book.classId,
+        db,
+        now,
+        personId: actor.personId,
+        school,
+      }),
+      db.assignment.findMany({
+        orderBy: { createdAt: "desc" },
+        select: { id: true, kind: true, rules: true, title: true },
+        where: { classSubjectId, columns: { none: {} }, givenById: { not: null } },
+      }),
+    ]);
 
     const isOpen = year.state !== "closed";
     const mayMark = isOpen && may("change", "marks");
-
-    const hasWholeClass = await readTheirSubjects({
-      area: "marks",
-      classId: book.classId,
-      db,
-      now,
-      personId: actor.personId,
-      school,
-    });
-
-    const asked = await db.assignment.findMany({
-      orderBy: { createdAt: "desc" },
-      select: { id: true, kind: true, rules: true, title: true },
-      where: { classSubjectId, columns: { none: {} }, givenById: { not: null } },
-    });
 
     const cellsOf = ({ enrollmentId }: BookStudent) =>
       Object.fromEntries(

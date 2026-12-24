@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday, toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -11,11 +11,9 @@ import { roomThingSchema } from "../classes/class-shape";
 import { findFollowed } from "../classes/find-followed";
 import { nameCoursesOf } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
-import { toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
-import { getWeekday } from "../places/date-rules";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
@@ -160,7 +158,7 @@ function isOver({
   timeZone: string;
 }): boolean {
   return ends === null
-    ? day < toDay(getSchoolDay({ now, timeZone }))
+    ? day < toIsoDay(getSchoolDay({ now, timeZone }))
     : toInstant({ day, time: ends, timeZone }) <= now;
 }
 
@@ -185,7 +183,7 @@ async function readSessions({
 
   return rows.map(({ note, review, ...row }) => ({
     ...row,
-    day: toDay(row.day),
+    day: toIsoDay(row.day),
     hasNote: note !== null,
     review: readReview(review)?.state ?? null,
   }));
@@ -212,7 +210,7 @@ export const listTeaching = defineSchoolList({
     const taught = await listTaughtSubjects({ classId, now, personIds, reach, schools });
     const sessions = await readSessions({ reach, taught });
     const calendarOf = makeCalendars();
-    const todayAt = (timeZone: string) => toDay(getSchoolDay({ now, timeZone }));
+    const todayAt = (timeZone: string) => toIsoDay(getSchoolDay({ now, timeZone }));
     const rulesOf = new Map(taught.map(({ rules, school }) => [school.id, rules]));
 
     const [first] = schools;

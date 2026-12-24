@@ -1,4 +1,5 @@
 import { type SchoolPerson } from "@zoonk/db";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -27,10 +28,6 @@ const factsSchema = z
 
 type Facts = z.output<typeof factsSchema>;
 
-function toDay(iso: string | null): Date | null {
-  return iso ? new Date(`${iso}T00:00:00Z`) : null;
-}
-
 /** A practice space keeps a child's first name, whoever writes it, and the full name of who works there. */
 function toRow(
   { birthDate, numbers, ...facts }: Facts,
@@ -43,7 +40,7 @@ function toRow(
   return {
     ...toNameFields(facts),
     ...toNumberFields(numbers),
-    birthDate: toDay(birthDate),
+    birthDate: birthDate ? parseIsoDay(birthDate) : null,
     languages: facts.languages,
   };
 }
@@ -58,7 +55,7 @@ function toFields(row: {
   officialNumbers: string | null;
 }) {
   return {
-    birthDate: row.birthDate?.toISOString().slice(0, 10) ?? null,
+    birthDate: row.birthDate ? toIsoDay(row.birthDate) : null,
     calledName: row.calledName,
     familyName: row.familyName,
     givenName: row.givenName,
@@ -96,13 +93,7 @@ export const addStudent = defineSchoolChange({
 
     const person = await db.schoolPerson.create({ data: row });
 
-    await enroll({
-      classId,
-      db,
-      gradeKey,
-      personId: person.id,
-      startsOn: new Date(`${startsOn}T00:00:00Z`),
-    });
+    await enroll({ classId, db, gradeKey, personId: person.id, startsOn: parseIsoDay(startsOn) });
 
     return {
       after: { ...toFields(person), classId, personId: person.id, startsOn },

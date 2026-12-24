@@ -1,5 +1,5 @@
 import { type SchoolKind } from "@zoonk/db";
-import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { AREA_NAMES, type SchoolAction, type SchoolArea } from "../access/areas";
 import { type ReadyRole, type RoleAccess, getRoleAccess } from "../access/roles";
 import { type SchoolSettings } from "../schools/school-settings";
 
@@ -65,8 +65,6 @@ export function listSchoolRoles(school: RoleSchool): SchoolRoleShape[] {
 
 const LEVELS: Record<SchoolAction | "none", number> = { change: 2, none: 0, see: 1 };
 
-const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
-
 function getLevel(access: RoleAccess, area: SchoolArea): number {
   return LEVELS[access[area] ?? "none"];
 }
@@ -81,7 +79,7 @@ export function givesMoreThanOwn({
   before: RoleAccess;
   own: RoleAccess;
 }): boolean {
-  return AREAS.some(
+  return AREA_NAMES.some(
     (area) =>
       getLevel(after, area) > getLevel(before, area) && getLevel(after, area) > getLevel(own, area),
   );

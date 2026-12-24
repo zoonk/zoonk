@@ -1,5 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, daysBetweenIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
 type DayCellState = "ahead" | "away" | "here" | "late" | "notTaken";
@@ -13,10 +13,6 @@ const CELL_CLASS: Record<DayCellState, string> = {
   late: "ring-foreground ring-[1.5px] ring-inset",
   notTaken: "ring-input ring-1 ring-inset",
 };
-
-function getWeekday(date: string): number {
-  return new Date(`${date}T00:00:00Z`).getUTCDay();
-}
 
 /** Days as squares, a week to a column and a weekday to a row, with only the weekdays there are. */
 export function DayCells({

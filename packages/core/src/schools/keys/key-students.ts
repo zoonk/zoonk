@@ -5,7 +5,8 @@ import { type SchoolFacts } from "../access/school-facts";
 
 export const MOST_WRONG_TRIES = 5;
 
-const PERSON = { calledName: true, familyName: true, givenName: true } as const;
+/** What saying somebody's name takes. */
+export const NAME_PARTS = { calledName: true, familyName: true, givenName: true } as const;
 
 type Name = { calledName: string | null; familyName: string | null; givenName: string };
 
@@ -34,7 +35,7 @@ export function listKeyStudents({
 
   return db.enrollment.findMany({
     orderBy: [{ number: { nulls: "last", sort: "asc" } }, { person: { searchName: "asc" } }],
-    select: { gradeKey: true, id: true, number: true, person: { select: PERSON } },
+    select: { gradeKey: true, id: true, number: true, person: { select: NAME_PARTS } },
     where: { ...notLeftOn(day), classId },
   });
 }

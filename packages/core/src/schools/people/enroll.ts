@@ -4,7 +4,7 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { holdYears } from "../years/saved-year";
 
-/** Two changes to one person's classes wait for each other. */
+/** Two changes to one person's classes or days wait for each other. */
 export async function holdPerson(db: SchoolsDb, personId: string): Promise<void> {
   await db.$queryRaw`SELECT 1 FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`;
 }

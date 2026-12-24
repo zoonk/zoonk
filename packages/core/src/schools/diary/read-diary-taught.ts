@@ -1,7 +1,7 @@
 import "server-only";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { listMeetings } from "../day/class-meets";
-import { toDate, toDay } from "../day/day-date";
 import { type ClassDays } from "../day/read-class";
 import { toItemName } from "../library/shared-items";
 import { type DiaryDocument } from "./diary-schema";
@@ -34,7 +34,7 @@ export async function readTaught({
     },
     where: {
       classSubjectId: { in: [...classSubjectIds] },
-      day: { gte: toDate(from), lte: toDate(until) },
+      day: { gte: parseIsoDay(from), lte: parseIsoDay(until) },
       state: { not: "planned" },
     },
   });
@@ -62,7 +62,7 @@ export async function readTaught({
 
   const byClass = Map.groupBy(
     sessions,
-    ({ classSubjectId, day, slot }) => `${classSubjectId}:${toDay(day)}:${slot}`,
+    ({ classSubjectId, day, slot }) => `${classSubjectId}:${toIsoDay(day)}:${slot}`,
   );
 
   const lines = [...byClass.values()].flatMap((rows) => {
@@ -74,7 +74,7 @@ export async function readTaught({
       ? [
           {
             classSubjectId: first.classSubjectId,
-            day: toDay(first.day),
+            day: toIsoDay(first.day),
             isSkipped: taught.length === 0,
             items: [...new Set(ids)].flatMap((id) => named.get(id) ?? []),
             slot: first.slot,

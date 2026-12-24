@@ -4,7 +4,7 @@ import { returnTry, takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { findKeyByCode, findKeyByLink } from "../keys/find-key";
-import { toFirstName, toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
 import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
@@ -22,8 +22,6 @@ import { type Offers, readOffers } from "./offers";
 export type InvitationProof = { code: string } | { link: string };
 
 type Invitation = { keyId: string; personId: string; schoolId: string } & Offers;
-
-const NAMES = { calledName: true, familyName: true, givenName: true } as const;
 
 type NotOpen = "ended" | "notFound" | "otherPerson" | "signedOut" | "tooMany" | "used";
 
@@ -159,7 +157,7 @@ export async function seeInvitation(
 
     const person = await db.schoolPerson.findUniqueOrThrow({
       include: {
-        children: { include: { child: { select: NAMES } }, where: { maySee: true } },
+        children: { include: { child: { select: NAME_PARTS } }, where: { maySee: true } },
         roles: { select: { role: true }, where: liveRole(new Date()) },
       },
       where: { id: personId },

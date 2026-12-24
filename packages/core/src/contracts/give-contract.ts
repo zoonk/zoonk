@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
@@ -17,7 +17,7 @@ import {
 import { readHeldPlans } from "./find-plans";
 import { listPayments } from "./payment-days";
 import { type HeldPlan } from "./plan-days";
-import { shortenContract, toDay, toMoments } from "./shorten-contract";
+import { shortenContract, toMoments } from "./shorten-contract";
 
 export type GiveContractResult =
   | StaffSessionRefusal
@@ -124,13 +124,13 @@ async function saveContract({
     ...facts,
     ...toPrice(terms),
     coveredIds,
-    endsOn: toDay(terms.endsOn),
+    endsOn: parseIsoDay(terms.endsOn),
     givenAt: new Date(),
     givenById: staffId,
     organizationId,
     people: terms.people,
     product,
-    startsOn: toDay(terms.startsOn),
+    startsOn: parseIsoDay(terms.startsOn),
     state: "agreed" as const,
     subscriptionId,
   };
@@ -147,7 +147,7 @@ async function saveContract({
     data: listPayments(terms).map(({ amount, dueOn }) => ({
       amount,
       contractId: id,
-      dueOn: toDay(dueOn),
+      dueOn: parseIsoDay(dueOn),
     })),
   });
 

@@ -1,13 +1,12 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { ClassPage } from "@/components/class/class-page";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { ClassWorkList } from "@/components/work/class-work-list";
 import { GoAheadSwitches } from "@/components/work/go-ahead-switches";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassWorkPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getClassWork } from "@zoonk/core/schools/work/get-class-work";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -37,26 +36,9 @@ async function Work({ params }: Props) {
   );
 }
 
-export default async function ClassWorkPage(props: Props) {
-  const t = await getExtracted();
-
+export default function ClassWorkPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="classes" />}>
       <Work {...props} />
     </Suspense>
   );
