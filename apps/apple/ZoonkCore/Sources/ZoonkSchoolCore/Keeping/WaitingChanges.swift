@@ -93,8 +93,8 @@ public struct RefusedChange: Identifiable, Sendable {
 /// a screen never waits for the disk, and sent one at a time in the order it was said: a slow line
 /// carries one.
 ///
-/// Only the person who did it sees it or sends it. One whose session the school ended finds it again
-/// when they're back within two days, and one who signs out leaves nothing.
+/// Only the person who did it sees it or sends it. However they left, it's there again when they're
+/// back within two days.
 @MainActor
 @Observable
 public final class WaitingChanges {
@@ -111,9 +111,6 @@ public final class WaitingChanges {
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private var loading: Task<Void, Never>?
   @ObservationIgnored private var isLoaded = false
-  /// Who signed out here, by their `PersonHere.id`, and whose what was still being read was.
-  @ObservationIgnored private var signedOut: Set<UUID> = []
-  @ObservationIgnored private var forgotten: Set<String> = []
   @ObservationIgnored private var sending: Task<Void, Never>?
 
   public init(
@@ -124,7 +121,6 @@ public final class WaitingChanges {
     self.kept = kept
     self.sessions = sessions
     self.now = now
-    sessions.whenSignedOut { [weak self] in self?.forgetAll(of: $0) }
   }
 
   /// What waits here of whoever's screens these are, the first said first. Another person signed in
@@ -166,7 +162,7 @@ public final class WaitingChanges {
       left += (try? await read(kind)) ?? []
     }
 
-    all = left.filter { !forgotten.contains($0.owner) }.sorted { $0.saidAt < $1.saidAt }
+    all = left.sorted { $0.saidAt < $1.saidAt }
     isLoaded = true
   }
 
@@ -180,12 +176,9 @@ public final class WaitingChanges {
     _ kind: Kind, place: String, label: String,
     content: @escaping (_ before: Waiting<Kind.Content>?) -> Kind.Content
   ) {
-    guard let person = sessions.current else { return }
-    let owner = person.ownerID
+    guard let owner = sessions.current?.ownerID else { return }
 
     let put = { [self] in
-      // They may have signed out while the disk was read.
-      guard !signedOut.contains(person.id) else { return }
       let before = find(kind.name, owner, place) as? Waiting<Kind.Content>
       replace(
         Waiting(
@@ -207,14 +200,6 @@ public final class WaitingChanges {
   /// Takes back what the school no longer needs, such as the answers of a test that's over.
   public func drop(_ kind: some WaitingKind, where isGone: (_ place: String) -> Bool) {
     for one in all where one.kind == kind.name && isGone(one.place) { remove(one) }
-  }
-
-  private func forgetAll(of person: PersonHere) {
-    signedOut.insert(person.id)
-    if !isLoaded { forgotten.insert(person.ownerID) }
-    all.removeAll { $0.owner == person.ownerID }
-    allRefused.removeAll { $0.owner == person.ownerID }
-    kept.forgetAll(of: person.ownerID)
   }
 
   /// Sends everything that can go now, and returns once each was tried.
@@ -324,7 +309,7 @@ public final class WaitingChanges {
   private func replace(_ next: Waiting<some Codable & Sendable>) {
     if let before = latest(next) { all.removeAll { $0.key == before.key } }
     all.append(next)
-    kept.keep(next, as: name(of: next), of: next.owner)
+    kept.keep(next, as: name(of: next), of: next.owner, isUnsent: true)
   }
 
   private func remove(_ one: any WaitingChange) {

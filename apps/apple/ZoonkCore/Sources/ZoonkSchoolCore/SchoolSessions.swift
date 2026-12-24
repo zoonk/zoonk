@@ -72,8 +72,7 @@ public final class SchoolSessions: CacheSession {
     left.append(forget)
   }
 
-  /// `forget` hears each person who signs out here. However else a session ends, what they did and the
-  /// school doesn't have yet stays, sealed, for the same person.
+  /// `forget` hears each person who signs out here themselves, and no other way a session ends.
   public func whenSignedOut(_ forget: @escaping (PersonHere) -> Void) {
     signedOut.append(forget)
   }
@@ -170,8 +169,8 @@ public final class SchoolSessions: CacheSession {
     }
   }
 
-  /// Leaves at once, with no signal too: what the device held is gone before anyone else has it. The
-  /// server hears when it can, and a child's or a family's session ends by itself.
+  /// Leaves at once, with no signal too. The server hears when it can, and a child's or a family's
+  /// session ends by itself.
   public func signOut(_ person: PersonHere) {
     for forget in signedOut { forget(person) }
     leave(person)

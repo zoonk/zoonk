@@ -53,40 +53,34 @@ struct WaitingChangesTests {
     #expect(app.places.isEmpty)
   }
 
-  @Test func itsNobodysButWhoseItIsAndWaitsForThemUnlessTheySignOut() async throws {
+  @Test(arguments: WayOut.allCases)
+  func itsNobodysButWhoseItIsAndIsSentOnceTheyreBack(how: WayOut) async throws {
     let app = try await open("grace")
     school.failure = APIError.network
     app.take("3A", "Ana")
 
-    // The school ends her session, and another teacher signs in on the same device.
-    await app.sessions.expire(try #require(app.sessions.authenticatedSession))
-    try await app.signIn("henry")
+    switch how {
+    case .logsOut: app.sessions.signOut(try #require(app.sessions.current))
+    case .studentTakesIt: app.sessions.signOutEveryone()
+    case .schoolEndsIt:
+      await app.sessions.expire(try #require(app.sessions.authenticatedSession))
+    }
+
     school.failure = nil
-    await app.waiting.sendAll()
+    try await app.signIn("henry")
+    await app.settle()
     #expect(app.places.isEmpty)
     #expect(school.saved.isEmpty)
 
-    try await app.signIn("grace")
-    #expect(app.places == ["3A"])
-    await app.waiting.sendAll()
-    #expect(school.saved.count == 1)
-
-    school.failure = APIError.network
-    app.take("4B")
-    app.sessions.signOut(try #require(app.sessions.current))
-    await app.settle()
-    #expect(await files.names.isEmpty)
+    let again = await reopen()
+    try await again.signIn("grace")
+    #expect(again.places == ["3A"])
+    await again.waiting.sendAll()
+    await again.waiting.sendAll()
+    #expect(school.saved.map(\.away) == [["Ana"]])
   }
 
-  @Test func aStudentWhoTakesTheTabletLeavesItsTeachersWorkForThem() async throws {
-    let app = try await open("grace")
-    school.failure = APIError.network
-    app.take("3A")
-    app.sessions.signOutEveryone()
-    #expect(app.places.isEmpty)
-    try await app.signIn("grace")
-    #expect(app.places == ["3A"])
-  }
+  enum WayOut: CaseIterable { case logsOut, studentTakesIt, schoolEndsIt }
 
   @Test func twoPeopleOnOneDeviceEachSeeOnlyTheirOwnAndBothAreSent() async throws {
     let app = try await open("grace")
@@ -180,30 +174,6 @@ struct WaitingChangesTests {
     #expect(app.waiting.refused.isEmpty)
     app.sessions.open(school: "", as: grace)
     #expect(app.waiting.refused.map(\.place) == ["3A"])
-
-    app.sessions.signOut(grace)
-    try await app.signIn("grace")
-    #expect(app.waiting.refused.isEmpty)
-  }
-
-  @Test func whoeverSignsOutWhileTheDiskIsReadLeavesNothing() async throws {
-    let first = try await open("grace")
-    school.failure = APIError.network
-    first.take("3A")
-    await first.settle()
-
-    let again = makeApp()
-    await files.hold()
-    async let loaded: Void = again.waiting.load()
-    while await !files.isAsked { await Task.yield() }
-    again.take("4B")
-    again.sessions.signOut(try #require(again.sessions.current))
-    await files.release()
-    await loaded
-    try await again.signIn("grace")
-    await again.settle()
-    #expect(again.places.isEmpty)
-    #expect(await files.names.isEmpty)
   }
 
   @Test func afterTwoDaysTheDeviceKeepsNothing() async throws {
@@ -363,25 +333,9 @@ private final class School: WaitingKind {
 actor MemoryFiles: KeptFiles {
   private var files: [String: Data] = [:]
 
-  private var isHeld = false
-  private(set) var isAsked = false
-
   var names: Set<String> { Set(files.keys) }
 
-  func readAll(prefix: String) async -> [String: Data] {
-    let found = files.filter { $0.key.hasPrefix(prefix) }
-    isAsked = true
-    while isHeld { await Task.yield() }
-    return found
-  }
-
-  /// A disk that takes its time.
-  func hold() {
-    isHeld = true
-    isAsked = false
-  }
-
-  func release() { isHeld = false }
+  func readAll(prefix: String) -> [String: Data] { files.filter { $0.key.hasPrefix(prefix) } }
   func write(_ content: Data, as name: String) { files[name] = content }
   func delete(_ name: String) { files[name] = nil }
 }

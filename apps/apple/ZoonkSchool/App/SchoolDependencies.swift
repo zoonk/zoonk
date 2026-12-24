@@ -69,6 +69,7 @@ final class SchoolDependencies {
       student.forget()
       schoolFiles.forgetAll()
     }
+    sessions.whenSignedOut { [kept] in kept.forgetCopies(of: $0.ownerID) }
     sessions.whenSignedOut(LessonDefaults.forget)
   }
 

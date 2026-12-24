@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension View {
-  /// Signs `person` out once what they did is sent, and asks before deleting what can't be.
+  /// Signs `person` out once what they did is sent, and asks first when it can't be.
   func signsOut(_ person: PersonHere, isAsked: Binding<Bool>) -> some View {
     modifier(SigningOut(person: person, isAsked: isAsked))
   }
@@ -36,7 +36,7 @@ private struct SigningOut: ViewModifier {
           if !$0 { unsent = [] }
         }
       ) {
-        Button(role: .destructive) {
+        Button {
           dependencies.sessions.signOut(person)
         } label: {
           Text("Log out", tableName: "Places")
@@ -47,7 +47,7 @@ private struct SigningOut: ViewModifier {
         }
       } message: {
         Text(
-          "What you did with \(unsent.formatted(.list(type: .and).locale(.appLanguage))) is only on this phone. Logging out deletes it.",
+          "What you did with \(unsent.formatted(.list(type: .and).locale(.appLanguage))) is only on this phone. Log in here again within two days and it’s sent.",
           tableName: "Places", comment: "The variable is one class or more, such as 3A and 4B.")
       }
   }
