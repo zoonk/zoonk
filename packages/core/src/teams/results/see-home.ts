@@ -52,6 +52,7 @@ export type Decision = z.output<typeof decisionSchema>;
 
 async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   const works = await db.teamsWork.findMany({
+    orderBy: [{ dueOn: "asc" }, { training: { title: "asc" } }, { id: "asc" }],
     select: {
       doneOn: true,
       dueOn: true,
@@ -68,7 +69,7 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   });
 
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
-    const [first] = them.toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn));
+    const [first] = them;
 
     return first?.training && first.dueOn
       ? [
@@ -117,7 +118,7 @@ async function readDecisions(
       ? [{ kind: "join" as const, names: waiting.map(({ name }) => name) }]
       : []),
     ...(proposals > 0 ? [{ count: proposals, kind: "proposals" as const }] : []),
-    ...due.toSorted((a, b) => Number("dueOn" in a && a.dueOn) - Number("dueOn" in b && b.dueOn)),
+    ...due,
     ...trainings.map(({ id, keeper, state, title }): Decision =>
       state === "draft"
         ? { id, kind: "draft", title }

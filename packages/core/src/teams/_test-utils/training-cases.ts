@@ -44,7 +44,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft, people }) => ({
       personId: people.leo.id,
-      questionId: draft.questionId,
+      questionId: draft.unansweredId,
       trainingId: draft.trainingId,
     }),
   },

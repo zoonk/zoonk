@@ -2,7 +2,13 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { databaseSchema } from "@zoonk/db/schema";
 import { type TeamsChange, type TeamsColumn, type TeamsOwnModel } from "@zoonk/db/teams-models";
-import { type TeamsAdds, type TeamsWrites, type Where, openTable } from "./door-table";
+import {
+  type TeamsAdds,
+  type TeamsWrites,
+  type Where,
+  openTable,
+  toDelegateName,
+} from "./door-table";
 import { SHOWN, type ShownModel } from "./own-columns";
 import { type ScalarReads, type ScalarWhere, openScalarReads } from "./scalar-reads";
 
@@ -132,6 +138,16 @@ function openShown(
   });
 }
 
+/** All of them, from the list itself, so a table added there is never missing here. */
+function openEveryShown(tx: TransactionClient, scope: OwnScope): Record<string, object> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its own keys.
+  const models = Object.keys(SHOWN) as ShownModel[];
+
+  return Object.fromEntries(
+    models.map((model) => [toDelegateName(model), openShown(tx, { model, scope })]),
+  );
+}
+
 function openChanges(
   tx: TransactionClient,
   { filter, model }: { filter: Where; model: ChangedModel },
@@ -161,9 +177,11 @@ export function ownDb(tx: TransactionClient, scope: OwnScope): OwnDb {
   const wrote = { fromId: personId, organizationId };
 
   const notes = openTable({ filled: wrote, filter: wrote, model: "TeamsNote", tx });
-  const shown = openTable({ filled: theirs, filter: theirs, model: "TeamsShownPractice", tx });
+  const practices = openTable({ filled: theirs, filter: theirs, model: "TeamsShownPractice", tx });
+  const shown = openEveryShown(tx, scope);
 
   const tables: Record<string, object> = {
+    ...shown,
     names: openScalarReads({
       columns: NAMES,
       filter: { organizationId, ...namesFor(personId) },
@@ -172,31 +190,22 @@ export function ownDb(tx: TransactionClient, scope: OwnScope): OwnDb {
     }),
     practiceLine: openOwn(tx, { ...own, model: "PracticeLine" }),
     practiceRun: openOwn(tx, { ...own, model: "PracticeRun" }),
-    teamsAssignment: openShown(tx, { model: "TeamsAssignment", scope }),
-    teamsCompany: openShown(tx, { model: "TeamsCompany", scope }),
-    teamsEdition: openShown(tx, { model: "TeamsEdition", scope }),
-    teamsMessage: openShown(tx, { model: "TeamsMessage", scope }),
     teamsNote: {
       ...notes,
-      ...openShown(tx, { model: "TeamsNote", scope }),
+      ...shown.teamsNote,
       ...openChanges(tx, { filter: wrote, model: "TeamsNote" }),
     },
     teamsOwnAnswer: openOwn(tx, { ...own, model: "TeamsOwnAnswer" }),
     teamsOwnPart: openOwn(tx, { ...own, model: "TeamsOwnPart" }),
     teamsPerson: {
-      ...openShown(tx, { model: "TeamsPerson", scope }),
+      ...shown.teamsPerson,
       ...openChanges(tx, { filter: { id: personId, organizationId }, model: "TeamsPerson" }),
     },
-    teamsProof: openShown(tx, { model: "TeamsProof", scope }),
     teamsShownPractice: {
-      ...shown,
-      ...openShown(tx, { model: "TeamsShownPractice", scope }),
+      ...practices,
+      ...shown.teamsShownPractice,
       ...openChanges(tx, { filter: theirs, model: "TeamsShownPractice" }),
     },
-    teamsSituation: openShown(tx, { model: "TeamsSituation", scope }),
-    teamsText: openShown(tx, { model: "TeamsText", scope }),
-    teamsTraining: openShown(tx, { model: "TeamsTraining", scope }),
-    teamsWork: openShown(tx, { model: "TeamsWork", scope }),
   };
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.

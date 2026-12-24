@@ -98,11 +98,13 @@ describe("the MCP server", () => {
         name,
       })),
     ).toStrictEqual(
-      BRAND_CAPABILITIES.map(({ effect, name }) => ({
-        changes: effect === "propose",
-        destroys: name === "withdraw_changes",
-        name,
-      })),
+      BRAND_CAPABILITIES.filter(({ products }) => products.includes("brands")).map(
+        ({ effect, name }) => ({
+          changes: effect === "propose",
+          destroys: name === "withdraw_changes",
+          name,
+        }),
+      ),
     );
 
     expect(tools.filter(({ inputSchema }) => inputSchema.type !== "object")).toStrictEqual([]);
