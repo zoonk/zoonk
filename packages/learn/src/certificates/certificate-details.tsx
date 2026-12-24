@@ -60,7 +60,7 @@ function useFactRows(facts: CertificateFacts) {
     facts.school?.name
       ? {
           label: t({
-            description: "A certificate's fact: the school that gave it to its teacher.",
+            description: "A certificate's fact: the school that gave it to its teacher or student.",
             id: "certificateSchool",
             message: "School",
           }),

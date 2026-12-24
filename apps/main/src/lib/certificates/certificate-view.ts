@@ -81,9 +81,10 @@ async function getCommonView({ facts, locale }: KindInput): Promise<CommonView> 
       description: "The kind of document, above the learner's name on a certificate.",
       message: "Certificate of completion",
     }),
+    // Someone whose school forgot them has no name to add.
     name: facts.recipientName
       ? { isPlaceholder: false, text: facts.recipientName }
-      : { isPlaceholder: true, text: placeholder },
+      : { isPlaceholder: true, text: facts.school ? "—" : placeholder },
     qrUrl: links.url,
     title: getTitleRuns(facts),
     verifyLabel: t({
@@ -154,6 +155,13 @@ async function getCourseMeta({
 
 async function getCourseFinePrint({ facts, locale }: KindInput): Promise<string> {
   const t = await getExtracted({ locale });
+
+  if (facts.school?.isStudents) {
+    return t({
+      description: "The fine print on a certificate a school gave a student.",
+      message: "Awarded for finishing every lesson of this course on Zoonk.",
+    });
+  }
 
   if (facts.school) {
     return t({
