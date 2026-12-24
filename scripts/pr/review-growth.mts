@@ -56,11 +56,21 @@ export async function readReviewGrowth(input: {
 }): Promise<ReviewGrowth | null> {
   const before = new Date(Date.parse(input.readyAt) + READY_SLACK_MS).toISOString();
 
-  const runOutput = await input.gh([
-    "api",
-    `repos/${input.repository}/actions/runs?branch=${encodeURIComponent(input.headRef)}&created=<=${before}&per_page=1`,
-    "--jq",
-    ".workflow_runs[0].head_sha // empty",
+  const [runOutput] = await Promise.all([
+    input.gh([
+      "api",
+      `repos/${input.repository}/actions/runs?branch=${encodeURIComponent(input.headRef)}&created=<=${before}&per_page=1`,
+      "--jq",
+      ".workflow_runs[0].head_sha // empty",
+    ]),
+    git([
+      "fetch",
+      "--quiet",
+      "--no-write-fetch-head",
+      "origin",
+      input.baseRef,
+      `pull/${input.number}/head`,
+    ]),
   ]);
 
   const readyHead = runOutput.trim();
@@ -68,15 +78,6 @@ export async function readReviewGrowth(input: {
   if (readyHead === "") {
     return null;
   }
-
-  await git([
-    "fetch",
-    "--quiet",
-    "--no-write-fetch-head",
-    "origin",
-    input.baseRef,
-    `pull/${input.number}/head`,
-  ]);
 
   const base = `origin/${input.baseRef}`;
 
