@@ -303,6 +303,7 @@ export async function alphabetLessonFixture({
       ...fixtureProvenance(),
       lessonId: lesson.id,
       position,
+      version: 1,
     })),
     { onConflict: "skip" },
   );

@@ -47,11 +47,9 @@ declare global {
   var zoonkPrismaClient: ReturnType<typeof createClient> | undefined;
 }
 
-export const prisma = globalThis.zoonkPrismaClient ?? createClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalThis.zoonkPrismaClient = prisma;
-}
+/** Next bundles this file more than once into a server, and each client holds the whole contract. */
+globalThis.zoonkPrismaClient ??= createClient();
+export const prisma = globalThis.zoonkPrismaClient;
 
 /** What a query needs, so a function runs the same in a transaction or on its own. */
 export type Transaction = Pick<

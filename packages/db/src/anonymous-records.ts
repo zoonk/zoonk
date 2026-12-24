@@ -131,19 +131,23 @@ export async function anonymizeLearnerRecords({
     transaction,
   );
 
-  await transaction.orm.public.Attempt.where((row) => row.userId.in([...userIds])).deleteAll();
-  await transaction.orm.public.MockExam.where((row) => row.userId.in([...userIds])).deleteAll();
+  await transaction.orm.public.Attempt.where((row) => row.userId.in([...userIds])).deleteAndCount();
+  await transaction.orm.public.MockExam.where((row) =>
+    row.userId.in([...userIds]),
+  ).deleteAndCount();
 
   await transaction.orm.public.LearningEvent.where((row) =>
     row.userId.in([...userIds]),
-  ).deleteAll();
+  ).deleteAndCount();
 
-  await transaction.orm.public.ExamResult.where((row) => row.userId.in([...userIds])).deleteAll();
+  await transaction.orm.public.ExamResult.where((row) =>
+    row.userId.in([...userIds]),
+  ).deleteAndCount();
 
   await transaction.orm.public.Feedback.where((row) =>
     or(
       row.userId.in([...userIds]),
       ...emails.map((email) => row.email.ilike(likePattern.equals(email))),
     ),
-  ).updateAll({ email: null });
+  ).updateAndCount({ email: null });
 }

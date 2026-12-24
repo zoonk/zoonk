@@ -424,8 +424,8 @@ export async function writeHistory(scope: LearnerScope, goalId: string): Promise
   });
 
   await prisma.transaction(async (tx) => {
-    await tx.orm.public.LearningEvent.where({ userId }).deleteAll();
-    await tx.orm.public.DailyProgress.where({ userId }).deleteAll();
+    await tx.orm.public.LearningEvent.where({ userId }).deleteAndCount();
+    await tx.orm.public.DailyProgress.where({ userId }).deleteAndCount();
     await tx.orm.public.LearningEvent.createAndCount(rows);
     await tx.orm.public.DailyProgress.createAndCount(toDailyTotals(scope, rows));
 

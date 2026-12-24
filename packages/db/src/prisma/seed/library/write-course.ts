@@ -112,9 +112,11 @@ async function writeSteps(
 
   await prisma.transaction(async (tx) => {
     if (movesSteps) {
-      await tx.orm.public.Step.where({ lessonId, runId: SEED_PROVENANCE.runId, version }).updateAll(
-        (step, { fns }) => ({ position: fns.add(step.position, POSITION_OFFSET) }),
-      );
+      await tx.orm.public.Step.where({
+        lessonId,
+        runId: SEED_PROVENANCE.runId,
+        version,
+      }).updateAndCount((step, { fns }) => ({ position: fns.add(step.position, POSITION_OFFSET) }));
     }
 
     for (const { data, id } of rows) {
@@ -124,7 +126,7 @@ async function writeSteps(
 
     await tx.orm.public.Step.where({ lessonId, runId: SEED_PROVENANCE.runId })
       .where((step) => step.id.notIn(rows.map(({ id }) => id)))
-      .deleteAll();
+      .deleteAndCount();
   }, SEED_TRANSACTION);
 }
 
@@ -333,7 +335,7 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
     if (movesLessons) {
       await tx.orm.public.ChapterLesson.where({ chapterId: id })
         .where((slot) => slot.lessonId.in(lessonIds))
-        .updateAll((slot, { fns }) => ({ position: fns.add(slot.position, POSITION_OFFSET) }));
+        .updateAndCount((slot, { fns }) => ({ position: fns.add(slot.position, POSITION_OFFSET) }));
     }
 
     for (const { id: lessonId, position } of slots) {
