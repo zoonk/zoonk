@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { givenToWholeClass } from "./whole-class";
 
 type ClassSubjectOf = { classSubjectId: string; db: SchoolsDb };
 
@@ -36,12 +37,7 @@ export async function listClassLessons({ classSubjectId, db }: ClassSubjectOf): 
     distinct: ["lessonId"],
     orderBy: { createdAt: "asc" },
     select: { lessonId: true },
-    where: {
-      classSubjectId,
-      enrollmentIds: { isEmpty: true },
-      givenById: { not: null },
-      kind: "lesson",
-    },
+    where: { classSubjectId, ...givenToWholeClass, givenById: { not: null }, kind: "lesson" },
   });
 
   const sessions = await db.classSession.findMany({

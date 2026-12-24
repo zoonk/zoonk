@@ -1,6 +1,7 @@
 "use client";
 
 import { getClassWorkPath } from "@/lib/school-paths";
+import { takeBackWork } from "@/lib/work/take-back-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -10,7 +11,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
-import { takeBackWorkAction } from "./work-actions";
 
 /** Only while no student has opened it, so nothing of theirs is lost. */
 export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; classId: string }) {
@@ -21,7 +21,7 @@ export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; 
 
   const takeBack = () =>
     startTaking(async () => {
-      const { data: isBack } = await safeAsync(() => takeBackWorkAction(assignmentId));
+      const { data: isBack } = await safeAsync(() => takeBackWork(assignmentId));
 
       if (isBack) {
         showSuccessToast(t("Taken back"));

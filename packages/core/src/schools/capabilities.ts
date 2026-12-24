@@ -78,8 +78,9 @@ import { seeContract } from "./plans/see-contract";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
-import { askForPerson, countAsks, goToStudent, sayWeTalked, seeAsks, seeTalk } from "./safety/asks";
+import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
+import { countAsks, seeAsks } from "./safety/see-asks";
 import { seeFirstDay } from "./schools/first-day";
 import {
   addSchoolToNetwork,
@@ -100,7 +101,6 @@ import {
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
-import { listMe } from "./student/me";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
@@ -281,7 +281,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   handInFor,
   keepDraft,
   letGoAhead,
-  listMe,
   listMyWork,
   removeWorkFile,
   sayWeTalked,

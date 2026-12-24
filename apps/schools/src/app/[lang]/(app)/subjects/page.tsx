@@ -7,8 +7,8 @@ import { getSchoolSubject } from "@/lib/school-subject";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMySubjects } from "@zoonk/core/schools/student/get-my-subjects";
-import { getMe } from "@zoonk/core/schools/student/me";
 import {
   ListGroup,
   ListRowContent,
@@ -39,7 +39,7 @@ async function Subjects() {
   ]);
 
   if (answer.status === "signedOut") {
-    return <SignInGate next="/subjects" />;
+    return <SignInGate isStudents next="/subjects" />;
   }
 
   const { languages, subjects } = readyOrMissing(answer);
@@ -74,9 +74,9 @@ async function Subjects() {
 
 /** One tap away, once a teacher shared something. */
 async function MarksLink() {
-  const [language, me] = await Promise.all([getAppLocale(), getMe()]);
+  const [language, me] = await Promise.all([getAppLocale(), getMyName()]);
 
-  const [marks, words] = me
+  const [marks, words] = me?.isStudent
     ? await Promise.all([
         getSharedMarks({ personId: me.personId }),
         getSchoolWords({ language, schoolId: me.schoolId }),

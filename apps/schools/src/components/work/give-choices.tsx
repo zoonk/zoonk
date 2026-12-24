@@ -102,12 +102,12 @@ export type Receivers = { ids: string[]; kind: "all" | "picked" | "these" };
 
 /** The group they came for, the whole class, or a few by name. */
 export function WhoChoices({
-  given: { className, students },
+  given: { className, isForAll, students },
   onPick,
   receivers: { ids, kind },
   these,
 }: {
-  given: Pick<ToGive, "className" | "students">;
+  given: Pick<ToGive, "className" | "isForAll" | "students">;
   onPick: (receivers: Receivers) => void;
   receivers: Receivers;
   these: string[];
@@ -133,11 +133,17 @@ export function WhoChoices({
           size="lg"
           variant="outline"
         >
-          {t({
-            description: "The whole class. {name} is its name, such as 6A.",
-            message: "All of {name}",
-            values: { name: className },
-          })}
+          {isForAll
+            ? t({
+                description: "The whole class. {name} is its name, such as 6A.",
+                message: "All of {name}",
+                values: { name: className },
+              })
+            : t({
+                description:
+                  "In a class of several grades, everyone but the ones who are too young for this.",
+                message: "Older students",
+              })}
         </Toggle>
         <Toggle
           onPressedChange={() => onPick({ ids, kind: "picked" })}

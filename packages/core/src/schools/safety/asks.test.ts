@@ -4,24 +4,21 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { signInToSchool } from "../_test-utils/sign-in";
 import {
+  askSchool,
   changeSchool,
   openSchoolRecord,
   runSchoolCapability,
 } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { seeFirstDay } from "../schools/first-day";
 import { ASKED, WROTE } from "./ask-reasons";
-import {
-  askForPerson,
-  countAsks,
-  goToStudent,
-  reportWords,
-  sayWeTalked,
-  seeAsks,
-  seeTalk,
-} from "./asks";
+import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./asks";
 import { readHelperAddress } from "./helper-address";
 import { changeHelpers } from "./helper-settings";
+import { reportWords } from "./open-asks";
+import { countAsks, seeAsks } from "./see-asks";
 import { planHelpersToTell, takeHelpersToTell } from "./tell-helpers";
 
 let world: SchoolWorld;
@@ -248,6 +245,48 @@ describe("a student who asks for a person", () => {
 });
 
 describe("who answers", () => {
+  it("is named only by someone who just proved it's them", async () => {
+    const { schoolId } = world.home;
+
+    const helpers = (["counselor", "principal"] as const).map((persona) => ({
+      personId: world.staffId(persona),
+      place: "",
+    }));
+
+    await signInToSchool(world.accounts.principal);
+
+    await expect(
+      changeSchool(changeHelpers, { helpers, minutes: 10, schoolId }),
+    ).resolves.toStrictEqual({ status: "secondStepNeeded" });
+  });
+
+  it("asks for someone else once one of them stops working there, and the others answer meanwhile", async () => {
+    const { schoolId } = world.home;
+
+    const readGone = () =>
+      world.as("principal", async () => {
+        const answer = await askSchool(seeFirstDay, { schoolId });
+        return answer.status === "ready" ? answer.data.needsHelperFor : "refused";
+      });
+
+    await expect(readGone()).resolves.toBeNull();
+
+    const roles = { personId: world.staffId("counselor") };
+
+    await inSchool(({ db }) =>
+      db.schoolRole.updateMany({ data: { endsAt: new Date() }, where: roles }),
+    );
+
+    await expect(readGone()).resolves.toBeTruthy();
+
+    await ask();
+
+    await expect(talk()).resolves.toMatchObject({ asked: { known: [expect.any(String)] } });
+    await expect(waitingFor("principal")).resolves.toBe(1);
+
+    await inSchool(({ db }) => db.schoolRole.updateMany({ data: { endsAt: null }, where: roles }));
+  });
+
   it("is always two people who work there, or no student gets in", async () => {
     const { schoolId } = world.home;
     const one = { personId: world.staffId("counselor"), place: "" };

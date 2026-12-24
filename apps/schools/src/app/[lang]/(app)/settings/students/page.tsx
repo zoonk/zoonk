@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function SignIn({ schoolId }: { schoolId: string }) {
   const [language, answer] = await Promise.all([getAppLocale(), getSignInSettings({ schoolId })]);
-  const { grades, helpers, languages, picturesUpTo, staff } = readyOrMissing(answer);
+  const { grades, languages, picturesUpTo } = readyOrMissing(answer);
 
   return (
     <StudentSignInForm
@@ -25,11 +25,9 @@ async function SignIn({ schoolId }: { schoolId: string }) {
         id: key,
         name: readName({ language, languages, name }),
       }))}
-      helpers={helpers}
       key={schoolId}
       picturesUpTo={picturesUpTo}
       schoolId={schoolId}
-      staff={staff}
     />
   );
 }

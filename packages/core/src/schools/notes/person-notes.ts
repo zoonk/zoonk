@@ -1,17 +1,17 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
+import { changeSchool } from "../access/run-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
 import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
+import { reportNote, unreportNote } from "../safety/open-asks";
+import { startTellingHelpers } from "../safety/tell-helpers";
 import { listNoteKinds } from "./note-kinds";
 
 const MAX_WORDS = 1000;
 const MOST_NOTES = 100;
-const HURT = "hurtSomeone";
-const seenNotesSchema = z.array(z.object({ noteId: z.string() }));
 
 const kindSchema = z.object({
   isSerious: z.boolean(),
@@ -74,59 +74,6 @@ export const seeNotes = defineSchoolRead({
   target: ({ personId }) => ({ person: personId }),
 });
 
-/** Reaches the person the school named, and stays with them until they close it. */
-async function tellHelper({
-  db,
-  noteId,
-  ownerId,
-  personId,
-}: {
-  db: SchoolsDb;
-  noteId: string;
-  ownerId: string | undefined;
-  personId: string;
-}): Promise<void> {
-  const { count } = await db.concern.createMany({
-    data: { ownerId, personId, seen: [{ noteId }], why: HURT },
-    skipDuplicates: true,
-  });
-
-  if (count === 1) {
-    return;
-  }
-
-  const added = JSON.stringify([{ noteId }]);
-
-  await db.$executeRaw`
-    UPDATE concerns SET seen = seen || ${added}::jsonb, updated_at = now()
-    WHERE person_id = ${personId}::uuid AND why = ${HURT} AND closed_at IS NULL`;
-}
-
-/** With nothing else seen, whoever the school named has nothing left to look at. */
-async function untellHelper({
-  db,
-  noteId,
-  personId,
-}: {
-  db: SchoolsDb;
-  noteId: string;
-  personId: string;
-}): Promise<void> {
-  const [concern] = await db.$queryRaw<{ id: string; seen: unknown }[]>`
-    SELECT id, seen FROM concerns
-    WHERE person_id = ${personId}::uuid AND why = ${HURT} AND closed_at IS NULL FOR UPDATE`;
-
-  if (!concern) {
-    return;
-  }
-
-  const seen = seenNotesSchema.parse(concern.seen).filter((one) => one.noteId !== noteId);
-
-  await (seen.length === 0
-    ? db.concern.deleteMany({ where: { id: concern.id } })
-    : db.concern.updateMany({ data: { seen }, where: { id: concern.id } }));
-}
-
 /** Something that just happened, in two taps. */
 export const saveNote = defineSchoolChange({
   alsoChanges: ["care"],
@@ -138,7 +85,8 @@ export const saveNote = defineSchoolChange({
     words: z.string().trim().max(MAX_WORDS),
   }),
   name: "saveNote",
-  output: z.object({ id: z.string() }),
+  /** `tells`: whoever the school named hears about it. */
+  output: z.object({ id: z.string(), tells: z.boolean() }),
   run: async ({ actor, db, now, school }, { familySees, kind: key, personId, words }) => {
     const kind = listNoteKinds(school.settings).find((one) => one.key === key);
 
@@ -161,13 +109,28 @@ export const saveNote = defineSchoolChange({
     });
 
     if (kind.isSerious) {
-      await tellHelper({ db, noteId: id, ownerId: school.settings.helpers[0], personId });
+      await reportNote({ db, noteId: id, now, personId });
     }
 
-    return { after: { familySees, kind: key, words: sealed }, before: null, output: { id } };
+    return {
+      after: { familySees, kind: key, words: sealed },
+      before: null,
+      output: { id, tells: kind.isSerious },
+    };
   },
   target: ({ personId }) => ({ person: personId }),
 });
+
+/** Saves it, and starts telling at once when it's serious. */
+export async function saveNoteNow(given: z.input<typeof saveNote.input>, { key }: { key: string }) {
+  const answer = await changeSchool(saveNote, given, { key });
+
+  if (answer.status === "ready" && answer.data.tells) {
+    startTellingHelpers();
+  }
+
+  return answer;
+}
 
 /** Takes back a note its writer just saved. The history keeps that it was there. */
 export const removeNote = defineSchoolChange({
@@ -189,7 +152,7 @@ export const removeNote = defineSchoolChange({
     const { familySees, kind, words } = note;
     await db.personNote.deleteMany({ where: { id: noteId } });
 
-    await untellHelper({ db, noteId, personId });
+    await unreportNote({ db, noteId, personId });
 
     return {
       after: { removed: true },

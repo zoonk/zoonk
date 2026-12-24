@@ -80,9 +80,17 @@ export function Practice({
   // The same answer sent again after a lost reply is saved once.
   const sent = useRef(new Map<string, string>());
 
+  // Nothing saves anymore, and the page itself then asks who's here.
+  const askToSignIn = (said: { status: string } | null) => {
+    if (said?.status === "signedOut") {
+      router.refresh();
+    }
+  };
+
   const start = async () => {
     if (!work.current) {
       const started = await changeOwnWork("startPractice", { assignmentId });
+      askToSignIn(started);
       work.current = started?.status === "ready" ? { id: started.data.workId } : null;
     }
 
@@ -115,6 +123,7 @@ export function Practice({
     });
 
     if (saved?.status !== "ready") {
+      askToSignIn(saved);
       return FAILED;
     }
 
@@ -127,6 +136,7 @@ export function Practice({
     const ended = open && (await changeOwnWork("finishPractice", { workId: open.id }));
 
     if (ended?.status !== "ready" || !ended.data.finished) {
+      askToSignIn(ended);
       return FAILED;
     }
 
@@ -145,6 +155,7 @@ export function Practice({
       detail={detail}
       end={finished && <PracticeEnd finished={finished} title={practice.title} />}
       exitHref="/today"
+      hasNoHelp
       menu={<TalkMenu />}
       title={practice.title}
     />

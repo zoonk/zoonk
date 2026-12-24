@@ -36,12 +36,19 @@ export async function LessonNotFound() {
   );
 }
 
-export async function LessonSignIn({ next }: { next: AppHref }) {
+/** `next` is where an adult comes back to. A student's lesson opens again from their own Today. */
+export async function LessonSignIn({ next }: { next: AppHref | null }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   return (
     <LessonStop icon={<LockIcon aria-hidden="true" />} title={t("Log in to continue")}>
-      <LearnerDocumentLink href={getLoginPath({ locale, next })}>{t("Log in")}</LearnerDocumentLink>
+      {next ? (
+        <LearnerDocumentLink href={getLoginPath({ locale, next })}>
+          {t("Log in")}
+        </LearnerDocumentLink>
+      ) : (
+        <EnterLink href="/student">{t("Log in")}</EnterLink>
+      )}
     </LessonStop>
   );
 }

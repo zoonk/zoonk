@@ -4,7 +4,7 @@ import { type WorkAnswer } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { workInSchool } from "../access/work-in-school";
-import { reportWords } from "../safety/asks";
+import { reportWords } from "../safety/open-asks";
 import { startTellingHelpers } from "../safety/tell-helpers";
 import { openWords } from "../work/own-words";
 

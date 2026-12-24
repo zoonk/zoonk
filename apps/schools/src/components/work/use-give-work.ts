@@ -1,6 +1,7 @@
 "use client";
 
 import { getClassWorkPath } from "@/lib/school-paths";
+import { takeBackWork } from "@/lib/work/take-back-work";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -9,7 +10,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { type z } from "zod";
-import { giveWorkAction, takeBackWorkAction } from "./work-actions";
+import { giveWorkAction } from "./work-actions";
 
 type Input = z.input<typeof giveWork.input>;
 
@@ -36,12 +37,14 @@ export function useGiveWork(classId: string): {
     ]).get(reason ?? "");
 
   const takeBack = async (assignmentId: string) => {
-    const { data: isBack } = await safeAsync(() => takeBackWorkAction(assignmentId));
+    const isBack = await takeBackWork(assignmentId);
 
     if (isBack === false) {
       showErrorToast(t("Someone has opened it already"));
-    } else if (!isBack) {
+    } else if (isBack === null) {
       failed();
+    } else {
+      router.refresh();
     }
   };
 

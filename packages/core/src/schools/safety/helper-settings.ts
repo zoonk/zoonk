@@ -60,13 +60,15 @@ export const seeHelperSettings = defineSchoolRead({
 });
 
 export const changeHelpers = defineSchoolChange({
-  alsoChanges: ["people"],
+  alsoChanges: ["keys", "people"],
   area: "settings",
   input: inSchool.extend({
     helpers: z.array(helperSchema).max(MOST),
     minutes: z.int().min(MIN_HELPER_MINUTES).max(MAX_HELPER_MINUTES),
   }),
   name: "changeHelpers",
+  // Whoever is named reads what students ask for, the one naming included.
+  needsSecondStep: () => true,
   output: z.object({ saved: z.literal(true) }),
   run: async ({ db, now, school }, { helpers, minutes }) => {
     const ids = helpers.map(({ personId }) => personId);
