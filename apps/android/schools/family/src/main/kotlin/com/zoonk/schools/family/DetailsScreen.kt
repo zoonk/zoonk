@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +45,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.joinSentences
@@ -69,6 +72,8 @@ import java.util.Locale
 import java.util.UUID
 import com.zoonk.android.R as ZoonkR
 
+private val ROW_ACTION = 18.dp
+private val TOUCH = 48.dp
 private const val MAX_ADDRESS = 200
 private const val MAX_NAME = 100
 private const val MAX_WORDS = 2000
@@ -180,7 +185,13 @@ private fun RowAction(
     label: String,
     model: DetailsViewModel,
     onAct: () -> Unit,
-) = IconButton(onClick = onAct, enabled = model.busy == null) { Icon(painterResource(icon), contentDescription = label) }
+) {
+    // As quiet as the row's own mark, and ending where the other rows end.
+    val size = ROW_ACTION * glyphScale()
+    IconButton(onClick = onAct, modifier = Modifier.offset(x = (TOUCH - size) / 2), enabled = model.busy == null) {
+        Icon(painterResource(icon), contentDescription = label, Modifier.size(size), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 @Composable
 private fun QuietIcon(
