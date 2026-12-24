@@ -30,7 +30,7 @@ export function findYearFor({
  * A new school's first year, open from the start by its place's own rules. Asked twice, it's the one that's
  * already there.
  */
-export async function makeFirstYear({
+async function makeFirstYear({
   db,
   now,
   school,
