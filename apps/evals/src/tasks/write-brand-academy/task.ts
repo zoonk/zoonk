@@ -28,6 +28,8 @@ const MIN_LESSONS = 4;
 const MAX_LESSONS = 6;
 /** Room over the prompt's 8 words, since languages count them differently. */
 const MAX_TITLE_WORDS = 10;
+/** Room over the prompt's one, for a name that's also what people call the thing. */
+const MOST_NAMED_LESSONS = 2;
 const AD_WORDS = /\b(?:master|unlock|ultimate|boost|elevate|transform|secrets?|guide|101)\b/iu;
 
 function namesProduct({
@@ -38,6 +40,14 @@ function namesProduct({
   products: WriteBrandAcademyParams["products"];
 }): boolean {
   return products.some(({ name }) => course.lessons.some(({ title }) => title.includes(name)));
+}
+
+/** A guide is about its product already, so saying its name in every lesson only gets in the way. */
+function repeatsProduct({ courses, product }: BrandAcademy["howTo"][number]): boolean {
+  return courses.some(
+    ({ lessons }) =>
+      lessons.filter(({ title }) => title.includes(product)).length > MOST_NAMED_LESSONS,
+  );
 }
 
 function partsOf({ lessons }: BrandAcademyCourse) {
@@ -112,6 +122,10 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
       problem: "Pushes a product nobody operates",
     },
     {
+      passed: !academy.howTo.some((list) => repeatsProduct(list)),
+      problem: "Says a product's name in every lesson of its guide",
+    },
+    {
       passed: joins === undefined || academy.shelves.every((shelf) => shelf.for === joins),
       problem: `Not on the shelf that's there: ${academy.shelves.map((shelf) => shelf.for).join(", ")}`,
     },
@@ -143,6 +157,12 @@ const CRITERIA = [
       "Read it as one of the company's customers on a phone. Notice a title that would suit any company, a problem nobody has, two courses that could swap lessons, and a line that promises instead of giving something useful away. Each one is a course nobody opens.",
     id: "stops",
     label: "Makes the right person stop",
+  },
+  {
+    expectations:
+      "Read the titles in `howTo` as someone who has the product and wants to get one thing done with it. Notice a title that doesn't say what they'll do: a scene, a play on words, a feature's name. They won't find the guide they need.",
+    id: "guides",
+    label: "A guide's title says what you'll do",
   },
   {
     expectations:
