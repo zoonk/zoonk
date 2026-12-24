@@ -6,38 +6,61 @@ permissions:
 env:
   PNPM_CONFIG_RUNTIME: "false"
   ZOONK_NO_AI_SPEND: "1"
+  BUILDS: a=f3c4979f7ca b=2d241c1fb83 c=dd08e841d4e
 jobs:
-  measure:
+  build:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { id: fast, db: 0, hold: 0, cpu: 1, viewport: phone }
-          - { id: usual, db: 4, hold: 0, cpu: 1, viewport: phone }
-          - { id: cold, db: 4, hold: 500, cpu: 1, viewport: phone }
-          - { id: slow-phone, db: 4, hold: 0, cpu: 4, viewport: phone }
-          - { id: laptop, db: 4, hold: 0, cpu: 1, viewport: laptop }
-    env:
-      BUILDS: a=HEAD~2 b=HEAD~1 c=HEAD
-      EMAIL: v2-exam@zoonk.test
-      PATHS: /today /plan
-      ROUNDS: 20
-      DB: ${{ matrix.db }}
-      HOLD: ${{ matrix.hold }}
-      CPU: ${{ matrix.cpu }}
-      VIEWPORT: ${{ matrix.viewport }}
+    timeout-minutes: 20
+    strategy: { matrix: { name: [a, b, c] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { fetch-depth: 4, persist-credentials: false }
+        with: { fetch-depth: 12, persist-credentials: false }
       - uses: ./.github/actions/start-postgres
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: package.json }
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with: { node-version-file: false, cache: true, save-cache: false }
       - uses: ./.github/actions/wait-for-postgres
-      - run: OUT="$RUNNER_TEMP/out" bash scripts/verify/late-load.sh
+      - run: OUT="$RUNNER_TEMP/out" bash scripts/verify/late-load.sh build ${{ matrix.name }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "turbo-${{ matrix.name }}", path: "${{ runner.temp }}/turbo-${{ matrix.name }}", include-hidden-files: true, if-no-files-found: error, retention-days: 3 }
+  time:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [/today, /plan]
+        shape:
+          - { id: fast, db: 0, hold: 0, cpu: 1, viewport: phone }
+          - { id: usual, db: 4, hold: 0, cpu: 1, viewport: phone }
+          - { id: cold, db: 4, hold: 500, cpu: 1, viewport: phone }
+          - { id: slow-phone, db: 4, hold: 0, cpu: 4, viewport: phone }
+          - { id: laptop, db: 4, hold: 0, cpu: 1, viewport: laptop }
+    env:
+      EMAIL: v2-exam@zoonk.test
+      PATHS: ${{ matrix.path }}
+      ROUNDS: 20
+      DB: ${{ matrix.shape.db }}
+      HOLD: ${{ matrix.shape.hold }}
+      CPU: ${{ matrix.shape.cpu }}
+      VIEWPORT: ${{ matrix.shape.viewport }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 12, persist-credentials: false }
+      - uses: ./.github/actions/start-postgres
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: package.json }
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with: { node-version-file: false, cache: true, save-cache: false }
+      - uses: ./.github/actions/wait-for-postgres
+      - uses: actions/download-artifact@v8
+        with: { pattern: "turbo-*", path: "${{ runner.temp }}" }
+      - run: OUT="$RUNNER_TEMP/out" bash scripts/verify/late-load.sh time
+      - id: name
+        if: always()
+        run: echo "name=$(echo '${{ matrix.path }}' | tr -d /)-${{ matrix.shape.id }}" >> "$GITHUB_OUTPUT"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "late-${{ matrix.id }}", path: "${{ runner.temp }}/out", if-no-files-found: warn }
+        with: { name: "late-${{ steps.name.outputs.name }}", path: "${{ runner.temp }}/out", if-no-files-found: warn }
