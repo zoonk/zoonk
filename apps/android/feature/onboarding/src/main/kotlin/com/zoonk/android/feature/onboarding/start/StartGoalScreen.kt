@@ -67,6 +67,7 @@ import com.zoonk.android.feature.onboarding.pickable
 import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
+import com.zoonk.android.feature.subscription.PaidByNote
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.feature.wait.LocalTryLessons
 import com.zoonk.android.feature.wait.TryLessonEntry
@@ -327,6 +328,7 @@ fun StartGoalScreen(
                                     language,
                                     actions,
                                     uploads = vm.composer.shownUploads(caps.value),
+                                    coveredBy = caps.value?.coveredBy,
                                 )
                             }
 
@@ -377,6 +379,7 @@ private fun ColumnScope.Entry(
     language: String,
     actions: StartActions,
     uploads: ShownAllowance?,
+    coveredBy: String?,
 ) {
     val composer = vm.composer
     val resolver = LocalContext.current.contentResolver
@@ -461,6 +464,7 @@ private fun ColumnScope.Entry(
 
     ComposerNotes(composer, uploads, canAttach, vm.signUpAsked, actions.createAccount, actions.subscribe)
     UnreadableNote(shown)
+    coveredBy?.let { PaidByNote(it) }
     MaterialSyncNotice(vm)
 
     GoalErrorAlert(vm.replacementError ?: vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)

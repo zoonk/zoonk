@@ -60,7 +60,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.freeLessonReady
+import com.zoonk.android.ui.components.lessonReady
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.rememberSecondsLeft
 import com.zoonk.android.ui.components.stillReviewLine
@@ -139,7 +139,7 @@ fun lessonAccessBar(
                 when (reached.tier) {
                     LimitTier.Guest -> return { GuestLessonsBar { exits.open(AppRoute.Login) } }
                     LimitTier.Free -> return { FreeLessonsBar(reached, onRetry, exits) }
-                    LimitTier.Plus -> R.string.player_back to exits::close
+                    LimitTier.Plus -> return { PlusLessonsBar(reached, onRetry, exits) }
                 }
             }
         }
@@ -166,6 +166,23 @@ private fun GuestLessonsBar(onAccount: () -> Unit) {
     }
 }
 
+/** Back while Plus waits, and "Start" once new lessons have opened, which asks the server again. */
+@Composable
+private fun PlusLessonsBar(
+    reached: Limit.Reached,
+    onRetry: () -> Unit,
+    exits: LessonPlayerExits,
+) {
+    val ready = lessonReady(reached)
+    TaskActionBar {
+        TaskActions { main ->
+            Button(onClick = if (ready) onRetry else exits::close, modifier = main) {
+                Text(stringResource(if (ready) R.string.player_start_the_lesson else R.string.player_back))
+            }
+        }
+    }
+}
+
 /**
  * The mistakes, which need no new lesson, beside "Subscribe", and once the next free lesson has opened, "Start" in its
  * place, which asks the server again; it never starts by itself. Nothing ran out then, so nothing is offered to buy.
@@ -179,7 +196,7 @@ private fun FreeLessonsBar(
     TaskActionBar {
         TaskActions { main ->
             OutlinedButton(onClick = { exits.open(AppRoute.Mistakes) }) { Text(stringResource(R.string.mistakes_practice)) }
-            if (freeLessonReady(reached)) {
+            if (lessonReady(reached)) {
                 Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.player_start_the_lesson)) }
             } else {
                 Button(onClick = { exits.open(AppRoute.Subscription) }, modifier = main) {
@@ -224,7 +241,7 @@ private fun Limited(
         }
 
         LimitTier.Plus -> {
-            AccessLayout(R.drawable.ic_hourglass_empty, title, stillReviewLine(reached))
+            AccessLayout(R.drawable.ic_hourglass_empty, title, stillReviewLine(reached).takeUnless { lessonReady(reached) })
         }
     }
 }
@@ -247,10 +264,10 @@ private fun FreeLessonsGate(
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                 val look = buddy.momentBuddy().look
-                TitleBuddy(look, if (freeLessonReady(reached)) look.everydayExpression else BuddyExpression.Sleepy)
+                TitleBuddy(look, if (lessonReady(reached)) look.everydayExpression else BuddyExpression.Sleepy)
                 StepTitle(title)
             }
-            if (reached.period == LimitPeriod.Rolling30Days && !freeLessonReady(reached)) {
+            if (reached.period == LimitPeriod.Rolling30Days && !lessonReady(reached)) {
                 freeLessons?.invoke()?.let { LessonAllowance(ShownAllowance(left = 0, total = it, limit = reached)) }
             }
         }
