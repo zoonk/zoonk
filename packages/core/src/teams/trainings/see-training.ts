@@ -7,6 +7,7 @@ import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
+import { readToday } from "../people/_utils/read-today";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -143,6 +144,7 @@ export const seeTraining = defineTeamsRead({
     situation: z.object({ id: uuidSchema(), isRead: z.boolean(), title: z.string() }).nullable(),
     state: stateSchema,
     title: z.string(),
+    today: z.date(),
     version: z.int(),
   }),
   reach: "company",
@@ -169,40 +171,43 @@ export const seeTraining = defineTeamsRead({
     const { documentIds, questions, untold, words } = readBrief(training.brief);
     const untoldKeys = Object.values(untold).flat();
 
-    const [editions, documents, official, asked, untoldPoints, said] = await Promise.all([
-      Promise.all(
-        training.editions.map(async (edition) => ({
-          ...(await readEdition(prisma, { ...edition, organizationId })),
-          edition,
-        })),
-      ),
-      prisma.brandDocument.findMany({
-        include: WITH_SIZE,
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        where: { archivedAt: null, id: { in: documentIds }, organizationId },
-      }),
-      prisma.source.findMany({
-        orderBy: { title: "asc" },
-        select: { title: true, url: true },
-        where: {
-          lessons: {
-            some: {
-              lesson: {
-                homeChapter: {
-                  homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
+    const [editions, documents, official, asked, untoldPoints, said, { today }] = await Promise.all(
+      [
+        Promise.all(
+          training.editions.map(async (edition) => ({
+            ...(await readEdition(prisma, { ...edition, organizationId })),
+            edition,
+          })),
+        ),
+        prisma.brandDocument.findMany({
+          include: WITH_SIZE,
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          where: { archivedAt: null, id: { in: documentIds }, organizationId },
+        }),
+        prisma.source.findMany({
+          orderBy: { title: "asc" },
+          select: { title: true, url: true },
+          where: {
+            lessons: {
+              some: {
+                lesson: {
+                  homeChapter: {
+                    homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
+                  },
                 },
               },
             },
           },
-        },
-      }),
-      readAsked(prisma, {
-        noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
-        organizationId,
-      }),
-      db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
-      findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
-    ]);
+        }),
+        readAsked(prisma, {
+          noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
+          organizationId,
+        }),
+        db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
+        findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
+        readToday(db, now),
+      ],
+    );
 
     const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
@@ -258,6 +263,7 @@ export const seeTraining = defineTeamsRead({
       },
       state,
       title,
+      today,
       version,
     };
   },

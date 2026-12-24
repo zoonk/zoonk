@@ -94,10 +94,8 @@ export const seeDocumentPage = defineTeamsRead({
 
     const pages = toPages(document.sources.map(({ source }) => source));
 
-    const ofRule = pages.find(
-      ({ number, sourceId }) =>
-        sourceId === point?.sourceId && (point.page === null || number === point.page),
-    );
+    const ofSource = pages.filter(({ sourceId }) => sourceId === point?.sourceId);
+    const ofRule = ofSource.find(({ number }) => number === point?.page) ?? ofSource[0];
 
     const page = (asked && pages.find(({ number }) => number === asked)) || ofRule || pages[0];
     const place = page ? pages.indexOf(page) : -1;

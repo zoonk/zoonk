@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { type SystemDb } from "../access/system-db";
 import { payloadSchema } from "../proposals/proposal-contract";
@@ -65,6 +66,19 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
     ),
   );
 
+  const file = await prisma.brandDocument.create({
+    data: {
+      audience: "team",
+      createdAt: new Date("2026-05-03"),
+      organizationId,
+      origin: "upload",
+      readAt: new Date(),
+      state: "ready",
+      title: "Packing guide.pdf",
+      url: getSourceUploadPathname({ fileName: "Packing guide.pdf", userId: organizationId }),
+    },
+  });
+
   const edition = await db.teamsEdition.create({ data: { courseId, language: "en", trainingId } });
 
   const [other, point] = await Promise.all([
@@ -92,6 +106,8 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
     addressId: address?.id ?? "",
     courseId,
     editionId: edition.id,
+    /** A document with a file of its own. */
+    fileId: file.id,
     lawTrainingId: law.id,
     lessonId: lessonIds[0] ?? "",
     /** Written already, so taking it costs nothing. */

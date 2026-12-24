@@ -79,12 +79,15 @@ export async function findFeedback(
     works.flatMap(({ doneOn, personId }) => (doneOn ? [{ day: doneOn, personId }] : [])),
   );
 
-  return until
-    ? notes
-        .filter(({ createdAt }) => getDateInTimeZone({ date: createdAt, timeZone }) <= until)
-        .map(({ words }) => words)
-        .toSorted((a, b) => a.localeCompare(b))
-    : [];
+  if (!until) {
+    return [];
+  }
+
+  const shown = notes
+    .filter(({ createdAt }) => getDateInTimeZone({ date: createdAt, timeZone }) <= until)
+    .map(({ words }) => words);
+
+  return [...new Set(shown)].toSorted((a, b) => a.localeCompare(b));
 }
 
 /** Its photo, for whoever wrote it too. Null for anybody else, as if it had none. */
