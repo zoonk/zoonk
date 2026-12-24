@@ -112,21 +112,25 @@ export async function findProductsAgain({
 
 type FoundAgain = NonNullable<Awaited<ReturnType<typeof findProductsAgain>>>;
 
-/** What our own reading of this website put on the page, unless someone at the company changed it. */
-async function retireOldProducts(
+/**
+ * What this website put on the page follows what it says now: a product it dropped leaves, and one it
+ * names again comes back. What someone at the company changed or took off stays as they left it.
+ */
+async function offerWhatWasFound(
   tx: TransactionClient,
   { found, organizationId }: { found: readonly string[]; organizationId: string },
 ): Promise<void> {
   const changed = await listChanged(tx, organizationId);
+  const ours = { organizationId, websiteDocument: { isMain: true } };
 
   await tx.product.updateMany({
     data: { archivedAt: new Date() },
-    where: {
-      archivedAt: null,
-      id: { notIn: [...found, ...changed] },
-      organizationId,
-      websiteDocument: { isMain: true },
-    },
+    where: { ...ours, archivedAt: null, id: { notIn: [...found, ...changed] } },
+  });
+
+  await tx.product.updateMany({
+    data: { archivedAt: null },
+    where: { ...ours, archivedAt: { not: null }, id: { in: [...found], notIn: changed } },
   });
 }
 
@@ -228,7 +232,7 @@ export async function swapProducts({
       { sourceId: source.id, websiteDocumentId: website.id },
     );
 
-    await retireOldProducts(tx, { found: saved.map(({ productId }) => productId), organizationId });
+    await offerWhatWasFound(tx, { found: saved.map(({ productId }) => productId), organizationId });
 
     await writeLines(tx, { organizationId, products });
     await clearUntouchedCourses(tx, organizationId);

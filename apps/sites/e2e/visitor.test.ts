@@ -587,3 +587,29 @@ test("a plan someone built before signing up is the paying company's, not one of
     prisma.usageRecord.findFirst({ where: { kind: "goal", targetId: goal.id, userId } }),
   ).resolves.toMatchObject({ sponsorOrganizationId: organizationId });
 });
+
+test("Back from a course returns to the group a visitor jumped to", async ({ page }) => {
+  const company = await visitedCompany({ name: "Halden Lamps" });
+
+  const [course] = await Promise.all([
+    addCourse(company, { group: "Hotels", title: "Light a hallway all night" }),
+    addCourse(company, { group: "Homes" }),
+  ]);
+
+  await page.goto(company.url);
+
+  const home = page.getByRole("heading", { level: 1, name: `${company.name} Academy` });
+  const jump = page.getByRole("link", { exact: true, name: "Hotels" });
+  await expectHydrated(jump);
+  await jump.click();
+  await page.waitForURL("**/#courses-*");
+
+  await page.getByRole("link", { name: course.title }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: course.title })).toBeVisible();
+
+  await page.goBack();
+
+  await expect(home).toBeVisible();
+  await expect(page.getByRole("link", { name: course.title })).toBeInViewport();
+});

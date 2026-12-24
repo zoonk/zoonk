@@ -143,6 +143,39 @@ describe("making a page again", () => {
     ).resolves.toMatchObject({ state: "ready" });
   });
 
+  it("brings back a product the website names again, unless the company took it off", async () => {
+    const { domain, look, own, owner, run, organizationId } = await oldPage();
+    mockSite(domain);
+
+    const found = await findAgain(run);
+    const [product] = found.products;
+    const missed = { ...found, products: [{ ...product!, name: "Reminders" }] };
+
+    await swapProducts({ ...run, found, language: "en" });
+    await swapProducts({ ...run, found: missed, language: "en" });
+
+    await expect(look()).resolves.toMatchObject({ products: ["Reminders", own.name] });
+
+    await swapProducts({ ...run, found, language: "en" });
+
+    await expect(look()).resolves.toMatchObject({ products: ["Papertrail", own.name] });
+
+    const { id } = await prisma.product.findFirstOrThrow({
+      where: { name: "Papertrail", organizationId },
+    });
+
+    await signInAs(owner);
+
+    await publishBrandChanges({
+      input: { fixes: [{ changes: [{ archive: true, id, model: "Product" }] }] },
+      organizationId,
+    });
+
+    await swapProducts({ ...run, found, language: "en" });
+
+    await expect(look()).resolves.toMatchObject({ products: [own.name] });
+  });
+
   it("keeps a group the company named or put in order, with its courses", async () => {
     const { domain, look, organizationId, owner, run, shelfId } = await oldPage();
     mockSite(domain);

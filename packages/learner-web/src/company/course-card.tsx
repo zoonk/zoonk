@@ -69,7 +69,7 @@ export function toCourseHref({
 }
 
 const CARD_CLASS = {
-  lead: "h-full flex-col gap-4 lg:gap-5",
+  lead: "h-full flex-col gap-4 lg:flex-col-reverse lg:gap-5",
   row: "items-center gap-4 lg:gap-6",
   small: "items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3",
 };
@@ -81,7 +81,8 @@ const PICTURE_CLASS = {
 };
 
 /**
- * A course on a company's page, wherever it's drawn. `lead` is a group's one large thing. The small
+ * A course on a company's page, wherever it's drawn. `lead` is a group's one large thing,
+ * its words over its picture on a computer, where they'd fall below the first screen. The small
  * one has its picture beside the words on a phone and over them on a computer, and `row` keeps it
  * beside them on both, for a group too short to fill a line of cards.
  */

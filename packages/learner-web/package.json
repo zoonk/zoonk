@@ -59,6 +59,7 @@
     "./components/errors/page-error-message": "./src/components/errors/page-error-message.tsx",
     "./components/errors/page-retry": "./src/components/errors/page-retry.ts",
     "./components/feedback/learner-feedback-provider": "./src/components/feedback/learner-feedback-provider.tsx",
+    "./components/in-page-link-history": "./src/components/in-page-link-history.tsx",
     "./components/learn/certificate-actions": "./src/components/learn/certificate-actions.ts",
     "./components/learn/certificate-claim-arrival": "./src/components/learn/certificate-claim-arrival.tsx",
     "./components/learn/journey-page-bar": "./src/components/learn/journey-page-bar.tsx",

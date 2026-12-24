@@ -101,7 +101,7 @@ function SmallCourseRoom() {
 export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
   return (
     <div className={COURSE_GRID_CLASS}>
-      <div className={cn("flex flex-col gap-4 lg:gap-5", LEAD_COURSE_CLASS)}>
+      <div className={cn("flex flex-col gap-4 lg:flex-col-reverse lg:gap-5", LEAD_COURSE_CLASS)}>
         <div className="bg-muted flex aspect-3/2 flex-col items-center justify-center rounded-xl p-5 lg:grow">
           {children && (
             <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
