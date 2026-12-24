@@ -1,6 +1,6 @@
 "use client";
 
-import { type ShownTestQuestion, type TestAnswer } from "@zoonk/core/schools/tests/own-test";
+import { type ShownTestQuestion, type TestAnswer } from "@zoonk/core/schools/tests/own-questions";
 import { ItemStem, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { useTrueFalseLabels } from "@zoonk/learn/questions/use-true-false-labels";

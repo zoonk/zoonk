@@ -3,7 +3,7 @@
 import { changeTestAction, swapQuestionAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { RefreshCwIcon, XIcon } from "lucide-react";
@@ -66,15 +66,19 @@ function DraftQuestion({
 }) {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
-  const { choices, language, text } = question;
-  const isChoice = choices.length > 0;
+  const { choices, language, support, text } = question;
+  const hasMore = choices.length > 0 || support.context !== null;
 
   const words = (
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="leading-snug font-medium wrap-anywhere" lang={language}>
+    <span className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-0.5 sm:flex-row sm:justify-between">
+      <span className="leading-6 font-medium wrap-anywhere" lang={language}>
         <ItemLine locale={language} text={text} />
       </span>
-      {skill && <span className="text-muted-foreground text-sm leading-snug">{skill}</span>}
+      {skill && (
+        <span className="text-muted-foreground text-sm leading-6 sm:max-w-48 sm:shrink-0 sm:text-end">
+          {skill}
+        </span>
+      )}
     </span>
   );
 
@@ -87,7 +91,7 @@ function DraftQuestion({
         >
           {number}
         </span>
-        {isChoice ? (
+        {hasMore ? (
           <button
             aria-controls={id}
             aria-expanded={isOpen}
@@ -105,7 +109,8 @@ function DraftQuestion({
         </span>
       </div>
       {isOpen && (
-        <div className="ps-8 pb-4" id={id}>
+        <div className="flex flex-col gap-4 ps-9 pb-5" id={id}>
+          <ItemSupport {...support} locale={language} />
           <TestChoices choices={choices} language={language} />
         </div>
       )}
@@ -120,6 +125,8 @@ export function DraftQuestions({
   skillNames,
 }: Pick<TestPage, "questions" | "skillNames"> & { assignmentId: string }) {
   const t = useExtracted();
+  // A test on one skill doesn't say it on every row.
+  const hasSkills = new Set(questions.map(({ skillId }) => skillId)).size > 1;
 
   return (
     <ol aria-label={t("Questions")} className="divide-border/60 flex flex-col divide-y">
@@ -129,7 +136,7 @@ export function DraftQuestions({
           key={question.id}
           number={index + 1}
           question={question}
-          skill={question.skillId ? skillNames[question.skillId] : undefined}
+          skill={hasSkills && question.skillId ? skillNames[question.skillId] : undefined}
         />
       ))}
     </ol>

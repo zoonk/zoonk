@@ -13,7 +13,7 @@ import { Choices } from "../app/choices";
 import { RadioChoice } from "../app/radio-choice";
 import { useTestReasons } from "./use-test-reasons";
 
-const MINUTES = [20, 30, 45, 60, 90];
+const MINUTES = [20, 30, 45, 60];
 
 type Rules = Pick<TestPage, "minutes" | "tries" | "versions" | "way">;
 

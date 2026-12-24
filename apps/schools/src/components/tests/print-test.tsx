@@ -50,7 +50,11 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
   const look = { ...crest, name: school.name };
   const names = new Map(paper.students.map((one) => [one.enrollmentId, one.name.full]));
 
-  const versionName = (letter: string) => t("Version {letter}", { letter });
+  // By their order: whoever has fewer questions gets the next letter, like anybody else.
+  const versions = Object.keys(layouts);
+
+  const versionName = (variant: string) =>
+    t("Version {letter}", { letter: LETTERS[versions.indexOf(variant)] ?? variant });
 
   return (
     <>
@@ -63,7 +67,9 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
           <div className="contents" key={id}>
             <TestPaper
               details={details}
+              howTo={t("Mark your answers on the last page, the one with the circles.")}
               id={id}
+              isInSet
               isLarge={isLarge}
               lang={lang}
               paper={size}

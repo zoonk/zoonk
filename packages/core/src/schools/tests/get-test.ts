@@ -3,7 +3,7 @@ import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type TestOnPaper, seeTestPaper } from "./see-paper";
-import { type SeenTest, type StudentSheet, seeStudentTest, seeTest } from "./see-test";
+import { type SeenTest, seeTest } from "./see-test";
 import { type OwnTest, seeOwnTest } from "./own-test";
 
 export type TestPage = Omit<SeenTest, "skills"> & {
@@ -34,15 +34,6 @@ export async function getTest(assignmentId: string): Promise<SchoolAnswer<TestPa
     },
     status: "ready",
   };
-}
-
-export async function getStudentTest(sent: {
-  assignmentId: string;
-  enrollmentId: string;
-}): Promise<SchoolAnswer<StudentSheet | null>> {
-  "use cache: private";
-
-  return askSchool(seeStudentTest, sent);
 }
 
 export async function getTestPaper(

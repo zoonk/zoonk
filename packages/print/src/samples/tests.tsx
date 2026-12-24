@@ -13,6 +13,7 @@ function testInJapanese(student: string): PrintItem {
       <>
         <TestPaper
           details={["5年2組", "算数"]}
+          howTo="答えは解答用紙に書いてください。"
           id={`test-${student}`}
           lang="ja"
           paper="a4"

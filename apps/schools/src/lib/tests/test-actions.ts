@@ -24,7 +24,7 @@ import {
   listTestsByNumber,
   seeTestPaper,
 } from "@zoonk/core/schools/tests/see-paper";
-import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see-test";
+import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see-student-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";
 import { writeQuestionForTest } from "@zoonk/core/schools/tests/write-question";
 import { type Unchecked } from "@zoonk/utils/unchecked";

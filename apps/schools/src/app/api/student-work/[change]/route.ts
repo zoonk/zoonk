@@ -1,6 +1,6 @@
 import { type ChangeCapability } from "@zoonk/core/schools/access/define-school-capability";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
-import { answerTest, beatTest, handInTest, startTest } from "@zoonk/core/schools/tests/own-test";
+import { answerTest, beatTest, handInTest, startTest } from "@zoonk/core/schools/tests/take-test";
 import {
   handIn,
   keepDraft,

@@ -11,11 +11,13 @@ import { correctGivenQuestions } from "./correct-given-tests";
 import { type TestChange, changeTest, draftTest } from "./draft-test";
 import { fixKey } from "./fix-key";
 import { giveMoreTime, giveTest } from "./give-test";
-import { answerTest, beatTest, handInTest, seeOwnTest, startTest } from "./own-test";
+import { seeOwnTest } from "./own-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
 import { listTestsByNumber, seeTestPaper } from "./see-paper";
-import { seeStudentTest, seeTest } from "./see-test";
+import { seeStudentTest } from "./see-student-test";
+import { seeTest } from "./see-test";
 import { swapSheets } from "./swap-sheets";
+import { answerTest, beatTest, handInTest, startTest } from "./take-test";
 
 const [ANA, BO, CY, DEE] = [
   ["Ana", "Sol"],

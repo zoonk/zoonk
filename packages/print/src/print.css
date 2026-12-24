@@ -153,6 +153,11 @@
   }
 }
 
+[data-slot="how-to"] {
+  margin-bottom: 7mm !important;
+  font-size: 11pt !important;
+}
+
 [data-slot="print-drawing"] {
   margin-top: 3mm;
   break-inside: avoid;

@@ -4,7 +4,7 @@ import {
   type beatTest,
   type handInTest,
   type startTest,
-} from "@zoonk/core/schools/tests/own-test";
+} from "@zoonk/core/schools/tests/take-test";
 import {
   type handIn,
   type keepDraft,

@@ -6,6 +6,8 @@ import { WriteIn } from "../write-in";
 
 type TestPaperProps = DocumentProps & {
   details: string[];
+  /** Where the answers go. */
+  howTo: string;
   /** Larger print, for a student who needs it. */
   isLarge?: boolean;
   questions: Question[];
@@ -20,6 +22,7 @@ type TestPaperProps = DocumentProps & {
 
 export function TestPaper({
   details,
+  howTo,
   isLarge = false,
   questions,
   school,
@@ -39,6 +42,7 @@ export function TestPaper({
         ) : (
           <WriteIn fields={[writeName]} />
         )}
+        <p data-slot="how-to">{howTo}</p>
         <Questions questions={questions} speakMath={speakMath} />
       </div>
     </PrintDocument>

@@ -2,7 +2,7 @@
 
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { KeyRoundIcon } from "lucide-react";
@@ -26,7 +26,7 @@ function QuestionRow({
   const t = useExtracted();
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
-  const { fixedAt, language, of, right, text } = question;
+  const { fixedAt, language, of, right, support, text } = question;
 
   return (
     <li className="flex flex-col">
@@ -71,6 +71,7 @@ function QuestionRow({
       </button>
       {isOpen && (
         <div className="flex flex-col items-start gap-5 ps-8 pt-1 pb-5" id={id}>
+          <ItemSupport {...support} locale={language} />
           <div className="w-full">
             <QuestionTally question={question} />
           </div>

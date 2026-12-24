@@ -10,11 +10,13 @@ import { shownNameSchema } from "../day/see-class";
 import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
 import { listAskedItems } from "../work/class-place";
-import { listQuestionTexts, toSchoolDay } from "../work/given-rows";
+import { toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
+import { showQuestion } from "../work/show-question";
 import { TRUE_FALSE, countChoices } from "../work/question-choices";
 import { readSavedAnswer } from "../work/saved-answer";
 import { readTest } from "./hold-test";
+import { toTallied } from "./tallied-answer";
 import {
   type TalliedAnswer,
   findMostMissed,
@@ -35,6 +37,8 @@ const choiceTallySchema = z.object({
   text: z.string().nullable(),
 });
 
+type ShownQuestion = ReturnType<typeof showQuestion>;
+
 const questionSchema = z.object({
   /** Empty for one answered in writing. */
   choices: z.array(choiceTallySchema),
@@ -49,6 +53,8 @@ const questionSchema = z.object({
   of: z.int(),
   right: z.int(),
   skillId: z.string().nullable(),
+  /** What it's asked with, such as the text above it. */
+  support: z.custom<Pick<ShownQuestion, "context" | "image" | "visual">>(),
   text: z.string(),
 });
 
@@ -103,21 +109,6 @@ const testSchema = z.object({
 });
 
 export type SeenTest = z.output<typeof testSchema>;
-
-const pickedSchema = z.union([
-  z.object({ isTrue: z.boolean() }).transform(({ isTrue }) => TRUE_FALSE.indexOf(isTrue)),
-  z.object({ selectedIndex: z.int() }).transform(({ selectedIndex }) => selectedIndex),
-]);
-
-function toTallied(enrollmentId: string, answer: WorkAnswer): TalliedAnswer {
-  return {
-    enrollmentId,
-    picked: pickedSchema.safeParse(readSavedAnswer(answer.answer).given).data ?? null,
-    points: answer.points,
-    questionId: answer.questionKey,
-    verdict: answer.verdict,
-  };
-}
 
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
@@ -176,7 +167,6 @@ export const seeTest = defineSchoolRead({
     );
 
     const tallies = questions.map((question) => tallyQuestion(question, answers));
-    const texts = listQuestionTexts(row);
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));
 
     return {
@@ -196,6 +186,11 @@ export const seeTest = defineSchoolRead({
       questions: questions.map((question, index) => {
         const { choices = [], of = 0, right = 0 } = tallies[index] ?? {};
 
+        const { context, image, question: text, visual } = showQuestion({
+          choices: choices.map((_, place) => place),
+          question,
+        });
+
         return {
           choices,
           fitsCard: fitsCard(question),
@@ -206,7 +201,8 @@ export const seeTest = defineSchoolRead({
           of,
           right,
           skillId: question.skillId,
-          text: texts.get(question.id) ?? "",
+          support: { context, image, visual },
+          text,
         };
       }),
       schoolId: school.id,
@@ -273,99 +269,3 @@ function getYoungest({ ageOf, enrollments }: Awaited<ReturnType<typeof readClass
   const known = ages.filter((age) => age !== null);
   return ages.length > 0 && known.length === ages.length ? Math.min(...known) : null;
 }
-
-const sheetRowSchema = z.object({
-  /** The choice their bubble says, in the order their version shows. Null for a blank or for words. */
-  choice: z.int().nullable(),
-  choices: z.array(z.string().nullable()),
-  /** What code or their teacher said of it. */
-  isRight: z.boolean().nullable(),
-  points: z.number().nullable(),
-  questionId: z.string(),
-  /** Where the right one is in their version. */
-  right: z.int().nullable(),
-  text: z.string(),
-});
-
-const studentSheetSchema = z.object({
-  /** A phone read it from paper, so a person can say it was read wrong. */
-  isPaper: z.boolean(),
-  name: shownNameSchema,
-  rows: z.array(sheetRowSchema),
-  score: z.object({ got: z.number(), of: z.number(), waiting: z.int() }),
-  /** How long their screen was gone in all, which the clock gave back. */
-  wasGoneMinutes: z.int(),
-});
-
-export type StudentSheet = z.output<typeof studentSheetSchema>;
-
-/** One student's test, in the order their own version asked it, for whoever holds the paper beside it. */
-export const seeStudentTest = defineSchoolRead({
-  area: "work",
-  input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
-  name: "seeStudentTest",
-  output: studentSheetSchema.nullable(),
-  run: async ({ db, now, school, target }, { assignmentId, enrollmentId }) => {
-    const test = await readTest(db, assignmentId);
-
-    const work = await db.work.findFirst({
-      include: { answers: { where: { round: 1 } } },
-      orderBy: { try: "desc" },
-      where: { assignmentId, enrollmentId },
-    });
-
-    const [student] = await listExpectedStudents({
-      classId: target.classId ?? "",
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
-      db,
-      expected: [enrollmentId],
-      school,
-    });
-
-    if (!test || !work || !student) {
-      return null;
-    }
-
-    const { questions, versions } = test.content;
-    const texts = listQuestionTexts(test.row);
-    const asked = versions[work.variant ?? "A"] ?? [];
-    const tallied = work.answers.map((answer) => toTallied(enrollmentId, answer));
-
-    return {
-      isPaper: work.answers.some(({ via }) => via === "sheet"),
-      name: student.name,
-      rows: asked.flatMap(({ choices, questionId }) => {
-        const question = questions.find(({ id }) => id === questionId);
-        const answer = tallied.find((one) => one.questionId === questionId);
-
-        if (!question) {
-          return [];
-        }
-
-        const tally = tallyQuestion(question, []);
-        const isChoice = countChoices(question) > 0;
-        const place = answer?.picked ?? null;
-        const isKnown = answer?.verdict === "right" || answer?.verdict === "wrong";
-
-        return [
-          {
-            choice: place === null ? null : choices.indexOf(place),
-            choices: isChoice ? choices.map((index) => tally.choices[index]?.text ?? null) : [],
-            isRight: isKnown ? answer.verdict === "right" : null,
-            points: answer?.points ?? null,
-            questionId,
-            right: isChoice ? choices.findIndex((index) => tally.choices[index]?.isRight) : null,
-            text: texts.get(questionId) ?? "",
-          },
-        ];
-      }),
-      score: scoreStudent({
-        answers: tallied,
-        asked: asked.map(({ questionId }) => questionId),
-        questions,
-      }),
-      wasGoneMinutes: Math.round(readClock(work).awayMs / MS_PER_MINUTE),
-    };
-  },
-  target: ({ assignmentId }) => ({ assignment: assignmentId }),
-});

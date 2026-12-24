@@ -1,11 +1,8 @@
 "use client";
 
 import { changeOwnWork } from "@/lib/work/student-work-requests";
-import {
-  type OwnTest,
-  type ShownTestQuestion,
-  type TestAnswer,
-} from "@zoonk/core/schools/tests/own-test";
+import { type ShownTestQuestion, type TestAnswer } from "@zoonk/core/schools/tests/own-questions";
+import { type OwnTest } from "@zoonk/core/schools/tests/own-test";
 import { BEAT_MS } from "@zoonk/core/schools/tests/test-rules";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 

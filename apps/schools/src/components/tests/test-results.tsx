@@ -8,7 +8,7 @@ import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -125,6 +125,7 @@ function MostMissed({ test: { missedId, questions } }: { test: TestPage }) {
       <PageSection>
         <PageSectionTitle>{t("Most missed")}</PageSectionTitle>
         <div className="bg-muted/60 flex flex-col gap-6 rounded-2xl p-5 sm:p-7">
+          <ItemSupport {...question.support} locale={question.language} />
           <p
             className="text-lg leading-snug font-medium text-pretty wrap-anywhere"
             lang={question.language}

@@ -7,7 +7,7 @@ import {
 } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { type StudentSheet } from "@zoonk/core/schools/tests/see-test";
+import { type StudentSheet } from "@zoonk/core/schools/tests/see-student-test";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";

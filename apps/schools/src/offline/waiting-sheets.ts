@@ -111,8 +111,13 @@ export async function sendWaitingSheets(): Promise<WaitingSheet[]> {
       // oxlint-disable-next-line no-await-in-loop -- A slow line carries one at a time.
       const outcome = await sendSheet(sheet);
 
+      // One that can't get through waits its turn again, and never holds the ones behind it.
       if (outcome === "waiting") {
-        return refused;
+        if (!navigator.onLine) {
+          return refused;
+        }
+
+        continue;
       }
 
       // oxlint-disable-next-line no-await-in-loop -- The same.
