@@ -33,7 +33,6 @@ export const SCHOOL_AREAS = {
   results: {},
   roles: { secondStep: "change" },
   settings: {},
-  support: { isPrivate: true },
   /** Plans and the class diary. */
   teaching: {},
   /** Given work, tests and writing. */

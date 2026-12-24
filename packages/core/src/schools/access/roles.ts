@@ -21,7 +21,6 @@ const EVERYTHING: RoleAccess = {
   results: "see",
   roles: "change",
   settings: "change",
-  support: "change",
   teaching: "change",
   work: "change",
 };
@@ -49,7 +48,6 @@ const READY_ROLES = {
     health: "see",
     history: "see",
     results: "see",
-    support: "change",
   },
   counselor: {
     attendance: "see",
@@ -61,7 +59,6 @@ const READY_ROLES = {
     messages: "change",
     notes: "change",
     people: "see",
-    support: "change",
   },
   finance: { money: "change", settings: "see" },
   office: {

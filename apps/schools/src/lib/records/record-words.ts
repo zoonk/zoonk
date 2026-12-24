@@ -59,7 +59,7 @@ async function getPrivateTables(
     concerns: t("Students who asked for help, or whom someone worried about."),
     guardians: t("Which adult may see, pick up and hear about each student."),
     message_deliveries: t("What families answered, and when they opened a message."),
-    person_notes: t("Notes about students, their health and their support."),
+    person_notes: t("Notes about students and their health."),
     school_messages: t("What teachers and families wrote to each other."),
   };
 }

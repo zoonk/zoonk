@@ -151,6 +151,21 @@ describe("a school's records", () => {
       ).rejects.toThrow(/foreign key/iu);
     });
 
+    it("never says itself that it's confirmed, or in a network, whose schools lend it their yes", async () => {
+      const { practice, townId } = world;
+      const change = await open(practice.schoolId);
+
+      await Promise.all(
+        [{ confirmedAt: new Date() }, { parentId: townId }].map((data) =>
+          expect(
+            inSchools({ change, read: [] }, (db) =>
+              db.school.updateMany({ data, where: { id: practice.schoolId } }),
+            ),
+          ).rejects.toThrow(DENIED),
+        ),
+      );
+    });
+
     it("writes nothing when it was opened to read", async () => {
       await expect(
         inSchools({ read: [world.home.schoolId] }, (db) =>

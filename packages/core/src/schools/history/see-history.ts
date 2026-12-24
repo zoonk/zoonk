@@ -18,7 +18,7 @@ const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => are
 /** The kinds the page sorts it by. A kind this reader may see none of isn't offered. */
 export const HISTORY_KINDS = {
   access: ["exports", "keys", "roles", "settings"],
-  health: ["care", "health", "support"],
+  health: ["care", "health"],
   marks: ["marks", "results"],
   people: ["contacts", "custody", "people"],
 } as const satisfies Record<string, readonly SchoolArea[]>;
