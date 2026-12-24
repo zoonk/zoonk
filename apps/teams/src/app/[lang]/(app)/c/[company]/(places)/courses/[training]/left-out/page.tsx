@@ -25,6 +25,14 @@ async function Points({ params }: Pick<Props, "params">) {
   ]);
 
   const open = points.filter(({ state }) => state === "open").length;
+  const isLaw = points.length > 0 && points.every((point) => point.isLaw);
+
+  const settled = isLaw
+    ? t({
+        description: "Over the questions about one law on training.",
+        message: "What the law asks",
+      })
+    : t("Nothing is left open");
 
   return (
     <PlaceChildPage
@@ -33,10 +41,10 @@ async function Points({ params }: Pick<Props, "params">) {
         open > 0 ? (
           <OpenPointsWords
             count={open}
-            files={new Set(points.map(({ document }) => document)).size}
+            files={new Set(points.flatMap(({ document }) => document ?? [])).size}
           />
         ) : (
-          t("Nothing is left open")
+          settled
         )
       }
     >

@@ -16,7 +16,9 @@ import {
   useSignedWords,
 } from "./record-words";
 
-function RecordRow({ record }: { record: ProofRecord }) {
+type RenderAction = (record: ProofRecord) => React.ReactNode;
+
+function RecordRow({ record, renderAction }: { record: ProofRecord; renderAction?: RenderAction }) {
   const t = useExtracted();
   const day = useRecordDay();
   const language = useLanguageName();
@@ -51,12 +53,22 @@ function RecordRow({ record }: { record: ProofRecord }) {
       <TableCell className="text-xs">{signed(record)}</TableCell>
       <TableCell className="text-xs">{language(record.language)}</TableCell>
       <TableCell className="text-xs">{source === "here" && signIn(record.signedInWith)}</TableCell>
+      {renderAction && <TableCell className="py-1 text-end">{renderAction(record)}</TableCell>}
     </TableRow>
   );
 }
 
 /** One line for each record, with what it shows and how that person signed in. */
-export function RecordsTable({ name, records }: { name: string; records: readonly ProofRecord[] }) {
+export function RecordsTable({
+  name,
+  records,
+  renderAction,
+}: {
+  name: string;
+  records: readonly ProofRecord[];
+  /** What whoever runs training can do with a record. Nobody else gets anything. */
+  renderAction?: RenderAction;
+}) {
   const t = useExtracted();
 
   const heads = [
@@ -79,11 +91,12 @@ export function RecordsTable({ name, records }: { name: string; records: readonl
           {heads.map((head) => (
             <TableHead key={head}>{head}</TableHead>
           ))}
+          {renderAction && <TableHead aria-hidden="true" />}
         </TableRow>
       </TableHeader>
       <TableBody>
         {records.map((record) => (
-          <RecordRow key={record.id} record={record} />
+          <RecordRow key={record.id} record={record} renderAction={renderAction} />
         ))}
       </TableBody>
     </Table>

@@ -47,7 +47,7 @@ function isWritten(need: LawNeed): need is WrittenNeed {
  * Whether the company said what a law's course needs from it. Two people answer about what may be about one of
  * them.
  */
-export function hasNeed(training: Given, need: LawNeed): boolean {
+function hasNeed(training: Given, need: LawNeed): boolean {
   const part = readCompanyPart(training);
 
   if (isWritten(need)) {

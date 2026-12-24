@@ -49,9 +49,16 @@ export function getLawKey({ id }: Requirement): string {
   return `teams-law:${id}`;
 }
 
+const LAW_POINT = "law:";
+
 /** Names a line of a card among the points of a company's own copy. */
 export function toLawPointKey(askId: string): string {
-  return `law:${askId}`;
+  return `${LAW_POINT}${askId}`;
+}
+
+/** Whether a point is something a law asks, and not something a document says. */
+export function isLawPoint({ key }: { key: string }): boolean {
+  return key.startsWith(LAW_POINT);
 }
 
 export type LawLesson = { covers: string; identityKey: string; minutes: number; title: string };

@@ -66,8 +66,8 @@ export const listRequired = defineTeamsRead({
   name: "listRequired",
   needs: "runs",
   output: z.object({
-    /** Of what laws ask alone: one for each person and training. */
-    law: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
+    /** One for each person and each training here. It says nothing of what else a law asks and nobody set up. */
+    given: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
     next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
     /** The day it is at the company. */
     today: daySchema,
@@ -121,12 +121,12 @@ export const listRequired = defineTeamsRead({
     const ordered = rows.filter(({ isOrdered }) => isOrdered);
 
     return {
-      law: {
-        all: ordered.reduce((sum, { all }) => sum + all, 0),
-        done: ordered.reduce((sum, { done }) => sum + done, 0),
+      given: {
+        all: rows.reduce((sum, { all }) => sum + all, 0),
+        done: rows.reduce((sum, { done }) => sum + done, 0),
       },
       next: findNext(
-        ordered.map(({ id }) => coverage(id)),
+        rows.map(({ id }) => coverage(id)),
         today,
       ),
       today: toIsoDay(today),

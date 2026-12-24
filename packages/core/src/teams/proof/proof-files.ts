@@ -16,7 +16,7 @@ import { type Outcome } from "../access/teams-answer";
 /** Under the platform's limit for a request, so a photo is made smaller before it's sent. */
 const MAX_MEGABYTES = 4;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
-export const MAX_PROOF_FILE_BYTES = MAX_MEGABYTES * BYTES_PER_MEGABYTE;
+const MAX_PROOF_FILE_BYTES = MAX_MEGABYTES * BYTES_PER_MEGABYTE;
 
 const EXTENSIONS = {
   "application/pdf": "pdf",

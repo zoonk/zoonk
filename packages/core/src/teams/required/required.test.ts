@@ -193,9 +193,9 @@ describe("a day in the room", () => {
       fileUrl: sheet,
     });
 
-    const { law, next, trainings } = await get(world, { capability: listRequired });
+    const { given, next, trainings } = await get(world, { capability: listRequired });
 
-    expect(law).toStrictEqual({ all: 2, done: 1 });
+    expect(given).toStrictEqual({ all: 2, done: 1 });
     expect(next).toStrictEqual({ day: null, people: 1 });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({
