@@ -1,20 +1,67 @@
-import { getCompanySite, readSitePage, toCompany } from "@/lib/site";
+import { getCompanyInk } from "@/lib/company-ink";
+import { getCompanySite, toCompany } from "@/lib/site";
+import { getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
+import {
+  getOpenGraphText,
+  getOpenGraphWordBreak,
+} from "@zoonk/learner-web/lib/open-graph/word-break";
+import { toInitials } from "@zoonk/ui/components/company-mark";
+import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 
 const SIZE = { height: 630, width: 1200 };
 const INK = "#111113";
 const MUTED = "#6b6b70";
 
+const EDGE = "1px solid rgba(0, 0, 0, 0.1)";
+const MARK = { borderRadius: 16, height: 72, width: 72 };
+
+async function readLogo(url: string | null) {
+  const image = url && (await fetchImage(url));
+  return image ? getPngDataUrl({ image }) : null;
+}
+
+/** `CompanyMark`, as `next/og` can draw it. */
+function Mark({ color, logo, name }: { color: string | null; logo: string | null; name: string }) {
+  return logo ? (
+    // oxlint-disable-next-line next/no-img-element -- `next/og` draws plain images only.
+    <img alt="" height={72} src={logo} style={{ ...MARK, border: EDGE }} width={72} />
+  ) : (
+    <div
+      style={{
+        ...MARK,
+        alignItems: "center",
+        background: color ?? INK,
+        color: color ? getCompanyInk(color) : "#ffffff",
+        display: "flex",
+        fontSize: 30,
+        justifyContent: "center",
+      }}
+    >
+      {toInitials(name, 2)}
+    </div>
+  );
+}
+
 /** The company's mark, its question and its address: what a shared link shows of its page. */
-export async function GET() {
-  const site = await getCompanySite();
+export async function GET(
+  _request: Request,
+  { params }: RouteContext<"/[host]/[lang]/share-card">,
+) {
+  const [site, { lang }] = await Promise.all([getCompanySite(), params]);
 
   if (!site.claimed) {
     return new Response(null, { status: 404 });
   }
 
-  const { page } = await readSitePage(site);
   const { color, logo, name } = toCompany(site);
+  const language = getSupportedLocaleFromLanguage(lang);
+
+  const [page, picture] = await Promise.all([
+    getSitePage({ language, organizationId: site.organizationId }),
+    readLogo(logo),
+  ]);
 
   return new ImageResponse(
     <div
@@ -30,16 +77,20 @@ export async function GET() {
       }}
     >
       <div style={{ alignItems: "center", display: "flex", gap: 24 }}>
-        {logo ? (
-          // oxlint-disable-next-line next/no-img-element -- `next/og` draws plain images only.
-          <img alt="" height={72} src={logo} style={{ borderRadius: 16 }} width={72} />
-        ) : (
-          <div style={{ background: color ?? INK, borderRadius: 16, height: 72, width: 72 }} />
-        )}
-        <div style={{ fontSize: 40 }}>{name}</div>
+        <Mark color={color} logo={picture} name={name} />
+        {page && <div style={{ fontSize: 40 }}>{name}</div>}
       </div>
-      <div style={{ display: "flex", fontSize: 84, letterSpacing: -3, lineHeight: 1.1 }}>
-        {page?.question ?? name}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          fontSize: 84,
+          letterSpacing: -3,
+          lineHeight: 1.1,
+          wordBreak: getOpenGraphWordBreak(language),
+        }}
+      >
+        {getOpenGraphText({ language, text: page?.question ?? name })}
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 32 }}>{site.canonicalHost}</div>
     </div>,

@@ -1,16 +1,16 @@
 import "server-only";
 import { countEms } from "@/lib/certificates/certificate-layout";
+import {
+  getOpenGraphPieces,
+  getOpenGraphText,
+  getOpenGraphWordBreak,
+} from "@zoonk/learner-web/lib/open-graph/word-break";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
-import {
-  getOpenGraphPieces,
-  getOpenGraphText,
-  getOpenGraphWordBreak,
-} from "./open-graph-word-break";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
 import { SHARE_CARD_SIZE } from "./share-card-image";
