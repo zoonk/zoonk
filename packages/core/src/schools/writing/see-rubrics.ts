@@ -99,10 +99,11 @@ export const seeRubrics = defineSchoolRead({
 
     const ready = kinds.map(({ kind, points }) => ({
       kind,
-      points: points.map(({ codes, criterion, description }) => ({
+      points: points.map(({ codes, criterion, description, steps }) => ({
         code: codes.find((code) => asked.has(code)) ?? null,
         criterion: readName({ language, languages, name: criterion }),
         description: readName({ language, languages, name: description }),
+        steps: steps.map((name) => readName({ language, languages, name })),
       })),
     }));
 
