@@ -48,7 +48,7 @@ type AskItem = Extract<Item, { ask: Ask }>;
 
 type Group = { items: Item[]; label: string };
 
-const NO_RESULTS: SiteSearchResults = { lessons: [], problems: [], products: [] };
+const NO_RESULTS: SiteSearchResults = { courses: [], lessons: [], problems: [], products: [] };
 
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
@@ -104,6 +104,15 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
         label: product.name,
       })),
       label: t("Products"),
+    },
+    {
+      items: results.courses.map((course) => ({
+        href: `/courses/${course.slug}`,
+        icon: getMenu("courses").icon,
+        id: course.id,
+        label: course.title,
+      })),
+      label: t("Courses"),
     },
     {
       items: results.lessons.map((lesson) => ({
@@ -223,7 +232,7 @@ function PaletteResults({
 }
 
 /**
- * A company's search: its products, what people learn to do with them, its lessons, and whatever was
+ * A company's search: its products, its courses, what people ask it to teach, its lessons, and whatever was
  * typed as a new question for it.
  */
 function Palette({ companySlug }: { companySlug: string }) {

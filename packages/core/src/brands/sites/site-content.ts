@@ -35,8 +35,6 @@ export async function listSiteProducts({ language, organizationId }: Place) {
   return products.map(({ description: _description, ...product }) => product);
 }
 
-export type SiteProduct = Awaited<ReturnType<typeof listSiteProducts>>[number];
-
 const ANSWER_SELECT = {
   course: {
     select: {

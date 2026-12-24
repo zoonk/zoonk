@@ -1,0 +1,91 @@
+import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
+import { type AppRoute, Link } from "@zoonk/learner-web/i18n/navigation";
+import { cn } from "@zoonk/ui/lib/utils";
+
+type CardCourse = Pick<AcademyCourse, "imageUrl" | "line" | "title">;
+
+/** Its box is there before the picture is, in the company's own color, so nothing moves when it comes. */
+export function CoursePicture({
+  className,
+  color,
+  imageUrl,
+}: {
+  className?: string;
+  color: string | null;
+  imageUrl: string | null;
+}) {
+  return (
+    <span
+      className={cn("bg-muted relative block shrink-0 overflow-hidden rounded-xl", className)}
+      style={
+        color
+          ? { backgroundColor: `color-mix(in oklab, ${color} 14%, var(--background))` }
+          : undefined
+      }
+    >
+      {imageUrl && (
+        // oxlint-disable-next-line next/no-img-element -- This app has no image service; it's a picture we already store at its size.
+        <img alt="" className="absolute inset-0 size-full object-cover" src={imageUrl} />
+      )}
+    </span>
+  );
+}
+
+const LINK_CLASS =
+  "group focus-visible:ring-ring/50 press ring-offset-background flex rounded-xl ring-offset-4 outline-none [--press-scale:0.99] focus-visible:ring-[3px]";
+
+export const COURSE_TITLE_CLASS =
+  "leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
+
+/**
+ * A course on a company's page, wherever it's drawn. `lead` is a group's one large thing. The small
+ * one has its picture beside the words on a phone and over them on a computer.
+ */
+export function CourseCard<const Href extends string>({
+  color,
+  course,
+  eyebrow,
+  href,
+  size = "small",
+}: {
+  color: string | null;
+  course: CardCourse;
+  /** What the course is about, where its group doesn't say. */
+  eyebrow?: string;
+  href: AppRoute<Href>;
+  size?: "lead" | "small";
+}) {
+  const lead = size === "lead";
+
+  return (
+    <Link
+      className={cn(
+        LINK_CLASS,
+        lead
+          ? "h-full flex-col gap-4 lg:gap-5"
+          : "items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3",
+      )}
+      href={href}
+    >
+      <CoursePicture
+        className={lead ? "aspect-3/2 w-full lg:grow" : "size-24 lg:aspect-3/2 lg:h-auto lg:w-full"}
+        color={color}
+        imageUrl={course.imageUrl}
+      />
+      <span className={cn("flex min-w-0 flex-col", lead ? "gap-1.5" : "gap-1")}>
+        {eyebrow && <span className="text-muted-foreground text-sm font-medium">{eyebrow}</span>}
+        <span
+          className={cn(
+            COURSE_TITLE_CLASS,
+            lead ? "text-2xl text-balance lg:text-3xl" : "text-base lg:text-lg",
+          )}
+        >
+          {course.title}
+        </span>
+        <span className={cn("text-muted-foreground text-sm", lead && "text-base lg:text-lg")}>
+          {course.line}
+        </span>
+      </span>
+    </Link>
+  );
+}
