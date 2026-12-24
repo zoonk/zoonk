@@ -58,7 +58,7 @@ function CreditLine({
     >
       {license ? (
         <a
-          className="hover:text-foreground focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]"
+          className="hover:text-foreground focus-visible:ring-ring/50 flex min-h-11 w-fit items-center rounded-sm outline-none focus-visible:ring-[3px]"
           href={license}
           rel="license noreferrer"
           target="_blank"
