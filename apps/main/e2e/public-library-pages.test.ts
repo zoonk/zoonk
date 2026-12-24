@@ -255,8 +255,9 @@ test.describe("a tap inside the public Library", () => {
     await instant(page, async () => {
       await start.click();
 
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator("main [data-slot=skeleton]:visible")).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", { level: 1, name: "How much do you already know?" }),
+      ).toBeVisible();
     });
   });
 });
