@@ -100,7 +100,9 @@ describe("a practice left half way", () => {
 
     await button(/^Continue/u).click();
     const slider = page.getByRole("slider", { name: "Rate per year" });
+
     await expect.element(slider).toBeEnabled();
+
     slider.element().focus();
     // Half a percent a press, from 5% to the 7% it asks for.
     await userEvent.keyboard("{ArrowRight>4/}");
