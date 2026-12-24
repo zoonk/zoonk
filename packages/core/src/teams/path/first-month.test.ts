@@ -6,10 +6,12 @@ import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type OwnCapability } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
+import { changeTheirDay } from "../giving/change-day";
 import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { sayAway } from "../people/say-away";
+import { seePerson } from "../results/see-person";
 import { bringBackWhoIsDue, oweReminders, renew } from "../today/company-day";
 import { tickWork } from "../today/do-it";
 import { seeToday } from "../today/see-today";
@@ -576,6 +578,14 @@ describe("somebody's first month", () => {
     setDay("2026-06-04");
     const course = await workOf(world, { personId: theo.id, title: "Harassment at work" });
 
+    const changeDay = (workId: string, day: string) =>
+      ask(world, { as: "leo", capability: changeTheirDay, sent: { day, workId } });
+
+    await expect(changeDay(course.id, "2026-06-10")).resolves.toStrictEqual({
+      reason: "partOfMonth",
+      status: "refused",
+    });
+
     await db.teamsWork.updateMany({
       data: { doneOn: new Date("2026-06-04"), startedOn: new Date("2026-06-04") },
       where: { id: course.id },
@@ -584,9 +594,30 @@ describe("somebody's first month", () => {
     const now = setDay("2027-05-07", DAWN);
     await renew({ now, organizationId, personIds: [theo.id] });
 
-    await expect(
-      db.teamsWork.findMany({ where: { doneOn: null, personId: theo.id, trainingId } }),
-    ).resolves.toMatchObject([{ dueOn: new Date("2027-06-04"), round: 2 }]);
+    const again = await db.teamsWork.findMany({
+      where: { doneOn: null, personId: theo.id, trainingId },
+    });
+
+    expect(again).toMatchObject([{ dueOn: new Date("2027-06-04"), round: 2 }]);
+
+    const { works } = await get(world, {
+      as: "leo",
+      capability: seePerson,
+      sent: { personId: theo.id },
+    });
+
+    const theirs = works.filter(({ title }) => title === "Harassment at work");
+
+    expect(
+      theirs.map(({ by, canTakeBack, dueOn }) => [toIso(dueOn), by, canTakeBack]),
+    ).toStrictEqual([
+      ["2027-06-04", "team", false],
+      ["2026-06-04", "firstMonth", false],
+    ]);
+
+    await expect(changeDay(again[0]?.id ?? "", "2027-06-04")).resolves.toMatchObject({
+      status: "ready",
+    });
 
     const { month, open } = await theo.today();
 

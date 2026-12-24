@@ -9,3 +9,13 @@ export const IN_A_MONTH = { assignment: { pathId: { not: null } }, round: 1 } as
 export const IN_NO_MONTH: TeamsWhere<"TeamsWork"> = {
   OR: [{ assignment: { pathId: null } }, { round: { gt: 1 } }],
 };
+
+export function isInAMonth({
+  assignment: { pathId },
+  round,
+}: {
+  assignment: { pathId: string | null };
+  round: number;
+}): boolean {
+  return pathId !== null && round === IN_A_MONTH.round;
+}

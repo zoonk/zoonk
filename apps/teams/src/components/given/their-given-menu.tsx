@@ -15,6 +15,7 @@ import { useStop } from "./use-stop";
 type TheirWork = {
   assignmentId: string;
   by: "everyone" | "firstMonth" | "name" | "team";
+  canTakeBack: boolean;
   dueOn: Date | null;
   id: string;
   isStarted: boolean;
@@ -106,13 +107,14 @@ export function TheirGivenMenu({
   const stop = useStop({ assignmentId: work.assignmentId, company, title });
   const { change, pending } = useChange();
   const [open, setOpen] = useState<"day" | "takeBack" | null>(null);
+  const takeBack = work.by === "name" ? () => setOpen("takeBack") : stop.ask;
 
   return (
     <>
       <GivenMenu
         busy={stop.pending}
         onDay={hasDay ? () => setOpen("day") : undefined}
-        onTakeBack={work.by === "name" ? () => setOpen("takeBack") : stop.ask}
+        onTakeBack={work.canTakeBack ? takeBack : undefined}
         title={title}
       />
       {open === "day" && (

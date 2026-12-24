@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { isInAMonth } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
@@ -14,6 +15,8 @@ const KINDS = ["language", "meeting", "news", "situation", "task", "training"] a
 const workSchema = z.object({
   assignmentId: uuidSchema(),
   by: z.enum(["everyone", "firstMonth", "name", "team"]),
+  /** False for what a first month gives a whole team: it's taken out of the month. */
+  canTakeBack: z.boolean(),
   doneOn: z.date().nullable(),
   dueOn: z.date().nullable(),
   id: uuidSchema(),
@@ -25,34 +28,25 @@ const workSchema = z.object({
   title: z.string().nullable(),
 });
 
-function isOnMonthAlone({
-  assignment: { pathId },
-  kind,
-}: {
-  assignment: { pathId: string | null };
-  kind: string;
-}): boolean {
-  return pathId !== null && (kind === "meeting" || kind === "task");
+type Given = {
+  assignment: { forEveryone: boolean; pathId: string | null; targets: readonly unknown[] };
+  round: number;
+};
+
+function isOnMonthAlone(work: Given & { kind: string }): boolean {
+  return isInAMonth(work) && (work.kind === "meeting" || work.kind === "task");
 }
 
-function toBy({
-  forEveryone,
-  pathId,
-  targets,
-}: {
-  forEveryone: boolean;
-  pathId: string | null;
-  targets: readonly unknown[];
-}): z.output<typeof workSchema>["by"] {
-  if (pathId) {
+function toBy(work: Given): z.output<typeof workSchema>["by"] {
+  if (isInAMonth(work)) {
     return "firstMonth";
   }
 
-  if (forEveryone) {
+  if (work.assignment.forEveryone) {
     return "everyone";
   }
 
-  return targets.length > 0 ? "name" : "team";
+  return work.assignment.targets.length > 0 ? "name" : "team";
 }
 
 /** What they were given and the day they finished each. How it went is theirs. */
@@ -135,7 +129,7 @@ export const seePerson = defineTeamsRead({
         validUntil: proof.validUntil,
       })),
       groups: person.groups.map(({ group }) => group).toSorted(byName),
-      hasMonth: works.some(({ assignment }) => assignment.pathId !== null),
+      hasMonth: works.some((work) => isInAMonth(work)),
       id: person.id,
       isAway: isAwayOn(today, person),
       name: person.name,
@@ -145,7 +139,8 @@ export const seePerson = defineTeamsRead({
         .filter((work) => !isOnMonthAlone(work))
         .map(({ assignment, id, kind, result, situation, training, ...work }) => ({
           assignmentId: work.assignmentId,
-          by: toBy(assignment),
+          by: toBy({ assignment, round: work.round }),
+          canTakeBack: assignment.pathId === null || assignment.targets.length > 0,
           doneOn: work.doneOn,
           dueOn: work.dueOn,
           id,

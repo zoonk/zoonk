@@ -41,6 +41,8 @@ async function isStillGoing(
     include: { targets: true },
     where: {
       createdAt: { gt: new Date(now.getTime() - GOING_MINUTES * MS_PER_MINUTE) },
+      // A first month never reaches whoever was there already.
+      pathId: null,
       stoppedAt: null,
       trainingId,
     },

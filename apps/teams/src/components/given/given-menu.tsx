@@ -14,7 +14,7 @@ export function GivenMenu({
 }: {
   busy: boolean;
   onDay?: () => void;
-  onTakeBack: () => void;
+  onTakeBack?: () => void;
   title: string;
 }) {
   const t = useExtracted();
@@ -38,13 +38,15 @@ export function GivenMenu({
           })}
         </DropdownMenuItem>
       )}
-      <DropdownMenuItem onClick={onTakeBack} variant="destructive">
-        <UndoIcon aria-hidden="true" />
-        {t({
-          description: "Menu item: people stop having something they were given to do.",
-          message: "Take it back",
-        })}
-      </DropdownMenuItem>
+      {onTakeBack && (
+        <DropdownMenuItem onClick={onTakeBack} variant="destructive">
+          <UndoIcon aria-hidden="true" />
+          {t({
+            description: "Menu item: people stop having something they were given to do.",
+            message: "Take it back",
+          })}
+        </DropdownMenuItem>
+      )}
     </MoreMenu>
   );
 }

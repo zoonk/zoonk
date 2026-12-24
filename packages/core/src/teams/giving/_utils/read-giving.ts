@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
+import { isInAMonth } from "../../path/_utils/in-a-month";
 import { byName } from "../../people/_utils/by-name";
 import { countTargets } from "../give-out";
 
@@ -35,9 +36,9 @@ export async function findNamed(
  */
 function checkGiving(
   { role }: Pick<TeamsActor, "role">,
-  { forEveryone, pathId }: { forEveryone: boolean; pathId: string | null },
+  { forEveryone, isInMonth }: { forEveryone: boolean; isInMonth: boolean },
 ): void {
-  if (pathId) {
+  if (isInMonth) {
     refuse("partOfMonth");
   }
 
@@ -64,7 +65,7 @@ export async function readTheirs(
   }
 
   const { assignment, situation, training, ...row } = work;
-  checkGiving(actor, assignment);
+  checkGiving(actor, { forEveryone: assignment.forEveryone, isInMonth: isInAMonth(work) });
   return { ...row, title: training?.title ?? situation?.title ?? assignment.words };
 }
 
@@ -89,7 +90,8 @@ export async function readGiving(
     return notThere();
   }
 
-  checkGiving(actor, assignment);
+  const { forEveryone, pathId } = assignment;
+  checkGiving(actor, { forEveryone, isInMonth: pathId !== null });
 
   const to = await findNamed(db, {
     groupIds: targets.flatMap(({ groupId }) => groupId ?? []),
