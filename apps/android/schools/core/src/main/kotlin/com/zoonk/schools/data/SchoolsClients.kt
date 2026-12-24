@@ -89,6 +89,10 @@ val NOTHING_SENT: JsonElement = JsonObject(emptyMap())
 val ApiException.reason: String?
     get() = ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
 
+/** Whose name a refusal is about, such as who is signed in here. */
+val ApiException.nameInRefusal: String?
+    get() = ((details as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull
+
 /** The same word, of a change that failed. */
 val MutationResult.Failed.refusal: String?
     get() = ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull

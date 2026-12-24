@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,8 +58,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeClassLearningOutput
@@ -74,6 +71,7 @@ import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
+import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.readName
 import kotlinx.coroutines.launch
@@ -185,7 +183,7 @@ private fun Seen(
     val stuck = learning?.group?.personIds.orEmpty()
     val students = remember(seen, stuck) { seen.students.sortedBy { it.personId !in stuck } }
 
-    LazyColumn(Modifier.centeredColumn(PAGE_WIDTH), contentPadding = pagePadding()) {
+    ColumnList(PAGE_WIDTH) {
         item("title", contentType = "title") {
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
                 PageTitleRow(seen.name) {

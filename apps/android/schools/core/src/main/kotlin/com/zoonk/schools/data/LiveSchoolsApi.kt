@@ -3,6 +3,7 @@ package com.zoonk.schools.data
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
@@ -16,8 +17,16 @@ class LiveSchoolSessionApi(
 
     override suspend fun leave(session: AuthenticatedSession) {
         when (session.kind) {
-            SessionKind.Account -> api.ask(session) { account.deleteCurrentSession() }
-            SessionKind.School -> api.ask(session) { tasks.leaveDevice(NOTHING_SENT) }
+            SessionKind.Account -> {
+                api.ask(session) { account.deleteCurrentSession() }
+            }
+
+            SessionKind.School -> {
+                api.ask(session) { tasks.leaveDevice(NOTHING_SENT) }
+            }
+
+            // Nobody signed in with one.
+            SessionKind.MessageLink -> {}
         }
     }
 }
@@ -42,4 +51,7 @@ class LiveTodayApi(
     ) {
         api.ask(session) { teaching.sayHowItWent(input) }
     }
+
+    override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> =
+        api.ask(session) { messages.listMeetingsTogether(NOTHING_SENT) }.data
 }

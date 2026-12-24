@@ -1,0 +1,350 @@
+package com.zoonk.schools.family
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zoonk.android.data.MutationResult
+import com.zoonk.android.feature.audio.AudioOutput
+import com.zoonk.android.feature.audio.VoiceRecorder
+import com.zoonk.android.feature.audio.rememberRecordTap
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.FilledIconButton
+import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AnswerChoice
+import com.zoonk.schools.api.models.SeeMessageOutput
+import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.ui.showSchoolMoment
+import com.zoonk.schools.ui.writtenIn
+import java.util.UUID
+import kotlin.time.toJavaInstant
+import com.zoonk.android.R as ZoonkR
+
+private const val MAX_WORDS = 2000
+private const val MOST_LINES = 8
+
+/** What only says that something is there to read. */
+private val OPENS_THEIR_PAGE = setOf(SeeMessageOutput.Kind.REPORT, SeeMessageOutput.Kind.YEAR)
+
+/** Kinds that take words back. What only tells something, or books a time, has its own way to answer. */
+private val TAKES_WORDS =
+    setOf(
+        SeeMessageOutput.Kind.ABSENCE,
+        SeeMessageOutput.Kind.CHOICE,
+        SeeMessageOutput.Kind.FILE,
+        SeeMessageOutput.Kind.READING_ALOUD,
+        SeeMessageOutput.Kind.SIGNATURE,
+        SeeMessageOutput.Kind.TELLS,
+        SeeMessageOutput.Kind.YES_NO,
+    )
+
+/** One message as its person reads it, answers it and hears it, in their own language, which may be one the app doesn't speak. */
+@Composable
+internal fun QuestionView(
+    message: SeeMessageOutput,
+    messages: FamilyMessages,
+    model: AnswerViewModel,
+    output: AudioOutput,
+    onOpenReport: (childId: UUID) -> Unit,
+) {
+    val isOver = !message.mayAnswer || (message.kind == SeeMessageOutput.Kind.ABSENCE && message.state == SeeMessageOutput.State.CLOSED)
+    val isAlarm = message.state == SeeMessageOutput.State.ALARM
+
+    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        Asked(message, messages, output, isOver)
+        if (message.lines.isNotEmpty()) message.lines.forEach { SubjectLine(it.words, message.writtenIn, it.subject, it.subjectKey) }
+        message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
+            Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
+        }
+        OriginalWords(message)
+        if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
+        if (!isOver) Answers(message, messages, model)
+        model.problem?.let { InlineFailure(stringResource(it.words())) }
+        Text(
+            listOf(message.sender, showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone)).factsLine(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+internal fun AnswerProblem.words(): Int =
+    when (this) {
+        AnswerProblem.NotSent -> R.string.school_messages_failed
+        AnswerProblem.FileNotSent -> R.string.school_family_file_not_sent
+        AnswerProblem.TimeTaken -> R.string.school_family_meet_taken
+        AnswerProblem.MicrophoneOff -> ZoonkR.string.audio_microphone_off_title
+    }
+
+/** Our own words in the reader's language. */
+@Composable
+private fun Theirs(
+    words: String,
+    message: SeeMessageOutput,
+) = Text(words, style = MaterialTheme.typography.titleSmall.writtenIn(message.language))
+
+@Composable
+private fun Asked(
+    message: SeeMessageOutput,
+    messages: FamilyMessages,
+    output: AudioOutput,
+    isOver: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
+            Text(
+                message.title,
+                Modifier.fillMaxWidth().semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium.writtenIn(message.language),
+            )
+            if (message.words.isNotEmpty() && message.kind != SeeMessageOutput.Kind.REPORT) {
+                Text(message.words, Modifier.fillMaxWidth(), style = MaterialTheme.zoonkType.lessonText.writtenIn(message.writtenIn))
+            }
+        }
+        ReadAloudButton(
+            output,
+            message.writtenIn,
+            listOf(message.title) + message.lines.map { it.words } + message.words +
+                if (isOver) emptyList() else message.choices.map { it.label },
+            fetchRecording = { (messages.voice(UUID.fromString(message.id)) as? MutationResult.Done)?.value },
+        )
+    }
+}
+
+/** The words as they were written, one tap from their translation. */
+@Composable
+private fun OriginalWords(message: SeeMessageOutput) {
+    val original = message.original
+    val locale = currentLocale()
+    if (original == null) {
+        // Nobody could translate it, so what's shown is already the sender's.
+        if (message.writtenIn != message.language) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(painterResource(ZoonkR.drawable.ic_translate), contentDescription = null, Modifier.size(18.dp), tint = quiet)
+                Text(languageName(message.writtenIn, locale), color = quiet, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        return
+    }
+    var isShown by rememberSaveable { mutableStateOf(false) }
+    val name = languageName(original.language, locale)
+    val asWritten = stringResource(R.string.school_family_as_written)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(
+            onClick = { isShown = !isShown },
+            modifier =
+                Modifier.semantics {
+                    contentDescription = "$asWritten, $name"
+                    selected = isShown
+                },
+            edge = ButtonEdge.Start,
+            leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_translate) },
+        ) { Text(name) }
+        if (isShown) {
+            OutlinedCard(Modifier.fillMaxWidth()) {
+                Text(
+                    original.words,
+                    Modifier.fillMaxWidth().padding(20.dp),
+                    style = MaterialTheme.typography.bodyLarge.writtenIn(original.language),
+                )
+            }
+        }
+    }
+}
+
+/** What the school does with their answer: it knows, it's looking for their child, or somebody has to read it first. */
+@Composable
+private fun AfterAnswer(
+    message: SeeMessageOutput,
+    isAlarm: Boolean,
+) {
+    val calledBy = message.calledBy
+    // Words alone may say that nobody knows where the child is, so nothing here says the school does.
+    val isToRead = message.state == SeeMessageOutput.State.TO_READ
+    val said =
+        when {
+            isAlarm -> if (calledBy != null) message.ours.calling else message.ours.waitForCall
+            isToRead -> stringResource(R.string.school_messages_sent)
+            else -> message.ours.thanks
+        }
+    val detail =
+        when {
+            isAlarm -> calledBy
+            isToRead -> message.answer?.words
+            else -> null
+        }
+    OutlinedCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+        Row(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            if (isAlarm) {
+                Icon(
+                    painterResource(ZoonkR.drawable.ic_call),
+                    contentDescription = null,
+                    Modifier.size(28.dp),
+                    tint = MaterialTheme.zoonk.warning,
+                )
+            } else {
+                DoneMark(Modifier.size(28.dp))
+            }
+            Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                Text(said, style = MaterialTheme.typography.titleMedium.writtenIn(message.language))
+                detail?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Answers(
+    message: SeeMessageOutput,
+    messages: FamilyMessages,
+    model: AnswerViewModel,
+) {
+    if (message.choices.isNotEmpty()) {
+        AnswerButtons(message.choices, message.answer?.choice, message.writtenIn, model.busy, model::choose)
+    }
+    if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model)
+    if (message.kind in TAKES_WORDS) SayMore(message, model)
+}
+
+/** One tap answers. Each says all of itself, and the one they gave stays marked. */
+@Composable
+internal fun AnswerButtons(
+    choices: List<AnswerChoice>,
+    chosen: String?,
+    language: String,
+    busy: String?,
+    onChoose: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        choices.forEach { choice ->
+            val isChosen = choice.key == chosen
+            val modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            val words: @Composable () -> Unit = {
+                Text(choice.label, style = MaterialTheme.typography.titleMedium.writtenIn(language))
+            }
+            // One thing to say, such as "I agree and sign", is what the screen is for.
+            if (choices.size == 1 && !isChosen) {
+                Button(onClick = { onChoose(choice.key) }, modifier = modifier, busy = busy == choice.key) { words() }
+            } else {
+                OutlinedButton(
+                    onClick = { onChoose(choice.key) },
+                    modifier = modifier.semantics { selected = isChosen },
+                    enabled = busy == null || busy == choice.key,
+                    busy = busy == choice.key,
+                    focusableWhenDisabled = true,
+                    leadingIcon = if (isChosen) ({ ButtonIcon(ZoonkR.drawable.ic_check) }) else null,
+                ) { words() }
+            }
+        }
+    }
+}
+
+/** More than a tap says, written or spoken. A spoken one comes back as words and as the answer it sounded like, to look at first. */
+@Composable
+private fun SayMore(
+    message: SeeMessageOutput,
+    model: AnswerViewModel,
+) {
+    val heard = model.heard
+    val meant = message.choices.firstOrNull { it.key == heard?.choice }
+    val canSend = model.words.text.isNotBlank() || heard != null
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        meant?.let {
+            OutlinedCard {
+                Text(
+                    it.label,
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.titleSmall.writtenIn(message.language),
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+            OutlinedTextField(
+                state = model.words,
+                modifier = Modifier.weight(1f).semantics { contentDescription = message.ours.write },
+                readOnly = model.busy != null,
+                textStyle = MaterialTheme.typography.bodyLarge.writtenIn(message.language),
+                placeholder = {
+                    Text(
+                        message.ours.write,
+                        Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge.writtenIn(message.language),
+                    )
+                },
+                maxLength = MAX_WORDS,
+                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MOST_LINES),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                minHeight = 56.dp,
+            )
+            if (canSend) {
+                FilledIconButton(onClick = model::say, modifier = Modifier.size(56.dp), busy = model.busy == AnswerViewModel.WORDS) {
+                    Icon(painterResource(ZoonkR.drawable.ic_send), contentDescription = stringResource(R.string.school_messages_send))
+                }
+            } else {
+                model.recorder?.let { VoiceButton(it, model) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VoiceButton(
+    recorder: VoiceRecorder,
+    model: AnswerViewModel,
+) {
+    val status by recorder.state.collectAsStateWithLifecycle()
+    val record = rememberRecordTap(recorder, onRefused = { model.microphoneRefused() }, record = model::record)
+    if (status is VoiceRecorder.Status.Recording) {
+        FilledIconButton(onClick = recorder::stop, modifier = Modifier.size(56.dp)) {
+            Icon(painterResource(ZoonkR.drawable.ic_stop_filled), contentDescription = stringResource(R.string.school_family_voice_stop))
+        }
+    } else {
+        OutlinedIconButton(
+            onClick = record,
+            modifier = Modifier.size(56.dp),
+            busy = status == VoiceRecorder.Status.Acquiring || model.busy == AnswerViewModel.VOICE,
+        ) { Icon(painterResource(ZoonkR.drawable.ic_mic), contentDescription = stringResource(R.string.school_family_voice)) }
+    }
+}

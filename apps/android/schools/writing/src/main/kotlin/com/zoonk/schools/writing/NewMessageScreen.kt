@@ -114,7 +114,7 @@ private suspend fun SchoolsContainer.offerTakingBack(
     deliveryId: String,
     onTakenBack: () -> Unit,
 ) {
-    if (snackbars.showForResult(R.string.school_writing_sent, ZoonkR.string.plan_undo) != SnackbarResult.ActionPerformed) return
+    if (snackbars.showForResult(R.string.school_messages_sent, ZoonkR.string.plan_undo) != SnackbarResult.ActionPerformed) return
     if (writing.takeBack(deliveryId) is MutationResult.Done) onTakenBack() else snackbars.show(R.string.school_writing_on_its_way)
 }
 
@@ -179,7 +179,7 @@ private fun Writing(
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val label = stringResource(R.string.school_writing_words)
+                val label = stringResource(R.string.school_messages_words)
                 OutlinedTextField(
                     words,
                     Modifier.fillMaxWidth().semantics { contentDescription = label },

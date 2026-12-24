@@ -71,6 +71,8 @@ import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.relationName
+import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
@@ -337,17 +339,3 @@ private fun Family(family: List<SeeStudentFamilyOutputInner>) {
         }
     }
 }
-
-/** The school's own word where we have none. */
-@Composable
-private fun relationName(relation: String): String =
-    when (relation) {
-        "aunt" -> stringResource(R.string.school_relation_aunt)
-        "father" -> stringResource(R.string.school_relation_father)
-        "grandfather" -> stringResource(R.string.school_relation_grandfather)
-        "grandmother" -> stringResource(R.string.school_relation_grandmother)
-        "guardian" -> stringResource(R.string.school_relation_guardian)
-        "mother" -> stringResource(R.string.school_relation_mother)
-        "uncle" -> stringResource(R.string.school_relation_uncle)
-        else -> relation
-    }

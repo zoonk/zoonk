@@ -93,6 +93,7 @@ const REASONS: Record<string, string> = {
   "schools/core RoomStore.change(change)":
     "What a tap or a card does to the class being asked, applied at once and never kept.",
   "schools/core RoomStore.onDisk(write)": "Private: the store's own write.",
+  "schools/core FamilyStore.change(write)": "Private: the store's own write.",
   "schools/enter EnterViewModel.ask(onRefused, request)":
     "Private: the view model's own request, and where a refusal takes its own step.",
   "schools/enter EnterViewModel.enter(onRefused, start)": "Private: the view model's own request.",
@@ -100,6 +101,9 @@ const REASONS: Record<string, string> = {
   "schools/enter SecondStepViewModel.ask(request)": "Private: the view model's own request.",
   "schools/tests PileViewModel.move(change)":
     "Private and runs at once: the next state of the pile, worked out from the one on screen.",
+  "schools/family AnswerViewModel.ask(request)": "Private: the view model's own request.",
+  "schools/family AnswerViewModel.send(onSaved)":
+    "Private: the view model's own change to the words and the voice it holds.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");

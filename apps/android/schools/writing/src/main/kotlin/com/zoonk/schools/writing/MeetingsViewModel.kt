@@ -79,6 +79,6 @@ internal class MeetingsViewModel(
         when (refusal) {
             "needsLink" -> R.string.school_meetings_needs_link
             "noTimes" -> R.string.school_meetings_no_times
-            else -> R.string.school_note_not_saved
+            else -> R.string.school_not_saved
         }
 }

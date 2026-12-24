@@ -4,10 +4,15 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- A student's card; asked on the screen that reads it. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- An answer said aloud; asked on the first tap. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- A Chromebook or a tablet with no camera signs a student in with their class's code. -->
     <uses-feature
         android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false" />
 
     <!-- Who's signed in never leaves the phone: nothing is backed up or moved to another one. -->
@@ -46,5 +51,16 @@
                 <data android:pathPattern="/../m" />
             </intent-filter>
         </activity>
+
+        <!-- Lends the camera a file for the photo of a page. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
     </application>
 </manifest>

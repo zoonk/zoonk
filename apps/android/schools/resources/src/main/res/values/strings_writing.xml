@@ -20,7 +20,6 @@
     <string name="school_writing_not_handed_in" tools:ignore="PluralsCandidate">%1$d without “%2$s”</string>
     <!-- Students whose family didn't answer an earlier message, as people to write to. %2$s is what it said. -->
     <string name="school_writing_said_nothing" tools:ignore="PluralsCandidate">%1$d haven’t answered “%2$s”</string>
-    <string name="school_writing_words">Your message</string>
     <string name="school_writing_need_back">What do you need back?</string>
     <!-- What a message to families asks back. -->
     <string name="school_writing_asks_nothing">Nothing</string>
@@ -38,8 +37,6 @@
     <string name="school_writing_no_adult_for">Nobody gets messages for %1$s</string>
     <string name="school_writing_class_changed">This class changed. Look at who it’s for again.</string>
     <string name="school_writing_nobody">None of these families gets messages yet.</string>
-    <!-- A message to families left. -->
-    <string name="school_writing_sent">Sent</string>
     <string name="school_writing_on_its_way">It’s already on its way</string>
     <string name="school_writing_message">Message</string>
     <string name="school_writing_sent_file">Sent a file</string>

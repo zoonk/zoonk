@@ -1,30 +1,40 @@
 package com.zoonk.schools.today
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListChildrenOutputInnerComingInner
 import com.zoonk.schools.api.models.ListChildrenOutputInnerToday
+import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
+import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.FamilyDay
 import com.zoonk.schools.ui.Face
@@ -37,24 +47,49 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
-/** Each child of a family, from every school they go to. Someone who also works at a school finds it under their own day. */
+/** What a family's day opens and answers, which its own module draws. */
+class FamilyOnToday(
+    val question: @Composable (ListQuestionsOutputInner) -> Unit,
+    val meetings: @Composable (List<ListMeetingsTogetherOutputInner>) -> Unit,
+    val onOpenChild: (childId: String) -> Unit,
+)
+
+/**
+ * What needs an answer, then each child, from every school they go to. Someone who also works at a school finds it under their
+ * own day.
+ */
 @Composable
 internal fun FamilyDay(
     day: FamilyDay,
     schools: List<WhoAmIOutputSchoolsInner>,
+    on: FamilyOnToday,
     isOnly: Boolean,
 ) {
-    if (isOnly && day.questions.isEmpty()) AllDone(stringResource(R.string.school_today_family_nothing))
-    day.children.forEach { child -> ChildSection(child, schools.firstOrNull { it.id == child.schoolId }) }
+    day.asked.forEach { question -> key(question.deliveryId) { on.question(question) } }
+    day.together
+        .groupBy { it.schoolId }
+        .values
+        .forEach { picks -> on.meetings(picks) }
+    if (isOnly && day.asked.isEmpty() && day.together.isEmpty()) AllDone(stringResource(R.string.school_today_family_nothing))
+    day.children.forEach { child ->
+        key(child.id) { ChildSection(child, schools.firstOrNull { it.id == child.schoolId }) { on.onOpenChild(child.id) } }
+    }
 }
 
 @Composable
 private fun ChildSection(
     child: ListChildrenOutputInner,
     school: WhoAmIOutputSchoolsInner?,
+    onOpen: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        val row =
+            Modifier
+                .bleed(8.dp)
+                .clip(RoundedCornerShape(ZoonkRadius.xl))
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(8.dp)
+        Row(row.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             Face(child.initials, size = 48.dp * glyphScale())
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                 Text(child.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)

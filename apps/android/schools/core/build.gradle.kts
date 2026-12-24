@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(project(":schools:paper"))
     implementation(project(":schools:resources"))
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.coil.compose)
 

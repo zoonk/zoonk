@@ -58,6 +58,8 @@ dependencies {
     implementation(project(":schools:classes"))
     implementation(project(":schools:core"))
     implementation(project(":schools:enter"))
+    implementation(project(":schools:family"))
+    implementation(project(":schools:messages"))
     implementation(project(":schools:resources"))
     implementation(project(":schools:room"))
     implementation(project(":schools:tests"))

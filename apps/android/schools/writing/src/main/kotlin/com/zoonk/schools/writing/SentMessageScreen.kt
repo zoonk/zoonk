@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,8 +35,6 @@ import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -48,6 +45,7 @@ import com.zoonk.schools.api.models.SeeSentMessageOutput
 import com.zoonk.schools.api.models.SeeSentMessageOutputFamiliesInner
 import com.zoonk.schools.data.WritingStore
 import com.zoonk.schools.navigation.SentMessagePage
+import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.audienceName
 import kotlinx.coroutines.launch
@@ -68,7 +66,7 @@ internal fun SentMessageScreen(
     val scope = rememberCoroutineScope()
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { sent ->
         PageScaffold(onBack, columnWidth = PAGE_WIDTH) { bars ->
-            LazyColumn(Modifier.padding(bars).centeredColumn(PAGE_WIDTH), contentPadding = pagePadding()) {
+            ColumnList(PAGE_WIDTH, Modifier.padding(bars)) {
                 item("said", contentType = "said") {
                     Column(Modifier.padding(bottom = 32.dp), Arrangement.spacedBy(24.dp)) {
                         PageTitleRow(sent.audience?.let { audienceName(it) } ?: stringResource(R.string.school_writing_message))

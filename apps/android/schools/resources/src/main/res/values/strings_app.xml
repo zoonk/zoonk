@@ -41,4 +41,5 @@
     <!-- Names the camera's picture for a screen reader, while it reads the cards a class holds up. -->
     <string name="school_cards_camera">The class, through this phone’s camera</string>
     <string name="school_cards_camera_off">The camera is off here. Turn it on to read the cards.</string>
+    <string name="school_not_saved">That didn’t save. Try again.</string>
 </resources>

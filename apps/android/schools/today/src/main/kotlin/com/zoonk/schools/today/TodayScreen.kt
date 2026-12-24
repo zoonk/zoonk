@@ -45,6 +45,7 @@ fun TodayScreen(
     store: TodayStore,
     attendance: AttendanceStore,
     navigator: SchoolNavigator,
+    family: FamilyOnToday,
 ) {
     val who = LocalPeopleHere.current.current?.who ?: return
     TabRootScaffold { padding ->
@@ -52,9 +53,9 @@ fun TodayScreen(
         when (who.kind) {
             WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier) { StudentDay(it) }
 
-            WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, isOnly = true) }
+            WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
 
-            WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, attendance, navigator, modifier)
+            WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, attendance, navigator, family, modifier)
 
             // A kind of person newer than this build has no day here to show.
             WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> NoSchool(modifier)
@@ -69,6 +70,7 @@ private fun AdultDay(
     store: TodayStore,
     attendance: AttendanceStore,
     navigator: SchoolNavigator,
+    family: FamilyOnToday,
     modifier: Modifier,
 ) {
     val onPhone by attendance.onPhone.collectAsStateWithLifecycle(emptyList())
@@ -80,10 +82,10 @@ private fun AdultDay(
     when {
         worksHere && hasFamily -> {
             // Collected out here so both are asked for at once.
-            val family by store.family.collectShown()
+            val children by store.family.collectShown()
             OwnDay(store.teacher, modifier) {
                 TeacherDay(it, onPhone, isOffline, howItWent, navigator)
-                (family as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, isOnly = false) }
+                (children as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, family, isOnly = false) }
             }
         }
 
@@ -92,7 +94,7 @@ private fun AdultDay(
         }
 
         hasFamily -> {
-            OwnDay(store.family, modifier) { FamilyDay(it, who.schools, isOnly = true) }
+            OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
         }
 
         else -> {

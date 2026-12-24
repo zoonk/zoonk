@@ -35,21 +35,10 @@ import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeClassOutputNoteKindsInner
 import com.zoonk.schools.data.NewNote
+import com.zoonk.schools.ui.shownName
 import com.zoonk.android.R as ZoonkR
 
 private const val MOST_WORDS = 1000
-
-/** What a note says happened: the school's own words, or ours. */
-@Composable
-internal fun SeeClassOutputNoteKindsInner.shownName(): String =
-    name ?: when (key) {
-        "helped" -> stringResource(R.string.school_note_helped)
-        "hurtSomeone" -> stringResource(R.string.school_note_hurt)
-        "leftTheRoom" -> stringResource(R.string.school_note_left_room)
-        "onThePhone" -> stringResource(R.string.school_note_phone)
-        "workedHard" -> stringResource(R.string.school_note_worked_hard)
-        else -> key
-    }
 
 /** Says a note was saved, with a way to take it back, on the page it was written from. */
 @Composable
@@ -94,7 +83,7 @@ internal fun QuickNote(
         footer = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (isSerious) Note(R.string.school_note_contact_told, MaterialTheme.colorScheme.onSurfaceVariant)
-                if (model.hasFailed) Note(R.string.school_note_not_saved, MaterialTheme.colorScheme.error)
+                if (model.hasFailed) Note(R.string.school_not_saved, MaterialTheme.colorScheme.error)
                 Button(
                     onClick = { kind?.let { model.save(NewNote(personId, it, words.text.toString().trim(), familySees)) } },
                     Modifier.fillMaxWidth(),

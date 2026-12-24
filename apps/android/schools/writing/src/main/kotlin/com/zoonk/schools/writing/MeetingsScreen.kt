@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,13 +36,12 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListMyMeetingsOutputInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.MeetingsPage
+import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
@@ -74,12 +72,12 @@ internal fun MeetingsScreen(
     var isOffering by rememberSaveable { mutableStateOf(false) }
 
     VisitOf(model.visit)
-    ActOn(model.notCancelled) { app.snackbars.show(R.string.school_note_not_saved) }
+    ActOn(model.notCancelled) { app.snackbars.show(R.string.school_not_saved) }
 
     ResourceScaffold(state, onBack, onRetry = { scope.launch { app.writing.meetings.refresh() } }, onGoHome = onBack) { all ->
         val times = all.filter { it.schoolId == page.schoolId }
         PageScaffold(onBack, columnWidth = PAGE_WIDTH) { bars ->
-            LazyColumn(Modifier.padding(bars).centeredColumn(PAGE_WIDTH), contentPadding = pagePadding()) {
+            ColumnList(PAGE_WIDTH, Modifier.padding(bars)) {
                 item("title", contentType = "title") {
                     Column(Modifier.padding(bottom = 28.dp), Arrangement.spacedBy(24.dp)) {
                         PageTitleRow(stringResource(R.string.school_meetings))

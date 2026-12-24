@@ -47,7 +47,7 @@ internal fun HowItWentSheet(
         footer = {
             if (model.hasFailed) {
                 Text(
-                    stringResource(R.string.school_note_not_saved),
+                    stringResource(R.string.school_not_saved),
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
