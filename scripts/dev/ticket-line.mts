@@ -59,29 +59,52 @@ export function joinLine({ directory, label }: { directory: string; label?: stri
   const heartbeat = setInterval(() => writeFileSync(path, ""), HEARTBEAT_MS);
   heartbeat.unref();
 
-  function getAhead(): string[] | undefined {
+  function getPlace(): { ahead: string[]; behind: string[] } | undefined {
     if (!existsSync(path)) {
       writeFileSync(path, "");
     }
 
     const tickets = getLiveTickets(directory);
     const position = tickets.indexOf(ticket);
-    return position === -1 ? undefined : tickets.slice(0, position);
+
+    return position === -1
+      ? undefined
+      : { ahead: tickets.slice(0, position), behind: tickets.slice(position + 1) };
   }
 
   return {
-    getAhead,
+    getAhead: () => getPlace()?.ahead,
     leave(): void {
       clearInterval(heartbeat);
       rmSync(path, { force: true });
     },
     ticket,
-    async waitSeconds(canStart: (ahead: string[]) => boolean): Promise<number> {
+    /**
+     * `stepsBack` sends a waiting ticket to the end of the line. Its new place is again the moment
+     * it appeared, so every process still reads one order, whichever version of this file it runs.
+     */
+    async waitSeconds(
+      canStart: (ahead: string[]) => boolean,
+      stepsBack?: (line: { behind: string[]; waited: number }) => boolean,
+    ): Promise<number> {
       const started = performance.now();
 
       const isTurn = () => {
-        const ahead = getAhead();
-        return ahead !== undefined && canStart(ahead);
+        const place = getPlace();
+
+        if (place && canStart(place.ahead)) {
+          return true;
+        }
+
+        if (
+          place &&
+          stepsBack?.({ behind: place.behind, waited: (performance.now() - started) / 1000 })
+        ) {
+          rmSync(path, { force: true });
+          writeFileSync(path, "");
+        }
+
+        return false;
       };
 
       while (!isTurn()) {

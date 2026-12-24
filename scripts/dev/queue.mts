@@ -1,8 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { availableParallelism, homedir, totalmem } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
+import { readQueueRecords, usualSeconds } from "./load-queue.mts";
 import {
   applyCommandExit,
   getPnpmCommand,
@@ -20,6 +22,9 @@ const GIGABYTES_PER_JOB = 20;
 const CORES_PER_SLOT = 8;
 const MAX_JOB_CORES = 6;
 const ROUND = 10;
+// What a command without a history counts as: longer than three jobs in four.
+const UNKNOWN_JOB_SECONDS = 120;
+const STEPS_BACK_FOR_SECONDS = 1200;
 
 const defaultDirectory = join(homedir(), ".cache", "zoonk", "queue");
 export const queueDirectory = process.env.ZOONK_QUEUE_DIR ?? defaultDirectory;
@@ -114,24 +119,53 @@ function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string })
   process.exit(BUSY_EXIT_CODE);
 }
 
+function expectedSeconds(command: string): number {
+  const records = logDirectory
+    ? readQueueRecords({ directory: logDirectory, since: new Date(Date.now() - MS_PER_WEEK) })
+    : [];
+
+  return Math.round(usualSeconds(records, command) ?? UNKNOWN_JOB_SECONDS);
+}
+
 /**
- * Waits until this process holds one of the first `slots` live tickets, first come first served,
- * and returns nothing when there's no turn to take (CI, or already inside a queued job). Pass the
- * turn's `environment` to the job's processes, so a queued step inside it starts at once instead of
- * waiting behind it. The turn lasts until `release` or until this process exits.
+ * A waiting job lets one that usually takes at most half as long go first, so a 20-second test
+ * doesn't wait behind a row of builds. After 20 minutes it keeps its place, so it always gets a turn.
+ */
+function letsShorterJobPass({
+  behind,
+  expected,
+  waited,
+}: {
+  behind: string[];
+  expected: number;
+  waited: number;
+}): boolean {
+  return (
+    waited < STEPS_BACK_FOR_SECONDS &&
+    behind.some((ticket) => Number(ticket.split("-")[2] ?? Infinity) * 2 <= expected)
+  );
+}
+
+/**
+ * Waits until this process holds one of the first `slots` live tickets, first come first served
+ * except that a long job lets short ones pass, and returns nothing when there's no turn to take (CI,
+ * or already inside a queued job). Pass the turn's `environment` to the job's processes, so a queued
+ * step inside it starts at once instead of waiting behind it. The turn lasts until `release` or until
+ * this process exits.
  *
  * A whole suite that GitHub's `github` workflow also runs doesn't wait: on a busy machine, waiting
  * for a turn usually takes longer than GitHub's whole run, so it stops and says how to run it there.
  */
 export async function waitForTurn({
-  command = process.env.npm_lifecycle_event ?? "turn",
+  command = process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? "turn"),
   github,
 }: { command?: string; github?: string } = {}): Promise<QueueTurn | undefined> {
   if (process.env.CI || process.env.ZOONK_QUEUE_TICKET) {
     return undefined;
   }
 
-  const line = joinLine({ directory: queueDirectory });
+  const expected = expectedSeconds(command);
+  const line = joinLine({ directory: queueDirectory, label: String(expected) });
 
   const state: { grantedAt?: number; released: boolean; waited: number } = {
     released: false,
@@ -188,7 +222,11 @@ export async function waitForTurn({
     process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${queueSlots} run at once.\n`);
   }
 
-  state.waited = await line.waitSeconds((tickets) => tickets.length < queueSlots);
+  state.waited = await line.waitSeconds(
+    (tickets) => tickets.length < queueSlots,
+    ({ behind, waited }) => letsShorterJobPass({ behind, expected, waited }),
+  );
+
   state.grantedAt = performance.now();
 
   return {

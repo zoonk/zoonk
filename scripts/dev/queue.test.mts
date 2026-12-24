@@ -134,6 +134,59 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     expect(readEvents(log)).toContain("start 0");
   });
 
+  it("lets a job that usually ends soon pass a long one that is still waiting", async () => {
+    const directory = createDirectory();
+    const log = join(directory, "events.log");
+    const queue = join(directory, "queue");
+    const logDirectory = join(directory, "logs");
+    const at = new Date().toISOString();
+    mkdirSync(queue);
+    mkdirSync(logDirectory);
+
+    writeFileSync(
+      join(logDirectory, `queue-${at.slice(0, 10)}.jsonl`),
+      [600, 5]
+        .flatMap((ranSec, id) => {
+          const turn = { at, command: `sh -c echo ${id} >> "$LOG"`, ranSec, waitedSec: 0 };
+          return [turn, turn, turn].map((record) => `${JSON.stringify(record)}\n`);
+        })
+        .join(""),
+    );
+
+    const running = writeTicket({ directory: queue, pid: process.pid });
+
+    const start = (id: number) => {
+      const { CI: _ci, ZOONK_QUEUE_TICKET: _ticket, ...environment } = process.env;
+
+      const child = spawn(process.execPath, [QUEUE_SCRIPT, "sh", "-c", `echo ${id} >> "$LOG"`], {
+        env: {
+          ...environment,
+          LOG: log,
+          ZOONK_QUEUE_DIR: queue,
+          ZOONK_QUEUE_LOG_DIR: logDirectory,
+          ZOONK_QUEUE_SLOTS: "1",
+        },
+        stdio: "ignore",
+      });
+
+      return new Promise((resolve) => {
+        child.once("exit", resolve);
+      });
+    };
+
+    const long = start(0);
+    await sleep(WAITING_CHECK_MS);
+    const short = start(1);
+    await sleep(WAITING_CHECK_MS);
+
+    expect(existsSync(log)).toBe(false);
+
+    rmSync(running);
+    await Promise.all([long, short]);
+
+    expect(readEvents(log)).toStrictEqual(["1", "0"]);
+  });
+
   it("frees the turns of a job that died and of a reused PID that stopped its heartbeat", async () => {
     const directory = createDirectory();
     const log = join(directory, "events.log");
