@@ -16,7 +16,7 @@ env -u CI pnpm db:setup
 mkdir -p "$out"
 
 apps=("$app")
-if [[ "$app" == schools && -n "$EMAIL" ]]; then
+if [[ "$app" == schools ]]; then
   apps+=(api)
 fi
 
