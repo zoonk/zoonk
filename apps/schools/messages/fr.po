@@ -2404,7 +2404,7 @@ msgstr "Trop peu d’élèves pour le dire"
 #: src/components/ask/ask-screen.tsx
 msgctxt "-04q6_"
 msgid "How many came today, by class?"
-msgstr "Combien d’élèves sont venus aujourd’hui, par classe ?"
+msgstr "Combien d’élèves aujourd’hui, par classe ?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "DE_79X"
@@ -7463,7 +7463,7 @@ msgstr "depuis le {date}"
 #: src/components/people/person-classes.tsx
 msgctxt "qB7leW"
 msgid "Leaving the school"
-msgstr "Quitte l’école"
+msgstr "Départ de l’école"
 
 #: src/components/people/person-facts.tsx
 msgctxt "7-mhoI"
@@ -8587,7 +8587,7 @@ msgstr "Ce que les élèves savent"
 #: src/components/roles/use-area-names.ts
 msgctxt "rMmNYa"
 msgid "Money"
-msgstr "Argent"
+msgstr "Finances"
 
 #: src/components/roles/use-area-names.ts
 #: src/components/student/student-notes.tsx
