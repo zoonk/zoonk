@@ -35,9 +35,7 @@
     },
     {
       "operation": "checkLessonAnswer",
-      "sent": {
-        "stepId": "67c74d38-9a0f-8cb8-89ee-4d6035624823"
-      },
+      "sent": { "stepId": "67c74d38-9a0f-8cb8-89ee-4d6035624823" },
       "body": {
         "data": {
           "result": {
@@ -57,19 +55,14 @@
     },
     {
       "operation": "checkLessonAnswer",
-      "sent": {
-        "stepId": "82f75df8-e869-81dc-8110-0625cfda1999"
-      },
+      "sent": { "stepId": "82f75df8-e869-81dc-8110-0625cfda1999" },
       "body": {
         "data": {
           "result": {
             "checked": true,
             "correctAnswer": null,
             "corrections": [],
-            "expected": {
-              "kind": "numeric",
-              "value": 9
-            },
+            "expected": { "kind": "numeric", "value": 9 },
             "feedback": "6 is three times 2, so yellow takes three jumps of 3: 9 cups.",
             "isCorrect": true,
             "keyPoints": null,
@@ -82,9 +75,7 @@
     },
     {
       "operation": "checkLessonAnswer",
-      "sent": {
-        "stepId": "3ea05ceb-4143-8365-877e-a4a2aa19a9a5"
-      },
+      "sent": { "stepId": "3ea05ceb-4143-8365-877e-a4a2aa19a9a5" },
       "body": {
         "data": {
           "result": {
@@ -104,9 +95,7 @@
     },
     {
       "operation": "checkLessonAnswer",
-      "sent": {
-        "stepId": "5708de67-f135-84c5-8b1d-31ce17a47435"
-      },
+      "sent": { "stepId": "5708de67-f135-84c5-8b1d-31ce17a47435" },
       "body": {
         "data": {
           "result": {
@@ -144,10 +133,7 @@
               },
               "level": "beginner",
               "skills": [
-                {
-                  "id": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                  "name": "Find equal ratios"
-                }
+                { "id": "d806e963-cf54-855e-8592-0cc61a59ece1", "name": "Find equal ratios" }
               ],
               "steps": [
                 {
@@ -162,28 +148,10 @@
                       "valueLabel": "Amount",
                       "unit": null,
                       "axisStart": null,
-                      "categories": [
-                        "1 jug",
-                        "2 jugs",
-                        "3 jugs"
-                      ],
+                      "categories": ["1 jug", "2 jugs", "3 jugs"],
                       "series": [
-                        {
-                          "name": "Lemons",
-                          "values": [
-                            2,
-                            4,
-                            6
-                          ]
-                        },
-                        {
-                          "name": "Cups of water",
-                          "values": [
-                            3,
-                            6,
-                            9
-                          ]
-                        }
+                        { "name": "Lemons", "values": [2, 4, 6] },
+                        { "name": "Cups of water", "values": [3, 6, 9] }
                       ],
                       "source": null
                     }
@@ -243,27 +211,14 @@
                       "explanation": "6 is three times 2, so yellow takes three jumps of 3: 9 cups.",
                       "kind": "numeric",
                       "question": "How much yellow is that?",
-                      "tolerance": {
-                        "kind": "absolute",
-                        "value": 0.01
-                      },
+                      "tolerance": { "kind": "absolute", "value": 0.01 },
                       "unit": "cups"
                     },
                     "fields": {
                       "label": "Cups of yellow",
                       "max": 12,
                       "min": 0,
-                      "moves": [
-                        {
-                          "by": 3
-                        },
-                        {
-                          "by": 3
-                        },
-                        {
-                          "by": 3
-                        }
-                      ],
+                      "moves": [{ "by": 3 }, { "by": 3 }, { "by": 3 }],
                       "start": 0,
                       "step": 1,
                       "unit": "cups"
@@ -282,22 +237,15 @@
                   "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
                   "minTolerance": null,
                   "offersSolution": true,
-                  "roundedAnswer": {
-                    "places": null,
-                    "value": 9
-                  },
+                  "roundedAnswer": { "places": null, "value": 9 },
                   "baseMap": null,
                   "picture": null
                 },
                 {
                   "content": {
-                    "acceptedAnswers": [
-                      "10"
-                    ],
+                    "acceptedAnswers": ["10"],
                     "basis": null,
-                    "keyPoints": [
-                      "15 is five times 3, so blue is five times 2: 10"
-                    ],
+                    "keyPoints": ["15 is five times 3, so blue is five times 2: 10"],
                     "question": "You have 15 cups of yellow. How many cups of blue make the same green?",
                     "sampleAnswer": "10 cups"
                   },
@@ -314,9 +262,7 @@
                 },
                 {
                   "content": {
-                    "acceptedAnswers": [
-                      "Because the blue and the yellow no longer grow together"
-                    ],
+                    "acceptedAnswers": ["Because the blue and the yellow no longer grow together"],
                     "basis": null,
                     "keyPoints": [
                       "Adding the same amount to both changes how they compare",
@@ -342,9 +288,7 @@
                       {
                         "text": "A mix stays the same when every part grows by the same number of times."
                       },
-                      {
-                        "text": "Adding the same amount to each part changes the mix."
-                      }
+                      { "text": "Adding the same amount to each part changes the mix." }
                     ]
                   },
                   "image": null,
@@ -382,33 +326,11 @@
         }
       }
     },
-    {
-      "operation": "keepLessonPlace",
-      "body": {
-        "data": {
-          "status": "updated"
-        }
-      }
-    },
-    {
-      "operation": "keepLessonClock",
-      "body": {
-        "data": {
-          "status": "updated"
-        }
-      }
-    },
+    { "operation": "keepLessonPlace", "body": { "data": { "status": "updated" } } },
+    { "operation": "keepLessonClock", "body": { "data": { "status": "updated" } } },
     {
       "operation": "finishLesson",
-      "body": {
-        "data": {
-          "finished": {
-            "right": 3,
-            "waiting": 1,
-            "wrong": 0
-          }
-        }
-      }
+      "body": { "data": { "finished": { "right": 3, "waiting": 1, "wrong": 0 } } }
     }
   ]
 }
