@@ -1,21 +1,25 @@
 import "server-only";
-import { type Item, prisma } from "@zoonk/db";
-import { type ContentStage } from "@zoonk/db/enums";
+import { ContentStage, type Item, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
-import { LIBRARY_BANK } from "./question-bank";
+import { lessonBank } from "./question-bank";
 
 /** Code grades each of these alone, so practice never waits for a person. */
 const FORMATS = ["matchPairs", "multipleChoice", "numeric", "order", "trueFalse"] as const;
 const MOST_CANDIDATES = 80;
 
-/** Checked questions of Zoonk's own library, open to anyone and in use. */
-function askableWhere() {
-  return {
-    AND: [getItemAudienceFilter({ bank: LIBRARY_BANK }), getPublicItemFilter()],
-    format: { in: [...FORMATS] },
-  };
+/** Null is zoonk.com's own, for teens and adults. */
+const EVERY_STAGE = [null, ...Object.values(ContentStage)];
+
+/** Checked questions of Zoonk's own library, written for these ages, open to anyone and in use. */
+function askableWhere(stages: readonly (ContentStage | null)[] = EVERY_STAGE) {
+  const byStage = stages.map((stage) =>
+    getItemAudienceFilter({ bank: lessonBank({ owner: LIBRARY_OWNER, stage }) }),
+  );
+
+  return { AND: [{ OR: byStage }, getPublicItemFilter()], format: { in: [...FORMATS] } };
 }
 
 export type PracticeCandidate = Pick<Item, "difficulty" | "format" | "id" | "skillId" | "stage">;
@@ -62,8 +66,7 @@ export async function readTestCandidates({
     select: { content: true, difficulty: true, format: true, id: true, skillId: true, stage: true },
     take: MOST_IN_A_TEST,
     where: {
-      ...askableWhere(),
-      OR: stages.map((stage) => ({ stage })),
+      ...askableWhere(stages),
       format: { in: [...TEST_FORMATS] },
       setId: null,
       skillId: { in: [...skillIds] },
@@ -101,9 +104,8 @@ export async function listSkillsToPractice({
     distinct: ["skillId"],
     select: { skillId: true },
     where: {
-      ...askableWhere(),
+      ...askableWhere(stages),
       format: { in: [...formats] },
-      OR: stages.map((stage) => ({ stage })),
       skillId: { in: [...skillIds] },
     },
   });
