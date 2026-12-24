@@ -1470,7 +1470,7 @@ msgstr "Esatto!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr "Chi ti insegna leggerà questa risposta"
+msgstr "L’insegnante leggerà questa risposta"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -3602,7 +3602,7 @@ msgstr "Tutti i paesi"
 #: src/country/country-picker.tsx
 msgctxt "a0lFbM"
 msgid "Suggested"
-msgstr "Suggeriti"
+msgstr "Suggerimenti"
 
 #: src/country/country-picker.tsx
 msgctxt "4Ythsw"

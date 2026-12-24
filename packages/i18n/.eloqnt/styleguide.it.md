@@ -94,17 +94,21 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Staff and students: “tu”. Families, on the screens only they see and in what a school sends them: “Lei”, written lowercase. A button keeps its imperative (“Rispondi”), and what several of them see addresses nobody where it can
+- To a student, their teacher is “l’insegnante”, which marks no gender; to staff and families, “docente”
+
 - “Zoonk for Schools”: “Zoonk per le scuole”; beside the logo, “for schools”: “per le scuole”
-- “class”: the group (“6A”): “classe”; the hour a teacher teaches: “ora”, so our own “lesson” stays “lezione”
-- “lesson plan”: “piano della lezione”
-- “grade”: a year of school: “anno”; a result: “voto”
+- “class”: the group (“6A”): “classe”; the hour a teacher teaches: “ora” where it's counted or free, “lezione” where it's taught; our own “lesson”: “lezione”
+- “lesson plan”: “piano della lezione”; “worksheet”: “scheda”; “quick check”: “domande rapide”; “curriculum”: “programma”; “skill”: “competenza”
+- “grade”: a year of school: “anno”, or “anno di corso” where it could be a calendar year; a result: “voto”
 - “term”: “periodo”; “close” a term or a year: “chiudere”
-- “take attendance”: “fare l’appello”; “attendance”: “frequenza”; “absence”: “assenza”; “late”: “in ritardo”
+- “take attendance”: “fare l’appello”; “attendance”: “presenze”, and “frequenza” for the share the law asks for; “absence”: “assenza”; “late”: “in ritardo”
 - “work” a teacher gives: “compito”; “give”: “assegnare”; “hand in”: “consegnare”; “check” (a student's work): “correggere”
 - “test”: “verifica”, never “esame”; “answer sheet”: “foglio delle risposte”; “answer key”: “chiave delle risposte”; “answer cards”: “cartellini delle risposte”
 - “report card”: “pagella”; a teacher's “comment” in it: “giudizio”; “teachers' council”: “consiglio di classe”; “second exam”: “recupero”
 - People by their place, without a gender: “principal”: “dirigenza”; “office”: “segreteria”; “coordinator”: “coordinamento”; “counselor”: “orientamento”; “teacher”: “docente”; “substitute”: “supplente”; “guardian”: “genitore o tutore”; “families”: “famiglie”
-- “board”: “lavagna”; “big screen”: “schermo grande”; “network” (of schools): “rete”; “town”: “comune”
+- a “note” about a student: “annotazione”, since a “nota” is a punishment; a student's login “card”: “tessera”
+- “board” on the wall: “lavagna”; the class's screen: “schermo”; “big screen”: “schermo grande”; “network” (of schools): “rete”; “town”: “comune”
 
 ## Buddy names
 
