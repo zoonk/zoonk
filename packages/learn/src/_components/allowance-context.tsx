@@ -8,10 +8,7 @@ type AllowanceActions = {
   finishUpload: (outcome: "refresh" | "refused") => void;
 };
 
-type AllowanceState = AllowanceActions & {
-  allowance: Allowance | null;
-  coveredBy: string | null;
-};
+type AllowanceState = AllowanceActions & { allowance: Allowance | null; coveredBy: string | null };
 
 const AllowanceContext = createContext<AllowanceState | null>(null);
 

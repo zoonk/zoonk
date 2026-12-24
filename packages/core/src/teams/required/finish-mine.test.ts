@@ -22,7 +22,7 @@ import { readRequired } from "./read-required";
 const MINUTE = 60;
 const POLICY = "Tell Leo or Elena, in person or in writing. Nobody can punish you for telling.";
 
-/** Chicago's two hours, given to Nina, with so many minutes behind her. */
+/** Chicago's two hours in a course of the company's own, given to Nina, with so many minutes behind her. */
 async function makeChicago(minutes: number) {
   const world = await makeTeamsWorld();
   const { elena, leo, nina } = world.people;
@@ -47,6 +47,10 @@ async function makeChicago(minutes: number) {
       state: "ready",
       title: "Harassment at work",
     },
+  });
+
+  await world.db.teamsEdition.create({
+    data: { courseId: randomUUID(), language: "en", readyAt: new Date(), trainingId },
   });
 
   await world.db.teamsAssignment.create({

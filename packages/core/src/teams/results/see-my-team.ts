@@ -1,8 +1,11 @@
 import "server-only";
+import { type TeamsWork } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { type TeamsActor } from "../access/teams-actor";
+import { getEdition } from "../trainings/get-edition";
 import { readToday } from "./_utils/read-today";
 import { readTopics } from "./_utils/read-topics";
 import { toState, workStateSchema } from "./_utils/work-state";
@@ -27,6 +30,22 @@ const thingSchema = z.object({
 });
 
 const shownSchema = z.object({ from: z.string(), id: uuidSchema(), title: z.string().nullable() });
+
+/** What it takes. Nobody's work says it before somebody begins, so the course does. */
+async function readMinutes(
+  { id, open }: { id: string; open: readonly Pick<TeamsWork, "kind" | "plannedMinutes">[] },
+  { organizationId }: Pick<TeamsActor, "organizationId">,
+): Promise<number | null> {
+  const planned = open.find(({ plannedMinutes }) => plannedMinutes)?.plannedMinutes;
+
+  if (planned || open[0]?.kind !== "training") {
+    return planned ?? null;
+  }
+
+  const edition = await getEdition({ language: null, organizationId, trainingId: id });
+  const minutes = edition?.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+  return minutes || null;
+}
 
 /** Read in thirty seconds: who still has the nearest thing, then one line for each person. */
 export const seeMyTeam = defineTeamsRead({
@@ -118,8 +137,7 @@ export const seeMyTeam = defineTeamsRead({
         ? {
             ...toThing(nearest),
             dueOn,
-            minutes:
-              nearest.open.find(({ plannedMinutes }) => plannedMinutes)?.plannedMinutes ?? null,
+            minutes: await readMinutes(nearest, actor),
             people: nearest.open
               .map(({ person }) => person)
               .toSorted((a, b) => a.name.localeCompare(b.name)),

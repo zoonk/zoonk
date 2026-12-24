@@ -1,6 +1,7 @@
 import { BoxLink } from "@/components/app/box-link";
 import { getCompanyPath } from "@/lib/company-paths";
 import { LIBRARY_PATH } from "@/lib/library-paths";
+import { PATHS_PATH } from "@/lib/month-paths";
 import { getNotes, getProposals, getTrainings } from "@/lib/my-trainings";
 import {
   DOCUMENTS_PATH,
@@ -26,6 +27,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import {
   BookOpenIcon,
+  CalendarDaysIcon,
   FlagIcon,
   LibraryIcon,
   type LucideIcon,
@@ -52,7 +54,7 @@ type ToRead = {
 };
 
 /** Where whoever writes for a company says what its people need. */
-export async function CourseBox({ company }: { company: string }) {
+async function CourseBox({ company }: { company: string }) {
   const t = await getExtracted();
 
   return (
@@ -204,6 +206,20 @@ export async function CompanyCourses({ company }: { company: string }) {
               {t({
                 description: "The page of the courses zoonk.com has, for a company to give.",
                 message: "Zoonk’s courses",
+              })}
+            </ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+        <ListRowLink href={getCompanyPath(company, PATHS_PATH)}>
+          <ListRowIcon>
+            <CalendarDaysIcon />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>
+              {t({
+                description:
+                  "The page of what each new person at a company gets in their first month.",
+                message: "First months",
               })}
             </ListRowTitle>
           </ListRowContent>

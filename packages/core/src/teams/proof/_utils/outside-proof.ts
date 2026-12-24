@@ -12,7 +12,7 @@ import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
 
 /** Something somebody did that wasn't here, as whoever runs it says. */
-export type OutsideProof = {
+type OutsideProof = {
   doneOn: Date;
   fileName?: string | null;
   fileUrl?: string | null;

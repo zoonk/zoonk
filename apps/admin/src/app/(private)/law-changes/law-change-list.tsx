@@ -28,7 +28,7 @@ function ChangedLines({ lines }: { lines: string[] }) {
 }
 
 function Change({ change, timeZone }: { change: LawChange; timeZone: string }) {
-  const { cards, changedAt, hash, lines, name, readAt, url } = change;
+  const { cards, changedAt, hash, lines, name, readOn, url } = change;
   const site = new URL(url).hostname.replace(/^www\./u, "");
 
   return (
@@ -39,8 +39,8 @@ function Change({ change, timeZone }: { change: LawChange; timeZone: string }) {
           facts={[
             site,
             changedAt && `changed ${formatDate(changedAt, { timeZone })}`,
-            !changedAt && "we can’t read it, so open it yourself",
-            !changedAt && readAt && `last opened ${formatDate(readAt, { timeZone })}`,
+            !changedAt && `we couldn’t read it since ${formatDate(readOn, { timeZone })}`,
+            !changedAt && "open it yourself",
           ]}
         />
       }

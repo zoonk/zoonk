@@ -5,7 +5,6 @@ import { oweMessages } from "../messages/owe-message";
 import { getNoticeVersion } from "./notice-version";
 
 const MAX_LINE = 280;
-const MOST_NAMED = 2;
 
 const HERE = { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } };
 
@@ -19,13 +18,12 @@ function toSend({ personId, version }: { personId: string; version: string }) {
   };
 }
 
-/** What everybody reads before their first course, how many did, and who they're told to ask. */
+/** What everybody reads before their first course, and how many did. */
 export const readNotice = defineTeamsRead({
   input: z.strictObject({}),
   name: "readNotice",
   needs: "runs",
   output: z.object({
-    askNames: z.array(z.string()),
     line: z.string().nullable(),
     people: z.int().nonnegative(),
     read: z.int().nonnegative(),
@@ -37,18 +35,13 @@ export const readNotice = defineTeamsRead({
     const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
     const version = getNoticeVersion(noticeLine);
 
-    const [people, read, unread, answers] = await Promise.all([
+    const [people, read, unread] = await Promise.all([
       db.teamsPerson.count({ where: HERE }),
       db.teamsPerson.count({ where: { ...HERE, noticeHash: version } }),
       db.teamsPerson.count({ where: toSend({ personId, version }) }),
-      db.teamsPerson.findMany({
-        orderBy: [{ role: "asc" }, { createdAt: "asc" }],
-        take: MOST_NAMED,
-        where: { ...HERE, role: { in: ["runs", "owns"] } },
-      }),
     ]);
 
-    return { askNames: answers.map(({ name }) => name), line: noticeLine, people, read, unread };
+    return { line: noticeLine, people, read, unread };
   },
   tool: false,
 });

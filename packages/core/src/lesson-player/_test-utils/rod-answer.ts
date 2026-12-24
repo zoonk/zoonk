@@ -12,7 +12,7 @@ export async function readRodAnswer({ lessonId, stepId }: { lessonId: string; st
   return toRodAnswer(shown);
 }
 
-export function toRodAnswer(shown: PlayableLibraryStep | undefined) {
+function toRodAnswer(shown: PlayableLibraryStep | undefined) {
   if (shown?.kind !== "activity" || shown.content.template !== "scene") {
     throw new Error("Expected assigned scene");
   }

@@ -38,11 +38,11 @@ export const usHealthPrivacy: Requirement = {
     {
       by: "lesson",
       for: healthCare,
-      from: [privacy("164.524"), privacy("164.530(d)")],
+      from: [privacy("164.524"), privacy("164.526"), privacy("164.530(d)")],
       id: "patient-rights",
       words: {
-        en: "What patients can ask for: their records, and a way to complain",
-        es: "Lo que pueden pedir los pacientes: su expediente y una forma de quejarse",
+        en: "What patients can ask for: their records, a correction and a way to complain",
+        es: "Lo que pueden pedir los pacientes: su expediente, una corrección y una forma de quejarse",
       },
     },
     {

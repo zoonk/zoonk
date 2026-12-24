@@ -8,6 +8,7 @@ import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { getEdition } from "../trainings/get-edition";
 import { reopenUntaughtPoints } from "../trainings/points/place-points";
+import { settlePoints } from "../trainings/settle-points";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { changeLawCourse } from "./change-law-course";
 import { readRequired } from "./read-required";
@@ -106,12 +107,15 @@ describe("a law’s course a company changes", () => {
       { content: { text: "Tell somebody you trust." }, mediaAssetId: pictureId, retiredAt: null },
     ]);
 
-    await expect(
-      get(world, { capability: readRequired, sent: { trainingId } }),
-    ).resolves.toMatchObject({ cardId: YORK, isOwnCourse: true });
+    const required = await get(world, { capability: readRequired, sent: { trainingId } });
+
+    expect(required).toMatchObject({ cardId: YORK, isOwnCourse: true, untaughtIds: [] });
 
     const points = await world.db.teamsPoint.findMany({ where: { trainingId } });
-    const taught = findRequirement(YORK)?.asks.filter(({ by }) => by === "lesson") ?? [];
+
+    const taught = (findRequirement(YORK)?.asks ?? []).filter(
+      ({ by, id }) => by === "lesson" && required.askIds.includes(id),
+    );
 
     expect(points.map(({ words }) => words).toSorted()).toStrictEqual(
       taught.map(({ words }) => words.en).toSorted(),
@@ -126,5 +130,13 @@ describe("a law’s course a company changes", () => {
 
     expect(open.length).toBeGreaterThan(0);
     expect(open.every(({ lessonId }) => lessonId === copiedId)).toBe(true);
+
+    // Whoever read it says it's still there, and it stays said.
+    const sent = { as: "taught", pointIds: open.map(({ id }) => id), trainingId };
+    await get(world, { capability: settlePoints, sent });
+
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ untaughtIds: [] });
   });
 });

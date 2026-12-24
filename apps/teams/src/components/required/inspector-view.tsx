@@ -21,14 +21,12 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { FileRecords } from "./file-records";
 import { InspectorLinks, ShareProof } from "./inspector-links";
 import { LawIcon } from "./law-icon";
 import { useWhatRecordsShow } from "./proof-document";
 import { ProofFilters } from "./proof-filters";
-import { RecordsTable } from "./records-table";
 
-/** Enough to see what a line says. The file has all of them. */
-const SHOWN_RECORDS = 5;
 const FACES = 4;
 
 type Links = React.ComponentProps<typeof InspectorLinks>["links"];
@@ -127,7 +125,7 @@ export function InspectorView({
                 {t("{count, plural, one {# record} other {# records}}", { count: records.length })}
               </PageSectionDetail>
             </PageSectionHeader>
-            <RecordsTable name={title} records={records.slice(0, SHOWN_RECORDS)} />
+            <FileRecords company={company} records={records} title={title} today={today} />
           </PageSection>
         ))}
       </PageSection>

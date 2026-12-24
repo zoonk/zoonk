@@ -4,6 +4,7 @@ import { PracticePage, getPracticeMetadata } from "@/components/pages/practice-p
 import { PricingPage, getPricingMetadata } from "@/components/pages/pricing-page";
 import { PrivacyPage, getPrivacyMetadata } from "@/components/pages/privacy-page";
 import { RequiredPage, getRequiredMetadata } from "@/components/pages/required-page";
+import { TermsPage, getTermsMetadata } from "@/components/pages/terms/terms-page";
 import { YourAiPage, getYourAiMetadata } from "@/components/pages/your-ai-page";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type Metadata } from "next";
@@ -23,5 +24,6 @@ export const SITE_PAGES: Record<SitePath, SitePageParts> = {
   "/pricing": { Page: PricingPage, getMetadata: getPricingMetadata },
   "/privacy": { Page: PrivacyPage, getMetadata: getPrivacyMetadata },
   "/required": { Page: RequiredPage, getMetadata: getRequiredMetadata },
+  "/terms": { Page: TermsPage, getMetadata: getTermsMetadata },
   "/your-ai": { Page: YourAiPage, getMetadata: getYourAiMetadata },
 };

@@ -1,0 +1,175 @@
+"use client";
+
+import { FactSheet } from "@/components/company/fact-sheet";
+import { useChange } from "@/components/use-change";
+import { correctProofAction } from "@/lib/actions/proof-actions";
+import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
+import { Button } from "@zoonk/ui/components/button";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
+import { PencilIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+
+const MAX_TEXT = 200;
+
+const KEYS = ["doneOn", "personName", "taughtAt", "taughtBy"] as const;
+
+type Said = Record<(typeof KEYS)[number], string>;
+
+function toSaid({ doneOn, name, taught }: ProofRecord): Said {
+  return { doneOn, personName: name, taughtAt: taught?.at ?? "", taughtBy: taught?.by ?? "" };
+}
+
+/** Only what was wrong. A field left empty says nothing, and what was there stays. */
+function listChanges(before: Said, after: Said): Partial<Said> {
+  return Object.fromEntries(
+    KEYS.map((key) => [key, after[key].trim()] as const).filter(
+      ([key, value]) => value !== "" && value !== before[key],
+    ),
+  );
+}
+
+/** What a person told us, to fix. What Zoonk measured itself has no field here. */
+function CorrectSheet({
+  company,
+  onClose,
+  record,
+  today,
+}: {
+  company: string;
+  onClose: () => void;
+  record: ProofRecord;
+  today: string;
+}) {
+  const t = useExtracted();
+  const id = useId();
+  const { change, pending } = useChange();
+  const before = toSaid(record);
+  const [said, setSaid] = useState(before);
+  const [why, setWhy] = useState("");
+  const changes = listChanges(before, said);
+  const isTaught = record.source === "inPerson";
+
+  const fields = [
+    { isShown: true, key: "personName", label: t("Name"), type: "text" },
+    { isShown: record.source !== "here", key: "doneOn", label: t("Day"), type: "date" },
+    {
+      isShown: isTaught,
+      key: "taughtAt",
+      label: t({
+        description: "Label of a field: the room or address where a training happened.",
+        message: "Where",
+      }),
+      type: "text",
+    },
+    {
+      isShown: isTaught || record.source === "elsewhere",
+      key: "taughtBy",
+      label: t({
+        description: "Label of a field: the person who taught a training in a room.",
+        message: "Taught by",
+      }),
+      type: "text",
+    },
+  ] as const;
+
+  const save = () =>
+    change(
+      () =>
+        correctProofAction({ company, input: { changes, proofId: record.id, why: why.trim() } }),
+      {
+        onReady: onClose,
+        refusals: {
+          alreadyCorrected: t({
+            description: "Two people corrected the same training record at once.",
+            message: "Somebody corrected this one already.",
+          }),
+        },
+      },
+    );
+
+  return (
+    <FactSheet
+      busy={pending}
+      disabled={Object.keys(changes).length === 0 || why.trim() === "" || said.doneOn > today}
+      done={t({
+        description: "[button] Saves a corrected training record beside the wrong one.",
+        message: "Correct it",
+      })}
+      onClose={onClose}
+      onDone={save}
+      title={record.name}
+    >
+      {fields.map(
+        ({ isShown, key, label, type }) =>
+          isShown && (
+            <Field key={key}>
+              <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
+              <Input
+                id={`${id}-${key}`}
+                max={type === "date" ? today : undefined}
+                maxLength={MAX_TEXT}
+                onChange={(event) => setSaid({ ...said, [key]: event.target.value })}
+                type={type}
+                value={said[key]}
+              />
+            </Field>
+          ),
+      )}
+      <Field>
+        <FieldLabel htmlFor={`${id}-why`}>
+          {t({
+            description:
+              "Label of a field: why somebody corrects a training record. An inspector reads the answer.",
+            message: "What was wrong? It shows in the file",
+          })}
+        </FieldLabel>
+        <Input
+          id={`${id}-why`}
+          maxLength={MAX_TEXT}
+          onChange={(event) => setWhy(event.target.value)}
+          value={why}
+        />
+      </Field>
+    </FactSheet>
+  );
+}
+
+export function CorrectRecord({
+  company,
+  record,
+  today,
+}: {
+  company: string;
+  record: ProofRecord;
+  today: string;
+}) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        aria-label={t({
+          description: "[button] Fixes what's wrong in somebody's training record.",
+          message: "Correct {name}’s record",
+          values: { name: record.name },
+        })}
+        onClick={() => setIsOpen(true)}
+        size="icon-sm"
+        variant="ghost"
+      >
+        <PencilIcon aria-hidden="true" className="text-muted-foreground" />
+      </Button>
+      {isOpen && (
+        <CorrectSheet
+          company={company}
+          onClose={() => setIsOpen(false)}
+          record={record}
+          today={today}
+        />
+      )}
+    </>
+  );
+}

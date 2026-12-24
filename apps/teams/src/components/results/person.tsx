@@ -1,6 +1,7 @@
 import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
+import { getFirstName } from "@/lib/first-name";
 import { getGroupPath, getShownPath } from "@/lib/lead-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
 import {
@@ -23,10 +24,6 @@ type SeenPerson = z.output<typeof seePerson.output>;
 type Work = SeenPerson["works"][number];
 
 /** "Ana Souza" is Ana, beside what's Ana's. */
-export function getFirstName(name: string): string {
-  return name.trim().split(/\s+/u)[0] ?? name;
-}
-
 /** The day it was finished or passed, or the day it's for. A day that went by isn't said. */
 function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work: Work }) {
   const t = useExtracted();
@@ -77,6 +74,24 @@ function WorkRow({ today, work }: { today: Date; work: Work }) {
   );
 }
 
+/** Beside somebody's name, while they're out. */
+export function AwayUntil({ awayUntil, today }: Pick<SeenPerson, "awayUntil" | "today">) {
+  const t = useExtracted();
+  const words = useDayWords(today);
+
+  return (
+    <span>
+      {awayUntil
+        ? t({
+            description: "Beside a person's name. {day} is a weekday or a date.",
+            message: "Away until {day}",
+            values: { day: words(awayUntil) },
+          })
+        : t({ description: "Beside a person's name: they're on leave.", message: "Away" })}
+    </span>
+  );
+}
+
 /** The teams somebody is in, and whether they're away, under their name. */
 export function PersonFacts({
   awayUntil,
@@ -104,17 +119,7 @@ export function PersonFacts({
           {name}
         </LearnLink>
       ))}
-      {isAway && (
-        <span>
-          {awayUntil
-            ? t({
-                description: "Beside a person's name. {day} is a weekday or a date.",
-                message: "Away until {day}",
-                values: { day: words(awayUntil) },
-              })
-            : t({ description: "Beside a person's name: they're on leave.", message: "Away" })}
-        </span>
-      )}
+      {isAway && <AwayUntil awayUntil={awayUntil} today={today} />}
       {lastDay && (
         <span>
           {t({

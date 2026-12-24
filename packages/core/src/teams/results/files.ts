@@ -1,20 +1,62 @@
 import "server-only";
+import { type TeamsWork } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { addMonths } from "../work/_utils/days";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
 
-const BY_PERSON = [
-  { person: { name: "asc" as const } },
-  { personId: "asc" as const },
-  { doneOn: "asc" as const },
-  { id: "asc" as const },
-];
-
 const whoSchema = { name: z.string(), number: z.string().nullable(), personId: uuidSchema() };
+
+function byId<Item extends { id: string }>(items: readonly Item[]): Map<string, Item> {
+  return new Map(items.map((item) => [item.id, item]));
+}
+
+/**
+ * Names and titles for a file's rows, each table read once and whole. A join by id would send one parameter for
+ * each row, and a company of five thousand has more rows than a query takes.
+ */
+async function readNamed(db: PeopleDb) {
+  const [people, assignments, situations, trainings] = await Promise.all([
+    db.teamsPerson.findMany({ select: { id: true, name: true, number: true } }),
+    db.teamsAssignment.findMany({ select: { id: true, language: true, words: true } }),
+    db.teamsSituation.findMany({ select: { id: true, title: true } }),
+    db.teamsTraining.findMany({ select: { id: true, title: true } }),
+  ]);
+
+  const person = byId(people);
+  const assignment = byId(assignments);
+  const title = byId([...situations, ...trainings]);
+
+  const nameOf = ({ personId }: TeamsWork) => person.get(personId)?.name ?? "";
+
+  return {
+    /** By name, and each person's own by the day it was done, what's open last. */
+    inOrder: (works: readonly TeamsWork[]) =>
+      works.toSorted(
+        (a, b) =>
+          nameOf(a).localeCompare(nameOf(b)) ||
+          a.personId.localeCompare(b.personId) ||
+          Number(a.doneOn ?? Infinity) - Number(b.doneOn ?? Infinity) ||
+          a.id.localeCompare(b.id),
+      ),
+    personOf: ({ personId }: Pick<TeamsWork, "personId">) => person.get(personId),
+    titleOf: ({
+      assignmentId,
+      situationId,
+      trainingId,
+    }: Pick<TeamsWork, "assignmentId" | "situationId" | "trainingId">) => {
+      const given = assignment.get(assignmentId);
+
+      return (
+        title.get(trainingId ?? situationId ?? "")?.title ?? given?.words ?? given?.language ?? null
+      );
+    },
+  };
+}
 
 /** Who, what and when, in one table: every round of everything given to whoever works there. */
 export const listEverythingGiven = defineTeamsRead({
@@ -35,17 +77,9 @@ export const listEverythingGiven = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db }) => {
-    const [works, groups] = await Promise.all([
-      db.teamsWork.findMany({
-        include: {
-          assignment: { select: { language: true, words: true } },
-          person: { select: { id: true, name: true, number: true } },
-          situation: { select: { title: true } },
-          training: { select: { title: true } },
-        },
-        orderBy: BY_PERSON,
-        where: { person: { leftOn: null } },
-      }),
+    const [works, named, groups] = await Promise.all([
+      db.teamsWork.findMany({ where: { person: { leftOn: null } } }),
+      readNamed(db),
       db.teamsGroup.findMany({ include: { people: { select: { personId: true } } } }),
     ]);
 
@@ -54,18 +88,26 @@ export const listEverythingGiven = defineTeamsRead({
       ({ personId }) => personId,
     );
 
-    return works.map(({ assignment, person, situation, training, ...work }) => ({
-      doneOn: work.doneOn,
-      dueOn: work.dueOn,
-      groups: (teamsOf.get(person.id) ?? []).map(({ name }) => name).toSorted(),
-      name: person.name,
-      number: person.number,
-      passed: work.result,
-      personId: person.id,
-      startedOn: work.startedOn,
-      state: toState([work]),
-      title: training?.title ?? situation?.title ?? assignment.words ?? assignment.language,
-    }));
+    return named.inOrder(works).flatMap((work) => {
+      const person = named.personOf(work);
+
+      return person
+        ? [
+            {
+              doneOn: work.doneOn,
+              dueOn: work.dueOn,
+              groups: (teamsOf.get(person.id) ?? []).map(({ name }) => name).toSorted(),
+              name: person.name,
+              number: person.number,
+              passed: work.result,
+              personId: person.id,
+              startedOn: work.startedOn,
+              state: toState([work]),
+              title: named.titleOf(work),
+            },
+          ]
+        : [];
+    });
   },
   tool: false,
 });
@@ -85,22 +127,22 @@ export const listPaidMinutes = defineTeamsRead({
   run: async ({ db }, { month }) => {
     const from = new Date(`${month}-01`);
 
-    const works = await db.teamsWork.findMany({
-      include: {
-        person: { select: { id: true, name: true, number: true } },
-        situation: { select: { title: true } },
-        training: { select: { title: true } },
-      },
-      orderBy: BY_PERSON,
-      where: {
-        doneOn: { gte: from, lt: addMonths(from, 1) },
-        dueOn: { not: null },
-        plannedMinutes: { gt: 0 },
-      },
-    });
+    const [works, named] = await Promise.all([
+      db.teamsWork.findMany({
+        where: {
+          doneOn: { gte: from, lt: addMonths(from, 1) },
+          dueOn: { not: null },
+          plannedMinutes: { gt: 0 },
+        },
+      }),
+      readNamed(db),
+    ]);
 
-    return works.flatMap(({ doneOn, person, plannedMinutes, situation, training }) =>
-      doneOn && plannedMinutes
+    return named.inOrder(works).flatMap((work) => {
+      const { doneOn, plannedMinutes } = work;
+      const person = named.personOf(work);
+
+      return doneOn && plannedMinutes && person
         ? [
             {
               doneOn,
@@ -108,11 +150,11 @@ export const listPaidMinutes = defineTeamsRead({
               name: person.name,
               number: person.number,
               personId: person.id,
-              title: training?.title ?? situation?.title ?? null,
+              title: named.titleOf(work),
             },
           ]
-        : [],
-    );
+        : [];
+    });
   },
   tool: false,
 });

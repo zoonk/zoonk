@@ -1,5 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
-import { AGG } from "./texts";
+import { AGG, AGG_REFORM, ARBGG_61B, HILFETELEFON, STGB_184I } from "./texts";
 
 const source = (article: string) => ({ article, text: AGG.id });
 
@@ -88,6 +88,15 @@ export const deEqualTreatment: Requirement = {
   ],
   basis: "law",
   check: [],
+  coming: [
+    {
+      from: [{ article: "Was sich konkret ändert", text: AGG_REFORM.id }],
+      words: {
+        de: "Das AGG wird geändert: vier statt zwei Monate, um Ansprüche geltend zu machen. Der Bundestag hat die Reform im Dezember 2026 beschlossen. Der Bundesrat fehlt noch, und einen Starttermin gibt es noch nicht.",
+        en: "Germany is changing this law: 4 months to claim instead of 2. The Bundestag passed the reform in December 2026. The Bundesrat still has to vote, and there’s no day yet for when it starts.",
+      },
+    },
+  ],
   id: "de-equal-treatment",
   languages: ["de"],
   lessons: [
@@ -105,11 +114,16 @@ export const deEqualTreatment: Requirement = {
     },
     {
       covers: ["sexual-harassment"],
+      from: [
+        { article: "Abs. 1", text: STGB_184I.id },
+        { article: "116 016", text: HILFETELEFON.id },
+      ],
       title: { de: "Sexuelle Belästigung", en: "Sexual harassment" },
     },
     { covers: ["job-applicants"], title: { de: "Fair einstellen", en: "Hiring fairly" } },
     {
       covers: ["your-rights", "act", "complaints", "notice-board"],
+      from: [{ article: "Abs. 1, drei Monate", text: ARBGG_61B.id }],
       title: { de: "So beschwerst du dich hier", en: "How to complain here" },
     },
   ],
@@ -157,7 +171,7 @@ export const deEqualTreatment: Requirement = {
     },
   },
   subject: "equalTreatment",
-  texts: [AGG],
+  texts: [AGG, STGB_184I, HILFETELEFON, ARBGG_61B, AGG_REFORM],
   time: {
     minimum: [],
     words: { de: "Das Gesetz legt keine Stundenzahl fest.", en: "The law sets no hours." },

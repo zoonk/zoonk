@@ -40,6 +40,7 @@ async function Situation({ params }: Props) {
           <GiveSituation
             company={company}
             situation={{ id: situationId, title: page.title }}
+            size="bar"
             today={today}
           />
         )

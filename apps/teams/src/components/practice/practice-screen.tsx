@@ -1,5 +1,6 @@
 "use client";
 
+import { getCompanyPath } from "@/lib/company-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useState, useTransition } from "react";
 import { endAction, reviewAction } from "./practice-actions";
@@ -23,6 +24,7 @@ export function PracticeScreen({
   const [review, setReview] = useState<Review>(null);
   const [isReviewing, startReview] = useTransition();
   const ending = usePracticeAction();
+  const exitHref = getCompanyPath(company, "/practice");
 
   function askForReview() {
     setReview(null);
@@ -49,13 +51,14 @@ export function PracticeScreen({
   }
 
   if (practice.help) {
-    return <PracticeHelp company={company} help={practice.help} />;
+    return <PracticeHelp exitHref={exitHref} help={practice.help} />;
   }
 
   if (!practice.end) {
     return (
       <PracticeChat
         company={company}
+        exitHref={exitHref}
         isEnding={ending.isBusy}
         onEnd={end}
         practice={practice}

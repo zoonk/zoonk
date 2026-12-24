@@ -6,8 +6,8 @@ import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { withSlugs } from "../../library/instruments/save-rows";
+import { lawCourses } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
-import { requirements } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import {
@@ -294,7 +294,7 @@ export type KeptTrainings = { opened: number; outlined: number };
  * lesson was just written.
  */
 export async function keepOurTrainings({
-  cards = requirements,
+  cards = lawCourses,
 }: { cards?: readonly Requirement[] } = {}): Promise<KeptTrainings> {
   const organizationId = await prisma.$transaction((tx) => findOurCompany(tx));
 

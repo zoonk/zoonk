@@ -3,6 +3,7 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeAnswer, writeQuestion } from "./question-words";
 import { writeShown } from "./shown-words";
 import { writeAnswered, writeWrong } from "./wrong-words";
@@ -97,6 +98,8 @@ export const MESSAGE_WRITERS: Writers = {
 
   bill: writeBill,
 
+  buddy: writeBuddy,
+
   dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -111,6 +114,8 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  firstMonth: writeFirstMonth,
 
   given: async ({ company, facts, locale }) => {
     const t = await getExtracted({ locale });
@@ -223,6 +228,8 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  newPeople: writeNewPeople,
 
   notice: async ({ company, facts: { hasReadBefore }, locale }) => {
     const t = await getExtracted({ locale });

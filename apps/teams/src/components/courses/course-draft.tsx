@@ -137,7 +137,7 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
 }
 
 /** Its files by name, or the laws and guidelines we wrote it from when it had none. Nothing else was read for it. */
-function WrittenFrom({ documents, official }: Pick<SeenTraining, "documents" | "official">) {
+export function WrittenFrom({ documents, official }: Pick<SeenTraining, "documents" | "official">) {
   const t = useExtracted();
 
   if (documents.length === 0 && official === null) {

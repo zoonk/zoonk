@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-case";
 import { sheetOf } from "./files-of";
+import { PATH_CASES } from "./path-cases";
 import { PRACTICE_TEAMS_CASES } from "./practice-cases";
 import { type TeamsWorld } from "./teams-world";
 import { TRAINING_CASES } from "./training-cases";
@@ -25,6 +26,7 @@ function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse"
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  ...PATH_CASES,
   ...PRACTICE_TEAMS_CASES,
   ...TRAINING_CASES,
   // One already added, which whoever may add it hears.
@@ -119,6 +121,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },
+  listPastLists: { can: RUN, input: () => ({}) },
   listPeople: {
     can: LEAD,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
@@ -203,6 +206,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       answererId: people.elena.id,
       trainingId: forklifts.trainingId,
     }),
+  },
+  sayStillRight: {
+    can: RUN,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ lifting }) => ({ trainingId: lifting.trainingId }),
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },

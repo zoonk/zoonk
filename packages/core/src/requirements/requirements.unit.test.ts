@@ -9,13 +9,18 @@ const requirements = lawCards.filter((card) => hasLessons(card));
 
 /** DGUV is the body of Germany's statutory accident insurers, whose safety rules bind companies. */
 const EUROPEAN_HOSTS = [
+  "aepd.es",
   "agence-francaise-anticorruption.gouv.fr",
+  "antidiskriminierungsstelle.gov.de",
   "boe.es",
   "dguv.de",
   "diariodarepublica.pt",
   "europa.eu",
   "gesetze-im-internet.de",
   "gov.pl",
+  "hilfetelefon.de",
+  "igualdad.gob.es",
+  "incibe.es",
   "normattiva.it",
 ];
 
@@ -24,11 +29,11 @@ const EUROPEAN_HOSTS = [
  * public body that advises on work, and PCI's council writes the card payment standard.
  */
 const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
-  BR: ["cert.br", "gov.br"],
+  BR: ["cert.br", "gov.br", "jus.br"],
   DE: EUROPEAN_HOSTS,
   ES: EUROPEAN_HOSTS,
   EU: EUROPEAN_HOSTS,
-  GB: ["acas.org.uk", "gov.uk"],
+  GB: ["acas.org.uk", "gov.uk", "nhs.uk"],
   US: ["gov", "pcisecuritystandards.org"],
 };
 

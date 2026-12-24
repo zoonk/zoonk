@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { CA_VIOLENCE_DRAFTS, CA_VIOLENCE_GUIDE } from "./lesson-texts";
 import { CALIFORNIA } from "./places";
 import { CA_LABOR_6401_9 } from "./texts";
 
@@ -85,6 +86,18 @@ export const usWorkViolenceCalifornia: Requirement = {
   ],
   basis: "law",
   check: [],
+  coming: [
+    {
+      from: [
+        { article: "adoption by December 31, 2026", text: CA_VIOLENCE_GUIDE.id },
+        { article: "drafts of 2026", text: CA_VIOLENCE_DRAFTS.id },
+      ],
+      words: {
+        en: "California is writing a fuller rule on violence at work. The law wants it adopted by December 31, 2026, and there’s no day yet for when it starts.",
+        es: "California prepara una norma más completa sobre la violencia en el trabajo. La ley pide aprobarla a más tardar el 31 de diciembre de 2026, y todavía no hay fecha de inicio.",
+      },
+    },
+  ],
   id: "us-work-violence-california",
   languages: ["es"],
   lessons: [
@@ -106,6 +119,7 @@ export const usWorkViolenceCalifornia: Requirement = {
     },
     {
       covers: ["report", "log", "records"],
+      from: [{ article: "15 calendar days", text: CA_VIOLENCE_GUIDE.id }],
       title: { en: "Say it, and it gets written down", es: "Dilo, y queda registrado" },
     },
   ],
@@ -165,7 +179,7 @@ export const usWorkViolenceCalifornia: Requirement = {
     },
   },
   subject: "workViolence",
-  texts: [CA_LABOR_6401_9],
+  texts: [CA_LABOR_6401_9, CA_VIOLENCE_GUIDE, CA_VIOLENCE_DRAFTS],
   time: { minimum: [], words: { en: "The law sets no hours.", es: "La ley no define horas." } },
   when: {
     again: [{ from: [law("(e)(2)")], months: 12 }],

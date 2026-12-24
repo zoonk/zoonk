@@ -10,7 +10,14 @@ import { useEffect } from "react";
 const RETRY_MS = 5000;
 
 /** Asks Stripe itself, whose event can come late or never, and again while it doesn't answer. */
-export function ConfirmingPayment({ company }: { company: string }) {
+export function ConfirmingPayment({
+  company,
+  next = getBillingPath(company),
+}: {
+  company: string;
+  /** The page to open once it's saved. */
+  next?: string;
+}) {
   const t = useExtracted();
   const { replace } = useRouter();
 
@@ -26,7 +33,7 @@ export function ConfirmingPayment({ company }: { company: string }) {
       }
 
       if (isSaved) {
-        replace(getBillingPath(company));
+        replace(next);
       } else {
         timer = setTimeout(() => void confirm(), RETRY_MS);
       }
@@ -38,7 +45,7 @@ export function ConfirmingPayment({ company }: { company: string }) {
       left = true;
       clearTimeout(timer);
     };
-  }, [company, replace]);
+  }, [company, next, replace]);
 
   return (
     <p className="text-muted-foreground flex items-center gap-2 text-sm">

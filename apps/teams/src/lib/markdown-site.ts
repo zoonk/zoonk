@@ -2,8 +2,10 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { lawCards } from "@zoonk/core/requirements/requirements";
 import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site";
+import { getDocPath } from "@zoonk/ui/lib/site-docs";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { TEAMS_URL } from "@zoonk/utils/url";
+import { DOC_SLUGS } from "../docs/slugs";
 import { getLawLocales, getLawPath } from "./laws";
 import { OTHER_CURRENCIES, SITE_PATHS, START_PATH, getCurrencyPath } from "./site-paths";
 
@@ -48,6 +50,15 @@ export const MARKDOWN_SITE: MarkdownSite = {
         path: getLawPath(card),
       })),
       title: "What the law asks",
+    },
+    {
+      links: [{ title: "OpenAPI document", url: `${TEAMS_URL}/docs/openapi.json` }],
+      pages: DOC_SLUGS.map((slug) => ({
+        file: `/docs/${slug}.md`,
+        oneLanguage: true,
+        path: getDocPath(slug),
+      })),
+      title: "Docs",
     },
   ],
   locales: SUPPORTED_LOCALES,

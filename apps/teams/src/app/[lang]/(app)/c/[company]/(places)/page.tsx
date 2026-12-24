@@ -1,9 +1,11 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { DayOne } from "@/components/company/day-one";
+import { NewPeopleToMe } from "@/components/path/new-people";
 import { QuestionsRow } from "@/components/required/questions-row";
 import { Home } from "@/components/results/home";
 import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
 import { getOffer } from "@/lib/billing";
+import { getFirstName } from "@/lib/first-name";
 import { getHome } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
 import { getToday } from "@/lib/my-learning";
@@ -29,15 +31,25 @@ async function readDayOne(params: Props["params"]) {
   return { company, day };
 }
 
-/** A company's first day says it's open. From the first thing it gives on, this is Today. */
+/** A company's first day says it's open, and somebody's own says welcome. After that, this is Today. */
 async function Title({ params }: Pick<Props, "params">) {
   const [t, { company, day }] = await Promise.all([getExtracted(), readDayOne(params)]);
 
-  return day
+  if (day) {
+    return t({
+      description: "Title of a new company's page, on its first day.",
+      message: "{company} is open",
+      values: { company: company.name },
+    });
+  }
+
+  const mine = await getToday(company.address);
+
+  return mine.status === "ready" && mine.data.month?.isFirstDay
     ? t({
-        description: "Title of a new company's page, on its first day.",
-        message: "{company} is open",
-        values: { company: company.name },
+        description: "Title of a new person's page, on their first day at a company.",
+        message: "Welcome, {name}",
+        values: { name: getFirstName(company.personName) },
       })
     : t("Today");
 }
@@ -90,6 +102,9 @@ export default function TodayPage({ params }: Props) {
     >
       <Suspense fallback={null}>
         <QuestionsRow params={params} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <NewPeopleToMe params={params} />
       </Suspense>
       <Suspense fallback={<RowsSkeleton />}>
         <Today params={params} />

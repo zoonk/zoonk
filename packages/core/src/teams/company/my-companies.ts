@@ -114,6 +114,7 @@ export async function listTeamsForTools({
   userId: string;
 }) {
   const people = await prisma.teamsPerson.findMany({
+    include: { company: { select: { address: true } } },
     where: {
       approvedAt: { not: null },
       leftOn: null,
@@ -126,14 +127,13 @@ export async function listTeamsForTools({
 
   const named = await prisma.organization.findMany({
     orderBy: { name: "asc" },
-    select: { id: true, name: true, slug: true },
+    select: { id: true, name: true },
     where: { id: { in: people.map((person) => person.organizationId) } },
   });
 
-  const roles = new Map(people.map((person) => [person.organizationId, person.role]));
-
-  return named.map((organization) => ({
-    ...organization,
-    role: roles.get(organization.id) ?? ("learns" as const),
-  }));
+  return named.flatMap((organization) =>
+    people
+      .filter((person) => person.organizationId === organization.id)
+      .map(({ company, role }) => ({ ...organization, role, slug: company.address })),
+  );
 }

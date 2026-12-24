@@ -1,6 +1,7 @@
 import { useLawPlaceName, usePlaceNames } from "@/components/laws/law-words";
 import { listLawsByPlace, readWords } from "@/lib/laws";
 import { getReadyLawPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
+import { getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
 import { type readLawList } from "@zoonk/core/teams/required/law-list";
@@ -22,6 +23,7 @@ import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { LawIcon } from "./law-icon";
+import { type WayTaught, useNoCourseLabel } from "./no-course";
 import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
@@ -52,22 +54,25 @@ function PlaceChip({
 }
 
 /** How long a course is, or why there's none to open yet. */
-function LawSize({ card, isSoon }: { card: LawCard; isSoon: boolean }) {
+function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
+  const noCourse = useNoCourseLabel();
 
-  if (isSoon) {
+  if (taught === "soon") {
     return t({
       description: "Beside a course on a law that we're still writing.",
       message: "Soon",
     });
   }
 
-  return hasLessons(card)
-    ? t("{count, plural, one {# lesson} other {# lessons}}", { count: card.lessons.length })
-    : t({
-        description: "Beside a training that a person has to teach, never a screen.",
-        message: "Taught in person",
-      });
+  if (taught !== "here") {
+    return noCourse(taught);
+  }
+
+  return (
+    hasLessons(card) &&
+    t("{count, plural, one {# lesson} other {# lessons}}", { count: card.lessons.length })
+  );
 }
 
 /** One of ours. What's on the company's list already opens there. */
@@ -108,7 +113,10 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law?: 
             </span>
           </>
         ) : (
-          <LawSize card={card} isSoon={law?.taught === "soon"} />
+          <LawSize
+            card={card}
+            taught={law?.taught ?? getWayTaught(card, { place: card.places[0] ?? { country: "" } })}
+          />
         )}
       </ListRowTrailing>
     </ListRowLink>

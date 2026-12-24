@@ -5,26 +5,34 @@ import { getExtracted, getFormatter } from "next-intl/server";
 import { type Said, toNames, toText } from "./history-entry";
 
 type Kind =
+  | "answerForWhoTheyLead"
   | "applyPeopleList"
   | "approvePeople"
   | "bringBackPerson"
+  | "changeBuddy"
   | "changeCompanySettings"
   | "changeGroupPeople"
   | "changeLastDay"
   | "changeNoticeLine"
+  | "changePath"
   | "changeRole"
   | "changeWhoLearnsAlone"
   | "changeWorkingHours"
   | "declinePeople"
+  | "dropPath"
+  | "givePath"
   | "inviteAgain"
   | "makeGroup"
   | "makeJoinLink"
+  | "makePath"
   | "openCompany"
   | "openPerson"
   | "ownerByDomain"
   | "renameGroup"
+  | "sayAway"
   | "sendNotice"
   | "stopJoinLink"
+  | "stopPath"
   | "takeOutPerson"
   | "undoPeopleList";
 
@@ -57,6 +65,10 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
   };
 
   return {
+    answerForWhoTheyLead: ({ about, after }) =>
+      after.answer === "yes"
+        ? t("ticked “{title}” for {name}", { name: about ?? "", title: toText(after.title) })
+        : t("put “{title}” off for {name}", { name: about ?? "", title: toText(after.title) }),
     applyPeopleList: ({ after }) => {
       const [added, changed, left] = [after.added, after.changed, after.left].map(Number);
 
@@ -70,6 +82,10 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     },
     approvePeople: ({ after }) => t("let {names} in", { names: format.list(toNames(after.names)) }),
     bringBackPerson: ({ about }) => t("brought {name} back", { name: about ?? "" }),
+    changeBuddy: ({ about, after }) =>
+      after.buddy
+        ? t("made {buddy} the buddy of {name}", { buddy: toText(after.buddy), name: about ?? "" })
+        : t("said {name} has no buddy", { name: about ?? "" }),
     changeCompanySettings: ({ after }) =>
       t("changed {things}", {
         things: format.list(Object.keys(after).map((key) => fields[key] ?? key)),
@@ -88,6 +104,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
           })
         : t("said {name} stays", { name: about ?? "" }),
     changeNoticeLine: () => t("changed what people are told"),
+    changePath: ({ after }) => t("changed {title}", { title: toText(after.title) }),
     changeRole: ({ about, after, before }) =>
       t("changed what {name} does: from “{before}” to “{after}”", {
         after: roles[toText(after.role)] ?? "",
@@ -101,11 +118,21 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         : t("changed when messages may leave"),
     declinePeople: ({ before }) =>
       t("said no to {names}", { names: format.list(toNames(before.names)) }),
+    dropPath: ({ before }) => t("deleted {title}", { title: toText(before.title) }),
+    givePath: ({ after }) => {
+      const names = toNames(after.to);
+      const title = toText(after.title);
+
+      return names.length > 0
+        ? t("gave {title} to {names}", { names: format.list(names), title })
+        : t("gave {title} to whoever joins", { title });
+    },
     inviteAgain: ({ about }) => t("invited {name} again", { name: about ?? "" }),
     makeGroup: ({ about, after }) =>
       t("made a team: {team}", { team: about ?? toText(after.name) }),
     makeJoinLink: ({ after }) =>
       t("made a link for {count} people", { count: toText(after.maxPeople) }),
+    makePath: ({ after }) => t("made {title}", { title: toText(after.title) }),
     openCompany: ({ after }) => t("opened {company}", { company: toText(after.name) }),
     openPerson: ({ about }) => t("opened {name}’s page", { name: about ?? "" }),
     ownerByDomain: ({ about, after }) =>
@@ -115,9 +142,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         after: toText(after.name),
         before: toText(before.name),
       }),
+    sayAway: ({ about, after }) =>
+      after.from
+        ? t("said {name} is away", { name: about ?? "" })
+        : t("said {name} is back", { name: about ?? "" }),
     sendNotice: ({ after }) =>
       t("sent what people are told to {count} people", { count: toText(after.people) }),
     stopJoinLink: () => t("stopped a link"),
+    stopPath: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
     takeOutPerson: ({ about }) => t("took {name} out", { name: about ?? "" }),
     undoPeopleList: () => t("undid a list"),
   };

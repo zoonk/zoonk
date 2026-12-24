@@ -57,7 +57,7 @@ export function useLawPlaceName(): (place: RequirementPlace) => string {
 }
 
 /** Who a law is for, beside a line that's only for them. */
-export function useRoleNames(): Record<RequirementRole, string> {
+function useRoleNames(): Record<RequirementRole, string> {
   const t = useExtracted();
 
   return {
@@ -93,7 +93,7 @@ export function useRoleNames(): Record<RequirementRole, string> {
 }
 
 /** What a company does, as it says it about itself and as a law's line names it. */
-export function useWorkNames(): Record<KindOfWork, string> {
+function useWorkNames(): Record<KindOfWork, string> {
   const t = useExtracted();
 
   return {

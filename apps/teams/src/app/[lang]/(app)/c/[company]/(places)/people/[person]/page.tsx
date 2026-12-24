@@ -1,5 +1,7 @@
 import { getPeopleBack } from "@/components/app/people-back";
 import { Give } from "@/components/give/give";
+import { FirstMonthRow } from "@/components/path/first-month-row";
+import { LedPersonMenu } from "@/components/people/led-person-menu";
 import { PersonActions } from "@/components/people/person-actions";
 import { OpenedPerson } from "@/components/results/opened-person";
 import { Person, PersonFacts } from "@/components/results/person";
@@ -34,16 +36,18 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
   }
 
   const { address } = mine;
-  const { id, name, today } = seen.data;
+  const { hasMonth, id, isAway, name, today } = seen.data;
   const place = hasSettings(mine) ? await getPlace({ company: address, personId: id }) : null;
 
   return (
     <PlaceChildPage
       actions={
         <>
-          <Give company={address} from={{ people: [{ id, name }] }} today={today} />
-          {place?.status === "ready" && (
-            <PersonActions company={address} person={{ ...place.data, id, name }} />
+          <Give company={address} from={{ people: [{ id, name }] }} size="bar" today={today} />
+          {place?.status === "ready" ? (
+            <PersonActions company={address} person={{ ...place.data, id, isAway, name }} />
+          ) : (
+            <LedPersonMenu company={address} person={{ id, isAway, name }} />
           )}
         </>
       }
@@ -63,6 +67,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
         </span>
       }
     >
+      {hasMonth && <FirstMonthRow company={address} personId={id} />}
       <Person company={address} {...seen.data} />
       <OpenedPerson company={address} personId={id} />
     </PlaceChildPage>

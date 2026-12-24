@@ -1,4 +1,5 @@
 import { CompanyRootPage } from "@/components/app/company-page";
+import { NewPeople } from "@/components/path/new-people";
 import { MyTeam } from "@/components/results/my-team";
 import { getMyTeam } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
@@ -34,6 +35,9 @@ export default async function TeamPage({ params }: Props) {
       className="gap-10"
       title={t({ description: "The page of the team somebody leads.", message: "My team" })}
     >
+      <Suspense fallback={null}>
+        <NewPeople params={params} />
+      </Suspense>
       <Suspense fallback={<RowsSkeleton lead />}>
         <Team params={params} />
       </Suspense>

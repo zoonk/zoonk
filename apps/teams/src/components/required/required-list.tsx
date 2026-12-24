@@ -27,6 +27,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { Covered, CoveredBar } from "./covered";
 import { LawIcon } from "./law-icon";
+import { useNoCourseLabel } from "./no-course";
 import { useEvery, useLawFrom, useLawOften } from "./use-rule-words";
 
 type Seen = z.output<typeof listRequired.output>;
@@ -36,8 +37,15 @@ type InCompany = { company: string };
 const PERCENT = 100;
 const READY_SHOWN = 2;
 
-/** Are we covered? Only what laws ask is in the number, rounded down, so 100% is everybody. */
-function LawCovered({ law: { all, done }, next, today }: Pick<Seen, "law" | "next" | "today">) {
+/**
+ * How much of the training on this page people have, rounded down, so 100% is everybody. Never how much of a law:
+ * there may be more to it than what's here.
+ */
+function GivenCovered({
+  given: { all, done },
+  next,
+  today,
+}: Pick<Seen, "given" | "next" | "today">) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -48,8 +56,8 @@ function LawCovered({ law: { all, done }, next, today }: Pick<Seen, "law" | "nex
         <span className="text-muted-foreground">
           {t({
             description:
-              "After a big number, as in “96% of what the law asks”: how much of the training laws ask for was done.",
-            message: "of what the law asks",
+              "After a big number, as in “96% of the training below”: how much of the training listed under it people took. Never say it's how much of a law is met.",
+            message: "of the training below",
           })}
         </span>
       </span>
@@ -81,6 +89,7 @@ function LawCovered({ law: { all, done }, next, today }: Pick<Seen, "law" | "nex
 function useWhoseRule() {
   const t = useExtracted();
   const from = useLawFrom();
+  const noCourse = useNoCourseLabel();
 
   return ({
     card,
@@ -97,11 +106,8 @@ function useWhoseRule() {
       });
     }
 
-    if (taught === "inPerson") {
-      return t({
-        description: "Beside a training that a person has to teach, never a screen.",
-        message: "Taught in person",
-      });
+    if (taught !== "here") {
+      return noCourse(taught);
     }
 
     if (!isOrdered) {
@@ -302,7 +308,7 @@ export function RecordRows({ company, sent }: InCompany & { sent: number }) {
 /** One number, then each thing that must be done, and what's ready to add. */
 export function RequiredList({
   company,
-  law,
+  given,
   laws,
   next,
   sent,
@@ -311,7 +317,7 @@ export function RequiredList({
 }: InCompany & Seen & { laws: Laws; sent: number }) {
   return (
     <>
-      {law.all > 0 && <LawCovered law={law} next={next} today={today} />}
+      {given.all > 0 && <GivenCovered given={given} next={next} today={today} />}
       <ListGroup>
         {trainings.map((training) => (
           <RequiredRow company={company} key={training.id} today={today} training={training} />

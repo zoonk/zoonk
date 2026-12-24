@@ -143,7 +143,7 @@ function WorkAnswer({
           ? t("Save")
           : t({
               description: "[button] Answers that a company has nothing on a list.",
-              message: "None of these",
+              message: "We have none of these",
             })}
       </Button>
     </div>

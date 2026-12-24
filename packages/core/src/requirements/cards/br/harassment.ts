@@ -1,5 +1,14 @@
 import { type Requirement } from "../../requirement-contract";
-import { LEI_14457, NR_1, NR_5 } from "./texts";
+import {
+  CONSTITUTION,
+  LEI_13146,
+  LEI_7716,
+  LEI_9029,
+  PENAL_CODE,
+  TST_MORAL,
+  TST_SEXUAL,
+} from "./lesson-texts";
+import { CLT, LEI_14457, NR_1, NR_5 } from "./texts";
 
 const TRAINING = [
   { article: "art. 23, IV", text: LEI_14457.id },
@@ -26,6 +35,15 @@ export const brHarassment: Requirement = {
       from: TRAINING,
       id: "diversity",
       words: { en: "Diversity", pt: "Diversidade" },
+    },
+    {
+      by: "lesson",
+      from: TRAINING,
+      id: "where-to-report",
+      words: {
+        en: "Where to report, inside and outside",
+        pt: "Onde denunciar, dentro e fora da empresa",
+      },
     },
     {
       by: "company",
@@ -71,18 +89,34 @@ export const brHarassment: Requirement = {
   lessons: [
     {
       covers: ["harassment"],
+      from: [{ article: "O que é", text: TST_MORAL.id }],
       title: { en: "What harassment is, and what it isn’t", pt: "O que é assédio, e o que não é" },
     },
-    { covers: ["harassment"], title: { en: "Sexual harassment", pt: "Assédio sexual" } },
+    {
+      covers: ["harassment"],
+      from: [
+        { article: "O que é", text: TST_SEXUAL.id },
+        { article: "arts. 215-A e 216-A", text: PENAL_CODE.id },
+      ],
+      title: { en: "Sexual harassment", pt: "Assédio sexual" },
+    },
     {
       covers: ["violence"],
-      title: {
-        en: "Threats, humiliation and other violence",
-        pt: "Ameaça, humilhação e outras violências",
-      },
+      from: [
+        { article: "arts. 147 e 147-A", text: PENAL_CODE.id },
+        { article: "art. 483", text: CLT.id },
+      ],
+      title: { en: "Threats and humiliation", pt: "Ameaça e humilhação" },
     },
     {
       covers: ["equality", "diversity"],
+      from: [
+        { article: "art. 1º", text: LEI_9029.id },
+        { article: "arts. 3º e 4º", text: LEI_7716.id },
+        { article: "art. 34", text: LEI_13146.id },
+        { article: "art. 461", text: CLT.id },
+        { article: "art. 7º, XXX e XXXI", text: CONSTITUTION.id },
+      ],
       title: { en: "Everybody gets the same respect", pt: "O mesmo respeito para todo mundo" },
     },
     {
@@ -90,7 +124,7 @@ export const brHarassment: Requirement = {
       title: { en: "When you see it happen", pt: "Quando você vê acontecer" },
     },
     {
-      covers: ["conduct-rules", "reporting", "cipa-work"],
+      covers: ["where-to-report", "conduct-rules", "reporting", "cipa-work"],
       title: { en: "How to report it here", pt: "Como denunciar aqui" },
     },
   ],
@@ -134,7 +168,19 @@ export const brHarassment: Requirement = {
     },
   },
   subject: "harassment",
-  texts: [LEI_14457, NR_1, NR_5],
+  texts: [
+    LEI_14457,
+    NR_1,
+    NR_5,
+    TST_MORAL,
+    TST_SEXUAL,
+    PENAL_CODE,
+    CLT,
+    LEI_9029,
+    LEI_7716,
+    LEI_13146,
+    CONSTITUTION,
+  ],
   time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
   when: {
     again: [{ from: TRAINING, months: 12 }],

@@ -1,6 +1,7 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
 import { toolCompaniesSchema } from "@zoonk/core/brands/capabilities/list-companies";
-import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
+import { listCapabilities } from "@zoonk/core/brands/capabilities/registry";
+import { type CompanyProduct } from "@zoonk/core/companies/get-company-editor";
 import { z } from "zod";
 import { type ZodOpenApiOperationObject, createDocument } from "zod-openapi";
 
@@ -27,9 +28,28 @@ const REFUSALS = {
   "404": refusal("No such company or record among the ones this token reaches"),
 };
 
-const company = z
-  .string()
-  .meta({ description: "The company's name in its zoonk.app address, or its id" });
+/** What each product's document says of itself. */
+const DOCUMENTS = {
+  brands: {
+    // Its companies have one kind of address, so the document doesn't name the other product's.
+    companies: z.object({
+      companies: z.array(toolCompaniesSchema.shape.companies.element.omit({ product: true })),
+    }),
+    company: "The company's name in its zoonk.app address, or its id",
+    description:
+      "What a company's own tools can read and suggest. Nothing here changes what people see: an admin approves each suggestion with a passkey.",
+    reads: "Read the company's page, content, customers and numbers",
+    title: "Zoonk for Brands API",
+  },
+  teams: {
+    companies: toolCompaniesSchema,
+    company: "The company's id, which list_companies answers",
+    description:
+      "What a company's own tools can read and suggest about the training of its people. Nothing here gives anybody anything: a person approves each request with a passkey.",
+    reads: "Read the company's courses, teams and results",
+    title: "Zoonk for Teams API",
+  },
+} as const satisfies Record<CompanyProduct, object>;
 
 function namesInPath(path: string): string[] {
   return [...path.matchAll(/\{(?<name>\w+)\}/gu)].flatMap((match) => match.groups?.name ?? []);
@@ -39,7 +59,11 @@ function pickInputs(input: z.ZodObject, keep: (name: string) => boolean): z.ZodO
   return z.object(Object.fromEntries(Object.entries(input.shape).filter(([name]) => keep(name))));
 }
 
-function toOperation(capability: BrandCapability): ZodOpenApiOperationObject {
+function toOperation(
+  capability: BrandCapability,
+  product: CompanyProduct,
+): ZodOpenApiOperationObject {
+  const company = z.string().meta({ description: DOCUMENTS[product].company });
   const { description, effect, input, method, name, open, output, path, title } = capability;
   const inPath = namesInPath(path);
   const named = pickInputs(input, (key) => inPath.includes(key));
@@ -63,9 +87,10 @@ function toOperation(capability: BrandCapability): ZodOpenApiOperationObject {
   };
 }
 
-/** The companies' own API. It isn't in the learners' document, which the native apps generate code from. */
-export function createBrandOpenAPIDocument() {
-  const paths = Object.groupBy(BRAND_CAPABILITIES, ({ path }) => path);
+/** The companies' own API, one document for each product. It isn't in the learners', which the native apps generate code from. */
+export function createCompanyOpenAPIDocument(product: CompanyProduct) {
+  const { companies, description, reads, title } = DOCUMENTS[product];
+  const paths = Object.groupBy(listCapabilities(product), ({ path }) => path);
 
   return createDocument({
     components: {
@@ -77,7 +102,7 @@ export function createBrandOpenAPIDocument() {
               refreshUrl: `${API_ADDRESS}/v1/auth/oauth2/token`,
               scopes: {
                 "brand:propose": "Suggest changes for a person to approve",
-                "brand:read": "Read the company's page, content, customers and numbers",
+                "brand:read": reads,
               },
               tokenUrl: `${API_ADDRESS}/v1/auth/oauth2/token`,
             },
@@ -86,12 +111,7 @@ export function createBrandOpenAPIDocument() {
         },
       },
     },
-    info: {
-      description:
-        "What a company's own tools can read and suggest. Nothing here changes what people see: an admin approves each suggestion with a passkey.",
-      title: "Zoonk for Brands API",
-      version: "1.0.0",
-    },
+    info: { description, title, version: "1.0.0" },
     openapi: "3.1.0",
     paths: {
       "/companies": {
@@ -100,7 +120,7 @@ export function createBrandOpenAPIDocument() {
           operationId: "list_companies",
           responses: {
             "200": {
-              content: { "application/json": { schema: toolCompaniesSchema } },
+              content: { "application/json": { schema: companies } },
               description: "Companies",
             },
             "401": REFUSALS["401"],
@@ -115,7 +135,7 @@ export function createBrandOpenAPIDocument() {
           Object.fromEntries(
             capabilities.map((capability) => [
               capability.method === "GET" ? "get" : "post",
-              toOperation(capability),
+              toOperation(capability, product),
             ]),
           ),
         ]),

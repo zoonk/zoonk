@@ -3,7 +3,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isMarked, readSavedAnswer } from "./own-answers";
 
 /** A few minutes a day at most, whatever they missed. */
-export const MOST_RETURNS_A_DAY = 4;
+const MOST_RETURNS_A_DAY = 4;
 
 type Answer = Pick<TeamsOwnAnswer, "answer" | "createdAt" | "isReturn" | "partId" | "stepId">;
 

@@ -6,7 +6,7 @@ export type PastPerson = { email: string | null; id: string; name: string; numbe
 /** What a company's list has that a past training can be. */
 export type PastPlace = { id: string; words: readonly string[] };
 
-export type PastKind = {
+type PastKind = {
   /** The day the first of them runs out and the day the last does. Null when no line says. */
   from: string | null;
   key: string;
@@ -18,7 +18,7 @@ export type PastKind = {
   until: string | null;
 };
 
-export type PastDoubt = { id: string; listed: string; person: { id: string; name: string } };
+type PastDoubt = { id: string; listed: string; person: { id: string; name: string } };
 
 export type PastPlan = {
   doubts: PastDoubt[];

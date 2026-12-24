@@ -7,13 +7,20 @@ import {
   writeAgainAction,
 } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getChangesPath, getLessonEditPath, getPointsPath } from "@/lib/training-paths";
+import {
+  getChangesPath,
+  getDraftPath,
+  getLessonEditPath,
+  getPointsPath,
+} from "@/lib/training-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { canChange } from "./can-change";
 import { type SeenTraining } from "./course-draft";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
@@ -22,12 +29,15 @@ const MAX_WORDS = 400;
 
 /** Changes a course in somebody's own words: what they type is one more thing it has to say. */
 export function ChangeIt({
+  about,
   company,
   cost,
   isInBar = false,
   lessonId,
   trainingId,
 }: {
+  /** What's hard for the people who take it: its sentence is already typed, and the course opens once it's asked. */
+  about?: string;
   company: string;
   cost: WritingCost;
   /** Beside a page's other actions at its top, not in its bottom bar. */
@@ -40,12 +50,20 @@ export function ChangeIt({
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
   const { change } = useChange();
+  const { push } = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const barSize = isInBar ? "bar" : "lg";
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)} size={isInBar ? "default" : "lg"} variant="outline">
-        {t({ description: "Changes a course by saying what to change.", message: "Change it" })}
+      <Button onClick={() => setIsOpen(true)} size={about ? "sm" : barSize} variant="outline">
+        {about
+          ? t({
+              description:
+                "[button] Beside a subject most people who took a course get wrong: has its lesson written again.",
+              message: "Explain it better",
+            })
+          : t({ description: "Changes a course by saying what to change.", message: "Change it" })}
       </Button>
       {isOpen && (
         <EditTextDialog
@@ -55,6 +73,15 @@ export function ChangeIt({
             message: "The lesson about it is written again. {price}.",
             values: { price: toPrice(1) },
           })}
+          draft={
+            about &&
+            t({
+              description:
+                "Already typed in the box that asks for a change to a course. {subject} is what most people get wrong.",
+              message: "Explain this better, with one more example: {subject}",
+              values: { subject: about },
+            })
+          }
           label={t("What should it say?")}
           maxLength={MAX_WORDS}
           multiline
@@ -64,6 +91,8 @@ export function ChangeIt({
 
             if (asked.status !== "ready") {
               change(async () => asked, { refusals });
+            } else if (about) {
+              push(getDraftPath({ company, trainingId }));
             }
 
             return asked.status === "ready";
@@ -169,15 +198,13 @@ export function DraftBar({
   ...next
 }: React.ComponentProps<typeof NextStep> & { cost: WritingCost }) {
   const { company, training } = next;
-  const [first] = training.editions;
-
-  const canChange =
-    training.isOwn && (first?.lessons ?? []).some(({ writing }) => writing === "written");
 
   return (
     <BottomBar>
       <BottomBarActions
-        secondary={canChange && <ChangeIt company={company} cost={cost} trainingId={training.id} />}
+        secondary={
+          canChange(training) && <ChangeIt company={company} cost={cost} trainingId={training.id} />
+        }
       >
         <NextStep {...next} />
       </BottomBarActions>

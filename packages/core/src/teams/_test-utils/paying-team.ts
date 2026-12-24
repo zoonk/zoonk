@@ -7,7 +7,7 @@ import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { makeCompany } from "./teams-world";
 
 /** What a dollar is in reais in every test, so a sum can be done by hand. */
-export const REAIS_PER_DOLLAR = 5;
+const REAIS_PER_DOLLAR = 5;
 const PERSON_CENTS = { BR: 1900, US: 500 } as const;
 const DAYS_IN = 10;
 const DAYS_LEFT = 20;

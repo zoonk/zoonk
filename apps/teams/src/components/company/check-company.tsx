@@ -31,7 +31,8 @@ export function CheckCompany({
   /** What their team needs, typed before there was any account. The company's first day starts from it. */
   need: string | null;
   onBack: () => void;
-  onOpened: (address: string) => void;
+  /** Resolves once the next page is on its way, so the button stays busy until then. */
+  onOpened: (address: string) => Promise<void>;
   /** Empty for an account made with only an email. */
   personName: string;
 }) {
@@ -57,7 +58,7 @@ export function CheckCompany({
       );
 
       if (opened?.status === "opened") {
-        onOpened(opened.address);
+        await safeAsync(() => onOpened(opened.address));
       } else if (opened?.status === "limited") {
         showErrorToast(t("You opened five companies today. Open more tomorrow."));
       } else {
