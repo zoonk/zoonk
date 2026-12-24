@@ -4,8 +4,6 @@ import { type SchoolsDb } from "../access/in-schools";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
-  /** A try that got more time in a term that's closed, to count once it's over. */
-  | "countTry"
   /** A school whose time to take its records is ending, to delete it. */
   | "deleteSchool"
   /** A student whose family asked us to forget them. */
