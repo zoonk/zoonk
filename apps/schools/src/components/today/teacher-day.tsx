@@ -217,7 +217,7 @@ export function TeacherDay({
   const isNothing = isEmpty && lines.length === 0 && next === null && !hasMore;
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-10 empty:hidden">
       {waiting.some(({ tried }) => tried) && <SavedOnPhone />}
 
       {top && <WaitingCard line={top} />}
