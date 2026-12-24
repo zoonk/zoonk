@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { reportFailure } from "@zoonk/utils/logger";
 import { Output, generateText, wrapProvider } from "ai";
 import { MockLanguageModelV4, MockProviderV4, convertArrayToReadableStream } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,11 @@ import { isBatchPending, takeCallTurn } from "./batched-call";
 import { zoonkGateway } from "./gateway";
 import { billedCallMiddleware } from "./provenance/billed-calls";
 import { runTaskGeneration } from "./provenance/run-task-generation";
+
+vi.mock("@zoonk/utils/logger", async (original) => ({
+  ...(await original<object>()),
+  reportFailure: vi.fn(),
+}));
 
 const MODEL = "anthropic/claude-opus-5.6";
 const defaultProvider = globalThis.AI_SDK_DEFAULT_PROVIDER;
@@ -29,22 +35,33 @@ const model = new MockLanguageModelV4({
   modelId: MODEL,
 });
 
-const batches = new Map<string, unknown>();
+const batches = new Map<string, { gateway: unknown; request: unknown }>();
+const canceled: string[] = [];
 let batched: string | null = null;
+let isGoing: boolean | null = null;
+let refusal: Error | null = null;
 
 type Batch = ReturnType<typeof zoonkGateway.experimental_batch>;
 
 const batch: Batch = {
+  doCancelBatch: async ({ batchId }) => {
+    canceled.push(batchId);
+    return {};
+  },
   doGetBatchResults: async () =>
     convertArrayToReadableStream([
       batched
         ? { id: "call", result: toResult(batched), status: "succeeded", type: "text" }
         : { id: "call", status: "expired", type: "text" },
     ]),
-  doGetBatchStatus: async () => ({ status: batched ? "completed" : "pending" }),
+  doGetBatchStatus: async () => ({ status: isGoing ? "pending" : "completed" }),
   doStartBatch: async ({ providerOptions, requests }) => {
+    if (refusal) {
+      throw refusal;
+    }
+
     const batchId = z.string().parse(providerOptions?.gateway?.idempotencyKey);
-    batches.set(batchId, requests[0]);
+    batches.set(batchId, { gateway: providerOptions?.gateway, request: requests[0] });
     return { batchId, status: "pending", warnings: [] };
   },
   provider: "gateway",
@@ -60,6 +77,10 @@ function askForWord() {
         model: MODEL,
         output: Output.object({ schema: z.object({ word: z.string() }) }),
         prompt: "Go",
+        providerOptions: {
+          anthropic: { effort: "high" },
+          gateway: { models: ["google/gemini-4-neon"], serviceTier: "flex" },
+        },
       }),
     systemPrompt: "Say one word.",
     task: "test",
@@ -79,6 +100,10 @@ async function start() {
 describe("a call made in a batch", () => {
   beforeEach(() => {
     batched = null;
+    isGoing = null;
+    refusal = null;
+    canceled.length = 0;
+    vi.mocked(reportFailure).mockReset();
     batches.clear();
     model.doGenerateCalls.length = 0;
     vi.spyOn(zoonkGateway, "experimental_batch").mockReturnValue(batch);
@@ -95,14 +120,30 @@ describe("a call made in a batch", () => {
   });
 
   it("sends the call the task would have made, and reads its answer at the batch's price", async () => {
+    isGoing = true;
     const batchId = await start();
 
     await expect(isBatchPending(batchId)).resolves.toBe(true);
+
+    isGoing = false;
+
     expect(model.doGenerateCalls).toHaveLength(0);
 
-    expect(batches.get(batchId)).toMatchObject({
+    const sent = batches.get(batchId);
+
+    expect(sent?.request).toMatchObject({
       modelId: MODEL,
       options: { prompt: [{ content: "Say one word.", role: "system" }, { role: "user" }] },
+    });
+
+    // The gateway takes its own options for a whole batch, and refuses them on a request in one.
+    expect(sent?.request).toHaveProperty("options.providerOptions", {
+      anthropic: { effort: "high" },
+    });
+
+    expect(sent?.gateway).toStrictEqual({
+      idempotencyKey: batchId,
+      models: ["google/gemini-4-neon"],
     });
 
     batched = '{"word":"batched"}';
@@ -139,5 +180,30 @@ describe("a call made in a batch", () => {
     ).resolves.toMatchObject({ answer: { word: "live" } });
 
     expect(model.doGenerateCalls).toHaveLength(1);
+    expect(vi.mocked(reportFailure).mock.lastCall?.[1]?.key).toBe("unanswered");
+  });
+
+  it("asks now and tells our team when the gateway refuses it", async () => {
+    refusal = new Error("Not for this model");
+
+    await expect(
+      takeCallTurn({ ask: askForWord, key: randomUUID(), turn: "start" }),
+    ).resolves.toMatchObject({ answer: { word: "live" } });
+
+    expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
+      ["A call that could wait was made at full price", { error: refusal, key: "refused" }],
+    ]);
+  });
+
+  it("stops one that's still going when it's read, and asks now", async () => {
+    isGoing = true;
+    const batchId = await start();
+
+    await expect(
+      takeCallTurn({ ask: askForWord, key: "", turn: { batchId } }),
+    ).resolves.toMatchObject({ answer: { word: "live" } });
+
+    expect(canceled).toStrictEqual([batchId]);
+    expect(vi.mocked(reportFailure).mock.lastCall?.[1]?.key).toBe("late");
   });
 });

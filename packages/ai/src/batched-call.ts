@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { NoObjectGeneratedError } from "ai";
 import { type BatchedAnswer, type HeldCall, answerCall, holdCall } from "./batch-turn";
 import { zoonkGateway } from "./gateway";
@@ -16,21 +16,36 @@ export type CallTurn = "now" | "start" | { batchId: string };
 
 export type CallAnswer<T> = { answer: T } | { batchId: string };
 
-function toRequest({ modelId, params }: HeldCall) {
+/**
+ * The gateway refuses its own options, such as the fallback models, on a request inside a batch, and takes
+ * them for the whole one. A batch has a price of its own, so the call's tier and speed stay behind.
+ */
+function toBatch({ modelId, params }: HeldCall) {
   const { abortSignal: _signal, headers: _headers, includeRawChunks: _raw, ...options } = params;
-  return { id: REQUEST_ID, modelId, options, type: "text" as const };
+  const { gateway = {}, ...providerOptions } = options.providerOptions ?? {};
+  const { serviceTier: _tier, speed: _speed, ...routing } = gateway;
+
+  return {
+    request: {
+      id: REQUEST_ID,
+      modelId,
+      options: { ...options, providerOptions },
+      type: "text" as const,
+    },
+    routing,
+  };
 }
 
 /** The same call sent twice is one batch, so a step that runs again never pays again. */
 async function startBatch({ call, key }: { call: HeldCall; key: string }): Promise<string> {
-  const request = toRequest(call);
-  const hash = createHash("sha256").update(JSON.stringify(request)).digest("hex");
+  const batch = toBatch(call);
+  const hash = createHash("sha256").update(JSON.stringify(batch)).digest("hex");
 
   const { batchId } = await zoonkGateway
     .experimental_batch()
     .doStartBatch({
-      providerOptions: { gateway: { idempotencyKey: `${key}:${hash}` } },
-      requests: [request],
+      providerOptions: { gateway: { ...batch.routing, idempotencyKey: `${key}:${hash}` } },
+      requests: [batch.request],
     });
 
   return batchId;
@@ -55,8 +70,19 @@ function withBatchPrice(answer: BatchedAnswer): BatchedAnswer {
   };
 }
 
-/** Null when the batch failed, expired or was cancelled, which costs nothing. */
+/** The work is done either way, so without this nobody would know that it cost twice as much. */
+function reportFullPrice(key: "late" | "refused" | "unanswered", error?: unknown): void {
+  reportFailure("A call that could wait was made at full price", { error, key });
+}
+
+/** Null when it gave no answer, which costs nothing. One that's still going by now is stopped first. */
 async function readBatch(batchId: string): Promise<BatchedAnswer | null> {
+  if (await isBatchPending(batchId)) {
+    await zoonkGateway.experimental_batch().doCancelBatch?.({ batchId });
+    reportFullPrice("late");
+    return null;
+  }
+
   const results = await zoonkGateway.experimental_batch().doGetBatchResults({ batchId });
 
   for await (const item of results) {
@@ -65,6 +91,7 @@ async function readBatch(batchId: string): Promise<BatchedAnswer | null> {
     }
   }
 
+  reportFullPrice("unanswered");
   return null;
 }
 
@@ -84,7 +111,7 @@ async function startOrAsk<T>({
   const { data: batchId, error } = await safeAsync(() => startBatch({ call: held.call, key }));
 
   if (error) {
-    logWarning("A batch couldn't start, so its call is made now", { error });
+    reportFullPrice("refused", error);
     return { answer: await ask() };
   }
 
@@ -112,6 +139,7 @@ async function readOrAsk<T>({
 
   // Reading it again would find the same answer, so one that doesn't fit is asked for again.
   if (NoObjectGeneratedError.isInstance(error)) {
+    reportFullPrice("unanswered", error);
     return ask();
   }
 
