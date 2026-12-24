@@ -43,7 +43,7 @@ function useStateWords(): (cell: Cell) => string | null {
       notYet: null,
       toCheck: t({
         description: "A student handed in work that waits for its mark.",
-        message: "Handed in, no mark yet",
+        message: "Handed in, not graded yet",
       }),
     })[state];
 }

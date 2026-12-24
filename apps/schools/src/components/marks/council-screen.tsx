@@ -183,7 +183,7 @@ export function CouncilScreen({
   const { classId, className, languages, mayDecide, people, students } = council;
 
   const { change, pending } = useChange({
-    notTheirs: t("The marks already say how this year ended."),
+    notTheirs: t("The grades already say how this year ended."),
     yearShared: t("It was just shared. Open it again."),
   });
 

@@ -18,7 +18,7 @@ export async function AgreementWords() {
     {
       title: t("What we keep"),
       words: t(
-        "What your school adds: names, birth dates, families and how to reach them, attendance, work and marks. Health notes only if you write them.",
+        "What your school adds: names, birth dates, families and how to reach them, attendance, work and grades. Health notes only if you write them.",
       ),
     },
     {

@@ -79,7 +79,7 @@ export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void
           </BottomBarActions>
         </BottomBar>
       }
-      title={t("Log {name} out so a student can sign in?", { name })}
+      title={t("Log {name} out so a student can log in?", { name })}
     />
   );
 }

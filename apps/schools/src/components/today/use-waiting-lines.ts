@@ -228,7 +228,7 @@ function useDrawLines() {
       href: getClassKeysPath(classId),
       icon: ShieldAlertIcon,
       quantity: null,
-      title: t("Too many wrong tries to sign in today"),
+      title: t("Too many wrong tries to log in today"),
     }));
 
   const lockedOut = ({ lockedOut: students }: WaitingSchool): Drawn[] =>
@@ -240,8 +240,8 @@ function useDrawLines() {
       quantity: null,
       title:
         own.length === 1
-          ? t("{name} can’t sign in", { name: own[0]?.name ?? "" })
-          : t("{count, plural, one {# student} other {# students}} can’t sign in", {
+          ? t("{name} can’t log in", { name: own[0]?.name ?? "" })
+          : t("{count, plural, one {# student} other {# students}} can’t log in", {
               count: own.length,
             }),
     }));
@@ -287,7 +287,7 @@ function useDrawPlans() {
             end: String(count),
             href: "/plans",
             icon: FileTextIcon,
-            quantity: t("{count, plural, one {# class plan} other {# class plans}}", { count }),
+            quantity: t("{count, plural, one {# lesson plan} other {# lesson plans}}", { count }),
             title: t("Plans to read"),
           },
         ];

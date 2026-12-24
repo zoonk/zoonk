@@ -15,7 +15,7 @@ type Props = PageProps<"/[lang]/plans/[planId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Class plan") };
+  return { title: t("Lesson plan") };
 }
 
 async function Plan({ params }: Props) {
@@ -58,7 +58,7 @@ export default async function PlanPage(props: Props) {
 
   return (
     <Suspense
-      fallback={<LibraryChildSkeleton back={{ href: "/plans", label: t("Class plans") }} />}
+      fallback={<LibraryChildSkeleton back={{ href: "/plans", label: t("Lesson plans") }} />}
     >
       <Plan {...props} />
     </Suspense>

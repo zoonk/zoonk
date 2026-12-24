@@ -96,7 +96,7 @@ async function Newcomer({ params }: Props) {
               <KeyRoundIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{t("How students sign in")}</ListRowTitle>
+              <ListRowTitle>{t("How students log in")}</ListRowTitle>
             </ListRowContent>
           </ListRowLink>
         )}

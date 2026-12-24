@@ -181,7 +181,7 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
         </EnterButton>
         {helpers.length < FEWEST && (
           <p className="text-muted-foreground text-sm">
-            {t("Name two people. Until then no student can sign in.")}
+            {t("Name two people. Until then no student can log in.")}
           </p>
         )}
       </div>

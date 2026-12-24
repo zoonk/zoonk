@@ -158,7 +158,7 @@ export function NumberFields({
           </NativeSelect>
         </Field>
         <Field className="col-span-2">
-          <FieldLabel htmlFor={ids.better}>{t("The best mark is")}</FieldLabel>
+          <FieldLabel htmlFor={ids.better}>{t("The best grade is")}</FieldLabel>
           <NativeSelect
             className="w-full"
             id={ids.better}
@@ -209,7 +209,7 @@ export function NumberFields({
                   })}
             </span>
             <Input
-              aria-label={t("The mark for {letter}", { letter: label })}
+              aria-label={t("The number for {letter}", { letter: label })}
               inputMode="decimal"
               onChange={(event) => setBand(id, { from: event.target.value })}
               value={from}

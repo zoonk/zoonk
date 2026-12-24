@@ -26,7 +26,7 @@ async function EveryoneIsIn() {
 
   return (
     <p className="text-muted-foreground text-sm" role="status">
-      {t("Everyone here can already sign in.")}
+      {t("Everyone here can already log in.")}
     </p>
   );
 }

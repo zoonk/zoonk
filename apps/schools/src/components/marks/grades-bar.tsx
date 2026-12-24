@@ -162,7 +162,7 @@ export function GradesBar({
   const { classId, classSubjectId, hasComments, may } = grades;
 
   const { change, pending } = useChange({
-    missing: t("Somebody still has a mark missing."),
+    missing: t("Somebody still has a grade missing."),
     notYet: t("This opens in the term’s last week."),
   });
 

@@ -100,7 +100,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Does a child need an email or a phone?”",
             message:
-              "No. Children sign in with a class code, a printed card or pictures, and a whole class can work from one phone and paper.",
+              "No. Children log in with a class code, a printed card or pictures, and a whole class can work from one phone and paper.",
           }),
           question: t("Does a child need an email or a phone?"),
         },
@@ -182,7 +182,7 @@ export default async function SafetyPage() {
     <SitePage current="/safety" tone="mint">
       <SplitHero
         lead={t({
-          description: "Under “Built for children. Checked by adults.”",
+          description: "Under “Children learn. Adults decide.”",
           message:
             "Your school owns its data. We use it only for your classes, and give it back when you ask.",
         })}
@@ -204,7 +204,7 @@ export default async function SafetyPage() {
         title={t.rich({
           description:
             "The headline of the page on student safety: made for children, with adults in charge. <em> marks the part on its own line.",
-          message: "Built for children. <em>Checked by adults.</em>",
+          message: "Children learn. <em>Adults decide.</em>",
           values: { em },
         })}
         tone="mint"

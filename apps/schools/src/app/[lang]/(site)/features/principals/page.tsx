@@ -116,7 +116,7 @@ async function RulesIdea() {
       lead={t({
         description: "Under “Your rules. Already filled in.”",
         message:
-          "Grades, marks and terms start the way your country does them. Change any line that’s different at your school.",
+          "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school.",
       })}
       scene={
         <Scene height={660} phone={450}>
@@ -124,7 +124,7 @@ async function RulesIdea() {
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message:
-                "A school’s place, curriculum, grades, marks and terms, each open to change.",
+                "A school’s place, curriculum, grade levels, grading and terms, each open to change.",
             })}
             at={[110, 60, 380, -4]}
             cut={410}

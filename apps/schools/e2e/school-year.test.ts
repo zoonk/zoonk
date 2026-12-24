@@ -67,7 +67,7 @@ test("changing what a mark needs says what it does to marks already given", asyn
   await page.getByRole("textbox", { name: "To pass" }).fill("99");
   await page.getByRole("button", { name: "Save" }).click();
 
-  const question = page.getByRole("alertdialog", { name: "Change marks already given?" });
+  const question = page.getByRole("alertdialog", { name: "Change grades already given?" });
 
   await expect(question.getByText(/won’t anymore/u)).toBeVisible();
 

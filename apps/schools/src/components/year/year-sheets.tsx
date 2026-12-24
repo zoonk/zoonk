@@ -23,7 +23,7 @@ function useWhy(): Partial<Record<string, string>> {
 
   return {
     dates: t("Each part of the year has to start after the last one ends."),
-    hasMarks: t("Marks were already given this year, so it stays as it is."),
+    hasMarks: t("Grades were already given this year, so it stays as it is."),
     outsideYear: t("That day isn’t in this school year."),
   };
 }

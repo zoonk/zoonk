@@ -121,7 +121,7 @@ export function LibraryHome({
                 <FileTextIcon />
               </ListRowIcon>
               <ListRowContent>
-                <ListRowTitle>{t("Class plans")}</ListRowTitle>
+                <ListRowTitle>{t("Lesson plans")}</ListRowTitle>
               </ListRowContent>
             </ListRowLink>
             {canBringFile && (

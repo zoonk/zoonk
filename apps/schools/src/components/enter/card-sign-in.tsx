@@ -23,7 +23,7 @@ function Opening() {
   return (
     <main className="flex min-h-dvh items-center justify-center" role="status">
       <Spinner className="size-10" />
-      <span className="sr-only">{t("Signing you in")}</span>
+      <span className="sr-only">{t("Logging you in")}</span>
     </main>
   );
 }

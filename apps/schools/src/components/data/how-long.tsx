@@ -108,7 +108,7 @@ export async function HowLong({ keeps }: { keeps: readonly Keep[] }) {
       <KeepRow
         icon={KeyRoundIcon}
         months={SIGN_IN_MONTHS}
-        title={t("Who signed in, and from where")}
+        title={t("Who logged in, and from where")}
       />
     </ListGroup>
   );

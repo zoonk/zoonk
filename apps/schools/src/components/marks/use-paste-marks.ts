@@ -71,7 +71,7 @@ export function usePasteMarks({
       save(marks.map(({ column, student, typed }) => toTyped(student, column.id, typed)));
 
       showSuccessToast(
-        t("{count, plural, one {# mark pasted} other {# marks pasted}}", { count: marks.length }),
+        t("{count, plural, one {# grade pasted} other {# grades pasted}}", { count: marks.length }),
         {
           label: t("Undo"),
           onClick: () =>

@@ -212,7 +212,7 @@ export function ColumnSheet({
         >
           {isAsking
             ? t(
-                "{count, plural, one {Remove it and its # mark} other {Remove it and its # marks}}",
+                "{count, plural, one {Remove it and its # grade} other {Remove it and its # grades}}",
                 { count: marks },
               )
             : t({

@@ -17,7 +17,7 @@ export function useAreaNames(marks: string): Record<SchoolArea, string> {
     exports: t({ description: "Files taken out of the app.", message: "Downloads" }),
     health: t("Health"),
     history: t("History"),
-    keys: t({ description: "How a class's students sign in.", message: "Signing in" }),
+    keys: t({ description: "How a class's students sign in.", message: "Logging in" }),
     learning: t("What students know"),
     marks,
     messages: t("Messages"),

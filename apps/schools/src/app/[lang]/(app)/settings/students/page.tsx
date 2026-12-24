@@ -12,7 +12,7 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("How students sign in") };
+  return { title: t("How students log in") };
 }
 
 async function SignIn({ schoolId }: { schoolId: string }) {
@@ -36,7 +36,7 @@ export default async function StudentSettingsPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("How students sign in")}>
+    <SettingsPage title={t("How students log in")}>
       <Suspense fallback={<Skeleton className="h-40 w-full rounded-lg" />}>
         <SchoolOnly can={({ settings }) => settings === "change"} next="/settings/students">
           {({ school }) => <SignIn schoolId={school.id} />}

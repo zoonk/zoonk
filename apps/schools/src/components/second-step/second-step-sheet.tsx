@@ -263,7 +263,7 @@ export function SecondStepSheet({
           <DrawerTitle>{t("Confirm it’s you")}</DrawerTitle>
           {asked.status === "code" && (
             <DrawerDescription className="wrap-anywhere">
-              {t("Enter the code we sent to {email}.", { email: asked.email })}
+              {t("Type the code we sent to {email}.", { email: asked.email })}
             </DrawerDescription>
           )}
         </SheetHeader>

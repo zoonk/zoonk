@@ -169,7 +169,7 @@ test("five wrong tries send a child to their teacher, whose Today says who can�
   ).toBeVisible();
 
   await teacher.goto("/today");
-  await teacher.getByRole("link", { name: /Ava Moss can’t sign in/u }).click();
+  await teacher.getByRole("link", { name: /Ava Moss can’t log in/u }).click();
 
   await expect(teacher.getByText("Can’t get in. Open to help")).toBeVisible();
 

@@ -86,9 +86,9 @@ export function AgreementStep({
             <ClockIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
           )}
           {isConfirmed
-            ? t("You can add families, birth dates and student sign-ins.")
+            ? t("You can add families, birth dates and student logins.")
             : t(
-                "Until then, add first names and classes. Families, birth dates and student sign-ins open once it’s done.",
+                "Until then, add first names and classes. Families, birth dates and student logins open once it’s done.",
               )}
         </p>
       </StepPage>

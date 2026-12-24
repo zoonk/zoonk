@@ -271,7 +271,7 @@ export function AbsenceList({
       <DoneMark className="size-6" />
       {t({
         description: "The office's page, when every child who isn't at school was explained.",
-        message: "Nobody is unaccounted for",
+        message: "Everyone is accounted for",
       })}
     </p>
   );

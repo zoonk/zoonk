@@ -70,11 +70,7 @@ export async function SettingsList({
         message: "What your school uses",
       }),
     },
-    isTheirs && {
-      href: "/settings/students",
-      icon: KeyRoundIcon,
-      label: t("How students sign in"),
-    },
+    isTheirs && { href: "/settings/students", icon: KeyRoundIcon, label: t("How students log in") },
     isTheirs && {
       href: "/settings/talk",
       icon: HeartHandshakeIcon,

@@ -50,7 +50,7 @@ export function StudentSignInForm({
       }}
     >
       <Field>
-        <FieldLabel htmlFor={`${id}-last`}>{t("Sign in with pictures up to")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-last`}>{t("Log in with pictures up to")}</FieldLabel>
         <NativeSelect
           id={`${id}-last`}
           onChange={(event) => setLast(event.target.value)}

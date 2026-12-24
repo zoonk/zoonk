@@ -16,7 +16,7 @@ type Props = PageProps<"/[lang]/library/[itemId]/plan">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Class plan") };
+  return { title: t("Lesson plan") };
 }
 
 /** The day somebody came from, or the class's next free one. */
