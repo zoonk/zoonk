@@ -45,13 +45,18 @@ export const instant = {
       ],
       params: {
         assignmentId: "sample",
+        classId: "00000000-0000-7000-8000-000000000000",
         importId: "00000000-0000-7000-8000-000000000000",
         lang: "en",
         personId: "00000000-0000-7000-8000-000000000000",
+        role: "teacher",
         schoolId: "00000000-0000-7000-8000-000000000000",
       },
       searchParams: {
+        after: null,
+        class: null,
         find: null,
+        kind: null,
         name: null,
         place: null,
         school: null,
