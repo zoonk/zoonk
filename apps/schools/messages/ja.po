@@ -3814,7 +3814,7 @@ msgstr "クラスのコードを使う"
 #: src/components/enter/enter-rows.tsx
 msgctxt "PhRgGk"
 msgid "Another class"
-msgstr "別のクラス"
+msgstr "ほかのクラス"
 
 #: src/components/enter/enter-rows.tsx
 msgctxt "a_Ltf5"
@@ -6515,7 +6515,7 @@ msgstr "在籍なし"
 #: src/components/marks/my-marks.tsx
 msgctxt "BosXKt"
 msgid "See why"
-msgstr "解説を見る"
+msgstr "理由を見る"
 
 #. A student's page of marks before their teacher shared any.
 #: src/components/marks/my-marks.tsx
@@ -7164,12 +7164,12 @@ msgstr "ぜんぶの問題に答えました"
 #: src/components/own-test/own-test.tsx
 msgctxt "pnukyW"
 msgid "Question {number, number}, answered"
-msgstr "{number, number}問目、回答済み"
+msgstr "{number, number}問目、答えました"
 
 #: src/components/own-test/own-test.tsx
 msgctxt "QnPldG"
 msgid "Question {number, number}, no answer"
-msgstr "{number, number}問目、未回答"
+msgstr "{number, number}問目、まだ答えていません"
 
 #. [question-label] The questions of a test.
 #. [question-label] The questions a class is answering.
@@ -8906,19 +8906,19 @@ msgstr "{name}先生が会いに来ます"
 #: src/components/safety/talk.tsx
 msgctxt "EkHiJh"
 msgid "{count, plural, one {{names} knows} other {{names} know}}"
-msgstr "{count, plural, other {{names}先生に伝わりました}}"
+msgstr "{count, plural, other {{names}先生につたわりました}}"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
 msgctxt "JC3LGG"
 msgid "{name}, any time, free"
-msgstr "{name}（いつでも・無料）"
+msgstr "{name}（いつでも、お金はいりません）"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
 msgctxt "YjYoNE"
 msgid "{name}, free"
-msgstr "{name}（無料）"
+msgstr "{name}（お金はいりません）"
 
 #. [button] A student asks an adult at school to come and talk. {name} is the adult.
 #: src/components/safety/talk.tsx
@@ -12104,12 +12104,12 @@ msgstr "声を録音する"
 #: src/components/work/add-work-file.tsx
 msgctxt "XoZsd5"
 msgid "Add a photo"
-msgstr "写真を追加"
+msgstr "写真を入れる"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "f0Sf6g"
 msgid "Add a file"
-msgstr "ファイルを追加"
+msgstr "ファイルを入れる"
 
 #: src/components/work/answer-marks.tsx
 msgctxt "KM8RgK"
@@ -12374,7 +12374,7 @@ msgstr "ファイルが大きすぎます。{size, number}MBまでです。"
 #: src/components/work/use-work-files.ts
 msgctxt "bcoH_X"
 msgid "{count, number} files is the most"
-msgstr "ファイルは{count, number}個までです"
+msgstr "ファイルは{count, number}こまでです"
 
 #: src/components/work/use-work-files.ts
 msgctxt "O1jBCQ"
