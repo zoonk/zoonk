@@ -12,6 +12,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import {
   BuildingIcon,
+  ClockIcon,
   CreditCardIcon,
   DownloadIcon,
   EyeIcon,
@@ -44,6 +45,14 @@ export async function SettingsList({ company }: { company: MyCompany }) {
       }),
     },
     { icon: LogInIcon, label: t("Signing in"), path: "/settings/signing-in" },
+    {
+      icon: ClockIcon,
+      label: t({
+        description: "The page of the hours a company's messages may arrive in.",
+        message: "When we write to people",
+      }),
+      path: "/settings/hours",
+    },
     {
       icon: EyeIcon,
       label: t({
