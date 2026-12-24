@@ -16,5 +16,5 @@ export const KEY_PICTURES = [
 
 export type KeyPicture = (typeof KEY_PICTURES)[number];
 
-/** How many of them a child taps, in order. */
-export const PICTURES_TO_TAP = 3;
+/** How many of them a child taps, in order: over twenty thousand ways, and still a line a child can say. */
+export const PICTURES_TO_TAP = 4;
