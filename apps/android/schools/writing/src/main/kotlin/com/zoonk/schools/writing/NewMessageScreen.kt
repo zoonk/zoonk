@@ -93,7 +93,9 @@ internal fun NewMessageScreen(
     ActOn(model.sent) { sent ->
         navigator.back()
         if (sent.isTalk) onTalk(sent.deliveryId) else navigator.open(SentMessagePage(sent.deliveryId))
-        app.scope.launch { app.offerTakingBack(sent.deliveryId, onTakenBack = back) }
+        val opened = navigator.current
+        // They may be somewhere else by then.
+        app.scope.launch { app.offerTakingBack(sent.deliveryId, onTakenBack = { if (navigator.current == opened) navigator.back() }) }
     }
 
     val classId = page.classId
