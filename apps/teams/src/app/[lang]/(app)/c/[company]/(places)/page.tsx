@@ -1,4 +1,3 @@
-
 import { CompanyRootPage } from "@/components/app/company-page";
 import { DayOne } from "@/components/company/day-one";
 import { NewPeopleToMe } from "@/components/path/new-people";
