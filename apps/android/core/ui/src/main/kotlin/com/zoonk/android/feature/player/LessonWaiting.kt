@@ -23,8 +23,8 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.lessonReady
 import com.zoonk.android.ui.components.layoutPart
+import com.zoonk.android.ui.components.lessonReady
 
 /** A lesson's run while it's written, and what that takes, on the lesson page and the session's next stop; [note] sits over its bar, as main's does. */
 @Composable
