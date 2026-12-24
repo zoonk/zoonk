@@ -2132,11 +2132,11 @@ msgctxt "1W3ymq"
 msgid "A course of your own, from {files}"
 msgstr "Un curso propio, a partir de {files}"
 
-#. Under a new course's name, when the company added no file. Its lessons read what the official pages say.
+#. Under a new course's name, when the company added no file. Its lessons teach the rules somebody typed, and what the official pages say.
 #: src/components/courses/chosen-way.tsx
-msgctxt "uRJTgl"
-msgid "A course of your own, from official sources"
-msgstr "Un curso propio, a partir de fuentes oficiales"
+msgctxt "8vWYyO"
+msgid "A course of your own, from what you wrote and official sources"
+msgstr "Un curso propio, a partir de lo que escribiste y de fuentes oficiales"
 
 #. Shown when what somebody typed isn't something a course fixes, such as a rule nobody wrote down.
 #: src/components/courses/chosen-way.tsx
@@ -7893,17 +7893,17 @@ msgctxt "pXxg0X"
 msgid "Somebody answered this one a moment ago."
 msgstr "Alguien ya respondió sobre este hace un momento."
 
-#. Label over the company's courses, to pick the one a certificate from another school stands for.
-#: src/components/required/check-certificates.tsx
-msgctxt "RoMWO1"
-msgid "It counts for"
-msgstr "Cuenta para"
-
 #. A choice for a certificate that no course of the company answers: it's only kept.
 #: src/components/required/check-certificates.tsx
 msgctxt "uSR05t"
 msgid "None of our courses, only keep it"
 msgstr "Ninguno de nuestros cursos, solo guardarlo"
+
+#. Label over the company's courses, to pick the one a certificate from another school stands for.
+#: src/components/required/check-certificates.tsx
+msgctxt "RoMWO1"
+msgid "It counts for"
+msgstr "Cuenta para"
 
 #. A button. Turns down a certificate somebody sent from another school. Its photo is deleted.
 #: src/components/required/check-certificates.tsx
@@ -10084,9 +10084,9 @@ msgstr "Preparamos lo que falta cuando se lo das a tu equipo."
 
 #. Over the lessons a new course would have, before anybody wrote them.
 #: src/components/try/tried-course.tsx
-msgctxt "B8xIJu"
-msgid "We write it for your team, from official sources or your own documents. You read it before anybody gets it."
-msgstr "Lo preparamos para tu equipo a partir de fuentes oficiales o de tus propios documentos. Tú lo lees antes de que le llegue a alguien más."
+msgctxt "pz-Hsk"
+msgid "We write it for your team, from what you write, your documents or official sources. You read it before anybody gets it."
+msgstr "Lo preparamos para tu equipo a partir de lo que escribes, de tus documentos o de fuentes oficiales. Tú lo lees antes de que le llegue a alguien más."
 
 #. Under a language a team needs. Its people start with a short test, so each gets lessons at their level.
 #: src/components/try/tried-language.tsx

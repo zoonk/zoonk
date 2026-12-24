@@ -95,6 +95,12 @@ function SentCertificate({
       },
     );
 
+  const onlyKeep = t({
+    description:
+      "A choice for a certificate that no course of the company answers: it's only kept.",
+    message: "None of our courses, only keep it",
+  });
+
   return (
     <>
       <section className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
@@ -117,14 +123,9 @@ function SentCertificate({
               id={id}
               onChange={(event) => setTrainingId(event.target.value)}
               value={trainingId}
+              wrappingValue={trainings.find((kept) => kept.id === trainingId)?.title ?? onlyKeep}
             >
-              <NativeSelectOption value="">
-                {t({
-                  description:
-                    "A choice for a certificate that no course of the company answers: it's only kept.",
-                  message: "None of our courses, only keep it",
-                })}
-              </NativeSelectOption>
+              <NativeSelectOption value="">{onlyKeep}</NativeSelectOption>
               {trainings.map((training) => (
                 <NativeSelectOption key={training.id} value={training.id}>
                   {training.title}

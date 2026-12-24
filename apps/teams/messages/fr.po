@@ -2132,11 +2132,11 @@ msgctxt "1W3ymq"
 msgid "A course of your own, from {files}"
 msgstr "Ton propre cours, basé sur {files}"
 
-#. Under a new course's name, when the company added no file. Its lessons read what the official pages say.
+#. Under a new course's name, when the company added no file. Its lessons teach the rules somebody typed, and what the official pages say.
 #: src/components/courses/chosen-way.tsx
-msgctxt "uRJTgl"
-msgid "A course of your own, from official sources"
-msgstr "Ton propre cours, basé sur des sources officielles"
+msgctxt "8vWYyO"
+msgid "A course of your own, from what you wrote and official sources"
+msgstr "Ton propre cours, basé sur ce que tu as écrit et des sources officielles"
 
 #. Shown when what somebody typed isn't something a course fixes, such as a rule nobody wrote down.
 #: src/components/courses/chosen-way.tsx
@@ -6155,7 +6155,7 @@ msgstr "{count, number} à mettre à jour"
 #: src/components/people/people-input.tsx
 msgctxt "0qphDz"
 msgid "Search people"
-msgstr "Rechercher une personne"
+msgstr "Chercher quelqu’un"
 
 #: src/components/people/people-lists.tsx
 msgctxt "YN6X3n"
@@ -7893,17 +7893,17 @@ msgctxt "pXxg0X"
 msgid "Somebody answered this one a moment ago."
 msgstr "Quelqu’un vient de répondre pour ce certificat."
 
-#. Label over the company's courses, to pick the one a certificate from another school stands for.
-#: src/components/required/check-certificates.tsx
-msgctxt "RoMWO1"
-msgid "It counts for"
-msgstr "Il compte pour"
-
 #. A choice for a certificate that no course of the company answers: it's only kept.
 #: src/components/required/check-certificates.tsx
 msgctxt "uSR05t"
 msgid "None of our courses, only keep it"
 msgstr "Aucun de nos cours, le conserver seulement"
+
+#. Label over the company's courses, to pick the one a certificate from another school stands for.
+#: src/components/required/check-certificates.tsx
+msgctxt "RoMWO1"
+msgid "It counts for"
+msgstr "Il compte pour"
 
 #. A button. Turns down a certificate somebody sent from another school. Its photo is deleted.
 #: src/components/required/check-certificates.tsx
@@ -10084,9 +10084,9 @@ msgstr "Nous préparons ce qui manque quand tu l’attribues à ton équipe."
 
 #. Over the lessons a new course would have, before anybody wrote them.
 #: src/components/try/tried-course.tsx
-msgctxt "B8xIJu"
-msgid "We write it for your team, from official sources or your own documents. You read it before anybody gets it."
-msgstr "Nous le préparons pour ton équipe, à partir de sources officielles ou de tes propres documents. Tu le lis avant tout le monde."
+msgctxt "pz-Hsk"
+msgid "We write it for your team, from what you write, your documents or official sources. You read it before anybody gets it."
+msgstr "Nous le préparons pour ton équipe, à partir de ce que tu écris, de tes documents ou de sources officielles. Tu le lis avant tout le monde."
 
 #. Under a language a team needs. Its people start with a short test, so each gets lessons at their level.
 #: src/components/try/tried-language.tsx

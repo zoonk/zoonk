@@ -68,7 +68,7 @@ function useUnwritten({ lessons, source }: Course): string | null {
   return t({
     description: "Over the lessons a new course would have, before anybody wrote them.",
     message:
-      "We write it for your team, from official sources or your own documents. You read it before anybody gets it.",
+      "We write it for your team, from what you write, your documents or official sources. You read it before anybody gets it.",
   });
 }
 

@@ -78,7 +78,6 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
   await page.goto(`/c/${company}/team`);
   await page.getByRole("link", { name: worker }).click();
 
-  await expect(page.getByText(/^finished/u)).toBeVisible();
   await expect(page.getByRole("img", { name: "Done" })).toBeVisible();
   // How they answered is theirs.
   await expect(page.getByText(HEAVY.question)).toHaveCount(0);

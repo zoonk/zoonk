@@ -2132,11 +2132,11 @@ msgctxt "1W3ymq"
 msgid "A course of your own, from {files}"
 msgstr "{files} 내용으로 만드는 우리 팀 전용 코스"
 
-#. Under a new course's name, when the company added no file. Its lessons read what the official pages say.
+#. Under a new course's name, when the company added no file. Its lessons teach the rules somebody typed, and what the official pages say.
 #: src/components/courses/chosen-way.tsx
-msgctxt "uRJTgl"
-msgid "A course of your own, from official sources"
-msgstr "공식 자료로 만드는 우리 팀 전용 코스"
+msgctxt "8vWYyO"
+msgid "A course of your own, from what you wrote and official sources"
+msgstr "입력한 내용과 공식 자료로 만드는 우리 팀 전용 코스"
 
 #. Shown when what somebody typed isn't something a course fixes, such as a rule nobody wrote down.
 #: src/components/courses/chosen-way.tsx
@@ -7893,17 +7893,17 @@ msgctxt "pXxg0X"
 msgid "Somebody answered this one a moment ago."
 msgstr "방금 다른 사람이 처리한 인증서예요."
 
-#. Label over the company's courses, to pick the one a certificate from another school stands for.
-#: src/components/required/check-certificates.tsx
-msgctxt "RoMWO1"
-msgid "It counts for"
-msgstr "인정할 코스"
-
 #. A choice for a certificate that no course of the company answers: it's only kept.
 #: src/components/required/check-certificates.tsx
 msgctxt "uSR05t"
 msgid "None of our courses, only keep it"
 msgstr "해당하는 코스 없음, 보관만 하기"
+
+#. Label over the company's courses, to pick the one a certificate from another school stands for.
+#: src/components/required/check-certificates.tsx
+msgctxt "RoMWO1"
+msgid "It counts for"
+msgstr "인정할 코스"
 
 #. A button. Turns down a certificate somebody sent from another school. Its photo is deleted.
 #: src/components/required/check-certificates.tsx
@@ -10084,9 +10084,9 @@ msgstr "팀에 제공하면 아직 없는 레슨을 만들어 드려요."
 
 #. Over the lessons a new course would have, before anybody wrote them.
 #: src/components/try/tried-course.tsx
-msgctxt "B8xIJu"
-msgid "We write it for your team, from official sources or your own documents. You read it before anybody gets it."
-msgstr "공식 자료나 직접 준비한 문서를 바탕으로 팀을 위해 만들어 드려요. 팀원에게 제공하기 전에 먼저 읽어 볼 수 있어요."
+msgctxt "pz-Hsk"
+msgid "We write it for your team, from what you write, your documents or official sources. You read it before anybody gets it."
+msgstr "입력한 내용이나 직접 준비한 문서, 공식 자료를 바탕으로 팀을 위해 만들어 드려요. 팀원에게 제공하기 전에 먼저 읽어 볼 수 있어요."
 
 #. Under a language a team needs. Its people start with a short test, so each gets lessons at their level.
 #: src/components/try/tried-language.tsx

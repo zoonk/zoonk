@@ -95,8 +95,8 @@ function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sor
                 })
               : t({
                   description:
-                    "Under a new course's name, when the company added no file. Its lessons read what the official pages say.",
-                  message: "A course of your own, from official sources",
+                    "Under a new course's name, when the company added no file. Its lessons teach the rules somebody typed, and what the official pages say.",
+                  message: "A course of your own, from what you wrote and official sources",
                 }),
           title: sorted.title,
         };
