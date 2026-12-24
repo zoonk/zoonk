@@ -162,20 +162,20 @@ describe("a test on paper", () => {
     const mine = () => asStudent(ANA, () => ready(askSchool(listMyWork, {})));
 
     await expect(mine()).resolves.toMatchObject({ work: [] });
+
     await ready(changeSchool(giveTest, { assignmentId, when: null }));
+
     await expect(mine()).resolves.toMatchObject({ work: [{ id: assignmentId }] });
+
     const before = await paperOf(assignmentId);
 
     await expect(
-      changeSchool(changeTest, {
-        assignmentId,
-        change: { itemId: itemIds[0] ?? "", kind: "add" },
-      }),
+      changeSchool(changeTest, { assignmentId, change: { itemId: itemIds[0] ?? "", kind: "add" } }),
     ).resolves.toMatchObject({ reason: "given", status: "refused" });
 
     // What's printed reads the same after the bank's own question was rewritten.
     await prisma.item.update({
-      data: { content: { ...options(0), question: "Which one flies?" } },
+      data: { content: { options: options(0), question: "Which one flies?" } },
       where: { id: itemIds[0] },
     });
 
@@ -190,6 +190,7 @@ describe("a test on paper", () => {
 
     // The same page read again, with the marks it's read with this time.
     const again = await fill(assignmentId, ANA);
+
     await expect(changeSchool(saveSheet, again)).resolves.toMatchObject({ data: { isNew: false } });
     await expect(scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 2, of: 3 });
 
@@ -224,7 +225,7 @@ describe("a test on paper", () => {
     );
 
     await expect(scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 1, of: 3 });
-    expect(await knows(ANA)).not.toMatchObject({ stability: before?.stability });
+    await expect(knows(ANA)).resolves.not.toMatchObject({ stability: before?.stability });
   });
 
   it("takes no sheet of another class, another test or a name that isn't in the class", async () => {
@@ -262,10 +263,12 @@ describe("a question whose key was wrong", () => {
     const right = missed?.choices.findIndex(({ count }) => count > 0) ?? -1;
 
     await ready(changeSchool(fixKey, { assignmentId, questionId, right }));
+
     await expect(scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
 
     // Read after the fix, wrong by the old key and by the new one.
     await ready(changeSchool(saveSheet, await fill(assignmentId, BO)));
+
     await expect(scoreOf(assignmentId, BO)).resolves.toMatchObject({ got: 3, of: 3 });
 
     const answers = await school.within((db) =>
@@ -277,11 +280,7 @@ describe("a question whose key was wrong", () => {
 
     expect(answers).toHaveLength(2);
 
-    expect(answers).toContainEqual({
-      personId: school.personId(ANA),
-      points: 1,
-      verdict: "right",
-    });
+    expect(answers).toContainEqual({ personId: school.personId(ANA), points: 1, verdict: "right" });
 
     const history = await school.within((db) =>
       db.schoolHistory.count({ where: { capability: "fixKey", targetId: assignmentId } }),
@@ -296,6 +295,7 @@ describe("a question whose key was wrong", () => {
     await ready(changeSchool(saveSheet, await fill(assignmentId, ANA)));
 
     await correctGivenQuestions(itemId);
+
     await expect(scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
 
     const { content } = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
@@ -310,6 +310,7 @@ describe("a question whose key was wrong", () => {
 
     const { questions } = await ready(askSchool(seeTest, { assignmentId }));
     const fixed = questions.filter(({ fixedAt }) => fixedAt !== null);
+
     expect(fixed).toHaveLength(1);
     expect(fixed[0]?.choices.find(({ isRight }) => isRight)?.text).toBe("a bell");
     await expect(scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
@@ -356,9 +357,11 @@ describe("a test on a screen", () => {
     await asStudent(ANA, async () => {
       const { workId } = await ready(changeSchool(startTest, { assignmentId }));
       const again = await ready(changeSchool(startTest, { assignmentId }));
+
       expect(again.workId).toBe(workId);
 
       at(1);
+
       await expect(changeSchool(beatTest, { workId })).resolves.toMatchObject({
         data: { isOver: false, leftMs: 29 * 60_000 },
       });
@@ -366,11 +369,14 @@ describe("a test on a screen", () => {
       // Ten minutes with no power: they come back to the time that was left, less the minute nobody can tell.
       at(11);
       const { open } = await see(assignmentId);
+
       expect(open?.leftMs).toBe(28 * 60_000);
+
       const [first, second] = open?.questions ?? [];
       await ready(answer(workId, first?.questionId ?? ""));
 
       const seen = await see(assignmentId);
+
       expect(seen.open?.questions[0]?.own).toStrictEqual({ selectedIndex: 0 });
 
       // The page beats to the end, and one last answer is on a slow line.
@@ -381,11 +387,13 @@ describe("a test on a screen", () => {
       }
 
       at(39 + 20 / 60);
+
       await expect(answer(workId, second?.questionId ?? "")).resolves.toMatchObject({
         data: { isOver: false },
       });
 
       at(41);
+
       await expect(answer(workId, first?.questionId ?? "")).resolves.toMatchObject({
         data: { isOver: true },
       });
@@ -433,11 +441,14 @@ describe("a test on a screen", () => {
     await asStudent(ANA, async () => {
       const { workId } = await ready(changeSchool(startTest, { assignmentId }));
       const { open } = await see(assignmentId);
+
       expect(JSON.stringify(open)).not.toMatch(/isCorrect|It has wheels|verdict/u);
 
       const questionId = open?.questions[0]?.questionId ?? "";
       const said = await answer(workId, questionId);
+
       expect(JSON.stringify(said)).not.toMatch(/right|wrong/u);
+
       await ready(answer(workId, questionId));
       await ready(changeSchool(handInTest, { workId }));
 
@@ -489,9 +500,12 @@ describe("the year's first test", () => {
     await asStudent(ANA, async () => {
       const { workId } = await ready(changeSchool(startTest, { assignmentId }));
       const { open, questions } = await ready(askSchool(seeOwnTest, { assignmentId }));
+
       expect(questions).toBe(2);
       expect(open?.questions).toHaveLength(1);
+
       const [first] = open?.questions ?? [];
+
       expect(first?.itemId).toBe(itemIds[1]);
 
       const place = first?.options?.indexOf("a kite") ?? -1;

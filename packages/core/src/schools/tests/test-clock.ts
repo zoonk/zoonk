@@ -71,6 +71,24 @@ export function isTimeUp({ endsAt }: Pick<TestClock, "endsAt">, now: Date): bool
   return endsAt !== null && now.getTime() > endsAt.getTime() + GRACE_MS;
 }
 
+/**
+ * Whether a try on a screen is over by its clock, for one whose page never came back to say so. It stays
+ * `started` in its row, since a student who comes back after a power cut goes on with it.
+ */
+export function isLeftOver({
+  closesAt,
+  now,
+  work,
+}: {
+  closesAt: Date | null;
+  now: Date;
+  work: Pick<Work, "endsAt" | "place" | "startedAt" | "state">;
+}): boolean {
+  return (
+    work.state === "started" && isTimeUp(moveClock({ clock: readClock(work), closesAt, now }), now)
+  );
+}
+
 function earliest(a: Date | null, b: Date | null): Date | null {
   return a && b ? new Date(Math.min(a.getTime(), b.getTime())) : (a ?? b);
 }

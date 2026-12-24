@@ -1,0 +1,162 @@
+"use client";
+
+import { changeTestAction } from "@/lib/tests/test-actions";
+import { useChange } from "@/lib/use-change";
+import { type TestChange } from "@zoonk/core/schools/tests/draft-test";
+import { type TestPage } from "@zoonk/core/schools/tests/get-test";
+import { MOST_TRIES, MOST_VERSIONS, type TestWay } from "@zoonk/core/schools/tests/test-rules";
+import { Toggle } from "@zoonk/ui/components/toggle";
+import { MonitorIcon, PrinterIcon, SquareIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useOptimistic } from "react";
+import { Choices } from "../app/choices";
+import { RadioChoice } from "../app/radio-choice";
+import { useTestReasons } from "./use-test-reasons";
+
+const MINUTES = [20, 30, 45, 60, 90];
+
+type Rules = Pick<TestPage, "minutes" | "tries" | "versions" | "way">;
+
+function upTo(most: number): number[] {
+  return Array.from({ length: most }, (_, index) => index + 1);
+}
+
+/** A few numbers to pick one of. */
+function NumberChoices({
+  label,
+  numbers,
+  onPick,
+  picked,
+}: {
+  label: string;
+  numbers: readonly number[];
+  onPick: (number: number) => void;
+  picked: number | null;
+}) {
+  return (
+    <Choices label={label}>
+      {numbers.map((number) => (
+        <Toggle
+          key={number}
+          onPressedChange={() => onPick(number)}
+          pressed={picked === number}
+          size="lg"
+          variant="outline"
+        >
+          {number}
+        </Toggle>
+      ))}
+    </Choices>
+  );
+}
+
+/** How the class answers, and what goes with it: versions for neighbors, a clock and tries on a screen. */
+export function TestWays({
+  assignmentId,
+  isFirst,
+  offersCards,
+  rules,
+}: {
+  assignmentId: string;
+  isFirst: boolean;
+  offersCards: boolean;
+  rules: Rules;
+}) {
+  const t = useExtracted();
+  const id = useId();
+  const { change } = useChange(useTestReasons());
+  const [shown, show] = useOptimistic(rules, (now, next: Partial<Rules>) => ({ ...now, ...next }));
+  const { minutes, tries, versions, way } = shown;
+
+  const pick = (made: TestChange, next: Partial<Rules>) =>
+    change(() => changeTestAction({ assignmentId, change: made }), { show: () => show(next) });
+
+  const ways: { icon: React.ReactNode; name: string; way: TestWay }[] = [
+    {
+      icon: <PrinterIcon aria-hidden="true" data-icon="inline-start" />,
+      name: t({ description: "Students answer a test on paper.", message: "Paper" }),
+      way: "paper",
+    },
+    {
+      icon: <MonitorIcon aria-hidden="true" data-icon="inline-start" />,
+      name: t({ description: "Students answer a test on their screens.", message: "Screens" }),
+      way: "screens",
+    },
+    ...(offersCards
+      ? [
+          {
+            icon: <SquareIcon aria-hidden="true" data-icon="inline-start" />,
+            name: t({ description: "Paper cards a class holds up to answer.", message: "Cards" }),
+            way: "cards" as const,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-2.5">
+        <span className="text-sm font-medium" id={id}>
+          {t("They answer on")}
+        </span>
+        <div aria-labelledby={id} className="flex gap-2 lg:flex-col" role="radiogroup">
+          {ways.map(({ icon, name, way: one }) => (
+            <RadioChoice
+              className="lg:h-14 lg:flex-none lg:justify-start lg:px-4"
+              icon={icon}
+              isOn={one === way}
+              key={one}
+              onPick={() => pick({ kind: "way", way: one }, { way: one })}
+            >
+              {name}
+            </RadioChoice>
+          ))}
+        </div>
+      </div>
+      {way !== "cards" && !(isFirst && way === "screens") && (
+        <NumberChoices
+          label={t({
+            description: "How many versions of a test there are, so neighbors get different ones.",
+            message: "Versions",
+          })}
+          numbers={upTo(MOST_VERSIONS)}
+          onPick={(number) => pick({ kind: "versions", versions: number }, { versions: number })}
+          picked={versions}
+        />
+      )}
+      {way === "screens" && (
+        <Choices label={t("Minutes")}>
+          {MINUTES.map((number) => (
+            <Toggle
+              key={number}
+              onPressedChange={() =>
+                pick({ kind: "minutes", minutes: number }, { minutes: number })
+              }
+              pressed={minutes === number}
+              size="lg"
+              variant="outline"
+            >
+              {number}
+            </Toggle>
+          ))}
+          <Toggle
+            onPressedChange={() => pick({ kind: "minutes", minutes: null }, { minutes: null })}
+            pressed={minutes === null}
+            size="lg"
+            variant="outline"
+          >
+            {t("No clock")}
+          </Toggle>
+        </Choices>
+      )}
+      {way === "screens" && !isFirst && (
+        <NumberChoices
+          label={t({ description: "How many times a student may take a test.", message: "Tries" })}
+          numbers={upTo(MOST_TRIES)}
+          onPick={(number) => pick({ kind: "tries", tries: number }, { tries: number })}
+          picked={tries}
+        />
+      )}
+    </div>
+  );
+}

@@ -89,6 +89,32 @@ export function getShowLessonPath({
   return `/classes/${classId}/show/${lessonId}?subject=${subjectId}` as const;
 }
 
+/** A test given to be answered with cards, asked now. */
+export function getAskTestPath({
+  assignmentId,
+  classId,
+}: {
+  assignmentId: string;
+  classId: string;
+}) {
+  return `/classes/${classId}/ask?test=${assignmentId}` as const;
+}
+
+/** A test, from its first draft to what the class answered. */
+export function getTestPath(assignmentId: string) {
+  return `/tests/${assignmentId}` as const;
+}
+
+/** Reading a pile of tests with the phone's camera. */
+export function getScanPath(assignmentId: string) {
+  return `/tests/${assignmentId}/scan` as const;
+}
+
+/** A student's own, on their screen. */
+export function getOwnTestPath(assignmentId: string) {
+  return `/test/${assignmentId}` as const;
+}
+
 export function getStudentPath(personId: string) {
   return `/people/${personId}` as const;
 }

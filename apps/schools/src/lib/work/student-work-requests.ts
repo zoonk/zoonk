@@ -1,5 +1,11 @@
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
 import {
+  type answerTest,
+  type beatTest,
+  type handInTest,
+  type startTest,
+} from "@zoonk/core/schools/tests/own-test";
+import {
   type handIn,
   type keepDraft,
   type removeWorkFile,
@@ -18,11 +24,15 @@ import { type z } from "zod";
 
 type Changes = {
   answerPractice: typeof answerPractice;
+  answerTest: typeof answerTest;
+  beatTest: typeof beatTest;
   finishPractice: typeof finishPractice;
   handIn: typeof handIn;
+  handInTest: typeof handInTest;
   keepDraft: typeof keepDraft;
   removeWorkFile: typeof removeWorkFile;
   startPractice: typeof startPractice;
+  startTest: typeof startTest;
   takeBackHandIn: typeof takeBackHandIn;
 };
 

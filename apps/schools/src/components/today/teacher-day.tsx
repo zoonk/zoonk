@@ -1,7 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { getClassPath, getNewcomerPath, getRollPath } from "@/lib/school-paths";
+import { getClassPath, getNewcomerPath, getRollPath, getTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
@@ -23,7 +23,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetName } from "@zoonk/utils/time-zone";
-import { CircleAlertIcon, ClipboardListIcon, UserPlusIcon } from "lucide-react";
+import { CircleAlertIcon, ClipboardListIcon, KeyRoundIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
@@ -115,7 +115,11 @@ function MeetingRow({
   );
 }
 
-function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: TodayMeeting[] }) {
+function ToCheck({
+  fixedTests,
+  newcomers,
+  untaken,
+}: Pick<Today, "fixedTests" | "newcomers"> & { untaken: TodayMeeting[] }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -141,6 +145,23 @@ function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: T
                   description: "A class whose attendance nobody took yet. {name} is the class.",
                   message: "Attendance not taken, {name}",
                   values: { name: meeting.className },
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+        {fixedTests.map(({ assignmentId, className, title }) => (
+          <ListRowLink href={getTestPath(assignmentId)} key={assignmentId}>
+            <ListRowIcon>
+              <KeyRoundIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description:
+                    "A question of a test had a wrong answer key, and every student got its point. {title} is the test and {name} the class.",
+                  message: "We corrected a question in “{title}”, {name}",
+                  values: { name: className, title },
                 })}
               </ListRowTitle>
             </ListRowContent>
@@ -195,12 +216,13 @@ export function TeacherDay({
   const schoolOf = ({ schoolId }: { schoolId: string }) =>
     isOne ? null : (today.schools.find(({ id }) => id === schoolId) ?? null);
 
+  const toCheck = untaken.length + today.newcomers.length + today.fixedTests.length;
   const { next } = today;
   const clocks = getClockNames(today);
   const nextZone = today.schools.find(({ id }) => id === next?.schoolId)?.timeZone ?? "UTC";
   const nextToday = getIsoDay({ now: new Date(now), timeZone: nextZone });
   const isTomorrow = next?.day === addIsoDays({ day: nextToday, days: 1 });
-  const hasMore = later.length + untaken.length + today.newcomers.length > 0;
+  const hasMore = later.length + toCheck > 0;
 
   return (
     <div className="flex flex-col gap-10">
@@ -256,8 +278,8 @@ export function TeacherDay({
         </PageSection>
       )}
 
-      {untaken.length + today.newcomers.length > 0 && (
-        <ToCheck newcomers={today.newcomers} untaken={untaken} />
+      {toCheck > 0 && (
+        <ToCheck fixedTests={today.fixedTests} newcomers={today.newcomers} untaken={untaken} />
       )}
     </div>
   );

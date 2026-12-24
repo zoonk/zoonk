@@ -9,6 +9,7 @@ import {
   sendWaitingRooms,
 } from "@/offline/phone-rooms";
 import { listWaitingClasses, loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { listSheetClasses, loadWaitingSheets, sendWaitingSheets } from "@/offline/waiting-sheets";
 import { runWhenIdle } from "@zoonk/learner-web/lib/run-when-idle";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -31,6 +32,12 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
       showErrorToast(t("What {name} answered couldn’t be saved.", { name }));
     });
 
+    const unread = await sendWaitingSheets();
+
+    new Set(unread.map(({ className }) => className)).forEach((name) => {
+      showErrorToast(t("Some tests of {name} couldn’t be saved. Read them again.", { name }));
+    });
+
     const refused = await sendWaitingRolls();
 
     refused.forEach((name) => {
@@ -43,6 +50,7 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
       const day = await keepDay();
       await loadWaitingRolls(day?.personIds ?? []);
       await loadPhoneRooms(day?.personIds ?? []);
+      await loadWaitingSheets(day?.personIds ?? []);
       await send();
       await startWorker();
       await keepApp(offlinePath);
@@ -63,7 +71,11 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
     const stopIdle = runWhenIdle(() => void start());
 
     const timer = setInterval(() => {
-      if (listWaitingClasses().length + listWaitingRooms().length > 0) {
+      if (
+        [listWaitingClasses(), listWaitingRooms(), listSheetClasses()].some(
+          ({ length }) => length > 0,
+        )
+      ) {
         void send();
       }
     }, TRY_AGAIN_MS);

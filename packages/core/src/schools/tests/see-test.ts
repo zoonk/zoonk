@@ -23,7 +23,7 @@ import {
   tallySkills,
   weighFirst,
 } from "./tally-test";
-import { readClock } from "./test-clock";
+import { isLeftOver, readClock } from "./test-clock";
 import { TEST_WAYS } from "./test-rules";
 
 const AWAY = ["excused", "unexcused"] as const;
@@ -38,11 +38,11 @@ const choiceTallySchema = z.object({
 const questionSchema = z.object({
   /** Empty for one answered in writing. */
   choices: z.array(choiceTallySchema),
-  id: z.string(),
   /** A card can answer it. */
   fitsCard: z.boolean(),
   /** When its key was found wrong and everyone got its points. */
   fixedAt: z.iso.datetime().nullable(),
+  id: z.string(),
   itemId: z.string().nullable(),
   language: z.string(),
   /** How many answered. */
@@ -136,6 +136,7 @@ export const seeTest = defineSchoolRead({
     const { content, isGiven, row, rules } = test;
     const { year, ...schoolClass } = row.classSubject.schoolClass;
     const given = await readClassToGive({ classId, db, now, school });
+
     const day =
       year.state === "closed" ? year.endsOn : getSchoolDay({ now, timeZone: school.timeZone });
 
@@ -147,8 +148,15 @@ export const seeTest = defineSchoolRead({
       where: { assignmentId },
     });
 
-    // The latest try is the one that counts.
-    const latest = new Map(works.map((work) => [work.enrollmentId, work]));
+    // The latest try is the one that counts, and one whose time ran out with nobody there is done.
+    const latest = new Map(
+      works.map((work) => [
+        work.enrollmentId,
+        isLeftOver({ closesAt: row.dueAt, now, work })
+          ? { ...work, state: "finished" as const }
+          : work,
+      ]),
+    );
 
     const givenOn = row.opensAt ?? row.createdAt;
 

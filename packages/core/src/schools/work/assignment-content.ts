@@ -16,9 +16,9 @@ const givenQuestionSchema = z
     citation: z.string().nullable(),
     /** Its key was wrong: everyone gets the points, sheets read later included. */
     everyoneGetsPoints: z.literal(true).optional(),
-    id: uuidSchema(),
     /** Its key was wrong and nobody has the right one, so an answer to it says nothing of what someone knows. */
     hasNoKey: z.literal(true).optional(),
+    id: uuidSchema(),
     /** The bank's question it was copied from. Null for one the teacher wrote. */
     itemId: uuidSchema().nullable(),
     language: z.string(),

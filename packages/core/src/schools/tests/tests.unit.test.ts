@@ -72,6 +72,7 @@ describe("a draft from what was taught", () => {
 
   it("swaps for the same skill and level, and comes back around", () => {
     const from = item("a1", "ratios", -1);
+
     expect(pickSwap({ candidates: bank, from, used: new Set(["a1"]) })).toBe("a2");
 
     expect(
@@ -84,6 +85,7 @@ describe("a draft from what was taught", () => {
 
   it("keeps something on each skill in the shorter one", () => {
     const questions = [...bank].map(({ id, skillId }) => ({ id, skillId }));
+
     expect(pickShort(questions).map(({ id }) => id)).toStrictEqual(["a1", "a2", "b1"]);
   });
 });
@@ -115,9 +117,11 @@ describe("a test's clock", () => {
 
   it("runs while the page is there, and takes an answer a slow line brought late", () => {
     const clock = startClock({ closesAt, minutes: 30, now: at("15:00:00") });
+
     expect(clock.endsAt).toStrictEqual(at("15:30:00"));
 
     const later = moveClock({ clock, closesAt, now: at("15:00:20") });
+
     expect(later.endsAt).toStrictEqual(at("15:30:00"));
     expect(isTimeUp(later, at("15:30:20"))).toBe(false);
     expect(isTimeUp(later, at("15:31:01"))).toBe(true);

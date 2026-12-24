@@ -1,5 +1,6 @@
 import { type ChangeCapability } from "@zoonk/core/schools/access/define-school-capability";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
+import { answerTest, beatTest, handInTest, startTest } from "@zoonk/core/schools/tests/own-test";
 import {
   handIn,
   keepDraft,
@@ -14,11 +15,15 @@ import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 const CHANGES = new Map<string, ChangeCapability>(
   [
     answerPractice,
+    answerTest,
+    beatTest,
     finishPractice,
     handIn,
+    handInTest,
     keepDraft,
     removeWorkFile,
     startPractice,
+    startTest,
     takeBackHandIn,
   ].map((change) => [change.name, change]),
 );

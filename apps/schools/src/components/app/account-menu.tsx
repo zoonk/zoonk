@@ -3,6 +3,7 @@
 import { leaveSchool } from "@/lib/leave-device";
 import { forgetRooms, listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
 import { forgetPerson, listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { forgetSheets, listSheetClasses, sendWaitingSheets } from "@/offline/waiting-sheets";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceBarAccount, PlaceSideAccount } from "@zoonk/learn/shell/place-account";
@@ -33,6 +34,7 @@ type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
 
 async function leaveAdult() {
   forgetRooms();
+  forgetSheets();
   await forgetPerson();
   await logout();
 }
@@ -57,8 +59,12 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   };
 
   const sendThenLeave = async () => {
-    await Promise.all([sendWaitingRolls(), sendWaitingRooms()]);
-    const left = [...new Set([...listWaitingClasses(), ...listWaitingRooms()])];
+    await Promise.all([sendWaitingRolls(), sendWaitingRooms(), sendWaitingSheets()]);
+
+    const left = [
+      ...new Set([...listWaitingClasses(), ...listWaitingRooms(), ...listSheetClasses()]),
+    ];
+
     setUnsent(left);
 
     if (left.length === 0) {

@@ -76,6 +76,7 @@ export const instant = {
         skip: null,
         slot: null,
         subject: null,
+        test: null,
         town: null,
         year: null,
       },

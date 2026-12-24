@@ -15,7 +15,14 @@ import { findStudentInClass } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { type ReadTest, readTest } from "./hold-test";
 import { countFirst, pickNextFirst } from "./pick-test";
-import { type TestClock, isTimeUp, moveClock, readClock, startClock } from "./test-clock";
+import {
+  type TestClock,
+  isLeftOver,
+  isTimeUp,
+  moveClock,
+  readClock,
+  startClock,
+} from "./test-clock";
 
 const STUDENT = ["student"] as const;
 const LONGEST_ANSWER_MS = 3_600_000;
@@ -133,7 +140,7 @@ function getState({
 }): OwnTest["state"] {
   const { latest, next } = findOpenTry(works);
 
-  if (latest && !isTimeUp(latest, now)) {
+  if (latest && !isLeftOver({ closesAt: dueAt, now, work: latest })) {
     return "open";
   }
 

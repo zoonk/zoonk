@@ -9,7 +9,7 @@ import {
   findQuestion,
   getTeamPlaces,
 } from "@/lib/room/room-run";
-import { getClassPath } from "@/lib/school-paths";
+import { getClassPath, getTestPath } from "@/lib/school-paths";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
@@ -37,26 +37,31 @@ export function RoomEnd({
 }) {
   const t = useExtracted();
   const asked = run.asked.filter(({ isShown }) => isShown);
-  const hasCounts = !(run.isRace && run.way === "hands");
+  const hasCounts = !set.testId && !(run.isRace && run.way === "hands");
 
   return (
     <TaskFrame
       exitHref={getClassPath(classId)}
       footer={
         <TaskActions>
-          {!isKept && (
+          {!isKept && !set.testId && (
             <Button onClick={onAgain} size="xl" variant="outline">
               <TaskActionLabel>
                 {t({ description: "[button] Asks a class more questions.", message: "Ask more" })}
               </TaskActionLabel>
             </Button>
           )}
-          <EnterLink href={getClassPath(classId)} link={SchoolLink}>
+          <EnterLink
+            href={set.testId ? getTestPath(set.testId) : getClassPath(classId)}
+            link={SchoolLink}
+          >
             <TaskActionLabel>
-              {t({
-                description: "[button] Leaves a finished lesson for the Today page.",
-                message: "Done",
-              })}
+              {set.testId
+                ? t("See how it went")
+                : t({
+                    description: "[button] Leaves a finished lesson for the Today page.",
+                    message: "Done",
+                  })}
             </TaskActionLabel>
           </EnterLink>
         </TaskActions>

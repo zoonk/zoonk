@@ -18,23 +18,27 @@ export type PrintedQuestion = ReturnType<typeof showQuestion>;
 const readRowSchema = z.object({
   /** How many bubbles. None for one answered in writing. */
   choices: z.int(),
+  /** Answered with a number, which needs less room than words. */
+  isNumber: z.boolean(),
   questionId: z.string(),
   /** The right bubble, from the first. Null for writing, or when the key was wrong. */
   right: z.int().nullable(),
 });
 
 const paperSchema = z.object({
-  className: z.string(),
   classId: z.string(),
+  className: z.string(),
+  isFirst: z.boolean(),
+  languages: z.array(z.string()),
   /** By version, in the order each one asks. */
   layouts: z.record(z.string(), z.array(readRowSchema)),
-  /** The whole questions, by version, for whoever prints. */
-  printed: z.record(z.string(), z.array(z.custom<PrintedQuestion>())),
-  languages: z.array(z.string()),
   /** What its sheets' code says. */
   number: z.int(),
   place: z.string(),
+  /** The whole questions, by version, for whoever prints. */
+  printed: z.record(z.string(), z.array(z.custom<PrintedQuestion>())),
   school: z.object({
+    id: z.string(),
     color: z.string().nullable(),
     crestUrl: z.string().nullable(),
     name: z.string(),
@@ -74,6 +78,7 @@ function toLayouts({ content: { questions, versions } }: ReadTest) {
         return [
           {
             choices: count,
+            isNumber: question.format === "numeric",
             questionId,
             right: count === 0 || question.everyoneGetsPoints || right === -1 ? null : right,
           },
@@ -122,6 +127,7 @@ export const seeTestPaper = defineSchoolRead({
     return {
       classId: target.classId,
       className: row.classSubject.schoolClass.name,
+      isFirst: rules.isFirst,
       languages: [...new Set(content.questions.map(({ language }) => language))],
       layouts: toLayouts(test),
       number: getTestNumber(assignmentId),
@@ -135,7 +141,7 @@ export const seeTestPaper = defineSchoolRead({
           }),
         ]),
       ),
-      school: { color, crestUrl, name },
+      school: { color, crestUrl, id: school.id, name },
       seenBy: actor.personId,
       sheets: rules.sheets.map((sheet) => ({
         ...sheet,

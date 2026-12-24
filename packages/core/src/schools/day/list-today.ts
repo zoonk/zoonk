@@ -2,10 +2,10 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { localizedSchema } from "../places/place-schema";
+import { listFixedTests } from "../tests/list-fixed-tests";
 import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
 import { listNewcomers } from "./list-newcomers";
-import { listFixedTests } from "../tests/list-fixed-tests";
 import { listTaughtSubjects } from "./taught-subjects";
 
 const meetingSchema = z.object({
@@ -41,6 +41,10 @@ export type TodayMeeting = z.output<typeof todayMeetingSchema>;
 
 const todaySchema = z.object({
   asOf: z.iso.datetime(),
+  /** Tests they gave with a question whose key we found wrong, in the last few days. */
+  fixedTests: z.array(
+    z.object({ assignmentId: z.string(), className: z.string(), title: z.string() }),
+  ),
   /** False for someone who teaches no class. */
   hasClasses: z.boolean(),
   meetings: z.array(todayMeetingSchema),
@@ -52,10 +56,6 @@ const todaySchema = z.object({
       name: z.string(),
       startsOn: z.iso.date(),
     }),
-  ),
-  /** Tests they gave with a question whose key we found wrong, in the last few days. */
-  fixedTests: z.array(
-    z.object({ assignmentId: z.string(), className: z.string(), title: z.string() }),
   ),
   /** The first class of the next day with any. */
   next: meetingSchema.nullable(),
