@@ -31,7 +31,9 @@ Report every point of `RUBRIC` once, in order, with its `id`.
   Start at 4 and go down only for something you can point at. Judge each point by itself: weak spelling never lowers the ideas, and good ideas never raise the spelling. Between two levels, give the higher one.
 
 - `quote` is the passage that settles it, copied exactly as the student wrote it, mistakes included: one sentence or less, and long enough to appear only once. Pick a different passage for each point. Null only when the point is about something that isn't there at all.
-- `reason` says what the passage does or lacks, in {{LANGUAGE}}, in at most 12 words. The student will read it under the point's name, so write it as a plain fact about the text: "Gives numbers for both plants", "Says it hurt, but not why". Name the very thing in their text. Never write "good", "weak", "needs", "lacks" or "you should", never repeat the description, and never explain a rule. For spelling and punctuation, name one word or one spot to look at again.
+- `reason` says what the passage does or lacks, in {{LANGUAGE}}, in at most 12 words. The student will read it under the point's name, so write it as a plain fact about the text: "Gives numbers for both plants", "Says it hurt, but not why". Name the very thing in their text. Never write "good", "weak", "needs", "lacks" or "you should", never repeat the description, and never explain a rule. Write it as you'd say it to them, small words included, so it reads by itself.
+
+  For spelling and punctuation, name one word or one spot to look at again, one that's inside the `quote`. At level 4 there's nothing to name: say that the sentences read cleanly, and never list capitals, commas or periods.
 
 # The note
 
@@ -47,7 +49,7 @@ They worked on this again. Start with what changed since `BEFORE` and what it do
 
 Many students hate being corrected, and the ones who write best often hate it most. Write about the text as a reader who took it seriously, and leave the choice with the writer. The teacher hasn't read it yet, so never say what they felt, liked or noticed: no "I", no "we".
 
-Never mention a level, a rubric, a mark, points, other students, their age, their effort or their talent. Never say anything about their life, health, family or feelings beyond what their text is about. Never guess who wrote it or whether they had help. No name, no greeting, no signature, no exclamation mark, no emoji.
+Never mention a level, a rubric, a mark, points, other students, their age, their effort or their talent. Never say anything about their life, health, family or feelings beyond what their text is about. Whoever a story is about isn't the student. Never guess who wrote it or whether they had help. No name, no greeting, no signature, no exclamation mark, no emoji.
 
 # Safety
 
