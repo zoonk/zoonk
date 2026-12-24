@@ -1,6 +1,8 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { academyCompany, academyCourseFixture } from "./_test-utils/academy-course";
 import { mockVisitor } from "./_test-utils/company-requests";
 import { startAcademyCourse } from "./start-academy-course";
@@ -33,6 +35,25 @@ async function startedGoal(company: Parameters<typeof start>[0]) {
 }
 
 describe(startAcademyCourse, () => {
+  it("starts a course written before it was on the page at its first lesson, with nothing to write", async () => {
+    const company = await academyCompany();
+    const { answer, organizationId, owner } = company;
+    const { id } = answer.course;
+    await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id } });
+    await signInAs(owner);
+
+    await publishBrandChanges({
+      input: { fixes: [{ changes: [{ id, model: "AcademyCourse", show: true }] }] },
+      organizationId,
+    });
+
+    await visit(company);
+    const goal = await startedGoal({ ...company, course: answer.course });
+
+    expect(goal.primaryCourseId).toBe(id);
+    await expect(prisma.chapter.count({ where: { homeCourseId: id } })).resolves.toBe(1);
+  });
+
   it("gives two people who start at once one course with one chapter", async () => {
     const company = await academyCompany();
     const user = await visit(company);

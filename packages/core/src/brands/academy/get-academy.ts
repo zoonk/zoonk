@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
-import { academyPlanSchema } from "./academy-plan";
+import { COURSE_LESSONS_SELECT, listLessonTitles } from "./course-lessons";
 
 /** Fewer than this and a product's courses share one place with the others'. */
 const OWN_LIST_COURSES = 3;
@@ -27,7 +27,9 @@ async function readCourses({
   const rows = await prisma.academyCourse.findMany({
     select: {
       ...PLACE,
-      course: { select: { id: true, imageUrl: true, slug: true, title: true } },
+      course: {
+        select: { ...COURSE_LESSONS_SELECT, id: true, imageUrl: true, slug: true, title: true },
+      },
       language: true,
       line: true,
       original: { select: PLACE },
@@ -49,7 +51,7 @@ async function readCourses({
               imageUrl: place.course.imageUrl,
               kind,
               language,
-              lessons: academyPlanSchema.parse(plan).map(({ title }) => title),
+              lessons: listLessonTitles(course, plan),
               line,
               position,
               product: { id: product.id, name: product.name, slug: product.slug },

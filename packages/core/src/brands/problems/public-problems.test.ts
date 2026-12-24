@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { getAcademy } from "../academy/get-academy";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { getSitePage } from "../sites/get-site";
@@ -23,7 +24,8 @@ async function visitorProblem() {
 
   /** Everything anyone can read without the dashboard. */
   const look = async () => {
-    const [home, offered, byProblem, byLesson] = await Promise.all([
+    const [academy, home, offered, byProblem, byLesson] = await Promise.all([
+      getAcademy(place),
       getSitePage(place),
       getSiteProduct({ ...place, productSlug: product.slug }),
       searchSite({ ...place, query: problem.title }),
@@ -31,6 +33,7 @@ async function visitorProblem() {
     ]);
 
     return {
+      courses: academy.courses.map((course) => course.title),
       home: home?.starters.map((starter) => starter.id),
       lesson: byLesson.lessons.some((found) => found.id === first.lesson.id),
       product: offered?.uses.map((use) => use.id),
@@ -38,21 +41,25 @@ async function visitorProblem() {
     };
   };
 
-  const put = (onPage: boolean) =>
+  const show = () =>
     publishBrandChanges({
-      input: { fixes: [{ changes: [{ id: problem.id, model: "BrandProblem", set: { onPage } }] }] },
+      input: {
+        fixes: [{ changes: [{ id: answer.course.id, model: "AcademyCourse", show: true }] }],
+      },
       organizationId,
     });
 
-  return { look, organizationId, owner, problem, put };
+  return { answer, look, organizationId, owner, problem, show };
 }
 
-const HIDDEN = { home: [], lesson: false, product: [], search: [] };
+const HIDDEN = { courses: [], home: [], lesson: false, product: [], search: [] };
 
 describe("a problem a visitor brought", () => {
-  it("is on no page and in no search until someone on the team puts it there", async () => {
-    const { look, organizationId, owner, problem, put } = await visitorProblem();
-    const shown = { home: [problem.id], lesson: true, product: [problem.id], search: [problem.id] };
+  it("stays the team's once its course is on the page, in the course's own words", async () => {
+    const { answer, look, organizationId, owner, problem, show } = await visitorProblem();
+    const { id } = answer.course;
+    const words = { description: "Ask the day you finish.", title: "Get paid sooner" };
+    await prisma.course.update({ data: { ...words, outlineStatus: "completed" }, where: { id } });
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
 
@@ -60,10 +67,10 @@ describe("a problem a visitor brought", () => {
     const own = { organizationId, problemId: problem.id };
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
-      problem: { onPage: "no", summary: problem.summary },
+      problem: { course: { id, isOnPage: false }, summary: problem.summary },
     });
 
-    const change = await put(true);
+    const change = await show();
     const batchId = "batchId" in change ? change.batchId : "";
 
     expect(change).toMatchObject({ status: "published" });
@@ -73,15 +80,23 @@ describe("a problem a visitor brought", () => {
       changes: [
         {
           items: [
-            { after: problem.summary, part: "description" },
-            { after: "public", part: "audience" },
+            { change: "shown", kind: "presence" },
+            { after: words.description, part: "line" },
           ],
+          title: words.title,
         },
       ],
     });
 
-    await expect(look()).resolves.toStrictEqual(shown);
-    await expect(getBrandProblem(own)).resolves.toMatchObject({ problem: { onPage: "added" } });
+    await expect(look()).resolves.toStrictEqual({
+      ...HIDDEN,
+      courses: [words.title],
+      lesson: true,
+    });
+
+    await expect(getBrandProblem(own)).resolves.toMatchObject({
+      problem: { course: { isOnPage: true } },
+    });
 
     await undoBrandChanges({ input: { batchId }, organizationId });
 

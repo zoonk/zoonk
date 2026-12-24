@@ -54,6 +54,7 @@ async function findCompanyIds(
       OR EXISTS (SELECT 1 FROM chapter_mind_maps map JOIN library_chapters row ON row.id = map.chapter_id
         WHERE map.id = asked.id AND row.organization_id = ${organizationId}::uuid ${forEveryone})
       OR EXISTS (SELECT 1 FROM brand_sites row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
+      OR EXISTS (SELECT 1 FROM academy_shelves row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_documents row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${readByEveryone})
       OR EXISTS (SELECT 1 FROM brand_openings row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)

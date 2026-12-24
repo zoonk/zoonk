@@ -60,6 +60,29 @@ async function findWholeAnswer(
     : null;
 }
 
+/** One that was written before the company put it on its page already has every lesson. */
+async function findPlacedAnswer(
+  db: TransactionClient,
+  target: AnswerTarget,
+): Promise<AnswerCourse | null> {
+  const first =
+    target.kind === "academy"
+      ? await db.courseChapter.findFirst({
+          orderBy: [{ level: "asc" }, { position: "asc" }],
+          where: { course: { id: target.id, outlineStatus: "completed" } },
+        })
+      : null;
+
+  return (
+    first && {
+      chapterId: first.chapterId,
+      courseId: first.courseId,
+      isWhole: true,
+      status: "completed",
+    }
+  );
+}
+
 async function findAnswerCourse({
   asked,
   db,
@@ -84,7 +107,7 @@ async function findAnswerCourse({
 
   return chapter?.homeCourseId
     ? { chapterId: chapter.id, courseId: chapter.homeCourseId, status: chapter.outlineStatus }
-    : null;
+    : findPlacedAnswer(db, target);
 }
 
 /** The course as it is now, for a read that makes nothing. */

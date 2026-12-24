@@ -22,6 +22,27 @@ const lesson = { description: "Remind a customer without sounding rude.", title:
 
 /** A valid change for every operation a company's team can propose. */
 export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = {
+  "AcademyCourse hide": ({ academy }) => ({
+    hide: true,
+    id: academy.courses.last.id,
+    model: "AcademyCourse",
+  }),
+  "AcademyCourse set": ({ academy }) => ({
+    id: academy.courses.last.id,
+    model: "AcademyCourse",
+    set: { line: "Give them a name to call instead.", title: "Turn down a job" },
+  }),
+  "AcademyCourse show": ({ courseId }) => ({ id: courseId, model: "AcademyCourse", show: true }),
+  "AcademyShelf set": ({ academy }) => ({
+    id: academy.shelves.first.id,
+    model: "AcademyShelf",
+    set: { en: "People who work alone" },
+  }),
+  "AcademyShelf setCourses": ({ academy }) => ({
+    id: academy.shelves.first.id,
+    model: "AcademyShelf",
+    setCourses: [academy.courses.last.id, academy.courses.lead.id],
+  }),
   "AnswerExplanation create": ({ screens }) => ({
     create: { answer: "never", explanation: "They pay once you ask.", stepId: screens.check.id },
     model: "AnswerExplanation",
@@ -81,8 +102,8 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     id: page.id,
     model: "BrandPage",
     set: {
+      line: "Get paid without asking twice.",
       productLines: [{ line: "Chases late payers for you.", productId: product.id }],
-      question: "Who still owes you money?",
     },
   }),
   "BrandProblem set": ({ otherProblem, problem }) => ({

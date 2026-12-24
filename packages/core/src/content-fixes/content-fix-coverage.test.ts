@@ -9,6 +9,7 @@ const PROPOSABLE = new Set(
 
 /** Rows another model's operation rewrites as one collection. */
 const FIXED_THROUGH: Record<string, string> = {
+  AcademyShelfTitle: "AcademyShelf set",
   ChapterLesson: "Chapter setLessons",
   ChapterSkill: "Chapter setSkills",
   CourseCategory: "Course setCategories",
@@ -28,6 +29,7 @@ const BOOKKEEPING = "Generation, grading or operations bookkeeping learners neve
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  AcademyWrite: BOOKKEEPING,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
