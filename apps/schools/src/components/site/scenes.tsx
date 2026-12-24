@@ -22,7 +22,7 @@ export async function SheetScene() {
 }
 
 /** What a pile of tests says, alone where the sheet itself is already on the page. */
-export async function ResultsScene() {
+async function ResultsScene() {
   const t = await getExtracted();
 
   return (
