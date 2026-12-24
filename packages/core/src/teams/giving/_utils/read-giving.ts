@@ -37,7 +37,7 @@ export async function findNamed(
  * What a first month gives is changed in that month, and what everybody has is for whoever runs the company to
  * change, for one person too.
  */
-export function checkGiving(
+function checkGiving(
   { role }: Pick<TeamsActor, "role">,
   { forEveryone, pathId }: { forEveryone: boolean; pathId: string | null },
 ): void {
