@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { countSchoolsUse } from "../staff/count-school-use";
-import { VELDORA_RULES } from "./invented-country";
+import { VELDORA_RULES } from "./invented-rules";
 import { seedClassLesson } from "./seed-class-lesson";
 import { seedClassTest } from "./seed-class-test";
 import { seedClassWork } from "./seed-class-work";
