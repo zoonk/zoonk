@@ -11,9 +11,10 @@ export type OurTraining = {
   version: number;
 };
 
-/** By the law's card. One whose lessons aren't written isn't here, so no company is ever offered it. */
+/** By the law's card, all of them or these. One whose lessons aren't written isn't here, so no company is ever offered it. */
 export async function findOurTrainings(
   tx: TransactionClient = prisma,
+  cardIds?: readonly string[],
 ): Promise<ReadonlyMap<string, OurTraining>> {
   const ours = await tx.organization.findUnique({
     select: { id: true },
@@ -24,7 +25,7 @@ export async function findOurTrainings(
     ? await systemDb(tx, ours.id).teamsTraining.findMany({
         include: { editions: { select: { language: true }, where: { readyAt: { not: null } } } },
         where: {
-          cardId: { not: null },
+          cardId: cardIds ? { in: [...cardIds] } : { not: null },
           editions: { some: { readyAt: { not: null } } },
           state: "ready",
         },

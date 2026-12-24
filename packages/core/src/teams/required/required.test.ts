@@ -14,6 +14,7 @@ import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { listOurLessons } from "../try/our-lessons";
 import { addDays } from "../work/_utils/days";
+import { startWork } from "../work/finish-work";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { changeLawCourse } from "./change-law-course";
 import { excusePerson } from "./excuse";
@@ -655,5 +656,46 @@ describe("a law that changes", () => {
     expect(news).toMatchObject([{ dueOn: new Date("2027-02-18"), personId: nina.id }]);
 
     vi.useRealTimers();
+  });
+
+  it("is on the proof of whoever begins the new course before their company tells the others, who isn't told it", async () => {
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, YORK);
+    const { nina } = world.people;
+
+    const before = await world.db.teamsTraining.updateManyAndReturn({
+      data: { state: "ready" },
+      where: { id: trainingId },
+    });
+
+    const assignment = await world.db.teamsAssignment.create({
+      data: { forEveryone: true, kind: "training", trainingId },
+    });
+
+    const { id: workId } = await world.db.teamsWork.create({
+      data: { assignmentId: assignment.id, kind: "training", personId: nina.id, trainingId },
+    });
+
+    await moveOurVersion(YORK);
+
+    await prisma.$transaction((tx) =>
+      startWork(tx, {
+        language: "en",
+        now: new Date(),
+        organizationId: world.organizationId,
+        plannedMinutes: 30,
+        workId,
+      }),
+    );
+
+    const work = await world.db.teamsWork.findFirst({ where: { id: workId } });
+
+    expect(work?.trainingVersion).toBe((before[0]?.version ?? 0) + 1);
+
+    await world.db.teamsWork.updateMany({ data: { doneOn: new Date() }, where: { id: workId } });
+    await get(world, { capability: tellLawChange, sent: { trainingId } });
+
+    await expect(world.db.teamsWork.count({ where: { kind: "news" } })).resolves.toBe(0);
   });
 });
