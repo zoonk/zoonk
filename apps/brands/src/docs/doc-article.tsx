@@ -95,6 +95,25 @@ function DocTable({ table }: { table: Tokens.Table }) {
   );
 }
 
+/** A line can break after a hyphen, which would cut an option such as `--days` in two. */
+function Code({ text }: { text: string }) {
+  const words = [...text.matchAll(/\s+|\S+/gu)];
+
+  return (
+    <code>
+      {words.map(({ 0: word, index }) =>
+        word.startsWith("-") ? (
+          <span className="whitespace-nowrap" key={index}>
+            {word}
+          </span>
+        ) : (
+          word
+        ),
+      )}
+    </code>
+  );
+}
+
 function DocToken({ token }: { token: Drawn }) {
   switch (token.type) {
     case "blockquote":
@@ -103,13 +122,13 @@ function DocToken({ token }: { token: Drawn }) {
       return (
         <div className="brands-code">
           <pre>
-            <code>{token.text}</code>
+            <Code text={token.text} />
           </pre>
           <CopyButton text={token.text} />
         </div>
       );
     case "codespan":
-      return <code>{token.text}</code>;
+      return <Code text={token.text} />;
     case "heading": {
       const Tag = token.depth === 1 ? "h1" : "h2";
 

@@ -8,6 +8,7 @@ import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { checkOwedDocuments, readDueDocuments } from "../brands/documents/start-document-reading";
 import { startDueOpenings } from "../brands/openings/start-openings";
 import { checkBrandDomains } from "../brands/pages/domain-sweep";
+import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
@@ -272,6 +273,7 @@ async function sweep(): Promise<SweepCounts> {
     brandDocuments: readDueDocuments(),
     brandDomains: checkBrandDomains(),
     brandHandovers: sweepHandoversStep(),
+    brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
     checks: checkFreshness(),

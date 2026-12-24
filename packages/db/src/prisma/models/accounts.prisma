@@ -201,6 +201,8 @@ model Organization {
   name             String
   slug             String
   logo             String?
+  /// Since when its own website may still give it a logo. Null once it has one or someone took it off.
+  logoOwedAt       DateTime?            @default(now()) @map("logo_owed_at")
   createdAt        DateTime             @default(now()) @map("created_at")
   metadata         String?
   kind             String               @default("brand")

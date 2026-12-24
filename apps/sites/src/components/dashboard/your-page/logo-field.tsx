@@ -50,7 +50,7 @@ export function LogoField({
       <CompanyMark className="size-14" color={color} logo={logo} name={name} />
       <div className="flex gap-2">
         <FileButton
-          accept="image/png,image/jpeg,image/webp"
+          accept="image/png,image/jpeg,image/svg+xml,image/webp"
           disabled={saving}
           onChange={(event) => {
             const [file] = event.target.files ?? [];
