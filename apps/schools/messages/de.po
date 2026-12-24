@@ -3068,7 +3068,7 @@ msgstr "{weekday}: {away, number} der letzten {of, number} Male gefehlt"
 #: src/components/attention/use-reason-text.ts
 msgctxt "pT1y4j"
 msgid "{subject} fell from {from} to {to}"
-msgstr "{subject} gefallen: von {from} auf {to}"
+msgstr "{subject}: von {from} auf {to} gefallen"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -4763,7 +4763,7 @@ msgstr "Zum Bestehen"
 #: src/components/grading/level-fields.tsx
 msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
-msgstr "Entscheidet nicht übers Bestehen"
+msgstr "Zählt nicht fürs Bestehen"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx

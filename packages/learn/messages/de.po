@@ -910,17 +910,17 @@ msgstr "{correct, plural, =0 {<number>#</number> von {answered} waren richtig} o
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
-msgstr "Dein Buddy nennt dich so, und dieser Name steht auf all deinen Zertifikaten."
+msgstr "Der Buddy und alle Zertifikate verwenden diesen Namen."
 
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Gib höchstens 150 Zeichen ein."
+msgstr "Höchstens 150 Zeichen."
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "bSuhQp"
 msgid "Opening your next step…"
-msgstr "Wir öffnen deinen nächsten Schritt…"
+msgstr "Der nächste Schritt wird geöffnet…"
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "dsj2WM"
@@ -2450,7 +2450,7 @@ msgstr "Die Level orientieren sich am CEFR, dem Gemeinsamen Europäischen Refere
 #: src/certificates/certificate-meaning.tsx
 msgctxt "LVfsiZ"
 msgid "For finishing this level, studying at least half of its lessons."
-msgstr "Du hast dieses Level abgeschlossen und mindestens die Hälfte der Lektionen bearbeitet."
+msgstr "Für den Abschluss dieses Levels mit mindestens der Hälfte seiner Lektionen."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
@@ -2495,17 +2495,17 @@ msgstr "Fähigkeiten"
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Name auf deinen Zertifikaten"
+msgstr "Name auf den Zertifikaten"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "Zeqtwb"
 msgid "Your name, as it should appear"
-msgstr "Dein Name, wie er auf dem Zertifikat stehen soll"
+msgstr "Name, wie er auf dem Zertifikat stehen soll"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Dein vollständiger Name"
+msgstr "Vollständiger Name"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -2524,7 +2524,7 @@ msgstr "Zurück zu {page}"
 #: src/certificates/certificate-page.tsx
 msgctxt "sSIPzb"
 msgid "Certificates need a subscription"
-msgstr "Für Zertifikate brauchst du ein Abo"
+msgstr "Zertifikate gibt es mit Abo"
 
 #: src/certificates/certificate-page.tsx
 msgctxt "QXN1kN"
@@ -2575,22 +2575,22 @@ msgstr "Ich habe gerade {course} auf Zoonk abgeschlossen: {lessons, plural, =0 {
 #: src/certificates/certificate-share.tsx
 msgctxt "DquYTO"
 msgid "Text copied. Paste it into your LinkedIn post."
-msgstr "Text kopiert. Füg ihn in deinen LinkedIn-Beitrag ein."
+msgstr "Text kopiert. Jetzt in den LinkedIn-Beitrag einfügen."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "31QcAi"
 msgid "Text copied. Paste it into your Facebook post."
-msgstr "Text kopiert. Füg ihn in deinen Facebook-Beitrag ein."
+msgstr "Text kopiert. Jetzt in den Facebook-Beitrag einfügen."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tXB0F9"
 msgid "Share your certificate"
-msgstr "Dein Zertifikat teilen"
+msgstr "Zertifikat teilen"
 
 #: src/certificates/certificate-share.tsx
 msgctxt "bD8I9_"
 msgid "Your post shows this picture and links to your certificate’s page."
-msgstr "Dein Beitrag zeigt dieses Bild und verlinkt auf die Seite deines Zertifikats."
+msgstr "Der Beitrag zeigt dieses Bild und verlinkt auf die Seite des Zertifikats."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tfBQnN"
@@ -12146,7 +12146,7 @@ msgstr "Wir konnten den nächsten Schritt nicht öffnen. Versuch es noch einmal.
 #: src/session/failed-moment.tsx
 msgctxt "37tDXQ"
 msgid "Your lesson isn’t saved yet"
-msgstr "Deine Lektion ist noch nicht gespeichert"
+msgstr "Die Lektion ist noch nicht gespeichert"
 
 #: src/session/level-check-offer.tsx
 msgctxt "I6gFfo"
