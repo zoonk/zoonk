@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 
 /** Days are UTC midnights, the way the database's date columns read. */
 export function addDays(day: Date, days: number): Date {
@@ -7,6 +7,15 @@ export function addDays(day: Date, days: number): Date {
 
 export function daysBetween(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
+}
+
+/** 1 for Monday to 7 for Sunday. */
+export function toWeekday(day: Date): number {
+  return day.getUTCDay() || DAYS_PER_WEEK;
+}
+
+export function isWorkingDay(day: Date, days: readonly number[]): boolean {
+  return days.includes(toWeekday(day));
 }
 
 /** The same day some months later, or that month's last when it's shorter. */

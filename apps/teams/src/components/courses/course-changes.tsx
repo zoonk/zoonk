@@ -72,7 +72,7 @@ function NewVersions({ company, trainingId, waiting }: OfTraining & Pick<Changes
         {waiting.map(({ id, isRead, title, writing }) => (
           <ListRowLink href={getLessonEditPath({ company, lessonId: id, trainingId })} key={id}>
             <ListRowLeading>
-              {writing === "going" && <Spinner aria-label={t("Being written")} />}
+              {writing === "going" && <Spinner aria-label={t("Getting ready…")} />}
               {writing === "failed" && (
                 <CircleAlertIcon
                   aria-label={t("Couldn’t be written")}

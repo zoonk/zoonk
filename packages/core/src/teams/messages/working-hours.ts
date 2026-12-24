@@ -1,16 +1,15 @@
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { z } from "zod";
-import { addDays } from "../work/_utils/days";
+import { addDays, isWorkingDay } from "../work/_utils/days";
 
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
-const DAYS_IN_WEEK = 7;
 const MINUTES_PER_HOUR = 60;
 
 /** When messages may leave, in the time zone of whoever gets them. A day is 1 for Monday to 7 for Sunday. */
 export const workingHoursSchema = z
   .strictObject({
-    days: z.array(z.int().min(1).max(DAYS_IN_WEEK)).min(1).max(DAYS_IN_WEEK),
+    days: z.array(z.int().min(1).max(DAYS_PER_WEEK)).min(1).max(DAYS_PER_WEEK),
     from: z.string().regex(CLOCK),
     to: z.string().regex(CLOCK),
   })
@@ -47,11 +46,7 @@ function toInstant({ clock, day, timeZone }: { clock: string; day: Date; timeZon
   return new Date(wall - getTimeZoneOffsetMs({ date: near, timeZone }));
 }
 
-function isWorkingDay(day: Date, { days }: WorkingHours): boolean {
-  return days.includes(day.getUTCDay() || DAYS_IN_WEEK);
-}
-
-const WEEK = Array.from({ length: DAYS_IN_WEEK + 1 }, (_, index) => index);
+const WEEK = Array.from({ length: DAYS_PER_WEEK + 1 }, (_, index) => index);
 
 /** The first instant from `after` on that's inside their working hours: `after` itself when it already is. */
 export function getWorkingMoment({
@@ -67,7 +62,7 @@ export function getWorkingMoment({
 
   const day = WEEK.map((count) => addDays(today, count)).find(
     (candidate) =>
-      isWorkingDay(candidate, hours) &&
+      isWorkingDay(candidate, hours.days) &&
       toInstant({ clock: hours.to, day: candidate, timeZone }) > after,
   );
 
@@ -86,7 +81,7 @@ export function getWorkingMomentBefore({
   timeZone: string;
 }): Date {
   const before = WEEK.map((count) => addDays(day, -count - 1)).find((candidate) =>
-    isWorkingDay(candidate, hours),
+    isWorkingDay(candidate, hours.days),
   );
 
   return toInstant({ clock: hours.from, day: before ?? addDays(day, -1), timeZone });

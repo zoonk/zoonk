@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { hasLateLanguage } from "../languages/language-on-its-way";
@@ -19,9 +19,8 @@ import { giveMissing } from "../work/give-missing";
 /** Before anybody starts, so what's new is there with their coffee. */
 const DAY_STARTS_AT = 4;
 
-const WEEK_DAYS = 7;
 const TWO_DAYS = 2;
-const REMIND_DAYS: ReadonlySet<number> = new Set([WEEK_DAYS, TWO_DAYS]);
+const REMIND_DAYS: ReadonlySet<number> = new Set([DAYS_PER_WEEK, TWO_DAYS]);
 
 const LOOK_AHEAD_DAYS = 9;
 const MONDAY = 1;

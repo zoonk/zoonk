@@ -171,7 +171,7 @@ function TestMark({ isAsked, test: { isRead, writing } }: { isAsked: boolean; te
   const t = useExtracted();
 
   if (writing === "writing" || writing === "notStarted") {
-    return <Spinner aria-label={t("Being written")} />;
+    return <Spinner aria-label={t("Getting ready…")} />;
   }
 
   if (writing === "failed") {

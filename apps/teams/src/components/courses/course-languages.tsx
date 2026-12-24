@@ -63,7 +63,7 @@ function LanguageRow({
   const isUnread = lessons.some(({ isRead }) => !isRead);
 
   const state =
-    (isGoing && t("Being written")) ||
+    (isGoing && t("Getting ready…")) ||
     (untold.length > 0 &&
       t({
         description:

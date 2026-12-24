@@ -1,14 +1,8 @@
-import { addDays, daysBetween } from "../../work/_utils/days";
+import { addDays, daysBetween, isWorkingDay } from "../../work/_utils/days";
 import { BEFORE_DAY_ONE } from "../path-parts";
-
-const DAYS_IN_WEEK = 7;
 
 /** The days of a week somebody works, 1 for Monday to 7 for Sunday. Never empty. */
 export type WorkingDays = readonly number[];
-
-function isWorkingDay(day: Date, days: WorkingDays): boolean {
-  return days.includes(day.getUTCDay() || DAYS_IN_WEEK);
-}
 
 function step(day: Date, { by, days }: { by: -1 | 1; days: WorkingDays }): Date {
   const next = addDays(day, by);

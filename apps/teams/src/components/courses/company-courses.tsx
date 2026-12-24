@@ -99,7 +99,7 @@ async function listToCheck(company: string, trainings: readonly Training[]): Pro
     ...trainings
       .filter(({ isOurs, state }) => state === "draft" && !isOurs)
       .map(({ id, lessons, title, writing }) => ({
-        description: writing ? t("Being written") : null,
+        description: writing ? t("Getting ready…") : null,
         end: lessons > 0 ? countLessons(lessons) : undefined,
         href: getDraftPath({ company, trainingId: id }),
         icon: BookOpenIcon,

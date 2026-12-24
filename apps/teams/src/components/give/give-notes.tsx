@@ -146,9 +146,9 @@ function MissingLanguage({
       <Note icon={LanguagesIcon}>
         {t({
           description:
-            "A course is being written in {language}, a language some people read. They get it then.",
+            "A course isn't ready yet in {language}, a language some people read. They get it once it is.",
           message:
-            "Being written in {language}. {count, plural, one {# person gets} other {# people get}} it once it’s ready",
+            "Not ready in {language} yet. {count, plural, one {# person gets} other {# people get}} it once it is.",
           values: { count: people, language: name },
         })}
       </Note>

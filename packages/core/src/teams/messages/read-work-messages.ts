@@ -1,14 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { type MessageGiven } from "./message-facts";
-
-const WEEK_DAYS = 7;
 
 /** A thing as an email names it. */
 export type GivenFacts = {
@@ -183,7 +181,7 @@ export async function readLeadWeek({
       // A first month says its own, on each day.
       assignment: { pathId: null },
       doneOn: null,
-      dueOn: { lt: new Date(monday.getTime() + WEEK_DAYS * MS_PER_DAY) },
+      dueOn: { lt: new Date(monday.getTime() + MS_PER_WEEK) },
       personId: { in: await listLedPeople(db, { now, personId: person.id }) },
       ...notExcusedOn(monday),
     },

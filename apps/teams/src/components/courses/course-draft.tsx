@@ -42,7 +42,7 @@ function LessonMark({
   const t = useExtracted();
 
   if (writing === "writing") {
-    return <Spinner aria-label={t("Being written")} />;
+    return <Spinner aria-label={t("Getting ready…")} />;
   }
 
   if (writing === "failed") {

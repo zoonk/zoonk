@@ -2257,9 +2257,9 @@ msgstr "{count, plural, other {#件}}"
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
-msgctxt "4essyn"
-msgid "Being written"
-msgstr "作成中"
+msgctxt "2LhxfA"
+msgid "Getting ready…"
+msgstr "準備しています…"
 
 #. Title over courses and changes that wait for somebody to look at them.
 #: src/components/courses/company-courses.tsx
@@ -3056,9 +3056,9 @@ msgid "Open every lesson first."
 msgstr "先にすべてのレッスンを開いてください。"
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Aw21zc"
-msgid "Some lessons are still being written."
-msgstr "まだ作成中のレッスンがあります。"
+msgctxt "DzVome"
+msgid "Some lessons aren’t ready yet."
+msgstr "まだ準備ができていないレッスンがあります。"
 
 #: src/components/courses/way-action.tsx
 msgctxt "r3NbOx"
@@ -3330,11 +3330,11 @@ msgctxt "MmOnaL"
 msgid "Write it in {language}"
 msgstr "{language}で作成する"
 
-#. A course is being written in {language}, a language some people read. They get it then.
+#. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
-msgctxt "ttAbpT"
-msgid "Being written in {language}. {count, plural, one {# person gets} other {# people get}} it once it’s ready"
-msgstr "{language}版を作成しています。{count, plural, other {完成したら#人に届きます}}"
+msgctxt "bBWLyL"
+msgid "Not ready in {language} yet. {count, plural, one {# person gets} other {# people get}} it once it is."
+msgstr "{language}版はまだ準備中です。準備ができ次第、{count, plural, other {#人}}に届きます。"
 
 #. A course isn't written in a language some people read. {language} is that language.
 #: src/components/give/give-notes.tsx
@@ -3855,9 +3855,9 @@ msgstr "これからコースになる、一文の説明とファイル。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "WfGaO9"
-msgid "The course, with what the file says and the course leaves out."
-msgstr "コースと、ファイルには書かれているもののコースには含まれていない内容。"
+msgctxt "0tJ8Qz"
+msgid "A course, with two things from the file that aren’t in it."
+msgstr "コースと、ファイルの内容のうちコースに含まれていない2つの項目。"
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -8758,9 +8758,9 @@ msgstr "追加しない"
 
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-found.tsx
-msgctxt "IldniG"
-msgid "Left out"
-msgstr "追加しなかった人"
+msgctxt "heQRrf"
+msgid "Not used"
+msgstr "使用しなかった記録"
 
 #. Under names on a list of past training that nobody on the company's own list has.
 #: src/components/required/past-found.tsx

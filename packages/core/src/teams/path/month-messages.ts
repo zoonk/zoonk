@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type MessageGiven } from "../messages/message-facts";
@@ -8,7 +8,7 @@ import { CLOCK, oweMessage, readClock } from "../messages/owe-message";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { toIsoDay } from "../required/_utils/today";
-import { addDays, daysBetween } from "../work/_utils/days";
+import { addDays, daysBetween, isWorkingDay } from "../work/_utils/days";
 import { getPersonDay } from "../work/_utils/open-works";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
@@ -21,8 +21,6 @@ type OneCompany = { now: Date; organizationId: string };
 
 /** The invitation leaves this long before a first day too. */
 const AHEAD_DAYS = 10;
-
-const DAYS_IN_WEEK = 7;
 
 /** Two weeks before somebody starts, whoever makes their place ready has it on their list. */
 export async function prepareFirstDays({ now, organizationId }: OneCompany): Promise<void> {
@@ -99,8 +97,10 @@ async function findMeetings({ now, organizationId }: OneCompany) {
     const { hours, timeZone } = readClock(buddy);
     const today = getDateInTimeZone({ date: now, timeZone });
     const daysBack = daysBetween(addWorkingDays(today, -1, hours.days), today);
-    const isWorkingDay = hours.days.includes(today.getUTCDay() || DAYS_IN_WEEK);
-    const opensWeek = isWorkingDay && (daysBack > 1 || hours.days.length === DAYS_IN_WEEK);
+
+    const opensWeek =
+      isWorkingDay(today, hours.days) && (daysBack > 1 || hours.days.length === DAYS_PER_WEEK);
+
     const isOn = !buddyUntil || buddyUntil >= today;
 
     return opensWeek && isOn ? [{ about: id, personId: buddy.id }] : [];

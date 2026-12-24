@@ -154,7 +154,7 @@ function LeftOut({ strangers, withoutDay }: Pick<List, "strangers" | "withoutDay
         <PageSectionTitle>
           {t({
             description: "Over the names on a list of past training that weren't used.",
-            message: "Left out",
+            message: "Not used",
           })}
         </PageSectionTitle>
         <ListGroup>

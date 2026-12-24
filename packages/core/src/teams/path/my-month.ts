@@ -1,16 +1,15 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { readTimeZone } from "../lessons/returns";
-import { addDays } from "../work/_utils/days";
+import { addDays, toWeekday } from "../work/_utils/days";
 import { countWorkingDays } from "./_utils/month-days";
 import { type Month, type MonthItem, isOver, readMonth } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";
-
-const DAYS_IN_WEEK = 7;
 
 /** Somebody else makes their place ready, or says something of them: it isn't theirs to do. */
 function isTheirs({ day, kind, who }: Pick<MonthItem, "day" | "kind" | "who">): boolean {
@@ -19,9 +18,9 @@ function isTheirs({ day, kind, who }: Pick<MonthItem, "day" | "kind" | "who">): 
 
 /** The days of this week they work, from their first one on. */
 function listWeek({ startsOn, workingDays: days }: Month, today: Date): Date[] {
-  const monday = addDays(today, 1 - (today.getUTCDay() || DAYS_IN_WEEK));
+  const monday = addDays(today, 1 - toWeekday(today));
 
-  return Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(monday, index)).filter(
+  return Array.from({ length: DAYS_PER_WEEK }, (_, index) => addDays(monday, index)).filter(
     (day) => day >= startsOn && countWorkingDays({ days, from: day, to: addDays(day, 1) }) > 0,
   );
 }

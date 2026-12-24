@@ -2257,9 +2257,9 @@ msgstr "{count, plural, other {#건}}"
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
-msgctxt "4essyn"
-msgid "Being written"
-msgstr "작성 중"
+msgctxt "2LhxfA"
+msgid "Getting ready…"
+msgstr "준비하고 있어요…"
 
 #. Title over courses and changes that wait for somebody to look at them.
 #: src/components/courses/company-courses.tsx
@@ -3056,9 +3056,9 @@ msgid "Open every lesson first."
 msgstr "먼저 모든 레슨을 열어 보세요."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Aw21zc"
-msgid "Some lessons are still being written."
-msgstr "아직 만들고 있는 레슨이 있어요."
+msgctxt "DzVome"
+msgid "Some lessons aren’t ready yet."
+msgstr "아직 준비되지 않은 레슨이 있어요."
 
 #: src/components/courses/way-action.tsx
 msgctxt "r3NbOx"
@@ -3330,11 +3330,11 @@ msgctxt "MmOnaL"
 msgid "Write it in {language}"
 msgstr "{language}로 만들기"
 
-#. A course is being written in {language}, a language some people read. They get it then.
+#. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
-msgctxt "ttAbpT"
-msgid "Being written in {language}. {count, plural, one {# person gets} other {# people get}} it once it’s ready"
-msgstr "{language}로 만들고 있어요. 준비되면 {count, plural, other {#명이 받게 돼요}}"
+msgctxt "bBWLyL"
+msgid "Not ready in {language} yet. {count, plural, one {# person gets} other {# people get}} it once it is."
+msgstr "{language} 버전은 아직 준비되지 않았어요. 준비되면 {count, plural, other {구성원 #명이}} 받게 돼요."
 
 #. A course isn't written in a language some people read. {language} is that language.
 #: src/components/give/give-notes.tsx
@@ -3855,9 +3855,9 @@ msgstr "곧 코스가 될 문장 하나와 파일 하나."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "WfGaO9"
-msgid "The course, with what the file says and the course leaves out."
-msgstr "코스 화면. 파일에는 있지만 코스에서는 빠진 내용이 함께 보여요."
+msgctxt "0tJ8Qz"
+msgid "A course, with two things from the file that aren’t in it."
+msgstr "코스 하나와, 파일에는 있지만 코스에는 없는 내용 두 가지."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -8758,9 +8758,9 @@ msgstr "제외하기"
 
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-found.tsx
-msgctxt "IldniG"
-msgid "Left out"
-msgstr "제외됨"
+msgctxt "heQRrf"
+msgid "Not used"
+msgstr "사용되지 않음"
 
 #. Under names on a list of past training that nobody on the company's own list has.
 #: src/components/required/past-found.tsx

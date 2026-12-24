@@ -2257,9 +2257,9 @@ msgstr "{count, plural, one {# élément} other {# éléments}}"
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
-msgctxt "4essyn"
-msgid "Being written"
-msgstr "En cours de préparation"
+msgctxt "2LhxfA"
+msgid "Getting ready…"
+msgstr "Préparation en cours…"
 
 #. Title over courses and changes that wait for somebody to look at them.
 #: src/components/courses/company-courses.tsx
@@ -3056,9 +3056,9 @@ msgid "Open every lesson first."
 msgstr "Ouvre d’abord toutes les leçons."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Aw21zc"
-msgid "Some lessons are still being written."
-msgstr "Certaines leçons sont encore en préparation."
+msgctxt "DzVome"
+msgid "Some lessons aren’t ready yet."
+msgstr "Certaines leçons ne sont pas encore prêtes."
 
 #: src/components/courses/way-action.tsx
 msgctxt "r3NbOx"
@@ -3330,11 +3330,11 @@ msgctxt "MmOnaL"
 msgid "Write it in {language}"
 msgstr "Le préparer en {language}"
 
-#. A course is being written in {language}, a language some people read. They get it then.
+#. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
-msgctxt "ttAbpT"
-msgid "Being written in {language}. {count, plural, one {# person gets} other {# people get}} it once it’s ready"
-msgstr "Préparation en {language} en cours. {count, plural, one {# personne le recevra} other {# personnes le recevront}} dès qu’il sera prêt"
+msgctxt "bBWLyL"
+msgid "Not ready in {language} yet. {count, plural, one {# person gets} other {# people get}} it once it is."
+msgstr "Pas encore prêt en {language}. {count, plural, one {# personne le recevra} other {# personnes le recevront}} dès qu’il le sera."
 
 #. A course isn't written in a language some people read. {language} is that language.
 #: src/components/give/give-notes.tsx
@@ -3855,9 +3855,9 @@ msgstr "Une phrase et un fichier, sur le point de devenir un cours."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "WfGaO9"
-msgid "The course, with what the file says and the course leaves out."
-msgstr "Le cours, avec ce que dit le fichier et que le cours laisse de côté."
+msgctxt "0tJ8Qz"
+msgid "A course, with two things from the file that aren’t in it."
+msgstr "Un cours, avec deux éléments du fichier qui n’y figurent pas."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -8758,9 +8758,9 @@ msgstr "La laisser de côté"
 
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-found.tsx
-msgctxt "IldniG"
-msgid "Left out"
-msgstr "Laissés de côté"
+msgctxt "heQRrf"
+msgid "Not used"
+msgstr "Non pris en compte"
 
 #. Under names on a list of past training that nobody on the company's own list has.
 #: src/components/required/past-found.tsx

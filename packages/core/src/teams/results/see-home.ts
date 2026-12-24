@@ -1,5 +1,5 @@
 import "server-only";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
@@ -15,7 +15,6 @@ import { findWhoseDay } from "./_utils/whose-day";
 import { countStates } from "./_utils/work-state";
 
 const WEEKS = 8;
-const WEEK_DAYS = 7;
 const STARTS_WITHIN_DAYS = 7;
 const DUE_WITHIN_DAYS = 21;
 const MOST_ROWS = 6;
@@ -219,7 +218,7 @@ export const seeHome = defineTeamsRead({
         select: { firstDay: true, id: true, name: true },
         where: { approvedAt: { not: null }, firstDay: { gt: today, lte: until }, leftOn: null },
       }),
-      countLearners(db, { periodDays: WEEK_DAYS, periods: WEEKS, today }),
+      countLearners(db, { periodDays: DAYS_PER_WEEK, periods: WEEKS, today }),
       db.teamsStay.count({ where: { toDay: null } }),
       db.teamsTraining.count(),
     ]);
