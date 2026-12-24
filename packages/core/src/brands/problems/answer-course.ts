@@ -194,6 +194,13 @@ export async function ensureAnswerCourse(answers: AnswerTarget): Promise<AnswerC
     return null;
   }
 
+  // The lock is the whole company's, so only whoever comes first waits for it.
+  const made = await findAnswerCourse({ asked, db: prisma, target });
+
+  if (made) {
+    return made;
+  }
+
   return prisma.$transaction(async (tx) => {
     await lockCourseHome({ homeId: asked.ownerId ?? asked.organizationId, transaction: tx });
     const existing = await findAnswerCourse({ asked, db: tx, target });
