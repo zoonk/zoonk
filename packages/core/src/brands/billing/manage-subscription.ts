@@ -1,11 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
 import { type Subscription, prisma } from "@zoonk/db";
-import { z } from "zod";
-import { type BrandActor } from "../_utils/brand-actor";
-import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
 import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -14,6 +10,7 @@ import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { getCompanyPriceId } from "./_utils/company-price";
+import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
 import { settleUnsavedCheckout } from "./settle-checkout";
 
@@ -35,7 +32,7 @@ function isEnding(subscription: Subscription): boolean {
 }
 
 /** Turns the plan back on for a company that canceled and whose paid month still runs. */
-async function resume(subscription: Subscription): Promise<BrandActionResult> {
+async function resume(subscription: Subscription): Promise<BillingPressAnswer> {
   if (!subscription.stripeSubscriptionId) {
     return { problem: "gone", status: "refused" };
   }
@@ -64,7 +61,7 @@ const PAID_BY_CODE = {
  * One checkout at a time: an open one is used again, and two requests at once ask Stripe with the
  * same key, so a company can't pay twice from two tabs.
  */
-async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
+async function openCheckout(actor: BillingPress): Promise<BillingPressAnswer> {
   const { organizationId, slug, userId } = actor;
 
   const [user, { domain }, price] = await Promise.all([
@@ -81,8 +78,9 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
     status: "ready" as const,
   }));
 
+  // They stopped being an owner while this was on its way.
   if (owned.status === "refused") {
-    return owned;
+    return { problem: "gone", status: "refused" };
   }
 
   const { customer } = owned;
@@ -121,62 +119,40 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
   return { returnTo: session.url, status: "done" };
 }
 
-export const subscribeCompany = defineBrandAction({
-  input: z.strictObject({}),
-  async read({ organizationId }) {
-    const live = await findLiveSubscription(organizationId);
+/**
+ * Opens Stripe's page to pay, or turns a canceled plan back on. For the API, which alone needs
+ * Stripe for a company (`answerBilling`).
+ */
+export async function startSubscription(person: BillingPress): Promise<BillingPressAnswer> {
+  const { organizationId } = person;
+  const live = await findLiveSubscription(organizationId);
 
-    if (live && !isEnding(live)) {
-      return { problem: "alreadySubscribed", status: "refused" };
-    }
+  if (live) {
+    return isEnding(live) ? resume(live) : { problem: "alreadySubscribed", status: "refused" };
+  }
 
-    return readAiPrice() === null
-      ? { problem: "unavailable", status: "refused" }
-      : { details: { prices: getBrandAmounts(), resumes: live !== null }, status: "ready" };
-  },
-  returnPath: DASHBOARD_PATHS.billing,
-  role: "owner",
-  async run(actor) {
-    const live = await findLiveSubscription(actor.organizationId);
+  if (readAiPrice() === null) {
+    return { problem: "unavailable", status: "refused" };
+  }
 
-    if (live) {
-      return isEnding(live) ? resume(live) : { problem: "alreadySubscribed", status: "refused" };
-    }
+  // Paid in another tab, before Stripe's event reached us: a second checkout would charge twice.
+  return (await settleUnsavedCheckout(organizationId))
+    ? { problem: "alreadySubscribed", status: "refused" }
+    : openCheckout(person);
+}
 
-    if (readAiPrice() === null) {
-      return { problem: "unavailable", status: "refused" };
-    }
+/** Keeps the month that's paid. */
+export async function endSubscription(organizationId: string): Promise<BillingPressAnswer> {
+  const live = await findLiveSubscription(organizationId);
 
-    // Paid in another tab, before Stripe's event reached us: a second checkout would charge twice.
-    return (await settleUnsavedCheckout(actor.organizationId))
-      ? { problem: "alreadySubscribed", status: "refused" }
-      : openCheckout(actor);
-  },
-});
+  if (!live?.stripeSubscriptionId || isEnding(live)) {
+    return { problem: "gone", status: "refused" };
+  }
 
-export const cancelCompanyPlan = defineBrandAction({
-  input: z.strictObject({}),
-  async read({ organizationId }) {
-    const live = await findLiveSubscription(organizationId);
+  await stripeClient.subscriptions.update(live.stripeSubscriptionId, {
+    cancel_at_period_end: true,
+  });
 
-    return live && !isEnding(live) && live.periodEnd
-      ? { details: { endsAt: live.periodEnd.toISOString() }, status: "ready" }
-      : { problem: "gone", status: "refused" };
-  },
-  returnPath: DASHBOARD_PATHS.billing,
-  role: "owner",
-  async run({ organizationId }) {
-    const live = await findLiveSubscription(organizationId);
-
-    if (!live?.stripeSubscriptionId || isEnding(live)) {
-      return { problem: "gone", status: "refused" };
-    }
-
-    await stripeClient.subscriptions.update(live.stripeSubscriptionId, {
-      cancel_at_period_end: true,
-    });
-
-    await syncCompanySubscription(live.stripeSubscriptionId);
-    return { status: "done" };
-  },
-});
+  await syncCompanySubscription(live.stripeSubscriptionId);
+  return { status: "done" };
+}

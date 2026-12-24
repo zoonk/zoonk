@@ -12,6 +12,7 @@ import { findBrandSubscription } from "../sites/subscription";
 import { askBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
 import { listPeriodsToBill } from "./bill-period";
+import { cancelCompanyPlan, subscribeCompany } from "./billing-actions";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {
@@ -22,7 +23,6 @@ import {
 import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
 import { saveCompanySubscription } from "./save-company-subscription";
-import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 

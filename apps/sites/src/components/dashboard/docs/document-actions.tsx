@@ -4,16 +4,6 @@ import { readDocumentAgainAction, removeDocumentAction } from "@/lib/dashboard/d
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
 import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -21,6 +11,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { RotateCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { ConfirmDialog } from "../confirm-dialog";
 import { isReadableFile, sendDocument } from "./send-document";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
@@ -111,38 +102,30 @@ function RemoveDocument({ document, lessons }: { document: DocumentSummary; less
     });
   }
 
+  const label = t({
+    description: "[company-content] Takes a document out of a company's docs.",
+    id: "removeCompanyContent",
+    message: "Remove",
+  });
+
   return (
     <>
       <Button onClick={() => setOpen(true)} size="bar" variant="outline">
-        {t({
-          description: "[company-content] Takes a document out of a company's docs.",
-          id: "removeCompanyContent",
-          message: "Remove",
-        })}
+        {label}
       </Button>
-      <AlertDialog onOpenChange={setOpen} open={open}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("Remove {title}?", { title: document.title })}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(
-                "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}",
-                { count: lessons },
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction busy={pending} enter="off" onClick={remove} variant="destructive">
-              {t({
-                description: "[company-content] Takes a document out of a company's docs.",
-                id: "removeCompanyContent",
-                message: "Remove",
-              })}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        busy={pending}
+        confirm={label}
+        description={t(
+          "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}",
+          { count: lessons },
+        )}
+        onConfirm={remove}
+        onOpenChange={setOpen}
+        open={open}
+        title={t("Remove {title}?", { title: document.title })}
+        variant="destructive"
+      />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { changeBrandLogo } from "@zoonk/core/brands/pages/change-brand-logo";
 import { drawBrandPiece } from "@zoonk/core/brands/pages/draw-brand-piece";
 import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { refresh } from "next/cache";
+import { showChange } from "./show-change";
 
 export async function changeLogoAction(file: Unchecked<File | null>) {
   if (file !== null && !(file instanceof File)) {
@@ -16,7 +16,7 @@ export async function changeLogoAction(file: Unchecked<File | null>) {
   });
 
   if (status === "saved") {
-    refresh();
+    showChange();
   }
 
   return { status };

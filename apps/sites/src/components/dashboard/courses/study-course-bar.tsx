@@ -8,10 +8,8 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
+import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
-
-/** zoonk.com says once what the company sees of its learners, then sends them back here. */
-const CONSENT_THEN_TODAY = "/api/site-login?next=%2Ftoday";
 
 /** Opens a team course as a learner, where only the company's own people can. */
 export function StudyCourseBar({ courseId }: { courseId: string }) {
@@ -21,16 +19,16 @@ export function StudyCourseBar({ courseId }: { courseId: string }) {
 
   function study() {
     startTransition(async () => {
-      const { data } = await safeAsync(() =>
+      const { data, error } = await safeAsync(() =>
         startTeamCourseAction({ courseId, timeZone: getLocalTimeZone() }),
       );
 
-      if (!data || !("needsConsent" in data)) {
-        showErrorToast(t("That didn’t work. Try again."));
-      } else if (data.needsConsent) {
-        globalThis.location.assign(CONSENT_THEN_TODAY);
-      } else {
+      unstable_rethrow(error);
+
+      if (data?.isReady) {
         router.push("/today");
+      } else {
+        showErrorToast(t("That didn’t work. Try again."));
       }
     });
   }

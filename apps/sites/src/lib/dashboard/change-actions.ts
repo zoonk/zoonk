@@ -17,8 +17,8 @@ import { publishBrandPage } from "@zoonk/core/brands/pages/publish-brand-page";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { refresh } from "next/cache";
 import { z } from "zod";
+import { showChange } from "./show-change";
 
 /**
  * The page a change shows on is read again in the answer that says it's live, or that someone else
@@ -26,7 +26,7 @@ import { z } from "zod";
  */
 function refreshWhenNew(answer: PublishAnswer): PublishAnswer {
   if (answer.status === "published" || answer.status === "changed") {
-    refresh();
+    showChange();
   }
 
   return answer;
@@ -92,7 +92,7 @@ export async function closeChangesAction(
   const { status } = await close({ batchId });
 
   if (status === "decided") {
-    refresh();
+    showChange();
   }
 
   return { status };

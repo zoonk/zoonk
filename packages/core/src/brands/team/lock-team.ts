@@ -25,7 +25,7 @@ export function withTeamLocked<Result>(
  * two changes can't remove the last one.
  */
 export function changeTeam<Result>(
-  { organizationId, userId }: BrandActor,
+  { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
   run: (tx: TransactionClient) => Promise<Result>,
 ): Promise<BrandActionRefusal | Result> {
   return withTeamLocked(organizationId, async (tx) => {

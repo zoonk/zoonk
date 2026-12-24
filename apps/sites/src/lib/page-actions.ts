@@ -15,6 +15,7 @@ import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { LOCALE_HEADER } from "@zoonk/learner-web/i18n/routing";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
+import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { SUPPORTED_LOCALES, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -101,14 +102,11 @@ async function getPageLocale() {
 type Finished = Awaited<ReturnType<typeof finishBrandClaim | typeof finishProvenClaim>>;
 type ClaimedSite = NonNullable<Awaited<ReturnType<typeof getRequestSite>>>;
 
-/** Where the person goes once the page is theirs, or what stopped it. */
-async function toClaimAnswer({ result, site }: { result: Finished; site: ClaimedSite }) {
+/** Opens the page once it's theirs, or says what stopped it. */
+async function openClaimed({ result, site }: { result: Finished; site: ClaimedSite }) {
   // Already finished, such as in another tab.
   if (result.status === "yours") {
-    return {
-      status: "claimed" as const,
-      url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }),
-    };
+    return leaveFromAction(siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }));
   }
 
   if (result.status !== "claimed") {
@@ -122,13 +120,12 @@ async function toClaimAnswer({ result, site }: { result: Finished; site: Claimed
   // sign-in, which knows this browser and goes straight on.
   const isMoved = result.slug !== site.slug;
 
-  return {
-    status: "claimed" as const,
-    url: siteUrl({
+  return leaveFromAction(
+    siteUrl({
       path: isMoved ? getLoginPath({ locale: await getPageLocale(), next: path }) : path,
       slug: result.slug,
     }),
-  };
+  );
 }
 
 const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
@@ -143,7 +140,7 @@ export async function finishClaimAction(input: unknown) {
   }
 
   const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
-  return toClaimAnswer({ result, site });
+  return openClaimed({ result, site });
 }
 
 const slugSchema = claimSchema.shape.slug;
@@ -160,7 +157,7 @@ export async function finishProvenClaimAction(slug: Unchecked<string>) {
 
   const { organizationId } = site;
   const result = await finishProvenClaim({ organizationId, slug: parsed.data });
-  return toClaimAnswer({ result, site });
+  return openClaimed({ result, site });
 }
 
 const searchSchema = z.object({

@@ -12,6 +12,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CodeForm, breakAnywhere } from "./claim-code";
 import { ClaimForm } from "./claim-form";
@@ -140,14 +141,12 @@ function useClaim({
     setRefusal(null);
 
     startTransition(async () => {
-      const { data } = await safeAsync(() =>
+      const { data, error } = await safeAsync(() =>
         proof ? finishClaimAction({ ...claim, ...proof }) : finishProvenClaimAction(slug),
       );
 
-      if (data?.status === "claimed") {
-        leave(data.url);
-        return;
-      }
+      // Theirs now: the action opens it.
+      unstable_rethrow(error);
 
       if (data?.status === "disputed") {
         setStep({ kind: "disputed" });

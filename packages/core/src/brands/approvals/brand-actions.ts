@@ -1,49 +1,65 @@
 import "server-only";
-import { openBillingPortal } from "../billing/open-billing-portal";
+import { cancelCompanyPlan, openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { setMonthlyLimit } from "../billing/set-monthly-limit";
-import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-company";
 import { setToolsSeeTeam } from "../connections/set-tools-see-team";
 import { connectDomain, disconnectDomain } from "../domains/actions";
 import { payForApplicants } from "../openings/pay-for-applicants";
 import { addPageLanguage } from "../pages/add-page-language";
 import { exportPeople } from "../people/export-people";
-import { changeMemberRole } from "../team/change-member-role";
-import { inviteMember } from "../team/invite-member";
+import { changeMemberRole, makeOwner } from "../team/change-member-role";
+import { inviteMember, inviteOwner } from "../team/invite-member";
 import { removeMember } from "../team/remove-member";
 
 /**
- * Every action that needs a passkey. A new one goes here, and the approval page won't compile until
- * it has words for it.
+ * What can wait for a passkey. A new one goes here, and the approval page won't compile until it has
+ * words for it.
  */
-export const BRAND_ACTIONS = {
+export const APPROVED_ACTIONS = {
   addPageLanguage,
+  exportPeople,
+  inviteOwner,
+  makeOwner,
+  payForApplicants,
+  setMonthlyLimit,
+} as const;
+
+/** What a person's own press always does at once, and no tool can ask for. */
+export const DIRECT_ACTIONS = {
   cancelCompanyPlan,
   changeMemberRole,
   connectDomain,
   disconnectDomain,
-  exportPeople,
   inviteMember,
   openBillingPortal,
-  payForApplicants,
   removeMember,
-  setMonthlyLimit,
   setToolsSeeTeam,
   subscribeCompany,
 } as const;
 
-export type BrandActionKind = keyof typeof BRAND_ACTIONS;
+type Approved = typeof APPROVED_ACTIONS;
+type Actions = Approved & typeof DIRECT_ACTIONS;
 
-type Bound<Kind extends BrandActionKind> = NonNullable<
-  ReturnType<(typeof BRAND_ACTIONS)[Kind]["bind"]>
+export type ApprovedActionKind = keyof Approved;
+export type BrandActionKind = keyof Actions;
+
+type Bound<Kind extends BrandActionKind> = NonNullable<ReturnType<Actions[Kind]["bind"]>>;
+
+type ApprovedBound<Kind extends ApprovedActionKind> = NonNullable<
+  ReturnType<Approved[Kind]["bind"]>
 >;
 
 export type BrandActionInput = {
   [Kind in BrandActionKind]: { input: Bound<Kind>["input"]; kind: Kind };
 }[BrandActionKind];
 
+export type ApprovedActionInput = Extract<BrandActionInput, { kind: ApprovedActionKind }>;
+
 export type BrandActionReview = {
-  [Kind in BrandActionKind]: {
-    details: Extract<Awaited<ReturnType<Bound<Kind>["read"]>>, { details: unknown }>["details"];
+  [Kind in ApprovedActionKind]: {
+    details: Extract<
+      Awaited<ReturnType<ApprovedBound<Kind>["read"]>>,
+      { details: unknown }
+    >["details"];
     kind: Kind;
   };
-}[BrandActionKind];
+}[ApprovedActionKind];
