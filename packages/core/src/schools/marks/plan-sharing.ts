@@ -28,6 +28,19 @@ export function showSharing(studentSeesAt: Date): z.output<typeof sharingSchema>
   };
 }
 
+export const shownSchema = sharingSchema.extend({ isOut: z.boolean() });
+
+/** The same, and whether the first students see it already: from then on nobody can hold it back. */
+export function showShown({
+  now,
+  studentSeesAt,
+}: {
+  now: Date;
+  studentSeesAt: Date;
+}): z.output<typeof shownSchema> {
+  return { ...showSharing(studentSeesAt), isOut: studentSeesAt <= now };
+}
+
 /** The next calm hour by the school's own clock: today's, or tomorrow's once it has passed. */
 export function planSharing({
   now,

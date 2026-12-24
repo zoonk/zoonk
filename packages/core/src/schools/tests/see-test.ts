@@ -5,7 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
-import { sharingSchema, showSharing } from "../marks/plan-sharing";
+import { showShown, shownSchema } from "../marks/plan-sharing";
 import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
 import { type GivenQuestion } from "../work/assignment-content";
@@ -86,7 +86,7 @@ const testSchema = z.object({
   questions: z.array(questionSchema),
   schoolId: z.string(),
   /** When students and then families see what they got. Null until its teacher shares it. */
-  shown: sharingSchema.extend({ isOut: z.boolean() }).nullable(),
+  shown: shownSchema.nullable(),
   skills: z.array(skillSchema),
   students: z.array(
     z.object({
@@ -261,7 +261,7 @@ export const seeTest = defineSchoolRead({
         };
       }),
       schoolId: school.id,
-      shown: row.resultsAt && { ...showSharing(row.resultsAt), isOut: row.resultsAt <= now },
+      shown: row.resultsAt && showShown({ now, studentSeesAt: row.resultsAt }),
       skills: tallySkills({ questions, tallies }).map(({ skillId, ...skill }) => {
         const ids = new Set(questions.flatMap((one) => (one.skillId === skillId ? [one.id] : [])));
 

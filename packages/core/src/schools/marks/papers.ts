@@ -5,7 +5,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { saveResult } from "./hold-subject";
 import { type SavedYear, readYearEnds, toClosedYear } from "./judge-year";
 import { paperFactsSchema } from "./paper-facts";
-import { sharingSchema, showSharing } from "./plan-sharing";
+import { showShown, shownSchema } from "./plan-sharing";
 import { readClassPapers } from "./read-class-papers";
 import { readMarkBook } from "./read-mark-book";
 
@@ -22,7 +22,7 @@ function findShown({ now, years }: { now: Date; years: readonly SavedYear[] }) {
     .filter((time) => time !== null)
     .toSorted((a, b) => a.getTime() - b.getTime());
 
-  return first && times.every(Boolean) ? { ...showSharing(first), isOut: first <= now } : null;
+  return first && times.every(Boolean) ? showShown({ now, studentSeesAt: first }) : null;
 }
 
 /** Every report card of a class, with what's left before its year can be closed. */
@@ -43,7 +43,7 @@ export const seePapers = defineSchoolRead({
       isClosed: z.boolean(),
       mayClose: z.boolean(),
       /** When students and then families see how it ended. Null while somebody's closed year isn't shared. */
-      shown: sharingSchema.extend({ isOut: z.boolean() }).nullable(),
+      shown: shownSchema.nullable(),
       /** Students whose year people decide together. */
       toDecide: z.int(),
       /** Students with a term, a second exam or their attendance still missing. */

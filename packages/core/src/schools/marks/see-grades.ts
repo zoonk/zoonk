@@ -12,6 +12,7 @@ import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
 import { judgeYear, readYearAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
+import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
 import { findCurrentTerm, isTermEnding } from "./term-days";
@@ -86,9 +87,7 @@ const gradesSchema = z.object({
       key: z.string(),
       name: localizedSchema,
       /** When students see it, and when families do. */
-      shown: z
-        .object({ familySeesAt: z.iso.datetime(), studentSeesAt: z.iso.datetime() })
-        .nullable(),
+      shown: shownSchema.nullable(),
       weight: z.number(),
     }),
   ),
@@ -99,11 +98,13 @@ export type SeenGrades = z.output<typeof gradesSchema>;
 
 function toShownTerm({
   book,
+  now,
   subjectKey,
   term,
   timeZone,
 }: {
   book: MarkBook;
+  now: Date;
   subjectKey: string;
   term: MarkBook["rules"]["terms"][number];
   timeZone: string;
@@ -113,17 +114,14 @@ function toShownTerm({
   );
 
   const closed = saved.find(({ closedAt }) => closedAt)?.closedAt ?? null;
-  const { familySeesAt, studentSeesAt } = saved.find((one) => one.studentSeesAt) ?? {};
+  const studentSeesAt = saved.find((one) => one.studentSeesAt)?.studentSeesAt ?? null;
 
   return {
     closedOn: closed && toSchoolDay(closed, timeZone),
     isEnding: isTermEnding({ term, today: book.today }),
     key: term.key,
     name: term.name,
-    shown:
-      studentSeesAt && familySeesAt
-        ? { familySeesAt: familySeesAt.toISOString(), studentSeesAt: studentSeesAt.toISOString() }
-        : null,
+    shown: studentSeesAt && showShown({ now, studentSeesAt }),
     weight: term.weight,
   };
 }
@@ -242,7 +240,7 @@ export const seeGrades = defineSchoolRead({
       subjectKey: subject.key,
       subjectName: subject.name,
       terms: rules.terms.map((term) =>
-        toShownTerm({ book, subjectKey: subject.key, term, timeZone: school.timeZone }),
+        toShownTerm({ book, now, subjectKey: subject.key, term, timeZone: school.timeZone }),
       ),
       timeZone: school.timeZone,
     };
