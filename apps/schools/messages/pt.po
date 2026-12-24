@@ -1499,9 +1499,9 @@ msgstr "Preços"
 
 #. Answers “Can we pay without a card?” on the schools' prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
-msgctxt "ySRzMc"
-msgid "Yes. Most schools and towns sign a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card."
-msgstr "Sim. A maioria das escolas e dos municípios assina um contrato. Conte para a gente quantos alunos vocês têm, e enviamos o contrato e uma fatura para pagar por transferência ou empenho. A escola começa a usar sem cartão."
+msgctxt "b_twQd"
+msgid "Yes, with a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card."
+msgstr "Sim, com um contrato. Conte para a gente quantos alunos vocês têm, e enviamos o contrato e uma fatura para pagar por transferência ou empenho. A escola começa a usar sem cartão."
 
 #. A school that can't use a card asks how it buys.
 #: src/app/[lang]/(site)/pricing/page.tsx
