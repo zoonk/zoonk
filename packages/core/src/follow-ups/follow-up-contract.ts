@@ -51,6 +51,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("prepareContentFixMedia") }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("voiceContentFix") }),
   z.object({ input: z.object({ courseId: uuidSchema() }), kind: z.literal("writeBrandCourse") }),
+  z.object({ input: z.object({ itemId: uuidSchema() }), kind: z.literal("correctGivenQuestions") }),
   z.object({ input: z.object({ batchId: uuidSchema() }), kind: z.literal("rewriteLessons") }),
   z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("readJobsPage") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),

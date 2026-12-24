@@ -115,6 +115,7 @@ export async function getMySubject({
         dueOn: given.dueOn,
         hasWords: given.repliedAt !== null,
         isDone: given.isDone,
+        isOpen: true,
         isStarted: given.isStarted,
         key: given.id,
         kind: given.kind,

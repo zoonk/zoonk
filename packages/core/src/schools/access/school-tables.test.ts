@@ -32,6 +32,7 @@ const LIBRARY = new Set([
   "curriculum_item_lessons",
   "curriculum_item_skills",
   "curriculum_items",
+  "reading_texts",
   "teaching_plans",
 ]);
 

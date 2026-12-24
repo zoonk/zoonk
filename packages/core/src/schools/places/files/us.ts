@@ -9,6 +9,13 @@ const FEDERAL_HOLIDAYS: Source = {
   url: "https://www.law.cornell.edu/uscode/text/5/6103",
 };
 
+/** Hasbrouck and Tindal: the middle half of students in the US, on grade-level texts. */
+const FLUENCY: Source = {
+  at: "Technical Report 1702, 2017",
+  readOn: "2026-12-24",
+  url: "https://eric.ed.gov/?id=ED594994",
+};
+
 const GRADE_NAME = { en: "Grade {n}", es: "{n}.º grado" };
 
 export const UNITED_STATES: PlaceFile = {
@@ -150,6 +157,49 @@ export const UNITED_STATES: PlaceFile = {
       url: "https://www.law.cornell.edu/cfr/text/16/312.2",
     },
   },
+  readingPace: [
+    { end: [34, 91], for: ["1"], language: "en", middle: [16, 59], source: FLUENCY },
+    {
+      end: [72, 124],
+      for: ["2"],
+      language: "en",
+      middle: [59, 109],
+      source: FLUENCY,
+      start: [36, 84],
+    },
+    {
+      end: [91, 139],
+      for: ["3"],
+      language: "en",
+      middle: [79, 137],
+      source: FLUENCY,
+      start: [59, 104],
+    },
+    {
+      end: [105, 160],
+      for: ["4"],
+      language: "en",
+      middle: [95, 143],
+      source: FLUENCY,
+      start: [75, 125],
+    },
+    {
+      end: [119, 169],
+      for: ["5"],
+      language: "en",
+      middle: [109, 160],
+      source: FLUENCY,
+      start: [87, 153],
+    },
+    {
+      end: [122, 173],
+      for: ["6"],
+      language: "en",
+      middle: [116, 166],
+      source: FLUENCY,
+      start: [112, 159],
+    },
+  ],
   reportCard: { every: "term", shows: ["bands", "comment"] },
   rollOrder: "last-name",
   scales: [

@@ -154,18 +154,21 @@ async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Prom
   await forgetMessages({ before: new Date(), heldIds: heldAndTheirs, schoolId });
 
   await workInSchool(schoolId, async ({ db }) => {
-    // What's left are talks and meetings about them, whose words go with whoever wrote or got them.
-    const talks = await db.schoolMessage.findMany({ include: { deliveries: true } });
+    // A message to a whole class is another family's too, and their copy goes.
+    await db.messageDelivery.deleteMany({ where: { personId: { notIn: heldAndTheirs } } });
+
+    // What's left are talks and meetings about them. Whoever wrote or offered one stays, by name alone.
+    const talks = await db.schoolMessage.findMany({ select: { aboutId: true, senderId: true } });
     const meetings = await db.meetingSlot.findMany({ where: { childId: { in: heldIds } } });
 
     const inTheirTalks = [
-      ...talks.flatMap(({ aboutId, deliveries, senderId }) => [
-        aboutId,
-        senderId,
-        ...deliveries.map(({ personId }) => personId),
-      ]),
+      ...talks.flatMap(({ aboutId, senderId }) => [aboutId, senderId]),
       ...meetings.map(({ teacherId }) => teacherId),
-    ].filter((id) => id !== null);
+    ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
+
+    await db.contact.deleteMany({ where: { personId: { in: inTheirTalks } } });
+    await db.personNote.deleteMany({ where: { personId: { in: inTheirTalks } } });
+    await db.enrollment.deleteMany({ where: { personId: { in: inTheirTalks } } });
 
     const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
     await db.recordHold.deleteMany({ where: { personId: others } });

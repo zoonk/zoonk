@@ -26,11 +26,16 @@ import { readHeld } from "./hold-records";
 async function findWhyNot(
   db: SchoolsDb,
   { now, personId }: { now: Date; personId: string },
-): Promise<"held" | "stillHere" | null> {
+): Promise<"held" | "notFound" | "stillHere" | null> {
   const ids = await listWholePerson(db, personId);
-  const here = await db.enrollment.count({ where: { endsOn: null, personId: { in: ids } } });
+  const classes = await db.enrollment.findMany({ where: { personId: { in: ids } } });
 
-  if (here > 0) {
+  // An adult never studied here, and their records aren't a child's to forget.
+  if (classes.length === 0) {
+    return "notFound";
+  }
+
+  if (classes.some(({ endsOn }) => endsOn === null)) {
     return "stillHere";
   }
 

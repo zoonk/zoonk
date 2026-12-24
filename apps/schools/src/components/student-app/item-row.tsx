@@ -39,8 +39,7 @@ export function ItemRow({
     </>
   );
 
-  // A test opens in class, so until then it's only a day to know about.
-  if (item.kind === "test") {
+  if (!item.isOpen) {
     return <ListRow>{content}</ListRow>;
   }
 

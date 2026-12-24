@@ -16,6 +16,7 @@ export const RECORD_TABLES = [
   "attendance_marks",
   "absences",
   "assignments",
+  "reading_texts",
   "works",
   "work_answers",
   "masteries",

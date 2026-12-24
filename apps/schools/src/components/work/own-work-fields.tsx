@@ -1,6 +1,7 @@
 "use client";
 
 import { FILE_ANSWERS, type FileAnswer, MAX_PROMPT } from "@zoonk/core/schools/work/file-answers";
+import { type RubricPoint } from "@zoonk/core/schools/writing/rubric-point";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
@@ -16,6 +17,8 @@ export type OwnWork = {
   accepts: FileAnswer[];
   make: "file" | "writing";
   prompt: string;
+  /** What a text is read for. Empty when it's read as it is. */
+  rubric: RubricPoint[];
   title: string;
 };
 

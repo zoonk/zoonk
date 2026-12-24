@@ -1,0 +1,127 @@
+"use client";
+
+import { type TestPage } from "@zoonk/core/schools/tests/get-test";
+import {
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { cn } from "@zoonk/ui/lib/utils";
+import { MailIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { Face } from "../class/face";
+import { StudentTest } from "./student-test";
+
+type Student = TestPage["students"][number];
+
+function StudentMark({ isFirst, student }: { isFirst: boolean; student: Student }) {
+  const t = useExtracted();
+  const { score, state, wasAway } = student;
+
+  if (wasAway) {
+    return t({
+      description: "A student who wasn't at school the day work was given.",
+      message: "Was away",
+    });
+  }
+
+  if (state === "started") {
+    return t({
+      description: "A student who began the work and hasn't ended it.",
+      message: "Started",
+    });
+  }
+
+  if (!score) {
+    return null;
+  }
+
+  return (
+    <>
+      {score.waiting > 0 && (
+        <>
+          <MailIcon aria-hidden="true" className="text-foreground size-4" />
+          <span className="sr-only">{t("To check")}</span>
+        </>
+      )}
+      {isFirst ? (
+        <>
+          <DoneMark />
+          <span className="sr-only">{t("Done")}</span>
+        </>
+      ) : (
+        <span className="text-foreground font-mono text-sm tabular-nums">
+          {t({
+            description: "A student's points in a test, of how many there were.",
+            message: "{got, number}/{of, number}",
+            values: { got: score.got, of: score.of },
+          })}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** Everyone in the class's own order, never by score. A press opens what one of them answered. */
+export function TestStudents({
+  assignmentId,
+  isFirst,
+  mayChange,
+  students,
+}: Pick<TestPage, "isFirst" | "mayChange" | "students"> & { assignmentId: string }) {
+  const t = useExtracted();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = students.find(({ enrollmentId }) => enrollmentId === openId);
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{t("Students")}</PageSectionTitle>
+      <ListGroup>
+        {students.map((student) => {
+          const { enrollmentId, name, score } = student;
+
+          const content = (
+            <>
+              <Face className="self-center" initials={name.initials} />
+              <ListRowContent className="min-h-13">
+                <ListRowTitle>{name.full}</ListRowTitle>
+              </ListRowContent>
+              <ListRowTrailing className="font-sans">
+                <StudentMark isFirst={isFirst} student={student} />
+              </ListRowTrailing>
+            </>
+          );
+
+          return score ? (
+            <button
+              className={cn(LIST_ROW_INTERACTIVE_CLASS)}
+              key={enrollmentId}
+              onClick={() => setOpenId(enrollmentId)}
+              type="button"
+            >
+              {content}
+            </button>
+          ) : (
+            <ListRow key={enrollmentId}>{content}</ListRow>
+          );
+        })}
+      </ListGroup>
+      {open && (
+        <StudentTest
+          assignmentId={assignmentId}
+          isFirst={isFirst}
+          mayChange={mayChange}
+          onClose={() => setOpenId(null)}
+          student={open}
+          students={students}
+        />
+      )}
+    </PageSection>
+  );
+}

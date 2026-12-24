@@ -85,7 +85,13 @@ export function readWaitingAnswer({
 
       const [verdict] = await Promise.all([
         gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
-        watchWords({ answer: row, question: getStepQuestion(step) ?? "", schoolId }),
+        watchWords({
+          personId: row.personId,
+          question: getStepQuestion(step) ?? "",
+          schoolId,
+          words: row.words,
+          writtenIn: { answerId: row.id },
+        }),
       ]);
 
       if (!verdict?.checked) {

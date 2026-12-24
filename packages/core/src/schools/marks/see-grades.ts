@@ -12,7 +12,7 @@ import { CELL_STATES, COLUMN_KINDS, type Cell } from "./cell";
 import { judgeYear, readYearAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
-import { toColumnKind } from "./read-work-says";
+import { canBeColumn } from "./read-work-says";
 import { findCurrentTerm, isTermEnding } from "./term-days";
 
 export const cellSchema = z.object({
@@ -197,7 +197,7 @@ export const seeGrades = defineSchoolRead({
 
     const asked = await db.assignment.findMany({
       orderBy: { createdAt: "desc" },
-      select: { id: true, kind: true, title: true },
+      select: { id: true, kind: true, rules: true, title: true },
       where: { classSubjectId, columns: { none: {} }, givenById: { not: null } },
     });
 
@@ -214,7 +214,9 @@ export const seeGrades = defineSchoolRead({
       className: book.className,
       classSubjectId,
       columns,
-      couldCount: asked.filter((one) => toColumnKind(one) !== null),
+      couldCount: asked.flatMap(({ rules: made, ...one }) =>
+        canBeColumn({ kind: one.kind, rules: made }) ? [one] : [],
+      ),
       hasComments: rules.reportCard.shows.includes("comment"),
       hasHomework: asked.some(({ kind }) => HOMEWORK_KINDS.some((one) => one === kind)),
       hasRecovery: passing?.kind === "marks" && passing.recovery !== undefined,

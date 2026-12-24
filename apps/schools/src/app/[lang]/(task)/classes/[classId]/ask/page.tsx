@@ -2,7 +2,7 @@ import { LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyRoom } from "@/components/room/lazy-room";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getAskPath } from "@/lib/school-paths";
-import { getRoom } from "@zoonk/core/schools/room/get-room";
+import { getRoom, getTestRoom } from "@zoonk/core/schools/room/get-room";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -25,17 +25,16 @@ function readId(value: string | string[] | undefined): string | undefined {
 }
 
 async function Room({ params, searchParams }: Props) {
-  const [{ classId }, { skill, subject }] = await Promise.all([params, searchParams]);
+  const [{ classId }, { skill, subject, test }] = await Promise.all([params, searchParams]);
+  const testId = readId(test);
 
   if (!isUuid(classId)) {
     notFound();
   }
 
-  const answer = await getRoom({
-    classId,
-    classSubjectId: readId(subject),
-    skillId: readId(skill),
-  });
+  const answer = testId
+    ? await getTestRoom(testId)
+    : await getRoom({ classId, classSubjectId: readId(subject), skillId: readId(skill) });
 
   if (answer.status === "signedOut") {
     return <LessonSignIn next={getAskPath({ classId })} />;

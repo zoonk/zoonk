@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
 import {
@@ -205,7 +206,13 @@ async function writeFix(
     unit,
   });
 
-  await refreshMistakesAfterFix(tx, fixedQuestions);
+  const newKeys = await refreshMistakesAfterFix(tx, fixedQuestions);
+
+  await oweFollowUps({
+    db: tx,
+    followUps: newKeys.map((itemId) => ({ input: { itemId }, kind: "correctGivenQuestions" })),
+    userId: deciderId,
+  });
 
   return { changes: prepared.changes, status: "applied", unit };
 }

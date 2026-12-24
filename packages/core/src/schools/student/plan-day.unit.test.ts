@@ -52,6 +52,7 @@ function given(id: string, over: Partial<Given> = {}): Given {
     isStarted: false,
     kind: "practice",
     lessonId: null,
+    onScreen: true,
     opensAt: null,
     repliedAt: null,
     title: id,
@@ -119,6 +120,25 @@ describe(planDay, () => {
     expect(
       titles(plan({ subjects: [{ ...math, mayGoAhead: true }], work: ahead }).next),
     ).toStrictEqual(["Lesson 3"]);
+  });
+
+  it("puts an open test before everything, and one before its time only on the days to know about", () => {
+    const test = (id: string, over: Partial<Given>) => given(id, { kind: "test", ...over });
+
+    const day = plan({
+      subjects: [{ ...math, isOpen: true }],
+      work: [
+        given("class", { kind: "lesson", lessonId: "2", title: null }),
+        test("now", { ...due(TODAY), opensAt: "2026-09-09T12:00:00.000Z" }),
+        test("friday", { ...due("2026-09-18"), opensAt: "2026-09-18T12:00:00.000Z" }),
+        test("closed", due("2026-09-08")),
+        test("on paper", { onScreen: false }),
+      ],
+    });
+
+    expect(day.top).toMatchObject({ isOpen: true, title: "now" });
+    expect(day.tests).toMatchObject([{ isOpen: false, title: "friday" }]);
+    expect(titles(day.due)).toStrictEqual(["Lesson 2"]);
   });
 
   it("never offers a lesson written for someone older", () => {

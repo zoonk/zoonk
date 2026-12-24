@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { inClassOn } from "../attendance/expected-students";
 import { toDate, toDay } from "../day/day-date";
+import { holdTest } from "../tests/hold-test";
 import { answerQuestions } from "../work/answer-questions";
 import {
   type AssignmentContent,
@@ -173,6 +174,28 @@ async function openCheck({
   return { isNew: false };
 }
 
+/** A test was given with its questions already in it, so asking it only adds what each student said. */
+async function openTest({
+  asked,
+  classSubjectId,
+  db,
+  testId,
+}: {
+  asked: Asked;
+  classSubjectId: string;
+  db: SchoolsDb;
+  testId: string;
+}): Promise<{ isNew: boolean }> {
+  const { content, isGiven, row } = await holdTest(db, testId);
+  const known = new Set(content.questions.map(({ id }) => id));
+
+  return isGiven &&
+    row.classSubjectId === classSubjectId &&
+    asked.every(({ questionId }) => known.has(questionId))
+    ? { isNew: false }
+    : refuse("otherQuestions");
+}
+
 /** One try each for whoever answered. It's done as soon as it's asked, so nobody owes it. */
 async function openWorks({
   assignmentId,
@@ -269,18 +292,24 @@ export const saveRoom = defineSchoolChange({
       counted.flatMap(({ answers }) => answers.map(({ enrollmentId }) => enrollmentId)),
     );
 
-    const { isNew } = await openCheck({
-      asked: counted,
-      classId,
-      db,
-      here: [...new Set([...present, ...answered])],
-      input: { classSubjectId, roomId, teams },
-      personId: actor.personId,
-      set,
-    });
+    const { testId } = set;
+
+    const { isNew } = testId
+      ? await openTest({ asked: counted, classSubjectId, db, testId })
+      : await openCheck({
+          asked: counted,
+          classId,
+          db,
+          here: [...new Set([...present, ...answered])],
+          input: { classSubjectId, roomId, teams },
+          personId: actor.personId,
+          set,
+        });
+
+    const assignmentId = testId ?? roomId;
 
     const works = await openWorks({
-      assignmentId: roomId,
+      assignmentId,
       classId,
       db,
       now,
@@ -309,7 +338,7 @@ export const saveRoom = defineSchoolChange({
             : [];
         }),
       ),
-      assignmentId: roomId,
+      assignmentId,
       db,
       timeZone: school.timeZone,
     });

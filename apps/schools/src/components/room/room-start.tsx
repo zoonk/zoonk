@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioChoice } from "@/components/app/radio-choice";
 import { SchoolLink } from "@/components/app/school-link";
 import { type RoomRun, type RoomSet, splitTeams, startRun } from "@/lib/room/room-run";
 import { getAskPath, getClassPath, getShowLessonPath } from "@/lib/school-paths";
@@ -12,7 +13,7 @@ import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layo
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon, HandIcon, ListChecksIcon, MonitorIcon, SquareIcon } from "lucide-react";
@@ -22,37 +23,13 @@ import { HoldCard } from "./hold-card";
 import { PickTeams } from "./pick-teams";
 import { PrintAnswerCards } from "./print-answer-cards";
 
-function Choice({
-  children,
-  icon,
-  isOn,
-  onPick,
-}: {
-  children: React.ReactNode;
-  icon: React.ReactNode;
-  isOn: boolean;
-  onPick: () => void;
-}) {
-  return (
-    <Button
-      aria-checked={isOn}
-      className={cn("h-12 flex-1 text-base", isOn && "ring-foreground ring-2 ring-inset")}
-      onClick={onPick}
-      role="radio"
-      variant="outline"
-    >
-      {icon}
-      {children}
-    </Button>
-  );
-}
-
 function StartHeader({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   const t = useExtracted();
   const language = useAppLocale();
   const { classId, classSubjectId, languages, set, skills, subjects } = room;
 
-  if (isKept) {
+  // A test is asked as it was given, in the subject it was given in.
+  if (isKept || set?.testId) {
     return null;
   }
 
@@ -173,6 +150,7 @@ function StartWithSet({
   const here = students.filter(({ isAway }) => !isAway);
   const [way, setWay] = useState<RoomRun["way"]>(offersCards ? "cards" : "hands");
   const [isRace, setIsRace] = useState(false);
+  const isTest = set.testId !== undefined;
 
   const [teams, setTeams] = useState(() => {
     const isHere = new Set(here.map(({ enrollmentId }) => enrollmentId));
@@ -207,50 +185,54 @@ function StartWithSet({
         <h1 className="text-2xl font-semibold tracking-tight text-pretty">{set.title}</h1>
         {!isRace && (
           <ol className="divide-border/60 flex flex-col divide-y">
-            {set.questions.slice(0, CHECK_LENGTH).map(({ id, language, question }, index) => (
-              <li className="flex gap-3 py-2.5 text-base leading-snug" key={id}>
-                <span className="text-muted-foreground w-4 tabular-nums">{index + 1}</span>
-                <span className="min-w-0 flex-1" lang={language}>
-                  <ItemLine locale={language} text={question} />
-                </span>
-              </li>
-            ))}
+            {set.questions
+              .slice(0, isTest ? undefined : CHECK_LENGTH)
+              .map(({ id, language, question }, index) => (
+                <li className="flex gap-3 py-2.5 text-base leading-snug" key={id}>
+                  <span className="text-muted-foreground w-4 tabular-nums">{index + 1}</span>
+                  <span className="min-w-0 flex-1" lang={language}>
+                    <ItemLine locale={language} text={question} />
+                  </span>
+                </li>
+              ))}
           </ol>
         )}
       </section>
-      <div aria-label={t("How to play")} className="flex gap-2" role="radiogroup">
-        <Choice
-          icon={<ListChecksIcon aria-hidden="true" data-icon="inline-start" />}
-          isOn={!isRace}
-          onPick={() => setIsRace(false)}
-        >
-          {t({ description: "Asks a class a few questions.", message: "Questions" })}
-        </Choice>
-        <Choice
-          icon={<FlagIcon aria-hidden="true" data-icon="inline-start" />}
-          isOn={isRace}
-          onPick={() => setIsRace(true)}
-        >
-          {t({ description: "Tables of a class racing by what they know.", message: "Race" })}
-        </Choice>
-      </div>
+      {!isTest && (
+        <div aria-label={t("How to play")} className="flex gap-2" role="radiogroup">
+          <RadioChoice
+            icon={<ListChecksIcon aria-hidden="true" data-icon="inline-start" />}
+            isOn={!isRace}
+            onPick={() => setIsRace(false)}
+          >
+            {t({ description: "Asks a class a few questions.", message: "Questions" })}
+          </RadioChoice>
+          <RadioChoice
+            icon={<FlagIcon aria-hidden="true" data-icon="inline-start" />}
+            isOn={isRace}
+            onPick={() => setIsRace(true)}
+          >
+            {t({ description: "Tables of a class racing by what they know.", message: "Race" })}
+          </RadioChoice>
+        </div>
+      )}
       {isRace && <PickTeams onChange={setTeams} students={here} teams={teams} />}
-      {offersCards && (
+      {offersCards && !isTest && (
         <div className="flex gap-2" role="radiogroup" aria-label={t("How the class answers")}>
-          <Choice
+          <RadioChoice
             icon={<SquareIcon aria-hidden="true" data-icon="inline-start" />}
             isOn={way === "cards"}
             onPick={() => setWay("cards")}
           >
             {t({ description: "Paper cards a class holds up to answer.", message: "Cards" })}
-          </Choice>
-          <Choice
+          </RadioChoice>
+          <RadioChoice
             icon={<HandIcon aria-hidden="true" data-icon="inline-start" />}
             isOn={way === "hands"}
             onPick={() => setWay("hands")}
           >
             {t({ description: "Students raise their hands to answer.", message: "Hands" })}
-          </Choice>
+          </RadioChoice>
         </div>
       )}
       {way === "cards" && (

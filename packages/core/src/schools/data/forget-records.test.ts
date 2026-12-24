@@ -309,6 +309,21 @@ describe("records whose time is over", () => {
         data: { aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" },
       });
 
+      // To the whole class: the held child's family and another's.
+      await db.schoolMessage.create({
+        data: {
+          deliveries: {
+            create: [
+              { childIds: [personId], personId },
+              { answer: { choice: "OTHERFAMILY" }, personId: world.homeElsewhere.personId },
+            ],
+          },
+          language: "en",
+          senderId: teacherId,
+          words: "CLASSWORD",
+        },
+      });
+
       await db.recordHold.create({
         data: { askedBy: "A court", personId, until: new Date("2099-01-01"), why: "A case" },
       });
@@ -328,6 +343,8 @@ describe("records whose time is over", () => {
 
     expect(left).toContain("HELDWORD");
     expect(left).toContain("TEACHERWORD");
+    expect(left).toContain("CLASSWORD");
+    expect(left).not.toContain("OTHERFAMILY");
     expect(left).not.toContain("FREEWORD");
     expect(left).not.toContain("Noah Reyes");
   });

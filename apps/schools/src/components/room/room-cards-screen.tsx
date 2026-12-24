@@ -75,6 +75,7 @@ function RoomBars({ bars, choices }: { bars: readonly number[]; choices: readonl
 export function RoomCardsScreen({
   asked,
   boardButton,
+  isTest,
   of,
   onBack,
   onMove,
@@ -83,6 +84,8 @@ export function RoomCardsScreen({
 }: {
   asked: AskedQuestion;
   boardButton: React.ReactNode;
+  /** Its answers are saved and never shown. */
+  isTest: boolean;
   of: number;
   onBack: () => void;
   onMove: (move: RoomMove) => void;
@@ -156,7 +159,7 @@ export function RoomCardsScreen({
               <PointerIcon aria-hidden="true" />
             </Button>
           </div>
-          <RoomBars bars={bars} choices={choices} />
+          {!isTest && <RoomBars bars={bars} choices={choices} />}
           <StillToAnswer
             onPick={(id) => setTapping({ id })}
             students={students.filter(
@@ -172,7 +175,7 @@ export function RoomCardsScreen({
               onClick={() => onMove({ kind: "show" })}
               size="lg"
             >
-              {t("Show the answer")}
+              {isTest ? t("Save the answers") : t("Show the answer")}
             </EnterButton>
           </TaskActions>
         </TaskActionBar>

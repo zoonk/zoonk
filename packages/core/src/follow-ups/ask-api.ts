@@ -15,7 +15,8 @@ type Asked = {
     | "school-billing"
     | "school-drafts"
     | "school-messages"
-    | "school-papers";
+    | "school-papers"
+    | "school-writing";
   timeoutMs?: number;
 };
 

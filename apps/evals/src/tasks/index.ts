@@ -121,6 +121,7 @@ import { readAsStudentTask } from "./read-as-student/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readStudentWritingTask } from "./read-student-writing/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
@@ -161,6 +162,7 @@ import { writeOpeningPathTask } from "./write-opening-path/task";
 import { writeReportCommentTask } from "./write-report-comment/task";
 import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
+import { writeTestQuestionTask } from "./write-test-question/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
@@ -172,7 +174,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeSchoolClassTask,
       writeClassQuestionsTask,
       reviewSchoolClassTask,
+      writeTestQuestionTask,
       readAsStudentTask,
+      readStudentWritingTask,
       translateSchoolMessageTask,
       matchSpokenAnswerTask,
       writeHomeIdeaTask,

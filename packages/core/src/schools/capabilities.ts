@@ -4,7 +4,7 @@ import { seeAiHelp } from "./ai/see-ai-help";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
-import { changePlan } from "./billing/change-plan";
+import { MONEY_CAPABILITIES } from "./billing/money-capabilities";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -34,7 +34,7 @@ import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
 import { FAMILY_CAPABILITIES } from "./families/family-capabilities";
-import { exportHistory, seeHistory } from "./history/see-history";
+import { seeHistory } from "./history/see-history";
 import {
   answerImport,
   fillImport,
@@ -77,7 +77,6 @@ import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-n
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
-import { seeContract } from "./plans/see-contract";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
@@ -104,6 +103,7 @@ import {
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
+import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
@@ -122,6 +122,7 @@ import { seeHandIn } from "./work/see-hand-in";
 import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
+import { WRITING_CAPABILITIES } from "./writing-capabilities";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
 import { makeNextYear, seeNextYear } from "./years/next-year";
@@ -133,7 +134,6 @@ import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
  * here fails its own area's checks, and one without a case in `capability-cases.ts` fails there.
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
-  changePlan,
   acceptAgreement,
   addContact,
   addGuardian,
@@ -166,7 +166,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   saveImport,
   seeAgreement,
   seeAiHelp,
-  seeContract,
   seeClassChoices,
   seeContacts,
   seeCustody,
@@ -251,7 +250,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSignInSettings,
   dropRole,
   endRole,
-  exportHistory,
   giveRole,
   inviteFamilies,
   inviteStaff,
@@ -305,7 +303,10 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   takeBackHandIn,
   takeBackWork,
   ...DATA_CAPABILITIES,
+  ...MONEY_CAPABILITIES,
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,
+  ...TEST_CAPABILITIES,
+  ...WRITING_CAPABILITIES,
 ];

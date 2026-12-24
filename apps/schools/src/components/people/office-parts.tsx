@@ -48,7 +48,10 @@ export async function OfficeParts({ person }: { person: SeenPerson }) {
       )}
       {areas.exports && person.keepsRecords && (
         <FamilyAsks
-          hasLeft={person.enrollments.every(({ endsOn }) => endsOn !== null)}
+          hasLeft={
+            person.enrollments.length > 0 &&
+            person.enrollments.every(({ endsOn }) => endsOn !== null)
+          }
           name={person.name}
           personId={id}
           schoolId={schoolId}

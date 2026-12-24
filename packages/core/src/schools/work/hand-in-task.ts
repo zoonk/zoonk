@@ -4,7 +4,7 @@ import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { digestSecret } from "../access/seal";
-import { readAssignmentContent } from "./assignment-content";
+import { type RubricRow, readAssignmentContent } from "./assignment-content";
 import { type FileAnswer } from "./file-answers";
 import { holdWork } from "./hold-work";
 import { openTry } from "./open-try";
@@ -67,18 +67,25 @@ export function readWorkText({ words }: Pick<Work, "words">): string {
 export async function readHandInTask(
   db: SchoolsDb,
   assignmentId: string,
-): Promise<{ accepts: FileAnswer[]; prompt: string; title: string } | null> {
+): Promise<{
+  accepts: FileAnswer[];
+  prompt: string;
+  /** What a text is read for. Null for something that isn't one. */
+  rubric: RubricRow[] | null;
+  title: string;
+} | null> {
   const { content, kind, title } = await db.assignment.findUniqueOrThrow({
     where: { id: assignmentId },
   });
 
   if (kind === "writing") {
-    const { prompt } = readAssignmentContent({ content, kind });
-    return { accepts: ["text"], prompt, title: title ?? "" };
+    const { prompt, rubric } = readAssignmentContent({ content, kind });
+    // On a screen, or on paper with a photo of the page.
+    return { accepts: ["text", "photo"], prompt, rubric, title: title ?? "" };
   }
 
   if (kind === "file") {
-    return { ...readAssignmentContent({ content, kind }), title: title ?? "" };
+    return { ...readAssignmentContent({ content, kind }), rubric: null, title: title ?? "" };
   }
 
   return null;

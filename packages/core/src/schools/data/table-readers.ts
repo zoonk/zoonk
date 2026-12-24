@@ -35,6 +35,7 @@ export const TABLE_READERS: Record<
   meeting_slots: (db, page) => db.meetingSlot.findMany(page),
   message_deliveries: (db, page) => db.messageDelivery.findMany(page),
   person_notes: (db, page) => db.personNote.findMany(page),
+  reading_texts: (db, page) => db.readingText.findMany(page),
   record_holds: (db, page) => db.recordHold.findMany(page),
   school_classes: (db, page) => db.schoolClass.findMany(page),
   school_consents: (db, page) => db.schoolConsent.findMany(page),
