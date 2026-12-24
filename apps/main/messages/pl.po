@@ -1510,6 +1510,21 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Skróty klawiszowe"
 
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Nie można użyć tego adresu. Spróbuj innego."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "Ta nazwa jest już zajęta. Spróbuj innej."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "Ta strona ma już maksymalną liczbę adresów. Napisz na hello@zoonk.com, aby uzyskać kolejny."
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
@@ -1578,6 +1593,11 @@ msgid "Your company needs a subscription to publish changes."
 msgstr "Twoja firma potrzebuje subskrypcji, aby opublikować zmiany."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Wylogowano cię. Odśwież tę stronę, aby się zalogować."
@@ -1628,6 +1648,47 @@ msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Właściciele mogą robić wszystko, w tym zarządzać zespołem, rozliczeniami i domeną."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5dQiS1"
+msgid "We write it from your website."
+msgstr "Przygotowujemy ją na podstawie twojej witryny."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Rj3inU"
+msgid "Add {language} to your page?"
+msgstr "Dodać {language} do twojej strony?"
+
+#. Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "IV-ZIR"
+msgid "Links to {address} keep working."
+msgstr "Linki do {address} nadal działają."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "YwhH8S"
+msgid "Change your page’s address?"
+msgstr "Zmienić adres strony?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "TSqaQ9"
+msgid "Next, you’ll add a record where you manage this domain."
+msgstr "Następnie dodasz rekord w miejscu, w którym zarządzasz tą domeną."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
+msgstr "Użyć tej domeny dla swojej strony?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "Linki do niej przestaną działać. Adres zoonk.app pozostanie bez zmian."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Przestać używać tej domeny?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
 msgstr "Rachunek może wtedy rosnąć z każdą nową osobą uczącą się."
@@ -1642,16 +1703,6 @@ msgstr "Na lekcje zostaje {price}. Potem nowe lekcje korzystają z własnego pa
 msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "Limit obejmuje tylko twoją stronę, więc nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "Przygotowujemy ją na podstawie twojej witryny."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "Rj3inU"
-msgid "Add {language} to your page?"
-msgstr "Dodać {language} do twojej strony?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
@@ -1682,26 +1733,6 @@ msgstr "Nadać {name} rolę członka zespołu?"
 msgctxt "_TFp_e"
 msgid "Make {name} an owner?"
 msgstr "Nadać {name} rolę właściciela?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "Następnie dodasz rekord w miejscu, w którym zarządzasz tą domeną."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "Użyć tej domeny dla swojej strony?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Linki do niej przestaną działać. Adres zoonk.app pozostanie bez zmian."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Przestać używać tej domeny?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
@@ -1808,6 +1839,23 @@ msgctxt "l4MXc5"
 msgid "Start your subscription?"
 msgstr "Rozpocząć subskrypcję?"
 
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Qs8L-I"
+msgid "This address can’t be used"
+msgstr "Tego adresu nie można użyć"
+
+#. When the address someone picked for their company's page belongs to another company, or is a name people know it by.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Hx5rr1"
+msgid "Someone else goes by this name"
+msgstr "Ta nazwa jest już używana"
+
+#. A company's page keeps its old web addresses, and this one has as many as a page can.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OMuKRD"
+msgid "This page has too many addresses"
+msgstr "Ta strona ma zbyt wiele adresów"
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
@@ -1833,6 +1881,11 @@ msgstr "Twoja strona jest już dostępna w tym języku"
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
 msgstr "Najpierw wyznacz kogoś innego na właściciela"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"

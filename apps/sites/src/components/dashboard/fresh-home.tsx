@@ -69,7 +69,7 @@ export function FreshHome({
             </NextRow>
             {isOwner && (
               <NextRow href="/dashboard/settings/domain" icon={LinkIcon}>
-                {t("Use your own address")}
+                {t("Use your own domain")}
               </NextRow>
             )}
           </ListGroup>

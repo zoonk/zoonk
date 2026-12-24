@@ -19,6 +19,7 @@ import skia
 
 import draw
 import sounds
+from layer import HEIGHT, WIDTH, set_frame_size
 
 # Characters a second in a lively narration. A slower recording is sped up to it, and a script with no recording yet is
 # timed by it.
@@ -49,8 +50,15 @@ class Moments:
 
 
 class Video:
+    size = WIDTH, HEIGHT
+    # What this version of the video is called in `out/` and `work/`.
+    name = "video"
+    # If the captions are part of the picture.
+    burnt = False
+
     def __init__(self, folder, recorded=True):
         """With `recorded` off, the times come from the script alone, even when its voice is already cut."""
+        set_frame_size(self.size)
         self.folder = Path(folder).resolve()
         self.audio, self.work, self.out = (self.folder / name for name in ("audio", "work", "out"))
         self.spec = json.loads((self.folder / "video.json").read_text())
@@ -72,7 +80,7 @@ class Video:
         self.style = importlib.import_module(f"styles.{self.spec['style'].replace('-', '_')}")
         self.sounds = {**sounds.SOUNDS, **self.style.SOUNDS}
         drawn = runpy.run_path(str(self.folder / "scenes.py"))
-        self.thumbnail = drawn.get("thumbnail")
+        self.drawn, self.thumbnail = drawn, drawn.get("thumbnail")
         if missing := [name for name in self.names if name not in drawn["SCENES"]]:
             sys.exit(f"SCENES in scenes.py has nothing for {', '.join(missing)}")
         self._shown = None, None
@@ -138,12 +146,23 @@ class Video:
             lines = [self.said[line["id"]][0] for line in self.lines if line["scene"] == name]
             draw.push_in(canvas, moment, lines, self.ends[name], name, amount)
 
+    def _scene(self, canvas, name, moment):
+        run, at = self.scenes[name]
+        canvas.save()
+        self._push(canvas, name, moment)
+        run(canvas, moment - self.starts[name], at)
+        canvas.restore()
+
+    def _over(self, canvas, moment):
+        """What stays over every scene."""
+        draw.watermark(canvas)
+
     def draw(self, canvas, moment):
         moment = min(moment, self.length - 1e-3)
         index, name = next(
             (i, name) for i, name in enumerate(self.names) if self.starts[name] - 1e-9 <= moment < self.ends[name]
         )
-        t = moment - self.starts[name]
+        now, t = moment, moment - self.starts[name]
         steps = getattr(self.style, "STEPS", 0)
         if steps:
             # In stop motion, the frames between two poses show the same picture.
@@ -151,21 +170,14 @@ class Video:
             moment = self.starts[name] + t
             shown = name, t, canvas.getTotalMatrix().getScaleX()
             if shown == self._shown[0]:
-                canvas.drawImageRect(self._shown[1], skia.Rect.MakeWH(draw.WIDTH, draw.HEIGHT), draw.SMOOTH)
-                draw.watermark(canvas)
+                canvas.drawImageRect(self._shown[1], skia.Rect.MakeWH(*self.size), draw.SMOOTH)
+                self._over(canvas, now)
                 return
         length = getattr(self.style, "OPENING", OPENING)
         change = getattr(self.style, "change", None)
 
-        def frame(name, moment):
-            run, at = self.scenes[name]
-            canvas.save()
-            self._push(canvas, name, moment)
-            run(canvas, moment - self.starts[name], at)
-            canvas.restore()
-
-        new_frame = lambda: frame(name, moment)
-        last_frame = lambda: frame(self.names[index - 1], self.ends[self.names[index - 1]] - 1e-3)
+        new_frame = lambda: self._scene(canvas, name, moment)
+        last_frame = lambda: self._scene(canvas, self.names[index - 1], self.ends[self.names[index - 1]] - 1e-3)
         if t >= length or index == 0:
             new_frame()
         elif change:
@@ -176,4 +188,4 @@ class Video:
         self.style.finish(canvas)
         if steps:
             self._shown = shown, canvas.getSurface().makeImageSnapshot()
-        draw.watermark(canvas)
+        self._over(canvas, now)

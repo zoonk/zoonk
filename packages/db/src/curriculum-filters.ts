@@ -6,6 +6,11 @@ export function getPublishedCourseWhere(
   return { ...where, isPublished: true };
 }
 
+/** The organization at an address, today's or one its company's page had before. */
+export function getAddressWhere(slug: string): Prisma.OrganizationWhereInput {
+  return { OR: [{ slug }, { pastAddresses: { some: { slug } } }] };
+}
+
 export function getCourseRouteWhere({
   brandSlug,
   courseSlug,
@@ -14,7 +19,7 @@ export function getCourseRouteWhere({
   courseSlug: string;
 }): Prisma.CourseWhereInput {
   return getPublishedCourseWhere({
-    organization: { kind: "brand", slug: brandSlug },
+    organization: { ...getAddressWhere(brandSlug), kind: "brand" },
     slug: courseSlug,
   });
 }

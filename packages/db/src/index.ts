@@ -224,6 +224,7 @@ export {
 } from "./prisma-errors";
 
 export {
+  getAddressWhere,
   getCourseRouteWhere,
   getListedCourseWhere,
   getOpenCourseWhere,
