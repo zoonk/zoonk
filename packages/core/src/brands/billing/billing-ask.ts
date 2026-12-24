@@ -7,6 +7,7 @@ export const billingAskSchema = z.discriminatedUnion("ask", [
     ask: z.enum([
       "cancelTeamsPlan",
       "confirmCheckout",
+      "endTeamsCard",
       "hasUnsavedCheckout",
       "listInvoices",
       "openTeamsPortal",

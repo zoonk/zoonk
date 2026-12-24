@@ -12,6 +12,7 @@ import {
 import {
   BuildingIcon,
   CreditCardIcon,
+  DownloadIcon,
   EyeIcon,
   HistoryIcon,
   KeyRoundIcon,
@@ -53,6 +54,7 @@ export async function SettingsList({ company }: { company: MyCompany }) {
     ...(company.role === "owns"
       ? [{ icon: CreditCardIcon, label: t("Plan and bills"), path: "/settings/billing" }]
       : []),
+    { icon: DownloadIcon, label: t("Your data"), path: "/settings/data" },
     { icon: HistoryIcon, label: t("History"), path: "/settings/history" },
   ];
 

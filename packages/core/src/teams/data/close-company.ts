@@ -1,0 +1,74 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { z } from "zod";
+import { askBilling } from "../../brands/billing/ask-billing";
+import { findLivePlan } from "../../companies/money/find-live-plan";
+import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
+import { type TeamsAnswer, refuse } from "../access/teams-answer";
+import { hasLivePlan } from "../has-live-plan";
+import { TEAMS_PLAN } from "../money/_utils/teams-plan";
+import { authorizePayer } from "../money/change-plan";
+
+/** What closing it would end, or when it closed. */
+export const seeClosing = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "seeClosing",
+  needs: "runs",
+  output: z.object({ closedAt: z.date().nullable(), paysByCard: z.boolean() }),
+  reach: "company",
+  run: async ({ actor: { organizationId }, db, now }) => {
+    const [{ closedAt }, plan] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
+      findLivePlan(prisma, { now, organizationId, planName: TEAMS_PLAN.name }),
+    ]);
+
+    return { closedAt, paysByCard: plan?.provider === "stripe" };
+  },
+  tool: false,
+});
+
+/** Everything can still be read and taken, and nothing new starts. `closeCompany` ends a card's plan first. */
+export const markClosed = defineTeamsChange({
+  input: z.strictObject({}),
+  name: "markClosed",
+  needs: "owns",
+  output: z.object({}),
+  reach: "company",
+  run: async ({ actor, db, now, tx }) => {
+    if (await hasLivePlan(actor.organizationId, { db: tx, now })) {
+      return refuse("contract");
+    }
+
+    await db.teamsCompany.updateMany({ data: { closedAt: now }, where: { closedAt: null } });
+    return { after: null, before: null, output: {} };
+  },
+  tool: false,
+});
+
+/** Changed their mind. A team needs its card again. */
+export const openAgain = defineTeamsChange({
+  input: z.strictObject({}),
+  name: "openAgain",
+  needs: "owns",
+  output: z.object({}),
+  reach: "company",
+  run: async ({ db }) => {
+    await db.teamsCompany.updateMany({ data: { closedAt: null }, where: {} });
+    return { after: null, before: null, output: {} };
+  },
+  tool: false,
+});
+
+/** Ends the card's plan today, whose last bill is for the days so far, and closes the company. */
+export async function closeCompany(company: string): Promise<TeamsAnswer<object>> {
+  const answer = await runTeamsCapability({ capability: authorizePayer, company, sent: {} });
+
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  const { organizationId } = authorizePayer.output.parse(answer.data);
+  await askBilling({ ask: "endTeamsCard", organizationId });
+  return changeTeams(markClosed, { company, input: {} });
+}
