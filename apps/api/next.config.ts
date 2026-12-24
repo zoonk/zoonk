@@ -162,6 +162,8 @@ const nextConfig: NextConfig = {
   // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
+    // A teacher's own file is read here, a page at a time.
+    "/v1/schools/[operation]": PDF_RENDER_FILES,
     "/.well-known/workflow/**": [
       ...PDF_RENDER_FILES,
       "../../packages/core/src/images/fonts/**/*",
