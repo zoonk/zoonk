@@ -23,15 +23,32 @@ const waitForRequest: SqlMiddleware = {
   name: "wait-for-request",
 };
 
-function createClient() {
+declare global {
+  var zoonkDatabasePool: ReturnType<typeof createDatabasePool> | undefined;
+}
+
+function openPool() {
   const pool = createDatabasePool(databaseUrl());
   attachDatabasePool(pool);
+  return pool;
+}
 
+/** Development reloads this file on each change, so its copies take one pool instead of a new one each. */
+function getPool() {
+  if (process.env.NODE_ENV === "production") {
+    return openPool();
+  }
+
+  globalThis.zoonkDatabasePool ??= openPool();
+  return globalThis.zoonkDatabasePool;
+}
+
+function createClient() {
   const client = postgres({
     contract: contractFromJson<Contract>(contractJson),
     extensions: [columnTypesForClient(enumNames)],
     middleware: [waitForRequest],
-    pg: pool,
+    pg: getPool(),
   });
 
   const transaction: typeof client.transaction = async (run, options) => {
@@ -42,14 +59,11 @@ function createClient() {
   return { ...client, transaction };
 }
 
-declare global {
-  /** Not `prisma`: a file that forgot to import it would compile and fail when it runs. */
-  var zoonkPrismaClient: ReturnType<typeof createClient> | undefined;
-}
-
-/** Next bundles this file more than once into a server, and each client holds the whole contract. */
-globalThis.zoonkPrismaClient ??= createClient();
-export const prisma = globalThis.zoonkPrismaClient;
+/**
+ * Each copy of this file has its own client: a Next.js server holds more than one copy, and Prisma
+ * refuses a filter or parameter that another copy of its code made.
+ */
+export const prisma = createClient();
 
 /** What a query needs, so a function runs the same in a transaction or on its own. */
 export type Transaction = Pick<

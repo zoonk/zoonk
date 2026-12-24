@@ -2,24 +2,27 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 type Messages = Record<string, unknown>;
 
-/** An empty message is one extraction added but nobody translated yet, so it must not blank an earlier translation. */
-function mergeMessage(earlier: unknown, later: unknown): unknown {
-  if (later === undefined || later === "") {
-    return earlier ?? later;
+/**
+ * Adds a catalog's messages to `merged`, which this file made. An empty message is one extraction added
+ * but nobody translated yet, so it must not blank an earlier translation.
+ */
+function addMessages(merged: Messages, catalog: Messages): Messages {
+  for (const [key, message] of Object.entries(catalog)) {
+    const earlier = merged[key];
+
+    if (isJsonObject(message)) {
+      merged[key] = addMessages(isJsonObject(earlier) ? earlier : {}, message);
+    } else if (earlier === undefined || (message !== undefined && message !== "")) {
+      merged[key] = message;
+    }
   }
 
-  if (isJsonObject(earlier) && isJsonObject(later)) {
-    return mergeTwo(earlier, later);
-  }
-
-  return later;
+  return merged;
 }
 
-function mergeTwo(earlier: Messages, later: Messages): Messages {
-  const keys = new Set([...Object.keys(earlier), ...Object.keys(later)]);
-  return Object.fromEntries([...keys].map((key) => [key, mergeMessage(earlier[key], later[key])]));
-}
-
+/** Every language's catalogs merge when a server starts, so they go into one object, never a copy per catalog. */
 export function mergeMessages(...catalogs: Messages[]): Messages {
-  return catalogs.reduce<Messages>((merged, catalog) => mergeTwo(merged, catalog), {});
+  const merged: Messages = {};
+  catalogs.forEach((catalog) => addMessages(merged, catalog));
+  return merged;
 }
