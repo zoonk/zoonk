@@ -149,28 +149,25 @@ export async function sendSchoolRenewal({
   });
 }
 
-/** Once for each bill a card didn't pay. */
-export async function sendSchoolCardFailed({
+/** Once for each bill that wasn't paid when it came. */
+export async function sendSchoolPaymentFailed({
   email,
   language,
   school,
-  until,
   url,
 }: {
   email: string;
   language: string;
   school: string;
-  until: Date;
   url: string;
 }): Promise<void> {
   const t = await getTranslation(language);
 
-  const fill = (text: string) =>
-    text.replace("{day}", () => toDay(until, language)).replace("{school}", () => school);
+  const fill = (text: string) => text.replace("{school}", () => school);
 
   await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolCardFailedIntro))}</p>${button(t.schoolBillAction, url)}`,
-    subject: fill(t.schoolCardFailedSubject),
+    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolPaymentFailedIntro))}</p>${button(t.schoolBillAction, url)}`,
+    subject: fill(t.schoolPaymentFailedSubject),
     to: email,
   });
 }

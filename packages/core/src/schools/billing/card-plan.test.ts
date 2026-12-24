@@ -136,7 +136,7 @@ describe("a school that pays by card", () => {
     const plan = await getPlan(schoolId);
 
     expect(plan).toMatchObject({ isTrial: true, name: "schoolAndLessons", state: "active" });
-    expect(Number(plan?.endsAt)).toBeGreaterThan(Number(daysFromNow(TRIAL_DAYS)));
+    expect(Number(plan?.endsAt)).toBeGreaterThan(Number(daysFromNow(TRIAL_DAYS - 1)));
 
     const official = await prisma.officialSchool.create({
       data: {
@@ -150,15 +150,58 @@ describe("a school that pays by card", () => {
 
     const again = await makeSchool();
 
-    await prisma.school.updateMany({
+    const setConfirmed = (confirmedAt: Date | null) =>
+      prisma.school.update({
+        data: { confirmedAt, officialSchoolId: official.id },
+        where: { id: schoolId },
+      });
+
+    await prisma.school.update({
       data: { confirmedAt: null, officialSchoolId: official.id },
-      where: { id: { in: [schoolId, again.schoolId] } },
+      where: { id: again.schoolId },
     });
+
+    await setConfirmed(daysFromNow(-1));
 
     await expect(change(again.schoolId, "trial")).resolves.toStrictEqual({
       reason: "hasPlan",
       status: "refused",
     });
+
+    // A school nobody confirmed may be a stranger using the name, and takes no trial from the real one.
+    await setConfirmed(null);
+
+    await expect(change(again.schoolId, "trial")).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("gives a person one trial at a time while their school isn't confirmed", async () => {
+    const one = await makeSchool();
+    await change(one.schoolId, "trial");
+    const two = await makeSchool();
+
+    const { user } = await prisma.schoolLogin.findFirstOrThrow({
+      include: { user: true },
+      where: { schoolId: two.schoolId },
+    });
+
+    await prisma.organizationContract.updateMany({
+      data: { contactEmail: user.email },
+      where: { organizationId: one.schoolId },
+    });
+
+    const setConfirmed = (confirmedAt: Date | null) =>
+      prisma.school.update({ data: { confirmedAt }, where: { id: one.schoolId } });
+
+    await setConfirmed(null);
+
+    await expect(change(two.schoolId, "trial")).resolves.toStrictEqual({
+      reason: "otherWaits",
+      status: "refused",
+    });
+
+    await setConfirmed(new Date());
+
+    await expect(change(two.schoolId, "trial")).resolves.toMatchObject({ status: "ready" });
   });
 
   it("pays for its students when the trial ends, and keeps every day of it", async () => {
@@ -198,6 +241,18 @@ describe("a school that pays by card", () => {
 
     await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "notice" });
 
+    const bill = fake.rows.subscriptions.at(-1)?.latest_invoice;
+
+    if (typeof bill !== "string") {
+      throw new TypeError("The plan has no bill");
+    }
+
+    // The bill nobody paid can't be paid anymore, since it would buy nothing.
+    fake.set("invoices", bill, { status: "open" });
+    await tendSchoolBill(schoolId);
+
+    expect(fake.rows.invoices.find(({ id }) => id === bill)).toMatchObject({ status: "void" });
+
     // And they come back, another day.
     fake.set("subscriptions", subscriptionId, { ended_at: toSeconds(daysFromNow(-1)) });
     await pay(schoolId, "school");
@@ -229,7 +284,13 @@ describe("a school that pays by card", () => {
     expect(readItems(subscriptionId)).toMatchObject([{ quantity: 200 }]);
     expect(sendEmail).not.toHaveBeenCalled();
 
-    startYear(subscriptionId, 364);
+    // Stopped for its last day and then kept, it still pays for who studies there.
+    startYear(subscriptionId, 364, { cancel_at_period_end: true });
+    await tendSchoolBill(school.schoolId);
+
+    expect(sendEmail).not.toHaveBeenCalled();
+
+    startYear(subscriptionId, 364, { cancel_at_period_end: false });
     await tendSchoolBill(school.schoolId);
     await tendSchoolBill(school.schoolId);
 
@@ -276,6 +337,25 @@ describe("a school that pays by card", () => {
     await expect(change(schoolId, "stop")).resolves.toMatchObject({ status: "refused" });
     await expect(change(schoolId, "renewAgain")).resolves.toMatchObject({ status: "ready" });
     expect(fake.rows.subscriptions).toMatchObject([{ cancel_at_period_end: false }]);
+  });
+
+  it("isn't open while its first bill waits, and paying another way drops that bill", async () => {
+    const { schoolId } = await makeSchool();
+    await change(schoolId, "checkout", "school");
+    const waiting = fake.payCheckout(getCheckout().id);
+    fake.set("subscriptions", waiting, { status: "incomplete" });
+    await hear(waiting);
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "none" });
+
+    await pay(schoolId);
+
+    expect(fake.rows.subscriptions).toMatchObject([{ id: waiting, status: "canceled" }, {}]);
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({
+      name: "schoolAndLessons",
+      state: "active",
+    });
   });
 
   it("believes no subscription that only says it's a school's, and nobody without its money", async () => {

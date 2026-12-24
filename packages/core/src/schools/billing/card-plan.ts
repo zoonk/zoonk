@@ -1,4 +1,5 @@
 import "server-only";
+import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
 import { getTranslation } from "@zoonk/auth/translations/get-translations";
 import { prisma } from "@zoonk/db";
@@ -69,17 +70,28 @@ export function toLine({ amount, currency, perStudent, students }: Quote) {
   };
 }
 
-export async function getPlanProduct({
+/**
+ * What the invoice calls the plan, in the language it's bought in. Ours and not Checkout's own, which Stripe
+ * archives once it's paid, so the same line can be counted again every year.
+ */
+export async function makePlanProduct({
+  customer,
   language,
   plan,
 }: {
+  customer: string;
   language: string;
   plan: SchoolPlanName;
-}): Promise<{ description: string; name: string }> {
+}): Promise<string> {
   const t = await getTranslation(language);
 
-  return {
-    description: t.schoolPlanBilled,
-    name: plan === "school" ? t.schoolPlanName : t.schoolLessonsPlanName,
-  };
+  const { id } = await stripeClient.products.create(
+    {
+      description: t.schoolPlanBilled,
+      name: plan === "school" ? t.schoolPlanName : t.schoolLessonsPlanName,
+    },
+    { idempotencyKey: `school-product-${customer}-${plan}-${language}` },
+  );
+
+  return id;
 }

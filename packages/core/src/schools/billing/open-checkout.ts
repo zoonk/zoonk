@@ -1,37 +1,33 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
-import { prisma } from "@zoonk/db";
+import { type School, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { ensureCompanyCustomer } from "../../brands/billing/_utils/company-customer";
 import { findPlans } from "../../contracts/find-plans";
 import { type HeldPlan } from "../../contracts/plan-days";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
-import { getPlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
+import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
 import { syncSchoolBill } from "./sync-card-plan";
+import { dropWaiting } from "./waiting-plan";
 import type Stripe from "stripe";
 
 /** Stripe starts a trial's clock no closer than this. */
 const SHORTEST_WAIT_MS = 2 * MS_PER_DAY;
 
-/** The page of a school's plan, where someone comes back from paying. */
-function getReturnUrl(paid: boolean): string {
-  const url = new URL("/settings/contract", getSchoolsApp());
+function getPlanPage(): URL {
+  return new URL("/settings/contract", getSchoolsApp());
+}
 
-  if (paid) {
-    url.searchParams.set("paid", "1");
-  }
-
+/** Reads what was paid before that page opens, since Stripe may tell us about it later. */
+function getPaidUrl(schoolId: string): string {
+  const url = new URL("/settings/contract/paid", getSchoolsApp());
+  url.searchParams.set("school", schoolId);
   return url.toString();
 }
 
-async function findPlanNow(schoolId: string): Promise<HeldPlan | null> {
-  const { parentId } = await prisma.school.findUniqueOrThrow({
-    select: { parentId: true },
-    where: { id: schoolId },
-  });
-
+async function findPlanNow({ id: schoolId, parentId }: Pick<School, "id" | "parentId">) {
   const plans = await findPlans({
     holders: [{ id: schoolId, lenderId: parentId }],
     now: new Date(),
@@ -76,40 +72,50 @@ export async function openCheckout({
   language: string;
   plan: SchoolPlanName;
   schoolId: string;
-}): Promise<{ problem: "hasPlan" } | { url: string }> {
+}): Promise<{ problem: "hasPlan" | "notYours" } | { url: string }> {
+  const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+
+  if (school.kind !== "school") {
+    return { problem: "notYours" };
+  }
+
   // Paid in another tab, before Stripe told us: a second checkout would charge twice.
   await syncSchoolBill(schoolId);
-  const now = await findPlanNow(schoolId);
+  const now = await findPlanNow(school);
 
   if (now && !(now.isTrial && now.provider === "zoonk" && now.referenceId === schoolId)) {
     return { problem: "hasPlan" };
   }
 
-  const [customer, product, quote] = await Promise.all([
+  const [customer, quote] = await Promise.all([
     prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM organizations WHERE id = ${schoolId}::uuid FOR UPDATE`;
       return ensureCompanyCustomer(tx, { email, kind: SCHOOL_KIND, organizationId: schoolId });
     }),
-    getPlanProduct({ language, plan }),
     quoteSchool({ plan, schoolId }),
   ]);
 
   const { price, quantity } = toLine(quote);
   const metadata = toMetadata({ organizationId: schoolId, plan, students: quote.students });
-  const latest = await closeOpenCheckouts(customer);
+
+  const [product, latest] = await Promise.all([
+    makePlanProduct({ customer, language, plan }),
+    closeOpenCheckouts(customer),
+    dropWaiting(customer),
+  ]);
 
   const session = await stripeClient.checkout.sessions.create(
     {
       // The price is this country's already, so nobody converts it again.
       adaptive_pricing: { enabled: false },
-      cancel_url: getReturnUrl(false),
+      cancel_url: getPlanPage().toString(),
       customer,
       customer_update: { address: "auto", name: "auto" },
-      line_items: [{ price_data: { ...price, product_data: product }, quantity }],
+      line_items: [{ price_data: { ...price, product }, quantity }],
       metadata,
       mode: "subscription",
       subscription_data: { billing_mode: { type: "flexible" }, metadata, ...getFirstBill(now) },
-      success_url: getReturnUrl(true),
+      success_url: getPaidUrl(schoolId),
       tax_id_collection: { enabled: true },
     },
     { idempotencyKey: `school-checkout-${customer}-${latest}-${plan}-${quote.amount}` },

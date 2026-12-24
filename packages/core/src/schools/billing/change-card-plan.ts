@@ -5,8 +5,8 @@ import { prisma } from "@zoonk/db";
 import { getPortalConfigurationId } from "../../brands/billing/open-billing-portal";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
-import { getPlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
-import { type SavedCardPlan, getItem, saveCardPlan } from "./save-card-plan";
+import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
+import { type SavedCardPlan, getId, getItem, saveCardPlan } from "./save-card-plan";
 import { findCustomer } from "./sync-card-plan";
 import type Stripe from "stripe";
 
@@ -109,11 +109,15 @@ async function applyUpgrade({
   upgrade: Upgrade;
 }): Promise<void> {
   const { price, quantity } = toLine(quote);
-  const product = await getPlanProduct({ language, plan: EVERY_LESSON });
-  const { id } = await stripeClient.products.create(product);
+
+  const product = await makePlanProduct({
+    customer: getId(subscription.customer) ?? "",
+    language,
+    plan: EVERY_LESSON,
+  });
 
   await stripeClient.subscriptions.update(subscription.id, {
-    items: [{ id: getItem(subscription).id, price_data: { ...price, product: id }, quantity }],
+    items: [{ id: getItem(subscription).id, price_data: { ...price, product }, quantity }],
     metadata: toMetadata({
       organizationId: schoolId,
       plan: EVERY_LESSON,

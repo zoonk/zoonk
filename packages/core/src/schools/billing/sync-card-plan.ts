@@ -34,6 +34,15 @@ async function giveBack({ schoolId, subscription }: SavedCardPlan): Promise<void
   });
 }
 
+/** A plan that ended leaves no bill to pay, since paying it would buy nothing. */
+async function dropUnpaid({ subscription }: SavedCardPlan): Promise<void> {
+  const { ended_at: endedAt, latest_invoice: invoice } = subscription;
+
+  if (endedAt && invoice && typeof invoice !== "string" && invoice.status === "open") {
+    await stripeClient.invoices.voidInvoice(invoice.id);
+  }
+}
+
 /** Brings one subscription up to date. A repeated, late or missed event ends in the same place. */
 async function syncCardPlan(subscriptionId: string): Promise<SavedCardPlan | null> {
   const saved = await saveCardPlan(subscriptionId);
@@ -41,6 +50,10 @@ async function syncCardPlan(subscriptionId: string): Promise<SavedCardPlan | nul
   if (saved?.isExtra) {
     await giveBack(saved);
     return null;
+  }
+
+  if (saved) {
+    await dropUnpaid(saved);
   }
 
   return saved;

@@ -1050,7 +1050,6 @@
     "./schools/billing/change-plan": "./src/schools/billing/change-plan.ts",
     "./schools/billing/get-bill": "./src/schools/billing/get-bill.ts",
     "./schools/billing/prices": "./src/schools/billing/prices.ts",
-    "./schools/billing/quote": "./src/schools/billing/quote.ts",
     "./schools/billing/sync-card-plan": "./src/schools/billing/sync-card-plan.ts",
     "./schools/classes/change-class": "./src/schools/classes/change-class.ts",
     "./schools/classes/class-hours": "./src/schools/classes/class-hours.ts",

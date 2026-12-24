@@ -6,6 +6,7 @@ import { AsksForMe } from "@/components/safety/asks-for-me";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { TeacherDay } from "@/components/today/teacher-day";
+import { canSeeContract } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
@@ -62,7 +63,13 @@ async function StaffToday() {
       <LeftSchool />
       <LockedOut />
       {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
-      {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
+      {firstDay && (
+        <FirstDay
+          facts={firstDay}
+          paysFor={canSeeContract(current.areas)}
+          schoolId={current.school.id}
+        />
+      )}
     </div>
   );
 }

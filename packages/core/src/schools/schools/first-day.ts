@@ -5,6 +5,8 @@ import { getFullName } from "../day/shown-name";
 import { listHelpers } from "../safety/helpers";
 
 const firstDaySchema = z.object({
+  /** A school that never had a plan, so attendance, grades and messages wait for one. */
+  hasNoPlan: z.boolean(),
   hasYear: z.boolean(),
   /** Accepted, and our team hasn't said yes yet. */
   isChecking: z.boolean(),
@@ -50,6 +52,7 @@ export const seeFirstDay = defineSchoolRead({
     const isAccepted = (await db.schoolAgreement.count({ where: { refusedAt: null } })) > 0;
 
     return {
+      hasNoPlan: school.kind === "school" && school.plan.state === "none",
       hasYear: (await db.schoolYear.count({ where: { state: "open" } })) > 0,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo: school.kind === "solo",

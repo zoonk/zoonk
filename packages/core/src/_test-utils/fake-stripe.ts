@@ -118,7 +118,7 @@ function readPaid(row: Row) {
             current_period_end: data.trial_end ?? start + YEAR,
             current_period_start: start,
             id: `si_${randomUUID()}`,
-            price: { ...price, product: "prod_school" },
+            price,
             quantity,
           },
         ],
@@ -178,6 +178,7 @@ export function createFakeStripe() {
     customers: [] as Row[],
     invoices: [] as Row[],
     items: [] as Row[],
+    products: [] as Row[],
     refunds: [] as Row[],
     subscriptions: [] as Row[],
   };
@@ -233,6 +234,10 @@ export function createFakeStripe() {
       }),
     },
     prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
+    products: {
+      create: async (input: Record<string, unknown>, options?: Options) =>
+        insert(rows.products, input, options),
+    },
     refunds: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.refunds, input, options),

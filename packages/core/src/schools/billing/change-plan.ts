@@ -32,7 +32,7 @@ export const changePlan = defineSchoolChange({
 
 export type PlanChange = z.input<typeof changePlan.input>;
 
-type Person = { email: string; name: string };
+type Person = { email: string; id: string; name: string };
 
 async function makeChange({
   language,
@@ -57,9 +57,7 @@ async function makeChange({
       });
 
     case "trial":
-      return (await startTrial({ contact: person, schoolId })) === "started"
-        ? {}
-        : { problem: "hasPlan" };
+      return startTrial({ person, schoolId });
 
     case "cardPage":
     case "renewAgain":
@@ -92,8 +90,8 @@ export async function changeSchoolPlan({
     return { status: "signedOut" };
   }
 
-  const { email, name } = session.user;
-  const { problem, url = null } = await makeChange({ language, person: { email, name }, sent });
+  const { email, id, name } = session.user;
+  const { problem, url = null } = await makeChange({ language, person: { email, id, name }, sent });
 
   if (problem) {
     return { reason: problem, status: "refused" };

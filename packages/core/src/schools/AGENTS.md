@@ -62,11 +62,13 @@ One question judges every change here: can one school's child ever show up anywh
 
 `school.plan` in every capability says what it has now: its own or its network's, by contract or by card. [school-plan.ts](plans/school-plan.ts) is the one place that says what a plan opens, and the runner asks it, so a capability in the right area needs nothing more.
 
-- **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Contract page says what's left out, to whoever handles the money.
+- **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Plan and billing page says what's left out, to whoever handles the money.
 - **After it ends:** 30 days as before, then 90 when nothing changes (`planEnded`), then closed. Safety, access, money and taking the records out are never stopped.
 - **A student gets in until it's closed.** Then a class's code, a card and the pictures open nothing, a session already open ends, and the screen says the school isn't using Zoonk, never why. `letsStudentsIn` and `hasLeft` ([grants.ts](access/grants.ts)) are the one check.
 - **Our team invites only who runs a place nobody is in** ([invite-leaders.ts](staff/invite-leaders.ts)): a school's principal, or a town's office, with the invitation a school makes for its own staff. Whoever is in invites the rest. A code is only for the address it went to: another address, or another person, ends it.
 - **Nobody asks if it was paid,** or how many students there are. Both are notes for our team.
-- **A new way to get a plan** (a card, a trial) calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
+- **A plan by card is Stripe's to say** ([billing/](billing)): an event only names a subscription, which is read fresh. The price is worked out from the school's place and its students that day, never sent. Students are counted on the last day before each yearly bill, and new ones are free until then. Only the API has Stripe's key, so the app asks it with `askBill`, after `mayChangeSchool` checked the person.
+- **Stripe archives a product made inside a checkout** once it's paid, and a line on it can't be changed again: `makePlanProduct` makes ours first.
+- **A new way to get a plan** calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
 - **Our team's side is `staff/`:** counts and names of schools, never a person of one. A new number is counted inside the school by the nightly sweep ([count-school-use.ts](staff/count-school-use.ts)).
 - [contracts/](../contracts) is every product's. Nothing in it, or in Admin's `components/contracts`, names a school.

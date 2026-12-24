@@ -7,7 +7,10 @@ import { askBill } from "./ask-bill";
 import { type SchoolBill } from "./bill-ask";
 import { changePlan } from "./change-plan";
 
-/** What Stripe says of the school's bill, for somebody who sees its money. Null when Stripe doesn't answer. */
+/**
+ * What Stripe says of the school's bill, for somebody who sees its money. Null when Stripe doesn't answer, or
+ * when a contract or its network pays.
+ */
 export async function getSchoolBill({
   schoolId,
 }: {
@@ -17,7 +20,7 @@ export async function getSchoolBill({
 
   const contract = await getSchoolContract({ schoolId });
 
-  if (contract.status !== "ready") {
+  if (contract.status !== "ready" || !(contract.data.isCard || contract.data.offers)) {
     return null;
   }
 

@@ -1,7 +1,8 @@
 import "server-only";
-import { sendSchoolCardFailed, sendSchoolRenewal } from "@zoonk/auth/school-emails";
+import { sendSchoolPaymentFailed, sendSchoolRenewal } from "@zoonk/auth/school-emails";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid, stopSubscription, toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -10,8 +11,11 @@ import { quoteSchool, toLine, toMetadata } from "./card-plan";
 import { type SavedCardPlan, getId, getItem } from "./save-card-plan";
 import type Stripe from "stripe";
 
-/** A card that fails this long ends the plan, which then ends like any other. */
-export const FAILING_DAYS = 30;
+/**
+ * A card that fails this long ends the plan, which then ends like any other. Stripe may give up sooner, by the
+ * account's own setting for every plan, so nobody is told a day.
+ */
+const FAILING_DAYS = 30;
 /** Students are counted again each of the last days, so the last one before the bill is the count. */
 const COUNTING_DAYS = 2;
 const NOTICE_DAYS = 30;
@@ -21,7 +25,7 @@ function daysUntil(seconds: number, now: Date): number {
 }
 
 /** Since when a card has been failing, which is when the unpaid bill came. */
-export function getFailingSince(subscription: Stripe.Subscription): Date | null {
+function getFailingSince(subscription: Stripe.Subscription): Date | null {
   return isUnpaid(subscription) ? toDate(getItem(subscription).current_period_start) : null;
 }
 
@@ -86,22 +90,23 @@ async function sendNotice({
     return;
   }
 
+  // Paying puts the name on the card there, so the school's own is ours to say.
+  const { name: school } = await prisma.organization.findUniqueOrThrow({
+    select: { name: true },
+    where: { id: schoolId },
+  });
+
   const [language = "en"] = customer.preferred_locales ?? [];
 
   const about = {
     email: customer.email,
     language,
-    school: customer.name ?? "",
+    school,
     url: new URL("/settings/contract", getSchoolsApp()).toString(),
   };
 
   if (notice === "failed") {
-    await sendSchoolCardFailed({
-      ...about,
-      until: new Date(
-        toDate(getItem(subscription).current_period_start).getTime() + FAILING_DAYS * MS_PER_DAY,
-      ),
-    });
+    await sendSchoolPaymentFailed(about);
 
     return;
   }
@@ -150,15 +155,13 @@ export async function tendCardPlan(saved: SavedCardPlan): Promise<"changed" | "s
     return "same";
   }
 
-  if (subscription.cancel_at_period_end || subscription.cancel_at) {
-    return "same";
-  }
-
+  const isStopping = subscription.cancel_at_period_end || subscription.cancel_at !== null;
   const days = daysUntil(getItem(subscription).current_period_end, now);
 
-  if (days <= NOTICE_DAYS) {
+  if (days <= NOTICE_DAYS && !isStopping) {
     await tell("renewal", saved);
   }
 
+  // Counted even when it's stopping: someone who keeps it in the last hours pays for today's students.
   return days <= COUNTING_DAYS && (await countAgain(saved)) ? "changed" : "same";
 }

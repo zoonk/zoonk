@@ -12,7 +12,7 @@ export async function findSigner(
 ) {
   const school = isUuid(organizationId)
     ? await db.school.findUnique({
-        select: { id: true, parentId: true, timeZone: true },
+        select: { id: true, kind: true, parentId: true, timeZone: true },
         where: { id: organizationId },
       })
     : null;
@@ -25,7 +25,12 @@ export async function findSigner(
 
   const inside = await db.school.findMany({ select: { id: true }, where: { parentId: headId } });
 
-  return { headId, memberIds: [headId, ...inside.map(({ id }) => id)], timeZone: school.timeZone };
+  return {
+    headId,
+    kind: school.kind,
+    memberIds: [headId, ...inside.map(({ id }) => id)],
+    timeZone: school.timeZone,
+  };
 }
 
 /**

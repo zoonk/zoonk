@@ -37,27 +37,32 @@ const billSchema = z.object({
       currency: z.string(),
       /** Where the invoices go. */
       email: z.string().nullable(),
+      /** The last bill waits, since the card refused it. */
+      isFailing: z.boolean(),
       isTrial: z.boolean(),
+      /** The last day of what was paid, when it stops. */
+      lastDay: z.iso.date(),
       /** The next bill, if students were counted today. */
       next: z.object({ amount: z.number(), students: z.number() }),
-      /** The last day to fix a card that fails. */
-      payBy: z.string().nullable(),
       /** Null for the smallest bill. */
       perStudent: z.number().nullable(),
-      renewsAt: z.string(),
+      /** The day it's paid again. */
+      renewsOn: z.iso.date(),
       /** Asked to stop, so it isn't charged again. */
       stops: z.boolean(),
       students: z.number(),
       upgrade: z.object({ dueNow: z.number(), yearly: z.number() }).nullable(),
     })
     .nullable(),
+  /** The first bill of a way to pay that takes days, such as a boleto, which opens the plan once it's paid. */
+  waiting: z.object({ url: z.string() }).nullable(),
 });
 
 export type SchoolBill = z.infer<typeof billSchema>;
 
 export const billAnswerSchema = z.object({
   bill: billSchema.optional(),
-  problem: z.enum(["cardFailed", "hasPlan", "notYours"]).optional(),
+  problem: z.enum(["cardFailed", "hasPlan", "notYours", "otherWaits"]).optional(),
   url: z.string().optional(),
 });
 
