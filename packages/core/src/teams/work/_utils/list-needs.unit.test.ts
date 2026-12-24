@@ -123,6 +123,13 @@ describe("what a course waits for", () => {
     ).toStrictEqual([]);
   });
 
+  it("asks no test of whoever began a course before it had one", () => {
+    const parts = [{ doneAt: new Date(), isCheck: false, isOptional: false, seconds: 60 }];
+
+    expect(needs({ parts })).toStrictEqual([]);
+    expect(needs({ parts: [] })).toStrictEqual(["lessons", "check"]);
+  });
+
   it("leaves out lessons nobody has to take, and a phone call where only chat is on", () => {
     const parts = [
       { doneAt: new Date(), isCheck: false, isOptional: false, seconds: 60 },

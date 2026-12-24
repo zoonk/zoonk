@@ -13,6 +13,7 @@ const courseSchema = z.object({
   givenId: uuidSchema(),
   isDone: z.boolean(),
   isRequired: z.boolean(),
+  /** What was given counts what's left of it, and what's open all of it. */
   lessons: z.int(),
   minutes: z.int(),
   title: z.string(),
@@ -67,7 +68,7 @@ export const seeMyCourses = defineOwnRead({
         givenId: id,
         isDone: false,
         isRequired,
-        lessons: lessons?.total ?? 0,
+        lessons: lessons ? lessons.total - lessons.done : 0,
         minutes: minutes ?? 0,
         title: title ?? "",
       })),
