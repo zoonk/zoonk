@@ -5,9 +5,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
-import { type Given, countMinutes, openCourse } from "../lessons/given";
+import { type Given, countMinutes, getGivenId, listLeft, outlineCourses } from "../lessons/given";
 import { readTimeZone } from "../lessons/returns";
-import { readOpenWork } from "./see-today";
+import { byDayThenLength } from "./see-today";
 
 const courseSchema = z.object({
   dueOn: z.date().nullable(),
@@ -24,7 +24,7 @@ export type MyCourse = z.output<typeof courseSchema>;
 
 /**
  * Every course on somebody's list: what they were given and didn't finish, by its day, then the company's open ones
- * by title. One nobody can open yet is on it too, until `openCourse` says so.
+ * by title. One nobody can open yet is on it too, until `outlineCourses` says so.
  */
 export async function listMyCourses(db: OwnDb): Promise<Given[]> {
   const works = await db.teamsWork.findMany({
@@ -39,9 +39,11 @@ export async function listMyCourses(db: OwnDb): Promise<Given[]> {
     where: { OR: [{ isOpen: true, state: "ready" }, { id: { in: [...givenIds] } }] },
   });
 
+  const byId = new Map(trainings.map((training) => [training.id, training]));
+
   return [
     ...works.flatMap((work) => {
-      const training = trainings.find(({ id }) => id === work.trainingId);
+      const training = work.trainingId && byId.get(work.trainingId);
       return training ? [{ training, work }] : [];
     }),
     ...trainings
@@ -60,49 +62,46 @@ export const seeMyCourses = defineOwnRead({
     /** Their day, where they are. */
     today: z.date(),
   }),
-  run: async ({ actor, db, now }) => {
-    const { organizationId } = actor;
-
-    const [works, courses, done, timeZone] = await Promise.all([
-      readOpenWork(db, { ...actor, now }),
-      listMyCourses(db),
+  run: async ({ actor: { organizationId }, db, now }) => {
+    const [courses, done, timeZone] = await Promise.all([
+      listMyCourses(db).then((given) =>
+        outlineCourses({ client: prisma, db, organizationId }, given),
+      ),
       db.teamsWork.findMany({ where: { doneOn: { not: null }, kind: "training" } }),
       readTimeZone(db),
     ]);
 
-    const open = await Promise.all(
-      courses
-        .filter(({ work }) => work === null)
-        .map((course) => openCourse({ client: prisma, db, organizationId }, course)),
-    );
+    const given = courses.flatMap((course) => course?.work?.assignmentId ?? []);
+    const assignments = await db.teamsAssignment.findMany({ where: { id: { in: given } } });
+    const timeOf = new Map(assignments.map(({ atTime, id }) => [id, atTime]));
 
     const doneTrainings = new Set(done.map(({ trainingId }) => trainingId));
 
-    return {
-      given: works
-        .filter(({ kind }) => kind === "training")
-        .map(({ dueOn, id, isRequired, lessons, minutes, title }) => ({
-          dueOn,
-          givenId: id,
-          isDone: false,
-          isRequired,
-          lessons: lessons ? lessons.total - lessons.done : 0,
-          minutes: minutes ?? 0,
-          title: title ?? "",
-        })),
-      open: open
-        .filter((course) => course !== null)
-        .map(({ lessons, training }) => ({
-          dueOn: null,
-          givenId: training.id,
-          isDone:
-            doneTrainings.has(training.id) ||
-            (lessons.length > 0 && lessons.every(({ part }) => part?.doneAt)),
+    const rows = courses
+      .filter((course) => course !== null)
+      .map((course) => {
+        const { lessons, training, work } = course;
+        const left = work ? listLeft(course) : lessons;
+
+        const isAllDone = lessons.length > 0 && lessons.every(({ part }) => part?.doneAt);
+
+        return {
+          atTime: timeOf.get(work?.assignmentId ?? "") ?? null,
+          dueOn: work?.dueOn ?? null,
+          givenId: getGivenId(course),
+          id: getGivenId(course),
+          isDone: !work && (doneTrainings.has(training.id) || isAllDone),
+          isGiven: work !== null,
           isRequired: training.cardId !== null,
-          lessons: lessons.length,
-          minutes: countMinutes(lessons),
+          lessons: left.length,
+          minutes: countMinutes(left),
           title: training.title,
-        })),
+        };
+      });
+
+    return {
+      given: rows.filter(({ isGiven }) => isGiven).toSorted(byDayThenLength),
+      open: rows.filter(({ isGiven }) => !isGiven),
       today: getDateInTimeZone({ date: now, timeZone }),
     };
   },

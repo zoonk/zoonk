@@ -48,26 +48,7 @@ function listFixParts({ changes, id }: ReadFix): Part[] {
   return [...new Map(parts.map((part) => [part.id, part])).values()];
 }
 
-/** What an AI asked for, by its own id or its lessons' batch. Null when it isn't this company's. */
-export async function findProposal(
-  tx: TransactionClient,
-  { id, organizationId }: { id: string; organizationId: string },
-): Promise<Proposal | null> {
-  const row = await systemDb(tx, organizationId).teamsProposal.findFirst({
-    where: { OR: [{ id }, { batchId: id }] },
-  });
-
-  if (!row) {
-    return null;
-  }
-
-  const stored = row.batchId
-    ? await tx.contentFix.findMany({
-        orderBy: { id: "asc" },
-        where: { batchId: row.batchId, organizationId },
-      })
-    : [];
-
+function toProposal(row: Row, stored: readonly ContentFix[]): Proposal {
   const fixes = stored.map((fix) => ({
     ...fix,
     changes: contentFixChangesSchema.parse(fix.changes),
@@ -95,6 +76,38 @@ export async function findProposal(
     ],
     payload,
   };
+}
+
+/** Each with its lessons and what it asks, read together. The rows are one company's. */
+export async function readProposals(
+  tx: TransactionClient,
+  { organizationId, rows }: { organizationId: string; rows: readonly Row[] },
+): Promise<Proposal[]> {
+  const batchIds = rows.flatMap(({ batchId }) => batchId ?? []);
+
+  const stored =
+    batchIds.length > 0
+      ? await tx.contentFix.findMany({
+          orderBy: { id: "asc" },
+          where: { batchId: { in: batchIds }, organizationId },
+        })
+      : [];
+
+  const byBatch = Map.groupBy(stored, ({ batchId }) => batchId);
+  return rows.map((row) => toProposal(row, byBatch.get(row.batchId ?? "") ?? []));
+}
+
+/** What an AI asked for, by its own id or its lessons' batch. Null when it isn't this company's. */
+export async function findProposal(
+  tx: TransactionClient,
+  { id, organizationId }: { id: string; organizationId: string },
+): Promise<Proposal | null> {
+  const row = await systemDb(tx, organizationId).teamsProposal.findFirst({
+    where: { OR: [{ id }, { batchId: id }] },
+  });
+
+  const [proposal = null] = row ? await readProposals(tx, { organizationId, rows: [row] }) : [];
+  return proposal;
 }
 
 /** Everything a yes covers, and whose yes it is. Anything else than what they read has another one. */

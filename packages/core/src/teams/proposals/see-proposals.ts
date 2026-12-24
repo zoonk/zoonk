@@ -13,7 +13,7 @@ import { givenBySchema } from "../giving/_utils/give-contract";
 import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
 import { closeProposal } from "./close-proposal";
-import { digestProposal, findProposal, findProposalProblem } from "./find-proposal";
+import { digestProposal, findProposal, findProposalProblem, readProposals } from "./find-proposal";
 import { type ProposedTo, listParts, payloadSchema, reachesPeople } from "./proposal-contract";
 
 const MAX_LISTED = 100;
@@ -43,13 +43,22 @@ const givingSchema = toSchema.extend({
   whoeverJoins: z.boolean(),
 });
 
-async function findToolName(db: TransactionClient, clientId: string): Promise<string | null> {
-  const client =
-    clientId === DASHBOARD_CLIENT
-      ? null
-      : await db.oauthClient.findUnique({ select: { name: true }, where: { clientId } });
+/** Who asked for each: the tool's name, by the id it connected with. */
+async function findToolNames(
+  db: TransactionClient,
+  clientIds: readonly string[],
+): Promise<Map<string, string | null>> {
+  const asked = [...new Set(clientIds)].filter((id) => id !== DASHBOARD_CLIENT);
 
-  return client?.name ?? null;
+  const clients =
+    asked.length > 0
+      ? await db.oauthClient.findMany({
+          select: { clientId: true, name: true },
+          where: { clientId: { in: asked } },
+        })
+      : [];
+
+  return new Map(clients.map(({ clientId, name }) => [clientId, name]));
 }
 
 async function readTo(
@@ -120,6 +129,7 @@ export const seeProposal = defineTeamsRead({
     const { batchId, clientId, openedIds, parts, payload, state, why } = proposal;
     const { give, message, path, reason, situation } = payload;
     const opened = new Set(openedIds);
+    const names = await findToolNames(prisma, [clientId]);
 
     const readGiven = async () => {
       if (!give || give.what.kind === "newCourse") {
@@ -166,7 +176,7 @@ export const seeProposal = defineTeamsRead({
       reviewed: digestProposal(proposal, { userId }),
       situation,
       state,
-      via: await findToolName(prisma, clientId),
+      via: names.get(clientId) ?? null,
       why,
     };
   },
@@ -195,30 +205,32 @@ export const listProposals = defineTeamsRead({
       where: { state: { in: ["approved", "waiting"] } },
     });
 
-    return Promise.all(
-      rows.map(async ({ clientId, createdAt, id }) => {
-        const proposal = await findProposal(prisma, { id, organizationId });
+    const [proposals, names] = await Promise.all([
+      readProposals(prisma, { organizationId, rows }),
+      findToolNames(
+        prisma,
+        rows.map(({ clientId }) => clientId),
+      ),
+    ]);
 
-        const courses = (proposal?.fixes ?? []).flatMap(({ changes }) =>
-          changes.flatMap((change) =>
-            change.op === "create" && change.model === "Course" ? [change.row.title] : [],
-          ),
-        );
+    return proposals.map(({ clientId, createdAt, fixes, id, parts, payload }) => {
+      const courses = fixes.flatMap(({ changes }) =>
+        changes.flatMap((change) =>
+          change.op === "create" && change.model === "Course" ? [change.row.title] : [],
+        ),
+      );
 
-        const titles = [...courses, ...(proposal?.parts.map(({ title }) => title) ?? [])];
+      const titles = [...courses, ...parts.map(({ title }) => title)];
 
-        return {
-          at: createdAt,
-          id,
-          parts: proposal ? listParts(proposal.payload) : [],
-          title:
-            titles.find((title) => title !== null) ??
-            proposal?.payload.path?.title ??
-            (proposal?.payload.reason || null),
-          via: await findToolName(prisma, clientId),
-        };
-      }),
-    );
+      return {
+        at: createdAt,
+        id,
+        parts: listParts(payload),
+        title:
+          titles.find((title) => title !== null) ?? payload.path?.title ?? (payload.reason || null),
+        via: names.get(clientId) ?? null,
+      };
+    });
   },
   tool: false,
 });
