@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { type ClosedTerm } from "../marks/closed-term";
 import { findPlace } from "../places/find-place";
 import { ruleFor } from "../places/rule-for";
 import { readSchoolSettings } from "../schools/school-settings";
@@ -201,6 +203,41 @@ describe("a rule changed in week ten", () => {
 
     expect(place.scales).toContainEqual(expect.objectContaining({ for: ["6"], max: 10 }));
     expect(new Set(place.scales?.map(({ key }) => key)).size).toBe(place.scales?.length);
+  });
+
+  it("keeps the scale of a closed term whose student went to another grade since", async () => {
+    const enrollmentId = school.enrollmentId(NOAH);
+
+    await school.within((db) =>
+      db.termResult.create({
+        data: {
+          calculated: {
+            gradeKey: "8",
+            parts: [
+              {
+                assignmentId: null,
+                cell: { from: null, isAsked: false, isTyped: true, state: "given", value: 84 },
+                columnId: randomUUID(),
+                enrollmentId,
+                kind: "byHand",
+                title: "Fractions",
+                weight: 1,
+              },
+            ],
+            value: 84,
+          } satisfies ClosedTerm,
+          classId: school.classId("9A"),
+          classSubjectId: school.subjectId("9A", "math"),
+          closedAt: new Date(),
+          enrollmentId,
+          termKey: "1",
+        },
+      }),
+    );
+
+    await expect(
+      askSchool(previewGrading, { change: toScale(10), grades: ["8"], yearId: school.yearId }),
+    ).resolves.toMatchObject({ data: { marks: 1, status: "nextYear" } });
   });
 
   it("keeps what waits for next year when other grades change now", async () => {

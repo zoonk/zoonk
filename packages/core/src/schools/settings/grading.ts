@@ -13,12 +13,14 @@ import {
   scaleSchema,
 } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
+import { isSameScale } from "../places/scale-values";
 import { type YearRules } from "../places/year-schema";
 import { holdUnclosedYear, readYear, saveYearRules } from "../years/saved-year";
 import { changeSettings } from "./change-settings";
-import { applyGradingChange, gradingChangeSchema, isSameScale } from "./grading-change";
+import { applyGradingChange, gradingChangeSchema } from "./grading-change";
 import {
   changesAnything,
+  countClosedMarks,
   countGradingEffects,
   gradingEffectsSchema,
   readMarks,
@@ -110,8 +112,10 @@ async function weigh({
     ),
   );
 
-  if (marks.length > 0 && !keepsScale) {
-    return { changed, marks: marks.length, status: "nextYear" as const };
+  const given = keepsScale ? 0 : marks.length + (await countClosedMarks(db, { grades, yearId }));
+
+  if (given > 0) {
+    return { changed, marks: given, status: "nextYear" as const };
   }
 
   return {

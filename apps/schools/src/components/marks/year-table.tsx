@@ -11,7 +11,7 @@ import { useAddRecovery } from "./column-sheets";
 import { MarkCell } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksHead, MarksTable } from "./marks-table";
-import { type GradeStudent, toSaved } from "./sheet-view";
+import { type GradeStudent, getTermScale, toSaved } from "./sheet-view";
 import { toMarkKey, type useMarkSaver } from "./use-mark-saver";
 
 /** Every term beside the year's own result, and the second exam for whoever takes one. */
@@ -93,7 +93,10 @@ export function YearTable({
             <>
               {terms.map(({ key }) => (
                 <td className="px-2 text-end" key={key}>
-                  <ResultText scale={scale} value={student.terms[key]?.value ?? null} />
+                  <ResultText
+                    scale={getTermScale({ scales, student, termKey: key })}
+                    value={student.terms[key]?.value ?? null}
+                  />
                 </td>
               ))}
               {recovery && <td className="min-w-20 px-1 text-end">{drawRecovery(student)}</td>}

@@ -8,6 +8,7 @@ import { getWords } from "../places/place-words";
 import { wordsSchema } from "../places/place-words-schema";
 import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
+import { findScale } from "./book-cell";
 import { type BookTerm } from "./book-term";
 import {
   DECISIONS,
@@ -18,7 +19,12 @@ import {
 } from "./judge-year";
 import { type MarkBook } from "./read-mark-book";
 
-const termSchema = z.object({ comment: z.string().nullable(), value: z.number().nullable() });
+const termSchema = z.object({
+  comment: z.string().nullable(),
+  /** The grade it was earned in, whose scale it's on. */
+  gradeKey: z.string(),
+  value: z.number().nullable(),
+});
 
 const studentSchema = z.object({
   /** Days, sessions or lessons missed in the year. Null where nobody took attendance. */
@@ -52,6 +58,8 @@ export const paperFactsSchema = z
     language: z.string(),
     languages: z.array(z.string()),
     place: z.string(),
+    /** By grade: these students' own, and the ones they earned a term in. */
+    scales: z.record(z.string(), scaleSchema),
     schoolName: z.string(),
     students: z.array(studentSchema),
     subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
@@ -64,6 +72,23 @@ export const paperFactsSchema = z
 
 export type PaperFacts = z.output<typeof paperFactsSchema>;
 export type PaperStudent = PaperFacts["students"][number];
+
+/** The scale of every grade these students are in, or earned a term in this year. */
+export function listScales({ rules, students, subjects, termOf }: MarkBook) {
+  const gradeKeys = students.flatMap(({ gradeKey, personId }) => [
+    gradeKey,
+    ...subjects.flatMap(({ key: subjectKey }) =>
+      rules.terms.map(({ key: termKey }) => termOf(personId, { subjectKey, termKey }).gradeKey),
+    ),
+  ]);
+
+  return Object.fromEntries(
+    [...new Set(gradeKeys)].flatMap((gradeKey) => {
+      const scale = findScale(rules, { gradeKey });
+      return scale ? [[gradeKey, scale]] : [];
+    }),
+  );
+}
 
 /**
  * A class's report cards as facts, never as a drawing. `isShown` says which terms their reader may see: the
@@ -106,6 +131,7 @@ export async function readPaperFacts({
     language,
     languages: rules.languages,
     place: rules.place,
+    scales: listScales(book),
     schoolName: school.name,
     students: students.map((student) => {
       const { enrollmentId, gradeKey, hasLeft, name, personId, scale } = student;
@@ -127,7 +153,10 @@ export async function readPaperFacts({
           terms.every(({ term }) => term.where !== "here" || isShown(term)),
         );
 
-      const result = isWhole ? judgeYear({ attendance, book, student }) : null;
+      const yearOf = () =>
+        saved?.calculated ? saved.subjects : judgeYear({ attendance, book, student }).subjects;
+
+      const ended = isWhole ? yearOf() : [];
       const calculated = saved?.calculated === "waiting" ? null : (saved?.calculated ?? null);
       // Sent to a second exam, they ended the year by its mark.
       // Someone who passes by the rules after all has nobody's word to thank for it.
@@ -156,9 +185,12 @@ export async function readPaperFacts({
             terms: Object.fromEntries(
               (shownTerms[index] ?? [])
                 .filter(({ term }) => term.where === "brought" || isShown(term))
-                .map((one) => [one.key, { comment: one.term.comment, value: one.term.value }]),
+                .map(({ key: termKey, term: { comment, gradeKey: earnedIn, value } }) => [
+                  termKey,
+                  { comment, gradeKey: earnedIn, value },
+                ]),
             ),
-            year: result?.subjects.find((one) => one.key === key)?.mark ?? null,
+            year: ended.find((one) => one.key === key)?.mark ?? null,
           };
         }),
       };

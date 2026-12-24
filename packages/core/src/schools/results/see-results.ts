@@ -167,12 +167,13 @@ export async function readResults({
   }
 
   const { id: yearId, rules, terms } = year;
-  const has = await hasResults(db, { term, yearId });
+  const { timeZone } = school;
+  const has = await hasResults(db, { term, timeZone, yearId });
   const measures = MEASURES.filter((one) => has[one]);
   const by = measures.find((one) => one === asked.measure) ?? measures[0] ?? "marks";
   const last = terms[terms.indexOf(term) - 1];
   const count = by === "marks" ? countMarks : countAnswers;
-  const counted = await count(db, { last, term, yearId });
+  const counted = await count(db, { last, term, timeZone, yearId });
   const rows = counted.filter(({ isNow }) => isNow);
   const before = counted.filter(({ isNow }) => !isNow);
 

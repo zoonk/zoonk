@@ -3,8 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { whySchema } from "../marks/close-again";
-import { settleClosedTest } from "../marks/settle-test";
+import { whySchema } from "../marks/change-closed";
+import { holdClosedTest } from "../marks/settle-test";
 import { answerQuestions } from "../work/answer-questions";
 import { getQuestionPoints, gradeQuestion } from "../work/grade-question";
 import { getWorkFileName, getWorkFolder } from "../work/hand-in-task";
@@ -198,6 +198,7 @@ export const rereadSheet = defineSchoolChange({
     { assignmentId, choice, enrollmentId, questionId, why },
   ) => {
     const { content } = await holdTest(db, assignmentId);
+    const closed = await holdClosedTest({ assignmentId, db, now, school });
 
     const answer = await db.workAnswer.findFirst({
       include: { work: { select: { variant: true } } },
@@ -232,14 +233,7 @@ export const rereadSheet = defineSchoolChange({
       verdict,
     });
 
-    const settled = await settleClosedTest({
-      assignmentId,
-      db,
-      enrollmentIds: [enrollmentId],
-      now,
-      school,
-      who: { mayChangeClosed: may("see", "results"), why },
-    });
+    const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 
     return {
       after: { enrollmentId, questionId, verdict, ...settled },

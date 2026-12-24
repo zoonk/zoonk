@@ -1,5 +1,6 @@
 import "server-only";
 import { workInSchool } from "../access/work-in-school";
+import { type ClosedTerm } from "../marks/closed-term";
 import { roundToStep } from "../places/round-to-step";
 import { readYear } from "../years/saved-year";
 import { seededClassId, seededEnrollmentId, seededId, seededSubjectId } from "./seeded-ids";
@@ -40,7 +41,12 @@ export async function seedClassYear({
   school: { classes, key },
 }: SeededClassYear): Promise<void> {
   const classId = seededClassId(key, className);
-  const { students = [], subjects = [] } = classes.find(({ name }) => name === className) ?? {};
+
+  const {
+    grade = "",
+    students = [],
+    subjects = [],
+  } = classes.find(({ name }) => name === className) ?? {};
 
   await workInSchool(seededId(key, "school"), async ({ db }) => {
     const { rules } = await readYear(db, seededId(key, "year"));
@@ -120,17 +126,26 @@ export async function seedClassYear({
           : [
               {
                 calculated: {
-                  cells: {
-                    [column.id]: {
-                      from: null,
-                      isAsked: false,
-                      isTyped: true,
-                      state: "given",
-                      value: number,
+                  gradeKey: grade,
+                  parts: [
+                    {
+                      assignmentId: null,
+                      cell: {
+                        from: null,
+                        isAsked: false,
+                        isTyped: true,
+                        state: "given",
+                        value: number,
+                      },
+                      columnId: column.id,
+                      enrollmentId,
+                      kind: "byHand",
+                      title: column.title,
+                      weight: 1,
                     },
-                  },
+                  ],
                   value: number,
-                },
+                } satisfies ClosedTerm,
                 classId,
                 classSubjectId,
                 closedAt,

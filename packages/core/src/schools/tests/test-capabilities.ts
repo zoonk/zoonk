@@ -1,4 +1,6 @@
+import { countLateTest } from "./count-late";
 import { changeTest, draftTest, dropTest } from "./draft-test";
+import { endTest } from "./end-test";
 import { fixKey } from "./fix-key";
 import { giveMoreTime, giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
@@ -19,8 +21,10 @@ export const TEST_CAPABILITIES = [
   askForQuestion,
   beatTest,
   changeTest,
+  countLateTest,
   draftTest,
   dropTest,
+  endTest,
   fixKey,
   giveMoreTime,
   giveTest,

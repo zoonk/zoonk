@@ -8,6 +8,7 @@ import { shaped } from "../access/shaped";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
+import { listCameAfter } from "../marks/settle-test";
 import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
 import { type GivenQuestion } from "../work/assignment-content";
@@ -82,6 +83,8 @@ const testSchema = z.object({
   isGiven: z.boolean(),
   languages: z.array(z.string()),
   mayChange: z.boolean(),
+  /** Whether this person may count what came in after a term closed. */
+  mayCountLate: z.boolean(),
   mayShare: z.boolean(),
   minutes: z.int().nullable(),
   missedId: z.string().nullable(),
@@ -95,6 +98,8 @@ const testSchema = z.object({
   skills: z.array(skillSchema),
   students: z.array(
     z.object({
+      /** Their score came in after their term closed, so it isn't in it until somebody counts it. */
+      cameAfter: z.boolean(),
       enrollmentId: z.string(),
       fit: z.object({ isLarge: z.boolean(), isShort: z.boolean() }).nullable(),
       name: shownNameSchema,
@@ -211,6 +216,8 @@ export const seeTest = defineSchoolRead({
       return isOver ? work : null;
     };
 
+    const cameAfter = await listCameAfter({ assignmentId, db, now, school });
+    const mayChange = may("change", "work") && year.state === "open";
     const givenOn = row.opensAt ?? row.createdAt;
 
     const away = await db.attendanceMark.findMany({
@@ -251,7 +258,8 @@ export const seeTest = defineSchoolRead({
       isFirst: rules.isFirst,
       isGiven,
       languages: given.rules.languages,
-      mayChange: may("change", "work") && year.state === "open",
+      mayChange,
+      mayCountLate: mayChange && may("see", "results"),
       mayShare: may("change", "marks") && !rules.isFirst,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
@@ -307,6 +315,7 @@ export const seeTest = defineSchoolRead({
         const variant = work?.variant ?? sheet?.variant ?? null;
 
         return {
+          cameAfter: cameAfter.has(enrollmentId),
           enrollmentId,
           fit: rules.fit[enrollmentId] ?? null,
           name,

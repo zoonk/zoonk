@@ -24,7 +24,8 @@ export function toMarkKey({ columnId, enrollmentId }: MarkPlace): string {
 
 /**
  * Saves marks behind whoever types them. One request goes at a time and takes everything typed since the
- * last, so a class entered in a row is a few of them. What couldn't be saved stays on screen and is sent again.
+ * last, so a class entered in a row is a few of them. What couldn't be saved stays on screen and is sent
+ * again, and what was typed since always wins.
  */
 export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string; page: object }) {
   const t = useExtracted();
@@ -32,6 +33,8 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
   const [mine, setMine] = useState<ReadonlyMap<string, Typed>>(new Map());
   const [readPage, setReadPage] = useState(page);
   const waiting = useRef(new Map<string, Waiting>());
+  /** Sent with no answer back, so the school may have it or not. It goes again, as it was, before the rest. */
+  const unanswered = useRef<readonly Waiting[]>([]);
   /** What the server has for what was typed over this reading of the page, which the page doesn't show yet. */
   const known = useRef(new Map<string, { page: object; typed: TypedMark }>());
   const isSending = useRef(false);
@@ -42,18 +45,21 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
     setMine(new Map([...mine].filter(([, { isFailed }]) => isFailed)));
   }
 
+  /** Shows what the page has again, but for what was typed since these were sent. */
   const forget = (keys: readonly string[]) =>
-    setMine((now) => new Map([...now].filter(([key]) => !keys.includes(key))));
+    setMine(
+      (now) => new Map([...now].filter(([key]) => !keys.includes(key) || waiting.current.has(key))),
+    );
 
   const fail = (marks: readonly Waiting[]) => {
-    marks.forEach((mark) => waiting.current.set(toMarkKey(mark), mark));
+    unanswered.current = marks;
+    const unsent = new Set([...marks.map((mark) => toMarkKey(mark)), ...waiting.current.keys()]);
 
     setMine(
       (now) =>
-        new Map([
-          ...now,
-          ...marks.map((mark) => [toMarkKey(mark), { isFailed: true, typed: mark.typed }] as const),
-        ]),
+        new Map(
+          [...now].map(([key, own]) => [key, { ...own, isFailed: unsent.has(key) }] as const),
+        ),
     );
 
     showErrorToast(t("Not saved yet. What you typed is still here."), {
@@ -63,13 +69,20 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
   };
 
   const send = async (): Promise<void> => {
-    if (isSending.current || waiting.current.size === 0) {
+    const again = unanswered.current;
+
+    if (isSending.current || (again.length === 0 && waiting.current.size === 0)) {
       return;
     }
 
     isSending.current = true;
-    const marks = [...waiting.current.values()];
-    waiting.current.clear();
+    const marks = again.length > 0 ? again : [...waiting.current.values()];
+
+    if (again.length > 0) {
+      unanswered.current = [];
+    } else {
+      waiting.current.clear();
+    }
 
     const { data: answer } = await safeAsync(() =>
       saveMarksAction({
@@ -87,7 +100,7 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
       if (answer?.status === "refused" || answer?.status === "notFound") {
         forget(marks.map((mark) => toMarkKey(mark)));
         showErrorToast(t("This can’t be changed anymore."));
-        router.refresh();
+        await sendTheRest();
       } else {
         fail(marks);
       }
@@ -116,6 +129,11 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
       );
     }
 
+    await sendTheRest();
+  };
+
+  /** Once everything typed is there, the page is read again. */
+  const sendTheRest = async (): Promise<void> => {
     if (waiting.current.size > 0) {
       await send();
     } else {

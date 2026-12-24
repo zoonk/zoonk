@@ -3,13 +3,18 @@ import { type Scale } from "../places/place-schema";
 import { roundToStep } from "../places/round-to-step";
 import { isMarked } from "../places/scale-values";
 
-/** What a person says of one mark: a value, that it doesn't count for them, or nothing. */
+const excused = z.strictObject({ is: z.literal("excused") });
+
+const given = z.strictObject({ is: z.literal("mark"), value: z.union([z.number(), z.string()]) });
+
+/** A mark, or that it doesn't count for them. */
+export const givenMarkSchema = z
+  .discriminatedUnion("is", [excused, given])
+  .meta({ id: "GivenMark" });
+
+/** The same, or nothing. */
 export const typedMarkSchema = z
-  .discriminatedUnion("is", [
-    z.strictObject({ is: z.literal("blank") }),
-    z.strictObject({ is: z.literal("excused") }),
-    z.strictObject({ is: z.literal("mark"), value: z.union([z.number(), z.string()]) }),
-  ])
+  .discriminatedUnion("is", [z.strictObject({ is: z.literal("blank") }), excused, given])
   .meta({ id: "TypedMark" });
 
 export type TypedMark = z.infer<typeof typedMarkSchema>;

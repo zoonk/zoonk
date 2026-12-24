@@ -14,7 +14,7 @@ import { assignmentKindSchema } from "../work/assignment-kind";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
 import { isForWholeClass } from "../work/whole-class";
-import { findLatestTry, hasReply, readWorkDecision } from "../work/work-decision";
+import { findLatestTry, hasReply, isWorkDone } from "../work/work-decision";
 
 /** After this, a day away is a while ago and what's left of it is ordinary work. */
 const CATCH_UP_DAYS = 14;
@@ -197,10 +197,11 @@ export const listMyWork = defineSchoolList({
           givenAt: row.createdAt.toISOString(),
           givenOn: toSchoolDay(row.opensAt ?? row.createdAt, timeZone),
           id: row.id,
+          // A test goes on with its latest try, whatever the one before got.
           isDone:
-            latest !== null &&
-            isTryOver({ closesAt: row.dueAt, now, work: latest }) &&
-            !readWorkDecision(latest)?.again,
+            row.kind === "test"
+              ? latest !== null && isTryOver({ closesAt: row.dueAt, now, work: latest })
+              : isWorkDone(tries),
           isForClass: isForWholeClass(row),
           isGiven: row.givenById !== null,
           isOpen: testRules

@@ -4,6 +4,7 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getOwnTestPath } from "@/lib/school-paths";
 import { getOwnTest } from "@zoonk/core/schools/marks/get-marks";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -22,11 +23,13 @@ async function Review({
   params,
 }: Pick<Props, "params"> & { back: { href: string; label: string } }) {
   const { assignmentId } = await params;
-  const answer = await getOwnTest({ assignmentId });
+  const me = await getMyName();
 
-  if (answer.status === "signedOut") {
-    return <SignInGate next={getOwnTestPath(assignmentId)} />;
+  if (!me?.isStudent) {
+    return <SignInGate isStudents next={getOwnTestPath(assignmentId)} />;
   }
+
+  const answer = await getOwnTest({ assignmentId, personId: me.personId });
 
   // Before its results are out, it reads as one that isn't there.
   return (

@@ -125,7 +125,7 @@ export function ResultSheet({
   }
 
   const parts = [
-    ...(term?.fromBefore ?? []).map((part, index) => ({ ...part, key: `before-${index}` })),
+    ...(term?.fromBefore ?? []).map((part) => ({ ...part, key: part.id })),
     ...columns.flatMap(({ id, title, weight }) => {
       const cell = student.cells[id];
 

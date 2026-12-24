@@ -6,6 +6,7 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -90,9 +91,12 @@ export function TestStudents({
   assignmentId,
   isFirst,
   mayChange,
+  mayCountLate,
   students,
   way,
-}: Pick<TestPage, "isFirst" | "mayChange" | "students" | "way"> & { assignmentId: string }) {
+}: Pick<TestPage, "isFirst" | "mayChange" | "mayCountLate" | "students" | "way"> & {
+  assignmentId: string;
+}) {
   const t = useExtracted();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = students.find(({ enrollmentId }) => enrollmentId === openId);
@@ -109,6 +113,9 @@ export function TestStudents({
               <Face className="self-center" initials={name.initials} />
               <ListRowContent className="min-h-13">
                 <ListRowTitle>{name.full}</ListRowTitle>
+                {student.cameAfter && (
+                  <ListRowDescription>{t("Came in after the term closed")}</ListRowDescription>
+                )}
               </ListRowContent>
               <ListRowTrailing className="font-sans">
                 <StudentMark isFirst={isFirst} isPaper={way === "paper"} student={student} />
@@ -135,6 +142,7 @@ export function TestStudents({
           assignmentId={assignmentId}
           isFirst={isFirst}
           mayChange={mayChange}
+          mayCountLate={mayCountLate}
           onClose={() => setOpenId(null)}
           student={open}
           students={students}

@@ -4,10 +4,12 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { isMarked, toNumber } from "../places/scale-values";
 import { toJson } from "../work/to-json";
+import { findScale } from "./book-cell";
 import { writeBroughtMark } from "./brought-marks";
-import { closeAgain, toClosedTerm, whySchema } from "./close-again";
+import { changeClosed, toClosedTerm, whySchema } from "./change-closed";
 import { findTerm, holdSubject, isTermClosed, saveResult } from "./hold-subject";
-import { type BookStudent, type MarkBook } from "./read-mark-book";
+import { listOpenTests } from "./open-tests";
+import { type MarkBook } from "./read-mark-book";
 import {
   findMark,
   fitTyped,
@@ -21,24 +23,23 @@ import { seeGrades } from "./see-grades";
 import { settleYear } from "./settle-year";
 import { shareResults, takeBackResults } from "./share-results";
 import { isTermEnding } from "./term-days";
-import { isSameMark, toTypedMark, typedMarkSchema } from "./typed-mark";
+import { givenMarkSchema, isSameMark, toTypedMark, typedMarkSchema } from "./typed-mark";
 
 const ofTerm = z.strictObject({ classSubjectId: uuidSchema(), termKey: z.string() });
 
 type Place = { subjectKey: string; termKey: string };
 
-/** Who still owes a mark, or a report where the report is all there is. */
-function listOwing(book: MarkBook, place: Place): BookStudent[] {
-  return book.students.filter(({ hasLeft, personId, scale }) => {
-    const { comment, isOurs, missing, where } = book.termOf(personId, place);
-    const owesWords = scale?.kind === "comment" && comment === null;
-    return !hasLeft && isOurs && where === "here" && (missing > 0 || owesWords);
-  });
+/** Whose term this class still has to close. Somebody who came after the others' was closed is one. */
+function listOpen(book: MarkBook, place: Place) {
+  return book.students
+    .map((student) => ({ student, term: book.termOf(student.personId, place) }))
+    .filter(({ term }) => term.isOurs && term.where === "here" && !term.closedAt);
 }
 
 /**
- * Ends a term for one subject: each result is written down as it stands, and from then on only someone above
- * the teacher changes a mark in it. Nobody's blank is closed as a zero, so whoever owes one is settled first.
+ * Ends a term for one subject: each result is written down with all it was made from, and from then on only
+ * someone above the teacher changes a mark in it. Nobody's blank is closed as a zero, so whoever owes one is
+ * settled first, and so is whoever is in the middle of a test.
  */
 export const closeTerm = defineSchoolChange({
   area: "marks",
@@ -55,25 +56,35 @@ export const closeTerm = defineSchoolChange({
       return refuse("notYet");
     }
 
-    if (isTermClosed({ book, ...place })) {
+    const open = listOpen(book, place);
+
+    if (open.length === 0 && isTermClosed({ book, ...place })) {
       return refuse("termClosed");
     }
 
-    if (listOwing(book, place).length > 0) {
+    const openTests = await listOpenTests({ book, db, now, ...place });
+
+    if (openTests.length > 0) {
+      return refuse("testOpen");
+    }
+
+    // Who still owes a mark, or a report where the report is all there is.
+    const isOwing = open.some(
+      ({ student: { hasLeft, scale }, term: { comment, missing } }) =>
+        !hasLeft && (missing > 0 || (scale?.kind === "comment" && comment === null)),
+    );
+
+    if (isOwing) {
       return refuse("missing");
     }
 
-    for (const { enrollmentId, personId } of book.students) {
-      const { isOurs, parts, value, where } = book.termOf(personId, place);
-
-      if (isOurs && where === "here") {
-        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await saveResult(db, {
-          classId: book.classId,
-          data: { calculated: toClosedTerm({ parts, value }), closedAt: now },
-          place: { classSubjectId, enrollmentId, termKey },
-        });
-      }
+    for (const { term: own } of open) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await saveResult(db, {
+        classId: book.classId,
+        data: { calculated: toClosedTerm(own), closedAt: now },
+        place: { classSubjectId, enrollmentId: own.enrollmentId, termKey },
+      });
     }
 
     return {
@@ -86,13 +97,15 @@ export const closeTerm = defineSchoolChange({
 });
 
 /**
- * A mark in a term that's closed. It takes someone above the teacher, a reason and a second step, and both
- * values stay in the history.
+ * A mark in a term that's closed: another one, or none that counts, and never a blank. It takes someone above
+ * the teacher, a reason and a second step, and both values stay in the history.
  */
 export const changeClosedMark = defineSchoolChange({
   alsoChanges: ["results"],
   area: "marks",
-  input: ofTerm.omit({ termKey: true }).extend({ mark: markToSaveSchema, why: whySchema }),
+  input: ofTerm
+    .omit({ termKey: true })
+    .extend({ mark: markToSaveSchema.extend({ typed: givenMarkSchema }), why: whySchema }),
   name: "changeClosedMark",
   needsSecondStep: () => true,
   output: z.object({}),
@@ -103,15 +116,15 @@ export const changeClosedMark = defineSchoolChange({
 
     const held = await holdSubject({ classId: target.classId, classSubjectId, db, now, school });
     const { book, read, subjectKey } = held;
-    const { column, student, was } = findMark(book, sent);
+    const { column, placeId, student, was } = findMark(book, sent);
 
-    if (!(await isMarkClosed({ book, column, db, subjectKey }))) {
+    if (!(await isMarkClosed({ book, column, db, student, subjectKey }))) {
       return refuse("notClosed");
     }
 
     const before = toTypedMark(
       await db.mark.findUnique({
-        where: { columnEnrollment: { columnId: column.id, enrollmentId: student.enrollmentId } },
+        where: { columnEnrollment: { columnId: column.id, enrollmentId: placeId } },
       }),
     );
 
@@ -119,22 +132,37 @@ export const changeClosedMark = defineSchoolChange({
       return refuse("changedMeanwhile");
     }
 
-    const typed = fitTyped(student.scale, sent.typed);
+    const term = book.termOf(student.personId, { subjectKey, termKey: column.termKey });
+    const scale = column.isRecovery ? student.scale : findScale(book.rules, term);
+    const typed = fitTyped(scale, sent.typed);
     const { classId } = book;
-    await writeMarks({ actorId: actor.personId, classId, db, marks: [{ ...sent, typed }] });
+    const marks = [{ columnId: column.id, placeId, typed }];
+    await writeMarks({ actorId: actor.personId, classId, db, marks, now });
 
-    const place = { subjectKey, termKey: column.termKey };
-    const old = book.termOf(student.personId, place).value;
+    const after = await read();
+    const next = after.livePartOf(student.enrollmentId, column.id);
 
-    const result = column.isRecovery
-      ? old
-      : await closeAgain({ book: await read(), column, db, student, ...place });
+    if (column.isRecovery) {
+      await settleYear({ db, now, personIds: [student.personId], school, yearId: book.year.id });
+    }
 
-    await settleYear({ classId, db, now, personIds: [student.personId], school });
+    const settled =
+      next && !column.isRecovery
+        ? await changeClosed({
+            book,
+            changes: [{ next, student }],
+            column,
+            db,
+            now,
+            school,
+            subjectKey,
+            who: { mayChangeClosed: true, why },
+          })
+        : {};
 
     return {
-      after: { result, student: student.name.full, value: sayTyped(student.scale, typed), why },
-      before: { result: old, value: sayTyped(student.scale, before) },
+      after: { ...settled, student: student.name.full, value: sayTyped(scale, typed), why },
+      before: { value: sayTyped(scale, before) },
       output: {},
     };
   },
@@ -216,7 +244,7 @@ export const saveBroughtResult = defineSchoolChange({
     }
 
     // How they ended the year was worked out with it.
-    if (await isYearClosed(db, book)) {
+    if (await isYearClosed({ book, db, personIds: [student.personId] })) {
       return refuse("termClosed");
     }
 

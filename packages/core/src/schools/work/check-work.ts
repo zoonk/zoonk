@@ -7,8 +7,8 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
-import { whySchema } from "../marks/close-again";
-import { settleClosedTest } from "../marks/settle-test";
+import { whySchema } from "../marks/change-closed";
+import { holdClosedTest } from "../marks/settle-test";
 import { endTry } from "../tests/end-try";
 import { isTryOver } from "../tests/test-clock";
 import { MOST_POINTS } from "../writing/rubric-point";
@@ -192,6 +192,7 @@ export const checkAnswer = defineSchoolChange({
     }
 
     const { assignment, work } = held;
+    const closed = await holdClosedTest({ assignmentId: assignment.id, db, now, school });
 
     // Until a test is over, what they wrote can still become something else.
     if (assignment.kind === "test") {
@@ -221,15 +222,7 @@ export const checkAnswer = defineSchoolChange({
       where: { id: workId, state: { not: "started" } },
     });
 
-    const settled = await settleClosedTest({
-      assignmentId: assignment.id,
-      db,
-      enrollmentIds: [work.enrollmentId],
-      now,
-      school,
-      wasWaiting: answer.verdict === "waiting",
-      who: { mayChangeClosed: may("see", "results"), why },
-    });
+    const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 
     return {
       after: { verdict, words: words || null, ...settled },

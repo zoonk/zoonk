@@ -3973,6 +3973,87 @@
         }
       }
     },
+    "/schools/countLateTest": {
+      "post": {
+        "operationId": "countLateTest",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Count late test",
+        "tags": [
+          "work"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountLateTestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CountLateTestOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/countToTalk": {
       "post": {
         "operationId": "countToTalk",
@@ -4329,6 +4410,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/EndTalkOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/endTest": {
+      "post": {
+        "operationId": "endTest",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "End test",
+        "tags": [
+          "work"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndTestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EndTestOutput"
                     }
                   },
                   "required": [
@@ -22541,7 +22703,32 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "mark": {
-            "$ref": "#/components/schemas/MarkToSave"
+            "type": "object",
+            "properties": {
+              "columnId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "enrollmentId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "typed": {
+                "$ref": "#/components/schemas/GivenMark"
+              },
+              "was": {
+                "$ref": "#/components/schemas/TypedMark"
+              }
+            },
+            "required": [
+              "columnId",
+              "enrollmentId",
+              "typed",
+              "was"
+            ],
+            "additionalProperties": false
           },
           "why": {
             "type": "string",
@@ -24002,6 +24189,36 @@
         ],
         "additionalProperties": false
       },
+      "CountLateTestInput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "assignmentId",
+          "enrollmentId"
+        ],
+        "additionalProperties": false
+      },
+      "CountLateTestOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "CountToTalkInput": {
         "type": "object",
         "properties": {
@@ -24365,6 +24582,34 @@
         },
         "required": [
           "saved"
+        ],
+        "additionalProperties": false
+      },
+      "EndTestInput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ],
+        "additionalProperties": false
+      },
+      "EndTestOutput": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ended"
         ],
         "additionalProperties": false
       },
@@ -25430,6 +25675,52 @@
           "startedAt"
         ],
         "additionalProperties": false
+      },
+      "GivenMark": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "is": {
+                "type": "string",
+                "enum": [
+                  "excused"
+                ]
+              }
+            },
+            "required": [
+              "is"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "is": {
+                "type": "string",
+                "enum": [
+                  "mark"
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "is",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
       },
       "GoToStudentInput": {
         "type": "object",
@@ -36558,6 +36849,52 @@
         ],
         "additionalProperties": false
       },
+      "OpenTest": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enrollmentId": {
+                  "type": "string"
+                },
+                "is": {
+                  "type": "string",
+                  "enum": [
+                    "going",
+                    "mayRetry",
+                    "notTaken",
+                    "pageMissing"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "enrollmentId",
+                "is",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "students",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "OpenTestBankInput": {
         "type": "object",
         "properties": {
@@ -37210,6 +37547,12 @@
           "place": {
             "type": "string"
           },
+          "scales": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MarkScale"
+            }
+          },
           "schoolName": {
             "type": "string"
           },
@@ -37291,6 +37634,9 @@
                               "nullable": true,
                               "type": "string"
                             },
+                            "gradeKey": {
+                              "type": "string"
+                            },
                             "value": {
                               "nullable": true,
                               "type": "number"
@@ -37298,6 +37644,7 @@
                           },
                           "required": [
                             "comment",
+                            "gradeKey",
                             "value"
                           ],
                           "additionalProperties": false
@@ -37450,6 +37797,7 @@
           "language",
           "languages",
           "place",
+          "scales",
           "schoolName",
           "students",
           "subjects",
@@ -60122,6 +60470,9 @@
                             "cell": {
                               "$ref": "#/components/schemas/MarkCell"
                             },
+                            "id": {
+                              "type": "string"
+                            },
                             "title": {
                               "type": "string"
                             },
@@ -60131,13 +60482,20 @@
                           },
                           "required": [
                             "cell",
+                            "id",
                             "title",
                             "weight"
                           ],
                           "additionalProperties": false
                         }
                       },
+                      "gradeKey": {
+                        "type": "string"
+                      },
                       "hasComment": {
+                        "type": "boolean"
+                      },
+                      "isClosed": {
                         "type": "boolean"
                       },
                       "missing": {
@@ -60160,7 +60518,9 @@
                     },
                     "required": [
                       "fromBefore",
+                      "gradeKey",
                       "hasComment",
+                      "isClosed",
                       "missing",
                       "value",
                       "where"
@@ -60228,6 +60588,9 @@
                   "format": "date",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 },
+                "hasClosed": {
+                  "type": "boolean"
+                },
                 "isEnding": {
                   "type": "boolean"
                 },
@@ -60239,6 +60602,12 @@
                   "additionalProperties": {
                     "type": "string",
                     "minLength": 1
+                  }
+                },
+                "openTests": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OpenTest"
                   }
                 },
                 "shown": {
@@ -60255,9 +60624,11 @@
               },
               "required": [
                 "closedOn",
+                "hasClosed",
                 "isEnding",
                 "key",
                 "name",
+                "openTests",
                 "shown",
                 "weight"
               ],
@@ -61139,10 +61510,16 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
-          "assignmentId"
+          "assignmentId",
+          "personId"
         ],
         "additionalProperties": false
       },
@@ -63953,6 +64330,9 @@
           "mayChange": {
             "type": "boolean"
           },
+          "mayCountLate": {
+            "type": "boolean"
+          },
           "mayShare": {
             "type": "boolean"
           },
@@ -64158,6 +64538,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "cameAfter": {
+                  "type": "boolean"
+                },
                 "enrollmentId": {
                   "type": "string"
                 },
@@ -64230,6 +64613,7 @@
                 }
               },
               "required": [
+                "cameAfter",
                 "enrollmentId",
                 "fit",
                 "name",
@@ -64289,6 +64673,7 @@
           "isGiven",
           "languages",
           "mayChange",
+          "mayCountLate",
           "mayShare",
           "minutes",
           "missedId",
@@ -65973,6 +66358,9 @@
             "nullable": true,
             "type": "string"
           },
+          "gradeKey": {
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -65994,6 +66382,9 @@
                 "cell": {
                   "$ref": "#/components/schemas/MarkCell"
                 },
+                "id": {
+                  "type": "string"
+                },
                 "title": {
                   "type": "string"
                 },
@@ -66003,6 +66394,7 @@
               },
               "required": [
                 "cell",
+                "id",
                 "title",
                 "weight"
               ],
@@ -66016,6 +66408,7 @@
         },
         "required": [
           "comment",
+          "gradeKey",
           "id",
           "key",
           "name",
