@@ -7,7 +7,6 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { changeBrandLogo } from "./change-brand-logo";
-import { drawBrandPiece } from "./draw-brand-piece";
 import { getBrandPage } from "./get-brand-page";
 import { publishBrandPage } from "./publish-brand-page";
 
@@ -33,16 +32,12 @@ describe("a company's page as its team edits it", () => {
     await memberOf(organizationId);
 
     const published = await publishBrandPage({
-      edit: {
-        language: "en",
-        set: { question: "Who owes you money?" },
-        was: { question: "What's slowing down your invoices?" },
-      },
+      edit: { language: "en", set: { line: "Get paid on time." }, was: { line: null } },
       organizationId,
     });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
-      page: { question: "Who owes you money?" },
+      page: { line: "Get paid on time." },
     });
 
     await expect(
@@ -53,11 +48,11 @@ describe("a company's page as its team edits it", () => {
     ).resolves.toMatchObject({ fixes: [{ status: "applied" }], status: "published" });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
-      page: { question: "What's slowing down your invoices?" },
+      page: { line: null },
     });
   });
 
-  it("keeps the name and the logo to admins of a company that pays", async () => {
+  it("keeps the name and the logo to admins, before any plan", async () => {
     const { organizationId, owner } = await companyWorld();
     const image = await square(200);
     await memberOf(organizationId);
@@ -86,11 +81,7 @@ describe("a company's page as its team edits it", () => {
     await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
 
     await expect(changeBrandLogo({ image: null, organizationId })).resolves.toStrictEqual({
-      status: "subscriptionNeeded",
-    });
-
-    await expect(drawBrandPiece({ organizationId, piece: {} })).resolves.toStrictEqual({
-      status: "subscriptionNeeded",
+      status: "saved",
     });
   });
 
@@ -99,30 +90,26 @@ describe("a company's page as its team edits it", () => {
     await signInAs(owner);
 
     // Both opened the form before either published.
-    const was = {
-      color: "#2f6f4f",
-      example: "get paid by my customers on time",
-      question: "What's slowing down your invoices?",
-    };
+    const was = { color: "#2f6f4f", example: "get paid by my customers on time", line: null };
 
-    const publish = (set: { color?: string; example?: string; question?: string }) =>
+    const publish = (set: { color?: string; example?: string; line?: string }) =>
       publishBrandPage({ edit: { language: "en", set, was }, organizationId });
 
-    await expect(publish({ question: "Who owes you money?" })).resolves.toMatchObject({
+    await expect(publish({ line: "Get paid on time." })).resolves.toMatchObject({
       status: "published",
     });
 
-    await expect(publish({ question: "Which bill is late?" })).resolves.toStrictEqual({
+    await expect(publish({ line: "Chase late bills." })).resolves.toStrictEqual({
       status: "changed",
     });
 
     await expect(
-      publish({ color: "#123456", example: "chase a late bill", question: "Which bill is late?" }),
-    ).resolves.toMatchObject({ kept: ["question"], status: "published" });
+      publish({ color: "#123456", example: "chase a late bill", line: "Chase late bills." }),
+    ).resolves.toMatchObject({ kept: ["line"], status: "published" });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
       company: { color: "#123456" },
-      page: { example: "chase a late bill", question: "Who owes you money?" },
+      page: { example: "chase a late bill", line: "Get paid on time." },
     });
 
     await expect(
@@ -149,8 +136,8 @@ describe("a company's page as its team edits it", () => {
       publishBrandPage({
         edit: {
           language: "en",
-          set: { color: "#123456", question: "Who owes you money?" },
-          was: { color: "#2f6f4f", question: page.question },
+          set: { color: "#123456", line: "Get paid on time." },
+          was: { color: "#2f6f4f", line: page.line },
         },
         organizationId,
       }),
@@ -190,5 +177,38 @@ describe("a company's page as its team edits it", () => {
     await expect(
       changeBrandLogo({ image: Buffer.from("not a picture"), organizationId }),
     ).resolves.toStrictEqual({ status: "unreadable" });
+  });
+
+  it("renames two groups of courses, and keeps the name a colleague gave one of them", async () => {
+    const { academy, organizationId, owner } = await companyWorld();
+    await signInAs(owner);
+    const { first, second } = academy.shelves;
+    const was = { [first.id]: "Freelancers", [second.id]: "Accountants" };
+
+    await prisma.academyShelfTitle.updateMany({
+      data: { title: "Bookkeepers" },
+      where: { shelfId: second.id },
+    });
+
+    await expect(
+      publishBrandPage({
+        edit: {
+          language: "en",
+          set: { [first.id]: "People who work alone", [second.id]: "Tax people" },
+          was,
+        },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ kept: [second.id], status: "published" });
+
+    const titles = await prisma.academyShelfTitle.findMany({
+      orderBy: { shelf: { position: "asc" } },
+      where: { shelf: { organizationId } },
+    });
+
+    expect(titles.map(({ title }) => title)).toStrictEqual([
+      "People who work alone",
+      "Bookkeepers",
+    ]);
   });
 });

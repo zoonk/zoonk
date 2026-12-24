@@ -83,13 +83,14 @@ export const brandPlanInputSchema = z
   .meta({ id: "BrandPlanInput" });
 
 /**
- * What the course answers. A `team` course is asked for by the company for its members alone, and
- * its `id` is its own. A job's course and the company's one course on how it works (`culture`,
+ * What the course answers. An `academy` course is on the company's page already with the lessons it
+ * promises, and a `team` course is asked for by the company for its members alone: each `id` is the
+ * course's own. A job's course and the company's one course on how it works (`culture`,
  * by the company's id) are shared too, and written once in each language it offers.
  */
 export type AnswerTarget =
   | { id: string; kind: "culture" | "opening"; language: string }
-  | { id: string; kind: "problem" | "request" | "team" };
+  | { id: string; kind: "academy" | "problem" | "request" | "team" };
 
 export const brandRequestViewSchema = z
   .object({

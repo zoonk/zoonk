@@ -91,6 +91,21 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
   );
 }
 
+/** The first page of a company's academy, where its mark stands over the title. */
+export function AcademyFrame({ children, company }: { children: ReactNode; company: StandIn }) {
+  return (
+    <BrandScreen>
+      <header className="flex h-14 shrink-0 items-center justify-end px-4">
+        <span className={buttonVariants({ size: "icon-lg", variant: "ghost" })}>
+          <MenuIcon aria-hidden="true" className="size-5" />
+        </span>
+      </header>
+      <CompanyMark className="mx-auto mb-3 size-14 shrink-0" company={company} />
+      {children}
+    </BrandScreen>
+  );
+}
+
 /** One step of starting: the company's name over one title. */
 export function StepFrame({ children, company }: { children: ReactNode; company: StandIn }) {
   return (

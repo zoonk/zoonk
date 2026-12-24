@@ -30,6 +30,16 @@ msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "이메일을 확인하세요"
 
+#: src/app/auth/[locale]/claim/page.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr "돌아가기"
+
+#: src/app/auth/[locale]/claim/page.tsx
+msgctxt "KPL2U8"
+msgid "Step {current, number} of {total, number}"
+msgstr "{current, number}단계, 전체 {total, number}단계"
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -360,6 +370,42 @@ msgstr "현재 사용액은 {total}이에요. 결제에서 월간 한도를 설�
 msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "{company}의 청구액이 지난달보다 훨씬 높아요"
+
+#. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
+#: src/lib/brands/setup-email.ts
+msgctxt "3HRWWL"
+msgid "We wrote your courses. Only you can see them until you go live."
+msgstr "코스를 만들었어요. 공개하기 전까지는 소유자분들만 볼 수 있어요."
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr "아카데미 보기"
+
+#. Email subject. {company} is the company whose courses are written.
+#: src/lib/brands/setup-email.ts
+msgctxt "luw6Cx"
+msgid "The {company} academy is ready"
+msgstr "{company}의 아카데미가 준비됐어요"
+
+#. Email to a company's owners who started making its academy a day ago and stopped halfway.
+#: src/lib/brands/setup-email.ts
+msgctxt "a2qO9Q"
+msgid "Everything you added is saved. Go on from where you stopped."
+msgstr "추가한 내용은 모두 저장됐어요. 멈춘 부분부터 계속 진행해 보세요."
+
+#. Button in an email to a company's owners. Opens the step where they stopped making its academy.
+#: src/lib/brands/setup-email.ts
+msgctxt "RTVXrA"
+msgid "Go on"
+msgstr "계속 진행하기"
+
+#. Email subject. {company} is a company whose academy isn't open to its customers yet.
+#: src/lib/brands/setup-email.ts
+msgctxt "XrTxP9"
+msgid "The {company} academy isn’t live yet"
+msgstr "{company}의 아카데미는 아직 공개되지 않았어요"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

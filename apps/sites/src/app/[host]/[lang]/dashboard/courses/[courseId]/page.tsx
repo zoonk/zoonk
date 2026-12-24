@@ -13,13 +13,13 @@ type Props = PageProps<"/[host]/[lang]/dashboard/courses/[courseId]">;
 async function Course({ params }: Props) {
   const { courseId } = await params;
 
-  const [{ course, subscribed }, { person }] = await Promise.all([
+  const [{ course, subscribed }, { company, person }] = await Promise.all([
     getBrandCourse({ courseId }).then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
 
   return (
-    <CourseScreen canEdit={subscribed} saved={course}>
+    <CourseScreen canEdit={subscribed} color={company.color} saved={course}>
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
     </CourseScreen>
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { cancelInvitationAction } from "@/lib/dashboard/settings-actions";
+import { type BrandActionInput } from "@zoonk/core/brands/approvals/brand-actions";
 import { type getTeam } from "@zoonk/core/brands/team/invitations";
+import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import {
   ListGroup,
   ListRow,
@@ -33,13 +35,38 @@ import { ROLES, useRoleWords } from "./role-words";
 type Team = Extract<Awaited<ReturnType<typeof getTeam>>, { status: "ready" }>;
 type Member = Team["members"][number];
 
-/** What an owner does with one person. Making them an owner too opens zoonk.com for a passkey. */
+function toRoleChange({ id: memberId, role: held }: Member, role: BrandRole): BrandActionInput {
+  if (role === "owner") {
+    return { input: { memberId }, kind: "makeOwner" };
+  }
+
+  return role === "member" || held === "owner"
+    ? { input: { memberId, role }, kind: "lowerMemberRole" }
+    : { input: { memberId }, kind: "makeAdmin" };
+}
+
+/** What an owner does with one person. Giving them a higher role opens zoonk.com for a passkey. */
 function MemberMenu({ member }: { member: Member }) {
   const t = useExtracted();
   const roles = useRoleWords();
   const { pending, run } = useBrandAction();
   const [removing, setRemoving] = useState(false);
   const memberId = member.id;
+
+  const removal = member.isYou
+    ? {
+        action: t("Leave team"),
+        meaning: t("You lose access to this dashboard right away."),
+        title: t("Leave the team?"),
+      }
+    : {
+        action: t("Remove from team"),
+        meaning: t({
+          description: "Under “Remove Ana from the team?”. One person, whose gender we don't know.",
+          message: "They lose access to your dashboard right away.",
+        }),
+        title: t("Remove {name} from the team?", { name: member.name }),
+      };
 
   return (
     <>
@@ -64,16 +91,7 @@ function MemberMenu({ member }: { member: Member }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
           {ROLES.filter((role) => role !== member.role).map((role) => (
-            <DropdownMenuItem
-              key={role}
-              onClick={() =>
-                run(
-                  role === "owner"
-                    ? { input: { memberId }, kind: "makeOwner" }
-                    : { input: { memberId, role }, kind: "changeMemberRole" },
-                )
-              }
-            >
+            <DropdownMenuItem key={role} onClick={() => run(toRoleChange(member, role))}>
               <span className="flex flex-col">
                 {t("Make {role}", { role: roles[role].name })}
                 <span className="text-muted-foreground text-xs">{roles[role].can}</span>
@@ -82,23 +100,20 @@ function MemberMenu({ member }: { member: Member }) {
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setRemoving(true)} variant="destructive">
-            {t("Remove from team")}
+            {removal.action}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmDialog
         busy={pending}
-        confirm={t("Remove from team")}
-        description={t({
-          description: "Under “Remove Ana from the team?”. One person, whose gender we don't know.",
-          message: "They lose access to your dashboard right away.",
-        })}
+        confirm={removal.action}
+        description={removal.meaning}
         onConfirm={() =>
           run({ input: { memberId }, kind: "removeMember" }, { onDone: () => setRemoving(false) })
         }
         onOpenChange={setRemoving}
         open={removing}
-        title={t("Remove {name} from the team?", { name: member.name })}
+        title={removal.title}
         variant="destructive"
       />
     </>
@@ -156,6 +171,11 @@ function InvitationRows({ invitations }: Pick<Team, "invitations">) {
 export function TeamList({ canChange, invitations, members }: Omit<Team, "status">) {
   const t = useExtracted();
   const roles = useRoleWords();
+  const owners = members.filter((member) => member.role === "owner");
+
+  // A team keeps an owner, so its only one can't leave or take a lower role.
+  const canChangeMember = (member: Member) =>
+    canChange && (member.role !== "owner" || owners.length > 1);
 
   return (
     <>
@@ -174,7 +194,7 @@ export function TeamList({ canChange, invitations, members }: Omit<Team, "status
               )}
             </ListRowContent>
             <ListRowTrailing className="font-sans">{roles[member.role].name}</ListRowTrailing>
-            {canChange && <MemberMenu member={member} />}
+            {canChangeMember(member) && <MemberMenu member={member} />}
           </ListRow>
         ))}
       </ListGroup>

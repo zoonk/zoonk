@@ -47,6 +47,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "追加"
 
+#. Taken off a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "非表示"
+
 #. A screen frames or underlines other words of its text.
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
@@ -106,6 +112,12 @@ msgctxt "-cif1G"
 msgid "Separated"
 msgstr "分離済み"
 
+#. Put on a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "ページに掲載中"
+
 #. A screen of a lesson says it comes from another document.
 #. Picks the company's own document a lesson's screen comes from.
 #: src/changes/use-change-kind-words.ts
@@ -135,9 +147,9 @@ msgid "This needs new pictures or audio. It goes live when they’re ready."
 msgstr "新しい画像または音声が必要です。準備ができると公開されます。"
 
 #: src/changes/use-publish.ts
-msgctxt "ihuepD"
-msgid "Subscribe to change your page and its courses."
-msgstr "ページやコースを変更するには、サブスクリプションに登録してください。"
+msgctxt "FjMYyL"
+msgid "This change takes a subscription."
+msgstr "この変更にはサブスクリプションが必要です。"
 
 #: src/changes/use-publish.ts
 msgctxt "wdDqLU"
@@ -604,8 +616,8 @@ msgid "Where does this screen come from?"
 msgstr "この画面の出典はどこですか？"
 
 #: src/lesson/source-picker.tsx
-msgctxt "7ksMcF"
-msgid "Search your documents"
+msgctxt "eNfrcB"
+msgid "Search your sources"
 msgstr "資料を検索"
 
 #: src/lesson/source-picker.tsx
@@ -614,14 +626,14 @@ msgid "Search…"
 msgstr "検索…"
 
 #: src/lesson/source-picker.tsx
-msgctxt "15RlJT"
-msgid "Nothing in your documents has that name."
-msgstr "その名前の資料はありません。"
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "該当する名前の資料はありません。"
 
 #: src/lesson/source-picker.tsx
-msgctxt "cTm-GE"
-msgid "Add a document first, then type its name here."
-msgstr "まず資料を追加し、ここに名前を入力してください。"
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "先に資料を追加し、ここに名前を入力してください。"
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

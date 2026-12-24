@@ -125,6 +125,27 @@ export async function loadOpeningMaterial({
 
 /** What the company a course answers for lets it read; null for any other course. */
 export async function findAnsweringCompany(courseId: string): Promise<CourseReading | null> {
+  const listed = await prisma.academyCourse.findUnique({
+    select: {
+      course: { select: { organizationId: true } },
+      original: { select: { productId: true } },
+      productId: true,
+    },
+    where: { courseId },
+  });
+
+  // Before the problems it solves, whose products may be others.
+  if (listed?.course.organizationId) {
+    const productId = listed.original?.productId ?? listed.productId;
+
+    return {
+      courseId,
+      organizationId: listed.course.organizationId,
+      productIds: productId ? [productId] : [],
+      uses: ["product"],
+    };
+  }
+
   const problem = await prisma.brandProblem.findFirst({
     select: {
       organizationId: true,

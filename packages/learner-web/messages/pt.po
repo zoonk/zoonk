@@ -190,6 +190,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Aula"
 
+#. In a change to a company's page: the line under its name or a course's title.
+#: src/brands/review-words.ts
+msgctxt "YcUhLa"
+msgid "Line"
+msgstr "Linha"
+
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"
@@ -224,6 +230,12 @@ msgstr "Produto"
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "Pergunta da sua página"
+
+#. In a change to a company's page: the name of a group of courses.
+#: src/brands/review-words.ts
+msgctxt "TBCSFe"
+msgid "Group of courses"
+msgstr "Grupo de cursos"
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -305,6 +317,12 @@ msgstr "Ideias desta aula"
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "Capítulos"
+
+#: src/brands/review-words.ts
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Cursos"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -405,6 +423,11 @@ msgid "This is new."
 msgstr "Isso é novo."
 
 #: src/brands/review-words.ts
+msgctxt "ERi5vN"
+msgid "Customers won’t see this on your page."
+msgstr "Os clientes não vão ver isso na sua página."
+
+#: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
 msgstr "Isso será removido."
@@ -413,6 +436,11 @@ msgstr "Isso será removido."
 msgctxt "1gXi-U"
 msgid "This comes back."
 msgstr "Isso será restaurado."
+
+#: src/brands/review-words.ts
+msgctxt "8ASzHe"
+msgid "Customers will see this on your page."
+msgstr "Os clientes vão ver isso na sua página."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -671,6 +699,34 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Hoje"
 
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/company/academy-parts.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr "Como usar {product}"
+
+#. Names the links that jump to each group of courses on a company's page.
+#: src/company/academy-parts.tsx
+msgctxt "TM7OHi"
+msgid "On this page"
+msgstr "Nesta página"
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+#: src/company/academy-parts.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr "Primeiros passos"
+
+#. [start-button] Starts a course from its page.
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/company/course-screen.tsx
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Começar"
+
 #. Over the place a job is in.
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
@@ -697,6 +753,7 @@ msgstr "O que você faria"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "Não foi possível começar seu plano. Tente de novo."
@@ -1187,11 +1244,6 @@ msgid "Menu"
 msgstr "Menu"
 
 #: src/frame/learn-sidebar-learner.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "Cursos"
-
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "vj_mVz"
 msgid "{belt}, level {level}"
 msgstr "{belt}, nível {level}"
@@ -1308,14 +1360,6 @@ msgstr "Esta aula ainda não está pronta"
 msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "Sua aula está pronta"
-
-#. [start-button] Button to start a lesson once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/lesson/lesson-wait-note.tsx
-#: src/lesson/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Começar"
 
 #: src/lesson/lesson-wait-note.tsx
 msgctxt "x0ieQd"

@@ -14,6 +14,7 @@ import { type LearnerApiResponse, postAsLearner } from "../lib/api/learner-api";
 import { isBotGuest } from "../lib/bot/is-bot-guest";
 import { logRefusedInput } from "../lib/refused-input";
 import {
+  LOGIN_NEEDED,
   type PlanOutcome,
   type Refusal,
   readErrorDetails,
@@ -25,6 +26,7 @@ export type RequestOutcome =
   | { request: BrandRequestView; status: "sent" }
   | { sourceIds: string[]; status: "materialUnavailable" }
   | { status: "gone" }
+  | { status: "loginNeeded" }
   | Refusal;
 
 function readMissingMaterial(body: unknown): string[] | null {
@@ -45,6 +47,10 @@ function toRequestOutcome(response: LearnerApiResponse): RequestOutcome {
   // What it was sent to is gone: the page was taken down, or the suggestion they pressed was.
   if (response.status === httpStatus.notFound) {
     return { status: "gone" };
+  }
+
+  if (response.status === LOGIN_NEEDED) {
+    return { status: "loginNeeded" };
   }
 
   const sourceIds = readMissingMaterial(response.json);

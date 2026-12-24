@@ -12,8 +12,8 @@ import { payForApplicants } from "../openings/pay-for-applicants";
 import { addPageLanguage } from "../pages/add-page-language";
 import { changeAddress } from "../pages/change-address";
 import { exportPeople } from "../people/export-people";
-import { changeMemberRole, makeOwner } from "../team/change-member-role";
-import { inviteMember, inviteOwner } from "../team/invite-member";
+import { lowerMemberRole, makeAdmin, makeOwner } from "../team/change-member-role";
+import { inviteAdmin, inviteMember, inviteOwner } from "../team/invite-member";
 import { removeMember } from "../team/remove-member";
 
 /**
@@ -24,7 +24,9 @@ export const APPROVED_ACTIONS = {
   addPageLanguage,
   changeAddress,
   exportPeople,
+  inviteAdmin,
   inviteOwner,
+  makeAdmin,
   makeOwner,
   payForApplicants,
   setMonthlyLimit,
@@ -33,10 +35,10 @@ export const APPROVED_ACTIONS = {
 /** What a person's own press always does at once, and no tool can ask for. */
 export const DIRECT_ACTIONS = {
   cancelCompanyPlan,
-  changeMemberRole,
   connectDomain,
   disconnectDomain,
   inviteMember,
+  lowerMemberRole,
   openBillingPortal,
   removeMember,
   resumeCompanyPlan,

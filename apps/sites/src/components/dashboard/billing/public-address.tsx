@@ -1,3 +1,4 @@
+import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -15,7 +16,12 @@ export function PublicAddress({ address }: { address: string }) {
 
   return (
     <ListGroup>
-      <a className={LIST_ROW_INTERACTIVE_CLASS} href="/" rel="noopener" target="_blank">
+      <a
+        className={LIST_ROW_INTERACTIVE_CLASS}
+        href={ACADEMY_PATH}
+        rel="noreferrer"
+        target="_blank"
+      >
         <ListRowIcon>
           <GlobeIcon aria-hidden="true" />
         </ListRowIcon>

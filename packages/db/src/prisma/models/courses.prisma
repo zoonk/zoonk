@@ -71,6 +71,7 @@ model Course {
   certificates          Certificate[]
   brandProblems         BrandProblem[]
   brandOpenings         BrandOpening[]
+  academyCourse         AcademyCourse?
 
   @@unique([organizationId, slug], name: "orgSlug")
   @@unique([userId, slug], name: "userSlug")

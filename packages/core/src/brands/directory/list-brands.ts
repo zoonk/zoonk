@@ -4,6 +4,7 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
+import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
 import { getPageLine } from "./_utils/page-line";
 import { getBrandWords } from "./brand-words";
@@ -32,7 +33,7 @@ export function getPublicBrandWhere(language?: string) {
     OR: [
       { brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" } },
       {
-        OR: [{ brandSite: null }, { brandSite: { removedAt: null } }],
+        OR: [{ brandSite: null }, { brandSite: { ...NOT_PRIVATE, removedAt: null } }],
         courses: { some: getProductCourseWhere(language) },
       },
     ],
@@ -50,7 +51,7 @@ export async function listPublicBrands({ language }: { language: string }): Prom
     include: {
       brandPages: { where: { language } },
       brandSite: true,
-      products: { orderBy: byName, select: { name: true } },
+      products: { orderBy: byName, select: { id: true, name: true }, where: { archivedAt: null } },
     },
     orderBy: [byName, { id: "asc" }],
     where: getPublicBrandWhere(language),
@@ -70,7 +71,7 @@ export async function listPublicBrands({ language }: { language: string }): Prom
       id: company.id,
       isListed: subscribed.has(company.id),
       kind: "company" as const,
-      line: getPageLine(company.brandPages[0]),
+      line: getPageLine(company.brandPages[0], company.products),
       logo: company.logo,
       name: company.name,
       productNames: company.products.map(({ name }) => name),

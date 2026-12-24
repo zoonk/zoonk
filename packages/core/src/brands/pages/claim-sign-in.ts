@@ -63,7 +63,7 @@ export async function mailVisitorCode({
   const row = await prisma.$transaction(async (tx) => {
     await lockNames(tx);
 
-    return (await countMailedCode(tx, { asker: "visitor", organizationId }))
+    return (await countMailedCode(tx, { asker: "visitor", domain }))
       ? tx.verification.create({ data: { ...code, expiresAt: codeExpiry() } })
       : null;
   });
@@ -109,7 +109,7 @@ export async function resendClaimCode(id: string): Promise<"gone" | "limited" | 
       return "gone" as const;
     }
 
-    if (!(await countMailedCode(tx, { asker: "visitor", organizationId }))) {
+    if (!(await countMailedCode(tx, { asker: "visitor", domain: page.domain }))) {
       return "limited" as const;
     }
 
@@ -205,6 +205,20 @@ export async function findProof(organizationId: string) {
   });
 
   return row && { claimant, email: row.value, id: row.id, identifier: row.identifier };
+}
+
+/** Who the page would go to: whoever is logged in at its address, on its team or not. */
+export async function getClaimAccount(organizationId: string) {
+  "use cache: private";
+
+  const claimant = await readClaimant(organizationId);
+
+  return claimant.status === "account"
+    ? prisma.user.findUniqueOrThrow({
+        select: { email: true, name: true },
+        where: { id: claimant.userId },
+      })
+    : null;
 }
 
 /** The work address this session has just proved for this company's page, or null. */

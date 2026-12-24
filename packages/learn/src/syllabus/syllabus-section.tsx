@@ -175,7 +175,13 @@ export function SyllabusSection({
       />
 
       {(syllabus.questionsSource || syllabus.courseWeights?.source) && (
-        <QuietDisclosure label={t("Sources")}>
+        <QuietDisclosure
+          label={t({
+            description:
+              "[citations] Opens where an exam's numbers come from, for someone who wants to check.",
+            message: "Sources",
+          })}
+        >
           <div className="flex flex-col gap-2 pt-2">
             <QuestionsSourceNote source={syllabus.questionsSource} />
             <CourseWeightsNote subjects={syllabus.subjects} weights={syllabus.courseWeights} />

@@ -13,8 +13,11 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const LOGIN_SECONDS = 600;
 
-/** A team opens its dashboard as itself, so nobody asks it what the company may see about it. */
-const DASHBOARD = /^(?:\/[a-z]{2})?\/dashboard(?:[/?]|$)/u;
+/**
+ * A team opens its dashboard as itself, and whoever claims a page shares nothing with whoever runs
+ * it, so nobody asks them what the company may see about them.
+ */
+const NOT_A_CUSTOMER = /^(?:\/[a-z]{2})?\/(?:claim|dashboard|setup)(?:[/?]|$)/u;
 
 export async function GET(request: NextRequest, { params }: RouteContext<"/[host]/[lang]/login">) {
   const [site, { lang }] = await Promise.all([getSignInSite(), params]);
@@ -35,7 +38,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
     const codeId = request.nextUrl.searchParams.get("code");
 
     const target =
-      site.subscribed && !DASHBOARD.test(next)
+      site.subscribed && !NOT_A_CUSTOMER.test(next)
         ? `/api/site-login?next=${encodeURIComponent(next)}`
         : next;
 

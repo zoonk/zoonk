@@ -28,8 +28,8 @@ function isApproved(kind: BrandActionKind): kind is ApprovedActionKind {
 
 /**
  * Does what a person pressed in the dashboard, at once: their session, membership and role are read
- * fresh, and an AI tool's token never passes. Downloading people's names and emails and making
- * someone an owner wait for a passkey instead, on zoonk.com (`approvalNeeded`).
+ * fresh, and an AI tool's token never passes. Downloading people's names and emails and adding an
+ * admin or an owner wait for a passkey instead, on zoonk.com (`approvalNeeded`).
  */
 export async function runBrandAction({
   action,

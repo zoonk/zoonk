@@ -8,7 +8,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
-import { fillBoxLabel } from "./company-box-label";
+import { fillPageWords } from "./company-box-label";
 import promptTemplate from "./group-brand-tickets.prompt.md";
 
 const defaultModel = "anthropic/claude-haiku-5.5";
@@ -68,7 +68,7 @@ export async function groupBrandTickets({
   reasoning = defaultReasoning,
   useFallback = true,
 }: TicketInput) {
-  const systemPrompt = fillBoxLabel({
+  const systemPrompt = fillPageWords({
     language,
     prompt: fillPromptLanguages({
       learnerLanguage: language,

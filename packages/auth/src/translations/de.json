@@ -1,4 +1,10 @@
 {
+  "brandClaimCodeDisclaimer": "Diese E-Mail kam unerwartet? Ignoriere sie und gib den Code nicht weiter.",
+  "brandClaimCodeExpiry": "Der Code läuft in 10 Minuten ab.",
+  "brandClaimCodeIntro": "Dein Code, um die Seite von {domain} zu übernehmen",
+  "brandClaimCodeSignsIn": "Damit meldest du dich auch bei Zoonk an.",
+  "brandClaimCodeSubject": "{code} ist dein Code für {domain}",
+  "brandWebsiteCodeIntro": "Dein Code, um zu zeigen, dass {domain} dir gehört",
   "checkoutMonthlyRenewal": "Plus verlängert sich jeden Monat automatisch, bis du kündigst. Du kannst jederzeit unter Einstellungen › Abonnement kündigen.",
   "checkoutYearlyRenewal": "Plus verlängert sich jedes Jahr automatisch, bis du kündigst. Du kannst jederzeit unter Einstellungen › Abonnement kündigen.",
   "otpDisclaimer": "Wenn du diesen Code nicht angefordert hast, kannst du diese Nachricht ignorieren.",

@@ -20,6 +20,7 @@ import { getPerson, listPeople as listNamed } from "../capabilities/reads/people
 import { runBrandCapability } from "../capabilities/run-capability";
 import { stopSharingWithCompany } from "../following/company-sharing";
 import { getBrandHome } from "../numbers/get-brand-home";
+import { putAwayHomeCard } from "../numbers/put-away-card";
 import { getBrandLanguages } from "../pages/get-brand-languages";
 import { getBrandProblem } from "../problems/get-brand-problem";
 import { listBrandProblems } from "../problems/list-brand-problems";
@@ -181,6 +182,63 @@ describe("what a company reads about its learners", () => {
       answered: { problems: [{ id: company.problem.id, people: 3, tickets: 0 }] },
       waiting: { problems: [{ id: waiting.id }] },
     });
+  });
+
+  it("stays new while only its owner tries it, and never sells them their own team", async () => {
+    const company = await companyFixture({ subscribed: false });
+    const organizationId = company.organization.id;
+    const waiting = await unansweredProblem(organizationId, "Export my invoices");
+    await prisma.brandProblem.update({ data: { ticketCount: 0 }, where: { id: waiting.id } });
+
+    const trying = await askerFixture({ company, problemId: waiting.id, words: "Testing this" });
+
+    await prisma.member.create({ data: { organizationId, role: "owner", userId: trying.user.id } });
+
+    await finish({ goal: trying.goal });
+    await signInAs(trying.user);
+
+    await expect(getBrandHome({ organizationId })).resolves.toMatchObject({
+      isNew: true,
+      topProblem: null,
+    });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({ recentLearners: 0 });
+
+    const { goal } = await askerFixture({ company, words: "Nobody pays me" });
+    await finish({ goal });
+
+    await expect(getBrandHome({ organizationId })).resolves.toMatchObject({ isNew: false });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({ recentLearners: 1 });
+  });
+
+  it("offers each person what the company doesn't do yet, until they put it away", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const { user: teammate } = await brandMemberFixture({ organizationId, role: "member" });
+
+    const readCards = async () => {
+      const home = await getBrandHome({ organizationId });
+      return "cards" in home ? home.cards : null;
+    };
+
+    await signInAs(company.owner);
+
+    // A second person is on the team already, so nobody is told to invite one.
+    await expect(readCards()).resolves.toStrictEqual(["problems", "ai", "lessons", "jobs"]);
+
+    await Promise.all([1, 2].map(() => putAwayHomeCard({ card: "ai", organizationId })));
+
+    await prisma.brandSite.update({
+      data: { jobsUrl: "https://papertrail.example/jobs" },
+      where: { organizationId },
+    });
+
+    await expect(readCards()).resolves.toStrictEqual(["problems", "lessons"]);
+
+    await signInAs(teammate);
+
+    await expect(readCards()).resolves.toStrictEqual(["problems", "ai", "lessons"]);
   });
 
   it("ends the last week on the reader's own day, not on tomorrow in UTC", async () => {

@@ -75,6 +75,46 @@ final class BrandsStoreTests: XCTestCase {
     XCTAssertFalse(store.loadMoreFailed)
   }
 
+  func testACourseLinkInAnotherLanguageOpensTheCourseInsteadOfTheCompany() async throws {
+    let chain = course("chain")
+    // The page in the app's language holds one course, and one of the links names another edition.
+    let api = BrandsAPIStub(
+      held: [chain], linked: ["corrente": chain, "freio": course("freio")])
+    let store = makeStore(api: api)
+
+    func open(_ slug: String) async -> BrandCourseOpening {
+      for _ in 0..<2 {
+        for read in store.reads(ofCourse: slug, brandSlug: "bikes") { await read.load() }
+      }
+      return store.opening(ofCourse: slug, brandSlug: "bikes")
+    }
+
+    let bikes = Brand(id: "bikes", slug: "bikes", name: "bikes", kind: .company)
+    let held = await open("chain")
+    let asked = await api.asked
+    XCTAssertEqual(held, .course(chain, bikes))
+    XCTAssertEqual(asked, [])
+
+    let translated = await open("corrente")
+    XCTAssertEqual(translated, .course(chain, bikes))
+
+    let onlyTheirs = await open("freio")
+    XCTAssertEqual(onlyTheirs, .course(course("freio"), bikes))
+
+    let gone = await open("nothing")
+    XCTAssertEqual(gone, .company)
+
+    await api.setIsOffline(true)
+    let offline = await open("unread")
+    XCTAssertEqual(offline, .failed)
+  }
+
+  private func course(_ slug: String) -> BrandCourse {
+    BrandCourse(
+      id: slug, slug: slug, title: slug, line: slug, imageURL: nil, lessons: [slug],
+      productName: slug)
+  }
+
   private func makeStore(api: BrandsAPIStub) -> BrandsStore {
     BrandsStore(
       api: api, language: "en", cache: AppCache(session: .preview(account: .brandsTestAccount)))
@@ -86,12 +126,21 @@ private actor BrandsAPIStub: BrandsAPIClient {
     Brand(id: $0, slug: $0, name: $0, kind: .company)
   }
 
+  /// The addresses looked up.
+  private(set) var asked: [String] = []
   private var following: Set<Brand.ID>
+  /// The courses in the profile, and what an address answers.
+  private let held: [BrandCourse]
+  private let linked: [String: BrandCourse]
   private var isOffline = false
   private var seen: Set<Brand.ID> = []
 
-  init(following: Set<Brand.ID> = []) {
+  init(
+    following: Set<Brand.ID> = [], held: [BrandCourse] = [], linked: [String: BrandCourse] = [:]
+  ) {
     self.following = following
+    self.held = held
+    self.linked = linked
   }
 
   func setIsOffline(_ isOffline: Bool) {
@@ -107,7 +156,16 @@ private actor BrandsAPIStub: BrandsAPIClient {
   }
 
   func profile(slug: String, language: String) async throws -> BrandProfile {
-    throw APIError.notFound
+    BrandProfile(
+      brand: Self.brands[0], example: nil, productNames: [], shelves: [], firstCourses: held,
+      courses: [])
+  }
+
+  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {
+    asked.append(slug)
+    guard !isOffline else { throw APIError.network }
+    guard let course = linked[slug] else { throw APIError.notFound }
+    return course
   }
 
   func jobs(slug: String) async throws -> [BrandJobSummary] { [] }

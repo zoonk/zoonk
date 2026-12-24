@@ -1,5 +1,6 @@
 "use client";
 
+import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import {
   PENDING_NAVIGATION_CLASS,
@@ -84,7 +85,7 @@ export function DashboardSideFooter() {
     <>
       <WithPathname>{(pathname) => <SideLink page={settings} pathname={pathname} />}</WithPathname>
       <SidebarTooltip label={yourPage}>
-        <a className={SIDEBAR_ITEM_CLASS} href="/" rel="noopener" target="_blank">
+        <a className={SIDEBAR_ITEM_CLASS} href={ACADEMY_PATH} rel="noreferrer" target="_blank">
           <ExternalLinkIcon aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate">{yourPage}</span>
         </a>
