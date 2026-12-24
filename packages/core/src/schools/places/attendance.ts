@@ -1,6 +1,7 @@
-import { type AttendanceMinimum, type Source } from "./place-schema";
+import { type AttendanceMinimum } from "./place-schema";
 import { roundToStep } from "./round-to-step";
 import { ruleFor } from "./rule-for";
+import { type Source } from "./source-schema";
 import { type YearRules } from "./year-schema";
 
 /** Days, sessions or lessons, whichever this grade takes attendance by. */

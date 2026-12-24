@@ -1,4 +1,5 @@
-import { type NumberScale, type PlaceFile, type Source } from "../place-schema";
+import { type NumberScale, type PlaceFile } from "../place-schema";
+import { type Source } from "../source-schema";
 
 const READ_ON = "2026-12-23";
 const KINDERGARTEN_TO_12 = ["elementary", "middle", "high"];

@@ -24,6 +24,8 @@ export const libraryItemSchema = namedItemSchema
     gradeKeys: z.array(z.string()),
     /** What it sits under, for a curriculum with no codes. Null when we may not show it. */
     heading: z.string().nullable(),
+    /** A code of an official exam's own list. It opens the topics it asks about, and nobody plans from it. */
+    isExam: z.boolean(),
     /** False for what the curriculum doesn't ask anymore: whoever has it still reads it, and nobody plans it again. */
     isOffered: z.boolean(),
     /** False for a curriculum the school brought itself. */

@@ -23,6 +23,7 @@ export const foundItemSchema = z
     /** Null when everything found is of one grade. */
     gradeKey: z.string().nullable(),
     id: z.string(),
+    /** An exam's code is never written itself: it opens the topics it asks about. */
     isWritten: z.boolean(),
     title: z.string(),
   })
@@ -62,7 +63,7 @@ export async function findInLibrary({
   const shared = await getSharedIndexes([...followed, ...others]);
 
   const indexes = [
-    buildItemIndex(own.map((item) => ({ ...item, credit: null, hidesText: false }))),
+    buildItemIndex(own.map((item) => ({ ...item, credit: null, hidesText: false, isExam: false }))),
     ...shared,
   ].filter(({ items }) => items.length > 0);
 
@@ -90,12 +91,12 @@ export async function findInLibrary({
   const isMixed = new Set(found.map(({ grades }) => grades.join(" "))).size > 1;
 
   return {
-    data: found.map(({ code, credit, grades, hidesText, id, shortTitle, text }) => ({
+    data: found.map(({ code, credit, grades, hidesText, id, isExam, shortTitle, text }) => ({
       code,
       credit,
       gradeKey: isMixed ? (grades[0] ?? null) : null,
       id,
-      isWritten: written.has(id),
+      isWritten: isExam || written.has(id),
       title: shortTitle ?? (hidesText ? (code ?? "") : text),
     })),
     status: "ready",
