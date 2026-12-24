@@ -6,6 +6,8 @@ export type MarkdownPage = {
   file?: string;
   /** The page is the same text in every language, so it has one Markdown file. */
   oneLanguage?: true;
+  /** The languages it exists in, when it isn't all of the site's. */
+  locales?: readonly string[];
   path: string;
   /** The page whose address this one is served at, such as its prices in another currency. */
   variantOf?: string;

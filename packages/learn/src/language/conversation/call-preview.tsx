@@ -14,19 +14,24 @@ import { type CallLimit, received, useLiveLimit } from "../../_components/help-l
 import { GateWords, SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
 import { WritingWait } from "../../generation/writing-wait";
+import { CallIntroFooter } from "../../live-call/call-intro-footer";
+import { useRefusalCopy } from "../../live-call/call-refusal-copy";
+import { useCallLeave } from "../../live-call/use-call-leave";
+import {
+  type CallAudio,
+  type TappedCallAudio,
+  holdCallAudio,
+} from "../../live-call/use-call-microphone";
 import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../../shell/task-frame";
 import { useTaskActivity } from "../exam-speaking/exam-speaking-labels";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
-import { CallIntroFooter } from "./call-intro-footer";
 import { CallLimitActions } from "./call-limit-message";
-import { useRefusalCopy } from "./call-refusal-copy";
 import { CallTopics, Situation } from "./call-situation";
+import { callsCharacter } from "./calls-character";
 import { CallGateNote } from "./challenge-call-gate";
 import { CallIntro } from "./conversation-intro";
 import { MinuteChips } from "./minute-chips";
-import { useCallLeave } from "./use-call-leave";
-import { type CallAudio, type TappedCallAudio, holdCallAudio } from "./use-call-microphone";
 
 type Refusal =
   | { status: "failed" | "callsPaused" | "plusRequired" }
@@ -82,7 +87,8 @@ function PreviewActions({
     return (
       <CallIntroFooter
         key={minutes}
-        conversation={intro}
+        callsCharacter={callsCharacter(intro)}
+        name={intro.character.name}
         onStart={(audio) => void start(audio)}
         start={busy ? "starting" : startStatus}
       />

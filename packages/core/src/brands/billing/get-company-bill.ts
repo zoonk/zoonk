@@ -4,8 +4,9 @@ import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { toCents, toWorkKey } from "./_utils/bill-amounts";
-import { COMPANY_PLAN, PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { toCents, toMonthCents, toWorkKey } from "./_utils/bill-amounts";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
+import { COMPANY_PLAN, PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 import { askBilling } from "./ask-billing";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
 import { isCompanyFull } from "./full-bills";
@@ -57,7 +58,10 @@ async function countWaiting(organizationId: string): Promise<CompanyMonth["waiti
   return { changes, lessons: new Set([...flagged.map(({ id }) => id), ...approved]).size };
 }
 
-async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise<CompanyMonth> {
+async function toMonth(
+  period: BrandPeriod,
+  { fixedMicros, limitMicros }: BillTerms,
+): Promise<CompanyMonth> {
   const { organizationId } = period;
 
   const [sums, newLessons, limitReached] = await Promise.all([
@@ -79,8 +83,9 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
 
   const ai = sums.find(({ kind }) => kind === "ai");
   const lesson = sums.find(({ kind }) => kind === "lesson");
-  const aiCents = toCents(BigInt(ai?._sum.amountMicros ?? 0));
-  const lessonCents = toCents(BigInt(lesson?._sum.amountMicros ?? 0));
+  const aiCents = toMonthCents(ai?._sum.amountMicros ?? 0n, period);
+  const lessonCents = toMonthCents(lesson?._sum.amountMicros ?? 0n, period);
+  const subscriptionCents = toCents(fixedMicros);
 
   return {
     aiCents,
@@ -91,8 +96,8 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
     limitReached,
     newLessons,
     startsAt: period.startsAt.toISOString(),
-    subscriptionCents: SUBSCRIPTION_CENTS,
-    totalCents: SUBSCRIPTION_CENTS + aiCents + lessonCents,
+    subscriptionCents,
+    totalCents: subscriptionCents + aiCents + lessonCents,
     waiting: limitReached ? await countWaiting(organizationId) : { changes: 0, lessons: 0 },
   };
 }
@@ -107,7 +112,7 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
     return actor;
   }
 
-  const [subscription, period, site] = await Promise.all([
+  const [subscription, period, terms] = await Promise.all([
     prisma.subscription.findFirst({
       orderBy: [{ endedAt: { nulls: "first", sort: "desc" } }, { id: "desc" }],
       where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: actor.organizationId },
@@ -116,14 +121,11 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
       orderBy: { startsAt: "desc" },
       where: { organizationId: actor.organizationId },
     }),
-    prisma.brandSite.findUnique({
-      select: { monthlyLimitMicros: true },
-      where: { organizationId: actor.organizationId },
-    }),
+    readBillTerms(prisma, actor.organizationId),
   ]);
 
   return {
-    month: period && (await toMonth(period, site?.monthlyLimitMicros ?? null)),
+    month: period && (await toMonth(period, terms)),
     plan: toPlanStatus(subscription),
     status: "ready",
   };

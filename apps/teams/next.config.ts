@@ -1,0 +1,47 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
+import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
+import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { type NextConfig } from "next";
+import { writeSiteSheetSources } from "./site-sheet";
+import { getLawRedirects } from "./src/lib/laws";
+import { MARKDOWN_SITE } from "./src/lib/markdown-site";
+
+writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+
+const learner = createLearnerNextConfig({ app: "teams" });
+
+const nextConfig: NextConfig = {
+  ...learner.nextConfig,
+  cacheLife: appCatalogCacheLife,
+  experimental: {
+    ...learner.nextConfig.experimental,
+    // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
+    globalNotFound: true,
+  },
+  // A still's file name carries its content's hash, so a browser keeps it for good.
+  headers: async () => [
+    ...(await learner.nextConfig.headers()),
+    ...getMarkdownHeaders(MARKDOWN_SITE),
+    {
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      source: "/marketing/stills/:path*",
+    },
+  ],
+  pageExtensions: ["ts", "tsx"],
+  redirects: async () => getLawRedirects(),
+  rewrites: async () => ({
+    afterFiles: [],
+    beforeFiles: getMarkdownRewrites(MARKDOWN_SITE),
+    fallback: [],
+  }),
+};
+
+export default withSentryConfig(learner.withNextIntl(nextConfig), {
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
+  org: "zoonk",
+  project: "zoonk-teams",
+  silent: true,
+  widenClientFileUpload: true,
+});

@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { getCompanyEditor } from "../../companies/get-company-editor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
 
 export type ListedCourse = {
@@ -25,7 +26,7 @@ export async function listBrandCourses({
 > {
   "use cache: private";
 
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;

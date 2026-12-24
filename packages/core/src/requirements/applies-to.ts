@@ -1,18 +1,33 @@
 import {
-  type Requirement,
+  type CompanyFact,
+  type LawCard,
   type RequirementCondition,
   type RequirementPlace,
 } from "./requirement-contract";
 
-/** A fact left out isn't known, and a condition on it doesn't hold. */
+type Headcount = NonNullable<RequirementCondition["people"]>["at"];
+
+/** A fact left out isn't known. */
 export type RequirementFacts = Pick<RequirementCondition, "work"> & {
-  company?: readonly NonNullable<RequirementCondition["company"]>[];
-  people?: Partial<Record<NonNullable<RequirementCondition["people"]>["at"], number>>;
+  company?: Partial<Record<CompanyFact, boolean>>;
+  people?: Partial<Record<Headcount, number>>;
   place: RequirementPlace;
   riskGrade?: number;
   /** Left out, the question is whether it reaches anybody in the company. */
   roles?: readonly NonNullable<RequirementCondition["roles"]>[number][];
 };
+
+/** Something a company has to say before we know if a law reaches it. */
+export type MissingFact =
+  | { fact: CompanyFact; kind: "company" }
+  | { at: Headcount; kind: "people" }
+  | { kind: "riskGrade" }
+  | { kind: "work" };
+
+type Reach =
+  | { missing: readonly MissingFact[]; reaches: "maybe" }
+  | { reaches: "no" }
+  | { reaches: "yes" };
 
 const EUROPEAN_UNION: ReadonlySet<string> = new Set([
   "AT",
@@ -55,29 +70,100 @@ function covers(place: RequirementPlace, { city, country, region }: RequirementP
   );
 }
 
-function isWithin(
-  { max = Infinity, min = 0 }: { max?: number; min?: number },
-  value: number | undefined,
-): boolean {
-  return value !== undefined && value >= min && value <= max;
+/** What a part of a condition says of these facts: whether it holds, or what has to be known first. */
+type Part = MissingFact | boolean;
+
+type Range = { max?: number; min?: number };
+
+function isWithin({ max = Infinity, min = 0 }: Range, value: number) {
+  return value >= min && value <= max;
 }
 
-function holdsFor(condition: RequirementCondition, facts: RequirementFacts): boolean {
+/** A place never has more people than the company, so a small company answers for all of its places. */
+function decideHeadcount(
+  { at, max = Infinity, min = 0 }: Range & { at: Headcount },
+  people: NonNullable<RequirementFacts["people"]>,
+): Part {
+  const known = people[at];
+
+  if (known !== undefined) {
+    return isWithin({ max, min }, known);
+  }
+
+  const most = people.company ?? Infinity;
+
+  if (most < min) {
+    return false;
+  }
+
+  return min === 0 && most <= max ? true : { at, kind: "people" };
+}
+
+function listParts(condition: RequirementCondition, facts: RequirementFacts): Part[] {
   const { company, people, places, riskGrade, roles, work } = condition;
 
   return [
-    !company || facts.company?.includes(company),
-    !people || isWithin(people, facts.people?.[people.at]),
     !places || places.some((place) => covers(place, facts.place)),
-    !riskGrade || isWithin(riskGrade, facts.riskGrade),
     !roles || !facts.roles || roles.some((role) => facts.roles?.includes(role)),
-    !work || work.some((kind) => facts.work?.includes(kind)),
-  ].every(Boolean);
+    !work || (facts.work ? work.some((kind) => facts.work?.includes(kind)) : { kind: "work" }),
+    !company || (facts.company?.[company] ?? { fact: company, kind: "company" }),
+    !people || decideHeadcount(people, facts.people ?? {}),
+    !riskGrade ||
+      (facts.riskGrade === undefined
+        ? { kind: "riskGrade" }
+        : isWithin(riskGrade, facts.riskGrade)),
+  ];
 }
 
-export function appliesTo({ places, who }: Requirement, facts: RequirementFacts): boolean {
+function decideCondition(condition: RequirementCondition, facts: RequirementFacts): Reach {
+  const parts = listParts(condition, facts);
+
+  if (parts.includes(false)) {
+    return { reaches: "no" };
+  }
+
+  const missing = parts.filter((part) => typeof part !== "boolean");
+  return missing.length > 0 ? { missing, reaches: "maybe" } : { reaches: "yes" };
+}
+
+/** Whether one of these holds for a company, as far as we know it. None is everybody. */
+export function decideConditions(
+  conditions: readonly RequirementCondition[],
+  facts: RequirementFacts,
+): Reach {
+  const decided = conditions.map((condition) => decideCondition(condition, facts));
+
+  if (decided.length === 0 || decided.some(({ reaches }) => reaches === "yes")) {
+    return { reaches: "yes" };
+  }
+
+  const missing = decided.flatMap((reach) => (reach.reaches === "maybe" ? reach.missing : []));
+  return missing.length > 0 ? { missing, reaches: "maybe" } : { reaches: "no" };
+}
+
+export function decideReach({ places, who }: LawCard, facts: RequirementFacts): Reach {
+  return places.some((place) => covers(place, facts.place))
+    ? decideConditions(who.conditions, facts)
+    : { reaches: "no" };
+}
+
+/** What isn't known doesn't hold. */
+export function holdsFor(condition: RequirementCondition, facts: RequirementFacts): boolean {
+  return decideCondition(condition, facts).reaches === "yes";
+}
+
+export function appliesTo(card: LawCard, facts: RequirementFacts): boolean {
+  return decideReach(card, facts).reaches === "yes";
+}
+
+/** The clause of a list of dates or minutes that rules these people. */
+export function pickClause<Clause extends { for?: RequirementCondition }>(
+  clauses: readonly Clause[],
+  facts: RequirementFacts,
+): Clause | null {
   return (
-    places.some((place) => covers(place, facts.place)) &&
-    (who.conditions.length === 0 || who.conditions.some((condition) => holdsFor(condition, facts)))
+    clauses.find((clause) => clause.for && holdsFor(clause.for, facts)) ??
+    clauses.find((clause) => !clause.for) ??
+    null
   );
 }

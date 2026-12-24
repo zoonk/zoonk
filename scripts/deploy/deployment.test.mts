@@ -11,6 +11,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_TEAMS", "teams-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
@@ -42,7 +43,9 @@ function intercept(handler: (call: Call) => unknown): undefined {
       url,
     });
 
-    return Promise.resolve(value).then((body) => Response.json(body));
+    return Promise.resolve(value).then((body) =>
+      body === null ? new Response(null, { status: 404 }) : Response.json(body),
+    );
   });
 }
 
@@ -150,6 +153,27 @@ describe(deploy, () => {
     );
   });
 
+  it("waits for a new app's domain, which serves nothing before its first release", async () => {
+    let asked = 0;
+
+    intercept((call) => {
+      if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
+        return { id: String(call.body.project) };
+      }
+
+      if (call.url.pathname.endsWith("/sites.zoonk.app")) {
+        asked += 1;
+        return asked === 1 ? null : { id: "sites-project" };
+      }
+
+      return productionResponse(call);
+    });
+
+    await deploy("production");
+
+    expect(asked).toBe(2);
+  });
+
   it("starts every preview build at once, pointing each app at the others' PR addresses", async () => {
     vi.stubEnv("DEPLOY_REF", `cw/${"a-branch-name-long-enough-for-vercel-to-shorten-".repeat(2)}`);
     const submissions: Call[] = [];
@@ -232,6 +256,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-teams-project/aliases": "zoonk-teams-pr-42-zoonk.vercel.app",
     });
   });
 
@@ -398,6 +423,7 @@ describe("preview course cache access", () => {
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",
       SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
+      TEAMS_APP_URL: "https://zoonk-teams-pr-42-zoonk.vercel.app",
     });
 
     expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");

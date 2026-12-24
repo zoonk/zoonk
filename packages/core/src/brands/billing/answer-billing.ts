@@ -1,12 +1,28 @@
 import "server-only";
+import {
+  cancelTeamsPlan,
+  openTeamsCheckout,
+  openTeamsPortal,
+  resumeTeamsPlan,
+} from "../../teams/money/teams-checkout";
 import { type BillingAnswer, type BillingAsk } from "./billing-ask";
 import { reconcileCompanyBill } from "./handle-company-event";
 import { listStripeInvoices } from "./list-invoices";
 import { hasUnsavedCheckout, settleUnsavedCheckout } from "./settle-checkout";
 
 /** For the API's internal route, whose caller already authorized the ask for this company. */
-export async function answerBilling({ ask, organizationId }: BillingAsk): Promise<BillingAnswer> {
-  switch (ask) {
+export async function answerBilling(asked: BillingAsk): Promise<BillingAnswer> {
+  const { organizationId } = asked;
+
+  switch (asked.ask) {
+    case "cancelTeamsPlan":
+      return cancelTeamsPlan(organizationId);
+    case "openTeamsCheckout":
+      return openTeamsCheckout(asked);
+    case "openTeamsPortal":
+      return openTeamsPortal(organizationId);
+    case "resumeTeamsPlan":
+      return resumeTeamsPlan(organizationId);
     case "confirmCheckout":
       await settleUnsavedCheckout(organizationId);
       return { isUnsaved: await hasUnsavedCheckout(organizationId) };
@@ -18,6 +34,6 @@ export async function answerBilling({ ask, organizationId }: BillingAsk): Promis
       await reconcileCompanyBill(organizationId);
       return {};
     default:
-      return ask satisfies never;
+      return asked satisfies never;
   }
 }

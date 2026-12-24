@@ -121,9 +121,9 @@ export function Face({ className, name }: { className?: string; name: string }) 
   );
 }
 
-type Tab = { current?: boolean; icon: LucideIcon | "buddy"; label: string };
+export type Tab = { current?: boolean; icon: LucideIcon | "buddy"; label: string };
 
-function Tabs({ tabs }: { tabs: Tab[] }) {
+export function Tabs({ tabs }: { tabs: Tab[] }) {
   return (
     <nav
       className="bg-background mt-auto grid border-t p-1.5 pb-2"

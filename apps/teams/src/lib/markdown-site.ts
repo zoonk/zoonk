@@ -1,0 +1,58 @@
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { lawCards } from "@zoonk/core/requirements/requirements";
+import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { TEAMS_URL } from "@zoonk/utils/url";
+import { getLawLocales, getLawPath } from "./laws";
+import { OTHER_CURRENCIES, SITE_PATHS, START_PATH, getCurrencyPath } from "./site-paths";
+
+const CENTS = 100;
+
+/** Prices follow the visitor's country, and an agent may be asking for someone in another one. */
+function getPriceFacts(currency: BillCurrency): MarkdownPage["facts"] {
+  return () => ({
+    currency: currency.toUpperCase(),
+    ...Object.fromEntries(
+      Object.entries(TEAM_PRICES).map(([code, { call, chat, lesson, person }]) => [
+        `prices ${code}`,
+        `${code.toUpperCase()}: ${person / CENTS} a month for each person; AI about ${lesson / CENTS} a new lesson, ${call / CENTS} a 4-minute practice call, ${chat / CENTS} a practice chat`,
+      ]),
+    ),
+  });
+}
+
+/**
+ * The public pages an AI agent reads as Markdown (`@zoonk/page-markdown`), and `llms.txt`'s list.
+ * @lintignore `next.config.ts` and the build script read it.
+ */
+export const MARKDOWN_SITE: MarkdownSite = {
+  groups: [
+    {
+      pages: [
+        ...SITE_PATHS.map((path) => ({ facts: getPriceFacts("usd"), path })),
+        ...OTHER_CURRENCIES.flatMap((currency) =>
+          SITE_PATHS.map((path) => ({
+            facts: getPriceFacts(currency),
+            path: getCurrencyPath({ currency, path }),
+            variantOf: path,
+          })),
+        ),
+      ],
+      title: "Pages",
+    },
+    {
+      pages: lawCards.map((card) => ({
+        facts: () => ({ "read on": card.texts[0]?.readOn ?? "" }),
+        locales: getLawLocales(card),
+        path: getLawPath(card),
+      })),
+      title: "What the law asks",
+    },
+  ],
+  locales: SUPPORTED_LOCALES,
+  name: "Zoonk for Teams",
+  starts: [START_PATH],
+  url: TEAMS_URL,
+  without: [],
+};

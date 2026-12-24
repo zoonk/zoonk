@@ -1,0 +1,234 @@
+import { type TransactionClient, sql } from "@zoonk/db";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
+import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { type LiveCallRefusal, type LiveCallReservationResult } from "../live-call-contract";
+import {
+  LIVE_CALL_ATTEMPTS_PER_DAY,
+  LIVE_CALL_WRAP_UP_SECONDS,
+  getLiveCallReservationMicros,
+} from "../live-call-limits";
+import { type LiveCallOwner, type OwnedCall } from "../live-call-owner";
+import { getConnectionPurpose } from "./connection-purpose";
+import { getEndingCharge, getTalkEndsAt } from "./live-call-money";
+import { type LiveCallProvider } from "./live-call-provider";
+import { settleLiveCall } from "./settle-live-call";
+
+const SECONDS_PER_MINUTE = 60;
+
+/**
+ * A dropped call its provider still holds doesn't keep the learner from calling back, once and only while
+ * that call had time left: otherwise a tampered app could hold calls side by side past their end.
+ */
+const MAX_HELD_CALLS = 1;
+
+type RequestedCall = { reconnect: boolean; seconds: number };
+
+/**
+ * A call that connected finishes, so a reconnect keeps what's left of its talk window, whatever the
+ * allowance; a connection that never got its answer started nothing. A connection made inside a
+ * window continues it, one made after opens a new one, when the owner lets the call start over.
+ */
+async function requestCall({
+  call,
+  now,
+  ownerId,
+  transaction,
+}: {
+  call: OwnedCall<unknown>;
+  now: Date;
+  ownerId: string;
+  transaction: TransactionClient;
+}): Promise<RequestedCall | null> {
+  const connected = await transaction.liveCallConnection.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { conversationId: ownerId, providerSessionId: { not: null }, startedAt: { not: null } },
+  });
+
+  const windowEndsAt = connected.reduce<number | null>(
+    (endsAt, connection) =>
+      endsAt !== null && connection.createdAt.getTime() < endsAt
+        ? endsAt
+        : getTalkEndsAt(connection),
+    null,
+  );
+
+  const left =
+    windowEndsAt === null ? 0 : Math.floor((windowEndsAt - now.getTime()) / MS_PER_SECOND);
+
+  if (left > 0) {
+    return { reconnect: true, seconds: left };
+  }
+
+  if (windowEndsAt !== null && call.afterItsTime === "ends") {
+    return null;
+  }
+
+  return { reconnect: false, seconds: call.minutes * SECONDS_PER_MINUTE };
+}
+
+async function clearOpenConnection({
+  now,
+  ownerId,
+  transaction,
+  userId,
+}: {
+  now: Date;
+  ownerId: string;
+  transaction: TransactionClient;
+  userId: string;
+}): Promise<LiveCallRefusal | null> {
+  const open = await transaction.liveCallConnection.findMany({
+    where: { state: { not: "ended" }, userId },
+  });
+
+  const reservations = open.filter((connection) => connection.state === "reserved");
+  const running = open.filter((connection) => connection.state !== "reserved");
+  const elsewhere = running.find((connection) => connection.conversationId !== ownerId);
+
+  await Promise.all(
+    reservations.map((connection) =>
+      settleLiveCall({
+        connection,
+        ...getEndingCharge({ connection, liveUntil: now, now }),
+        endReason: "reconnect",
+        now,
+        transaction,
+      }),
+    ),
+  );
+
+  if (elsewhere) {
+    return {
+      connectionId: elsewhere.id,
+      owner: { id: elsewhere.conversationId, purpose: getConnectionPurpose() },
+      status: "callInProgress",
+    };
+  }
+
+  const overstayed = running.some((connection) => connection.deadlineAt <= now);
+
+  return overstayed || running.length > MAX_HELD_CALLS
+    ? { status: "previousConnectionClosing" }
+    : null;
+}
+
+async function newConnectionId(transaction: TransactionClient): Promise<string> {
+  const [row] = await transaction.$queryRaw<{ id: string }[]>(sql`SELECT uuidv7()::text AS id`);
+
+  if (!row) {
+    throw new Error("PostgreSQL returned no id");
+  }
+
+  return row.id;
+}
+
+/** Caller must hold the learner's lock; reserves call time and spend atomically. */
+export async function reserveLiveCall({
+  now,
+  owner,
+  provider,
+  transaction,
+  viewer,
+}: {
+  now: Date;
+  owner: LiveCallOwner<unknown>;
+  provider: LiveCallProvider;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<LiveCallReservationResult> {
+  const call = await owner.load(transaction);
+
+  if (!call) {
+    return { status: "notFound" };
+  }
+
+  if (!call.isOpen) {
+    return { status: "conversationEnded" };
+  }
+
+  const refused = call.refuse(viewer);
+
+  if (refused) {
+    return refused;
+  }
+
+  const open = await clearOpenConnection({
+    now,
+    ownerId: owner.id,
+    transaction,
+    userId: viewer.userId,
+  });
+
+  if (open) {
+    return open;
+  }
+
+  const today = await transaction.liveCallConnection.count({
+    where: { createdAt: { gte: getUsagePeriodStarts(now).day }, userId: viewer.userId },
+  });
+
+  if (today >= LIVE_CALL_ATTEMPTS_PER_DAY) {
+    return { period: "day", status: "connectionLimitReached" };
+  }
+
+  const requested = await requestCall({ call, now, ownerId: owner.id, transaction });
+
+  if (!requested) {
+    return { status: "conversationEnded" };
+  }
+
+  return holdCallTime({ ...requested, now, ownerId: owner.id, provider, transaction, viewer });
+}
+
+async function holdCallTime({
+  now,
+  ownerId,
+  provider,
+  reconnect,
+  seconds,
+  transaction,
+  viewer,
+}: RequestedCall & {
+  now: Date;
+  ownerId: string;
+  provider: LiveCallProvider;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<LiveCallReservationResult> {
+  const id = await newConnectionId(transaction);
+  const costMicros = getLiveCallReservationMicros(seconds);
+
+  const { decision } = await claimUsageInTransaction({
+    continuing: reconnect,
+    costMicros,
+    generated: false,
+    kind: "conversation",
+    now,
+    seconds,
+    targetId: id,
+    transaction,
+    viewer,
+  });
+
+  if (decision.status !== "allowed") {
+    return decision;
+  }
+
+  const connection = await transaction.liveCallConnection.create({
+    data: {
+      continuesCall: reconnect,
+      conversationId: ownerId,
+      costMicros,
+      createdAt: now,
+      deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
+      heldSeconds: seconds,
+      id,
+      liveModel: provider.model,
+      userId: viewer.userId,
+    },
+  });
+
+  return { connection, status: "reserved" };
+}

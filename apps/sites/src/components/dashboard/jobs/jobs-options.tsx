@@ -2,7 +2,7 @@
 
 import { stopPayingAction } from "@/lib/dashboard/job-actions";
 import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { type CompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
 import {
   ListGroup,

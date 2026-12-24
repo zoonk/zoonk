@@ -1,6 +1,6 @@
 import { appendFile } from "node:fs/promises";
 import { z } from "zod";
-import { getTeamSlug, github, vercel, waitFor } from "./api.mts";
+import { getServedDeployment, getTeamSlug, github, vercel, waitFor } from "./api.mts";
 import {
   type AppUrls,
   type PreviewAccess,
@@ -279,9 +279,10 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
         check: async () => {
           const served = z
             .object({ id: z.string() })
-            .parse(await vercel({ path: `/v13/deployments/${project.productionDomain}` }));
+            .nullable()
+            .parse(await getServedDeployment(project.productionDomain));
 
-          return served.id === id ? true : undefined;
+          return served?.id === id ? true : undefined;
         },
         description: `${project.productionDomain} to serve ${id}`,
         intervalMs: 1000,
@@ -303,6 +304,7 @@ export async function deploy(target: Target): Promise<void> {
     apiUrl: getAppUrl({ app: "api", target, teamSlug }),
     mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
+    teamsAppUrl: getAppUrl({ app: "teams", target, teamSlug }),
   };
 
   const results = await Promise.allSettled(

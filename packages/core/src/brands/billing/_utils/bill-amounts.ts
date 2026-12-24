@@ -1,4 +1,5 @@
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { type BrandPeriod } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_WEEK } from "@zoonk/utils/date";
 import { SUBSCRIPTION_CENTS } from "./company-plan";
 
@@ -26,9 +27,17 @@ export const NEW_LESSON_MICROS = BigInt(LESSON_HOLD_MICROS + FINISHED_LESSON_MIC
 
 /**
  * What a hold is for, which starts its work key. A `call` ends with its first recorded call; a
- * `finish` waits for a person to finish a lesson; any other ends with its workflow.
+ * `finish` waits for a person to finish a lesson, a `practice` ends with its run; any other ends with its workflow.
  */
-export type HoldWork = "call" | "finish" | "goal" | "lesson" | "map" | "outline" | "system";
+export type HoldWork =
+  | "call"
+  | "finish"
+  | "goal"
+  | "lesson"
+  | "map"
+  | "outline"
+  | "practice"
+  | "system";
 
 /** Work that never said it ended gives its hold back after this long. */
 export const HOLD_LIFE_MS: Record<HoldWork, number> = {
@@ -38,6 +47,7 @@ export const HOLD_LIFE_MS: Record<HoldWork, number> = {
   lesson: MS_PER_DAY,
   map: MS_PER_DAY,
   outline: MS_PER_DAY,
+  practice: MS_PER_DAY,
   system: MS_PER_DAY,
 };
 
@@ -51,4 +61,14 @@ export function toFinishKey({ lessonId, userId }: { lessonId: string; userId: st
 
 export function toCents(micros: bigint): number {
   return Number(micros / BigInt(MICROS_PER_CENT));
+}
+
+/**
+ * Dollars of AI as finished cents of the month's own currency, rounded down. Every page, notice and invoice turns
+ * them here, once for each sum, so they show the same number.
+ */
+export function toMonthCents(micros: bigint, { usdRate }: Pick<BrandPeriod, "usdRate">): number {
+  return usdRate === null
+    ? toCents(micros)
+    : Number(usdRate.mul(micros.toString()).div(MICROS_PER_CENT).floor());
 }

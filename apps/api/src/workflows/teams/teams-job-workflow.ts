@@ -1,0 +1,20 @@
+import { type TeamsJob } from "@zoonk/core/teams/jobs";
+import { finishWithoutPractice } from "./finish-without-practice";
+import { writeCourse } from "./write-course";
+import { writeLessons } from "./write-lessons";
+
+/** One run for each job, whoever asks for it and however many times. */
+export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
+  "use workflow";
+
+  switch (job.job) {
+    case "finishWithoutPractice":
+      return finishWithoutPractice(job.organizationId);
+    case "writeCourse":
+      return writeCourse(job);
+    case "writeLessons":
+      return writeLessons(job.lessons);
+    default:
+      return job satisfies never;
+  }
+}

@@ -1,0 +1,115 @@
+import { type Requirement } from "../../requirement-contract";
+import { UNITED_KINGDOM } from "./places";
+import { FRAUD_ACT, FRAUD_GUIDANCE } from "./texts";
+
+const act = (article: string) => ({ article, text: FRAUD_ACT.id });
+const guidance = (article: string) => ({ article, text: FRAUD_GUIDANCE.id });
+
+const TRAINING = guidance("3.5.1 Training");
+
+export const gbFraud: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [TRAINING, act("section 199(1)")],
+      id: "the-offense",
+      words: {
+        en: "What this law is about: fraud by somebody working for the company, to benefit it or its clients",
+      },
+    },
+    {
+      by: "lesson",
+      from: [guidance("2.2 Types of fraud covered by the offence")],
+      id: "kinds",
+      words: { en: "What counts: false claims, hiding facts, false accounts and cheating on tax" },
+    },
+    {
+      by: "lesson",
+      from: [guidance("3.2.2 Motive"), guidance("3.3.2 Reducing the motive for fraud")],
+      id: "pressure",
+      words: { en: "Targets, bonuses and rushing: when good people cut corners" },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING, guidance("3.5.2 Whistleblowing")],
+      id: "speak-up",
+      words: { en: "How to speak up, and how your company protects whoever does" },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING],
+      id: "procedures",
+      words: { en: "What your company does to prevent it" },
+    },
+    {
+      by: "lesson",
+      for: { roles: ["manager"] },
+      from: [guidance("3.5.2 Whistleblowing")],
+      id: "managers",
+      words: { en: "For managers: what to do when somebody raises a concern" },
+    },
+    {
+      by: "company",
+      from: [guidance("chapter 3"), act("section 199(4)")],
+      id: "prevention-plan",
+      words: {
+        en: "Your plan against fraud: the risks you found, what you do about them and who’s in charge",
+      },
+    },
+  ],
+  basis: "defense",
+  check: [],
+  id: "gb-fraud",
+  languages: ["en"],
+  lessons: [
+    { covers: ["the-offense"], title: { en: "When the company gains from a lie" } },
+    { covers: ["kinds"], title: { en: "A claim we can’t back up" } },
+    { covers: ["pressure"], title: { en: "The target you can’t reach" } },
+    {
+      covers: ["procedures", "speak-up", "prevention-plan"],
+      title: { en: "Something looks off: say so" },
+    },
+    { covers: ["managers"], title: { en: "If somebody tells you" } },
+  ],
+  name: { en: "Fraud prevention" },
+  needs: [
+    { id: "policy", words: { en: "Your rules against fraud" } },
+    { id: "reportingChannel", words: { en: "How people raise a concern, without giving a name" } },
+    { id: "risks", words: { en: "Where fraud could happen in your company" } },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [TRAINING],
+    words: {
+      en: "Yes. The government doesn’t choose a format. It wants training to match the risk, with more for whoever has the riskiest jobs.",
+    },
+  },
+  places: UNITED_KINGDOM,
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "We found no rule on it. In court, the company has to prove what it did: keep the date, what was taught and who took it.",
+    },
+  },
+  subject: "fraud",
+  texts: [FRAUD_ACT, FRAUD_GUIDANCE],
+  time: { minimum: [], words: { en: "The law sets no hours." } },
+  when: {
+    again: [{ from: [TRAINING], months: "companySets" }],
+    first: [],
+    onChange: [],
+    words: {
+      en: "The law sets no date. The government suggests keeping it up to date, especially as people change jobs.",
+    },
+  },
+  who: {
+    conditions: [{ company: "largeUkOrganization" }],
+    from: [act("sections 199, 201 and 202"), guidance("2.1.2 and 2.6"), TRAINING],
+    people: { en: "Everybody who works for the company, with more for the riskiest jobs" },
+    words: {
+      en: "Large companies: two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. Parent companies count their whole group. Since September 1, 2025, they answer for fraud by their people unless they had reasonable ways to prevent it.",
+    },
+  },
+};

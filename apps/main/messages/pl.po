@@ -2416,18 +2416,6 @@ msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Twoja przeglądarka nie otworzyła aplikacji Zoonk. Zamknij tę stronę i ponownie zaloguj się w aplikacji przez Apple."
 
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Nie udało się cię zalogować."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Spróbuj ponownie"
-
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
@@ -7131,6 +7119,11 @@ msgstr "Utwórz moją mapę"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Spróbuj ponownie"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"

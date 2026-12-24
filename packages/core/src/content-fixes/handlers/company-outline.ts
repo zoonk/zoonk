@@ -4,6 +4,8 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
+import { findJoinProblem, makeCourseTraining } from "../../teams/trainings/course-training";
+import { ONLY_THEIR_PEOPLE, toAudience } from "../_utils/fix-scope";
 import { answerProblem, offerCourse } from "./company-answer";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
 import { createHandler } from "./company-create";
@@ -34,7 +36,7 @@ const FIRST_LEVEL: CourseLevel = "beginner";
 const courseFields = z.strictObject({
   audience: z
     .enum(["public", "team"])
-    .default("public")
+    .optional()
     .meta({ description: "team: only the company's own members can open it" }),
   chapters: z.array(chapterFields).min(1).max(MAX_CHAPTERS),
   description: outlineText,
@@ -44,7 +46,16 @@ const courseFields = z.strictObject({
     .meta({ description: "The problem it answers, from list_problems, when customers brought it" }),
   productId: idSchema.optional().meta({ description: "The product it teaches" }),
   title: outlineTitle,
+  trainingId: idSchema
+    .optional()
+    .meta({
+      description:
+        "The training this is another language of, from list_trainings. Without it, it's a new one",
+    }),
 });
+
+const teamsLessonRules =
+  "Each lesson is { title, description, canDo?, ideas?, screens? }. Send its screens, and writing it costs nothing: describe_changes with guide: lesson says how. Without them, nobody can say yes to the course until a person there has Zoonk write them, on the company's bill.";
 
 const outlineRules =
   "Each lesson is { title, description, canDo?, ideas?, screens? }. With screens it's ready once approved, and writing it costs nothing: describe_changes with guide: lesson says how. Without them, Zoonk's AI writes it when the first person reaches it, on the company's bill.";
@@ -66,7 +77,8 @@ export const courseCreate = createHandler({
   },
   fields: courseFields,
   model: "Course",
-  named: ({ chapters, ...course }) => [
+  // A training isn't content: `findJoinProblem` checks its id.
+  named: ({ chapters, trainingId: _trainingId, ...course }) => [
     course,
     chapters.map((chapter) => rowsNamedInChapter(chapter)),
   ],
@@ -82,7 +94,18 @@ export const courseCreate = createHandler({
       return { problem: "That product is archived. Restore it, or leave productId out." };
     }
 
-    const { audience, language, problemId } = fields;
+    const { language, problemId, trainingId } = fields;
+    const audience = toAudience({ asked: fields.audience, scope });
+
+    if (!audience) {
+      return { problem: ONLY_THEIR_PEOPLE };
+    }
+
+    const problem = trainingId && (await findJoinProblem(db, { language, scope, trainingId }));
+
+    if (problem) {
+      return { problem };
+    }
 
     if (problemId && audience === "team") {
       return { problem: "problemId is for a course customers take. Leave it out of a team's." };
@@ -100,12 +123,15 @@ export const courseCreate = createHandler({
         chapters: fields.chapters,
         readers: { language, scope, targetLanguage: null, teamOnly: audience === "team" },
       }),
-      (chapters) => ({ ...fields, chapters }),
+      (chapters) => ({ ...fields, audience, chapters }),
     );
   },
   row: courseFields.extend({ chapters: z.array(chapterRow).min(1) }),
   rules: `create: { title, description, language, chapters, audience?, problemId?, productId? } adds a course of up to 20 chapters with up to 10 lessons each. People pick it on the company's page by its title, so say what they'll be able to do, as they'd say it: "Get paid on time". ${outlineRules}`,
   table: sql`courses`,
+  teams: {
+    rules: `create: { title, description, language, chapters, trainingId? } adds a course for the company's own people, up to 20 chapters with up to 10 lessons each. Its title says what they'll be able to do: "Give a refund after 30 days". It's a draft: nobody gets it before a person there read every lesson and said yes. ${teamsLessonRules}`,
+  },
   toFields: ({ chapters, ...course }) => ({
     ...course,
     chapters: chapters.map((chapter) => toChapterFields(chapter)),
@@ -155,8 +181,22 @@ export const courseCreate = createHandler({
         problemId,
       });
     }
+
+    await makeCourseTraining(tx, {
+      courseId: id,
+      deciderId: context.deciderId,
+      organizationId,
+      title: row.title,
+      trainingId: row.trainingId,
+    });
   },
 });
+
+const CHAPTER_RULES =
+  "create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it.";
+
+const LESSON_RULES =
+  "create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it.";
 
 const newChapterFields = chapterFields.extend({ courseId: idSchema });
 
@@ -182,8 +222,9 @@ export const chapterCreate = createHandler({
     );
   },
   row: newChapterFields.extend({ lessons: z.array(lessonRow).min(1) }),
-  rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it. ${outlineRules}`,
+  rules: `${CHAPTER_RULES} ${outlineRules}`,
   table: sql`library_chapters`,
+  teams: { rules: `${CHAPTER_RULES} ${teamsLessonRules}` },
   toFields: ({ lessons, ...chapter }) => ({
     ...chapter,
     lessons: lessons.map((lesson) => toLessonFields(lesson)),
@@ -239,8 +280,9 @@ export const lessonCreate = createHandler({
     );
   },
   row: newLessonRow,
-  rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${outlineRules}`,
+  rules: `${LESSON_RULES} ${outlineRules}`,
   table: sql`library_lessons`,
+  teams: { rules: `${LESSON_RULES} ${teamsLessonRules}` },
   toFields: ({ chapterId, ...lesson }) => ({ chapterId, ...toLessonFields(lesson) }),
   undo: lessonArchive.undoCreate,
   unit: (id) => ({ id, kind: "lesson" }),

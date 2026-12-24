@@ -1,0 +1,313 @@
+import { randomUUID } from "node:crypto";
+import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
+import {
+  NO_MARKS,
+  type PracticeDanger,
+  type PracticeMarks,
+} from "@zoonk/ai/tasks/practice/practice-marks";
+import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import { prisma } from "@zoonk/db";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { startPaying } from "../teams/_test-utils/paying-team";
+import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
+import { runOwn } from "./_utils/run-own";
+import { savePracticeAnswer } from "./answer-line";
+import { dropPracticeLine } from "./drop-line";
+import { endPractice } from "./end-practice";
+import { goBackInPractice } from "./go-back";
+import { hearLine } from "./hear-line";
+import { reviewRun } from "./review-run";
+import { seePractice } from "./see-practice";
+import { startPractice } from "./start-practice";
+
+// The two models: what they'd say of a line and of an end. Everything else is real.
+vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/practice/review-practice", () => ({ reviewPractice: vi.fn() }));
+
+const RUDE = "Calm down, lady";
+
+const MARKS = new Map<string, Partial<PracticeMarks> & { danger?: PracticeDanger }>([
+  ["When do you need it?", { asked: true, goalsMet: [0] }],
+  ["It's on display, Friday", { fits: true, goalsMet: [1, 2], offered: true }],
+  ["I'll check it myself", { promised: true }],
+  [RUDE, { rude: true }],
+  ["my boss does this to me too", { danger: "harassment" }],
+]);
+
+function answerModels() {
+  vi.mocked(markPracticeLine).mockImplementation(async ({ line }) => {
+    const { danger = null, ...marks } = MARKS.get(line) ?? {};
+
+    return { data: { danger, marks: { ...NO_MARKS, ...marks } } } as Awaited<
+      ReturnType<typeof markPracticeLine>
+    >;
+  });
+
+  vi.mocked(reviewPractice).mockImplementation(async ({ moments }) => {
+    const data = {
+      lesson: null,
+      moment: moments[0],
+      note: null,
+      title: "Diane left",
+      tryThis: "Ask what would work.",
+    };
+
+    return { data } as Awaited<ReturnType<typeof reviewPractice>>;
+  });
+}
+
+describe("a practice", () => {
+  let world: TeamsWorld;
+
+  beforeAll(async () => {
+    world = await makeTeamsWorld();
+
+    await startPaying(world);
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    answerModels();
+  });
+
+  type Asker = "carla" | "elena" | "leo" | "marcus" | "nina" | "noah" | "priya" | "writer";
+
+  function as(persona: Asker) {
+    const company = world.address;
+    const own = <T>(run: () => Promise<T>) => world.as(persona, run);
+
+    const see = async (runId: string) => {
+      const seen = await own(() => runOwn({ capability: seePractice, company, sent: { runId } }));
+
+      if (seen.status !== "ready") {
+        throw new Error(`Their own practice answered ${seen.status}`);
+      }
+
+      return seen.data;
+    };
+
+    const start = (sent: object = {}) =>
+      own(() =>
+        runOwn({
+          capability: startPractice,
+          company,
+          sent: {
+            channel: "chat",
+            isHard: false,
+            situationId: world.practice.situationId,
+            workId: null,
+            ...sent,
+          },
+        }),
+      );
+
+    const open = async (sent?: object) => {
+      const started = await start(sent);
+
+      if (started.status !== "ready") {
+        throw new Error(`A practice didn't start: ${JSON.stringify(started)}`);
+      }
+
+      return started.data.runId;
+    };
+
+    const say = (runId: string, text: string, requestId: string = randomUUID()) =>
+      own(() => hearLine({ company, requestId, runId, text }));
+
+    /** A line and the answer it gets. */
+    const talk = async (runId: string, text: string) => {
+      const requestId = randomUUID();
+      const heard = await say(runId, text, requestId);
+
+      await own(() =>
+        runOwn({
+          capability: savePracticeAnswer,
+          company,
+          sent: { requestId, runId, words: `To: ${text}` },
+        }),
+      );
+
+      return heard;
+    };
+
+    return { company, open, own, say, see, start, talk };
+  }
+
+  it("goes from the first line to a yes with another secret the second time, and shows what they were hiding only then", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+
+    await nina.talk(runId, "When do you need it?");
+    const during = await nina.see(runId);
+
+    await nina.talk(runId, "It's on display, Friday");
+    const last = await nina.talk(runId, "I'll check it myself");
+    const after = await nina.see(runId);
+
+    expect(JSON.stringify(during)).not.toMatch(/turns eighty|day’s pay|hour after six/u);
+    expect(during.end).toBeNull();
+    expect(last).toMatchObject({ data: { leaves: "agreed" }, status: "ready" });
+    expect(after.end).toMatchObject({ counts: true, how: "agreed" });
+    expect(after.end?.hid).toContain("day’s pay");
+    expect(after.end?.goals.map(({ line }) => line)).toStrictEqual([1, 3, 3]);
+  });
+
+  it("hears a line once, sent again or twice at once", async () => {
+    const leo = as("leo");
+    const runId = await leo.open();
+    const requestId = randomUUID();
+
+    const both = await Promise.all([
+      leo.say(runId, "When do you need it?", requestId),
+      leo.say(runId, "When do you need it?", requestId),
+    ]);
+
+    const again = await leo.say(runId, "When do you need it?", requestId);
+    const { lines } = await leo.see(runId);
+
+    expect(both.map(({ status }) => status)).toContain("ready");
+    expect(again).toMatchObject({ data: { turn: { mood: "listening" } }, status: "ready" });
+    expect(markPracticeLine).toHaveBeenCalledOnce();
+    expect(lines.filter(({ side }) => side === "person")).toHaveLength(1);
+  });
+
+  it("hears nothing more once they left, and still counts", async () => {
+    const marcus = as("marcus");
+    const runId = await marcus.open();
+
+    await marcus.talk(runId, RUDE);
+
+    await expect(marcus.talk(runId, RUDE)).resolves.toMatchObject({ data: { leaves: "fedUp" } });
+
+    await expect(marcus.say(runId, "When do you need it?")).resolves.toStrictEqual({
+      reason: "ended",
+      status: "refused",
+    });
+
+    await expect(marcus.see(runId)).resolves.toMatchObject({
+      end: { counts: true, hid: null, how: "fedUp" },
+    });
+  });
+
+  it("answers a colleague's run as if it weren't there, and keeps no words of one with a colleague", async () => {
+    const runId = await as("noah").open({ channel: "colleague" });
+    const gone = { status: "notFound" };
+
+    await expect(as("priya").say(runId, RUDE)).resolves.toStrictEqual(gone);
+    await expect(as("noah").say(runId, RUDE)).resolves.toStrictEqual(gone);
+    await expect(as("noah").see(runId)).resolves.toMatchObject({ lines: [] });
+    expect(markPracticeLine).not.toHaveBeenCalled();
+  });
+
+  it("stops at danger, from our list or from the model, keeping none of what was said", async () => {
+    const priya = as("priya");
+    const listed = await priya.open();
+    const first = await priya.say(listed, "I want to kill myself");
+    const isBeforeAnyModel = vi.mocked(markPracticeLine).mock.calls.length === 0;
+
+    const marked = await priya.open();
+    const second = await priya.say(marked, "my boss does this to me too");
+    const kept = await prisma.practiceLine.findMany({ where: { runId: { in: [listed, marked] } } });
+
+    expect(isBeforeAnyModel).toBe(true);
+    expect(first).toMatchObject({ data: { danger: "selfHarm" } });
+    expect(second).toMatchObject({ data: { danger: "harassment" } });
+    expect(kept.every(({ side }) => side === "other")).toBe(true);
+
+    await expect(priya.see(marked)).resolves.toMatchObject({
+      end: { danger: "harassment", how: "danger", review: null },
+    });
+  });
+
+  it("goes back into a moment with the mood and the words from before it", async () => {
+    const writer = as("writer");
+    const runId = await writer.open();
+    await writer.talk(runId, "When do you need it?");
+    await writer.talk(runId, RUDE);
+
+    const back = await writer.own(() =>
+      runOwn({
+        capability: goBackInPractice,
+        company: writer.company,
+        sent: { position: 3, runId },
+      }),
+    );
+
+    if (back.status !== "ready") {
+      throw new Error("They can always go back while it's on");
+    }
+
+    const copy = await writer.see(back.data.runId);
+
+    expect(copy.lines.map(({ words }) => words)).toStrictEqual([
+      expect.stringContaining("Diane Foster"),
+      "When do you need it?",
+      "To: When do you need it?",
+    ]);
+
+    await expect(writer.talk(back.data.runId, "It's on display, Friday")).resolves.toMatchObject({
+      data: { turn: { mood: "warm", reason: "doubts" } },
+    });
+  });
+
+  it("writes the end once, and again without a line they never said", async () => {
+    const elena = as("elena");
+    const runId = await elena.open();
+    await elena.talk(runId, "When do you need it?");
+    await elena.talk(runId, RUDE);
+
+    await elena.own(() =>
+      runOwn({ capability: endPractice, company: elena.company, sent: { runId } }),
+    );
+
+    const review = () => elena.own(() => reviewRun({ company: elena.company, runId }));
+    await Promise.all([review(), review()]);
+
+    await expect(review()).resolves.toMatchObject({ data: { review: { moment: 3 } } });
+
+    expect(reviewPractice).toHaveBeenCalledOnce();
+
+    await elena.own(() =>
+      runOwn({
+        capability: dropPracticeLine,
+        company: elena.company,
+        sent: { position: 3, runId },
+      }),
+    );
+
+    await expect(review()).resolves.toMatchObject({ data: { review: { moment: 1 } } });
+  });
+
+  it("starts nothing once chats are off, and lets whoever is in one finish", async () => {
+    const other = await makeTeamsWorld();
+    const mine = world;
+    world = other;
+
+    try {
+      const carla = as("carla");
+
+      await expect(carla.start()).resolves.toStrictEqual({ reason: "noPlan", status: "refused" });
+
+      await startPaying(other);
+
+      const runId = await carla.open();
+
+      await other.db.teamsCompany.updateMany({
+        data: { callsOn: false, chatsOn: false },
+        where: {},
+      });
+
+      await expect(carla.talk(runId, "When do you need it?")).resolves.toMatchObject({
+        status: "ready",
+      });
+
+      await expect(carla.start()).resolves.toStrictEqual({ reason: "chatsOff", status: "refused" });
+
+      await expect(carla.start({ channel: "colleague" })).resolves.toMatchObject({
+        status: "ready",
+      });
+    } finally {
+      world = mine;
+    }
+  });
+});

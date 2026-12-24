@@ -365,6 +365,7 @@
     {
       "files": [
         "apps/brands/src/components/home-*.tsx",
+        "apps/teams/src/components/**/*.tsx",
         "apps/main/src/components/brands/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
@@ -503,7 +504,8 @@
         "packages/editor/**/*.tsx",
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
-        "apps/brands/**/*.tsx"
+        "apps/brands/**/*.tsx",
+        "apps/teams/**/*.tsx"
       ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
@@ -516,6 +518,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -531,6 +534,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -548,6 +552,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -568,6 +573,18 @@
         "packages/core/src/teams/access/find-company.ts",
         "packages/core/src/teams/access/history.ts",
         "packages/core/src/teams/access/teams-actor.ts",
+        "packages/core/src/teams/access/teams-editor.ts",
+        "packages/core/src/teams/company/company-start.ts",
+        "packages/core/src/teams/company/my-companies.ts",
+        "packages/core/src/teams/company/open-company.ts",
+        "packages/core/src/teams/joining/_utils/people-who-answer.ts",
+        "packages/core/src/teams/joining/ask-to-join.ts",
+        "packages/core/src/teams/joining/invitation.ts",
+        "packages/core/src/teams/joining/let-in.ts",
+        "packages/core/src/teams/messages/message-facts.ts",
+        "packages/core/src/teams/messages/owe-message.ts",
+        "packages/core/src/teams/messages/send-messages.ts",
+        "packages/core/src/teams/money/_utils/teams-bill-settings.ts",
         "packages/core/src/teams/people/_utils/hand-over.ts",
         "packages/core/src/teams/people/_utils/lock-company.ts",
         "packages/core/src/teams/people/away.ts",
@@ -575,10 +592,20 @@
         "packages/core/src/teams/people/start-company-day.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/seed/write-company.ts",
+        "packages/core/src/teams/trainings/course-training.ts",
+        "packages/core/src/teams/trainings/create-training.ts",
+        "packages/core/src/teams/trainings/get-edition.ts",
+        "packages/core/src/teams/required/_utils/waiting-sheets.ts",
+        "packages/core/src/teams/required/keep-our-trainings.ts",
+        "packages/core/src/teams/required/our-trainings.ts",
+        "packages/core/src/teams/work/_utils/open-works.ts",
+        "packages/core/src/teams/trainings/note-course-change.ts",
         "packages/core/src/teams/work/_utils/lock-people.ts",
         "packages/core/src/teams/work/_utils/write-proof.ts",
         "packages/core/src/teams/work/finish-work.ts",
+        "packages/core/src/teams/work/finish-without-practice.ts",
         "packages/core/src/teams/work/give-missing.ts",
+        "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/db/src/anonymous-records.ts",
         "packages/db/src/teams-models.ts"
       ],
@@ -601,6 +628,7 @@
         "apps/api/src/**",
         "apps/cli/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/core/src/**",
@@ -615,6 +643,7 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "apps/teams/**",
         "packages/editor/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -637,6 +666,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",
@@ -688,6 +718,7 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/learn/src/**",
@@ -702,6 +733,7 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**",
@@ -718,7 +750,7 @@
         "packages/ui/src/lib/held-press-script.ts",
         "packages/learn/src/speech/use-voice-recorder.ts",
         "packages/learn/src/speech/speech-player-provider.tsx",
-        "packages/learn/src/language/conversation/use-call-microphone.ts",
+        "packages/learn/src/live-call/use-call-microphone.ts",
         "packages/player/src/use-word-audio.ts",
         "packages/player/src/activities/_utils/activity-audio.ts",
         "packages/player/src/listening/microphone.ts",

@@ -1,0 +1,383 @@
+{
+  "screens": {
+    "approve": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/en-dark-c77d02c8.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/en-light-a61166d8.webp",
+          "width": 1080
+        }
+      }
+    },
+    "billing": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/en-dark-2e1e88dc.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/en-light-a6e6f427.webp",
+          "width": 1080
+        }
+      }
+    },
+    "call": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/en-dark-d414a683.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/en-light-0629ddf6.webp",
+          "width": 1080
+        }
+      }
+    },
+    "callEnded": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/en-dark-46dfb5c4.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/en-light-a76654f0.webp",
+          "width": 1080
+        }
+      }
+    },
+    "colleagueAnswers": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/en-dark-2010a457.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/en-light-7b794605.webp",
+          "width": 1080
+        }
+      }
+    },
+    "colleaguePlays": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/en-dark-ded1bfe0.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/en-light-2f22a28b.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courseDraft": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/en-dark-99c00bda.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/en-light-37764dc7.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courses": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/en-dark-a100da80.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/en-light-c4e5db5d.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courseStart": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/en-dark-ef84ce6d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/en-light-1342e49f.webp",
+          "width": 1080
+        }
+      }
+    },
+    "firstDay": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/en-dark-0cfbc606.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/en-light-abd4bcff.webp",
+          "width": 1080
+        }
+      }
+    },
+    "library": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/en-dark-a6d9f27d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/en-light-26cb732a.webp",
+          "width": 1080
+        }
+      }
+    },
+    "newHire": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/en-dark-30e4e961.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/en-light-51480388.webp",
+          "width": 1080
+        }
+      }
+    },
+    "ownAi": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/en-dark-5ee60297.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/en-light-c07914b6.webp",
+          "width": 1080
+        }
+      }
+    },
+    "ownCourses": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/en-dark-448e7471.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/en-light-9a9485bf.webp",
+          "width": 1080
+        }
+      }
+    },
+    "ownSituation": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/en-dark-6428f503.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/en-light-dfa5bc92.webp",
+          "width": 1080
+        }
+      }
+    },
+    "person": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/en-dark-c5ef9610.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/en-light-aa8639d0.webp",
+          "width": 1080
+        }
+      }
+    },
+    "required": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/en-dark-cc61ede7.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/en-light-6f4a6ce5.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredBrazil": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/en-dark-d154bf74.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/en-light-4f324fd3.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredEurope": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/en-dark-220ccc9c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/en-light-d6c24ce2.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredKingdom": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/en-dark-fc37091c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/en-light-8b75d8c0.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredStates": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/en-dark-50bd3cf6.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/en-light-f86415d8.webp",
+          "width": 1080
+        }
+      }
+    },
+    "salesCall": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/en-dark-749f05c8.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/en-light-4b1335c4.webp",
+          "width": 1080
+        }
+      }
+    },
+    "salesEnd": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/en-dark-f62767d9.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/en-light-d25503ec.webp",
+          "width": 1080
+        }
+      }
+    },
+    "situation": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/en-dark-153152f9.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/en-light-18293e8e.webp",
+          "width": 1080
+        }
+      }
+    },
+    "whatTheySee": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/en-dark-ffca57aa.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/en-light-b4333aa1.webp",
+          "width": 1080
+        }
+      }
+    },
+    "zoonkCourses": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/en-dark-a7676a17.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/en-light-165898f7.webp",
+          "width": 1080
+        }
+      }
+    },
+    "zoonkLesson": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/en-dark-6089f44e.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/en-light-36724837.webp",
+          "width": 1080
+        }
+      }
+    }
+  },
+  "shareCards": { "en": "/marketing/share-card/en.jpg" }
+}

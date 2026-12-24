@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { type ReviewLine, readScreen } from "../changes/_utils/screen-lines";
 
 export type ExportedLine = Pick<ReviewLine, "role"> & { isRight: boolean; text: string };
@@ -38,7 +39,7 @@ export async function exportCourse({
   courseId: string;
   organizationId?: string;
 }): Promise<BrandRefusal | { course: ExportedCourse; status: "ready" }> {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;

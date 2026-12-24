@@ -8,7 +8,6 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import {
-  CHAPTER_ORGANIZATION_SELECT,
   COURSE_ORGANIZATION_SELECT,
   type ContentOwner,
   getContentOwner,
@@ -166,7 +165,6 @@ export async function planLessonSplits({
     select: {
       homeChapter: {
         select: {
-          ...CHAPTER_ORGANIZATION_SELECT,
           _count: { select: { lessons: true } },
           homeCourse: {
             select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },

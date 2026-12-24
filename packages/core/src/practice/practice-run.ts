@@ -1,0 +1,112 @@
+import { PRACTICE_DANGERS, practiceMarksSchema } from "@zoonk/ai/tasks/practice/practice-marks";
+import { practiceSceneSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { type TeamsRow } from "@zoonk/db/teams-models";
+import { z } from "zod";
+import { type OwnDb } from "../teams/access/own-db";
+import { notThere } from "../teams/access/teams-answer";
+import { type HeardLine, type PracticeState, playMoods } from "./mood";
+
+/** What a run keeps of its situation, so a page edited later changes nothing for whoever is in it. */
+export const runPageSchema = z.object({
+  isHard: z.boolean(),
+  language: z.string(),
+  scene: practiceSceneSchema,
+});
+
+export type RunPage = z.infer<typeof runPageSchema>;
+
+type PracticeLine = TeamsRow<"PracticeLine">;
+export type PracticeRun = TeamsRow<"PracticeRun">;
+
+export const SILENCE = "silence";
+export const heardSchema = z.union([z.literal(SILENCE), practiceMarksSchema]);
+
+const reviewSchema = z.object({
+  /** The position of the person's line that turned it. */
+  moment: z.int(),
+  note: z.string().nullable(),
+  title: z.string(),
+  tryThis: z.string(),
+});
+
+export const runResultSchema = z.object({
+  danger: z.enum(PRACTICE_DANGERS).nullable().default(null),
+  leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable().default(null),
+  review: reviewSchema.nullable().default(null),
+  /** Whoever claimed the review and when, so two pages open at once pay for one. */
+  reviewClaimedAt: z.number().nullable().default(null),
+});
+
+type RunResult = z.infer<typeof runResultSchema>;
+export type RunLine = Omit<PracticeLine, "marks"> & { heard: HeardLine | null };
+
+export type OpenRun = { lines: RunLine[]; page: RunPage; result: RunResult; run: PracticeRun };
+
+function toLine({ marks, ...line }: PracticeLine): RunLine {
+  return { ...line, heard: marks === null ? null : heardSchema.parse(marks) };
+}
+
+export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
+  const run = await db.practiceRun.findFirst({ where: { id: runId } });
+
+  if (!run) {
+    return notThere();
+  }
+
+  const lines = await db.practiceLine.findMany({
+    orderBy: [{ position: "asc" }],
+    where: { runId },
+  });
+
+  return {
+    lines: lines.map((line) => toLine(line)),
+    page: runPageSchema.parse(run.page),
+    result: runResultSchema.parse(run.result ?? {}),
+    run,
+  };
+}
+
+/** Everything that changes a run takes its row first, so two devices are heard one after the other. */
+export async function lockRun(db: OwnDb, runId: string): Promise<OpenRun> {
+  const { count } = await db.practiceRun.updateMany({
+    data: { updatedAt: new Date() },
+    where: { id: runId },
+  });
+
+  return count === 0 ? notThere() : readRun(db, runId);
+}
+
+type Countable = Pick<RunLine, "heard" | "isDropped" | "side">;
+
+/** The person's lines our rules count: marked, and really said. */
+export function countedLines<Line extends Countable>(
+  lines: readonly Line[],
+): (Line & { heard: HeardLine })[] {
+  return lines.filter(
+    (line): line is Line & { heard: HeardLine } =>
+      line.side === "person" && !line.isDropped && line.heard !== null,
+  );
+}
+
+export function playRun({
+  lines,
+  page,
+}: {
+  lines: readonly Countable[];
+  page: RunPage;
+}): PracticeState[] {
+  return playMoods({
+    lines: countedLines(lines).map(({ heard }) => heard),
+    start: { isHard: page.isHard, starts: page.scene.starts },
+  });
+}
+
+export function lastState(states: readonly PracticeState[]): PracticeState {
+  const last = states.at(-1);
+
+  if (!last) {
+    throw new Error("A practice always has the mood it starts in");
+  }
+
+  return last;
+}

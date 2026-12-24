@@ -16,10 +16,12 @@ const RESERVED = new Set([
   "mail",
   "new",
   "preview",
+  "schools",
   "sites",
   "static",
   "status",
   "support",
+  "teams",
   "www",
 ]);
 

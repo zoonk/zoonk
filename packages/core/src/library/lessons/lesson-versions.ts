@@ -125,13 +125,19 @@ export async function retireUnaskedQuestions(
   await tx.item.updateMany({ data: { retiredAt: new Date() }, where: { id: { in: ids } } });
 }
 
+/** A pinned version stays until its pin ends, however long ago it was replaced. */
 export async function deleteRetiredSteps({
   now = new Date(),
 }: { now?: Date } = {}): Promise<number> {
-  const retired = { retiredAt: { lt: new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS) } };
+  const before = new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS);
 
-  await prisma.$transaction((tx) => retireUnaskedQuestions(tx, retired));
-  const { count } = await prisma.step.deleteMany({ where: retired });
+  await prisma.$transaction((tx) => retireUnaskedQuestions(tx, { retiredAt: { lt: before } }));
+  await prisma.lessonPin.deleteMany({ where: { until: { lt: now } } });
 
-  return count;
+  return prisma.$executeRaw`
+    DELETE FROM library_steps step
+    WHERE step.retired_at < ${before} AND NOT EXISTS (
+      SELECT 1 FROM lesson_pins pin
+      WHERE pin.lesson_id = step.lesson_id AND pin.version = step.version
+    )`;
 }

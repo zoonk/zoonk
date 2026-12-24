@@ -59,6 +59,7 @@ export type AppUrls = {
   apiUrl: string;
   mainAppUrl: string;
   sitesAppUrl: string;
+  teamsAppUrl: string;
 };
 
 /**
@@ -86,7 +87,7 @@ export function getAppEnv({
   access,
   project,
   target,
-  urls: { adminAppUrl, apiUrl, mainAppUrl, sitesAppUrl },
+  urls: { adminAppUrl, apiUrl, mainAppUrl, sitesAppUrl, teamsAppUrl },
 }: {
   access: PreviewAccess | null;
   project: Project;
@@ -122,6 +123,7 @@ export function getAppEnv({
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
     SITES_APP_URL: sitesAppUrl,
+    TEAMS_APP_URL: teamsAppUrl,
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };
 }

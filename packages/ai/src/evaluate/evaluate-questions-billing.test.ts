@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type AiGeneration, registerAiGenerationSink } from "../provenance/ai-generation-sink";
 import { type BilledCall, meterBilledCalls } from "../provenance/billed-calls";
+import { runUnderHold } from "../provenance/hold";
 import { evaluateQuestions } from "./evaluate-questions";
 
 const MODEL = "openai/gpt-6-luna";
@@ -80,5 +81,15 @@ describe("a decision a language model answers", () => {
         task,
       })),
     ).toStrictEqual([{ failed: true, inputTokens: 1000, task: "question-generality" }]);
+  });
+
+  it("stays on the bill of the company that admitted it, and on nobody's without one", async () => {
+    answers.text = JSON.stringify({ q0: 0.9 });
+    const logged = watchLogged();
+
+    await runUnderHold("company-hold", decide);
+    await decide();
+
+    expect(logged.map((call) => call.context?.holdId)).toStrictEqual(["company-hold", undefined]);
   });
 });

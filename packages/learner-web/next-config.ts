@@ -17,12 +17,12 @@ const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/tasks/language/assess-pronunciation":
         "../../packages/e2e/src/pronunciation-grader.ts",
-      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
-        "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
-        "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/language/transcribe-speech":
         "../../packages/e2e/src/pronunciation-grader.ts",
+      "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
   : {};
@@ -61,7 +61,7 @@ function planSubjectsRewrite(routeBase: string) {
   };
 }
 
-type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sites");
+type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sites" | "teams");
 
 /**
  * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.

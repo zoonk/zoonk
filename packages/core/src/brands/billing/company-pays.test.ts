@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { inspect } from "node:util";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
@@ -18,6 +19,7 @@ import {
 } from "../../_test-utils/company-learner";
 import { mockSession } from "../../_test-utils/mock-session";
 import { logAiCall } from "../../ai-calls/ai-call-log";
+import { saveCallInWrite } from "../../ai-calls/save-call";
 import { countActiveGoals } from "../../entitlements/_utils/active-goals-left";
 import { readGuestSpentMicros } from "../../entitlements/_utils/guest-spend-budget";
 import { claimUsageFor } from "../../entitlements/claim-usage";
@@ -27,6 +29,7 @@ import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { FINISHED_LESSON_MICROS, LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { settleFinishedLesson } from "./charges";
+import { holdCompanyWork } from "./hold-company-work";
 import { holdLessonWriting } from "./hold-lesson-writing";
 import { placeHolds, settleHold } from "./holds";
 
@@ -242,9 +245,9 @@ describe("what a company pays for", () => {
     const charges = await listCharges(organizationId);
 
     expect(charges.map(({ amountMicros, kind }) => [kind, amountMicros])).toStrictEqual([
-      ["ai", 200_000 * TEST_AI_PRICE],
-      ["lesson", FINISHED_LESSON_MICROS],
-      ["lesson", FINISHED_LESSON_MICROS],
+      ["ai", BigInt(200_000 * TEST_AI_PRICE)],
+      ["lesson", BigInt(FINISHED_LESSON_MICROS)],
+      ["lesson", BigInt(FINISHED_LESSON_MICROS)],
     ]);
 
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
@@ -379,7 +382,7 @@ describe("what a company pays for", () => {
     expect(charges.every(({ periodId }) => periodId === before.id)).toBe(true);
     expect(holds.filter((hold) => hold.userId === staying.user.id)).toHaveLength(1);
 
-    const bill = JSON.stringify([charges, holds]);
+    const bill = inspect([charges, holds], { depth: null, maxArrayLength: null });
 
     expect(bill).not.toContain(userId);
     expect(bill).not.toContain(leaving.goal.id);
@@ -529,12 +532,37 @@ describe("what a company pays for", () => {
     await logAiCall(call({ holdId: null }));
 
     await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: 10_000 * TEST_AI_PRICE, sourceKey: answered.provenance.runId },
+      { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: answered.provenance.runId },
     ]);
 
     await expect(
       prisma.aiCall.findMany({ where: { payerOrganizationId: organizationId } }),
     ).resolves.toHaveLength(4);
+  });
+
+  it("charges a call saved with the work it settles only when that work is kept, and once", async () => {
+    const { organizationId } = await payingCompany();
+    const work = await holdCompanyWork({ costMicros: 50_000, id: randomUUID(), organizationId });
+    const answered = call({ holdId: work.status === "held" ? work.holdId : null });
+
+    await expect(
+      prisma.$transaction(async (tx) => {
+        await saveCallInWrite(tx, answered);
+        throw new Error("The work wasn't settled");
+      }),
+    ).rejects.toThrow("The work wasn't settled");
+
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+
+    await prisma.$transaction((tx) => saveCallInWrite(tx, answered));
+
+    await expect(listCharges(organizationId)).resolves.toMatchObject([
+      { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: answered.provenance.runId },
+    ]);
+
+    await expect(
+      prisma.aiCall.findMany({ where: { runId: answered.provenance.runId } }),
+    ).resolves.toMatchObject([{ payerOrganizationId: organizationId }]);
   });
 
   it("fails the caller when a company's call can't be saved", async () => {

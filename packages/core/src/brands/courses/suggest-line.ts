@@ -4,7 +4,8 @@ import { rewriteLessonLine } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { getCompanyEditor } from "../../companies/get-company-editor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { holdCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
 import { MAX_LINE_REQUEST, MAX_LINE_TEXT, MAX_SCREEN_WORDS } from "./line-limits";
@@ -39,7 +40,7 @@ export async function suggestLine({
   | { status: "invalid" | "limitReached" | "subscriptionNeeded" | "unfit" }
   | { status: "ready"; text: string }
 > {
-  const editor = await getBrandEditor({ organizationId, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;

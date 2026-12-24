@@ -1,5 +1,6 @@
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
+import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS } from "@zoonk/db/teams-models";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -22,12 +23,16 @@ const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared c
 const SIGN_IN = "Sign-in, account or billing data.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const TEAMS_OWN = "A company's own training and what one person did in it, which no fix may reach.";
 
 /**
  * What no content fix changes, each with why. `Model: part` names a refused part of a model that
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  ...Object.fromEntries(
+    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((name) => [name, TEAMS_OWN]),
+  ),
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
@@ -60,6 +65,7 @@ const NOT_FIXED: Record<string, string> = {
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
+  ContractPayment: SIGN_IN,
   "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
@@ -68,6 +74,7 @@ const NOT_FIXED: Record<string, string> = {
   DeviceCode: SIGN_IN,
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
+  ExchangeRate: BOOKKEEPING,
   Feedback: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
   Goal: ONE_LEARNERS,
@@ -79,6 +86,7 @@ const NOT_FIXED: Record<string, string> = {
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,
   LanguageSkillLevel: ONE_LEARNERS,
+  LawText: "An official page a law's card cites, read again by code and settled by staff in Admin.",
   LearnerCallScenario: ONE_LEARNERS,
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,
@@ -92,6 +100,7 @@ const NOT_FIXED: Record<string, string> = {
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
+  LessonPin: BOOKKEEPING,
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
   LessonQuestionThread: ONE_LEARNERS,
@@ -120,6 +129,7 @@ const NOT_FIXED: Record<string, string> = {
   OnboardingMissions: ONE_LEARNERS,
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
+  OrganizationContract: SIGN_IN,
   Passkey: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,
@@ -162,6 +172,12 @@ const NOT_FIXED: Record<string, string> = {
   WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
+  ...Object.fromEntries(
+    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((model) => [
+      model,
+      "A Teams company's, or its people's, behind the doors in core/teams/access.",
+    ]),
+  ),
 };
 
 const ITEM_SET = "ItemSet replace";
@@ -201,7 +217,7 @@ const QUESTION_PATHS: Record<ItemFormat, readonly string[]> = {
 };
 
 describe("content fix coverage", () => {
-  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.keys()])];
+  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.brands.keys()])];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
   it("gives every Prisma model one fix path or written exclusion", () => {

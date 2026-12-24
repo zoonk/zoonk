@@ -1,8 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
 
 const MAX_SHOWN = 20;
 const MAX_WORDS = 100;
@@ -26,16 +26,16 @@ export async function findLessonSources({
   organizationId?: string;
   words: unknown;
 }): Promise<BrandRefusal | { sources: LessonSourceChoice[]; status: "ready" }> {
-  const reader = await getBrandReader(organizationId);
+  const editor = await getCompanyEditor({ organizationId, role: "member" });
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (editor.status !== "ready") {
+    return editor;
   }
 
   const lesson = isUuid(lessonId)
     ? await prisma.lesson.findFirst({
         select: { visibility: true },
-        where: { id: lessonId, organizationId: reader.organizationId, ownerId: null },
+        where: { id: lessonId, organizationId: editor.organizationId, ownerId: null },
       })
     : null;
 
@@ -55,7 +55,7 @@ export async function findLessonSources({
     where: {
       document: {
         archivedAt: null,
-        organizationId: reader.organizationId,
+        organizationId: editor.organizationId,
         // People outside the team never read where a team's own page is.
         ...(lesson.visibility === "public" && { audience: "public" }),
       },

@@ -1,8 +1,8 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { AddDocument } from "@/components/dashboard/docs/add-document";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -20,7 +20,7 @@ export default async function NewDocumentPage() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/docs", label: t("Documents") }}
       measure="column"
       title={t("Add a document")}
@@ -28,6 +28,6 @@ export default async function NewDocumentPage() {
       <Suspense fallback={null}>
         <NewDocument />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

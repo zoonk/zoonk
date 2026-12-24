@@ -1,5 +1,5 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { SiteQuestions } from "@zoonk/ui/components/site-questions";

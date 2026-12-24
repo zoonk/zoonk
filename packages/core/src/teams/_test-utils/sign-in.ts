@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { vi } from "vitest";
 import { getSession } from "../../users/get-session";
@@ -29,4 +30,10 @@ export async function signedInAs<T>(userId: string | null, run: () => Promise<T>
     }));
 
   return signed.run(session ? { sessionId: session.id, userId: session.userId } : null, run);
+}
+
+/** Somebody whose email is theirs, as a code sent to it proves. */
+export async function provenUser({ email, name = "" }: { email: string; name?: string }) {
+  const { id } = await userFixture({ email, name });
+  return prisma.user.update({ data: { emailVerified: true }, where: { id } });
 }

@@ -5,8 +5,8 @@ import {
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
 
 type OutlineLesson = {
   /** What people read about it before they start. */
@@ -71,10 +71,10 @@ export async function getBrandCourse({
 }): Promise<BrandRefusal | { course: BrandCourseDetail; status: "ready"; subscribed: boolean }> {
   "use cache: private";
 
-  const reader = await getBrandReader(organizationId);
+  const editor = await getCompanyEditor({ organizationId, role: "member" });
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (editor.status !== "ready") {
+    return editor;
   }
 
   const course = isUuid(courseId)
@@ -103,7 +103,7 @@ export async function getBrandCourse({
         where: {
           archivedAt: null,
           id: courseId,
-          organizationId: reader.organizationId,
+          organizationId: editor.organizationId,
           userId: null,
         },
       })
@@ -120,7 +120,7 @@ export async function getBrandCourse({
   const proposed = await prisma.contentFix.findMany({
     distinct: ["unitId"],
     select: { unitId: true },
-    where: { organizationId: reader.organizationId, status: "proposed", unitId: { in: lessonIds } },
+    where: { organizationId: editor.organizationId, status: "proposed", unitId: { in: lessonIds } },
   });
 
   const waiting = new Set(proposed.map((fix) => fix.unitId));
@@ -150,6 +150,6 @@ export async function getBrandCourse({
       title: course.title,
     },
     status: "ready",
-    subscribed: reader.subscribed,
+    subscribed: editor.subscribed,
   };
 }

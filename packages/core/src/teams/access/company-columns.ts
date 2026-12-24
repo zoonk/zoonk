@@ -41,6 +41,7 @@ export const COMPANY_COLUMNS = {
     emailDomain: "internal",
     freeCourseById: "internal",
     freePracticeById: "internal",
+    freeTrainingId: "internal",
     helpOn: "internal",
     languages: "internal",
     lawFacts: "internal",
@@ -130,6 +131,7 @@ export const COMPANY_COLUMNS = {
   },
   TeamsPoint: {
     createdAt: "internal",
+    earlierWords: "internal",
     id: "internal",
     key: "internal",
     lessonId: "internal",
@@ -190,6 +192,7 @@ export const COMPANY_COLUMNS = {
   TeamsTraining: {
     answererId: "internal",
     askKeeperOn: "internal",
+    brief: "internal",
     cardId: "internal",
     companyFacts: "internal",
     createdAt: "internal",

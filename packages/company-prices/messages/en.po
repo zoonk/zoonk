@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: next-intl\n"
+"X-Message-Key: msgctxt\n"
+
+#. [price-estimate] An estimated price, such as About $0.60.
+#: src/estimated-price.ts
+msgctxt "companyPrices.1eqIqz"
+msgid "About {price}"
+msgstr "About {price}"
+
+#. On a company's prices and its bill: what the AI that writes its lessons and answers its customers used.
+#: src/brand-price-lines.ts
+msgctxt "brandPrices.CT1awb"
+msgid "AI usage"
+msgstr "AI usage"
+
+#. Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company's own AI writes has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.
+#: src/brand-price-lines.ts
+msgctxt "brandPrices.4F4eod"
+msgid "For each new lesson we write. You pay once, everyone reuses it."
+msgstr "For each new lesson we write. You pay once, everyone reuses it."
+
+#. On a company's prices: what it pays the first time each person finishes one of its lessons.
+#: src/brand-price-lines.ts
+msgctxt "brandPrices.jgNdaM"
+msgid "Each finished lesson"
+msgstr "Each finished lesson"
+
+#. Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.
+#: src/brand-price-lines.ts
+msgctxt "brandPrices.AQXbJY"
+msgid "Once per person"
+msgstr "Once per person"
+
+#. [monthly-price] On a company's prices: what its page costs each month.
+#: src/brand-price-lines.ts
+msgctxt "brandPrices.wYsv4Z"
+msgid "Monthly"
+msgstr "Monthly"
+
+#. Beside a company's monthly price in large type: “$49 a month”.
+#: src/brand-price-lines.ts
+msgctxt "brandPrices.FJKno2"
+msgid "a month"
+msgstr "a month"

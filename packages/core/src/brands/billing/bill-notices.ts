@@ -4,8 +4,9 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-import { toCents } from "./_utils/bill-amounts";
-import { PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { toCents, toMonthCents } from "./_utils/bill-amounts";
+import { readBillTerms } from "./_utils/bill-terms";
+import { PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 
 export type OwedBillNotice = {
   billingUrl: string;
@@ -21,7 +22,7 @@ export type OwedBillNotice = {
 };
 
 /**
- * Takes every notice a company's owners haven't been emailed, so each is sent once however many
+ * Takes every notice the owners of a public page haven't been emailed, so each is sent once however many
  * runs look. A send nobody received puts its notice back with `returnBillNotice`.
  */
 export async function claimBillNotices(
@@ -29,17 +30,20 @@ export async function claimBillNotices(
 ): Promise<(OwedBillNotice & { periodId: string })[]> {
   const claimed = await prisma.brandBillNotice.updateManyAndReturn({
     data: { sentAt: new Date() },
-    where: { period: { closedAt: null, organizationId }, sentAt: null },
+    where: {
+      period: { closedAt: null, organization: { kind: { not: "teams" } }, organizationId },
+      sentAt: null,
+    },
   });
 
   if (claimed.length === 0) {
     return [];
   }
 
-  const [company, periods] = await Promise.all([
+  const [company, periods, { fixedMicros, limitMicros }] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
       select: {
-        brandSite: { select: { languages: true, monthlyLimitMicros: true } },
+        brandSite: { select: { languages: true } },
         members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
         name: true,
         slug: true,
@@ -47,9 +51,8 @@ export async function claimBillNotices(
       where: { id: organizationId },
     }),
     prisma.brandPeriod.findMany({ where: { id: { in: claimed.map((row) => row.periodId) } } }),
+    readBillTerms(prisma, organizationId),
   ]);
-
-  const limit = company.brandSite?.monthlyLimitMicros ?? null;
 
   return claimed.flatMap(({ kind, periodId }) => {
     const period = periods.find(({ id }) => id === periodId);
@@ -60,14 +63,14 @@ export async function claimBillNotices(
             billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug: company.slug }),
             company: company.name,
             kind,
-            limitCents: limit === null ? null : toCents(limit),
+            limitCents: limitMicros === null ? null : toCents(limitMicros),
             locale: company.brandSite?.languages[0] ?? DEFAULT_LOCALE,
             owners: company.members.map(({ user }) => user.email),
             periodId,
             sponsorEndsAt: new Date(
               period.startsAt.getTime() + PAYMENT_GRACE_DAYS * MS_PER_DAY,
             ).toISOString(),
-            totalCents: SUBSCRIPTION_CENTS + toCents(period.settledMicros),
+            totalCents: toCents(fixedMicros) + toMonthCents(period.settledMicros, period),
           },
         ]
       : [];

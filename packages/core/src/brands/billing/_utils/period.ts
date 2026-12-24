@@ -1,13 +1,60 @@
 import "server-only";
 import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { findLivePlan } from "../../../companies/money/find-live-plan";
+import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
 import { findBrandSubscription } from "../../sites/subscription";
-import { SUBSCRIPTION_MICROS } from "./bill-amounts";
+import { type BillTerms, readBillTerms } from "./bill-terms";
 
-/** The bill new work goes on: the live subscription's period, made the first time it's needed. */
+async function openTeamPeriod(
+  tx: TransactionClient,
+  { now, organizationId, personCents: agreed, terms }: Opening & { terms: BillTerms },
+): Promise<BrandPeriod | null> {
+  const { currency, planName } = terms;
+  const plan = await findLivePlan(tx, { now, organizationId, planName });
+
+  if (!plan) {
+    return null;
+  }
+
+  const { endsAt, id: subscriptionId, startsAt } = plan;
+  const where = { subscriptionStart: { startsAt, subscriptionId } };
+  const opened = await tx.brandPeriod.findUnique({ where });
+
+  if (opened) {
+    return opened.closedAt ? null : opened;
+  }
+
+  const [usdRate, personCents] = await Promise.all([
+    readNewestRate(tx, currency),
+    readPersonCents(tx, { agreed, plan }),
+  ]);
+
+  return tx.brandPeriod.upsert({
+    create: { currency, endsAt, organizationId, personCents, startsAt, subscriptionId, usdRate },
+    update: {},
+    where,
+  });
+}
+
+type Opening = {
+  now: Date;
+  organizationId: string;
+  /** What a person costs, when the plan just said it. */
+  personCents?: number;
+};
+
+/** The bill new work goes on: the live plan's period, made the first time it's needed. */
 export async function openPeriod(
   tx: TransactionClient,
-  { now, organizationId }: { now: Date; organizationId: string },
+  opening: Opening,
 ): Promise<BrandPeriod | null> {
+  const { now, organizationId } = opening;
+  const terms = await readBillTerms(tx, organizationId);
+
+  if (terms.product === "teams") {
+    return openTeamPeriod(tx, { ...opening, terms });
+  }
+
   const subscription = await findBrandSubscription({ db: tx, now, organizationId });
 
   if (!subscription?.periodStart || !subscription.periodEnd) {
@@ -37,23 +84,31 @@ export async function findNextPeriod(
   return next?.subscriptionId === period.subscriptionId ? next : null;
 }
 
-export async function readLimit(
-  tx: TransactionClient,
-  organizationId: string,
-): Promise<bigint | null> {
-  const site = await tx.brandSite.findUnique({
-    select: { monthlyLimitMicros: true },
-    where: { organizationId },
-  });
-
-  return site?.monthlyLimitMicros ?? null;
+/** AI is counted in dollars and a limit is set in the company's currency, at the rate the month opened with. */
+export function getLimitInDollars({
+  limitMicros,
+  usdRate,
+}: {
+  limitMicros: bigint;
+  usdRate: BrandPeriod["usdRate"];
+}): bigint {
+  return usdRate === null ? limitMicros : BigInt(Math.floor(Number(limitMicros) / Number(usdRate)));
 }
 
-type Spent = Pick<BrandPeriod, "reservedMicros" | "settledMicros">;
+type Spent = Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
 
 /** What the limit leaves for new work, the subscription included; null without a limit. */
-export function getRoom({ limit, period }: { limit: bigint | null; period: Spent }): bigint | null {
-  return limit === null
+export function getRoom({
+  period,
+  terms: { fixedMicros, limitMicros },
+}: {
+  period: Spent;
+  terms: Pick<BillTerms, "fixedMicros" | "limitMicros">;
+}): bigint | null {
+  return limitMicros === null
     ? null
-    : limit - SUBSCRIPTION_MICROS - period.settledMicros - period.reservedMicros;
+    : getLimitInDollars({ limitMicros, usdRate: period.usdRate }) -
+        fixedMicros -
+        period.settledMicros -
+        period.reservedMicros;
 }

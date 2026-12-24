@@ -9,9 +9,9 @@ import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
+import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { askBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
-import { listPeriodsToBill } from "./bill-period";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {
@@ -318,6 +318,8 @@ describe("a company's invoices", () => {
     await expect(bound?.run(actor)).resolves.toStrictEqual({ status: "done" });
     expect(fake.rows.items).toHaveLength(0);
 
+    // A checkout leaves the card on the plan alone, so Stripe charges no other invoice without it.
+    fake.set("subscriptions", subscriptionId, { default_payment_method: "pm_checkout" });
     await fake.client.subscriptions.cancel(subscriptionId);
     const ended = companyEvent("subscription", subscriptionId);
     await Promise.all([handleCompanyEvent(ended), handleCompanyEvent(ended)]);
@@ -326,7 +328,7 @@ describe("a company's invoices", () => {
 
     const own = fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
 
-    expect(own).toMatchObject([{ status: "open" }]);
+    expect(own).toMatchObject([{ default_payment_method: "pm_checkout", status: "open" }]);
     expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
   });
 
@@ -423,6 +425,49 @@ describe("a company's invoices", () => {
     await reconcileCompanyBill(organizationId);
 
     expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+  });
+
+  it("gives back a plan paid by card beside a contract, and opens no checkout for one", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const customer = `cus_${organizationId}`;
+
+    await prisma.organization.update({
+      data: { stripeCustomerId: customer },
+      where: { id: organizationId },
+    });
+
+    await prisma.subscription.create({
+      data: {
+        periodEnd: new Date(Date.now() + 100 * MS_PER_DAY),
+        periodStart: new Date(Date.now() - MS_PER_DAY),
+        plan: "company",
+        provider: "zoonk",
+        referenceId: organizationId,
+        status: "active",
+      },
+    });
+
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    const event = companyEvent("subscription", id);
+    await handleCompanyEvent(event);
+    await handleCompanyEvent(event);
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+
+    const actor = {
+      clientId: "dashboard",
+      organizationId,
+      role: "owner",
+      seesTeam: true,
+      slug: organization.slug,
+      userId: owner.id,
+    } as const;
+
+    await expect(subscribeCompany.bind({})?.run(actor)).resolves.toMatchObject({
+      problem: "alreadySubscribed",
+    });
   });
 
   it("keeps a cancellation when an older look at Stripe is saved after it", async () => {
@@ -611,6 +656,10 @@ describe("a company's invoices", () => {
     expect(first).toMatchObject({ returnTo: expect.stringContaining("checkout.stripe") });
     expect(second).toStrictEqual(first);
     expect(fake.rows.customers).toHaveLength(1);
+
+    // Usage is billed a month later, so it always takes a card, and a code would take it off too.
+    expect(fake.rows.checkouts[0]).not.toHaveProperty("allow_promotion_codes");
+    expect(fake.rows.checkouts[0]).not.toHaveProperty("payment_method_collection");
 
     const customer = fake.rows.customers[0]!.id;
     const kept = fake.addSubscription({ customer, organizationId, startsAt: new Date() });

@@ -692,3 +692,35 @@
 .st-foot-logo {
   --background: var(--st-band);
 }
+
+/* The logo with what the site is for beside it: “Zoonk for brands”. */
+.st-home {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* A footer of one line, for a site with few pages. */
+.st-foot-line {
+  padding-block: 40px 56px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & .st-legal {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

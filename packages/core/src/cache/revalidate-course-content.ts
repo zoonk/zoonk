@@ -4,10 +4,10 @@ import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { COURSE_CACHE_SECRET_HEADER, isCourseContentTag } from "./course-content-tags";
+import { COURSE_CACHE_SECRET_HEADER, isSharedTag } from "./course-content-tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
-const NOTIFYING_APPS = new Set(["admin", "api", "main", "sites"]);
+const NOTIFYING_APPS = new Set(["admin", "api", "main", "sites", "teams"]);
 const pendingTags = new AsyncLocalStorage<Set<string>>();
 
 export type CourseContentWrite<T> = { tags: string[]; value: T };
@@ -31,12 +31,12 @@ export function revalidateCourseContent(tags: readonly string[]): void {
 
   if (
     !NOTIFYING_APPS.has(process.env.ZOONK_APP ?? "") ||
-    (process.env.ZOONK_APP === "main" && !process.env.SITES_APP_URL)
+    (process.env.ZOONK_APP === "main" && !process.env.SITES_APP_URL && !process.env.TEAMS_APP_URL)
   ) {
     return;
   }
 
-  const contentTags = unique.filter((tag) => isCourseContentTag(tag));
+  const contentTags = unique.filter((tag) => isSharedTag(tag));
 
   if (contentTags.length === 0) {
     return;
@@ -54,15 +54,18 @@ export function revalidateCourseContent(tags: readonly string[]): void {
 
 export async function notifyCourseContent(tags: readonly string[]): Promise<void> {
   const current = process.env.ZOONK_APP;
-  const sitesUrl = process.env.SITES_APP_URL;
+  const { SITES_APP_URL: sitesUrl, TEAMS_APP_URL: teamsUrl } = process.env;
   const ownAccess = await getApiDeploymentHeaders();
 
   await Promise.all([
     current !== "main" && notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
-    // The Sites project trusts these apps' own deployments, so it needs no shared bypass.
+    // The Sites and Teams projects trust these apps' own deployments, so they need no shared bypass.
     current !== "sites" &&
       sitesUrl &&
       notify({ access: ownAccess, app: "Sites", tags, url: sitesUrl }),
+    current !== "teams" &&
+      teamsUrl &&
+      notify({ access: ownAccess, app: "Teams", tags, url: teamsUrl }),
   ]);
 }
 

@@ -8,11 +8,12 @@ import {
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { openStay } from "../people/stays";
-import { addDays, addMonths } from "../work/_utils/days";
+import { addDays } from "../work/_utils/days";
 import { finishWork, startWork } from "../work/finish-work";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
+import { writePlan } from "./write-plan";
 
 /** Days before today, so a company looks the same whenever it's seeded. A negative one is ahead. */
 type DaysAgo = number;
@@ -353,14 +354,11 @@ export async function writeCompany(
   const writer = new CompanyWriter({ now, organizationId });
   await writer.db.teamsCompany.create({ data: company });
 
-  // A card's month, or the year a contract was agreed for, from the day of the first of them.
-  const started = writer.day(Math.max(...people.map(({ firstDay }) => firstDay)));
-  const [year, month] = [now.getUTCFullYear(), now.getUTCMonth()];
-
+  // It started before the first of them, so everybody has a plan to come in on.
   await prisma.subscription.create({
     data: {
-      periodEnd: pays === "card" ? new Date(Date.UTC(year, month + 1, 1)) : addMonths(started, 12),
-      periodStart: pays === "card" ? new Date(Date.UTC(year, month, 1)) : started,
+      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
+      periodStart: writer.day(Math.max(...people.map(({ firstDay }) => firstDay))),
       plan: "teams",
       provider: pays === "card" ? "stripe" : "zoonk",
       referenceId: organizationId,
@@ -369,5 +367,8 @@ export async function writeCompany(
   });
 
   await writer.addPeople(people, groups);
+
+  await writePlan({ country: company.country, now, organizationId, pays, people: people.length });
+
   return writer;
 }

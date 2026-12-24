@@ -1,79 +1,30 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type BrandChargeKind, type BrandPeriod, prisma } from "@zoonk/db";
-import { toCents } from "./_utils/bill-amounts";
-import { COMPANY_PLAN } from "./_utils/company-plan";
-import { lockBill } from "./_utils/lock-bill";
-import { findNextPeriod } from "./_utils/period";
-import { getHeldLeft } from "./holds";
+import { type BrandPeriod, prisma } from "@zoonk/db";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
+import { type BillLine, readBillLines } from "./_utils/bill-lines";
+import { closePeriod } from "./_utils/close-period";
 import type Stripe from "stripe";
 
-const KINDS = ["ai", "lesson"] as const satisfies readonly BrandChargeKind[];
+const DESCRIPTION: Record<BillLine["kind"], (count: number) => string> = {
+  ai: () => "AI usage",
+  lesson: (count) => `Finished lessons (${count})`,
+  people: () => "People, by the day",
+};
 
-type Line = { cents: number; count: number; kind: BrandChargeKind };
-
-/**
- * Closes a period: nothing is added to it again. Work still running moves to the plan's next one,
- * where its calls are charged, or ends its hold when that was the plan's last. Closing twice changes
- * nothing.
- */
-async function closePeriod(period: BrandPeriod): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    await lockBill(tx, period.organizationId);
-    const now = new Date();
-
-    const { count } = await tx.brandPeriod.updateMany({
-      data: { closedAt: now, reservedMicros: 0 },
-      where: { closedAt: null, id: period.id },
-    });
-
-    if (count === 0) {
-      return;
-    }
-
-    const next = await findNextPeriod(tx, { now, period });
-
-    const running = await tx.brandHold.updateManyAndReturn({
-      data: next ? { periodId: next.id } : { settledAt: now },
-      where: { periodId: period.id, settledAt: null },
-    });
-
-    if (next) {
-      await tx.brandPeriod.update({
-        data: {
-          reservedMicros: { increment: running.reduce((sum, hold) => sum + getHeldLeft(hold), 0) },
-        },
-        where: { id: next.id },
-      });
-    }
-  });
-}
-
-/** What the ledger says a closed period owes, in whole cents, rounded down. */
-async function readLines(periodId: string): Promise<Line[]> {
-  const sums = await prisma.brandCharge.groupBy({
-    _count: { id: true },
-    _sum: { amountMicros: true },
-    by: ["kind"],
-    where: { amountMicros: { gt: 0 }, periodId },
-  });
-
-  return KINDS.flatMap((kind) => {
-    const sum = sums.find((row) => row.kind === kind);
-    const cents = toCents(BigInt(sum?._sum.amountMicros ?? 0));
-    return sum && cents > 0 ? [{ cents, count: sum._count.id, kind }] : [];
-  });
-}
-
-function describe({ count, kind }: Line): string {
-  return kind === "ai" ? "AI usage" : `Finished lessons (${count})`;
-}
-
-type Bill = { customerId: string; period: BrandPeriod };
+type Bill = {
+  /** The plan's own card. Null after its owner picks another on Stripe's page, which is the customer's. */
+  cardId: string | null;
+  customerId: string;
+  period: BrandPeriod;
+};
 
 /** Stripe forgets an idempotency key after a day, so what it already took is looked up first. */
-async function findPosted({ customerId, period }: Bill): Promise<Stripe.InvoiceItem[]> {
+async function findPosted({
+  customerId,
+  period,
+}: Pick<Bill, "customerId" | "period">): Promise<Stripe.InvoiceItem[]> {
   const items = await stripeClient.invoiceItems
     .list({ created: { gte: Math.floor(period.startsAt.getTime() / 1000) }, customer: customerId })
     .autoPagingToArray({ limit: 1000 });
@@ -86,13 +37,16 @@ async function postLine({
   invoiceId,
   line,
   period,
-}: Bill & { invoiceId: string; line: Line }): Promise<Stripe.InvoiceItem> {
+}: Pick<Bill, "customerId" | "period"> & {
+  invoiceId: string;
+  line: BillLine;
+}): Promise<Stripe.InvoiceItem> {
   return stripeClient.invoiceItems.create(
     {
       amount: line.cents,
-      currency: "usd",
+      currency: period.currency ?? DEFAULT_CURRENCY,
       customer: customerId,
-      description: describe(line),
+      description: DESCRIPTION[line.kind](line.count),
       invoice: invoiceId,
       metadata: {
         charge: line.kind,
@@ -112,9 +66,10 @@ async function postLine({
 /**
  * The invoice a period's usage goes on when no renewal can take it: the plan ended, or the renewal
  * was finalized before we heard of it. Stripe leaves it a draft until `sendOwnInvoices`, and one that
- * closed without every line is left as it is, so what's missing gets another.
+ * closed without every line is left as it is, so what's missing gets another. A checkout saves the
+ * card on the plan alone, so an invoice outside the plan has to name it or nothing is charged.
  */
-async function openOwnInvoice({ customerId, period }: Bill): Promise<Stripe.Invoice> {
+async function openOwnInvoice({ cardId, customerId, period }: Bill): Promise<Stripe.Invoice> {
   const invoices = await stripeClient.invoices
     .list({ created: { gte: Math.floor(period.startsAt.getTime() / 1000) }, customer: customerId })
     .autoPagingToArray({ limit: 1000 });
@@ -127,8 +82,9 @@ async function openOwnInvoice({ customerId, period }: Bill): Promise<Stripe.Invo
       {
         auto_advance: false,
         collection_method: "charge_automatically",
-        currency: "usd",
+        currency: period.currency ?? DEFAULT_CURRENCY,
         customer: customerId,
+        ...(cardId && { default_payment_method: cardId }),
         metadata: {
           kind: COMPANY_KIND,
           organizationId: period.organizationId,
@@ -147,7 +103,7 @@ function checkPosted({
   period,
 }: {
   items: readonly Stripe.InvoiceItem[];
-  lines: readonly Line[];
+  lines: readonly BillLine[];
   period: BrandPeriod;
 }): void {
   const wrong = lines.find(
@@ -178,11 +134,12 @@ async function sendOwnInvoices(items: readonly Stripe.InvoiceItem[]): Promise<vo
 
 /** Puts what a closed period owes on an invoice, whatever a run that died already put there. */
 async function invoicePeriod({
+  cardId,
   customerId,
   draft,
   lines,
   period,
-}: Bill & { draft: Stripe.Invoice | null; lines: readonly Line[] }): Promise<void> {
+}: Bill & { draft: Stripe.Invoice | null; lines: readonly BillLine[] }): Promise<void> {
   const posted = await findPosted({ customerId, period });
 
   const missing = lines.filter(
@@ -190,7 +147,7 @@ async function invoicePeriod({
   );
 
   const target =
-    missing.length > 0 ? (draft ?? (await openOwnInvoice({ customerId, period }))) : null;
+    missing.length > 0 ? (draft ?? (await openOwnInvoice({ cardId, customerId, period }))) : null;
 
   const added = target
     ? await Promise.all(
@@ -209,6 +166,7 @@ async function invoicePeriod({
  * anywhere is finished by the next, and `billedAt` is the last thing written.
  */
 export async function billPeriod({
+  cardId,
   customerId,
   draft,
   period,
@@ -216,37 +174,12 @@ export async function billPeriod({
   /** The renewal's invoice, only while it's still a draft. */
   draft: Stripe.Invoice | null;
 }): Promise<void> {
-  await closePeriod(period);
-  const lines = await readLines(period.id);
+  await prisma.$transaction((tx) => closePeriod(tx, period));
+  const lines = await readBillLines(prisma, period);
 
   if (lines.length > 0) {
-    await invoicePeriod({ customerId, draft, lines, period });
+    await invoicePeriod({ cardId, customerId, draft, lines, period });
   }
 
   await prisma.brandPeriod.update({ data: { billedAt: new Date() }, where: { id: period.id } });
-}
-
-/** The company's periods that ended and aren't billed yet: all but the one each live plan is in. */
-export async function listPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const live = await prisma.subscription.findMany({
-    select: { id: true, periodStart: true },
-    where: {
-      endedAt: null,
-      plan: COMPANY_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-    },
-  });
-
-  return prisma.brandPeriod.findMany({
-    orderBy: { startsAt: "asc" },
-    where: {
-      NOT: live.map(({ id, periodStart }) => ({
-        startsAt: periodStart ?? undefined,
-        subscriptionId: id,
-      })),
-      billedAt: null,
-      organizationId,
-    },
-  });
 }

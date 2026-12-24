@@ -1,0 +1,215 @@
+import { type Requirement } from "../../requirement-contract";
+import { NEW_YORK } from "./places";
+import { NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING } from "./texts";
+
+const law = (article: string) => ({ article, text: NY_LABOR_27_E.id });
+const answers = (article: string) => ({ article, text: NY_RETAIL_FAQ.id });
+const statePage = (article: string) => ({ article, text: NY_RETAIL_TRAINING.id });
+
+export const usShopViolenceNewYork: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [law("3(a)(i)")],
+      id: "the-law",
+      words: {
+        en: "What this law gives people who work in shops",
+        es: "Lo que esta ley da a quienes trabajan en tiendas",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("3(a)(ii)")],
+      id: "protect-yourself",
+      words: {
+        en: "How to protect yourself from a violent customer or coworker",
+        es: "Cómo protegerte de un cliente o compañero violento",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("3(a)(iii)")],
+      id: "calm-down",
+      words: {
+        en: "Calming a situation down before it turns violent",
+        es: "Calmar una situación antes de que se vuelva violenta",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("3(a)(iv)"), statePage("Overview")],
+      id: "shooter",
+      words: { en: "What to do when somebody is shooting", es: "Qué hacer cuando alguien dispara" },
+    },
+    {
+      by: "lesson",
+      from: [law("3(a)(v) and 3(c)")],
+      id: "emergency",
+      words: {
+        en: "What to do in an emergency, and this shop’s exits and meeting places",
+        es: "Qué hacer en una emergencia, y las salidas y puntos de encuentro de esta tienda",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("3(a)(vi)")],
+      id: "alarms",
+      words: {
+        en: "How to use the alarms and the panic buttons",
+        es: "Cómo usar las alarmas y los botones de pánico",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("3(b)"), statePage("Overview")],
+      id: "managers",
+      words: {
+        en: "What managers do before, during and after, and where there was trouble before",
+        es: "Lo que hace quien supervisa antes, durante y después, y dónde ya hubo problemas",
+      },
+    },
+    {
+      by: "company",
+      from: [law("2(a) and 2(b)"), answers("How often do I need to distribute the policy?")],
+      id: "policy",
+      words: {
+        en: "Your written policy on violence in the shop, at hiring and every year",
+        es: "Tu política por escrito sobre violencia en la tienda, al contratar y cada año",
+      },
+    },
+    {
+      by: "company",
+      from: [law("4(a) and 4(c)"), statePage("Overview")],
+      id: "written-notice",
+      words: {
+        en: "What the training says, in writing: in English and in the person’s main language, when the state has a template in it",
+        es: "Lo que dice la capacitación, por escrito: en inglés y en el idioma principal de la persona, cuando el estado tiene un modelo en ese idioma",
+      },
+    },
+    {
+      by: "company",
+      for: { people: { at: "region", min: 500 } },
+      from: [law("5(a), from January 1, 2027")],
+      id: "silent-button",
+      since: "2027-01-01",
+      words: {
+        en: "With 500 or more shop employees in the state, a silent button for each one to call for help",
+        es: "Con 500 personas o más en tiendas del estado, un botón silencioso para que cada una pida ayuda",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "us-shop-violence-new-york",
+  languages: ["es"],
+  lessons: [
+    {
+      covers: ["the-law", "policy", "written-notice"],
+      title: { en: "Your safety comes before the sale", es: "Tu seguridad va antes que la venta" },
+    },
+    {
+      covers: ["calm-down"],
+      title: { en: "Calming down an angry customer", es: "Calmar a un cliente enojado" },
+    },
+    {
+      covers: ["protect-yourself"],
+      title: { en: "When calm isn’t working", es: "Cuando la calma no funciona" },
+    },
+    {
+      covers: ["emergency", "alarms", "silent-button"],
+      title: {
+        en: "Exits, meeting places and alarms",
+        es: "Salidas, puntos de encuentro y alarmas",
+      },
+    },
+    { covers: ["shooter"], title: { en: "If somebody is shooting", es: "Si alguien dispara" } },
+    {
+      covers: ["managers"],
+      title: { en: "If you run the shift", es: "Si estás a cargo del turno" },
+    },
+  ],
+  name: { en: "Violence in shops, New\u00A0York", es: "Violencia en tiendas, Nueva\u00A0York" },
+  needs: [
+    {
+      id: "workplaces",
+      words: {
+        en: "Each shop, with its emergency exits and meeting places",
+        es: "Cada tienda, con sus salidas de emergencia y puntos de encuentro",
+      },
+    },
+    {
+      id: "equipment",
+      words: {
+        en: "The alarms and buttons in each shop, and how they work",
+        es: "Las alarmas y los botones de cada tienda, y cómo funcionan",
+      },
+    },
+    {
+      id: "policy",
+      words: {
+        en: "Your policy on violence at work",
+        es: "Tu política sobre violencia en el trabajo",
+      },
+    },
+    {
+      id: "contacts",
+      words: { en: "Who to tell when something happens", es: "A quién avisar cuando pasa algo" },
+    },
+    { id: "risks", words: { en: "Where there was trouble before", es: "Dónde ya hubo problemas" } },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [
+      law("3(a)"),
+      answers("Does this training need to be in-person to be considered interactive?"),
+    ],
+    words: {
+      en: "Yes, as long as people answer and get a reply. The course has to show each shop’s own exits, meeting places and alarms.",
+      es: "Sí, siempre que la gente responda y reciba una respuesta. El curso tiene que mostrar las salidas, los puntos de encuentro y las alarmas de cada tienda.",
+    },
+  },
+  places: [NEW_YORK],
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "The law doesn’t ask for a record of the training. Keep the date, what was taught and who took it.",
+      es: "La ley no pide un registro de la capacitación. Guarda la fecha, lo que se enseñó y quién participó.",
+    },
+  },
+  subject: "shopViolence",
+  texts: [NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING],
+  time: {
+    minimum: [],
+    words: {
+      en: "The law sets no hours. The training is paid work time.",
+      es: "La ley no define horas. La capacitación es tiempo de trabajo pagado.",
+    },
+  },
+  when: {
+    again: [
+      { for: { people: { at: "region", max: 49 } }, from: [law("3(c)")], months: 24 },
+      { from: [law("3(c)")], months: 12 },
+    ],
+    first: [{ countedFrom: "firstDay", days: 0, from: [law("3(c)")] }],
+    onChange: [],
+    words: {
+      en: "At hiring, and then every year. Every 2 years with fewer than 50 shop employees.",
+      es: "Al contratar, y luego cada año. Cada 2 años con menos de 50 personas en tiendas.",
+    },
+  },
+  who: {
+    conditions: [{ people: { at: "region", min: 10 }, work: ["retail"] }],
+    from: [
+      law("1(a), 1(b) and 1(d)"),
+      answers("I have five retail employees at one store location and five at another"),
+      answers("My cleaning business has employees who clean retail stores"),
+    ],
+    people: { en: "Everybody who works in a shop", es: "Toda persona que trabaja en una tienda" },
+    words: {
+      en: "Companies with 10 or more shop employees in New York State, counting every shop, and companies whose people work on site in shops, such as cleaners. Places that mostly sell food to eat there are out.",
+      es: "Empresas con 10 personas o más en tiendas del estado de Nueva York, sumando todas las tiendas, y las empresas cuya gente trabaja dentro de tiendas, como las de limpieza. Los lugares que venden sobre todo comida para consumir ahí quedan fuera.",
+    },
+  },
+};

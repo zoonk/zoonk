@@ -8,16 +8,21 @@ const SUBJECTS = [
   "callCenter",
   "cardPayments",
   "checkout",
+  "construction",
   "corruption",
   "customerData",
   "cyberDirectors",
   "deskWork",
   "equalTreatment",
   "fire",
+  "firstAid",
   "food",
+  "forklifts",
   "fraud",
   "harassment",
   "healthPrivacy",
+  "heights",
+  "lgbtiEquality",
   "machines",
   "phishing",
   "preventiveHealth",
@@ -30,41 +35,90 @@ const SUBJECTS = [
 ] as const;
 
 /** Facts about the whole company that its place, size and kind of work don't settle. */
-const COMPANY_FACTS = ["hasCipa"] as const;
+export const COMPANY_FACTS = [
+  /** Under California's consumer privacy law. */
+  "coveredByCcpa",
+  /** Works with health records on behalf of a health care company. */
+  "handlesHealthRecords",
+  "hasCipa",
+  "hasDataOfficer",
+  "hasNr5Representative",
+  /** Essential or important under the European Union's NIS2 directive. */
+  "inNis2Scope",
+  /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
+  "inSapin2Scope",
+  "isFirstCipa",
+  /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
+  "largeUkOrganization",
+  /** Its own look at first aid says it needs trained people, not only somebody in charge. */
+  "needsFirstAiders",
+  "openToPublic",
+  "takesCards",
+  "usesHiringAi",
+] as const;
 
-const KINDS_OF_WORK = ["callCenter", "foodService", "selfServiceStore"] as const;
+export const KINDS_OF_WORK = [
+  "callCenter",
+  "construction",
+  "consumerFinance",
+  "foodService",
+  "forklifts",
+  "healthCare",
+  "heights",
+  "machines",
+  "office",
+  "protectiveEquipment",
+  "restaurantOrBar",
+  "retail",
+  "selfServiceStore",
+] as const;
 
 const ROLES = [
+  "aiOverseer",
   "callCenterManager",
   "callCenterOperator",
   "checkoutOperator",
   "cipaMember",
+  "constructionWorker",
+  "director",
   "equipmentWearer",
+  "firstAider",
   "foodHandler",
   "foodLead",
-  "injectionMoldingOperator",
+  "forkliftDriver",
+  "heightWorker",
+  "kitchenCleaner",
+  "machineMaintainer",
   "machineOperator",
   "manager",
   "nr5Representative",
+  "privacyRequestHandler",
+  "recruiter",
+  "screenUser",
 ] as const;
 
 const PROOF_FIELDS = [
   "accessLog",
   "attendanceList",
   "content",
+  "courseMaterial",
   "date",
   "hours",
+  "instructorQualifications",
   "instructorResume",
   "instructors",
+  "jobTitle",
   "personName",
   "personSignature",
   "place",
+  /** The person's word that the notice came in the language they chose. */
+  "primaryLanguage",
   "reusedTraining",
   "technicalLeadSignature",
   "testResult",
 ] as const;
 
-const NEEDS = [
+export const NEEDS = [
   "aiTools",
   "contacts",
   "dataOfficer",
@@ -72,6 +126,7 @@ const NEEDS = [
   "equipment",
   "machines",
   "policy",
+  "procedures",
   "questionsContact",
   "reportingChannel",
   "risks",
@@ -115,24 +170,33 @@ const conditionSchema = z.strictObject({
 const sourceSchema = z.strictObject({ article: textSchema, text: idSchema });
 
 const clauseSchema = z.strictObject({
-  /** Only for these companies and people; left out, for everybody the card is for. */
+  /**
+   * Only for these companies and people; left out, for everybody the card is for. In a list of
+   * dates or minutes, a clause for some people replaces the one for everybody.
+   */
   for: conditionSchema.optional(),
   from: z.array(sourceSchema).min(1),
   /** The day it starts to apply, while that's ahead of the day the text was read. */
   since: z.iso.date().optional(),
 });
 
-const lineSchema = clauseSchema.extend({ id: idSchema, words: wordsSchema });
+const lineSchema = clauseSchema.extend({
+  id: idSchema,
+  /** The least time a text sets for this line alone, inside the course's own minimum. */
+  minutes: z.int().positive().optional(),
+  words: wordsSchema,
+});
+
+/** Somebody in the room, never a screen. */
+const personLineSchema = lineSchema.extend({
+  by: z.literal("person"),
+  /** Who may do it. */
+  who: wordsSchema,
+});
 
 const askSchema = z.discriminatedUnion("by", [
   lineSchema.extend({ by: z.enum(["company", "lesson"]) }),
-  /** Somebody in the room, never a screen. */
-  lineSchema.extend({
-    by: z.literal("person"),
-    minutes: z.int().positive().optional(),
-    /** Who may do it. */
-    who: wordsSchema,
-  }),
+  personLineSchema,
 ]);
 
 const officialTextSchema = z.strictObject({
@@ -157,7 +221,6 @@ const proofFieldsSchema = z.array(z.enum(PROOF_FIELDS)).min(1);
 const amountSchema = z.union([z.int().positive(), z.literal("companySets")]);
 
 const timeSchema = z.strictObject({
-  /** The longest that applies to a person wins. */
   minimum: z.array(
     clauseSchema.extend({
       minutes: amountSchema,
@@ -178,6 +241,7 @@ const againSchema = clauseSchema.extend({
 });
 
 const firstSchema = clauseSchema.extend({
+  /** `newRole` is the day somebody takes on what the card is for: a job, a machine, a seat. */
   countedFrom: z.enum(["firstDay", "newRole"]),
   /** 0 is before starting. */
   days: z.int().nonnegative(),
@@ -229,13 +293,25 @@ export const requirementSchema = z.strictObject({
   lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
   name: wordsSchema,
   /** What the company tells us before the course can be given. */
-  needs: z.array(z.strictObject({ id: z.enum(NEEDS), words: wordsSchema })),
+  needs: z.array(
+    z.strictObject({
+      id: z.enum(NEEDS),
+      /** Asked for, and the course can be given without it: "if you have them". */
+      isOptional: z.literal(true).optional(),
+      words: wordsSchema,
+    }),
+  ),
   /** Days people must hear about a change to the course or the policy before it applies. */
   notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
   /** The languages the training has to be offered in. */
   offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
   /** Whether it can be taught on a screen, and what can't. Nothing in `from` when no text says. */
   online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
+  /** The companies a law does order to train, on a card whose `basis` is weaker for the rest. */
+  orderedFor: z
+    .array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema }))
+    .min(1)
+    .optional(),
   places: z.array(placeSchema).min(1),
   proof: proofSchema,
   subject: z.enum(SUBJECTS),
@@ -246,6 +322,31 @@ export const requirementSchema = z.strictObject({
   who: whoSchema,
 });
 
+/**
+ * A law whose training only a person can give. We have no course for it: the company records who taught it,
+ * when and where, and we keep its dates.
+ */
+export const inPersonRequirementSchema = requirementSchema
+  .omit({ lessons: true })
+  .extend({
+    asks: z
+      .array(
+        z.discriminatedUnion("by", [
+          personLineSchema,
+          lineSchema.extend({ by: z.literal("company") }),
+        ]),
+      )
+      .min(1),
+  });
+
+/** One whose lessons are ours. */
 export type Requirement = z.infer<typeof requirementSchema>;
+export type InPersonRequirement = z.infer<typeof inPersonRequirementSchema>;
+export type LawCard = InPersonRequirement | Requirement;
+export type CompanyFact = (typeof COMPANY_FACTS)[number];
+export type KindOfWork = (typeof KINDS_OF_WORK)[number];
+export type RequirementRole = (typeof ROLES)[number];
+export type LawNeed = (typeof NEEDS)[number];
+export type ProofField = (typeof PROOF_FIELDS)[number];
 export type RequirementCondition = z.infer<typeof conditionSchema>;
 export type RequirementPlace = z.infer<typeof placeSchema>;

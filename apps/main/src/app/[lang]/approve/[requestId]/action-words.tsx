@@ -1,4 +1,4 @@
-import { type BrandAmounts } from "@zoonk/brand-prices/amounts";
+import { type BrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { type BrandActionReview } from "@zoonk/core/brands/approvals/brand-actions";
 import { type BrandActionProblem } from "@zoonk/core/brands/approvals/define-brand-action";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";

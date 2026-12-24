@@ -1,11 +1,13 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
+import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { type Subscription, prisma } from "@zoonk/db";
 import { z } from "zod";
+import { findLivePlan } from "../../companies/money/find-live-plan";
 import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
+import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { changeTeam } from "../team/lock-team";
@@ -27,6 +29,17 @@ function findLiveSubscription(organizationId: string): Promise<Subscription | nu
       status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
     },
   });
+}
+
+/** Our team agreed on the plan, so there's nothing to pay here. */
+async function hasContract(organizationId: string): Promise<boolean> {
+  const plan = await findLivePlan(prisma, {
+    now: new Date(),
+    organizationId,
+    planName: COMPANY_PLAN.name,
+  });
+
+  return plan?.provider === "zoonk";
 }
 
 function isEnding(subscription: Subscription): boolean {
@@ -51,14 +64,27 @@ async function resume(subscription: Subscription): Promise<BrandActionResult> {
 }
 
 /**
+ * How Zoonk pays for its own page. Nobody else gets it: Stripe's codes work across our account and
+ * take the usage off too, which comes a month after a checkout without a card.
+ */
+const PAID_BY_CODE = {
+  allow_promotion_codes: true,
+  payment_method_collection: "if_required",
+} as const;
+
+/**
  * One checkout at a time: an open one is used again, and two requests at once ask Stripe with the
  * same key, so a company can't pay twice from two tabs.
  */
 async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
   const { organizationId, slug, userId } = actor;
 
-  const [user, price] = await Promise.all([
+  const [user, { domain }, price] = await Promise.all([
     prisma.user.findUniqueOrThrow({ select: { email: true }, where: { id: userId } }),
+    prisma.organization.findUniqueOrThrow({
+      select: { domain: true },
+      where: { id: organizationId },
+    }),
     getCompanyPriceId(),
   ]);
 
@@ -95,6 +121,7 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
       subscription_data: { billing_mode: { type: "flexible" }, metadata },
       success_url: siteUrl({ path: `${DASHBOARD_PATHS.billing}?${CHECKOUT_PARAM}=paid`, slug }),
       tax_id_collection: { enabled: true },
+      ...(domain === OWN_DOMAIN && PAID_BY_CODE),
     },
     { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },
   );
@@ -111,7 +138,7 @@ export const subscribeCompany = defineBrandAction({
   async read({ organizationId }) {
     const live = await findLiveSubscription(organizationId);
 
-    if (live && !isEnding(live)) {
+    if ((live && !isEnding(live)) || (await hasContract(organizationId))) {
       return { problem: "alreadySubscribed", status: "refused" };
     }
 
@@ -126,6 +153,10 @@ export const subscribeCompany = defineBrandAction({
 
     if (live) {
       return isEnding(live) ? resume(live) : { problem: "alreadySubscribed", status: "refused" };
+    }
+
+    if (await hasContract(actor.organizationId)) {
+      return { problem: "alreadySubscribed", status: "refused" };
     }
 
     if (readAiPrice() === null) {

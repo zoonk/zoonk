@@ -2,10 +2,27 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 /** What the apps ask the API about a company's bill, since only the API needs Stripe for it. */
-export const billingAskSchema = z.strictObject({
-  ask: z.enum(["confirmCheckout", "hasUnsavedCheckout", "listInvoices", "reconcile"]),
-  organizationId: uuidSchema(),
-});
+export const billingAskSchema = z.discriminatedUnion("ask", [
+  z.strictObject({
+    ask: z.enum([
+      "cancelTeamsPlan",
+      "confirmCheckout",
+      "hasUnsavedCheckout",
+      "listInvoices",
+      "openTeamsPortal",
+      "reconcile",
+      "resumeTeamsPlan",
+    ]),
+    organizationId: uuidSchema(),
+  }),
+  z.strictObject({
+    ask: z.literal("openTeamsCheckout"),
+    email: z.email(),
+    locale: z.string(),
+    organizationId: uuidSchema(),
+    words: z.string(),
+  }),
+]);
 
 export type BillingAsk = z.infer<typeof billingAskSchema>;
 
@@ -23,6 +40,9 @@ export const billingAnswerSchema = z.object({
     .default([]),
   /** Paid at Stripe, and not saved here yet. */
   isUnsaved: z.boolean().default(false),
+  /** Stripe's page to open, for an ask that ends on one. */
+  returnTo: z.string().nullable().default(null),
+  status: z.enum(["done", "refused"]).default("done"),
 });
 
 export type BillingAnswer = z.input<typeof billingAnswerSchema>;

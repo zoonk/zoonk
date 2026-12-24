@@ -1,31 +1,22 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-
-const TEAMS_PLAN = "teams";
+import { findLivePlan } from "../companies/money/find-live-plan";
+import { listTeamsBillSettings } from "./money/_utils/teams-bill-settings";
+import { TEAMS_PLAN } from "./money/_utils/teams-plan";
 
 /**
- * Whether a company pays for its people now: by card, or by a contract our team hasn't ended. A contract's last
- * day closes nothing by itself.
+ * Whether a company pays for its people now: by card, with a week for a card that failed, or by a contract our
+ * team hasn't ended. Without one, or once it closed, what's started can be finished and everything can be read,
+ * and nothing new is given, written or practiced.
  */
 export async function hasLivePlan(
   organizationId: string,
-  {
-    db = prisma,
-    now = new Date(),
-  }: { db?: Pick<TransactionClient, "subscription">; now?: Date } = {},
+  { db = prisma, now = new Date() }: { db?: TransactionClient; now?: Date } = {},
 ): Promise<boolean> {
-  const plan = await db.subscription.findFirst({
-    select: { id: true },
-    where: {
-      OR: [
-        { provider: "stripe", status: { in: ["active", "trialing"] } },
-        { periodStart: { lte: now }, provider: "zoonk" },
-      ],
-      endedAt: null,
-      plan: TEAMS_PLAN,
-      referenceId: organizationId,
-    },
-  });
+  const [plan, [company]] = await Promise.all([
+    findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name }),
+    listTeamsBillSettings(db, [organizationId]),
+  ]);
 
-  return plan !== null;
+  return plan !== null && company !== undefined && company.closedAt === null;
 }

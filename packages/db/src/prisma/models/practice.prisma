@@ -39,8 +39,9 @@ model TeamsOwnPart {
   isCheck        Boolean          @default(false) @map("is_check")
   /// It isn't needed to finish, such as a lesson about what a practice showed.
   isOptional     Boolean          @default(false) @map("is_optional")
-  /// The screen it opens on again, on any device.
-  place          Int              @default(0) @db.SmallInt
+  /// The furthest screen, what they revealed there and what they wrote and haven't sent, so any device opens on
+  /// it: core's `LessonPlace`. Null before the second screen.
+  place          Json?
   /// Counted by our server between two signs of life, for a law that fixes the time.
   seconds        Int              @default(0)
   lastSeenAt     DateTime?        @map("last_seen_at")
