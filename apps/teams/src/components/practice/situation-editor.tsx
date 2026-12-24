@@ -1,0 +1,221 @@
+"use client";
+
+import { type seeSituationPage } from "@zoonk/core/practice/situations";
+import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
+import { Button } from "@zoonk/ui/components/button";
+import { PencilIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { type z } from "zod";
+import { GoalMark, OtherPerson } from "./practice-parts";
+import { openSituationAction, saveSituationAction } from "./situation-actions";
+import { usePracticeAction } from "./use-practice-action";
+
+type Situation = z.output<typeof seeSituationPage.output>;
+type Page = Situation["page"];
+
+type Field = {
+  /** The page with these words in place, or null when they don't fit it. */
+  change: (words: string) => Page | null;
+  label: string;
+  words: string;
+};
+
+const MAX_CHARACTERS = 600;
+
+function toLines(words: string): string[] {
+  return words
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: Field) => void }) {
+  const t = useExtracted();
+
+  return (
+    <dl className="flex flex-col">
+      {fields.map((field) => (
+        <div
+          className="border-border flex items-start gap-4 border-t py-4"
+          key={field.label + field.words}
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <dt className="text-muted-foreground text-sm">{field.label}</dt>
+            <dd className="leading-7 wrap-break-word whitespace-pre-line">{field.words}</dd>
+          </div>
+          <Button
+            aria-label={t("Change: {what}", { what: field.label })}
+            icon={<PencilIcon aria-hidden="true" />}
+            onClick={() => onEdit(field)}
+            size="icon"
+            variant="ghost"
+          />
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function useFields(page: Page) {
+  const t = useExtracted();
+  const { name } = page.person;
+
+  const about: Field[] = [
+    { change: (story) => ({ ...page, story }), label: t("What happened"), words: page.story },
+    {
+      change: (offer) => ({ ...page, offer }),
+      label: t("What your people can offer"),
+      words: page.offer,
+    },
+    { change: (wants) => ({ ...page, wants }), label: t("What they want"), words: page.wants },
+    {
+      change: (words) => ({ ...page, worse: toLines(words) }),
+      label: t("What makes it worse"),
+      words: page.worse.join("\n"),
+    },
+    {
+      change: (opening) => ({ ...page, opening }),
+      label: t("The first thing they say"),
+      words: page.opening,
+    },
+  ];
+
+  const secrets = page.secrets.map((secret, index): Field[] => {
+    const withSecret = (changed: Partial<typeof secret>): Page => ({
+      ...page,
+      secrets: page.secrets.map((other, at) => (at === index ? { ...other, ...changed } : other)),
+    });
+
+    return [
+      {
+        change: (hides) => withSecret({ hides }),
+        label: t("They won’t say it unless somebody asks"),
+        words: secret.hides,
+      },
+      { change: (limit) => withSecret({ limit }), label: t("Their limit"), words: secret.limit },
+    ];
+  });
+
+  const goals: Field = {
+    change: (words) => {
+      const lines = toLines(words);
+      return lines.length === page.goals.length ? { ...page, goals: lines } : null;
+    },
+    label: t("What good looks like"),
+    words: page.goals.join("\n"),
+  };
+
+  return { about, goals, name, secrets };
+}
+
+/** The other person on one page. Every line is plain words that change how they behave. */
+export function SituationEditor({ company, situation }: { company: string; situation: Situation }) {
+  const t = useExtracted();
+  const [editing, setEditing] = useState<Field | null>(null);
+  const save = usePracticeAction();
+  const { channels, id, isOpen, isTested, page } = situation;
+  const { about, goals, secrets } = useFields(page);
+  const situationId = id;
+
+  const savePage = async (next: { channels?: Situation["channels"]; page?: Page | null }) => {
+    if (next.page === null) {
+      return false;
+    }
+
+    const failed = await saveSituationAction({
+      channels: next.channels ?? channels,
+      company,
+      page: next.page ?? page,
+      situationId,
+    });
+
+    return failed === null;
+  };
+
+  return (
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+      <div className="flex min-w-0 flex-col gap-8">
+        <OtherPerson
+          name={page.person.name}
+          relation={[page.person.age, page.person.about].filter(Boolean).join(", ")}
+        />
+        <Fields fields={about} onEdit={setEditing} />
+        <PageSection>
+          <PageSectionTitle>{t("Another each time")}</PageSectionTitle>
+          <div className="flex flex-col gap-8">
+            {secrets.map((fields, index) => (
+              // oxlint-disable-next-line react/no-array-index-key -- A page's secrets never move.
+              <Fields fields={fields} key={index} onEdit={setEditing} />
+            ))}
+          </div>
+        </PageSection>
+      </div>
+
+      <aside className="bg-muted flex flex-col gap-6 rounded-2xl p-6">
+        <section className="flex flex-col gap-3">
+          <span className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold">{goals.label}</h2>
+            <Button
+              aria-label={t("Change: {what}", { what: goals.label })}
+              icon={<PencilIcon aria-hidden="true" />}
+              onClick={() => setEditing(goals)}
+              size="icon"
+              variant="ghost"
+            />
+          </span>
+          {page.goals.map((goal) => (
+            <span className="flex items-center gap-3 text-sm" key={goal}>
+              <GoalMark isDone={false} />
+              {goal}
+            </span>
+          ))}
+        </section>
+        <section className="flex flex-col">
+          <SwitchSettingRow
+            checked={!channels.includes("phone")}
+            disabled={save.isBusy}
+            label={t("Only by chat")}
+            onCheckedChange={(isChatOnly) =>
+              save.run(async () => {
+                const isSaved = await savePage({
+                  channels: isChatOnly ? ["chat"] : ["phone", "chat"],
+                });
+
+                return isSaved ? null : { isFailed: true };
+              })
+            }
+          />
+          <SwitchSettingRow
+            checked={isOpen}
+            description={
+              isTested || isOpen ? undefined : t("It has to be tested again after a change")
+            }
+            disabled={save.isBusy || (!isTested && !isOpen)}
+            label={t("Anybody can practice it")}
+            onCheckedChange={(next) =>
+              save.run(() => openSituationAction({ company, isOpen: next, situationId }))
+            }
+          />
+        </section>
+      </aside>
+
+      {editing && (
+        <EditTextDialog
+          description={
+            editing === goals ? t("Three things anybody could hear, one on each line") : undefined
+          }
+          label={editing.label}
+          maxLength={MAX_CHARACTERS}
+          multiline
+          onClose={() => setEditing(null)}
+          onSave={(words) => savePage({ page: editing.change(words) })}
+          title={editing.label}
+          value={editing.words}
+        />
+      )}
+    </div>
+  );
+}

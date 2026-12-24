@@ -1,0 +1,94 @@
+import { getCompanyPath } from "@/lib/company-paths";
+import { getSituations } from "@/lib/my-practice";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { MessagesSquareIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
+import { ReadySituationRow } from "./ready-situation-row";
+
+type Yours = Extract<
+  Awaited<ReturnType<typeof getSituations>>,
+  { status: "ready" }
+>["data"]["yours"];
+
+async function SituationRow({
+  company,
+  situation: { done, given, id, isDraft, title },
+}: {
+  company: string;
+  situation: Yours[number];
+}) {
+  const t = await getExtracted();
+
+  return (
+    <ListRowLink
+      end={
+        <ListRowTrailing>
+          {given > 0 && (
+            <>
+              <Meter as="span" className="hidden w-28 sm:block">
+                <MeterFill as="span" className="bg-success" share={done / given} />
+              </Meter>
+              {t("{done} of {given}", { done: String(done), given: String(given) })}
+            </>
+          )}
+          {isDraft && t("Draft")}
+          <RowChevron />
+        </ListRowTrailing>
+      }
+      href={getCompanyPath(company, `/practice/situation/${id}`)}
+    >
+      <ListRowIcon>
+        <MessagesSquareIcon />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+      </ListRowContent>
+    </ListRowLink>
+  );
+}
+
+/** What the company wants its people ready for, and ours that it doesn't use yet. For whoever writes. */
+export async function CompanySituations({ company }: { company: string }) {
+  const [t, found] = await Promise.all([getExtracted(), getSituations(company)]);
+
+  if (found.status !== "ready") {
+    return null;
+  }
+
+  const { ready, yours } = found.data;
+
+  return (
+    <>
+      {yours.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
+          <ListGroup>
+            {yours.map((situation) => (
+              <SituationRow company={company} key={situation.id} situation={situation} />
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {ready.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Ready to use")}</PageSectionTitle>
+          <ListGroup className="sm:grid sm:grid-cols-2 sm:gap-x-12 sm:[&>*:nth-child(2)]:border-t-0">
+            {ready.map(({ id, title }) => (
+              <ReadySituationRow company={company} id={id} key={id} title={title} />
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+    </>
+  );
+}

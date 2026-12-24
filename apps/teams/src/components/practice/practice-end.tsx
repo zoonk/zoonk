@@ -16,9 +16,9 @@ import { LearnerBubble } from "@zoonk/ui/components/message";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { EyeOffIcon } from "lucide-react";
+import { EyeOffIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { dropLineAction, goBackAction, startChatAction } from "./practice-actions";
+import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
 import { GoalMark, OtherWords, QuietLine, getFirstName } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
@@ -155,16 +155,24 @@ export function PracticeEndScreen({
   const heading = useEndTitle({ end, name });
   const again = usePracticeAction();
   const back = usePracticeAction();
+  const remove = usePracticeAction();
   const home = getCompanyPath(company, "/practice");
   const isWon = end.how === "agreed";
   const moment = end.review?.moment;
 
+  const first = lines.find(({ side }) => side === "person")?.position;
+
+  // One of their own has no page to start from, so it goes back to its first line.
   const startAgain = (hard: boolean) =>
-    again.run(() =>
-      situationId
-        ? startChatAction({ company, isHard: hard, situationId, workId })
-        : Promise.resolve({ isFailed: true } as const),
-    );
+    again.run(async () => {
+      if (situationId) {
+        return startChatAction({ company, isHard: hard, situationId, workId });
+      }
+
+      return first === undefined
+        ? ({ isFailed: true } as const)
+        : goBackAction({ company, position: first, runId });
+    });
 
   return (
     <TaskFrame
@@ -178,7 +186,7 @@ export function PracticeEndScreen({
             size="xl"
             variant="outline"
           >
-            {isWon ? t("Make it harder") : t("Start again")}
+            {isWon && situationId ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (
             <TaskMainLink href={home}>{t("Done")}</TaskMainLink>
@@ -241,7 +249,19 @@ export function PracticeEndScreen({
         </ListGroup>
       )}
 
-      <WholeChat company={company} lines={lines} onDropped={onReview} runId={runId} />
+      {lines.length > 0 && (
+        <WholeChat company={company} lines={lines} onDropped={onReview} runId={runId} />
+      )}
+
+      <Button
+        busy={remove.isBusy}
+        className="text-muted-foreground self-start"
+        icon={<Trash2Icon aria-hidden="true" />}
+        onClick={() => remove.run(() => deleteAction({ company, runId }))}
+        variant="ghost"
+      >
+        {t("Delete this practice")}
+      </Button>
     </TaskFrame>
   );
 }

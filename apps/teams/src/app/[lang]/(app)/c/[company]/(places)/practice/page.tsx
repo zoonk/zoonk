@@ -1,6 +1,8 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
+import { CompanySituations } from "@/components/practice/company-situations";
 import { DueDay } from "@/components/practice/due-day";
+import { OwnBox } from "@/components/practice/own-box";
 import { GoalMark } from "@/components/practice/practice-parts";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
@@ -20,7 +22,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
+import { LockIcon, MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -72,6 +74,31 @@ async function Given({ company, given }: { company: string; given: Found["given"
       </ListGroup>
     </PageSection>
   ));
+}
+
+/** Theirs alone: no list of the company's has them. */
+async function OwnRuns({ company, mine }: { company: string; mine: Found["mine"] }) {
+  const t = await getExtracted();
+
+  return (
+    mine.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>{t("Only yours")}</PageSectionTitle>
+        <ListGroup>
+          {mine.map(({ runId, title }) => (
+            <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}`)} key={runId}>
+              <ListRowIcon>
+                <LockIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{title}</ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
+  );
 }
 
 type ShownRow = { answered: boolean; href: string; id: string; name: string; title: string };
@@ -153,16 +180,21 @@ async function Practices({ params }: Pick<Props, "params">) {
     getMyPlace({ params, place: "practice" }),
   ]);
 
+  // Whoever runs it finds the same ones in the company's own list.
+  const runsCompany = company.role === "runs" || company.role === "owns";
   const found = await getMyPractices(company.address);
-  const { given, open } = found.status === "ready" ? found.data : { given: [], open: [] };
+
+  const { canChat, given, mine, open } =
+    found.status === "ready" ? found.data : { canChat: false, given: [], mine: [], open: [] };
 
   return (
     <>
-      {given.length === 0 && open.length === 0 && (
+      {canChat && <OwnBox company={company.address} />}
+      {given.length === 0 && open.length === 0 && company.role === "learns" && (
         <EmptyPlace icon={MessagesSquareIcon} title={t("Nothing to practice yet")} />
       )}
       <Given company={company.address} given={given} />
-      {open.length > 0 && (
+      {open.length > 0 && !runsCompany && (
         <PageSection>
           <PageSectionTitle>{t("Whenever you like")}</PageSectionTitle>
           <ListGroup>
@@ -187,7 +219,9 @@ async function Practices({ params }: Pick<Props, "params">) {
           </ListGroup>
         </PageSection>
       )}
+      <OwnRuns company={company.address} mine={mine} />
       <Shown company={company.address} />
+      {company.role !== "learns" && <CompanySituations company={company.address} />}
     </>
   );
 }

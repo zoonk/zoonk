@@ -4,6 +4,7 @@ import { seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { seePractice } from "@zoonk/core/practice/see-practice";
 import { listMyShown, seeWhoToShow } from "@zoonk/core/practice/show-practice";
 import { listShownToMe, seeShownPractice } from "@zoonk/core/practice/shown-to-me";
+import { listSituations, seeSituationPage } from "@zoonk/core/practice/situations";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 
@@ -51,4 +52,20 @@ export async function getShownToMe(company: string) {
 export async function getShownPractice({ company, shownId }: { company: string; shownId: string }) {
   "use cache: private";
   return askTeams(seeShownPractice, { company, input: { shownId } });
+}
+
+export async function getSituations(company: string) {
+  "use cache: private";
+  return askTeams(listSituations, { company, input: {} });
+}
+
+export async function getSituationPage({
+  company,
+  situationId,
+}: {
+  company: string;
+  situationId: string;
+}) {
+  "use cache: private";
+  return askTeams(seeSituationPage, { company, input: { situationId } });
 }

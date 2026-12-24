@@ -1,6 +1,7 @@
 "use server";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { deletePractice } from "@zoonk/core/practice/delete-practice";
 import { dropPracticeLine } from "@zoonk/core/practice/drop-line";
 import { endPractice } from "@zoonk/core/practice/end-practice";
 import { goBackInPractice } from "@zoonk/core/practice/go-back";
@@ -185,4 +186,16 @@ export async function answerShownAction(sent: Unchecked<z.infer<typeof answerSch
 
   refresh();
   return answered.status === "ready" ? null : FAILED;
+}
+
+export async function deleteAction(sent: Unchecked<z.infer<typeof runSchema>>) {
+  const parsed = runSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return FAILED;
+  }
+
+  const { company, runId } = parsed.data;
+  const deleted = await changeOwn(deletePractice, { company, input: { runId } });
+  return deleted.status === "ready" ? goTo({ company, path: "/practice" }) : FAILED;
 }
