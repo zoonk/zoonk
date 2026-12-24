@@ -56967,12 +56967,25 @@
           "description": {
             "type": "string",
             "maxLength": 300
+          },
+          "steps": {
+            "nullable": true,
+            "description": "Null when a teacher wrote only what doing it fully looks like",
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
           }
         },
         "required": [
           "code",
           "criterion",
-          "description"
+          "description",
+          "steps"
         ],
         "additionalProperties": false
       },
@@ -65450,12 +65463,25 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "steps": {
+                  "nullable": true,
+                  "description": "Null when a teacher wrote only what doing it fully looks like",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
                 }
               },
               "required": [
                 "criterion",
                 "description",
-                "id"
+                "id",
+                "steps"
               ],
               "additionalProperties": false
             }
@@ -69187,6 +69213,11 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "saidAt": {
+            "nullable": true,
+            "description": "When they said it, by the server's clock",
+            "type": "string"
           }
         },
         "required": [
@@ -69207,7 +69238,8 @@
           "set",
           "skillId",
           "unit",
-          "own"
+          "own",
+          "saidAt"
         ],
         "additionalProperties": false
       },

@@ -23,7 +23,7 @@ How to write it:
 - You don't know if they're a boy or a girl, so no word may say so, in any language: no "he", "she", "ele", "ella", and no adjective or participle that agrees with them. Rephrase around it.
 - Short sentences in everyday words, as the teacher would say them to the family across a table. About 45 words in all.
 
-A `skill` fact says how it went: `sortedOut` got it wrong at first and gets it right now, `strong` gets it right every time, `working` is still getting it wrong. A `mark` fact says how much of a test or a piece of work was right. A `homework` fact says how many pieces were done.
+A `skill` fact says how it went: `sortedOut` got it wrong at first and gets it right now, `strong` gets it right every time, `working` is still getting it wrong. A `mark` fact says how much of a test or a piece of work was right. A `homework` fact says how many pieces were done, and nothing of when, how well or why.
 
 EARLIER, when it's there, is a draft the teacher didn't want. Say it another way, from other facts when there are some.
 

@@ -80,7 +80,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A child's voice is never stored.** `hearPiece` ([hear-piece.ts](reading/hear-piece.ts)) has a few seconds of it in one request's memory, sends it to the one transcriber `ai-exit.ts` lets through, and saves a position in the text. Each beginning has an `attemptId` that everything sent for it names, so what comes back for an earlier one is thrown away. There's no fallback: when it fails, the reading gets no number. The notice families get and `/safety` say so, so a change here changes them.
 
-**A first read of a text is the teacher's to change.** It's owed when the text is handed in, saved in `Work.firstRead` as positions and sealed words, and stays there beside `Work.decision`. A passage that isn't in the text leaves the whole of it to the teacher ([first-read.ts](writing/first-read.ts)). Nothing of it reaches the student: only what `checkWork` sends does.
+**A first read of a text suggests words and never a level.** It points at a passage for each point and says why, and the teacher grades: a model's levels were no better than always giving the same one. It's owed when the text is handed in, saved in `Work.firstRead` as positions and sealed words, and stays there beside `Work.decision`. A passage that isn't in the text leaves the whole of it to the teacher ([first-read.ts](writing/first-read.ts)). Nothing of it reaches the student: only what `checkWork` sends does, graded on every point or on none.
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 

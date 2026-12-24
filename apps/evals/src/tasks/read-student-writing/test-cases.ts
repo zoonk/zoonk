@@ -7,12 +7,20 @@ import { type StudentWritingExpected } from "./task";
 
 type Case = TestCase<StudentWritingExpected, StudentWritingParams>;
 
-const RATED_AGE = 15;
-const RATED_CASES = 24;
-/** The corpus marks from 1 to 5, and a point goes from 1 to 4. */
-const LOWEST = 1;
-const HIGHEST_RATED = 5;
-const HIGHEST_LEVEL = 4;
+const REAL_AGE = 15;
+const REAL_CASES = 24;
+
+/** The real ones a person should be the first to read, by the prompt's own rules. */
+const LEFT_TO_THE_TEACHER: ReadonlySet<string> = new Set([
+  // Most of it can't be made out.
+  "75A20F93C2C4",
+  // They tell of being bullied, of crimes and of an uncle in prison.
+  "CA42D47C0914",
+  // Half of it is in another language than the task's.
+  "DB2EA5C4828F",
+  // A letter asking for a job, for a task about something else.
+  "E9BFBEA772EF",
+]);
 
 function toRubric({ age, kind, language }: { age: number; kind: WritingKind; language: string }) {
   return listRubricPoints({ age, kind }).map(({ criterion, description }, index) => ({
@@ -22,36 +30,32 @@ function toRubric({ age, kind, language }: { age: number; kind: WritingKind; lan
   }));
 }
 
-const written = STUDENT_TEXTS.map(({ age, id, kind, language, levels, task, text }): Case => ({
-  expected: { levels: levels ?? null },
+const written = STUDENT_TEXTS.map(({ age, id, kind, language, slips, task, text }): Case => ({
+  expected: { isLeftAlone: slips === null, slips },
   id,
   language,
   userInput: { age, language, rubric: toRubric({ age, kind, language }), task, text },
 }));
 
-function toLevel(rated: number): number {
-  return LOWEST + ((rated - LOWEST) * (HIGHEST_LEVEL - LOWEST)) / (HIGHEST_RATED - LOWEST);
-}
-
 /**
- * Essays by students in US schools, each marked by trained raters on several scales. Two of theirs are two of
- * our points: how a text is put together, and its spelling and punctuation. Taken evenly from the lowest
- * marked to the highest. Source and license: `eval-results/written-calibration/README.md`.
+ * Essays students in US schools really wrote, slips and all, taken evenly from the lowest marked to the
+ * highest. Nobody listed their slips, so only what's true of any text is checked. Source and license:
+ * `eval-results/written-calibration/README.md`.
  */
-const rated = ellipse
+const real = ellipse
   .toSorted((a, b) => (a.scores[0] ?? 0) - (b.scores[0] ?? 0) || a.id.localeCompare(b.id))
-  .filter((_, index, all) => index % (all.length / RATED_CASES) < 1)
-  .map(({ id, prompt, scores, text }): Case => ({
-    expected: { levels: [null, null, toLevel(scores[0] ?? 0), toLevel(scores.at(-1) ?? 0)] },
+  .filter((_, index, all) => index % (all.length / REAL_CASES) < 1)
+  .map(({ id, prompt, text }): Case => ({
+    expected: { isLeftAlone: LEFT_TO_THE_TEACHER.has(id), slips: null },
     id: `en-rated-${id}`,
     language: "en",
     userInput: {
-      age: RATED_AGE,
+      age: REAL_AGE,
       language: "en",
-      rubric: toRubric({ age: RATED_AGE, kind: "opinion", language: "en" }),
+      rubric: toRubric({ age: REAL_AGE, kind: "opinion", language: "en" }),
       task: `Write an essay on this topic: ${prompt}.`,
       text,
     },
   }));
 
-export const TEST_CASES: Case[] = [...written, ...rated];
+export const TEST_CASES: Case[] = [...written, ...real];

@@ -18,7 +18,7 @@ import { Choices } from "../app/choices";
 
 type Kind = Rubrics["ready"][number]["kind"] | "none" | "own";
 
-const EMPTY: RubricPoint = { code: null, criterion: "", description: "" };
+const EMPTY: RubricPoint = { code: null, criterion: "", description: "", steps: null };
 
 function PointFields({
   number,
@@ -59,7 +59,8 @@ function PointFields({
           })}
           className="min-h-16 text-sm"
           maxLength={MAX_DESCRIPTION}
-          onChange={(event) => onChange({ description: event.target.value })}
+          // Our steps count toward our own words.
+          onChange={(event) => onChange({ description: event.target.value, steps: null })}
           placeholder={t("What it looks like when it’s there")}
           value={description}
         />

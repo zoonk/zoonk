@@ -5,7 +5,6 @@ import { type ToCheck } from "@zoonk/core/schools/work/check-work";
 import { type DecidedPoint } from "@zoonk/core/schools/writing/writing-points";
 import { type WritingToCheck } from "@zoonk/core/schools/writing/writing-to-check";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
@@ -13,10 +12,10 @@ import { ClipboardPasteIcon, EyeIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { TeacherWords } from "../work/teacher-words";
-import { LevelBars, LevelPicker } from "./level-bars";
 import { MarkedText } from "./marked-text";
+import { PointRow } from "./point-row";
+import { type useOpenPoint } from "./use-open-point";
 
-const MAX_REASON = 300;
 const MOST_PASTES = 3;
 
 type Rubric = ToCheck["rubric"];
@@ -42,75 +41,6 @@ function Pasted({ at, timeZone }: { at: readonly string[]; timeZone: string }) {
   );
 }
 
-function PointRow({
-  isOpen,
-  onChange,
-  onToggle,
-  passage,
-  point,
-  row: { criterion, description },
-}: {
-  isOpen: boolean;
-  onChange: (change: Partial<DecidedPoint>) => void;
-  onToggle: () => void;
-  /** The words it's about. */
-  passage: string;
-  point: DecidedPoint;
-  row: Rubric[number];
-}) {
-  const t = useExtracted();
-  const { level, reason } = point;
-
-  return (
-    <li className="border-b last:border-b-0">
-      <button
-        aria-expanded={isOpen}
-        className="focus-visible:ring-ring/50 hover:bg-muted/50 -mx-3 flex w-[calc(100%+(--spacing(6)))] flex-col gap-1.5 rounded-xl px-3 py-4 text-start outline-none focus-visible:ring-[3px]"
-        onClick={onToggle}
-        type="button"
-      >
-        <span className="flex w-full items-center justify-between gap-4">
-          <span className="text-base font-semibold">{criterion}</span>
-          {!isOpen && <LevelBars level={level} />}
-        </span>
-        {!isOpen && reason && (
-          <span className="text-muted-foreground text-sm leading-5 text-pretty">{reason}</span>
-        )}
-      </button>
-      {isOpen && (
-        <div className="flex flex-col gap-3 pb-5">
-          {description && (
-            <p className="text-muted-foreground text-sm leading-5 text-pretty">{description}</p>
-          )}
-          {/* On a phone the text itself is off the screen by now. */}
-          {passage && (
-            <p className="bg-muted/60 line-clamp-4 rounded-xl px-3 py-2 text-sm leading-6 wrap-anywhere lg:hidden">
-              {passage}
-            </p>
-          )}
-          <LevelPicker
-            label={criterion}
-            level={level}
-            onPick={(next) => onChange({ level: next })}
-          />
-          <Textarea
-            aria-label={t({
-              description: "Why a text got what it got for one point, in words its student reads.",
-              message: "Why, for {point}",
-              values: { point: criterion },
-            })}
-            className="min-h-16 text-sm"
-            maxLength={MAX_REASON}
-            onChange={(event) => onChange({ reason: event.target.value })}
-            placeholder={t({ description: "Placeholder: why a text got this.", message: "Why" })}
-            value={reason}
-          />
-        </div>
-      )}
-    </li>
-  );
-}
-
 function FirstReadNote({ firstRead }: Pick<WritingToCheck, "firstRead">) {
   const t = useExtracted();
 
@@ -124,8 +54,8 @@ function FirstReadNote({ firstRead }: Pick<WritingToCheck, "firstRead">) {
           SparklesIcon,
           t({
             description:
-              "Over what AI suggested about a student's text before the teacher reads it. It can be wrong.",
-            message: "First read by AI. Change anything.",
+              "Over the passages and words AI suggested about a student's text. It can be wrong, and only the teacher grades.",
+            message: "Suggested by AI. You grade.",
           }),
         ] as const)
       : ([
@@ -144,11 +74,12 @@ function FirstReadNote({ firstRead }: Pick<WritingToCheck, "firstRead">) {
   );
 }
 
-/** A student's text beside what it's read for. Pressing a point shows its passage and lets it be changed. */
+/** A student's text beside what it's read for, one point open at a time. */
 export function WritingToRead({
   children,
   files,
   onChange,
+  open: { goOn, isAsking, openId, toggle },
   points,
   rubric,
   text,
@@ -160,6 +91,7 @@ export function WritingToRead({
   /** The photo of the page, when there's one. */
   files: React.ReactNode;
   onChange: (points: DecidedPoint[]) => void;
+  open: ReturnType<typeof useOpenPoint>;
   points: DecidedPoint[];
   rubric: Rubric;
   text: string;
@@ -167,23 +99,26 @@ export function WritingToRead({
   writing: WritingToCheck;
 }) {
   const t = useExtracted();
-  const [openId, setOpenId] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
   const before = earlier.find(({ id }) => id === shownId) ?? null;
 
-  const change = (id: string, next: Partial<DecidedPoint>) =>
-    onChange(points.map((point) => (point.id === id ? { ...point, ...next } : point)));
+  const change = (id: string, next: Partial<DecidedPoint>) => {
+    const after = points.map((point) => (point.id === id ? { ...point, ...next } : point));
+    onChange(after);
+    return after;
+  };
+
+  const grade = (id: string, level: number | null) => {
+    const after = change(id, { level });
+
+    if (level !== null) {
+      goOn(id, after);
+    }
+  };
 
   const open = (id: string) => {
-    const next = openId === id ? null : id;
-    setOpenId(next);
     setShownId(null);
-
-    if (next) {
-      document
-        .querySelector(`[data-mark="${next}"]`)
-        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    toggle(id);
   };
 
   const marks = points.flatMap(({ id, level, span }) => {
@@ -236,7 +171,13 @@ export function WritingToRead({
           </>
         )}
       </div>
-      <div className={cn("flex min-w-0 flex-col gap-6", rubric.length > 0 && "lg:-mt-2")}>
+      {/* Beside a long text, the points stay where they are while it scrolls to the next passage. */}
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-6 lg:sticky lg:top-20",
+          rubric.length > 0 && "lg:-mt-2",
+        )}
+      >
         {rubric.length > 0 && (
           <div>
             <FirstReadNote firstRead={firstRead} />
@@ -251,9 +192,11 @@ export function WritingToRead({
 
                 return (
                   <PointRow
+                    isMissing={isAsking && point.level === null}
                     isOpen={openId === row.id}
                     key={row.id}
                     onChange={(next) => change(row.id, next)}
+                    onGrade={(level) => grade(row.id, level)}
                     onToggle={() => open(row.id)}
                     passage={point.span ? text.slice(point.span.start, point.span.end) : ""}
                     point={point}

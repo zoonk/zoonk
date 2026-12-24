@@ -1,7 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-/** From "not there yet" to "it does it". Never a mark: a mark is the teacher's, on another page. */
+/**
+ * From "not there yet" to "it does it", and always the teacher's: nothing suggests one. Never a mark, which is
+ * on another page.
+ */
 export const TOP_LEVEL = 4;
 
 const MOST_REASON = 300;
