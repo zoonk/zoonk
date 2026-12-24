@@ -16,7 +16,7 @@ const ofClass: CapabilityCase["input"] = ({ classId }) => ({ classId });
 const oneMark: CapabilityCase["input"] = ({ enrollmentId }) => ({
   columnId: randomUUID(),
   enrollmentId,
-  typed: BLANK,
+  typed: { is: "excused" },
   was: BLANK,
 });
 
