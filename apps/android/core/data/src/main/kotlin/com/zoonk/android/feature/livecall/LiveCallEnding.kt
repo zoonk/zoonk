@@ -131,6 +131,9 @@ data class LiveCallEnding private constructor(
     val reason: EndingReason? = null,
     val spokeOutLoud: Boolean = false,
 ) {
+    /** Why the character is about to wrap up, once its next answer is the goodbye the screen promises. */
+    val wrapUpReason get() = reason.takeIf { askedLastReply || saidGoodbye }
+
     val sayingGoodbye get() = saidGoodbye || (goodbyeNext && characterSpeaking)
 
     /** Past this, one more question would leave no time for its answer and the goodbye. */
@@ -199,8 +202,17 @@ data class LiveCallEnding private constructor(
         }
     }
 
+    /**
+     * The learner finished, and the character is about to answer. Measured on Gemini Live: a note sent
+     * by now can reach it as it answers, so it asks its question, then answers that itself.
+     */
+    private fun awaitsReply(): Boolean {
+        val answered = learnerAt != null && learnerAt > turnEndedAt
+        return answered && !learnerSpeaking && typingAt == null && !characterSpeaking
+    }
+
     private fun stepLastReply(): CallEndingStep {
-        if (reason == null || saidGoodbye || askedLastReply) return CallEndingStep(this, emptyList())
+        if (reason == null || saidGoodbye || askedLastReply || awaitsReply()) return CallEndingStep(this, emptyList())
         return CallEndingStep(copy(askedLastReply = true), listOf(CallEndingCommand.LastReply))
     }
 

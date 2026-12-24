@@ -113,7 +113,6 @@ final class LiveCall {
   /// The server was told the call ended, once.
   @ObservationIgnored private var toldServer = false
   @ObservationIgnored private var script: LiveCallScript?
-  @ObservationIgnored private var talkEndsAt: Date?
   @ObservationIgnored private var hardStopAt: Date?
   @ObservationIgnored private var ending: LiveCallEnding?
   @ObservationIgnored private(set) var replyGaps = LiveCallReplyGaps()
@@ -251,7 +250,6 @@ final class LiveCall {
     }
 
     talkSeconds = setup.talkSeconds
-    talkEndsAt = now.addingTimeInterval(TimeInterval(setup.talkSeconds))
     hardStopAt = now.addingTimeInterval(TimeInterval(setup.seconds))
     script = setup.script
 
@@ -495,12 +493,16 @@ final class LiveCall {
   }
 
   private func goLive() {
-    guard let script, let talkEndsAt, let hardStopAt else {
+    guard let script, let hardStopAt else {
       return
     }
 
     let now = Date.now
     liveSince = now
+    // A new call's talk time begins as it goes live, so connecting takes none of it.
+    let talkEndsAt =
+      clockStart?.addingTimeInterval(TimeInterval(callSeconds))
+      ?? now.addingTimeInterval(TimeInterval(talkSeconds))
     clockStart = clockStart ?? now
     phase = .live
     reconnecting = false
@@ -598,7 +600,7 @@ final class LiveCall {
       hasGreeted: ending.hasGreeted, hasLearnerSpoken: ending.hasSpokenOutLoud,
       isCharacterTalking: ending.isCharacterSpeaking, isLearnerSpeaking: ending.isLearnerSpeaking,
       isQuietLong: ending.isQuietLong(at: now), isSayingGoodbye: ending.isSayingGoodbye,
-      wrapUp: ending.reason)
+      wrapUp: ending.wrapUpReason)
 
     if next != signals {
       signals = next

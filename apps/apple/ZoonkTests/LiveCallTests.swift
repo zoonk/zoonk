@@ -515,6 +515,16 @@ final class LiveCallTests: XCTestCase {
     XCTAssertNil(run.hangUp)
   }
 
+  func testAnAnswerAlreadyGivenGetsItsReplyAndTheNextOneIsTheLast() {
+    let run = EndingRun(
+      .greeting + .learnerSays(6000, 13_800) + .characterSays(15_300, 20_000), talk: 45,
+      wrapUp: .twoMinutes, until: 30_000)
+
+    // Due at 15 s, between the learner's last word and the character's first.
+    XCTAssertEqual(run.lastReplyAt, 15_300)
+    XCTAssertFalse(run.ending.isSayingGoodbye)
+  }
+
   func testAReplyTypedWithoutEndStillGetsAGoodbye() {
     let run = EndingRun(
       .greeting + .learnerTypes(7000, 53_000), talk: 10, hardStop: 55, until: 45_000)

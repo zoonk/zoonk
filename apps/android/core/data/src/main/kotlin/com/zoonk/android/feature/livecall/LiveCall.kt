@@ -415,7 +415,8 @@ class LiveCall(
         advance(
             LiveCallEnding.start(
                 at = now,
-                talkEndsAt = setup.talkSeconds * 1000,
+                // A new call's talk time begins as it goes live, so connecting takes none of it.
+                talkEndsAt = clockZeroAt?.let { it + task.talkSeconds * 1000 } ?: (now + setup.talkSeconds * 1000),
                 hardStopAt = setup.seconds * 1000,
                 timing = setup.script.timing,
                 wrapUp = setup.script.wrapUp,
@@ -480,7 +481,7 @@ class LiveCall(
                 learnerSpeaking = machine.learnerSpeaking,
                 learnerSpoke = machine.spokeOutLoud,
                 answered = machine.greeted,
-                ending = machine.reason,
+                ending = machine.wrapUpReason,
                 sayingGoodbye = machine.sayingGoodbye,
                 quietHint = machine.quietHint(now),
             )

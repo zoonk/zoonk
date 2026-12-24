@@ -198,6 +198,19 @@ describe("the last question that fits", () => {
     expect(hangUp).toBeUndefined();
   });
 
+  it("lets an answer already given get its reply, and makes the next one the last", () => {
+    const { lastReplyAt, state } = play({
+      events: [...GREETING, ...learnerSays(6000, 13_800), ...characterSays(15_300, 20_000)],
+      talkSeconds: 45,
+      until: 30_000,
+      wrapUp: TWO_MINUTES,
+    });
+
+    // Due at 15 s, between the learner's last word and the character's first.
+    expect(lastReplyAt).toBe(15_300);
+    expect(getCallEndingView(state, 30_000).sayingGoodbye).toBe(false);
+  });
+
   it("says goodbye over a reply that is typed without end", () => {
     const { goodbyes } = play({
       events: [...GREETING, ...learnerTypes(7000, 53_000)],

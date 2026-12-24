@@ -97,17 +97,17 @@ export function useCallEnding({
   const begin = useCallback(
     (session: LiveCallSession, length: CallLength) => {
       const at = Date.now();
+      const from = length.clockFrom ?? at;
 
       const start = startCallEnding({
         at,
         hardStopAt: length.hardStopAt,
-        talkEndsAt: length.talkEndsAt,
+        talkEndsAt: from + length.talkMs,
         timing: length.script.timing,
         wrapUp: length.script.wrapUp,
       });
 
       const call: RunningCall = { length, session, state: start.state };
-      const from = length.clockFrom ?? at;
       running.current = call;
       setCallLength(length);
       setClockFrom(from);

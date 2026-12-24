@@ -109,6 +109,11 @@ struct LiveCallEnding {
     isGoodbyeSaid || (isGoodbyeNext && isCharacterSpeaking)
   }
 
+  /// Why the character is about to wrap up, once its next answer is the goodbye the screen promises.
+  var wrapUpReason: Reason? {
+    hasAskedLastReply || isGoodbyeSaid ? reason : nil
+  }
+
   /// "Take your time." on screen: nobody has made a sound for a while.
   func isQuietLong(at now: Int) -> Bool {
     quietFor(at: now) >= timing.quietHintMs
@@ -143,7 +148,7 @@ struct LiveCallEnding {
       commands.append(.send(.checkIn))
     }
 
-    if reason != nil, !isGoodbyeSaid, !hasAskedLastReply {
+    if reason != nil, !isGoodbyeSaid, !hasAskedLastReply, !awaitsReply {
       hasAskedLastReply = true
       commands.append(.lastReply)
     }
@@ -280,6 +285,13 @@ struct LiveCallEnding {
     }
 
     return quiet >= timing.checkInMs && !hasCheckedIn
+  }
+
+  /// The learner finished, and the character is about to answer. Measured on Gemini Live: a note sent
+  /// by now can reach it as it answers, so it asks its question, then answers that itself.
+  private var awaitsReply: Bool {
+    let isAnswered = learnerAt.map { $0 > turnEndedAt } ?? false
+    return isAnswered && !isLearnerSpeaking && typingAt == nil && !isCharacterSpeaking
   }
 
   /// Past this, one more question would leave no time for its answer and the goodbye.

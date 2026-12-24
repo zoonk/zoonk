@@ -156,8 +156,18 @@ function isGoodbyeDue(state: CallEndingState, at: number) {
   return goodbye.tries < GOODBYE_TRIES && unanswered;
 }
 
+/**
+ * The learner finished, and the character is about to answer. Measured on Gemini Live: a note sent
+ * by now can reach it as it answers, so it asks its question, then answers that itself.
+ */
+function awaitsReply(state: CallEndingState) {
+  const { characterSpeaking, learnerAt, learnerSpeaking, turnEndedAt, typingAt } = state;
+  const answered = (learnerAt ?? 0) > turnEndedAt;
+  return answered && !learnerSpeaking && typingAt === null && !characterSpeaking;
+}
+
 function stepLastReply(state: CallEndingState): Step {
-  return !state.reason || state.saidGoodbye || state.askedLastReply
+  return !state.reason || state.saidGoodbye || state.askedLastReply || awaitsReply(state)
     ? { commands: [], state }
     : { commands: [{ type: "lastReply" }], state: { ...state, askedLastReply: true } };
 }
@@ -372,7 +382,8 @@ export function getCallEndingView(state: CallEndingState, at: number) {
     greeted: state.greeted,
     learnerSpeaking: state.learnerSpeaking,
     quietHint: quietFor(state, at) >= state.timing.quietHintMs,
-    reason: state.reason,
+    // The screen promises the goodbye only once the next answer gets it.
+    reason: state.askedLastReply || state.saidGoodbye ? state.reason : null,
     sayingGoodbye: state.saidGoodbye || isSayingGoodbye(state),
     spokeOutLoud: state.spokeOutLoud,
   };

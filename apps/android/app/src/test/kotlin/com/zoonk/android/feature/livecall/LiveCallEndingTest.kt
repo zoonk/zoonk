@@ -132,6 +132,16 @@ class LiveCallEndingTest {
     }
 
     @Test
+    fun anAnswerAlreadyGivenGetsItsReplyAndTheNextOneIsTheLast() {
+        val events = greeting + learnerSays(6000, 13_800) + characterSays(15_300, 20_000)
+        val played = play(events, talkSeconds = 45, until = 30_000, wrapUp = SCRIPT.wrapUp)
+
+        // Due at 15 s, between the learner's last word and the character's first.
+        assertEquals(15_300L, played.lastReplyAt)
+        assertFalse(played.state.sayingGoodbye)
+    }
+
+    @Test
     fun aReplyTypedWithoutEndStillGetsAGoodbye() {
         val played = play(greeting + learnerTypes(7000, 53_000), seconds = 55, talkSeconds = 10, until = 45_000)
 
