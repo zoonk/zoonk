@@ -130,7 +130,8 @@ function listStudents({ people }: School) {
       [givenName, familyName, enrollments[0]?.schoolClass.name, enrollments[0]?.number]
         .filter(Boolean)
         .join(" "),
-    );
+    )
+    .toSorted();
 }
 
 const FIXED: Partial<ListAnswers> = {
