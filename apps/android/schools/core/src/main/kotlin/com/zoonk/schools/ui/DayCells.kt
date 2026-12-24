@@ -1,4 +1,4 @@
-package com.zoonk.schools.classes
+package com.zoonk.schools.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints

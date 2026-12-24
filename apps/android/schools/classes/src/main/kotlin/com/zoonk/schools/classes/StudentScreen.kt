@@ -20,7 +20,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,12 +57,12 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeNotesOutput
 import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
 import com.zoonk.schools.api.models.SeePersonOutputStudent
-import com.zoonk.schools.api.models.SeeStudentDaysOutputDaysInner.State
 import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
 import com.zoonk.schools.api.models.SeeStudentLearningOutput
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
+import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
@@ -147,18 +146,7 @@ private fun Parts(
         }
     }
     if (may.seeLearning) Loaded(remember(id) { app.classes.knows(id) }) { if (it.subjects.isNotEmpty()) Knows(it) }
-    if (may.seeAttendance) {
-        Loaded(remember(id) { app.classes.days(id) }) { shown ->
-            if (shown.days.isEmpty()) return@Loaded
-            val count = { state: State -> shown.days.count { it.state == state } }
-            val missed =
-                listOf(R.plurals.school_student_days_away to State.AWAY, R.plurals.school_student_days_late to State.LATE)
-                    .map { (words, state) -> pluralStringResource(words, count(state), count(state)) }
-                    .joinToString()
-            val here = pluralStringResource(R.plurals.school_student_days_here, count(State.HERE), count(State.HERE))
-            Part(stringResource(R.string.school_student_days), trailing = { Detail(missed, "$missed, $here") }) { DayCells(shown.days) }
-        }
-    }
+    if (may.seeAttendance) Loaded(remember(id) { app.classes.days(id) }) { DaysAtSchool(it) }
     if (may.seeNotes) Loaded(remember(id) { app.classes.notes(id) }) { Notes(it, page, may.writeNotes, app, notes) }
     if (may.seeFamily) Loaded(remember(id) { app.classes.family(id) }) { if (it.isNotEmpty()) Family(it) }
 }
