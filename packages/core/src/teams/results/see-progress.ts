@@ -172,13 +172,15 @@ export const seeProgress = defineTeamsRead({
       hard: topics.hard,
       helped: topics.helped,
       isGoing,
-      keeper: training.keeper && {
-        ...training.keeper,
-        canSay:
-          training.askKeeperOn !== null &&
-          training.askKeeperOn <= today &&
-          maySayStillRight(actor, training),
-      },
+      keeper: actor.seesNames
+        ? training.keeper && {
+            ...training.keeper,
+            canSay:
+              training.askKeeperOn !== null &&
+              training.askKeeperOn <= today &&
+              maySayStillRight(actor, training),
+          }
+        : null,
       languages: training.editions.map(({ language }) => language),
       news,
       said: await findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
