@@ -3,8 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
-import { inClassOn } from "../attendance/expected-students";
+import { inClassOn, readClassDay } from "../attendance/expected-students";
 import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
@@ -137,12 +136,11 @@ export const seeClassLearning = defineSchoolRead({
   run: async ({ db, now, school, target }, { classSubjectId }) => {
     const sinceDays = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);
 
+    const classId = target.classId ?? "";
+
     const enrollments = await db.enrollment.findMany({
       select: { id: true, personId: true },
-      where: inClassOn({
-        classId: target.classId ?? "",
-        day: getSchoolDay({ now, timeZone: school.timeZone }),
-      }),
+      where: inClassOn({ classId, day: await readClassDay({ classId, db, now, school }) }),
     });
 
     const work = await db.assignment.findMany({

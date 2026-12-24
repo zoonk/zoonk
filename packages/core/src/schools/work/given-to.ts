@@ -2,11 +2,11 @@ import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { inClassOn } from "../attendance/expected-students";
+import { inClassOn, pickClassDay } from "../attendance/expected-students";
 import { toDay } from "../day/day-date";
 import { yearRulesSchema } from "../places/year-schema";
 
-/** The class something is given to, with its students today and how old each grade's are. */
+/** The class something is given to, with its students now and how old each grade's are. */
 export async function readClassToGive({
   classId,
   db,
@@ -31,7 +31,9 @@ export async function readClassToGive({
 
   return {
     ageOf: (gradeKey: string) => ages.get(gradeKey) ?? null,
-    enrollments: await db.enrollment.findMany({ where: inClassOn({ classId, day }) }),
+    enrollments: await db.enrollment.findMany({
+      where: inClassOn({ classId, day: pickClassDay({ now, timeZone: school.timeZone, year }) }),
+    }),
     /** The ones this class has students of. */
     grades: grades.filter(({ key }) => schoolClass.gradeKeys.includes(key)),
     isYearOpen: year.state === "open",

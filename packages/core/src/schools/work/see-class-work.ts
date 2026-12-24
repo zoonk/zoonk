@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listExpectedStudents, pickClassDay } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
@@ -86,7 +86,7 @@ export const seeClassWork = defineSchoolRead({
 
     const students = await listExpectedStudents({
       classId,
-      day: year.state === "closed" ? year.endsOn : getSchoolDay(toNow({ now, school })),
+      day: pickClassDay({ now, timeZone: school.timeZone, year }),
       db,
       expected: null,
       school,
@@ -151,10 +151,6 @@ export const seeClassWork = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
-function toNow({ now, school }: { now: Date; school: { timeZone: string } }) {
-  return { now, timeZone: school.timeZone };
-}
-
 const oneSchema = givenSchema.extend({
   /** What a whole room answered to each question at once, by cards or by hands. */
   asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
@@ -216,7 +212,7 @@ export const seeAssignment = defineSchoolRead({
 
     const inClass = await listExpectedStudents({
       classId: row.classId,
-      day: year.state === "closed" ? year.endsOn : getSchoolDay(toNow({ now, school })),
+      day: pickClassDay({ now, timeZone: school.timeZone, year }),
       db,
       expected: null,
       school,

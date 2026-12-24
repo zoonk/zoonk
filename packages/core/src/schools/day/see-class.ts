@@ -1,8 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listExpectedStudents, pickClassDay } from "../attendance/expected-students";
 import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
@@ -93,7 +92,7 @@ export const seeClass = defineSchoolRead({
 
     const students = await listExpectedStudents({
       classId,
-      day: isClosed ? row.year.endsOn : getSchoolDay({ now, timeZone: school.timeZone }),
+      day: pickClassDay({ now, timeZone: school.timeZone, year: row.year }),
       db,
       expected: null,
       school,

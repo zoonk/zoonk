@@ -42,6 +42,13 @@ export const setYearDates = defineSchoolChange({
     });
 
     const after = await saveYearRules(db, { id, rules: { ...rules, ends, starts, terms: moved } });
+
+    // Whoever comes from the first day still does.
+    await db.enrollment.updateMany({
+      data: { startsOn: new Date(starts) },
+      where: { schoolClass: { yearId: id }, startsOn: new Date(rules.starts) },
+    });
+
     return { after: toDates(after), before: toDates(rules), output: {} };
   },
   target: yearOf,
