@@ -6,12 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
-#: src/app/[host]/[lang]/(home)/page.tsx
-msgctxt "eh54Fj"
-msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr "やりたいことを伝えると、{company}が短い学習計画を作成します。最初のレッスンは今すぐ始められます。"
-
 #: src/app/[host]/[lang]/(site)/(app)/(company)/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
@@ -55,6 +49,20 @@ msgctxt "TJo5E6"
 msgid "Preview"
 msgstr "プレビュー"
 
+#. Title of the page where someone takes over the page we made for their company.
+#: src/app/[host]/[lang]/(site)/claim/page.tsx
+#: src/components/claim-client.tsx
+#: src/components/claim-room.tsx
+msgctxt "GGuGR8"
+msgid "Make this page yours"
+msgstr "このページのオーナーになる"
+
+#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
+#: src/app/[host]/[lang]/(site)/page.tsx
+msgctxt "eh54Fj"
+msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+msgstr "やりたいことを伝えると、{company}が短い学習計画を作成します。最初のレッスンは今すぐ始められます。"
+
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
 #: src/app/[host]/[lang]/(site)/paused/page.tsx
 msgctxt "HTjojy"
@@ -76,14 +84,6 @@ msgstr "今月"
 msgctxt "XoOjvk"
 msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
 msgstr "{count, plural, =0 {残りのレッスンはありません} other {残り#レッスン}}"
-
-#. Title of the page where someone takes over the page we made for their company.
-#: src/app/[host]/[lang]/claim/page.tsx
-#: src/components/claim-client.tsx
-#: src/components/claim-room.tsx
-msgctxt "GGuGR8"
-msgid "Make this page yours"
-msgstr "このページのオーナーになる"
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
