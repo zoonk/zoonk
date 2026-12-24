@@ -253,6 +253,8 @@ model Member {
   userId         String       @map("user_id") @db.Uuid
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   role           String       @default("member")
+  /// The cards this person put away on the company's dashboard, as `HOME_CARDS` in core.
+  homePutAway    String[]     @default([]) @map("home_put_away")
   createdAt      DateTime     @default(now()) @map("created_at")
 
   @@unique([organizationId, userId], name: "organizationUser")

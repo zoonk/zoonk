@@ -126,6 +126,11 @@ export async function openAcademy(
     });
   }
 
+  // A company that fixed its line before anything was written has no example of its own yet.
+  if (example) {
+    await tx.brandPage.updateMany({ data: { example }, where: { ...page, example: "" } });
+  }
+
   return groups;
 }
 

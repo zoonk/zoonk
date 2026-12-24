@@ -1,4 +1,5 @@
 import { type Sql, prisma, sql } from "@zoonk/db";
+import { isCustomerSql } from "../../_utils/team-only";
 import { problemRoots } from "./merged-problems";
 
 export type AskedProblem = {
@@ -8,7 +9,7 @@ export type AskedProblem = {
   /** Its lessons are being named now. */
   isWriting: boolean;
   language: string;
-  /** People who brought it, guests included. */
+  /** People who brought it, guests included and the team left out. */
   people: number;
   tickets: number;
   title: string;
@@ -53,6 +54,7 @@ export function askedProblems(organizationId: string, since?: Date): Sql {
         SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE ${asked}
       ) asked
       JOIN (${problemRoots(organizationId)}) root ON root.id = asked.brand_problem_id
+      WHERE ${isCustomerSql({ organizationId, userId: sql`asked.user_id` })}
       GROUP BY root.root_id
     ) asking ON asking.root_id = problem.id
     GROUP BY problem.id, asking.people

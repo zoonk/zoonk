@@ -52,6 +52,23 @@ export async function oweAcademy(
   return owed;
 }
 
+/**
+ * Internal workflow bridge. Whether something a company just added before its academy is written is
+ * still being read, which its courses are to be written from too.
+ */
+export async function isMaterialArriving(organizationId: string): Promise<boolean> {
+  const arriving = await prisma.brandDocument.count({
+    where: {
+      archivedAt: null,
+      organization: { brandSite: { state: "draft" } },
+      organizationId,
+      state: { in: ["owed", "reading"] },
+    },
+  });
+
+  return arriving > 0;
+}
+
 export type AcademyWork = { language: string; productIds: string[] };
 
 /**
@@ -70,7 +87,7 @@ export async function takeAcademyWork({
 }): Promise<AcademyWork[]> {
   const site = await prisma.brandSite.findUnique({
     select: { languages: true },
-    where: { organizationId, removedAt: null, state: "ready" },
+    where: { organizationId, removedAt: null, state: { in: ["draft", "ready"] } },
   });
 
   const [main, ...others] = site?.languages ?? [];
@@ -140,7 +157,7 @@ export async function listOwedAcademies(now = new Date()): Promise<string[]> {
   const owed = await prisma.organization.findMany({
     select: { id: true },
     where: {
-      brandSite: { removedAt: null, state: "ready" },
+      brandSite: { removedAt: null, state: { in: ["draft", "ready"] } },
       products: {
         some: {
           academyWrites: {

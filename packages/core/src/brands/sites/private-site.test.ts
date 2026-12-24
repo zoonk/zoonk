@@ -14,6 +14,7 @@ import { findPrivatePage } from "../pages/preview";
 import { findOpenBrandSite } from "../problems/_utils/open-brand-site";
 import { getBrandDashboard } from "./get-dashboard";
 import { getRequestSite, getRequestTeamSite } from "./get-site";
+import { getVisitedSite } from "./get-visited-site";
 import { PREVIEW_COOKIE } from "./request";
 import { getSignInSite } from "./sign-in";
 import { getSignInCompany } from "./sign-in-company";
@@ -72,6 +73,7 @@ describe("a company that hasn't gone live", () => {
       visitAs(stranger, { cookie: `${PREVIEW_COOKIE}=${site.previewKey}`, host });
 
       await expect(getRequestSite()).resolves.toBeNull();
+      await expect(getVisitedSite()).resolves.toBeNull();
       await expect(getLearnerSession()).resolves.toBeNull();
       await expect(findPrivatePage(site.previewKey)).resolves.toBeNull();
       await expect(getSignInCompany(`https://${host}/`)).resolves.toBeNull();
@@ -126,8 +128,8 @@ describe("a company that hasn't gone live", () => {
     await expect(getSignInSite()).resolves.toMatchObject({ custom: true, organizationId });
   });
 
-  it("opens its dashboard for its own team", async () => {
-    const { host, organizationId, owner } = await privateCompany("draft");
+  it("opens its academy and dashboard for its own team, on the page everyone gets later", async () => {
+    const { host, organizationId, owner, slug } = await privateCompany("draft");
 
     // The dashboard reads the login itself, so it has to be a stored one.
     const session = await prisma.session.create({
@@ -141,6 +143,24 @@ describe("a company that hasn't gone live", () => {
     await expect(getBrandDashboard()).resolves.toMatchObject({
       company: { id: organizationId },
       status: "ready",
+    });
+
+    await expect(getVisitedSite()).resolves.toMatchObject({ organizationId });
+    await expect(getRequestSite()).resolves.toBeNull();
+
+    // Its courses start as a customer's do, who says yes to what a company that pays sees.
+    await prisma.brandPerson.create({
+      data: { consentedAt: new Date(), organizationId, userId: owner.id },
+    });
+
+    const here = await getLearnerSession();
+
+    if (!here) {
+      throw new Error("Expected a session at the company's address");
+    }
+
+    await expect(findOpenBrandSite({ brandSlug: slug, session: here })).resolves.toMatchObject({
+      organizationId,
     });
   });
 

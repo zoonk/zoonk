@@ -1,7 +1,7 @@
 import { prisma, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { lessonEventsSeenBySql } from "../../_utils/team-only";
+import { isCustomerSql, lessonEventsSeenBySql } from "../../_utils/team-only";
 
 const WEEKS = 8;
 
@@ -19,12 +19,20 @@ function getDayBefore({ now, timeZone = "UTC" }: Pick<Counting, "now" | "timeZon
   return toDay(new Date(getDateInTimeZone({ date: now, timeZone }).getTime() - days * MS_PER_DAY));
 }
 
-/** Only what people do with the company: a goal of theirs on zoonk.com is never counted. */
+/**
+ * Only what people do with the company: a goal of theirs on zoonk.com is never counted, and neither
+ * is a teammate's on what customers learn.
+ */
 function companyEvents({ organizationId, weeks, ...clock }: Counting & { weeks: number }) {
   return sql`
     FROM goals goal
     JOIN learning_events event ON event.user_id = goal.user_id AND event.goal_id = goal.id
+    LEFT JOIN courses studied ON studied.id = goal.primary_course_id
     WHERE goal.organization_id = ${organizationId}::uuid
+      AND (
+        (studied.user_id IS NULL AND studied.visibility = 'private')
+        OR ${isCustomerSql({ organizationId, userId: sql`goal.user_id` })}
+      )
       AND event.local_date > ${getDayBefore(clock, weeks * DAYS_PER_WEEK)}::date
   `;
 }

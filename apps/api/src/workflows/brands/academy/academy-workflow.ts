@@ -1,14 +1,17 @@
 import { type AcademyWork } from "@zoonk/core/brands/academy/owe-academy";
-import { getWorkflowMetadata } from "workflow";
+import { getWorkflowMetadata, sleep } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
+import { repeatUntil } from "../../_shared/repeat-until";
 import { waitForRunToken } from "../../_shared/run-token";
 import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
+import { sendReadyMailStep } from "../steps/setup-mail-steps";
 import {
   checkAcademyGroupStep,
   draftAcademyStep,
   drawCoursePictureStep,
   endAcademyWorkStep,
+  isMaterialArrivingStep,
   placeAcademyStep,
   publishAcademyGroupStep,
   saveTranslatedAcademyStep,
@@ -18,6 +21,10 @@ import {
 
 /** One writing, its checks, about 15 pictures and the page's other languages. */
 const ACADEMY_MICROS = 400_000;
+
+const MATERIAL_POLL = "5s";
+/** Past five minutes, the courses are written from what was read by then. */
+const MAX_MATERIAL_POLLS = 60;
 
 type Run = { holdId: string | null; organizationId: string; runId: string };
 type Draft = NonNullable<Awaited<ReturnType<typeof draftAcademyStep>>>;
@@ -128,6 +135,13 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
   const { workflowRunId: runId } = getWorkflowMetadata();
   await waitForRunToken(`brand-academy:${organizationId}`);
 
+  await repeatUntil({
+    done: (isArriving) => !isArriving,
+    run: () => isMaterialArrivingStep(organizationId),
+    times: MAX_MATERIAL_POLLS,
+    wait: () => sleep(MATERIAL_POLL),
+  });
+
   const take = (wants: "main" | "others") =>
     deliverCourseContent(takeAcademyWorkStep({ organizationId, runId, wants }));
 
@@ -149,6 +163,7 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
   try {
     if (main) {
       await settleWork({ run, work: main, write: writeCourses });
+      await sendReadyMailStep(organizationId);
     }
 
     const works = main ? await take("others") : others;

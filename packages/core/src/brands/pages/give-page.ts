@@ -191,7 +191,13 @@ export async function giveBrandPage(
   });
 
   await tx.brandSite.update({
-    data: { claimProof: proof, claimedAt: new Date() },
+    // Its new owners are written to about their own setup.
+    data: {
+      academyMailedAt: null,
+      claimProof: proof,
+      claimedAt: new Date(),
+      setupRemindedAt: null,
+    },
     where: { organizationId },
   });
 

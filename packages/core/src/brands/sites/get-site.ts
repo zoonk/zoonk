@@ -186,7 +186,11 @@ export async function getSitePage({
     select: { createdAt: true, example: true, line: true, productLines: true },
     where: {
       organization: {
-        brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
+        brandSite: {
+          languages: { has: language },
+          removedAt: null,
+          state: { in: ["draft", "ready"] },
+        },
       },
       organizationLanguage: { language, organizationId },
     },

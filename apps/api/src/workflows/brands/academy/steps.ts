@@ -8,6 +8,7 @@ import {
 import { drawCoursePicture } from "@zoonk/core/brands/academy/draw-course-picture";
 import {
   endAcademyWork,
+  isMaterialArriving,
   listOwedAcademies,
   takeAcademyWork,
 } from "@zoonk/core/brands/academy/owe-academy";
@@ -23,6 +24,11 @@ type Held<Input> = Input & { holdId: string | null };
 export async function takeAcademyWorkStep(input: Parameters<typeof takeAcademyWork>[0]) {
   "use step";
   return collectCourseContentTags(() => takeAcademyWork(input));
+}
+
+export async function isMaterialArrivingStep(organizationId: string): Promise<boolean> {
+  "use step";
+  return isMaterialArriving(organizationId);
 }
 
 export async function endAcademyWorkStep(input: Parameters<typeof endAcademyWork>[0]) {

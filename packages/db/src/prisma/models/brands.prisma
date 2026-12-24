@@ -49,6 +49,10 @@ model BrandSite {
   firstOpenedAt      DateTime?        @map("first_opened_at")
   /// When staff made the page ahead of time for a company that hadn't asked for it.
   prospectedAt       DateTime?        @map("prospected_at")
+  /// When its owners were emailed that the first courses are written, before it went live.
+  academyMailedAt    DateTime?        @map("academy_mailed_at")
+  /// When its owners were reminded, once, that it isn't live yet.
+  setupRemindedAt    DateTime?        @map("setup_reminded_at")
   createdAt          DateTime         @default(now()) @map("created_at")
   updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at")
 

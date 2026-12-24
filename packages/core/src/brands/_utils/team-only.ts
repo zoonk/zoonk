@@ -31,3 +31,20 @@ export function lessonEventsSeenBySql({ seesTeam }: Viewer): Sql {
           AND lesson.owner_id IS NULL AND lesson.visibility = 'private'
       )`;
 }
+
+/**
+ * Whether `userId` is a customer, and not someone on the team trying what customers get: a company
+ * looking over its own academy never reads as people coming.
+ */
+export function isCustomerSql({
+  organizationId,
+  userId,
+}: {
+  organizationId: string;
+  userId: Sql;
+}): Sql {
+  return sql`NOT EXISTS (
+    SELECT 1 FROM members teammate
+    WHERE teammate.organization_id = ${organizationId}::uuid AND teammate.user_id = ${userId}
+  )`;
+}

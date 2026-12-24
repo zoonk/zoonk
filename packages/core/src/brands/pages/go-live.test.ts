@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
+import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { getSite } from "../sites/get-site";
 import { proveWebsite, typedPage } from "./_test-utils/page-claims";
 import { checkName, companyAddress, suggestAddress } from "./address";
@@ -37,7 +39,9 @@ async function typedWebsite(website: string) {
 
 /** Its owner proved the website, so its academy waits for them to go live. */
 async function claimedPage(page: { organizationId: string }) {
-  const owner = await userFixture();
+  const { organizationId } = page;
+  const [owner, product] = await Promise.all([userFixture(), productFixture({ organizationId })]);
+  await academyCourseFixture({ organizationId, productId: product.id });
 
   await expect(proveWebsite(page, owner)).resolves.toStrictEqual({ status: "claimed" });
 
@@ -82,10 +86,15 @@ describe(goLive, () => {
     });
   });
 
-  it("shows nothing before the academy is written", async () => {
-    const page = await typedPage({ state: "found" });
+  it("shows nothing before there's a course to open", async () => {
+    const page = await typedPage();
     const { organizationId, slug } = page;
     await claimedPage(page);
+
+    await prisma.academyCourse.updateMany({
+      data: { hiddenAt: new Date() },
+      where: { course: { organizationId } },
+    });
 
     await expect(goLive({ organizationId, slug })).resolves.toStrictEqual({ status: "changed" });
     await expect(getSite(`${page.address}.zoonk.app`)).resolves.toBeNull();

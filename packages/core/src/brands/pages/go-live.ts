@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getBrandActor } from "../_utils/brand-actor";
+import { LISTED_COURSE } from "../academy/listed-course";
 import { isStillOwner, lockTeam } from "../team/lock-team";
 import { checkAddress, lockNames, moveAddress } from "./address";
 import { readAddressOwner } from "./change-address";
@@ -50,6 +51,15 @@ export async function goLive({
 
     if (address !== "available") {
       return { status: address === "unchecked" ? ("changed" as const) : address };
+    }
+
+    // Nobody opens an empty academy.
+    const courses = await tx.academyCourse.count({
+      where: { AND: [LISTED_COURSE, { course: { organizationId } }] },
+    });
+
+    if (courses === 0) {
+      return { status: "changed" as const };
     }
 
     const { count } = await tx.brandSite.updateMany({
