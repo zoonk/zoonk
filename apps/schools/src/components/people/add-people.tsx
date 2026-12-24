@@ -17,7 +17,7 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
+import { BriefcaseIcon, FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "./form-sheet";
@@ -125,9 +125,12 @@ function AddStudent({
 /** One more person, or a whole list again: who's here already isn't added twice. */
 export function AddPeople({
   classes,
+  mayInvite,
   school,
 }: {
   classes: ClassChoice[];
+  /** Whoever gives roles adds the staff too. */
+  mayInvite: boolean;
   school: Pick<MySchool, "id" | "keepsRecords">;
 }) {
   const t = useExtracted();
@@ -148,6 +151,12 @@ export function AddPeople({
             <DropdownMenuItem onClick={() => setIsOpen(true)}>
               <UserPlusIcon aria-hidden="true" />
               {t("One student")}
+            </DropdownMenuItem>
+          )}
+          {mayInvite && (
+            <DropdownMenuItem render={<LearnLink href="/people/invite" />}>
+              <BriefcaseIcon aria-hidden="true" />
+              {t("Someone who works here")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem render={<LearnLink href={getSetupPath(school.id, "people")} />}>

@@ -1,10 +1,16 @@
 import { SchoolOnly } from "@/components/app/school-only";
+import { AddStaff } from "@/components/invite/add-staff";
 import { InviteFamilies } from "@/components/invite/invite-families";
 import { InviteStaff } from "@/components/invite/invite-staff";
+import { type ClassChoice } from "@/components/roles/give-role";
 import { type getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassChoices } from "@zoonk/core/schools/people/get-people";
-import { getFamiliesToInvite, getStaffToInvite } from "@zoonk/core/schools/roles/get-access";
+import { getClassChoices, getPeople } from "@zoonk/core/schools/people/get-people";
+import {
+  getFamiliesToInvite,
+  getRoles,
+  getStaffToInvite,
+} from "@zoonk/core/schools/roles/get-access";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -31,18 +37,32 @@ async function EveryoneIsIn() {
   );
 }
 
-async function Staff({ school }: { school: MySchool }) {
-  const staff = readyOrMissing(await getStaffToInvite({ schoolId: school.id }));
+async function Staff({ classes, school }: { classes: readonly ClassChoice[]; school: MySchool }) {
+  const { id: schoolId } = school;
+
+  const [staff, seen, everyone] = await Promise.all([
+    getStaffToInvite({ schoolId }).then(readyOrMissing),
+    getRoles({ schoolId }).then(readyOrMissing),
+    getPeople({ kind: "staff", query: "", schoolId, skip: 0 }).then(readyOrMissing),
+  ]);
+
+  const add = (
+    <AddStaff
+      classes={classes}
+      roles={seen.roles.map(({ name, reach, role }) => ({ name, reach, role }))}
+      schoolId={schoolId}
+    />
+  );
 
   return staff.length > 0 ? (
-    <InviteStaff
-      key={staff.map(({ personId }) => personId).join(",")}
-      school={school}
-      schoolId={school.id}
-      staff={staff}
-    />
+    <InviteStaff school={school} schoolId={schoolId} staff={staff}>
+      {add}
+    </InviteStaff>
   ) : (
-    <EveryoneIsIn />
+    <>
+      {everyone.counts.staff > 1 && <EveryoneIsIn />}
+      {add}
+    </>
   );
 }
 
@@ -109,7 +129,7 @@ async function Invite({
       {current ? (
         <Families classId={current.id} className={current.name} school={school} />
       ) : (
-        <Staff school={school} />
+        <Staff classes={found.status === "ready" ? found.data : []} school={school} />
       )}
     </>
   );

@@ -51,10 +51,12 @@ async function Undo({ schoolId }: { schoolId: string }) {
   ) : null;
 }
 
-async function Add({ school }: { school: MySchool }) {
+async function Add({ mayInvite, school }: { mayInvite: boolean; school: MySchool }) {
   const classes = await getClassChoices({ schoolId: school.id });
 
-  return classes.status === "ready" ? <AddPeople classes={classes.data} school={school} /> : null;
+  return classes.status === "ready" ? (
+    <AddPeople classes={classes.data} mayInvite={mayInvite} school={school} />
+  ) : null;
 }
 
 async function People({ searchParams }: Pick<Props, "searchParams">) {
@@ -114,7 +116,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         <div className="min-w-0 flex-1 basis-48 sm:max-w-sm">
           <PeopleSearch key={kind} kind={kind} query={query} />
         </div>
-        {canChange && <Add school={current.school} />}
+        {canChange && <Add mayInvite={current.areas.roles === "change"} school={current.school} />}
         {current.areas.care && (
           <LearnLink
             className={buttonVariants({ variant: "outline" })}
