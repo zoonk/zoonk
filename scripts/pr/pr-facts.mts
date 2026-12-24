@@ -1,46 +1,25 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { z } from "zod";
-import { type BlogPreview, readBlogPreviewFacts, workflowRunSchema } from "./blog-preview.mts";
+import { type WorkflowRun } from "./blog-preview.mts";
+import { readPr } from "./pr-query.mts";
 
-const statusContextSchema = z.object({ context: z.string(), state: z.string() });
+type StatusContext = { context: string; state: string };
 
-const checkSchema = z.union([
-  statusContextSchema,
-  z.object({
-    conclusion: z.string().nullable(),
-    name: z.string(),
-    startedAt: z.string().nullable().optional(),
-    status: z.string(),
-    workflowName: z.string().nullable(),
-  }),
-]);
+type CheckRun = {
+  conclusion: string | null;
+  name: string;
+  startedAt?: string | null;
+  status: string;
+  workflowName: string | null;
+};
 
-type RollupCheck = z.infer<typeof checkSchema>;
-
-const prSchema = z.object({
-  baseRefName: z.string(),
-  body: z.string(),
-  createdAt: z.string(),
-  headRefName: z.string(),
-  headRefOid: z.string(),
-  isDraft: z.boolean(),
-  mergeable: z.string(),
-  number: z.number(),
-  state: z.string(),
-  statusCheckRollup: z.array(checkSchema),
-  title: z.string(),
-  url: z.string(),
-});
+type RollupCheck = CheckRun | StatusContext;
 
 type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?: string };
 
 export type PrFacts = {
   baseRef: string;
-  blogPosts: string[];
-  blogPreview: BlogPreview;
   body: string;
-  changedPaths: string[];
+  changedFiles: number;
   checks: Check[];
   conflicts: boolean;
   headRef: string;
@@ -52,7 +31,7 @@ export type PrFacts = {
   requiredChecks: string[];
   reviewersNotStarted: string[];
   reviewersWorking: string[];
-  runningWorkflows: string[];
+  runs: WorkflowRun[];
   secondsSinceReviewRequested: number;
   title: string;
   unresolvedThreads: number;
@@ -74,8 +53,6 @@ function statusOutcome(state: string): Check["outcome"] {
 
   return state === "PENDING" || state === "EXPECTED" ? "running" : "failed";
 }
-
-type CheckRun = Exclude<RollupCheck, { context: string }>;
 
 /** A run that hasn't finished is the newest; a finished one is ordered by when it started. */
 function startOf(run: CheckRun): string {
@@ -122,8 +99,6 @@ function checkOutcome(check: RollupCheck): Check {
   };
 }
 
-const execFileAsync = promisify(execFile);
-
 const codexStateSchema = z.record(z.string(), z.object({ status: z.string() }));
 
 const CODEX_WORKING = new Set(["in_progress", "pending", "queued", "running"]);
@@ -134,14 +109,7 @@ const CODEX_STATE = /codex-review-state:v1 (?<state>\{.*?\}) -->/u;
 
 const CODEX_REQUEST = /(?:^|\s)@codex\s+(?:security\s+)?review\b/iu;
 
-const issueCommentSchema = z.object({
-  body: z.string(),
-  createdAt: z.string(),
-  login: z.string(),
-  updatedAt: z.string(),
-});
-
-export type IssueComment = z.infer<typeof issueCommentSchema>;
+export type IssueComment = { body: string; createdAt: string; login: string; updatedAt: string };
 
 function jsonOrNull(text: string): unknown {
   try {
@@ -188,116 +156,48 @@ export function codexReviewOf(
   };
 }
 
-export async function gh(args: string[], options?: { maxBuffer?: number }): Promise<string> {
-  const { stdout } = await execFileAsync("gh", args, { encoding: "utf8", ...options });
-  return stdout;
-}
-
 export function repositoryOf(url: string): string {
   return new URL(url).pathname.split("/").slice(1, 3).join("/");
 }
 
-function unresolvedThreadsQuery(repository: string, number: number): string[] {
-  const [owner, name] = repository.split("/");
+type PrData = Awaited<ReturnType<typeof readPr>>;
 
-  return [
-    "api",
-    "graphql",
-    "-F",
-    `number=${number}`,
-    "-F",
-    `owner=${owner}`,
-    "-F",
-    `name=${name}`,
-    "-f",
-    "query=query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(first: 100, after: $endCursor) { nodes { isResolved } pageInfo { hasNextPage endCursor } } } } }",
-    "--paginate",
-    "--jq",
-    "[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)] | length",
-  ];
+/** The runs of GitHub Actions on the head commit, worded as the rest of GitHub's API words them. */
+function workflowRuns(suites: PrData["suites"]): WorkflowRun[] {
+  return suites.flatMap(({ conclusion, status, workflowRun }) =>
+    workflowRun
+      ? [
+          {
+            conclusion: conclusion?.toLowerCase() ?? null,
+            createdAt: workflowRun.createdAt,
+            databaseId: workflowRun.databaseId,
+            event: workflowRun.event,
+            name: workflowRun.workflow.name,
+            status: status.toLowerCase(),
+          },
+        ]
+      : [],
+  );
+}
+
+function rollupCheck(check: PrData["checks"][number]): RollupCheck {
+  return "context" in check
+    ? check
+    : { ...check, workflowName: check.checkSuite?.workflowRun?.workflow.name ?? null };
+}
+
+/** GraphQL leaves out the `[bot]` that ends an app's login everywhere else. */
+function issueComment({ author, ...comment }: PrData["comments"][number]): IssueComment {
+  const login = author?.login ?? "";
+  return { ...comment, login: author?.kind === "Bot" ? `${login}[bot]` : login };
 }
 
 /** `pr` is a number or URL; without one, the current branch's PR. */
 export async function readPrFacts(pr?: string): Promise<PrFacts> {
-  const view = prSchema.parse(
-    JSON.parse(
-      await gh([
-        "pr",
-        "view",
-        ...(pr ? [pr] : []),
-        "--json",
-        "baseRefName,body,createdAt,headRefName,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
-      ]),
-    ),
-  );
-
-  const repository = repositoryOf(view.url);
-  const issue = `repos/${repository}/issues/${view.number}`;
-
-  const [
-    requiredOutput,
-    runsOutput,
-    readyOutput,
-    commentsOutput,
-    reactionsOutput,
-    threadsOutput,
-    filesOutput,
-  ] = await Promise.all([
-    gh([
-      "api",
-      `repos/${repository}/rules/branches/${view.baseRefName}`,
-      "--jq",
-      '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]',
-    ]),
-    gh([
-      "run",
-      "list",
-      "--repo",
-      repository,
-      "--commit",
-      view.headRefOid,
-      "--json",
-      "conclusion,createdAt,databaseId,event,name,status",
-      "--limit",
-      "100",
-    ]),
-    gh([
-      "api",
-      `${issue}/timeline`,
-      "--paginate",
-      "--jq",
-      '.[] | select(.event == "ready_for_review") | .created_at',
-    ]),
-    gh([
-      "api",
-      `${issue}/comments`,
-      "--paginate",
-      "--jq",
-      `.[] | select((.user.login == "${CODEX_LOGIN}" and (.body | contains("codex-review-state:v1"))) or (.body | test("@codex\\\\s+(security\\\\s+)?review"; "i"))) | {body, createdAt: .created_at, login: .user.login, updatedAt: .updated_at}`,
-    ]),
-    gh(["api", `${issue}/reactions`]),
-    gh(unresolvedThreadsQuery(repository, view.number)),
-    gh([
-      "api",
-      `repos/${repository}/pulls/${view.number}/files`,
-      "--paginate",
-      "--jq",
-      ".[] | {path: .filename, status}",
-    ]),
-  ]);
-
-  const requiredChecks = z.array(z.string()).parse(JSON.parse(requiredOutput));
-
-  const runs = z.array(workflowRunSchema).parse(JSON.parse(runsOutput));
-
-  const fileFacts = await readBlogPreviewFacts({ filesOutput, gh, repository, runs });
-
-  const comments = commentsOutput
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => issueCommentSchema.parse(JSON.parse(line)));
-
-  const readyTimes = readyOutput.split("\n").filter(Boolean);
+  const { checks, comments: prComments, suites, threads, view } = await readPr(pr);
+  const comments = prComments.map((comment) => issueComment(comment));
+  const readyTimes = view.timelineItems.nodes.map((event) => event.createdAt);
+  const runs = workflowRuns(suites);
 
   const codexRequested = codexRequestedAt({
     comments,
@@ -311,30 +211,24 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   const codex = codexReviewOf(comments, codexRequested);
 
-  const reactions = z
-    .array(z.object({ content: z.string(), user: z.object({ login: z.string() }) }))
-    .parse(JSON.parse(reactionsOutput));
-
-  const unresolvedThreads = threadsOutput
-    .split("\n")
-    .filter(Boolean)
-    .reduce((total, page) => total + z.number().parse(JSON.parse(page)), 0);
-
   const reviewersWorking =
     codex.working ||
-    reactions.some((reaction) => reaction.content === "eyes" && reaction.user.login === CODEX_LOGIN)
+    view.reactions.nodes.some(
+      ({ content, user }) => content === "EYES" && user?.login === CODEX_LOGIN,
+    )
       ? ["Codex"]
       : [];
 
-  const checks = latestChecks(view.statusCheckRollup).map((check) => checkOutcome(check));
+  const requiredChecks =
+    view.baseRef?.rules.nodes.flatMap((rule) => rule.parameters?.requiredStatusChecks ?? []) ?? [];
 
   return {
     baseRef: view.baseRefName,
-    blogPosts: fileFacts.blogPosts,
-    blogPreview: fileFacts.blogPreview,
     body: view.body,
-    changedPaths: fileFacts.changedPaths,
-    checks,
+    changedFiles: view.changedFiles,
+    checks: latestChecks(checks.map((check) => rollupCheck(check))).map((check) =>
+      checkOutcome(check),
+    ),
     conflicts: view.mergeable === "CONFLICTING",
     headRef: view.headRefName,
     headSha: view.headRefOid,
@@ -342,13 +236,13 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     number: view.number,
     open: view.state === "OPEN",
     readyAt: readyTimes.toSorted().at(-1) ?? view.createdAt,
-    requiredChecks,
+    requiredChecks: requiredChecks.map((check) => check.context),
     reviewersNotStarted: codex.started || reviewersWorking.length > 0 ? [] : ["Codex"],
     reviewersWorking,
-    runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),
+    runs,
     secondsSinceReviewRequested: Math.round((Date.now() - codexRequested) / 1000),
     title: view.title,
-    unresolvedThreads,
+    unresolvedThreads: threads.filter((thread) => !thread.isResolved).length,
     url: view.url,
   };
 }
