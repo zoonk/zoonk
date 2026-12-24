@@ -2,7 +2,6 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { addDays } from "../teams/work/_utils/days";
 import { type PracticeRun, runResultSchema } from "./practice-run";
 
-/** Long enough to have forgotten the words, and not what worked. */
 const DAYS_LATER = 3;
 const DAYS_WAITING = 14;
 const SATURDAY = 6;
@@ -17,7 +16,6 @@ function skipWeekend(day: Date): Date {
   return addDays(day, extra);
 }
 
-/** Said to a model, and not something that hurt them. */
 function isRemembered({ channel, ending, result }: Run): boolean {
   return (
     channel !== "colleague" && ending !== "danger" && runResultSchema.parse(result ?? {}).counts
@@ -25,8 +23,8 @@ function isRemembered({ channel, ending, result }: Run): boolean {
 }
 
 /**
- * What somebody practiced comes back once, days later, with somebody new. Practiced again on another day, it
- * already did. Nothing is saved for it: their own runs say it, so deleting them forgets it too.
+ * It comes back once, days later, with somebody new. Nothing is saved for it: their own runs say it, so
+ * deleting them forgets it too.
  */
 export function listComingBack(runs: readonly Run[], timeZone: string): ComesBack[] {
   const byOne = Map.groupBy(runs, ({ situationId }) => situationId);
@@ -47,7 +45,6 @@ export function listComingBack(runs: readonly Run[], timeZone: string): ComesBac
   });
 }
 
-/** Those for today. One nobody opened goes quietly after two weeks. */
 export function isBack({ day }: ComesBack, today: Date): boolean {
   return day <= today && today < addDays(day, DAYS_WAITING);
 }

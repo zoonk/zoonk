@@ -6,14 +6,10 @@ import { type TeamsAnswer, notThere, refuse } from "../teams/access/teams-answer
 import { runOwn } from "./_utils/run-own";
 import { lastState, playRun, readRun } from "./practice-run";
 
-/**
- * One hint for somebody stuck, only when they ask: the first of the page's three goals still to do. Our rules know
- * which, so it costs nothing. Whoever started hard gets none.
- */
+/** Our rules know which goal is next, so it costs nothing. Whoever started hard gets none. */
 const seePracticeHint = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "seePracticeHint",
-  /** Null when all three are done and the other person still isn't sure. */
   output: z.object({ goal: z.string().nullable() }),
   run: async ({ db }, { runId }) => {
     const open = await readRun(db, runId);
@@ -39,7 +35,6 @@ const seePracticeHint = defineOwnRead({
   },
 });
 
-/** For a chat or a call, a company's or a visitor's. */
 export function readHint({
   company,
   runId,

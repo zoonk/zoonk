@@ -4,7 +4,6 @@ import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { closeRun } from "./_utils/close-run";
 import { lockRun } from "./practice-run";
 
-/** The person hangs up or leaves the chat. One that already ended stays as it ended. */
 export const endPractice = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "endPractice",

@@ -54,10 +54,7 @@ async function closeLeft({ left, now }: { left: LeftRun; now: Date }): Promise<n
   });
 }
 
-/**
- * Closes what somebody left by closing the page and hasn't touched for a day. Four lines count as practiced, as when
- * they press End, so a course never waits for something they did.
- */
+/** Four lines count as practiced, as when they press End, so a course never waits for something they did. */
 export async function closeLeftPractice({ now }: { now: Date }): Promise<number> {
   const dayAgo = { lt: new Date(now.getTime() - MS_PER_DAY) };
 

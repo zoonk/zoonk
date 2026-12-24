@@ -4,10 +4,6 @@ import { type OwnDb } from "../teams/access/own-db";
 import { findGiven, getGivenId, openCourse } from "../teams/lessons/given";
 import { type LessonBehind, type PracticeRun } from "./practice-run";
 
-/**
- * The lessons of the course this practice belongs to, for what to try next to open one: the course it was given
- * with, or one of theirs that opens with the same situation. Only what somebody already wrote.
- */
 export async function listLessonsBehind(
   { client, db, organizationId }: { client: TransactionClient; db: OwnDb; organizationId: string },
   { situationId, workId }: Pick<PracticeRun, "situationId" | "workId">,

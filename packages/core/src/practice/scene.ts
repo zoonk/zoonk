@@ -1,6 +1,5 @@
 import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
 
-/** The page with one of its secrets: another each time somebody practices it. */
 export function pickScene({
   page: { secrets, ...page },
   timesBefore,

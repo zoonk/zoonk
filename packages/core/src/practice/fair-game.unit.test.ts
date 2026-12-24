@@ -5,10 +5,8 @@ import { MARKED_LINES, type Stage, type Trainee } from "./_test-utils/marked-lin
 import { type PracticeState, moveMood, startMood } from "./mood";
 
 const PLAYED = 2000;
-/** The longest a practice should take from somebody who tries. */
 const LONG = 12;
 
-/** How often each kind of line comes out of somebody's mouth. */
 type Habits = Partial<Record<Trainee, number>>;
 
 /** The same numbers every time, so a failure is a changed rule. */
@@ -60,7 +58,6 @@ function playOne({
   while (!state.leaves) {
     const kind = pick(mouth, roll);
     const marks = pick(conversation[kind][findStage(state)], roll);
-    // The bank is small: somebody good would word it anew, and the others really do say it again.
     const again = kind !== "good" && said.has(marks) && { answered: false, repeated: true };
 
     said.add(marks);
@@ -70,7 +67,6 @@ function playOne({
   return state;
 }
 
-/** The same, with lines from whole chats real models had, on pages with other goals and other limits. */
 function playReal({ kind, roll }: { kind: RealTrainee; roll: () => number }) {
   const said = new Set<unknown>();
   let state = startMood({ isHard: false, needsAsking: true, starts: "listening" });
@@ -106,7 +102,6 @@ function winsOf(kind: RealTrainee): number {
   return count((roll) => playReal({ kind, roll })).wins;
 }
 
-/** Whole conversations put together from lines a real model marked, played by the real rules. */
 describe("over thousands of conversations", () => {
   it("lets somebody good win, hard or not, without a long conversation", () => {
     for (const isHard of [false, true]) {
@@ -134,7 +129,6 @@ describe("over thousands of conversations", () => {
     expect(winsOf("good")).toBeGreaterThan(0.8);
     expect(winsOf("lazy")).toBeLessThan(0.05);
     expect(winsOf("reciter")).toBe(0);
-    // Somebody rude who says sorry and then does everything right may still get there.
     expect(winsOf("rude")).toBeLessThan(0.1);
   });
 });

@@ -23,7 +23,6 @@ export const companySituationInput = z.strictObject({
   requestId: uuidSchema(),
 });
 
-/** Sets the money aside before a word is written. For `makeSituation` alone. */
 const claimSituation = defineTeamsChange({
   input: companySituationInput.pick({ requestId: true }),
   name: "claimSituation",
@@ -73,7 +72,6 @@ const claimSituation = defineTeamsChange({
   tool: false,
 });
 
-/** Keeps the page as a draft, or nothing when there's none, and gives back what wasn't spent. */
 const keepSituation = defineTeamsChange({
   input: z.strictObject({
     holdId: uuidSchema(),
@@ -88,7 +86,6 @@ const keepSituation = defineTeamsChange({
     await lockBill(tx, actor.organizationId);
     const hold = await tx.brandHold.findUnique({ where: { id: holdId } });
 
-    // Only the claim that set the money aside keeps a page, once.
     if (hold?.organizationId !== actor.organizationId || hold.settledAt) {
       return refuse("notHeld");
     }
@@ -114,8 +111,8 @@ const keepSituation = defineTeamsChange({
 });
 
 /**
- * "Our team should be ready for…": turns a sentence into a draft, which has to pass its own test before anybody
- * gets it. `stop` says why there's none, such as a layoff, which is never made up from a sentence.
+ * The draft has to pass its own test before anybody gets it. `stop` says why there's none, such as a layoff,
+ * which is never made up from a sentence.
  */
 export async function makeSituation({
   company,

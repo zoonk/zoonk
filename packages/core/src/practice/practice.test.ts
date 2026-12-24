@@ -37,7 +37,6 @@ import { startPractice } from "./start-practice";
 import { writeTeamTopics } from "./team-topics";
 import { askSituationTest } from "./test-situation";
 
-// The two models: what they'd say of a line and of an end. Everything else is real.
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/practice/write-practice-situation", () => ({
@@ -140,7 +139,6 @@ describe("a practice", () => {
     const say = (runId: string, text: string, requestId: string = randomUUID()) =>
       own(() => hearLine({ company, requestId, runId, text }));
 
-    /** A line and the answer it gets. */
     const talk = async (runId: string, text: string) => {
       const requestId = randomUUID();
       const heard = await say(runId, text, requestId);
@@ -180,7 +178,6 @@ describe("a practice", () => {
     const priya = as("priya");
     const runId = await priya.open({ isHard: true });
 
-    // Asked while they're still upset, they say part of it.
     await priya.talk(runId, "When do you need it?");
     await priya.talk(runId, "It's on display, Friday");
     const during = await priya.see(runId);
@@ -208,7 +205,6 @@ describe("a practice", () => {
     const again = await leo.say(runId, "When do you need it?", requestId);
     const { lines } = await leo.see(runId);
 
-    // The second waits for the marks of the first: nobody is told to try again.
     expect(both.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
     expect(again).toMatchObject({ data: { turn: { mood: "listening" } }, status: "ready" });
     expect(markPracticeLine).toHaveBeenCalledOnce();
@@ -257,7 +253,6 @@ describe("a practice", () => {
 
     const second = await as("noah").open({ channel: "colleague" });
 
-    // Two phones open one each, so whoever they play has the same name on both.
     await expect(as("noah").see(second)).resolves.toMatchObject({
       person: { name: sofaArrivedTorn.page.person.name },
     });
@@ -517,7 +512,6 @@ describe("a practice", () => {
     await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
     await expect(start("victor")).resolves.toStrictEqual(refused);
 
-    // Deleting them takes their words, and earns no more.
     const runs = await alone.db.practiceRun.findMany();
 
     await Promise.all(

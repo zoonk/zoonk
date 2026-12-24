@@ -14,7 +14,6 @@ const MONDAY = 1;
 
 type EndedRun = TeamsRow<"PracticeRun"> & { lines: TeamsRow<"PracticeLine">[] };
 
-/** Each goal of what somebody practiced, from 0, never done, to 1, done every time. */
 function scorePerson(runs: readonly EndedRun[]): PersonScores {
   const tries = runs.flatMap((run) => {
     const page = runPageSchema.safeParse(run.page).data;
@@ -106,8 +105,8 @@ async function writeForGroup({
 }
 
 /**
- * On Mondays: what's hard for each team of five or more, in an order that stays the same whoever is taken out, so
- * looking twice tells nobody how one person did. It keeps no count and no name.
+ * Only for teams of five or more, in an order that stays the same whoever is taken out, so looking twice
+ * tells nobody how one person did. It keeps no count and no name.
  */
 export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
   if (now.getUTCDay() !== MONDAY) {

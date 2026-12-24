@@ -17,7 +17,6 @@ const MAX_WAITING = 3;
 const LAST_POSITION = 60;
 
 export const practiceLineInput = z.strictObject({
-  /** On a call: the rest of the line before it, which they stopped in the middle of. */
   goesOn: z.boolean().default(false),
   requestId: uuidSchema(),
   runId: uuidSchema(),
@@ -32,9 +31,8 @@ function countWaiting(lines: readonly RunLine[], now: Date): number {
 }
 
 /**
- * The line this one goes on from, with the word or two the other person got in: weighed as one, whole. What
- * they said first stays in, so nobody takes a line back by going on. One that's still waiting for its marks
- * stays a line of its own, and so does one too long to join.
+ * Weighed as one, whole. What they said first stays in, so nobody takes a line back by going on. One that's
+ * still waiting for its marks stays a line of its own, and so does one too long to join.
  */
 function goOnFrom(lines: readonly RunLine[], text: string): { gone: RunLine[]; words: string } {
   const from = lines.findLastIndex(({ side }) => side === "person");
@@ -48,17 +46,15 @@ function goOnFrom(lines: readonly RunLine[], text: string): { gone: RunLine[]; w
 }
 
 /**
- * Takes one line of the person's, once. The same request again finds its line, and another one waits until the
- * other person has answered. For `hearLine` alone.
+ * The same request again finds its line, and another one waits until the other person has answered. For
+ * `hearLine` alone.
  */
 export const claimPracticeLine = defineOwnChange({
   input: practiceLineInput,
   name: "claimPracticeLine",
   output: z.object({
-    /** For `releasePracticeLine`, once there are marks to make. */
     claimedAt: z.date(),
     danger: z.enum(PRACTICE_DANGERS).nullable(),
-    /** Whether its marks are still to make. */
     needsMarks: z.boolean(),
   }),
   run: async ({ actor: { organizationId }, db, now, tx }, { goesOn, requestId, runId, text }) => {
@@ -130,7 +126,7 @@ export const claimPracticeLine = defineOwnChange({
   },
 });
 
-/** Gives back a line whose marks failed, so sending it again doesn't wait. For `hearLine` alone. */
+/** Sending the line again then doesn't wait. For `hearLine` alone. */
 export const releasePracticeLine = defineOwnChange({
   input: z.strictObject({ claimedAt: z.date(), requestId: uuidSchema(), runId: uuidSchema() }),
   name: "releasePracticeLine",

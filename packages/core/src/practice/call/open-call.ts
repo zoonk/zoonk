@@ -5,7 +5,7 @@ import { defineOwnRead } from "../../teams/access/define-teams-capability";
 import { type OwnScope } from "../../teams/access/own-db";
 import { notThere } from "../../teams/access/teams-answer";
 
-/** Whose call it is, once we know the run is theirs. For the call's own functions alone, never a page. */
+/** For the call's own functions alone, never a page. */
 export const readCallPerson = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "readCallPerson",

@@ -10,7 +10,6 @@ export type HelpLine = {
 
 export type CountryHelp = {
   ambulance: string;
-  /** Empty when we found no official page to read it on. */
   lines: Record<PracticeDanger, readonly HelpLine[]>;
   police: string;
 };

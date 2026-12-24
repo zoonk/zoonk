@@ -3,7 +3,6 @@ import { type OwnDb } from "../teams/access/own-db";
 import { pickOtherName } from "./_utils/other-names";
 import { pickScene } from "./scene";
 
-/** A first name somebody already goes by, such as Rafa, gets a first name back. */
 function toFirst(name: string): string {
   return name.split(" ")[0] ?? name;
 }
@@ -18,8 +17,8 @@ function rename({ from, text, to }: { from: string; text: string; to: string }):
 }
 
 /**
- * The conversation as somebody meets it next: another secret each time, and after the first time another person
- * too. Somebody new comes about the same thing, so what's remembered is how to do it, never Diane.
+ * Somebody new comes about the same thing after the first time, so what's remembered is how to do it, never
+ * Diane.
  */
 export function pickNextScene({
   language,
@@ -57,7 +56,6 @@ export function pickNextScene({
   };
 }
 
-/** How many times they started this one. Going back into a moment isn't another time. */
 export function countTimes(db: OwnDb, situationId: string): Promise<number> {
   return db.practiceRun.count({ where: { copiedFromId: null, situationId } });
 }

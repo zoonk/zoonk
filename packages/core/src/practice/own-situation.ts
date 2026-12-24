@@ -21,14 +21,10 @@ const MAX_WORDS = 1000;
 
 export const ownSituationInput = z.strictObject({
   description: z.string().trim().min(1).max(MAX_WORDS),
-  /** Made by the device, so a press sent twice writes one. */
   runId: uuidSchema(),
 });
 
-/**
- * Sets the money aside and keeps the place of one of somebody's own, before a word is written. What they typed
- * isn't kept. For `startOwnSituation` alone.
- */
+/** What they typed isn't kept. */
 const claimOwnSituation = defineOwnChange({
   input: ownSituationInput.pick({ runId: true }),
   name: "claimOwnSituation",
@@ -62,7 +58,6 @@ const claimOwnSituation = defineOwnChange({
   },
 });
 
-/** Opens it with its page, or forgets it when there's none. For `startOwnSituation` alone. */
 const fillOwnSituation = defineOwnChange({
   input: z.strictObject({
     language: z.string(),
@@ -111,8 +106,8 @@ function toFirstName(name: string): string {
 }
 
 /**
- * "Bring tomorrow's conversation": turns what somebody typed into a practice of their own, which nobody at the
- * company can tell exists. `stop` says why there's none, such as a layoff, which is never made up from a sentence.
+ * Nobody at the company can tell it exists. `stop` says why there's none, such as a layoff, which is never
+ * made up from a sentence.
  */
 export async function startOwnSituation({
   company,

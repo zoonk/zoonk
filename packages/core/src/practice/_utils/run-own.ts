@@ -5,7 +5,6 @@ import { type TeamsAnswer } from "../../teams/access/teams-answer";
 import { runVisitorCapability } from "../../teams/try/run-visitor";
 import { VISITOR_PLACE } from "../../teams/try/visitor";
 
-/** Runs one of theirs in the middle of a practice, whose page keeps what's on the screen. */
 export async function runOwn<Output extends z.ZodType>({
   capability,
   company,

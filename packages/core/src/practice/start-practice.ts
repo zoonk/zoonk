@@ -35,10 +35,6 @@ export async function closeOpenRuns({
   /* oxlint-enable no-await-in-loop */
 }
 
-/**
- * Opens a run with the first thing the other person says, or with what was said until a moment. A colleague
- * says it out loud, and nothing is kept.
- */
 export async function openRun({
   copied,
   data,
@@ -109,12 +105,10 @@ async function checkIsTheirs({
   }
 }
 
-/** A situation somebody was given, opens from a course or picked alone. Its secret is another each time. */
 export const startPractice = defineOwnChange({
   input: z.strictObject({
     channel: z.enum(["phone", "chat", "colleague"]),
     isHard: z.boolean(),
-    /** With a colleague: whether this one answers or plays the other person. */
     side: z.enum(["answer", "play"]).default("answer"),
     situationId: uuidSchema(),
     workId: uuidSchema().nullable(),
@@ -134,7 +128,6 @@ export const startPractice = defineOwnChange({
       await checkIsTheirs({ db, situationId, workId });
     }
 
-    // Chat is always possible: it's what's left of a situation by phone once calls are off.
     if (channel === "phone" && !situation.channels.includes("phone")) {
       refuse("chatOnly");
     }

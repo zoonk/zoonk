@@ -5,7 +5,6 @@ export type ReadySituation = {
   /** Saved with the copy a company makes, so it isn't offered again. Never change one. */
   id: string;
   language: "en";
-  /** Their first message already tells what happened, so a page that shows it leaves the story out. */
   openingTells?: boolean;
   page: PracticePage;
   /** Official guidance its words follow, where a wrong word would do harm. */

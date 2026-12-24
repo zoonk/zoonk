@@ -1,7 +1,6 @@
 import { type PracticeMarks } from "@zoonk/ai/tasks/practice/practice-marks";
 
 export type Trainee = "good" | "lazy" | "rude";
-/** Nothing known yet, the reason told, or a good offer still doubted. */
 export type Stage = "doubted" | "known" | "opening";
 type Marked = Record<Trainee, Record<Stage, Partial<PracticeMarks>[]>>;
 

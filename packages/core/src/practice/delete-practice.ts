@@ -5,7 +5,6 @@ import { refuse } from "../teams/access/teams-answer";
 import { eraseRuns } from "./_utils/erase-runs";
 import { lockRun } from "./practice-run";
 
-/** Deletes one that ended, with every word of it. A work it finished stays practiced. */
 export const deletePractice = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "deletePractice",

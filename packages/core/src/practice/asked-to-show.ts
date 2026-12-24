@@ -11,7 +11,6 @@ const DAYS_ASKED = 30;
 
 const howSchema = z.enum(["agreed", "fedUp", "outOfTime", "personLeft"]);
 
-/** Null for one with nothing to show: still going on, thrown away, in danger or with a colleague. */
 function toShowable({ channel, endedAt, ending, id, page, result }: PracticeRun) {
   const { data } = runPageSchema.safeParse(page);
   const { leaves } = runResultSchema.parse(result ?? {});
@@ -35,18 +34,16 @@ async function findGivers(db: OwnDb, assignments: readonly { givenById: string |
 }
 
 export type AskedToShow = {
-  /** The practices they could pick. */
   runs: NonNullable<ReturnType<typeof toShowable>>[];
   situationId: string;
   title: string;
-  /** Who asked. */
   to: string;
   workId: string;
 };
 
 /**
- * What somebody practiced and was asked to show one of, and hasn't. It never holds the work open: practicing is
- * what counts, and which one they show is theirs to pick. Taking one back asks again.
+ * It never holds the work open: practicing is what counts, and which one they show is theirs to pick. Taking
+ * one back asks again.
  */
 export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
   const since = new Date(now.getTime() - DAYS_ASKED * MS_PER_DAY);
@@ -108,7 +105,6 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
   });
 }
 
-/** Who asked to be shown one of what somebody was given. Null when nobody did. */
 export async function readWhoAsked(db: OwnDb, workId: string | null): Promise<string | null> {
   const work = workId ? await db.teamsWork.findFirst({ where: { id: workId } }) : null;
 
@@ -121,7 +117,6 @@ export async function readWhoAsked(db: OwnDb, workId: string | null): Promise<st
   return giver?.name ?? null;
 }
 
-/** Their practices of one thing, to pick the one somebody asked to see. */
 export const seeWhatToShow = defineOwnRead({
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeWhatToShow",

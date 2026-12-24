@@ -12,7 +12,6 @@ type Held<Input> = Omit<Input, "analytics" | "channel" | "model" | "reasoning" |
 
 const toAnalytics = (holdId: string) => ({ contentScope: "personal", holdId }) as const;
 
-/** The three calls of a page's own test, one for each step of its workflow. */
 export async function speakAsTrainee({
   holdId,
   ...input

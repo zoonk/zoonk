@@ -39,9 +39,8 @@ async function markLine({ company, requestId, runId }: SentLine) {
 }
 
 /**
- * Hears one line of a practice, by chat or by voice: saves it once, has a small model say what it did, and lets
- * our rules move the mood and decide whether the other person leaves. A line sent again gets the same answer, and
- * waits for it while the first try goes on.
+ * A small model says what the line did; our rules move the mood and decide whether the other person leaves. A
+ * line sent again gets the same answer, and waits for it while the first try goes on.
  */
 export async function hearLine(sent: SentLine): Promise<TeamsAnswer<HeardPractice>> {
   const { company, goesOn, requestId, runId, text } = sent;

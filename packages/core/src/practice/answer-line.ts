@@ -13,18 +13,11 @@ import { COMING, LOST_MS, whenFree } from "./_utils/when-free";
 import { lastState, lockRun, playRun, runResultSchema } from "./practice-run";
 import { readPracticeForModel } from "./see-run";
 
-/**
- * Takes the answer to one line before a model writes it, so a second tab or a line sent again never pays for
- * another. For `answerLine` alone.
- */
+/** Taken before a model writes it, so a second tab or a line sent again never pays for another. */
 const claimPracticeAnswer = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema() }),
   name: "claimPracticeAnswer",
-  output: z.object({
-    claimedAt: z.number(),
-    /** The answer it already has. */
-    words: z.string().nullable(),
-  }),
+  output: z.object({ claimedAt: z.number(), words: z.string().nullable() }),
   run: async ({ db, now }, { requestId, runId }) => {
     const { lines, result, run } = await lockRun(db, runId);
     const index = lines.findIndex((line) => line.requestId === requestId);
@@ -57,7 +50,6 @@ const claimPracticeAnswer = defineOwnChange({
   },
 });
 
-/** Gives back a claim whose model failed, so trying again doesn't wait. For `answerLine` alone. */
 const releasePracticeAnswer = defineOwnChange({
   input: z.strictObject({ claimedAt: z.number(), runId: uuidSchema() }),
   name: "releasePracticeAnswer",
@@ -77,7 +69,6 @@ const releasePracticeAnswer = defineOwnChange({
   },
 });
 
-/** Keeps the other person's answer to one line, once. For `answerLine` alone. */
 const savePracticeAnswer = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), words: z.string().min(1) }),
   name: "savePracticeAnswer",
@@ -109,7 +100,6 @@ export type PracticeAnswer =
       stream: ReadableStream<string>;
     };
 
-/** What the other person says to a line that was heard, by chat, in the mood our rules left them in. */
 export async function answerLine({
   company,
   requestId,
