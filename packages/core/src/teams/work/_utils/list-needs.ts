@@ -63,7 +63,7 @@ export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): n
 
 /** What's left of the lessons themselves, the ones ours answer for included. */
 function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
-  const { parts, training, work } = input;
+  const { card, parts, training, work } = input;
   const least = leastSeconds(input);
   const hasPassed = work.result === "passed";
 
@@ -73,8 +73,8 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
   const needed = parts.filter(({ isOptional }) => !isOptional);
   const isRead = needed.length > 0 && needed.every(({ doneAt }) => doneAt);
-  // Whoever already knows it opens the check first, unless a law fixes the time.
-  const knewIt = hasPassed && least === null;
+  // Whoever already knows it opens the check first. What a law asks is the lessons themselves, for everybody.
+  const knewIt = hasPassed && card === null;
 
   return [
     !isRead && !knewIt && "lessons",
