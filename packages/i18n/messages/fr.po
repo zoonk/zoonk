@@ -1187,7 +1187,7 @@ msgstr "Gérer dans l’App Store"
 
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
-msgstr "L’appareil photo est désactivé ici. Active-le ou utilise le code de ta classe."
+msgstr "L’appareil photo est désactivé ici. Active-le, ou utilise le code de ta classe."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"

@@ -22,11 +22,7 @@ function NameCell({ student: { hasLeft, name } }: { student: GradeStudent }) {
       title={name.full}
     >
       {name.full}
-      {hasLeft && (
-        <span className="sr-only">
-          {t({ description: "A student who left the class.", message: "Left" })}
-        </span>
-      )}
+      {hasLeft && <span className="sr-only">{t("Left the class")}</span>}
     </th>
   );
 }

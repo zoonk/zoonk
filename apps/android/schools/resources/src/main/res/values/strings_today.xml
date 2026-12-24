@@ -26,7 +26,7 @@
     <!-- On a student's Today when nothing is left to do. -->
     <string name="school_today_all_done">All done</string>
     <string name="school_today_to_do">To do</string>
-    <string name="school_today_from_teacher">From your teacher</string>
+    <string name="school_today_from_teacher">Your teacher wrote</string>
     <string name="school_today_tests">Tests</string>
     <string name="school_today_next_lessons">Next lessons</string>
     <!-- Takes a test they already handed in once more. -->

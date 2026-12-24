@@ -5415,9 +5415,10 @@ msgid "Joined the school"
 msgstr "A rejoint l’école"
 
 #: src/components/history/use-history-words.ts
+#: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "A quitté l’école"
+msgstr "N’est plus à l’école"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6545,13 +6546,10 @@ msgctxt "9Tl5wD"
 msgid "Handed in, not graded yet"
 msgstr "Rendu, pas encore noté"
 
-#. A student who left the class.
-#. A student who isn't at the school anymore.
 #: src/components/marks/marks-table.tsx
-#: src/components/search/search-row.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "N’est plus là"
+msgctxt "g-oMaU"
+msgid "Left the class"
+msgstr "N’est plus dans la classe"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -8156,11 +8154,11 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Retirée"
 
-#. The time a part of a class ends, such as until 9:05.
+#. [hour] The time a part of a class ends, such as until 9:05.
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
-msgstr "fin : {time}"
+msgstr "jusqu’à {time}"
 
 #: src/components/plan/teach-class.tsx
 #: src/components/room/room-screen.tsx
@@ -8439,8 +8437,8 @@ msgid "It’s closed. Why change it?"
 msgstr "C’est clôturé. Pourquoi le changer ?"
 
 #: src/components/results/results-view.tsx
-msgctxt "xk2tg-"
-msgid "What it’s counted by"
+msgctxt "u265U-"
+msgid "Counted by"
 msgstr "Compté en"
 
 #. Over a column of school terms.
@@ -8721,9 +8719,9 @@ msgid "A card held up in four ways. The letter at the top is the answer: A, B, C
 msgstr "Une carte levée dans quatre sens. La lettre en haut est la réponse : A, B, C ou D."
 
 #: src/components/room/open-board.tsx
-msgctxt "AzJxQS"
-msgid "It needs the internet. Your questions don’t."
-msgstr "Il a besoin d’Internet. Vos questions, non."
+msgctxt "wDkeCG"
+msgid "The big screen needs the internet. Your questions don’t."
+msgstr "Le grand écran a besoin d’Internet. Vos questions, non."
 
 #: src/components/room/open-board.tsx
 msgctxt "mMp7hg"
@@ -9775,10 +9773,11 @@ msgctxt "dJeJVi"
 msgid "a year, until {day}"
 msgstr "par an, jusqu’au {day}"
 
+#. [date] The last day of a contract, under its price.
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr "fin : {day}"
+msgstr "jusqu’au {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -11173,12 +11172,11 @@ msgid "With your teacher"
 msgstr "À faire en classe"
 
 #: src/components/student-app/student-day.tsx
-#: src/components/student-app/subject-units.tsx
 #: src/components/work/hand-in.tsx
 #: src/components/work/teacher-reply.tsx
-msgctxt "i2VJvX"
-msgid "From your teacher"
-msgstr "De l’école"
+msgctxt "R0c91V"
+msgid "Your teacher wrote"
+msgstr "Un mot de l’école"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -11210,6 +11208,11 @@ msgstr "Ta classe n’en est pas encore là"
 msgctxt "EQpfkS"
 msgid "Finished"
 msgstr "Terminé"
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr "De l’école"
 
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
@@ -12739,8 +12742,8 @@ msgid "{name}, new"
 msgstr "{name}, nouvelle"
 
 #: src/components/year/next-year.tsx
-msgctxt "-ClKsa"
-msgid "Finish here"
+msgctxt "lHYcOb"
+msgid "Finish school here"
 msgstr "Fin de scolarité ici"
 
 #: src/components/year/next-year.tsx
