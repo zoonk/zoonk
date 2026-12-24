@@ -1,0 +1,34 @@
+{
+  "fill-specializations": [
+    { "value": { "solid": "extended-srgb:1.00000,0.78039,0.17255,1.00000" } },
+    {
+      "appearance": "dark",
+      "value": { "solid": "extended-srgb:0.09020,0.09020,0.09020,1.00000" }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "fill-specializations": [
+            { "value": { "solid": "extended-srgb:0.09020,0.09020,0.09020,1.00000" } },
+            {
+              "appearance": "dark",
+              "value": { "solid": "extended-srgb:1.00000,0.78039,0.17255,1.00000" }
+            },
+            {
+              "appearance": "tinted",
+              "value": { "solid": "extended-gray:1.00000,1.00000" }
+            }
+          ],
+          "image-name": "zoonk-app-icon-foreground.svg",
+          "name": "Zoonk Mark"
+        }
+      ],
+      "name": "Mark",
+      "shadow": { "kind": "neutral", "opacity": 0.5 },
+      "translucency": { "enabled": false, "value": 0.5 }
+    }
+  ],
+  "supported-platforms": { "squares": "shared" }
+}
