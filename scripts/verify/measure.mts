@@ -23,6 +23,7 @@ import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
 import { readLines } from "./lines-probe.mts";
 import { lineFindings } from "./lines.mts";
+import { mainButtonFindings } from "./main-button.mts";
 import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
 import {
@@ -141,6 +142,7 @@ async function readLoadedPage(page: Page, traffic: Traffic) {
     ...measureFrames(probe?.mainFrames ?? [], fcpMs),
     ...summarizePrefetches(traffic.requests, probe?.timeOrigin ?? null),
     alignment: await page.evaluate(readAlignment, WEB_TABLE),
+    barTops: await page.evaluate(() => globalThis.zoonkBarTops ?? []),
     blankSeenMs: probe?.blankFrames[0] ?? null,
     blockingMs: probe ? totalBlockingTime(probe.longTasks, fcpMs) : null,
     bytes: await page.evaluate(transferredBytes),
@@ -236,6 +238,7 @@ export async function measureLoad(
 
     const {
       alignment,
+      barTops,
       bytes,
       craft,
       discovery,
@@ -282,6 +285,7 @@ export async function measureLoad(
       discovery,
       findings: [
         ...judgeLoad(measurement),
+        ...mainButtonFindings(barTops),
         ...wordFindings(words),
         ...placeFindings(words, { app: target.app, path }),
         ...titleTopFindings(words),

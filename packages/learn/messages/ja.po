@@ -718,7 +718,6 @@ msgstr "学習計画に含まれる"
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
 #: src/language/conversation/call-limit-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/live-call/call-intro-footer.tsx
@@ -5726,21 +5725,6 @@ msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "会話が終わりました"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "会話履歴"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/live-call/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "もう一度つなぐ"
-
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
 msgid "Call length"
@@ -5825,11 +5809,6 @@ msgstr "この模試にはスコアがありません"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "準備ができたら、別の模試に挑戦してください。"
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "別の模試に挑戦する"
 
 #. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/use-unit-call-name.ts
@@ -6223,6 +6202,12 @@ msgstr "今すぐ会話"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "前のユニット"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "会話履歴"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
@@ -6991,6 +6976,11 @@ msgstr "会話の接続が切れました"
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "会話を終了する"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "もう一度つなぐ"
 
 #: src/live-call/live-call-screen.tsx
 msgctxt "hYkLAU"

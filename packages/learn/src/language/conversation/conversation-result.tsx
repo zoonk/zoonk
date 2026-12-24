@@ -18,7 +18,7 @@ import { StepCard, StepTitle } from "../../_components/step-card";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ItemLine } from "../../questions/item-text";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { CallResultLink, CallResultSteps } from "./call-result-steps";
+import { CallResultSteps } from "./call-result-steps";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
 import { SpeakButton } from "./speak-button";
 
@@ -182,8 +182,6 @@ function ReviewStep({
 }
 
 export function ConversationResult({
-  replayHref,
-  historyHref,
   ask,
   buddy,
   conversation,
@@ -193,8 +191,6 @@ export function ConversationResult({
   result,
 }: {
   ask: React.ReactNode;
-  replayHref?: string;
-  historyHref?: string;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
@@ -251,10 +247,7 @@ export function ConversationResult({
       exitHref={exitHref}
       nextHref={nextHref}
       steps={steps}
-    >
-      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
-      {replayHref && <CallResultLink href={replayHref}>{t("Call again")}</CallResultLink>}
-    </CallResultSteps>
+    />
   );
 }
 

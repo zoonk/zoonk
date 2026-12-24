@@ -177,7 +177,10 @@ export function readPanel({
     [...document.querySelectorAll<HTMLElement>(query)].toReversed().find(shown);
 
   const known = last(`${selector}, [role=menu], [data-slot=popover-content]`);
-  const panel = known ?? last("[role=dialog], [role=alertdialog]");
+
+  const panel =
+    known ??
+    last("[role=dialog]:not([data-slot=toast]), [role=alertdialog]:not([data-slot=toast])");
 
   if (!panel) {
     return null;

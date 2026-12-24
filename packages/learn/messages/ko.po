@@ -718,7 +718,6 @@ msgstr "내 계획에 포함"
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
 #: src/language/conversation/call-limit-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/live-call/call-intro-footer.tsx
@@ -5726,21 +5725,6 @@ msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "대화 종료"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "내 대화"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/live-call/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "다시 연결하기"
-
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
 msgid "Call length"
@@ -5825,11 +5809,6 @@ msgstr "이번 모의고사는 점수가 없어요"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "준비되면 다른 모의고사에 도전해 보세요."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "다른 모의고사 보기"
 
 #. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/use-unit-call-name.ts
@@ -6223,6 +6202,12 @@ msgstr "지금 대화"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "이전 단원"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "내 대화"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
@@ -6991,6 +6976,11 @@ msgstr "대화 연결이 끊겼어요"
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "대화 나가기"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "다시 연결하기"
 
 #: src/live-call/live-call-screen.tsx
 msgctxt "hYkLAU"
