@@ -1,0 +1,259 @@
+import { describe, expect, it } from "vitest";
+import { type PlannedAssignment, type PlannedPerson, planWorks } from "../work/_utils/plan-works";
+import { moveByAway, toDate } from "./_utils/month-days";
+import { type PathThing } from "./path-contract";
+import { partOfDay, sortRows } from "./path-parts";
+
+const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+const toIso = (date: Date | null | undefined) => date?.toISOString().slice(0, 10) ?? null;
+
+const OFFICE = [1, 2, 3, 4, 5];
+const SHOP = [2, 3, 4, 5, 6, 7];
+
+const GIVEN = day("2026-05-04");
+const WEDNESDAY = day("2026-06-03");
+const ROWS = [0, 1, 2, 3, 4, 10];
+
+const held = (number: number) => ({ day: number, pathId: "month", rowId: `row-${number}` });
+
+function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAssignment {
+  return {
+    createdAt: GIVEN,
+    dueInDays: null,
+    dueOn: null,
+    everyMonths: null,
+    forEveryone: false,
+    givenOn: GIVEN,
+    groupIds: new Set(["support"]),
+    id: `support-${number}`,
+    kind: "task",
+    language: null,
+    month: { ...held(number), from: null },
+    newsVersion: null,
+    personIds: new Set(),
+    situationId: null,
+    trainingId: null,
+    whoeverJoins: true,
+    ...attrs,
+  };
+}
+
+function noah(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
+  return {
+    back: null,
+    firstDay: WEDNESDAY,
+    groups: [{ addedAt: day("2026-05-20"), groupId: "support", joinedOn: day("2026-05-20") }],
+    id: "noah",
+    proofs: [],
+    since: WEDNESDAY,
+    stay: { fromDay: WEDNESDAY, openedAt: WEDNESDAY },
+    workingDays: OFFICE,
+    works: [],
+    ...attrs,
+  };
+}
+
+const month = (attrs?: Partial<PlannedAssignment>) => ROWS.map((number) => row(number, attrs));
+
+function gets(person: PlannedPerson, today = WEDNESDAY, assignments = month()) {
+  return planWorks({ assignments, person, today }).create.map(({ assignmentId, dueOn }) => [
+    assignmentId,
+    toIso(dueOn),
+  ]);
+}
+
+const dates = (days: number[], start: Date) =>
+  ROWS.map((number) => toIso(toDate(number, { days, start })));
+
+const thing = (number: number, at: string | null): { thing: PathThing } => ({
+  thing: { at, day: number, kind: "do", who: null, words: `${number} ${at}` },
+});
+
+describe("the days of a first month", () => {
+  it("counts from a Wednesday and skips the days they don't work", () => {
+    expect(dates(OFFICE, WEDNESDAY)).toStrictEqual([
+      "2026-06-02",
+      "2026-06-03",
+      "2026-06-04",
+      "2026-06-05",
+      "2026-06-08",
+      "2026-06-16",
+    ]);
+
+    // Closed on Mondays, and hired from one: day one is Tuesday, and Sunday is a day of work.
+    expect(dates(SHOP, day("2026-06-08"))).toStrictEqual([
+      "2026-06-07",
+      "2026-06-09",
+      "2026-06-10",
+      "2026-06-11",
+      "2026-06-12",
+      "2026-06-19",
+    ]);
+  });
+
+  it("gives back the days of work somebody was away, and leaves what was for before", () => {
+    const ill = { awayFrom: day("2026-06-05"), back: day("2026-06-08"), days: OFFICE };
+
+    expect(
+      ["2026-06-04", "2026-06-05", "2026-06-08", "2026-06-12"].map((iso) =>
+        toIso(moveByAway(day(iso), ill)),
+      ),
+    ).toStrictEqual(["2026-06-04", "2026-06-08", "2026-06-09", "2026-06-15"]);
+  });
+
+  it("reads by day and by hour, with what has no hour last", () => {
+    const rows = [thing(1, null), thing(1, "14:00"), thing(0, null), thing(1, "09:30")];
+
+    expect(sortRows(rows).map(({ thing: { at, day: number } }) => [number, at])).toStrictEqual([
+      [0, null],
+      [1, "09:30"],
+      [1, "14:00"],
+      [1, null],
+    ]);
+
+    expect([0, 1, 2, 5, 6].map((number) => partOfDay(number))).toStrictEqual([
+      "before",
+      "dayOne",
+      "weekOne",
+      "weekOne",
+      "monthOne",
+    ]);
+  });
+});
+
+describe("who gets a first month", () => {
+  it("gives somebody new every row on its day, whenever they were put on the list", () => {
+    expect(gets(noah())).toStrictEqual([
+      ["support-0", "2026-06-03"],
+      ["support-1", "2026-06-03"],
+      ["support-2", "2026-06-04"],
+      ["support-3", "2026-06-05"],
+      ["support-4", "2026-06-08"],
+      ["support-10", "2026-06-16"],
+    ]);
+  });
+
+  it("gives only what makes their place ready while their first day is ahead", () => {
+    expect(gets(noah({ stay: null }), day("2026-05-26"))).toStrictEqual([
+      ["support-0", "2026-06-02"],
+    ]);
+  });
+
+  it("isn't for whoever worked there before, also when they're listed after it was given", () => {
+    const today = day("2026-05-20");
+    const listed = { fromDay: today, openedAt: today };
+    const veteran = noah({ firstDay: day("2024-02-01"), stay: listed });
+
+    const earlier = noah({
+      firstDay: null,
+      groups: [{ addedAt: day("2026-04-01"), groupId: "support", joinedOn: day("2026-04-01") }],
+      stay: { fromDay: day("2026-04-01"), openedAt: day("2026-04-01") },
+    });
+
+    expect(gets(veteran, today)).toStrictEqual([]);
+    expect(gets(earlier, GIVEN)).toStrictEqual([]);
+  });
+
+  it("starts the new team's month on the day somebody changes teams", () => {
+    const moved = noah({
+      groups: [{ addedAt: day("2026-06-10"), groupId: "support", joinedOn: day("2026-06-10") }],
+    });
+
+    expect(gets(moved, day("2026-06-10")).slice(1, 3)).toStrictEqual([
+      ["support-1", "2026-06-10"],
+      ["support-2", "2026-06-11"],
+    ]);
+  });
+
+  it("goes on where it was when both teams give the same month", () => {
+    const works = [1, 3].map((number) => ({
+      assignmentId: `warehouse-${number}`,
+      createdAt: WEDNESDAY,
+      doneOn: number === 1 ? WEDNESDAY : null,
+      dueOn: day("2026-06-08"),
+      id: `work-${number}`,
+      kind: "task" as const,
+      language: null,
+      round: 1,
+      row: held(number),
+      situationId: null,
+      startedOn: null,
+      trainingId: null,
+      trainingVersion: null,
+    }));
+
+    const today = day("2026-06-10");
+    const groups = [{ addedAt: today, groupId: "support", joinedOn: today }];
+
+    const plan = planWorks({
+      assignments: [row(1), row(3)],
+      person: noah({ groups, works }),
+      today,
+    });
+
+    expect(plan).toStrictEqual({
+      create: [],
+      drop: [],
+      move: [{ assignmentId: "support-3", dueOn: day("2026-06-08"), id: "work-3", round: 1 }],
+    });
+  });
+
+  it("doesn't bring somebody a row added for a day they already had", () => {
+    expect(gets(noah(), day("2026-06-05"), [row(2), row(10)])).toStrictEqual([
+      ["support-10", "2026-06-16"],
+    ]);
+  });
+
+  it("adds a row after the days somebody was away", () => {
+    const later = {
+      assignmentId: "support-10",
+      createdAt: WEDNESDAY,
+      doneOn: null,
+      dueOn: day("2026-06-18"),
+      id: "work-10",
+      kind: "task" as const,
+      language: null,
+      round: 1,
+      row: held(10),
+      situationId: null,
+      startedOn: null,
+      trainingId: null,
+      trainingVersion: null,
+    };
+
+    expect(gets(noah({ works: [later] }), day("2026-06-12"), [row(10), row(12)])).toStrictEqual([
+      ["support-12", "2026-06-22"],
+    ]);
+  });
+
+  it("starts for one person on the day somebody picked", () => {
+    const from = day("2026-06-11");
+
+    const picked = ROWS.map((number) =>
+      row(number, {
+        groupIds: new Set(),
+        month: { ...held(number), from },
+        personIds: new Set(["noah"]),
+      }),
+    );
+
+    const veteran = noah({ firstDay: day("2024-02-01") });
+
+    expect(gets(veteran, day("2026-06-08"), picked).slice(0, 3)).toStrictEqual([
+      ["support-0", "2026-06-10"],
+      ["support-1", "2026-06-11"],
+      ["support-2", "2026-06-12"],
+    ]);
+
+    expect(gets(noah({ id: "nina" }), day("2026-06-08"), picked)).toStrictEqual([]);
+  });
+
+  it("starts the day somebody is back when they were away on their first one", () => {
+    const back = { awayFrom: WEDNESDAY, on: day("2026-06-08") };
+
+    expect(gets(noah({ back }), day("2026-06-08")).slice(1, 3)).toStrictEqual([
+      ["support-1", "2026-06-08"],
+      ["support-2", "2026-06-09"],
+    ]);
+  });
+});

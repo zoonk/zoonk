@@ -51,20 +51,18 @@ function WhoRow({
 export function GiveWho({
   draft,
   from: { group, people },
+  label,
   onChange,
   targets,
 }: {
-  draft: Draft;
+  draft: Pick<Draft, "everyone" | "groupIds">;
   from: GiveFrom;
+  /** Over the teams, when it isn't about whoever is there. */
+  label?: string;
   onChange: (change: Partial<Draft>) => void;
   targets: GiveChoices["targets"] | null;
 }) {
   const t = useExtracted();
-
-  const label = t({
-    description: "Label over the teams somebody gives a course to.",
-    message: "Who",
-  });
 
   if (people) {
     return (
@@ -89,7 +87,10 @@ export function GiveWho({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="pb-2.5 text-sm font-medium">{label}</legend>
+      <legend className="pb-2.5 text-sm font-medium">
+        {label ??
+          t({ description: "Label over the teams somebody gives a course to.", message: "Who" })}
+      </legend>
       {!group && targets.everyone !== null && (
         <WhoRow
           checked={draft.everyone}

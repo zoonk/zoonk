@@ -115,6 +115,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
   const works = await db.teamsWork.findMany({
     select: { dueOn: true, person: { select: { id: true, timeZone: true } } },
     where: {
+      assignment: { pathId: null },
       createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
       doneOn: null,
       dueOn: { gt: today, lte: new Date(today.getTime() + LOOK_AHEAD_DAYS * MS_PER_DAY) },

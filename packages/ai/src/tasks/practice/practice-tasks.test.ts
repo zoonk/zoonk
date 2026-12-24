@@ -58,6 +58,7 @@ async function write(turn: PracticeTurn, text = "No.") {
 describe(writePracticeLine, () => {
   it("keeps the words and drops a tag a model wrote for a new line", async () => {
     const turn = { mood: "annoyed", reason: "answers", reveal: "none" } as const;
+
     await expect(write(turn, "<br>yes it's late")).resolves.toMatchObject({
       words: "yes it's late",
     });

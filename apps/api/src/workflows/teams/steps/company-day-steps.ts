@@ -2,6 +2,7 @@ import {
   issueCoveredCertificates,
   listLockedCertificateOwners,
 } from "@zoonk/core/certificates/issue-covered-certificates";
+import { oweNewPeopleNotes, prepareFirstDays } from "@zoonk/core/teams/path/month-messages";
 import {
   listTopicsToMake,
   makeCourseTopics,
@@ -42,6 +43,16 @@ export async function renewStep(input: Parameters<typeof renew>[0]) {
 export async function oweRemindersStep(company: Company) {
   "use step";
   await oweReminders(company);
+}
+
+export async function prepareFirstDaysStep(company: Company) {
+  "use step";
+  await prepareFirstDays(company);
+}
+
+export async function oweNewPeopleNotesStep(company: Company) {
+  "use step";
+  await oweNewPeopleNotes(company);
 }
 
 export async function findMondayStep(company: Company) {

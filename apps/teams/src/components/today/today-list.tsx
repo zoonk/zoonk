@@ -2,7 +2,7 @@ import { ByDay, Day } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { NowCard, NowTitle } from "@/components/given/now-card";
-import { getGivenPath, getNextPath, getPracticePath, getReturnsPath } from "@/lib/learn-paths";
+import { getReturnsPath } from "@/lib/learn-paths";
 import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
@@ -21,32 +21,10 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { getHref } from "./get-href";
 import { LanguageButton, TickButton } from "./work-button";
 
 type OnToday = { company: string; item: TodayItem; today: Date };
-
-/** Where something opens. A course goes straight on where they left it. Null: it's done here, with its button. */
-function getHref(company: string, item: TodayItem): string | null {
-  const { id, isStarted, kind, nextLessonId, situationId, waitsFor } = item;
-
-  if (kind === "situation" && situationId) {
-    return getPracticePath({ company, situationId, workId: id });
-  }
-
-  if (kind !== "training") {
-    return null;
-  }
-
-  const next = getNextPath({
-    company,
-    givenId: id,
-    isStarted,
-    lessonId: nextLessonId,
-    practice: waitsFor === "practice" ? situationId : null,
-  });
-
-  return next ?? getGivenPath(company, id);
-}
 
 /** What's left of it, in one line of data. */
 function ItemLeft({ item: { lessons, minutes } }: Pick<OnToday, "item">) {

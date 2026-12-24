@@ -10,6 +10,14 @@ import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
 import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 import {
+  type BuddyFacts,
+  type FirstMonthFacts,
+  type NewPeopleFacts,
+  readBuddy,
+  readFirstMonth,
+  readNewPeople,
+} from "../path/month-messages";
+import {
   type ShownAnswerFacts,
   type ShownFacts,
   readShown,
@@ -44,6 +52,10 @@ export type TeamsMessageFacts = {
   asked: { names: string[] };
   /** A week before a day and two days before it, with everything of theirs that has it. */
   dueSoon: DueSoonFacts;
+  /** Each week, to whoever helps somebody new settle in. */
+  buddy: BuddyFacts;
+  /** Somebody gave them a first month, from a day. */
+  firstMonth: FirstMonthFacts;
   /** Somebody gave them something. */
   given: GivenFacts;
   /** Their way in, which signs one person in once. */
@@ -55,6 +67,8 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
+  /** On the day new people need something from them: a place made ready, somebody to meet, a yes. */
+  newPeople: NewPeopleFacts;
   /** To one of the two who answer about a course. `from` is null when the name was left off. */
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
@@ -219,7 +233,11 @@ export const MESSAGE_READERS: Readers = {
     to: "owns",
   },
 
+  buddy: { read: readBuddy, to: "themselves" },
+
   dueSoon: { read: readDueSoon, to: "themselves" },
+
+  firstMonth: { read: readFirstMonth, to: "themselves" },
 
   given: { read: readGiven, to: "themselves" },
 
@@ -265,6 +283,8 @@ export const MESSAGE_READERS: Readers = {
   },
 
   leadWeek: { read: readLeadWeek, to: "leads" },
+
+  newPeople: { read: readNewPeople, to: "themselves" },
 
   notice: {
     read: async ({ message, person }) =>
