@@ -1,7 +1,7 @@
 import { DashboardProvider } from "@/components/dashboard/dashboard-context";
-import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { DescribePage } from "@/components/describe-page";
 import { AcademyMaterial } from "@/components/setup/academy-material";
+import { SetupGate } from "@/components/setup/setup-gate";
 import { SetupScreen } from "@/components/setup/setup-screen";
 import { WebsiteArriving } from "@/components/setup/website-arriving";
 import { getPageProgress } from "@/lib/page-progress";
@@ -73,7 +73,12 @@ async function Setup() {
   }
 
   if (dashboard.status !== "ready") {
-    return <DashboardGate company={null} loggedOut={dashboard.status === "unauthorized"} />;
+    return (
+      <SetupGate
+        loggedOut={dashboard.status === "unauthorized"}
+        website={site.website ?? site.hostname}
+      />
+    );
   }
 
   const { company, person, subscribed } = dashboard;

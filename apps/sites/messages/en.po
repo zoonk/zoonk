@@ -52,6 +52,7 @@ msgstr "Preview"
 
 #: src/app/[host]/[lang]/(site)/claim/page.tsx
 #: src/components/claim-client.tsx
+#: src/components/setup/setup-gate.tsx
 #: src/components/unclaimed-state.tsx
 msgctxt "P5sEE7"
 msgid "Show it’s your website"
@@ -1496,21 +1497,17 @@ msgid "Only the team of {company} can open this page"
 msgstr "Only the team of {company} can open this page"
 
 #: src/components/dashboard/dashboard-gate.tsx
+#: src/components/setup/setup-gate.tsx
+msgctxt "xS9XSv"
+msgid "Ask an owner to invite you, or use the account they invited."
+msgstr "Ask an owner to invite you, or use the account they invited."
+
+#: src/components/dashboard/dashboard-gate.tsx
+#: src/components/setup/setup-gate.tsx
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Log in"
-
-#. Title for someone logged in with an account that isn't on the team of the company whose page this is. The company isn't named, since it hasn't gone live yet.
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "RhrGFq"
-msgid "Only its team can open this page"
-msgstr "Only its team can open this page"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "xS9XSv"
-msgid "Ask an owner to invite you, or use the account they invited."
-msgstr "Ask an owner to invite you, or use the account they invited."
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -3065,6 +3062,18 @@ msgstr "Reading your website"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Back"
+
+#. Title where a company's team logs in to go on setting up its academy. {website} is like “acme.com”.
+#: src/components/setup/setup-gate.tsx
+msgctxt "cOx446"
+msgid "Log in to go on with {website}"
+msgstr "Log in to go on with {website}"
+
+#. Title for someone logged in with an account that isn't on the team setting up a company's academy. {website} is like “acme.com”.
+#: src/components/setup/setup-gate.tsx
+msgctxt "NnSZn4"
+msgid "Someone else is setting up {website}"
+msgstr "Someone else is setting up {website}"
 
 #. Over the ways to show that a website a company just added is its own. Until then we read its pages for the courses but don't add the products sold there.
 #: src/components/setup/source-sheet.tsx

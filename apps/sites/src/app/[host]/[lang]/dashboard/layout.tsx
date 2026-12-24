@@ -2,6 +2,7 @@ import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { PageRoom } from "@/components/dashboard/dashboard-page";
+import { SetupGate } from "@/components/setup/setup-gate";
 import { TeamSiteProvider } from "@/lib/site-provider";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
@@ -30,12 +31,14 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   }
 
   if (dashboard.status !== "ready") {
-    return (
+    const loggedOut = dashboard.status === "unauthorized";
+
+    return isPrivateSite(site) ? (
+      <SetupGate loggedOut={loggedOut} website={site.website ?? site.hostname} />
+    ) : (
       <DashboardGate
-        company={
-          isPrivateSite(site) ? null : { color: site.color, logo: site.logo, name: site.name }
-        }
-        loggedOut={dashboard.status === "unauthorized"}
+        company={{ color: site.color, logo: site.logo, name: site.name }}
+        loggedOut={loggedOut}
       />
     );
   }

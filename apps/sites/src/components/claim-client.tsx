@@ -161,14 +161,14 @@ export function ClaimClient({
       }
       back={hasOwner ? undefined : "/"}
       line={
-        method === "email" &&
-        !proven &&
-        t({
-          description:
-            "Under “Where should we save it?”, over the box for a work email. {domain} is like “acme.com”: an email there shows the company is theirs.",
-          message: "Use your @{domain} email to show it’s yours.",
-          values: { domain: website },
-        })
+        method === "email" && !proven
+          ? t({
+              description:
+                "Under “Where should we save it?”, over the box for a work email. {domain} is like “acme.com”: an email there shows the company is theirs.",
+              message: "Use your @{domain} email to show it’s yours.",
+              values: { domain: website },
+            })
+          : website
       }
       note={error}
       step="owner"
