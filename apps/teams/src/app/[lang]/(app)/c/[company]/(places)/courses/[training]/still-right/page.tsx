@@ -5,17 +5,19 @@ import { getKeptCourse } from "@/lib/keep-right";
 import { getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStillRightLessonPath } from "@/lib/training-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/still-right">;
 
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
 async function readKept({ params }: Pick<Props, "params">) {
   const { company, training: trainingId } = await params;
-  return { company, kept: await getKeptCourse({ company, trainingId }), trainingId };
+  const kept = await getKeptCourse({ company, trainingId });
+  const cost = kept.canChange ? readyOrMissing(await getWritingCost(company)) : null;
+  return { company, cost, kept, trainingId };
 }
 
 async function getTitle({ params }: Pick<Props, "params">): Promise<string> {
@@ -35,13 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Whoever keeps a course right reads it again and says it still is, whatever else they do at the company. */
 async function StillRight({ params }: Pick<Props, "params">) {
-  const [t, title, { company, kept, trainingId }] = await Promise.all([
+  const [t, title, { company, cost, kept, trainingId }] = await Promise.all([
     getExtracted(),
     getTitle({ params }),
     readKept({ params }),
   ]);
-
-  const cost = kept.canChange ? readyOrMissing(await getWritingCost(company)) : null;
 
   return (
     <PlaceChildPage
@@ -63,9 +63,11 @@ async function StillRight({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function StillRightPage({ params }: Props) {
+export default async function StillRightPage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Today")} />}>
       <StillRight params={params} />
     </Suspense>
   );

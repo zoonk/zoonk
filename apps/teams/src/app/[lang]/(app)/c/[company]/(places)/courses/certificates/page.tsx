@@ -1,15 +1,13 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { MyCertificates } from "@/components/required/my-certificates";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCertificates } from "@/lib/required-reads";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/certificates">;
 
@@ -32,37 +30,34 @@ async function Certificates({ params }: Pick<Props, "params">) {
   return <MyCertificates certificates={certificates} />;
 }
 
-async function MyCertificatesFrame({ params }: Props) {
-  const [t, title, { company }] = await Promise.all([getExtracted(), getTitle(), params]);
+async function AddOne({ params }: Pick<Props, "params">) {
+  const [t, { company }] = await Promise.all([getExtracted(), params]);
 
   return (
-    <PlaceChildPage
-      actions={
-        <LearnLink
-          className={buttonVariants({ size: "bar", variant: "outline" })}
-          href={getCompanyPath(company, "/add-certificate")}
-        >
-          <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "A button. Sends a certificate somebody has from another school.",
-            message: "Add one",
-          })}
-        </LearnLink>
-      }
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={title}
+    <LearnLink
+      className={buttonVariants({ size: "bar", variant: "outline" })}
+      href={getCompanyPath(company, "/add-certificate")}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <Certificates params={params} />
-      </Suspense>
-    </PlaceChildPage>
+      <PlusIcon aria-hidden="true" data-icon="inline-start" />
+      {t({
+        description: "A button. Sends a certificate somebody has from another school.",
+        message: "Add one",
+      })}
+    </LearnLink>
   );
 }
 
-export default function MyCertificatesPage(props: Props) {
+export default async function MyCertificatesPage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={<RowsSkeleton />}>
-      <MyCertificatesFrame {...props} />
-    </Suspense>
+    <CompanyChildPage
+      actions={<AddOne params={params} />}
+      back={{ label: t("Courses"), path: "/courses" }}
+      params={params}
+      title={await getTitle()}
+    >
+      <Certificates params={params} />
+    </CompanyChildPage>
   );
 }

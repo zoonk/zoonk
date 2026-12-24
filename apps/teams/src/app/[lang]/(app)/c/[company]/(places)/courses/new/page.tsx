@@ -1,15 +1,12 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { type Found, NewCourse } from "@/components/courses/new-course";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getDocuments, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { DOCUMENT_PARAM } from "@/lib/training-paths";
 import { getVisit } from "@/lib/visit";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/new">;
 
@@ -63,25 +60,16 @@ async function Start({ params, searchParams }: Pick<Props, "params" | "searchPar
   );
 }
 
-async function NewCoursePart({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function NewCoursePage({ params, searchParams }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+    <CompanyChildPage
+      back={{ label: t("Courses"), path: "/courses" }}
+      params={params}
       title={t("New course")}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <Start params={params} searchParams={searchParams} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function NewCoursePage({ params, searchParams }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <NewCoursePart params={params} searchParams={searchParams} />
-    </Suspense>
+      <Start params={params} searchParams={searchParams} />
+    </CompanyChildPage>
   );
 }

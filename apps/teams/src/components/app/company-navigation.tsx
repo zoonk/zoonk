@@ -9,6 +9,7 @@ import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
+import { AfterPage } from "./company-context";
 import { useCompanyPlaces } from "./company-places";
 
 const SKELETON_ROWS = ["today", "courses", "practice"];
@@ -22,31 +23,43 @@ function useNavigationLabel() {
   });
 }
 
-export function CompanySideNavigation() {
-  const label = useNavigationLabel();
-  const mine = useCompanyPlaces();
-
-  if (!mine) {
-    return (
-      <div aria-hidden="true" className="flex flex-col gap-0.5">
-        {SKELETON_ROWS.map((row) => (
-          <span className={SIDEBAR_ITEM_CLASS} key={row}>
-            <Skeleton className="size-4 rounded-sm" />
-            <Skeleton className="h-3 w-20 rounded-sm" />
-          </span>
-        ))}
-      </div>
-    );
-  }
-
+function NavigationSkeleton() {
   return (
-    <WithPathname>
-      {(pathname) => <PlaceSideNavigation label={label} pathname={pathname} places={mine.places} />}
-    </WithPathname>
+    <div aria-hidden="true" className="flex flex-col gap-0.5">
+      {SKELETON_ROWS.map((row) => (
+        <span className={SIDEBAR_ITEM_CLASS} key={row}>
+          <Skeleton className="size-4 rounded-sm" />
+          <Skeleton className="h-3 w-20 rounded-sm" />
+        </span>
+      ))}
+    </div>
   );
 }
 
-export function CompanySideFooter() {
+function SideNavigation() {
+  const label = useNavigationLabel();
+  const mine = useCompanyPlaces();
+
+  return (
+    mine && (
+      <WithPathname>
+        {(pathname) => (
+          <PlaceSideNavigation label={label} pathname={pathname} places={mine.places} />
+        )}
+      </WithPathname>
+    )
+  );
+}
+
+export function CompanySideNavigation() {
+  return (
+    <AfterPage fallback={<NavigationSkeleton />}>
+      <SideNavigation />
+    </AfterPage>
+  );
+}
+
+function SideFooter() {
   const settings = useCompanyPlaces()?.settings;
 
   return (
@@ -58,7 +71,15 @@ export function CompanySideFooter() {
   );
 }
 
-export function CompanyTabBar() {
+export function CompanySideFooter() {
+  return (
+    <AfterPage fallback={null}>
+      <SideFooter />
+    </AfterPage>
+  );
+}
+
+function TabBar() {
   const label = useNavigationLabel();
   const mine = useCompanyPlaces();
 
@@ -72,5 +93,13 @@ export function CompanyTabBar() {
     <WithPathname>
       {(pathname) => <PlaceTabBar label={label} pathname={pathname} places={places} />}
     </WithPathname>
+  );
+}
+
+export function CompanyTabBar() {
+  return (
+    <AfterPage fallback={null}>
+      <TabBar />
+    </AfterPage>
   );
 }

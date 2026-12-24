@@ -6,8 +6,7 @@ import { AwayUntil } from "@/components/results/person";
 import { getFirstName } from "@/lib/first-name";
 import { getMyCompany } from "@/lib/my-company";
 import { getFirstMonth } from "@/lib/my-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -69,27 +68,9 @@ async function SeenMonth({ params }: Pick<Props, "params">) {
   );
 }
 
-async function MonthOnItsWay({ params }: Pick<Props, "params">) {
-  const mine = await getMyCompany(params);
-
-  return (
-    mine && (
-      <PlaceChildPage back={await getPeopleBack(mine)} title={<PendingTitle />}>
-        <RowsSkeleton />
-      </PlaceChildPage>
-    )
-  );
-}
-
 export default function FirstMonthPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <MonthOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <SeenMonth params={params} />
     </Suspense>
   );

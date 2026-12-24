@@ -1,14 +1,11 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { InspectorView } from "@/components/required/inspector-view";
 import { getMyPlace } from "@/lib/my-company";
-import { getRequiredPath } from "@/lib/required-paths";
 import { getInspectorFile, getInspectorLinks, getRequired } from "@/lib/required-reads";
 import { getInspectorTitle, getRequiredTitle } from "@/lib/required-words";
 import { readShown } from "@/lib/shown-proof";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/inspector">;
 
@@ -44,26 +41,14 @@ async function Inspector({ params, searchParams }: Props) {
   );
 }
 
-async function InspectorFrame({ params, searchParams }: Props) {
-  const [required, title, { company }] = await Promise.all([
-    getRequiredTitle(),
-    getInspectorTitle(),
-    params,
-  ]);
-
+export default async function InspectorPage({ params, searchParams }: Props) {
   return (
-    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
-      <Suspense fallback={<RowsSkeleton />}>
-        <Inspector params={params} searchParams={searchParams} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function InspectorPage(props: Props) {
-  return (
-    <Suspense fallback={<RowsSkeleton />}>
-      <InspectorFrame {...props} />
-    </Suspense>
+    <CompanyChildPage
+      back={{ label: await getRequiredTitle(), path: "/required" }}
+      params={params}
+      title={await getInspectorTitle()}
+    >
+      <Inspector params={params} searchParams={searchParams} />
+    </CompanyChildPage>
   );
 }

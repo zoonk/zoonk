@@ -6,8 +6,7 @@ import { getProposal, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { toBillCents } from "@zoonk/company-prices/team-amounts";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { listNeeded } from "@zoonk/learner-web/brands/reviewed-changes";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
@@ -150,28 +149,11 @@ async function Approve({ params }: Pick<Props, "params">) {
   );
 }
 
-async function ApproveOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function ApprovePage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function ApprovePage({ params }: Props) {
-  return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <ApproveOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <Approve params={params} />
     </Suspense>
   );

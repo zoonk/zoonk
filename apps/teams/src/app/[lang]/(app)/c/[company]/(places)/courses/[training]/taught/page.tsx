@@ -1,6 +1,6 @@
 import { TaughtPage, getTaughtTitle } from "@/components/required/taught-page";
 import { getTrainingPath } from "@/lib/lead-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 
@@ -22,9 +22,9 @@ async function Taught({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function Page({ params }: Props) {
+export default async function Page({ params }: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton title={await getTaughtTitle()} />}>
       <Taught params={params} />
     </Suspense>
   );

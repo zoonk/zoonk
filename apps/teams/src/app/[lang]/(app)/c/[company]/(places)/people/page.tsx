@@ -111,8 +111,14 @@ async function People({ params, searchParams }: Props) {
   );
 }
 
-async function Add({ params }: Pick<Props, "params">) {
-  const { address } = await getMyPlace({ params, place: "people" });
+/** With the list and never before it: whichever came first would hold back the other. */
+async function Add({ params, searchParams }: Props) {
+  const [{ address }, { after, search }] = await Promise.all([
+    getMyPlace({ params, place: "people" }),
+    searchParams,
+  ]);
+
+  await getPeople({ after: toText(after), company: address, search: toText(search) });
   return <AddPeopleLink company={address} />;
 }
 
@@ -123,7 +129,7 @@ export default async function PeoplePage({ params, searchParams }: Props) {
     <CompanyRootPage
       action={
         <Suspense fallback={null}>
-          <Add params={params} />
+          <Add params={params} searchParams={searchParams} />
         </Suspense>
       }
       title={t("People")}

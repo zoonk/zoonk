@@ -65,8 +65,10 @@ async function Teams({ params }: Pick<Props, "params">) {
   );
 }
 
+/** With the list and never before it: whichever came first would hold back the other. */
 async function Add({ params }: Pick<Props, "params">) {
   const { address } = await getMyPlace({ params, place: "people" });
+  await Promise.all([getGroups(address), getPeople({ company: address })]);
   return <NewTeam company={address} />;
 }
 

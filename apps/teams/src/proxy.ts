@@ -39,6 +39,18 @@ function getPathInCurrency(pathname: string, headers: Headers): string | null {
     : null;
 }
 
+/** A company's page. `/c` alone leads to somebody's own, and answers for itself. */
+const COMPANY_PAGE = new RegExp(
+  `^/(?<locale>${SUPPORTED_LOCALES.join("|")})${MY_COMPANY_PATH}/`,
+  "u",
+);
+
+/** Whoever has no session gets the page to log in at once, at the address they came to and go back to. */
+function getPathSignedOut({ cookies, method }: NextRequest, pathname: string): string | null {
+  const locale = COMPANY_PAGE.exec(pathname)?.groups?.locale;
+  return locale && method === "GET" && !hasSessionCookie(cookies) ? `/${locale}/signed-out` : null;
+}
+
 /** It runs in every region ahead of the CDN's cache, far from the database, so it reads only the request. */
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -63,13 +75,15 @@ export default function proxy(request: NextRequest) {
   }
 
   const url = new URL(response.headers.get("x-middleware-rewrite") ?? request.url);
-  const priced = getPathInCurrency(url.pathname, request.headers);
 
-  if (!priced) {
+  const instead =
+    getPathInCurrency(url.pathname, request.headers) ?? getPathSignedOut(request, url.pathname);
+
+  if (!instead) {
     return response;
   }
 
-  url.pathname = priced;
+  url.pathname = instead;
   const headers = new Headers(response.headers);
   headers.delete("x-middleware-next");
   return NextResponse.rewrite(url, { headers });

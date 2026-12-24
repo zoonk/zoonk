@@ -1,8 +1,7 @@
 import { CourseBar, CourseFacts, GivenCourse } from "@/components/given/given-course";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGivenCourse } from "@/lib/my-learning";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -49,28 +48,11 @@ async function CourseTaken({ params }: Pick<Props, "params">) {
   );
 }
 
-async function CourseOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function CoursePage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function CoursePage({ params }: Props) {
-  return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <CourseOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <CourseTaken params={params} />
     </Suspense>
   );

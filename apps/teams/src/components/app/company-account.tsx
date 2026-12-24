@@ -14,7 +14,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { EyeIcon, LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { useCompany } from "./company-context";
+import { AfterPage, useCompany } from "./company-context";
 import { LanguageSheet } from "./my-language";
 
 /** They go by the name they have at this company; the address and the photo are their account's, for them alone. */
@@ -54,42 +54,45 @@ function TalkToUsItem() {
   );
 }
 
-function Account({
-  menu: Menu,
-  skeleton,
-}: {
-  menu: typeof PlaceBarAccount;
-  skeleton: React.ReactNode;
-}) {
+function Account({ menu: Menu }: { menu: typeof PlaceBarAccount }) {
   const t = useExtracted();
   const open = useCompany();
   const me = useMe();
   const [isPicking, setIsPicking] = useState(false);
 
-  return me && open ? (
-    <>
-      <Menu onLogout={() => void logout()} person={me}>
-        <WhatTheySeeItem />
-        <DropdownMenuItem onClick={() => setIsPicking(true)}>
-          <LanguagesIcon aria-hidden="true" />
-          {t({
-            description: "[language-label] What language somebody reads the app in.",
-            message: "Language",
-          })}
-        </DropdownMenuItem>
-        <TalkToUsItem />
-      </Menu>
-      {isPicking && <LanguageSheet company={open.current} onClose={() => setIsPicking(false)} />}
-    </>
-  ) : (
-    skeleton
+  return (
+    me &&
+    open && (
+      <>
+        <Menu onLogout={() => void logout()} person={me}>
+          <WhatTheySeeItem />
+          <DropdownMenuItem onClick={() => setIsPicking(true)}>
+            <LanguagesIcon aria-hidden="true" />
+            {t({
+              description: "[language-label] What language somebody reads the app in.",
+              message: "Language",
+            })}
+          </DropdownMenuItem>
+          <TalkToUsItem />
+        </Menu>
+        {isPicking && <LanguageSheet company={open.current} onClose={() => setIsPicking(false)} />}
+      </>
+    )
   );
 }
 
 export function CompanySideAccount() {
-  return <Account menu={PlaceSideAccount} skeleton={<PlaceSideAccountSkeleton />} />;
+  return (
+    <AfterPage fallback={<PlaceSideAccountSkeleton />}>
+      <Account menu={PlaceSideAccount} />
+    </AfterPage>
+  );
 }
 
 export function CompanyBarAccount() {
-  return <Account menu={PlaceBarAccount} skeleton={<PlaceBarAccountSkeleton />} />;
+  return (
+    <AfterPage fallback={<PlaceBarAccountSkeleton />}>
+      <Account menu={PlaceBarAccount} />
+    </AfterPage>
+  );
 }

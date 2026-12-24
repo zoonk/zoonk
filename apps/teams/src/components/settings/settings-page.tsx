@@ -1,7 +1,7 @@
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { ListRowsSkeleton } from "../people/list-rows-skeleton";
@@ -40,13 +40,19 @@ async function Loaded({
 }
 
 /** One of the settings, whose way back is the list of them. All of them are one column wide, so its end never jumps. */
-export function SettingsPage(props: React.ComponentProps<typeof Loaded>) {
+export function SettingsPage({
+  pendingTitle,
+  ...props
+}: React.ComponentProps<typeof Loaded> & {
+  /** For a title that's read too. */
+  pendingTitle?: React.ReactNode;
+}) {
   return (
     <Suspense
       fallback={
-        <PlaceChildPage back={{ href: "", label: "" }} measure="column" title={props.title}>
+        <PlaceChildPageSkeleton measure="column" title={pendingTitle ?? props.title}>
           <ListRowsSkeleton face={false} />
-        </PlaceChildPage>
+        </PlaceChildPageSkeleton>
       }
     >
       <Loaded {...props} />

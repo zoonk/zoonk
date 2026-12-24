@@ -5,7 +5,7 @@ import { ShownWords } from "@/components/practice/shown-words";
 import { TakeBackButton } from "@/components/practice/take-back-button";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyShown } from "@/lib/my-practice";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { EyeIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -77,22 +77,28 @@ async function Opened({ params }: Props) {
           message: "Practice",
         }),
       }}
-      title={
-        <Suspense fallback={<PendingTitle />}>
-          <Title params={params} />
-        </Suspense>
-      }
+      title={<Title params={params} />}
     >
-      <Suspense fallback={null}>
-        <Shown params={params} />
-      </Suspense>
+      <Shown params={params} />
     </PlaceChildPage>
   );
 }
 
-export default function ShownPage(props: Props) {
+export default async function ShownPage(props: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <PlaceChildPageSkeleton
+          back={t({
+            description:
+              "[noun] The page of calls and chats somebody practices before the real ones.",
+            message: "Practice",
+          })}
+        />
+      }
+    >
       <Opened {...props} />
     </Suspense>
   );

@@ -3,8 +3,7 @@ import { CourseChanges } from "@/components/courses/course-changes";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getCourseChanges, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -36,28 +35,11 @@ async function Changes({ params }: Pick<Props, "params">) {
   );
 }
 
-async function ChangesOnTheirWay({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function ChangesPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function ChangesPage({ params }: Props) {
-  return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <ChangesOnTheirWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <Changes params={params} />
     </Suspense>
   );

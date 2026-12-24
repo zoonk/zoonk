@@ -1,3 +1,4 @@
+
 import { CompanyRootPage } from "@/components/app/company-page";
 import { DayOne } from "@/components/company/day-one";
 import { NewPeopleToMe } from "@/components/path/new-people";
@@ -14,7 +15,6 @@ import { getToday } from "@/lib/my-learning";
 import { hasSettings } from "@/lib/places";
 import { getDayOne } from "@/lib/reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -27,13 +27,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
+/** All of the page, so its title comes with the rest of it: whichever part came first would hold back the other. */
+async function readDay(params: Props["params"]) {
+  const company = await getMyPlace({ params, place: "today" });
+  const { address, isClosed, role } = company;
+  const day = hasSettings(company) && !isClosed ? await getDayOne(address) : null;
+
+  if (day) {
+    return { company, day, home: null, mine: null };
+  }
+
+  const runs = (role === "runs" || role === "owns") && !isClosed;
+  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
+  return { company, day, home, mine };
+}
+
 /** Somebody's own first day says welcome. After that, this is Today. */
 async function Title({ params }: Pick<Props, "params">) {
-  const [t, company] = await Promise.all([getExtracted(), getMyPlace({ params, place: "today" })]);
+  const [t, { company, mine }] = await Promise.all([getExtracted(), readDay(params)]);
 
-  const mine = await getToday(company.address);
-
-  return mine.status === "ready" && mine.data.month?.isFirstDay
+  return mine?.status === "ready" && mine.data.month?.isFirstDay
     ? t({
         description: "Title of a new person's page, on their first day at a company.",
         message: "Welcome, {name}",
@@ -47,20 +60,17 @@ async function Title({ params }: Pick<Props, "params">) {
  * everybody's. A closed one says so first.
  */
 async function Today({ params }: Pick<Props, "params">) {
-  const company = await getMyPlace({ params, place: "today" });
-  const { address, isClosed, name, role } = company;
-  const day = hasSettings(company) && !isClosed ? await getDayOne(address) : null;
+  const { company, day, home, mine } = await readDay(params);
 
   if (day) {
     return <DayOne company={company} day={day} offer={await getOffer(params)} />;
   }
 
-  const runs = (role === "runs" || role === "owns") && !isClosed;
-  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
-
-  if (mine.status !== "ready" || (home && home.status !== "ready")) {
+  if (mine?.status !== "ready" || (home && home.status !== "ready")) {
     notFound();
   }
+
+  const { address, isClosed, name } = company;
 
   if (isClosed) {
     return (
@@ -83,25 +93,21 @@ async function Today({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function TodayPage({ params }: Props) {
+export default async function TodayPage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
     <CompanyRootPage
       title={
-        <Suspense fallback={<Skeleton className="h-10 w-40" />}>
+        <Suspense fallback={t("Today")}>
           <Title params={params} />
         </Suspense>
       }
     >
-      <Suspense fallback={null}>
-        <QuestionsRow params={params} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <NewPeopleToMe params={params} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <StillRightRows params={params} />
-      </Suspense>
       <Suspense fallback={<RowsSkeleton />}>
+        <QuestionsRow params={params} />
+        <NewPeopleToMe params={params} />
+        <StillRightRows params={params} />
         <Today params={params} />
       </Suspense>
     </CompanyRootPage>

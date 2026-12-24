@@ -10,7 +10,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@zoonk/ui/components/dr
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCompany } from "./company-context";
+import { AfterPage, useCompany } from "./company-context";
 import { useRoleName } from "./use-role-name";
 
 function PlaceItem({
@@ -53,13 +53,12 @@ function CompanyItem({ company, current }: { company: MyCompany; current: boolea
   );
 }
 
-/** Whose space this is. Its menu has every company they're in, and their own Zoonk apart from all of them. */
-export function CompanyIdentity({ className }: { className?: string }) {
+function Identity({ className }: { className?: string }) {
   const t = useExtracted();
   const open = useCompany();
 
   if (!open) {
-    return <PlaceIdentitySkeleton />;
+    return null;
   }
 
   const { account, companies, current, ownZoonkUrl } = open;
@@ -101,5 +100,14 @@ export function CompanyIdentity({ className }: { className?: string }) {
         {t("Add a company")}
       </DropdownMenuItem>
     </PlaceSwitcher>
+  );
+}
+
+/** Whose space this is. Its menu has every company they're in, and their own Zoonk apart from all of them. */
+export function CompanyIdentity({ className }: { className?: string }) {
+  return (
+    <AfterPage fallback={<PlaceIdentitySkeleton />}>
+      <Identity className={className} />
+    </AfterPage>
   );
 }

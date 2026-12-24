@@ -9,8 +9,7 @@ import { getDraftPath } from "@/lib/training-paths";
 import { BeingWritten } from "@zoonk/editor/lesson/being-written";
 import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
 import { TryLesson } from "@zoonk/editor/preview/try-lesson";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -18,15 +17,28 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/draft/[lesson]">;
 
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
 async function readLesson({ params }: Pick<Props, "params">) {
   const { company, lesson: lessonId, training: trainingId } = await params;
-  const { answer, organizationId } = await getEditedLesson({ company, lessonId });
+
+  const [{ answer, organizationId }, training, cost] = await Promise.all([
+    getEditedLesson({ company, lessonId }),
+    getTraining({ company, trainingId }),
+    getWritingCost(company),
+  ]);
 
   if (answer.status !== "ready") {
     notFound();
   }
 
-  return { ...answer, company, organizationId, trainingId };
+  return {
+    ...answer,
+    company,
+    cost: readyOrMissing(cost),
+    organizationId,
+    training: readyOrMissing(training),
+    trainingId,
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -35,12 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function Lesson({ params }: Pick<Props, "params">) {
-  const { company, lesson, organizationId, subscribed, trainingId } = await readLesson({ params });
-
-  const [training, cost] = await Promise.all([
-    getTraining({ company, trainingId }).then(readyOrMissing),
-    getWritingCost(company).then(readyOrMissing),
-  ]);
+  const { company, cost, lesson, organizationId, subscribed, training, trainingId } =
+    await readLesson({ params });
 
   const draftPath = getDraftPath({ company, trainingId });
   const isWritten = lesson.screens.length > 0;
@@ -84,33 +92,19 @@ async function Lesson({ params }: Pick<Props, "params">) {
   );
 }
 
-async function LessonOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company, training: trainingId }] = await Promise.all([getExtracted(), params]);
+export default async function LessonPage({ params }: Props) {
+  const t = await getExtracted();
 
-  return (
-    <PlaceChildPage
-      back={{
-        href: getDraftPath({ company, trainingId }),
-        label: t({
-          description: "[lesson-course] A company's course of lessons.",
-          id: "lessonCourse",
-          message: "Course",
-        }),
-      }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function LessonPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <Suspense fallback={null}>
-          <LessonOnItsWay params={params} />
-        </Suspense>
+        <PlaceChildPageSkeleton
+          back={t({
+            description: "[lesson-course] A company's course of lessons.",
+            id: "lessonCourse",
+            message: "Course",
+          })}
+        />
       }
     >
       <Lesson params={params} />

@@ -12,8 +12,7 @@ import { getDocuments, getPoints, getTraining, getWritingCost } from "@/lib/my-t
 import { hasSettings, leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRequirementPath } from "@/lib/required-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -22,13 +21,27 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/draft">;
 
-async function readTraining({ params }: Pick<Props, "params">) {
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+async function readDraft({ params }: Pick<Props, "params">) {
   const { company, training: trainingId } = await params;
-  return { company, seen: await getTraining({ company, trainingId }) };
+
+  const [seen, cost, situations, documents] = await Promise.all([
+    getTraining({ company, trainingId }),
+    getWritingCost(company),
+    getSituations(company),
+    getDocuments(company),
+  ]);
+
+  const points =
+    seen.status === "ready" && !seen.data.law && seen.data.left.openPoints > 0
+      ? await getPoints({ company, trainingId })
+      : null;
+
+  return { company, cost, documents, points, seen, situations };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, { seen }] = await Promise.all([getExtracted(), readTraining({ params })]);
+  const [t, { seen }] = await Promise.all([getExtracted(), readDraft({ params })]);
 
   return {
     title:
@@ -52,9 +65,9 @@ async function openOurs({ params }: Pick<Props, "params">, trainingId: string): 
 }
 
 async function Draft({ params }: Pick<Props, "params">) {
-  const [t, { company, seen }, mine] = await Promise.all([
+  const [t, { company, points, seen, ...answers }, mine] = await Promise.all([
     getExtracted(),
-    readTraining({ params }),
+    readDraft({ params }),
     getMyCompany(params),
   ]);
 
@@ -73,16 +86,11 @@ async function Draft({ params }: Pick<Props, "params">) {
     );
   }
 
-  const [cost, situations, documents, points] = await Promise.all([
-    getWritingCost(company).then(readyOrMissing),
-    getSituations(company).then(readyOrMissing),
-    getDocuments(company).then(readyOrMissing),
-    training.left.openPoints > 0
-      ? getPoints({ company, trainingId: training.id }).then(readyOrMissing)
-      : null,
-  ]);
+  const cost = readyOrMissing(answers.cost);
+  const situations = readyOrMissing(answers.situations);
+  const documents = readyOrMissing(answers.documents);
 
-  const openPointIds = (points?.points ?? [])
+  const openPointIds = (points ? readyOrMissing(points).points : [])
     .filter(({ state }) => state === "open")
     .map(({ id }) => id);
 
@@ -121,28 +129,11 @@ async function Draft({ params }: Pick<Props, "params">) {
   );
 }
 
-async function DraftOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function DraftPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function DraftPage({ params }: Props) {
-  return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <DraftOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <Draft params={params} />
     </Suspense>
   );

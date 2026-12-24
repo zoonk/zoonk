@@ -9,8 +9,7 @@ import { getMyCompany } from "@/lib/my-company";
 import { getPath } from "@/lib/my-paths";
 import { getSituations } from "@/lib/my-practice";
 import { getTrainings } from "@/lib/my-trainings";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -19,9 +18,34 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/path/[path]">;
 
+/** What a row can be: the courses people may take, and the practices that aren't drafts. */
+async function readChoices(company: string) {
+  const [trainings, situations] = await Promise.all([
+    getTrainings(company),
+    getSituations(company),
+  ]);
+
+  return {
+    situations: (situations.status === "ready" ? situations.data.yours : [])
+      .filter(({ isDraft }) => !isDraft)
+      .map(({ id, title }) => ({ id, title })),
+    trainings: (trainings.status === "ready" ? trainings.data : [])
+      .filter(({ open, state }) => state === "ready" && open === 0)
+      .map(({ id, title }) => ({ id, title })),
+  };
+}
+
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
 async function readPath({ params }: Pick<Props, "params">) {
-  const [{ company, path: pathId }, mine] = await Promise.all([params, getMyCompany(params)]);
-  return { mine, seen: await getPath({ company, pathId }) };
+  const { company, path: pathId } = await params;
+
+  const [mine, seen, choices] = await Promise.all([
+    getMyCompany(params),
+    getPath({ company, pathId }),
+    readChoices(company),
+  ]);
+
+  return { choices, mine, seen };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -41,25 +65,8 @@ async function getBack(company: string) {
   };
 }
 
-/** What a row can be: the courses people may take, and the practices that aren't drafts. */
-async function readChoices(company: string) {
-  const [trainings, situations] = await Promise.all([
-    getTrainings(company),
-    getSituations(company),
-  ]);
-
-  return {
-    situations: (situations.status === "ready" ? situations.data.yours : [])
-      .filter(({ isDraft }) => !isDraft)
-      .map(({ id, title }) => ({ id, title })),
-    trainings: (trainings.status === "ready" ? trainings.data : [])
-      .filter(({ open, state }) => state === "ready" && open === 0)
-      .map(({ id, title }) => ({ id, title })),
-  };
-}
-
 async function SeenPath({ params }: Pick<Props, "params">) {
-  const { mine, seen } = await readPath({ params });
+  const { choices, mine, seen } = await readPath({ params });
 
   if (!mine || seen.status !== "ready") {
     notFound();
@@ -67,7 +74,6 @@ async function SeenPath({ params }: Pick<Props, "params">) {
 
   const { address, leads, role } = mine;
   const { givenTo, id, people, title, today } = seen.data;
-  const choices = await readChoices(address);
   const canGive = leads || role === "runs" || role === "owns";
   const isGivenToNewPeople = givenTo.everyone || givenTo.groups.length > 0;
 
@@ -98,25 +104,9 @@ async function SeenPath({ params }: Pick<Props, "params">) {
   );
 }
 
-async function PathOnItsWay({ params }: Pick<Props, "params">) {
-  const { company } = await params;
-
-  return (
-    <PlaceChildPage back={await getBack(company)} title={<PendingTitle />}>
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
 export default function PathPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <PathOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <SeenPath params={params} />
     </Suspense>
   );

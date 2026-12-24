@@ -14,8 +14,7 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -35,8 +34,25 @@ async function getName(params: Props["params"]): Promise<string> {
   return readWords(card.name, locale);
 }
 
+/** What the page says of it here. The tab's name comes with it: whichever came first would hold back the other. */
+async function readLaw(params: Props["params"]) {
+  const [locale, { address }, card] = await Promise.all([
+    getAppLocale(),
+    getMyPlace({ params, place: "required" }),
+    getCard(params),
+  ]);
+
+  const { laws, place: here } = await getLawList(address);
+  const law = laws.find(({ cardId }) => cardId === card.id);
+  const [place] = card.places;
+  const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
+  const lessons = taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
+  return { address, card, here, law, lessons, locale, taught };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: await getName(params) };
+  const [title] = await Promise.all([getName(params), readLaw(params)]);
+  return { title };
 }
 
 async function Title({ params }: Pick<Props, "params">) {
@@ -45,15 +61,10 @@ async function Title({ params }: Pick<Props, "params">) {
 
 /** A law's course before it's on the company's list. */
 async function ReadyLaw({ params }: Pick<Props, "params">) {
-  const [t, locale, { address }, card] = await Promise.all([
+  const [t, { address, card, here, law, lessons, locale, taught }] = await Promise.all([
     getExtracted(),
-    getAppLocale(),
-    getMyPlace({ params, place: "required" }),
-    getCard(params),
+    readLaw(params),
   ]);
-
-  const { laws, place: here } = await getLawList(address);
-  const law = laws.find(({ cardId }) => cardId === card.id);
 
   if (law?.trainingId) {
     redirect({ href: getRequirementPath(address, law.trainingId), locale });
@@ -62,9 +73,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
   const [place] = card.places;
   // A law of another place isn't on this company's list, so its own place says how often.
   const often = law ?? getLawDates(card, { place: place ?? { country: "" } });
-  const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
   const isSoon = taught === "soon";
-  const lessons = taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
 
   const isCityMissing =
     taught === "elsewhere" &&
@@ -107,22 +116,16 @@ async function ReadyLawFrame({ params }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getRequiredPath(company, "/library"), label: library }}
-      title={
-        <Suspense fallback={<PendingTitle />}>
-          <Title params={params} />
-        </Suspense>
-      }
+      title={<Title params={params} />}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <ReadyLaw params={params} />
-      </Suspense>
+      <ReadyLaw params={params} />
     </PlaceChildPage>
   );
 }
 
-export default function ReadyLawPage(props: Props) {
+export default async function ReadyLawPage(props: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={await getLibraryTitle()} />}>
       <ReadyLawFrame {...props} />
     </Suspense>
   );

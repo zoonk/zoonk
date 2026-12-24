@@ -2,8 +2,7 @@ import { ChangeMeans, LawChanged, useChangeTitle } from "@/components/required/l
 import { getMyPlace } from "@/lib/my-company";
 import { getRequirementPath } from "@/lib/required-paths";
 import { getLawChange } from "@/lib/required-reads";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -43,7 +42,7 @@ async function Change({ params }: Pick<Props, "params">) {
 
 export default function LawChangePage({ params }: Props) {
   return (
-    <Suspense fallback={<RowsSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <Change params={params} />
     </Suspense>
   );

@@ -10,6 +10,7 @@ import {
   type LearnTabMissions,
 } from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
@@ -229,9 +230,9 @@ function MarkAppEntry() {
 
 export function AppPageHistory() {
   return (
-    <Suspense fallback={null}>
+    <AfterHydration>
       <MarkAppEntry />
-    </Suspense>
+    </AfterHydration>
   );
 }
 

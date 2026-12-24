@@ -1,8 +1,8 @@
+import { openCompany } from "@/lib/open-company";
 import { getOwnNotice } from "@/lib/reads";
-import { type MyCompany, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
+import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { MAIN_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { NoticeRead } from "../settings/notice-gate";
@@ -30,7 +30,7 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
 }
 
 /**
- * Around every page of a company: whoever works there gets it, and anybody else the answer of a company that
+ * Around a company's full screens: whoever works there gets it, and anybody else the answer of a company that
  * doesn't exist. Each page's own read checks again. In front of a task (a lesson, a practice), it shows once what
  * the company sees, and again when that changes.
  */
@@ -40,21 +40,22 @@ export async function CompanyGate({
   params,
 }: {
   children: React.ReactNode;
-  /** False for the pages with the sidebar and the ones that only set things up. */
+  /** False for the ones that only set things up. */
   isTask?: boolean;
   params: Promise<{ company: string }>;
 }) {
-  const [{ company: address }, mine] = await Promise.all([params, getMyCompanies()]);
+  const opening = openCompany(params);
+  const opened = await opening;
 
-  if (!mine) {
+  if (opened.status === "signedOut") {
     return <SignInGate />;
   }
 
-  const current = mine.companies.find((company) => company.address === address);
-
-  if (!current) {
+  if (opened.status !== "open") {
     notFound();
   }
+
+  const { current } = opened.company;
 
   if (current.language && current.language !== (await getAppLocale())) {
     return <OpenInTheirs language={current.language} />;
@@ -64,12 +65,10 @@ export async function CompanyGate({
     return <NoticeFirst company={current} />;
   }
 
-  const ownZoonkUrl = new URL("/login?next=%2Ftoday", MAIN_URL).toString();
-
   return (
-    <CompanyProvider value={{ ...mine, current, ownZoonkUrl }}>
+    <CompanyProvider opening={opening}>
       <LearnerClock>{children}</LearnerClock>
-      <RememberCompany address={address} />
+      <RememberCompany address={current.address} />
     </CompanyProvider>
   );
 }

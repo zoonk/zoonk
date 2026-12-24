@@ -2,7 +2,7 @@ import { WhatTheySee } from "@/components/settings/what-they-see";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getOwnNotice } from "@/lib/reads";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -34,9 +34,11 @@ async function Sees({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function WhatTheySeePage({ params }: Props) {
+export default async function WhatTheySeePage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={<PlaceChildPage back={{ href: "", label: "" }} title={<PendingTitle />} />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Today")} title={t("Who sees what")} />}>
       <Sees params={params} />
     </Suspense>
   );

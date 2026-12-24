@@ -12,7 +12,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon, HistoryIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/history">;
 
@@ -82,11 +81,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
 
   return (
     <SettingsPage
-      actions={
-        <Suspense fallback={null}>
-          <Export params={params} />
-        </Suspense>
-      }
+      actions={<Export params={params} />}
       params={params}
       render={async ({ address }) => {
         const { after } = await searchParams;

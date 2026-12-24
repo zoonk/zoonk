@@ -5,10 +5,10 @@ import { SettingsPage } from "@/components/settings/settings-page";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGroups, getRolePeople } from "@/lib/reads";
 import { type RoleRow } from "@zoonk/core/teams/settings/roles";
+import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/roles/[role]">;
 
@@ -60,11 +60,8 @@ export default async function RolePage({ params }: Props) {
           </FreshVisit>
         );
       }}
-      title={
-        <Suspense fallback={null}>
-          <Title params={params} />
-        </Suspense>
-      }
+      pendingTitle={<PendingTitle />}
+      title={<Title params={params} />}
     />
   );
 }
