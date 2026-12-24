@@ -1,4 +1,5 @@
 import "server-only";
+import { checkOpen } from "../access/check-open";
 import { type SchoolReach } from "../access/reach";
 import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
@@ -97,7 +98,8 @@ export async function listTaughtSubjects({
         className: schoolClass.name,
         gradeKeys: schoolClass.gradeKeys,
         mayTake:
-          !school.settings.toolsOff.includes("attendance") &&
+          checkOpen(school, { action: "change", area: "attendance", audiences: ["staff"] }) ===
+            "open" &&
           (isSolo ||
             [...roles, ...schoolClass.roles].some(
               (role) => isMe(role) && mayTakeAttendance({ role: role.role, school }),

@@ -124,6 +124,7 @@ describe("opening a school", () => {
 
     await expect(pick(listed.id)).resolves.toStrictEqual({
       canOpenApart: true,
+      isEmpty: false,
       name: listed.name,
       schoolId,
       status: "taken",

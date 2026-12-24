@@ -77,6 +77,7 @@ function rejoin({ home, townId }: SchoolWorld) {
 
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
+  ...LESSON_CASES,
   acceptAgreement: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -93,7 +94,6 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
   },
   ...DAY_CASES,
-  ...LESSON_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -218,6 +218,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     can: [...SCHOOL_WIDE, "helper", "homeroom", "mathTeacher"],
     canElsewhere: SCHOOL_WIDE,
     input: ({ personId }) => ({ personId }),
+  },
+  seeContract: {
+    can: ["finance", "principal"],
+    canElsewhere: ["finance", "principal"],
+    input: ({ schoolId }) => ({ schoolId }),
   },
   seeCustody: onPerson,
   seeFirstDay: {

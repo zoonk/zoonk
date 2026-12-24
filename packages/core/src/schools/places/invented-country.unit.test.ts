@@ -6,7 +6,6 @@ import { findCurriculum } from "./curricula-for";
 import { PLACE_FILES } from "./files";
 import { findPlace } from "./find-place";
 import { openYear } from "./open-year";
-import { type PlaceFile } from "./place-schema";
 import { countTerms, getWords } from "./place-words";
 import { readName } from "./read-name";
 import { isMarked, markFromPoints, showMark } from "./scale-values";

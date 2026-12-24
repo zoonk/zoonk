@@ -1,6 +1,8 @@
 import "server-only";
 import { type School, prisma } from "@zoonk/db";
+import { findPlans } from "../../contracts/find-plans";
 import { findPlace } from "../places/find-place";
+import { type SchoolPlan, toSchoolPlan } from "../plans/school-plan";
 import { type SchoolSettings, readSchoolSettings } from "../schools/school-settings";
 
 declare const opened: unique symbol;
@@ -12,12 +14,14 @@ export type SchoolFacts = OpenSchool &
   Pick<School, "color" | "crestUrl" | "kind" | "name" | "parentId" | "place" | "timeZone"> & {
     /** Our team knows who answers for its records, or for its network's. */
     isConfirmed: boolean;
+    /** Its own or its network's, now. */
+    plan: SchoolPlan;
     settings: SchoolSettings;
   };
 
 type SchoolRow = School & { parent: Pick<School, "confirmedAt"> | null };
 
-function toFacts(row: SchoolRow): SchoolFacts {
+function toFacts(row: SchoolRow, plan: SchoolPlan): SchoolFacts {
   const isConfirmed = Boolean(row.confirmedAt ?? row.parent?.confirmedAt);
 
   const facts: Omit<SchoolFacts, typeof opened> = {
@@ -31,12 +35,24 @@ function toFacts(row: SchoolRow): SchoolFacts {
     name: row.name,
     parentId: row.parentId,
     place: row.place,
+    plan,
     settings: readSchoolSettings(row.settings),
     timeZone: row.timeZone,
   };
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The mark that only this file makes one.
   return facts as SchoolFacts;
+}
+
+async function readFacts(rows: readonly SchoolRow[]): Promise<SchoolFacts[]> {
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const now = new Date();
+  const holders = rows.map(({ id, parentId }) => ({ id, lenderId: parentId }));
+  const plans = await findPlans({ holders, now, product: "schools" });
+  return rows.map((row) => toFacts(row, toSchoolPlan({ now, plan: plans.get(row.id) })));
 }
 
 const include = { parent: { select: { confirmedAt: true } } } as const;
@@ -52,10 +68,11 @@ export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<Scho
     where: { OR: [{ id: { in: [...ids] } }, { parentId: { in: [...ids] } }] },
   });
 
-  return rows.map((row) => toFacts(row));
+  return readFacts(rows);
 }
 
 export async function readSchoolFacts(id: string): Promise<SchoolFacts | null> {
   const row = await prisma.school.findUnique({ include, where: { id } });
-  return row && toFacts(row);
+  const [facts] = await readFacts(row ? [row] : []);
+  return facts ?? null;
 }

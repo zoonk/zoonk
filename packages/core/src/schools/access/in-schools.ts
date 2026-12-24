@@ -19,7 +19,7 @@ export type SchoolsDb = Pick<
   | "lessonPin"
   | "officialSchool"
   | "school"
-  | "schoolPayment"
+  | "organizationContract"
   | SchoolModel
 >;
 

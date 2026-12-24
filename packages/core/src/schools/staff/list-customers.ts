@@ -1,0 +1,158 @@
+import "server-only";
+import { type SchoolWhereInput, prisma } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
+import { io } from "next/cache";
+import { cache } from "react";
+import { CONTRACT_PLANS } from "../../contracts/contract-terms";
+import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import {
+  type SchoolCustomer,
+  type StoredCustomer,
+  compareCustomers,
+  toCustomer,
+  toRequest,
+} from "./customer-row";
+
+export const CUSTOMER_VIEWS = ["todo", "all", "trial", "active", "ended"] as const;
+export type CustomerView = (typeof CUSTOMER_VIEWS)[number];
+
+const MOST_WITHOUT_PLAN = 50;
+
+const WAITING = { checkedAt: null, refusedAt: null } as const;
+const agreements = { select: { createdAt: true }, where: WAITING } as const;
+
+const SCHOOL_FIELDS = {
+  agreements,
+  officialSchool: { select: { town: true } },
+  schools: { select: { agreements, confirmedAt: true, joinAskedAt: true, monthlyUse: true } },
+} as const;
+
+function findSchools(where: SchoolWhereInput) {
+  return prisma.school.findMany({
+    include: SCHOOL_FIELDS,
+    omit: { settings: true },
+    orderBy: { id: "asc" },
+    take: "name" in where ? MOST_WITHOUT_PLAN : undefined,
+    where,
+  });
+}
+
+type FoundSchool = Awaited<ReturnType<typeof findSchools>>[number];
+
+function toStored({ confirmedAt, officialSchool, ...school }: FoundSchool): StoredCustomer {
+  return {
+    ...school,
+    isConfirmed: confirmedAt !== null,
+    joinsAsked: [school, ...school.schools].flatMap(({ joinAskedAt }) => joinAskedAt ?? []),
+    town: school.town ?? officialSchool?.town ?? null,
+  };
+}
+
+/** Every school and network with a plan, a trial or a question, and by name the ones with none. */
+const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> => {
+  await io();
+
+  const [contracts, cards, waiting, joins] = await Promise.all([
+    prisma.organizationContract.findMany({
+      include: {
+        payments: { select: { dueOn: true, paidOn: true }, where: { paidOn: null } },
+        subscription: { select: { plan: true } },
+      },
+      where: { product: "schools", state: { not: "declined" } },
+    }),
+    prisma.subscription.findMany({
+      orderBy: { periodStart: "desc" },
+      where: { plan: { in: [...CONTRACT_PLANS.schools] }, provider: "stripe" },
+    }),
+    prisma.schoolAgreement.findMany({
+      select: { school: { select: { id: true, parentId: true } } },
+      where: { ...WAITING, school: { confirmedAt: null } },
+    }),
+    prisma.school.findMany({
+      select: { id: true, parentId: true },
+      where: { joinAskedAt: { not: null } },
+    }),
+  ]);
+
+  const signers = [
+    ...contracts.flatMap(({ organizationId }) => organizationId ?? []),
+    ...cards.map(({ referenceId }) => referenceId),
+    ...[...waiting.map(({ school }) => school), ...joins].map(({ id, parentId }) => parentId ?? id),
+  ];
+
+  const [known, withoutPlan] = await Promise.all([
+    findSchools({ id: { in: [...new Set(signers)] } }),
+    search
+      ? findSchools({
+          id: { notIn: signers },
+          name: { contains: search, mode: "insensitive" },
+          parentId: null,
+        })
+      : [],
+  ]);
+
+  const now = new Date();
+
+  const customers = [...known, ...withoutPlan].map((school) =>
+    toCustomer({
+      card: cards.find(({ referenceId }) => referenceId === school.id),
+      contracts: contracts.filter(({ organizationId }) => organizationId === school.id),
+      now,
+      school: toStored(school),
+    }),
+  );
+
+  const requests = contracts.filter(({ organizationId }) => organizationId === null);
+  return [...requests.map((contract) => toRequest(contract)), ...customers];
+});
+
+function isInView({ needs, stage }: SchoolCustomer, view: CustomerView): boolean {
+  if (view === "all") {
+    return true;
+  }
+
+  return view === "todo" ? needs.length > 0 : stage === view;
+}
+
+type Search = { limit: number; offset: number; search?: string; view: CustomerView };
+
+/** For the readers that checked who asks. What needs our team comes first. */
+export async function searchCustomers({ limit, offset, search, view }: Search) {
+  const words = normalizeString(search ?? "").split(" ");
+  const customers = await readCustomers(search);
+
+  const found = customers
+    .filter(({ name, town }) => {
+      const text = normalizeString(`${name} ${town ?? ""}`);
+      return words.every((word) => text.includes(word));
+    })
+    .filter((customer) => isInView(customer, view))
+    .toSorted((a, b) => compareCustomers(a, b));
+
+  return {
+    customers: found.slice(offset, offset + limit),
+    toDo: customers.filter(({ needs }) => needs.length > 0).length,
+    total: found.length,
+  };
+}
+
+/** One row for whoever signs. */
+export async function listSchoolCustomers(search: Search) {
+  const staff = await getStaffSessionUser();
+
+  return staff.status === "ready"
+    ? { ...(await searchCustomers(search)), status: "ready" as const }
+    : staff;
+}
+
+/** Internal bridge for Admin's inbox, which checks staff itself. */
+export async function countSchoolsToDo(): Promise<{ count: number; oldest: Date | null }> {
+  const customers = await readCustomers();
+  const waiting = customers.filter(({ needs }) => needs.length > 0);
+
+  const [oldest] = waiting
+    .flatMap(({ needs }) => needs.flatMap((need) => ("since" in need ? [need.since] : [])))
+    .toSorted((a, b) => Number(a) - Number(b));
+
+  return { count: waiting.length, oldest: oldest ?? null };
+}
