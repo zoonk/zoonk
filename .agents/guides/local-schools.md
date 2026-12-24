@@ -2,8 +2,8 @@
 
 The seed's schools and people are invented. An adult's address is their first name at `@zoonk.test`, with its code in the local mailbox ([running the app locally](local-app.md)).
 
-- **Riverbend School** (United States), with a person of every kind: `dana` (principal), `cora` (coordinator), `rita` (office), `nadia` (counselor), `fay` (money), `grace` (teaches 6A), `theo` (teaches 7B math), `sam` (substitute), `jill` (Ava's mother), `frank` (Ava's father, who may not see her).
-- **Escola Jardim das Águas** (Brazil): `sandra` (principal), `ivo` (counselor), `marina` (teaches 6º A math), `celia` (Lia's mother).
+- **Riverbend School** (United States), with a person of every kind: `dana` (principal), `cora` (coordinator), `rita` (office), `nadia` (counselor), `fay` (money), `grace` (teaches 6A), `theo` (teaches 7B math), `sam` (substitute), `jill` (Ava's mother, with a question, a talk and times to meet the teacher waiting), `frank` (Ava's father, who may not see her).
+- **Escola Jardim das Águas** (Brazil): `sandra` (principal), `ivo` (counselor), `marina` (teaches 6º A math), `celia` (Lia's mother), `nilza` (Davi's mother, whose terms are shared).
 - **Serra Clara**, a small town in Brazil with two schools: `nair` (the town's office), `beto` (Escola Ipê Amarelo), `zilda` (Escola Rio Manso).
 - **Colegio Las Acacias** (Mexico): `lucia`, `ramiro`. **Oakfield Primary** (England): `priya`, `alun`. Both are practice spaces until someone reads their country's privacy law.
 - **A teacher alone,** in a country nobody prepared: `teresa`.
@@ -13,6 +13,8 @@ The seed's schools and people are invented. An adult's address is their first na
 `marina` works in two schools and has a daughter in a third.
 
 **A student has no account:** open `/classes/<id>/keys` as their teacher for the class's code and everyone's pictures, then `/student` in another browser.
+
+**A family's link** needs no account: `packages/core/scripts/write-family-message.ts` takes a message as JSON and answers with the address each adult's phone would get, as `apps/schools/e2e/family.ts` does. Omar's grandfather Tariq has no account and reads Arabic. Nothing leaves this machine: emails land in the local mailbox, and texts and WhatsApp don't exist without their accounts.
 
 **Admin's Schools,** as `owner@zoonk.test`, has what our team would find: somebody asking to talk, a late payment, a trial about to end, a school to confirm.
 

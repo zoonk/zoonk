@@ -21,6 +21,8 @@ export const seeNewcomer = defineSchoolRead({
     classmates: z.array(classmateSchema),
     /** Whether this person also gives out the ways to sign in. */
     maySeeKeys: z.boolean(),
+    /** Whether this person writes to families here. */
+    mayWriteFamily: z.boolean(),
     name: shownNameSchema,
     personId: z.string(),
     schoolId: z.string(),
@@ -54,6 +56,7 @@ export const seeNewcomer = defineSchoolRead({
       className: schoolClass.name,
       classmates,
       maySeeKeys: may("see", "keys"),
+      mayWriteFamily: school.keepsRecords && may("change", "messages"),
       name: own.name,
       personId: own.personId,
       schoolId: school.id,

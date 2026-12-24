@@ -23,6 +23,12 @@ type SendEmailParams = {
   replyTo?: string;
   headers?: Record<string, string>;
   sender?: keyof typeof SENDERS;
+  /** Whom it says it's from, over our own address: a school's families don't know Zoonk. */
+  fromName?: string;
+  /** Our own id for it, which ZeptoMail sends back with each report about it. */
+  reference?: string;
+  /** Gives up after this long, not knowing whether it went. */
+  timeoutMs?: number;
 };
 
 /** ZeptoMail refused the email; its status and `Retry-After` let the caller decide whether to try again. */
@@ -39,7 +45,19 @@ export class MailerError extends Error {
 }
 
 export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Response>> {
-  const { to, subject, htmlBody, textBody, replyTo, headers, sender = "hello" } = params;
+  const {
+    fromName = "Zoonk",
+    headers,
+    htmlBody,
+    reference,
+    replyTo,
+    sender = "hello",
+    subject,
+    textBody,
+    timeoutMs,
+    to,
+  } = params;
+
   const { address, apiKeyName } = SENDERS[sender];
   const apiKey = process.env[apiKeyName];
 
@@ -54,11 +72,12 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
   try {
     const response = await fetch(apiUrl, {
       body: JSON.stringify({
-        from: { address, name: "Zoonk" },
+        from: { address, name: fromName },
         ...(htmlBody && { htmlBody }),
         ...(textBody && { textbody: textBody }),
         ...(replyTo && { reply_to: [{ address: replyTo }] }),
         ...(headers && { mime_headers: headers }),
+        ...(reference && { client_reference: reference }),
         subject,
         to: [{ email_address: { address: to } }],
       }),
@@ -68,6 +87,7 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
         "Content-Type": "application/json",
       },
       method: "POST",
+      ...(timeoutMs && { signal: AbortSignal.timeout(timeoutMs) }),
     });
 
     if (!response.ok) {

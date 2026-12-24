@@ -62,6 +62,13 @@ export async function joinRecords({
     where: { id: { in: newContacts.map(({ id }) => id) } },
   });
 
+  // The messages they already got open for who they are now.
+  await db.messageDelivery.updateMany({
+    data: { personId: to },
+    where: { message: { deliveries: { none: { personId: to } } }, personId: from },
+  });
+
+  await db.schoolMessage.updateMany({ data: { senderId: to }, where: { senderId: from } });
   await db.schoolPerson.update({ data: { mergedIntoId: to }, where: { id: from } });
   return newChildren;
 }

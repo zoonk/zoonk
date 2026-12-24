@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useFamilyHistoryWords } from "./use-family-history-words";
 import { useMarksHistoryWords } from "./use-marks-history-words";
 
 /**
@@ -9,6 +10,7 @@ import { useMarksHistoryWords } from "./use-marks-history-words";
  */
 export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
+  const families = useFamilyHistoryWords();
   const marks = useMarksHistoryWords();
 
   const calendar = t("School calendar");
@@ -21,6 +23,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   });
 
   return {
+    ...families,
     ...marks,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,

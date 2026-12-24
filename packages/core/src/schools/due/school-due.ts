@@ -8,6 +8,14 @@ type SchoolDueKind =
   | "draftComment"
   /** A list somebody brought, once it can no longer be undone. */
   | "forgetList"
+  /** A message somebody reads in another language, to translate before it goes. */
+  | "prepareMessage"
+  /** A family that didn't know their child was away, until someone writes where the child is. */
+  | "raiseAlarm"
+  /** One person's copy of a message, to send or to look after until it's opened. */
+  | "sendDelivery"
+  /** A term's results a family may see now, to tell them once. */
+  | "tellReport"
   /** An absence nobody explained, to tell the adults who may know. */
   | "tellAbsence"
   /** A student who needs a person, to tell whoever the school named. */
@@ -25,6 +33,17 @@ export async function oweSchoolWork(
   { dueAt, ...work }: Work & { dueAt: Date },
 ): Promise<void> {
   await db.schoolDue.createMany({ data: { ...work, dueAt }, skipDuplicates: true });
+}
+
+/** The same for many rows at once, such as a message's copies. */
+export async function oweSchoolWorks(
+  db: SchoolsDb,
+  { dueAt, kind, rowIds }: { dueAt: Date; kind: SchoolDueKind; rowIds: readonly string[] },
+): Promise<void> {
+  await db.schoolDue.createMany({
+    data: rowIds.map((rowId) => ({ dueAt, kind, rowId })),
+    skipDuplicates: true,
+  });
 }
 
 /** In the transaction that did the work, or that found there was nothing left to do. False when nobody owed it anymore. */

@@ -24,7 +24,8 @@ import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { BriefcaseIcon, HeartIcon, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { CodeBoxes } from "../family/family-code";
 import { type JoinProblem } from "./join-school";
 
 function Fact({ icon: Icon, words }: { icon: LucideIcon; words: string }) {
@@ -58,25 +59,55 @@ export function InvitationCard({
   const nameRelation = useRelationName();
   const onFailed = useChangeSaveFailed();
   const [isJoining, startTransition] = useTransition();
+  /** Where the code went, once the school asked for one, and what was wrong with the last try. */
+  const [asked, setAsked] = useState<{ problem: "gone" | "wrong" | null; sentTo: string } | null>(
+    null,
+  );
+
   const { children, isSignedIn, person, roles, school } = invitation;
 
-  function join() {
+  function join(code: string | null = null) {
     startTransition(async () => {
       if (!isSignedIn) {
         location.assign(getLoginPath({ locale, next: "/join" }));
         return;
       }
 
-      const { data } = await safeAsync(() => joinSchoolAction(proof));
+      const { data } = await safeAsync(() => joinSchoolAction(proof, code));
 
       if (data?.status === "ready") {
         location.replace(getPathname({ href: "/today", locale }));
+      } else if (data?.status === "codeNeeded") {
+        setAsked({ problem: null, sentTo: data.sentTo });
+      } else if (data?.status === "codeGone" || data?.status === "codeWrong") {
+        const problem = data.status === "codeGone" ? "gone" : "wrong";
+        setAsked((earlier) => earlier && { ...earlier, problem });
       } else if (data) {
         onProblem(data.status);
       } else {
         onFailed();
       }
     });
+  }
+
+  if (asked) {
+    return (
+      <StepPage
+        school={school}
+        title={t("Type the code we sent to {address}", { address: asked.sentTo })}
+      >
+        <CodeBoxes busy={isJoining} onTyped={(code) => join(code)} problem={asked.problem} />
+        <Button
+          busy={isJoining}
+          className="self-start"
+          edge="start"
+          onClick={() => join()}
+          variant="ghost"
+        >
+          {t("Send a new code")}
+        </Button>
+      </StepPage>
+    );
   }
 
   return (
@@ -99,7 +130,7 @@ export function InvitationCard({
               </Button>
             }
           >
-            <EnterButton busy={isJoining} onClick={join}>
+            <EnterButton busy={isJoining} onClick={() => join()}>
               {isSignedIn
                 ? t({ description: "Joins the school named on this screen.", message: "Join" })
                 : t("Log in to join")}

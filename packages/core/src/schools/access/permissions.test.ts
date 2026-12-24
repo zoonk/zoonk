@@ -13,6 +13,7 @@ import {
 import { signOutOfSchool } from "../_test-utils/sign-in";
 import { SCHOOL_CAPABILITIES } from "../capabilities";
 import { type SchoolCapability } from "./define-school-capability";
+import { runByLink } from "./run-by-link";
 import { runSchoolCapability } from "./run-school-capability";
 
 const FORGED: WorldPlace = {
@@ -49,7 +50,13 @@ async function whoGetsIn({
 }): Promise<Persona[]> {
   const ask = (persona: Persona) =>
     world.as(persona, async () => {
-      const outcome = await runSchoolCapability({ capability, sent: test.input(place, world) });
+      const sent = test.input(place, world);
+
+      const outcome =
+        persona === "linkHolder"
+          ? await runByLink({ capability, link: world.link, sent })
+          : await runSchoolCapability({ capability, sent });
+
       const data = outcome.status === "ready" ? outcome.data : null;
       const shown = test.shows?.(place);
       const isInside = !shown || data === null || JSON.stringify(data).includes(shown);

@@ -22,7 +22,6 @@ export async function addSession(account: Account): Promise<string> {
 }
 
 export type SchoolSessionInput = {
-  deliveryId?: string;
   kind?: "family" | "student";
   personId: string;
   schoolId: string;
