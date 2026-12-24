@@ -4,18 +4,21 @@ import { get, put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { type OwnFile } from "../../files/read-own-file";
 import { optimizeImage } from "../../images/optimize-image";
+import { takeTry } from "../access/daily-tries";
 import { MAX_WORK_FILE_BYTES, getWorkFileType, pickEnding } from "../work/work-file-names";
 import { type StoredFile, getAnswerFolder, signAnswerFile } from "./message-files";
 
 /** Small print on a doctor's note stays readable. */
 const PHOTO_EDGE = 2400;
 const MAX_PIXELS = 50_000_000;
+/** For one copy of a message. A family sends a paper or two, or says it again. */
+const MOST_A_DAY = 20;
 
 type Upload = { bytes: Uint8Array; name: string; type: string };
 
 export type StoredAnswerFile =
   | { file: StoredFile; status: "ready" }
-  | { status: "tooBig" | "unreadable" };
+  | { status: "tooBig" | "tooMany" | "unreadable" };
 
 async function toKept({ bytes, name, type }: Upload) {
   if (type.startsWith("image/")) {
@@ -44,6 +47,11 @@ export async function storeAnswerFile({
 }): Promise<StoredAnswerFile> {
   if (upload.bytes.byteLength > MAX_WORK_FILE_BYTES) {
     return { status: "tooBig" };
+  }
+
+  // A forwarded link is anybody's, so it can fill nobody's storage.
+  if (!(await takeTry({ key: `school-answer-file:${deliveryId}`, limit: MOST_A_DAY }))) {
+    return { status: "tooMany" };
   }
 
   const kept = await toKept(upload);
