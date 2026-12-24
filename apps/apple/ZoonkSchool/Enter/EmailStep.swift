@@ -63,7 +63,8 @@ struct AddressField: View {
           .accessibilityHidden(true)
       }
 
-      LabeledTextField(text: $text, prompt: prompt) { Text(title) }
+      // Without a prompt of its own the field would show its name in the box, under the same words.
+      LabeledTextField(text: $text, prompt: prompt ?? Text(verbatim: " ")) { Text(title) }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .keyboardType(keyboard)

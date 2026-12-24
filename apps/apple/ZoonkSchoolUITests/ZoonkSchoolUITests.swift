@@ -228,6 +228,39 @@ struct ZoonkSchoolUITests {
     #expect(!app.tabBars.buttons["Classes"].exists)
   }
 
+  @Test func aTeacherOpensTheSchoolTheirOwnChildGoesTo() throws {
+    var who = try #require(try answers(of: "teacher").first)
+    var body = try #require(who["body"] as? [String: Any])
+    var person = try #require(body["data"] as? [String: Any])
+    var schools = try #require(person["schools"] as? [[String: Any]])
+    schools.append(
+      try #require(schools.first).merging([
+        "id": "22222222-2222-4222-8222-222222222222", "name": "Oakfield Primary",
+        "color": "#17803d", "isFamily": true, "roles": [Any](), "areas": [String: Any](),
+      ]) { $1 })
+    person["schools"] = schools
+    body["data"] = person
+    who["body"] = body
+
+    try start(as: "teacher", with: [who] + answers(of: "family").dropFirst())
+    defer { app.terminate() }
+    // Their own children come under their day.
+    try #require(app.staticTexts["Ava"].waitForExistence(timeout: 30))
+
+    app.buttons["Riverbend School"].firstMatch.tap()
+    let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Oakfield Primary"))
+      .firstMatch
+    try #require(other.waitForExistence(timeout: 10))
+    look("schools")
+    other.tap()
+
+    // They teach nothing there, so its classes aren't theirs to open.
+    #expect(app.buttons["Oakfield Primary"].waitForExistence(timeout: 10))
+    #expect(app.tabBars.buttons["Classes"].waitForNonExistence(timeout: 10))
+    #expect(app.tabBars.buttons["Messages"].exists)
+    look("other-school")
+  }
+
   /// What the API answers somebody from this folder.
   private func answers(of person: String) throws -> [[String: Any]] {
     try #require(try stored(person)["answers"] as? [[String: Any]])
