@@ -120,7 +120,10 @@ describe(selectPromptVariants, () => {
           unfilled: /\{\{(?:[#^/]\w+|(?:LEARNER|TARGET)_LANGUAGE)\}\}/u.exec(rendered),
         }).toStrictEqual({ path, unfilled: null });
 
-        expect(blocks.filter(({ marker }) => rendered.includes(marker))).toStrictEqual(
+        // One pass: looking for each marker by itself took longer than all the rest of this test.
+        const kept = new Set(rendered.match(/\0\d+\0/gu));
+
+        expect(blocks.filter(({ marker }) => kept.has(marker))).toStrictEqual(
           blocks.filter(({ conditions }) =>
             conditions.every(([name, enabled]) => variants[name] === enabled),
           ),
