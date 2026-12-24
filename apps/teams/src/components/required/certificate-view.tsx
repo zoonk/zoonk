@@ -171,7 +171,7 @@ export function CertificateView({ certificate }: { certificate: Certificate }) {
           <h1 className="text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
             {name}
           </h1>
-          <p className="text-lg sm:text-xl">
+          <p className="text-lg sm:text-xl [&:lang(ja)]:[word-break:auto-phrase]">
             {t.rich({
               description:
                 "[finished-course] On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.",

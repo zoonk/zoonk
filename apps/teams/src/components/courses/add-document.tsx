@@ -66,7 +66,7 @@ export function AddDocument({ company, isFirst = false }: { company: string; isF
             )
           }
         />
-        <DropdownMenuContent align={isFirst ? "start" : "end"}>
+        <DropdownMenuContent align={isFirst ? "start" : "end"} className="w-56">
           <DropdownMenuItem onClick={() => input.current?.click()}>
             <UploadIcon aria-hidden="true" />
             {t("A file")}
