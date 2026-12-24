@@ -72,6 +72,27 @@ export function findSteps(people: readonly PersonScores[]): Map<string, TeamStep
 const NEARLY = 0.5;
 const YES = 0.8;
 
+/**
+ * The last day whose words a company may read: one by which five people or more had finished since the day before
+ * it that was. A sentence never comes out alone, right after the one person who could have written it.
+ */
+export function findSharedDay(finishes: readonly { day: Date; personId: string }[]): Date | null {
+  const days = [...Map.groupBy(finishes, ({ day }) => day.getTime())].toSorted(([a], [b]) => a - b);
+
+  const { shared } = days.reduce<{ shared: number | null; since: ReadonlySet<string> }>(
+    ({ shared: last, since }, [day, them]) => {
+      const people = new Set([...since, ...them.map(({ personId }) => personId)]);
+
+      return people.size >= FEWEST_PEOPLE
+        ? { shared: day, since: new Set() }
+        : { shared: last, since: people };
+    },
+    { shared: null, since: new Set() },
+  );
+
+  return shared === null ? null : new Date(shared);
+}
+
 function toStep(mean: number): TeamStep {
   if (mean >= YES) {
     return "yes";

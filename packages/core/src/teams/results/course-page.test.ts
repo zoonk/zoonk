@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { ask, get } from "../_test-utils/ask-teams";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { seeTraining } from "../trainings/see-training";
+import { listProgress, seeProgress } from "./see-progress";
+
+const TOLD = new Date("2026-04-13T15:00:00Z");
+const day = (date: number) => new Date(Date.UTC(2026, 3, date));
+
+describe("a course's page", () => {
+  let world: TeamsWorld;
+  let trainingId: string;
+
+  beforeEach(async () => {
+    world = await makeTeamsWorld();
+    ({ trainingId } = world.refunds);
+  });
+
+  const finish = async (persona: Persona, { on, words }: { on: number; words?: string }) => {
+    await world.db.teamsWork.updateMany({
+      data: { doneOn: day(on), startedOn: day(on), trainingVersion: 1 },
+      where: { id: world.refunds.workOf(persona) },
+    });
+
+    if (words) {
+      await world.db.teamsNote.create({
+        data: {
+          createdAt: new Date(day(on).getTime() + 15 * 60 * 60 * 1000),
+          fromId: world.people[persona].id,
+          kind: "feedback",
+          showsName: false,
+          toId: world.people.writer.id,
+          trainingId,
+          words,
+        },
+      });
+    }
+  };
+
+  const readSaid = async (as: Persona) => {
+    const { said } = await get(world, { as, capability: seeProgress, sent: { trainingId } });
+    return said;
+  };
+
+  it("says what would make it better once five people finished, never alone and never by whom", async () => {
+    await finish("nina", { on: 6, words: "More real calls" });
+    await finish("noah", { on: 6 });
+    await finish("priya", { on: 7, words: "A list to print" });
+    await finish("marcus", { on: 7 });
+
+    await expect(readSaid("maya")).resolves.toStrictEqual([]);
+
+    await finish("writer", { on: 8 });
+    await finish("leo", { on: 9, words: "Shorter" });
+
+    await expect(readSaid("maya")).resolves.toStrictEqual(["A list to print", "More real calls"]);
+
+    // Aisha keeps it right and sees nobody's record.
+    await expect(
+      get(world, { as: "writer", capability: seeTraining, sent: { trainingId } }),
+    ).resolves.toMatchObject({ said: ["A list to print", "More real calls"] });
+
+    // Leo leads them all, and would know who writes like that.
+    await expect(readSaid("leo")).resolves.toStrictEqual([]);
+  });
+
+  it("counts who knows what changed, and the days until everybody did", async () => {
+    await finish("nina", { on: 6 });
+    await finish("noah", { on: 6 });
+
+    const news = await world.db.teamsAssignment.create({
+      data: {
+        createdAt: TOLD,
+        forEveryone: true,
+        kind: "news",
+        newsVersion: 2,
+        trainingId,
+        words: "Credit now lasts until day 180",
+      },
+    });
+
+    await world.db.teamsWork.createMany({
+      data: (["nina", "noah"] as const).map((persona) => ({
+        assignmentId: news.id,
+        doneOn: persona === "nina" ? day(14) : null,
+        kind: "news" as const,
+        personId: world.people[persona].id,
+        trainingId,
+      })),
+    });
+
+    const read = () => get(world, { capability: seeProgress, sent: { trainingId } });
+
+    await expect(read()).resolves.toMatchObject({
+      news: { days: null, done: 1, people: 2, words: "Credit now lasts until day 180" },
+    });
+
+    await expect(
+      get(world, {
+        capability: listProgress,
+        sent: { about: "news", state: "notYet", trainingId },
+      }),
+    ).resolves.toMatchObject({ people: [{ name: "Noah Fischer" }] });
+
+    await world.db.teamsWork.updateMany({
+      data: { doneOn: day(17) },
+      where: { assignmentId: news.id, doneOn: null },
+    });
+
+    await expect(read()).resolves.toMatchObject({ news: { days: 4, done: 2, people: 2 } });
+
+    // Nobody Elena leads took it, so nobody of hers was told.
+    await expect(
+      ask(world, { as: "elena", capability: seeProgress, sent: { trainingId } }),
+    ).resolves.toMatchObject({ data: { news: null } });
+  });
+});

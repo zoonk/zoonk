@@ -1,5 +1,7 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
@@ -7,7 +9,9 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
 import { reachedWhere } from "../giving/_utils/reach-people";
-import { readToday } from "./_utils/read-today";
+import { findFeedback } from "../notes/find-notes";
+import { readToday } from "../people/_utils/read-today";
+import { daysBetween } from "../work/_utils/days";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
@@ -72,6 +76,44 @@ async function findTraining(db: PeopleDb, trainingId: string) {
   return training ?? notThere();
 }
 
+/** The last change whoever took it was told of. */
+function findNews(db: PeopleDb, trainingId: string) {
+  return db.teamsAssignment.findFirst({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    where: { kind: "news", stoppedAt: null, trainingId },
+  });
+}
+
+/** Who knows what changed, and how many days it took until everybody did. Null when nobody was told. */
+async function readNews(
+  db: PeopleDb,
+  { timeZone, trainingId }: { timeZone: string; trainingId: string },
+) {
+  const news = await findNews(db, trainingId);
+
+  const works = news
+    ? await db.teamsWork.findMany({
+        select: { doneOn: true, personId: true, startedOn: true },
+        where: { ...HERE, assignmentId: news.id },
+      })
+    : [];
+
+  if (!news?.words || works.length === 0) {
+    return null;
+  }
+
+  const { done, people } = countStates(works);
+  const toldOn = getDateInTimeZone({ date: news.createdAt, timeZone });
+  const last = new Date(Math.max(...works.map(({ doneOn }) => Number(doneOn))));
+
+  return {
+    days: done === people ? Math.max(0, daysBetween(toldOn, last)) : null,
+    done,
+    people,
+    words: news.words,
+  };
+}
+
 /** How a course goes for the people this person reaches: done, started, not yet, and what's hard for them all. */
 export const seeProgress = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -91,8 +133,14 @@ export const seeProgress = defineTeamsRead({
     keeper: z.object({ canSay: z.boolean(), id: uuidSchema(), name: z.string() }).nullable(),
     /** What it's ready in, its first language first. */
     languages: z.array(z.string()),
+    /** What changed last, who was told and how many know. `days` is what it took once everybody does. */
+    news: z
+      .object({ days: z.int().nullable(), done: z.int(), people: z.int(), words: z.string() })
+      .nullable(),
     notYet: z.int(),
     people: z.int(),
+    /** What people wrote when it ended, for whoever keeps it right and whoever runs the company. */
+    said: z.array(z.string()),
     started: z.int(),
     title: z.string(),
     today: z.date(),
@@ -100,7 +148,9 @@ export const seeProgress = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
-    const [training, works, topics, isGoing, today] = await Promise.all([
+    const { timeZone, today } = await readToday(db, now);
+
+    const [training, works, topics, isGoing, news] = await Promise.all([
       findTraining(db, trainingId),
       db.teamsWork.findMany({
         select: { doneOn: true, dueOn: true, personId: true, startedOn: true },
@@ -108,7 +158,7 @@ export const seeProgress = defineTeamsRead({
       }),
       readTopics(db, { actor, trainingId }),
       isStillGoing(db, { now, trainingId }),
-      readToday(db, now),
+      readNews(db, { timeZone, trainingId }),
     ]);
 
     const days = works.flatMap(({ doneOn, dueOn }) => (!doneOn && dueOn ? dueOn.getTime() : []));
@@ -127,6 +177,8 @@ export const seeProgress = defineTeamsRead({
           maySayStillRight(actor, training),
       },
       languages: training.editions.map(({ language }) => language),
+      news,
+      said: await findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
       title: training.title,
       today,
       trainingId,
@@ -138,6 +190,8 @@ export const seeProgress = defineTeamsRead({
 /** Who is where in it, by name, a page at a time. */
 export const listProgress = defineTeamsRead({
   input: z.strictObject({
+    /** Who took it, or who knows what changed last. */
+    about: z.enum(["course", "news"]).default("course"),
     after: uuidSchema().optional(),
     state: workStateSchema.optional(),
     trainingId: uuidSchema(),
@@ -160,29 +214,32 @@ export const listProgress = defineTeamsRead({
     today: z.date(),
   }),
   reach: "people",
-  run: async ({ db, now }, { after, state, trainingId }) => {
-    const [training, today] = await Promise.all([findTraining(db, trainingId), readToday(db, now)]);
-    const isOpen = { doneOn: null, kind: "training" as const, trainingId };
+  run: async ({ db, now }, { about, after, state, trainingId }) => {
+    const [training, { today }, news] = await Promise.all([
+      findTraining(db, trainingId),
+      readToday(db, now),
+      about === "news" ? findNews(db, trainingId) : null,
+    ]);
+
+    if (about === "news" && !news) {
+      return notThere();
+    }
+
+    const given = news ? { assignmentId: news.id } : { kind: "training" as const, trainingId };
+
+    const isOpen = { ...given, doneOn: null };
 
     const where = {
-      done: { none: isOpen, some: { doneOn: { not: null }, trainingId } },
+      done: { none: isOpen, some: { ...given, doneOn: { not: null } } },
       notYet: { some: { ...isOpen, startedOn: null } },
       started: { some: { ...isOpen, startedOn: { not: null } } },
     };
 
     const found = await db.teamsPerson.findMany({
-      include: {
-        works: {
-          orderBy: [{ round: "desc" }, { createdAt: "desc" }],
-          where: { kind: "training", trainingId },
-        },
-      },
+      include: { works: { orderBy: [{ round: "desc" }, { createdAt: "desc" }], where: given } },
       orderBy: [{ name: "asc" }, { id: "asc" }],
       take: PAGE_SIZE + 1,
-      where: {
-        leftOn: null,
-        works: state ? where[state] : { some: { kind: "training", trainingId } },
-      },
+      where: { leftOn: null, works: state ? where[state] : { some: given } },
       ...(after && { cursor: { id: after }, skip: 1 }),
     });
 
