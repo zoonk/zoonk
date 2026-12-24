@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- [button] Writes to families. -->
     <string name="school_writing_new">New message</string>
     <string name="school_writing_to_families">Write to the families</string>
@@ -17,9 +17,9 @@
         <item quantity="other">%d away today</item>
     </plurals>
     <!-- Students who didn't hand in one piece of work, as people to write to. %2$s is the work's title. -->
-    <string name="school_writing_not_handed_in">%1$d without “%2$s”</string>
+    <string name="school_writing_not_handed_in" tools:ignore="PluralsCandidate">%1$d without “%2$s”</string>
     <!-- Students whose family didn't answer an earlier message, as people to write to. %2$s is what it said. -->
-    <string name="school_writing_said_nothing">%1$d haven’t answered “%2$s”</string>
+    <string name="school_writing_said_nothing" tools:ignore="PluralsCandidate">%1$d haven’t answered “%2$s”</string>
     <string name="school_writing_words">Your message</string>
     <string name="school_writing_need_back">What do you need back?</string>
     <!-- What a message to families asks back. -->

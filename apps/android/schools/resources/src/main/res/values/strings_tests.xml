@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- [button] Reads a pile of paper tests with the phone's camera. -->
     <string name="school_tests_read">Read the tests</string>
     <string name="school_tests_ask_cards">Ask with cards</string>
     <!-- Read by a screen reader: %1$d of %2$d students. -->
-    <string name="school_tests_did_it">%1$d of %2$d did it</string>
+    <string name="school_tests_did_it" tools:ignore="PluralsCandidate">%1$d of %2$d did it</string>
     <string name="school_tests_camera">The tests, through this phone’s camera</string>
     <string name="school_tests_camera_off">The camera is off here. Turn it on to read the tests.</string>
     <string name="school_tests_first">Hold the phone over the first test</string>
