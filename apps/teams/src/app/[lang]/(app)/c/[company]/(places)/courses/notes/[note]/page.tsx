@@ -1,5 +1,6 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { NoteAnswer } from "@/components/notes/note-answer";
+import { TheirWords } from "@/components/notes/their-words";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getNote } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -12,7 +13,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BookOpenIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -33,7 +34,9 @@ async function Note({ params }: Pick<Props, "params">) {
   return (
     <>
       <figure className="flex flex-col gap-4">
-        <blockquote className="border-s-2 ps-4 text-lg wrap-anywhere">{words}</blockquote>
+        <blockquote className="border-s-2 ps-4 text-lg wrap-anywhere">
+          <TheirWords>{words}</TheirWords>
+        </blockquote>
         {hasPhoto && (
           // oxlint-disable-next-line nextjs/no-img-element -- It's read from our private storage for this person alone.
           <img
@@ -46,7 +49,8 @@ async function Note({ params }: Pick<Props, "params">) {
           />
         )}
         <figcaption className="text-muted-foreground text-sm">
-          {from ?? t("Somebody who left their name off")}
+          {from ??
+            t({ description: "Whoever wrote this left their name off.", message: "No name" })}
         </figcaption>
       </figure>
       {lesson && trainingId && (
@@ -56,7 +60,13 @@ async function Note({ params }: Pick<Props, "params">) {
               <BookOpenIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{lesson.title}</ListRowTitle>
+              <ListRowTitle>
+                {t({
+                  description:
+                    "Row under what a colleague says is wrong in a lesson: opens that lesson to change it.",
+                  message: "Open the lesson",
+                })}
+              </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
         </ListGroup>
@@ -72,13 +82,24 @@ async function Note({ params }: Pick<Props, "params">) {
   );
 }
 
+/** The lesson it's about. */
+async function NoteTitle({ params }: Pick<Props, "params">) {
+  const [t, { company, note: noteId }] = await Promise.all([getExtracted(), params]);
+  const { lesson } = readyOrMissing(await getNote({ company, noteId }));
+  return lesson?.title ?? t("This isn’t how we do it");
+}
+
 async function NotePart({ params }: Pick<Props, "params">) {
   const [t, { company }] = await Promise.all([getExtracted(), params]);
 
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={t("This isn’t how we do it")}
+      title={
+        <Suspense fallback={<PendingTitle />}>
+          <NoteTitle params={params} />
+        </Suspense>
+      }
     >
       <Suspense fallback={<RowsSkeleton />}>
         <Note params={params} />
