@@ -43,8 +43,9 @@ export const beforeAfterTemplate = defineActivityTemplate({
   id: "beforeAfter",
   needsData: true,
   presentation: {
-    exercise: "Before state, then after state on reveal with corresponding facts.",
-    result: "Change and explanation.",
+    exercise:
+      "The opening with each fact before the change. Then `change`, the facts with the later ones hidden, and the app's “Does it go up or down?” about the fact in `output`. Then the check's question under both states.",
+    result: "The facts after the change.",
   },
   value: (fields, target) => changeRatio(fields, target.output ?? fields.before.facts[0]?.id),
   verify: (fields) => {

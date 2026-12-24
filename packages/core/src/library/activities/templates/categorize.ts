@@ -139,9 +139,9 @@ export const categorizeTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "The opening, then one screen per case: its text, its bars or the shared picture, the question and the answers as buttons. Nothing from another case is on it.",
+      "The opening over the finished example. Then one screen per case: its text, what it's judged by, the prompt as the question and the answers as buttons. Nothing from another case is on it.",
     result:
-      "Each press answers at once: why it's right, or what to look at again. The last screen lists the cases under their answers.",
+      "Each press says why it's right, or what to look at again, and lights the clue. Last, the cases by name under their answers, with the explanation.",
   },
   readAnswer: (fields, answer) => {
     if (

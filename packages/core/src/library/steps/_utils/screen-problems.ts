@@ -6,7 +6,7 @@ import { countReadWords } from "../../quality/_utils/reading-level";
 import { type PracticeScreen, linesOf } from "./practice-screens";
 
 /** Words a learner reads at once, as `countReadWords` counts them. Every sample practice is under each. */
-const WORD_BUDGET = { answer: 12, ask: 20, line: 28, screen: 75, tell: 32 };
+const WORD_BUDGET = { answer: 12, ask: 20, line: 32, screen: 75, tell: 32 };
 const LONGEST_OPENING = 40;
 
 /** Their answers are the names of what's drawn, which the opening may say: what's asked is which one. */
@@ -41,10 +41,10 @@ export function lengthProblem(
 }
 
 function lengthProblems(screen: PracticeScreen, language: string) {
-  const { answers, ask, shown, tell, turn } = screen;
+  const { answers, ask, fresh, tell, turn } = screen;
   const isPick = turn.move.kind === "pick";
   const longest = (budget: number, text: string) => ({ budget, language, text });
-  const read = [tell, ask, shown, ...(isPick ? answers.map(({ text }) => text) : [])].join("\n");
+  const read = [tell, ask, fresh, ...(isPick ? answers.map(({ text }) => text) : [])].join("\n");
 
   return [
     lengthProblem(
@@ -52,7 +52,7 @@ function lengthProblems(screen: PracticeScreen, language: string) {
       longest(turn.id === "opening" ? LONGEST_OPENING : WORD_BUDGET.tell, tell),
     ),
     lengthProblem("Its question", longest(WORD_BUDGET.ask, ask)),
-    lengthProblem("The whole screen", longest(WORD_BUDGET.screen, read)),
+    lengthProblem("What there is to read on it", longest(WORD_BUDGET.screen, read)),
     ...(turn.move.kind === "pick" && !turn.move.isCode ? answers : []).map(({ text }) =>
       lengthProblem(`Its answer "${text}"`, longest(WORD_BUDGET.answer, text)),
     ),

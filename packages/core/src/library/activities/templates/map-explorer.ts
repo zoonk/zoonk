@@ -165,8 +165,9 @@ export const mapExplorerTemplate = defineActivityTemplate({
   id: "mapExplorer",
   needsData: (fields) => !fields.target || Boolean(fields.target.legend),
   presentation: {
-    exercise: "Unlabeled regions to select, or place markers revealing facts on tap.",
-    result: "Target regions or choice feedback.",
+    exercise:
+      "To find a place: the opening over the unlabeled map, then the prompt, which names what to find, and the map to tap. To read clues: the opening, then each marked place with its facts, then the check's question.",
+    result: "The name of the place tapped, or the explanation when it's right.",
   },
   readAnswer: ({ baseMapId, target }, answer) =>
     target ? readRegions({ answer, baseMapId, target }) : undefined,

@@ -177,9 +177,8 @@ export const fillTableTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Tap a gap then a piece. Give 2–3 columns and 1–3 rows keyed by column id. Give all headers unless placing them is the skill. Only spreadsheets have coordinates. Facts appear in source order, one chip per selectable fact, then extra labels below. Leave reference facts without chips. Supply at least two distinct choices per kind and two spare pieces when each placement has a different kind. Make reading order fail. Amounts are hundredths with a unit, dates ISO. Type only one new amount, a sum of distinct same-unit facts with fixed rows. The result must be zero or positive. For a shortfall, label the gap clearly and subtract the smaller amount from the larger. Never print that result. Only allow any row order for interchangeable complete records.",
-    result:
-      "Marks every editable cell against the closest valid arrangement. Explain the rule behind the entries, true for any attempt. Retry keeps correct cells.",
+      "The opening over the source's facts and the empty table. Then one screen per empty cell, in reading order: the app's “What goes here?” and up to three pieces of its kind as answers, or an amount to type.",
+    result: "The piece in its place. Last, the filled table with the explanation.",
   },
   readAnswer: (fields, answer) => {
     const view = visibleTable(fields, "en");

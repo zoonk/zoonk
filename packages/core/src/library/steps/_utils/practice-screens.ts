@@ -4,6 +4,8 @@ import { answersOf, sceneInWords } from "../../activities/guide/turn-in-words";
 
 export type PracticeScreen = {
   answers: ReturnType<typeof answersOf>;
+  /** What it draws that no screen before it did, so a text on every screen is read once. */
+  fresh: string;
   /** The words of what it asks, tells and draws, in that order. */
   ask: string;
   tell: string;
@@ -26,12 +28,17 @@ export function readPracticeScreens(
       .join("\n"),
   );
 
+  const drawn = turns.map((turn) => sceneInWords(turn, content));
+
   return turns.map((turn, index) => ({
     answers: answersOf(turn.move),
     ask: turn.ask ?? "",
+    fresh: (drawn[index] ?? [])
+      .filter((line) => !drawn.slice(0, index).some((earlier) => earlier.includes(line)))
+      .join("\n"),
     isDrawn: turn.scene.some(({ kind }) => kind === "tool" || kind === "picture"),
     isShared: offered.some((answers, other) => other !== index && answers === offered[index]),
-    shown: sceneInWords(turn, content).join("\n"),
+    shown: (drawn[index] ?? []).join("\n"),
     tell: turn.tell ?? "",
     turn,
   }));

@@ -202,8 +202,8 @@ export const formulaModelTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Variables at initial, events off. Live drawing or plot and readings. With setup, only the drawing and steppers are visible. The output is private. An answer box starts empty and hides its graded output.",
-    result: "Submitted settings and reading. Solution inputs are for reveal only.",
+      "With sliders and a numeric check: the opening over the model, then one screen per slider the answer moves, each with where to put it, the last with the check's question as the goal to reach. With a choice check: the question under the model. With `setup`, switches, named positions or a typed count, the model is one screen of its own, with everything it needs on it.",
+    result: "The explanation once it's there. Last, the whole tool to try.",
   },
   value: modelValue,
   verify: (fields) => [

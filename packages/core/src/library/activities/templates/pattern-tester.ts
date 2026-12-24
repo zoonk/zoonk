@@ -151,7 +151,7 @@ function everyPattern({ example, solution, steps = [] }: z.output<typeof pattern
 export const patternTesterTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    'Write a regular expression (mode "regex") or a formula (mode "formula": spreadsheet cells as variables like A1, or the lesson\'s letters like p for algebra) and see it checked live against examples, like US ZIP codes. Code runs the reference solution against every example before publishing. Regexes use JavaScript syntax; repeated groups that repeat or alternate inside are refused. A formula reads the way math is written by hand (5(p + 2), 5p, 5 × p) as well as with *, so the task needn\'t explain notation; write the solution the way the lesson writes it. Fills: the task, examples that should and should not match (or inputs with outputs), the solution and hints for likely mistakes.',
+    'A regular expression (mode "regex") or a formula (mode "formula": spreadsheet cells as variables like A1, or the lesson\'s letters like p for algebra) that grows one piece at a time until it fits every example. The learner picks the missing piece and sees which examples it now fits. Regexes use JavaScript syntax. Repeated groups that repeat or alternate inside are refused. A formula reads the way math is written by hand (5(p + 2), 5p, 5 × p) as well as with *.',
   expected: (fields) =>
     fields.mode === "regex"
       ? { kind: "regex", shouldMatch: fields.shouldMatch, shouldNotMatch: fields.shouldNotMatch }
@@ -160,8 +160,9 @@ export const patternTesterTemplate = defineActivityTemplate({
   id: "patternTester",
   needsData: false,
   presentation: {
-    exercise: "Task and examples. Empty expression editor with live tests and available hints.",
-    result: "Solution and explanation.",
+    exercise:
+      "The opening over the example pattern and what it does with each example. Then one screen per step: its `tell`, the pattern with one gap over the examples as they stand, its `ask` and the pieces to press. Then the explanation and `free` over the whole tool.",
+    result: "What the pattern does to every example with the piece in, and the piece's line.",
   },
   verify: (fields) => {
     const steps = gapIssues(fields.steps);

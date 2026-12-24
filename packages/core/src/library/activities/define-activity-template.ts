@@ -111,6 +111,7 @@ type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
 > = ActivityTemplateHooks<z.output<TFields>, ReadingsFor<TId>> & {
+  /** What each screen of a practice shows and asks, in order, then what follows a press and ends it. */
   presentation: { exercise: string; result: string };
   deferrable?: boolean;
   requiresPractice?: boolean;

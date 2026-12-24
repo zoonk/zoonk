@@ -73,6 +73,7 @@ function sharedProblems({ example, excerpt, items }: Fields, hasPicture: boolean
 
   const labels = new Set([...(example ? [example] : []), ...items].map((item) => labelsOf(item)));
   const names = items.map(({ name = "" }) => words(name));
+  const texts = items.map(({ text }) => words(text));
 
   return [
     !example && "Draw the finished case the opening tells in `example`, the way every case is.",
@@ -87,6 +88,8 @@ function sharedProblems({ example, excerpt, items }: Fields, hasPicture: boolean
     labels.size > 1 &&
       `Facts change labels from case to case (${[...labels].join("; ")}). Give every case and the example the same labels in the same order.`,
     new Set(names).size !== names.length && "Two cases have the same `name`. Give each its own.",
+    new Set(texts).size !== texts.length &&
+      "Two cases say the same sentence. Say in each `text` what that case is.",
   ];
 }
 

@@ -88,8 +88,8 @@ export const keyboardFretboardTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Instrument starts at start. By-ear tasks play audio without showing the answer. In the bridge, prompt and hints use landmarks on this instrument even if the plan assumes a different keyboard. Locate notes relative to the black keys, as on a full piano. Never ask for a middle group, another octave or an unmarked keyboard.",
-    result: "Target pitches and feedback.",
+      "To change notes already pressed: the opening over the keyboard with one button to hear them, then the prompt with the app's “Which note changes?”, then “Where does it go?”. Finding notes, playing a melody or working by ear is one screen: the prompt over the instrument.",
+    result: "The name of the key pressed, and the new sound. Last, the whole tool to try.",
   },
   verify: (fields) =>
     [
@@ -115,8 +115,9 @@ export const notationPlayerTemplate = defineActivityTemplate({
   id: "notationPlayer",
   needsData: false,
   presentation: {
-    exercise: "Rendered staff or tab with playback controls.",
-    result: "Choice feedback.",
+    exercise:
+      "The opening. Then the prompt over the music, to play and follow. Then the check's question under it.",
+    result: "The answer's reason.",
   },
   verify: (fields) =>
     /^K:/mu.test(fields.notation) && /^K:.*\n\s*\S/mu.test(fields.notation)
@@ -157,8 +158,8 @@ export const rhythmTapperTemplate = defineActivityTemplate({
   id: "rhythmTapper",
   needsData: false,
   presentation: {
-    exercise: "Rhythm pattern and timed tapping at the given tempo.",
-    result: "Timing feedback.",
+    exercise: "The opening. Then one screen: the prompt over the pattern to tap at its tempo.",
+    result: "How close each tap was, and the explanation.",
   },
   verify: (fields) =>
     [
