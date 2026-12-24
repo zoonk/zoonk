@@ -31,7 +31,7 @@ export function useCourseRefusals() {
     }),
     notReady: t("Say it’s ready first."),
     notTested: t("Its practice changed. Test it again first."),
-    openPoints: t("Your document says something the course doesn’t. Decide on that first."),
+    openPoints: t("Something you gave us isn’t in the course. Decide on that first."),
     openQuestions: t("A question still needs an answer."),
     paused: t({
       description: "A company used all the AI we let it use before it pays its first bill.",

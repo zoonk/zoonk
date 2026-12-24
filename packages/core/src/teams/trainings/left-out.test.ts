@@ -23,6 +23,7 @@ import { askQuestions, findPointCourse, readPointBatch, savePoints } from "./poi
 import { seeTraining } from "./see-training";
 import { settlePoints } from "./settle-points";
 import { startCourse } from "./start-course";
+import { listCourseRules } from "./training-need";
 import { findGivingProblem } from "./whats-left";
 import { addPoints, countLessonsToAdd } from "./write-points";
 
@@ -159,7 +160,7 @@ async function writeLessons(world: TeamsWorld, courseId: string) {
   return lessons;
 }
 
-async function writtenCourse() {
+async function writtenCourse({ hasDocument = true, words = "wait the right days" } = {}) {
   const world = await makeTeamsWorld();
   await startPaying(world);
   const { organizationId } = world;
@@ -172,10 +173,10 @@ async function writtenCourse() {
   const requestId = randomUUID();
 
   const started = await ask(world, startCourse, {
-    documentIds: [policy],
+    documentIds: hasDocument ? [policy] : [],
     requestId,
     title: "Wait before a refund",
-    words: "wait the right days before a refund",
+    words,
   });
 
   const trainingId = String(started.data?.trainingId);
@@ -295,6 +296,19 @@ describe("what a course leaves out of its documents", () => {
       "Aisha Bello",
       "Aisha Bello",
     ]);
+  });
+
+  it("holds the course to the rules somebody typed, with no document, and reads them once", async () => {
+    const typed = [RULES[0], RULES[3]];
+
+    const { course, courseId, trainingId, world } = await writtenCourse({
+      hasDocument: false,
+      words: `answer customers. ${typed.join(" ")}`,
+    });
+
+    await expect(listCourseRules(course, courseId)).resolves.toStrictEqual(typed);
+    await expect(listOpen(world, trainingId)).resolves.toMatchObject([{ words: RULES[3] }]);
+    await expect(listPointBatches(course)).resolves.toMatchObject({ batches: [] });
   });
 
   it("never reads the pay table for a course on refunds, in its rules, its lessons or its help", async () => {

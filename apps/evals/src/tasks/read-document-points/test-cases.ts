@@ -139,4 +139,48 @@ export const TEST_CASES: TestCase<PointsExpected, ReadDocumentPointsParams>[] = 
       ],
     },
   },
+  ...[
+    {
+      id: "en-typed-sofa",
+      language: "en",
+      rules: [
+        "measure the door, the stairs and the elevator",
+        "38 inches deep",
+        "Under 32 inches the legs come off",
+        "only the driver can say yes to a window",
+      ],
+      text: "to measure the door, the stairs and the elevator before we deliver a sofa. Ours are 38 inches deep. Under 32 inches the legs come off, and only the driver can say yes to a window",
+    },
+    {
+      id: "pt-typed-reembolso",
+      language: "pt",
+      rules: ["Até 30 dias", "31 a 90 dias", "acima de R$ 500"],
+      text: "fazer reembolsos do jeito novo. Até 30 dias devolvemos o dinheiro, de 31 a 90 dias é crédito na loja, e acima de R$ 500 a gerente precisa aprovar",
+    },
+    {
+      id: "es-typed-telefono",
+      language: "es",
+      rules: ["Clínica Sol, buenos días", "más de un minuto"],
+      text: "contestar el teléfono con nuestro saludo, “Clínica Sol, buenos días”, y nunca dejar a nadie en espera más de un minuto",
+    },
+    {
+      id: "de-typed-pakete",
+      language: "de",
+      rules: ["Unterschrift", "vor dem Öffnen"],
+      text: "Pakete annehmen. Nie ohne Unterschrift, und beschädigte Pakete fotografieren wir vor dem Öffnen",
+    },
+    { id: "en-typed-subject", language: "en", rules: [], text: "to write emails people answer" },
+    {
+      id: "en-typed-wish",
+      language: "en",
+      rules: [],
+      text: "to get better at selling extended warranties without sounding pushy, because new hires are shy about it",
+    },
+    { id: "pt-typed-assunto", language: "pt", rules: [], text: "mais prática no Excel" },
+  ].map(({ id, language, rules, text }) => ({
+    expected: { rules },
+    id,
+    language,
+    userInput: { need: text, pages: [{ text, title: "What the company typed" }] },
+  })),
 ];

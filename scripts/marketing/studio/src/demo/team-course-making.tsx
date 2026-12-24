@@ -120,7 +120,7 @@ function StillOpen() {
           </ListRowIcon>
           <ListRowContent className="py-3">
             <ListRowTitle className="text-base">
-              <OpenPointsWords count={OPEN_POINTS} files={1} />
+              <OpenPointsWords count={OPEN_POINTS} isLaw={false} />
             </ListRowTitle>
           </ListRowContent>
         </ListRowLink>

@@ -89,7 +89,7 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
 }
 
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
-  const { documents, id: trainingId, left, questions } = training;
+  const { id: trainingId, isRequired, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);
 
   if (left.openPoints === 0 && open.length === 0) {
@@ -106,7 +106,7 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
             </ListRowIcon>
             <ListRowContent className="py-3">
               <ListRowTitle className="text-base">
-                <OpenPointsWords count={left.openPoints} files={documents.length} />
+                <OpenPointsWords count={left.openPoints} isLaw={isRequired} />
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>

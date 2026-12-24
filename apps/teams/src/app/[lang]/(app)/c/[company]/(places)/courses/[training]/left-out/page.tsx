@@ -42,16 +42,7 @@ async function Points({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getDraftPath({ company, trainingId }), label: title }}
-      title={
-        open > 0 ? (
-          <OpenPointsWords
-            count={open}
-            files={new Set(points.flatMap(({ document }) => document ?? [])).size}
-          />
-        ) : (
-          settled
-        )
-      }
+      title={open > 0 ? <OpenPointsWords count={open} isLaw={isLaw} /> : settled}
     >
       <LeftOut
         company={company}

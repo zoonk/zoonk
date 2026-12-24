@@ -1,29 +1,21 @@
 import { useExtracted } from "next-intl";
 
-export function OpenPointsWords({ count, files }: { count: number; files: number }) {
+export function OpenPointsWords({ count, isLaw }: { count: number; isLaw: boolean }) {
   const t = useExtracted();
 
-  if (files === 0) {
-    return t({
-      description:
-        "What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.",
-      message:
-        "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}",
-      values: { count },
-    });
-  }
-
-  return files === 1
+  return isLaw
     ? t({
-        description: "What a company's one file says that its course doesn't.",
+        description:
+          "What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.",
         message:
-          "{count, plural, one {# thing in your file isn’t in the course} other {# things in your file aren’t in the course}}",
+          "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}",
         values: { count },
       })
     : t({
-        description: "What a company's files say that its course doesn't.",
+        description:
+          "Rules a company gave for a course, in its files or in its own words, that the finished course doesn't say.",
         message:
-          "{count, plural, one {# thing in your files isn’t in the course} other {# things in your files aren’t in the course}}",
+          "{count, plural, one {# thing you gave us isn’t in the course} other {# things you gave us aren’t in the course}}",
         values: { count },
       });
 }

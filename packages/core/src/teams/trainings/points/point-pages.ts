@@ -5,11 +5,14 @@ import { loadCompanySources } from "../../../brands/problems/_utils/company-sour
 import { findAnsweringCompany } from "../../../brands/problems/company-pages";
 import { type MaterialPage, toMaterialPages } from "../../../library/sources/material-pages";
 import { systemDb } from "../../access/system-db";
+import { readBrief } from "../brief";
 
 const BATCH_CHARACTERS = 10_000;
 const MAX_BATCHES = 40;
 
-export type PointPage = Pick<MaterialPage, "page" | "sourceId" | "text" | "title"> & {
+export type PointPage = Pick<MaterialPage, "page" | "text" | "title"> & {
+  /** Null for what somebody typed to ask for the course. */
+  sourceId: string | null;
   textHash: string;
 };
 
@@ -40,6 +43,33 @@ function toPageKey({ sourceId, textHash }: { sourceId: string | null; textHash: 
   return `${sourceId}:${textHash}`;
 }
 
+/** "Only the driver can say yes" in the sentence that asks for a course is as much a rule as one in a file. */
+async function readTypedPage({
+  organizationId,
+  trainingId,
+}: {
+  organizationId: string;
+  trainingId: string;
+}): Promise<PointPage[]> {
+  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
+    where: { id: trainingId },
+  });
+
+  const { words } = readBrief(training?.brief);
+
+  return words
+    ? [
+        {
+          page: null,
+          sourceId: null,
+          text: words,
+          textHash: hashText(words),
+          title: "What the company typed",
+        },
+      ]
+    : [];
+}
+
 /**
  * A page that says what it said when its rules were found isn't read again: another reading could only lose
  * one of them.
@@ -56,17 +86,20 @@ export async function listPointBatches({
   const reading = await findAnsweringCompany(courseId);
   const sources = reading?.pickedOnly ? await loadCompanySources(reading) : [];
 
-  const pages = toMaterialPages(sources).map(({ page, sourceId, text, title }) => ({
-    page,
-    sourceId,
-    text,
-    textHash: hashText(text),
-    title,
-  }));
+  const pages: PointPage[] = [
+    ...(await readTypedPage({ organizationId, trainingId })),
+    ...toMaterialPages(sources).map(({ page, sourceId, text, title }) => ({
+      page,
+      sourceId,
+      text,
+      textHash: hashText(text),
+      title,
+    })),
+  ];
 
   const known = await systemDb(prisma, organizationId).teamsPoint.findMany({
     select: { sourceId: true, textHash: true },
-    where: { sourceId: { not: null }, trainingId, words: { not: "" } },
+    where: { trainingId, words: { not: "" } },
   });
 
   const read = new Set(known.map((point) => toPageKey(point)));

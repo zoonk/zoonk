@@ -79,7 +79,7 @@ function LeftRow({
 
 function LeftRows({ company, onClose, training }: InCompany & { onClose: () => void }) {
   const t = useExtracted();
-  const { documents, id: trainingId } = training;
+  const { id: trainingId, isRequired } = training;
   const { points, practice, questions, unread } = findLeft(training);
   const [first] = unread;
 
@@ -87,7 +87,7 @@ function LeftRows({ company, onClose, training }: InCompany & { onClose: () => v
     <ListGroup>
       {points > 0 && (
         <LeftRow href={getPointsPath({ company, trainingId })} icon={CircleAlertIcon} isMissing>
-          <OpenPointsWords count={points} files={documents.length} />
+          <OpenPointsWords count={points} isLaw={isRequired} />
         </LeftRow>
       )}
       {questions.map(({ id, question }) => (

@@ -5,7 +5,7 @@ import { toTerms } from "../../../library/sources/material-pages";
 export type FoundPoint = {
   isAboutNeed: boolean;
   page: number | null;
-  sourceId: string;
+  sourceId: string | null;
   textHash: string;
   words: string;
 };

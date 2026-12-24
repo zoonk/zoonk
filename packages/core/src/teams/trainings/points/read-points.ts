@@ -67,7 +67,16 @@ export async function readPointBatch({
     const from = batch[page];
 
     return from
-      ? [{ isAboutNeed, page: from.page, sourceId: from.sourceId, textHash: from.textHash, words }]
+      ? [
+          {
+            // What somebody typed is the need itself.
+            isAboutNeed: isAboutNeed || from.sourceId === null,
+            page: from.page,
+            sourceId: from.sourceId,
+            textHash: from.textHash,
+            words,
+          },
+        ]
       : [];
   });
 }
