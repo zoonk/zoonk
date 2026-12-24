@@ -112,6 +112,21 @@ function judgeSubjects({
   });
 }
 
+/** Each subject they didn't pass themselves, which one average can hide or stand for. */
+function countFailed({
+  scale,
+  subjects,
+}: {
+  scale: MarkedScale;
+  subjects: SubjectResult[];
+}): number {
+  return subjects.filter(
+    ({ because, mark, outcome }) =>
+      outcome === "failed" &&
+      (because.rule === "attendance" || mark === null || !passes({ scale, value: mark })),
+  ).length;
+}
+
 function uniqueReasons(subjects: SubjectResult[]): Reason[] {
   const reasons = subjects.map(({ because }) => because);
   return [...new Map(reasons.map((reason) => [`${reason.rule}:${reason.key}`, reason])).values()];
@@ -142,7 +157,7 @@ export function judgeMarks({
     return { ...base, because: find(open), councilMayDecide, outcome: open };
   }
 
-  if (failed.length > rule.carry) {
+  if (countFailed({ scale, subjects }) > rule.carry) {
     const councilMayDecide = rule.council && failed.every((reason) => reason.rule !== "attendance");
     return { ...base, because: failed, councilMayDecide, outcome: "failed" };
   }

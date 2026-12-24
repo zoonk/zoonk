@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  type AttendanceMinimum,
   type Scale,
   levelScaleSchema,
   numberScaleSchema,
@@ -29,8 +30,8 @@ const levelScale = z.strictObject({
 
 /** What a person can change about how a grade is marked and passed. What's missing stays. */
 export const gradingChangeSchema = z.strictObject({
-  /** The least attendance to pass, or null when it doesn't decide. */
-  attendance: share.nullable().optional(),
+  /** The least attendance, which `decides` who passes or is only watched. Null when nobody counts it. */
+  attendance: z.strictObject({ decides: z.boolean(), share }).nullable().optional(),
   passing: z
     .discriminatedUnion("kind", [
       z.strictObject({ kind: z.literal("always") }),
@@ -53,7 +54,8 @@ export const gradingChangeSchema = z.strictObject({
 });
 export type GradingChange = z.infer<typeof gradingChangeSchema>;
 
-type GradingRules = Pick<YearRules, "attendance" | "passing" | "scales">;
+export type GradingRules = Pick<YearRules, "attendance" | "passing" | "scales">;
+type GradedRules = GradingRules & Pick<YearRules, "stages">;
 
 /** A key nobody uses yet: marks never name their scale, so it only tells two of them apart. */
 function nameScales(scales: Scale[]): Scale[] {
@@ -71,7 +73,7 @@ function changeScales({
 }: {
   grades: readonly string[];
   next: NonNullable<GradingChange["scale"]>;
-  rules: YearRules;
+  rules: GradedRules;
 }): Scale[] {
   const before = ruleFor({ grade: grades[0] ?? "", rules: scales, stages });
   const kept = before?.kind === "number" && next.kind === "number" ? before : null;
@@ -85,6 +87,27 @@ function changeScales({
   return nameScales(setRuleForGrades({ grades, rule: scale, rules: scales, stages }));
 }
 
+/** The rule as it was, its law too, unless what was sent says something else. */
+function changeMinimum({
+  minimum,
+  next,
+}: {
+  minimum: AttendanceMinimum | null;
+  next: NonNullable<GradingChange["attendance"]> | null;
+}): AttendanceMinimum | null {
+  if (!next || (minimum?.share === next.share && minimum.decides === next.decides)) {
+    return next && minimum;
+  }
+
+  const planFrom = minimum?.planFrom;
+
+  return {
+    ...next,
+    over: minimum?.over ?? "year",
+    planFrom: planFrom !== undefined && planFrom < next.share ? planFrom : undefined,
+  };
+}
+
 /** The year's rules with the change on them, for the given grades alone. */
 export function applyGradingChange({
   change: { attendance, passing, scale },
@@ -93,7 +116,7 @@ export function applyGradingChange({
 }: {
   change: GradingChange;
   grades: readonly string[];
-  rules: YearRules;
+  rules: GradedRules;
 }): Partial<GradingRules> {
   const { stages } = rules;
   const [grade = ""] = grades;
@@ -107,18 +130,7 @@ export function applyGradingChange({
         ...rules.attendance,
         minimums: setRuleForGrades({
           grades,
-          rule:
-            attendance === null
-              ? null
-              : {
-                  decides: true,
-                  over: minimum?.over ?? "year",
-                  planFrom:
-                    minimum?.planFrom !== undefined && minimum.planFrom < attendance
-                      ? minimum.planFrom
-                      : undefined,
-                  share: attendance,
-                },
+          rule: changeMinimum({ minimum, next: attendance }),
           rules: rules.attendance.minimums,
           stages,
         }),
