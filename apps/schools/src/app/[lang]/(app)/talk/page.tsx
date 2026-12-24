@@ -19,7 +19,7 @@ async function OwnTalk() {
   const [me, mine] = await Promise.all([getMyName(), getMySchools()]);
 
   if (!mine) {
-    return <SignInGate next="/talk" />;
+    return <SignInGate isStudents next="/talk" />;
   }
 
   const talk = me?.isStudent && (await readTalk(me.personId));

@@ -15,15 +15,25 @@ import { LockIcon, LogInIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** In place of what only signed-in people see; it comes back to `next`. */
-export async function SignInGate({ next }: { next: AppHref }) {
+export async function SignInGate({
+  isStudents = false,
+  next,
+}: {
+  /** Only students have this page, so their way in comes first. */
+  isStudents?: boolean;
+  next: AppHref;
+}) {
   const [t, locale, isShared] = await Promise.all([
     getExtracted(),
     getAppLocale(),
     hasDeviceClasses(),
   ]);
 
+  const isStudentFirst = isStudents || isShared;
+
   return (
-    <Empty>
+    // Where nothing around it is a page yet, it takes a page's own room.
+    <Empty className="[&:not([data-slot=page]_*)]:px-(--page-gutter) [&:not([data-slot=page]_*)]:pt-20">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <LockIcon aria-hidden="true" />
@@ -34,19 +44,19 @@ export async function SignInGate({ next }: { next: AppHref }) {
       </EmptyHeader>
       <EmptyContent>
         {/* A device a class shares opens on their numbers, never on an adult's login. */}
-        {isShared && (
+        {isStudentFirst && (
           <LearnLink className={buttonVariants()} href="/student">
             {t("I’m a student")}
           </LearnLink>
         )}
         <PendingLink
-          className={buttonVariants({ variant: isShared ? "outline" : "default" })}
+          className={buttonVariants({ variant: isStudentFirst ? "outline" : "default" })}
           href={getLoginPath({ locale, next })}
           icon={<LogInIcon aria-hidden="true" />}
         >
           {t("Log in")}
         </PendingLink>
-        {!isShared && (
+        {!isStudentFirst && (
           <LearnLink className={buttonVariants({ variant: "ghost" })} href="/student">
             {t("I’m a student")}
           </LearnLink>
