@@ -6,7 +6,7 @@ import {
   readDiariesToPrint,
 } from "@zoonk/core/schools/diary/diaries-to-print";
 import { ClassDiary } from "@zoonk/print/documents/class-diary";
-import { getPaper } from "@zoonk/print/paper";
+import { getPaper } from "@zoonk/utils/paper-size";
 
 function printDiaries(request: Request) {
   return printForSchool(request, async () => {

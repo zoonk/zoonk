@@ -5,7 +5,8 @@ import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getMySchools } from "../schools/my-schools";
 import { emailInvitations } from "./email-invitations";
-import { getJoinAsks } from "./get-join-asks";
+import { type WhoAsked, getJoinAsks } from "./get-join-asks";
+import { isUnwritten } from "./is-unwritten";
 import { closeJoinAsk, takeInWhoAsked } from "./join-asks";
 
 const MAX_NAME = 120;
@@ -30,9 +31,24 @@ function splitName(name: string) {
   return { familyName: rest.join(" ").slice(0, MAX_NAME), givenName: givenName.slice(0, MAX_NAME) };
 }
 
+/** Where the invitation goes, or null for somebody the school can't tell is theirs. */
+function toAddress(ask: WhoAsked, listed: { email: string | null; personId: string } | null) {
+  if (!listed || ask.known?.personId === listed.personId) {
+    return ask.email;
+  }
+
+  const alike = ask.alike.find(({ personId }) => personId === listed.personId);
+  const { email } = listed;
+
+  return alike && email && !isUnwritten({ email, emails: alike.emails, ownEmail: ask.email })
+    ? email
+    : null;
+}
+
 /**
  * Takes in whoever asked and emails their invitation, to the address that was on the screen. Whom the school lists
- * by that name gets theirs where the school knows them, and never where the account is. When the email fails, they wait among the staff to invite.
+ * by that name gets theirs where the school knows them, and where the account is only once the school wrote that
+ * address on their page. When the email fails, they wait among the staff to invite.
  */
 export async function inviteWhoAsked({
   as,
@@ -49,9 +65,7 @@ export async function inviteWhoAsked({
   }
 
   const listed = "personId" in as ? as : null;
-  const isKnown = listed === null || ask.known?.personId === listed.personId;
-  const isAlike = ask.alike.some(({ personId }) => personId === listed?.personId);
-  const email = isKnown ? ask.email : isAlike && listed?.email;
+  const email = toAddress(ask, listed);
 
   if (ask.email !== seen.email || ask.name !== seen.name || !email) {
     return { reason: "changed", status: "refused" };

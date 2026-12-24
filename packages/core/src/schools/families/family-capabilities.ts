@@ -1,4 +1,4 @@
-import { announceAbsence } from "../absences/announce-absence";
+import { announceAbsence, takeBackAbsence } from "../absences/announce-absence";
 import { seeAbsences, seeAlarms } from "../absences/list-absences";
 import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "../absences/look-for-child";
 import { type SchoolCapability } from "../access/define-school-capability";
@@ -37,6 +37,7 @@ import { seeReportWords } from "./see-report";
 /** Families: messages, absences, their own page and meetings. */
 export const FAMILY_CAPABILITIES = [
   announceAbsence,
+  takeBackAbsence,
   callFamily,
   sayWhereTheyAre,
   sayWhoAnswered,

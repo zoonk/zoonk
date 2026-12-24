@@ -14,6 +14,7 @@ import {
 import { signInNewPerson } from "./account";
 import { setTypedCode, toLinkPath, writeFamilyMessage } from "./family";
 import { makeSchool } from "./school";
+import { openEveryDay } from "./teacher";
 
 const AVA = ["Ava", "Moss"] as const;
 const MAYA = ["Maya", "Moss"] as const;
@@ -192,6 +193,31 @@ test("a family's page shows their child, a question of the school's, and what th
   const { answer } = await asSchool(schoolId, (db) => db.messageDelivery.findFirstOrThrow());
 
   expect(answer).toMatchObject({ choice: "yes" });
+});
+
+test("a mother says ahead that her child won't come, sees which day the school heard, and takes it back", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { email } = await signInNewPerson({ baseURL, context, name: "Maya Moss" });
+  const { childId, schoolId } = await makeFamily({ email });
+  await openEveryDay(schoolId);
+  const countDays = () => asSchool(schoolId, (db) => db.absence.count());
+
+  await page.goto(`/children/${childId}`);
+  await page.getByRole("button", { name: "Won’t be at school" }).click();
+  await page.getByRole("button", { name: "Tell the school" }).click();
+
+  const undo = page.getByRole("main").getByRole("button", { name: "Undo" });
+
+  await expect(undo).toBeVisible();
+  await expect(countDays()).resolves.toBe(1);
+
+  await undo.click();
+
+  await expect(undo).toBeHidden();
+  await expect(countDays()).resolves.toBe(0);
 });
 
 test("a mother is told her child's year is there, and reads how it ended only on the child's page", async ({

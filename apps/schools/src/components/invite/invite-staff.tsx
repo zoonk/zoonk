@@ -116,7 +116,7 @@ export function InviteStaff({
 
   /** Only what was typed here, so somebody added to the list meanwhile takes nothing away. */
   const [typed, setTyped] = useState<Partial<Record<string, string>>>({});
-  const getEmail = ({ email, personId }: Staff) => typed[personId] ?? email ?? "";
+  const getEmail = ({ emails, personId }: Staff) => typed[personId] ?? emails[0] ?? "";
 
   const toEmail = staff.flatMap((person) => {
     const email = getEmail(person).trim();
