@@ -220,7 +220,7 @@ function report(
       ...notes,
       ...(running.length > 0
         ? [
-            "Keep the PR watched (T3 Code's `watch_pull_request`) and end your turn; run this again on the next wake.",
+            `Keep the PR watched (T3 Code's \`watch_pull_request\` with \`{ "url": "${facts.url}", "until": "checks" }\`) and end your turn; run this again on the next wake.`,
           ]
         : []),
     ],

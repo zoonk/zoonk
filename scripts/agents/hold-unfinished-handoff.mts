@@ -46,6 +46,7 @@ export type ThreadPr = {
   number: number;
   running: string[];
   unresolvedThreads: number;
+  url: string;
   watching: boolean;
 };
 
@@ -171,7 +172,7 @@ export function holdReason({
     ...running.map((pr) => `PR #${pr.number} still has work running: ${summarize(pr.running)}.`),
     ...(running.length > 0
       ? [
-          `Ending the turn now leaves it unwatched. Call T3 Code's \`watch_pull_request\` for it (until "checks") and end your turn. On each wake, run \`pnpm pr:status <pr>\` and handle what it reports; unwatch it only once it says the PR is settled.`,
+          `Ending the turn now leaves it unwatched. Call T3 Code's \`watch_pull_request\` with ${running.map((pr) => `\`{ "url": "${pr.url}", "until": "checks" }\``).join(" and ")} and end your turn. On each wake, run \`pnpm pr:status <pr>\` and handle what it reports; unwatch it only once it says the PR is settled.`,
         ]
       : []),
     ...unresolved.map(
@@ -221,6 +222,7 @@ async function threadPullRequests(listed: ThreadFacts["prs"]): Promise<ThreadPr[
       number: pr.number,
       running: prProgress(pr).running,
       unresolvedThreads: pr.unresolvedThreads,
+      url: pr.url,
       watching,
     }));
 }

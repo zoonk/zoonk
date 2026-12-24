@@ -50,28 +50,50 @@ function createPullRequest(cwd: string, toolInput: Record<string, unknown> = {})
   });
 }
 
-test("blocks opening a PR for a branch that was never pushed, and allows it once pushed", () => {
+function pushed(cwd: string): boolean {
+  const read = (ref: string) =>
+    spawnSync("git", ["-C", cwd, "rev-parse", "--verify", ref], { encoding: "utf8" }).stdout;
+
+  return read("refs/remotes/origin/task") === read("refs/heads/task");
+}
+
+test("pushes the PR's branch before its PR opens, and again when it has new commits", () => {
   const work = checkout();
-
-  expect(createPullRequest(work).status).toBe(2);
-
-  git(work, "push", "-q", "-u", "origin", "HEAD");
 
   expect(createPullRequest(work).status).toBe(0);
+  expect(pushed(work)).toBe(true);
+
+  commit(work, "b");
+
+  expect(createPullRequest(work).status).toBe(0);
+  expect(pushed(work)).toBe(true);
 });
 
-test("blocks opening a PR while commits are left to push", () => {
+test("never overwrites commits someone else pushed: it blocks and says what git said", () => {
   const work = checkout();
-
-  git(work, "push", "-q", "-u", "origin", "HEAD");
   commit(work, "b");
+  createPullRequest(work);
+  git(work, "reset", "-q", "--hard", "HEAD~1");
+  commit(work, "rewritten");
 
   const result = createPullRequest(work);
 
   expect(result.status).toBe(2);
-  expect(result.stderr).toContain("git push -u origin HEAD");
+  expect(result.stderr).toContain("rejected");
 });
 
-test("allows a private PR, whose branch never reaches origin", () => {
-  expect(createPullRequest(checkout(), { private: true }).status).toBe(0);
+test("never pushes the branch pull requests merge into", () => {
+  const work = checkout();
+  git(work, "branch", "main");
+
+  expect(createPullRequest(work, { head: "main" }).status).toBe(2);
+  expect(createPullRequest(work, { base: "task" }).status).toBe(2);
+  expect(pushed(work)).toBe(false);
+});
+
+test("leaves a private PR's branch off origin", () => {
+  const work = checkout();
+
+  expect(createPullRequest(work, { private: true }).status).toBe(0);
+  expect(pushed(work)).toBe(false);
 });

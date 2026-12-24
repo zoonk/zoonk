@@ -25,6 +25,16 @@ test.each([
   "pnpm lint 2>&1 | tail -5 && git commit -m 'fix'",
   "pnpm exec vitest run a.test.mts | grep Tests && git add a.mts && git commit -m 'fix'",
   "pnpm build | tee build.log && git push",
+  "git add -A .",
+  "git add -A 2>/dev/null && git commit -m 'fix'",
+  "git add -A 2>&1 && git commit -m 'fix'",
+  "git add -A # every file",
+  'git add -A "$PWD"',
+  "git add -A ':(top)'",
+  "git add ..",
+  "pnpm test | tail -20 &&\ngit commit -m 'fix'",
+  "git diff | pnpm check | tail -3 && git commit -m 'fix'",
+  "cd packages/core && pnpm exec vitest run a.test.ts 2>&1 | tail -3 && git add a.ts && git commit -m 'fix' && git push",
   "pkill -f 'next dev'",
   "pnpm dev:stop; killall node",
   "pgrep -f playground | xargs kill",
@@ -55,6 +65,12 @@ test.each([
 test.each([
   "git add apps/main/src/page.tsx packages/core/src/plan.ts",
   "git add ./scripts/agents/guard-command.mts",
+  "git add -A packages/core apps/main/src/page.tsx",
+  "git add -A -n . | head",
+  "git add -N . && git diff --stat",
+  "git status --short | head -3 && git add apps/main && git commit -m 'fix'",
+  "git add packages/core && git diff --cached --stat | tail -3 && git commit -m 'fix'",
+  "git log --oneline HEAD..origin/main | wc -l && git push",
   "git commit -m 'never use --amend or git stash'",
   'git commit -m "explain why git add -A is gone"',
   "git commit -F - <<'EOF'\nfix: stop using --no-verify\nEOF",
@@ -69,6 +85,8 @@ test.each([
   "pnpm dev:stop",
   "kill 4242",
   "pkill -P 4242",
+  "pkill -INT -P $(cat server.pid)",
+  "pkill -0 -f nothing",
   "pgrep -f playground",
   "pnpm dev:render \\\n  blender --background --python scene.py -- --out /tmp",
   "gh api repos/zoonk/zoonk/actions/runs/1/pending_deployments",
@@ -191,4 +209,39 @@ test("checks the body file before a GitHub CLI edit", ({ onTestFinished }) => {
 
   expect(check(`grep -F retry 'toy draft.md' && ${edit}`)).toBe(0);
   expect(check(`cd sub && ${edit}`)).toBe(2);
+});
+
+function guardStatus(command: string): number | null {
+  return spawnSync(process.execPath, [GUARD], {
+    input: JSON.stringify({ cwd: "/tmp", tool_input: { command }, tool_name: "Bash" }),
+  }).status;
+}
+
+test("reads a draft through the command's own variables, folders and heredocs", ({
+  onTestFinished,
+}) => {
+  const cwd = mkdtempSync(join(tmpdir(), "public-draft-"));
+  onTestFinished(() => rmSync(cwd, { force: true, recursive: true }));
+
+  const write = (text: string) => `S=${cwd}; cat > $S/new.md <<'EOF'\n${text}\nEOF\n`;
+  const create = "gh pr create --title 'fix(core): x' --body-file";
+  writeFileSync(join(cwd, "saved.md"), "Toy input: 1 signup");
+
+  expect(guardStatus(`${write("A retry now counts once.")}${create} $S/new.md`)).toBe(0);
+  expect(guardStatus(`${write("Toy input: 1 signup")}${create} $S/new.md`)).toBe(2);
+  expect(guardStatus(`S=${cwd}; ${create} "$S/saved.md"`)).toBe(2);
+  expect(guardStatus(`cd ${cwd} && ${create} saved.md`)).toBe(2);
+  expect(guardStatus(`cd ${cwd} && ls; ${create} saved.md; cd sub`)).toBe(2);
+  expect(guardStatus(`BODY=ok; BODY+=$(cat x); gh pr comment 1 --body "$BODY"`)).toBe(2);
+
+  expect(
+    guardStatus(`${write("A retry.")}cat ${cwd}/saved.md >> $S/new.md; ${create} $S/new.md`),
+  ).toBe(2);
+
+  expect(guardStatus(`S=$(mktemp -d); ${create} $S/saved.md`)).toBe(2);
+
+  writeFileSync(join(cwd, "saved.md"), "A retry now counts once.");
+
+  expect(guardStatus(`S=${cwd}; ${create} "$S/saved.md"`)).toBe(0);
+  expect(guardStatus(`cd ${cwd} && ${create} saved.md`)).toBe(0);
 });
