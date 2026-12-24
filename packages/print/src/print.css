@@ -687,6 +687,11 @@
 }
 
 [data-slot="diary-month"] {
+  /* A full month's days keep apart, and "Nieobecności", the longest word a total has, stays whole. */
+  thead th:not(:first-child) {
+    font-size: 7pt;
+  }
+
   [data-total] {
     width: 17mm;
   }
