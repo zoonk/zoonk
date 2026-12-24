@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { subjectGradesSchema } from "../classes/class-shape";
+import { listPieces } from "../content/content-payment";
 import { findCurriculum } from "../places/curricula-for";
 import { localizedSchema } from "../places/place-schema";
 import { rulesFor } from "../places/rule-for";
@@ -36,10 +37,12 @@ export const listCourseGrades = defineSchoolList({
     classes: z.array(shelfClassSchema),
     grades: z.array(gradeSchema),
     languages: z.array(z.string()),
+    /** Whether this plan has lessons written for a course that has none. */
+    writesLessons: z.boolean(),
   }),
   run: async ({ now, reach, schools }) => {
     const [school] = schools;
-    const nothing = { classes: [], grades: [], languages: [] };
+    const nothing = { classes: [], grades: [], languages: [], writesLessons: false };
 
     if (!school) {
       return nothing;
@@ -101,6 +104,7 @@ export const listCourseGrades = defineSchoolList({
           ),
         })),
       languages: rules.languages,
+      writesLessons: listPieces(school).includes("lessons"),
     };
   },
 });

@@ -107,6 +107,7 @@ export function ChildReport({
   const format = useFormatNumber();
 
   const {
+    atHome,
     paper: { languages, words },
     scale,
     terms: [term],
@@ -148,6 +149,19 @@ export function ChildReport({
             />
           ))}
         </ul>
+      )}
+      {atHome && (
+        <PageSection>
+          <PageSectionTitle>{t("At home")}</PageSectionTitle>
+          <div
+            className="flex flex-col gap-2 text-lg leading-snug wrap-anywhere"
+            dir={getTextDirection(atHome.language)}
+            lang={atHome.language}
+          >
+            <p>{atHome.do}</p>
+            <p className="font-medium">{atHome.ask}</p>
+          </div>
+        </PageSection>
       )}
       {tests.length > 0 && (
         <PageSection>

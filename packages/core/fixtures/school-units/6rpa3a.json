@@ -4,6 +4,10 @@
   "lessons": [],
   "plans": [
     {
+      "atHome": {
+        "ask": "If ten people came, how many of each?",
+        "do": "Set the table for two people and count the forks and spoons. Then count what you’d need for four, and for six."
+      },
       "check": [
         {
           "parts": [1],

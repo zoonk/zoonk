@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { getContentUse } from "@zoonk/core/schools/staff/content-use";
 import {
   getContractRequest,
   getCustomerUse,
@@ -30,6 +31,9 @@ export const getSchool = cacheAdminData(async (id: string) => {
 });
 
 export const getRequest = cacheAdminData(getContractRequest);
+
+/** What was written on its contract, and the most that may be. */
+export const getContent = cacheAdminData(getContentUse);
 
 const SHOWN_MONTHS = 12;
 

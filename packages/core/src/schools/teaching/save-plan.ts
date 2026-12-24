@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { oweNextUnit } from "../content/owe-content";
 import { toDate, toDay } from "../day/day-date";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { type SharedPlan, getSharedPlan } from "../library/shared-items";
@@ -129,6 +130,8 @@ export const savePlans = defineSchoolChange({
       await oweWriting({ db, now, plan });
       sessionIds.push(row.id);
     }
+
+    await oweNextUnit(db, { classSubjectId, now });
 
     return {
       after: { days: plans.map(({ day }) => day), items: plans.map(({ itemId }) => itemId) },

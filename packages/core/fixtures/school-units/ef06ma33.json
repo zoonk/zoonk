@@ -903,6 +903,10 @@
   ],
   "plans": [
     {
+      "atHome": {
+        "ask": "Olhando os risquinhos, o que dá para dizer da nossa casa?",
+        "do": "Perguntem a quem mora com vocês qual fruta prefere e façam um risquinho para cada resposta."
+      },
       "check": [
         {
           "parts": [2],

@@ -6,6 +6,8 @@ export type AiGenerationContext = {
   holdId?: string;
   /** The school whose lock let the call out. Its calls are saved with the school as payer. */
   schoolId?: string;
+  /** The piece of official content it's part of, so its cost is counted once, with the rest of the piece's. */
+  writingId?: string;
   /** Defaults to shared. */
   contentScope?: "personal" | "shared";
   traceId?: string;

@@ -1,0 +1,160 @@
+import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { type ContentWriting, prisma } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { logInfo } from "@zoonk/utils/logger";
+import { sumOf } from "@zoonk/utils/number";
+import { isUuid } from "@zoonk/utils/uuid";
+import { io } from "next/cache";
+import { pickContract } from "../../contracts/contract-needs";
+import { SHOWN_CONTRACT_FIELDS } from "../../contracts/shown-contract";
+import { sumSpent } from "../../library/official-units/claim-writing";
+import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
+import { readSharedLibrary } from "../access/shared-library";
+import { getPlanLimit } from "../content/content-limits";
+import { nameCourse } from "../content/name-course";
+
+type Row = Pick<
+  ContentWriting,
+  "costUsd" | "forecastUsd" | "gradeKey" | "itemId" | "language" | "piece" | "subjectKey"
+>;
+
+/** What one grade of one subject had written on a plan, in dollars. */
+export type ContentCourse = {
+  classesUsd: number;
+  items: number;
+  key: string;
+  lessonsUsd: number;
+  name: string;
+};
+
+async function readPlaces(itemIds: readonly string[]): Promise<Map<string, string | null>> {
+  const items = await readSharedLibrary((db) =>
+    db.curriculumItem.findMany({
+      select: { framework: { select: { place: true } }, id: true },
+      where: { id: { in: [...itemIds] } },
+    }),
+  );
+
+  return new Map(items.map(({ framework, id }) => [id, framework.place]));
+}
+
+function toCourses(
+  rows: readonly Row[],
+  places: ReadonlyMap<string, string | null>,
+): ContentCourse[] {
+  const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, subjectKey }) =>
+    [places.get(itemId) ?? "", gradeKey, subjectKey, language].join(":"),
+  );
+
+  const sumPiece = (own: readonly Row[], piece: Row["piece"]) =>
+    sumOf(
+      own
+        .filter((row) => row.piece === piece)
+        .map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd),
+    );
+
+  return [...byCourse].flatMap(([key, own]) => {
+    const [first] = own;
+
+    if (!first) {
+      return [];
+    }
+
+    const { grade, subject } = nameCourse({
+      gradeKey: first.gradeKey,
+      language: "en",
+      placeCode: places.get(first.itemId) ?? null,
+      subjectKey: first.subjectKey,
+    });
+
+    return [
+      {
+        classesUsd: sumPiece(own, "classPlan"),
+        items: new Set(own.map(({ itemId }) => itemId)).size,
+        key,
+        lessonsUsd: sumPiece(own, "lessons"),
+        name: `${subject}, ${grade}`,
+      },
+    ];
+  });
+}
+
+/** What our AI wrote on a customer's contract, and the most it may come to. Null with no contract now. */
+export async function getContentUse(id: string) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready" || !isUuid(id)) {
+    return null;
+  }
+
+  const [school, contracts] = await Promise.all([
+    prisma.school.findUnique({ select: { timeZone: true }, where: { id } }),
+    prisma.organizationContract.findMany({
+      include: SHOWN_CONTRACT_FIELDS,
+      where: { organizationId: id, product: "schools" },
+    }),
+  ]);
+
+  await io();
+  const today = getIsoDay({ now: new Date(), timeZone: school?.timeZone ?? "UTC" });
+  const contract = pickContract(contracts, today);
+
+  if (!contract?.subscriptionId) {
+    return null;
+  }
+
+  const rows = await prisma.contentWriting.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { subscriptionId: contract.subscriptionId },
+  });
+
+  return {
+    contractId: contract.id,
+    courses: toCourses(rows, await readPlaces(rows.map(({ itemId }) => itemId))),
+    limitUsd: getPlanLimit({ contract, isTrial: contract.price === null }),
+    spentUsd: sumSpent(rows),
+  };
+}
+
+const MOST_USD = 100_000;
+
+/** Null goes back to the usual amount. It never stops what's being written. */
+export async function changeContentLimit({
+  approval,
+  contractId,
+  usd,
+}: {
+  approval?: PasskeyAssertion;
+  contractId: string;
+  usd: number | null;
+}): Promise<StaffSessionRefusal | StaffWriteHold | { status: "done" | "invalid" | "notFound" }> {
+  const isAmount = usd === null || (Number.isInteger(usd) && usd >= 0 && usd <= MOST_USD);
+
+  if (!isUuid(contractId) || !isAmount) {
+    return { status: "invalid" };
+  }
+
+  // It's how much of our own money a plan may spend, so it's signed like the plan was.
+  const gate = await approveStaffWrite({
+    approval,
+    write: { contractId, kind: "changeContentLimit", usd },
+  });
+
+  if (gate.status !== "ready") {
+    return gate;
+  }
+
+  const { count } = await prisma.organizationContract.updateMany({
+    data: { contentUsd: usd },
+    where: { id: contractId, product: "schools" },
+  });
+
+  logInfo(
+    JSON.stringify({ contractId, event: "staff.content-limit-changed", staffId: gate.userId, usd }),
+  );
+
+  return { status: count === 1 ? "done" : "notFound" };
+}

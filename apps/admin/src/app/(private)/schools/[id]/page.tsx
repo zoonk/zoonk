@@ -19,6 +19,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddSchoolButton } from "../add-school";
 import { countryOf } from "../school-words";
+import { ContentCosts } from "./content-use";
 import { InviteSheet } from "./invite-sheet";
 import { toDraft, toFacts, withProposal } from "./plan-draft";
 import { PlanButton, PlanSheet } from "./plan-sheet";
@@ -115,9 +116,14 @@ function SchoolTab({ customer, tab }: { customer: SchoolCustomerDetail; tab: str
 
   if (tab === "use") {
     return (
-      <Suspense fallback={<AdminSectionSkeleton />}>
-        <SchoolUse id={customer.school.id} />
-      </Suspense>
+      <div className="flex flex-col gap-10">
+        <Suspense fallback={<AdminSectionSkeleton />}>
+          <SchoolUse id={customer.school.id} />
+        </Suspense>
+        <Suspense>
+          <ContentCosts id={customer.school.id} />
+        </Suspense>
+      </div>
     );
   }
 

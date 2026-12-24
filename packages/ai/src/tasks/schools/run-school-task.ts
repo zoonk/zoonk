@@ -16,20 +16,18 @@ export type SchoolTaskOptions = {
   language: string;
   model?: string;
   reasoning?: Reasoning;
-  /** The age of the students. */
-  stage: ContentStage;
+  /** The age of the students. Null for those old enough to read what adults do. */
+  stage: ContentStage | null;
   useFallback?: boolean;
 };
 
-type SchoolTask<Data> = Omit<SchoolTaskOptions, "stage"> & {
+type SchoolTask<Data> = SchoolTaskOptions & {
   /** The model that runs it, then the ones that take over when it can't. */
   chain: readonly [string, ...string[]];
   /** False when the prompt has something a teacher typed, which no provider may train on. */
   isShared?: boolean;
   minutes?: number;
   schema: z.ZodType<Data>;
-  /** Null for students old enough to read what adults do. */
-  stage: ContentStage | null;
   task: keyof typeof TASK_WAITS;
   template: string;
   userPrompt: string;

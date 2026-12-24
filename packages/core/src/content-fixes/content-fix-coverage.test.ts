@@ -26,13 +26,12 @@ const BOOKKEEPING = "Generation, grading or operations bookkeeping learners neve
 const OFFICIAL_LIST = "A publisher's own list, loaded again when they change it.";
 const SCHOOL_OWN = "A school's own records, which no fix or staff command may reach.";
 
+/** Ours in the same tables, and fixed like the rest of what we write. */
+const SCHOOL_FIXED = new Set(["CurriculumItem", "CurriculumItemLesson", "TeachingPlan"]);
+
 const SCHOOL_LIBRARY: Record<string, string> = {
   CurriculumFramework: OFFICIAL_LIST,
-  CurriculumItem: OFFICIAL_LIST,
-  CurriculumItemLesson:
-    "Whether a lesson teaches an official item, checked again when one changes.",
   CurriculumItemSkill: "Which skills an official item needs, linked again when one changes.",
-  TeachingPlan: "A version never changes. A wrong one is written again.",
 };
 
 /**
@@ -40,7 +39,11 @@ const SCHOOL_LIBRARY: Record<string, string> = {
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
-  ...Object.fromEntries(schoolModels.map(({ name }) => [name, SCHOOL_OWN])),
+  ...Object.fromEntries(
+    schoolModels
+      .filter(({ name }) => !SCHOOL_FIXED.has(name))
+      .map(({ name }) => [name, SCHOOL_OWN]),
+  ),
   ...SCHOOL_LIBRARY,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
@@ -74,6 +77,7 @@ const NOT_FIXED: Record<string, string> = {
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
+  ContentWriting: BOOKKEEPING,
   ContractPayment: SIGN_IN,
   "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",

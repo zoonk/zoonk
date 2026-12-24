@@ -492,6 +492,10 @@
   ],
   "plans": [
     {
+      "atHome": {
+        "ask": "Se elas continuassem até a rua, iam se encontrar?",
+        "do": "Procurem pela casa duas linhas que seguem lado a lado sem se encontrar, como as duas bordas de uma porta."
+      },
       "check": [
         {
           "parts": [1],

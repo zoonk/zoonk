@@ -27,7 +27,7 @@ export type CreateLibraryLessonInput = NewLessonDetails & {
   identityKey: string;
   language: string;
   /** The age it's written for; today's readers when it isn't given. */
-  stage?: ContentStage;
+  stage?: ContentStage | null;
   targetLanguage: string | null;
   level: CourseLevel;
   title: string;

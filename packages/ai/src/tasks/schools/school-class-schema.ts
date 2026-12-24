@@ -42,6 +42,14 @@ export const schoolClassSchema = z.object({
   rooms: z.object({ projector: roomChanges, tablets: roomChanges }),
 });
 
+/** Five minutes for a parent and their child, on the evening after the class. */
+export const atHomeSchema = z.object({ do: z.string(), ask: z.string() });
+export type AtHome = z.infer<typeof atHomeSchema>;
+
+/** The class with what goes home after it, which its family reads and its teacher doesn't change. */
+export const writtenClassSchema = schoolClassSchema.extend({ atHome: atHomeSchema });
+export type WrittenClass = z.infer<typeof writtenClassSchema>;
+
 const strip = z.object({ label: z.string(), parts: whole, shaded: whole });
 const crossing = z.object({ column: z.number(), row: z.number() });
 const gridLine = z.object({ from: crossing, to: crossing, label: z.string().nullable() });

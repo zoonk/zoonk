@@ -1,0 +1,60 @@
+import "server-only";
+import { type ContentPiece, type ContentStage, type ContentWritingState } from "@zoonk/db";
+import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { listReadyLessons } from "../../library/official-units/ready-lessons";
+import { listClaimed } from "../../library/official-units/writing-rows";
+import { readSharedLibrary } from "../access/shared-library";
+import { READY_PLAN } from "../library/plan-content";
+
+/** `none`: nobody has written it and nobody is. */
+type PieceState = ContentWritingState | "none";
+export type ItemState = Record<ContentPiece, PieceState>;
+
+export type AskedState = { itemIds: string[]; language: string; stage: ContentStage | null };
+
+/** What was stored, whoever wrote it: our seeds and what our team brings have no `ContentWriting`. */
+async function listStored({ itemIds, language, stage }: AskedState) {
+  const { links, plans } = await readSharedLibrary(async (db) => ({
+    links: await db.curriculumItemLesson.findMany({
+      select: { itemId: true, lessonId: true },
+      where: { checkedAt: { not: null }, itemId: { in: itemIds }, schoolId: SHARED_LIBRARY },
+    }),
+    plans: await db.teachingPlan.findMany({
+      select: { itemIds: true },
+      where: {
+        ...READY_PLAN,
+        itemIds: { hasSome: itemIds },
+        language,
+        schoolId: SHARED_LIBRARY,
+        stage,
+      },
+    }),
+  }));
+
+  const ready = new Set(
+    await listReadyLessons({ language, lessonIds: links.map(({ lessonId }) => lessonId), stage }),
+  );
+
+  return {
+    classPlan: new Set(plans.flatMap((plan) => plan.itemIds)),
+    lessons: new Set(links.flatMap((link) => (ready.has(link.lessonId) ? [link.itemId] : []))),
+  } satisfies Record<ContentPiece, Set<string>>;
+}
+
+/** How far each item is, for one age and language: what's stored, then what somebody is writing. */
+export async function readContentState(asked: AskedState): Promise<Map<string, ItemState>> {
+  const { itemIds } = asked;
+  const [stored, rows] = await Promise.all([listStored(asked), listClaimed(asked)]);
+
+  const stateOf = (itemId: string, piece: ContentPiece): PieceState =>
+    stored[piece].has(itemId)
+      ? "written"
+      : (rows.find((row) => row.itemId === itemId && row.piece === piece)?.state ?? "none");
+
+  return new Map(
+    itemIds.map((itemId) => [
+      itemId,
+      { classPlan: stateOf(itemId, "classPlan"), lessons: stateOf(itemId, "lessons") },
+    ]),
+  );
+}

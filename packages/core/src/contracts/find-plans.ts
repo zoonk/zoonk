@@ -87,3 +87,8 @@ export async function findPlans<Id extends string>({
     }),
   );
 }
+
+/** What was agreed for a plan. Null for one paid by card. */
+export function findPlanContract(subscriptionId: string) {
+  return prisma.organizationContract.findUnique({ where: { subscriptionId } });
+}

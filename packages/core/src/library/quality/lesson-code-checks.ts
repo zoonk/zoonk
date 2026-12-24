@@ -324,7 +324,7 @@ export function checkWrittenLesson({
         spec,
       }),
       ...getRepeatedQuestionProblems(drawn.screens),
-      ...(stage && sources ? getCopiedProblems({ screens: drawn.screens, sources }) : []),
+      ...getCopiedProblems({ curriculum: spec.curriculum, screens: drawn.screens, sources }),
       ...getLessonMapProblems({ language, locale: numberLocale, map: drawn.summary }),
       ...(stage ? getIdeaCountProblems(drawn) : []),
     ],

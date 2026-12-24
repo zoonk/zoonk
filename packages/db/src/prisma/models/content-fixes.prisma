@@ -30,6 +30,7 @@ enum ContentFixUnit {
   brandDocument      @map("brand_document")
   brandOpening       @map("brand_opening")
   brandProblem       @map("brand_problem")
+  officialItem       @map("official_item")
 }
 
 /// A reviewed change to content. Staff propose changes to shared Library content from the CLI, and a

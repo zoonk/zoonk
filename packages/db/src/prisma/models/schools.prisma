@@ -1343,6 +1343,8 @@ model TeachingPlan {
   content       Json
   /// How it was checked, and what each check said.
   checks        Json
+  /// The one thing to do at home, by the language a family reads.
+  atHomeIn      Json          @default("{}") @map("at_home_in")
   model         String?
   promptVersion String?       @map("prompt_version")
   runId         String?       @map("run_id")

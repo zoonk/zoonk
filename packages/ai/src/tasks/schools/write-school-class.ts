@@ -15,7 +15,7 @@ import {
   formatSources,
 } from "./format-school-class";
 import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
-import { type SchoolClass, schoolClassSchema } from "./school-class-schema";
+import { type WrittenClass, writtenClassSchema } from "./school-class-schema";
 import promptTemplate from "./write-school-class.prompt.md";
 
 /**
@@ -28,7 +28,7 @@ const CHAIN = ["anthropic/claude-opus-5.6", "google/gemini-4-neon"] as const;
 
 export type WriteSchoolClassParams = SchoolTaskOptions &
   ClassContext & {
-    fix?: ClassFix<SchoolClass>;
+    fix?: ClassFix<WrittenClass>;
     /** The parts students do in the room. */
     inClass: readonly CurriculumPart[];
     item: OfficialItem;
@@ -52,14 +52,14 @@ export function writeSchoolClass(params: WriteSchoolClassParams) {
     ...formatFix(fix),
   ];
 
-  return runSchoolTask<SchoolClass>({
+  return runSchoolTask<WrittenClass>({
     analytics: params.analytics,
     chain: CHAIN,
     language,
     minutes,
     model: params.model,
     reasoning: params.reasoning,
-    schema: schoolClassSchema,
+    schema: writtenClassSchema,
     stage,
     task: "write-school-class",
     template: promptTemplate,

@@ -6,6 +6,7 @@ import { wrapProvider } from "ai";
 import { passAiExit, withAiLock } from "./_utils/ai-exit";
 import { isTestEnvironment } from "./_utils/is-test-environment";
 import { isAiSpendDisabled } from "./_utils/no-ai-spend";
+import { answerCallMiddleware, holdCallMiddleware } from "./batch-turn";
 import { noPromptTrainingImageMiddleware, noPromptTrainingMiddleware } from "./data-protection";
 import { isLocalRun, withLocalGateway } from "./local-spend/local-gateway";
 import { localTierMiddleware } from "./local-spend/local-tier";
@@ -53,7 +54,9 @@ export const zoonkDefaultProvider = wrapProvider({
   languageModelMiddleware: [
     noPromptTrainingMiddleware,
     promptCacheMiddleware,
+    holdCallMiddleware,
     billedCallMiddleware,
+    answerCallMiddleware,
     ...(isLocal ? [localTierMiddleware] : []),
   ],
   provider: zoonkGateway,
