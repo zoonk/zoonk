@@ -15,7 +15,7 @@ msgstr "Zoonk dla firm"
 #: src/app/[lang]/page.tsx
 msgctxt "r2-YQ5"
 msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
-msgstr "Wpisz adres witryny swojej firmy, a otrzymasz akademię z kursami o problemach klientów i o tym, jak korzystać z twoich produktów. Zobacz ją, zanim zapłacisz."
+msgstr "Wpisz adres witryny swojej firmy, a otrzymasz akademię z kursami o problemach klientów i o tym, jak korzystać z twoich produktów. Zobacz ją, zanim zapłacisz."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -230,19 +230,19 @@ msgstr "Pokaż, co <em>potrafi twój produkt.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "9h9tw8"
 msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
-msgstr "Kursy o problemach klientów, które pomagają rozwiązać twoje produkty. Oraz o tym, jak z nich korzystać, krok po kroku."
+msgstr "Kursy o problemach klientów, które pomagają rozwiązać twoje produkty. Oraz o tym, jak z nich korzystać, krok po kroku."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "bh0M8B"
 msgid "A booking app’s academy, opening on a course about clients who don’t show up."
-msgstr "Akademia aplikacji do rezerwacji, otwarta na kursie o klientach, którzy się nie pojawiają."
+msgstr "Akademia aplikacji do rezerwacji, otwarta na kursie o klientach, którzy się nie pojawiają."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "81dqiR"
 msgid "A robot maker’s academy, opening on a course about running a machine all night."
-msgstr "Akademia producenta robotów, otwarta na kursie o tym, jak uruchamiać maszynę przez całą noc."
+msgstr "Akademia producenta robotów, otwarta na kursie o tym, jak uruchamiać maszynę przez całą noc."
 
 #. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -254,13 +254,13 @@ msgstr "Albo zgłaszają <em>własny problem.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "-mxSxR"
 msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
-msgstr "Wpisują problem lub dodają zdjęcie. Akademia odpowiada lekcjami, w których wykorzystuje się twoje produkty."
+msgstr "Wpisują problem lub dodają zdjęcie. Akademia odpowiada lekcjami, w których wykorzystuje się twoje produkty."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "PqEqaF"
 msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr "Pole na końcu akademii sklepu rowerowego z dodanym zdjęciem."
+msgstr "Pole na końcu akademii sklepu rowerowego z dodanym zdjęciem."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
