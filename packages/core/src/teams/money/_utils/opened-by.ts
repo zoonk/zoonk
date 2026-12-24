@@ -10,13 +10,14 @@ export function toOpenedMark(userId: string): string {
   return JSON.stringify({ openedById: userId });
 }
 
-export type Opener = { isStillOwner: boolean; userId: string };
-
-/** The account that opened a company. Null when our team did, or once that account is gone. */
+/**
+ * The account that opened a company, whatever it does there now: handing companies over to a second account would
+ * give each a ceiling of its own again. Null when our team opened it, or once that account is gone.
+ */
 export async function findOpener(
   db: TransactionClient,
   organizationId: string,
-): Promise<Opener | null> {
+): Promise<string | null> {
   const opened = await everyCompanyDb(db).teamsHistory.findFirst({
     orderBy: { createdAt: "asc" },
     select: { personId: true },
@@ -26,13 +27,11 @@ export async function findOpener(
   const person =
     opened?.personId &&
     (await everyCompanyDb(db).teamsPerson.findFirst({
-      select: { leftOn: true, role: true, userId: true },
+      select: { userId: true },
       where: { id: opened.personId, organizationId },
     }));
 
-  return person && person.userId
-    ? { isStillOwner: person.role === "owns" && !person.leftOn, userId: person.userId }
-    : null;
+  return person ? person.userId : null;
 }
 
 /** Every company this account opened that never paid a bill, the ones they deleted since included. */

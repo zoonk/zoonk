@@ -81,9 +81,8 @@ export async function readAiCeiling(
     return null;
   }
 
-  const opener = await findOpener(db, organizationId);
-  // Whoever handed it over can't pause it by what they do elsewhere. What it used still counts for them.
-  const opened = opener?.isStillOwner ? await listUnpaidOpenedBy(db, opener.userId) : [];
+  const openedById = await findOpener(db, organizationId);
+  const opened = openedById ? await listUnpaidOpenedBy(db, openedById) : [];
   const others = opened.filter((id) => id !== organizationId);
 
   const [people, usedBefore, usedByOthers] = await Promise.all([
@@ -94,11 +93,7 @@ export async function readAiCeiling(
 
   const dollars = CEILING_DOLLARS + CEILING_DOLLARS_EACH * people;
 
-  return {
-    micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers,
-    openedById: opener?.userId ?? null,
-    usedBefore,
-  };
+  return { micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers, openedById, usedBefore };
 }
 
 const LOCK_NAMESPACE = 51_889;

@@ -135,17 +135,15 @@ describe("a company whose card never paid", () => {
     // What the one that paid used isn't owed anymore.
     await expect(chat(third)).resolves.toMatchObject({ status: "held" });
 
-    // Handed over to somebody else, it isn't paused by what the first owner does in others.
-    await spend(third, 25);
-
-    await expect(chat(third)).resolves.toStrictEqual({ status: "paused" });
-
+    // Handing it over to a second account gives it no ceiling of its own.
     await prisma.teamsPerson.updateMany({
       data: { role: "learns" },
       where: { organizationId: third, userId: opener.id },
     });
 
-    await expect(chat(third)).resolves.toMatchObject({ status: "held" });
+    await spend(third, 25);
+
+    await expect(chat(third)).resolves.toStrictEqual({ status: "paused" });
   });
 
   it("says its own limit is full first, since that one it can raise", async () => {
