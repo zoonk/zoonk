@@ -5,7 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { oweSchoolWork, oweSchoolWorks } from "../due/school-due";
 import { toJson } from "../work/to-json";
-import { DELIVERY_WORK } from "./deliver-message";
+import { toDeliveryKind } from "./deliver-message";
 import { type MessageAsks, listOptions } from "./message-asks";
 import { pickLanguage } from "./read-message";
 
@@ -68,7 +68,11 @@ export async function listFamilies(
 
 /** Words that are ours already are in every family's language, and a report's or a meeting's note may be empty. */
 function needsNoTranslation({ asks, words }: Pick<NewMessage, "asks" | "words">): boolean {
-  return asks?.kind === "absence" || (words.trim() === "" && listOptions(asks).length === 0);
+  return (
+    asks?.kind === "absence" ||
+    asks?.kind === "readingAloud" ||
+    (words.trim() === "" && listOptions(asks).length === 0)
+  );
 }
 
 /** Whether someone it goes to reads another language, so it's put in theirs before it goes. */
@@ -145,7 +149,7 @@ export async function writeMessage({
   } else if (!isToStaff) {
     await oweSchoolWorks(db, {
       dueAt,
-      kind: DELIVERY_WORK,
+      kind: toDeliveryKind(message),
       rowIds: deliveries.map(({ id }) => id),
     });
   }

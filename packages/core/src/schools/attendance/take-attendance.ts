@@ -1,4 +1,4 @@
-import { type AttendanceRoll } from "@zoonk/db";
+import { type AttendanceMeaning, type AttendanceRoll } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -11,7 +11,7 @@ import { toMeaning } from "./attendance-codes";
 import { inClassOn } from "./expected-students";
 import { type RollMark, mergeMarks } from "./merge-marks";
 import { getTaken, listRollSlots } from "./roll-slots";
-import { endAbsences, writeAbsences } from "./write-absences";
+import { askAgain, endAbsences, stopAsking, writeAbsences } from "./write-absences";
 
 const MINUTES_IN_A_DAY = 1440;
 const MOST_STUDENTS = 200;
@@ -141,7 +141,16 @@ async function saveMarks({
   }
 }
 
-/** A family is told about a child nobody explained, and isn't once someone says they're here. */
+const IN_THE_ROOM = new Set<AttendanceMeaning>(["late", "present"]);
+
+/** Away, and the school knows why. */
+const isKnown = (meaning: AttendanceMeaning) =>
+  meaning !== "unexcused" && !IN_THE_ROOM.has(meaning);
+
+/**
+ * A family is asked about a child nobody explained. It hears that they're at school only once a class has them in
+ * the room, and any other code only says that the school knows why they aren't.
+ */
 async function followAbsences({
   by,
   current,
@@ -163,34 +172,62 @@ async function followAbsences({
   rules: ClassDays["rules"];
   school: SchoolFacts;
 }): Promise<void> {
-  const unexplained = new Set(
-    rules.attendance.codes.filter(({ meaning }) => meaning === "unexcused").map(({ key }) => key),
+  const meanings = new Map(rules.attendance.codes.map((code) => [code.key, toMeaning(code)]));
+
+  const [before, after] = [current, marks].map(
+    (list) => new Map(list.map(({ code, enrollmentId }) => [enrollmentId, meanings.get(code)])),
   );
 
-  const [was, is] = [current, marks].map(
-    (list) =>
-      new Set(
-        list.filter(({ code }) => unexplained.has(code)).map(({ enrollmentId }) => enrollmentId),
-      ),
-  );
+  const changed = [...new Set([...current, ...marks].map(({ enrollmentId }) => enrollmentId))]
+    // Nobody writes down who's here, so no mark is one that says so.
+    .map((id) => ({ id, is: after?.get(id) ?? "present", was: before?.get(id) ?? "present" }))
+    .filter(({ is, was }) => is !== was);
 
-  const started = [...(is ?? [])].filter((id) => !was?.has(id));
-  const ended = [...(was ?? [])].filter((id) => !is?.has(id));
-
-  if (started.length + ended.length === 0) {
+  if (changed.length === 0) {
     return;
   }
 
   const enrollments = await db.enrollment.findMany({
     select: { id: true, personId: true },
-    where: { id: { in: [...started, ...ended] } },
+    where: { id: { in: changed.map(({ id }) => id) } },
   });
 
   const personOf = new Map(enrollments.map(({ id, personId }) => [id, personId]));
-  const toPeople = (ids: string[]) => ids.flatMap((id) => personOf.get(id) ?? []);
 
-  await writeAbsences({ day, db, isToday, now, personIds: toPeople(started) });
-  await endAbsences({ by, day, db, now, personIds: toPeople(ended), school });
+  const listPeople = (isOne: (change: (typeof changed)[number]) => boolean) =>
+    changed.filter((change) => isOne(change)).flatMap(({ id }) => personOf.get(id) ?? []);
+
+  await askAgain({
+    day,
+    db,
+    now,
+    personIds: listPeople(({ is, was }) => is === "unexcused" && isKnown(was)),
+  });
+
+  await writeAbsences({
+    day,
+    db,
+    isToday,
+    now,
+    personIds: listPeople(({ is }) => is === "unexcused"),
+  });
+
+  await stopAsking({
+    by,
+    day,
+    db,
+    now,
+    personIds: listPeople(({ is, was }) => was === "unexcused" && isKnown(is)),
+  });
+
+  await endAbsences({
+    by,
+    day,
+    db,
+    now,
+    personIds: listPeople(({ is, was }) => IN_THE_ROOM.has(is) && !IN_THE_ROOM.has(was)),
+    school,
+  });
 }
 
 function toFields({ day, marks, slot }: { day: string; marks: readonly RollMark[]; slot: number }) {

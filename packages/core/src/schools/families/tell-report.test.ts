@@ -1,5 +1,4 @@
 import { type translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
-import { type writeHomeIdea } from "@zoonk/ai/tasks/schools/write-home-idea";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -13,16 +12,14 @@ import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { seeMessage } from "../messages/see-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
-import { toJson } from "../work/to-json";
 import { seeReportWords } from "./see-report";
+import { REPORT_WORK, tellReport } from "./tell-report";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const ai = vi.hoisted(() => ({ think: vi.fn(), translate: vi.fn() }));
-
-vi.mock("@zoonk/ai/tasks/schools/write-home-idea", () => ({ writeHomeIdea: ai.think }));
+const ai = vi.hoisted(() => ({ translate: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/schools/translate-school-message", () => ({
   translateSchoolMessage: ai.translate,
@@ -86,12 +83,6 @@ describe("a child's report", { timeout: 60_000 }, () => {
     mail = makeFakeChannel("email");
     channels.open = new Map([["email", mail.channel]]);
 
-    ai.think
-      .mockReset()
-      .mockImplementation(async (asked: Parameters<typeof writeHomeIdea>[0]) => ({
-        data: { idea: `Tonight, cut an orange in quarters. (${asked.comments.length})` },
-      }));
-
     ai.translate
       .mockReset()
       .mockImplementation(async (asked: Parameters<typeof translateSchoolMessage>[0]) => ({
@@ -123,8 +114,6 @@ describe("a child's report", { timeout: 60_000 }, () => {
     });
 
     await school.within(async (db) => {
-      const settings = toJson({ aiTools: { comments: true } });
-      await db.school.update({ data: { settings }, where: { id: school.schoolId } });
       await db.contact.updateMany({ data: { language: "es" } });
       await db.guardian.updateMany({ data: { getsMessages: true } });
     });
@@ -149,13 +138,11 @@ describe("a child's report", { timeout: 60_000 }, () => {
 
     expect(mail.sent).toHaveLength(1);
     expect(mail.to(mother.email.toLowerCase())).toHaveLength(1);
-    expect(mail.sent[0]?.words).toBe("[es] Tonight, cut an orange in quarters. (2)");
     expect(mail.sent[0]?.title).toContain("Ava");
 
-    const sentToModels = JSON.stringify([ai.think.mock.calls, ai.translate.mock.calls]);
+    const sentToModels = JSON.stringify(ai.translate.mock.calls);
 
     expect(sentToModels).not.toContain("Ava");
-    expect(ai.think).toHaveBeenCalledOnce();
 
     // The link she got shows nothing the moment she may no longer see her, though she still gets notices.
     const [sent] = mail.sent;
@@ -232,22 +219,29 @@ describe("a child's report", { timeout: 60_000 }, () => {
     await expect(readWords()).resolves.toBe("notFound");
   });
 
-  it("goes without an idea for home when a model can't answer, and once however often it's tried", async () => {
-    ai.think.mockRejectedValue(new Error("No model"));
-    await share("math", "Ava compares fractions with ease.");
+  it("goes once when two sweeps take it together, and in the teacher's words when nobody can translate it", async () => {
+    ai.translate.mockRejectedValue(new Error("No model"));
     await share("science", "Next, Ava will measure how plants grow.");
+    await share("math", "Ava compares fractions with ease.");
     wait(DAY);
 
-    const runs = [];
+    const [due] = await school.within((db) =>
+      db.schoolDue.findMany({ where: { kind: REPORT_WORK } }),
+    );
+
+    const row = { rowId: due?.rowId ?? "", schoolId: school.schoolId };
+    await Promise.all([tellReport(row), tellReport(row)]);
 
     for (const _ of [1, 2, 3, 4]) {
-      // oxlint-disable-next-line no-await-in-loop -- One minute after another.
-      runs.push(await work());
+      // oxlint-disable-next-line no-await-in-loop -- One look after another.
+      await work();
       wait(HOUR);
     }
 
-    expect(runs.map(({ died }) => died.length)).toStrictEqual([1, 1, 0, 0]);
     expect(mail.sent).toHaveLength(1);
-    expect(mail.sent[0]?.words).toBe("");
+
+    await expect(readWords()).resolves.toMatchObject([
+      { lines: [{ words: "Ava compares fractions with ease." }, {}], writtenIn: "en" },
+    ]);
   });
 });

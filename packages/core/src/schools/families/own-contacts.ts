@@ -4,26 +4,75 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { digestSecret } from "../access/seal";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
+import { type TakenWork, finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { readEmails, readPhones } from "../imports/read-contacts";
 import { isSame } from "../keys/derive-key";
 import { openChannels } from "../messages/channels/open-channels";
 import { fillWords, getFamilyWords } from "../messages/family-words/family-words";
-import { listWaysToReach } from "../messages/plan-delivery";
+import { type ReachableContact, listWaysToReach } from "../messages/plan-delivery";
 import { getSchoolLanguage, pickLanguage } from "../messages/read-message";
 import { hideAddress, sendFamilyCode, writeToContact } from "./family-code";
 
+export const CONTACT_WORK = "tellNewContact";
+
 const MAX_ADDRESS = 200;
+/** Then our team hears instead: the change stays, and nobody waits on a phone that never answers. */
+const MOST_TRIES = 5;
 const aboutChild = z.strictObject({ personId: uuidSchema() });
 const target = ({ personId }: { personId: string }) => ({ person: personId });
 
 /** Only our own check of the code makes one, so no phone is written that nobody proved. */
 function signProven({ address, personId }: { address: string; personId: string }): string {
   return digestSecret(`proven-contact:${personId}:${address}`);
+}
+
+/** Held until the change is saved, so two at once can't each count on the other's phone. */
+async function holdContacts(db: SchoolsDb, personId: string) {
+  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR UPDATE`;
+
+  const { contacts, ...person } = await db.schoolPerson.findUniqueOrThrow({
+    include: { contacts: true },
+    where: { id: personId },
+  });
+
+  return { contacts, person };
+}
+
+function listReachable<Reached extends ReachableContact>(contacts: readonly Reached[]) {
+  return listWaysToReach({ channels: new Set(openChannels().keys()), contacts });
+}
+
+/**
+ * Who hears of a new phone. Also where messages are off: whoever took over somebody's page would turn them off
+ * first, and this one is about the person's own way in.
+ */
+function listEarlier<Reached extends ReachableContact>({
+  addedId,
+  contacts,
+}: {
+  addedId: string;
+  contacts: readonly Reached[];
+}) {
+  return listReachable(
+    contacts.flatMap((contact) =>
+      contact.id === addedId ? [] : [{ ...contact, stoppedAt: null }],
+    ),
+  );
+}
+
+/** Whether one of these is new and the others still have to hear about it. */
+async function isSomeoneUnheard(
+  db: SchoolsDb,
+  contacts: readonly { id: string }[],
+): Promise<boolean> {
+  const rowId = { in: contacts.map(({ id }) => id) };
+  return (await db.schoolDue.count({ where: { kind: CONTACT_WORK, rowId } })) > 0;
 }
 
 /**
@@ -48,13 +97,15 @@ export const addOwnContact = defineSchoolChange({
       return refuse("notProven");
     }
 
-    const me = await db.schoolPerson.findUniqueOrThrow({
-      include: { contacts: true },
-      where: { id: actor.personId },
-    });
+    const { contacts, person: me } = await holdContacts(db, actor.personId);
+
+    // One at a time, so each of theirs hears about each new one.
+    if (await isSomeoneUnheard(db, contacts)) {
+      return refuse("tellingThem");
+    }
 
     const key = { ...found, personId: actor.personId };
-    const language = pickLanguage({ contacts: me.contacts, person: me, school });
+    const language = pickLanguage({ contacts, person: me, school });
 
     await db.contact.createMany({ data: { ...key, language }, skipDuplicates: true });
 
@@ -62,6 +113,11 @@ export const addOwnContact = defineSchoolChange({
       data: { returnedAt: null, stoppedAt: null, verifiedAt: now },
       where: { personChannelAddress: key },
     });
+
+    // Owed with the change, so a phone is never added without the earlier ones hearing.
+    if (listEarlier({ addedId: id, contacts }).length > 0) {
+      await oweSchoolWork(db, { dueAt: now, kind: CONTACT_WORK, rowId: id });
+    }
 
     return {
       after: { address: found.address, channel: found.channel },
@@ -72,7 +128,11 @@ export const addOwnContact = defineSchoolChange({
   target,
 });
 
-/** Takes one of their own out. Never the last that works: a school that can't reach them can't ask. */
+/**
+ * Takes one of their own out. Never the last that works: a school that can't reach them can't ask. And never
+ * while it still has to hear of a new one, or whoever took over somebody's page would add theirs and silence the
+ * real one at once.
+ */
 export const removeOwnContact = defineSchoolChange({
   alsoChanges: ["contacts", "messages"],
   area: "people",
@@ -81,19 +141,25 @@ export const removeOwnContact = defineSchoolChange({
   name: "removeOwnContact",
   output: z.object({}),
   run: async ({ actor, db }, { contactId }) => {
-    const own = await db.contact.findMany({ where: { personId: actor.personId } });
+    const { contacts: own } = await holdContacts(db, actor.personId);
     const gone = own.find(({ id }) => id === contactId);
-
-    const rest = own.filter(
-      ({ id, returnedAt, stoppedAt }) => id !== contactId && !returnedAt && !stoppedAt,
-    );
 
     if (!gone) {
       return refuse("notFound");
     }
 
-    if (rest.length === 0) {
+    const rest = own.filter(({ id }) => id !== contactId);
+
+    // One that stopped working may go, and the one that still does stays until another does.
+    if (
+      rest.length === 0 ||
+      (listReachable([gone]).length > 0 && listReachable(rest).length === 0)
+    ) {
       return refuse("lastOne");
+    }
+
+    if (await isSomeoneUnheard(db, own)) {
+      return refuse("tellingThem");
     }
 
     await db.contact.delete({ where: { id: contactId } });
@@ -112,7 +178,7 @@ function readAddress(text: string, place: string) {
   return found ?? null;
 }
 
-type Asked = { address: string; personId: string; schoolId: string };
+type Asked = { address: string; personId: string };
 
 const codeFor = ({ address, personId }: Asked): CodeFor => ({
   opens: `${personId}:${address}`,
@@ -126,7 +192,6 @@ type NewContactAnswer = SchoolAnswer<unknown> | { status: "cantReach" | "tooMany
 export async function askNewContact({
   address: typed,
   personId,
-  schoolId,
 }: Asked): Promise<NewContactAnswer | { sentTo: string; status: "sent" }> {
   const allowed = await mayChangeSchool(addOwnContact, { address: typed, personId, proof: null });
 
@@ -134,7 +199,8 @@ export async function askNewContact({
     return allowed;
   }
 
-  const known = await workInSchool(schoolId, async ({ school }) => ({
+  // The child's own, as the runner found it. One the page named could be anybody's.
+  const known = await workInSchool(allowed.data.schoolId, async ({ school }) => ({
     contact: readAddress(typed, school.place),
     language: getSchoolLanguage(school),
     school: school.name,
@@ -152,19 +218,18 @@ export async function askNewContact({
     return { status: "cantReach" };
   }
 
-  const isSent = await sendCode(codeFor({ address, personId, schoolId }), (code) =>
+  const isSent = await sendCode(codeFor({ address, personId }), (code) =>
     sendFamilyCode({ code, contact: { address, channel }, language, school }),
   );
 
   return isSent ? { sentTo: hideAddress(address), status: "sent" } : { status: "tooMany" };
 }
 
-/** The right code writes the new one, and tells every phone and address they had before. */
+/** The right code writes the new one. Every phone and address they had hears of it right after. */
 export async function passNewContact({
   address: typed,
   code,
   personId,
-  schoolId,
 }: Asked & { code: string }): Promise<
   SchoolAnswer<{ contactId: string }> | { status: "gone" | "tooMany" | "unreadable" | "wrong" }
 > {
@@ -174,7 +239,7 @@ export async function passNewContact({
     return { status: "notFound" };
   }
 
-  const contact = await workInSchool(schoolId, async ({ school }) =>
+  const contact = await workInSchool(allowed.data.schoolId, async ({ school }) =>
     readAddress(typed, school.place),
   );
 
@@ -183,65 +248,68 @@ export async function passNewContact({
   }
 
   const { address } = contact;
-  const tried = await tryCode(codeFor({ address, personId, schoolId }), code);
+  const tried = await tryCode(codeFor({ address, personId }), code);
 
   if (tried !== "right") {
     return { status: tried };
   }
 
-  const added = await changeSchool(addOwnContact, {
+  return changeSchool(addOwnContact, {
     address,
     personId,
     proof: signProven({ address, personId }),
   });
-
-  if (added.status === "ready") {
-    await tellEarlierContacts({ address, contactId: added.data.contactId, schoolId });
-  }
-
-  return added;
 }
 
-/** Whoever holds the phone they had hears that there's another, so a stolen session shows. */
-async function tellEarlierContacts({
-  address,
-  contactId,
+/**
+ * Tells every phone and address somebody had that there's a new one, so a stolen session shows. Nothing of
+ * theirs can be added or taken out before it did. When one didn't go, all are told again: hearing twice is
+ * better than never.
+ */
+export async function tellNewContact({
+  rowId,
   schoolId,
-}: {
-  address: string;
-  contactId: string;
-  schoolId: string;
-}): Promise<void> {
+  tries,
+}: Pick<TakenWork, "rowId" | "schoolId" | "tries">): Promise<void> {
   const known = await workInSchool(schoolId, async ({ db, school }) => {
-    const { person } = await db.contact.findUniqueOrThrow({
+    const added = await db.contact.findUnique({
       include: { person: { include: { contacts: true } } },
-      where: { id: contactId },
+      where: { id: rowId },
     });
 
-    const others = person.contacts.filter(({ id }) => id !== contactId);
-
-    return {
-      language: pickLanguage({ contacts: person.contacts, person, school }),
-      school: school.name,
-      ways: listWaysToReach({ channels: new Set(openChannels().keys()), contacts: others }),
-    };
+    return (
+      added && {
+        address: added.address,
+        earlier: listEarlier({ addedId: rowId, contacts: added.person.contacts }),
+        language: pickLanguage({ contacts: added.person.contacts, person: added.person, school }),
+        school: school.name,
+      }
+    );
   });
 
-  if (!known) {
-    return;
-  }
+  if (known) {
+    const { address, earlier, ...to } = known;
 
-  const { language, school, ways } = known;
-  const title = fillWords(getFamilyWords(language).newContact, { address: hideAddress(address) });
+    const title = fillWords(getFamilyWords(to.language).newContact, {
+      address: hideAddress(address),
+    });
 
-  for (const contact of ways) {
-    // oxlint-disable-next-line no-await-in-loop -- One that fails doesn't keep the next from hearing.
-    const { error } = await safeAsync(() =>
-      writeToContact({ contact, language, school, title, words: "" }),
+    const told = await Promise.all(
+      earlier.map((contact) =>
+        safeAsync(() => writeToContact({ ...to, contact, title, words: "" })),
+      ),
     );
 
+    const [error] = told.flatMap((one) => one.error ?? []);
+
+    if (error && tries <= MOST_TRIES) {
+      throw error;
+    }
+
     if (error) {
-      reportFailure("Somebody's earlier phone didn't hear about a new one", { error });
+      reportFailure("Somebody's earlier phone never heard about a new one", { error });
     }
   }
+
+  await workInSchool(schoolId, ({ db }) => finishSchoolWork(db, { kind: CONTACT_WORK, rowId }));
 }

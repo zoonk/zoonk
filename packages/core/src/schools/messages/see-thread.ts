@@ -7,7 +7,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
-import { type MessageAnswer, readAnswer, readAsks, readTranslations } from "./message-asks";
+import { isStillHere, listHeard } from "./may-answer";
+import {
+  type MessageAnswer,
+  readAnswer,
+  readAsks,
+  readTranslations,
+  showsMarks,
+} from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
 import { pickLanguage } from "./read-message";
 
@@ -71,7 +78,8 @@ async function readTalk(db: SchoolsDb, deliveryId: string) {
     orderBy: { message: { createdAt: "asc" } },
     where: {
       OR: [
-        { messageId: rootId, ...(message.fromFamily ? {} : { personId: adultId }) },
+        // The first may have gone to a whole class, and only this family's side of it is theirs.
+        { OR: [{ personId: adultId }, { message: { senderId: adultId } }], messageId: rootId },
         { message: { threadId: rootId }, personId: adultId },
         { message: { senderId: adultId, threadId: rootId } },
       ],
@@ -82,6 +90,23 @@ async function readTalk(db: SchoolsDb, deliveryId: string) {
   return { adultId, first, rows: [...new Map(rows.map((row) => [row.message.id, row])).values()] };
 }
 
+type Copy = Awaited<ReturnType<typeof readTalk>>["rows"][number];
+
+/** What an adult may still read of a talk, since one of its messages may be about another child or their marks. */
+async function keepTheirs(db: SchoolsDb, { adultId, rows }: { adultId: string; rows: Copy[] }) {
+  const childIds = rows.flatMap((row) => row.childIds);
+  const heard = new Set(await listHeard(db, { adultId, childIds }));
+  const seen = new Set(await listHeard(db, { adultId, childIds, hasMarks: true }));
+
+  return {
+    heard,
+    rows: rows.filter((row) => {
+      const allowed = showsMarks(row.message.asks) ? seen : heard;
+      return row.childIds.some((id) => allowed.has(id));
+    }),
+  };
+}
+
 /** One talk between a family and one of the staff, each side in its own language. */
 export const seeThread = defineSchoolRead({
   area: "messages",
@@ -89,7 +114,7 @@ export const seeThread = defineSchoolRead({
   input: z.strictObject({ deliveryId: uuidSchema() }),
   name: "seeThread",
   output: z.object({
-    /** False for what the school's own rules said, which nobody writes back on. */
+    /** False for what the school's own rules said, which nobody writes back on, and once a family's child left. */
     canWrite: z.boolean(),
     /** What each child it's about is called, with a person's page for the staff. */
     children: z.array(z.object({ id: z.string(), name: z.string() })),
@@ -100,9 +125,12 @@ export const seeThread = defineSchoolRead({
     schoolId: z.string(),
     timeZone: z.string(),
   }),
-  run: async ({ actor, db, school }, { deliveryId }) => {
-    const { adultId, first, rows } = await readTalk(db, deliveryId);
+  run: async ({ actor, db, now, school }, { deliveryId }) => {
+    const { adultId, first, rows: all } = await readTalk(db, deliveryId);
     const isFamily = actor.personId === adultId;
+    const theirs = isFamily ? await keepTheirs(db, { adultId, rows: all }) : null;
+    const rows = theirs?.rows ?? all;
+    const childIds = first.childIds.filter((id) => !theirs || theirs.heard.has(id));
 
     const me = await db.schoolPerson.findUniqueOrThrow({
       include: { contacts: { select: { language: true } } },
@@ -118,7 +146,7 @@ export const seeThread = defineSchoolRead({
           where: { endsOn: null, kind: "main" },
         },
       },
-      where: { id: { in: first.childIds } },
+      where: { id: { in: childIds } },
     });
 
     const names = children.map(({ calledName, givenName }) => calledName ?? givenName);
@@ -133,7 +161,9 @@ export const seeThread = defineSchoolRead({
       : (adult ?? rows.find(({ personId }) => personId === adultId)?.person);
 
     return {
-      canWrite: first.message.senderId !== null,
+      canWrite:
+        first.message.senderId !== null &&
+        (!isFamily || (await isStillHere({ childIds, db, now, school }))),
       children: children.map(({ calledName, givenName, id }) => ({
         id,
         name: calledName ?? givenName,

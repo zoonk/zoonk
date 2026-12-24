@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { readStory } from "../absences/absence-story";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -17,6 +18,16 @@ import { rememberSent } from "./reply-keys";
 import { DELIVERY_PARTS, type DeliveryRow, toOutgoing } from "./to-outgoing";
 
 export const DELIVERY_WORK = "sendDelivery";
+export const URGENT_WORK = "sendUrgent";
+
+/** Which line a copy waits in. A missing child's is never behind a school's letter to everyone. */
+export function toDeliveryKind({
+  isUrgent = false,
+}: {
+  isUrgent?: boolean;
+}): typeof DELIVERY_WORK | typeof URGENT_WORK {
+  return isUrgent ? URGENT_WORK : DELIVERY_WORK;
+}
 
 type DeliveryWork = { rowId: string; schoolId: string };
 
@@ -51,10 +62,14 @@ async function listTheirChildren(db: SchoolsDb, delivery: DeliveryRow): Promise<
   return guardians.map(({ childId }) => childId);
 }
 
-/** Nothing is left to say: they answered, or the child turned up or was explained by someone else. */
-function isOver({ answeredAt, message }: DeliveryRow): boolean {
-  const isAbout = readAsks(message.asks)?.kind === "absence";
-  return answeredAt !== null || (isAbout && message.absence?.state !== "asked");
+/**
+ * Nothing is left to say: they answered, or the child turned up or was explained by someone else. Anybody's words
+ * about an absence stop the question to all of them, and a person at school reads those.
+ */
+function isOver({ answeredAt, message: { absence, asks } }: DeliveryRow): boolean {
+  const isAbout = readAsks(asks)?.kind === "absence";
+  const isAnswered = readStory(absence?.story ?? []).some(({ step }) => step === "answered");
+  return answeredAt !== null || (isAbout && (absence?.state !== "asked" || isAnswered));
 }
 
 type Step =
@@ -79,7 +94,10 @@ type Asked = {
   school: SchoolFacts;
 };
 
-const dueFor = ({ id }: Pick<DeliveryRow, "id">) => ({ kind: DELIVERY_WORK, rowId: id }) as const;
+const dueFor = ({ id, message }: Pick<DeliveryRow, "id" | "message">) => ({
+  kind: toDeliveryKind(message),
+  rowId: id,
+});
 
 /** Nothing more to do for this copy, with what its sender sees when it never got there. */
 async function endWork({
@@ -153,7 +171,15 @@ function toLookUp({
 }: Pick<Asked, "channels" | "delivery" | "school"> & { tried: DeliveryTry }): Step {
   const contact = delivery.person.contacts.find(({ id }) => id === tried.contactId);
   const channel = tried.channel === "call" ? null : (channels.get(tried.channel) ?? null);
-  const link = makeDeliveryLink({ deliveryId: delivery.id, now: tried.at, schoolId: school.id });
+  const way = readTries(delivery.tries).findIndex(({ id }) => id === tried.id);
+
+  const link = makeDeliveryLink({
+    deliveryId: delivery.id,
+    now: tried.at,
+    schoolId: school.id,
+    way,
+  });
+
   return { address: contact?.address ?? "", channel, tried, url: link, what: "lookUp" };
 }
 
@@ -172,6 +198,7 @@ async function planStep({
 
   if (!delivery) {
     await finishSchoolWork(db, { kind: DELIVERY_WORK, rowId });
+    await finishSchoolWork(db, { kind: URGENT_WORK, rowId });
     return OVER;
   }
 
@@ -239,10 +266,11 @@ export async function saveTryResult({
   outcome: { providerId?: string | null; result: NonNullable<DeliveryTry["result"]> };
   rowId: string;
   tryId: string;
-}): Promise<{ isLast: boolean; tried: DeliveryTry } | null> {
+}): Promise<{ isLast: boolean; isUrgent: boolean; way: number } | null> {
   const delivery = await holdDelivery(db, rowId);
   const tries = delivery ? readTries(delivery.tries) : [];
-  const tried = tries.find(({ id }) => id === tryId);
+  const way = tries.findIndex(({ id }) => id === tryId);
+  const tried = tries[way];
 
   if (!delivery || !tried) {
     return null;
@@ -268,7 +296,7 @@ export async function saveTryResult({
     });
   }
 
-  return { isLast, tried };
+  return { isLast, isUrgent: delivery.message.isUrgent, way };
 }
 
 async function takeStep(step: Exclude<Step, { what: "over" }>): Promise<SendOutcome> {
@@ -320,7 +348,8 @@ export async function deliverMessage(work: DeliveryWork): Promise<void> {
     ) {
       const { address: phone, personId, tried } = step;
       const { providerId } = outcome;
-      const sent = { deliveryId: rowId, now: tried.at, personId, phone, providerId, schoolId };
+      const { way } = saved;
+      const sent = { deliveryId: rowId, now: tried.at, personId, phone, providerId, schoolId, way };
       // oxlint-disable-next-line no-await-in-loop -- As above.
       await rememberSent(sent);
     }

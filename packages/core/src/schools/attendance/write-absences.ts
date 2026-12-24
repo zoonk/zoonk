@@ -1,9 +1,9 @@
 import "server-only";
 import { type AbsenceWhereInput } from "@zoonk/db";
-import { closeAbsence } from "../absences/settle-absence";
+import { addToStory, closeAbsence } from "../absences/settle-absence";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { finishSchoolWork, oweSchoolWork, oweSchoolWorks } from "../due/school-due";
 
 /**
  * Long enough to put a wrong tap right before any family hears about it, with what's left of two minutes to
@@ -65,13 +65,96 @@ export async function writeAbsences({
   }
 }
 
+type OfDay = { day: Date; db: SchoolsDb; now: Date; personIds: string[] };
+
+/** Held first, so a message on its way out either sees what changed or is known to have gone. */
+async function holdAbsences({ day, db, personIds }: Omit<OfDay, "now">): Promise<void> {
+  await db.$queryRaw`
+    SELECT id FROM absences WHERE person_id = ANY (${personIds}::uuid[]) AND starts_on = ${day}::date
+    ORDER BY id FOR UPDATE`;
+}
+
+/** Nobody heard of it yet, so nobody has to. */
+async function forgetAbsence(db: SchoolsDb, id: string): Promise<void> {
+  await finishSchoolWork(db, { kind: "tellAbsence", rowId: id });
+  await db.absence.delete({ where: { id } });
+}
+
+/**
+ * The school wrote down why, so the family isn't asked anymore. Nobody saw the child: an alarm stays as it is, and
+ * nobody hears that they're at school.
+ */
+export async function stopAsking({
+  by,
+  day,
+  db,
+  now,
+  personIds,
+}: OfDay & { by: string }): Promise<void> {
+  if (personIds.length === 0) {
+    return;
+  }
+
+  await holdAbsences({ day, db, personIds });
+
+  const absences = await db.absence.findMany({
+    include: { message: { select: { id: true } } },
+    where: {
+      OR: [{ state: "asked" }, { reason: "later", state: "explained" }],
+      endsOn: day,
+      personId: { in: personIds },
+      startsOn: day,
+    },
+  });
+
+  for (const { id, message, state, story } of absences) {
+    if (state === "asked" && !message) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await forgetAbsence(db, id);
+    } else {
+      const step = { at: now, personId: by, step: "explained" as const };
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await db.absence.update({
+        data: { reason: null, state: "explained", story: addToStory({ story }, step) },
+        where: { id },
+      });
+    }
+  }
+}
+
+/** The reason was a wrong tap, so the question to the family is open again, for whoever hasn't answered it. */
+export async function askAgain({ day, db, now, personIds }: OfDay): Promise<void> {
+  if (personIds.length === 0) {
+    return;
+  }
+
+  await holdAbsences({ day, db, personIds });
+
+  const absences = await db.absence.findMany({
+    include: { message: { include: { deliveries: { where: { answeredAt: null } } } } },
+    where: { personId: { in: personIds }, reason: null, startsOn: day, state: "explained" },
+  });
+
+  await db.absence.updateMany({
+    data: { state: "asked" },
+    where: { id: { in: absences.map(({ id }) => id) } },
+  });
+
+  await oweSchoolWorks(db, {
+    dueAt: now,
+    kind: "sendUrgent",
+    rowIds: absences.flatMap(({ message }) => message?.deliveries.map(({ id }) => id) ?? []),
+  });
+}
+
 /** Absences the class seeing the child ends. One that's explained by an illness stays as it was told. */
 const ENDS_WHEN_SEEN = {
   OR: [{ state: { in: ["alarm", "asked"] } }, { reason: "later", state: "explained" }],
 } satisfies AbsenceWhereInput;
 
 /**
- * Someone marked away by mistake, or who came in later. Nobody hears about an absence that hasn't been
+ * A class has them in the room: someone marked away by mistake, or who came in later. Nobody hears about an absence that hasn't been
  * told yet, and whoever heard of one hears that the child is there. It stays while another roll of the day
  * still says they're away.
  */
@@ -102,10 +185,7 @@ export async function endAbsences({
   const away = new Set(stillAway.map(({ enrollment }) => enrollment.personId));
   const seen = personIds.filter((id) => !away.has(id));
 
-  // Held first, so a message on its way out either sees it's over or is known to have gone.
-  await db.$queryRaw`
-    SELECT id FROM absences WHERE person_id = ANY (${seen}::uuid[]) AND starts_on = ${day}::date
-    ORDER BY id FOR UPDATE`;
+  await holdAbsences({ day, db, personIds: seen });
 
   const absences = await db.absence.findMany({
     include: { message: { select: { id: true } } },
@@ -118,9 +198,7 @@ export async function endAbsences({
       await closeAbsence({ absence, by, db, now, school, step: "here" });
     } else {
       // oxlint-disable-next-line no-await-in-loop -- As above.
-      await finishSchoolWork(db, { kind: "tellAbsence", rowId: absence.id });
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await db.absence.delete({ where: { id: absence.id } });
+      await forgetAbsence(db, absence.id);
     }
   }
 }

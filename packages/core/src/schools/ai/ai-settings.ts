@@ -26,9 +26,13 @@ const settingsSchema = z.object({
   languages: z.array(z.string()),
   /** The country's own rule, when it has one. */
   law: z.url().nullable(),
+  /** This person writes to every family here, and there are some to write to. */
+  mayTellFamilies: z.boolean(),
   stages: z.array(
     z.object({ grades: z.array(gradeSchema), key: z.string(), name: localizedSchema }),
   ),
+  /** When families were last told that a device may listen to their children. */
+  toldAboutReading: z.iso.datetime().nullable(),
   tools: z.record(z.enum(AI_TOOLS), z.boolean()),
 });
 
@@ -55,8 +59,15 @@ export const seeAiSettings = defineSchoolRead({
   input: inSchool,
   name: "seeAiSettings",
   output: settingsSchema,
-  run: async ({ db, school }) => {
+  run: async ({ db, may, school }) => {
     const { languages, stages } = await readStages({ db, school });
+
+    const told = await db.schoolMessage.findFirst({
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+      where: { asks: { equals: "readingAloud", path: ["kind"] } },
+    });
+
     const { ai } = school.settings;
 
     const limited = stages.map((stage) => ({
@@ -72,11 +83,13 @@ export const seeAiSettings = defineSchoolRead({
     return {
       languages,
       law: law?.url ?? null,
+      mayTellFamilies: school.keepsRecords && may("change", "messages"),
       stages: limited.map(({ grades, stage }) => ({
         grades: grades.map(({ grade: { key, name }, help, most }) => ({ help, key, most, name })),
         key: stage.key,
         name: stage.name,
       })),
+      toldAboutReading: told?.createdAt.toISOString() ?? null,
       tools: {
         comments: isAiToolOn(school.settings, "comments"),
         handwriting: isAiToolOn(school.settings, "handwriting"),

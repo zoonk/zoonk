@@ -288,8 +288,11 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
         </ListGroup>
         <TellFamilies
           onOpenChange={setIsTelling}
+          maySend={settings.mayTellFamilies}
           onTurnOn={() => save({ isOn: true, tool: "readAloud" })}
           open={isTelling}
+          schoolId={schoolId}
+          toldAt={settings.toldAboutReading}
         />
       </PageSection>
       <AiNever />

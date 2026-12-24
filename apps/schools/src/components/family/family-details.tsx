@@ -95,7 +95,11 @@ function HowWeReachYou({
   personId: string;
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange({ lastOne: t("Add another way to reach you first.") });
+
+  const { change, pending } = useChange({
+    lastOne: t("Add another way to reach you first."),
+    tellingThem: t("Try again in a minute. We’re telling this one about the new one first."),
+  });
 
   return (
     <PageSection>
@@ -260,13 +264,7 @@ export function FamilyDetails({
         personId={personId}
       />
       <WhoPicksUp family={family} onAdd={() => setAdding("adult")} personId={personId} />
-      {adding === "contact" && (
-        <AddContact
-          onClose={() => setAdding(null)}
-          personId={personId}
-          schoolId={family.schoolId}
-        />
-      )}
+      {adding === "contact" && <AddContact onClose={() => setAdding(null)} personId={personId} />}
       {adding === "adult" && <AddAdult onClose={() => setAdding(null)} personId={personId} />}
     </>
   );

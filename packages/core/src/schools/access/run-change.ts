@@ -18,7 +18,7 @@ import { holdIfLate } from "./hold-late-change";
 import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
-import { NOT_FOUND, type Outcome } from "./school-answer";
+import { NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
 import { getSchoolDay } from "./school-day";
 import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
@@ -190,7 +190,8 @@ function toRefusal(error: unknown): Outcome {
 
 /**
  * Whether this person may make this change now, with nothing made. For what has to happen before it and
- * outside it, such as storing a file: the change itself checks again.
+ * outside it, such as storing a file: the change itself checks again. Answers with the school it would change,
+ * which nobody has to say.
  */
 export async function checkChange({
   capability,
@@ -200,7 +201,7 @@ export async function checkChange({
   capability: ChangeCapability;
   reader: SchoolReader;
   sent: unknown;
-}): Promise<Outcome> {
+}): Promise<SchoolAnswer<{ schoolId: string }>> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {
@@ -222,10 +223,12 @@ export async function checkChange({
   );
 
   if (!found) {
-    return NOT_FOUND;
+    return { status: "notFound" };
   }
 
-  return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
+  return isPast
+    ? { data: { schoolId: found.school.id }, status: "ready" }
+    : { status: "secondStepNeeded" };
 }
 
 async function makeChange({

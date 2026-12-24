@@ -24,14 +24,14 @@ export async function FamiliesIdea() {
           "Reports arrive in plain words, in the language they speak. A grandmother can listen to hers.",
       })}
       scene={
-        <Scene height={820} phone={580}>
+        <Scene height={590} phone={410}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A child’s report in plain Spanish, with something to try at home.",
+              message: "A child’s report in plain Spanish.",
             })}
             at={[110, 60, 380, 4]}
-            cut={665}
+            cut={440}
             name="report"
             phone={[50, 20, 290, 4]}
           />

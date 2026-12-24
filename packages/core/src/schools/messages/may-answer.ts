@@ -1,0 +1,82 @@
+import "server-only";
+import { refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { YEAR_ENDED, getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+
+/** Whose words these are about, asked at this moment. The runner asked it only of the copy a page opened. */
+export async function listHeard(
+  db: SchoolsDb,
+  {
+    adultId,
+    childIds,
+    hasMarks = false,
+  }: {
+    adultId: string;
+    childIds: readonly string[];
+    /** What says how a child is doing is only for who may also see them. */
+    hasMarks?: boolean;
+  },
+): Promise<string[]> {
+  const guardians = await db.guardian.findMany({
+    select: { childId: true },
+    where: {
+      OR: [{ maySee: true }, ...(hasMarks ? [] : [{ getsMessages: true }])],
+      adultId,
+      childId: { in: [...childIds] },
+    },
+  });
+
+  return guardians.map(({ childId }) => childId);
+}
+
+type AtSchool = {
+  childIds: readonly string[];
+  db: SchoolsDb;
+  now: Date;
+  school: Pick<SchoolFacts, "timeZone">;
+};
+
+/**
+ * Whether one of these children is still at the school, or will be when the holidays end. One who left has nothing
+ * to answer: what the school wrote stays there to be read.
+ */
+export async function isStillHere({ childIds, db, now, school }: AtSchool): Promise<boolean> {
+  const ids = { in: [...childIds] };
+  const today = getSchoolDay({ now, timeZone: school.timeZone });
+
+  const enrollments = await db.enrollment.findMany({
+    include: { person: { select: { id: true, mergedIntoId: true } } },
+    orderBy: { startsOn: "desc" },
+    where: {
+      person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { some: { id: ids } } }] },
+    },
+  });
+
+  // The last one of each, whichever of their records it's on.
+  const last = Map.groupBy(enrollments, ({ person }) => person.mergedIntoId ?? person.id);
+
+  return [...last.values()].some(([enrollment]) => {
+    const { endsOn, whyEnded } = enrollment ?? {};
+    return !endsOn || endsOn >= today || whyEnded === YEAR_ENDED;
+  });
+}
+
+/** Stops an answer about a child this adult may no longer hear about, or who left. */
+export async function mustBeTheirs({
+  adultId,
+  childIds,
+  db,
+  now,
+  school,
+}: AtSchool & { adultId: string }): Promise<void> {
+  const heard = await listHeard(db, { adultId, childIds });
+
+  if (heard.length === 0) {
+    refuse("notFound");
+  }
+
+  if (!(await isStillHere({ childIds: heard, db, now, school }))) {
+    refuse("hasLeft");
+  }
+}

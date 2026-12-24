@@ -7,8 +7,6 @@ import { readAsks } from "../messages/message-asks";
 import { pickLanguage, readMessageFor } from "../messages/read-message";
 
 const wordsSchema = z.object({
-  /** One thing to do at home. Empty where no model may help. */
-  idea: z.string(),
   /** What each teacher wrote, by subject, in the reader's language. `original` says which words these are. */
   lines: z.array(z.object({ original: z.string(), subjectKey: z.string(), words: z.string() })),
   termKey: z.string(),
@@ -54,9 +52,8 @@ export const seeReportWords = defineSchoolRead({
         const read = await readMessageFor({ childIds: [], db, language, message });
 
         return {
-          idea: read.words,
-          lines: read.lines.map(({ subjectKey, words }, index) => ({
-            original: asks.lines[index]?.words ?? "",
+          lines: read.lines.map(({ original, subjectKey, words }) => ({
+            original,
             subjectKey,
             words,
           })),

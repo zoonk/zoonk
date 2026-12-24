@@ -6,7 +6,7 @@ import { digestSecret } from "../access/seal";
 
 const ANSWERS_FOR_DAYS = 30;
 
-const offerSchema = z.object({ deliveryId: z.string() });
+const offerSchema = z.object({ deliveryId: z.string(), way: z.int().min(0) });
 
 /** A sent message by its provider's name for it, or a phone by its number. Never either one as it is. */
 type Sent = { providerId: string } | { phone: string };
@@ -28,6 +28,7 @@ export async function rememberSent({
   phone,
   providerId,
   schoolId,
+  way,
 }: {
   deliveryId: string;
   now: Date;
@@ -35,9 +36,11 @@ export async function rememberSent({
   phone: string;
   providerId: string | null;
   schoolId: string;
+  /** Which of the copy's tries it was. */
+  way: number;
 }): Promise<void> {
   const endsAt = new Date(now.getTime() + ANSWERS_FOR_DAYS * MS_PER_DAY);
-  const data = { endsAt, kind: "reply" as const, offers: { deliveryId }, personId, schoolId };
+  const data = { endsAt, kind: "reply" as const, offers: { deliveryId, way }, personId, schoolId };
   const sent: Sent[] = [{ phone }, ...(providerId ? [{ providerId }] : [])];
 
   await Promise.all(
@@ -61,7 +64,7 @@ export async function findAnswered({
 }: {
   phone: string;
   quotes: string | null;
-}): Promise<{ deliveryId: string; schoolId: string } | null> {
+}): Promise<{ deliveryId: string; schoolId: string; way: number } | null> {
   const digests = [...(quotes ? [digestSent({ providerId: quotes })] : []), digestSent({ phone })];
 
   const keys = await prisma.schoolKey.findMany({

@@ -8,7 +8,7 @@ import { workInSchool } from "../access/work-in-school";
 import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
 import { type TakenWork, finishSchoolWork, oweSchoolWorks } from "../due/school-due";
 import { toJson } from "../work/to-json";
-import { DELIVERY_WORK } from "./deliver-message";
+import { toDeliveryKind } from "./deliver-message";
 import { hideNames, showNames } from "./hide-names";
 import { type MessageText, listOptions, readAsks, readTranslations } from "./message-asks";
 import { listNameWords } from "./names-of-school";
@@ -35,11 +35,20 @@ async function listMissing({
     where: { id: messageId },
   });
 
-  if (!message || !(await mayAiReadMessage({ aboutId: message.aboutId, db, school }))) {
+  if (!message) {
     return [];
   }
 
-  const languages = message.deliveries.map(({ person }) =>
+  const { aboutId, deliveries, fromFamily, threadId } = message;
+  // Only what goes to many at once is about no child. Between a family and a teacher, it's about each of theirs.
+  const isToMany = !aboutId && !fromFamily && !threadId;
+  const childIds = isToMany ? [] : deliveries.flatMap((delivery) => delivery.childIds);
+
+  if (!(await mayAiReadMessage({ aboutId, childIds, db, school }))) {
+    return [];
+  }
+
+  const languages = deliveries.map(({ person }) =>
     pickLanguage({ contacts: person.contacts, person, school }),
   );
 
@@ -116,13 +125,13 @@ export async function translateMessage({
 export async function releaseMessage({ rowId, schoolId }: MessageWork): Promise<void> {
   await workInSchool(schoolId, async ({ db }) => {
     const waiting = await db.messageDelivery.findMany({
-      select: { id: true },
+      select: { id: true, message: { select: { isUrgent: true } } },
       where: { messageId: rowId, state: "waiting" },
     });
 
     await oweSchoolWorks(db, {
       dueAt: new Date(),
-      kind: DELIVERY_WORK,
+      kind: toDeliveryKind(waiting[0]?.message ?? {}),
       rowIds: waiting.map(({ id }) => id),
     });
 
