@@ -1,11 +1,11 @@
 import { useSettingsPlaces } from "@/components/settings/settings-places";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getPersonPath } from "@/lib/lead-paths";
+import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
 import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
-import { hasSettings } from "@/lib/places";
+import { hasSettings, leadsPeople } from "@/lib/places";
 import { getCertificatePath, getRequirementPath } from "@/lib/required-paths";
-import { DOCUMENTS_PATH, getDraftPath } from "@/lib/training-paths";
+import { DOCUMENTS_PATH, getDocumentPath, getDraftPath } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { type CompanySearch } from "@zoonk/core/teams/search/search-company";
 import { searchByWords } from "@zoonk/utils/word-search";
@@ -97,6 +97,12 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   const names = usePlaceNames();
   const { address, role } = company;
 
+  // As on Courses: a finished one opens on how it goes, for whoever sees that, and a draft on its lessons.
+  const toMade = ({ id, isReady }: { id: string; isReady: boolean }) =>
+    isReady && leadsPeople(company)
+      ? getTrainingPath(address, id)
+      : getDraftPath({ company: address, trainingId: id });
+
   // Whoever also makes them finds two by one name: theirs to do, and where it's made.
   const toDetail = (workId: string | null) => (workId && role !== "learns" ? t("For you") : null);
 
@@ -111,11 +117,9 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
       label: names.people,
     },
     {
-      items: found.courses.map(({ id, isMade, isRequired, title, workId }) => ({
+      items: found.courses.map(({ id, isMade, isReady, isRequired, title, workId }) => ({
         detail: toDetail(workId),
-        href: isMade
-          ? getDraftPath({ company: address, trainingId: id })
-          : getGivenPath(address, id),
+        href: isMade ? toMade({ id, isReady }) : getGivenPath(address, id),
         icon: isRequired ? ShieldCheckIcon : BookOpenIcon,
         id,
         label: title,
@@ -154,7 +158,7 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
     },
     {
       items: found.documents.map(({ id, isFile, title }) => ({
-        href: getCompanyPath(address, DOCUMENTS_PATH),
+        href: getDocumentPath({ company: address, documentId: id }),
         icon: isFile ? FileTextIcon : GlobeIcon,
         id,
         label: title,

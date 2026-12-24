@@ -16,7 +16,13 @@ export const searchMade = defineTeamsRead({
   name: "searchMade",
   needs: "writes",
   output: z.object({
-    courses: z.array(foundSchema.extend({ isRequired: z.boolean() })),
+    courses: z.array(
+      foundSchema.extend({
+        /** False for a draft, which nobody was given. */
+        isReady: z.boolean(),
+        isRequired: z.boolean(),
+      }),
+    ),
     documents: z.array(foundSchema.extend({ isFile: z.boolean() })),
     practices: z.array(foundSchema),
     /** Only for whoever has the Required page. To anybody else who writes, they're courses. */
@@ -27,7 +33,7 @@ export const searchMade = defineTeamsRead({
     const [trainings, required, situations, documents] = await Promise.all([
       db.teamsTraining.findMany({
         orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: { cardId: true, id: true, title: true },
+        select: { cardId: true, id: true, state: true, title: true },
         where: KEPT_TRAININGS,
       }),
       holdsNeed(actor, "runs")
@@ -50,7 +56,12 @@ export const searchMade = defineTeamsRead({
       courses: pickTitled(
         trainings.filter(({ id }) => !requiredIds.has(id)),
         search,
-      ).map(({ cardId, id, title }) => ({ id, isRequired: cardId !== null, title })),
+      ).map(({ cardId, id, state, title }) => ({
+        id,
+        isReady: state === "ready",
+        isRequired: cardId !== null,
+        title,
+      })),
       documents: pickTitled(
         documents.map((document) => ({
           id: document.id,

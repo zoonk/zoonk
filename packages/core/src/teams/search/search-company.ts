@@ -17,7 +17,7 @@ type FoundWork = Found & {
   workId: string | null;
 };
 
-type FoundCourse = FoundWork & { isRequired: boolean };
+type FoundCourse = FoundWork & { isReady: boolean; isRequired: boolean };
 
 export type CompanySearch = {
   certificates: (Found & { code: string | null })[];
@@ -68,6 +68,7 @@ export async function searchCompany({
       courses.map(({ givenId, isGiven, isRequired, title }) => ({
         id: givenId,
         isMade: false,
+        isReady: true,
         isRequired,
         title,
         workId: isGiven ? givenId : null,
