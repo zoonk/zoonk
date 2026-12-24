@@ -1106,6 +1106,7 @@
     "./teams/joining/invitation": "./src/teams/joining/invitation.ts",
     "./teams/joining/join-links": "./src/teams/joining/join-links.ts",
     "./teams/joining/let-in": "./src/teams/joining/let-in.ts",
+    "./teams/joining/move-people": "./src/teams/joining/move-people.ts",
     "./teams/joining/undo-people-list": "./src/teams/joining/undo-people-list.ts",
     "./teams/jobs": "./src/teams/jobs.ts",
     "./teams/messages/message-facts": "./src/teams/messages/message-facts.ts",

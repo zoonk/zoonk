@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { NOTHING_MADE } from "../joining/_utils/list-contract";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
@@ -182,8 +183,8 @@ export async function makeTeamsWorld() {
       appliedAt: new Date(),
       fileName: "people.csv",
       kind: "people",
-      made: { added: [], changed: [], ended: [], groups: [], joined: [], left: [] },
-      rows: [],
+      made: { ...NOTHING_MADE, state: "added" },
+      rows: { add: [], change: [], leave: [] },
     },
   });
 

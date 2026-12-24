@@ -198,6 +198,7 @@
     "./language/pronunciation/pronunciation-round-end": "./src/language/pronunciation/pronunciation-round-end.tsx",
     "./language/today/language-today-section": "./src/language/today/language-today-section.tsx",
     "./language/unit/language-unit-screen": "./src/language/unit/language-unit-screen.tsx",
+    "./country/country-picker": "./src/country/country-picker.tsx",
     "./learn-context": "./src/learn-context.tsx",
     "./learn-link": "./src/learn-link.tsx",
     "./learn-provider": "./src/learn-provider.tsx",

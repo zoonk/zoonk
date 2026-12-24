@@ -95,7 +95,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   endPractice: aboutRun(),
   goBackInPractice: aboutRun(() => ({ position: 1 })),
   markNoticeRead: {
-    input: () => ({ language: "en", words: "We see what you finish." }),
+    input: () => ({ language: "en", version: "other", words: "We see what you finish." }),
     isAboutTheirs: false,
   },
   readPracticeForModel: aboutRun(),
