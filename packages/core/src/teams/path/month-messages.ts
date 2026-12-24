@@ -153,14 +153,13 @@ export async function readFirstMonth({
 
 /** Read as it leaves, so what somebody already did isn't in it. */
 export async function readNewPeople({
-  message: { organizationId },
+  db,
   now,
   person,
 }: MessageGiven<SystemDb>): Promise<NewPeopleFacts | null> {
-  const company = await systemDb(prisma, organizationId).teamsCompany.findFirstOrThrow();
+  const company = await db.teamsCompany.findFirstOrThrow();
 
-  const rows = await listForNewPeople(prisma, {
-    organizationId,
+  const rows = await listForNewPeople(db, {
     personId: person.id,
     runs: person.role === "runs" || person.role === "owns",
     today: getPersonDay({ company, now, person }),

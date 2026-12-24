@@ -77,6 +77,24 @@ function WorkRow({ today, work }: { today: Date; work: Work }) {
   );
 }
 
+/** Beside somebody's name, while they're out. */
+export function AwayUntil({ awayUntil, today }: Pick<SeenPerson, "awayUntil" | "today">) {
+  const t = useExtracted();
+  const words = useDayWords(today);
+
+  return (
+    <span>
+      {awayUntil
+        ? t({
+            description: "Beside a person's name. {day} is a weekday or a date.",
+            message: "Away until {day}",
+            values: { day: words(awayUntil) },
+          })
+        : t({ description: "Beside a person's name: they're on leave.", message: "Away" })}
+    </span>
+  );
+}
+
 /** The teams somebody is in, and whether they're away, under their name. */
 export function PersonFacts({
   awayUntil,
@@ -104,17 +122,7 @@ export function PersonFacts({
           {name}
         </LearnLink>
       ))}
-      {isAway && (
-        <span>
-          {awayUntil
-            ? t({
-                description: "Beside a person's name. {day} is a weekday or a date.",
-                message: "Away until {day}",
-                values: { day: words(awayUntil) },
-              })
-            : t({ description: "Beside a person's name: they're on leave.", message: "Away" })}
-        </span>
-      )}
+      {isAway && <AwayUntil awayUntil={awayUntil} today={today} />}
       {lastDay && (
         <span>
           {t({

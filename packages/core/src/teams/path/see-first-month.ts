@@ -22,6 +22,8 @@ export const seeFirstMonth = defineTeamsRead({
     id: uuidSchema(),
     isAway: z.boolean(),
     items: z.array(monthItemSchema),
+    /** Whoever is asking, whose own part comes first. */
+    me: uuidSchema(),
     name: z.string(),
     /** The practices they picked to show whoever asks, with no answer yet. */
     shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
@@ -30,7 +32,7 @@ export const seeFirstMonth = defineTeamsRead({
     weeks: z.int(),
   }),
   reach: "people",
-  run: async ({ actor: { organizationId }, db, now }, { personId }) => {
+  run: async ({ actor: { organizationId, personId: me }, db, now }, { personId }) => {
     const [person, shown, { today }] = await Promise.all([
       db.teamsPerson.findFirst({
         include: { buddy: { select: { id: true, name: true } } },
@@ -65,6 +67,7 @@ export const seeFirstMonth = defineTeamsRead({
       id: person.id,
       isAway: awayFrom !== null && awayFrom <= today,
       items: month.items,
+      me,
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,

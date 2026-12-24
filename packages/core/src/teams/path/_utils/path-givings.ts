@@ -8,13 +8,8 @@ import { readToday } from "../../people/_utils/read-today";
 import { latest } from "../../work/_utils/days";
 import { GIVE_LOT } from "../../work/give-lot";
 import { giveMissing } from "../../work/give-missing";
-import {
-  BEFORE_DAY_ONE,
-  type PathThing,
-  type SavedRow,
-  isPicked,
-  sortRows,
-} from "../path-contract";
+import { type PathThing, type SavedRow, isPicked } from "../path-contract";
+import { BEFORE_DAY_ONE, sortRows } from "../path-parts";
 import { addWorkingDays } from "./month-days";
 import { readRows } from "./month-rows";
 

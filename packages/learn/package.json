@@ -44,6 +44,7 @@
     "./_components/match-entry": "./src/_components/match-entry.tsx",
     "./_components/match-misses": "./src/_components/match-misses.tsx",
     "./_components/moment-readouts": "./src/_components/moment-readouts.tsx",
+    "./_components/movable-rows": "./src/_components/movable-rows.tsx",
     "./_components/notice-card": "./src/_components/notice-card.tsx",
     "./_components/numbered-line": "./src/_components/numbered-line.tsx",
     "./_components/page": "./src/_components/page.tsx",

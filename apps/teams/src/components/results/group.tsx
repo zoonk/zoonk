@@ -3,6 +3,7 @@ import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
+import { getPathPath } from "@/lib/month-paths";
 import { type seeGroup } from "@zoonk/core/teams/giving/see-group";
 import {
   ListGroup,
@@ -17,6 +18,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { StopGiving } from "./stop-giving";
@@ -92,15 +94,45 @@ function GivenRow({ company, given, today }: { company: string; given: Given; to
   );
 }
 
+/** What whoever joins gets, day by day. Its page is for whoever writes it. */
+function MonthRow({
+  company,
+  path,
+  writes,
+}: {
+  company: string;
+  path: SeenGroup["paths"][number];
+  writes: boolean;
+}) {
+  const words = (
+    <>
+      <ListRowIcon>
+        <CalendarDaysIcon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{path.title}</ListRowTitle>
+      </ListRowContent>
+    </>
+  );
+
+  return writes ? (
+    <ListRowLink href={getPathPath(company, path.id)}>{words}</ListRowLink>
+  ) : (
+    <ListRow>{words}</ListRow>
+  );
+}
+
 /** Who's in a team, what whoever joins it gets, and who leads it. */
 export function Group({
   company,
   faces,
   given,
   leads,
+  paths,
   people,
   today,
-}: SeenGroup & { company: string }) {
+  writes,
+}: SeenGroup & { company: string; writes: boolean }) {
   const t = useExtracted();
 
   return (
@@ -123,6 +155,21 @@ export function Group({
           <p className="text-muted-foreground text-sm">{t("Nothing yet")}</p>
         )}
       </PageSection>
+      {paths.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>
+            {t({
+              description: "Title over the first months whoever joins a team gets.",
+              message: "Whoever joins gets",
+            })}
+          </PageSectionTitle>
+          <ListGroup>
+            {paths.map((path) => (
+              <MonthRow company={company} key={path.id} path={path} writes={writes} />
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
       {leads.length > 0 && (
         <PageSection>
           <PageSectionTitle>

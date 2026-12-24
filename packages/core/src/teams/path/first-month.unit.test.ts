@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type PlannedAssignment, type PlannedPerson, planWorks } from "../work/_utils/plan-works";
 import { moveByAway, toDate } from "./_utils/month-days";
-import { type PathThing, partOfDay, sortRows } from "./path-contract";
+import { type PathThing } from "./path-contract";
+import { partOfDay, sortRows } from "./path-parts";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const toIso = (date: Date | null | undefined) => date?.toISOString().slice(0, 10) ?? null;

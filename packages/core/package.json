@@ -1209,6 +1209,7 @@
     "./teams/path/month-messages": "./src/teams/path/month-messages.ts",
     "./teams/path/my-month": "./src/teams/path/my-month.ts",
     "./teams/path/path-contract": "./src/teams/path/path-contract.ts",
+    "./teams/path/path-parts": "./src/teams/path/path-parts.ts",
     "./teams/path/ready/ready-paths": "./src/teams/path/ready/ready-paths.ts",
     "./teams/path/see-first-month": "./src/teams/path/see-first-month.ts",
     "./teams/path/see-paths": "./src/teams/path/see-paths.ts",

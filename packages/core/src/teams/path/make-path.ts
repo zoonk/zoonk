@@ -7,7 +7,8 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { checkThings } from "./_utils/check-things";
-import { type PathThing, pathThingsSchema, pathTitleSchema, sortRows } from "./path-contract";
+import { type PathThing, pathThingsSchema, pathTitleSchema } from "./path-contract";
+import { sortRows } from "./path-parts";
 import { READY_PATHS } from "./ready/ready-paths";
 
 const readyIdSchema = z.enum(READY_PATHS.map(({ id }) => id));
@@ -35,7 +36,7 @@ async function findFreeTitle(db: CompanyDb, title: string): Promise<string> {
 }
 
 export async function savePath(
-  db: CompanyDb,
+  db: Pick<CompanyDb, "teamsPath">,
   { things, title }: { things: readonly PathThing[]; title: string },
 ) {
   const rows = sortRows(things.map((thing) => ({ given: [], id: randomUUID(), thing })));

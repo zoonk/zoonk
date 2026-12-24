@@ -31,8 +31,8 @@ import {
 const changeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("title"), title: pathTitleSchema }),
   z.strictObject({
-    /** The row it goes before, among those of its day. Left out, it stays or goes last. */
-    before: uuidSchema().optional(),
+    /** The row it goes before. Null: after every other one of its day. Left out, it stays where it is. */
+    before: uuidSchema().nullable().optional(),
     kind: z.literal("row"),
     /** The one that changes. Left out, it's a new one. */
     rowId: uuidSchema().optional(),
@@ -58,11 +58,11 @@ function toChanged(old: SavedRow | undefined, thing: PathThing): SavedRow {
 
 function putIn(
   rows: readonly SavedRow[],
-  { before, old, row }: { before?: string; old?: SavedRow; row: SavedRow },
+  { before, old, row }: { before?: string | null; old?: SavedRow; row: SavedRow },
 ): SavedRow[] {
   const others = rows.filter(({ id }) => id !== old?.id);
-  const next = before ?? rows[rows.findIndex(({ id }) => id === old?.id) + 1]?.id;
-  const at = old || before ? others.findIndex(({ id }) => id === next) : -1;
+  const place = before === undefined && old ? rows.indexOf(old) : -1;
+  const at = place === -1 ? others.findIndex(({ id }) => id === before) : place;
   return at === -1 ? [...others, row] : others.toSpliced(at, 0, row);
 }
 

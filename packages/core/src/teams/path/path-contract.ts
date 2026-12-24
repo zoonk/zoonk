@@ -1,32 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { BEFORE_DAY_ONE, LAST_DAY } from "./path-parts";
 
 const MAX_WORDS = 300;
 const MAX_TITLE = 80;
 export const MAX_ROWS = 60;
-
-/** The day before somebody starts, when what they need is made ready. */
-export const BEFORE_DAY_ONE = 0;
-
-const LAST_DAY = 30;
-const LAST_OF_WEEK_ONE = 5;
-
-/** Where a page puts a day. */
-export const PATH_PARTS = ["before", "dayOne", "weekOne", "monthOne"] as const;
-
-export type PathPart = (typeof PATH_PARTS)[number];
-
-export function partOfDay(day: number): PathPart {
-  if (day <= BEFORE_DAY_ONE) {
-    return "before";
-  }
-
-  if (day === 1) {
-    return "dayOne";
-  }
-
-  return day <= LAST_OF_WEEK_ONE ? "weekOne" : "monthOne";
-}
 
 /** Somebody by name, or whoever that is for each new person. */
 const whoSchema = z.discriminatedUnion("kind", [
@@ -99,13 +77,4 @@ export function isPicked(thing: PathThing): boolean {
   }
 
   return thing.kind !== "practice" || thing.situationId !== null;
-}
-
-/** By day, then by hour, then as somebody left them. What has no hour goes after what does. */
-export function sortRows<Row extends { thing: { at: string | null; day: number } }>(
-  rows: readonly Row[],
-): Row[] {
-  const hour = ({ thing }: Row) => thing.at ?? "24:00";
-
-  return rows.toSorted((a, b) => a.thing.day - b.thing.day || hour(a).localeCompare(hour(b)));
 }

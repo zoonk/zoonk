@@ -1,5 +1,5 @@
 import { addDays, daysBetween } from "../../work/_utils/days";
-import { BEFORE_DAY_ONE } from "../path-contract";
+import { BEFORE_DAY_ONE } from "../path-parts";
 
 const DAYS_IN_WEEK = 7;
 

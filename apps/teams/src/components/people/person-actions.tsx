@@ -20,14 +20,22 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { EllipsisIcon, MailIcon, UserMinusIcon, UserRoundCheckIcon } from "lucide-react";
+import {
+  CalendarOffIcon,
+  EllipsisIcon,
+  MailIcon,
+  UserMinusIcon,
+  UserRoundCheckIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useAway } from "./away-sheet";
 
 type Person = {
   hasCome: boolean;
   hasEmail: boolean;
   id: string;
+  isAway: boolean;
   lastDay: string | null;
   name: string;
 };
@@ -86,6 +94,7 @@ export function PersonActions({ company, person }: { company: string; person: Pe
   const t = useExtracted();
   const { change, pending } = useChange();
   const [leaving, setLeaving] = useState(false);
+  const away = useAway({ company, person });
 
   return (
     <>
@@ -98,7 +107,7 @@ export function PersonActions({ company, person }: { company: string; person: Pe
                 message: "More about {name}",
                 values: { name: person.name },
               })}
-              busy={pending}
+              busy={pending || away.pending}
               edge="end"
               size="icon-sm"
               variant="ghost"
@@ -138,12 +147,17 @@ export function PersonActions({ company, person }: { company: string; person: Pe
               })}
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onClick={away.press}>
+            <CalendarOffIcon aria-hidden="true" />
+            {away.label}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setLeaving(true)} variant="destructive">
             <UserMinusIcon aria-hidden="true" />
             {t("Take out")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {away.sheet}
       {leaving && <TakeOut company={company} onClose={() => setLeaving(false)} person={person} />}
     </>
   );

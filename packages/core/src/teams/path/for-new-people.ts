@@ -112,18 +112,13 @@ async function readOpenRows(
 
 /** What's somebody's own part of new people's months, from the day it's for. */
 export async function listForNewPeople(
-  client: TransactionClient,
-  {
-    organizationId,
-    personId,
-    runs,
-    today,
-  }: { organizationId: string; personId: string; runs: boolean; today: Date },
+  db: SystemDb,
+  { personId, runs, today }: { personId: string; runs: boolean; today: Date },
 ): Promise<ForNewPerson[]> {
   const leads = { leads: true, personId };
 
   // Whoever runs the company leads whoever has nobody, which the rows' own rule settles.
-  const rows = await readOpenRows(systemDb(client, organizationId), {
+  const rows = await readOpenRows(db, {
     personId: { not: personId },
     ...(!runs && {
       OR: [
@@ -177,12 +172,10 @@ export const seeNewPeopleToMe = defineOwnRead({
     const { organizationId, personId } = actor;
     const today = getDateInTimeZone({ date: now, timeZone: await readTimeZone(db) });
     const runs = holdsNeed({ leads: [], role: actor.role }, "runs");
-    const rows = await listForNewPeople(prisma, { organizationId, personId, runs, today });
+    const system = systemDb(prisma, organizationId);
+    const rows = await listForNewPeople(system, { personId, runs, today });
 
-    const led = await findLed(systemDb(prisma, organizationId), {
-      actor,
-      personIds: rows.map((row) => row.personId),
-    });
+    const led = await findLed(system, { actor, personIds: rows.map((row) => row.personId) });
 
     return {
       rows: rows.map(({ who: _who, ...row }) => ({ ...row, leads: led.has(row.personId) })),

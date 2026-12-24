@@ -44,6 +44,9 @@ const itemSchema = z.object({
 
 export type TodayItem = z.output<typeof itemSchema>;
 
+/** What of a first month opens a page. The rest is ticked where it's listed. */
+const OPENED: ReadonlySet<string> = new Set(["learn", "practice"]);
+
 /** The least a conversation takes, for telling which thing is shorter. */
 const PRACTICE_MINUTES = 5;
 
@@ -285,7 +288,9 @@ export const seeToday = defineOwnRead({
       leavesOn: person?.leavesOn ?? null,
       month: month && {
         ...month,
-        open: everything.filter(({ id }) => month.items.some(({ workId }) => workId === id)),
+        open: everything.filter(({ id }) =>
+          month.items.some(({ kind, workId }) => workId === id && OPENED.has(kind)),
+        ),
       },
       open,
       returns: returns.due.length,
