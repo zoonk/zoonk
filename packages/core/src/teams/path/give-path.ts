@@ -9,6 +9,7 @@ import { type GivenTo } from "../giving/_utils/give-contract";
 import { checkTargets } from "../giving/_utils/reach-people";
 import { checkPlan } from "../giving/give";
 import { oweMessage } from "../messages/owe-message";
+import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { toIsoDay } from "../required/_utils/today";
 import { GIVE_LOT } from "../work/give-lot";
@@ -121,14 +122,10 @@ async function readNames(db: SystemDb, to: PathTo): Promise<string[]> {
 
   const found =
     to.kind === "groups"
-      ? await db.teamsGroup.findMany({
-          orderBy: { name: "asc" },
-          select: { name: true },
-          where: { id: { in: to.groupIds } },
-        })
+      ? await db.teamsGroup.findMany({ select: { name: true }, where: { id: { in: to.groupIds } } })
       : await db.teamsPerson.findMany({ select: { name: true }, where: { id: to.personId } });
 
-  return found.map(({ name }) => name);
+  return found.toSorted(byName).map(({ name }) => name);
 }
 
 /** Gives a first month to whoever comes in from now on, or to one person from a day. */

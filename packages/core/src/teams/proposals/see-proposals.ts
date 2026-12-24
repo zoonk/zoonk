@@ -12,6 +12,7 @@ import { countInTeams } from "../ai/count-teams";
 import { givenBySchema } from "../giving/_utils/give-contract";
 import { sortRows } from "../path/path-parts";
 import { describeRows, describedThingSchema } from "../path/see-paths";
+import { byName } from "../people/_utils/by-name";
 import { closeProposal } from "./close-proposal";
 import { digestProposal, findProposal, findProposalProblem, readProposals } from "./find-proposal";
 import { type ProposedTo, listParts, payloadSchema, reachesPeople } from "./proposal-contract";
@@ -68,7 +69,6 @@ async function readTo(
   const [groups, people] = await Promise.all([
     to.kind === "teams"
       ? db.teamsGroup.findMany({
-          orderBy: { name: "asc" },
           select: { id: true, name: true },
           where: { id: { in: to.groupIds } },
         })
@@ -76,7 +76,7 @@ async function readTo(
     countInTeams(prisma, { groupIds: to.kind === "teams" ? to.groupIds : null, organizationId }),
   ]);
 
-  return { groups, people };
+  return { groups: groups?.toSorted(byName) ?? null, people };
 }
 
 async function readTitle(
