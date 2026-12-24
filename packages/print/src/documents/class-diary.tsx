@@ -87,6 +87,7 @@ function countMostColumns({ rows }: Pick<Marks, "rows">): number {
   const hasWords = rows.some(({ cells, result }) =>
     [...cells, result].some((said) => WORD.test(said)),
   );
+
   return hasWords ? MOST_COLUMNS_OF_WORDS : MOST_COLUMNS;
 }
 
