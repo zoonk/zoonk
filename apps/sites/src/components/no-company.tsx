@@ -2,8 +2,8 @@ import {
   NOT_FOUND_ICON,
   getNotFoundWords,
 } from "@zoonk/learner-web/components/learn/not-found-words";
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BRANDS_URL } from "@zoonk/utils/url";

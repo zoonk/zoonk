@@ -1,4 +1,4 @@
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";

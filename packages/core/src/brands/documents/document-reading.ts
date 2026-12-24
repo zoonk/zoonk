@@ -54,8 +54,11 @@ export async function startDocumentReading({
       sources: { select: { source: { select: { url: true } } } },
     },
     where: {
-      // Two asks for one file read it once: reading a scan costs, and the file is as it was.
-      OR: [{ origin: { not: "upload" } }, { state: { in: ["owed", "reading"] } }],
+      // Two asks for one file read it once: reading a scan costs, and the file is as it was. Going on
+      // without the pages that couldn't be read reads nothing again.
+      ...(!skipUnread && {
+        OR: [{ origin: { not: "upload" } }, { state: { in: ["owed", "reading"] } }],
+      }),
       archivedAt: null,
       id: documentId,
       organization: { brandSite: { removedAt: null } },

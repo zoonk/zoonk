@@ -1,5 +1,5 @@
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FRAME_GUTTER_CLASS } from "./bottom-bar";
 
 export function Container({ children, className }: React.ComponentProps<"main">) {
   return (

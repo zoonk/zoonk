@@ -2,7 +2,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { CompanyCardRoom } from "./company-card";
-import { StepScreen } from "./step-screen";
+import { StepFrame } from "./step-frame";
 
 const PRODUCTS = ["w-20", "w-28", "w-24", "w-32", "w-20"];
 
@@ -38,9 +38,9 @@ export function ReadingCompany({
   website?: string;
 }) {
   return (
-    <StepScreen aria-busy={!notice} title={title}>
+    <StepFrame aria-busy={!notice} title={title}>
       <CompanyCardRoom waiting={!notice} website={website} />
       {notice || <ProductsRoom />}
-    </StepScreen>
+    </StepFrame>
   );
 }
