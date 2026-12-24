@@ -50,14 +50,15 @@ function ReportBar({
 
   // Their own words need no approval, only a draft does.
   const ownLabel = isDraft
-    ? t({
-        description: "[button] A teacher keeps what AI drafted about a student.",
-        message: "Looks right",
-      })
+    ? t({ description: "A teacher keeps what AI drafted about a student.", message: "Looks right" })
     : t("Save");
 
   const keepLabel = isKept
-    ? t({ description: "[button] Goes to the next student.", id: "nextStudent", message: "Next" })
+    ? t({
+        description: "[navigation-action] Goes to the next student.",
+        id: "nextStudent",
+        message: "Next",
+      })
     : ownLabel;
 
   if (canDraft && text === "" && !isWriting) {
@@ -65,7 +66,7 @@ function ReportBar({
       <BottomBar>
         <EnterButton busy={isAsking} onClick={onDraftAll}>
           {t({
-            description: "[button] AI writes a first draft of every student's comment.",
+            description: "AI writes a first draft of every student's comment.",
             message: "Draft them all",
           })}
         </EnterButton>
@@ -79,7 +80,7 @@ function ReportBar({
         {canDraft && !isWriting && (
           <Button busy={isAsking} onClick={onRewrite} size="xl" variant="outline">
             {t({
-              description: "[button] AI writes another draft of one comment.",
+              description: "AI writes another draft of one comment.",
               message: "Write it again",
             })}
           </Button>

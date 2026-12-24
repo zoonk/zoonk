@@ -73,7 +73,7 @@ function BroughtSheet({
     >
       <MarkField
         label={t({
-          description: "[label] A result a student brings from the school they came from.",
+          description: "A result a student brings from the school they came from.",
           message: "From their last school",
         })}
         onChange={setText}
@@ -135,8 +135,7 @@ export function ResultSheet({
               action: mayChange && (
                 <Button onClick={() => onExcuse(id, cell)} size="sm" variant="outline">
                   {t({
-                    description:
-                      "[button] A teacher says one missing mark isn't owed by this student.",
+                    description: "A teacher says one missing mark isn't owed by this student.",
                     message: "Don’t count it",
                   })}
                 </Button>

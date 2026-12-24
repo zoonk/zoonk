@@ -58,7 +58,7 @@ function ColumnFields({
       <Field>
         <FieldLabel htmlFor={ids.weight}>
           {t({
-            description: "[label] How many times one mark counts in the average, usually 1.",
+            description: "How many times one mark counts in the average, usually 1.",
             message: "Weight",
           })}
         </FieldLabel>
@@ -199,7 +199,7 @@ export function ColumnSheet({
             href={getGivenPath(column.assignmentId)}
           >
             {t({
-              description: "[button] Opens the test or the work a column of marks came from.",
+              description: "Opens the test or the work a column of marks came from.",
               message: "See the work",
             })}
           </LearnLink>
@@ -216,7 +216,7 @@ export function ColumnSheet({
                 { count: marks },
               )
             : t({
-                description: "[button] Takes a column out of a class's marks.",
+                description: "Takes a column out of a class's marks.",
                 message: "Remove column",
               })}
         </Button>

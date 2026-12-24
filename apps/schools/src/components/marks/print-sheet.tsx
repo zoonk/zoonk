@@ -95,11 +95,11 @@ export function PrintSheet({
 
   return (
     <FormSheet
-      action={t({ description: "[button] Prints report cards.", message: "Print" })}
+      action={t({ description: "Prints report cards.", message: "Print" })}
       busy={isMaking}
       onClose={onClose}
       onSubmit={() => void print()}
-      title={t({ description: "[button] Prints report cards.", message: "Print" })}
+      title={t({ description: "Prints report cards.", message: "Print" })}
     >
       <ChoiceRows
         choices={[

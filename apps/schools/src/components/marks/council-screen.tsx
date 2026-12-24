@@ -61,7 +61,7 @@ function DecisionBar({
             maxLength={MAX_WHY}
             onChange={(event) => onWhy(event.target.value)}
             placeholder={t({
-              description: "[label] The reason for a decision or a change.",
+              description: "The reason for a decision or a change.",
               message: "Why?",
             })}
             value={why}
@@ -198,7 +198,7 @@ export function CouncilScreen({
           {students.some((one) => one.decision) && (
             <Button
               aria-label={t({
-                description: "[button] Prints what a council of teachers decided, to sign.",
+                description: "Prints what a council of teachers decided, to sign.",
                 message: "Print the minutes",
               })}
               icon={<PrinterIcon aria-hidden="true" />}
@@ -254,7 +254,7 @@ export function CouncilScreen({
               variant="outline"
             >
               {t({
-                description: "[button] Goes to the next student.",
+                description: "[navigation-action] Goes to the next student.",
                 id: "nextStudent",
                 message: "Next",
               })}

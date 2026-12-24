@@ -8,9 +8,10 @@ import { findPlace } from "./find-place";
 import { openYear } from "./open-year";
 import { countTerms, getWords } from "./place-words";
 import { readName } from "./read-name";
+import { ruleFor } from "./rule-for";
 import { isMarked, markFromPoints, showMark } from "./scale-values";
 import { ELSEWHERE, MISSED } from "./subject-mark";
-import { getTermResult } from "./term-result";
+import { addUpMarks } from "./term-result";
 import { type SubjectYear } from "./year-outcome";
 import { getYearResult } from "./year-result";
 import { type YearRules } from "./year-schema";
@@ -128,24 +129,25 @@ describe("a country that exists only in this file", () => {
   it("turns marks upside down: the lower number wins", () => {
     const rules = openVeldora();
 
-    const term = getTermResult({
-      grade: "4",
+    const [, scale = null] = rules.scales;
+
+    const onScaleOf = (grade: string) =>
+      ruleFor({ grade, rules: rules.scales, stages: rules.stages });
+
+    const term = addUpMarks({
       marks: [
         { value: 1, weight: 1 },
         { value: 2.5, weight: 3 },
         { value: null, weight: 1 },
         { excused: true, value: null, weight: 1 },
       ],
-      rules,
+      scale: onScaleOf("4"),
     });
 
     expect(term).toStrictEqual({ missing: 1, value: 2 });
-
-    const [, scale = null] = rules.scales;
-
     expect(isMarked(scale) && markFromPoints({ outOf: 20, points: 15, scale })).toBe(2);
 
-    expect(getTermResult({ grade: "1", marks: [], rules })).toStrictEqual({
+    expect(addUpMarks({ marks: [], scale: onScaleOf("1") })).toStrictEqual({
       missing: 0,
       value: null,
     });

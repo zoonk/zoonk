@@ -69,7 +69,7 @@ export function ClosedMarkSheet({
       <MarkField label={column.title} onChange={setText} scale={scale} text={text} />
       <Field>
         <FieldLabel htmlFor={whyId}>
-          {t({ description: "[label] The reason for a decision or a change.", message: "Why?" })}
+          {t({ description: "The reason for a decision or a change.", message: "Why?" })}
         </FieldLabel>
         <Input
           id={whyId}

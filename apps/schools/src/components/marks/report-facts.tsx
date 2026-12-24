@@ -45,14 +45,8 @@ function useFactRow(reports: ClassReports, student: Student): (fact: Fact) => Fa
   const format = useFormatNumber();
 
   const skillWords = {
-    strong: t({
-      description: "[state] A skill a student gets right every time.",
-      message: "Strong",
-    }),
-    working: t({
-      description: "[state] A skill a student is still learning.",
-      message: "Still learning",
-    }),
+    strong: t({ description: "A skill a student gets right every time.", message: "Strong" }),
+    working: t({ description: "A skill a student is still learning.", message: "Still learning" }),
   };
 
   return (fact) => {

@@ -34,22 +34,15 @@ function useStateWords(): (cell: Cell) => string | null {
 
   return ({ isAsked, state }) =>
     ({
-      excused: t({
-        description: "[state] A mark this student doesn't owe.",
-        message: "Doesn’t count",
-      }),
+      excused: t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" }),
       given: null,
       missing: isAsked
-        ? t({ description: "[state] The student was asked to hand it in.", message: "Asked for" })
-        : t({
-            description: "[state] A mark a student still owes.",
-            id: "markMissing",
-            message: "Missing",
-          }),
+        ? t({ description: "The student was asked to hand it in.", message: "Asked for" })
+        : t({ description: "A mark a student still owes.", message: "Missing" }),
       notOwed: null,
       notYet: null,
       toCheck: t({
-        description: "[state] A student handed in work that waits for its mark.",
+        description: "A student handed in work that waits for its mark.",
         message: "Handed in, no mark yet",
       }),
     })[state];
@@ -238,7 +231,7 @@ function LevelCell({
           </option>
         ))}
         <option value={EXCUSED}>
-          {t({ description: "[state] A mark this student doesn't owe.", message: "Doesn’t count" })}
+          {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
         </option>
       </select>
       <span className="pointer-events-none absolute inset-e-2">

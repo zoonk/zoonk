@@ -83,7 +83,7 @@ export function PapersScreen({
           variant="outline"
         >
           <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-          {t({ description: "[button] Prints report cards.", message: "Print" })}
+          {t({ description: "Prints report cards.", message: "Print" })}
         </Button>
       }
       back={back}

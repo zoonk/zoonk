@@ -50,7 +50,7 @@ function useAskLabel() {
     students.length <= FEW
       ? t({
           description:
-            "[button] Puts work a student still owes on their page. {names} is one or two first names.",
+            "Puts work a student still owes on their page. {names} is one or two first names.",
           message: "Ask {names} for it",
           values: { names: list.format(students.map(({ name }) => name.short)) },
         })
@@ -122,7 +122,7 @@ function SharingBar({
             variant="outline"
           >
             {t({
-              description: "[button] Stops results from coming out at the hour they were going to.",
+              description: "Stops results from coming out at the hour they were going to.",
               message: "Don’t share yet",
             })}
           </Button>
@@ -134,7 +134,7 @@ function SharingBar({
   const share = () => change(() => shareTermAction(shared));
 
   const shareLabel = t({
-    description: "[button] Sends a class's results to students, then families.",
+    description: "Sends a class's results to students, then families.",
     message: "Share",
   });
 
@@ -256,7 +256,7 @@ export function GradesBar({
         {onFindMissing ? (
           <EnterButton onClick={onFindMissing}>
             {t({
-              description: "[button] Goes to the first mark a student still owes.",
+              description: "Goes to the first mark a student still owes.",
               message: "See what’s missing",
             })}
           </EnterButton>
