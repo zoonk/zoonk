@@ -6,9 +6,12 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { SchoolIcon } from "lucide-react";
+import { HeartHandshakeIcon, SchoolIcon, SparklesIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
 
-export function SettingsList({ school }: { school: string }) {
+export async function SettingsList({ school }: { school: string }) {
+  const t = await getExtracted();
+
   return (
     <ListGroup>
       <ListRowLink href="/settings/school">
@@ -17,6 +20,22 @@ export function SettingsList({ school }: { school: string }) {
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{school}</ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+      <ListRowLink href="/settings/talk">
+        <ListRowIcon>
+          <HeartHandshakeIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{t("Who students can ask for")}</ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+      <ListRowLink href="/settings/ai">
+        <ListRowIcon>
+          <SparklesIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{t("Artificial intelligence")}</ListRowTitle>
         </ListRowContent>
       </ListRowLink>
     </ListGroup>

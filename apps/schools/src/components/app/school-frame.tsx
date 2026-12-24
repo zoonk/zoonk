@@ -1,4 +1,5 @@
 import { getCurrentSchool } from "@/lib/current-school";
+import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { Suspense } from "react";
 import { SchoolSideAccount } from "./school-account";
@@ -11,12 +12,14 @@ async function Settings() {
   return current?.areas.settings === "change" && <SettingsSideLink />;
 }
 
-const TODAY_ALONE: SchoolMenu = { people: false };
+const TODAY_ALONE: SchoolMenu = { people: false, subjects: false };
 
 async function Navigation({ at }: { at: "side" | "tabs" }) {
-  const current = await getCurrentSchool();
+  const [current, mine] = await Promise.all([getCurrentSchool(), getMySchools()]);
+
   // A teacher finds their own students in their classes.
-  const menu = { people: current?.areas.people === "change" };
+  const menu = { people: current?.areas.people === "change", subjects: mine?.kind === "student" };
+
   return at === "side" ? <SchoolSideNavigation menu={menu} /> : <SchoolTabBar menu={menu} />;
 }
 

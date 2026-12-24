@@ -1,0 +1,152 @@
+"use client";
+
+import { SchoolLink } from "@/components/app/school-link";
+import { changeOwnWork } from "@/lib/work/student-work-requests";
+import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TaskClose } from "@zoonk/learn/_components/task-close";
+import { TaskHeader, TaskHeaderBar, TaskHeaderSide } from "@zoonk/learn/_components/task-header";
+import {
+  TaskActionBar,
+  TaskActionLabel,
+  TaskActions,
+  TaskBody,
+} from "@zoonk/learn/_components/task-layout";
+import { MomentHeader } from "@zoonk/learn/session/moment-header";
+import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
+import {
+  type StudyAnswerOutcome,
+  type StudyFinishOutcome,
+} from "@zoonk/learn/session/session-types";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { useExtracted } from "next-intl";
+import { useRef, useState } from "react";
+import { TalkMenu } from "../safety/talk-menu";
+import { AnswerMarks } from "../work/answer-marks";
+import { toPracticeBlock } from "./practice-block";
+
+const FAILED = { status: "failed" } as const;
+
+function PracticeEnd({ finished, title }: { finished: FinishedLesson; title: string }) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <TaskHeader>
+        <TaskHeaderBar>
+          <TaskHeaderSide align="start">
+            <TaskClose href="/today" />
+          </TaskHeaderSide>
+          <TaskHeaderSide align="end">
+            <TalkMenu />
+          </TaskHeaderSide>
+        </TaskHeaderBar>
+      </TaskHeader>
+      <main className="flex flex-1 flex-col">
+        <TaskBody className="gap-8">
+          <MomentHeader title={title} />
+          <AnswerMarks finished={finished} />
+        </TaskBody>
+      </main>
+      <TaskActionBar>
+        <TaskActions>
+          <EnterLink href="/today" link={SchoolLink}>
+            <TaskActionLabel>
+              {t({
+                description: "[button] Leaves a finished lesson for the Today page.",
+                message: "Done",
+              })}
+            </TaskActionLabel>
+          </EnterLink>
+        </TaskActions>
+      </TaskActionBar>
+    </div>
+  );
+}
+
+/** A teacher's practice in the shared question player, with a school's own end and nothing to win. */
+export function Practice({
+  assignmentId,
+  practice,
+}: {
+  assignmentId: string;
+  practice: Parameters<typeof toPracticeBlock>[0]["practice"];
+}) {
+  const router = useRouter();
+  const detail = useFirstValue(() => toPracticeBlock({ assignmentId, practice }));
+  const [finished, setFinished] = useState<FinishedLesson | null>(null);
+  const work = useRef<{ id: string } | null>(practice.workId ? { id: practice.workId } : null);
+  // The same answer sent again after a lost reply is saved once.
+  const sent = useRef(new Map<string, string>());
+
+  const start = async () => {
+    if (!work.current) {
+      const started = await changeOwnWork("startPractice", { assignmentId });
+      work.current = started?.status === "ready" ? { id: started.data.workId } : null;
+    }
+
+    return work.current;
+  };
+
+  const answer = async ({
+    answer: given,
+    durationMs,
+    itemId: questionId,
+  }: Parameters<
+    Parameters<typeof QuestionBlock>[0]["actions"]["answer"]
+  >[0]): Promise<StudyAnswerOutcome> => {
+    const open = await start();
+
+    if (!open) {
+      return FAILED;
+    }
+
+    const said = `${questionId}:${JSON.stringify(given)}`;
+    const submissionId = sent.current.get(said) ?? crypto.randomUUID();
+    sent.current.set(said, submissionId);
+
+    const saved = await changeOwnWork("answerPractice", {
+      answer: given,
+      durationMs,
+      questionId,
+      submissionId,
+      workId: open.id,
+    });
+
+    if (saved?.status !== "ready") {
+      return FAILED;
+    }
+
+    const { feedback } = saved.data;
+    return feedback ? { feedback, status: "answered" } : { status: "alreadyAnswered" };
+  };
+
+  const finish = async (): Promise<StudyFinishOutcome> => {
+    const open = await start();
+    const ended = open && (await changeOwnWork("finishPractice", { workId: open.id }));
+
+    if (ended?.status !== "ready" || !ended.data.finished) {
+      return FAILED;
+    }
+
+    setFinished(ended.data.finished);
+    return { moment: null, status: "finished" };
+  };
+
+  return (
+    <QuestionBlock
+      actions={{
+        answer,
+        continueSession: async () => false,
+        finish,
+        refresh: () => router.refresh(),
+      }}
+      detail={detail}
+      end={finished && <PracticeEnd finished={finished} title={practice.title} />}
+      exitHref="/today"
+      menu={<TalkMenu />}
+      title={practice.title}
+    />
+  );
+}

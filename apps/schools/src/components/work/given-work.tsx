@@ -1,0 +1,98 @@
+"use client";
+
+import { showComingDay } from "@/lib/school-clock";
+import { getCheckPath, getClassWorkPath, getStudentPath } from "@/lib/school-paths";
+import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { useExtracted } from "next-intl";
+import { FaceStack } from "../class/face";
+import { GivenStudents } from "./given-students";
+import { TakeBackMenu } from "./take-back-menu";
+
+/** Where several got stuck: the question, and who missed it the first time. */
+function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
+  const t = useExtracted();
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{t("Where they got stuck")}</PageSectionTitle>
+      <ListGroup>
+        {stuck.map(({ id, personIds, text }) => {
+          const people = students.filter(({ personId }) => personIds.includes(personId));
+
+          return (
+            <ListRow className="items-center" key={id}>
+              <ListRowContent>
+                <ListRowTitle className="font-normal">{text}</ListRowTitle>
+              </ListRowContent>
+              <FaceStack
+                people={people.map(({ name, personId }) => ({
+                  initials: name.initials,
+                  key: personId,
+                }))}
+              />
+              <span className="sr-only">{people.map(({ name }) => name.short).join(", ")}</span>
+            </ListRow>
+          );
+        })}
+      </ListGroup>
+    </PageSection>
+  );
+}
+
+/** One thing a class was given: what waits for the teacher, where they got stuck, and who did it. */
+export function GivenWork({ given }: { given: NamedAssignment }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
+  const { canTakeBack, classId, className, dueOn, id, mayCheck, prompt, stuck, title, today } =
+    given;
+
+  const toCheck = given.students.filter(({ state }) => state === "toCheck").length;
+
+  return (
+    <PlaceChildPage
+      actions={canTakeBack && <TakeBackMenu assignmentId={id} classId={classId} />}
+      back={{ href: getClassWorkPath(classId), label: className }}
+      bar={
+        mayCheck &&
+        toCheck > 0 && (
+          <BottomBar>
+            <EnterLink href={getCheckPath(id)}>
+              {t("{count, plural, one {Check #} other {Check #}}", { count: toCheck })}
+            </EnterLink>
+          </BottomBar>
+        )
+      }
+      className="gap-9"
+      subtitle={
+        dueOn &&
+        dueOn >= today &&
+        t({
+          description: "When work is due. {day} is a weekday or a date.",
+          message: "By {day}",
+          values: { day: showComingDay({ day: dueOn, locale, today }) },
+        })
+      }
+      title={title}
+    >
+      {prompt && (
+        <p className="max-w-column text-base leading-7 wrap-anywhere whitespace-pre-line">
+          {prompt}
+        </p>
+      )}
+      {stuck.length > 0 && <Stuck given={given} />}
+      <GivenStudents given={given} hrefOf={getStudentPath} />
+    </PlaceChildPage>
+  );
+}

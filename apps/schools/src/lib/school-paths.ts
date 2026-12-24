@@ -59,3 +59,62 @@ export function getStudentPath(personId: string) {
 export function getNewcomerPath(enrollmentId: string) {
   return `/joining/${enrollmentId}` as const;
 }
+
+/** What a class was given, and how it's going. */
+export function getClassWorkPath(classId: string) {
+  return `/classes/${classId}/work` as const;
+}
+
+/** Where giving a class something starts: from nothing, or from one lesson or kind of work. */
+export function getGivePath({
+  classId,
+  lessonId,
+  make,
+  skillId,
+  subjectId,
+}: {
+  classId: string;
+  lessonId?: string;
+  make?: "file" | "writing";
+  skillId?: string;
+  subjectId?: string;
+}) {
+  const query = new URLSearchParams(
+    Object.entries({ lesson: lessonId, make, skill: skillId, subject: subjectId }).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  );
+
+  return `/classes/${classId}/give${query.size > 0 ? `?${query.toString()}` : ""}` as const;
+}
+
+/** One thing a class was given. */
+export function getGivenPath(assignmentId: string) {
+  return `/given/${assignmentId}` as const;
+}
+
+/** What only a teacher can read of it, one at a time. */
+export function getCheckPath(assignmentId: string) {
+  return `/given/${assignmentId}/check` as const;
+}
+
+/** A student's own page of something they hand in, or that their teacher wrote back about. */
+export function getOwnWorkPath(assignmentId: string) {
+  return `/work/${assignmentId}` as const;
+}
+
+export function getPracticePath(assignmentId: string) {
+  return `/practice/${assignmentId}` as const;
+}
+
+export function getLessonPath(assignmentId: string) {
+  return `/lesson/${assignmentId}` as const;
+}
+
+export function getSubjectPath(classSubjectId: string) {
+  return `/subjects/${classSubjectId}` as const;
+}
+
+export function getWorkFilePath({ name, workId }: { name: string; workId: string }) {
+  return `/api/work-files/${workId}/${name}` as const;
+}

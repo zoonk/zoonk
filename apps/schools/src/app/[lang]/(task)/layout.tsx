@@ -8,7 +8,8 @@ import "@/app/utilities.css";
 
 export const metadata: Metadata = { robots: { follow: false, index: false } };
 
-export default async function LessonLayout({ children }: LayoutProps<"/[lang]/lesson">) {
+/** Around what fills the screen: a lesson and practice. */
+export default async function TaskLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <AppMessages locale={await getAppLocale()}>
       <Toaster />

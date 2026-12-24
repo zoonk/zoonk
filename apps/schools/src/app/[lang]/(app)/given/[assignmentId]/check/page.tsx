@@ -1,0 +1,65 @@
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
+import { CheckWork } from "@/components/work/check-work";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getCheckPath, getGivenPath } from "@/lib/school-paths";
+import { getAssignment, getToCheck } from "@zoonk/core/schools/work/get-class-work";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/given/[assignmentId]/check">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return {
+    title: t({ description: "[button] A teacher reads students' work.", message: "Check" }),
+  };
+}
+
+async function Check({ params }: Props) {
+  const { assignmentId } = await params;
+
+  const [given, toCheck] = await Promise.all([
+    getAssignment({ assignmentId }),
+    getToCheck({ assignmentId }),
+  ]);
+
+  if (given.status === "signedOut") {
+    return <SignInGate next={getCheckPath(assignmentId)} />;
+  }
+
+  const { mayCheck, title } = readyOrMissing(given);
+  const { items, prompt } = readyOrMissing(toCheck);
+
+  if (!mayCheck) {
+    notFound();
+  }
+
+  return (
+    <CheckWork
+      back={{ href: getGivenPath(assignmentId), label: title }}
+      items={items}
+      prompt={prompt}
+    />
+  );
+}
+
+export default async function CheckPage(props: Props) {
+  const t = await getExtracted();
+
+  return (
+    <Suspense
+      fallback={
+        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={<PendingTitle />}>
+          <ListSkeleton />
+        </PlaceChildPage>
+      }
+    >
+      <Check {...props} />
+    </Suspense>
+  );
+}
