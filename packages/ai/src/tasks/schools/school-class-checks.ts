@@ -1,4 +1,5 @@
 import {
+  type AtHome,
   type CheckQuestion,
   type ClassFigure,
   type ClassQuestions,
@@ -19,9 +20,16 @@ const MAX_TABLE_COLUMNS = 5;
 const MAX_PLAN_CHARACTERS = 4800;
 /** About 250 words of Portuguese or English. What goes on the board is copied, not read. */
 const MAX_STEP_CHARACTERS = 1500;
+/** What a parent reads on a phone before they put it down. */
+const MAX_HOME_WORDS = 40;
+/** The same, in a language written without spaces. */
+const MAX_HOME_CHARACTERS = 300;
 const EM_DASH = "—";
 
-export type ClassProblem = { piece: "activity" | "check" | "plan" | "worksheet"; problem: string };
+export type ClassProblem = {
+  piece: "activity" | "check" | "home" | "plan" | "worksheet";
+  problem: string;
+};
 
 function countKind(plan: SchoolClass, kind: SchoolClass["steps"][number]["kind"]): number {
   return plan.steps.filter((step) => step.kind === kind).length;
@@ -80,6 +88,21 @@ export function findClassProblems({
   ].filter((problem) => problem !== false);
 
   return problems.map((problem) => ({ piece: "plan" as const, problem }));
+}
+
+export function findAtHomeProblems({ ask, do: does }: AtHome): ClassProblem[] {
+  const text = `${does} ${ask}`.trim();
+  const words = text.split(/\s+/u).length;
+
+  const problems = [
+    (!does.trim() || !ask.trim()) && "`atHome` needs something to do and a question to ask.",
+    (words > MAX_HOME_WORDS || text.length > MAX_HOME_CHARACTERS) &&
+      `\`atHome\` has ${words} words; a parent reads ${MAX_HOME_WORDS} at most.`,
+    /https?:|www\./u.test(text) && "`atHome` has a link.",
+    text.includes(EM_DASH) && "`atHome` has an em dash.",
+  ].filter((problem) => problem !== false);
+
+  return problems.map((problem) => ({ piece: "home" as const, problem }));
 }
 
 function findFigureProblems(figure: ClassFigure | null): string[] {

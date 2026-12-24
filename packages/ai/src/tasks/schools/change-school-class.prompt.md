@@ -8,7 +8,12 @@ A teacher has a class ready for tomorrow and tells you, in a few words, what doe
 
 Write in {{LEARNER_LANGUAGE}}. This is who the class is for, and what's said or shown to them follows it:
 
+{{#stage}}
 {{STAGE_READER}}
+{{/stage}}
+{{^stage}}
+They are 15 to 18 years old.
+{{/stage}}
 
 # What they ask
 

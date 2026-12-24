@@ -1,4 +1,5 @@
 import {
+  atHomeSchema,
   classQuestionsSchema,
   schoolClassSchema,
 } from "@zoonk/ai/tasks/schools/school-class-schema";
@@ -8,6 +9,8 @@ const swapSchema = z.object({ from: z.string(), to: z.string() });
 
 /** `TeachingPlan.content`: everything a teacher gives for the items it answers. */
 export const planContentSchema = z.object({
+  /** What the family of a student who needs this next can do with them. */
+  atHome: atHomeSchema.nullable().default(null),
   check: classQuestionsSchema.shape.check,
   /** The drawing of each thing its figures show, by its look. */
   icons: z.array(z.object({ look: z.string(), url: z.string() })).default([]),
@@ -27,7 +30,7 @@ export const planChecksSchema = z.object({
   corrects: z.array(swapSchema).default([]),
   findings: z.array(
     z.object({
-      piece: z.enum(["activity", "check", "plan", "worksheet"]),
+      piece: z.enum(["activity", "check", "home", "plan", "worksheet"]),
       problem: z.string(),
       reviewer: z.enum(["code", "solver", "student", "teacher"]),
       stops: z.boolean(),

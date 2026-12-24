@@ -10,7 +10,12 @@ You write the questions for one class: a quick check the whole room answers at o
 
 Write in {{LEARNER_LANGUAGE}}. The students read all of it:
 
+{{#stage}}
 {{STAGE_READER}}
+{{/stage}}
+{{^stage}}
+They are 15 to 18 years old.
+{{/stage}}
 
 # The quick check
 

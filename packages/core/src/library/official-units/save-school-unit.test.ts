@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
-import { planUnitSkills, saveSchoolUnit } from "./save-school-unit";
+import { planUnitSkills, saveSchoolUnit, saveUnitSkills } from "./save-school-unit";
 import {
   type PlannedUnit,
   type SchoolUnitInput,
@@ -63,16 +63,17 @@ function toUnit(): { input: SchoolUnitInput; unit: PlannedUnit } {
 }
 
 async function save({ input, unit }: ReturnType<typeof toUnit>) {
-  const skills = planUnitSkills({ input, unit });
+  const planned = planUnitSkills({ input, unit });
 
-  const resolutions = skills.unique.map(({ name }) => ({
+  const resolutions = planned.unique.map(({ name }) => ({
     identityKey: name,
     kind: "generate" as const,
     searchTerms: [],
     verdicts: [],
   }));
 
-  return saveSchoolUnit({ input, resolutions, skills, unit });
+  const skills = await saveUnitSkills({ resolutions, skills: planned, unit });
+  return { ...(await saveSchoolUnit({ input, skills, unit })), itemSkills: skills.itemSkills };
 }
 
 describe(saveSchoolUnit, () => {

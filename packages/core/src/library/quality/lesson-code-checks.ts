@@ -14,6 +14,7 @@ import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
+import { listOfficialTexts } from "../sources/copied-words";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
 import { findLongChoices } from "./_utils/choice-length";
@@ -324,7 +325,12 @@ export function checkWrittenLesson({
         spec,
       }),
       ...getRepeatedQuestionProblems(drawn.screens),
-      ...(stage && sources ? getCopiedProblems({ screens: drawn.screens, sources }) : []),
+      ...(spec.curriculum
+        ? getCopiedProblems({
+            screens: drawn.screens,
+            sources: listOfficialTexts(spec.curriculum.items, sources),
+          })
+        : []),
       ...getLessonMapProblems({ language, locale: numberLocale, map: drawn.summary }),
       ...(stage ? getIdeaCountProblems(drawn) : []),
     ],

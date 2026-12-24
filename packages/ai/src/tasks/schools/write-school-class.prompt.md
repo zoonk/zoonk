@@ -12,7 +12,12 @@ The teacher has {{CLASS_MINUTES}} minutes, about 32 students, a chalkboard and o
 
 Write in {{LEARNER_LANGUAGE}}. This is who the class is for, and what's said or shown to them follows it:
 
+{{#stage}}
 {{STAGE_READER}}
+{{/stage}}
+{{^stage}}
+They are 15 to 18 years old.
+{{/stage}}
 
 # The class
 
@@ -58,6 +63,16 @@ It's the middle of the class, and it teaches the item. Students find the idea by
 - `answer`: what students who got it say, in a student's words.
 - `trouble`: the one thing that usually goes wrong while running it, and what to do on the spot.
 - `safety`: only when there's something a careful teacher would want said (scissors, moving desks, a student who can't move that way and how they take part), otherwise null. When the item is about safety, privacy or feelings, how no student is asked to tell anything of their own, and what to do if one does.
+
+# At home
+
+`atHome` goes to each student's family, on a phone, when that child needs this next. The parent may be tired, may not have finished school and never saw the class. `do`: one thing they and their child do together in five minutes. `ask`: the one question the parent asks while they do it. Both together have 40 words at most.
+
+- Only what every home has: food that's already there, coins, socks, a window, a street name, talking. Nothing to buy, print, install, watch or look up. Nothing hot, sharp, heavy, high or outside.
+- The parent doesn't know the subject and doesn't need to: looking at what's in front of them shows whether the answer fits.
+- Everyday words, as a teacher would say them at the school gate. No school word, not even the class's own new one.
+- It's an invitation, never homework: nothing says or hints that the child is behind, missed something or got it wrong.
+- Call them "your child", in words that don't say whether they're a boy or a girl.
 
 # Get it right
 

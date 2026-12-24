@@ -42,6 +42,7 @@ const CLASS: SchoolClass = {
 };
 
 const CONTENT: PlanContent = {
+  atHome: { ask: "Which piece is bigger?", do: "Cut one bread roll in 2 and another in 4." },
   check: [
     {
       board: null,
