@@ -1,4 +1,4 @@
-import { type SupportedLocale } from "@zoonk/utils/locale";
+import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
 import { type Requirement } from "../../../requirements/requirement-contract";
 
 const LESSON_MINUTES = 5;
@@ -37,6 +37,11 @@ function getLessonMinutes({ lessons, time }: Requirement): number {
   );
 
   return Math.max(LESSON_MINUTES, Math.ceil(most / lessons.length));
+}
+
+/** Those of its place, and always ours. */
+export function listCourseLanguages({ languages }: Requirement): SupportedLocale[] {
+  return [...new Set([DEFAULT_LOCALE, ...languages])];
 }
 
 /** What tells a card's course and its lessons apart from any other's. */

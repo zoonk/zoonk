@@ -10,7 +10,13 @@ import { type Requirement } from "../../requirements/requirement-contract";
 import { requirements } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
-import { type LawLesson, getLawKey, listLawLessons, readWords } from "./_utils/law-lessons";
+import {
+  type LawLesson,
+  getLawKey,
+  listCourseLanguages,
+  listLawLessons,
+  readWords,
+} from "./_utils/law-lessons";
 
 const LEVEL = "beginner";
 
@@ -153,7 +159,7 @@ async function saveOutline(
 
   const idOf = new Map(saved.map(({ id, identityKey }) => [identityKey, id]));
 
-  await saveSkills(tx, { home, lessons, idOf });
+  await saveSkills(tx, { home, idOf, lessons });
 
   await tx.chapterLesson.createMany({
     data: lessons.flatMap(({ identityKey }, position) => {
@@ -163,10 +169,6 @@ async function saveOutline(
   });
 
   return course.id;
-}
-
-function getLanguages({ languages }: Requirement): SupportedLocale[] {
-  return [...new Set([DEFAULT_LOCALE, ...languages])];
 }
 
 /** One card's training. What's there stays as it is, but for the version a change of the law moved. */
@@ -218,7 +220,7 @@ async function listMissing(
     const has = new Set(training?.editions.map(({ language }) => language));
     const isBehind = training && training.version < getVersion(card);
 
-    return getLanguages(card)
+    return listCourseLanguages(card)
       .filter((language) => isBehind || !has.has(language))
       .map((language) => ({ card, language, organizationId }));
   });

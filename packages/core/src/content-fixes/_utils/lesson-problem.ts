@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Lesson, type TransactionClient } from "@zoonk/db";
 import { writesFromPlan } from "../../library/curriculum/lesson-needs-plan";
 import { readStagedLessonVersion } from "../../library/lessons/lesson-versions";
 import { type StoredChange } from "../contract";
@@ -21,6 +21,32 @@ export function changesLessonOutline(changes: readonly StoredChange[]): boolean 
 /** Changes only a lesson's plan, which a set-aside lesson's next draft is written from. */
 export function changesLessonPlan(changes: readonly StoredChange[]): boolean {
   return changes.every((change) => change.model === "Lesson" && change.op === "setPlan");
+}
+
+function staffWrite(scope: FixScope, lesson: Parameters<typeof isOurTeamsLesson>[0]): boolean {
+  return scope.kind === "staff" && isOurTeamsLesson(lesson);
+}
+
+/** What an unwritten lesson lets a fix change: what its writer reads when it starts. */
+function unwrittenProblem(
+  lesson: Pick<
+    Lesson,
+    "contentStatus" | "identityKey" | "setAsideAt" | "specStatus" | "targetLanguage"
+  >,
+  { outline, plan }: { outline: boolean; plan: boolean },
+): string | null {
+  // A set-aside lesson waits for staff to write it again, and that draft follows its plan.
+  const unwritten = lesson.contentStatus !== "completed" && !(plan && lesson.setAsideAt);
+
+  if (unwritten && !outline) {
+    return "This lesson isn't written yet: until it's published, a fix may set only its title, description and canDo, or the plan of a lesson that was set aside.";
+  }
+
+  const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
+
+  return unwritten && planned && writesFromPlan(lesson)
+    ? "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published."
+    : null;
 }
 
 export async function lessonProblem(
@@ -58,9 +84,9 @@ export async function lessonProblem(
     return `No Lesson with id ${lessonId}.`;
   }
 
-  const isOurs = whole && scope.kind === "staff" && isOurTeamsLesson(lesson);
+  const writesOurs = whole && staffWrite(scope, lesson);
 
-  if (!isOurs && isPrivateTo(scope, lesson)) {
+  if (!writesOurs && isPrivateTo(scope, lesson)) {
     return PRIVATE_CONTENT;
   }
 
@@ -68,21 +94,16 @@ export async function lessonProblem(
     return "This lesson is being written right now; read it again and fix it once it's published.";
   }
 
-  if (whole && (scope.kind === "company" || isOurs) && lesson.contentStatus !== "completed") {
+  const mayBeFirst = writesOurs || (whole && scope.kind === "company");
+
+  if (mayBeFirst && lesson.contentStatus !== "completed") {
     return null;
   }
 
-  // A set-aside lesson waits for staff to write it again, and that draft follows its plan.
-  const unwritten = lesson.contentStatus !== "completed" && !(plan && lesson.setAsideAt);
+  const problem = unwrittenProblem(lesson, { outline, plan });
 
-  if (unwritten && !outline) {
-    return "This lesson isn't written yet: until it's published, a fix may set only its title, description and canDo, or the plan of a lesson that was set aside.";
-  }
-
-  const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
-
-  if (unwritten && planned && writesFromPlan(lesson)) {
-    return "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published.";
+  if (problem) {
+    return problem;
   }
 
   return (await readStagedLessonVersion(lessonId, db))

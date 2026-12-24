@@ -1,6 +1,7 @@
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { type RequirementFacts, appliesTo, pickClause } from "./applies-to";
+import { LEGAL_PROMISES } from "./legal-promises";
 import { inPersonRequirementSchema, requirementSchema } from "./requirement-contract";
 import { findRequirement, hasLessons, lawCards } from "./requirements";
 
@@ -30,16 +31,6 @@ const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
   GB: ["acas.org.uk", "gov.uk"],
   US: ["gov", "pcisecuritystandards.org"],
 };
-
-const LEGAL_PROMISES = [
-  /\bcomplian|\bcompl(?:y|ies)\b|\b(?:meets?|satisf(?:y|ies)|fulfils?) the (?:law|rule)/iu,
-  /em conformidade|\b(?:cumpre|atende)m? (?:a|à|às) (?:lei|norma)|dentro da lei/iu,
-  /\bcumpl\w* (?:con )?(?:la|las) (?:ley|leyes|normas?|normativa)|en regla/iu,
-  /gesetzeskonform|rechtskonform|rechtssicher|erfüll\w* (?:das|die) (?:Gesetz|Vorgaben|Vorschrift)/iu,
-  /\bconformes?(?!\p{L})|en conformité|en règle/iu,
-  /\ba norma di legge|in regola|rispett\w* la (?:legge|norma)/iu,
-  /zgodn\p{L}* z (?:prawem|przepisami|ustaw)/iu,
-];
 
 type Words = Partial<Record<string, string>> & { en: string };
 
