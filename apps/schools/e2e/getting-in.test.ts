@@ -26,8 +26,7 @@ const HOUR_MS = 3_600_000;
 async function openKeys(page: Page, classId: string) {
   await page.goto(`/classes/${classId}/keys`);
   await page.getByRole("button", { name: "Make a code for the board" }).click();
-  // The box draws the dash itself, so nobody types it.
-  const code = (await page.getByText(/^\w{3}-\w{3}$/u).innerText()).replace("-", "");
+  const onBoard = await page.getByText(/^\w{3}-\w{3}$/u).innerText();
   await page.getByRole("button", { exact: true, name: "Show their pictures" }).click();
 
   const pictures = async (name: string) => {
@@ -40,6 +39,8 @@ async function openKeys(page: Page, classId: string) {
 
   await expect(page.getByRole("button", { name: "Hide their pictures" })).toBeVisible();
 
+  // The box draws the dash itself, so nobody types it.
+  const code = onBoard.replace("-", "");
   return { ava: await pictures("Ava Moss"), ben: await pictures("Ben Ito"), code };
 }
 
