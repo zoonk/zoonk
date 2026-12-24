@@ -3265,6 +3265,9 @@
                         "isOwn": {
                           "type": "boolean"
                         },
+                        "isRequired": {
+                          "type": "boolean"
+                        },
                         "keeper": {
                           "anyOf": [
                             {
@@ -3387,6 +3390,7 @@
                                 "openQuestions",
                                 "unchecked",
                                 "unread",
+                                "notTested",
                                 "unwritten"
                               ]
                             },
@@ -3443,6 +3447,50 @@
                             "leftOut"
                           ],
                           "additionalProperties": false
+                        },
+                        "policy": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "documentId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "isOld": {
+                                  "type": "boolean"
+                                },
+                                "language": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "words": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "documentId",
+                                "isOld",
+                                "language",
+                                "title",
+                                "words"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "questions": {
                           "type": "array",
@@ -3505,6 +3553,9 @@
                                 "isRead": {
                                   "type": "boolean"
                                 },
+                                "isTested": {
+                                  "type": "boolean"
+                                },
                                 "title": {
                                   "type": "string"
                                 }
@@ -3512,6 +3563,7 @@
                               "required": [
                                 "id",
                                 "isRead",
+                                "isTested",
                                 "title"
                               ],
                               "additionalProperties": false
@@ -3527,6 +3579,66 @@
                             "draft",
                             "ready",
                             "retired"
+                          ]
+                        },
+                        "test": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "isOld": {
+                                  "type": "boolean"
+                                },
+                                "isPlaced": {
+                                  "type": "boolean"
+                                },
+                                "isRead": {
+                                  "type": "boolean"
+                                },
+                                "mark": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "writing": {
+                                  "type": "string",
+                                  "enum": [
+                                    "failed",
+                                    "notStarted",
+                                    "written",
+                                    "writing"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "isOld",
+                                "isPlaced",
+                                "isRead",
+                                "mark",
+                                "title",
+                                "writing"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
                         },
                         "title": {
@@ -3547,16 +3659,19 @@
                         "id",
                         "isOpen",
                         "isOwn",
+                        "isRequired",
                         "keeper",
                         "law",
                         "left",
                         "notYet",
                         "official",
                         "points",
+                        "policy",
                         "questions",
                         "said",
                         "situation",
                         "state",
+                        "test",
                         "title",
                         "today",
                         "version"
@@ -3909,6 +4024,9 @@
                           "isReading": {
                             "type": "boolean"
                           },
+                          "isWhole": {
+                            "type": "boolean"
+                          },
                           "pages": {
                             "anyOf": [
                               {
@@ -3974,6 +4092,7 @@
                           "id",
                           "isFile",
                           "isReading",
+                          "isWhole",
                           "pages",
                           "problem",
                           "readAt",

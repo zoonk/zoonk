@@ -24,6 +24,50 @@ function findInLesson({
   ];
 }
 
+type Written = { input: WriteLessonDraftParams; lesson: WrittenLesson };
+
+/** A company's courses leave out the words it avoids. */
+function findHouseWordFlaws({ input, lesson }: Written) {
+  const avoids = input.houseWords?.avoids ?? [];
+
+  return findInLesson({
+    find: (value) => {
+      const text = JSON.stringify(value).toLowerCase();
+      return avoids.filter((word) => text.includes(word)).map((word) => `Says "${word}".`);
+    },
+    lesson,
+  });
+}
+
+/** More than this, and whoever only looks at length does well. */
+const MOST_LONGEST = 4;
+
+/** The test at the end of a course only asks, and its longest option is rarely the right one. */
+function findTestFlaws({ input, lesson }: Written) {
+  if (!input.courseLessons) {
+    return [];
+  }
+
+  const others = lesson.screens.flatMap((screen, index) =>
+    screen.kind === "check" || screen.kind === "mathCheck"
+      ? []
+      : [{ problem: "A test only asks.", screen: index }],
+  );
+
+  const longest = lesson.screens.filter((screen) => {
+    const options = screen.kind === "check" ? screen.options : [];
+    const right = options.find(({ isCorrect }) => isCorrect)?.text.length ?? 0;
+    return right > 0 && options.every(({ isCorrect, text }) => isCorrect || text.length < right);
+  });
+
+  return longest.length > MOST_LONGEST
+    ? [
+        ...others,
+        { problem: `The right option is the longest ${longest.length} times.`, screen: null },
+      ]
+    : others;
+}
+
 export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = async ({
   output,
   testCase,
@@ -45,9 +89,12 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
   });
 
   const problems = [
-    ...result.problems,
+    // Nothing comes before a test's questions, so none has an earlier sentence to go back to.
+    ...result.problems.filter(({ code }) => !(input.courseLessons && code === "basis")),
     ...(await checkLessonPrograms(result.screens)),
     ...findInLesson({ find: findEmDashes, lesson }),
+    ...findHouseWordFlaws({ input, lesson }),
+    ...findTestFlaws({ input, lesson }),
     ...findInLesson({
       find: (value) =>
         findNumberFormatFlaws({ language: getContentFormattingLocale(input), value }),

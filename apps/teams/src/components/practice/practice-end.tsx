@@ -131,7 +131,9 @@ export function PracticeEndScreen({
         practice={practice}
       >
         <ListGroup>
-          {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
+          {end.review?.lessons.map((lesson) => (
+            <LessonRow company={company} key={lesson.lessonId} lesson={lesson} />
+          ))}
           {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
           {!tryOf && lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>

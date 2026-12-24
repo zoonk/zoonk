@@ -6,6 +6,7 @@ import {
   writeSeedTeamsCourse,
 } from "@zoonk/db/prisma/seed";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { readRows } from "../path/_utils/month-rows";
 import { giveRows, saveRows } from "../path/_utils/path-givings";
@@ -157,6 +158,25 @@ export class CompanyWriter {
     });
 
     const { keeper, ...attrs } = training;
+    const test = training.mark === undefined ? undefined : written.lessons.at(-1);
+
+    if (test) {
+      await prisma.lesson.update({
+        data: {
+          identityKey: getCourseTestKey({
+            id: written.courseId,
+            organizationId: this.organizationId,
+          }),
+        },
+        where: { id: test.id },
+      });
+
+      // Its questions come after the lessons they're about, or they'd be out of date.
+      await prisma.step.updateMany({
+        data: { createdAt: new Date() },
+        where: { lessonId: test.id },
+      });
+    }
 
     const { id: trainingId } = await this.db.teamsTraining.create({
       data: {

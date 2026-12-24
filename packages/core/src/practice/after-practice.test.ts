@@ -1,16 +1,18 @@
+import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import { DbNull } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { askOwn } from "../teams/access/run-own-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
+import { seeCourse } from "../teams/lessons/see-course";
 import { readShownAnswer } from "../teams/messages/read-practice-messages";
 import { seeToday } from "../teams/today/see-today";
 import { runOwn } from "./_utils/run-own";
 import { seeWhatToShow } from "./asked-to-show";
 import { endPractice } from "./end-practice";
 import { reviewRun } from "./review-run";
-import { seePractice } from "./see-practice";
 import { showPractice, takePracticeBack } from "./show-practice";
 import { answerShownPractice } from "./shown-to-me";
 
@@ -35,8 +37,10 @@ describe("after a practice", () => {
     return seen.data;
   };
 
-  const own = (persona: "marcus" | "nina" | "noah" | "priya", ask: Parameters<typeof runOwn>[0]) =>
-    world.as(persona, () => runOwn(ask));
+  const own = (
+    persona: "leo" | "marcus" | "nina" | "noah" | "priya",
+    ask: Parameters<typeof runOwn>[0],
+  ) => world.as(persona, () => runOwn(ask));
 
   it("asks for one to show until they show it, keeps the work done, and asks again once it's taken back", async () => {
     const { address: company, db, people, practice } = world;
@@ -169,26 +173,97 @@ describe("after a practice", () => {
     expect(after.comingBack).toStrictEqual([]);
   });
 
-  it("opens the lesson of the course it was given with, for what to try", async () => {
+  it("leaves only the lessons about what they missed, and the company never hears which", async () => {
     const { address: company, db, practice, refunds } = world;
-    const runId = practice.runOf("priya");
-    const workId = refunds.workOf("priya");
-    await db.practiceRun.updateMany({ data: { workId }, where: { id: runId } });
-    await own("priya", { capability: endPractice, company, sent: { runId } });
+    const { situationId } = practice;
+    const [first, second, check] = refunds.lessons.map(({ id }) => id);
 
-    vi.mocked(reviewPractice).mockResolvedValue({
-      data: { lesson: 0, moment: 1, note: null, title: "Diane left", tryThis: "Ask first." },
-    } as Awaited<ReturnType<typeof reviewPractice>>);
-
-    await world.as("priya", () => reviewRun({ company, runId }));
-    const seen = await own("priya", { capability: seePractice, company, sent: { runId } });
-    const [lesson] = refunds.lessons;
-
-    // Three lessons, and the last is a check.
-    expect(vi.mocked(reviewPractice).mock.calls[0]?.[0].lessons).toHaveLength(2);
-
-    expect(seen).toMatchObject({
-      data: { end: { review: { lesson: { givenId: workId, lessonId: lesson?.id } } } },
+    await db.teamsTraining.updateMany({
+      data: { mark: null, situationId },
+      where: { id: refunds.trainingId },
     });
+
+    const seeRefunds = async (persona: "marcus" | "priya") => {
+      const seen = await own(persona, {
+        capability: seeCourse,
+        company,
+        sent: { givenId: refunds.workOf(persona) },
+      });
+
+      return seen.status === "ready" ? seeCourse.output.parse(seen.data) : null;
+    };
+
+    const practiceAs = async (persona: "marcus" | "priya", missed: number[]) => {
+      const workId = refunds.workOf(persona);
+      const runId = practice.runOf(persona);
+
+      vi.mocked(reviewPractice).mockResolvedValueOnce({
+        data: { lessons: missed, moment: 1, note: null, title: "Diane left", tryThis: "Ask." },
+      } as Awaited<ReturnType<typeof reviewPractice>>);
+
+      await db.practiceRun.updateMany({
+        data: { endedAt: null, ending: null, result: DbNull, workId },
+        where: { id: runId },
+      });
+
+      await db.practiceLine.createMany({
+        data: [2, 3, 4].map((position) => ({
+          marks: { ...NO_MARKS, asked: true },
+          mood: 4,
+          position,
+          runId,
+          side: "person" as const,
+          userId: world.people[persona].userId,
+          words: "And then?",
+        })),
+      });
+
+      await own(persona, { capability: endPractice, company, sent: { runId } });
+      const before = await seeRefunds(persona);
+      await world.as(persona, () => reviewRun({ company, runId }));
+
+      return { after: await seeRefunds(persona), before };
+    };
+
+    const priya = await practiceAs("priya", [1]);
+    await practiceAs("marcus", [0, 1]);
+    const known = (course: typeof priya.after) => course?.lessons.map(({ isKnown }) => isKnown);
+
+    // Nothing is called known before the review says what they missed.
+    expect(priya.before).toMatchObject({ practice: { isDone: true }, waitsFor: [] });
+    expect(known(priya.before)).toStrictEqual([false, false, false]);
+    expect(known(priya.after)).toStrictEqual([true, false, true]);
+    expect(priya.after?.lessons.map(({ id }) => id)).toStrictEqual([first, second, check]);
+
+    const works = await db.teamsWork.findMany({
+      omit: { createdAt: true, id: true, personId: true, updatedAt: true },
+      where: { id: { in: [refunds.workOf("priya"), refunds.workOf("marcus")] } },
+    });
+
+    // A colleague's practice keeps no words, so on its own it finishes nothing but its part.
+    const leo = refunds.workOf("leo");
+
+    const together = practice.colleagueRunOf("leo");
+
+    await db.practiceRun.updateMany({
+      data: { endedAt: null, ending: null, workId: leo },
+      where: { id: together },
+    });
+
+    await own("leo", { capability: endPractice, company, sent: { runId: together } });
+
+    await expect(db.teamsWork.findFirst({ where: { id: leo } })).resolves.toMatchObject({
+      doneOn: null,
+      practicedOn: expect.any(Date) as Date,
+    });
+
+    // Done the same day with the same paid minutes, whatever each one missed.
+    expect(works[0]).toMatchObject({
+      doneOn: expect.any(Date) as Date,
+      startedOn: expect.any(Date) as Date,
+    });
+
+    expect(works[0]?.plannedMinutes).toBeGreaterThan(0);
+    expect(works[1]).toStrictEqual(works[0]);
   });
 });

@@ -7,6 +7,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type PracticePage, writtenPracticePageSchema } from "./practice-page";
@@ -37,6 +38,8 @@ export type WritePracticeSituationParams = {
   analytics?: AiGenerationContext;
   description: string;
   documents?: readonly string[];
+  /** The words that company uses and avoids. */
+  houseWords?: HouseWords;
   language: string;
   model?: string;
   /** Set for one of somebody's own, which only they see. */
@@ -84,6 +87,7 @@ export async function writePracticeSituation({
   analytics,
   description,
   documents = [],
+  houseWords,
   language,
   model = defaultModel,
   own = null,
@@ -94,13 +98,19 @@ export async function writePracticeSituation({
     learnerLanguage: language,
     template: selectPromptVariants({
       template: promptTemplate,
-      variants: { company: !own, documents: documents.length > 0, own: Boolean(own) },
+      variants: {
+        company: !own,
+        documents: documents.length > 0,
+        houseWords: hasHouseWords(houseWords),
+        own: Boolean(own),
+      },
     }),
   });
 
   const userPrompt = formatUntrustedInput({
     ...(documents.length > 0 && { DOCUMENTS: documents.join("\n\n") }),
     DESCRIPTION: description,
+    ...toHouseWordsInput(houseWords),
     ...(own && { HOW_THEY_WILL_TAKE_IT: own.reaction, WHAT_THEY_CAN_OFFER: own.offer }),
   });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TeamsWork, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -12,11 +12,20 @@ import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
 import { readToday } from "../people/_utils/read-today";
 import { daysBetween } from "../work/_utils/days";
+import { signatureSchema } from "../work/work-facts";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
 
 const PAGE_SIZE = 50;
+
+const signedSchema = z.object({ on: z.date(), version: z.date() });
+
+/** The company's words somebody signed last, of the times they took it. */
+function signedOf(works: readonly Pick<TeamsWork, "signature">[]) {
+  const signed = works.map(({ signature }) => signatureSchema.safeParse(signature).data?.policy);
+  return signed.find((policy) => policy !== undefined);
+}
 
 const HERE = { person: { leftOn: null } };
 
@@ -167,7 +176,11 @@ export const seeProgress = defineTeamsRead({
 
     return {
       ...countStates(works),
-      canTeach: training.state === "ready" && training.cardId === null,
+      // Nobody teaches a document people only sign.
+      canTeach:
+        training.state === "ready" &&
+        training.cardId === null &&
+        (training.editions.length > 0 || training.policyHash === null),
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
       hard: topics.hard,
       helped: topics.helped,
@@ -212,6 +225,8 @@ export const listProgress = defineTeamsRead({
         id: uuidSchema(),
         name: z.string(),
         passed: z.enum(["notYet", "passed"]).nullable(),
+        /** The day they signed, and the day the company put those words there. */
+        signed: signedSchema.nullable(),
         state: workStateSchema,
       }),
     ),
@@ -250,11 +265,22 @@ export const listProgress = defineTeamsRead({
 
     const people = found.slice(0, PAGE_SIZE);
 
+    const hashes = people.flatMap(({ works }) => signedOf(works)?.textHash ?? []);
+
+    const texts = await db.teamsText.findMany({
+      select: { createdAt: true, hash: true },
+      where: { hash: { in: hashes } },
+    });
+
+    const savedAt = new Map(texts.map(({ createdAt, hash }) => [hash, createdAt]));
+
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
       people: people.map(({ id, name, works }) => {
         const open = works.find(({ doneOn }) => !doneOn);
         const shown = open ?? works[0];
+        const signed = signedOf(works);
+        const version = signed && savedAt.get(signed.textHash);
 
         return {
           doneOn: shown?.doneOn ?? null,
@@ -262,6 +288,7 @@ export const listProgress = defineTeamsRead({
           id,
           name,
           passed: shown?.result ?? null,
+          signed: signed && version ? { on: new Date(signed.at), version } : null,
           state: toState(works),
         };
       }),

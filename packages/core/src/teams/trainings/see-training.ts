@@ -16,6 +16,15 @@ import { toRequirementFacts } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
+import {
+  policySchema,
+  readPolicy,
+  readTest,
+  situationSchema,
+  testSchema,
+  toWriting,
+  writingSchema,
+} from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const lessonSchema = z.object({
@@ -24,7 +33,7 @@ const lessonSchema = z.object({
   isRead: z.boolean(),
   minutes: z.int(),
   title: z.string(),
-  writing: z.enum(["failed", "notStarted", "written", "writing"]),
+  writing: writingSchema,
 });
 
 const editionSchema = z.object({
@@ -45,7 +54,15 @@ const editionSchema = z.object({
 
 const stateSchema = z.enum(["draft", "ready", "retired"]);
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
-const reasonSchema = z.enum(["openPoints", "openQuestions", "unchecked", "unread", "unwritten"]);
+
+const reasonSchema = z.enum([
+  "openPoints",
+  "openQuestions",
+  "unchecked",
+  "unread",
+  "notTested",
+  "unwritten",
+]);
 
 const questionSchema = z.object({
   answer: z.string().nullable(),
@@ -119,22 +136,13 @@ async function readEdition(
 
   return {
     isOwn: course?.isOwn ?? true,
-    lessons: lessons.map(({ id, isWritten, minutes, title }) => {
-      const state = states.get(id)?.status;
-      const isGoing = state === "generating";
-
-      return {
-        id,
-        isRead: read.has(id),
-        minutes,
-        title,
-        writing:
-          (isWritten && ("written" as const)) ||
-          (isGoing && ("writing" as const)) ||
-          (state === "failed" && ("failed" as const)) ||
-          ("notStarted" as const),
-      };
-    }),
+    lessons: lessons.map(({ id, isWritten, minutes, title }) => ({
+      id,
+      isRead: read.has(id),
+      minutes,
+      title,
+      writing: toWriting({ isWritten, state: states.get(id)?.status }),
+    })),
     naming:
       (status === "failed" && ("failed" as const)) ||
       ((status === "pending" || status === "running") && ("going" as const)) ||
@@ -162,6 +170,8 @@ export const seeTraining = defineTeamsRead({
     isOpen: z.boolean(),
     /** Its lessons are the company's to change, not ones of Zoonk's it picked. */
     isOwn: z.boolean(),
+    /** A law asks for it. */
+    isRequired: z.boolean(),
     keeper: personSchema.nullable(),
     /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
     law: lawSchema.nullable(),
@@ -177,11 +187,16 @@ export const seeTraining = defineTeamsRead({
     /** The laws and guidelines we wrote it from. Null when it came from their files, their hands or their own AI. */
     official: z.array(z.object({ title: z.string(), url: z.string().nullable() })).nullable(),
     points: z.object({ all: z.int(), leftOut: z.int() }),
+    /** What people read and sign, as it was when somebody put it here. */
+    policy: policySchema,
     questions: z.array(questionSchema),
     /** What people wrote when it ended, for whoever keeps it right and whoever runs the company. */
     said: z.array(z.string()),
-    situation: z.object({ id: uuidSchema(), isRead: z.boolean(), title: z.string() }).nullable(),
+    /** The practice that opens it. */
+    situation: situationSchema,
     state: stateSchema,
+    /** The questions at its end: the ones people get, or newer ones that wait for a yes. */
+    test: testSchema,
     title: z.string(),
     today: z.date(),
     version: z.int(),
@@ -196,7 +211,8 @@ export const seeTraining = defineTeamsRead({
         include: {
           editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
           keeper: { select: { id: true, name: true } },
-          situation: { select: { id: true, title: true } },
+          policy: true,
+          situation: { select: { id: true, state: true, title: true } },
         },
         where: { id: trainingId },
       }),
@@ -249,6 +265,17 @@ export const seeTraining = defineTeamsRead({
       ],
     );
 
+    const [first] = editions;
+
+    const test =
+      first && !training.cardId
+        ? await readTest(prisma, {
+            edition: first.edition,
+            lessonIds: first.lessons.map(({ id }) => id),
+            mark: training.mark,
+          })
+        : null;
+
     const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
     const counts = new Map(points.map(({ _count, state }) => [state, _count]));
@@ -275,6 +302,7 @@ export const seeTraining = defineTeamsRead({
       id,
       isOpen,
       isOwn: editions.every(({ isOwn }) => isOwn),
+      isRequired: training.cardId !== null,
       keeper: seesNames ? keeper : null,
       law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
       left: {
@@ -290,6 +318,7 @@ export const seeTraining = defineTeamsRead({
         all: points.reduce((sum, { _count }) => sum + _count, 0),
         leftOut: counts.get("leftOut") ?? 0,
       },
+      policy: training.cardId ? null : await readPolicy({ ...training, organizationId }),
       questions: questions.map(({ answer, choices, id: questionId, noteId, question }) => ({
         answer,
         asked: seesNames ? (asked.get(noteId ?? "") ?? null) : null,
@@ -299,10 +328,13 @@ export const seeTraining = defineTeamsRead({
       })),
       said,
       situation: situation && {
-        ...situation,
+        id: situation.id,
         isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
+        isTested: situation.state === "ready",
+        title: situation.title,
       },
       state,
+      test,
       title,
       today,
       version,

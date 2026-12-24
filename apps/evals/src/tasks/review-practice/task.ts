@@ -22,12 +22,16 @@ function checkReview({
 }): CodeCheckResult {
   const text = [output.title, output.note, output.tryThis].join("\n");
   const missesMoment = Boolean(expected?.moments && !expected.moments.includes(output.moment));
-  const missesLesson = expected?.lesson !== undefined && output.lesson !== expected.lesson;
+  const right = expected?.lessons;
+
+  const missesLesson =
+    right !== undefined &&
+    (output.lessons.length !== right.length || right.some((id) => !output.lessons.includes(id)));
 
   const checks: readonly (readonly [boolean, string])[] = [
     [output.note === null, "No usable note: it quoted what nobody said, or picked no offered line"],
     [missesMoment, `Picked line ${output.moment}`],
-    [missesLesson, `Picked lesson ${output.lesson}`],
+    [missesLesson, `Picked lessons ${output.lessons.join(", ") || "none"}`],
     [output.tryThis.split(/\s+/u).length > MAX_TIP_WORDS, "More than one thing to try"],
     [JUDGES_THE_PERSON.test(text), "Judges or praises the person"],
   ];

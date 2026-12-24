@@ -3,6 +3,9 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useChange } from "@/components/use-change";
 import { readAgainAction, skipUnreadAction, takeOutAction } from "@/lib/actions/document-actions";
+import { askToSignAction } from "@/lib/actions/training-actions";
+import { getDraftPath } from "@/lib/training-paths";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
@@ -21,12 +24,14 @@ type MenuDocument = {
   isFile: boolean;
   isReading: boolean;
   title: string;
+  /** Every page of it was read, so people can sign it. */
+  isWhole: boolean;
   unreadPages: readonly number[];
 };
 
 export function DocumentMenu({
   company,
-  document: { id: documentId, isFile, isReading, title, unreadPages },
+  document: { id: documentId, isFile, isReading, isWhole, title, unreadPages },
 }: {
   company: string;
   document: MenuDocument;
@@ -37,6 +42,7 @@ export function DocumentMenu({
   const { change, pending } = useChange();
   const [isLeaving, setIsLeaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   return (
     <>
@@ -73,6 +79,22 @@ export function DocumentMenu({
           }
         />
         <DropdownMenuContent align="end">
+          {isWhole && (
+            <DropdownMenuItem
+              onClick={() =>
+                change(() => askToSignAction(company, { documentId }), {
+                  onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
+                  refusals,
+                })
+              }
+            >
+              {t({
+                description:
+                  "Makes a document, such as a handbook, something a company can give people to read and sign.",
+                message: "Ask people to sign it",
+              })}
+            </DropdownMenuItem>
+          )}
           {isFile && (
             <DropdownMenuItem onClick={() => input.current?.click()}>
               {t({

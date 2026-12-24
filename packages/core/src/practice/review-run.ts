@@ -13,7 +13,6 @@ import {
   lessonBehindSchema,
   lockRun,
   playRun,
-  readRun,
   runPageSchema,
   runResultSchema,
 } from "./practice-run";
@@ -102,8 +101,7 @@ export const savePracticeReview = defineOwnChange({
   name: "savePracticeReview",
   output: z.object({ review: runResultSchema.shape.review.unwrap() }),
   run: async ({ db }, { positions, review, runId }) => {
-    await lockRun(db, runId);
-    const { lines, result } = await readRun(db, runId);
+    const { lines, result } = await lockRun(db, runId);
     const now = lines.filter(({ isDropped }) => !isDropped).map(({ position }) => position);
 
     if (now.join(",") !== positions.join(",")) {
@@ -151,13 +149,18 @@ export async function reviewRun({
     scene: page.scene,
   });
 
+  const missed = data.lessons.flatMap((index) => lessons[index] ?? []);
+  const didItAll = ending === "agreed" && goalsDone.every(Boolean);
+
   return runOwn({
     capability: savePracticeReview,
     company,
     sent: {
       positions: lines.map(({ position }) => position),
       review: {
-        lesson: data.lesson === null ? null : (lessons[data.lesson] ?? null),
+        // Something went wrong and no lesson is about it: nothing says what they know.
+        knowsTheRest: missed.length > 0 || didItAll,
+        lessons: missed,
         moment: lines[data.moment]?.position ?? 0,
         note: data.note,
         title: data.title,

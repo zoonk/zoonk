@@ -23,6 +23,7 @@ import { RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { useDayWords } from "../given/day";
+import { Signed } from "./signed";
 import { StateMark } from "./state-mark";
 
 type SeenProgress = z.output<typeof seeProgress.output>;
@@ -288,8 +289,9 @@ export function ProgressNames({
           <ListRowLeading>
             <PersonAvatar person={person} />
           </ListRowLeading>
-          <ListRowContent>
+          <ListRowContent className={person.signed ? "py-2.5" : undefined}>
             <ListRowTitle>{person.name}</ListRowTitle>
+            {person.signed && <Signed {...person.signed} />}
           </ListRowContent>
           <ListRowTrailing>
             <NameDay person={person} today={today} />

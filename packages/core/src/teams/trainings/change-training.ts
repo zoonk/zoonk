@@ -6,6 +6,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
 import { listGivings } from "../giving/give-what-waited";
 import { listWaitingLessons } from "../writing/waiting-lessons";
+import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
@@ -179,6 +180,7 @@ export const markLessonRead = defineTeamsChange({
         return {
           course,
           edition,
+          test: await findCourseTest(tx, edition),
           waiting: await listWaitingLessons(tx, { lessonIds, organizationId }),
         };
       }),
@@ -187,8 +189,8 @@ export const markLessonRead = defineTeamsChange({
     const place =
       situationId === lessonId
         ? found[0]
-        : found.find(({ course, waiting }) =>
-            [...(course?.lessons ?? []), ...waiting].some(
+        : found.find(({ course, test, waiting }) =>
+            [...(course?.lessons ?? []), ...waiting, ...(test ? [test] : [])].some(
               ({ id, isWritten }) => id === lessonId && isWritten,
             ),
           );

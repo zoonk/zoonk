@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getGivenPath } from "@/lib/learn-paths";
 import { getSituationPagePath } from "@/lib/practice-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useState, useTransition } from "react";
@@ -27,9 +28,14 @@ export function PracticeScreen({
   const ending = usePracticeAction();
 
   // Whoever tries a page they're writing goes back to it.
+  // Part of a course, it goes on there: the lessons about what they missed are next.
+  const practiceHref = practice.courseId
+    ? getGivenPath(company, practice.courseId)
+    : getCompanyPath(company, "/practice");
+
   const exitHref = practice.tryOf
     ? getSituationPagePath({ company, situationId: practice.tryOf })
-    : getCompanyPath(company, "/practice");
+    : practiceHref;
 
   function askForReview() {
     setReview(null);

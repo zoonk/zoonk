@@ -77,6 +77,15 @@ export function getLessonEditPath({
   return `${getDraftPath(training)}/${lessonId}`;
 }
 
+/** The page of a practice, on the way to a yes to the course that opens with it. */
+export function getSituationPath({
+  company,
+  situationId,
+  trainingId,
+}: OfTraining & { situationId: string }): string {
+  return getCompanyPath(company, `/practice/situation/${situationId}?course=${trainingId}`);
+}
+
 export function getProposalPath({
   company,
   proposalId,

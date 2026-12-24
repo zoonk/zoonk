@@ -7,6 +7,8 @@ import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseReadersKnow } from "../../../brands/problems/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
+import { readHouseWords } from "../../../teams/company/house-words";
+import { readTestedLessons } from "../../../teams/trainings/tested-lessons";
 import { getContentOwner } from "../../_utils/content-organization";
 import {
   type WriterActivityTemplate,
@@ -22,6 +24,7 @@ import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
+import { isCourseTestKey } from "../course-test/course-test-identity";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
 import { getTeamName, loadLessonDocuments } from "./lesson-sources";
@@ -38,10 +41,12 @@ export type LessonWritingInputs = {
   usedSituations?: string[];
   chapterLessons: ChapterLesson[];
   chapterTitle: string;
+  courseLessons?: string;
   courseTitle: string;
   data: NonNullable<LessonWritingContext["data"]>;
   exams: NonNullable<LessonWritingContext["exams"]>;
   heldBackDrafts: HeldBackDraft[];
+  houseWords?: LessonWritingContext["houseWords"];
   language: string;
   level: CourseLevel;
   skillIds: (string | null)[];
@@ -112,6 +117,8 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     usedSituations,
     data,
     readersKnow,
+    houseWords,
+    courseLessons,
   ] = await Promise.all([
     loadLessonDocuments({ ...goalsOf, query: toMaterialQuery(spec) }),
     loadChapterLessons({
@@ -131,6 +138,8 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     }),
     loadLessonDataTables(lesson.id),
     loadCourseReadersKnow(goalsOf.courseId),
+    readHouseWords(toPrivateTo(lesson).teamId),
+    isCourseTestKey(lesson.identityKey) ? readTestedLessons(lesson) : undefined,
   ]);
 
   const course = lesson.homeChapter?.homeCourse;
@@ -144,10 +153,12 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       chapterLessons,
       chapterTitle: lesson.homeChapter?.title ?? lesson.title,
       country: getLessonCountry(place),
+      courseLessons,
       courseTitle: course?.title ?? lesson.homeChapter?.title ?? lesson.title,
       data,
       exams: material.length > 0 ? [] : exams,
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
+      houseWords,
       language: lesson.language,
       lens,
       level: lesson.level,
@@ -194,9 +205,11 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     chapterLessons: inputs.chapterLessons,
     chapterTitle: inputs.chapterTitle,
     country: inputs.country,
+    courseLessons: inputs.courseLessons,
     courseTitle: inputs.courseTitle,
     data: inputs.data.length > 0 ? inputs.data : undefined,
     exams: inputs.exams,
+    houseWords: inputs.houseWords,
     language: inputs.language,
     lens: inputs.lens,
     level: inputs.level,

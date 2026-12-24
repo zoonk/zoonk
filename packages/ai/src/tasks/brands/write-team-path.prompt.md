@@ -5,6 +5,10 @@ A company's own people need to do one part of their job the way their company do
 {{#rules}}
 - `RULES`: every rule of those documents, one line each, already found for you.
 {{/rules}}
+{{#houseWords}}
+- `WORDS_THEY_USE`, when it's given: the company's own names for things. Say them wherever you speak about that thing.
+- `WORDS_THEY_AVOID`, when it's given: write none of them, in any form, even where `PAGES` uses them. Say the same thing in other words, with the same meaning and the same numbers.
+{{/houseWords}}
 - `VERB_FORM`: how {{LEARNER_LANGUAGE}} words what someone will be able to do.
 
 Write in {{LEARNER_LANGUAGE}}, in plain everyday words. Names of people, places, forms, tools, buttons and commands stay as `PAGES` writes them.

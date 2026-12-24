@@ -128,13 +128,15 @@ function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
 
 /** What of theirs answers this assignment. A course done for any reason does; a practice, only since it was given. */
 function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finish[] {
-  const { givenOn, id, kind, month, situationId, trainingId } = assignment;
+  const { givenOn, id, kind, month, newsVersion, situationId, trainingId } = assignment;
 
   if (kind === "training") {
     return [
       ...person.works
         .filter((work) => work.kind === "training" && work.trainingId === trainingId)
-        .flatMap((work) => toFinish(work)),
+        .flatMap((work) => toFinish(work))
+        // New words to sign, so what they signed before doesn't answer it.
+        .filter(({ version }) => newsVersion === null || (version ?? 0) >= newsVersion),
       ...person.proofs
         .filter((proof) => proof.trainingId === trainingId)
         .map(({ doneOn, validUntil }) => ({ doneOn, validUntil, version: null })),
@@ -181,7 +183,7 @@ function nextOffer({
   return { assignment, dueOn: given && given >= today ? given : addDays(today, ROUND_AHEAD_DAYS) };
 }
 
-/** Only whoever took an older version hears what changed. Everybody else gets the new course. */
+/** Only whoever took an older version hears what changed, or signs the new words. Everybody else gets the new course. */
 function isNews({ newsVersion, trainingId }: PlannedAssignment, person: PlannedPerson): boolean {
   const took = person.works
     .filter((work) => work.trainingId === trainingId && work.doneOn !== null)
@@ -196,7 +198,7 @@ function toOffer(
 ): Offer | null {
   const from = reachesFrom(assignment, person);
 
-  if (!from || (assignment.kind === "news" && !isNews(assignment, person))) {
+  if (!from || (assignment.newsVersion !== null && !isNews(assignment, person))) {
     return null;
   }
 

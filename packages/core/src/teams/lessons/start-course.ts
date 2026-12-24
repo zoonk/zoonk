@@ -6,7 +6,14 @@ import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { startWork } from "../work/finish-work";
 import { type HeldPart, holdPart } from "./_utils/own-part";
-import { type GivenLesson, type OpenedLesson, countMinutes } from "./given";
+import {
+  type GivenLesson,
+  type OpenedCourse,
+  type OpenedLesson,
+  countMinutes,
+  findGiven,
+  openCourse,
+} from "./given";
 
 const PIN_YEARS = 1;
 
@@ -51,49 +58,34 @@ async function mayStart(
   return replaced > 0;
 }
 
+type Starting = { db: OwnDb; now: Date; organizationId: string; tx: TransactionClient };
+
 /**
- * Fixes what they take, at their first answer or their second screen: the training's version and language on
- * the work, and every lesson with its version on their own parts. `version` is the one on their screen.
+ * Fixes what they take: the training's version and language on the work, and every lesson with its version on
+ * their own parts. False for a work that's over.
  */
-async function startCourse({
-  actor,
-  db,
-  now,
-  opened: { language, lesson: onScreen, lessons, training, work },
-  tx,
-  version,
-}: {
-  actor: TeamsActor;
-  db: OwnDb;
-  now: Date;
-  opened: OpenedLesson;
-  tx: TransactionClient;
-  version: number;
-}): Promise<TeamsOwnPart | null> {
-  const written = lessons.flatMap((lesson) => {
-    const taken = lesson.id === onScreen.id ? version : lesson.version;
-    return taken === null ? [] : [{ ...lesson, version: taken }];
-  });
-
-  if (written.length < lessons.length) {
-    return refuse("notWritten");
-  }
-
-  if (!(await mayStart(tx, { lesson: onScreen, now, version }))) {
-    return notThere();
-  }
-
+async function fixCourse(
+  { db, now, organizationId, tx }: Starting,
+  {
+    language,
+    training,
+    work,
+    written,
+  }: Pick<OpenedCourse, "language" | "training" | "work"> & {
+    written: readonly (GivenLesson & { version: number })[];
+  },
+): Promise<boolean> {
   if (work) {
     const isStarted = await startWork(tx, {
       language,
       now,
-      organizationId: actor.organizationId,
-      plannedMinutes: countMinutes(lessons),
+      organizationId,
+      plannedMinutes: countMinutes(written),
       workId: work.id,
     });
 
     if (!isStarted) {
-      return notThere();
+      return false;
     }
   }
 
@@ -115,7 +107,84 @@ async function startCourse({
   });
 
   await pinLessons(tx, { lessons: written, now });
-  return db.teamsOwnPart.findFirst({ where: { lessonId: onScreen.id, trainingId, workId } });
+  return true;
+}
+
+/** At their first answer or their second screen. `version` is the one on their screen. */
+async function startCourse({
+  actor,
+  db,
+  now,
+  opened,
+  tx,
+  version,
+}: {
+  actor: TeamsActor;
+  db: OwnDb;
+  now: Date;
+  opened: OpenedLesson;
+  tx: TransactionClient;
+  version: number;
+}): Promise<TeamsOwnPart | null> {
+  const { lesson: onScreen, lessons, training, work } = opened;
+
+  const written = lessons.flatMap((lesson) => {
+    const taken = lesson.id === onScreen.id ? version : lesson.version;
+    return taken === null ? [] : [{ ...lesson, version: taken }];
+  });
+
+  if (written.length < lessons.length) {
+    return refuse("notWritten");
+  }
+
+  if (!(await mayStart(tx, { lesson: onScreen, now, version }))) {
+    return notThere();
+  }
+
+  const { organizationId } = actor;
+
+  if (!(await fixCourse({ db, now, organizationId, tx }, { ...opened, written }))) {
+    return notThere();
+  }
+
+  return db.teamsOwnPart.findFirst({
+    where: { lessonId: onScreen.id, trainingId: training.id, workId: work?.id ?? null },
+  });
+}
+
+/**
+ * A course is done when the practice that opens it is, however it went. If it waited for the lessons somebody missed,
+ * the company would see who did well by who finished the same day. So the practice starts the course as its first
+ * lesson would, with the same paid minutes for everybody, and leaves each lesson theirs to take and no longer
+ * needed. A law asks for every lesson, whoever knows it.
+ */
+export async function startByPractice(starting: Starting, workId: string): Promise<void> {
+  const { db, organizationId, tx } = starting;
+  const given = await findGiven(db, workId);
+
+  const course =
+    given && !given.training.cardId
+      ? await openCourse({ client: tx, db, organizationId }, given)
+      : null;
+
+  if (!course) {
+    return;
+  }
+
+  const written = course.lessons.flatMap((lesson) =>
+    lesson.version === null ? [] : [{ ...lesson, version: lesson.version }],
+  );
+
+  const isStarted = course.lessons.some(({ part }) => part);
+
+  if (!isStarted && written.length > 0 && written.length === course.lessons.length) {
+    await fixCourse(starting, { ...course, written });
+  }
+
+  await db.teamsOwnPart.updateMany({
+    data: { isOptional: true },
+    where: { isCheck: false, workId },
+  });
 }
 
 /** Their part of this lesson, held, starting the course when this is where it starts. */

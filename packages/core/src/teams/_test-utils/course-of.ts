@@ -1,4 +1,4 @@
-import { type Lesson } from "@zoonk/db";
+import { type Lesson, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -6,6 +6,7 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 
 type Course = { isOurs?: boolean; organizationId: string };
 
@@ -21,11 +22,19 @@ export async function courseOf(
     libraryChapterFixture({ outlineStatus: "completed", visibility: "public" }),
   ]);
 
+  const last = lessons.at(-1);
+
   await Promise.all([
     courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
     ...lessons.map(({ id: lessonId }, position) =>
       chapterLessonFixture({ chapterId: chapter.id, lessonId, position }),
     ),
+    // With a mark, its last lesson is the test.
+    last &&
+      prisma.lesson.update({
+        data: { identityKey: getCourseTestKey({ id: course.id, organizationId }) },
+        where: { id: last.id },
+      }),
   ]);
 
   return course;
