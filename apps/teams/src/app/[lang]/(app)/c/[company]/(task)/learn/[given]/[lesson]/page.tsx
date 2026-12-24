@@ -9,18 +9,14 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/learn/[given]/[lesson]">;
 
-async function readLesson({ params }: Pick<Props, "params">) {
-  const { company, given: givenId, lesson: lessonId } = await params;
-  return { company, seen: await getGivenLesson({ company, givenId, lessonId }) };
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, { seen }] = await Promise.all([getExtracted(), readLesson({ params })]);
-  return { title: seen.status === "ready" ? seen.data.lesson.title : t("Lesson") };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("Lesson") };
 }
 
 async function Lesson({ params }: Pick<Props, "params">) {
-  const { company, seen } = await readLesson({ params });
+  const { company, given: givenId, lesson: lessonId } = await params;
+  const seen = await getGivenLesson({ company, givenId, lessonId });
 
   if (seen.status !== "ready") {
     notFound();
