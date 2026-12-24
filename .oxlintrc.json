@@ -595,6 +595,7 @@
         "packages/core/src/schools/access/shared-library.ts",
         "packages/core/src/schools/access/who.ts",
         "packages/core/src/schools/due/school-due.ts",
+        "packages/core/src/schools/safety/helper-address.ts",
         "packages/core/src/schools/schools/delete-school.ts",
         "packages/core/src/schools/seed/**",
         "packages/core/src/schools/sessions/end-school-session.ts",

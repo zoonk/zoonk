@@ -588,6 +588,8 @@ model ClassSubject {
   meets       Json             @default("[]")
   /// Its curriculum and course for each grade in the class.
   grades      Json             @default("[]")
+  /// A student may open lessons the class hasn't reached.
+  mayGoAhead   Boolean          @default(false) @map("may_go_ahead")
   createdAt   DateTime         @default(now()) @map("created_at")
   updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at")
   roles       SchoolRole[]
@@ -1050,6 +1052,8 @@ model Concern {
   why         String
   /// What was seen, never a score.
   seen        Json
+  /// Each time someone the school named was told, or said they're going, in order.
+  told        Json         @default("[]")
   nextStep    String?      @map("next_step")
   /// Who has it now.
   ownerId     String?      @map("owner_id") @db.Uuid

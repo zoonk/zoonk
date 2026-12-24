@@ -1,0 +1,52 @@
+import "server-only";
+import { type Item, prisma } from "@zoonk/db";
+import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
+import { ITEM_IMAGE_INCLUDE } from "./item-image";
+import { LIBRARY_BANK } from "./question-bank";
+
+/** Code grades each of these alone, so practice never waits for a person. */
+const FORMATS = ["matchPairs", "multipleChoice", "numeric", "order", "trueFalse"] as const;
+const MOST_CANDIDATES = 80;
+
+/** Checked questions of Zoonk's own library, open to anyone and in use. */
+function askableWhere() {
+  return {
+    AND: [getItemAudienceFilter({ bank: LIBRARY_BANK }), getPublicItemFilter()],
+    format: { in: [...FORMATS] },
+  };
+}
+
+export type PracticeCandidate = Pick<Item, "difficulty" | "format" | "id" | "skillId" | "stage">;
+
+/** A skill with every question that could be asked on it or on what's learned right before it. */
+export async function readPracticeSkill(
+  skillId: string,
+): Promise<{ candidates: PracticeCandidate[]; name: string } | null> {
+  const skill = await prisma.skill.findUnique({
+    select: { language: true, name: true, prerequisites: { select: { prerequisiteId: true } } },
+    where: { id: skillId, visibility: "public" },
+  });
+
+  if (!skill) {
+    return null;
+  }
+
+  const before = skill.prerequisites.map(({ prerequisiteId }) => prerequisiteId);
+
+  const candidates = await prisma.item.findMany({
+    orderBy: { id: "asc" },
+    select: { difficulty: true, format: true, id: true, skillId: true, stage: true },
+    take: MOST_CANDIDATES,
+    where: { ...askableWhere(), language: skill.language, skillId: { in: [skillId, ...before] } },
+  });
+
+  return { candidates, name: skill.name };
+}
+
+/** The questions themselves, for a copy of their own. One that can't be asked anymore is left out. */
+export function readBankQuestions(itemIds: readonly string[]) {
+  return prisma.item.findMany({
+    include: ITEM_IMAGE_INCLUDE,
+    where: { ...askableWhere(), id: { in: [...itemIds] } },
+  });
+}

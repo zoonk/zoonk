@@ -52,6 +52,8 @@ type SeeSpec<
   Loaded,
 > = LoadSpec<Input, Loaded> &
   Shape<Area, Input, Output> & {
+    /** In a private area, an answer that says nothing about anyone, so asking isn't written down. */
+    namesNobody?: true;
     run: (given: AboutOne & { loaded: Loaded }, input: z.output<Input>) => Promise<z.input<Output>>;
     /** Named from the input alone: the runner finds it, and answers the same for one that isn't theirs. */
     target: (input: z.output<Input>) => SchoolTarget;
@@ -125,6 +127,7 @@ export type SeeCapability<
 > = Declared<Area, Input, Output> & {
   action: "see";
   kind: "one";
+  namesNobody: boolean;
   prepare: (
     sent: unknown,
   ) => Invalid | Ready<{ load: () => Promise<RunOne<unknown>>; target: SchoolTarget }>;
@@ -220,6 +223,7 @@ export function defineSchoolRead<
     ...declare(spec),
     action: "see",
     kind: "one",
+    namesNobody: spec.namesNobody ?? false,
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),
       target: spec.target(input),

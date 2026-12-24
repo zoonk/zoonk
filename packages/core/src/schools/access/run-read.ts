@@ -36,7 +36,7 @@ async function runSee({
 
   const isPast = await isPastSecondStep({ capability, needed: false, reader });
 
-  const isPrivate = isPrivateArea(capability.area);
+  const isPrivate = isPrivateArea(capability.area) && !capability.namesNobody;
   const run = await prepared.load();
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);

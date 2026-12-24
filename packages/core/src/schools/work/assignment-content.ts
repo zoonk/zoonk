@@ -36,6 +36,9 @@ const versionSchema = z
 
 export type GivenVersion = z.infer<typeof versionSchema>;
 
+/** The one everyone gets, unless more were made. */
+export const FIRST_VERSION = "A";
+
 const versionLetterSchema = z.string().regex(/^[A-Z]$/u);
 
 function isEveryPlaceOnce(order: readonly number[], count: number) {
@@ -96,8 +99,13 @@ const readAloudSchema = z.strictObject({
   title: z.string(),
 });
 
+export const FILE_ANSWERS = ["photo", "text", "voice", "file"] as const;
+export type FileAnswer = (typeof FILE_ANSWERS)[number];
+
+export const MAX_PROMPT = 4000;
+
 const fileSchema = z.strictObject({
-  accepts: z.array(z.enum(["file", "photo", "text", "voice"])).min(1),
+  accepts: z.array(z.enum(FILE_ANSWERS)).min(1),
   prompt: z.string(),
 });
 

@@ -1,0 +1,73 @@
+import "server-only";
+import { type ContentStage } from "@zoonk/db/enums";
+import { cacheLife } from "next/cache";
+import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { loadCourseUnits } from "../../library/courses/load-course-lessons";
+import { askSchool } from "../access/run-school-capability";
+import { type SchoolAnswer } from "../access/school-answer";
+import { readSharedLibrary } from "../access/shared-library";
+import { listLessonsOfItems } from "../work/class-place";
+import { type MyWork, listMyWork } from "./list-my-work";
+import { type Library, type StudentCourse, type StudentDay, planDay } from "./plan-day";
+
+const EMPTY_COURSE: StudentCourse = { stage: null as ContentStage | null, units: [] };
+
+/** Everyone's: a lesson added to a course shows within the hour. */
+export async function getCourseUnits(courseId: string): Promise<StudentCourse> {
+  "use cache";
+  cacheLife("hours");
+
+  return (await loadCourseUnits(courseId)) ?? EMPTY_COURSE;
+}
+
+async function getLessonsOfItems(itemIds: string[]) {
+  "use cache";
+  cacheLife("hours");
+
+  return readSharedLibrary((db) => listLessonsOfItems({ db, itemIds }));
+}
+
+/** What the library says of everything this student was given. */
+export async function getMyLibrary(mine: MyWork): Promise<Library> {
+  const courseIds = toIdKey(mine.subjects.map(({ courseId }) => courseId));
+
+  const itemIds = toIdKey(
+    mine.subjects.flatMap(({ taught }) => taught.flatMap((session) => session.itemIds)),
+  );
+
+  const [courses, taught, lessons] = await Promise.all([
+    Promise.all(courseIds.map(async (id) => [id, await getCourseUnits(id)] as const)),
+    itemIds.length > 0 ? getLessonsOfItems(itemIds) : [],
+    getLessonNameRows(toIdKey(mine.work.map(({ lessonId }) => lessonId))),
+  ]);
+
+  const byItem = Map.groupBy(taught, ({ itemId }) => itemId);
+
+  return {
+    courses: new Map(courses),
+    lessons: new Map(
+      lessons.map(({ estimatedMinutes: minutes, id, title }) => [id, { minutes, title }]),
+    ),
+    lessonsOfItem: new Map(
+      [...byItem].map(([id, rows]) => [id, rows.map(({ lessonId }) => lessonId)]),
+    ),
+  };
+}
+
+/** A student's Today, and what they missed when they were away. */
+export async function getMyDay(): Promise<
+  SchoolAnswer<StudentDay & Pick<MyWork, "languages" | "today">>
+> {
+  "use cache: private";
+
+  const answer = await askSchool(listMyWork, {});
+
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  const { data: mine } = answer;
+  const library = await getMyLibrary(mine);
+  const { languages, today } = mine;
+  return { data: { ...planDay({ library, mine }), languages, today }, status: "ready" };
+}

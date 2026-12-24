@@ -27,15 +27,17 @@ export async function findStudentInClass({
   const { schoolClass, ...student } = enrollment;
   const { endsOn, rules, state } = schoolClass.year;
 
-  const grade = yearRulesSchema
-    .parse(rules)
-    .stages.flatMap((stage) => stage.grades)
+  const yearRules = yearRulesSchema.parse(rules);
+
+  const grade = yearRules.stages
+    .flatMap((stage) => stage.grades)
     .find(({ key }) => key === student.gradeKey);
 
   return {
     /** Null for a grade the year doesn't have, who then gets nothing that asks for an age. */
     age: grade?.age ?? null,
     isYearOpen: state === "open",
+    rules: yearRules,
     student,
     yearEnds: endsOn,
   };

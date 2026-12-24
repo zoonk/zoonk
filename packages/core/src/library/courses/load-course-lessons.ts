@@ -1,14 +1,19 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type ContentStage } from "@zoonk/db/enums";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 
-export type CourseLesson = { id: string; title: string };
+export type CourseLesson = { id: string; minutes: number; title: string };
+
+export type CourseUnit = { id: string; lessons: CourseLesson[]; title: string };
 
 /**
- * A course's lessons that can be played, in its order. One written for another age than the course is never
- * one of them, however it got there.
+ * A course's chapters with their lessons that can be played, in its order. A lesson written for another
+ * age than the course is never one of them, however it got there. A chapter with none left is out.
  */
-export async function loadCourseLessons(courseId: string): Promise<CourseLesson[]> {
+export async function loadCourseUnits(
+  courseId: string,
+): Promise<{ stage: ContentStage | null; units: CourseUnit[] } | null> {
   const course = await prisma.course.findUnique({
     select: {
       courseChapters: {
@@ -16,11 +21,17 @@ export async function loadCourseLessons(courseId: string): Promise<CourseLesson[
         select: {
           chapter: {
             select: {
+              id: true,
               lessons: {
                 orderBy: { position: "asc" },
-                select: { lesson: { select: { id: true, stage: true, title: true } } },
+                select: {
+                  lesson: {
+                    select: { estimatedMinutes: true, id: true, stage: true, title: true },
+                  },
+                },
                 where: { lesson: { contentStatus: "completed", steps: { some: CURRENT_STEPS } } },
               },
+              title: true,
             },
           },
         },
@@ -30,11 +41,24 @@ export async function loadCourseLessons(courseId: string): Promise<CourseLesson[
     where: { id: courseId },
   });
 
-  const lessons =
-    course?.courseChapters.flatMap(({ chapter }) => chapter.lessons.map(({ lesson }) => lesson)) ??
-    [];
+  if (!course) {
+    return null;
+  }
 
-  return lessons
-    .filter((lesson) => lesson.stage === course?.stage)
-    .map(({ id, title }) => ({ id, title }));
+  const units = course.courseChapters.map(({ chapter: { id, lessons, title } }) => ({
+    id,
+    lessons: lessons.flatMap(({ lesson }) =>
+      lesson.stage === course.stage
+        ? [{ id: lesson.id, minutes: lesson.estimatedMinutes, title: lesson.title }]
+        : [],
+    ),
+    title,
+  }));
+
+  return { stage: course.stage, units: units.filter(({ lessons }) => lessons.length > 0) };
+}
+
+export async function loadCourseLessons(courseId: string): Promise<CourseLesson[]> {
+  const course = await loadCourseUnits(courseId);
+  return course?.units.flatMap(({ lessons }) => lessons) ?? [];
 }

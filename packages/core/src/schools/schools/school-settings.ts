@@ -10,12 +10,33 @@ const roleSchema = z.strictObject({
   name: z.string().min(1).optional().describe("Only for a role the school made"),
 });
 
+/** `plansAndTests` holds nothing about a student. The rest read what one did. */
+export const AI_TOOLS = ["comments", "handwriting", "plansAndTests", "readAloud"] as const;
+export type AiTool = (typeof AI_TOOLS)[number];
+
+export const MIN_HELPER_MINUTES = 2;
+export const MAX_HELPER_MINUTES = 60;
+
 /** What a school decided for itself. What's missing is the place's, or off. */
 const schoolSettingsSchema = z.strictObject({
   ai: z
     .record(z.string(), z.enum(AI_HELP))
     .default({})
     .describe("How much a student may get from AI, by grade. A grade that isn't here gets none"),
+  aiTools: z
+    .partialRecord(z.enum(AI_TOOLS), z.boolean())
+    .default({})
+    .describe("What a teacher may ask AI to do. Missing, it's off when it reads about a student"),
+  helperMinutes: z
+    .int()
+    .min(MIN_HELPER_MINUTES)
+    .max(MAX_HELPER_MINUTES)
+    .default(10)
+    .describe("How long the first has to answer before the next one is told"),
+  helperPlaces: z
+    .record(z.string(), z.string())
+    .default({})
+    .describe("Where to find each of `helpers`, such as a room"),
   helpers: z
     .array(uuidSchema())
     .default([])
