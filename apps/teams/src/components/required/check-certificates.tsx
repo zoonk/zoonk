@@ -62,7 +62,8 @@ function SentCertificate({
 }) {
   const t = useExtracted();
   const id = useId();
-  const { change, pending } = useChange();
+  const accepting = useChange();
+  const declining = useChange();
   const [trainingId, setTrainingId] = useState("");
 
   const [said, setSaid] = useState<Said>({
@@ -75,7 +76,7 @@ function SentCertificate({
   const photo = `/api/proof-files/sent/${sent.id}?${new URLSearchParams({ company })}`;
 
   const answer = (counts: boolean) =>
-    change(
+    (counts ? accepting : declining).change(
       () =>
         answerCertificateAction({
           company,
@@ -136,7 +137,12 @@ function SentCertificate({
       <BottomBar>
         <BottomBarActions
           secondary={
-            <Button disabled={pending} onClick={() => answer(false)} variant="outline">
+            <Button
+              busy={declining.pending}
+              disabled={accepting.pending}
+              onClick={() => answer(false)}
+              variant="outline"
+            >
               {t({
                 description:
                   "A button. Turns down a certificate somebody sent from another school. Its photo is deleted.",
@@ -146,8 +152,8 @@ function SentCertificate({
           }
         >
           <EnterButton
-            busy={pending}
-            disabled={!isComplete(said, today)}
+            busy={accepting.pending}
+            disabled={declining.pending || !isComplete(said, today)}
             onClick={() => answer(true)}
           >
             {t({
