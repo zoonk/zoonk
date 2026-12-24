@@ -4,7 +4,7 @@ import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type TypedMark, readTypedMark } from "@zoonk/core/schools/marks/typed-mark";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { type GradeColumn, type GradeStudent, toSaved } from "./sheet-view";
+import { type GradeColumn, type GradeStudent, getCellScale, toSaved } from "./sheet-view";
 import { type MarkPlace, type TypedPlace } from "./use-mark-saver";
 
 const MOST_NAMED = 5;
@@ -47,15 +47,15 @@ function placeRows({
 /** Fills a column copied from a spreadsheet. A blank takes no mark away, and what isn't a mark is said. */
 export function usePasteMarks({
   columns,
+  grades,
   save,
-  scales,
   students,
   termKey,
   toTyped,
 }: {
   columns: readonly GradeColumn[];
+  grades: SeenGrades;
   save: (marks: readonly TypedPlace[]) => void;
-  scales: SeenGrades["scales"];
   students: readonly GradeStudent[];
   termKey: string;
   toTyped: (student: GradeStudent, columnId: string, typed: TypedMark) => TypedPlace;
@@ -65,7 +65,10 @@ export function usePasteMarks({
   return (from: MarkPlace, text: string) => {
     const read = placeRows({ columns, from, students, termKey, text }).map((one) => ({
       ...one,
-      typed: readTypedMark({ scale: scales[one.student.gradeKey] ?? null, text: one.text }),
+      typed: readTypedMark({
+        scale: getCellScale({ grades, kind: one.column.kind, student: one.student, termKey }),
+        text: one.text,
+      }),
     }));
 
     const unread = read.filter(({ typed }) => !typed).map((one) => one.text.trim());

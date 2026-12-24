@@ -2,6 +2,7 @@
 
 import { getOwnTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
+import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
 import { type SharedMarks } from "@zoonk/core/schools/marks/shared-marks";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
@@ -39,7 +40,13 @@ import { MyYear, YearForTeacher } from "./my-year";
 
 type Term = SharedMarks["terms"][number];
 type Subject = Term["subjects"][number];
+type Part = Subject["parts"][number];
 type Test = SharedMarks["tests"][number];
+
+/** Each skill has its level, and nothing is made of them. */
+function hasOwnLevels({ parts, value }: Subject): boolean {
+  return value === null && parts.some(({ weight }) => weight === 0);
+}
 
 /** The newest test, which is what a student came to see. */
 function NewestTest({ test: { assignmentId, outOf, points, title } }: { test: Test }) {
@@ -70,13 +77,13 @@ function NewestTest({ test: { assignmentId, outOf, points, title } }: { test: Te
 function SubjectSheet({
   name,
   onClose,
-  scale,
+  scaleOf,
   subject,
   termName,
 }: {
   name: string;
   onClose: () => void;
-  scale: Scale | null;
+  scaleOf: (subject: Subject, kind?: Part["kind"]) => Scale | null;
   subject: Subject;
   termName: string;
 }) {
@@ -93,10 +100,14 @@ function SubjectSheet({
               {subject.comment}
             </p>
           )}
-          {isMarked(scale) && (
+          {(isMarked(scaleOf(subject)) || subject.parts.length > 0) && (
             <HowMade
-              parts={subject.parts.map((part) => ({ ...part, key: part.id }))}
-              scale={scale}
+              parts={subject.parts.map((part) => ({
+                ...part,
+                key: part.id,
+                scale: scaleOf(subject, part.kind),
+              }))}
+              scale={scaleOf(subject)}
               value={subject.value}
             />
           )}
@@ -140,7 +151,9 @@ export function MyMarks({
   } = marks;
 
   /** The grade a term was earned in says what its marks are out of, whatever grade they're in now. */
-  const scaleOf = ({ gradeKey }: Subject) => paper.scales[gradeKey] ?? null;
+  const scaleOf = ({ gradeKey }: Subject, kind: Part["kind"] = "byHand") =>
+    pickScale({ gradeKey, habitScales: paper.habitScales, kind, scales: paper.scales });
+
   const say = (name: Subject["name"]) => readName({ language: locale, languages, name });
 
   return (
@@ -173,7 +186,7 @@ export function MyMarks({
                 <ListRowContent>
                   <ListRowTitle>{say(subject.name)}</ListRowTitle>
                 </ListRowContent>
-                {isMarked(scaleOf(subject)) && (
+                {isMarked(scaleOf(subject)) && !hasOwnLevels(subject) && (
                   <ListRowTrailing className="text-foreground text-base">
                     <ResultText scale={scaleOf(subject)} value={subject.value} />
                   </ListRowTrailing>
@@ -207,7 +220,7 @@ export function MyMarks({
         <SubjectSheet
           name={say(opened.subject.name)}
           onClose={() => setOpened(null)}
-          scale={scaleOf(opened.subject)}
+          scaleOf={scaleOf}
           subject={opened.subject}
           termName={say(opened.term.name)}
         />

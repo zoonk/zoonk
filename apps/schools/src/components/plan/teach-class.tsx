@@ -20,6 +20,7 @@ import { OpenBoard } from "../room/open-board";
 import { RoomBoardView } from "../room/room-board";
 import { useBoardSender } from "../room/use-room-sync";
 import { ActivityWords } from "./activity-words";
+import { StepOwnLinks } from "./own-links";
 import { listStarts } from "./print-class";
 import { findRoomChange } from "./step-list";
 
@@ -80,6 +81,7 @@ function TeachStep({ at, content, language, seen }: Props & { at: number }) {
           <ActivityWords activity={plan.activity} students={seen.class.students} />
         )}
       </div>
+      <StepOwnLinks links={content.links} step={at} />
       {step.kind === "check" && content.hasCheck && (
         <LearnLink
           className={buttonVariants({ size: "lg", variant: "outline" })}

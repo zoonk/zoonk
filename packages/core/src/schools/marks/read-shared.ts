@@ -83,10 +83,11 @@ export async function readShared(asked: Asked) {
                 id: subject.id,
                 key: subject.key,
                 name: subject.name,
-                parts: term.parts.map(({ assignmentId, cell, columnId, title, weight }) => ({
+                parts: term.parts.map(({ assignmentId, cell, columnId, kind, title, weight }) => ({
                   assignmentId,
                   cell,
                   id: columnId,
+                  kind,
                   title,
                   weight,
                 })),

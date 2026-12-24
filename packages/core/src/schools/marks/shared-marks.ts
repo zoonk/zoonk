@@ -5,6 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { COLUMN_KINDS } from "./cell";
 import { cellSchema } from "./cell-schema";
 import { type PaperFacts, paperFactsSchema } from "./paper-facts";
 import { readShared } from "./read-shared";
@@ -14,6 +15,8 @@ const partSchema = z.object({
   cell: cellSchema,
   /** The column it's in. */
   id: z.string(),
+  /** A habit's level is on its own scale in `paper`. */
+  kind: z.enum(COLUMN_KINDS),
   title: z.string(),
   weight: z.number(),
 });

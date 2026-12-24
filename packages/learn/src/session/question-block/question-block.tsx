@@ -115,19 +115,19 @@ function useBlockFeel({ phase }: { phase: QuestionBlockPhase }) {
 
 /** Null while no question of the bank is on screen, so there's none to report. */
 function BlockMenu({
-  hostMenu,
   questionId,
+  renderHostMenu,
 }: {
-  hostMenu?: React.ReactNode;
   questionId: string | null;
+  renderHostMenu?: (questionId: string | null) => React.ReactNode;
 }) {
   const t = useExtracted();
 
   const label = t("Question options");
   const option = usePlacedQuestionOption();
 
-  if (hostMenu) {
-    return hostMenu;
+  if (renderHostMenu) {
+    return renderHostMenu(questionId);
   }
 
   if (!questionId) {
@@ -164,7 +164,7 @@ export function QuestionBlock({
   end,
   hasNoHelp,
   lessonHref = null,
-  menu,
+  renderMenu,
   renderSayIt,
   title = null,
   tutor,
@@ -178,8 +178,8 @@ export function QuestionBlock({
   /** Nobody to ask here: no panel beside the question, and what explains an answer opens over it. */
   hasNoHelp?: boolean;
   lessonHref?: LessonHref | null;
-  /** The host's own menu, in place of skipping the block and reporting its question. */
-  menu?: React.ReactNode;
+  /** The host's own menu, in place of skipping the block and reporting its question, for the one on screen. */
+  renderMenu?: (questionId: string | null) => React.ReactNode;
   renderSayIt?: SayItRenderer;
   /** What the stop these questions are is called; without one they go by what they practice. */
   title?: string | null;
@@ -240,8 +240,8 @@ export function QuestionBlock({
           index={run.state.index}
           menu={
             <BlockMenu
-              hostMenu={menu}
               questionId={isIdea ? null : (bankQuestion?.itemId ?? null)}
+              renderHostMenu={renderMenu}
             />
           }
           segments={getQuestionSegments({ detail, sayIt, state: run.state })}

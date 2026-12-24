@@ -2,7 +2,8 @@ import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { findDates, getWeekday } from "./date-rules";
 import { type Place, findPlace } from "./find-place";
 import { type BrokenRule, findAgeIssues, findBrokenRules, findCodeIssues } from "./lawful-changes";
-import { type Localized, type PlaceFile, type SchoolChanges } from "./place-schema";
+import { type PlaceFile } from "./place-file-schema";
+import { type Localized, type SchoolChanges } from "./place-schema";
 import { trimRules } from "./trim-rules";
 import { type YearRules, yearRulesSchema } from "./year-schema";
 

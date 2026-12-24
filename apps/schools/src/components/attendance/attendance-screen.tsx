@@ -5,24 +5,26 @@ import { usePhoneRoll } from "@/offline/use-phone-rolls";
 import { listMarks, saveRoll } from "@/offline/waiting-rolls";
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FaceGrid } from "../class/face-grid";
-import { AttendanceDay } from "./attendance-day";
+import { AttendanceBar, CardsBar } from "./attendance-bar";
 import { AttendanceFace } from "./attendance-face";
 import { FoundStudents } from "./found-students";
-import { PickedStudent } from "./picked-student";
+import { HereReadout } from "./here-readout";
+import { RollActions } from "./roll-actions";
 import { type RollCode, type RollMarks, countHere, findCode } from "./roll-marks";
 import { SavedOnPhone } from "./saved-on-phone";
+import { useRollCards } from "./use-roll-cards";
+
+const LazyRollCamera = dynamic(() => import("./roll-camera"));
 
 function toMap(marks: readonly { code: string; enrollmentId: string }[]): RollMarks {
   return new Map(marks.map(({ code, enrollmentId }) => [enrollmentId, code]));
@@ -101,74 +103,6 @@ function RollSlots({ roll }: { roll: Roll }) {
   );
 }
 
-function AttendanceBar({
-  code,
-  isFull,
-  isTaken,
-  onDone,
-  onPick,
-  picked,
-  roll: { codes, languages },
-}: {
-  code: RollCode | null;
-  isFull: boolean;
-  /** Somebody said "Done" before, so no marks means everyone was here. */
-  isTaken: boolean;
-  onDone: () => void;
-  onPick: (code: RollCode) => void;
-  /** Whoever was tapped last, unless a second tap brought them back. */
-  picked: Roll["students"][number] | null;
-  roll: Roll;
-}) {
-  const t = useExtracted();
-
-  return (
-    <BottomBar>
-      <BottomBarActions>
-        <span className="flex min-h-10 w-full min-w-0 items-center gap-2 lg:me-auto lg:w-auto lg:flex-1">
-          {picked && (
-            <PickedStudent
-              code={code}
-              codes={codes}
-              key={picked.enrollmentId}
-              languages={languages}
-              onPick={onPick}
-              student={picked}
-            />
-          )}
-          {!picked && (isFull || !isTaken) && (
-            <span className="text-muted-foreground text-sm">
-              {isTaken ? t("Everyone’s here") : t("Not taken yet")}
-            </span>
-          )}
-        </span>
-        <EnterButton className="w-full lg:w-auto" onClick={onDone} size="lg">
-          {t({
-            description: "[button] Ends what a person was doing and closes it.",
-            message: "Done",
-          })}
-        </EnterButton>
-      </BottomBarActions>
-    </BottomBar>
-  );
-}
-
-function HereReadout({ here, of }: { here: number; of: number }) {
-  const t = useExtracted();
-
-  return (
-    <span aria-live="polite" className="shrink-0">
-      <BigQuantity>
-        {t({
-          description: "How many students are here, of how many in the class.",
-          message: "{here, number} of {of, number}",
-          values: { here, of },
-        })}
-      </BigQuantity>
-    </span>
-  );
-}
-
 /**
  * Everyone starts here, and a tap says who isn't. Nothing counts until "Done", which this phone keeps
  * first and then sends.
@@ -191,10 +125,11 @@ export function AttendanceScreen({
   const [edits, setEdits] = useState<RollMarks | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null);
 
-  const { canChange, className, codes, day, isOpen, languages, slot, slots, students, today } =
-    roll;
+  const { canChange, className, codes, day, isOpen, languages, slot, slots, students } = roll;
 
-  const marks = edits ?? base.marks;
+  const mayTake = isOpen && canChange;
+  const cards = useRollCards(roll);
+  const marks = cards.mark(edits ?? base.marks);
   const codeOf = (id: string) => codes.find(({ key }) => key === marks.get(id)) ?? null;
   const picked = students.find(({ enrollmentId }) => enrollmentId === pickedId);
   const here = countHere({ codes, marks, of: students.length });
@@ -210,6 +145,17 @@ export function AttendanceScreen({
 
     setEdits(next);
     setPickedId(code && id);
+  };
+
+  const openCards = () => {
+    setPickedId(null);
+    cards.open();
+  };
+
+  /** The faces then say who's missing, to be put right with a tap before "Done". */
+  const keepCards = () => {
+    setEdits(marks);
+    cards.close();
   };
 
   const finish = () => {
@@ -259,19 +205,18 @@ export function AttendanceScreen({
   return (
     <PlaceChildPage
       actions={
-        !isKept && (
-          <AttendanceDay
-            classId={roll.classId}
-            day={day}
-            today={today}
-            yearStarts={roll.yearStarts}
-          />
-        )
+        <RollActions
+          isKept={isKept}
+          onCards={mayTake && roll.hasCards && !cards.seen ? openCards : null}
+          roll={roll}
+        />
       }
       back={back}
       bar={
-        isOpen &&
-        canChange && (
+        mayTake &&
+        (cards.seen ? (
+          <CardsBar onCancel={cards.close} onDone={keepCards} />
+        ) : (
           <AttendanceBar
             code={picked ? codeOf(picked.enrollmentId) : null}
             isFull={marks.size === 0}
@@ -281,7 +226,7 @@ export function AttendanceScreen({
             picked={picked ?? null}
             roll={roll}
           />
-        )
+        ))
       }
       className="gap-5"
       readout={isOpen && <HereReadout here={here} of={students.length} />}
@@ -290,6 +235,7 @@ export function AttendanceScreen({
     >
       {slots.length > 1 && <RollSlots roll={roll} />}
       {base.waiting?.tried && <SavedOnPhone />}
+      {cards.seen && <LazyRollCamera onSeen={cards.see} seen={cards.seen} students={students} />}
       <FoundStudents
         students={students.filter(({ enrollmentId, found }) => {
           const meaning = codeOf(enrollmentId)?.meaning;
@@ -304,7 +250,7 @@ export function AttendanceScreen({
             return (
               <AttendanceFace
                 code={code}
-                disabled={!canChange}
+                disabled={!canChange || cards.seen !== null}
                 key={student.enrollmentId}
                 languages={languages}
                 onPress={() =>

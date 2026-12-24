@@ -4,10 +4,13 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { findColumnScale } from "../marks/book-cell";
 import { checkYearRules, toSchoolChanges } from "../places/check-rules";
 import { findPlace } from "../places/find-place";
+import { skillReportsSchema } from "../places/place-file-schema";
 import {
   attendanceMinimumSchema,
+  levelScaleSchema,
   localizedSchema,
   passingSchema,
   scaleSchema,
@@ -37,10 +40,12 @@ const changeSchema = z.strictObject({
 });
 
 function readGrading({ grade, rules }: { grade: string; rules: YearRules }) {
-  const { attendance, passing, scales, stages } = rules;
+  const { attendance, passing, reportCard, scales, stages } = rules;
 
   return {
     attendance: ruleFor({ grade, rules: attendance.minimums, stages }),
+    habits: ruleFor({ grade, rules: reportCard.habits, stages })?.levels ?? null,
+    isBySkill: ruleFor({ grade, rules: reportCard.bySkill, stages }) !== null,
     passing: ruleFor({ grade, rules: passing, stages }),
     scale: ruleFor({ grade, rules: scales, stages }),
   };
@@ -57,22 +62,40 @@ export const seeGrading = defineSchoolRead({
       z.object({
         attendance: attendanceMinimumSchema.nullable(),
         grades: z.array(named),
+        /** Levels to start from, where the place has some. */
+        habitLevels: levelScaleSchema.shape.levels.nullable(),
+        /** What each habit of work is marked on. Null where nobody marks any. */
+        habits: levelScaleSchema.shape.levels.nullable(),
+        isBySkill: z.boolean(),
         passing: passingSchema.nullable(),
         scale: scaleSchema.nullable(),
+        /** Levels to start from, where reports by skill are the custom for these grades. */
+        skillLevels: skillReportsSchema.pick({ levels: true, pass: true }).nullable(),
       }),
     ),
     languages: z.array(z.string()),
     state: z.enum(["draft", "open", "closed"]),
   }),
-  run: async ({ db, target }) => {
+  run: async ({ db, school, target }) => {
     const { rules, state } = await readYear(db, target.id);
     const { stages } = rules;
     const every = stages.flatMap(({ grades }) => grades);
-    const groups = groupGrades({ stages, toRules: (grade) => readGrading({ grade, rules }) });
+    const { habitLevels, skillReports } = findPlace({ code: school.place });
+
+    const toRules = (grade: string) => ({
+      ...readGrading({ grade, rules }),
+      habitLevels: habitLevels?.levels ?? null,
+      skillLevels:
+        skillReports && ruleFor({ grade, rules: [skillReports], stages })
+          ? { levels: skillReports.levels, pass: skillReports.pass }
+          : null,
+    });
+
+    const groups = groupGrades({ stages, toRules });
 
     return {
       groups: groups.map((keys) => ({
-        ...readGrading({ grade: keys[0] ?? "", rules }),
+        ...toRules(keys[0] ?? ""),
         grades: every.filter(({ key }) => keys.includes(key)),
       })),
       languages: rules.languages,
@@ -105,14 +128,24 @@ async function weigh({
 
   const marks = await readMarks(db, { grades, yearId });
 
-  const keepsScale = grades.every((grade) =>
-    isSameScale(
-      readGrading({ grade, rules }).scale,
-      readGrading({ grade, rules: checked.rules }).scale,
-    ),
-  );
+  // Marks already on a scale can't be read on another one: a grade's own, and its habits'.
+  const countTurned = async (kind: "byHand" | "habit") => {
+    const isHabit = kind === "habit";
 
-  const given = keepsScale ? 0 : marks.length + (await countClosedMarks(db, { grades, yearId }));
+    const isSame = grades.every((gradeKey) =>
+      isSameScale(
+        findColumnScale(rules, { gradeKey }, kind),
+        findColumnScale(checked.rules, { gradeKey }, kind),
+      ),
+    );
+
+    return isSame
+      ? 0
+      : marks.filter((mark) => mark.isHabit === isHabit).length +
+          (await countClosedMarks(db, { grades, isHabit, yearId }));
+  };
+
+  const given = (await countTurned("byHand")) + (await countTurned("habit"));
 
   if (given > 0) {
     return { changed, marks: given, status: "nextYear" as const };
@@ -196,8 +229,12 @@ function changeFuture({
   rules: YearRules;
   school: SchoolFacts;
 }) {
-  const { attendance, passing, scales, stages } = findPlace({ changes: place, code: school.place });
-  const future = { ...rules, attendance, passing, scales, stages };
+  const { attendance, passing, reportCard, scales, stages } = findPlace({
+    changes: place,
+    code: school.place,
+  });
+
+  const future = { ...rules, attendance, passing, reportCard, scales, stages };
   const change = applyGradingChange({ ...asked, rules: future });
   const checked = checkYearRules({ change, rules: future });
 
@@ -209,7 +246,7 @@ function changeFuture({
   return isNow ? {} : refuse(checked.broken ? "underTheLaw" : "rules");
 }
 
-const GRADING = ["attendance", "passing", "scales"] as const;
+const GRADING = ["attendance", "passing", "reportCard", "scales"] as const;
 
 function pickGrading(rules: Partial<YearRules>) {
   return Object.fromEntries(
@@ -268,6 +305,7 @@ export const changeGrading = defineSchoolChange({
       before: pickGrading({
         ...(result.changed.attendance && { attendance: rules.attendance }),
         ...(result.changed.passing && { passing: rules.passing }),
+        ...(result.changed.reportCard && { reportCard: rules.reportCard }),
         ...(result.changed.scales && { scales: rules.scales }),
       }),
       output: { effects },

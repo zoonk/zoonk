@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { dateRuleSchema, weekdaySchema } from "./date-rules";
-import { officialExamSchema } from "./official-exam-schema";
 import { placeWordsSchema } from "./place-words-schema";
 import { sourceSchema } from "./source-schema";
 
@@ -11,7 +10,7 @@ export const localizedSchema = z.record(z.string().min(2), z.string().min(1));
 export type Localized = z.infer<typeof localizedSchema>;
 
 /** `for` lists stage or grade keys; without it a rule reaches every grade. The first match wins. */
-const reach = { for: z.array(key).min(1).optional(), source: sourceSchema.optional() };
+export const reach = { for: z.array(key).min(1).optional(), source: sourceSchema.optional() };
 
 const share = z.number().min(0).max(1);
 
@@ -199,7 +198,19 @@ const holidaySchema = z.strictObject({
 });
 
 export const reportCardSchema = z.strictObject({
+  bySkill: z
+    .array(z.strictObject(reach))
+    .default([])
+    .describe(
+      "Grades whose report has a level for each official skill, and no number for a subject",
+    ),
   every: z.enum(["term", "year"]),
+  habits: z
+    .array(z.strictObject({ ...reach, levels: levelScaleSchema.shape.levels }))
+    .default([])
+    .describe(
+      "Grades whose students get a level for each habit of work beside any kind of grade, and those levels. Nothing is made of them",
+    ),
   shows: z.array(
     z.enum(["absences", "attendance", "bands", "comment", "meeting", "pass-mark", "terms"]),
   ),
@@ -216,18 +227,6 @@ export const curriculumChoiceSchema = z.strictObject({
 
 export const AI_HELP = ["off", "with-teacher", "on"] as const;
 export type AiHelp = (typeof AI_HELP)[number];
-
-const paceSchema = z.tuple([z.int().positive(), z.int().positive()]);
-
-/** The middle half of the students, in words read right a minute, by the part of the year it is. */
-const readingPaceSchema = z.strictObject({
-  end: paceSchema,
-  for: z.array(key).min(1),
-  language: z.string().min(2),
-  middle: paceSchema,
-  source: sourceSchema,
-  start: paceSchema.optional(),
-});
 
 /** What a school may change, with the same shape: it's the last place in the chain. */
 export const schoolChangesSchema = z
@@ -259,81 +258,3 @@ export const schoolChangesSchema = z
   })
   .partial();
 export type SchoolChanges = z.input<typeof schoolChangesSchema>;
-
-/** What a school keeps, in the kinds its page about students' data lists. */
-export const KEPT = ["records", "work", "notes", "messages", "history"] as const;
-export type Kept = (typeof KEPT)[number];
-
-const keepSchema = z.strictObject({
-  months: z.int().positive().nullable().describe("Null for as long as the school uses Zoonk"),
-  source: sourceSchema.optional().describe("The law that asks for it, when one does"),
-});
-
-export const placeFileSchema = schoolChangesSchema.extend({
-  absenceNotice: z
-    .strictObject({
-      counted: localizedSchema.describe(
-        "What the numbers are of: on how many days attendance was taken, with {from} and {to}",
-      ),
-      done: localizedSchema.describe("Heads what the school did before writing"),
-      law: z.string().min(1).describe("As the letter names it"),
-      source: sourceSchema,
-      title: localizedSchema,
-      to: localizedSchema,
-    })
-    .optional()
-    .describe(
-      "Whom the law has a school tell once a student missed as much as `attendance.warnAt`. A person sends it",
-    ),
-  ai: z
-    .array(z.strictObject({ ...reach, most: z.enum(AI_HELP) }))
-    .optional()
-    .describe("The most help a student may get from AI. Read live, never copied into a year"),
-  answerCards: z
-    .literal(false)
-    .optional()
-    .describe("Set where paper cards aren't offered. A teacher counts hands there"),
-  childMissing: z
-    .array(
-      z.strictObject({ name: z.string().min(1), phone: z.string().min(1), source: sourceSchema }),
-    )
-    .optional()
-    .describe("Whom the country says to call when nobody can find a child, the first one first"),
-  code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
-  exams: z
-    .array(officialExamSchema)
-    .optional()
-    .describe(
-      "Official exams its students sit, by the grades that sit them. Added to the parent's, by key",
-    ),
-  help: z
-    .array(
-      z.strictObject({
-        allDay: z.boolean(),
-        name: z.string().min(1),
-        phone: z.string().min(1),
-        source: sourceSchema,
-      }),
-    )
-    .optional(),
-  keeps: z
-    .partialRecord(z.enum(KEPT), keepSchema)
-    .optional()
-    .describe(
-      "How long each kind stays: work after its school year ends, notes and what they know after the student leaves, the rest after it's written. Read live, never copied into a year",
-    ),
-  name: z.string().optional().describe("Only for a region: Intl names countries"),
-  parent: z.string().nullable(),
-  privacy: z
-    .strictObject({ source: sourceSchema })
-    .optional()
-    .describe("Set once this place's privacy rules were read. Without it, no student records"),
-  readingPace: z
-    .array(readingPaceSchema)
-    .optional()
-    .describe("How fast most students here read aloud. Only from a published, large sample"),
-  timeZone: z.string().optional(),
-  words: placeWordsSchema.optional(),
-});
-export type PlaceFile = z.input<typeof placeFileSchema>;
-export type ParsedPlaceFile = z.infer<typeof placeFileSchema>;

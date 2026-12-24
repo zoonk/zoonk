@@ -7,6 +7,8 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useCallback, useMemo, useState } from "react";
 import { renderTalkMenuItem } from "../safety/talk-menu";
+import { renderSignStep } from "../signing/sign-step";
+import { SigningChoice, renderSigningMenuItem } from "../signing/signing-choice";
 import { renderLessonEnd } from "./lesson-end";
 import { SchoolLessonVisit } from "./school-lesson-visit";
 
@@ -54,6 +56,8 @@ function StudentLessonVisit({
       exit="/today"
       learnerId={learnerId}
       lesson={lesson}
+      renderHeaderItem={renderSignStep}
+      renderSettingItem={renderSigningMenuItem}
       reportMenuItem={renderTalkMenuItem}
       run={run}
     />
@@ -70,7 +74,9 @@ export function StudentLessonPlayer(props: StudentLesson) {
   return (
     <VisitChoicesProvider>
       <SpeechPlayerProvider voice={null}>
-        <StudentLessonVisit key={`${props.assignmentId}:${bfcacheId}`} {...props} />
+        <SigningChoice key={`${props.assignmentId}:${bfcacheId}`} signing={props.signing}>
+          <StudentLessonVisit {...props} />
+        </SigningChoice>
       </SpeechPlayerProvider>
     </VisitChoicesProvider>
   );

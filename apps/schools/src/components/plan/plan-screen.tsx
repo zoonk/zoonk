@@ -17,6 +17,7 @@ import { BringList } from "./bring-list";
 import { ChangeIt } from "./change-it";
 import { NewerNotice } from "./newer-notice";
 import { NotWritten } from "./not-written";
+import { EditOwnLinks, StepOwnLinks } from "./own-links";
 import { PickTime, useTimeName } from "./pick-time";
 import { PlanBar } from "./plan-bar";
 import { type PlanView, getLength } from "./plan-parts";
@@ -25,6 +26,7 @@ import { ReviewWords } from "./review-words";
 import { useStepLinks } from "./step-links";
 import { StepList } from "./step-list";
 import { type PlanActions, usePlanActions } from "./use-plan-actions";
+import { usePlanLinks } from "./use-plan-links";
 
 /** Changing it in the teacher's words, for whoever may and whose school lets them ask AI. */
 function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
@@ -112,6 +114,7 @@ function PlanBody({
   const { page, schoolClass, seen } = view;
   const { changes, content, item, shared, wait } = page;
   const language = shared?.language ?? item.language;
+  const linkChanges = usePlanLinks(view);
   const links = useStepLinks({ page, planId: seen?.id ?? null, schoolClass });
 
   if (!content) {
@@ -130,6 +133,22 @@ function PlanBody({
             content={content}
             language={language}
             links={links}
+            ownLinks={content.plan.steps.map((step, index) =>
+              linkChanges ? (
+                <EditOwnLinks
+                  changes={linkChanges}
+                  key={`${step.kind}:${step.title}`}
+                  links={content.links}
+                  step={index}
+                />
+              ) : (
+                <StepOwnLinks
+                  key={`${step.kind}:${step.title}`}
+                  links={content.links}
+                  step={index}
+                />
+              ),
+            )}
             room={schoolClass.room}
             students={schoolClass.students}
           />

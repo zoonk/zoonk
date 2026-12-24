@@ -8,6 +8,8 @@ import { readFrames } from "./read-frames";
 export type SteadyCard = { choice: number; number: number };
 
 const SIDES = ["A", "B", "C", "D"] as const;
+/** How many ways up a card can be held. */
+export const CARD_SIDES = SIDES.length;
 
 /**
  * Reads the room's cards while `isOn`. `onSteady` gets the cards whose answer held still, and what's in sight

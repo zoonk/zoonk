@@ -9,6 +9,8 @@ const contributionSchema = z.object({
   columnId: z.string(),
   enrollmentId: z.string(),
   kind: z.enum(COLUMN_KINDS),
+  /** The line of the report it's on, for a skill or a habit. */
+  line: z.string().nullable().default(null),
   title: z.string(),
   weight: z.number(),
 });

@@ -249,6 +249,8 @@ model SchoolPerson {
   buddyKind            BuddyKind?        @map("buddy_kind")
   /// Null for the buddy's own name, which each language says its way.
   buddyName            String?           @map("buddy_name") @db.VarChar(24)
+  /// A student's own choice to have lessons signed, which nobody else is shown.
+  wantsSigning         Boolean           @default(false) @map("wants_signing")
   /// Sealed.
   officialNumbers      String?           @map("official_numbers")
   /// Finds the same number again without opening any.

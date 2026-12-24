@@ -1,5 +1,6 @@
 "use client";
 
+import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -29,10 +30,13 @@ function rememberTerm(termKey: string): void {
 export function GradeSheet({
   firstTerm,
   grades,
+  skills,
   words,
 }: {
   firstTerm: string | undefined;
   grades: SeenGrades;
+  /** The official ones a term can be reported on, where reports go by skill. */
+  skills: readonly SkillToGrade[];
   words: Words;
 }) {
   const locale = useAppLocale();
@@ -85,6 +89,7 @@ export function GradeSheet({
         onClose={() => setSheet(null)}
         save={saver.save}
         sheet={sheet}
+        skills={skills}
         students={students}
         term={term}
         termName={nameTerm(term)}

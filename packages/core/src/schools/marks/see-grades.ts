@@ -20,6 +20,7 @@ import { listScales } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
+import { isBySkill } from "./skill-columns";
 import { isTermEnding } from "./term-days";
 
 const columnSchema = z.object({
@@ -36,6 +37,7 @@ const partSchema = z.object({
   cell: cellSchema,
   /** The column it's in. */
   id: z.string(),
+  kind: z.enum(COLUMN_KINDS),
   title: z.string(),
   weight: z.number(),
 });
@@ -65,12 +67,16 @@ const gradesSchema = z.object({
   couldCount: z.array(
     z.object({ id: z.string(), kind: assignmentKindSchema, title: z.string().nullable() }),
   ),
+  /** By grade: what its habits of work are marked on. Empty where nobody marks any. */
+  habitScales: z.record(z.string(), scaleSchema),
   /** A report here has the teacher's own words. */
   hasComments: z.boolean(),
   /** The class was given work, so how much of it each student did can be a column. */
   hasHomework: z.boolean(),
   /** Whether a second exam after the year exists here. */
   hasRecovery: z.boolean(),
+  /** Some of these students get a level for each official skill, and no number for the subject. */
+  isBySkill: z.boolean(),
   languages: z.array(z.string()),
   may: z.object({
     /** Marks of a term that's closed, with a reason. */
@@ -178,7 +184,13 @@ function toStudentTerms({
         {
           fromBefore: term.parts
             .filter(({ columnId }) => !ownIds.has(columnId))
-            .map(({ cell, columnId, title, weight }) => ({ cell, id: columnId, title, weight })),
+            .map(({ cell, columnId, kind, title, weight }) => ({
+              cell,
+              id: columnId,
+              kind,
+              title,
+              weight,
+            })),
           gradeKey: term.gradeKey,
           hasComment: term.comment !== null,
           isClosed: term.closedAt !== null,
@@ -229,10 +241,12 @@ export const seeGrades = defineSchoolRead({
     const passing = ruleFor({ grade: book.grade, rules: rules.passing, stages: rules.stages });
 
     const hasWholeClass = await readTheirSubjects({
+      area: "marks",
       classId: book.classId,
       db,
       now,
       personId: actor.personId,
+      school,
     });
 
     const asked = await db.assignment.findMany({
@@ -250,6 +264,7 @@ export const seeGrades = defineSchoolRead({
       );
 
     return {
+      ...listScales(book),
       classId: book.classId,
       className: book.className,
       classSubjectId,
@@ -260,6 +275,7 @@ export const seeGrades = defineSchoolRead({
       hasComments: rules.reportCard.shows.includes("comment"),
       hasHomework: asked.some(({ kind }) => HOMEWORK_KINDS.some((one) => one === kind)),
       hasRecovery: passing?.kind === "marks" && passing.recovery !== undefined,
+      isBySkill: isBySkill(book),
       languages: rules.languages,
       may: {
         changeClosed: mayMark && may("see", "results"),
@@ -273,7 +289,6 @@ export const seeGrades = defineSchoolRead({
           !years.get(student.enrollmentId)?.calculated &&
           waitsForAttendance(judgeYear({ attendance, book, student })),
       ),
-      scales: listScales(book),
       shownTerm: findTermToFinish({ book, subjectKey: subject.key })?.key ?? "",
       students: students.map((student) => {
         const saved = years

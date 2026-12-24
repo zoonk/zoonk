@@ -12,6 +12,8 @@ import { askForTeacher } from "../ai/ask-about-student";
 import { type TakenWork, finishSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { type Scale } from "../places/place-schema";
 import { isMarked, showMark, toNumber } from "../places/scale-values";
+import { findColumnScale } from "./book-cell";
+import { type ColumnKind } from "./cell";
 import { readMarkBook } from "./read-mark-book";
 import { type ReportFact, readReportFacts, saysWhatAbout } from "./report-facts";
 
@@ -85,7 +87,7 @@ async function readToDraft({
     language: book.rules.languages[0] ?? "en",
     name: calledName ?? givenName,
     names: [calledName, givenName, familyName].flatMap((name) => name ?? []),
-    scale: student.scale,
+    scaleOf: (kind: ColumnKind) => findColumnScale(book.rules, student, kind),
   };
 }
 
@@ -114,17 +116,17 @@ function sayMark({
 function toPromptFacts({
   facts,
   language,
-  scale,
+  scaleOf,
   skills,
 }: {
   facts: readonly ReportFact[];
   language: string;
-  scale: Scale | null;
+  scaleOf: (kind: ColumnKind) => Scale | null;
   skills: ReadonlyMap<string, string>;
 }): ReportCommentFact[] {
   return facts.flatMap((fact): ReportCommentFact[] => {
     if (fact.is === "mark") {
-      const result = sayMark({ fact, language, scale });
+      const result = sayMark({ fact, language, scale: scaleOf(fact.kind) });
 
       return fact.kind === "homework"
         ? [{ count: result, id: fact.id, is: "homework" }]
@@ -164,7 +166,7 @@ export async function draftComment({ rowId, schoolId, tries }: Draft): Promise<v
     return;
   }
 
-  const { age, earlier, enrollmentId, language, name, names, scale } = found;
+  const { age, earlier, enrollmentId, language, name, names, scaleOf } = found;
 
   const rows = await getSkillNameRows(
     toIdKey(found.facts.map((fact) => (fact.is === "skill" ? fact.skillId : null))),
@@ -173,7 +175,7 @@ export async function draftComment({ rowId, schoolId, tries }: Draft): Promise<v
   const facts = toPromptFacts({
     facts: found.facts,
     language,
-    scale,
+    scaleOf,
     skills: new Map(rows.map((row) => [row.id, row.name])),
   });
 

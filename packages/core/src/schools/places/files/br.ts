@@ -1,4 +1,4 @@
-import { type PlaceFile } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
 import { type Source } from "../source-schema";
 import { numberedGrades } from "./numbered-grades";
 
@@ -112,6 +112,16 @@ export const BRAZIL: PlaceFile = {
     { framework: "bncc-2018" },
   ],
   dayLength: [{ for: ["medio"], minutes: 300 }, { minutes: 240 }],
+  // The country has no model of its own: each state's or town's asks for these.
+  diary: {
+    here: ["P"],
+    signs: ["teacher", "principal"],
+    source: {
+      at: "Parecer CNE/CEB 37/2004",
+      readOn: "2026-12-24",
+      url: "https://www.gov.br/mec/pt-br/cne/pdf/pareceres-do-cne/ceb/2004/pceb037_04.pdf",
+    },
+  },
   exams: [
     {
       for: ["medio"],
@@ -289,6 +299,12 @@ export const BRAZIL: PlaceFile = {
     { for: EARLY_CHILDHOOD, key: "relatorio", kind: "comment", source: ldb("art. 31, I") },
     { better: "higher", key: "0-10", kind: "number", max: 10, min: 0, pass: 6, step: 0.1 },
   ],
+  signing: {
+    from: "pt",
+    name: "Libras",
+    source: { readOn: "2026-12-24", url: "https://vlibras.gov.br/app/index.html" },
+    translator: "vlibras",
+  },
   stages: [
     {
       grades: [

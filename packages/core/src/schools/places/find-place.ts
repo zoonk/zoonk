@@ -1,16 +1,12 @@
 import { PLACE_FILES } from "./files";
-import {
-  type ParsedPlaceFile,
-  type PlaceFile,
-  type SchoolChanges,
-  placeFileSchema,
-  schoolChangesSchema,
-} from "./place-schema";
+import { type ParsedPlaceFile, type PlaceFile, placeFileSchema } from "./place-file-schema";
+import { type SchoolChanges, schoolChangesSchema } from "./place-schema";
 import { type PlaceWords } from "./place-words-schema";
 
 type AlwaysSet =
   | "attendance"
   | "curricula"
+  | "diary"
   | "exams"
   | "help"
   | "holidays"
@@ -87,7 +83,13 @@ function findChain(code: string, files: readonly PlaceFile[]): PlaceFile[] {
 
 function isComplete(place: ParsedPlaceFile): place is Place {
   return Boolean(
-    place.attendance && place.passing && place.keeps && place.scales && place.stages && place.terms,
+    place.attendance &&
+    place.diary &&
+    place.passing &&
+    place.keeps &&
+    place.scales &&
+    place.stages &&
+    place.terms,
   );
 }
 

@@ -10,6 +10,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ResultText, useMarkText } from "./mark-text";
 
@@ -18,7 +19,10 @@ export type ResultPart = {
   action?: React.ReactNode;
   cell: Cell;
   key: string;
+  /** What it's on, which for a habit of work isn't the result's own. */
+  scale: Scale | null;
   title: string;
+  /** 0 for a skill or a habit, whose level is its own. */
   weight: number;
 };
 
@@ -32,24 +36,26 @@ export function HowMade({
   value,
 }: {
   parts: readonly ResultPart[];
+  /** What they add up to is on. */
   scale: Scale | null;
   value: number | null;
 }) {
   const t = useExtracted();
   const toText = useMarkText();
   const format = useFormatNumber();
-  const isEven = new Set(parts.map(({ weight }) => weight)).size <= 1;
+  const counted = parts.filter(({ weight }) => weight > 0);
+  const isEven = new Set(counted.map(({ weight }) => weight)).size <= 1;
 
   return (
     <ListGroup>
-      {parts.map(({ action, cell, key, title, weight }) => (
+      {parts.map(({ action, cell, key, scale: own, title, weight }) => (
         <ListRow className="items-center" key={key}>
           <ListRowContent>
             <ListRowTitle className="font-normal">{title}</ListRowTitle>
           </ListRowContent>
           <ListRowTrailing className="gap-3">
             {cell.state === "missing" || cell.state === "toCheck" ? action : null}
-            {!isEven && (
+            {!isEven && weight > 0 && (
               <span className="text-muted-foreground">
                 {t({
                   description:
@@ -72,21 +78,25 @@ export function HowMade({
                 {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
               </span>
             ) : (
-              <span className="text-foreground">{toText(scale, cell.value) || "–"}</span>
+              <span className={cn("text-foreground", own?.kind === "levels" && "font-sans")}>
+                {toText(own, cell.value) || "–"}
+              </span>
             )}
           </ListRowTrailing>
         </ListRow>
       ))}
-      <ListRow className="items-center">
-        <ListRowContent>
-          <ListRowTitle>
-            {t({ description: "What a list of marks adds up to.", message: "Average" })}
-          </ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing className="text-foreground text-base">
-          <ResultText isInColumn={false} scale={scale} value={value} />
-        </ListRowTrailing>
-      </ListRow>
+      {counted.length > 0 || parts.length === 0 ? (
+        <ListRow className="items-center">
+          <ListRowContent>
+            <ListRowTitle>
+              {t({ description: "What a list of marks adds up to.", message: "Average" })}
+            </ListRowTitle>
+          </ListRowContent>
+          <ListRowTrailing className="text-foreground text-base">
+            <ResultText isInColumn={false} scale={scale} value={value} />
+          </ListRowTrailing>
+        </ListRow>
+      ) : null}
     </ListGroup>
   );
 }
