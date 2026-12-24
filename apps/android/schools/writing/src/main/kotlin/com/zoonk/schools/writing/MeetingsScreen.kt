@@ -32,6 +32,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -99,8 +100,10 @@ internal fun MeetingsScreen(
                         )
                     }
                     itemsIndexed(own, key = { _, time -> time.id }, contentType = { _, _ -> "time" }) { index, time ->
-                        if (index > 0) ListDivider()
-                        Time(time, school.timeZone, isBusy = model.cancelling != null, onCancel = { model.cancel(time.id) })
+                        Column(Modifier.bleed(16.dp)) {
+                            if (index > 0) ListDivider()
+                            Time(time, school.timeZone, isBusy = model.cancelling != null, onCancel = { model.cancel(time.id) })
+                        }
                     }
                 }
             }

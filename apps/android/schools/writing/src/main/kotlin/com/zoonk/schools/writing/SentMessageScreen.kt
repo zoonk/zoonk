@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
@@ -149,19 +150,23 @@ private fun LazyListScope.families(
             }
         }
         itemsIndexed(missed, contentType = { _, _ -> "lost" }) { index, (children, adult) ->
-            if (index > 0) ListDivider()
-            ListRow(
-                headline = { Text(formatList(children, currentLocale())) },
-                supporting = { Text(adult ?: stringResource(R.string.school_writing_no_adult)) },
-            )
+            Column(Modifier.bleed(16.dp)) {
+                if (index > 0) ListDivider()
+                ListRow(
+                    headline = { Text(formatList(children, currentLocale())) },
+                    supporting = { Text(adult ?: stringResource(R.string.school_writing_no_adult)) },
+                )
+            }
         }
     }
     item("families", contentType = "header") {
         SectionHeader(stringResource(R.string.school_writing_families), Modifier.padding(top = if (missed.isEmpty()) 0.dp else 28.dp))
     }
     itemsIndexed(reached, key = { _, family -> family.deliveryId }, contentType = { _, _ -> "family" }) { index, family ->
-        if (index > 0) ListDivider()
-        Family(family, sent.choices, onOpen = if (family.hasWritten) ({ onTalk(family.deliveryId) }) else null)
+        Column(Modifier.bleed(16.dp)) {
+            if (index > 0) ListDivider()
+            Family(family, sent.choices, onOpen = if (family.hasWritten) ({ onTalk(family.deliveryId) }) else null)
+        }
     }
 }
 

@@ -15,6 +15,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeClassWorkOutputWorkInner
 import com.zoonk.schools.app.SchoolsContainer
@@ -40,7 +41,7 @@ internal fun TestsToRead(
             .orEmpty()
             .filter { it.done < it.of }
     val toDo = tests.filter { it.way == SeeClassWorkOutputWorkInner.Way.PAPER || it.way == SeeClassWorkOutputWorkInner.Way.CARDS }
-    Column {
+    Column(Modifier.bleed(16.dp)) {
         toDo.forEachIndexed { index, test ->
             if (index > 0) ListDivider()
             val isPaper = test.way == SeeClassWorkOutputWorkInner.Way.PAPER

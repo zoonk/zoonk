@@ -29,6 +29,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -36,7 +37,6 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.NotFoundMessage
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
@@ -104,8 +104,9 @@ internal fun StudentScreen(
         title = { Text(page.name) },
         actions = {
             if (writes && seen != null && schoolClass != null) {
-                OutlinedButton(
+                TextButton(
                     onClick = { navigator.open(NewMessagePage(seen.schoolId, schoolClass.id, page.personId)) },
+                    edge = ButtonEdge.End,
                     leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_chat_bubble) },
                 ) { Text(stringResource(R.string.school_writing_to_family)) }
             }

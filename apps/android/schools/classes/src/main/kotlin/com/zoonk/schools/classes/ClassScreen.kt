@@ -41,6 +41,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
@@ -53,6 +54,8 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -108,8 +111,9 @@ internal fun ClassScreen(
                 }
             }
             if (seen?.may?.seeAttendance == true) {
-                OutlinedButton(
+                TextButton(
                     onClick = { navigator.open(AttendancePage(page.classId)) },
+                    edge = ButtonEdge.End,
                     leadingIcon = { Icon(painterResource(R.drawable.ic_assignment), contentDescription = null) },
                 ) { Text(stringResource(R.string.school_today_attendance)) }
             }
@@ -208,13 +212,15 @@ private fun Seen(
             }
         }
         itemsIndexed(students, key = { _, student -> student.personId }, contentType = { _, _ -> "student" }) { index, student ->
-            if (index > 0) ListDivider()
-            Student(
-                student,
-                learning?.students?.get(student.personId).orEmpty(),
-                onNote = if (seen.noteKinds.isEmpty()) null else ({ onNote(student.personId) }),
-                onOpen = { onOpen(student) },
-            )
+            Column(Modifier.bleed(16.dp)) {
+                if (index > 0) ListDivider()
+                Student(
+                    student,
+                    learning?.students?.get(student.personId).orEmpty(),
+                    onNote = if (seen.noteKinds.isEmpty()) null else ({ onNote(student.personId) }),
+                    onOpen = { onOpen(student) },
+                )
+            }
         }
     }
 }
