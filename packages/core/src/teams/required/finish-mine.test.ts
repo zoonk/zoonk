@@ -1,0 +1,337 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { describe, expect, it } from "vitest";
+import { ask, get } from "../_test-utils/ask-teams";
+import { certificateOf } from "../_test-utils/files-of";
+import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { companyDb } from "../access/company-db";
+import { endStay } from "../people/stays";
+import {
+  answerCertificate,
+  listSentCertificates,
+  seeMyCertificates,
+  sendCertificate,
+} from "../proof/sent-certificates";
+import { seeHome } from "../results/see-home";
+import { giveMissing } from "../work/give-missing";
+import { hashText } from "../work/texts";
+import { seeWhatsLeft, signPolicy } from "./finish-mine";
+import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./questions";
+import { readRequired } from "./read-required";
+
+const MINUTE = 60;
+const POLICY = "Tell Leo or Elena, in person or in writing. Nobody can punish you for telling.";
+
+/** Chicago's two hours, given to Nina, with so many minutes behind her. */
+async function makeChicago(minutes: number) {
+  const world = await makeTeamsWorld();
+  const { elena, leo, nina } = world.people;
+  const policyHash = hashText(POLICY);
+
+  await world.db.teamsCompany.updateMany({
+    data: { city: "Chicago", region: "IL", size: 40 },
+    where: {},
+  });
+
+  await world.db.teamsText.create({
+    data: { hash: policyHash, kind: "policy", language: "en", title: "Respect", words: POLICY },
+  });
+
+  const { id: trainingId } = await world.db.teamsTraining.create({
+    data: {
+      answererId: leo.id,
+      cardId: "us-harassment-illinois",
+      companyFacts: { words: { reportingChannel: "The form by the lockers" } },
+      otherAnswererId: elena.id,
+      policyHash,
+      state: "ready",
+      title: "Harassment at work",
+    },
+  });
+
+  await world.db.teamsAssignment.create({
+    data: { forEveryone: true, kind: "training", trainingId },
+  });
+
+  await prisma.$transaction((tx) =>
+    giveMissing(tx, {
+      now: new Date(),
+      organizationId: world.organizationId,
+      personIds: [nina.id],
+    }),
+  );
+
+  const work = await world.db.teamsWork.findFirstOrThrow({
+    where: { personId: nina.id, trainingId },
+  });
+
+  await world.db.teamsOwnPart.create({
+    data: {
+      doneAt: new Date(),
+      language: "en",
+      lessonId: randomUUID(),
+      lessonVersion: 1,
+      position: 0,
+      seconds: minutes * MINUTE,
+      textHash: "words",
+      trainingId,
+      userId: nina.userId,
+      workId: work.id,
+    },
+  });
+
+  return { policyHash, trainingId, workId: work.id, world };
+}
+
+function whatsLeft(world: TeamsWorld, workId: string) {
+  return get(world, { as: "nina", capability: seeWhatsLeft, sent: { workId } });
+}
+
+describe("what’s left after the lessons", () => {
+  it("is the time her city fixes and her company’s policy, and signing alone doesn’t end it", async () => {
+    const { policyHash, workId, world } = await makeChicago(38);
+    const left = await whatsLeft(world, workId);
+
+    expect(left).toMatchObject({
+      answerers: [{ name: "Leo Martins" }, { name: "Elena Petrova" }],
+      isDone: false,
+      part: { words: { reportingChannel: "The form by the lockers" } },
+      policy: { hash: policyHash, words: POLICY },
+      time: { done: 38, least: 120 },
+      waitsFor: ["time", "signature"],
+    });
+
+    const sign = { how: "typed", name: "Nina Park", workId };
+
+    await expect(
+      ask(world, {
+        as: "nina",
+        capability: signPolicy,
+        sent: { ...sign, textHash: "what it said before" },
+      }),
+    ).resolves.toStrictEqual({ reason: "wordsChanged", status: "refused" });
+
+    await expect(
+      get(world, { as: "nina", capability: signPolicy, sent: { ...sign, textHash: policyHash } }),
+    ).resolves.toStrictEqual({ isDone: false });
+
+    await expect(whatsLeft(world, workId)).resolves.toMatchObject({ waitsFor: ["time"] });
+  });
+
+  it("ends with a finger’s signature, and the company hears the time was reached, never how long", async () => {
+    const { policyHash, trainingId, workId, world } = await makeChicago(171);
+
+    const drawn = {
+      drawing: "M10 60 L40 20 L70 90",
+      how: "drawn",
+      name: "Nina Park",
+      textHash: policyHash,
+      workId,
+    };
+
+    await expect(
+      ask(world, {
+        as: "nina",
+        capability: signPolicy,
+        sent: { ...drawn, drawing: "<script>alert(1)</script>" },
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(
+      get(world, { as: "nina", capability: signPolicy, sent: drawn }),
+    ).resolves.toStrictEqual({ isDone: true });
+
+    const after = await whatsLeft(world, workId);
+
+    expect(after).toMatchObject({ isDone: true, waitsFor: [] });
+    expect(after.code).toMatch(/^[\dA-Z]{12}$/u);
+
+    const proof = await world.db.teamsProof.findFirstOrThrow({ where: { workId } });
+
+    expect(proof).toMatchObject({ minimumMet: true, textHashes: ["words", policyHash] });
+
+    const seen = await get(world, { capability: readRequired, sent: { trainingId } });
+
+    expect(JSON.stringify([seen, proof])).not.toMatch(/171|10260/u);
+  });
+});
+
+describe("a question about a course", () => {
+  it("goes to the one she picked, with no name when she leaves it off, and the answer finds her", async () => {
+    const { trainingId, world } = await makeChicago(1);
+
+    const question = {
+      showsName: false,
+      toId: world.people.elena.id,
+      trainingId,
+      words: "What if it's about Leo?",
+    };
+
+    await expect(
+      ask(world, {
+        as: "nina",
+        capability: askAboutTraining,
+        sent: { ...question, toId: world.people.maya.id },
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    const { id } = await get(world, { as: "nina", capability: askAboutTraining, sent: question });
+
+    const mine = async (as: "elena" | "leo") => {
+      const { questions } = await get(world, { as, capability: seeQuestionsToMe });
+      return questions.find((asked) => asked.id === id);
+    };
+
+    await expect(mine("leo")).resolves.toBeUndefined();
+
+    await expect(mine("elena")).resolves.toMatchObject({
+      from: null,
+      title: "Harassment at work",
+      words: question.words,
+    });
+
+    await get(world, {
+      as: "elena",
+      capability: answerQuestionToMe,
+      sent: { answer: "Then come to me.", questionId: id },
+    });
+
+    const owed = await world.db.teamsMessage.findMany({ where: { about: id } });
+
+    expect(Object.fromEntries(owed.map(({ kind, personId }) => [kind, personId]))).toStrictEqual({
+      answer: world.people.nina.id,
+      question: world.people.elena.id,
+    });
+  });
+});
+
+describe("a question that’s about whoever else answers", () => {
+  it("never reaches them, whoever runs the company, nor when the one she picked leaves", async () => {
+    const { trainingId, world } = await makeChicago(1);
+    const { elena, leo, nina } = world.people;
+    await world.db.teamsPerson.updateMany({ data: { role: "runs" }, where: { id: leo.id } });
+
+    const words = "What if it's about Leo?";
+
+    const { id } = await get(world, {
+      as: "nina",
+      capability: askAboutTraining,
+      sent: { showsName: true, toId: elena.id, trainingId, words },
+    });
+
+    const whatLeoSees = async () => {
+      const db = companyDb(prisma, {
+        organizationId: world.organizationId,
+        personId: leo.id,
+        reach: { kind: "everyone" },
+      });
+
+      const answers = [
+        await db.teamsNote.findMany(),
+        await get(world, { as: "leo", capability: seeHome }),
+        await get(world, { as: "leo", capability: seeQuestionsToMe }),
+      ];
+
+      return JSON.stringify(answers);
+    };
+
+    await expect(whatLeoSees()).resolves.not.toContain(words);
+
+    await prisma.$transaction((tx) =>
+      endStay(tx, { now: new Date(), organizationId: world.organizationId, personId: elena.id }),
+    );
+
+    await expect(whatLeoSees()).resolves.not.toContain(words);
+
+    // She hears that nobody has it, so she can ask somebody else.
+    await expect(
+      world.db.teamsMessage.findFirst({ where: { about: id, personId: nina.id } }),
+    ).resolves.toMatchObject({ kind: "answer" });
+  });
+});
+
+describe("a certificate from another school", () => {
+  const said = {
+    doneOn: "2025-09-14",
+    givenBy: "Hudson Safety School",
+    title: "Forklift operator",
+    validUntil: null,
+  };
+
+  it("counts once somebody says yes, by the law’s own dates, and one photo is one certificate", async () => {
+    const world = await makeTeamsWorld();
+    const { nina, noah } = world.people;
+    const { organizationId } = world;
+    const file = certificateOf({ organizationId, personId: nina.id });
+
+    const send = (as: "nina" | "noah", url = file) =>
+      ask(world, { as, capability: sendCertificate, sent: { said, url } });
+
+    await expect(send("noah")).resolves.toStrictEqual({ status: "notFound" });
+
+    const answers = await Promise.all([send("nina"), send("nina")]);
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    // The same photo by other words is the same photo: turning one down could take the other's with it.
+    const { pathname } = new URL(file);
+    const other = `https://elsewhere.private.blob.vercel-storage.com${pathname}`;
+
+    const aliases = [`${file}?again`, `${file}#again`, other, file.replace("teams-", "teams%2D")];
+    const again = await Promise.all(aliases.map((url) => send("nina", url)));
+
+    expect(again).toStrictEqual(aliases.map(() => ({ reason: "alreadySent", status: "refused" })));
+
+    const waiting = await get(world, { capability: listSentCertificates });
+    const hers = waiting.find(({ person }) => person.id === nina.id);
+
+    expect(hers).toMatchObject({ ...said, person: { name: "Nina Park" } });
+    await expect(world.db.teamsProof.count({ where: { personId: nina.id } })).resolves.toBe(0);
+
+    await get(world, {
+      capability: answerCertificate,
+      sent: { certificateId: hers?.id, counts: { said, trainingId: world.forklifts.trainingId } },
+    });
+
+    await expect(
+      world.db.teamsProof.findFirst({ where: { personId: nina.id } }),
+    ).resolves.toMatchObject({
+      cardId: "us-forklifts",
+      confirmedBy: "Maya Torres",
+      fileUrl: file,
+      source: "elsewhere",
+      validUntil: new Date("2028-09-14"),
+    });
+
+    const { certificates } = await get(world, { as: "nina", capability: seeMyCertificates });
+
+    // It isn't ours to vouch for, so it has no code of ours.
+    expect(certificates).toMatchObject([
+      { code: null, isWaiting: false, title: "Forklift operator", validUntil: "2028-09-14" },
+    ]);
+
+    await expect(get(world, { as: "noah", capability: seeMyCertificates })).resolves.toMatchObject({
+      certificates: [{ isWaiting: true, title: "First aid" }, { title: "First aid" }],
+    });
+
+    expect(noah.id).not.toBe(nina.id);
+  });
+
+  it("that doesn’t count goes, with its photo and what it said", async () => {
+    const world = await makeTeamsWorld();
+
+    const answer = await get(world, {
+      capability: answerCertificate,
+      sent: { certificateId: world.sentCertificateId, counts: null },
+    });
+
+    expect(answer).toMatchObject({
+      added: false,
+      unusedFile: expect.stringContaining(world.people.noah.id),
+    });
+
+    await expect(
+      world.db.teamsImport.findFirst({ where: { id: world.sentCertificateId } }),
+    ).resolves.toMatchObject({ rows: null });
+  });
+});

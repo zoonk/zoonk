@@ -14,6 +14,7 @@ export type MessageWords = {
   title?: string;
 };
 
+/** What one kind of message is written from. */
 export type Written<Kind extends TeamsMessageKind> = {
   company: { address: string; name: string };
   facts: TeamsMessageFacts[Kind];
@@ -23,10 +24,6 @@ export type Written<Kind extends TeamsMessageKind> = {
 
 export function present(lines: readonly (string | null | false)[]): string[] {
   return lines.filter((line) => typeof line === "string");
-}
-
-export function firstName(name: string): string {
-  return name.trim().split(/\s+/u)[0] ?? name;
 }
 
 /** A day as the person reads it. Days are UTC midnights. */

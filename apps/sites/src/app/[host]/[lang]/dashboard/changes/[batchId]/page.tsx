@@ -1,5 +1,4 @@
 import { ChangeDecision } from "@/components/dashboard/changes/change-decision";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { CHANGE_ACTIONS } from "@/lib/dashboard/editor-actions";
 import {
@@ -8,6 +7,7 @@ import {
 } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { getReviewUrl } from "@zoonk/core/brands/changes/review-url";
 import { UndoChange } from "@zoonk/editor/changes/undo-change";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import {
   ProposedBy,

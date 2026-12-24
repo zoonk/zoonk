@@ -20,6 +20,8 @@ import {
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import { forgetOldPractice } from "@zoonk/core/practice/forget-old-practice";
+import { writeTeamTopics } from "@zoonk/core/practice/team-topics";
 import {
   countAbandonedSpokenTakes,
   deleteExpiredSpokenTakes,
@@ -64,6 +66,20 @@ export async function deleteExpiredSpokenTakesStep(): Promise<{
   "use step";
 
   return deleteExpiredSpokenTakes();
+}
+
+/** What's hard for each team at work, on Mondays. */
+export async function writeTeamTopicsStep(): Promise<number> {
+  "use step";
+
+  return writeTeamTopics({ now: new Date() });
+}
+
+/** What people said in a practice at work goes after 30 days. */
+export async function forgetOldPracticeStep(): Promise<number> {
+  "use step";
+
+  return forgetOldPractice({ now: new Date() });
 }
 
 export async function purgeMemoryFactsStep(): Promise<number> {

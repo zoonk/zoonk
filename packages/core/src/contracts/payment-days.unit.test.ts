@@ -12,6 +12,7 @@ const PRICE: ContractPrice = {
 
 function agreed(terms: Partial<ContractTerms>): ContractTerms {
   return {
+    ai: null,
     endsOn: "2028-01-31",
     people: 1200,
     plan: "schoolAndLessons",

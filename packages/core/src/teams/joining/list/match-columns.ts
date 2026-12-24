@@ -45,6 +45,12 @@ function share(cells: readonly string[], test: (cell: string) => boolean): numbe
 
 const MOST = 0.6;
 
+/** Digits tell a code from a name, except in an address beside it: "Nina Park, nina2@finch.example". */
+function isWhoSomebodyIs(cell: string): boolean {
+  const { email, name } = splitAddress(cell);
+  return (email !== null || LETTERS.test(name)) && !/\d/u.test(name);
+}
+
 /** What a column holds by what's in it, when nothing over it says. */
 function readContent(cells: readonly string[]): Column | null {
   const distinct = new Set(cells.filter((cell) => cell.trim() !== "")).size;
@@ -61,7 +67,7 @@ function readContent(cells: readonly string[]): Column | null {
     return "number";
   }
 
-  const hasNames = share(cells, (cell) => LETTERS.test(cell) && !/\d/u.test(cell)) >= MOST;
+  const hasNames = share(cells, isWhoSomebodyIs) >= MOST;
 
   if (!hasNames) {
     return null;
@@ -95,6 +101,11 @@ function hasSomebody(columns: Partial<Record<Column, number>>): boolean {
 function addByContent(columns: Partial<Record<Column, number>>, people: Rows) {
   const width = Math.max(0, ...people.map((row) => row.length));
   const used = new Set(Object.values(columns));
+
+  // A list of one column holds names, addresses or both in a line, and a name is read out of any of them.
+  if (width === 1 && used.size === 0) {
+    return share(columnOf(people, 0), isWhoSomebodyIs) >= MOST ? { name: 0 } : {};
+  }
 
   const found = Array.from({ length: width }, (_, index) => index)
     .filter((index) => !used.has(index))

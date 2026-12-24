@@ -47,7 +47,7 @@ const ENDINGS = {
   personLeft: "The person ended it before anything was settled.",
 } as const;
 
-export type PracticeReviewEnding = keyof typeof ENDINGS;
+type PracticeReviewEnding = keyof typeof ENDINGS;
 
 export type PracticeReview = {
   /** Its position in `lessons`. */

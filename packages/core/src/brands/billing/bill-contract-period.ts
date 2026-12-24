@@ -1,6 +1,7 @@
 import "server-only";
 import { type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { countAiOwed } from "../../companies/money/count-ai-owed";
 import { type BillLine, readBillLines } from "./_utils/bill-lines";
 import { closePeriod } from "./_utils/close-period";
 import { lockBill } from "./_utils/lock-bill";
@@ -9,12 +10,9 @@ import { listContractPeriodsToBill } from "./_utils/periods-to-bill";
 type Agreed = { aiInside: boolean | null; aiInsideUpTo: bigint | null; id: string };
 
 /** What the month adds to what was agreed: its people, and the AI that isn't inside the price. */
-function countOwed(lines: readonly BillLine[], { aiInside, aiInsideUpTo }: Agreed): bigint {
-  const ofKind = (kind: BillLine["kind"]) =>
-    BigInt(lines.find((line) => line.kind === kind)?.cents ?? 0);
-
-  const past = ofKind("ai") - (aiInsideUpTo ?? 0n);
-  return ofKind("people") + (aiInside === null || past < 0n ? 0n : past);
+function countOwed(lines: readonly BillLine[], contract: Agreed): bigint {
+  const ofKind = (kind: BillLine["kind"]) => lines.find((line) => line.kind === kind)?.cents ?? 0;
+  return BigInt(ofKind("people") + countAiOwed(ofKind("ai"), contract));
 }
 
 /** The next payment nobody made yet, from the month's last day on. Past the contract's last one, a new one. */

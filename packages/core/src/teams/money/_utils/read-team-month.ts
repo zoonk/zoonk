@@ -3,6 +3,7 @@ import { type BrandChargeWork, type BrandPeriod, type TransactionClient } from "
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
+import { countAiOwed } from "../../../companies/money/count-ai-owed";
 import { countMonthPeople } from "./charge-people";
 import { listMonthStays } from "./teams-bill-settings";
 
@@ -25,6 +26,7 @@ export type TeamMonth = {
   /** Null when a contract has one amount for everybody. */
   personCents: number | null;
   startsAt: Date;
+  /** What it adds to what the company pays: its people, and the AI that isn't inside a contract's price. */
   totalCents: number;
 };
 
@@ -39,10 +41,13 @@ function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], t
   ]) as AiKinds;
 }
 
-async function readPeople(tx: TransactionClient, period: BrandPeriod) {
+async function readPeople(
+  tx: TransactionClient,
+  { now, period }: { now: Date; period: BrandPeriod },
+) {
   const day = period.closedAt
     ? toUTCMidnight(new Date(period.endsAt.getTime() - MS_PER_DAY))
-    : toUTCMidnight(new Date());
+    : toUTCMidnight(now);
 
   const stays = await listMonthStays(tx, period);
   const there = stays.filter(({ fromDay, toDay }) => fromDay <= day && (!toDay || toDay >= day));
@@ -66,15 +71,19 @@ async function readPeople(tx: TransactionClient, period: BrandPeriod) {
  */
 export async function readTeamMonth(
   tx: TransactionClient,
-  period: BrandPeriod,
+  { now, period }: { now: Date; period: BrandPeriod },
 ): Promise<TeamMonth> {
-  const [sums, people] = await Promise.all([
+  const [sums, people, contract] = await Promise.all([
     tx.brandCharge.groupBy({
       _sum: { amountMicros: true },
       by: ["work"],
       where: { kind: "ai", periodId: period.id },
     }),
-    readPeople(tx, period),
+    readPeople(tx, { now, period }),
+    tx.organizationContract.findUnique({
+      select: { aiInside: true, aiInsideUpTo: true },
+      where: { subscriptionId: period.subscriptionId },
+    }),
   ]);
 
   const micros = sums.reduce((sum, { _sum }) => sum + (_sum.amountMicros ?? 0n), 0n);
@@ -95,6 +104,6 @@ export async function readTeamMonth(
     people,
     personCents: period.personCents,
     startsAt: period.startsAt,
-    totalCents: people.cents + aiCents,
+    totalCents: people.cents + countAiOwed(aiCents, contract),
   };
 }

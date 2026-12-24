@@ -1,5 +1,5 @@
-import { ListGroup, ListRow, ListRowContent } from "@zoonk/learn/_components/list-group";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { ListGroup, ListRow, ListRowContent } from "./list-group";
 
 const ROWS = ["w-52", "w-40", "w-60", "w-44", "w-56"];
 

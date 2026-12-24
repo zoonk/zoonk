@@ -3,8 +3,8 @@ import { type TeamsNote, type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 
-/** What waits for an answer. What somebody said when a course ended asks for none. */
-const ASKS = { kind: { in: ["question", "wrong"] as TeamsNote["kind"][] } };
+/** "This isn't how we do it." A question about a course has a page of its own (`required/questions.ts`). */
+const WRONG = { kind: "wrong" as const };
 
 /** A note whose name was left off is nobody's, whoever opens it. */
 export type OpenedNote = Omit<TeamsNote, "fromId"> & { from: string | null; to: string | null };
@@ -22,7 +22,7 @@ export async function findNotes(
   const notes = await systemDb(tx, actor.organizationId).teamsNote.findMany({
     include: { from: { select: { name: true } }, to: { select: { name: true } } },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { ...ASKS, toId: actor.personId, ...(noteId ? { id: noteId } : { answeredAt: null }) },
+    where: { ...WRONG, toId: actor.personId, ...(noteId ? { id: noteId } : { answeredAt: null }) },
   });
 
   return notes.map(({ from, fromId: _fromId, to, ...note }) => ({
@@ -60,7 +60,7 @@ export async function saveNoteAnswer(
 
   const { count } = await db.teamsNote.updateMany({
     data: { answer, answeredAt: now },
-    where: { answeredAt: null, id: noteId },
+    where: { ...WRONG, answeredAt: null, id: noteId },
   });
 
   return count > 0 ? db.teamsNote.findFirst({ where: { id: noteId } }) : null;

@@ -1,10 +1,10 @@
 import { PagePreview } from "@/components/dashboard/page-preview";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { PageForm } from "@/components/dashboard/your-page/page-form";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";

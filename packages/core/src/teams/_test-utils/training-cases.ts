@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
-import { type CapabilityCase } from "./capability-cases";
+import { type CapabilityCase } from "./capability-case";
 
 const RUN = ["maya", "victor"] as const;
 const WRITE = [...RUN, "writer"] as const;

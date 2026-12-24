@@ -69,11 +69,17 @@ function render({
 
 function writeMessage(message: TeamsEmail): Promise<MessageWords> {
   switch (message.kind) {
+    case "answer":
+      return MESSAGE_WRITERS.answer(message);
+
     case "approved":
       return MESSAGE_WRITERS.approved(message);
 
     case "asked":
       return MESSAGE_WRITERS.asked(message);
+
+    case "askedToPay":
+      return MESSAGE_WRITERS.askedToPay(message);
 
     case "bill":
       return MESSAGE_WRITERS.bill(message);
@@ -90,14 +96,20 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "leadWeek":
       return MESSAGE_WRITERS.leadWeek(message);
 
-    case "note":
-      return MESSAGE_WRITERS.note(message);
+    case "wrong":
+      return MESSAGE_WRITERS.wrong(message);
 
-    case "noteAnswer":
-      return MESSAGE_WRITERS.noteAnswer(message);
+    case "wrongAnswer":
+      return MESSAGE_WRITERS.wrongAnswer(message);
+
+    case "notice":
+      return MESSAGE_WRITERS.notice(message);
 
     case "nudge":
       return MESSAGE_WRITERS.nudge(message);
+
+    case "question":
+      return MESSAGE_WRITERS.question(message);
 
     default:
       return message satisfies never;

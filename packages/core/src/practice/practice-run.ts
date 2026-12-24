@@ -30,6 +30,8 @@ const reviewSchema = z.object({
 });
 
 export const runResultSchema = z.object({
+  /** Whether it counts as practiced, however it went. */
+  counts: z.boolean().default(false),
   danger: z.enum(PRACTICE_DANGERS).nullable().default(null),
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable().default(null),
   review: reviewSchema.nullable().default(null),
@@ -37,7 +39,7 @@ export const runResultSchema = z.object({
   reviewClaimedAt: z.number().nullable().default(null),
 });
 
-type RunResult = z.infer<typeof runResultSchema>;
+export type RunResult = z.infer<typeof runResultSchema>;
 export type RunLine = Omit<PracticeLine, "marks"> & { heard: HeardLine | null };
 
 export type OpenRun = { lines: RunLine[]; page: RunPage; result: RunResult; run: PracticeRun };
@@ -49,7 +51,10 @@ function toLine({ marks, ...line }: PracticeLine): RunLine {
 export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
   const run = await db.practiceRun.findFirst({ where: { id: runId } });
 
-  if (!run) {
+  const page = runPageSchema.safeParse(run?.page);
+
+  // One of their own has no page until it's written.
+  if (!run || !page.success) {
     return notThere();
   }
 
@@ -60,7 +65,7 @@ export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
 
   return {
     lines: lines.map((line) => toLine(line)),
-    page: runPageSchema.parse(run.page),
+    page: page.data,
     result: runResultSchema.parse(run.result ?? {}),
     run,
   };

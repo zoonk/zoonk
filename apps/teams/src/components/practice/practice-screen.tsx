@@ -1,0 +1,78 @@
+"use client";
+
+import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { useState, useTransition } from "react";
+import { endAction, reviewAction } from "./practice-actions";
+import { PracticeChat } from "./practice-chat";
+import { PracticeEndScreen } from "./practice-end";
+import { PracticeHelp } from "./practice-help";
+import { usePracticeAction } from "./use-practice-action";
+
+type Review = NonNullable<SeenPractice["end"]>["review"];
+
+/** One practice by chat, from its first line to how it ended. The press that ends it also asks for the moment. */
+export function PracticeScreen({
+  company,
+  practice,
+  runId,
+}: {
+  company: string;
+  practice: SeenPractice;
+  runId: string;
+}) {
+  const [review, setReview] = useState<Review>(null);
+  const [isReviewing, startReview] = useTransition();
+  const ending = usePracticeAction();
+
+  function askForReview() {
+    setReview(null);
+
+    startReview(async () => {
+      const answer = await reviewAction({ company, runId }).catch(() => null);
+
+      if (answer && "review" in answer) {
+        setReview(answer.review);
+      }
+    });
+  }
+
+  function end() {
+    ending.run(async () => {
+      const failed = await endAction({ company, runId });
+
+      if (!failed) {
+        askForReview();
+      }
+
+      return failed;
+    });
+  }
+
+  if (practice.help) {
+    return <PracticeHelp company={company} help={practice.help} />;
+  }
+
+  if (!practice.end) {
+    return (
+      <PracticeChat
+        company={company}
+        isEnding={ending.isBusy}
+        onEnd={end}
+        practice={practice}
+        runId={runId}
+      />
+    );
+  }
+
+  return (
+    <PracticeEndScreen
+      company={company}
+      end={{ ...practice.end, review: review ?? practice.end.review }}
+      isReviewing={isReviewing}
+      onReview={askForReview}
+      practice={practice}
+      runId={runId}
+      title={practice.title}
+    />
+  );
+}

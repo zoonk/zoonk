@@ -20,8 +20,8 @@ type Asked = z.output<typeof proposalInput>;
 type Refused = { message: string; status: "invalid" } | { status: "tooManyWaiting" };
 type Proposed = { proposalId: string; status: "proposed" };
 
-async function countGroups(db: SystemDb, to: { groupIds?: readonly string[] }): Promise<boolean> {
-  const ids = [...new Set(to.groupIds)];
+async function hasTeams(db: SystemDb, to: ProposedTo): Promise<boolean> {
+  const ids = to.kind === "teams" ? [...new Set(to.groupIds)] : [];
 
   return (
     ids.length === 0 || (await db.teamsGroup.count({ where: { id: { in: ids } } })) === ids.length

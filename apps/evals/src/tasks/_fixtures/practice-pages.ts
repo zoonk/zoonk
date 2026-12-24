@@ -41,7 +41,7 @@ export const LATE_CAKE_PAGE: PracticePage = {
   ],
 };
 
-export function getReadyPage(id: string): PracticePage {
+function getReadyPage(id: string): PracticePage {
   const ready = READY_SITUATIONS.find((situation) => situation.id === id);
 
   if (!ready) {

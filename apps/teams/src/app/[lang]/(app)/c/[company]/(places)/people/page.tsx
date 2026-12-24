@@ -1,6 +1,20 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
+import { AddPeopleLink } from "@/components/people/add-people-link";
+import { ListRowsSkeleton } from "@/components/people/list-rows-skeleton";
+import { MovingList, UndoList } from "@/components/people/people-lists";
+import { PeopleSearch } from "@/components/people/people-search";
+import { PeopleTabs } from "@/components/people/people-tabs";
+import { PersonRows } from "@/components/people/person-rows";
+import { WaitingRow } from "@/components/people/waiting-row";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
+import { getGroups, getPeople, getWaitingPeople } from "@/lib/reads";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getPeopleLists } from "@zoonk/core/teams/joining/import-people";
+import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -8,23 +22,88 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/people">;
 
+/** Everybody fits on the screen up to here, so there's nothing to search. */
+const FEW = 12;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("People") };
 }
 
-async function People({ params }: Pick<Props, "params">) {
-  const [t] = await Promise.all([getExtracted(), getMyPlace({ params, place: "people" })]);
-  return <EmptyPlace icon={UsersIcon} title={t("Nobody here yet")} />;
+function toText(value: string[] | string | undefined): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-export default async function PeoplePage({ params }: Props) {
+async function People({ params, searchParams }: Props) {
+  const [t, { address }, query] = await Promise.all([
+    getExtracted(),
+    getMyPlace({ params, place: "people" }),
+    searchParams,
+  ]);
+
+  const search = toText(query.search);
+
+  const [{ next, people, total }, groups, waiting, lists] = await Promise.all([
+    getPeople({ after: toText(query.after), company: address, search }),
+    getGroups(address),
+    getWaitingPeople(address),
+    getPeopleLists({ company: address }),
+  ]);
+
+  const more = new URLSearchParams({ ...(search && { search }), ...(next && { after: next }) });
+  const ours = readyOrMissing(lists);
+  const latest = ours.find(({ added, state }) => added > 0 && state === "added");
+
+  return (
+    <PageTabsGroup>
+      <PeopleTabs company={address} current="people" people={total} teams={groups.length} />
+      <div className="flex flex-col gap-6">
+        {ours.map(({ state, ...list }) =>
+          state === "added" ? null : <MovingList key={list.id} list={{ ...list, state }} />,
+        )}
+        {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
+        {(total > FEW || search) && <PeopleSearch company={address} search={search ?? ""} />}
+        {people.length > 0 ? (
+          <PersonRows company={address} people={people} />
+        ) : (
+          <EmptyPlace
+            icon={UsersIcon}
+            title={search ? t("Nobody by that name") : t("Nobody here yet")}
+          />
+        )}
+        {next && (
+          <LearnLink
+            className={buttonVariants({ className: "self-start", variant: "outline" })}
+            href={`${getCompanyPath(address, "/people")}?${more}`}
+          >
+            {t({ description: "Leads to the next people of a long list.", message: "Next" })}
+          </LearnLink>
+        )}
+        {latest && !search && <UndoList company={address} list={latest} />}
+      </div>
+    </PageTabsGroup>
+  );
+}
+
+async function Add({ params }: Pick<Props, "params">) {
+  const { address } = await getMyPlace({ params, place: "people" });
+  return <AddPeopleLink company={address} />;
+}
+
+export default async function PeoplePage({ params, searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage title={t("People")}>
-      <Suspense fallback={null}>
-        <People params={params} />
+    <CompanyRootPage
+      action={
+        <Suspense fallback={null}>
+          <Add params={params} />
+        </Suspense>
+      }
+      title={t("People")}
+    >
+      <Suspense fallback={<ListRowsSkeleton />}>
+        <People params={params} searchParams={searchParams} />
       </Suspense>
     </CompanyRootPage>
   );

@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type TeamsPerson, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
-import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { NOTHING_MADE } from "../joining/_utils/list-contract";
 import { writtenCourse } from "./course-of";
 import { makeDraft } from "./draft-training";
 import { makeOwnThings } from "./own-things";
+import { makePractices } from "./practice-world";
+import { addRequired } from "./required-world";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
@@ -16,9 +16,6 @@ const LAST_DAY = new Date("2026-11-30");
 
 /** What the last lesson of the course given to Support needs, in percent. */
 const MARK = 80;
-
-/** The request of the one line each of Support said in their chat. */
-export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
 
 type Role = TeamsPerson["role"];
 type GroupName = "Support" | "Warehouse";
@@ -214,53 +211,18 @@ export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: 
       appliedAt: new Date(),
       fileName: "people.csv",
       kind: "people",
-      made: { added: [], changed: [], ended: [], groups: [], joined: [], left: [] },
-      rows: [],
+      made: { ...NOTHING_MADE, state: "added" },
+      rows: { add: [], change: [], leave: [] },
     },
   });
 
-  const situation = await db.teamsSituation.create({
-    data: {
-      channels: ["phone", "chat"],
-      isOpen: true,
-      language: "en",
-      page: sofaArrivedTorn.page,
-      state: "ready",
-      title: sofaArrivedTorn.page.title,
-    },
-  });
+  const practices = await makePractices({ db, people });
 
-  const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
-
-  const runs = await db.practiceRun.createManyAndReturn({
-    data: SUPPORT.map((persona) => ({
-      channel: "chat" as const,
-      mood: 3,
-      page: { isHard: false, language: "en", scene },
-      situationId: situation.id,
-      userId: people[persona].userId,
-    })),
-  });
-
-  await db.practiceLine.createMany({
-    data: runs.flatMap(({ id: runId, userId }) => [
-      { mood: 3, position: 0, runId, side: "other" as const, userId, words: scene.opening },
-      {
-        marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
-        mood: 4,
-        position: 1,
-        requestId: SAID_ID,
-        runId,
-        side: "person" as const,
-        userId,
-        words: "When do you need it by?",
-      },
-    ]),
-  });
-
-  /** A law's training that only a person teaches, set up and given to nobody. */
-  const forklifts = await db.teamsTraining.create({
-    data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
+  const required = await addRequired({
+    db,
+    organizationId: company.organizationId,
+    people,
+    refunds,
   });
 
   const draft = await makeDraft(company);
@@ -269,21 +231,16 @@ export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: 
     ...company,
     /** A course nobody said yes to. */
     draft,
+    ...required,
     ...own,
     /** A list that was already added, and can be undone. */
     addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
-    forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,
     people,
-    /** A situation open to everybody, and for each of Support a chat where they said one line. */
-    practice: {
-      runOf: (persona: Persona) =>
-        runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
-      situationId: situation.id,
-    },
+    ...practices,
     /** Given to Support, with three lessons. The last is a check. */
     refunds: { ...refunds, courseId, lessons },
   };

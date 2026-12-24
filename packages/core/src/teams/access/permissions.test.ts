@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
-import { OWN_CASES, TEAMS_CASES } from "../_test-utils/capability-cases";
+import { TEAMS_CASES } from "../_test-utils/capability-cases";
+import { OWN_CASES } from "../_test-utils/own-cases";
 import { signedInAs } from "../_test-utils/sign-in";
 import {
   PERSONAS,
@@ -54,6 +55,15 @@ describe("who can do what at a company", () => {
     expect(Object.keys({ ...TEAMS_CASES, ...OWN_CASES }).toSorted()).toStrictEqual(
       names.toSorted(),
     );
+  });
+
+  it("has a case about another team wherever whoever leads one gets in", () => {
+    const forgotten = TEAMS_CAPABILITIES.filter(({ name, reach }) => {
+      const test = TEAMS_CASES[name];
+      return reach === "people" && test?.can.includes("leo") && !test.elsewhere;
+    });
+
+    expect(forgotten.map(({ name }) => name)).toStrictEqual([]);
   });
 
   describe.each(TEAMS_CAPABILITIES.map((capability) => ({ capability, name: capability.name })))(
@@ -118,7 +128,7 @@ describe("who can do what at a company", () => {
       const test = OWN_CASES[name];
 
       if (!test) {
-        throw new Error(`${name} has no case in capability-cases.ts`);
+        throw new Error(`${name} has no case in own-cases.ts`);
       }
 
       const run = (sent: unknown, company = world.address) =>

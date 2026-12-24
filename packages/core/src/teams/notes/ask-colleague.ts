@@ -48,7 +48,7 @@ export const askColleague = defineTeamsChange({
       trainingId,
     });
 
-    await oweMessage(tx, { about: noteId, kind: "note", personId });
+    await oweMessage(tx, { about: noteId, kind: "question", personId });
 
     return {
       aboutId: trainingId,

@@ -23,6 +23,16 @@ export type HeldLesson = z.infer<typeof heldLessonSchema>;
  * needs no migration: add it here, its key below and its run in the API's `teams-job-workflow.ts`.
  */
 export const teamsJobSchema = z.discriminatedUnion("job", [
+  /** Adds a list of people, or undoes one, whichever was asked last. */
+  z.object({ job: z.literal("movePeople"), listId: uuidSchema(), organizationId: uuidSchema() }),
+  /** Plays a situation twenty times against three made-up trainees. `hash` is the page it was asked for. */
+  z.object({
+    hash: z.string(),
+    holdId: uuidSchema(),
+    job: z.literal("testSituation"),
+    organizationId: uuidSchema(),
+    situationId: uuidSchema(),
+  }),
   /** Practice was turned off, so what waited only for it is done. */
   z.object({ job: z.literal("finishWithoutPractice"), organizationId: uuidSchema() }),
   /** Gives something to more people than one write holds. */
@@ -63,6 +73,10 @@ export type TeamsJob = z.infer<typeof teamsJobSchema>;
 /** Asked again under the same key while it waits, it's the same work. */
 export function getTeamsJobKey(job: TeamsJob): string {
   switch (job.job) {
+    case "movePeople":
+      return `${job.job}:${job.listId}`;
+    case "testSituation":
+      return `${job.job}:${job.situationId}:${job.hash}`;
     case "finishWithoutPractice":
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":

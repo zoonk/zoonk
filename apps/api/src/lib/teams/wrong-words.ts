@@ -1,11 +1,11 @@
 import { getExtracted } from "next-intl/server";
 import { type MessageWords, type Written, writeOpen } from "./message-parts";
 
-export async function writeNote({
+export async function writeWrong({
   company,
   facts: { from, path, words },
   locale,
-}: Written<"note">): Promise<MessageWords> {
+}: Written<"wrong">): Promise<MessageWords> {
   const t = await getExtracted({ locale });
 
   return {
@@ -30,11 +30,11 @@ export async function writeNote({
   };
 }
 
-export async function writeNoteAnswer({
+export async function writeWrongAnswer({
   company,
   facts: { from, words },
   locale,
-}: Written<"noteAnswer">): Promise<MessageWords> {
+}: Written<"wrongAnswer">): Promise<MessageWords> {
   const t = await getExtracted({ locale });
 
   return {

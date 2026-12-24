@@ -1,9 +1,9 @@
 import { type TestCase } from "@/lib/types";
+import { type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
 import {
   PRACTICE_TRAINEES,
   type PracticeTrainee,
-} from "@zoonk/ai/tasks/practice/play-practice-trainee";
-import { type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
+} from "@zoonk/ai/tasks/practice/practice-trainees";
 import { READY_SITUATIONS } from "@zoonk/core/practice/ready/ready-situations";
 import { pickScene } from "@zoonk/core/practice/scene";
 import { LATE_CAKE_PAGE } from "../_fixtures/practice-pages";

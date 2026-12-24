@@ -24,8 +24,12 @@ const OWN_FOLDERS = [
 
 const OWN_MODULE = new RegExp(`^(?:@zoonk/core|(?:\\.\\./)+)/?(?:${OWN_FOLDERS})/`, "u");
 
-/** In those folders, and about nobody: the instant of the request, and a code drawn at random. */
-const NOBODYS = ["/certificates/_utils/certificate-code", "/learner/facts/request-instant"];
+/** In those folders, and about nobody: the instant of the request, a code drawn at random and how one is typed. */
+const NOBODYS = [
+  "/certificates/_utils/certificate-code",
+  "/certificates/certificate-contract",
+  "/learner/facts/request-instant",
+];
 
 const CLIENTS = new Set(["db", "prisma", "transaction", "tx"]);
 

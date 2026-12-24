@@ -53,7 +53,7 @@ async function saveAnswer(
 type AskedNote = Pick<TeamsNote, "id" | "organizationId" | "trainingId">;
 
 /** The question a colleague's note asks. Null once somebody answered it another way, or its course is gone. */
-export async function findAskedQuestion(
+async function findAskedQuestion(
   db: TransactionClient,
   { id: noteId, organizationId, trainingId }: AskedNote,
 ): Promise<BriefQuestion | null> {

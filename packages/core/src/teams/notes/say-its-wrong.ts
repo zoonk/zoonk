@@ -109,7 +109,7 @@ export const sayItsWrong = defineOwnChange({
     });
 
     if (keeper) {
-      await oweMessage(tx, { about: noteId, kind: "note", personId: keeper.id });
+      await oweMessage(tx, { about: noteId, kind: "wrong", personId: keeper.id });
     }
 
     return { ...answered, isNew: true };

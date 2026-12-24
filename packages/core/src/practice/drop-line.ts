@@ -26,7 +26,7 @@ export const dropPracticeLine = defineOwnChange({
       await db.practiceLine.updateMany({ data: { isDropped: true }, where: { id: line.id } });
 
       await db.practiceRun.updateMany({
-        data: { result: runResultSchema.parse({ danger: result.danger, leaves: result.leaves }) },
+        data: { result: runResultSchema.parse({ ...result, review: null, reviewClaimedAt: null }) },
         where: { id: runId },
       });
     }

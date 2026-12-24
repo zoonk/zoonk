@@ -1,26 +1,21 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { TeamsNoteKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { oweMessage } from "../messages/owe-message";
-import { answerFromColleague, findAskedQuestion } from "../trainings/answer-question";
 import { type OpenedNote, findNotePhoto, findNotes, saveNoteAnswer } from "./find-notes";
 
 const MAX_ANSWER = 1000;
 
 const noteSchema = z.object({
   answer: z.string().nullable(),
-  /** The answers offered to a question a course has. */
-  choices: z.array(z.string()),
   createdAt: z.date(),
   /** Null when they left their name off. */
   from: z.string().nullable(),
   hasPhoto: z.boolean(),
   id: uuidSchema(),
-  kind: z.enum(TeamsNoteKind),
   lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
   /** The screen it's about. */
   stepId: uuidSchema().nullable(),
@@ -37,21 +32,14 @@ async function toShown(
     where: { id: { in: notes.flatMap(({ lessonId }) => lessonId ?? []) } },
   });
 
-  return Promise.all(
-    notes.map(async ({ lessonId, photoUrl, ...note }) => {
-      const asked = note.kind === "question" ? await findAskedQuestion(db, note) : null;
-
-      return {
-        ...note,
-        choices: asked?.choices ?? [],
-        hasPhoto: photoUrl !== null,
-        lesson: lessons.find(({ id }) => id === lessonId) ?? null,
-      };
-    }),
-  );
+  return notes.map(({ lessonId, photoUrl, ...note }) => ({
+    ...note,
+    hasPhoto: photoUrl !== null,
+    lesson: lessons.find(({ id }) => id === lessonId) ?? null,
+  }));
 }
 
-/** What people asked them or said is wrong in a course they keep, and nobody answered. */
+/** What people said is wrong in a course they keep, and nobody answered. */
 export const listNotes = defineOwnRead({
   input: z.strictObject({}),
   name: "listNotes",
@@ -80,13 +68,13 @@ export const seeNotePhoto = defineOwnRead({
   },
 });
 
-/** The answer goes back to whoever wrote it. To a question a course has, it's one more thing the course says. */
+/** The answer goes back to whoever wrote it, name or no name. */
 export const answerNote = defineOwnChange({
   input: z.strictObject({ answer: z.string().trim().min(1).max(MAX_ANSWER), noteId: uuidSchema() }),
   name: "answerNote",
   output: z.object({ noteId: uuidSchema() }),
   run: async ({ actor, now, tx }, { answer, noteId }) => {
-    const { organizationId, personId } = actor;
+    const { organizationId } = actor;
     const [opened] = await findNotes(tx, { actor, noteId });
 
     if (!opened) {
@@ -99,11 +87,7 @@ export const answerNote = defineOwnChange({
       return refuse("answered");
     }
 
-    if (note.kind === "question") {
-      await answerFromColleague(tx, { answer, answeredById: personId, note });
-    }
-
-    await oweMessage(tx, { about: noteId, kind: "noteAnswer", personId: note.fromId });
+    await oweMessage(tx, { about: noteId, kind: "wrongAnswer", personId: note.fromId });
     return { noteId };
   },
 });
