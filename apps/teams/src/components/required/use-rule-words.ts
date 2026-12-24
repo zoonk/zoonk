@@ -1,5 +1,3 @@
-import { useLawPlaceName } from "@/components/laws/law-words";
-import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
 const YEAR = 12;
@@ -50,17 +48,4 @@ export function useLawOften(): (often: Often) => string | null {
   };
 
   return toWords;
-}
-
-/** A card with more places than this names none of them. */
-const FEW_PLACES = 3;
-
-/** Where a law is from, as it's named beside its training: New York, Brazil. */
-export function useLawFrom(): (card: LawCard) => string | null {
-  const nameOf = useLawPlaceName();
-
-  const toNames = (card: LawCard) =>
-    card.places.length > FEW_PLACES ? null : card.places.map((place) => nameOf(place)).join(", ");
-
-  return toNames;
 }

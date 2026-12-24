@@ -28,7 +28,7 @@ import { type z } from "zod";
 import { Covered } from "./covered";
 import { LawIcon } from "./law-icon";
 import { useNoCourseLabel } from "./no-course";
-import { useEvery, useLawFrom, useLawOften } from "./use-rule-words";
+import { useEvery, useLawOften } from "./use-rule-words";
 
 type Seen = z.output<typeof listRequired.output>;
 type Laws = z.output<typeof readLawList.output>["laws"];
@@ -70,7 +70,6 @@ function NextPeople({
 /** Whose rule a training is: a law's, the company's, or its own course. */
 function useWhoseRule() {
   const t = useExtracted();
-  const from = useLawFrom();
   const noCourse = useNoCourseLabel();
 
   return ({
@@ -99,20 +98,14 @@ function useWhoseRule() {
       });
     }
 
-    const place = from(card);
-
-    return place
-      ? t({
-          description:
-            "Under a training a law asks for. {place} is where, such as New York or Brazil.",
-          message: "The law in {place}",
-          values: { place },
-        })
-      : t({ description: "Under a training a law asks for.", message: "The law" });
+    return t({
+      description: "Under a training a law asks for, before how often, as in “By law, every year”.",
+      message: "By law",
+    });
   };
 }
 
-/** Where a training comes from, and how often: "The law in New York, every year". */
+/** Where a training comes from, and how often: "By law, every year". */
 function useOrigin(): (training: Seen["trainings"][number]) => string {
   const originOf = useWhoseRule();
   const every = useEvery();

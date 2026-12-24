@@ -89,12 +89,11 @@ function ApproveIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A course waiting for approval.",
+              message: "A course an AI wrote, read whole and waiting for a yes.",
             })}
-            at={[110, 60, 380, 4]}
-            cut={620}
+            at={[120, 50, 350, 4]}
             name="approve"
-            phone={[50, 20, 290, 4]}
+            phone={[72, 16, 250, 4]}
           />
         </Scene>
       }

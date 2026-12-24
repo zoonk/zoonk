@@ -1,4 +1,4 @@
-import { getSeesWords } from "@/lib/notice-words";
+import { getSeesWords } from "@/lib/sees-words";
 import {
   COMPANY_SEES,
   type CompanySees,

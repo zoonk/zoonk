@@ -56,7 +56,7 @@ function HeroPieces() {
         at={[-84, 118, 300, -9]}
         cut={630}
         eager
-        name="ownCourses"
+        name="zoonkCourses"
         phone={[-70, 40, 190, -9]}
       />
       <Piece at={[-46, 520, 300, 6]} cut={690} eager layer={3} name="library" phone={null} />

@@ -1,58 +1,42 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { CallGoals, CallGoalsCount, CallGoalsRow } from "@/components/practice/call-goals";
+import { CALL_MINUTES } from "@zoonk/core/practice/call/call-minutes";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ConversationLive } from "@zoonk/learn/language/conversation/conversation-live";
+import { LiveCallScreen } from "@zoonk/learn/live-call/live-call-screen";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { DemoHost } from "./demo-host";
 import { toStillCall } from "./still-call";
 import { useHotelGoals, useSofaGoals } from "./team-goals";
 
+type CallProps = ComponentProps<typeof LiveCallScreen>;
+
+const ignore = () => null;
+
 function PracticeCall({
-  call,
-  character,
   goals,
-  minutes,
   title,
-}: {
-  call: ComponentProps<typeof ConversationLive>["call"];
-  character: { name: string; role: string };
-  goals: readonly string[];
-  minutes: LanguageConversationView["minutes"];
-  title: string;
-}) {
-  const conversation: LanguageConversationView = {
-    challenge: null,
-    character: { ...character, place: "" },
-    exam: null,
-    examTask: null,
-    goalId: null,
-    hints: [],
-    id: "00000000-0000-4000-8000-0000000004b1",
-    kind: "practice",
-    level: "B1",
-    locked: false,
-    minutes,
-    objectives: goals.map((label) => ({ description: "", label, met: false })),
-    openingLine: "",
-    result: null,
-    runningMockId: null,
-    situation: "",
-    status: "ready",
-    targetLanguage: useAppLocale(),
-    title,
-    unit: null,
-  };
+  ...shown
+}: Pick<CallProps, "call" | "character" | "title"> & { goals: readonly string[] }) {
+  const met = { done: goals.map((_, index) => index === 0), goals };
 
   return (
     <DemoHost fullScreen>
-      <ConversationLive
-        call={call}
-        conversation={conversation}
-        grading={false}
-        metLabels={goals.slice(0, 1)}
-        onEnd={() => null}
+      <LiveCallScreen
+        above={<CallGoalsRow {...met} />}
+        aside={{
+          children: <CallGoals {...met} />,
+          label: title,
+          meta: <CallGoalsCount {...met} />,
+        }}
+        language={useAppLocale()}
+        onEnd={ignore}
+        onHelp={ignore}
+        saving={null}
+        timedMinutes={CALL_MINUTES}
+        title={title}
+        {...shown}
       />
     </DemoHost>
   );
@@ -61,7 +45,6 @@ function PracticeCall({
 /** A customer who wants something and hasn't said it yet. */
 export function SofaCall() {
   const t = useExtracted("teamDemo");
-  const goals = useSofaGoals();
 
   const turns = [
     { speaker: "character" as const, text: t("Ten days. No. No, that doesn’t work.") },
@@ -82,9 +65,8 @@ export function SofaCall() {
   return (
     <PracticeCall
       call={toStillCall({ characterSpeaking: true, elapsedSeconds: 96, turns })}
-      character={{ name: "Diane", role: t("Her sofa arrived torn") }}
-      goals={goals}
-      minutes={4}
+      character={{ detail: t("A customer"), name: "Diane" }}
+      goals={useSofaGoals()}
       title={t("The sofa arrived torn")}
     />
   );
@@ -92,7 +74,6 @@ export function SofaCall() {
 
 export function HotelCall() {
   const t = useExtracted("teamDemo");
-  const goals = useHotelGoals();
 
   const turns = [
     {
@@ -114,9 +95,8 @@ export function HotelCall() {
   return (
     <PracticeCall
       call={toStillCall({ characterSpeaking: true, elapsedSeconds: 142, turns })}
-      character={{ name: "Helen", role: t("Buys for the Alder Hotel") }}
-      goals={goals}
-      minutes={5}
+      character={{ detail: t("Buys for the Alder Hotel"), name: "Helen" }}
+      goals={useHotelGoals()}
       title={t("A hotel wants {share} off", { share: "20%" })}
     />
   );

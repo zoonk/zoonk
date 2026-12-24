@@ -150,28 +150,42 @@ type DemoLessonProps = {
   /** Opens on the lesson's end with this story: its one screen is read, so the lesson finishes. */
   finished: CompletionStory | null;
   back: string;
+  /** Plain help in the buddy's place, as a company's lessons have. */
+  isHelp?: boolean;
   language: string;
   lesson: DemoLessonStory;
   tutor: DemoLessonTutor;
 };
 
 /** The buddy beside the lesson, as a learner has it, answering its suggestions from the story. */
-function useDemoTutor({ answers, suggestions }: DemoLessonTutor): LessonTutorConfig {
+function useDemoTutor(
+  { answers, suggestions }: DemoLessonTutor,
+  isHelp: boolean,
+): LessonTutorConfig {
   return useMemo(
     () => ({
-      buddy: DEMO_BUDDY,
+      buddy: isHelp ? null : DEMO_BUDDY,
       canAsk: true,
       connection: getExampleTutorConnection(answers),
+      isHelp,
       navigation: { linkComponent: Link, loginHref: "/start", subscriptionHref: "/pricing" },
       suggestions,
       suggestionsOnly: true,
     }),
-    [answers, suggestions],
+    [answers, isHelp, suggestions],
   );
 }
 
-function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }: DemoLessonProps) {
-  const lessonTutor = useDemoTutor(tutor);
+function DemoLessonPlayer({
+  answered,
+  back,
+  finished,
+  isHelp = false,
+  language,
+  lesson,
+  tutor,
+}: DemoLessonProps) {
+  const lessonTutor = useDemoTutor(tutor, isHelp);
 
   const playable = useMemo(
     (): PlayableLibraryLesson => ({

@@ -30,7 +30,7 @@ export function SubjectIdea() {
               message: "A company’s page for any subject, with courses by kind of work.",
             })}
             at={[0, 70, 330, -5]}
-            cut={620}
+            cut={705}
             name="zoonkCourses"
             phone={[14, 20, 220, -5]}
           />
@@ -69,11 +69,11 @@ export function RequiredIdea() {
           "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. Each course shows what the law asks and the lesson that covers it. Change it, or bring your own.",
       })}
       scene={
-        <Scene height={880} phone={640}>
+        <Scene height={940} phone={670}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "Mandatory courses, ready to give.",
+              message: "What the law asks a company in New York, and what most companies add.",
             })}
             at={[0, 70, 330, -5]}
             cut={690}
@@ -83,10 +83,10 @@ export function RequiredIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "What New York’s law asks, and the lesson that covers each thing.",
+              message:
+                "How many people took a training New York’s law asks for, and what the company still has to do.",
             })}
             at={[280, 200, 330, 4]}
-            cut={660}
             layer={3}
             name="required"
             phone={[156, 180, 215, 4]}
@@ -139,7 +139,7 @@ export function CallIdea() {
               message: "How a call ended, and the moment that turned it.",
             })}
             at={[280, 200, 330, 4]}
-            cut={610}
+            cut={680}
             layer={3}
             name="callEnded"
             phone={[156, 180, 215, 4]}
@@ -183,7 +183,7 @@ export function FileIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The course, ready to read.",
+              message: "The course, with what the file says and the course leaves out.",
             })}
             at={[280, 200, 330, 4]}
             cut={640}

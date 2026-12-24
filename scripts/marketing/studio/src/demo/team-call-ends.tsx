@@ -1,97 +1,118 @@
 "use client";
 
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { ComesBackRow, LessonRow, ShowRow } from "@/components/practice/after-rows";
+import { PracticeResult } from "@/components/practice/practice-result";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
+import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
-import { LearnerBubble } from "@zoonk/ui/components/message";
-import { cn } from "@zoonk/ui/lib/utils";
-import { BookOpenIcon, EyeIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
+import { type ComponentProps } from "react";
 import { DemoHost } from "./demo-host";
-import { Mark, Row } from "./team-frame";
+import { ADDRESS, TODAY, toId } from "./team-frame";
 import { useHotelGoals, useSofaGoals } from "./team-goals";
 
-function OtherSaid({ children }: { children: string }) {
-  return <p className="text-reading max-w-[85%] self-start leading-relaxed">{children}</p>;
-}
+type ResultProps = ComponentProps<typeof PracticeResult>;
+type Side = ResultProps["practice"]["lines"][number]["side"];
+
+/** The day somebody new calls about the same thing. */
+const COMES_BACK = "2027-01-11";
+
+const ignore = () => null;
 
 /** How it ended, the moment that turned it, and the way back into that moment. */
 function CallEnd({
-  children,
   goals,
+  how,
   lead,
   lesson,
   met,
-  note,
-  situation,
+  name,
+  review,
+  said,
   title,
-  tryThis,
 }: {
-  /** What was said at the moment that turned it. */
-  children: ReactNode;
   goals: readonly string[];
+  how: "agreed" | "fedUp";
+  /** Who asked to be shown one. */
   lead: string;
   lesson: string;
   met: readonly boolean[];
-  note: string;
-  situation: string;
+  /** Whoever called. */
+  name: string;
+  review: { note: string; title: string; tryThis: string };
+  /** What was said up to the line that turned it, which is the last one. */
+  said: readonly { side: Side; words: string }[];
   title: string;
-  tryThis: string;
 }) {
   const t = useExtracted("teamDemo");
+  const isWon = how === "agreed";
+
+  const lines = said.map((line, position) => ({
+    ...line,
+    isDropped: false,
+    position,
+    requestId: null,
+  }));
 
   return (
     <DemoHost fullScreen>
       <TaskFrame
         exitHref="#"
         footer={
-          <>
-            <Button className="flex-1" size="xl" variant="outline">
-              {t("Done")}
-            </Button>
-            <EnterButton className="flex-1" size="xl">
-              {t("Go back to it")}
-            </EnterButton>
-          </>
+          <TaskActions>
+            <Button variant="outline">{isWon ? t("Make it harder") : t("Start again")}</Button>
+            <TaskMainButton onClick={ignore}>
+              {isWon ? t("Done") : t("Go back to it")}
+            </TaskMainButton>
+          </TaskActions>
         }
-        headerTitle={situation}
+        headerTitle={title}
       >
-        <header className="flex flex-col gap-5">
-          <span className="flex flex-col gap-2">
-            <h1 className="text-title text-balance">{title}</h1>
-            <span className="text-muted-foreground flex items-center gap-2 text-sm">
-              <EyeIcon aria-hidden="true" className="size-4 shrink-0" />
-              {t("It counts. {name} can’t see how it went", { name: lead })}
-            </span>
-          </span>
-          <ul className="flex flex-col gap-3">
-            {goals.map((goal, index) => (
-              <li className="flex items-center gap-3" key={goal}>
-                <Mark done={met[index]} />
-                <span className={cn(!met[index] && "text-muted-foreground")}>{goal}</span>
-              </li>
-            ))}
-          </ul>
-        </header>
-        <section className="ring-border flex flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset">
-          <span className="text-sm font-semibold">{t("The moment")}</span>
-          <div className="flex flex-col gap-3">{children}</div>
-          <p className="text-muted-foreground text-sm">{note}</p>
-        </section>
-        <section className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">{t("Try this")}</span>
-          <p className="text-xl leading-7 font-semibold tracking-[-0.02em] text-balance">
-            {tryThis}
-          </p>
-        </section>
-        <ListGroup>
-          <Row icon={BookOpenIcon} sub={t("The lesson about this")}>
-            {lesson}
-          </Row>
-          <Row icon={RotateCcwIcon}>{t("Start again")}</Row>
-        </ListGroup>
+        <PracticeResult
+          end={{
+            counts: true,
+            danger: null,
+            goals: goals.map((goal, index) => ({ goal, isDone: met[index] ?? false, line: null })),
+            hid: null,
+            how,
+            review: { ...review, knowsTheRest: false, lessons: [], moment: lines.length - 1 },
+          }}
+          isReviewing={false}
+          note={t("Only you see how it went")}
+          onReview={ignore}
+          practice={{
+            channel: "phone",
+            code: null,
+            comesBack: null,
+            courseId: null,
+            end: null,
+            goals: [...goals],
+            help: null,
+            isHard: false,
+            language: "en",
+            lines,
+            offer: "",
+            partner: null,
+            person: { about: "", name, relation: "" },
+            side: null,
+            situationId: null,
+            story: "",
+            title,
+            tryOf: null,
+            whoAsked: lead,
+            workId: null,
+          }}
+        >
+          <ListGroup>
+            <LessonRow
+              company={ADDRESS}
+              lesson={{ givenId: toId(1), lessonId: toId(2), minutes: 5, title: lesson }}
+            />
+            <ComesBackRow byPhone day={new Date(COMES_BACK)} today={new Date(TODAY)} />
+            <ShowRow company={ADDRESS} runId={toId(3)} whoAsked={lead} />
+          </ListGroup>
+        </PracticeResult>
       </TaskFrame>
     </DemoHost>
   );
@@ -103,17 +124,22 @@ export function SofaCallEnd() {
   return (
     <CallEnd
       goals={useSofaGoals()}
-      lead="Leo"
+      how="fedUp"
+      lead="Leo Martins"
       lesson={t("Say no and still help")}
       met={[false, true, false]}
-      note={t("She was telling you there’s a date. Nobody asked which one.")}
-      situation={t("The sofa arrived torn")}
-      title={t("{name} hung up at {time}", { name: "Diane", time: "1:12" })}
-      tryThis={t("When someone says no, ask what would work.")}
-    >
-      <OtherSaid>{t("Ten days. No. No, that doesn’t work.")}</OtherSaid>
-      <LearnerBubble>{t("It’s the earliest we have.")}</LearnerBubble>
-    </CallEnd>
+      name="Diane Foster"
+      review={{
+        note: t("She was telling you there’s a date. Nobody asked which one."),
+        title: "",
+        tryThis: t("When someone says no, ask what would work."),
+      }}
+      said={[
+        { side: "other", words: t("Ten days. No. No, that doesn’t work.") },
+        { side: "person", words: t("It’s the earliest we have.") },
+      ]}
+      title={t("The sofa arrived torn")}
+    />
   );
 }
 
@@ -124,17 +150,22 @@ export function HotelCallEnd() {
   return (
     <CallEnd
       goals={useHotelGoals()}
-      lead="Sam"
+      how="agreed"
+      lead="Sam Okafor"
       lesson={t("Say your price and wait")}
       met={[true, false, true]}
-      note={t("She didn’t say no. Your price fell {amount} anyway.", { amount: "$3,000" })}
-      situation={t("A hotel wants {share} off", { share: "20%" })}
-      title={t("{name} signed, with {amount} off", { amount: "$7,000", name: "Helen" })}
-      tryThis={t("After you say a number, wait.")}
-    >
-      <LearnerBubble>{t("I could do forty-four.")}</LearnerBubble>
-      <OtherSaid>{t("Hmm.")}</OtherSaid>
-      <LearnerBubble>{t("Okay. Forty-one, and we close today.")}</LearnerBubble>
-    </CallEnd>
+      name="Helen Marsh"
+      review={{
+        note: t("She didn’t say no. Your price fell {amount} anyway.", { amount: "$3,000" }),
+        title: t("{name} signed, with {amount} off", { amount: "$7,000", name: "Helen" }),
+        tryThis: t("After you say a number, wait."),
+      }}
+      said={[
+        { side: "person", words: t("I could do forty-four.") },
+        { side: "other", words: t("Hmm.") },
+        { side: "person", words: t("Okay. Forty-one, and we close today.") },
+      ]}
+      title={t("A hotel wants {share} off", { share: "20%" })}
+    />
   );
 }

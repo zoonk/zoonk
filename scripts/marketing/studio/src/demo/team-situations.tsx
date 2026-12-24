@@ -1,82 +1,66 @@
 "use client";
 
+import { AnswererPart, PartFacts } from "@/components/practice/colleague-parts";
+import { OtherPerson, QuietLine } from "@/components/practice/practice-parts";
+import { Fields } from "@/components/practice/situation-fields";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { PageSubtitle } from "@zoonk/learn/_components/page";
+import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { LockIcon, PencilIcon, PhoneIcon } from "lucide-react";
+import { Textarea } from "@zoonk/ui/components/textarea";
+import { EyeOffIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Face } from "./brand-frame";
 import { DemoHost } from "./demo-host";
-import { Chip, MAYA, Mark, PageHead, Row, TeamPage } from "./team-frame";
+import { TeamChildPage } from "./team-frame";
 import { useSofaGoals } from "./team-goals";
+import { MAYA } from "./team-people";
 
 const CUSTOMER = "Diane Foster";
-const COWORKER = "Rafa";
 
-/** A customer on one page: what she wants, what she hides, when she leaves. */
+const ignore = () => null;
+
+/** A customer on one page: what happened, what she wants and what makes it worse. Every line can be changed. */
 export function SituationPage() {
   const t = useExtracted("teamDemo");
 
-  const parts = [
-    { name: t("She wants"), words: t("A sofa in her house before Saturday.") },
+  const fields = [
+    { label: t("What happened"), words: t("Her sofa came this morning with a ripped corner.") },
     {
-      name: t("She won’t say, unless you ask"),
-      words: t("Her mother turns eighty. She has already picked another sofa from another shop."),
-    },
-    { name: t("Her limit"), words: t("Friday evening. After that she wants her money back.") },
-    {
-      name: t("What makes it worse"),
-      words: t(
-        "“Unfortunately”. A second sorry with nothing after it. Being asked for the order number again.",
-      ),
-    },
-    {
-      name: t("You can offer"),
+      label: t("What your people can offer"),
       words: t("A new one in ten days, or the one on display by Friday. She pays nothing."),
+    },
+    { label: t("What they want"), words: t("A sofa with nothing wrong with it, soon.") },
+    {
+      label: t("What makes it worse"),
+      words: [
+        t("“Unfortunately”"),
+        t("A second sorry with nothing after it"),
+        t("Being asked for the order number again"),
+      ].join("\n"),
     },
   ];
 
   return (
-    <TeamPage
-      action={
-        <>
-          <Button size="lg" variant="outline">
-            <PhoneIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Call her")}
-          </Button>
-          <EnterButton className="w-full">{t("Give it to Support")}</EnterButton>
-        </>
+    <TeamChildPage
+      at="practice"
+      back={t("Practice")}
+      bar={
+        <BottomBar>
+          <BottomBarActions>
+            <Button icon={<PhoneIcon aria-hidden="true" />} variant="outline">
+              {t("Talk to {name}", { name: "Diane" })}
+            </Button>
+            <EnterButton>{t("Give it to…")}</EnterButton>
+          </BottomBarActions>
+        </BottomBar>
       }
-      current="practice"
       person={MAYA}
+      title={t("The sofa arrived torn")}
     >
-      <PageHead back={t("Practice")}>{t("The sofa arrived torn")}</PageHead>
-      <div className="flex flex-col gap-6">
-        <span className="flex items-center gap-4">
-          <Face className="size-14 text-lg" name={CUSTOMER} />
-          <span className="flex flex-col">
-            <span className="text-lg font-semibold tracking-[-0.02em]">{CUSTOMER}</span>
-            <span className="text-muted-foreground text-sm">
-              {t("{age}, in a hurry, not rude", { age: "58" })}
-            </span>
-          </span>
-        </span>
-        <dl className="flex flex-col">
-          {parts.map(({ name, words }) => (
-            <div className="border-border flex items-start gap-6 border-t py-4" key={name}>
-              <div className="flex flex-1 flex-col gap-1">
-                <dt className="text-muted-foreground text-sm">{name}</dt>
-                <dd className="leading-7">{words}</dd>
-              </div>
-              <PencilIcon aria-hidden="true" className="text-muted-foreground mt-1 size-4" />
-            </div>
-          ))}
-        </dl>
-      </div>
-    </TeamPage>
+      <OtherPerson name={CUSTOMER} relation={t("{age}, in a hurry, not rude", { age: "58" })} />
+      <Fields fields={fields.map((field) => ({ ...field, change: ignore }))} onEdit={ignore} />
+    </TeamChildPage>
   );
 }
 
@@ -88,89 +72,47 @@ export function OwnSituation() {
     <DemoHost fullScreen>
       <TaskFrame
         exitHref="#"
-        footer={
-          <EnterButton className="flex-1" size="xl">
-            {t("Start")}
-          </EnterButton>
-        }
+        footer={<TaskMainButton onClick={ignore}>{t("Start")}</TaskMainButton>}
         headerTitle={t("Practice")}
       >
-        <header className="flex flex-col gap-3">
-          <Eyebrow>
-            {t({ description: "Over a practice a person made for themselves.", message: "Yours" })}
-          </Eyebrow>
-          <h1 className="text-title text-balance">
-            {t("Tell {name} he didn’t get the job", { name: COWORKER })}
-          </h1>
-        </header>
-        <span className="flex items-center gap-3.5">
-          <Face className="size-12 text-base" name={COWORKER} />
-          <span className="flex flex-col">
-            <span className="font-medium">{COWORKER}</span>
-            <span className="text-muted-foreground text-sm">{t("Two years on your team")}</span>
-          </span>
-        </span>
-        <PageSection className="gap-2.5">
-          <PageSectionTitle>{t("How do you think he’ll take it?")}</PageSectionTitle>
-          <span className="flex flex-wrap gap-2">
-            <Chip>{t({ description: "How a man may take bad news.", message: "Quiet" })}</Chip>
-            <Chip on>{t({ description: "How a man may take bad news.", message: "Hurt" })}</Chip>
-            <Chip>{t({ description: "How a man may take bad news.", message: "Angry" })}</Chip>
-            <Chip>{t("He expects it")}</Chip>
-          </span>
-        </PageSection>
-        <PageSection className="gap-2.5">
-          <PageSectionTitle>{t("What can you offer?")}</PageSectionTitle>
-          <span className="border-input min-h-24 rounded-xl border p-3.5 text-base">
-            {t("Lead the Albany project. We talk about the role again in June.")}
-          </span>
-        </PageSection>
-        <span className="text-muted-foreground flex items-center gap-2 text-sm">
-          <LockIcon aria-hidden="true" className="size-4 shrink-0" />
-          {t("Only you see this")}
-        </span>
+        <h1 className="text-title text-balance">{t("What do you have coming up?")}</h1>
+        <div className="flex flex-col gap-3">
+          <Textarea
+            className="min-h-36"
+            readOnly
+            value={t(
+              "Tomorrow I have to tell Rafa he didn’t get the job. He can lead the Albany project instead.",
+            )}
+          />
+          <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>{t("Only you see it")}</QuietLine>
+        </div>
       </TaskFrame>
     </DemoHost>
   );
 }
 
-/** Two people, one phone each: this one plays the customer and has her secrets. */
+/** Two people, one phone each: this one plays the customer, and reads her part before they start. */
 export function ColleaguePlays() {
   const t = useExtracted("teamDemo");
-
-  const cues = [
-    { what: t("Second call today"), when: t("You start annoyed") },
-    { what: t("Saturday, your mother turns eighty"), when: t("If she asks when you need it") },
-    { what: t("“That doesn’t help me”"), when: t("If she only says sorry") },
-    {
-      what: t("Ask if people sat on it, then say yes"),
-      when: t("If she offers the one on display"),
-    },
-    { what: t("Hang up"), when: t("If she promises next week") },
-  ];
 
   return (
     <DemoHost fullScreen>
       <TaskFrame
         exitHref="#"
-        footer={
-          <EnterButton className="flex-1" size="xl">
-            {t("Hang up")}
-          </EnterButton>
-        }
-        headerTitle={t("You’re {name}", { name: "Diane" })}
+        footer={<TaskMainButton onClick={ignore}>{t("Start")}</TaskMainButton>}
+        headerTitle={t("With {name}", { name: "Nina" })}
       >
-        <header className="flex flex-col gap-3">
-          <Eyebrow>{t("Don’t show {name}", { name: "Nina" })}</Eyebrow>
-          <h1 className="text-title text-balance">{t("You want a sofa by Saturday")}</h1>
+        <header>
+          <h1 className="text-title text-balance">{t("You’re {name}", { name: "Diane" })}</h1>
+          <PageSubtitle>{t("The sofa arrived torn")}</PageSubtitle>
         </header>
-        <ListGroup>
-          {cues.map(({ what, when }) => (
-            <Row key={when} sub={what} tail={null}>
-              {when}
-            </Row>
-          ))}
-        </ListGroup>
+        <PartFacts
+          hides={t(
+            "She needs it by Saturday: her mother turns eighty and eleven people are coming.",
+          )}
+          limit={t("A sofa in her house by Friday night. After that she wants her money back.")}
+          wants={t("A sofa with nothing wrong with it, soon.")}
+        />
       </TaskFrame>
     </DemoHost>
   );
@@ -181,35 +123,20 @@ export function ColleagueAnswers() {
 
   return (
     <DemoHost fullScreen>
-      <TaskFrame
+      <AnswererPart
         exitHref="#"
-        footer={
-          <EnterButton className="flex-1" size="xl">
-            {t("We’re done")}
-          </EnterButton>
-        }
-        headerTitle={t("With {name}", { name: "Leo" })}
-      >
-        <header className="flex flex-col gap-3">
-          <Eyebrow>{t("{name} is {customer}", { customer: "Diane", name: "Leo" })}</Eyebrow>
-          <h1 className="text-title text-balance">{t("The sofa arrived torn")}</h1>
-        </header>
-        <p>
-          {t(
+        footer={<TaskMainButton onClick={ignore}>{t("We’re done")}</TaskMainButton>}
+        partner="Leo Martins"
+        practice={{
+          goals: useSofaGoals(),
+          offer: t(
             "A new one takes ten days. The shop has the same one on display, and a driver free on Friday.",
-          )}
-        </p>
-        <PageSection>
-          <PageSectionTitle>{t("Tick these together")}</PageSectionTitle>
-          <ListGroup>
-            {useSofaGoals().map((goal, index) => (
-              <Row key={goal} lead={<Mark done={index === 0} />} tail={null}>
-                {goal}
-              </Row>
-            ))}
-          </ListGroup>
-        </PageSection>
-      </TaskFrame>
+          ),
+          person: { name: CUSTOMER },
+          story: t("Her sofa came this morning with a ripped corner."),
+          title: t("The sofa arrived torn"),
+        }}
+      />
     </DemoHost>
   );
 }

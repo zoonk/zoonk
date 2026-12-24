@@ -72,23 +72,16 @@ async function getFormulaLesson(): Promise<DemoLessonStory> {
   };
 }
 
-/** A company's space has no character in it, so its help button is a plain one. */
-const PLAIN_HELP = `
-  [data-slot="demo"] svg[data-slot="buddy"] { visibility: hidden; }
-  [data-slot="demo"] :has(> svg[data-slot="buddy"]) { position: relative; }
-  [data-slot="demo"] :has(> svg[data-slot="buddy"])::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; }
-`;
-
 export async function FormulaLesson() {
   const [locale, lesson] = await Promise.all([getAppLocale(), getFormulaLesson()]);
 
   return (
     <DemoHost fullScreen>
-      <style>{PLAIN_HELP}</style>
       <DemoLesson
         answered
         back="#"
         finished={null}
+        isHelp
         language={getFormattingLocale(locale)}
         lesson={lesson}
         tutor={await getLessonTutor(lesson.tutor)}

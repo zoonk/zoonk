@@ -11,6 +11,7 @@ const withIntl = createNextIntlPlugin({
       path: [
         "./messages",
         "../../../apps/main/messages",
+        "../../../apps/teams/messages",
         "../../../packages/company-prices/messages",
         "../../../packages/learner-web/messages",
         "../../../packages/player/messages",
@@ -19,7 +20,7 @@ const withIntl = createNextIntlPlugin({
       precompile: false,
       sourceLocale: "en",
     },
-    srcPath: ["./src", "../../../apps/main/src"],
+    srcPath: ["./src", "../../../apps/main/src", "../../../apps/teams/src"],
   },
   requestConfig: "./src/request.ts",
 });

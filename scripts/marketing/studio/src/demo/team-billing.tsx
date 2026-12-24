@@ -1,16 +1,18 @@
 "use client";
 
+import { MonthLines, PastBills } from "@/components/billing/bill-lines";
+import { MonthTotal } from "@/components/billing/month-total";
+import { type BillMonth } from "@/lib/billing";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { formatPrice } from "@zoonk/utils/currency";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { DownloadIcon, SparklesIcon, UsersIcon } from "lucide-react";
+import { CircleXIcon, CreditCardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PageHead, Row, TeamPage, VICTOR } from "./team-frame";
+import { ADDRESS, Row, TeamChildPage, toId } from "./team-frame";
+import { VICTOR } from "./team-people";
 
 /** Where most readers of each language pay. */
 const BILL_CURRENCY: Partial<Record<SupportedLocale, BillCurrency>> = {
@@ -21,99 +23,68 @@ const BILL_CURRENCY: Partial<Record<SupportedLocale, BillCurrency>> = {
   pt: "brl",
 };
 
-const UNIT = 100;
+/** What the people of each month used, the one that's running last. A month starts on the day the company paid. */
+const MONTHS = [
+  { calls: 0, chats: 0, days: ["2026-09-12", "2026-10-12"], lessons: 0, people: 12 },
+  { calls: 12, chats: 40, days: ["2026-10-12", "2026-11-12"], lessons: 18, people: 48 },
+  { calls: 96, chats: 310, days: ["2026-11-12", "2026-12-12"], lessons: 64, people: 148 },
+  { calls: 41, chats: 150, days: ["2026-12-12", "2027-01-12"], lessons: 42, people: 148 },
+] as const;
 
-/** This month's use, and what the two before it came to, counted in what one person costs. */
-const BILL = { calls: 41, chats: 150, lessons: 42, people: 148 };
-const EARLIER = { december: 189.8, november: 43.2 };
-
-function useBillPrice() {
-  const locale = useAppLocale();
-  const currency = BILL_CURRENCY[locale] ?? "usd";
+function toMonth(
+  { calls, chats, days, lessons, people }: (typeof MONTHS)[number],
+  currency: BillCurrency,
+): BillMonth {
+  const prices = TEAM_PRICES[currency];
+  const [from, to] = days;
+  const ai = lessons * prices.lesson + calls * prices.call + chats * prices.chat;
 
   return {
-    prices: TEAM_PRICES[currency],
-    write: (cents: number) => formatPrice(Math.round(cents / UNIT) * UNIT, currency, locale),
-    writeExact: (cents: number) => formatPrice(cents, currency, locale),
+    ai: { cents: ai, kinds: null },
+    currency,
+    endsAt: new Date(to),
+    id: toId(Date.parse(from)),
+    people: { cents: people * prices.person, count: people },
+    personCents: prices.person,
+    startsAt: new Date(from),
+    totalCents: people * prices.person + ai,
   };
 }
 
-function PastBill({
-  children,
-  people,
-  total,
-}: {
-  children: string;
-  people: string;
-  total: string;
-}) {
-  return (
-    <Row
-      tail={
-        <span className="flex items-center gap-4 self-center font-mono text-xs">
-          <span className="text-muted-foreground">{people}</span>
-          <span className="min-w-12 text-right">{total}</span>
-          <DownloadIcon aria-hidden="true" className="text-muted-foreground size-4" />
-        </span>
-      }
-    >
-      {children}
-    </Row>
-  );
-}
+/** The bill's own page is a press away, on each month that closed. */
+const PAGES = new Map(MONTHS.map(({ days: [from] }) => [toId(Date.parse(from)), "#"]));
 
 export function BillingPage() {
   const t = useExtracted("teamDemo");
-  const { prices, write, writeExact } = useBillPrice();
-  const people = BILL.people * prices.person;
-  const ai = BILL.lessons * prices.lesson + BILL.calls * prices.call + BILL.chats * prices.chat;
+  const currency = BILL_CURRENCY[useAppLocale()] ?? "usd";
+  const [month, ...bills] = MONTHS.map((each) => toMonth(each, currency)).toReversed();
 
   return (
-    <TeamPage current="more" person={VICTOR}>
-      <PageHead back={t("Settings")}>{t("Plan and bills")}</PageHead>
-      <span className="flex flex-col gap-1">
-        <BigQuantity>{write(people + ai)}</BigQuantity>
-        <span className="text-muted-foreground text-sm">{t("so far in January")}</span>
-      </span>
-      <ListGroup>
-        <Row
-          end={write(people)}
-          icon={UsersIcon}
-          sub={t("{price} each", { price: writeExact(prices.person) })}
-        >
-          {t("{count} people", { count: String(BILL.people) })}
-        </Row>
-        <Row
-          end={write(ai)}
-          icon={SparklesIcon}
-          sub={t("{lessons} new lessons, {calls} practice calls, and chats", {
-            calls: String(BILL.calls),
-            lessons: String(BILL.lessons),
-          })}
-        >
-          {t("The AI they used")}
-        </Row>
-      </ListGroup>
-      <PageSection>
-        <PageSectionTitle>{t("Bills")}</PageSectionTitle>
+    <TeamChildPage at="settings" back={t("Settings")} person={VICTOR} title={t("Plan and bills")}>
+      <div className="flex flex-col gap-10">
+        {month && (
+          <>
+            <MonthTotal
+              cents={month.totalCents}
+              currency={month.currency}
+              startsAt={month.startsAt}
+            />
+            <MonthLines company={ADDRESS} month={month} />
+          </>
+        )}
+        <PageSection>
+          <PageSectionTitle>{t("Bills")}</PageSectionTitle>
+          <PastBills bills={bills} pages={PAGES} />
+        </PageSection>
         <ListGroup>
-          <PastBill
-            people={t("{count} people", { count: "148" })}
-            total={write(EARLIER.december * prices.person)}
-          >
-            {t("December")}
-          </PastBill>
-          <PastBill
-            people={t("{count} people", { count: "48" })}
-            total={write(EARLIER.november * prices.person)}
-          >
-            {t("November")}
-          </PastBill>
-          <PastBill people={t("Just {name}", { name: "Maya" })} total={write(0)}>
-            {t("October")}
-          </PastBill>
+          <Row icon={CreditCardIcon} opens>
+            {t("Card and billing details")}
+          </Row>
+          <Row icon={CircleXIcon} opens>
+            {t("Cancel the plan")}
+          </Row>
         </ListGroup>
-      </PageSection>
-    </TeamPage>
+      </div>
+    </TeamChildPage>
   );
 }

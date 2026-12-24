@@ -222,7 +222,7 @@ export function PrivacyPage({ currency }: { currency: BillCurrency }) {
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "What the company sees, and what only the person sees.",
+                message: "What only the person sees, then what the company sees.",
               })}
               at={[150, 50, 380, 4]}
               eager
