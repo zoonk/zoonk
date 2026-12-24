@@ -156,24 +156,25 @@ function StepCard({
       style={{ minHeight: BASE_PX + step.minutes * PX_A_MINUTE }}
     >
       <Collapsible className="flex flex-1 flex-col">
-        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex flex-1 items-start gap-4 rounded-xl p-4 text-start outline-none focus-visible:ring-[3px]">
-          <Icon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
-              <span lang={language}>{step.title}</span>
-              {moved?.isNew && (
-                <span className="text-success text-xs">
-                  {t({ description: "A step that wasn't in the class before.", message: "New" })}
-                </span>
-              )}
-              {moved?.words && <span className="sr-only">{t("Changed")}</span>}
-            </span>
-            <span className="text-muted-foreground text-sm leading-6" lang={language}>
-              {step.do}
-            </span>
+        <CollapsibleTrigger className="focus-visible:ring-ring/50 grid flex-1 grid-cols-[auto_1fr_auto_auto] content-start items-start gap-x-4 gap-y-0.5 rounded-xl p-4 text-start outline-none focus-visible:ring-[3px]">
+          <Icon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4" />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-medium">
+            <span lang={language}>{step.title}</span>
+            {moved?.isNew && (
+              <span className="text-success text-xs">
+                {t({ description: "A step that wasn't in the class before.", message: "New" })}
+              </span>
+            )}
+            {moved?.words && <span className="sr-only">{t("Changed")}</span>}
           </span>
           <Minutes before={moved?.minutes ?? null} now={step.minutes} />
           <FoldChevron className="mt-0.5 self-start" />
+          <span
+            className="text-muted-foreground col-start-2 -col-end-1 text-sm leading-6 text-pretty"
+            lang={language}
+          >
+            {step.do}
+          </span>
         </CollapsibleTrigger>
         <CollapsibleContent className="px-4 pb-4 sm:ps-12">
           <StepWords

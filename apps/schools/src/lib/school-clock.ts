@@ -22,7 +22,7 @@ export function showComingDay({
 }): string {
   return day <= addIsoDays({ day: today, days: DAYS_A_NAME_IS_ENOUGH })
     ? formatIsoDate({ isoDate: day, locale, role: "weekday", today })
-    : formatIsoDate({ isoDate: day, locale, today, weekday: true });
+    : formatIsoDate({ isoDate: day, locale, today, weekday: true, year: "never" });
 }
 
 /** The same, with "today" and "tomorrow" said as people say them. Written for the middle of a line. */
