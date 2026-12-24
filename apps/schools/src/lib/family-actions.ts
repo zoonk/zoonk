@@ -34,33 +34,35 @@ export async function askFamilyCodeAction(sent: Unchecked<string>) {
   return parsed.success ? askFamilyCode(parsed.data) : { status: "notFound" as const };
 }
 
-const codeSchema = z.strictObject({ code, link });
+const codeSchema = z.strictObject({ code, joinsAccount: z.boolean(), link });
 
 /** The token goes in a cookie no script reads, and never in the answer. */
 export async function passFamilyCodeAction(
   sent: Unchecked<z.input<typeof codeSchema>>,
-): Promise<FamilyCodeAnswer["status"]> {
+): Promise<Exclude<FamilyCodeAnswer, { status: "ready" }> | { status: "ready" }> {
   const parsed = codeSchema.safeParse(sent);
 
   if (!parsed.success) {
-    return "wrong";
+    return { status: "wrong" };
   }
 
   const answer = await passFamilyCode(parsed.data);
 
-  if (answer.status === "ready") {
-    const jar = await cookies();
-
-    jar.set(SCHOOL_SESSION_COOKIE, answer.token, {
-      expires: answer.endsAt,
-      httpOnly: true,
-      path: "/",
-      sameSite: "lax",
-      secure: true,
-    });
+  if (answer.status !== "ready") {
+    return answer;
   }
 
-  return answer.status;
+  const jar = await cookies();
+
+  jar.set(SCHOOL_SESSION_COOKIE, answer.token, {
+    expires: answer.endsAt,
+    httpOnly: true,
+    path: "/",
+    sameSite: "lax",
+    secure: true,
+  });
+
+  return { status: "ready" };
 }
 
 export async function askForAdultAction(sent: Unchecked<z.input<typeof askForAdult.input>>) {

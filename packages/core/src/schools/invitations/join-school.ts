@@ -13,6 +13,7 @@ import { findKeyByCode, findKeyByLink } from "../keys/find-key";
 import { toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
+import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
 import { joinRecords } from "./join-records";
 import { readOffers } from "./offers";
 
@@ -171,12 +172,15 @@ export async function seeInvitation(
     (place) => place.schoolId === schoolId && place.personId !== personId,
   );
 
+  const holder = isSomeoneElse ? await findHolder(found) : null;
+
   const invitation = await workInSchool(schoolId, async ({ db, school }) => {
     if (!(await isStillTheirs({ db, invitation: found }))) {
       return "ended" as const;
     }
 
-    if (isSomeoneElse && !(await isWrittenAsThem({ db, personId }))) {
+    // One we can send a code to proves it that way when they join.
+    if (isSomeoneElse && !holder && !(await isWrittenAsThem({ db, personId }))) {
       return "otherPerson" as const;
     }
 
@@ -218,38 +222,29 @@ function toPersonTarget({
     classSubjectId: null,
     forEnrollmentIds: [],
     id: personId,
-    personId,
     message: null,
+    personId,
     schoolId,
   };
 }
 
-async function takeInvitation({
+/**
+ * Makes this account that person at the school. Someone who's already there under another record gets what the
+ * person has, only when they proved it's them: "otherPerson" saves nothing.
+ */
+async function joinPerson({
   adult,
   db,
-  invitation,
-}: {
+  isProven,
+  personId,
+  schoolId,
+}: Pick<Invitation, "personId" | "schoolId"> & {
   adult: Adult;
   db: SchoolsDb;
-  invitation: Invitation;
-}): Promise<"ended" | "otherPerson" | "ready" | "used"> {
-  const { keyId, personId, schoolId } = invitation;
+  /** A code sent to the person's own phone or address came back right. */
+  isProven: boolean;
+}): Promise<"otherPerson" | "ready"> {
   const now = new Date();
-
-  if (!(await isStillTheirs({ db, invitation }))) {
-    return "ended";
-  }
-
-  // Held first, so of two people with one code only one gets in.
-  await db.$queryRaw`SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid FOR UPDATE`;
-
-  const open = await db.schoolKey.count({
-    where: { endsAt: { gt: now }, id: keyId, stoppedAt: null, usedAt: null },
-  });
-
-  if (open === 0) {
-    return "used";
-  }
 
   await db.schoolLogin.createMany({
     data: { personId, userId: adult.userId },
@@ -264,11 +259,10 @@ async function takeInvitation({
   const isSomeoneElse = login.personId !== personId;
 
   // Nothing was saved yet: their login was there before.
-  if (isSomeoneElse && !(await isWrittenAsThem({ db, personId }))) {
+  if (isSomeoneElse && !isProven && !(await isWrittenAsThem({ db, personId }))) {
     return "otherPerson";
   }
 
-  await db.schoolKey.updateMany({ data: { usedAt: now }, where: { id: keyId } });
   const actor = { name: toFullName(login.person), personId: login.personId, role: "" };
 
   const children = isSomeoneElse
@@ -301,17 +295,91 @@ async function takeInvitation({
       area: "roles",
       before: null,
       capability: "joinSchool",
-      target: toPersonTarget(invitation),
+      target: toPersonTarget({ personId, schoolId }),
     },
   });
 
   return "ready";
 }
 
+async function takeInvitation({
+  adult,
+  db,
+  invitation,
+  isProven,
+}: {
+  adult: Adult;
+  db: SchoolsDb;
+  invitation: Invitation;
+  isProven: boolean;
+}): Promise<"ended" | "otherPerson" | "ready" | "used"> {
+  const { keyId, personId, schoolId } = invitation;
+  const now = new Date();
+
+  if (!(await isStillTheirs({ db, invitation }))) {
+    return "ended";
+  }
+
+  // Held first, so of two people with one code only one gets in.
+  await db.$queryRaw`SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid FOR UPDATE`;
+
+  const open = await db.schoolKey.count({
+    where: { endsAt: { gt: now }, id: keyId, stoppedAt: null, usedAt: null },
+  });
+
+  if (open === 0) {
+    return "used";
+  }
+
+  const joined = await joinPerson({ adult, db, isProven, personId, schoolId });
+
+  if (joined === "ready") {
+    await db.schoolKey.updateMany({ data: { usedAt: now }, where: { id: keyId } });
+  }
+
+  return joined;
+}
+
+function clearJoined(schoolId: string): void {
+  revalidateCacheTags([
+    getSchoolTag({ area: "people", schoolId }),
+    getSchoolTag({ area: "roles", schoolId }),
+  ]);
+}
+
+/**
+ * Someone with an account who proved a family's phone or address is theirs: their children join what they
+ * already have here, with nobody logging out of anything.
+ */
+export async function joinProvenPerson({
+  personId,
+  schoolId,
+}: Pick<Invitation, "personId" | "schoolId">): Promise<boolean> {
+  const adult = await getAdult();
+
+  const joined =
+    adult &&
+    (await workInSchool(schoolId, ({ db }) =>
+      joinPerson({ adult, db, isProven: true, personId, schoolId }),
+    ));
+
+  if (joined === "ready") {
+    clearJoined(schoolId);
+  }
+
+  return joined === "ready";
+}
+
 /** Joins the invited person to the account that's signed in. */
 export async function joinSchool(
   proof: InvitationProof,
-): Promise<{ schoolId: string; status: "ready" } | { status: NotOpen }> {
+  /** What was sent to the person's own phone or address, once it's asked for. */
+  code: string | null = null,
+): Promise<
+  | Extract<HolderAnswer, { status: "codeGone" | "codeNeeded" | "codeWrong" }>
+  | { schoolId: string; status: "ready" }
+  | { status: NotOpen }
+> {
   const adult = await getAdult();
 
   if (!adult) {
@@ -324,20 +392,29 @@ export async function joinSchool(
     return { status: found };
   }
 
-  const { schoolId } = found;
+  const { personId, schoolId } = found;
+
+  // The school wrote this very account's address on them, which is what a code would prove.
+  const isWritten = await workInSchool(schoolId, ({ db }) => isWrittenAsThem({ db, personId }));
+
+  const holder: HolderAnswer = isWritten
+    ? { status: "notNeeded" }
+    : await checkHolder({ code, personId, schoolId });
+
+  if (holder.status !== "notNeeded" && holder.status !== "proven") {
+    return holder;
+  }
+
+  const isProven = holder.status === "proven";
 
   const taken = await workInSchool(schoolId, ({ db }) =>
-    takeInvitation({ adult, db, invitation: found }),
+    takeInvitation({ adult, db, invitation: found, isProven }),
   );
 
   if (taken !== "ready") {
     return { status: taken ?? "notFound" };
   }
 
-  revalidateCacheTags([
-    getSchoolTag({ area: "people", schoolId }),
-    getSchoolTag({ area: "roles", schoolId }),
-  ]);
-
+  clearJoined(schoolId);
   return { schoolId, status: "ready" };
 }

@@ -5,7 +5,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 
 type Context = RouteContext<"/api/message-files/[deliveryId]/[which]">;
 
-const SHOWN = /^(?:audio|image)\/|^application\/pdf$/u;
+/** Ours are drawn again as WebP, so no other picture is one we stored. */
+const SHOWN = /^(?:audio\/[\w.+-]+|image\/webp|application\/pdf)$/u;
 
 /** What a family sent back, for whoever it went to. Every opening asks who may see it now. */
 export async function GET(request: Request, { params }: Context) {

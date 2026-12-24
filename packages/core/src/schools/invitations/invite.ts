@@ -8,6 +8,8 @@ import { type SchoolFacts } from "../access/school-facts";
 import { deriveCode, makeKeyLink } from "../keys/derive-key";
 import { toFullName } from "../keys/key-students";
 import { ensureKeys, listLiveKeys, stopKeys } from "../keys/live-keys";
+import { openChannels } from "../messages/channels/open-channels";
+import { listWaysToReach } from "../messages/plan-delivery";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
 import { type Offers, readOffers } from "./offers";
@@ -238,6 +240,19 @@ export const inviteStaff = defineSchoolChange({
 
 const childSchema = z.object({ name: z.string(), relation: z.string() });
 
+/**
+ * Whether a letter may go home in a child's bag. Not when nothing else could tell whose hands it's in: we can't
+ * send this adult a code, and another adult of the same child may not see them.
+ */
+function mayGoHome({ children, contacts }: Pick<FamilyNotIn, "children" | "contacts">): boolean {
+  const canBeAsked =
+    listWaysToReach({ channels: new Set(openChannels().keys()), contacts }).length > 0;
+
+  return canBeAsked || children.every(({ child }) => child.adults.every(({ maySee }) => maySee));
+}
+
+type FamilyNotIn = Awaited<ReturnType<typeof listFamiliesNotIn>>[number];
+
 /** The adults who may see a child of this class and have no way in yet. */
 async function listFamiliesNotIn({
   classId,
@@ -255,9 +270,10 @@ async function listFamiliesNotIn({
   return db.schoolPerson.findMany({
     include: {
       children: {
-        include: { child: { select: NAMES } },
+        include: { child: { select: { ...NAMES, adults: { select: { maySee: true } } } } },
         where: { child: { enrollments: inClass }, maySee: true },
       },
+      contacts: true,
     },
     orderBy: { searchName: "asc" },
     where: {
@@ -276,6 +292,8 @@ export const seeFamiliesToInvite = defineSchoolRead({
   output: z.array(
     z.object({
       children: z.array(childSchema),
+      /** False for a letter the office hands over itself, and never says why. */
+      goesHome: z.boolean(),
       name: z.string(),
       personId: z.string(),
       until: z.iso.datetime().nullable(),
@@ -294,6 +312,7 @@ export const seeFamiliesToInvite = defineSchoolRead({
         name: toFullName(child),
         relation,
       })),
+      goesHome: mayGoHome(person),
       name: toFullName(person),
       personId: person.id,
       until: keys.find(({ personId }) => personId === person.id)?.endsAt?.toISOString() ?? null,
@@ -305,14 +324,22 @@ export const seeFamiliesToInvite = defineSchoolRead({
 /** One code each for the adults of a class, printed as letters to take home. */
 export const inviteFamilies = defineSchoolChange({
   area: "contacts",
-  input: z.strictObject({ classId: uuidSchema(), isNew: z.boolean(), personIds: personIdsSchema }),
+  input: z.strictObject({
+    classId: uuidSchema(),
+    /** Printed for one adult who's here to take it, and not to go home in a bag. */
+    inPerson: z.boolean().default(false),
+    isNew: z.boolean(),
+    personIds: personIdsSchema,
+  }),
   name: "inviteFamilies",
   output: z.object({ invited: z.array(invitedSchema.extend({ children: z.array(childSchema) })) }),
-  run: async ({ db, now, school }, { classId, isNew, personIds }) => {
+  run: async ({ db, now, school }, { classId, inPerson, isNew, personIds }) => {
     const asked = new Set(personIds);
 
     const everyone = await listFamiliesNotIn({ classId, db, now, school });
-    const people = everyone.filter(({ id }) => asked.has(id));
+    const people = everyone.filter(
+      (person) => asked.has(person.id) && (inPerson || mayGoHome(person)),
+    );
 
     const invited = await makeInvitations({
       db,
