@@ -15,7 +15,7 @@ import {
 } from "../../contracts/contract-needs";
 import { readMonthlyUse } from "./monthly-use";
 
-export type CustomerNeed = ContractNeed | { kind: "confirm"; since: Date };
+export type CustomerNeed = ContractNeed | { kind: "confirm" | "wantsIn"; since: Date };
 
 export type SchoolCustomer = {
   color: string | null;
@@ -45,6 +45,8 @@ export type StoredCustomer = Pick<
 > & {
   agreements: { createdAt: Date }[];
   isConfirmed: boolean;
+  /** When somebody asked our team to get into it, or into one of its schools. */
+  joinsAsked: Date[];
   schools: (Pick<School, "confirmedAt" | "monthlyUse"> & { agreements: { createdAt: Date }[] })[];
   town: string | null;
 };
@@ -59,6 +61,7 @@ type Card = Pick<Subscription, "endedAt" | "periodEnd" | "plan" | "status">;
 /** In the order our team works them. */
 const NEED_ORDER: CustomerNeed["kind"][] = [
   "asked",
+  "wantsIn",
   "confirm",
   "late",
   "ended",
@@ -90,6 +93,11 @@ function findWaiting({ agreements, isConfirmed, schools }: StoredCustomer): Cust
     : [...agreements, ...inside].toSorted((a, b) => Number(a.createdAt) - Number(b.createdAt));
 
   return oldest ? [{ kind: "confirm", since: oldest.createdAt }] : [];
+}
+
+function findJoins({ joinsAsked }: StoredCustomer): CustomerNeed[] {
+  const [oldest] = joinsAsked.toSorted((a, b) => Number(a) - Number(b));
+  return oldest ? [{ kind: "wantsIn", since: oldest }] : [];
 }
 
 function toPlan({
@@ -131,6 +139,7 @@ export function toCustomer({
   const students = sumStudents(kind === "network" ? schools : [school]);
 
   const needs = [
+    ...findJoins(school),
     ...findWaiting(school),
     ...listContractNeeds({ contracts, people: students, today }),
   ];

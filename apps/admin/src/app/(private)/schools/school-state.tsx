@@ -13,6 +13,9 @@ const STAGE_TONES: Record<SchoolCustomer["stage"], StateTone> = {
   upcoming: "waiting",
 };
 
+/** Somebody wrote to us, against what we noticed ourselves. */
+const ASKED: ReadonlySet<CustomerNeed["kind"]> = new Set(["asked", "confirm", "wantsIn"]);
+
 /** What waits for us first. With nothing, how its plan is. */
 export function SchoolState({
   needs: [first],
@@ -30,10 +33,7 @@ export function SchoolState({
   }
 
   return (
-    <StateMark
-      state={first.kind}
-      tone={first.kind === "asked" || first.kind === "confirm" ? "unread" : "attention"}
-    >
+    <StateMark state={first.kind} tone={ASKED.has(first.kind) ? "unread" : "attention"}>
       {describeNeed(first)}
     </StateMark>
   );

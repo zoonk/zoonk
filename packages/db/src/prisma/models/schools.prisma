@@ -71,6 +71,9 @@ model School {
   settings         Json              @default("{}")
   /// When our team confirmed who answers for its records. A network's covers its schools.
   confirmedAt      DateTime?         @map("confirmed_at")
+  /// The last account that said it works here while nobody was in to answer, so our team does.
+  joinAskedAt      DateTime?         @map("join_asked_at")
+  joinAskedById    String?           @map("join_asked_by_id") @db.Uuid
   /// Counts by month for our Admin, which never reads the records they count.
   monthlyUse       Json              @default("[]") @map("monthly_use")
   createdAt        DateTime          @default(now()) @map("created_at")

@@ -5,7 +5,8 @@ import { ADMIN_URL } from "@zoonk/utils/url";
 import { z } from "zod";
 import { askForContract } from "../../contracts/ask-for-contract";
 
-const TEAM = "hello@zoonk.com";
+/** Whom our own people read about schools at. */
+export const SCHOOLS_TEAM = "hello@zoonk.com";
 const MAX_TEXT = 200;
 const MAX_WORDS = 2000;
 /** One line, since the first is the email's subject and the request's name in Admin. */
@@ -63,7 +64,7 @@ export async function askToTalk(input: z.output<typeof askToTalkSchema>): Promis
       "",
       new URL(`/schools/${id}`, ADMIN_URL).toString(),
     ].join("\n"),
-    to: TEAM,
+    to: SCHOOLS_TEAM,
   });
 
   if (error) {

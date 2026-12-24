@@ -24,7 +24,7 @@ const agreements = { select: { createdAt: true }, where: WAITING } as const;
 const SCHOOL_FIELDS = {
   agreements,
   officialSchool: { select: { town: true } },
-  schools: { select: { agreements, confirmedAt: true, monthlyUse: true } },
+  schools: { select: { agreements, confirmedAt: true, joinAskedAt: true, monthlyUse: true } },
 } as const;
 
 function findSchools(where: SchoolWhereInput) {
@@ -40,14 +40,19 @@ function findSchools(where: SchoolWhereInput) {
 type FoundSchool = Awaited<ReturnType<typeof findSchools>>[number];
 
 function toStored({ confirmedAt, officialSchool, ...school }: FoundSchool): StoredCustomer {
-  return { ...school, isConfirmed: confirmedAt !== null, town: officialSchool?.town ?? null };
+  return {
+    ...school,
+    isConfirmed: confirmedAt !== null,
+    joinsAsked: [school, ...school.schools].flatMap(({ joinAskedAt }) => joinAskedAt ?? []),
+    town: school.town ?? officialSchool?.town ?? null,
+  };
 }
 
 /** Every school and network with a plan, a trial or a question, and by name the ones with none. */
 const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> => {
   await io();
 
-  const [contracts, cards, waiting] = await Promise.all([
+  const [contracts, cards, waiting, joins] = await Promise.all([
     prisma.organizationContract.findMany({
       include: {
         payments: { select: { dueOn: true, paidOn: true }, where: { paidOn: null } },
@@ -63,12 +68,16 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
       select: { school: { select: { id: true, parentId: true } } },
       where: { ...WAITING, school: { confirmedAt: null } },
     }),
+    prisma.school.findMany({
+      select: { id: true, parentId: true },
+      where: { joinAskedAt: { not: null } },
+    }),
   ]);
 
   const signers = [
     ...contracts.flatMap(({ organizationId }) => organizationId ?? []),
     ...cards.map(({ referenceId }) => referenceId),
-    ...waiting.map(({ school }) => school.parentId ?? school.id),
+    ...[...waiting.map(({ school }) => school), ...joins].map(({ id, parentId }) => parentId ?? id),
   ];
 
   const [known, withoutPlan] = await Promise.all([

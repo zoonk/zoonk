@@ -56,6 +56,9 @@ export function describeNeed(need: CustomerNeed): string {
     case "trialEndsSoon":
       return `Trial ends ${inDays(need.days)}`;
 
+    case "wantsIn":
+      return `Asked to get in ${daysAgo(need.since)}`;
+
     // No default
   }
 }

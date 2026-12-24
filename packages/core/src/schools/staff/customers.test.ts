@@ -9,9 +9,12 @@ import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { askForContract } from "../../contracts/ask-for-contract";
 import { type ContractInput } from "../../contracts/contract-terms";
+import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
+import { askToJoin } from "../schools/ask-to-join";
+import { openSchool } from "../schools/open-school";
 import { seededEnrollmentId, seededId, seededPersonId } from "../seed/seeded-ids";
 import { writeSchool } from "../seed/write-school";
 import { settleSchoolAgreement } from "./confirm-school";
@@ -201,6 +204,43 @@ describe("a school our team sells to", () => {
     await expect(join()).resolves.toMatchObject({ status: "inAnotherNetwork" });
 
     await expect(prisma.school.count({ where: { name: town } })).resolves.toBe(1);
+  });
+
+  it("hears from whoever finds the school we opened, instead of opening theirs without its plan", async () => {
+    const town = `Praia ${randomUUID().slice(0, 8)}`;
+    const officialSchoolIds = await addOfficialSchools(town, 2);
+    const [officialSchoolId = ""] = officialSchoolIds;
+    const network = await open({ name: town, officialSchoolIds });
+    const networkId = "schoolId" in network ? network.schoolId : "";
+
+    const { id: schoolId } = await prisma.school.findFirstOrThrow({
+      where: { officialSchoolId, parentId: networkId },
+    });
+
+    const principal = await userFixture({ name: "Rosa Lira" });
+    await signInToSchool(principal);
+
+    await expect(
+      openSchool({
+        apart: true,
+        from: "list",
+        key: randomUUID(),
+        officialSchoolId,
+        timeZone: TIME_ZONE,
+      }),
+    ).resolves.toMatchObject({ canOpenApart: false, isEmpty: true, schoolId, status: "taken" });
+
+    await expect(askToJoin({ schoolId })).resolves.toStrictEqual({ status: "asked" });
+
+    await signInStaffWithPasskey();
+
+    await expect(find(town)).resolves.toMatchObject([
+      { id: networkId, needs: [{ kind: "wantsIn" }] },
+    ]);
+
+    await expect(
+      prisma.school.findUniqueOrThrow({ where: { id: schoolId } }),
+    ).resolves.toMatchObject({ joinAskedById: principal.id });
   });
 
   it("confirms who answers for a school once, and only one school of each official one", async () => {
