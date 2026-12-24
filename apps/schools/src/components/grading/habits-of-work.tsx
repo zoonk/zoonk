@@ -14,7 +14,7 @@ import {
   toLevelScale,
   useStartingLevels,
 } from "./level-fields";
-import { ScaleBar } from "./scale-bar";
+import { LetterBar } from "./scale-bar";
 import { useGradingChange } from "./use-grading-change";
 
 type Levels = NonNullable<GradingGroup["habits"]>;
@@ -94,7 +94,7 @@ export function HabitsOfWork({
       ) : (
         <p className="text-sm font-medium">{label}</p>
       )}
-      {habits && <ScaleBar scale={{ key: "habits", kind: "levels", levels: habits }} />}
+      {habits && <LetterBar levels={habits} />}
       {habits && canChange && (
         <Button
           className="self-end"

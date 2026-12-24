@@ -111,6 +111,7 @@ export const classDiaryBrazil: Sample = {
                 { title: "Tarefas", weight: "× 1" },
               ],
               comments: [],
+              legend: [],
               rows: STUDENTS.map(({ name, number }, index) => ({
                 name,
                 number,
