@@ -31,6 +31,7 @@ const startReadyPractice = defineOwnChange({
     const { language, page } = getReadyPage(ready, locale);
     const timesBefore = await db.practiceRun.count({ where: { copiedFromId: null } });
 
+    // Another secret each time, and always the person the page they came from named.
     return openRun({
       actor,
       data: { channel: "chat", situationId: null, workId: null },

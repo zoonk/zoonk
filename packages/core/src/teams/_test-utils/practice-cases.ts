@@ -90,8 +90,12 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   seePractice: aboutRun(),
   seeSituation: {
-    input: ({ practice }) => ({ situationId: practice.situationId }),
+    input: ({ practice }) => ({ situationId: practice.situationId, workId: null }),
     isAboutTheirs: false,
+  },
+  seeWhatToShow: {
+    input: ({ practice }, persona) => ({ workId: practice.askedWorkOf(persona) }),
+    isAboutTheirs: true,
   },
   seeWhoToShow: aboutRun(),
   settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),

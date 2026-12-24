@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineOwnChange, defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
+import { oweMessage } from "../teams/messages/owe-message";
 import { readRun } from "./practice-run";
 import { readEnd } from "./see-practice";
 
@@ -63,7 +64,7 @@ export const showPractice = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema(), toId: uuidSchema() }),
   name: "showPractice",
   output: z.object({ shownId: uuidSchema() }),
-  run: async ({ actor, db, now }, { runId, toId }) => {
+  run: async ({ actor, db, now, tx }, { runId, toId }) => {
     const { how, open } = await readShowable({ db, runId });
     const to = await db.names.findFirst({ where: { id: toId } });
 
@@ -89,6 +90,7 @@ export const showPractice = defineOwnChange({
       },
     });
 
+    await oweMessage(tx, { about: shown.id, kind: "shown", personId: toId });
     return { shownId: shown.id };
   },
 });

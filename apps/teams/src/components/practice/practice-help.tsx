@@ -2,6 +2,7 @@
 
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { ExternalLinkIcon, LockIcon, PhoneIcon } from "lucide-react";
@@ -15,12 +16,14 @@ function toDial(call: string): string {
 /** The scene stopped because of something they said about themselves. Nobody is told it did. */
 export function PracticeHelp({
   exitHref,
-  help: { emergency, lines },
+  help: { country, emergency, isListed, lines },
 }: {
   exitHref: string;
   help: NonNullable<SeenPractice["help"]>;
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
+  const place = country && new Intl.DisplayNames(locale, { type: "region" }).of(country);
 
   return (
     <TaskFrame
@@ -45,6 +48,18 @@ export function PracticeHelp({
 
       <section className="flex flex-col gap-1">
         <h2 className="font-semibold">{t("Somebody to talk to")}</h2>
+        {!isListed && (
+          <p className="text-sm">
+            {place
+              ? t(
+                  "We don’t have a number for this in {country}. This page lists people you can talk to:",
+                  { country: place },
+                )
+              : t(
+                  "We don’t have a number for where you are. This page lists people you can talk to:",
+                )}
+          </p>
+        )}
         <ListGroup as="ul">
           {lines.map(({ call, name, url }) => (
             <li className="flex min-h-14 items-center gap-3 py-2" key={url + name}>

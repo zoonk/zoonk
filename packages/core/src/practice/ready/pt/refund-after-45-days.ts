@@ -2,6 +2,7 @@ import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
 
 export const refundAfter45DaysPt: PracticePage = {
   goals: ["Dizer não com clareza", "Perguntar o que há por trás", "Oferecer o que dá"],
+  needsAsking: true,
   offer:
     "Sem dinheiro de volta depois de 30 dias. Você pode consertar de graça em cinco dias, trocar por uma nova hoje ou dar R$ 480 para gastar na loja, que é tudo o que ele pagou.",
   opening: "Oi, queria devolver uma cafeteira e receber meu dinheiro de volta.",
@@ -59,6 +60,6 @@ export const refundAfter45DaysPt: PracticePage = {
   worse: [
     "“É a nossa política”, e mais nada",
     "Ouvir que devia ter lido as regras",
-    "A mesma oferta duas vezes",
+    "Tudo o que ele pode ter, de uma vez, antes de perguntarem",
   ],
 };

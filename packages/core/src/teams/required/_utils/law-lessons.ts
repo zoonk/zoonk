@@ -1,7 +1,6 @@
 import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
+import { LAW_LESSON_MINUTES } from "../../../requirements/course-hours";
 import { type Requirement } from "../../../requirements/requirement-contract";
-
-const LESSON_MINUTES = 5;
 
 /** The last lesson of a course with a mark is its test, so none of the card's own is ever that one. */
 const LAST_QUESTIONS: Requirement["name"] = {
@@ -29,19 +28,13 @@ export function readWords(words: Requirement["name"], language: SupportedLocale)
   return words[language] ?? words.en;
 }
 
-/** Enough in each lesson for the most hours the law asks of anybody. */
-function getLessonMinutes({ lessons, time }: Requirement): number {
-  const most = Math.max(
-    0,
-    ...time.minimum.map(({ minutes }) => (minutes === "companySets" ? 0 : minutes)),
-  );
+/** Where a law's course is read in English too. */
+const READ_IN_ENGLISH: ReadonlySet<string> = new Set(["EU", "GB", "US"]);
 
-  return Math.max(LESSON_MINUTES, Math.ceil(most / lessons.length));
-}
-
-/** Those of its place, and always ours. */
-export function listCourseLanguages({ languages }: Requirement): SupportedLocale[] {
-  return [...new Set([DEFAULT_LOCALE, ...languages])];
+/** Those of its place, and English only where people read it. A company elsewhere never asked for one. */
+export function listCourseLanguages({ languages, places }: Requirement): SupportedLocale[] {
+  const isInEnglish = places.some(({ country }) => READ_IN_ENGLISH.has(country));
+  return [...new Set([...(isInEnglish ? [DEFAULT_LOCALE] : []), ...languages])];
 }
 
 /** What tells a card's course and its lessons apart from any other's. */
@@ -49,9 +42,16 @@ export function getLawKey({ id }: Requirement): string {
   return `teams-law:${id}`;
 }
 
+const LAW_POINT = "law:";
+
 /** Names a line of a card among the points of a company's own copy. */
 export function toLawPointKey(askId: string): string {
-  return `law:${askId}`;
+  return `${LAW_POINT}${askId}`;
+}
+
+/** Whether a point is something a law asks, and not something a document says. */
+export function isLawPoint({ key }: { key: string }): boolean {
+  return key.startsWith(LAW_POINT);
 }
 
 export type LawLesson = { covers: string; identityKey: string; minutes: number; title: string };
@@ -74,14 +74,14 @@ export function listLawLessons({
     ...card.lessons.map(({ covers, title }, index) => ({
       covers: covers.map((id) => asks.get(id) ?? id).join(". "),
       identityKey: `${key}:${index + 1}`,
-      minutes: getLessonMinutes(card),
+      minutes: LAW_LESSON_MINUTES,
       title: readWords(title, language),
     })),
     {
       covers: readWords(COVERS_ALL, language),
       // Its own name and not its place, so a lesson added to the card later never moves it.
       identityKey: `${key}:check`,
-      minutes: LESSON_MINUTES,
+      minutes: LAW_LESSON_MINUTES,
       title: readWords(LAST_QUESTIONS, language),
     },
   ];

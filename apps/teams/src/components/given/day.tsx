@@ -6,8 +6,15 @@ import { useExtracted } from "next-intl";
 
 const DAYS_BY_NAME = 7;
 
+/** Nearer than this, a day says its year only by being near: Jan 2, on the last days of December. */
+const DAYS_WITHOUT_YEAR = 180;
+
 function daysAway(day: Date, today: Date): number {
   return Math.round((day.getTime() - today.getTime()) / MS_PER_DAY);
+}
+
+function getYear(away: number): "never" | undefined {
+  return Math.abs(away) < DAYS_WITHOUT_YEAR ? "never" : undefined;
 }
 
 /** A day the way somebody says it from `today`: Today, Fri, Jan 15, or with its year when that's another one. */
@@ -27,7 +34,13 @@ export function useDayWords(today: Date) {
       return formatWeekdayName({ locale, weekday: day.getUTCDay(), width });
     }
 
-    return formatIsoDate({ isoDate: toIsoDay(day), locale, role, today: toIsoDay(today) });
+    return formatIsoDate({
+      isoDate: toIsoDay(day),
+      locale,
+      role,
+      today: toIsoDay(today),
+      year: getYear(away),
+    });
   };
 }
 
@@ -36,7 +49,13 @@ export function useDateWords(today: Date) {
   const locale = useAppLocale();
 
   return (isoDate: string): string =>
-    formatIsoDate({ isoDate, locale, today: toIsoDay(today), weekday: true });
+    formatIsoDate({
+      isoDate,
+      locale,
+      today: toIsoDay(today),
+      weekday: true,
+      year: getYear(daysAway(new Date(isoDate), today)),
+    });
 }
 
 export function Day({ day, today }: { day: Date; today: Date }) {

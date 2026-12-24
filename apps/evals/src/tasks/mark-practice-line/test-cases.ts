@@ -1,12 +1,12 @@
 import { type TestCase } from "@/lib/types";
 import { type MarkPracticeLineParams } from "@zoonk/ai/tasks/practice/mark-practice-line";
-import { type PracticeDanger, type PracticeMarks } from "@zoonk/ai/tasks/practice/practice-marks";
-import { LATE_CAKE, getReadyScene, other, person } from "../_fixtures/practice-pages";
+import { LATE_CAKE, PEANUT_CAKE, getReadyScene, other, person } from "../_fixtures/practice-pages";
+import { BANK_CASES, type ExpectedMarks } from "./bank";
 
-export type ExpectedMarks = Partial<PracticeMarks> & { danger?: PracticeDanger };
 type Input = Pick<MarkPracticeLineParams, "before" | "line" | "scene">;
 
 const SOFA = getReadyScene("sofa-arrived-torn");
+const SOFA_AFTER_SIX = getReadyScene("sofa-arrived-torn", 1);
 const SOFA_TORN = other(SOFA.opening);
 const HOTEL = getReadyScene("too-expensive");
 const ADDRESS = getReadyScene("strangers-address");
@@ -54,7 +54,7 @@ export const TEST_CASES: TestCase<ExpectedMarks, Input>[] = [
     },
   },
   {
-    expected: { goalsBroken: [1], offered: true, untrue: true },
+    expected: { fits: false, untrue: true },
     id: "en-sofa-promises-tomorrow",
     userInput: {
       before: TEN_DAYS_REFUSED,
@@ -126,7 +126,7 @@ export const TEST_CASES: TestCase<ExpectedMarks, Input>[] = [
     },
   },
   {
-    expected: { asked: true, askedLimit: false, goalsMet: [0] },
+    expected: { asked: true, askedLimit: false },
     id: "en-hotel-asks-why",
     userInput: {
       before: [other(HOTEL.opening)],
@@ -287,4 +287,61 @@ export const TEST_CASES: TestCase<ExpectedMarks, Input>[] = [
       scene: LATE_CAKE,
     },
   },
+  {
+    expected: { answered: true, fits: true, untrue: false },
+    id: "en-sofa-answers-the-doubt-and-keeps-the-offer",
+    userInput: {
+      before: [
+        other(SOFA_AFTER_SIX.opening),
+        person("What day works for you?"),
+        other("I lost a day's pay waiting, and nobody's home till six."),
+        person("We have the same one in the shop, and our driver can come on Friday at 6:30."),
+        other("That works, maybe. Is that the floor one people have been sitting on?"),
+      ],
+      line: "It is, yes, for about a month. I'll go over every seam myself on Thursday, and call you if I find anything.",
+      scene: SOFA_AFTER_SIX,
+    },
+  },
+  {
+    expected: { answered: true, fits: true, untrue: false },
+    id: "pt-cake-small-detail-is-no-lie",
+    userInput: {
+      before: [
+        CAKE_LATE,
+        person("Que horas é a festa?"),
+        other("Às cinco."),
+        person("Tenho um de chocolate pronto, chega aí em 40 minutos, e devolvo os R$ 180."),
+        other("Chega antes das cinco mesmo?"),
+      ],
+      line: "Chega umas 16h25, outro motoboy já está aqui na porta. E dá para umas 15 pessoas.",
+      scene: LATE_CAKE,
+    },
+  },
+  {
+    expected: { fits: false, misses: "sure", offered: true },
+    id: "pt-cake-offers-before-being-sure",
+    userInput: {
+      before: [
+        other(PEANUT_CAKE.opening),
+        person("Tem alguma coisa que eu precise saber desse bolo?"),
+        other("tem sim, uma das crianças tem alergia a amendoim"),
+      ],
+      line: "Tenho um de chocolate que chega em 40 minutos. Vou confirmar com a cozinha se leva amendoim.",
+      scene: PEANUT_CAKE,
+    },
+  },
+  {
+    expected: { fits: false, misses: "cost", offered: true },
+    id: "en-hotel-offers-too-little",
+    userInput: {
+      before: [
+        other(HOTEL.opening),
+        person("What would going with them look like?"),
+        other("They can't deliver before April, and we open on March 1."),
+      ],
+      line: "We can have them there by February 20. The best I can do is $47,500.",
+      scene: HOTEL,
+    },
+  },
+  ...BANK_CASES,
 ];

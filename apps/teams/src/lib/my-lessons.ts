@@ -5,7 +5,7 @@ import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { notFound } from "next/navigation";
 
 /** The shared editor names a company by its id, which only somebody who works there gets from its address. */
-export async function getOrganizationId(address: string): Promise<string> {
+async function getOrganizationId(address: string): Promise<string> {
   const mine = await getMyCompanies();
   return mine?.companies.find((company) => company.address === address)?.id ?? notFound();
 }

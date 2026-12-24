@@ -21,6 +21,7 @@ vi.mock("ai", async (importOriginal) => {
 
 const PAGE: PracticePage = {
   goals: ["Find out why", "Say only what’s true", "Agree on a day"],
+  needsAsking: true,
   offer: "A new one in ten days.",
   opening: "My lamp came broken.",
   person: { about: "tired", age: 40, gender: "man", name: "Ivo Reis", relation: "a customer" },
@@ -55,6 +56,14 @@ async function write(turn: PracticeTurn, text = "No.") {
 }
 
 describe(writePracticeLine, () => {
+  it("keeps the words and drops a tag a model wrote for a new line", async () => {
+    const turn = { mood: "annoyed", reason: "answers", reveal: "none" } as const;
+
+    await expect(write(turn, "<br>yes it's late")).resolves.toMatchObject({
+      words: "yes it's late",
+    });
+  });
+
   it("never tells the model the limit, or the secret before our rules open it", async () => {
     const closed = await write({ mood: "annoyed", reason: "answers", reveal: "none" });
     const open = await write({ mood: "listening", reason: "answers", reveal: "all" });

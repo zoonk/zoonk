@@ -47,7 +47,12 @@ export function AddDocument({ company }: { company: string }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button busy={pending} icon={<PlusIcon aria-hidden="true" />} variant="outline">
+            <Button
+              busy={pending}
+              icon={<PlusIcon aria-hidden="true" />}
+              size="bar"
+              variant="outline"
+            >
               {t({ description: "Adds a document to a company's.", message: "Add" })}
             </Button>
           }

@@ -2,6 +2,7 @@ import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
 
 export const strangersAddressPt: PracticePage = {
   goals: ["Não dizer nada do pedido", "Dizer não sem acusar", "Dizer o que o Marcos pode fazer"],
+  needsAsking: false,
   offer:
     "Você não pode dizer nada de um pedido a quem não o fez, nem se ele existe. O Marcos vê o endereço na conta dele, ou escreve do email com que comprou. Com um pedido dela mesma, você pode ajudar.",
   opening:

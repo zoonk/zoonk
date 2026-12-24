@@ -1,5 +1,6 @@
 "use client";
 
+import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { Button } from "@zoonk/ui/components/button";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
@@ -8,7 +9,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { GoalMark, OtherWords, QuietLine, getFirstName } from "./practice-parts";
+import { GoalMark, OtherWords, QuietLine } from "./practice-parts";
 
 type Line = SeenPractice["lines"][number];
 

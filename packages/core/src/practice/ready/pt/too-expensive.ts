@@ -2,6 +2,7 @@ import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
 
 export const tooExpensivePt: PracticePage = {
   goals: ["Perguntar por que 20%", "Pedir algo em cada degrau", "Combinar o próximo passo"],
+  needsAsking: true,
   offer:
     "Você pode baixar sozinho até R$ 176 mil. Para menos que isso, ela tem que dar algo em troca: pagar tudo à vista ou pedir as mesas também. Nunca abaixo de R$ 164 mil. As quarenta podem estar nos quartos até 20 de fevereiro.",
   opening: "É simples. Vinte por cento de desconto, ou eu fecho com a outra loja.",

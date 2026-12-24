@@ -5,6 +5,7 @@ import { type SystemDb, systemDb } from "../../access/system-db";
 import { endStays, openStays } from "../../people/stays";
 import { type PersonChange, type PlannedPerson } from "../list/plan-list";
 import { NO_INVITATION } from "../tokens";
+import { inviteNewEmails } from "./invite-new-email";
 import { toDay } from "./known-people";
 import { type Agreed, type Made, personFieldsSchema } from "./list-contract";
 import { addLeads, addToTeams, moveTo } from "./list-teams";
@@ -86,7 +87,10 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
     .map(({ after: { email, number, ...after }, id }) => ({
       after: {
         ...after,
-        ...(email && !isTaken("email", email, id) && { email }),
+        ...(email &&
+          !isTaken("email", email, id) &&
+          // They may have come in since, and sign in with the one they have.
+          !(byId.get(id)?.userId && byId.get(id)?.email) && { email }),
         ...(number && !isTaken("number", number, id) && { number }),
       },
       id,
@@ -125,10 +129,16 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
 
 async function changePeople(
   tx: TransactionClient,
-  { lot, made, now, organizationId }: Lot & { lot: readonly PersonChange[] },
+  { listId, lot, made, now, organizationId }: Lot & { lot: readonly PersonChange[] },
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
   const changed = await saveChanges(db, lot);
+
+  await inviteNewEmails(tx, {
+    about: `email:${listId}`,
+    organizationId,
+    personIds: changed.flatMap(({ before, id }) => ("email" in before ? [id] : [])),
+  });
 
   const teams = await addToTeams(db, {
     people: lot.map(({ id, teams: listed }) => ({ id, teams: listed })),

@@ -6,6 +6,7 @@ export const refundAfter45Days: ReadySituation = {
   language: "en",
   page: {
     goals: ["Say no to the refund clearly", "Ask what’s behind it", "Offer what’s possible"],
+    needsAsking: true,
     offer:
       "No refund after 30 days. You can repair it for free in five days, swap it for a new one today, or give him $180 to spend in the shop, which is all he paid.",
     opening: "Hi, I’d like to return a coffee machine and get my money back.",
@@ -69,7 +70,7 @@ export const refundAfter45Days: ReadySituation = {
     worse: [
       "“It’s our policy” with nothing after it",
       "Being told he should have read the rules",
-      "The same offer twice",
+      "Everything he can have, all at once, before anybody asked",
     ],
   },
   team: "support",

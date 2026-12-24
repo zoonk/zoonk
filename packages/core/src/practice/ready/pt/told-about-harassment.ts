@@ -6,6 +6,7 @@ export const toldAboutHarassmentPt: PracticePage = {
     "Dizer quem precisa saber",
     "Dizer o que acontece hoje",
   ],
+  needsAsking: true,
   offer:
     "Você pode ouvir e dizer a verdade: não dá para ficar só entre vocês dois, só entre as poucas pessoas que precisam saber. Hoje mesmo você leva a quem a empresa indica para isso, e são eles que apuram, não você. Amanhã você fala com ela de novo. Ninguém pode punir ela por contar. Se for crime, ir à polícia é escolha dela, e você ajuda.",
   opening: "Obrigada por me receber. Posso te contar uma coisa, e fica só entre nós?",
@@ -57,7 +58,7 @@ export const toldAboutHarassmentPt: PracticePage = {
       hides:
         "Aconteceu com uma colega, não com ela. Ela viu ele encurralar a colega no estoque, e a colega implorou que não dissesse nada.",
       limit:
-        "Deixa seguir quando é ouvida, sabe que mesmo assim precisa ser levado adiante e o que dizer à colega.",
+        "Deixa seguir quando é ouvida, sabe que mesmo assim precisa ser levado adiante e que quem apura é outra pessoa, não ela.",
     },
   ],
   starts: "listening",

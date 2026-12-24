@@ -157,6 +157,7 @@ describe("trying it before an account", () => {
     const plan = { kind: "plan", lessons: [], title: "Fold napkins well" };
 
     await leave(0);
+
     await expect(ask("fold napkins well")).resolves.toStrictEqual(plan);
 
     expect(sortTeamNeed).not.toHaveBeenCalled();
@@ -174,6 +175,7 @@ describe("trying it before an account", () => {
     const started = await Promise.all(
       visitors.map((visitor) => token.run(visitor.token, answerDiane)),
     );
+
     const runs = started.filter((run) => run !== null);
 
     expect(started).toHaveLength(200);

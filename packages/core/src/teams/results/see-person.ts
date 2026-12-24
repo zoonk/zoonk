@@ -21,6 +21,17 @@ const workSchema = z.object({
   title: z.string().nullable(),
 });
 
+/** What to do and who to meet in a first month is read there, on its days. */
+function isOnMonthAlone({
+  assignment: { pathId },
+  kind,
+}: {
+  assignment: { pathId: string | null };
+  kind: string;
+}): boolean {
+  return pathId !== null && (kind === "meeting" || kind === "task");
+}
+
 /** What somebody was given and the day they finished each. How it went is theirs. */
 export const seePerson = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
@@ -33,6 +44,8 @@ export const seePerson = defineTeamsRead({
       z.object({ id: uuidSchema(), title: z.string(), validUntil: z.date().nullable() }),
     ),
     groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+    /** Whether they have a first month, which has a page of its own. */
+    hasMonth: z.boolean(),
     id: uuidSchema(),
     isAway: z.boolean(),
     name: z.string(),
@@ -50,7 +63,7 @@ export const seePerson = defineTeamsRead({
       }),
       db.teamsWork.findMany({
         include: {
-          assignment: { select: { language: true, words: true } },
+          assignment: { select: { language: true, pathId: true, words: true } },
           situation: { select: { title: true } },
           training: { select: { cardId: true, title: true } },
         },
@@ -82,22 +95,25 @@ export const seePerson = defineTeamsRead({
       awayUntil: person.awayUntil,
       certificates: proofs.map(({ id, title, validUntil }) => ({ id, title, validUntil })),
       groups: person.groups.map(({ group }) => group),
+      hasMonth: works.some(({ assignment }) => assignment.pathId !== null),
       id: person.id,
       isAway: person.awayFrom !== null && person.awayFrom <= now,
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,
-      works: works.map(({ assignment, id, kind, result, situation, training, ...work }) => ({
-        doneOn: work.doneOn,
-        dueOn: work.dueOn,
-        id,
-        isRequired: Boolean(training?.cardId),
-        kind,
-        language: assignment.language,
-        passed: result,
-        state: toState([work]),
-        title: training?.title ?? situation?.title ?? assignment.words,
-      })),
+      works: works
+        .filter((work) => !isOnMonthAlone(work))
+        .map(({ assignment, id, kind, result, situation, training, ...work }) => ({
+          doneOn: work.doneOn,
+          dueOn: work.dueOn,
+          id,
+          isRequired: Boolean(training?.cardId),
+          kind,
+          language: assignment.language,
+          passed: result,
+          state: toState([work]),
+          title: training?.title ?? situation?.title ?? assignment.words,
+        })),
     };
   },
   tool: false,

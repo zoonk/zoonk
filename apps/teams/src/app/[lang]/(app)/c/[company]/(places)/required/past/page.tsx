@@ -1,6 +1,8 @@
 import { BringPast } from "@/components/required/bring-past";
+import { PastLists } from "@/components/required/past-lists";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
+import { getPastLists } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -25,7 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Past({ params }: Pick<Props, "params">) {
   const { address } = await getMyPlace({ params, place: "required" });
-  return <BringPast company={address} />;
+
+  return (
+    <>
+      <BringPast company={address} />
+      <PastLists company={address} lists={await getPastLists(address)} />
+    </>
+  );
 }
 
 async function PastFrame({ params }: Props) {

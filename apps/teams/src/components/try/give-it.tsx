@@ -1,5 +1,6 @@
 "use client";
 
+import { carryNeed } from "@/components/library/carried-need";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -21,7 +22,13 @@ export function GiveToCompany({
   return (
     <EnterButton
       busy={give.isBusy}
-      onClick={() => give.run(() => giveToCompanyAction({ company, locale, need }))}
+      onClick={() =>
+        give.run(async () => {
+          const given = await giveToCompanyAction({ company, locale, need });
+          carryNeed(given?.need ?? "");
+          return given;
+        })
+      }
     >
       {children}
     </EnterButton>

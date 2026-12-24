@@ -56,7 +56,7 @@ async function readSending({
     };
   }
 
-  const seen = situationId ? await getSituation({ company, situationId }) : null;
+  const seen = situationId ? await getSituation({ company, situationId, workId: null }) : null;
 
   return seen?.status === "ready" && situationId
     ? {

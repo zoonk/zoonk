@@ -2,6 +2,7 @@ import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
 
 export const hardFeedbackPt: PracticePage = {
   goals: ["Dizer o que aconteceu, com um exemplo", "Descobrir o motivo", "Combinar o que muda"],
+  needsAsking: true,
   offer:
     "O de novembro atrasou seis dias, e o financeiro trabalhou no fim de semana para acertar os números. Você pode tirar trabalho dela, conseguir o que ela precisa de outra equipe, fazer junto uma vez ou mudar o dia. O financeiro precisa dele até o dia 8.",
   opening: "Oi. Você queria falar comigo?",
@@ -22,12 +23,12 @@ export const hardFeedbackPt: PracticePage = {
           reply: "O Paulo te passou outro relatório em setembro",
         },
         { moment: "Dizem que não é nada demais", reply: "“Tá bom.” E nada vai mudar" },
-        { moment: "Tiram o segundo de você", reply: "Combina o dia 7" },
+        { moment: "Tiram o segundo de você", reply: "Combina o dia 8" },
       ],
       hides:
         "Desde setembro ela faz um segundo relatório para outro gerente, o Paulo. Ela achava que a chefia sabia.",
       limit:
-        "O relatório no dia 7, se o segundo for para outra pessoa. Se não tirarem nada dela, ela diz “tá bom” e não vai acontecer.",
+        "O relatório até o dia 8, se o segundo for para outra pessoa. Se não tirarem nada dela, ela diz “tá bom” e não vai acontecer.",
     },
     {
       cues: [
@@ -43,7 +44,7 @@ export const hardFeedbackPt: PracticePage = {
       hides:
         "Os números de vendas chegam tarde todo mês, e ela tem coberto para ninguém se complicar.",
       limit:
-        "Qualquer dia antes do 8, quando a chefia disser que vai conseguir os números de vendas na hora.",
+        "O relatório até o dia 8, quando a chefia disser que vai conseguir os números de vendas na hora.",
     },
     {
       cues: [

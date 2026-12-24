@@ -76,7 +76,6 @@ export const seeResults = defineTeamsRead({
 
     return {
       learned,
-      // oxlint-disable-next-line no-underscore-dangle -- Prisma's own name for a sum.
       minutes: paid._sum.plannedMinutes ?? 0,
       rows: courses.map(({ id, title }) => ({
         steps: teams.map(

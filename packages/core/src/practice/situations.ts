@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type CompanyDb } from "../teams/access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { READY_SITUATIONS, getReadyPage } from "./ready/ready-situations";
@@ -18,7 +21,7 @@ export function hashPage(page: PracticePage): string {
 
 export type Tested = { readyId: string | null; test: unknown; testedHash: string | null };
 
-/** The twenty chats this very page was tested with. Null when it was another one. */
+/** How this very page's own test went. Null when it was another one. */
 export function readTest({ page, test, testedHash }: Tested & { page: PracticePage }) {
   return testedHash === hashPage(page) ? (practiceTestSchema.safeParse(test).data ?? null) : null;
 }
@@ -35,6 +38,14 @@ export function hasPassed({ page, ...tested }: Tested & { page: PracticePage }):
   );
 }
 
+/** What the page needs to say about what one costs: the company's currency, and what it left on. */
+const costsSchema = z.object({ callsOn: z.boolean(), chatsOn: z.boolean(), currency: z.string() });
+
+async function readCosts(db: CompanyDb): Promise<z.output<typeof costsSchema>> {
+  const { callsOn, chatsOn, country, currency } = await db.teamsCompany.findFirstOrThrow();
+  return { callsOn, chatsOn, currency: currency ?? getBillCurrency(country) };
+}
+
 /**
  * What a company wants its people ready for, and what of ours it doesn't use yet. How many practiced each is
  * `seeTeamPractice`'s to say: whoever only writes sees nobody's record.
@@ -44,12 +55,14 @@ export const listSituations = defineTeamsRead({
   name: "listSituations",
   needs: "writes",
   output: z.object({
+    costs: costsSchema,
     ready: z.array(z.object({ id: z.string(), title: z.string() })),
     yours: z.array(z.object({ id: uuidSchema(), isDraft: z.boolean(), title: z.string() })),
   }),
   reach: "company",
   run: async ({ db }) => {
-    const [situations, { languages }] = await Promise.all([
+    const [costs, situations, { languages }] = await Promise.all([
+      readCosts(db),
       db.teamsSituation.findMany({ orderBy: { createdAt: "desc" } }),
       db.teamsCompany.findFirstOrThrow({ select: { languages: true } }),
     ]);
@@ -57,6 +70,7 @@ export const listSituations = defineTeamsRead({
     const used = new Set(situations.map(({ readyId }) => readyId));
 
     return {
+      costs,
       ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map((ready) => ({
         id: ready.id,
         title: getReadyPage(ready, languages[0]).page.title,
@@ -116,15 +130,17 @@ export const seeSituationPage = defineTeamsRead({
   needs: "writes",
   output: z.object({
     channels: z.array(channelSchema),
+    costs: costsSchema,
     id: uuidSchema(),
     isOpen: z.boolean(),
     /** Only a tested page can be given: another one has to play itself again. */
     isTested: z.boolean(),
     page: practicePageSchema,
     test: practiceTestSchema.nullable(),
+    today: z.date(),
   }),
   reach: "company",
-  run: async ({ db }, { situationId }) => {
+  run: async ({ db, now }, { situationId }) => {
     const situation = await db.teamsSituation.findFirst({ where: { id: situationId } });
 
     if (!situation) {
@@ -132,15 +148,18 @@ export const seeSituationPage = defineTeamsRead({
     }
 
     const { channels, id, isOpen } = situation;
+    const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
     const page = practicePageSchema.parse(situation.page);
 
     return {
       channels: channels.filter((channel) => channel !== "colleague"),
+      costs: await readCosts(db),
       id,
       isOpen,
       isTested: hasPassed({ ...situation, page }),
       page,
       test: readTest({ ...situation, page }),
+      today: getDateInTimeZone({ date: now, timeZone }),
     };
   },
   tool: false,

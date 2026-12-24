@@ -29,26 +29,27 @@ export function NewCourse({
   company,
   cost,
   documents,
-  found: foundBefore = null,
-  need = "",
+  planned = null,
 }: {
   company: string;
   cost: WritingCost;
   /** The company's own, to pick from. */
   documents: readonly Picked[];
-  /** The course they saw before they had a company, so nobody reads the same sentence twice. */
-  found?: Found | null;
-  /** What their team needs, typed before this page. */
-  need?: string;
+  /** The course they saw for a sentence before they had a company, so nobody reads it twice. */
+  planned?: { found: Found; need: string } | null;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const refusals = useCourseRefusals();
   const material = useCourseMaterial(company);
   const { change, pending } = useChange();
-  const [found, setFound] = useState(foundBefore);
+
+  const [found, setFound] = useState(() =>
+    planned && planned.need === readCarriedNeed() ? planned.found : null,
+  );
+
   // The form resets to these as it sends, so words that don't go stay in the box.
-  const [heldWords, setHeldWords] = useState(() => need || readCarriedNeed());
+  const [heldWords, setHeldWords] = useState(readCarriedNeed);
   const requestId = useMemo(() => crypto.randomUUID(), []);
 
   const sort = (words: string) => {

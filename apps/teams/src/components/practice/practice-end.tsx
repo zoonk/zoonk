@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import {
   ListGroup,
@@ -14,6 +15,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ComesBackRow, LessonRow } from "./after-rows";
 import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
 import { PracticeResult } from "./practice-result";
@@ -38,7 +40,7 @@ export function PracticeEndScreen({
   title: string;
 }) {
   const t = useExtracted();
-  const { isHard, lines, situationId, workId } = practice;
+  const { channel, comesBack, isHard, lines, situationId, whoAsked, workId } = practice;
   const again = usePracticeAction();
   const back = usePracticeAction();
   const drop = usePracticeAction();
@@ -109,18 +111,24 @@ export function PracticeEndScreen({
         onReview={onReview}
         practice={practice}
       >
-        {lines.some(({ side }) => side === "person") && (
-          <ListGroup>
+        <ListGroup>
+          {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
+          {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
+          {lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
               <ListRowIcon>
                 <SendIcon />
               </ListRowIcon>
               <ListRowContent>
-                <ListRowTitle>{t("Show this one to somebody")}</ListRowTitle>
+                <ListRowTitle>
+                  {whoAsked
+                    ? t("Show this one to {name}", { name: getFirstName(whoAsked) })
+                    : t("Show this one to somebody")}
+                </ListRowTitle>
               </ListRowContent>
             </ListRowLink>
-          </ListGroup>
-        )}
+          )}
+        </ListGroup>
       </PracticeResult>
 
       <Button

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type OwnCase } from "./capability-case";
 import { certificateOf } from "./files-of";
 import { placeAt } from "./given-course";
+import { OWN_PATH_CASES } from "./path-cases";
 import { PRACTICE_OWN_CASES } from "./practice-cases";
 import { type TeamsWorld } from "./teams-world";
 
@@ -27,6 +28,7 @@ function aboutNote(more: More = () => ({})): OwnCase {
 }
 
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
+  ...OWN_PATH_CASES,
   ...PRACTICE_OWN_CASES,
   answerLesson: aboutLesson(({ refunds }) => ({
     answer: { kind: "check", optionId: "a" },
@@ -74,6 +76,14 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   openLesson: aboutLesson(() => ({ version: 1 })),
   openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
+  saveMark: aboutLesson(({ refunds }) => ({
+    attemptId: randomUUID(),
+    isCorrect: true,
+    round: 1,
+    score: 1,
+    stepId: refunds.lessons[0]?.steps[1]?.id,
+    version: 1,
+  })),
   sayItHelped: aboutCourse(() => ({ helped: true })),
   sayItsWrong: aboutLesson(() => ({
     noteId: randomUUID(),
@@ -128,6 +138,12 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
     isAboutTheirs: true,
   },
+  startMark: aboutLesson(({ refunds }) => ({
+    attemptId: randomUUID(),
+    round: 1,
+    stepId: refunds.lessons[0]?.steps[1]?.id,
+    version: 1,
+  })),
   startReadingPhoto: {
     input: ({ organizationId, people }, persona) => ({
       url: certificateOf({ organizationId, personId: people[persona].id }),

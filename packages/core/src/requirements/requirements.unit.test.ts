@@ -24,7 +24,7 @@ const EUROPEAN_HOSTS = [
  * public body that advises on work, and PCI's council writes the card payment standard.
  */
 const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
-  BR: ["cert.br", "gov.br"],
+  BR: ["cert.br", "gov.br", "jus.br"],
   DE: EUROPEAN_HOSTS,
   ES: EUROPEAN_HOSTS,
   EU: EUROPEAN_HOSTS,

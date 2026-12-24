@@ -2,7 +2,6 @@ import { type Found, NewCourse } from "@/components/courses/new-course";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getDocuments, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { NEED_PARAM } from "@/lib/site-paths";
 import { getVisit } from "@/lib/visit";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -17,31 +16,32 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("New course") };
 }
 
-/** The course somebody saw for the same sentence before they had a company, with the lessons it showed. */
-async function findPlanned(need: string): Promise<Found | null> {
-  const visit = need ? await getVisit() : null;
+/** The course somebody saw for a sentence before they had a company, with the lessons it showed. */
+async function findPlanned(): Promise<{ found: Found; need: string } | null> {
+  const visit = await getVisit();
 
-  if (visit?.need !== need || visit.tried.kind !== "plan" || visit.tried.lessons.length === 0) {
+  if (visit?.tried.kind !== "plan" || visit.tried.lessons.length === 0) {
     return null;
   }
 
+  const { need } = visit;
   const { lessons, title } = visit.tried;
 
-  return {
+  const found: Found = {
     sorted: { chapters: [], language: null, law: null, title, way: "own" },
     words: [need, ...lessons.map((lesson) => `- ${lesson}`)].join("\n"),
   };
+
+  return { found, need };
 }
 
-async function Start({ params, searchParams }: Props) {
-  const [{ company }, query] = await Promise.all([params, searchParams]);
-  const typed = query[NEED_PARAM];
-  const need = typeof typed === "string" ? typed : "";
+async function Start({ params }: Pick<Props, "params">) {
+  const { company } = await params;
 
-  const [cost, documents, found] = await Promise.all([
+  const [cost, documents, planned] = await Promise.all([
     getWritingCost(company).then(readyOrMissing),
     getDocuments(company).then(readyOrMissing),
-    findPlanned(need),
+    findPlanned(),
   ]);
 
   return (
@@ -51,13 +51,12 @@ async function Start({ params, searchParams }: Props) {
       documents={documents
         .filter(({ problem }) => problem === null)
         .map(({ id, title }) => ({ id, title }))}
-      found={found}
-      need={need}
+      planned={planned}
     />
   );
 }
 
-async function NewCoursePart({ params, searchParams }: Props) {
+async function NewCoursePart({ params }: Pick<Props, "params">) {
   const [t, { company }] = await Promise.all([getExtracted(), params]);
 
   return (
@@ -67,16 +66,16 @@ async function NewCoursePart({ params, searchParams }: Props) {
       title={t("New course")}
     >
       <Suspense fallback={<RowsSkeleton />}>
-        <Start params={params} searchParams={searchParams} />
+        <Start params={params} />
       </Suspense>
     </PlaceChildPage>
   );
 }
 
-export default function NewCoursePage(props: Props) {
+export default function NewCoursePage({ params }: Props) {
   return (
     <Suspense fallback={null}>
-      <NewCoursePart {...props} />
+      <NewCoursePart params={params} />
     </Suspense>
   );
 }

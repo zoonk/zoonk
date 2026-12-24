@@ -3,8 +3,10 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeAnswer, writeQuestion } from "./question-words";
-import { writeWrong, writeWrongAnswer } from "./wrong-words";
+import { writeShown } from "./shown-words";
+import { writeAnswered, writeWrong } from "./wrong-words";
 
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
@@ -96,6 +98,8 @@ export const MESSAGE_WRITERS: Writers = {
 
   bill: writeBill,
 
+  buddy: writeBuddy,
+
   dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -110,6 +114,8 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  firstMonth: writeFirstMonth,
 
   given: async ({ company, facts, locale }) => {
     const t = await getExtracted({ locale });
@@ -223,6 +229,8 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
+  newPeople: writeNewPeople,
+
   notice: async ({ company, facts: { hasReadBefore }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -272,7 +280,12 @@ export const MESSAGE_WRITERS: Writers = {
 
   question: writeQuestion,
 
+  shown: writeShown,
+
+  shownAnswer: writeAnswered,
+
   wrong: writeWrong,
 
-  wrongAnswer: writeWrongAnswer,
+  wrongAnswer: ({ facts, ...message }) =>
+    writeAnswered({ ...message, facts: { ...facts, path: "" } }),
 };

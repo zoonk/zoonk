@@ -1,5 +1,6 @@
 "use client";
 
+import { carryNeed } from "@/components/library/carried-need";
 import { giveToCompanyAction } from "@/components/try/try-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
@@ -89,6 +90,7 @@ export function NewCompany({
       giveToCompanyAction({ company, locale: language, need }),
     );
 
+    carryNeed(given?.need ?? "");
     router.push(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
   };
 

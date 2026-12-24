@@ -10,6 +10,7 @@ import {
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { listReadyLaws } from "@zoonk/core/teams/required/list-ready-laws";
@@ -45,6 +46,7 @@ function LawRow({ card, isReady }: { card: LawCard; isReady: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const name = readWords(card.name, locale);
+  const course = findLawCourse(card);
   const shown = getLawLocales(card).includes(locale) ? undefined : DEFAULT_LOCALE;
 
   return (
@@ -61,12 +63,12 @@ function LawRow({ card, isReady }: { card: LawCard; isReady: boolean }) {
             : name}
         </span>
         <small>
-          {hasLessons(card) &&
+          {course &&
             isReady &&
             t({
               description: "Beside a course's name: how many lessons it has.",
               message: "{count, plural, one {# lesson} other {# lessons}}",
-              values: { count: card.lessons.length },
+              values: { count: course.lessons.length },
             })}
           {!hasLessons(card) &&
             t({

@@ -85,7 +85,7 @@ describe("a situation's own test", () => {
 
     expect(after).toMatchObject({
       state: "ready",
-      test: { problems: [], wins: { good: 8, lazy: 0, rude: 0 } },
+      test: { problems: [], wins: { good: 4, lazy: 0, rude: 0 } },
       testedHash: hashPage(page),
     });
 

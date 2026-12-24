@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getFirstName } from "@/lib/first-name";
 import { type seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { Checklist } from "@zoonk/learn/_components/checklist";
@@ -15,7 +16,6 @@ import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { endColleagueAction } from "./practice-actions";
-import { getFirstName } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 function DoneButton({ company, label, runId }: { company: string; label: string; runId: string }) {

@@ -30,6 +30,7 @@ function given(
     id,
     kind: "training",
     language: null,
+    month: null,
     newsVersion: null,
     personIds: new Set(people),
     situationId: null,
@@ -49,6 +50,7 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
     kind: "training",
     language: null,
     round: 1,
+    row: null,
     situationId: null,
     startedOn: null,
     trainingId: "refunds",
@@ -58,7 +60,18 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
 }
 
 function person(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
-  return { back: null, groups: [], id: "nina", proofs: [], since: JOINED, works: [], ...attrs };
+  return {
+    back: null,
+    firstDay: JOINED,
+    groups: [],
+    id: "nina",
+    proofs: [],
+    since: JOINED,
+    stay: { fromDay: JOINED, openedAt: JOINED },
+    workingDays: [1, 2, 3, 4, 5],
+    works: [],
+    ...attrs,
+  };
 }
 
 const NOTHING = { create: [], drop: [], move: [] };
@@ -79,7 +92,7 @@ function gets(...asked: Parameters<typeof plan>) {
   ]);
 }
 
-const SUPPORT = { groups: [{ groupId: "support", joinedOn: JOINED }] };
+const SUPPORT = { groups: [{ addedAt: JOINED, groupId: "support", joinedOn: JOINED }] };
 
 function took(trainingVersion: number): PlannedWork {
   return work("everyone", { doneOn: GIVEN, startedOn: GIVEN, trainingVersion });
@@ -164,7 +177,7 @@ describe("whoever joins later", () => {
 
     expect(
       gets([given("team", { groups: ["support"], whoeverJoins: false })], {
-        groups: [{ groupId: "support", joinedOn: LATER }],
+        groups: [{ addedAt: LATER, groupId: "support", joinedOn: LATER }],
         today: LATER,
       }),
     ).toStrictEqual([]);
@@ -173,7 +186,7 @@ describe("whoever joins later", () => {
   it("counts from joining a team, not from years at the company", () => {
     expect(
       gets([given("team", { dueInDays: 30, groups: ["support"] })], {
-        groups: [{ groupId: "support", joinedOn: LATER }],
+        groups: [{ addedAt: LATER, groupId: "support", joinedOn: LATER }],
         today: LATER,
       }),
     ).toStrictEqual([["team", "2026-06-03", 1]]);

@@ -7,16 +7,20 @@ import { z } from "zod";
 
 const sentSchema = z.object({ company: z.string(), input: z.unknown() });
 
-/**
- * What a lesson being played sends: one change of the person's own, with the company its page is at. The
- * capability reads the input by its own shape and checks who is asking.
- */
-export function ownRoute(name: string, capability: OwnChange) {
+type Asked = { company: string; sent: unknown };
+
+/** What a lesson being played sends, with the company its page is at. `run` checks who is asking and what they sent. */
+export function lessonRoute(name: string, run: (asked: Asked) => Promise<TeamsAnswer<unknown>>) {
   return appPostRoute(name, async (request): Promise<TeamsAnswer<unknown>> => {
     const sent = sentSchema.safeParse(await readJsonBody(request));
 
     return sent.success
-      ? runOwnCapability({ capability, company: sent.data.company, sent: sent.data.input })
+      ? run({ company: sent.data.company, sent: sent.data.input })
       : { message: "No company", status: "invalid" };
   });
+}
+
+/** One change of the person's own. */
+export function ownRoute(name: string, capability: OwnChange) {
+  return lessonRoute(name, (asked) => runOwnCapability({ capability, ...asked }));
 }

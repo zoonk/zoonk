@@ -1,6 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
+import { GiveMonthSheet } from "@/components/path/give-month";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -24,6 +25,7 @@ export function Give({
   company,
   disabled = false,
   from,
+  size,
   today,
   variant = "outline",
 }: {
@@ -34,6 +36,7 @@ export function Give({
   company: string;
   disabled?: boolean;
   from: GiveFrom;
+  size?: React.ComponentProps<typeof Button>["size"];
   today: Date;
   variant?: React.ComponentProps<typeof Button>["variant"];
 }) {
@@ -41,6 +44,8 @@ export function Give({
   const [isOpen, setIsOpen] = useState(false);
   const [choices, setChoices] = useState<GiveChoices | null>(null);
   const [picked, setPicked] = useState<NamedThing | null>(null);
+  const [month, setMonth] = useState<{ id: string; title: string } | null>(null);
+  const [person] = from.people?.length === 1 ? from.people : [];
   const what = from.what ?? picked;
   const title = useSheetTitle({ from, what });
 
@@ -71,7 +76,7 @@ export function Give({
 
   return (
     <>
-      <Button busy={busy} disabled={disabled} onClick={press} variant={variant}>
+      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
         {children ?? (
           <>
             <PlusIcon aria-hidden="true" data-icon="inline-start" />
@@ -101,10 +106,32 @@ export function Give({
               what={what}
             />
           ) : (
-            <GiveWhat onPick={setPicked} things={choices?.things ?? null} />
+            <GiveWhat
+              onMonth={
+                person || from.group
+                  ? (path) => {
+                      setMonth(path);
+                      setIsOpen(false);
+                    }
+                  : undefined
+              }
+              onPick={setPicked}
+              things={choices?.things ?? null}
+            />
           )}
         </DrawerPopup>
       </Drawer>
+      {month && (
+        <GiveMonthSheet
+          company={company}
+          group={from.group}
+          onClose={() => setMonth(null)}
+          path={month}
+          person={person}
+          targets={choices?.targets ?? null}
+          today={today}
+        />
+      )}
     </>
   );
 }

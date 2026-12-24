@@ -1,4 +1,5 @@
 import { Give } from "@/components/give/give";
+import { Keeper } from "@/components/results/keeper";
 import { HardSubjects, Helped, Progress, ProgressNames } from "@/components/results/progress";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -78,6 +79,7 @@ async function Training({ params }: Pick<Props, "params">) {
         <Give
           company={company}
           from={{ what: { thing: { kind: "training", trainingId }, title } }}
+          size="bar"
           today={today}
         />
       }
@@ -91,6 +93,9 @@ async function Training({ params }: Pick<Props, "params">) {
       </Suspense>
       <HardSubjects hard={seen.data.hard} />
       <Helped helped={seen.data.helped} />
+      {(seen.data.keeper !== null || seen.data.languages.length > 0) && (
+        <Keeper company={company} {...seen.data} />
+      )}
     </PlaceChildPage>
   );
 }

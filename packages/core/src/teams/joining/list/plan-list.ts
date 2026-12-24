@@ -12,6 +12,8 @@ export type KnownPerson = {
   email: string | null;
   firstDay: string | null;
   fromList: boolean;
+  /** They came in, so their email is the one they sign in with. */
+  hasCome: boolean;
   id: string;
   /** Nothing this list says changes them. */
   isFixed: boolean;
@@ -231,9 +233,11 @@ function findChange(person: PlannedPerson, known: KnownPerson): PersonChange {
     return { after: {}, id: known.id, name: known.name, teams: [] };
   }
 
-  // An email once signed in with is theirs, so a list only fills one that's missing.
+  // An email once signed in with is theirs. Before that, a newer list puts a wrong one right.
+  const isOpen = known.email === null || !known.hasCome;
+
   const after = {
-    ...(known.email === null && email !== null && { email }),
+    ...(isOpen && isNewer(email, known.email) && { email }),
     ...(isNewer(firstDay, known.firstDay) && { firstDay }),
     ...(isNewer<string>(language, known.language) && { language }),
     ...(normalizeHeader(name) !== normalizeHeader(known.name) && { name }),

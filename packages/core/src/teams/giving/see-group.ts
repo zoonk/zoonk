@@ -35,12 +35,14 @@ export const seeGroup = defineTeamsRead({
     id: uuidSchema(),
     leads: z.array(personSchema),
     name: z.string(),
+    /** The first months whoever joins gets, each a page of its own. */
+    paths: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     people: z.int(),
     today: z.date(),
   }),
   reach: "people",
   run: async ({ db, now }, { groupId }) => {
-    const [group, assignments, today] = await Promise.all([
+    const [group, assignments, paths, today] = await Promise.all([
       db.teamsGroup.findFirst({
         include: {
           people: {
@@ -59,7 +61,21 @@ export const seeGroup = defineTeamsRead({
         where: {
           OR: [{ forEveryone: true }, { targets: { some: { groupId } } }],
           kind: { not: "news" },
+          pathId: null,
           stoppedAt: null,
+        },
+      }),
+      db.teamsPath.findMany({
+        orderBy: [{ title: "asc" }, { id: "asc" }],
+        select: { id: true, title: true },
+        where: {
+          assignments: {
+            some: {
+              OR: [{ forEveryone: true }, { targets: { some: { groupId } } }],
+              stoppedAt: null,
+              whoeverJoins: true,
+            },
+          },
         },
       }),
       readToday(db, now),
@@ -82,6 +98,7 @@ export const seeGroup = defineTeamsRead({
       id: group.id,
       leads: here.filter(({ leads }) => leads).map((member) => toPerson(member)),
       name: group.name,
+      paths,
       people: here.length,
       today,
     };

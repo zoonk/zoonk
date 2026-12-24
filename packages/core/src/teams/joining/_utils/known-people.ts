@@ -23,6 +23,7 @@ export async function readKnown(
     firstDay: toDay(firstDay),
     // Whoever runs it was never on a list to begin with, and no list takes them out.
     fromList: importId !== null && (person.role === "learns" || person.role === "writes"),
+    hasCome: person.userId !== null,
     id: person.id,
     isFixed: person.role === "owns" && role !== "owns",
     language: person.language,

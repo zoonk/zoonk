@@ -12,6 +12,7 @@ import {
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type PieceName } from "@/lib/pieces";
 import { getStartHref } from "@/lib/start-path";
+import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -61,6 +62,15 @@ export async function getLawMetadata(card: LawCard): Promise<Metadata> {
 
 function useLead(card: LawCard, isReady: boolean): string {
   const t = useExtracted();
+
+  if (hasLessons(card) && !findLawCourse(card)) {
+    return t({
+      description:
+        "Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.",
+      message:
+        "What the law asks of your company, in plain words. We keep who took the training and when to do it again.",
+    });
+  }
 
   if (!hasLessons(card)) {
     return t({

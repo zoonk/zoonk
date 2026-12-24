@@ -9,7 +9,7 @@ import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { systemDb } from "../teams/access/system-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
-import { type PracticeTestChat, type PracticeTestResult, planSelfTest } from "./self-test";
+import { type PracticeTestResult, planSelfTest } from "./self-test";
 import { hasPassed, hashPage, readTest } from "./situations";
 
 const REASONS = { full: "full", off: "off", personFull: "full", unpaid: "noPlan" } as const;
@@ -84,7 +84,7 @@ export async function planSituationTest({
   hash,
   organizationId,
   situationId,
-}: AskedTest): Promise<{ chats: PracticeTestChat[]; language: string } | null> {
+}: AskedTest): Promise<(ReturnType<typeof planSelfTest> & { language: string }) | null> {
   const situation = await systemDb(prisma, organizationId).teamsSituation.findFirst({
     where: { id: situationId },
   });
@@ -92,7 +92,7 @@ export async function planSituationTest({
   const page = practicePageSchema.safeParse(situation?.page).data;
 
   return situation && page && hashPage(page) === hash
-    ? { chats: planSelfTest(page), language: situation.language }
+    ? { ...planSelfTest(page), language: situation.language }
     : null;
 }
 

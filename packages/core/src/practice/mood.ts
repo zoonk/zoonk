@@ -20,7 +20,11 @@ import {
 /** A line as the rules hear it: its marks, or nothing said at all. */
 export type HeardLine = PracticeMarks | "silence";
 
-export type PracticeStart = { isHard: boolean; starts: "annoyed" | "listening" };
+export type PracticeStart = {
+  isHard: boolean;
+  needsAsking: boolean;
+  starts: "annoyed" | "listening";
+};
 
 export type PracticeState = {
   goals: readonly PracticeGoal[];
@@ -29,18 +33,21 @@ export type PracticeState = {
   lines: number;
   /** A position in `PRACTICE_MOODS`, saved with each line. */
   mood: number;
+  /** They won't say yes before somebody asked what's behind it. */
+  needsAsking: boolean;
   reveal: PracticeReveal;
   tally: Tally;
   turn: PracticeTurn;
 };
 
 const GONE = PRACTICE_MOODS.indexOf("gone");
+const LEAVING = PRACTICE_MOODS.indexOf("leaving");
 const LISTENING = PRACTICE_MOODS.indexOf("listening");
 const WARM = PRACTICE_MOODS.indexOf("warm");
 
 const GOAL_COUNT = 3;
 const LINES_IN_CIRCLES = 3;
-const MAX_LINES = 20;
+const MAX_LINES = 14;
 /** Fewer than these and nobody left: it doesn't count as practiced. */
 const LINES_THAT_COUNT = 4;
 
@@ -48,7 +55,7 @@ function nameMood(mood: number): PracticeMoodName {
   return PRACTICE_MOODS[mood] ?? "gone";
 }
 
-export function startMood({ isHard, starts }: PracticeStart): PracticeState {
+export function startMood({ isHard, needsAsking, starts }: PracticeStart): PracticeState {
   const mood = PRACTICE_MOODS.indexOf(starts) - Number(isHard);
 
   return {
@@ -56,6 +63,7 @@ export function startMood({ isHard, starts }: PracticeStart): PracticeState {
     leaves: null,
     lines: 0,
     mood,
+    needsAsking,
     reveal: "none",
     tally: startTally(isHard),
     turn: { mood: nameMood(mood), reason: "answers", reveal: "none" },
@@ -117,25 +125,27 @@ function explain({
     return "limitAsked";
   }
 
-  if (marks.offered && !marks.fits) {
+  if (marks.offered && !marks.fits && !tally.hasOffer) {
     return "unfit";
   }
 
   if (tally.hasOffer) {
-    return "reluctant";
+    return hasSubstance(marks) ? "reluctant" : "doubts";
   }
 
   return marks.apologized && !hasSubstance(marks) ? "apology" : "answers";
 }
 
 function settle({
+  misses = "none",
   next,
   reason,
 }: {
+  misses?: PracticeMarks["misses"];
   next: Omit<PracticeState, "leaves" | "turn">;
   reason: PracticeReason;
 }): PracticeState {
-  const turn = { mood: nameMood(next.mood), reveal: next.reveal };
+  const turn = { misses, mood: nameMood(next.mood), reveal: next.reveal };
 
   if (next.mood === GONE || next.tally.untruths > 1) {
     return {
@@ -191,23 +201,40 @@ export function moveMood({
     return hearSilence(state);
   }
 
+  return hearMarks({ line, state });
+}
+
+/** A good offer moves them, and once they doubt it only an answer does: "it's fine" isn't one. */
+function isAnsweredFor({ counted, line }: { counted: Tally; line: PracticeMarks }): boolean {
+  return counted.hasOffer && !counted.isSore && hasSubstance(line);
+}
+
+function hearMarks({ line, state }: { line: PracticeMarks; state: PracticeState }): PracticeState {
   const { goals, tally } = state;
   const harm = findHarm({ marks: line, tally });
   const isBetter = !harm && isHelpful({ goals, marks: line, tally });
   const counted = countLine({ better: isBetter, marks: line, tally });
 
-  const isInCircles =
-    !harm && !isBetter && !counted.hasOffer && counted.sinceBetter >= LINES_IN_CIRCLES;
+  const isInCircles = !harm && !isBetter && counted.sinceBetter >= LINES_IN_CIRCLES;
 
   const lost = harm?.levels ?? Number(isInCircles);
-  const mood = clamp(state.mood - lost + Number(isBetter), GONE, WARM);
-  const isWilling = !harm && counted.hasOffer && !counted.isSore && mood >= LISTENING;
+  // Nobody leaves on the first thing they hear, however bad.
+  const lowest = state.lines === 0 ? LEAVING : GONE;
+  const mood = clamp(state.mood - lost + Number(isBetter), lowest, WARM);
+  const isMoved = !harm && mood >= LISTENING && isAnsweredFor({ counted, line });
+
+  const reveal = openUp({ asked: line.asked, isHarmed: lost > 0, mood, reveal: state.reveal });
+
+  // Whoever recites everything they can offer hasn't found out what helps.
+  const isUnasked = state.needsAsking && reveal === "none";
+  const isWilling = isMoved && !isUnasked;
 
   const next = {
     goals: markGoals({ goals, line: state.lines, marks: line }),
     lines: state.lines + 1,
     mood,
-    reveal: openUp({ asked: line.asked, isHarmed: lost > 0, mood, reveal: state.reveal }),
+    needsAsking: state.needsAsking,
+    reveal,
     tally: { ...counted, doubts: counted.doubts - Number(isWilling && counted.doubts > 0) },
   };
 
@@ -221,7 +248,15 @@ export function moveMood({
         };
   }
 
+  if (isMoved && !isInCircles) {
+    return settle({
+      next: { ...next, tally: { ...next.tally, isHolding: true } },
+      reason: "holdsBack",
+    });
+  }
+
   return settle({
+    misses: line.misses,
     next,
     reason: explain({
       isHarmed: harm?.reason ?? (isInCircles ? "circles" : null),

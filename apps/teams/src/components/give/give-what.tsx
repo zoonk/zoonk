@@ -15,12 +15,14 @@ import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type GiveChoices } from "./give-actions";
 import { type NamedThing } from "./giving";
 
 type OnPick = { onPick: (what: NamedThing) => void };
+type Path = GiveChoices["things"]["paths"][number];
 type Other = "language" | "meeting" | "task";
 
 const MAX_WORDS = 300;
@@ -120,7 +122,15 @@ function GiveLanguage({ onPick }: OnPick) {
 }
 
 /** Everything that can be given: what the company has ready, then a language, a task or a meeting. */
-export function GiveWhat({ onPick, things }: OnPick & { things: GiveChoices["things"] | null }) {
+export function GiveWhat({
+  onMonth,
+  onPick,
+  things,
+}: OnPick & {
+  /** For one person or one team, who can start a first month. */
+  onMonth?: (path: Path) => void;
+  things: GiveChoices["things"] | null;
+}) {
   const t = useExtracted();
   const [other, setOther] = useState<Other | null>(null);
 
@@ -176,6 +186,29 @@ export function GiveWhat({ onPick, things }: OnPick & { things: GiveChoices["thi
               >
                 {title}
               </Row>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {onMonth && things.paths.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>
+            {t({
+              description:
+                "The page of what each new person at a company gets in their first month.",
+              message: "First months",
+            })}
+          </PageSectionTitle>
+          <ListGroup>
+            {things.paths.map((path) => (
+              <ListRowButton key={path.id} onClick={() => onMonth(path)}>
+                <ListRowIcon>
+                  <CalendarDaysIcon aria-hidden="true" />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{path.title}</ListRowTitle>
+                </ListRowContent>
+              </ListRowButton>
             ))}
           </ListGroup>
         </PageSection>

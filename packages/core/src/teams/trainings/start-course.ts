@@ -16,7 +16,7 @@ import { createTraining } from "./create-training";
 const MAX_TITLE = 80;
 const MAX_WORDS = 2000;
 /** What one course can be about. A folder of a hundred files is several courses. */
-export const MAX_COURSE_DOCUMENTS = 10;
+const MAX_COURSE_DOCUMENTS = 10;
 
 const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
 

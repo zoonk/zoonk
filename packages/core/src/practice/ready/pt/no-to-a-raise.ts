@@ -1,7 +1,12 @@
 import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
 
 export const noToARaisePt: PracticePage = {
-  goals: ["Dizer não com clareza", "Dar o motivo verdadeiro", "Dizer o que mudaria isso"],
+  goals: [
+    "Dizer não, com o motivo verdadeiro",
+    "Perguntar o que há por trás",
+    "Dizer o que mudaria isso",
+  ],
+  needsAsking: true,
   offer:
     "Por agora é não: não há dinheiro para aumentos antes de julho, e você não pode prometer julho. Você pode dar o projeto novo para ele liderar, mandar comparar o salário dele com o de quem faz o mesmo trabalho até o fim de janeiro, e escrever até sexta o que justificaria o aumento.",
   opening: "E aí, conseguiu ver o que eu pedi?",

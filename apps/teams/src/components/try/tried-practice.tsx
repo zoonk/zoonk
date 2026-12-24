@@ -1,7 +1,8 @@
 "use client";
 
-import { GoalRow, getFirstName } from "@/components/practice/practice-parts";
+import { GoalRow } from "@/components/practice/practice-parts";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
+import { getFirstName } from "@/lib/first-name";
 import { type SeenTry } from "@zoonk/core/teams/try/see-tried";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

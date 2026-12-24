@@ -7,8 +7,8 @@ import {
 } from "@zoonk/db";
 import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
 import { isSignedOnPaper } from "../../../requirements/certificate-fields";
+import { isTaughtHere } from "../../../requirements/course-hours";
 import { type LawCard } from "../../../requirements/requirement-contract";
-import { hasLessons } from "../../../requirements/requirements";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 
 const SECONDS_PER_MINUTE = 60;
@@ -63,7 +63,7 @@ export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): n
 
 /** What's left of the lessons themselves, the ones ours answer for included. */
 function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
-  const { parts, training, work } = input;
+  const { card, parts, training, work } = input;
   const least = leastSeconds(input);
   const hasPassed = work.result === "passed";
 
@@ -73,8 +73,8 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
   const needed = parts.filter(({ isOptional }) => !isOptional);
   const isRead = needed.length > 0 && needed.every(({ doneAt }) => doneAt);
-  // Whoever already knows it opens the check first, unless a law fixes the time.
-  const knewIt = hasPassed && least === null;
+  // Whoever already knows it opens the check first. What a law asks is the lessons themselves, for everybody.
+  const knewIt = hasPassed && card === null;
 
   return [
     !isRead && !knewIt && "lessons",
@@ -95,7 +95,7 @@ function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNee
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { card, facts, hasEditions, work } = input;
-  const isRead = hasEditions || (card !== null && hasLessons(card));
+  const isRead = hasEditions || (card !== null && isTaughtHere(card, facts));
 
   const inPerson = card?.asks.some(
     (line) => line.by === "person" && (!line.for || holdsFor(line.for, facts)),

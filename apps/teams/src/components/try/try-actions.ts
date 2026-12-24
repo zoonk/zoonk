@@ -2,7 +2,7 @@
 
 import { getCompanyPath } from "@/lib/company-paths";
 import { getSendPath } from "@/lib/send-paths";
-import { NEED_PARAM } from "@/lib/site-paths";
+import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTogetherPath, getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
 import { type PreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
@@ -81,7 +81,7 @@ function toPath(brought: Brought): string {
         ? getSendPath({ kind: "training", trainingId: brought.trainingId })
         : `/required/${brought.trainingId}`;
     case "need":
-      return `/courses/new?${NEED_PARAM}=${encodeURIComponent(brought.need)}`;
+      return NEW_COURSE_PATH;
     case "practice":
       return getSendPath({ kind: "situation", situationId: brought.situationId });
     default:
@@ -108,5 +108,9 @@ export async function giveToCompanyAction(sent: Unchecked<z.input<typeof givingS
     ? await bringVisit({ company, visit })
     : { kind: "need", need: typed };
 
-  return { href: getCompanyPath(company, toPath(brought)) };
+  return {
+    href: getCompanyPath(company, toPath(brought)),
+    /** For the box it opens on, which never reads somebody's words from an address. */
+    need: brought.kind === "need" ? brought.need : null,
+  };
 }

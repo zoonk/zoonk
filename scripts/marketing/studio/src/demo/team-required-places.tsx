@@ -87,8 +87,8 @@ function RequiredPlace({
           <span className="text-muted-foreground">
             {t({
               description:
-                "After a percentage: how much of the training a law asks for a company's people took.",
-              message: "of what the law asks",
+                "After a percentage: how much of the training listed under it a company's people took. Never say it's how much of a law is met.",
+              message: "of the training below",
             })}
           </span>
         </span>

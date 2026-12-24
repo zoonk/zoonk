@@ -5,7 +5,8 @@ export const noToARaise: ReadySituation = {
   id: "no-to-a-raise",
   language: "en",
   page: {
-    goals: ["Say no in plain words", "Give the real reason", "Say what would change it"],
+    goals: ["Say no, with the real reason", "Ask what’s behind it", "Say what would change it"],
+    needsAsking: true,
     offer:
       "It’s a no for now: there’s no money for raises before July, and you can’t promise July. You can give him the new project to lead, have his pay compared with others in the same job by the end of January, and write down by Friday what would make the case for him.",
     opening: "So, did you get to look at what I asked?",

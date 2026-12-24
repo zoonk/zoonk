@@ -1,4 +1,5 @@
 import { QuietLine } from "@/components/practice/practice-parts";
+import { SeenAnswer } from "@/components/practice/seen-answer";
 import { ShownUntil } from "@/components/practice/shown-until";
 import { ShownWords } from "@/components/practice/shown-words";
 import { TakeBackButton } from "@/components/practice/take-back-button";
@@ -35,6 +36,7 @@ async function Shown({ params }: Pick<Props, "params">) {
 
   return (
     <>
+      {answer && <SeenAnswer company={company} shownId={id} />}
       <ShownWords
         answer={
           answer && (

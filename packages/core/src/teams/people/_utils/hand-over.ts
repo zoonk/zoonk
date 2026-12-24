@@ -2,32 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type SystemDb } from "../../access/system-db";
 import { oweMessage } from "../../messages/owe-message";
-
-const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
-
-/** Who leads somebody: whoever leads a team of theirs, or whoever runs the company when nobody does. */
-export async function findLeads(
-  db: SystemDb,
-  personId: string,
-): Promise<{ id: string; name: string }[]> {
-  const leads = await db.teamsPerson.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true },
-    where: {
-      ...STILL_THERE,
-      groups: { some: { group: { people: { some: { personId } } }, leads: true } },
-      id: { not: personId },
-    },
-  });
-
-  return leads.length > 0
-    ? leads
-    : db.teamsPerson.findMany({
-        orderBy: [{ role: "asc" }, { name: "asc" }, { id: "asc" }],
-        select: { id: true, name: true },
-        where: { ...STILL_THERE, id: { not: personId }, role: { in: ["runs", "owns"] } },
-      });
-}
+import { findLeadsOf } from "./find-leads";
 
 /**
  * What somebody kept right, answered about or checked goes to whoever leads them, and the links they made stop.
@@ -38,7 +13,8 @@ export async function handOver(
   db: SystemDb,
   { now, personId, tx }: { now: Date; personId: string; tx: TransactionClient },
 ): Promise<void> {
-  const [next] = await findLeads(db, personId);
+  const leads = await findLeadsOf(db, [personId]);
+  const [next] = leads.get(personId) ?? [];
   const nextId = next?.id ?? null;
 
   const mine = { where: { answererId: personId } };

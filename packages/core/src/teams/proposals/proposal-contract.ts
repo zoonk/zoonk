@@ -40,7 +40,7 @@ const whatSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("meeting"), words: taskWordsSchema }),
 ]);
 
-export const giveSchema = z.strictObject({
+const giveSchema = z.strictObject({
   by: givenBySchema
     .default(null)
     .meta({
@@ -58,7 +58,7 @@ export const giveSchema = z.strictObject({
     .meta({ description: "true: whoever joins those teams later gets it too" }),
 });
 
-export const messageSchema = z.strictObject({
+const messageSchema = z.strictObject({
   about: z.strictObject({ id: uuidSchema(), kind: z.enum(["situation", "training"]) }),
   to: toSchema,
   words: z.string().trim().min(1).max(MAX_MESSAGE),

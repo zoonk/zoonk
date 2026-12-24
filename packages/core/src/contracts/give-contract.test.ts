@@ -5,7 +5,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor, signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
-import { askForContract } from "./ask-for-contract";
 import { endContract, recordContractPayment } from "./change-contract";
 import { type PlanFamily, claimPlanDays } from "./claim-plan-days";
 import { type ContractInput } from "./contract-terms";
@@ -215,26 +214,21 @@ describe("a plan given by contract", () => {
       contactRole: null,
     };
 
-    const first = await askForContract({ asked, product: "schools" });
-
-    await expect(askForContract({ asked, product: "schools" })).resolves.toStrictEqual({
-      id: first.id,
-      isNew: false,
-    });
-
-    const theirs = await askForContract({
-      asked,
-      organizationId: other.headId,
-      product: "schools",
-    });
+    const [first, theirs] = await Promise.all(
+      [null, other.headId].map((organizationId) =>
+        prisma.organizationContract.create({
+          data: { ...asked, organizationId, product: "schools", state: "asked" },
+        }),
+      ),
+    );
 
     await expect(
-      signAndGive({ family, sent: agreed({ requestId: theirs.id }) }),
+      signAndGive({ family, sent: agreed({ requestId: theirs?.id }) }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      signAndGive({ family, sent: agreed({ requestId: first.id }) }),
-    ).resolves.toStrictEqual({ contractId: first.id, status: "given" });
+      signAndGive({ family, sent: agreed({ requestId: first?.id }) }),
+    ).resolves.toStrictEqual({ contractId: first?.id, status: "given" });
   });
 
   it("never lets one place's plan stop the one its whole network has", async () => {

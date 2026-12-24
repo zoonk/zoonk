@@ -29,17 +29,17 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const { address } = mine;
+  const { address, role } = mine;
   const { id, name, today } = seen.data;
 
   return (
     <PlaceChildPage
-      actions={<Give company={address} from={{ group: { id, name } }} today={today} />}
+      actions={<Give company={address} from={{ group: { id, name } }} size="bar" today={today} />}
       back={await getPeopleBack(mine)}
       className="gap-10"
       title={name}
     >
-      <Group company={address} {...seen.data} />
+      <Group company={address} writes={role !== "learns"} {...seen.data} />
     </PlaceChildPage>
   );
 }

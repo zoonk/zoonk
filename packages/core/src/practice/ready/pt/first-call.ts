@@ -2,8 +2,9 @@ import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
 
 export const firstCallPt: PracticePage = {
   goals: ["Dizer por que ligou", "Perguntar da clínica dela", "Pedir um próximo passo pequeno"],
+  needsAsking: true,
   offer:
-    "Com o seu sistema, os pacientes marcam e remarcam pela internet e recebem um lembrete na véspera. Custa R$ 290 por mês e fica pronto em dois dias. Você pode mostrar em 15 minutos, ou dar um mês grátis junto com a agenda de papel dela.",
+    "Com o seu sistema, os pacientes marcam e remarcam pela internet e recebem um lembrete na véspera. Custa R$ 290 por mês, e a sua equipe instala em dois dias. Você pode mostrar em 15 minutos, ou dar um mês grátis junto com a agenda de papel dela.",
   opening: "Clínica Lins, é a Graça. Tenho paciente daqui a um minuto.",
   person: {
     about: "ocupada, te dá um minuto",
@@ -56,8 +57,12 @@ export const firstCallPt: PracticePage = {
   ],
   starts: "annoyed",
   story:
-    "É a primeira vez que você liga para ela. A clínica marca consultas por telefone, no papel.",
+    "É a primeira vez que você liga para ela. A clínica marca consultas por telefone, no papel. Você tem mais ou menos um minuto, e ela não atende uma segunda vez.",
   title: "A primeira ligação para um cliente novo",
   wants: "Voltar para os pacientes.",
-  worse: ["“Tudo bem com a senhora hoje?”", "Uma lista do que o sistema faz", "Pedirem uma hora"],
+  worse: [
+    "“Quando posso retornar?”",
+    "Uma lista do que o sistema faz",
+    "Pedirem mais de quinze minutos",
+  ],
 };

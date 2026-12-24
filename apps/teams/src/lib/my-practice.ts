@@ -1,4 +1,5 @@
 import "server-only";
+import { seeWhatToShow } from "@zoonk/core/practice/asked-to-show";
 import { listMyPractices, seeSituation } from "@zoonk/core/practice/list-practices";
 import { seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { seePractice } from "@zoonk/core/practice/see-practice";
@@ -17,12 +18,14 @@ export async function getMyPractices(company: string) {
 export async function getSituation({
   company,
   situationId,
+  workId,
 }: {
   company: string;
   situationId: string;
+  workId: string | null;
 }) {
   "use cache: private";
-  return askOwn(seeSituation, { company, input: { situationId } });
+  return askOwn(seeSituation, { company, input: { situationId, workId } });
 }
 
 export async function getPractice({ company, runId }: { company: string; runId: string }) {
@@ -38,6 +41,11 @@ export async function getColleaguePart({ company, runId }: { company: string; ru
 export async function getWhoToShow({ company, runId }: { company: string; runId: string }) {
   "use cache: private";
   return askOwn(seeWhoToShow, { company, input: { runId } });
+}
+
+export async function getWhatToShow({ company, workId }: { company: string; workId: string }) {
+  "use cache: private";
+  return askOwn(seeWhatToShow, { company, input: { workId } });
 }
 
 export async function getMyShown(company: string) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { getFirstName } from "@/lib/first-name";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
@@ -10,7 +11,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { OtherWords, getFirstName } from "./practice-parts";
+import { OtherWords } from "./practice-parts";
 import { usePracticeChat } from "./use-practice-chat";
 
 const MAX_CHARACTERS = 1000;

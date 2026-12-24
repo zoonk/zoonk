@@ -75,6 +75,62 @@ export const CLT: OfficialText = {
   url: `${PLANALTO}/decreto-lei/del5452compilado.htm`,
 };
 
+export const PENAL_CODE: OfficialText = {
+  id: "codigo-penal",
+  name: "Código Penal",
+  readOn: "2026-12-24",
+  title: "Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal)",
+  url: `${PLANALTO}/decreto-lei/del2848compilado.htm`,
+};
+
+export const CONSTITUTION: OfficialText = {
+  id: "constituicao",
+  name: "Constituição",
+  readOn: "2026-12-24",
+  title: "Constituição da República Federativa do Brasil de 1988",
+  url: `${PLANALTO}/constituicao/constituicao.htm`,
+};
+
+export const LEI_9029: OfficialText = {
+  id: "lei-9029",
+  name: "Lei 9.029",
+  readOn: "2026-12-24",
+  title: "Lei nº 9.029, de 13 de abril de 1995",
+  url: `${PLANALTO}/leis/l9029.htm`,
+};
+
+export const LEI_7716: OfficialText = {
+  id: "lei-7716",
+  name: "Lei 7.716",
+  readOn: "2026-12-24",
+  title: "Lei nº 7.716, de 5 de janeiro de 1989",
+  url: `${PLANALTO}/leis/l7716.htm`,
+};
+
+export const LEI_13146: OfficialText = {
+  id: "lei-13146",
+  name: "Estatuto da Pessoa com Deficiência",
+  readOn: "2026-12-24",
+  title: "Lei nº 13.146, de 6 de julho de 2015",
+  url: `${PLANALTO}/_ato2015-2018/2015/lei/l13146.htm`,
+};
+
+export const TST_MORAL: OfficialText = {
+  id: "tst-assedio-moral",
+  name: "TST sobre assédio moral",
+  readOn: "2026-12-24",
+  title: "Tribunal Superior do Trabalho: Assédio Moral",
+  url: "https://www.tst.jus.br/assedio-moral",
+};
+
+export const TST_SEXUAL: OfficialText = {
+  id: "tst-assedio-sexual",
+  name: "TST sobre assédio sexual",
+  readOn: "2026-12-24",
+  title: "Tribunal Superior do Trabalho: Assédio Sexual",
+  url: "https://www.tst.jus.br/assedio-sexual",
+};
+
 export const NR_1: OfficialText = {
   id: "nr-1",
   name: "NR-1",

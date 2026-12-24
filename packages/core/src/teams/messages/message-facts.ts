@@ -10,6 +10,20 @@ import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
 import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 import {
+  type BuddyFacts,
+  type FirstMonthFacts,
+  type NewPeopleFacts,
+  readBuddy,
+  readFirstMonth,
+  readNewPeople,
+} from "../path/month-messages";
+import {
+  type ShownAnswerFacts,
+  type ShownFacts,
+  readShown,
+  readShownAnswer,
+} from "./read-practice-messages";
+import {
   type DueSoonFacts,
   type GivenFacts,
   type LeadWeekFacts,
@@ -38,6 +52,10 @@ export type TeamsMessageFacts = {
   asked: { names: string[] };
   /** A week before a day and two days before it, with everything of theirs that has it. */
   dueSoon: DueSoonFacts;
+  /** Each week, to whoever helps somebody new settle in. */
+  buddy: BuddyFacts;
+  /** Somebody gave them a first month, from a day. */
+  firstMonth: FirstMonthFacts;
   /** Somebody gave them something. */
   given: GivenFacts;
   /** Their way in, which signs one person in once. */
@@ -49,10 +67,16 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
+  /** On the day new people need something from them: a place made ready, somebody to meet, a yes. */
+  newPeople: NewPeopleFacts;
   /** To one of the two who answer about a course. `from` is null when the name was left off. */
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
+  /** To whoever somebody picked to show a practice to. */
+  shown: ShownFacts;
+  /** To whoever showed it: what was said back. */
+  shownAnswer: ShownAnswerFacts;
   /** Somebody said a course they keep is wrong. */
   wrong: { from: string | null; path: string; words: string };
   /** Whoever keeps the course answered that. */
@@ -209,7 +233,11 @@ export const MESSAGE_READERS: Readers = {
     to: "owns",
   },
 
+  buddy: { read: readBuddy, to: "themselves" },
+
   dueSoon: { read: readDueSoon, to: "themselves" },
+
+  firstMonth: { read: readFirstMonth, to: "themselves" },
 
   given: { read: readGiven, to: "themselves" },
 
@@ -221,14 +249,21 @@ export const MESSAGE_READERS: Readers = {
 
       const token = newToken();
 
-      // Taken out or signed in since it was read, nobody gets a way in.
+      // Taken out, signed in or put right since it was read, nobody gets a way in.
       const { count } = await db.teamsPerson.updateMany({
         data: {
           inviteDigest: digestToken(token),
           inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
           inviteUsedAt: null,
         },
-        where: { approvedAt: { not: null }, id: person.id, leftOn: null, userId: null },
+        where: {
+          approvedAt: { not: null },
+          // The key goes to the address it was read with, or to nobody: a new one is invited by itself.
+          email: person.email,
+          id: person.id,
+          leftOn: null,
+          userId: null,
+        },
       });
 
       if (count === 0) {
@@ -248,6 +283,8 @@ export const MESSAGE_READERS: Readers = {
   },
 
   leadWeek: { read: readLeadWeek, to: "leads" },
+
+  newPeople: { read: readNewPeople, to: "themselves" },
 
   notice: {
     read: async ({ message, person }) =>
@@ -272,6 +309,10 @@ export const MESSAGE_READERS: Readers = {
     },
     to: "themselves",
   },
+
+  shown: { read: readShown, to: "leads" },
+
+  shownAnswer: { read: readShownAnswer, to: "themselves" },
 
   wrong: {
     read: async ({ db, message, person }) => {
