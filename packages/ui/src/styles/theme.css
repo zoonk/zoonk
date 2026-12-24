@@ -121,7 +121,46 @@
 /* `SidebarStateScript` marks `<html>` before the first paint. */
 @custom-variant sidebar-collapsed (&:where([data-sidebar-collapsed] [data-slot=sidebar], [data-sidebar-collapsed] [data-slot=sidebar] *));
 
-@custom-variant question-spread (@media (width >= 35rem) and (orientation: landscape) and (pointer: coarse));
+/* Where a question's reading faces its turn (`QuestionPages` in `@zoonk/learn`): on a window with no height to spare, such as a phone in landscape, and on a tablet in landscape only for a reading that fills a page (`data-fills-page`), since a title alone would face its answers across an empty half. `question-pages-apart` is the pages' own, `has-question-spread` what holds them, and `question-spread` anything on that screen. */
+@custom-variant question-pages-apart {
+  @media (35rem <= width < 64rem) and (height < 480px),
+    (width >= 35rem) and (height < 480px) and (orientation: landscape) and (pointer: coarse) {
+    @slot;
+  }
+
+  @media (width >= 35rem) and (height >= 480px) and (orientation: landscape) and (pointer: coarse) {
+    &[data-fills-page] {
+      @slot;
+    }
+  }
+}
+
+@custom-variant has-question-spread {
+  @media (35rem <= width < 64rem) and (height < 480px),
+    (width >= 35rem) and (height < 480px) and (orientation: landscape) and (pointer: coarse) {
+    &:has(.question-pages:not([hidden] *, [data-screen-hidden] *)) {
+      @slot;
+    }
+  }
+
+  @media (width >= 35rem) and (height >= 480px) and (orientation: landscape) and (pointer: coarse) {
+    &:has(.question-pages[data-fills-page]:not([hidden] *, [data-screen-hidden] *)) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant question-spread {
+  @media (width >= 35rem) and (height < 480px) and (orientation: landscape) and (pointer: coarse) {
+    @slot;
+  }
+
+  @media (width >= 35rem) and (height >= 480px) and (orientation: landscape) and (pointer: coarse) {
+    &:where(:has(.question-pages[data-fills-page]:not([hidden] *, [data-screen-hidden] *)) *) {
+      @slot;
+    }
+  }
+}
 
 /* Where a task's aside (`TaskAside` in `@zoonk/learn`) shows: from `lg`, unless the person collapsed it. `SidebarStateScript` marks `<html>` before the first paint. */
 @custom-variant with-aside {

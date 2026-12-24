@@ -180,7 +180,7 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      hasPassage: replay.step.hasPassage, segments: segments, index: index,
+      reading: replay.step.reading, segments: segments, index: index,
       note: recordInBar.note ?? dispute?.barNote,
       band: band,
       fillsHeight: replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)

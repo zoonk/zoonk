@@ -186,8 +186,8 @@ export const whyColorsExistLesson: SeedLesson = {
               "Os elétrons fazem só alguns tamanhos de queda, principalmente os que dão luz vermelho-alaranjada",
             ),
             t(
-              "Right. Each color is one drop size, and neon's staircase has gaps that give mostly red and orange light.",
-              "Isso. Cada cor é um tamanho de queda, e a escada do neônio tem degraus que dão principalmente luz vermelha e laranja.",
+              "Each color is one drop size, and neon's staircase has gaps that give mostly red and orange light.",
+              "Cada cor é um tamanho de queda, e a escada do neônio tem degraus que dão principalmente luz vermelha e laranja.",
             ),
             true,
           ),

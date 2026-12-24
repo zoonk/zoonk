@@ -46,6 +46,8 @@ import com.zoonk.android.feature.onboarding.setup.labelCase
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.withPoll
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.questions.fillsPage
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -214,7 +216,8 @@ internal fun ColumnScope.PlacementTestFlow(
                         title,
                         question.attempt.answered,
                         question.attempt.questions,
-                        hasPassage = !question.item.context.isNullOrBlank(),
+                        hasPassage = question.item.hasPassage,
+                        fillsPage = question.item.fillsPage,
                         stop = TestStop(enabled = !vm.busy) { vm.stop(question) }.takeIf { question.number > 1 },
                     )
                 }

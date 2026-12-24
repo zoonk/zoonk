@@ -18,7 +18,7 @@ struct LessonMapStage: View {
   @ViewBuilder
   private var stage: some View {
     if tutor.panel != nil, !store.isGuest {
-      PaneSplit(isSpread: true) {
+      PaneSplit(isSpread: true, reading: .page) {
         mapPage
           .bottomBar {
             if store.isAsking {
