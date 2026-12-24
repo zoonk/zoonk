@@ -1446,19 +1446,6 @@ msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
 msgstr "첫 청구 금액이 결제될 때까지 쓸 수 있는 AI 한도 {ceiling} 중 {used}를 사용했어요."
 
 #: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "새 레슨"
-
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
-msgstr "레슨당 {price}, 한 번만 결제"
-
-#: src/components/billing/ai-lines.tsx
 msgctxt "JJozf_"
 msgid "Help inside a lesson"
 msgstr "레슨 중 도움"
@@ -1628,6 +1615,17 @@ msgstr "{day}까지"
 msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "요금제가 {day}에 종료돼요."
+
+#: src/components/billing/practice-rows.tsx
+msgctxt "a7xAS4"
+msgid "New lessons"
+msgstr "새 레슨"
+
+#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "Axh2Ss"
+msgid "{price} each, once"
+msgstr "레슨당 {price}, 한 번만 결제"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
 #: src/components/billing/practice-rows.tsx

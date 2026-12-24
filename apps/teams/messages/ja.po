@@ -1446,19 +1446,6 @@ msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
 msgstr "最初の請求の支払いが完了するまでに使えるAIの上限{ceiling}のうち、{used}を使用しました。"
 
 #: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "新しいレッスン"
-
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
-msgstr "1レッスンあたり{price}、1回のみ"
-
-#: src/components/billing/ai-lines.tsx
 msgctxt "JJozf_"
 msgid "Help inside a lesson"
 msgstr "レッスン内のヘルプ"
@@ -1628,6 +1615,17 @@ msgstr "{day}まで"
 msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "プランは{day}に終了します。"
+
+#: src/components/billing/practice-rows.tsx
+msgctxt "a7xAS4"
+msgid "New lessons"
+msgstr "新しいレッスン"
+
+#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "Axh2Ss"
+msgid "{price} each, once"
+msgstr "1レッスンあたり{price}、1回のみ"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
 #: src/components/billing/practice-rows.tsx

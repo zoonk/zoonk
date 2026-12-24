@@ -1446,19 +1446,6 @@ msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
 msgstr "{used} von {ceiling} für KI, die du nutzen kannst, bis deine erste Rechnung bezahlt ist."
 
 #: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "Neue Lektionen"
-
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
-#: src/components/billing/ai-lines.tsx
-#: src/components/billing/start-paying.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
-msgstr "{price} pro Lektion, einmalig"
-
-#: src/components/billing/ai-lines.tsx
 msgctxt "JJozf_"
 msgid "Help inside a lesson"
 msgstr "Hilfe in einer Lektion"
@@ -1628,6 +1615,17 @@ msgstr "Bis {day}"
 msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "Dein Tarif endet am {day}."
+
+#: src/components/billing/practice-rows.tsx
+msgctxt "a7xAS4"
+msgid "New lessons"
+msgstr "Neue Lektionen"
+
+#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "Axh2Ss"
+msgid "{price} each, once"
+msgstr "{price} pro Lektion, einmalig"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
 #: src/components/billing/practice-rows.tsx

@@ -14,7 +14,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Switch } from "@zoonk/ui/components/switch";
-import { type LucideIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
+import { BookOpenIcon, type LucideIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useTransition } from "react";
 import { useSave } from "./use-action-press";
@@ -67,6 +67,32 @@ export function UseRow({
           })
         }
       />
+    </ListRow>
+  );
+}
+
+/** A new lesson with about what it costs. */
+export function NewLessonsRow({ amount, currency }: { amount?: string; currency: BillCurrency }) {
+  const t = useExtracted();
+  const about = useEstimatedPrice(useAppLocale(), currency);
+
+  return (
+    <ListRow className="items-center">
+      <ListRowIcon>
+        <BookOpenIcon />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{t("New lessons")}</ListRowTitle>
+        <ListRowDescription>
+          {t({
+            description:
+              "Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.",
+            message: "{price} each, once",
+            values: { price: about(TEAM_PRICES[currency].lesson) },
+          })}
+        </ListRowDescription>
+      </ListRowContent>
+      {amount && <ListRowTrailing>{amount}</ListRowTrailing>}
     </ListRow>
   );
 }
