@@ -1,6 +1,5 @@
 import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
 import { createRequire } from "node:module";
-import { isConnectionSetup } from "@zoonk/db/connection-setup";
 
 type StatementCounts = { statements: number; writes: number };
 
@@ -112,7 +111,7 @@ Client.prototype.query = function query(...args: unknown[]) {
   const active = counters.getStore();
   const statement = queryText(args[0]);
 
-  if (active && statement && !isConnectionSetup(statement)) {
+  if (active && statement) {
     const counts = countSQL(statement);
 
     active.forEach((counter) => {

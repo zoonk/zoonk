@@ -1,4 +1,4 @@
-import { prisma, queryRows, sql } from "@zoonk/db";
+import { executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { createDatabasePool } from "../../../db/src/pool";
 import { withOneFreeConnection } from "./one-free-connection";
@@ -91,6 +91,19 @@ describe(createDatabasePool, () => {
       held.forEach((client) => client.release());
       await pool.end();
     }
+  });
+});
+
+describe("dates on a connection", () => {
+  it("reads right after a transaction left its connection writing dates another way", async () => {
+    const birthday = new Date("2020-03-04T05:06:07.000Z");
+
+    const read = await withOneFreeConnection(async () => {
+      await prisma.transaction((tx) => executeSql(sql`SET DateStyle = 'SQL, DMY'`, tx));
+      return queryRows(sql`SELECT ${birthday}::timestamp AS at`, { at: "pg/timestamp-date@1" });
+    });
+
+    expect(read).toStrictEqual([{ at: birthday }]);
   });
 });
 

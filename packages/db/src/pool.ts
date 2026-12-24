@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { Pool } from "pg";
-import { isConnectionSetup } from "./connection-setup";
+import { IsoDatesClient, asksForIsoDates } from "./iso-dates-client";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
@@ -49,11 +49,11 @@ function logQueries(pool: Pool, file: string) {
     const run = client.query.bind(client) as Run;
 
     const query: Run = (...args) => {
-      const sql = sqlOf(args[0]);
-
-      if (sql && isConnectionSetup(sql)) {
+      if (asksForIsoDates(args[0])) {
         return run(...args);
       }
+
+      const sql = sqlOf(args[0]);
 
       const at = performance.timeOrigin + performance.now();
       const started = performance.now();
@@ -94,6 +94,7 @@ export function createDatabasePool(connectionString: string | undefined) {
   const building = process.env.NEXT_PHASE === "phase-production-build";
   /** Fluid reuses concurrent connections; bound both socket setup and waiting for a free client. */
   const pool = new Pool({
+    Client: IsoDatesClient,
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: IDLE_TIMEOUT_MS,

@@ -49,6 +49,8 @@ function createClient() {
     extensions: [columnTypesForClient(enumNames)],
     middleware: [waitForRequest],
     pg: getPool(),
+    // Two trips before a new server's first query, to log a warning. A release checks the schema itself, and stops.
+    verifyContractSignature: false,
   });
 
   const transaction: typeof client.transaction = async (run, options) => {
