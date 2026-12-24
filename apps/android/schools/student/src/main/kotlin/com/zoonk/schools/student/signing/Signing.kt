@@ -186,8 +186,9 @@ private fun Signer(
     val window = with(LocalDensity.current) { pixels.toDp() }
     val width = if (window < WIDE) 224.dp else 280.dp
     Box(modifier.padding(end = 8.dp, bottom = 96.dp).size(width, width * 1.4f)) {
-        AndroidView(factory = { shown.view.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
+        // Behind it, since its own page covers this as soon as there is one.
         if (shown.state == Translator.State.Loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
+        AndroidView(factory = { shown.view.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
         if (shown.state == Translator.State.Failed) {
             Text(
                 stringResource(R.string.school_signing_failed),

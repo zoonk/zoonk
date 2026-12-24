@@ -7,6 +7,7 @@
   iframe {
     margin: 0;
     border: 0;
+    overflow: hidden;
     background: transparent;
     color-scheme: light;
   }
@@ -22,7 +23,7 @@
 <iframe referrerpolicy="no-referrer" sandbox="allow-scripts" src="vlibras.html"></iframe>
 <script>
   const frame = document.querySelector("iframe");
-  const fit = () => (frame.style.transform = `scale(${innerWidth / 280})`);
+  const fit = () => (frame.style.transform = `scale(${document.documentElement.clientWidth / 280})`);
   addEventListener("resize", fit);
   fit();
   addEventListener("message", ({ data, source }) => {
