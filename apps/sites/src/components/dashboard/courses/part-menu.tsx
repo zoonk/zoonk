@@ -19,7 +19,7 @@ export function PartMenu({
   onOrder,
   onEdit,
 }: {
-  /** The page\'s own, at the end of its bar, not a row\'s. */
+  /** The page's own, at the end of its bar, not a row's. */
   isPage?: boolean;
   label: string;
   /** Left out where it can't go alone. */
