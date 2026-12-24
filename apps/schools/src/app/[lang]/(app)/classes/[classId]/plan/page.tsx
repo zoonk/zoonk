@@ -1,5 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPage } from "@/components/class/class-page";
+import { ListCredits } from "@/components/library/official-text";
 import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { readId } from "@/lib/read-query";
@@ -74,6 +75,7 @@ async function ClassPlans({ params }: Props) {
           {t("Give this class’s subjects a curriculum, and what comes next shows up here.")}
         </p>
       )}
+      <ListCredits items={suggested.map(({ item }) => item)} />
     </ClassPage>
   );
 }
