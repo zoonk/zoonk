@@ -37,7 +37,7 @@ export function ShownWords({
             {side === "person" && onPick && (
               <button
                 aria-pressed={isPicked}
-                className="flex max-w-[80%] flex-col self-end rounded-xl text-left outline-none focus-visible:ring-[3px]"
+                className="hit-area relative flex max-w-[80%] flex-col self-end rounded-xl text-left outline-none focus-visible:ring-[3px]"
                 onClick={() => onPick(index)}
                 type="button"
               >
