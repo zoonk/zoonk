@@ -30,12 +30,22 @@ export const seeFamiliesWaiting = defineSchoolRead({
   area: "messages",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeFamiliesWaiting",
-  output: z.object({ today: z.iso.date(), waiting: z.array(waitingSchema) }),
+  output: z.object({
+    /** How many people wrote. One who wrote to two teachers is in `waiting` twice. */
+    families: z.int(),
+    today: z.iso.date(),
+    waiting: z.array(waitingSchema),
+  }),
   run: async ({ actor, db, now, school: { timeZone } }) => {
     const today = toDay(getSchoolDay({ now, timeZone }));
 
     const copies = await db.messageDelivery.findMany({
-      include: { message: { select: { createdAt: true, senderId: true } }, person: true },
+      include: {
+        message: {
+          select: { createdAt: true, sender: { select: { mergedIntoId: true } }, senderId: true },
+        },
+        person: true,
+      },
       orderBy: { message: { createdAt: "asc" } },
       where: {
         message: {
@@ -62,7 +72,10 @@ export const seeFamiliesWaiting = defineSchoolRead({
 
     const nameOf = new Map(children.map((child) => [child.id, getFullName(child)]));
 
+    const writers = copies.map(({ message }) => message.sender?.mergedIntoId ?? message.senderId);
+
     return {
+      families: new Set(writers).size,
       today,
       waiting: [...talks.values()].flatMap((own) => {
         const [first] = own;

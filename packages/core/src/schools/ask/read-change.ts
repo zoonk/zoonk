@@ -6,15 +6,17 @@ import { type SchoolQuery } from "./school-query";
  * of thirty by more than that in a week.
  */
 const SAME = 0.01;
-/** A share is kept in floating point, where 0.93 - 0.92 is a little more than 0.01. */
 const PRECISION = 1e6;
+
+/** A share is kept in floating point, where 0.93 - 0.92 is a little more than 0.01. */
+export const roundShare = (share: number) => Math.round(share * PRECISION) / PRECISION;
 
 /** Whether somebody asked if a number went up or down, whichever way they feared. */
 export const asksOfChange = ({ point }: Pick<SchoolQuery, "point">) =>
   point === "fell" || point === "rose";
 
 export function getMove({ before, value }: { before: number; value: number }) {
-  const change = Math.round((value - before) * PRECISION) / PRECISION;
+  const change = roundShare(value - before);
 
   if (Math.abs(change) < SAME) {
     return "stayed";
