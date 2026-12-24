@@ -1,4 +1,5 @@
-import { type TeamsJob } from "@zoonk/core/teams/jobs";
+import { type TeamsJob, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
+import { waitForRunToken } from "../_shared/run-token";
 import { endCallAtDeadline } from "../calls/end-call-at-deadline";
 import { finishWaiting } from "./finish-waiting";
 import { giveToAll } from "./give-to-all";
@@ -8,9 +9,15 @@ import { writeCourse } from "./write-course";
 import { writeLanguage } from "./write-language";
 import { writeAskedLessons } from "./write-lessons";
 
-/** One run for each job, whoever asks for it and however many times. */
+/** One run for each job, or one after another for those where every ask counts. */
 export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
   "use workflow";
+
+  const turn = getTeamsJobTurn(job);
+
+  if (turn) {
+    await waitForRunToken(`teams-turn:${turn}`);
+  }
 
   switch (job.job) {
     case "movePeople":
