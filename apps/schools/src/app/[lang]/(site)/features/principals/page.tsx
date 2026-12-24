@@ -182,7 +182,7 @@ export default async function PrincipalsPage() {
         lead={t({
           description: "Under “See who needs you before the bell.”",
           message:
-            "Which child nobody has heard about, which classes haven’t taken attendance and which plans are waiting for you.",
+            "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you.",
         })}
         scene={
           <Scene height={800} phone={560}>

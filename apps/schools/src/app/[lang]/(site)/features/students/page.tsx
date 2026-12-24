@@ -98,12 +98,46 @@ async function SignInIdea() {
   );
 }
 
-async function TalkIdea() {
+async function GoalIdea() {
   const t = await getExtracted();
 
   return (
     <IdeaField
       flip
+      headline={t.rich({
+        description:
+          "A class works toward one shared goal each week, with nobody ranked. <em> marks the part on its own line.",
+        message: "One goal. <em>The whole class.</em>",
+        values: { em },
+      })}
+      lead={t({
+        description: "Under “One goal. The whole class.”",
+        message:
+          "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what.",
+      })}
+      scene={
+        <Scene height={820} phone={600}>
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message: "A student’s work done for the day, and the class close to its goal.",
+            })}
+            at={[110, 60, 380, -4]}
+            name="goal"
+            phone={[50, 20, 290, -4]}
+          />
+        </Scene>
+      }
+      tone="peach"
+    />
+  );
+}
+
+async function TalkIdea() {
+  const t = await getExtracted();
+
+  return (
+    <IdeaField
       headline={t.rich({
         description:
           "A student can ask for an adult at school from any page. <em> marks the part on its own line.",
@@ -170,6 +204,7 @@ export default async function StudentsPage() {
       </SplitHero>
       <LessonIdea />
       <SignInIdea />
+      <GoalIdea />
       <TalkIdea />
       <PersonPosters except="/features/students" />
     </SitePage>

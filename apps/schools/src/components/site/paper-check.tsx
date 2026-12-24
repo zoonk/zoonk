@@ -1,12 +1,6 @@
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Scene } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
 import { Piece } from "./pieces";
-
-/** The English pages are read where paper cards aren't offered, so they show a paper check instead. */
-export async function showsCards(): Promise<boolean> {
-  return (await getAppLocale()) !== "en";
-}
 
 export async function SheetScene() {
   const t = await getExtracted();

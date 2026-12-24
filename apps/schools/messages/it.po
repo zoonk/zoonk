@@ -68,6 +68,28 @@ msgctxt "3pvEUP"
 msgid "While you were away"
 msgstr ""
 
+#: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
+#: src/components/student-app/own-certificate-row.tsx
+#: src/components/student-app/student-certificate.tsx
+msgctxt "TgalCJ"
+msgid "Your certificate"
+msgstr ""
+
+#: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
+#: src/app/[lang]/(app)/my-marks/page.tsx
+#: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
+#: src/app/[lang]/(app)/subjects/page.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/class/subject-tabs.tsx
+#: src/components/classes/class-setup.tsx
+#: src/components/room/room-start.tsx
+#: src/components/search/search-dialog.tsx
+#: src/components/student-app/student-certificate.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "ay-crl"
+msgid "Subjects"
+msgstr "Materie"
+
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 msgctxt "35iTHY"
@@ -208,6 +230,7 @@ msgstr ""
 #: src/components/marks/print-sheet.tsx
 #: src/components/plan/plan-screen.tsx
 #: src/components/plan/sheet-view.tsx
+#: src/components/student-app/student-certificate.tsx
 #: src/components/tests/test-results.tsx
 msgctxt "CXRlIo"
 msgid "Print"
@@ -476,19 +499,6 @@ msgstr "Messaggio"
 msgctxt "u1TIFY"
 msgid "My grades"
 msgstr ""
-
-#: src/app/[lang]/(app)/my-marks/page.tsx
-#: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
-#: src/app/[lang]/(app)/subjects/page.tsx
-#: src/components/app/school-navigation.tsx
-#: src/components/class/subject-tabs.tsx
-#: src/components/classes/class-setup.tsx
-#: src/components/room/room-start.tsx
-#: src/components/search/search-dialog.tsx
-#: src/components/work/give-menu.tsx
-msgctxt "ay-crl"
-msgid "Subjects"
-msgstr "Materie"
 
 #: src/app/[lang]/(app)/not-found.tsx
 #: src/app/global-not-found.tsx
@@ -863,9 +873,16 @@ msgid "Nothing here yet"
 msgstr ""
 
 #: src/app/[lang]/(app)/subjects/page.tsx
+#: src/components/goal/class-goal-line.tsx
 msgctxt "GoPlMl"
 msgid "{share, number, percent} done"
 msgstr ""
+
+#: src/app/[lang]/(app)/subjects/page.tsx
+#: src/components/training/training-view.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "Certificati"
 
 #. Where a student asks for a person at school to talk to, with no reason asked.
 #: src/app/[lang]/(app)/talk/page.tsx
@@ -1023,11 +1040,11 @@ msgstr ""
 
 #. A family is told when their child didn't arrive at school. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
-msgctxt "ky_3cl"
-msgid "Not at school? <em>Families know at once.</em>"
+msgctxt "XSZVGS"
+msgid "Not at school? <em>Families know in minutes.</em>"
 msgstr ""
 
-#. Under “Not at school? Families know at once.”
+#. Under “Not at school? Families know in minutes.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "2u5-BY"
 msgid "The message says which child, and one tap tells the teacher what happened."
@@ -1054,8 +1071,8 @@ msgstr ""
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 #: src/components/site/home-school-ideas.tsx
-msgctxt "scCaDF"
-msgid "A child’s report in plain Spanish."
+msgctxt "xWFedb"
+msgid "A child’s report in Spanish."
 msgstr ""
 
 #. A family picks one of the times a teacher offers to talk. <em> marks the part on its own line.
@@ -1204,8 +1221,8 @@ msgstr ""
 
 #. Under “See who needs you before the bell.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
-msgctxt "er4gYU"
-msgid "Which child nobody has heard about, which classes haven’t taken attendance and which plans are waiting for you."
+msgctxt "JJtrAF"
+msgid "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -1269,6 +1286,24 @@ msgctxt "pj6Dkz"
 msgid "A child logging in by picking their pictures."
 msgstr ""
 
+#. A class works toward one shared goal each week, with nobody ranked. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "WXZd8F"
+msgid "One goal. <em>The whole class.</em>"
+msgstr ""
+
+#. Under “One goal. The whole class.”
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "F9SKQ2"
+msgid "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/app/[lang]/(site)/features/students/page.tsx
+msgctxt "ziU1M-"
+msgid "A student’s work done for the day, and the class close to its goal."
+msgstr ""
+
 #. A student can ask for an adult at school from any page. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "bYbjtN"
@@ -1325,8 +1360,8 @@ msgstr ""
 
 #. Under “Everyone answers. On paper.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-msgctxt "stC8Vu"
-msgid "Print the cards once and use them all year. Your phone reads them from the front of the room, and no picture is kept."
+msgctxt "f7k-PD"
+msgid "Print one card for each student. Your phone reads the whole class at once, and no picture is kept."
 msgstr ""
 
 #. Under “Everyone answers. On paper.”, where a class answers on a sheet
@@ -1347,6 +1382,12 @@ msgstr ""
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "SmVk14"
 msgid "24 students. <em>Two taps.</em>"
+msgstr ""
+
+#. Under “24 students. Two taps.”, where each student also has a paper card to hold up
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "AfMxye"
+msgid "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal."
 msgstr ""
 
 #. Under “24 students. Two taps.”
@@ -1370,8 +1411,8 @@ msgstr ""
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-msgctxt "neGmgZ"
-msgid "Make a test from what you taught, or like the official exam your students sit. Your phone reads each sheet and stops only when a mark isn’t clear."
+msgctxt "eMYaCl"
+msgid "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -1390,29 +1431,28 @@ msgctxt "B_fwLh"
 msgid "The test’s results, with the question to teach again first."
 msgstr ""
 
-#. The comments on a student's report are drafted from what that student did. <em> marks the part on its own line.
+#. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-msgctxt "E2TwDD"
-msgid "Report comments <em>from real work.</em>"
+msgctxt "oco6-k"
+msgid "Something to write. <em>Ready to give.</em>"
 msgstr ""
 
-#. Under “Report comments from real work.”
+#. Under “Something to write. Ready to give.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-msgctxt "8VoszC"
-msgid "Each draft shows the tests and homework it came from. You read them one at a time, and nothing goes out until you say so."
+msgctxt "f-NMlY"
+msgid "What to ask, what to read first and a sheet to print, for your grade."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-#: src/components/site/home-ideas.tsx
-msgctxt "eKX0m7"
-msgid "A report comment ready to read, with the work it came from."
+msgctxt "4rmwsK"
+msgid "A writing task with a short text to read before it."
 msgstr ""
 
 #. Under “Your plan is ready. So is the worksheet.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-msgctxt "hlr4Vr"
-msgid "Type a curriculum code or a topic. The class is ready to teach, and you can change any part of it."
+msgctxt "8xsk-c"
+msgid "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -1871,8 +1911,8 @@ msgstr ""
 
 #. Under “The same good class in every school.”
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "0OJBBR"
-msgid "Every teacher starts from your official curriculum, with the lesson, the activity, the worksheet and the check ready."
+msgctxt "8VOhGf"
+msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -1901,8 +1941,8 @@ msgstr ""
 
 #. Under “Send your lists. We’ll do the rest.”
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "LhOO-P"
-msgid "Bringing in students and classes, and teaching your teams online, is part of the price. From 2,000 students, lessons cost less."
+msgctxt "zvPa_8"
+msgid "Bringing in students and classes, and teaching your teams online, is part of the price."
 msgstr ""
 
 #. What a class sees on a big screen.
@@ -2240,6 +2280,11 @@ msgstr ""
 #: src/components/absences/family-said.tsx
 msgctxt "xSHk35"
 msgid "May be about something else"
+msgstr ""
+
+#: src/components/app/account-menu.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
 msgstr ""
 
 #: src/components/app/account-menu.tsx
@@ -3043,6 +3088,11 @@ msgstr ""
 #: src/components/attention/use-talk-change.ts
 msgctxt "TMcwrI"
 msgid "Someone just changed this. Here’s how it is now."
+msgstr ""
+
+#: src/components/buddy/pick-buddy-card.tsx
+msgctxt "DWD-Vm"
+msgid "Choose your buddy"
 msgstr ""
 
 #: src/components/class/class-menu.tsx
@@ -4221,6 +4271,12 @@ msgctxt "ZIushG"
 msgid "Can’t go"
 msgstr ""
 
+#. [button] Takes the picked time for a meeting.
+#: src/components/family/meeting-times.tsx
+msgctxt "uqCzFr"
+msgid "Book it"
+msgstr ""
+
 #: src/components/family/meeting-times.tsx
 msgctxt "N2tZas"
 msgid "Someone just took that time. Pick another."
@@ -4230,12 +4286,6 @@ msgstr ""
 #: src/components/family/meeting-times.tsx
 msgctxt "Im4sjN"
 msgid "No times are left. Write to the teacher."
-msgstr ""
-
-#. [button] Takes the picked time for a meeting.
-#: src/components/family/meeting-times.tsx
-msgctxt "uqCzFr"
-msgid "Book it"
 msgstr ""
 
 #: src/components/family/meetings-together.tsx
@@ -4430,6 +4480,18 @@ msgstr ""
 #: src/components/messages/new-message.tsx
 msgctxt "t3WXkE"
 msgid "Your message"
+msgstr ""
+
+#. A whole class got to what it was doing together this week.
+#: src/components/goal/class-goal-line.tsx
+msgctxt "hWwuRR"
+msgid "Our class did it!"
+msgstr ""
+
+#. Above how far a school class is with what it does together this week.
+#: src/components/goal/class-goal-line.tsx
+msgctxt "jO02OO"
+msgid "Our class this week"
 msgstr ""
 
 #: src/components/grading/bring-curriculum.tsx
@@ -5997,6 +6059,18 @@ msgstr ""
 msgctxt "UI79fv"
 msgid "Next lesson"
 msgstr "Vai alla prossima lezione"
+
+#: src/components/lesson/lesson-end.tsx
+#: src/components/training/training-end.tsx
+msgctxt "3AFes8"
+msgid "Your certificate is ready"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+#: src/components/training/training-end.tsx
+msgctxt "qy0GP3"
+msgid "Open certificate"
+msgstr ""
 
 #: src/components/lesson/lesson-stops.tsx
 msgctxt "jLFDyL"
@@ -10623,8 +10697,8 @@ msgstr ""
 
 #. Under “Type the code. Get the class.”
 #: src/components/site/home-ideas.tsx
-msgctxt "oooL1b"
-msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum."
+msgctxt "_IM3DS"
+msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -10681,22 +10755,16 @@ msgctxt "B5qrmo"
 msgid "Test on paper. <em>Grade by phone.</em>"
 msgstr ""
 
+#. Under “Test on paper. Grade by phone.” {exams} names official exams, such as “SAT or ACT”.
+#: src/components/site/home-ideas.tsx
+msgctxt "4UF3qQ"
+msgid "Print a test on what you taught, or one like the {exams}. Point your phone at the pile and see what to teach again."
+msgstr ""
+
 #. Under “Test on paper. Grade by phone.”
 #: src/components/site/home-ideas.tsx
 msgctxt "fNFuXI"
 msgid "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again."
-msgstr ""
-
-#. The comments a teacher writes on every student's report are drafted for them. <em> marks the part on its own line.
-#: src/components/site/home-ideas.tsx
-msgctxt "BoKCbR"
-msgid "Thirty reports. <em>Already drafted.</em>"
-msgstr ""
-
-#. Under “Thirty reports. Already drafted.”
-#: src/components/site/home-ideas.tsx
-msgctxt "aLVGEW"
-msgid "Each comment is drafted from the student’s own work. You read it, change what you want and sign it off."
 msgstr ""
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
@@ -10713,8 +10781,8 @@ msgstr ""
 
 #. Under “Families know. No app needed.”
 #: src/components/site/home-school-ideas.tsx
-msgctxt "zSwT38"
-msgid "Reports arrive in plain words, in the language they speak. A grandmother can listen to hers."
+msgctxt "_By4_l"
+msgid "Reports arrive in the language they read. A grandmother can listen to hers."
 msgstr ""
 
 #. What a principal gets when they open the app in the morning. <em> marks the part on its own line.
@@ -10725,8 +10793,8 @@ msgstr ""
 
 #. Under “Open the day. See who needs you.”
 #: src/components/site/home-school-ideas.tsx
-msgctxt "H-jN7v"
-msgid "The child nobody has heard about comes first, with the family’s number. Then what’s waiting, and nothing else."
+msgctxt "JTyzlw"
+msgid "The child nobody has heard from comes first. Then what’s waiting for you, and nothing else."
 msgstr ""
 
 #. What a school's students write and do belongs to the school. <em> marks the part on its own line.
@@ -10904,8 +10972,8 @@ msgid "Lessons each student does on their own"
 msgstr ""
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.74pI6f"
-msgid "Writing and reading aloud"
+msgctxt "prices.xJ4px2"
+msgid "Homework and writing they hand in on a screen"
 msgstr ""
 
 #: src/components/site/price-board.tsx
@@ -11020,10 +11088,58 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
 
+#. A teacher gives a class a practice test made like the official exam it will sit. <em> marks the part on its own line.
+#: src/components/site/work-ideas.tsx
+msgctxt "t9R7hz"
+msgid "Practice the exam. <em>In your own class.</em>"
+msgstr ""
+
+#. Under “Practice the exam. In your own class.” {exams} names official exams, such as “SAT or ACT”.
+#: src/components/site/work-ideas.tsx
+msgctxt "yEQMMr"
+msgid "One tap makes a test like the {exams}, at the exam’s own pace. Then you see what your class still has to learn."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/work-ideas.tsx
+msgctxt "ePDrZb"
+msgid "Choosing a test for a class, with the official exam ready to give."
+msgstr ""
+
+#. The official record of a class (its attendance, what was taught and the marks) prints already filled in. <em> marks the part on its own line.
+#: src/components/site/work-ideas.tsx
+msgctxt "mfu_Mc"
+msgid "The paperwork? <em>Already filled in.</em>"
+msgstr ""
+
+#. Under “The paperwork? Already filled in.” Use the name schools give the class's official record.
+#: src/components/site/work-ideas.tsx
+msgctxt "oJdsCv"
+msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/site/work-ideas.tsx
+msgctxt "Ur4Aaj"
+msgid "A class record for one month, filled in and ready to print."
+msgstr ""
+
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx
 msgctxt "M35rhM"
 msgid "You’re back with your class"
+msgstr ""
+
+#. Above a certificate's link and QR code, which open the page that proves it's real.
+#: src/components/student-app/student-certificate.tsx
+msgctxt "5FXh-Z"
+msgid "Verify this certificate"
+msgstr ""
+
+#. The kind of document, above the learner's name on a certificate.
+#: src/components/student-app/student-certificate.tsx
+msgctxt "zaINXN"
+msgid "Certificate of completion"
 msgstr ""
 
 #. A test a student missed, which only their teacher can give them.
@@ -11957,16 +12073,6 @@ msgctxt "L0c7Tl"
 msgid "{count, plural, one {# student} other {# students}} can’t log in"
 msgstr ""
 
-#: src/components/training/training-end.tsx
-msgctxt "3AFes8"
-msgid "Your certificate is ready"
-msgstr ""
-
-#: src/components/training/training-end.tsx
-msgctxt "qy0GP3"
-msgid "Open certificate"
-msgstr ""
-
 #. The courses a school's teachers took, and for how long.
 #: src/components/training/training-hours.tsx
 msgctxt "kWeHOB"
@@ -11987,11 +12093,6 @@ msgstr ""
 msgctxt "iteS1w"
 msgid "More courses"
 msgstr ""
-
-#: src/components/training/training-view.tsx
-msgctxt "lX2csU"
-msgid "Certificates"
-msgstr "Certificati"
 
 #. [button] Moves a class to another time. {title} is its topic.
 #: src/components/week/week-class.tsx
