@@ -48,6 +48,7 @@ describe("a school's own say on AI", () => {
     expect(settings?.tools).toStrictEqual({
       comments: false,
       handwriting: false,
+      messages: true,
       plansAndTests: true,
       readAloud: false,
       writing: false,

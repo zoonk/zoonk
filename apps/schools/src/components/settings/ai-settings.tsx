@@ -24,7 +24,14 @@ import {
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { EyeIcon, FileTextIcon, MessageSquareTextIcon, MicIcon, PenLineIcon } from "lucide-react";
+import {
+  EyeIcon,
+  FileTextIcon,
+  LanguagesIcon,
+  MessageSquareTextIcon,
+  MicIcon,
+  PenLineIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
@@ -234,6 +241,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
       label: t("Listens to students read aloud"),
       tool: "readAloud",
     },
+    { icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" },
   ];
 
   return (

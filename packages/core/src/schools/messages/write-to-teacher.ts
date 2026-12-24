@@ -1,0 +1,134 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { openOn } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+import { getFullName, getInitials } from "../day/shown-name";
+import { heldOn } from "../day/their-subjects";
+import { localizedSchema } from "../places/place-schema";
+import { yearRulesSchema } from "../places/year-schema";
+import { MAX_WORDS } from "./message-asks";
+import { pickLanguage } from "./read-message";
+import { writeMessage } from "./write-message";
+
+const aboutChild = z.strictObject({ personId: uuidSchema() });
+const target = ({ personId }: { personId: string }) => ({ person: personId });
+
+/** Who teaches this child today, the class's own teacher first. */
+async function listTheirTeachers({
+  db,
+  now,
+  personId,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personId: string;
+  school: SchoolFacts;
+}) {
+  const enrollments = await db.enrollment.findMany({
+    include: { schoolClass: { include: { year: { select: { rules: true } } } } },
+    where: { AND: openOn({ now, schools: [school] }), personId },
+  });
+
+  const classIds = enrollments.map(({ classId }) => classId);
+
+  const roles = await db.schoolRole.findMany({
+    include: { classSubject: { select: { subjectKey: true } }, person: true },
+    orderBy: { startsAt: "asc" },
+    where: {
+      AND: [
+        heldOn(now),
+        { OR: [{ classId: { in: classIds } }, { classSubject: { classId: { in: classIds } } }] },
+      ],
+      role: "teacher",
+    },
+  });
+
+  const subjects = enrollments.flatMap(
+    ({ schoolClass }) => yearRulesSchema.parse(schoolClass.year.rules).subjects,
+  );
+
+  const nameOf = (key: string | undefined) =>
+    subjects.find((subject) => subject.key === key)?.name ?? null;
+
+  const ordered = roles.toSorted(
+    (a, b) => Number(a.classSubject !== null) - Number(b.classSubject !== null),
+  );
+
+  return [...new Map(ordered.map((role) => [role.person.id, role])).values()].map(
+    ({ classSubject, person }) => ({
+      id: person.id,
+      initials: getInitials(person),
+      name: getFullName(person),
+      subject: nameOf(classSubject?.subjectKey),
+    }),
+  );
+}
+
+/** Whom a family can write to about their child. No phone of theirs is ever shown. */
+export const seeTeachers = defineSchoolRead({
+  area: "messages",
+  audiences: ["family"],
+  input: aboutChild,
+  name: "seeTeachers",
+  output: z.array(
+    z.object({
+      id: z.string(),
+      initials: z.string(),
+      name: z.string(),
+      subject: localizedSchema.nullable(),
+    }),
+  ),
+  run: ({ db, now, school }, { personId }) => listTheirTeachers({ db, now, personId, school }),
+  target,
+});
+
+/** A family's own message to one of their child's teachers, in their own language. */
+export const writeToTeacher = defineSchoolChange({
+  area: "messages",
+  audiences: ["family"],
+  input: aboutChild.extend({
+    teacherId: uuidSchema(),
+    words: z.string().trim().min(1).max(MAX_WORDS),
+  }),
+  name: "writeToTeacher",
+  output: z.object({ deliveryId: z.string() }),
+  run: async ({ actor, db, now, school }, { personId, teacherId, words }) => {
+    const teachers = await listTheirTeachers({ db, now, personId, school });
+
+    if (!teachers.some(({ id }) => id === teacherId)) {
+      return refuse("notTheirTeacher");
+    }
+
+    const me = await db.schoolPerson.findUniqueOrThrow({
+      include: { contacts: { select: { language: true } } },
+      where: { id: actor.personId },
+    });
+
+    const messageId = await writeMessage({
+      db,
+      dueAt: now,
+      isToStaff: true,
+      message: {
+        aboutId: personId,
+        asks: null,
+        fromFamily: true,
+        language: pickLanguage({ contacts: me.contacts, person: me, school }),
+        senderId: actor.personId,
+        words,
+      },
+      recipients: [{ childIds: [personId], personId: teacherId }],
+      school,
+    });
+
+    const copy = await db.messageDelivery.findFirstOrThrow({
+      where: { messageId: messageId ?? "" },
+    });
+
+    return { after: { written: true }, before: null, output: { deliveryId: copy.id } };
+  },
+  target,
+});

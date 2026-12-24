@@ -16,10 +16,14 @@ const roleSchema = z.strictObject({
     .describe("What it's given for. Only for a role the school made"),
 });
 
-/** `plansAndTests` holds nothing about a student. The rest read, or listen to, what one did. */
+/**
+ * `plansAndTests` holds nothing about a student, and `messages` are what a school and a family write to each
+ * other, translated with every name taken out. The rest read, or listen to, what a student did.
+ */
 export const AI_TOOLS = [
   "comments",
   "handwriting",
+  "messages",
   "plansAndTests",
   "readAloud",
   "writing",
@@ -79,6 +83,12 @@ export const schoolSettingsSchema = z.strictObject({
       "The last grade that signs in with pictures. Missing, it's worked out from their age",
     ),
   place: schoolChangesSchema.default({}),
+  quietHours: z
+    .strictObject({ from: z.iso.time({ precision: -1 }), to: z.iso.time({ precision: -1 }) })
+    .default({ from: "20:00", to: "07:00" })
+    .describe(
+      "When no message goes out, by the school's clock, except about a child who isn't there",
+    ),
   roles: z.record(z.string(), roleSchema).default({}),
   toolsOff: z.array(z.string()).default([]),
 });

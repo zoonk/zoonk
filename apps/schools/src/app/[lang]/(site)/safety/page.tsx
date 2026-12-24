@@ -114,6 +114,22 @@ async function SafetyQuestions() {
         },
         {
           answer: t({
+            description: "Answers “What if a message to a family is forwarded?”",
+            message:
+              "The link shows that one message. Anything else about the child asks for a code sent to that adult’s own phone or email. If the school says an adult may no longer see a child, their links stop working at once.",
+          }),
+          question: t("What if a message to a family is forwarded?"),
+        },
+        {
+          answer: t({
+            description: "Answers “Does AI read our messages to families?”",
+            message:
+              "Only to translate them, to write down what a family said out loud, or to read a message to them. Names are taken out of everything written first, and your school can turn it off.",
+          }),
+          question: t("Does AI read our messages to families?"),
+        },
+        {
+          answer: t({
             description: "Answers “What does the camera keep?”",
             message:
               "Nothing of the class. Paper answers are read on the teacher’s phone, and no picture is kept or sent. A photo a student takes of their own page stays with their work.",

@@ -232,8 +232,8 @@ export function TeacherDay({
       )}
 
       {current.length === 0 && !next && !hasMore && (
-        // Not under a student who needs them: that is something to do.
-        <p className="text-muted-foreground text-sm [[data-slot=asks-card]~*_&]:hidden">
+        // Not under somebody who needs them: that is something to do.
+        <p className="text-muted-foreground text-sm [:is([data-slot=asks-card],[data-slot=absences-card],[data-slot=family-requests])~*_&]:hidden">
           {today.hasClasses ? t("No classes coming up") : t("Nothing to do today")}
         </p>
       )}

@@ -18,6 +18,11 @@ type ProviderOptions = NonNullable<
  */
 export const NO_PROMPT_TRAINING = { disallowPromptTraining: true } satisfies GatewayProviderOptions;
 
+/** For a voice or a transcription, which the middleware below doesn't reach. A school's go only where nothing is kept. */
+export function getVoiceProtection(): typeof KEEPS_NOTHING | typeof NO_PROMPT_TRAINING {
+  return getAiLock()?.allows === "student" ? KEEPS_NOTHING : NO_PROMPT_TRAINING;
+}
+
 export type PromptTrainingInput = {
   /**
    * The task's prompt holds only Library content and public documents, never a learner's words,
@@ -53,11 +58,6 @@ export function runUnderPromptTrainingRule<T>({
   const promptTraining = allowsPromptTraining({ contentScope, libraryInput });
 
   return promptTrainingAllowed.run(promptTraining, () => generate({ promptTraining }));
-}
-
-/** For a call no middleware reaches, such as a transcript: what its request must carry, by whose words it holds. */
-export function getPrivacyRule(): typeof KEEPS_NOTHING | typeof NO_PROMPT_TRAINING {
-  return getAiLock()?.allows === "student" ? KEEPS_NOTHING : NO_PROMPT_TRAINING;
 }
 
 function withPromptTrainingRule(options: ProviderOptions | undefined): ProviderOptions {

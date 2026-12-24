@@ -1,0 +1,154 @@
+import "server-only";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { type JsonObject } from "@zoonk/utils/json";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
+import { oweSchoolWork, oweSchoolWorks } from "../due/school-due";
+import { toJson } from "../work/to-json";
+import { DELIVERY_WORK } from "./deliver-message";
+import { type MessageAsks, listOptions } from "./message-asks";
+import { pickLanguage } from "./read-message";
+
+/** How long whoever wrote it can take it back. */
+export const TAKE_BACK_MS = 10 * MS_PER_SECOND;
+
+export type Recipient = {
+  /** The children they get it for, by the ids this adult reaches them with. */
+  childIds: string[];
+  personId: string;
+};
+
+type NewMessage = {
+  aboutId: string | null;
+  absenceId?: string;
+  asks: MessageAsks | null;
+  audience?: JsonObject;
+  fromFamily?: boolean;
+  isUrgent?: boolean;
+  language: string;
+  /** Null when the school's own rules wrote it. */
+  senderId: string | null;
+  threadId?: string | null;
+  /** Recordings by language. */
+  voice?: JsonObject;
+  words: string;
+};
+
+/**
+ * Everyone who hears about these children now, once each, with which of them it's for. `heard` is the children
+ * with somebody. A record joined to a child's keeps its own adults, so those are asked for too.
+ */
+export async function listFamilies(
+  db: SchoolsDb,
+  children: readonly string[],
+  /** For marks, only the adults who may also see the child. */
+  { whoSee = false }: { whoSee?: boolean } = {},
+): Promise<{ heard: ReadonlySet<string>; recipients: Recipient[] }> {
+  const ids = [...children];
+  const joined = await db.schoolPerson.findMany({ where: { mergedIntoId: { in: ids } } });
+  const nowIs = new Map(joined.map(({ id, mergedIntoId }) => [id, mergedIntoId]));
+
+  const guardians = await db.guardian.findMany({
+    orderBy: { createdAt: "asc" },
+    where: {
+      childId: { in: [...ids, ...nowIs.keys()] },
+      getsMessages: true,
+      ...(whoSee && { maySee: true }),
+    },
+  });
+
+  return {
+    heard: new Set(guardians.map(({ childId }) => nowIs.get(childId) ?? childId)),
+    recipients: [...Map.groupBy(guardians, ({ adultId }) => adultId)].map(([personId, own]) => ({
+      childIds: own.map(({ childId }) => childId),
+      personId,
+    })),
+  };
+}
+
+/** Words that are ours already are in every family's language, and a report's or a meeting's note may be empty. */
+function needsNoTranslation({ asks, words }: Pick<NewMessage, "asks" | "words">): boolean {
+  return asks?.kind === "absence" || (words.trim() === "" && listOptions(asks).length === 0);
+}
+
+/** Whether someone it goes to reads another language, so it's put in theirs before it goes. */
+async function isForOtherLanguages({
+  db,
+  language,
+  recipients,
+  school,
+}: {
+  db: SchoolsDb;
+  language: string;
+  recipients: readonly Recipient[];
+  school: SchoolFacts;
+}): Promise<boolean> {
+  const people = await db.schoolPerson.findMany({
+    select: { contacts: { select: { language: true } }, languages: true },
+    where: { id: { in: recipients.map(({ personId }) => personId) } },
+  });
+
+  return people.some(
+    (person) => pickLanguage({ contacts: person.contacts, person, school }) !== language,
+  );
+}
+
+/**
+ * Writes a message with one copy for each person, and what it takes to get it to them, in the transaction of
+ * whatever needs it said. Null when an absence already has its own: there's one for each, whatever runs twice.
+ */
+export async function writeMessage({
+  db,
+  dueAt,
+  isToStaff = false,
+  message,
+  recipients,
+  school,
+}: {
+  db: SchoolsDb;
+  dueAt: Date;
+  /** A family's words wait on the staff's page, and nothing is sent to anybody's phone. */
+  isToStaff?: boolean;
+  message: NewMessage;
+  recipients: readonly Recipient[];
+  school: SchoolFacts;
+}): Promise<string | null> {
+  const [written] = await db.schoolMessage.createManyAndReturn({
+    data: { ...message, asks: message.asks ? toJson(message.asks) : undefined },
+    select: { id: true },
+    skipDuplicates: true,
+  });
+
+  if (!written) {
+    return null;
+  }
+
+  const { id: messageId } = written;
+
+  const deliveries = await db.messageDelivery.createManyAndReturn({
+    data: recipients.map((recipient) => ({
+      ...recipient,
+      messageId,
+      ...(isToStaff && { state: "sent" as const }),
+    })),
+    select: { id: true },
+  });
+
+  const { language } = message;
+
+  const isTranslated =
+    !needsNoTranslation(message) &&
+    (await isForOtherLanguages({ db, language, recipients, school }));
+
+  if (isTranslated) {
+    await oweSchoolWork(db, { dueAt, kind: "prepareMessage", rowId: messageId });
+  } else if (!isToStaff) {
+    await oweSchoolWorks(db, {
+      dueAt,
+      kind: DELIVERY_WORK,
+      rowIds: deliveries.map(({ id }) => id),
+    });
+  }
+
+  return messageId;
+}

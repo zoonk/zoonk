@@ -79,6 +79,17 @@ export const BRAZIL: PlaceFile = {
     ],
     warnAt: { share: 0.3, source: ldb("art. 12, VIII, a") },
   },
+  childMissing: [
+    {
+      name: "Polícia Militar",
+      phone: "190",
+      source: {
+        at: "O que fazer quando alguém desaparece? Não espere 24h",
+        readOn: "2026-12-24",
+        url: "https://www.gov.br/mj/pt-br/assuntos/noticias/mjsp-lanca-campanha-201cnao-espere-24h201d-para-conscientizar-sobre-o-desaparecimento-de-criancas",
+      },
+    },
+  ],
   code: "BR",
   curricula: [
     { framework: "computacao-2022", subjects: ["computing"] },
