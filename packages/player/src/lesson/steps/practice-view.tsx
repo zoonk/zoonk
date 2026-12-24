@@ -6,7 +6,7 @@ import { activityRenderers } from "../../activities/activity-registry";
 import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
 import { LessonBody, LessonContext } from "../_components/lesson-step-text";
-import { ShowSolution } from "../_components/show-solution";
+import { ShowSolution, useShowSolution } from "../_components/show-solution";
 import { exerciseDraft } from "../_utils/lesson-place";
 import { useLessonPlayer } from "../lesson-player-context";
 
@@ -64,6 +64,7 @@ export function PracticeView(props: Props) {
   const { content, stepId, phase } = props;
   const renderer = activityRenderers[content.template];
   const readResult = renderer.usePracticeResult(content);
+  const showSolution = useShowSolution(stepId);
   const checked = phase === "checked";
   const grade = checked ? state.results[stepId] : undefined;
   const showsDebrief = Boolean(grade && (!screen.notebook || !grade.checked));
@@ -75,7 +76,9 @@ export function PracticeView(props: Props) {
     <Debrief {...props} feedback={result?.feedback} />
   ) : (
     !checked &&
-    !renderer.sandbox && <ShowSolution disabled={Boolean(props.isLocked)} stepId={stepId} />
+    !renderer.sandbox && (
+      <ShowSolution disabled={Boolean(props.isLocked)} onShow={showSolution} stepId={stepId} />
+    )
   );
 
   const work = usePracticeWork(stepId, checked);

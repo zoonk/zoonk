@@ -147,8 +147,13 @@ export function PatternTesterActivity({
   const regexSnippets = useRegexSnippets();
   const formulaSnippets = useFormulaSnippets(fields);
 
+  // A shown solution is drawn as the answer before it's checked, so it's never sent as the learner's.
+  const given = answer?.kind === "pattern" ? answer.pattern : null;
+
   const regexResults = useRegexResults(fields, pattern, (tested) => {
-    if (!isChecked && !isExploring && tested === pattern && tested.trim()) {
+    const isNew = tested === pattern && tested !== given && tested.trim() !== "";
+
+    if (!isChecked && !isExploring && isNew) {
       onAnswerChange({ kind: "pattern", pattern: tested });
     }
   });
