@@ -6,6 +6,7 @@ import { hasLivePlan } from "../has-live-plan";
 import { pickWorkingHours } from "../messages/working-hours";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
+import { isAwayOn } from "../people/_utils/is-away";
 import { latest } from "./_utils/days";
 import { lockPeople } from "./_utils/lock-people";
 import {
@@ -57,10 +58,12 @@ async function listAssignments(
     .filter(({ training }) => !training || training.state === "ready")
     .map(({ targets, ...assignment }) => {
       const given = rows.get(assignment.id);
+      const givenOn = getDateInTimeZone({ date: assignment.createdAt, timeZone });
 
       return {
         ...assignment,
-        givenOn: getDateInTimeZone({ date: assignment.createdAt, timeZone }),
+        datedOn: assignment.datedOn ?? givenOn,
+        givenOn,
         groupIds: new Set(targets.flatMap(({ groupId }) => groupId ?? [])),
         month: given ? { ...toHeldRow(given), from: given.from } : null,
         personIds: new Set(targets.flatMap(({ personId }) => personId ?? [])),
@@ -68,15 +71,12 @@ async function listAssignments(
     });
 }
 
-/**
- * Whoever works there and isn't away, and whoever starts on a day ahead, for what makes their place ready. Whoever
- * is away gets it the day they're back.
- */
-async function listPeople(
+/** Whoever works there, and whoever starts on a day ahead, for what makes their place ready. */
+function listPeople(
   db: SystemDb,
   { isArriving, personIds, today }: { isArriving: boolean; personIds: string[]; today: Date },
 ) {
-  const people = await db.teamsPerson.findMany({
+  return db.teamsPerson.findMany({
     include: {
       groups: {
         include: { group: { select: { workingHours: true } } },
@@ -94,11 +94,6 @@ async function listPeople(
       leftOn: null,
     },
   });
-
-  return people.filter(
-    ({ awayFrom, awayUntil }) =>
-      !awayFrom || awayFrom > today || (awayUntil !== null && awayUntil <= today),
-  );
 }
 
 /** Nothing new comes from a company that's closed or doesn't pay, but for somebody who's there alone. */
@@ -195,7 +190,9 @@ async function planPeople(
       })),
     };
 
-    return planWorks({ assignments, person: planned, redatedId, today });
+    const plan = planWorks({ assignments, person: planned, redatedId, today });
+    // Whoever is away gets nothing new before they're back. What they have still changes, or goes.
+    return isAwayOn(today, person) ? { ...plan, create: [] } : plan;
   });
 
   return { people, plans };

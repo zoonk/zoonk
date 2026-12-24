@@ -5,6 +5,7 @@ export const COMPANY_COLUMNS = {
     atTime: "internal",
     checkerId: "internal",
     createdAt: "internal",
+    datedOn: "internal",
     dueInDays: "internal",
     dueOn: "internal",
     everyMonths: "internal",

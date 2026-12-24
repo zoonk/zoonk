@@ -448,6 +448,7 @@ CREATE TABLE "teams_assignments" (
     "whoever_joins" BOOLEAN NOT NULL DEFAULT true,
     "due_on" DATE,
     "due_in_days" INTEGER,
+    "dated_on" DATE,
     "at_time" VARCHAR(5),
     "every_months" SMALLINT,
     "show_one" BOOLEAN NOT NULL DEFAULT false,

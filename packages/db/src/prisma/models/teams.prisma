@@ -525,6 +525,8 @@ model TeamsAssignment {
   /// One day for all, or so many days after each person's first day there. Neither: no date.
   dueOn          DateTime?               @map("due_on") @db.Date
   dueInDays      Int?                    @map("due_in_days")
+  /// The day somebody last changed that, so the days count from it. Null: from the day it was given.
+  datedOn        DateTime?               @map("dated_on") @db.Date
   atTime         String?                 @map("at_time") @db.VarChar(5)
   everyMonths    Int?                    @map("every_months") @db.SmallInt
   showOne        Boolean                 @default(false) @map("show_one")

@@ -4,7 +4,10 @@ import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { readToday } from "../people/_utils/read-today";
+import { toIsoDay } from "../required/_utils/today";
 import { retireTraining } from "../trainings/change-training";
+import { addDays } from "../work/_utils/days";
 import { changeDay, changeTheirDay } from "./change-day";
 import { give } from "./give";
 import { seeGiving } from "./see-giving";
@@ -31,6 +34,9 @@ describe("giving", () => {
       whoeverJoins: true,
       ...more,
     });
+
+  const setAway = ({ id }: { id: string }, awayFrom: Date | null) =>
+    world.db.teamsPerson.updateMany({ data: { awayFrom }, where: { id } });
 
   beforeAll(async () => {
     world = await makeTeamsWorld({ isPaid: false });
@@ -91,7 +97,12 @@ describe("giving", () => {
     const { db, people } = world;
 
     const assignment = await db.teamsAssignment.create({
-      data: { dueOn: new Date(FAR), kind: "task", words: "Learn the new till" },
+      data: {
+        createdAt: new Date("2026-04-01T12:00:00.000Z"),
+        dueOn: new Date(FAR),
+        kind: "task",
+        words: "Learn the new till",
+      },
     });
 
     const { id: assignmentId } = assignment;
@@ -114,7 +125,21 @@ describe("giving", () => {
     const redate = (day: string) =>
       run("leo", changeDay, { assignmentId, by: { day, kind: "day" } });
 
-    await expect(redate("2099-02-01")).resolves.toMatchObject({ status: "ready" });
+    // Two weeks from today, however long ago they got it.
+    await run("leo", changeDay, { assignmentId, by: { days: 14, kind: "daysIn" } });
+    const { today } = await readToday(db, new Date());
+    const inTwoWeeks = toIsoDay(addDays(today, 14));
+
+    await expect(daysOf()).resolves.toStrictEqual({ nina: inTwoWeeks, noah: inTwoWeeks });
+
+    await expect(redate("2099-01-20")).resolves.toMatchObject({ status: "ready" });
+    await expect(daysOf()).resolves.toStrictEqual({ nina: "2099-01-20", noah: "2099-01-20" });
+
+    // Somebody on leave still has it.
+    await setAway(people.noah, new Date("2026-03-09"));
+    await redate("2099-02-01");
+    await setAway(people.noah, null);
+
     await expect(daysOf()).resolves.toStrictEqual({ nina: "2099-02-01", noah: "2099-02-01" });
 
     const ninas = await db.teamsWork.findFirstOrThrow({
@@ -182,10 +207,14 @@ describe("giving", () => {
       })),
     });
 
+    await setAway(people.noah, new Date("2026-03-09"));
+
     await expect(run("leo", takeBack, { workId: noahs?.id })).resolves.toStrictEqual({
       data: { stillHasIt: false },
       status: "ready",
     });
+
+    await setAway(people.noah, null);
 
     const readStopped = async () => {
       const { stoppedAt } = await db.teamsAssignment.findFirstOrThrow({

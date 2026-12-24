@@ -39,9 +39,10 @@ export const changeDay = defineTeamsChange({
 
     const dueOn = await checkDay(db, { day: by?.kind === "day" ? by.day : null, now });
     const dueInDays = by?.kind === "daysIn" ? by.days : null;
+    const { today: datedOn } = await readToday(db, now);
 
     await db.teamsAssignment.updateMany({
-      data: { dueInDays, dueOn },
+      data: { datedOn, dueInDays, dueOn },
       where: { id: assignmentId },
     });
 

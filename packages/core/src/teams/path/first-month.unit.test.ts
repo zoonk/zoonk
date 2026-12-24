@@ -24,6 +24,7 @@ const held = (number: number) => ({
 function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAssignment {
   return {
     createdAt: GIVEN,
+    datedOn: GIVEN,
     dueInDays: null,
     dueOn: null,
     everyMonths: null,

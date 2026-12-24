@@ -25,6 +25,8 @@ export type PlannedAssignment = Pick<
   | "trainingId"
   | "whoeverJoins"
 > & {
+  /** When its day was picked, or that same day when nobody changed it. */
+  datedOn: Date;
   givenOn: Date;
   groupIds: ReadonlySet<string>;
   month: MonthRow | null;
@@ -70,8 +72,8 @@ type Finish = { doneOn: Date; validUntil: Date | null; version: number | null };
 type Offer = {
   assignment: PlannedAssignment;
   dueOn: Date | null;
-  /** Its day comes from when it was given, never from the last time they did it. */
-  isFirstTime?: boolean;
+  /** Its day is the one somebody just picked for everybody who has it. */
+  isRedated?: boolean;
 };
 
 function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date | null {
@@ -105,13 +107,12 @@ function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date
   return person.back && from >= person.back.awayFrom ? latest(from, person.back.on) : from;
 }
 
-/** Whoever joins after it was given has as many days as everybody had. */
-function firstDue({ dueInDays, dueOn, givenOn }: PlannedAssignment, from: Date): Date | null {
-  if (dueInDays !== null) {
-    return addDays(from, dueInDays);
-  }
-
-  return dueOn && from > givenOn ? addDays(from, Math.max(0, daysBetween(givenOn, dueOn))) : dueOn;
+/** Whoever joins after its day was picked has as many days as everybody had then. */
+function firstDue({ datedOn, dueInDays, dueOn }: PlannedAssignment, from: Date): Date | null {
+  const since = latest(from, datedOn);
+  const everybodyHad = dueOn && since > datedOn ? Math.max(0, daysBetween(datedOn, dueOn)) : null;
+  const days = dueInDays ?? everybodyHad;
+  return days === null ? dueOn : addDays(since, days);
 }
 
 function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
@@ -186,9 +187,10 @@ function isNews({ newsVersion, trainingId }: PlannedAssignment, person: PlannedP
 
 function toOffer(
   assignment: PlannedAssignment,
-  { person, today }: { person: PlannedPerson; today: Date },
+  { person, redatedId, today }: { person: PlannedPerson; redatedId: string | null; today: Date },
 ): Offer | null {
   const from = reachesFrom(assignment, person);
+  const isRedated = assignment.id === redatedId;
 
   if (!from || (assignment.newsVersion !== null && !isNews(assignment, person))) {
     return null;
@@ -199,7 +201,11 @@ function toOffer(
   );
 
   if (last) {
-    return nextOffer({ assignment, finish: last, from, today });
+    const next = nextOffer({ assignment, finish: last, from, today });
+    // A number of days counts from when they were given it, so another round keeps its own.
+    return next && isRedated && assignment.dueOn
+      ? { ...next, dueOn: assignment.dueOn, isRedated }
+      : next;
   }
 
   if (assignment.month) {
@@ -207,7 +213,7 @@ function toOffer(
     return dueOn && { assignment, dueOn };
   }
 
-  return { assignment, dueOn: firstDue(assignment, from), isFirstTime: true };
+  return { assignment, dueOn: firstDue(assignment, from), isRedated };
 }
 
 /** What two assignments can both give: one of each is open for a person, whoever gave it. */
@@ -255,21 +261,18 @@ function planOpen({
   offers,
   person,
   reaching,
-  redatedId,
   work,
 }: {
   offers: readonly Offer[];
   person: PlannedPerson;
   reaching: ReadonlySet<string>;
-  redatedId: string | null;
   work: PlannedWork;
 }): Partial<WorkPlan> {
   const [best] = offers;
   const isStillGiven = reaching.has(work.assignmentId);
 
   const isRedated = offers.some(
-    ({ assignment, isFirstTime }) =>
-      isFirstTime && assignment.id === redatedId && assignment.id === work.assignmentId,
+    (offer) => offer.isRedated && offer.assignment.id === work.assignmentId,
   );
 
   if (best && isRedated && best.assignment.id === work.assignmentId) {
@@ -278,8 +281,7 @@ function planOpen({
   }
 
   // Only something given since, or given a new day, may bring its day closer: what was there already lost to this one.
-  const isSince =
-    best && (best.assignment.createdAt > work.createdAt || best.assignment.id === redatedId);
+  const isSince = best && (best.assignment.createdAt > work.createdAt || best.isRedated);
 
   const isBetter =
     best &&
@@ -347,7 +349,7 @@ export function planWorks({
   );
 
   const offers = assignments
-    .map((assignment) => toOffer(assignment, { person, today }))
+    .map((assignment) => toOffer(assignment, { person, redatedId, today }))
     .filter((offer) => offer !== null)
     .toSorted((a, b) => byDue(a, b));
 
@@ -360,7 +362,7 @@ export function planWorks({
 
   const plans = [
     ...open.map((work) =>
-      planOpen({ offers: offersOf.get(thingOf(work)) ?? [], person, reaching, redatedId, work }),
+      planOpen({ offers: offersOf.get(thingOf(work)) ?? [], person, reaching, work }),
     ),
     ...[...offersOf]
       .filter(([thing]) => !isOpen.has(thing) && !hasLanguage(person, thing))

@@ -18,6 +18,7 @@ function given(
 ): PlannedAssignment {
   return {
     createdAt: givenOn,
+    datedOn: givenOn,
     dueInDays: null,
     dueOn: null,
     everyMonths: null,
@@ -76,9 +77,13 @@ const NOTHING = { create: [], drop: [], move: [] };
 
 function plan(
   assignments: PlannedAssignment[],
-  { today = GIVEN, ...attrs }: Partial<PlannedPerson> & { today?: Date } = {},
+  {
+    redatedId,
+    today = GIVEN,
+    ...attrs
+  }: Partial<PlannedPerson> & { redatedId?: string; today?: Date } = {},
 ) {
-  return planWorks({ assignments, person: person(attrs), today });
+  return planWorks({ assignments, person: person(attrs), redatedId, today });
 }
 
 function gets(...asked: Parameters<typeof plan>) {
@@ -101,6 +106,14 @@ function practice(id: string, givenOn: Date): PlannedAssignment {
 
 function spanish(id: string): PlannedAssignment {
   return given(id, { kind: "language", language: "es", trainingId: null });
+}
+
+function joins(on: Date) {
+  return { since: on, stays: [{ fromDay: on, toDay: null }], today: on };
+}
+
+function moveTo(dueOn: Date) {
+  return { ...NOTHING, move: [{ assignmentId: "yearly", dueOn, id: "open", round: 2 }] };
 }
 
 describe("what somebody is given", () => {
@@ -143,7 +156,13 @@ describe("what somebody is given", () => {
       }).move,
     ).toMatchObject([{ assignmentId: "urgent", dueOn: day("2026-03-20") }]);
 
-    expect(plan([everyone, given("older", again)], { ...SUPPORT, works })).toStrictEqual(NOTHING);
+    const both = [everyone, given("older", again)];
+
+    expect(plan(both, { ...SUPPORT, works })).toStrictEqual(NOTHING);
+
+    expect(plan(both, { ...SUPPORT, redatedId: "older", works }).move).toMatchObject([
+      { assignmentId: "older", dueOn: day("2026-03-20") },
+    ]);
   });
 
   it("asked twice changes nothing", () => {
@@ -156,7 +175,7 @@ describe("what somebody is given", () => {
 
 describe("whoever joins later", () => {
   const LATER = day("2026-05-04");
-  const newcomer = { since: LATER, stays: [{ fromDay: LATER, toDay: null }], today: LATER };
+  const newcomer = joins(LATER);
 
   it("has as many days as everybody had, or counts them from their own first day", () => {
     expect(gets([given("dated", { dueOn: day("2026-03-12") })], newcomer)).toStrictEqual([
@@ -271,6 +290,44 @@ describe("next year", () => {
         works: [{ ...done, assignmentId: "once" }],
       }),
     ).toStrictEqual([]);
+  });
+});
+
+describe("a day somebody picks for everybody who has it", () => {
+  const PICKED = day("2027-03-20");
+
+  const pick = (attrs: Partial<PlannedAssignment>) =>
+    given("yearly", { datedOn: PICKED, everyMonths: 12, ...attrs });
+
+  const open = work("yearly", { dueOn: day("2027-04-08"), id: "open", round: 2 });
+  const last = work("yearly", { doneOn: day("2026-04-08"), startedOn: day("2026-04-08") });
+  const again = { redatedId: "yearly", today: PICKED, works: [last, open] };
+
+  it("is theirs when it came around again, and when they joined since it was given", () => {
+    const dated = pick({ dueOn: day("2027-04-20") });
+
+    expect(plan([dated], again)).toStrictEqual(moveTo(day("2027-04-20")));
+
+    expect(
+      plan([dated], { ...joins(day("2027-03-15")), redatedId: "yearly", works: [open] }),
+    ).toStrictEqual(moveTo(day("2027-04-20")));
+  });
+
+  it("counts from when it was picked, for whoever has it and for whoever joins later", () => {
+    const works = [open];
+
+    expect(plan([pick({ dueInDays: 14 })], { ...again, works })).toStrictEqual(
+      moveTo(day("2027-04-03")),
+    );
+
+    expect(gets([pick({ dueOn: day("2027-04-20") })], joins(day("2027-06-01")))).toStrictEqual([
+      ["yearly", "2027-07-02", 1],
+    ]);
+  });
+
+  it("leaves what came around again on its own day when it's a number of days, or none", () => {
+    expect(plan([pick({ dueInDays: 14 })], again)).toStrictEqual(NOTHING);
+    expect(plan([pick({})], again)).toStrictEqual(NOTHING);
   });
 });
 
