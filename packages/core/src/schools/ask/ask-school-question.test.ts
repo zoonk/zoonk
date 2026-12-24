@@ -577,4 +577,28 @@ describe("a question about the school in somebody's own words", () => {
       },
     });
   });
+
+  it("tells a teacher's two classes of one grade apart", async () => {
+    await school.within((db) =>
+      db.schoolRole.create({
+        data: {
+          classSubjectId: school.subjectId("7A", "math"),
+          personId: school.personId(["Theo", "Park"]),
+          reach: "classSubject",
+          role: "teacher",
+          startsAt: toDate("2026-03-01"),
+        },
+      }),
+    );
+
+    await signInToSchool(teacher);
+    const answer = await run({ by: "whole", gradeKeys: ["7"] });
+
+    expect(read(answer).query.by).toBe("class");
+
+    expect(values(answer)).toStrictEqual([
+      ["7A", 0.7],
+      ["7B", 0.9],
+    ]);
+  });
 });
