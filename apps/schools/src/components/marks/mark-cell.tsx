@@ -49,7 +49,7 @@ function useStateWords(): (cell: Cell) => string | null {
     })[state];
 }
 
-const FRAME = "relative flex h-10 items-center justify-end";
+const FRAME = "relative flex h-11 items-center justify-end";
 
 /** One mark nobody can change here, or the button that opens why somebody above may. */
 export function ShownMark({
@@ -107,7 +107,7 @@ export function ShownMark({
 }
 
 const FIELD =
-  "text-field md:text-compact hover:bg-muted focus:bg-background focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 h-10 w-full rounded-md px-2 text-right outline-none focus-visible:ring-[3px] aria-invalid:ring-2";
+  "text-field md:text-compact hover:bg-muted focus:bg-background focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 h-11 w-full rounded-md px-2 text-right outline-none focus-visible:ring-[3px] aria-invalid:ring-2";
 
 /** A mark nobody typed yet shows where to. One that's typed, or that somebody owes, already says enough. */
 function getGround({ state }: Cell): string {
