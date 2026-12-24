@@ -2,10 +2,10 @@ import "server-only";
 import { type TermResult } from "@zoonk/db";
 import { toDate } from "../day/day-date";
 import { type YearRules } from "../places/year-schema";
-import { findScale, haveOneScale, readContribution } from "./book-cell";
-import { type BookRows, type Place } from "./book-rows";
+import { findCellScale, findScale, haveOneScale, readContribution } from "./book-cell";
+import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { readBroughtMark } from "./brought-marks";
-import { type Cell, type ColumnKind, addUpCells } from "./cell";
+import { type Cell, addUpCells } from "./cell";
 import { type Contribution, closedTermSchema } from "./closed-term";
 import { getKind } from "./mark-columns";
 
@@ -68,8 +68,16 @@ function listContributions({
 
   const places = here ? (placesOf.get(personId) ?? []) : [];
 
-  const readsAlike = (kind: ColumnKind) => (one: Place) =>
-    here !== undefined && haveOneScale(rules, [one, here], kind);
+  const readsAlike = (column: ColumnRow) => (one: Place) => {
+    const kind = getKind(column);
+
+    return (
+      here !== undefined &&
+      haveOneScale(rules, [one, here], kind) &&
+      // A skill of the grade they left isn't one of the grade they're in.
+      (kind !== "skill" || findCellScale(rules, here, { ...column, kind }) !== null)
+    );
+  };
 
   return [...Map.groupBy(places, ({ classId }) => classId)].flatMap(([classId, stays]) =>
     columns
@@ -82,8 +90,7 @@ function listContributions({
       )
       .flatMap(
         (column) =>
-          readContribution({ column, rows, stays: stays.filter(readsAlike(getKind(column))) }) ??
-          [],
+          readContribution({ column, rows, stays: stays.filter(readsAlike(column)) }) ?? [],
       ),
   );
 }

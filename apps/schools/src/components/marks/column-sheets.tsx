@@ -9,6 +9,7 @@ import {
 } from "@/lib/marks-actions";
 import { getGivenPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
+import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -18,13 +19,15 @@ import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { HabitsField, findTermBefore, listTitles, readHabits } from "./habits-field";
-import { type GradeColumn, marksHabits } from "./sheet-view";
+import { type GradeColumn, isLine, marksHabits } from "./sheet-view";
+import { SkillRows, usePickedSkills } from "./skill-sheet";
 
 const MAX_TITLE = 60;
 const MAX_WEIGHT = 100;
 const BY_HAND = "byHand";
 const HOMEWORK = "homework";
 const HABITS = "habits";
+const SKILLS = "skills";
 
 function useColumnWords() {
   const t = useExtracted();
@@ -37,6 +40,11 @@ function useColumnWords() {
     }),
     homework: t({ description: "Everything a class was given to do.", message: "Homework" }),
     recovery: t("Second exam"),
+    skills: t({
+      description:
+        "[option] New columns of grades, one for each official skill, for the grades of a class whose report cards go by skill.",
+      message: "Skills",
+    }),
     why: { termClosed: t("These grades are closed.") },
   };
 }
@@ -101,14 +109,18 @@ function readWeight(text: string): number | null {
 export function AddColumnSheet({
   grades,
   onClose,
+  skills,
   termKey,
 }: {
   grades: SeenGrades;
   onClose: () => void;
+  /** For a class where some of the grades have a level for each. */
+  skills: readonly SkillToGrade[];
   termKey: string;
 }) {
   const t = useExtracted();
   const words = useColumnWords();
+  const { itemIds, ...skillRows } = usePickedSkills({ grades, skills, termKey });
   const { change, pending } = useChange(words.why);
   const { classSubjectId, columns, couldCount, hasHomework, terms } = grades;
 
@@ -118,6 +130,7 @@ export function AddColumnSheet({
   const choices = [
     ...couldCount.map(({ id, title }) => ({ label: title ?? "", value: id })),
     ...(offersHomework ? [{ label: words.homework, value: HOMEWORK }] : []),
+    ...(skillRows.offered.length > 0 ? [{ label: words.skills, value: SKILLS }] : []),
     ...(marksHabits(grades) ? [{ label: words.habits, value: HABITS }] : []),
     { label: t("Something else"), value: BY_HAND },
   ];
@@ -137,9 +150,17 @@ export function AddColumnSheet({
   const read = readWeight(weight);
   const ways = readHabits(habits);
 
+  /** What has a level of its own, instead of a column that counts. */
+  const lines = {
+    habits: source === HABITS ? ways : [],
+    itemIds: source === SKILLS ? itemIds : [],
+  };
+
+  const hasLines = source === HABITS || source === SKILLS;
+
   const add = () => {
-    if (source === HABITS) {
-      change(() => addSkillColumnsAction({ classSubjectId, habits: ways, itemIds: [], termKey }), {
+    if (hasLines) {
+      change(() => addSkillColumnsAction({ classSubjectId, ...lines, termKey }), {
         onDone: onClose,
       });
 
@@ -166,7 +187,9 @@ export function AddColumnSheet({
     <FormSheet
       action={t({ description: "Saves a new column of marks.", message: "Add" })}
       busy={pending}
-      canSave={source === HABITS ? ways.length > 0 : title !== "" && read !== null}
+      canSave={
+        hasLines ? lines.habits.length + lines.itemIds.length > 0 : title !== "" && read !== null
+      }
       onClose={onClose}
       onSubmit={add}
       title={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
@@ -179,6 +202,7 @@ export function AddColumnSheet({
           value={source}
         />
       )}
+      {source === SKILLS && <SkillRows {...skillRows} />}
       {source === HABITS && <HabitsField onChange={setHabits} text={habits} />}
       {source === BY_HAND && (
         <ColumnFields onTitle={setOwnTitle} onWeight={setWeight} title={ownTitle} weight={weight} />
@@ -206,7 +230,7 @@ export function ColumnSheet({
   const [title, setTitle] = useState(column.title);
   const [weight, setWeight] = useState(String(column.weight));
   const [isAsking, setIsAsking] = useState(false);
-  const isLine = column.kind === "habit" || column.kind === "skill";
+  const hasLevels = isLine(column.kind);
   const read = readWeight(weight);
   const ofColumn = { classSubjectId, columnId: column.id };
 
@@ -221,7 +245,7 @@ export function ColumnSheet({
   return (
     <FormSheet
       action={
-        isLine
+        hasLevels
           ? t({
               description: "[button] Ends what a person was doing and closes it.",
               message: "Done",
@@ -229,10 +253,10 @@ export function ColumnSheet({
           : undefined
       }
       busy={pending}
-      canSave={isLine || (title.trim() !== "" && read !== null)}
+      canSave={hasLevels || (title.trim() !== "" && read !== null)}
       onClose={onClose}
       onSubmit={() =>
-        isLine
+        hasLevels
           ? onClose()
           : change(
               () => changeColumnAction({ ...ofColumn, title: title.trim(), weight: read ?? 1 }),
@@ -241,7 +265,7 @@ export function ColumnSheet({
       }
       title={column.title}
     >
-      {!isLine && (
+      {!hasLevels && (
         <ColumnFields onTitle={setTitle} onWeight={setWeight} title={title} weight={weight} />
       )}
       <div className="flex flex-wrap items-center gap-2">

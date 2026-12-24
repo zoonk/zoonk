@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Scale } from "../places/place-schema";
-import { findColumnScale } from "./book-cell";
+import { findCellScale } from "./book-cell";
 import { holdSubject } from "./hold-subject";
 import { readClosedYears } from "./judge-year";
 import { type BookColumn } from "./mark-columns";
@@ -172,7 +172,7 @@ export const saveMarks = defineSchoolChange({
       toTypedMark(saved.find((one) => one.columnId === columnId && one.enrollmentId === placeId));
 
     const fitted = found.map((mark) => {
-      const scale = findColumnScale(book.rules, mark.student, mark.column.kind);
+      const scale = findCellScale(book.rules, mark.student, mark.column);
       return { ...mark, before: asSaved(mark), scale, typed: fitTyped(scale, mark.typed) };
     });
 

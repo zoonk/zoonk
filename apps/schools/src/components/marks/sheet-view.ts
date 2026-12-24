@@ -59,7 +59,7 @@ export function applyMine({
     grades.columns
       .filter(
         ({ id, kind }) =>
-          (kind === "byHand" || kind === "habit" || kind === "skill") &&
+          (kind === "byHand" || isLine(kind)) &&
           typed.some(({ cells }) => cells[id]?.state === "given"),
       )
       .map(({ id }) => id),
@@ -103,9 +103,27 @@ export function getCellScale({
   return pickScale({ gradeKey, habitScales, kind, scales });
 }
 
+/** A skill's or a habit's column, whose level is its own and adds up with nothing. */
+export function isLine(kind: GradeColumn["kind"]): boolean {
+  return kind === "habit" || kind === "skill";
+}
+
 /** Whether any of the class gets a level for each habit of work. */
 export function marksHabits({ habitScales, students }: SeenGrades): boolean {
   return students.some(({ gradeKey }) => habitScales[gradeKey]);
+}
+
+/** Whether a student's grade has a level for each official skill, and nothing for the subject. */
+export function isBySkill(
+  { skillGrades }: Pick<SeenGrades, "skillGrades">,
+  { gradeKey }: Pick<GradeStudent, "gradeKey">,
+): boolean {
+  return skillGrades.includes(gradeKey);
+}
+
+/** Whether nobody here has a mark for the subject, so a class of several grades still has one for the others. */
+export function isAllBySkill(grades: Pick<SeenGrades, "skillGrades" | "students">): boolean {
+  return grades.students.every((student) => isBySkill(grades, student));
 }
 
 /** What a student's term adds up to on screen. A closed one, or one from another school, is as it was saved. */
