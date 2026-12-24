@@ -11,19 +11,21 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/sheets/[training]">;
 
-export async function generateMetadata(): Promise<Metadata> {
+async function getTitle(): Promise<string> {
   const t = await getExtracted();
 
-  return {
-    title: t({
-      description: "Title of a page of certificates to print and sign by hand.",
-      message: "Certificates to sign",
-    }),
-  };
+  return t({
+    description: "Title of a page of certificates to print and sign by hand.",
+    message: "Certificates to sign",
+  });
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await getTitle() };
 }
 
 async function Sheets({ params }: Pick<Props, "params">) {
-  const [t, { company, training }] = await Promise.all([getExtracted(), params]);
+  const [t, title, { company, training }] = await Promise.all([getExtracted(), getTitle(), params]);
   const sheets = await getSheets(company, training);
 
   return (
@@ -41,6 +43,7 @@ async function Sheets({ params }: Pick<Props, "params">) {
         />
       }
     >
+      <h1 className="sr-only">{title}</h1>
       <p className="text-muted-foreground max-w-prose pb-8 text-sm print:hidden">
         {t({
           description:

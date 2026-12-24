@@ -28,7 +28,7 @@ describe("after a practice", () => {
     world = await makeTeamsWorld();
   });
 
-  const today = async (persona: "marcus" | "nina" | "noah" | "priya") => {
+  const today = async (persona: "leo" | "marcus" | "nina" | "noah" | "priya") => {
     const seen = await world.as(persona, () =>
       askOwn(seeToday, { company: world.address, input: {} }),
     );
@@ -98,6 +98,39 @@ describe("after a practice", () => {
     expect(picked).toMatchObject({ data: { runs: [{ runId }], to: "Leo Martins" } });
     expect(after.toShow).toStrictEqual([]);
     expect(again.toShow).toHaveLength(1);
+  });
+
+  it("doesn't ask a lead to show one to themselves when they gave it to their whole team", async () => {
+    const { db, people, practice } = world;
+    const { situationId } = practice;
+
+    const { id: assignmentId } = await db.teamsAssignment.create({
+      data: { givenById: people.leo.id, kind: "situation", showOne: true, situationId },
+    });
+
+    const day = new Date();
+
+    const works = await db.teamsWork.createManyAndReturn({
+      data: [people.leo.id, people.nina.id].map((personId) => ({
+        assignmentId,
+        doneOn: day,
+        kind: "situation" as const,
+        personId,
+        practicedOn: day,
+        situationId,
+      })),
+    });
+
+    const [lead, member] = [await today("leo"), await today("nina")];
+
+    expect(lead.toShow).toStrictEqual([]);
+
+    expect(member.toShow).toContainEqual(
+      expect.objectContaining({
+        to: "Leo Martins",
+        workId: works.find(({ personId }) => personId === people.nina.id)?.id,
+      }),
+    );
   });
 
   it("writes to whoever it was shown to, then to whoever showed it, and to nobody else", async () => {

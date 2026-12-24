@@ -69,12 +69,12 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
       action={
         text && (
           <a
-            className="soft-link hit-area relative w-32 shrink-0 truncate text-end font-mono text-xs"
+            className="soft-link hit-area relative flex w-32 shrink-0 justify-end font-mono text-xs"
             href={text.url}
             rel="noreferrer"
             target="_blank"
           >
-            {text.name}
+            <span className="truncate">{text.name}</span>
           </a>
         )
       }

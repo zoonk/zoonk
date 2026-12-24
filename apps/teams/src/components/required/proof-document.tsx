@@ -80,30 +80,35 @@ function Missing({ missing }: Pick<Training, "missing">) {
   );
 }
 
-function TrainingProof({ training: { law, missing, records, title } }: { training: Training }) {
+function NoRecords() {
   const t = useExtracted();
 
+  return (
+    <p className="text-muted-foreground text-sm">
+      {t({
+        description: "In proof of training, under one nobody took in the years asked for.",
+        message: "No records in this time",
+      })}
+    </p>
+  );
+}
+
+function TrainingProof({ training: { law, missing, records, title } }: { training: Training }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
         {law && (
-          <a className="soft-link text-muted-foreground w-fit text-sm" href={law.url}>
+          <a
+            className="soft-link hit-area text-muted-foreground relative w-fit text-sm"
+            href={law.url}
+          >
             {law.name}
           </a>
         )}
       </div>
       <Missing missing={missing} />
-      {records.length > 0 ? (
-        <RecordsTable name={title} records={records} />
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description: "In proof of training, under one nobody took in the years asked for.",
-            message: "No records in this time",
-          })}
-        </p>
-      )}
+      {records.length > 0 ? <RecordsTable name={title} records={records} /> : <NoRecords />}
     </section>
   );
 }
@@ -159,6 +164,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
         </p>
         <p className="max-w-prose text-sm">{shows}</p>
       </header>
+      {trainings.length === 0 && <NoRecords />}
       {trainings.map((training) => (
         <TrainingProof key={training.id} training={training} />
       ))}
