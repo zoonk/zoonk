@@ -284,7 +284,7 @@ msgstr "D’après {file}"
 #: src/_components/data-note.tsx
 msgctxt "8kodoy"
 msgid "From your file"
-msgstr "D’après ton fichier"
+msgstr "D’après le fichier"
 
 #: src/_components/data-note.tsx
 msgctxt "9we_u3"
@@ -915,7 +915,7 @@ msgstr "Ton binôme t’appelle par ce nom, qui figure sur tous tes certificats.
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Utilise au maximum 150 caractères."
+msgstr "150 caractères au maximum."
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "bSuhQp"
@@ -1039,7 +1039,7 @@ msgstr "Connexion perdue"
 #: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
-msgstr "Ça ne marche toujours pas. Tu peux revenir plus tard."
+msgstr "Ça ne marche toujours pas. Mieux vaut revenir plus tard."
 
 #: src/_components/save-error.tsx
 msgctxt "0WZ-rc"
@@ -1049,7 +1049,7 @@ msgstr "Pas encore enregistré"
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Ça n’a pas été enregistré. Réessaie."
+msgstr "Ça n’a pas été enregistré. Il faut réessayer."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
@@ -1470,7 +1470,7 @@ msgstr "Bonne réponse !"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr "Ton prof va lire ta réponse"
+msgstr "Quelqu’un de l’école va lire ta réponse"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1595,7 +1595,7 @@ msgstr "aujourd’hui"
 #: src/_components/zoom-dialog.tsx
 msgctxt "Mxc7gH"
 msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Pince l’écran, fais défiler ou utilise + et - pour zoomer ; fais glisser ou utilise les flèches pour te déplacer."
+msgstr "Pour zoomer : pincer l’écran, faire défiler ou utiliser + et -. Pour se déplacer : faire glisser ou utiliser les flèches."
 
 #: src/_components/zoom-dialog.tsx
 msgctxt "_UnJ3S"
@@ -3576,13 +3576,13 @@ msgstr "Enregistré. Tu peux modifier ce choix dans ton plan."
 #: src/country/country-picker.tsx
 msgctxt "WOyCjS"
 msgid "{country}, where you live"
-msgstr "{country}, là où tu vis"
+msgstr "{country}, pays de résidence"
 
 #. Tag beside the country the learner said they live in, in a list of countries
 #: src/country/country-picker.tsx
 msgctxt "pQl5LF"
 msgid "You live here"
-msgstr "Tu habites ici"
+msgstr "Pays de résidence"
 
 #: src/country/country-picker.tsx
 msgctxt "Gw94lo"
@@ -4221,18 +4221,18 @@ msgstr "Explication rapide · {time}"
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.IVDs_9"
 msgid "Your email, for our reply"
-msgstr "Ton adresse e-mail pour te répondre"
+msgstr "Adresse e-mail pour la réponse"
 
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.DfDUTV"
 msgid "Your email, if you’d like a reply"
-msgstr "Ton adresse e-mail, si tu veux une réponse"
+msgstr "Adresse e-mail pour une réponse (facultatif)"
 
 #. An example email address in an empty email field. Localize "you" and keep example.com.
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.PwhG9W"
 msgid "you@example.com"
-msgstr "toi@example.com"
+msgstr "nom@example.com"
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.rbrahO"
@@ -4243,17 +4243,17 @@ msgstr "Fermer"
 #: src/feedback/report-problem-item.tsx
 msgctxt "feedback.G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
-msgstr "Merci ! Nous avons bien reçu ton message."
+msgstr "Merci ! Le message est bien arrivé."
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Pose une question, signale un problème ou partage une idée. Nous te répondons par e-mail."
+msgstr "Une question, un problème ou une idée ? Nous répondons par e-mail."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -4278,12 +4278,12 @@ msgstr "Message"
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.dBwVuN"
 msgid "Message sent successfully! We’ll get back to you soon."
-msgstr "Message envoyé ! Nous te répondrons bientôt."
+msgstr "Message envoyé ! Nous répondrons bientôt."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.rn7wFO"
 msgid "We couldn’t send your message. Try again, or email us at hello@zoonk.com."
-msgstr "Nous n’avons pas pu envoyer ton message. Réessaie ou écris-nous à hello@zoonk.com."
+msgstr "Le message n’est pas parti. Il faut réessayer, ou nous écrire à hello@zoonk.com."
 
 #. A kind of message on the Help page: an idea for Zoonk.
 #: src/feedback/feedback-topics.tsx
@@ -4300,23 +4300,23 @@ msgstr "Problème"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.ouxsV1"
 msgid "What would make Zoonk better for you?"
-msgstr "Qu’est-ce qui pourrait rendre Zoonk encore mieux pour toi ?"
+msgstr "Qu’est-ce qui rendrait Zoonk encore mieux ?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.BfWdVh"
 msgid "What went wrong, and what were you doing?"
-msgstr "Qu’est-ce qui s’est passé, et qu’est-ce que tu faisais ?"
+msgstr "Que s’est-il passé, et à quel moment ?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"
 msgid "How can we help you?"
-msgstr "Comment peut-on t’aider ?"
+msgstr "Comment pouvons-nous aider ?"
 
 #. Names the Question, Problem and Idea choices on the Help page.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.7wnVJy"
 msgid "What’s your message about?"
-msgstr "Quel est le sujet de ton message ?"
+msgstr "Quel est le sujet du message ?"
 
 #: src/focus-test/focus-test-flow.tsx
 msgctxt "nnnaEz"
@@ -9003,7 +9003,7 @@ msgstr "{question}, « J’hésite »"
 #: src/onboarding/choice-list.tsx
 msgctxt "IfCNU-"
 msgid "You picked {answer}"
-msgstr "Tu as choisi {answer}"
+msgstr "Choix : {answer}"
 
 #. When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.
 #: src/onboarding/entry/attach-notices.tsx

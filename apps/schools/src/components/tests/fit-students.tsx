@@ -127,7 +127,7 @@ export function FitStudents({
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-medium">{t("Made to fit")}</h2>
+      <h2 className="text-sm font-medium">{t("For some students")}</h2>
       {fitted.length > 0 && (
         <ul className="divide-border/60 flex flex-col divide-y">
           {fitted.map((student) => (

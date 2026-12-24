@@ -895,7 +895,7 @@ msgstr "Deine letzte Zahlung für die Verlängerung ist fehlgeschlagen."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
+msgstr "Fragen, Probleme oder Ideen? Wir antworten per E-Mail."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -2313,7 +2313,7 @@ msgstr "Erinnerungen verwalten"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Das Speichern hat nicht geklappt. Versuch es noch einmal."
+msgstr "Das Speichern hat nicht geklappt. Bitte noch einmal versuchen."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"

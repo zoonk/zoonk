@@ -3064,11 +3064,11 @@ msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
 msgstr "{weekday}: {away, number} der letzten {of, number} Male gefehlt"
 
-#. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
+#. What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
-msgctxt "nFCrHZ"
-msgid "{subject} from {from} to {to}"
-msgstr "{subject}: von {from} auf {to}"
+msgctxt "pT1y4j"
+msgid "{subject} fell from {from} to {to}"
+msgstr "{subject} gefallen: von {from} auf {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3471,9 +3471,9 @@ msgid "Pick a curriculum for this grade’s subjects, and their courses show up 
 msgstr "Wählen Sie einen Lehrplan für die Fächer dieser Klassenstufe. Dann stehen die passenden Kurse hier."
 
 #: src/components/data/data-view.tsx
-msgctxt "v5hxBf"
-msgid "Yours to take"
-msgstr "Zum Mitnehmen"
+msgctxt "_g7YwY"
+msgid "Take your records"
+msgstr "Daten mitnehmen"
 
 #: src/components/data/data-view.tsx
 #: src/components/settings/contract-view.tsx
@@ -4761,9 +4761,9 @@ msgid "To pass"
 msgstr "Zum Bestehen"
 
 #: src/components/grading/level-fields.tsx
-msgctxt "owbCuA"
-msgid "It doesn’t decide"
-msgstr "Zählt dafür nicht"
+msgctxt "mSv8MB"
+msgid "Doesn’t decide who passes"
+msgstr "Entscheidet nicht übers Bestehen"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -7878,12 +7878,11 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {# mehr}}"
 
-#. What to change in a class for some of its students.
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
-msgctxt "BXRAgs"
-msgid "Made to fit"
-msgstr "Passend gemacht"
+msgctxt "_fchTF"
+msgid "For some students"
+msgstr "Für einzelne Kinder"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/plan/print-class.tsx
@@ -8439,7 +8438,7 @@ msgstr "Es ist abgeschlossen. Warum ändern?"
 #: src/components/results/results-view.tsx
 msgctxt "u265U-"
 msgid "Counted by"
-msgstr "Wonach gezählt wird"
+msgstr "Gezählt nach"
 
 #. Over a column of school terms.
 #: src/components/results/results-view.tsx
@@ -8578,8 +8577,8 @@ msgid "Take away this role from {name}? They’re out of what it opens right awa
 msgstr "{name} diese Rolle entziehen? Der Zugriff darüber endet sofort."
 
 #: src/components/roles/role-screen.tsx
-msgctxt "KUXoqK"
-msgid "Put it back as it came"
+msgctxt "MCM7ET"
+msgid "Back to how it was"
 msgstr "Auf den Ausgangszustand zurücksetzen"
 
 #: src/components/roles/role-screen.tsx
@@ -9217,15 +9216,15 @@ msgstr "Hausaufgaben, Aufgaben, abgegeben, Abgabe, eingereicht, korrigieren, Arb
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "V72G7-"
-msgid "grades, marks, test results, scores, how did I do"
+msgctxt "-JC-d3"
+msgid "grades, marks, test results, scores, my results"
 msgstr "Noten, Note, Zensuren, Testergebnisse, Ergebnis, Punkte, Zeugnis, Durchschnitt, bestanden, durchgefallen"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "y3LJuk"
-msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "Hilfe, hilf, helfen, reden, sprechen, jemand, Lehrer, Lehrerin, Lehrkraft, Vertrauenslehrer, Schulsozialarbeit, Sozialarbeiterin, Beratung, traurig, Angst, ängstlich, verletzt, wehgetan, weh, allein, alleine, einsam, Freunde, Mobbing, mobben, gemobbt, ärgern, geärgert, gehänselt, auslachen, ausgelacht, geschlagen, schlagen, schlägt, haut, schubst, getreten, bedroht, beleidigt, gemein, weinen, weine, geweint, Problem, Geheimnis, sterben, leben, tot, umbringen, ritzen, Gewalt, unsicher, Selbstmord, Suizid, weglaufen"
+msgctxt "454ixX"
+msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
+msgstr "Hilfe, hilf, helfen, reden, sprechen, jemand, Lehrer, Lehrerin, Lehrkraft, Vertrauenslehrer, Schulsozialarbeit, Sozialarbeiterin, Beratung, traurig, Angst, ängstlich, verletzt, wehgetan, weh, allein, alleine, einsam, Freunde, Mobbing, mobben, gemobbt, ärgern, geärgert, gehänselt, auslachen, ausgelacht, geschlagen, schlagen, schlägt, haut, schubst, getreten, bedroht, beleidigt, gemein, weinen, weine, geweint, Problem, Geheimnis, sterben, leben, tot, umbringen, ritzen, Gewalt, unsicher, Selbstmord, Suizid, weglaufen, lachen, lacht, niemand, keiner"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -12136,9 +12135,9 @@ msgstr "{taught, number} von {of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx
-msgctxt "hu-Cnr"
-msgid "Keep this week"
-msgstr "Diese Woche übernehmen"
+msgctxt "Mqd6A4"
+msgid "Plan this week"
+msgstr "Diese Woche so planen"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "3fIk1e"
@@ -12744,7 +12743,7 @@ msgstr "{name}, neu"
 #: src/components/year/next-year.tsx
 msgctxt "lHYcOb"
 msgid "Finish school here"
-msgstr "Hier die Schule abschließen"
+msgstr "Schule hier beenden"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

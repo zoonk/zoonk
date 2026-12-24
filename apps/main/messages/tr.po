@@ -604,7 +604,7 @@ msgstr "Kaydedildi."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "En fazla 150 karakter kullan."
+msgstr "En fazla 150 karakter."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -895,7 +895,7 @@ msgstr "Son yenileme ödemen alınamadı."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Bir soru sor, sorun bildir veya fikrini paylaş. E-postayla cevap veriyoruz."
+msgstr "Soru, sorun ya da öneri mi var? E-postayla cevap veriyoruz."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -2313,7 +2313,7 @@ msgstr "Hatırlatmaları yönet"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Kaydedilemedi. Tekrar dene."
+msgstr "Kaydedilemedi. Tekrar denemek gerekiyor."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -6520,7 +6520,7 @@ msgstr "Bu kodun süresi doldu."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Çok fazla deneme yapıldı. Bir dakika sonra tekrar dene."
+msgstr "Çok fazla deneme yapıldı. Bir dakika beklemek gerekiyor."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.Ginhup"
@@ -6535,7 +6535,7 @@ msgstr "Bu kod geçerli değil. Tekrar dene."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr "E-postanı kontrol et"
+msgstr "E-postaya kod gönderildi"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"

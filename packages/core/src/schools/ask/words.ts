@@ -1,4 +1,4 @@
-import { NO_SPACE_SCRIPT, normalizeString } from "@zoonk/utils/string";
+import { NO_SPACE_SCRIPT, normalizeForSearch } from "@zoonk/utils/string";
 
 const SHORTEST_STEM = 4;
 const LONGEST_ENDING = 3;
@@ -11,7 +11,7 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
 
 /** The words of a text as they're compared: no case, no accents, no marks. */
 export function toWords(text: string): string[] {
-  return normalizeString(text.replaceAll("π", " pi "))
+  return normalizeForSearch(text.replaceAll("π", " pi "))
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .flatMap((piece) =>
       NO_SPACE_SCRIPT.test(piece)

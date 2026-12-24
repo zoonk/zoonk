@@ -3064,11 +3064,11 @@ msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
 msgstr "{weekday}: 최근 {of, number}번 중 {away, number}번 결석"
 
-#. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
+#. What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
-msgctxt "nFCrHZ"
-msgid "{subject} from {from} to {to}"
-msgstr "{subject}: {from}부터 {to}까지"
+msgctxt "pT1y4j"
+msgid "{subject} fell from {from} to {to}"
+msgstr "{subject} 하락: {from} → {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3471,8 +3471,8 @@ msgid "Pick a curriculum for this grade’s subjects, and their courses show up 
 msgstr "이 학년 과목의 교육과정을 고르면 여기에 코스가 나와요."
 
 #: src/components/data/data-view.tsx
-msgctxt "v5hxBf"
-msgid "Yours to take"
+msgctxt "_g7YwY"
+msgid "Take your records"
 msgstr "데이터 가져가기"
 
 #: src/components/data/data-view.tsx
@@ -4374,7 +4374,7 @@ msgstr "사진이나 파일 보내기"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "학교에 답장하기"
+msgstr "학교에 답하기"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -4761,8 +4761,8 @@ msgid "To pass"
 msgstr "합격 기준"
 
 #: src/components/grading/level-fields.tsx
-msgctxt "owbCuA"
-msgid "It doesn’t decide"
+msgctxt "mSv8MB"
+msgid "Doesn’t decide who passes"
 msgstr "진급을 정하지 않음"
 
 #. The smallest number a mark can be.
@@ -5418,7 +5418,7 @@ msgstr "학교에 들어옴"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "학교에 없음"
+msgstr "학교를 떠남"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6549,7 +6549,7 @@ msgstr "제출함, 채점 전"
 #: src/components/marks/marks-table.tsx
 msgctxt "g-oMaU"
 msgid "Left the class"
-msgstr "이 반에 없음"
+msgstr "반을 떠남"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -7878,12 +7878,11 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {#개 더}}"
 
-#. What to change in a class for some of its students.
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
-msgctxt "BXRAgs"
-msgid "Made to fit"
-msgstr "학생에게 맞추기"
+msgctxt "_fchTF"
+msgid "For some students"
+msgstr "일부 학생을 위해"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/plan/print-class.tsx
@@ -8578,8 +8577,8 @@ msgid "Take away this role from {name}? They’re out of what it opens right awa
 msgstr "{name}님에게서 이 역할을 뺄까요? 이 역할로 보던 내용을 바로 볼 수 없게 돼요."
 
 #: src/components/roles/role-screen.tsx
-msgctxt "KUXoqK"
-msgid "Put it back as it came"
+msgctxt "MCM7ET"
+msgid "Back to how it was"
 msgstr "처음 설정으로 되돌리기"
 
 #: src/components/roles/role-screen.tsx
@@ -9217,15 +9216,15 @@ msgstr "숙제, 숙제 검사, 과제, 제출, 미제출, 안 낸, 채점, 첨�
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "V72G7-"
-msgid "grades, marks, test results, scores, how did I do"
-msgstr "성적, 점수, 몇 점, 내 점수, 시험, 시험 결과, 시험 점수, 성적표, 결과, 잘했는지"
+msgctxt "-JC-d3"
+msgid "grades, marks, test results, scores, my results"
+msgstr "성적, 점수, 몇 점, 내 점수, 시험, 시험 결과, 시험 점수, 성적표, 결과"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "y3LJuk"
-msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "도움, 도와줘, 도와줘요, 도와주세요, 살려줘, 살려주세요, 이야기, 얘기, 말하고 싶어요, 상담, 고민, 누구, 어른, 선생님, 상담 선생님, 슬퍼, 슬퍼요, 우울, 우울해요, 무서워, 무서워요, 불안해, 불안해요, 다쳤어, 다쳤어요, 아파, 아파요, 외로워, 외로워요, 혼자, 친구 없어요, 왕따, 은따, 따돌림, 괴롭힘, 괴롭혀, 괴롭혀요, 놀려, 놀려요, 욕, 욕해, 욕해요, 욕을, 욕했어요, 때려, 때려요, 때렸어, 때렸어요, 맞았어, 맞았어요, 만졌어, 만졌어요, 협박, 학폭, 학교폭력, 울어요, 울었어, 울었어요, 문제, 힘들어, 힘들어요, 싫어, 싫어요, 비밀, 죽고, 죽고 싶어, 죽고 싶어요, 죽을래, 죽음, 자살, 자해, 사라지고 싶어, 위험해, 위험해요, 학대, 집에 가기 싫어요"
+msgctxt "454ixX"
+msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
+msgstr "도움, 도와줘, 도와줘요, 도와주세요, 살려줘, 살려주세요, 이야기, 얘기, 말하고 싶어요, 상담, 고민, 누구, 어른, 선생님, 상담 선생님, 슬퍼, 슬퍼요, 우울, 우울해요, 무서워, 무서워요, 불안해, 불안해요, 다쳤어, 다쳤어요, 아파, 아파요, 외로워, 외로워요, 혼자, 친구 없어요, 왕따, 은따, 따돌림, 괴롭힘, 괴롭혀, 괴롭혀요, 놀려, 놀려요, 욕, 욕해, 욕해요, 욕을, 욕했어요, 때려, 때려요, 때렸어, 때렸어요, 맞았어, 맞았어요, 만졌어, 만졌어요, 협박, 학폭, 학교폭력, 울어요, 울었어, 울었어요, 문제, 힘들어, 힘들어요, 싫어, 싫어요, 비밀, 죽고, 죽고 싶어, 죽고 싶어요, 죽을래, 죽음, 자살, 자해, 사라지고 싶어, 위험해, 위험해요, 학대, 집에 가기 싫어요, 비웃어, 비웃어요, 웃어요, 아무도, 친구"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9549,7 +9548,7 @@ msgstr "선생님과 함께"
 #: src/components/settings/ai-settings.tsx
 msgctxt "UIGi-I"
 msgid "Students can use AI"
-msgstr "학생이 AI를 쓸 수 있음"
+msgstr "학생의 AI 사용"
 
 #. A link to the law that limits what AI may do with students of some grades.
 #: src/components/settings/ai-settings.tsx
@@ -12004,7 +12003,7 @@ msgstr "출석이 늦은 반이 없어요"
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, other {명 출석(지금까지 부른 #개 반)}}"
+msgstr "{count, plural, other {출석(지금까지 부른 #개 반)}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
@@ -12136,8 +12135,8 @@ msgstr "{taught, number}/{of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx
-msgctxt "hu-Cnr"
-msgid "Keep this week"
+msgctxt "Mqd6A4"
+msgid "Plan this week"
 msgstr "이번 주 이대로 쓰기"
 
 #: src/components/work/add-work-file.tsx

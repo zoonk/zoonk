@@ -1,5 +1,4 @@
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { normalizeString } from "@zoonk/utils/string";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -7,6 +6,7 @@ import { SCHOOL_AREAS, type SchoolArea, asksSecondStep, isPrivateArea } from "..
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { toFullName } from "../keys/key-students";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { type May } from "../roles/role-rules";
 import { isSealed, toShownChanges } from "./shown-changes";
 
@@ -71,7 +71,7 @@ async function matchName({ db, name }: { db: SchoolsDb; name: string }) {
   const people = await db.schoolPerson.findMany({
     select: { id: true },
     take: 200,
-    where: { searchName: { contains: normalizeString(name) } },
+    where: { searchName: { contains: toSchoolSearch(name) } },
   });
 
   const ids = people.map(({ id }) => id);
