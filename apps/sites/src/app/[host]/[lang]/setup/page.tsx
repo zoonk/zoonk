@@ -52,8 +52,8 @@ async function Step({ company, site }: Pick<BrandDashboard, "company"> & { site:
           step="sources"
           title={t({
             description:
-              "Title when we don't make pages for this kind of website. {website} is like “acme.com”.",
-            message: "We can’t make a page for {website}",
+              "Title when we don't build academies for this kind of website. {website} is like “acme.com”.",
+            message: "We can’t build an academy for {website}",
             values: { website },
           })}
         />

@@ -24,8 +24,8 @@ export async function NoCompany() {
         <a className={buttonVariants({ size: "lg" })} href={BRANDS_URL}>
           {t({
             description:
-              "On an address where no company has a page: opens the site where a company makes its own.",
-            message: "Make a page for your company",
+              "On an address where no company has a page: opens the site where a company builds its own.",
+            message: "Build an academy for your company",
           })}
         </a>
       </main>

@@ -46,9 +46,9 @@ async function Unreadable({ mark, website }: { mark: React.ReactNode; website: s
       <p className="text-muted-foreground text-base text-pretty">
         {t({
           description:
-            "Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.",
+            "Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to build the company's academy.",
           message:
-            "Once you’ve shown it’s your website, one sentence or a file is enough to make the page.",
+            "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy.",
         })}
       </p>
     </StepScreen>
@@ -87,8 +87,8 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
           mark={mark}
           title={t({
             description:
-              "Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.",
-            message: "Only the owner of {website} can make its page",
+              "Title for a website, such as a government's or a person's own, whose academy we build only once whoever runs it says so. {website} is like “acme.com”.",
+            message: "Only the owner of {website} can build its academy",
             values: { website },
           })}
         />
@@ -99,8 +99,8 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
           mark={mark}
           title={t({
             description:
-              "Title when we don't make pages for this kind of website. {website} is like “acme.com”.",
-            message: "We can’t make a page for {website}",
+              "Title when we don't build academies for this kind of website. {website} is like “acme.com”.",
+            message: "We can’t build an academy for {website}",
             values: { website },
           })}
         />

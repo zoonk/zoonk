@@ -12,7 +12,7 @@ const test = base.extend({
 /** The first screen's box; the page ends on a second one. */
 function getBox(page: Page) {
   return {
-    make: page.getByRole("button", { name: "Make my page" }).first(),
+    make: page.getByRole("button", { exact: true, name: "Start" }).first(),
     website: page.getByRole("textbox", { name: "Our website is" }).first(),
   };
 }
@@ -58,7 +58,7 @@ test("a website that can't be read is explained, and what was typed stays", asyn
   await website.fill("down.example");
   await make.click();
 
-  await expect(page.getByText("We couldn’t make your page. Try again.")).toBeVisible();
+  await expect(page.getByText("We couldn’t read your website. Try again.")).toBeVisible();
   await expect(website).toHaveValue("down.example");
 
   await website.fill("acme.example");

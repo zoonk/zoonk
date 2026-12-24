@@ -125,7 +125,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   const company = await visitedCompany({ name: "Tide Lamps", site: { claimedAt: null } });
   await page.goto(company.url);
 
-  await expect(page.getByRole("link", { name: "Make a page for your company" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Build an academy for your company" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Tide Lamps");
 
   const files = await Promise.all(

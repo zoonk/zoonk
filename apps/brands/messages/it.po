@@ -472,11 +472,11 @@ msgctxt "YqQdf_"
 msgid "Any of {count} languages"
 msgstr "Una qualsiasi di {count} lingue"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/prices.tsx
-msgctxt "Em5YyP"
-msgid "Make my page"
-msgstr "Crea la mia pagina"
+msgctxt "startAcademy"
+msgid "Start"
+msgstr ""
 
 #. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
 #: src/components/prices.tsx
@@ -569,11 +569,11 @@ msgctxt "websiteBox.aaFhEl"
 msgid "yourcompany.com"
 msgstr "yourcompany.com"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.Em5YyP"
-msgid "Make my page"
-msgstr "Crea la mia pagina"
+msgctxt "websiteBox.startAcademy"
+msgid "Start"
+msgstr ""
 
 #. Under the box when what was typed isn't a website's address. One short line.
 #: src/components/website-box.tsx
@@ -581,17 +581,17 @@ msgctxt "websiteBox.S1S9xe"
 msgid "Type a website, such as yourcompany.com."
 msgstr "Inserisci un sito, ad esempio yourcompany.com."
 
-#. Under the box when the page couldn't be made. One short line.
+#. Under the box when the website couldn't be read. One short line.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.VgIr19"
-msgid "We couldn’t make your page. Try again."
-msgstr "Non siamo riusciti a creare la tua pagina. Riprova."
+msgctxt "websiteBox.aGNnE2"
+msgid "We couldn’t read your website. Try again."
+msgstr ""
 
 #. Under the box where a visitor types their company's website.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.bhlcDw"
-msgid "See your page before you pay."
-msgstr "Guarda la tua pagina prima di pagare."
+msgctxt "websiteBox.1XiS88"
+msgid "See your academy before you pay."
+msgstr ""
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts

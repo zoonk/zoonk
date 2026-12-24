@@ -517,12 +517,12 @@ msgctxt "g8wvwI"
 msgid "What does {company} do?"
 msgstr "Di cosa si occupa {company}?"
 
-#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
+#. Title when we don't build academies for this kind of website. {website} is like “acme.com”.
 #: src/app/[host]/[lang]/setup/page.tsx
 #: src/components/unclaimed-state.tsx
-msgctxt "vClYib"
-msgid "We can’t make a page for {website}"
-msgstr "Non possiamo creare una pagina per {website}"
+msgctxt "LfcwYK"
+msgid "We can’t build an academy for {website}"
+msgstr ""
 
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
@@ -622,6 +622,7 @@ msgstr "Inviami un codice"
 #: src/components/claim-client.tsx
 #: src/components/claim-code.tsx
 #: src/components/dashboard/sources/prove-website.tsx
+#: src/components/describe-page.tsx
 #: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -1424,6 +1425,7 @@ msgstr "Nuovo ordine salvato"
 #: src/components/dashboard/sources/document-actions.tsx
 #: src/components/dashboard/sources/document-problem.tsx
 #: src/components/dashboard/sources/use-add-document.ts
+#: src/components/describe-page.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "L’operazione non è riuscita. Riprova."
@@ -2824,30 +2826,20 @@ msgid "We"
 msgstr "Noi"
 
 #: src/components/describe-page.tsx
-msgctxt "Em5YyP"
-msgid "Make my page"
-msgstr "Crea la mia pagina"
-
-#: src/components/describe-page.tsx
-msgctxt "eugH83"
-msgid "We’ve made all the pages we can today. Try again tomorrow."
-msgstr "Oggi abbiamo creato tutte le pagine che potevamo. Riprova domani."
-
-#: src/components/describe-page.tsx
-msgctxt "VgIr19"
-msgid "We couldn’t make your page. Try again."
-msgstr "Non siamo riusciti a creare la tua pagina. Riprova."
+msgctxt "sG2-55"
+msgid "That’s all we can read today. Try again tomorrow."
+msgstr ""
 
 #: src/components/keep-going-button.tsx
 msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Continua"
 
-#. On an address where no company has a page: opens the site where a company makes its own.
+#. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx
-msgctxt "Luivr0"
-msgid "Make a page for your company"
-msgstr "Crea una pagina per la tua azienda"
+msgctxt "FZ4OdO"
+msgid "Build an academy for your company"
+msgstr ""
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
@@ -3175,14 +3167,14 @@ msgctxt "t3-uxb"
 msgid "We couldn’t read {website}"
 msgstr "Non siamo riusciti a leggere {website}"
 
-#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.
+#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to build the company's academy.
 #: src/components/unclaimed-state.tsx
-msgctxt "G07YTf"
-msgid "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
-msgstr "Dopo aver dimostrato che il sito è tuo, basta una frase o un file per creare la pagina."
+msgctxt "4u11mr"
+msgid "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy."
+msgstr ""
 
-#. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
+#. Title for a website, such as a government's or a person's own, whose academy we build only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
-msgctxt "NMpRRu"
-msgid "Only the owner of {website} can make its page"
-msgstr "Solo chi possiede {website} può creare la sua pagina"
+msgctxt "oh-Auh"
+msgid "Only the owner of {website} can build its academy"
+msgstr ""

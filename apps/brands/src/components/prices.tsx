@@ -64,8 +64,9 @@ function PriceCard() {
       <StartLink id={WEBSITE_AGAIN_ID}>
         {t({
           description:
-            "The button that makes a company's learning page from its website. The page can be seen before paying.",
-          message: "Make my page",
+            "[begin] The button that reads the website a company typed, the first step to its academy.",
+          id: "startAcademy",
+          message: "Start",
         })}
       </StartLink>
       <ul className="st-plan-inc">

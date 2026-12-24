@@ -13,7 +13,7 @@ import { ReadingWebsite } from "./reading-website";
 
 type Answer = "failed" | "invalid" | null;
 
-/** The page's one action: a company's website, sent to be made into its page, which then opens. */
+/** The page's one action: a company's website, sent to be read, which its own setup then opens. */
 export function WebsiteBox({ id }: { id: string }) {
   const t = useExtracted("websiteBox");
   const locale = useAppLocale();
@@ -76,8 +76,9 @@ export function WebsiteBox({ id }: { id: string }) {
         <SiteBarSubmit busy={sending || leaving}>
           {t({
             description:
-              "The button that makes a company's learning page from its website. The page can be seen before paying.",
-            message: "Make my page",
+              "[begin] The button that reads the website a company typed, the first step to its academy.",
+            id: "startAcademy",
+            message: "Start",
           })}
         </SiteBarSubmit>
       </SiteBar>
@@ -91,14 +92,14 @@ export function WebsiteBox({ id }: { id: string }) {
                   message: "Type a website, such as yourcompany.com.",
                 })
               : t({
-                  description: "Under the box when the page couldn't be made. One short line.",
-                  message: "We couldn’t make your page. Try again.",
+                  description: "Under the box when the website couldn't be read. One short line.",
+                  message: "We couldn’t read your website. Try again.",
                 })}
           </span>
         ) : (
           t({
             description: "Under the box where a visitor types their company's website.",
-            message: "See your page before you pay.",
+            message: "See your academy before you pay.",
           })
         )}
       </p>
