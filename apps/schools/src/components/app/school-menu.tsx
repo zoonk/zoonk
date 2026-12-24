@@ -75,6 +75,8 @@ function Menu({ current, hasAccount, pathname, schools }: Props & { pathname: st
 
       if (data?.status === "ready") {
         router.push(data.href);
+        // On the page they were already on, the menu and what it opens are still the other school's.
+        router.refresh();
       } else {
         onFailed();
       }
