@@ -228,3 +228,32 @@ test("a scene's picture over words fails, while one beside them or cut off by it
   resize("#piece", "30,130,290,500");
   assert.deepEqual(faults("cut"), []);
 });
+
+/** A row of a list: its name, its role, then what follows the role. */
+function memberRow(action: string) {
+  return `<div data-list="flat" data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
+    <span data-slot="list-row-leading" data-box="16,12,20,20"><button data-size="icon-sm" style="background:transparent; border:0" data-box="16,12,20,20"><svg data-box="18,14,16,16"></svg></button></span>
+    <span data-slot="list-row-title" data-box="48,12,100,20">Tomas Reed</span>
+    <span data-slot="list-row-trailing" data-box="290,12,51,20">Member</span>${action}</div></div>`;
+}
+
+test("a menu button after a value is the row's end, while one that stops short still fails", () => {
+  document.body.innerHTML = memberRow(
+    `<button data-slot="dropdown-menu-trigger" data-size="icon-sm" style="background:transparent; border:0" data-box="350,6,32,32">
+      <span data-slot="busy-content" data-box="358,14,16,16"><svg id="dots" data-box="358,14,16,16"></svg></span>
+      <span data-slot="busy-spinner" data-box="350,6,32,32"><svg data-box="358,14,16,16"></svg></span></button>`,
+  );
+
+  assert.equal(read().elements.filter((element) => element.part === "end").length, 1);
+  assert.deepEqual(faults("end-edge"), []);
+
+  resize("#dots", "348,14,16,16");
+  assert.equal(faults("end-edge")[0]?.measured, 10);
+});
+
+test("a button that starts a row isn't its end, so a value that ends short still fails", () => {
+  document.body.innerHTML = memberRow("");
+
+  assert.equal(read().elements.filter((element) => element.part === "end").length, 0);
+  assert.equal(faults("end-edge")[0]?.measured, 33);
+});
