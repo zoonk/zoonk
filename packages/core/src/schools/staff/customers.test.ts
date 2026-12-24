@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { askForContract } from "../../contracts/ask-for-contract";
@@ -23,6 +24,7 @@ import { getContractRequest, getCustomerUse, getSchoolCustomer } from "./get-cus
 import { giveSchoolPlan } from "./give-school-plan";
 import { listSchoolCustomers } from "./list-customers";
 import { openSchoolCustomer } from "./open-customer";
+import { refuseJoin } from "./refuse-join";
 
 const TIME_ZONE = "America/Sao_Paulo";
 
@@ -219,6 +221,7 @@ describe("a school our team sells to", () => {
 
     const principal = await userFixture({ name: "Rosa Lira" });
     await signInToSchool(principal);
+    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
 
     await expect(
       openSchool({
@@ -238,9 +241,19 @@ describe("a school our team sells to", () => {
       { id: networkId, needs: [{ kind: "wantsIn" }] },
     ]);
 
-    await expect(
-      prisma.school.findUniqueOrThrow({ where: { id: schoolId } }),
-    ).resolves.toMatchObject({ joinAskedById: principal.id });
+    await expect(getSchoolCustomer(networkId)).resolves.toMatchObject({
+      joins: [{ email: principal.email, name: "Rosa Lira", school: { id: schoolId } }],
+    });
+
+    await expect(refuseJoin({ schoolId, userId: randomUUID() })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(refuseJoin({ schoolId, userId: principal.id })).resolves.toStrictEqual({
+      status: "done",
+    });
+
+    await expect(find(town)).resolves.toMatchObject([{ needs: [] }]);
   });
 
   it("confirms who answers for a school once, and only one school of each official one", async () => {

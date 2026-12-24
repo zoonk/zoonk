@@ -27,6 +27,7 @@ import { SchoolMenu } from "./school-menu";
 import { SchoolPlaces } from "./school-places";
 import { SchoolUse } from "./school-use";
 import { WaitingAgreements, listWaiting } from "./waiting-agreements";
+import { WaitingJoins } from "./waiting-joins";
 
 export const metadata: Metadata = { title: "School" };
 
@@ -183,6 +184,7 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
     >
       <SchoolHeader customer={customer} />
       <AdminDetailBody>
+        <WaitingJoins customer={customer} />
         <WaitingAgreements customer={customer} />
         <AdminRecordTabs
           current={tab}

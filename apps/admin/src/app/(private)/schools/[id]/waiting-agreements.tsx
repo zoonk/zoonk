@@ -3,28 +3,8 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
+import { OfficialContact } from "./official-contact";
 import { SettleAgreement } from "./settle-agreement";
-
-type Agreement = SchoolCustomerDetail["agreements"][number];
-
-function OfficialContact({ official }: Pick<Agreement, "official">) {
-  if (!official) {
-    return "In no official list. Find its phone somewhere they don’t control.";
-  }
-
-  const { email, name, phone, town } = official;
-
-  return (
-    <span className="flex flex-col gap-0.5">
-      <span>{[name, town].filter(Boolean).join(", ")}</span>
-      {phone && <a href={`tel:${phone.replaceAll(/[^\d+]/gu, "")}`}>{phone}</a>}
-      {email && <a href={`mailto:${email}`}>{email}</a>}
-      {!phone && !email && (
-        <span className="text-muted-foreground">No phone or email in the list.</span>
-      )}
-    </span>
-  );
-}
 
 export function listWaiting({ agreements, school: customer, schools }: SchoolCustomerDetail) {
   return agreements.filter(

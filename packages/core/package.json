@@ -1090,6 +1090,7 @@
     "./schools/staff/list-customers": "./src/schools/staff/list-customers.ts",
     "./schools/staff/open-customer": "./src/schools/staff/open-customer.ts",
     "./schools/staff/propose-school-plan": "./src/schools/staff/propose-school-plan.ts",
+    "./schools/staff/refuse-join": "./src/schools/staff/refuse-join.ts",
     "./schools/work/finish-lesson": "./src/schools/work/finish-lesson.ts",
     "./schools/work/play-lesson": "./src/schools/work/play-lesson.ts",
     "./schools/work/start-lesson": "./src/schools/work/start-lesson.ts",

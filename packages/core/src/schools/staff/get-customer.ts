@@ -68,6 +68,32 @@ function toAgreements({ agreements, id, name, officialSchool }: StoredSchool["sc
   }));
 }
 
+/** Whoever asked to get into a school with nobody in it, waiting for us to call the school. */
+async function readJoins(schools: readonly StoredSchool["schools"][number][]) {
+  const asked = schools.flatMap(({ id, joinAskedAt, joinAskedById, name, officialSchool }) =>
+    joinAskedAt && joinAskedById
+      ? [
+          {
+            askedAt: joinAskedAt,
+            official: officialSchool,
+            school: { id, name },
+            userId: joinAskedById,
+          },
+        ]
+      : [],
+  );
+
+  const users = await prisma.user.findMany({
+    select: { email: true, id: true, name: true },
+    where: { id: { in: asked.map(({ userId }) => userId) } },
+  });
+
+  return asked.map((one) => {
+    const user = users.find(({ id }) => id === one.userId);
+    return { ...one, email: user?.email ?? null, name: user?.name.trim() || user?.email || null };
+  });
+}
+
 /**
  * One customer: what was agreed, what came in and who to call. Its schools are counts here. A student's
  * records aren't reached from our side.
@@ -98,12 +124,17 @@ export async function getSchoolCustomer(id: string) {
   ]);
 
   const shown = pickContract(contracts, today);
-  const plans = await readPlans({ parent, school });
+
+  const [joins, plans] = await Promise.all([
+    readJoins([school, ...schools]),
+    readPlans({ parent, school }),
+  ]);
 
   return {
     agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
     contracts: contracts.map((contract) => toShownContract(contract, today)),
     currentId: shown?.id ?? null,
+    joins,
     names,
     plans,
     school: {
