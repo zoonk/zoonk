@@ -2,7 +2,7 @@ import "server-only";
 import { type Contact } from "@zoonk/db";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { getMyAccount } from "../access/my-account";
-import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
+import { type CodeFor, returnCode, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { openChannels } from "../messages/channels/open-channels";
 import { readTries } from "../messages/delivery-tries";
@@ -174,5 +174,14 @@ export async function passFamilyCode({
 
   const { contact, personId, schoolId } = known;
 
-  return openFamilyPage({ joinsAccount, proven: [{ contactId: contact.id, personId, schoolId }] });
+  const opened = await openFamilyPage({
+    joinsAccount,
+    proven: [{ contactId: contact.id, personId, schoolId }],
+  });
+
+  if (opened.status === "otherPerson") {
+    await returnCode(codeFor(known), code);
+  }
+
+  return opened;
 }

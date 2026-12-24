@@ -607,6 +607,7 @@ msgstr "논의할 학생"
 #. Emails an invitation to one person.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
+#: src/components/invite/invite-who-asked.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 msgctxt "hYOE-U"
@@ -3721,6 +3722,7 @@ msgid "We couldn’t log {name} out. Try again."
 msgstr "{name}님을 로그아웃하지 못했어요. 다시 시도해 보세요."
 
 #: src/components/enter/adult-here.tsx
+#: src/components/family/account-here.tsx
 msgctxt "Kvj7BS"
 msgid "Stay logged in"
 msgstr "로그인 유지"
@@ -3975,6 +3977,21 @@ msgstr "그림 이름을 하나씩 소리 내어 말하기"
 msgctxt "QYXWXe"
 msgid "Tap your pictures"
 msgstr "내 그림을 누르세요"
+
+#: src/components/family/account-here.tsx
+msgctxt "ODCVcF"
+msgid "Log out and open it"
+msgstr "로그아웃하고 열기"
+
+#: src/components/family/account-here.tsx
+msgctxt "7Pap06"
+msgid "You’re already here as {name}"
+msgstr "이미 {name}님으로 등록되어 있어요"
+
+#: src/components/family/account-here.tsx
+msgctxt "SE3ahN"
+msgid "This code opens another page. If it’s yours too, ask the school to join both."
+msgstr "이 코드는 다른 페이지를 열어요. 그 페이지도 본인 것이라면 학교에 하나로 합쳐 달라고 하세요."
 
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
@@ -5805,62 +5822,6 @@ msgctxt "P3xf8z"
 msgid "Add someone who works here"
 msgstr "교직원 추가"
 
-#: src/components/invite/asked-to-join.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "어느 반인가요?"
-
-#. Somebody asked to join a school with the same name as someone on its list.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "i-5jPd"
-msgid "Is this someone on your list?"
-msgstr "명단에 있는 사람인가요?"
-
-#. Nothing is picked yet in a list.
-#: src/components/invite/asked-to-join.tsx
-#: src/components/student/seat-beside.tsx
-msgctxt "TuQ18m"
-msgid "Choose"
-msgstr "선택"
-
-#. Nobody on the school's list.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "L6EbQf"
-msgid "No, someone new"
-msgstr "아니요, 새로운 사람이에요"
-
-#: src/components/invite/asked-to-join.tsx
-msgctxt "4gXpPi"
-msgid "Invitation sent to {email}"
-msgstr "{email}에 초대를 보냈어요"
-
-#: src/components/invite/asked-to-join.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "다음 분께 이메일을 보내지 못했어요: {names}. 다시 시도해 보세요."
-
-#. Another person already invited or turned down who asked to join.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "-q9mG6"
-msgid "Someone answered this already."
-msgstr "다른 분이 이미 답했어요."
-
-#. Somebody who asked to join a school changed their name or email meanwhile.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "6SD8zX"
-msgid "Their name or email changed. Look again."
-msgstr "이름이나 이메일이 바뀌었어요. 다시 확인하세요."
-
-#. Over someone's jobs at a school.
-#: src/components/invite/asked-to-join.tsx
-#: src/components/people/adult-parts.tsx
-msgctxt "d7YYDC"
-msgid "Works here as"
-msgstr "학교에서 맡은 역할"
-
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
 msgctxt "hk0ctN"
@@ -5917,6 +5878,12 @@ msgid "Email of {name}"
 msgstr "{name}님의 이메일"
 
 #: src/components/invite/invite-staff.tsx
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "다음 분께 이메일을 보내지 못했어요: {names}. 다시 시도해 보세요."
+
+#: src/components/invite/invite-staff.tsx
 msgctxt "G6Q2j7"
 msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr "{count, plural, other {초대 #개를 보냈어요}}"
@@ -5930,6 +5897,56 @@ msgstr "{count, plural, =0 {이메일 보내기} other {#명에게 이메일 보
 msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "참여할 때 쓰는 코드예요. 선을 따라 자르세요."
+
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "어느 반인가요?"
+
+#. Somebody asked to join a school with the same name as someone on its list.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i-5jPd"
+msgid "Is this someone on your list?"
+msgstr "명단에 있는 사람인가요?"
+
+#. Nothing is picked yet in a list.
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/student/seat-beside.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr "선택"
+
+#. Nobody on the school's list.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "L6EbQf"
+msgid "No, someone new"
+msgstr "아니요, 새로운 사람이에요"
+
+#. Over someone's jobs at a school.
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/people/adult-parts.tsx
+msgctxt "d7YYDC"
+msgid "Works here as"
+msgstr "학교에서 맡은 역할"
+
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "4gXpPi"
+msgid "Invitation sent to {email}"
+msgstr "{email}에 초대를 보냈어요"
+
+#. Another person already invited or turned down who asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "-q9mG6"
+msgid "Someone answered this already."
+msgstr "다른 분이 이미 답했어요."
+
+#. Somebody who asked to join a school changed their name or email meanwhile.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "6SD8zX"
+msgid "Their name or email changed. Look again."
+msgstr "이름이나 이메일이 바뀌었어요. 다시 확인하세요."
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"

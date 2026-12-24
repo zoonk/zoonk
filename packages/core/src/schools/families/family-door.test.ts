@@ -289,7 +289,10 @@ describe("a family that types the phone or email their school has", { timeout: 6
 
       // oxlint-disable-next-line no-await-in-loop -- Back at school for the next one.
       await inside(schoolId, (db) =>
-        db.enrollment.update({ data: { endsOn: null }, where: { id: enrollmentId } }),
+        db.enrollment.update({
+          data: { endsOn: null, whyEnded: null },
+          where: { id: enrollmentId },
+        }),
       );
     }
 
@@ -318,38 +321,93 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await expect(readBoth()).resolves.toStrictEqual([known, known]);
   });
 
-  it("asks who's signed in first, and never makes one person of two parents who share it", async () => {
-    const shared = "home@example.com";
+  /** Two adults at one address, and what the school has of each. */
+  async function shareAddress() {
+    const { personId: childId, schoolId } = world.home;
+    const shared = `home-${randomUUID()}@example.com`;
     await addAddress(world.home, shared);
 
-    const { childId, fatherId } = (await inside(world.home.schoolId, async (db) => {
-      const row = await db.guardian.findFirstOrThrow({
-        where: { childId: world.home.personId, maySee: false },
+    const readRecords = () =>
+      inside(schoolId, async (db) => ({
+        contacts: await db.contact.findMany({ orderBy: { id: "asc" } }),
+        guardians: await db.guardian.findMany({ orderBy: { id: "asc" } }),
+        people: await db.schoolPerson.findMany({
+          orderBy: { id: "asc" },
+          select: { id: true, mergedIntoId: true },
+        }),
+      }));
+
+    return { childId, readRecords, schoolId, shared };
+  }
+
+  it("never makes one person of two parents who share it, and still opens the page", async () => {
+    const { childId, readRecords, shared } = await shareAddress();
+    const attemptId = randomUUID();
+    await ask(shared, attemptId);
+    await signInToSchool(world.accounts.father);
+    const sent = { address: shared, attemptId, code: codeAt(shared) };
+
+    await expect(pass(sent)).resolves.toBe("adultSignedIn");
+
+    const before = await readRecords();
+
+    // Nobody hears who is there before the code is right.
+    await expect(pass({ ...sent, code: wrongFor(sent.code), joinsAccount: true })).resolves.toBe(
+      "wrong",
+    );
+
+    await expect(passFamilyDoor({ ...sent, joinsAccount: true })).resolves.toStrictEqual({
+      name: "Frank Moss",
+      status: "otherPerson",
+    });
+
+    const after = await readRecords();
+
+    expect(after?.guardians).toStrictEqual(before?.guardians);
+    expect(after?.people).toStrictEqual(before?.people);
+
+    expect(after?.contacts.map(({ id, personId }) => [id, personId])).toStrictEqual(
+      before?.contacts.map(({ id, personId }) => [id, personId]),
+    );
+
+    await expect(seeChildren()).resolves.toStrictEqual([]);
+
+    // The same code, once that account is out.
+    signOutOfSchool();
+
+    await expect(pass(sent)).resolves.toBe("ready");
+    await expect(seeChildren()).resolves.toStrictEqual([childId]);
+    await expect(pass(sent)).resolves.toBe("gone");
+  });
+
+  it("joins a teacher's account to their own record as a parent, whoever else is at that address", async () => {
+    const { childId, readRecords, schoolId, shared } = await shareAddress();
+
+    const parentId = await inside(schoolId, async (db) => {
+      const row = await db.schoolPerson.create({
+        data: {
+          children: { create: { childId, maySee: true, relation: "father" } },
+          contacts: { create: { address: shared, channel: "email" } },
+          familyName: "DUARTE",
+          givenName: "Marina",
+          searchName: "marina duarte",
+        },
       });
 
-      await db.guardian.update({ data: { maySee: true }, where: { id: row.id } });
-
-      await db.contact.create({
-        data: { address: shared, channel: "email", personId: row.adultId },
-      });
-
-      return { childId: row.childId, fatherId: row.adultId };
-    })) ?? { childId: "", fatherId: "" };
+      return row.id;
+    });
 
     const attemptId = randomUUID();
     await ask(shared, attemptId);
     await signInToSchool(world.accounts.mathTeacher);
-    const sent = { address: shared, attemptId, code: codeAt(shared) };
+    const sent = { address: shared, attemptId, code: codeAt(shared), joinsAccount: true };
 
-    await expect(pass(sent)).resolves.toBe("adultSignedIn");
-    await expect(pass({ ...sent, joinsAccount: true })).resolves.toBe("joined");
+    await expect(pass(sent)).resolves.toBe("joined");
     await expect(seeChildren()).resolves.toStrictEqual([childId]);
 
-    const adults = await inside(world.home.schoolId, (db) =>
-      db.guardian.findMany({ select: { adultId: true }, where: { childId } }),
-    );
+    const after = await readRecords();
+    const merged = after?.people.filter(({ mergedIntoId }) => mergedIntoId !== null);
 
-    expect(adults).toHaveLength(2);
-    expect(adults?.map(({ adultId }) => adultId)).toContain(fatherId);
+    expect(merged).toStrictEqual([{ id: parentId, mergedIntoId: world.staffId("mathTeacher") }]);
   });
 });
