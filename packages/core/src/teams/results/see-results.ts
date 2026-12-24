@@ -77,7 +77,6 @@ export const seeResults = defineTeamsRead({
     });
 
     return {
-      // oxlint-disable-next-line no-underscore-dangle -- Prisma's own name for a sum.
       hours: Math.round((paid._sum.plannedMinutes ?? 0) / MINUTES_PER_HOUR),
       learned,
       rows: courses.map(({ id, title }) => ({

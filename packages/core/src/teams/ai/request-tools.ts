@@ -11,10 +11,7 @@ import { proposeToTeam, withdrawProposal } from "../proposals/propose";
 
 const products = ["teams"] as const;
 
-const NOT_THERE = {
-  message: "Nothing of this company has that id.",
-  status: "notFound",
-} as const;
+const NOT_THERE = { message: "Nothing of this company has that id.", status: "notFound" } as const;
 
 export const askForTeam = defineCapability({
   command: "ask",

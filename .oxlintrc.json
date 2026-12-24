@@ -606,6 +606,7 @@
         "packages/core/src/teams/notes/send-question.ts",
         "packages/core/src/teams/people/_utils/hand-over.ts",
         "packages/core/src/teams/people/_utils/lock-company.ts",
+        "packages/core/src/teams/people/_utils/present-names.ts",
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/proof/_utils/outside-proof.ts",

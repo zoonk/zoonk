@@ -22,7 +22,10 @@ export function TeamsPlayer({
 }: Omit<
   LessonPlayerProviderProps,
   "children" | "linkComponent" | "routes" | "showsStreak" | "slots" | "soundsEnabled"
-> & { exit: string; slots: Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion"> }) {
+> & {
+  exit: string;
+  slots: Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion" | "reportMenuItem">;
+}) {
   const t = useExtracted();
 
   const uncheckedReason = t({

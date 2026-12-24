@@ -1,0 +1,236 @@
+import { toIsoDay } from "@/lib/days";
+import { type getProposal } from "@/lib/my-trainings";
+import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { ChangeItem, NewLesson } from "@zoonk/review/change-item";
+import { type ReviewWords } from "@zoonk/review/review-words";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { MailIcon, UsersIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
+import { PartRow } from "./part-row";
+
+export type SeenProposal = Extract<
+  Awaited<ReturnType<typeof getProposal>>,
+  { status: "ready" }
+>["data"];
+
+type Part = SeenProposal["parts"][number];
+type Change = BrandChangeReview["changes"][number];
+
+function findLesson(change: Change | undefined, place: number) {
+  return change?.items.flatMap((item) => (item.kind === "outline" ? item.lessons : []))[place];
+}
+
+/** Everything a lesson or a change holds, as the page about it would say it. */
+function PartContent({
+  change,
+  part: { place },
+  words,
+}: {
+  change: Change | undefined;
+  part: Part;
+  words: ReviewWords;
+}) {
+  const lesson = place === null ? null : findLesson(change, place);
+
+  if (lesson) {
+    return <NewLesson items={lesson.items} words={words} />;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {change?.items.map((item, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- a change's parts never reorder
+        <ChangeItem item={item} key={index} words={words} />
+      ))}
+    </div>
+  );
+}
+
+/** The other person in a conversation, whole: who they are, what they want and what they hide. */
+async function SituationWords({ page }: { page: NonNullable<SeenProposal["situation"]>["page"] }) {
+  const t = await getExtracted();
+  const { goals, offer, opening, person, secrets, story, wants, worse } = page;
+
+  const lines = [
+    { label: t("Who they are"), words: `${person.name}, ${person.relation}. ${person.about}` },
+    { label: t("What happened"), words: story },
+    { label: t("How they start"), words: opening },
+    { label: t("What they want"), words: wants },
+    { label: t("What they hide"), words: secrets.map(({ hides }) => hides).join("\n") },
+    { label: t("What makes it worse"), words: worse.join("\n") },
+    { label: t("What your people can offer"), words: offer },
+    { label: t("What your people practice"), words: goals.join("\n") },
+  ].filter(({ words }) => words.trim() !== "");
+
+  return (
+    <dl className="flex flex-col divide-y">
+      {lines.map(({ label, words }) => (
+        <div className="flex flex-col gap-1 py-4" key={label}>
+          <dt className="text-muted-foreground text-sm">{label}</dt>
+          <dd className="leading-7 wrap-break-word whitespace-pre-line">{words}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Who gets it and by when, and what they're told. */
+async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  if (!give && !message) {
+    return null;
+  }
+
+  const toNames = (groups: { name: string }[] | null) =>
+    groups === null ? t("Everybody") : groups.map(({ name }) => name).join(", ");
+
+  const by = give?.by;
+
+  const when =
+    by &&
+    (by.kind === "day"
+      ? t({
+          description: "When a course is for. {day} is a date, such as Fri, Jan 8.",
+          message: "by {day}",
+          values: {
+            day: formatIsoDate({
+              isoDate: by.day,
+              locale,
+              role: "row",
+              today: toIsoDay(new Date()),
+            }),
+          },
+        })
+      : t({
+          description: "When a course is for, counted from each person's first day at work.",
+          message: "{count, plural, one {# day after they start} other {# days after they start}}",
+          values: { count: by.days },
+        }));
+
+  return (
+    <PageSection>
+      <PageSectionTitle>
+        {t({ description: "Title over who gets what an AI made.", message: "For" })}
+      </PageSectionTitle>
+      <ListGroup>
+        {give && (
+          <ListRow>
+            <ListRowIcon>
+              <UsersIcon />
+            </ListRowIcon>
+            <ListRowContent className="py-2.5">
+              <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
+              {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
+              {give.whoeverJoins && (
+                <ListRowDescription>{t("Whoever joins later too")}</ListRowDescription>
+              )}
+            </ListRowContent>
+            {when && <ListRowTrailing>{when}</ListRowTrailing>}
+          </ListRow>
+        )}
+        {message && (
+          <ListRow>
+            <ListRowIcon>
+              <MailIcon />
+            </ListRowIcon>
+            <ListRowContent className="py-2.5">
+              <ListRowTitle className="font-normal">{message.words}</ListRowTitle>
+              <ListRowDescription>
+                {[toNames(message.groups), message.thing].filter(Boolean).join(" · ")}
+              </ListRowDescription>
+            </ListRowContent>
+          </ListRow>
+        )}
+      </ListGroup>
+    </PageSection>
+  );
+}
+
+/** What an AI made or asks for, whole: everything to open, then who gets it. */
+export async function Proposal({
+  company,
+  proposal,
+  review,
+}: {
+  company: string;
+  proposal: SeenProposal;
+  review: BrandChangeReview | null;
+}) {
+  const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
+  const changes = new Map((review?.changes ?? []).map((change) => [change.id, change]));
+  const { give, message, parts, reason, situation, why } = proposal;
+
+  return (
+    <>
+      {reason && <p className="wrap-anywhere">{reason}</p>}
+      {why && (
+        <p className="border-s-2 ps-3 wrap-anywhere">
+          {t({
+            description: "What somebody wrote when they turned down what an AI asked for.",
+            message: "You said: {why}",
+            values: { why },
+          })}
+        </p>
+      )}
+      {parts.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>
+            {parts.every(({ isOpened }) => isOpened)
+              ? t({
+                  description: "Title over lessons somebody opened, every one.",
+                  message: "You read it all",
+                })
+              : t({
+                  description:
+                    "Title over courses and changes that wait for somebody to read them.",
+                  message: "To read",
+                })}
+          </PageSectionTitle>
+          <ListGroup>
+            {parts.map((part) => {
+              const change = part.fixId ? changes.get(part.fixId) : undefined;
+              const lesson = part.place === null ? null : findLesson(change, part.place);
+
+              return (
+                <PartRow
+                  company={company}
+                  detail={
+                    (part.isUnwritten && t("Not written")) ||
+                    (lesson && words.screenCount(lesson.screens)) ||
+                    (part.fixId === null && t("a conversation")) ||
+                    undefined
+                  }
+                  isOpened={part.isOpened}
+                  key={part.id}
+                  partId={part.id}
+                  proposalId={proposal.id}
+                  title={part.title ?? change?.title ?? t("A change")}
+                >
+                  {part.fixId === null && situation ? (
+                    <SituationWords page={situation.page} />
+                  ) : (
+                    <PartContent change={change} part={part} words={words} />
+                  )}
+                </PartRow>
+              );
+            })}
+          </ListGroup>
+        </PageSection>
+      )}
+      <ForWhom give={give} message={message} />
+    </>
+  );
+}

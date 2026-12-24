@@ -1,5 +1,6 @@
 "use client";
 
+import { ItsWrongSheet, renderItsWrongItem } from "@/components/notes/its-wrong";
 import { getGivenPath } from "@/lib/learn-paths";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
 import { type seeLesson } from "@zoonk/core/teams/lessons/see-lesson";
@@ -26,6 +27,8 @@ function GivenLesson({
 }: GivenLessonProps) {
   const { refresh } = useRouter();
   const [finished, setFinished] = useState<FinishedLesson | null>(null);
+  /** The screen somebody says isn't how they do it. */
+  const [wrongStepId, setWrongStepId] = useState<string | null>(null);
 
   const lastStepId = lesson.steps.at(-1)?.id;
 
@@ -50,22 +53,34 @@ function GivenLesson({
           onTryAgain: () => refresh(),
           place: { company, courseTitle, givenId, lessonTitle: lesson.title, situationId },
         }),
+      reportMenuItem: renderItsWrongItem(setWrongStepId),
     }),
     [company, courseTitle, finished, givenId, lesson.title, refresh, situationId],
   );
 
   return (
-    <TeamsPlayer
-      adapters={adapters}
-      exit={getGivenPath(company, givenId)}
-      lesson={lesson}
-      optionalStepIds={run?.optionalStepIds}
-      outline
-      place={run?.place}
-      resume={run?.answers}
-      slots={slots}
-      viewer={{ learnerId: `${learnerId}:${givenId}:${round}` }}
-    />
+    <>
+      <TeamsPlayer
+        adapters={adapters}
+        exit={getGivenPath(company, givenId)}
+        lesson={lesson}
+        optionalStepIds={run?.optionalStepIds}
+        outline
+        place={run?.place}
+        resume={run?.answers}
+        slots={slots}
+        viewer={{ learnerId: `${learnerId}:${givenId}:${round}` }}
+      />
+      {wrongStepId && (
+        <ItsWrongSheet
+          company={company}
+          givenId={givenId}
+          lessonId={lesson.id}
+          onClose={() => setWrongStepId(null)}
+          stepId={wrongStepId}
+        />
+      )}
+    </>
   );
 }
 

@@ -62,6 +62,7 @@ export function PersonPicker({
   busy,
   children,
   company,
+  find = findPeopleAction,
   onClose,
   onPick,
   title,
@@ -70,6 +71,8 @@ export function PersonPicker({
   /** Something to settle first, such as which team. */
   children?: React.ReactNode;
   company: string;
+  /** Whoever only writes courses finds people by name alone. */
+  find?: (company: string, search: string) => Promise<Person[]>;
   onClose: () => void;
   onPick: (person: Person) => void;
   title: string;
@@ -82,7 +85,7 @@ export function PersonPicker({
     let isCurrent = true;
 
     const timer = setTimeout(async () => {
-      const { data } = await safeAsync(() => findPeopleAction(company, search));
+      const { data } = await safeAsync(() => find(company, search));
 
       if (isCurrent) {
         setPeople(data ?? []);
@@ -93,7 +96,7 @@ export function PersonPicker({
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [company, search]);
+  }, [company, find, search]);
 
   return (
     <Drawer
