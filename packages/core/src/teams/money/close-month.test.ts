@@ -3,6 +3,8 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { toCents } from "../../brands/billing/_utils/bill-amounts";
+import { closePeriod } from "../../brands/billing/_utils/close-period";
 import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
@@ -322,6 +324,38 @@ describe("closing a company's month", () => {
     await expect(prisma.contractPayment.findMany({ where: { contractId } })).resolves.toMatchObject(
       [{ amount: BigInt(Math.round((2 * 10 * PRICE) / MONTH_DAYS)) }],
     );
+  });
+
+  it("leaves the day a contract starts to the contract, for a company that paid by card", async () => {
+    const { company, organizationId, subscriptionId } = await companyByCard();
+    await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
+    await sync(subscriptionId);
+    const period = await readMonth(organizationId);
+    const switchedAt = new Date();
+
+    await prisma.subscription.updateMany({
+      data: { endedAt: switchedAt },
+      where: { stripeSubscriptionId: subscriptionId },
+    });
+
+    await prisma.subscription.create({
+      data: {
+        periodStart: switchedAt,
+        plan: "teams",
+        provider: "zoonk",
+        referenceId: organizationId,
+        status: "active",
+      },
+    });
+
+    await prisma.$transaction((tx) => closePeriod(tx, period));
+
+    const { amountMicros } = await prisma.brandCharge.findFirstOrThrow({
+      where: { kind: "people", periodId: period.id },
+    });
+
+    // Its month began 29 days ago, and today is the contract's.
+    expect(toCents(amountMicros)).toBe(Math.round((2 * 29 * PRICE) / MONTH_DAYS));
   });
 
   it("adds only the AI past what's inside one price for everybody", async () => {
