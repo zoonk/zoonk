@@ -399,34 +399,42 @@
   }
 }
 
+/* A picked chip (`CHOICE_CHIP_CLASS`): a soft fill in its line's place, which more contrast brings back. */
+@utility picked-chip {
+  border-color: transparent;
+  background-color: var(--selected-tint);
+  color: var(--foreground);
+
+  @media (prefers-contrast: more) {
+    border-color: var(--input);
+  }
+}
+
 /*
  * The people of a list (`ListGroup`), whatever size its rows pass: 24px where rows have one line and
  * 32px where they have a second. Among icons a person is 24px and an icon's box is as wide, so the
  * marks share an axis and every label starts on one edge (craft E4).
  */
 @utility person-marks {
+  --person: --spacing(6);
+  --person-text: var(--text-2xs);
+
+  &:has([data-slot="list-row-description"]):not(:has([data-slot="list-row-icon"])) {
+    --person: --spacing(8);
+    --person-text: var(--text-xs);
+  }
+
   & [data-slot="list-row-leading"] [data-slot="avatar"] {
-    width: --spacing(6);
-    height: --spacing(6);
+    width: var(--person);
+    height: var(--person);
   }
 
   & [data-slot="list-row-leading"] [data-slot="avatar-fallback"] {
-    font-size: var(--text-2xs);
-  }
-
-  &:has([data-slot="list-row-description"]):not(:has([data-slot="list-row-icon"])) {
-    & [data-slot="list-row-leading"] [data-slot="avatar"] {
-      width: --spacing(8);
-      height: --spacing(8);
-    }
-
-    & [data-slot="list-row-leading"] [data-slot="avatar-fallback"] {
-      font-size: var(--text-xs);
-    }
+    font-size: var(--person-text);
   }
 
   &:has([data-slot="list-row-leading"] [data-slot="avatar"]) [data-slot="list-row-icon"] {
-    width: --spacing(6);
+    width: var(--person);
   }
 }
 

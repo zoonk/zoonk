@@ -6,8 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 
 /** The look of a pick, for a chip that isn't a control picked by pressing it (`CHOICE_CHIP_CLASS` draws it by itself on one that is). */
-export const PICKED_CHIP_CLASS =
-  "bg-selected-tint text-foreground hover:bg-selected-tint contrast-more:border-input border-transparent forced-colors:border-[Highlight]";
+export const PICKED_CHIP_CLASS = "picked-chip forced-fill";
 
 /**
  * One choice among a few: a soft line and a quiet label, and once picked a soft fill in the line's
@@ -16,7 +15,7 @@ export const PICKED_CHIP_CLASS =
  */
 export const CHOICE_CHIP_CLASS = cn(
   toggleVariants({ size: "control", variant: "outline" }),
-  "picked:bg-selected-tint picked:text-foreground picked:hover:bg-selected-tint contrast-more:picked:border-input picked:border-transparent has-focus-visible:border-ring has-focus-visible:ring-ring/50 has-focus-visible:ring-[3px]",
+  "picked:picked-chip has-focus-visible:border-ring has-focus-visible:ring-ring/50 has-focus-visible:ring-[3px]",
 );
 
 const CHIPS_CLASS = "flex flex-wrap gap-2";
