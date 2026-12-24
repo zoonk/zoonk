@@ -10,6 +10,7 @@ function organizationAttrs(
     domain: null,
     kind: "brand",
     logo: null,
+    logoOwedAt: null,
     metadata: null,
     name: "Test Organization",
     slug: `test-org-${randomUUID()}`,

@@ -2,12 +2,20 @@ import "server-only";
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
+import { refuseReadOnly } from "./check-open";
 import { refuseClosedYear } from "./closed-year";
 import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
-import { findAllowed, isPastSecondStep, readActorName, toAsked, toGiven } from "./find-allowed";
+import {
+  type Found,
+  findAllowed,
+  isPastSecondStep,
+  readActorName,
+  toAsked,
+  toGiven,
+} from "./find-allowed";
 import { holdGrant } from "./hold-grant";
 import { holdIfLate } from "./hold-late-change";
-import { type OpenedSchools, openSchools } from "./in-schools";
+import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { NOT_FOUND, type Outcome } from "./school-answer";
@@ -34,6 +42,22 @@ function toEarlierAnswer(earlier: Earlier): Outcome | null {
   return earlier.status === "held"
     ? { status: "held" }
     : { reason: "alreadySent", status: "refused" };
+}
+
+/** Neither a school whose plan is over nor a year that's closed is changed anymore. */
+async function refuseWhatIsOver({
+  capability,
+  db,
+  found: { school, target },
+  prepared,
+}: {
+  capability: ChangeCapability;
+  db: SchoolsDb;
+  found: Found;
+  prepared: Prepared;
+}): Promise<void> {
+  refuseReadOnly({ asked: toAsked(capability), capability, school, target: prepared.target });
+  await refuseClosedYear({ capability, db, target });
 }
 
 async function saveChange({
@@ -88,7 +112,7 @@ async function saveChange({
     return { outcome: NOT_FOUND, tags: [] };
   }
 
-  await refuseClosedYear({ capability, db, target });
+  await refuseWhatIsOver({ capability, db, found, prepared });
 
   const receipt = key && isOwn ? { key, personId: grant.personId } : null;
 

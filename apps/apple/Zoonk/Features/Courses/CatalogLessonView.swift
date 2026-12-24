@@ -36,6 +36,19 @@ struct CatalogLessonView: View {
       }
     }
     .loads(resource, chapter, course)
+    .toolbar {
+      CatalogShareItem(title: lesson.title, url: shareURL)
+    }
+  }
+
+  private var shareURL: URL? {
+    guard catalog.lesson(lesson.key).value != nil,
+      let slug = catalog.chapter(lesson.chapter.key).value?.lessons
+        .first(where: { $0.id == lesson.id })?.slug
+    else { return nil }
+
+    return catalog.course(id: lesson.chapter.courseID).value?
+      .shareURL(chapterID: lesson.chapter.id)?.appending(path: "l/\(slug)")
   }
 }
 

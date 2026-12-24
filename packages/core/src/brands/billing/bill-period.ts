@@ -70,10 +70,18 @@ function describe({ count, kind }: Line): string {
   return kind === "ai" ? "AI usage" : `Finished lessons (${count})`;
 }
 
-type Bill = { customerId: string; period: BrandPeriod };
+type Bill = {
+  /** The plan's own card. Null after its owner picks another on Stripe's page, which is the customer's. */
+  cardId: string | null;
+  customerId: string;
+  period: BrandPeriod;
+};
 
 /** Stripe forgets an idempotency key after a day, so what it already took is looked up first. */
-async function findPosted({ customerId, period }: Bill): Promise<Stripe.InvoiceItem[]> {
+async function findPosted({
+  customerId,
+  period,
+}: Pick<Bill, "customerId" | "period">): Promise<Stripe.InvoiceItem[]> {
   const items = await stripeClient.invoiceItems
     .list({ created: { gte: Math.floor(period.startsAt.getTime() / 1000) }, customer: customerId })
     .autoPagingToArray({ limit: 1000 });
@@ -86,7 +94,10 @@ async function postLine({
   invoiceId,
   line,
   period,
-}: Bill & { invoiceId: string; line: Line }): Promise<Stripe.InvoiceItem> {
+}: Pick<Bill, "customerId" | "period"> & {
+  invoiceId: string;
+  line: Line;
+}): Promise<Stripe.InvoiceItem> {
   return stripeClient.invoiceItems.create(
     {
       amount: line.cents,
@@ -112,9 +123,10 @@ async function postLine({
 /**
  * The invoice a period's usage goes on when no renewal can take it: the plan ended, or the renewal
  * was finalized before we heard of it. Stripe leaves it a draft until `sendOwnInvoices`, and one that
- * closed without every line is left as it is, so what's missing gets another.
+ * closed without every line is left as it is, so what's missing gets another. A checkout saves the
+ * card on the plan alone, so an invoice outside the plan has to name it or nothing is charged.
  */
-async function openOwnInvoice({ customerId, period }: Bill): Promise<Stripe.Invoice> {
+async function openOwnInvoice({ cardId, customerId, period }: Bill): Promise<Stripe.Invoice> {
   const invoices = await stripeClient.invoices
     .list({ created: { gte: Math.floor(period.startsAt.getTime() / 1000) }, customer: customerId })
     .autoPagingToArray({ limit: 1000 });
@@ -129,6 +141,7 @@ async function openOwnInvoice({ customerId, period }: Bill): Promise<Stripe.Invo
         collection_method: "charge_automatically",
         currency: "usd",
         customer: customerId,
+        ...(cardId && { default_payment_method: cardId }),
         metadata: {
           kind: COMPANY_KIND,
           organizationId: period.organizationId,
@@ -178,6 +191,7 @@ async function sendOwnInvoices(items: readonly Stripe.InvoiceItem[]): Promise<vo
 
 /** Puts what a closed period owes on an invoice, whatever a run that died already put there. */
 async function invoicePeriod({
+  cardId,
   customerId,
   draft,
   lines,
@@ -190,7 +204,7 @@ async function invoicePeriod({
   );
 
   const target =
-    missing.length > 0 ? (draft ?? (await openOwnInvoice({ customerId, period }))) : null;
+    missing.length > 0 ? (draft ?? (await openOwnInvoice({ cardId, customerId, period }))) : null;
 
   const added = target
     ? await Promise.all(
@@ -209,6 +223,7 @@ async function invoicePeriod({
  * anywhere is finished by the next, and `billedAt` is the last thing written.
  */
 export async function billPeriod({
+  cardId,
   customerId,
   draft,
   period,
@@ -220,7 +235,7 @@ export async function billPeriod({
   const lines = await readLines(period.id);
 
   if (lines.length > 0) {
-    await invoicePeriod({ customerId, draft, lines, period });
+    await invoicePeriod({ cardId, customerId, draft, lines, period });
   }
 
   await prisma.brandPeriod.update({ data: { billedAt: new Date() }, where: { id: period.id } });

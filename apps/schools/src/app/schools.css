@@ -63,6 +63,14 @@
   }
 }
 
+.schools-talk {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 32px);
+  text-align: start;
+}
+
 .schools-plan-name {
   font-size: 20px;
   line-height: 1.2;

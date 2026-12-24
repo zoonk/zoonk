@@ -8,6 +8,7 @@ import { getSchoolTools } from "@zoonk/core/schools/settings/get-settings";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,6 +25,10 @@ async function Tools({ schoolId }: { schoolId: string }) {
   ]);
 
   const { tools } = readyOrMissing(answer);
+
+  if (tools.length === 0) {
+    notFound();
+  }
 
   return (
     words && <ToolSwitches key={schoolId} marks={words.marks} schoolId={schoolId} tools={tools} />

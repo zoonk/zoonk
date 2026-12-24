@@ -1,5 +1,6 @@
-import { canChangeRules, canKeepClasses } from "@/lib/can-open";
+import { canChangeRules, canKeepClasses, canSeeContract } from "@/lib/can-open";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import { getSchoolTools } from "@zoonk/core/schools/settings/get-settings";
 import {
   ListGroup,
   ListRow,
@@ -16,17 +17,30 @@ import {
   SchoolIcon,
   ToggleRightIcon,
 } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { getExtracted } from "next-intl/server";
+import { ContractRow } from "./contract-row";
 
 type Row = { href: string; icon: LucideIcon; label: string };
 
-/** Each page of the settings this person may change something on. */
-export function SettingsList({ areas, school }: { areas: SchoolAreas; school: string }) {
-  const t = useExtracted();
+/** A teacher alone has no tools to turn off. */
+async function hasTools(schoolId: string): Promise<boolean> {
+  const answer = await getSchoolTools({ schoolId });
+  return answer.status === "ready" && answer.data.tools.length > 0;
+}
+
+/** Each page of the settings this person may open. */
+export async function SettingsList({
+  areas,
+  school,
+}: {
+  areas: SchoolAreas;
+  school: { id: string; name: string };
+}) {
   const isTheirs = canChangeRules(areas);
+  const [t, choosesTools] = await Promise.all([getExtracted(), isTheirs && hasTools(school.id)]);
 
   const rows = [
-    isTheirs && { href: "/settings/school", icon: SchoolIcon, label: school },
+    isTheirs && { href: "/settings/school", icon: SchoolIcon, label: school.name },
     isTheirs && {
       href: "/settings/grading",
       icon: BookOpenIcon,
@@ -40,7 +54,7 @@ export function SettingsList({ areas, school }: { areas: SchoolAreas; school: st
       icon: CalendarDaysIcon,
       label: t({ description: "The months a school teaches in.", message: "School year" }),
     },
-    isTheirs && {
+    choosesTools && {
       href: "/settings/tools",
       icon: ToggleRightIcon,
       label: t({
@@ -62,6 +76,7 @@ export function SettingsList({ areas, school }: { areas: SchoolAreas; school: st
           </ListRowContent>
         </ListRowLink>
       ))}
+      {canSeeContract(areas) && <ContractRow schoolId={school.id} />}
     </ListGroup>
   );
 }

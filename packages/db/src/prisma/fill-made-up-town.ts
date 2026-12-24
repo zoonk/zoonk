@@ -24,6 +24,8 @@ const PEOPLE = `
     SELECT pg_temp.id(1, s), 'School ' || s, CASE WHEN s = 0 THEN 'network'::"SchoolKind" ELSE 'school' END,
       'BR', 'America/Sao_Paulo', now(), '{}', CASE WHEN s > 0 THEN pg_temp.id(1, 0) END
     FROM generate_series(0, 50) s;
+  INSERT INTO subscriptions (plan, provider, reference_id, status, period_start, period_end)
+    VALUES ('schoolAndLessons', 'zoonk', pg_temp.id(1, 0), 'active', '2026-01-01', '2099-01-01');
   INSERT INTO school_years (id, school_id, name, starts_on, ends_on, state, rules)
     SELECT pg_temp.id(2, s), pg_temp.id(1, s), '2026', '2026-02-02', '2026-12-18', 'open', '{}' FROM generate_series(1, 50) s;
   INSERT INTO school_classes (id, school_id, year_id, name, grade_keys)

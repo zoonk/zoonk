@@ -42,3 +42,14 @@ One question judges every change here: can one school's child ever show up anywh
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 
 **A new table** goes in its migration between `SET ROLE zoonk_schools_owner;` and `RESET ROLE;`, with `SELECT protect_school_table('its_name');`. Changing one needs the same two lines. Our local server lets you forget them and production doesn't, so a test reads the migrations. Under row security an enum in an index is never used: make it a partial index.
+
+## A school's plan
+
+`school.plan` in every capability says what it has now: its own or its network's, by contract or by card. [school-plan.ts](plans/school-plan.ts) is the one place that says what a plan opens, and the runner asks it, so a capability in the right area needs nothing more.
+
+- **What a plan doesn't have isn't there.** It answers "not found", and menus built from `getMyAreas` don't list it. Only the Contract page says what's left out, to whoever handles the money.
+- **After it ends:** 30 days as before, then 90 when nothing changes (`planEnded`), then closed. Safety, access, money and taking the records out are never stopped.
+- **Nobody asks if it was paid,** or how many students there are. Both are notes for our team.
+- **A new way to get a plan** (a card, a trial) calls `claimPlanDays` ([claim-plan-days.ts](../contracts/claim-plan-days.ts)) in the transaction that writes its `Subscription`, or two plans can share a day.
+- **Our team's side is `staff/`:** counts and names of schools, never a person of one. A new number is counted inside the school by the nightly sweep ([count-school-use.ts](staff/count-school-use.ts)).
+- [contracts/](../contracts) is every product's. Nothing in it, or in Admin's `components/contracts`, names a school.

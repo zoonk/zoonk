@@ -155,6 +155,40 @@ describe("the people of a school", () => {
     ]);
   });
 
+  it("lets a child leave before their first day, so no class waits for them, and takes it back", async () => {
+    const { classId, schoolId } = world.home;
+
+    const added = await world.as("office", () =>
+      changeSchool(addStudent, {
+        classId,
+        facts: { familyName: "Park", givenName: "Jun" },
+        schoolId,
+        startsOn: "2026-10-05",
+      }),
+    );
+
+    const personId = added.status === "ready" ? added.data.personId : "";
+    const see = () => world.as("office", () => askSchool(seePerson, { personId }));
+
+    await expect(
+      world.as("office", () => changeSchool(leaveSchool, { lastDay: "2026-09-16", personId })),
+    ).resolves.toStrictEqual(READY);
+
+    await expect(see()).resolves.toMatchObject({ data: { enrollments: [] } });
+
+    const list = await world.as("office", () =>
+      askSchool(listPeople, { kind: "students", schoolId }),
+    );
+
+    expect(JSON.stringify(list)).not.toContain("Jun");
+
+    await world.as("office", () => changeSchool(undoEnrollmentChange, { personId }));
+
+    await expect(see()).resolves.toMatchObject({
+      data: { enrollments: [{ className: "6A", endsOn: null, startsOn: "2026-10-05" }] },
+    });
+  });
+
   it("moves a child to another class from a day on, and takes it back", async () => {
     const { personId } = world.home;
     const { classId } = world.homeElsewhere;

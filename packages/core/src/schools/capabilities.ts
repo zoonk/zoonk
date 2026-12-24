@@ -55,6 +55,7 @@ import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-n
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
+import { seeContract } from "./plans/see-contract";
 import { seeFirstDay } from "./schools/first-day";
 import {
   addSchoolToNetwork,
@@ -126,6 +127,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   saveImport,
   seeAgreement,
   seeAiHelp,
+  seeContract,
   seeClassChoices,
   seeContacts,
   seeCustody,

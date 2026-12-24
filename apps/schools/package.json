@@ -31,6 +31,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
+    "botid": "1.5.16",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",

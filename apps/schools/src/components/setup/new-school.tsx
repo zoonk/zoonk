@@ -23,7 +23,14 @@ type Step =
   | { at: "name"; name: string }
   | { at: "ready"; chosen: ChosenSchool }
   | { at: "search"; name: string }
-  | { at: "taken"; canOpenApart: boolean; chosen: ChosenSchool; name: string; schoolId: string }
+  | {
+      at: "taken";
+      canOpenApart: boolean;
+      chosen: ChosenSchool;
+      isEmpty: boolean;
+      name: string;
+      schoolId: string;
+    }
   | { at: "country"; alone: boolean; name: string }
   | { at: "town"; name: string; place: string };
 
@@ -76,10 +83,10 @@ export function NewSchool({
       if (data?.status === "opened") {
         router.push(getSetupPath(data.schoolId, chosen.from === "alone" ? "people" : undefined));
       } else if (data?.status === "taken") {
-        const { canOpenApart, name: taken, schoolId } = data;
+        const { canOpenApart, isEmpty, name: taken, schoolId } = data;
         // Their own school is another one, so it isn't the same press again.
         setKey(crypto.randomUUID());
-        setStep({ at: "taken", canOpenApart, chosen, name: taken, schoolId });
+        setStep({ at: "taken", canOpenApart, chosen, isEmpty, name: taken, schoolId });
       } else {
         onFailed();
       }
@@ -102,6 +109,7 @@ export function NewSchool({
       return (
         <TakenStep
           canOpenApart={step.canOpenApart}
+          isEmpty={step.isEmpty}
           name={step.name}
           onOpenApart={() => open(step.chosen, { apart: true })}
           opening={opening}

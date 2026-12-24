@@ -40,9 +40,10 @@ async function billEndedPeriods({
   }
 
   const draft = subscription.ended_at === null ? await findRenewalDraft(subscription) : null;
+  const bill = { cardId: getId(subscription.default_payment_method), customerId, draft };
 
-  await billPeriod({ customerId, draft, period });
-  await Promise.all(later.map((next) => billPeriod({ customerId, draft, period: next })));
+  await billPeriod({ ...bill, period });
+  await Promise.all(later.map((next) => billPeriod({ ...bill, period: next })));
 }
 
 /**

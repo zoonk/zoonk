@@ -18,7 +18,7 @@ export default async function SettingsHomePage() {
     <SchoolRootPage measure="column" title={t("Settings")}>
       <Suspense fallback={<SettingsListSkeleton />}>
         <SchoolOnly can={canOpenSettings} next="/settings">
-          {({ areas, school }) => <SettingsList areas={areas} school={school.name} />}
+          {({ areas, school }) => <SettingsList areas={areas} school={school} />}
         </SchoolOnly>
       </Suspense>
     </SchoolRootPage>

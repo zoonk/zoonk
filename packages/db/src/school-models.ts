@@ -12,11 +12,9 @@ export const SCHOOL_LOOKUP_MODELS = [
   "OfficialSchool",
   "School",
   "SchoolAgreement",
-  "SchoolContract",
   "SchoolDue",
   "SchoolKey",
   "SchoolLogin",
-  "SchoolPayment",
   "SchoolSession",
 ] as const;
 

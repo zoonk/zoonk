@@ -1,0 +1,264 @@
+import "server-only";
+import { type OrganizationContract, prisma } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { isUuid } from "@zoonk/utils/uuid";
+import { io } from "next/cache";
+import { pickContract } from "../../contracts/contract-needs";
+import { readHeldPlans } from "../../contracts/find-plans";
+import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
+import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { sumStudents } from "./customer-row";
+import { readMonthlyUse } from "./monthly-use";
+
+function findRequest(id: string) {
+  return prisma.organizationContract.findFirst({
+    include: SHOWN_CONTRACT_FIELDS,
+    where: { id, product: "schools" },
+  });
+}
+
+/** The names of our team in a customer's history. */
+async function readStaffNames(ids: readonly (string | null)[]): Promise<Record<string, string>> {
+  const users = await prisma.user.findMany({
+    select: { id: true, name: true },
+    where: { id: { in: ids.filter((id) => id !== null) } },
+  });
+
+  return Object.fromEntries(users.map(({ id, name }) => [id, name]));
+}
+
+function listStaffIds(contracts: readonly OrganizationContract[]): (string | null)[] {
+  return contracts.flatMap(({ endedById, givenById }) => [endedById, givenById]);
+}
+
+async function readSchool(id: string) {
+  const [school, contracts] = await Promise.all([
+    prisma.school.findUnique({
+      include: {
+        agreements: { orderBy: { createdAt: "desc" } },
+        officialSchool: true,
+        parent: { select: { confirmedAt: true, id: true, name: true } },
+        schools: {
+          include: { agreements: { orderBy: { createdAt: "desc" } }, officialSchool: true },
+          omit: { settings: true },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+        },
+      },
+      omit: { settings: true },
+      where: { id },
+    }),
+    prisma.organizationContract.findMany({
+      include: SHOWN_CONTRACT_FIELDS,
+      orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
+      where: { organizationId: id, product: "schools" },
+    }),
+  ]);
+
+  return school && { contracts, school };
+}
+
+type StoredSchool = NonNullable<Awaited<ReturnType<typeof readSchool>>>["school"];
+
+/** Who says they answer for a school's records, waiting for us to call its official contact. */
+function toAgreements({ agreements, id, name, officialSchool }: StoredSchool["schools"][number]) {
+  return agreements.map((agreement) => ({
+    ...agreement,
+    official: officialSchool,
+    school: { id, name },
+  }));
+}
+
+/** Whoever asked to get into a school with nobody in it, waiting for us to call the school. */
+async function readJoins(schools: readonly StoredSchool["schools"][number][]) {
+  const asked = schools.flatMap(({ id, joinAskedAt, joinAskedById, name, officialSchool }) =>
+    joinAskedAt && joinAskedById
+      ? [
+          {
+            askedAt: joinAskedAt,
+            official: officialSchool,
+            school: { id, name },
+            userId: joinAskedById,
+          },
+        ]
+      : [],
+  );
+
+  const users = await prisma.user.findMany({
+    select: { email: true, id: true, name: true },
+    where: { id: { in: asked.map(({ userId }) => userId) } },
+  });
+
+  return asked.map((one) => {
+    const user = users.find(({ id }) => id === one.userId);
+    return { ...one, email: user?.email ?? null, name: user?.name.trim() || user?.email || null };
+  });
+}
+
+/**
+ * One customer: what was agreed, what came in and who to call. Its schools are counts here. A student's
+ * records aren't reached from our side.
+ */
+export async function getSchoolCustomer(id: string) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready") {
+    return staff;
+  }
+
+  const found = isUuid(id) ? await readSchool(id) : null;
+
+  if (!found) {
+    return { status: "notFound" as const };
+  }
+
+  await io();
+  const { contracts, school } = found;
+  const { officialSchool, parent, schools } = school;
+  const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
+  const inside = school.kind === "network" ? schools : [school];
+
+  const names = await readStaffNames([
+    ...listStaffIds(contracts),
+    ...contracts.flatMap(({ payments }) => payments.map(({ saidById }) => saidById)),
+    ...[school, ...schools].flatMap((one) => one.agreements.map(({ checkedById }) => checkedById)),
+  ]);
+
+  const shown = pickContract(contracts, today);
+
+  const [joins, plans] = await Promise.all([
+    readJoins([school, ...schools]),
+    readPlans({ parent, school }),
+  ]);
+
+  return {
+    agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
+    contracts: contracts.map((contract) => toShownContract(contract, today)),
+    currentId: shown?.id ?? null,
+    joins,
+    names,
+    plans,
+    school: {
+      color: school.color,
+      confirmedAt: school.confirmedAt,
+      crestUrl: school.crestUrl,
+      id: school.id,
+      kind: school.kind,
+      name: school.name,
+      official: officialSchool,
+      parent,
+      place: school.place,
+    },
+    schools: schools.map(({ confirmedAt, id: schoolId, monthlyUse: use, name }) => ({
+      id: schoolId,
+      isConfirmed: Boolean(confirmedAt ?? school.confirmedAt),
+      name,
+      students: readMonthlyUse(use)[0]?.students ?? null,
+    })),
+    status: "ready" as const,
+    students: sumStudents(inside),
+    today,
+  };
+}
+
+/**
+ * Every plan a new one for this customer could meet: its own, its schools' and what its network lends it.
+ * Days are the customer's own.
+ */
+async function readPlans({
+  parent,
+  school,
+}: {
+  parent: { id: string; name: string } | null;
+  school: { id: string; name: string; schools: { id: string; name: string }[]; timeZone: string };
+}) {
+  const { id, schools, timeZone } = school;
+  const known = [school, ...schools, ...(parent ? [parent] : [])];
+
+  const plans = await readHeldPlans({
+    organizationIds: known.map((one) => one.id),
+    product: "schools",
+  });
+
+  return plans
+    .filter(
+      ({ coveredIds, referenceId }) =>
+        referenceId !== parent?.id || coveredIds.length === 0 || coveredIds.includes(id),
+    )
+    .map(({ coveredIds, endsAt, id: planId, plan, provider, referenceId, startsAt }) => ({
+      /** Empty for all of theirs. */
+      covers: referenceId !== id && referenceId !== parent?.id ? [referenceId] : coveredIds,
+      endsOn: endsAt && getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone }),
+      id: planId,
+      isCard: provider !== "zoonk",
+      isLent: referenceId === parent?.id,
+      isOwn: referenceId === id,
+      plan,
+      signer: known.find((one) => one.id === referenceId)?.name ?? "",
+      startsOn: getIsoDay({ now: startsAt, timeZone }),
+    }));
+}
+
+export type SchoolCustomerDetail = Extract<
+  Awaited<ReturnType<typeof getSchoolCustomer>>,
+  { status: "ready" }
+>;
+
+/** Somebody who asked to talk before they had a school here. */
+export async function getContractRequest(id: string) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready") {
+    return staff;
+  }
+
+  const request = isUuid(id) ? await findRequest(id) : null;
+
+  if (!request) {
+    return { status: "notFound" as const };
+  }
+
+  const { createdAt, organizationId, state } = request;
+
+  return organizationId
+    ? { isWaiting: state === "asked", organizationId, status: "opened" as const }
+    : {
+        request: toShownContract(request, createdAt.toISOString().slice(0, 10)),
+        status: "ready" as const,
+      };
+}
+
+/** What each of a customer's schools did, month by month, and what our AI cost for it. */
+export async function getCustomerUse({ id, months }: { id: string; months: number }) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready" || !isUuid(id)) {
+    return { status: "notFound" as const };
+  }
+
+  const schools = await prisma.school.findMany({
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: { id: true, monthlyUse: true, name: true },
+    where: { OR: [{ id, kind: { not: "network" } }, { parentId: id }] },
+  });
+
+  await io();
+  const now = new Date();
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1, 1));
+
+  const costs = await prisma.$queryRaw<{ cost: number; month: string; schoolId: string }[]>`
+    SELECT payer_organization_id AS "schoolId", to_char(created_at, 'YYYY-MM') AS month,
+      coalesce(sum(cost_usd), 0)::float AS cost
+    FROM ai_calls
+    WHERE payer_organization_id = ANY (${schools.map((school) => school.id)}::uuid[])
+      AND created_at >= ${since}
+    GROUP BY 1, 2`;
+
+  return {
+    costs,
+    schools: schools.map(({ monthlyUse, ...school }) => ({
+      ...school,
+      months: readMonthlyUse(monthlyUse).slice(0, months),
+    })),
+    status: "ready" as const,
+  };
+}

@@ -454,28 +454,34 @@ describe("a lesson given to a student", () => {
   it("picks a scene from the student's own work, and grades the one they saw", async () => {
     const { lesson, rows, schoolClass } = await setUpLesson(
       [{ content: engineModeFixtures.scene.rods, kind: "activity" }],
-      { students: 6 },
+      { students: 2 },
     );
 
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });
     const { lesson: loaded } = await loadGiven(given);
     const stepId = rows[0]?.id ?? "";
 
-    const seen = await Promise.all(
+    await Promise.all(
       schoolClass.enrollments.map(async ({ id: enrollmentId }, student) => {
         const { work } = await startAs(schoolClass, given, { student });
         const shown = showGivenLesson({ enrollmentId, lesson: loaded, round: work.try });
-        const { answer, moved } = toRodAnswer(shown.steps[0]);
+        const { answer } = toRodAnswer(shown.steps[0]);
 
         await expect(
           answerAs(schoolClass, { answer, stepId, workId: work.id }),
         ).resolves.toMatchObject({ result: { checked: true, isCorrect: true } });
-
-        return moved;
       }),
     );
 
-    expect(new Set(seen).size).toBeGreaterThan(1);
+    // Two students can draw the same scene, so the whole of a large class never should.
+    const scenes = Array.from({ length: 60 }, () => {
+      const enrollmentId = randomUUID();
+
+      return toRodAnswer(showGivenLesson({ enrollmentId, lesson: loaded, round: 1 }).steps[0])
+        .moved;
+    });
+
+    expect(new Set(scenes).size).toBeGreaterThan(1);
   });
 
   it("never opens a lesson that isn't written", async () => {
