@@ -92,6 +92,35 @@ describe("exact standalone bank mistake practice", () => {
     await expect.element(explain.getByText("40 × 0.2 = 8")).toBeVisible();
   });
 
+  it("opens Explain from a press that starts while the verdict is still rising", async () => {
+    const feedback = { ...bankFeedback(), workedSteps: ["40 × 0.2 = 8"] };
+    openPractice(null, { answer: async () => feedback }, question("numeric"));
+
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect.element(verdict()).toBeVisible();
+
+    const rise = document
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSTransition &&
+          animation.transitionProperty === "grid-template-rows",
+      );
+
+    assert(rise);
+    rise.pause();
+    rise.currentTime = 80;
+    document.addEventListener("pointerdown", () => rise.finish(), { once: true });
+
+    await verdict()
+      .getByRole("button", { name: "Explain" })
+      .click({ delay: 50, position: { x: 40, y: 32 } });
+
+    await expect.element(page.getByRole("dialog", { name: "Explain" })).toBeVisible();
+  });
+
   it("reads a Portuguese grouped number and shows the correction in the question's language", async () => {
     const answer = vi
       .fn<Actions["answer"]>()
