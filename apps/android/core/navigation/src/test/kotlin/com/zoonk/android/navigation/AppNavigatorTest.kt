@@ -193,6 +193,27 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun anotherGoalLeavesOnlyThePageOnScreen() {
+        navigator.open(AppRoute.Exam())
+        navigator.select(AppTab.Plan)
+        navigator.open(AppRoute.Catalog())
+        navigator.activeGoalChanged()
+
+        assertEquals(listOf(AppRoute.Today), stack(AppTab.Today))
+        assertEquals(AppRoute.Catalog(), navigator.currentRoute)
+
+        navigator.select(AppTab.Today)
+        navigator.select(AppTab.Plan)
+        assertEquals(AppRoute.Plan(), navigator.currentRoute)
+
+        // A page opened since is this goal's to keep.
+        navigator.open(AppRoute.Catalog())
+        navigator.select(AppTab.Today)
+        navigator.select(AppTab.Plan)
+        assertEquals(AppRoute.Catalog(), navigator.currentRoute)
+    }
+
+    @Test
     fun popToRootsKeepsTheTaskItIsAskedTo() {
         navigator.open(AppRoute.Mistakes)
         navigator.open(AppRoute.Mock("block-1"))

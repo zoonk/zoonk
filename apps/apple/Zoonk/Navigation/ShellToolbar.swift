@@ -387,7 +387,6 @@ struct GoalSwitcher: View {
   enum Outcome: Equatable {
     case started(OnboardingStore.CreatedGoals)
     case startFailed
-    case switched
     case switchFailed
   }
 
@@ -686,13 +685,8 @@ struct GoalSwitcher: View {
 
         request.run {
           switch await learner.switchGoal(to: goal.id) {
-          case .done: .switched
           case .failed: .switchFailed
-          case .obsolete: nil
-          }
-        } then: { outcome in
-          if outcome == .switched {
-            router.popToRoots()
+          case .done, .obsolete: nil
           }
         }
       })

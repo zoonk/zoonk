@@ -4,6 +4,7 @@
   "scripts": {
     "agent-rules:check": "node scripts/agent-rules.mts --check",
     "agent-rules:sync": "node scripts/agent-rules.mts",
+    "agents:eval": "node scripts/agents/evals/run.mts",
     "ai:spend": "node scripts/ai/spend-report.mts",
     "android:build": "make -C apps/android build",
     "android:capture": "node apps/android/scripts/capture.mts",
@@ -16,6 +17,7 @@
     "check": "node scripts/check/run.mts",
     "characters": "node scripts/characters/acts.mts",
     "db:generate": "pnpm --filter @zoonk/db db:generate",
+    "db:query": "node scripts/dev/query-database.mts",
     "db:setup": "node scripts/worktree/setup.mts --skip-install",
     "deploy": "node scripts/deploy/run.mts",
     "deploy:ci-required": "node scripts/deploy/ci-required.mts",
@@ -61,6 +63,7 @@
     "perf:first-load-js": "node scripts/perf/first-load-js.mts",
     "perf:styles": "node scripts/perf/check-styles.mts",
     "perf:traces": "node scripts/perf/check-traced-files.mts",
+    "picture": "node scripts/pr/picture.mts",
     "pr:capture": "node scripts/pr/capture.mts",
     "pr:compare": "node scripts/pr/compare-pair.mts",
     "pr:prove": "node scripts/pr/prove.mts",

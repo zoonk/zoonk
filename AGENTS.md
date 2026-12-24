@@ -60,7 +60,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 ## Finishing a task
 
 - **A task ends with one pull request,** however many areas it spans; only the user can ask for more than one. The agent that owns the task opens it and hands it back ready, green and reviewed ([zoonk-pull-request](.agents/skills/zoonk-pull-request/SKILL.md)). **Merging is the user's call:** never merge it or bring merging up, and when they ask, say what has settled and what's still open. Green says only that checks and reviews settled, not that the change is the right one.
-- Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, amend, force-push, skipping hooks, merging) and says why.
+- Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run and says why.
 - The PR shows what changed for a learner with screenshots before and after, a video for a flow or a wait, and [numbers for performance](#public-github). `pnpm pr:prove` runs both sides the same way ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
 
 ## Where to read
@@ -96,6 +96,8 @@ When you're:
 - **Making something faster, cheaper or more reliable, or about to state a cause, a limit or a saving:** [Evidence before a decision](.agents/guides/evidence.md)
 - **Choosing which checks to run:** [Checks for a change](.agents/guides/checks.md)
 - **Starting the app, signing in, setting up databases:** [Running the app locally](.agents/guides/local-app.md)
+- **Querying the local database:** `pnpm db:query "<sql>"`; the `.env` files are closed to agents
+- **Cropping, enlarging or joining pictures:** `pnpm picture`; Pillow and ImageMagick aren't installed
 - **Running Vitest or E2E, or a test database is in the way:** [Running tests locally](.agents/guides/local-tests.md)
 - **Running a heavy command, booting a device, or handing back a worktree:** [Sharing one machine](.agents/guides/shared-machine.md)
 - **Setting up a cloud agent:** [Cloud agents](.agents/guides/cloud-agents.md)
@@ -109,4 +111,3 @@ When you're:
 
 - **When an agent repeats a mistake, first make a tool catch it:** a lint rule, a script check, a hook, a better default or a clearer error message, with the fix in its message. Write prose only when no tool can, and remove something in the same change.
 - **A product or design decision made during a task goes into the repository in that task:** a tool that catches its mistake where one can, then the instruction file that is its home. An agent's own memory or notes reach no other contributor or agent, so a decision kept only there is lost.
-- Before you write or move an instruction, read [writing and testing instructions](.agents/guides/instruction-changes.md).

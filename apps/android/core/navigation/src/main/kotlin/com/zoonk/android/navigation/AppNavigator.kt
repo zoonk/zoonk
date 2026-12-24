@@ -29,6 +29,8 @@ class AppNavigator(
     private val stacks: Map<AppTab, NavBackStack<NavKey>>,
     private val selected: MutableState<AppTab>,
     internal val tasks: NavBackStack<NavKey>,
+    /** The tab whose pages were open before the active goal changed. */
+    private val earlierGoalTab: MutableState<AppTab?> = mutableStateOf(null),
     private val openWebPage: (AppRoute.WebPage) -> Unit,
 ) {
     private var tappedLesson: AppRoute.Lesson? = null
@@ -62,7 +64,7 @@ class AppNavigator(
         if (tab == selectedTab) {
             popTo(currentStack, size = 1)
         } else {
-            selected.value = tab
+            leaveFor(tab)
         }
 
         isSwitchingTabs = true
@@ -83,7 +85,7 @@ class AppNavigator(
 
             Presentation.Push, is Presentation.Section -> {
                 tasks.clear()
-                push(currentStack, route)
+                pushPage(route)
             }
 
             Presentation.Task -> {
@@ -123,7 +125,7 @@ class AppNavigator(
 
             Presentation.Push, is Presentation.Section -> {
                 showRoot(route.homeTab)
-                currentStack.add(route)
+                pushPage(route)
             }
         }
 
@@ -141,7 +143,7 @@ class AppNavigator(
         when {
             tasks.isNotEmpty() -> tasks.removeAt(tasks.lastIndex)
             stack.size > 1 -> stack.removeAt(stack.lastIndex)
-            selectedTab != AppTab.Today -> selected.value = AppTab.Today
+            selectedTab != AppTab.Today -> leaveFor(AppTab.Today)
             else -> return false
         }
 
@@ -177,7 +179,7 @@ class AppNavigator(
         val stack = stack(tab)
 
         tasks.clear()
-        selected.value = tab
+        leaveFor(tab)
         popTo(stack, size = 1)
 
         if (stack.first() != root) {
@@ -195,6 +197,30 @@ class AppNavigator(
         tasks.retainAll { it == keeping }
         AppTab.entries.forEach { tab -> popTo(stack(tab), size = 1) }
         isSwitchingTabs = false
+    }
+
+    /**
+     * The tabs show another goal now, started or switched to, so a page opened before it, such as the catalog it was
+     * found in, doesn't come back in place of its plan. The page the learner is on stays until they leave its tab.
+     */
+    fun activeGoalChanged() {
+        AppTab.entries.filter { it != selectedTab }.forEach { tab -> popTo(stack(tab), size = 1) }
+        earlierGoalTab.value = selectedTab
+    }
+
+    private fun leaveFor(tab: AppTab) {
+        if (tab != selectedTab && selectedTab == earlierGoalTab.value) {
+            popTo(currentStack, size = 1)
+            earlierGoalTab.value = null
+        }
+
+        selected.value = tab
+    }
+
+    /** A page opened from the tab's root belongs to the goal the root shows. */
+    private fun pushPage(route: AppRoute) {
+        if (currentStack.size == 1) earlierGoalTab.value = null
+        push(currentStack, route)
     }
 
     /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at a task. */
@@ -232,12 +258,14 @@ fun rememberAppNavigator(): AppNavigator {
     val buddy = rememberNavBackStack(AppTab.Buddy.root)
     val tasks = rememberNavBackStack()
     val selected = rememberSaveable { mutableStateOf(AppTab.Today) }
+    val earlierGoalTab = rememberSaveable { mutableStateOf<AppTab?>(null) }
 
-    return remember(today, plan, buddy, tasks, selected, context) {
+    return remember(today, plan, buddy, tasks, selected, earlierGoalTab, context) {
         AppNavigator(
             stacks = mapOf(AppTab.Today to today, AppTab.Plan to plan, AppTab.Buddy to buddy),
             selected = selected,
             tasks = tasks,
+            earlierGoalTab = earlierGoalTab,
             openWebPage = { page -> openWebPage(context, AppLink.webUrl(page, language)) },
         )
     }
