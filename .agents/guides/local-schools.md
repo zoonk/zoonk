@@ -3,7 +3,7 @@
 The seed's schools and people are invented. An adult's address is their first name at `@zoonk.test`, with its code in the local mailbox ([running the app locally](local-app.md)).
 
 - **Riverbend School** (United States), with a person of every kind: `dana` (principal), `cora` (coordinator), `rita` (office), `nadia` (counselor), `fay` (money), `grace` (teaches 6A), `theo` (teaches 7B math), `sam` (substitute), `jill` (Ava's mother, with a question, a talk and times to meet the teacher waiting), `frank` (Ava's father, who may not see her).
-- **Escola Jardim das Águas** (Brazil): `sandra` (principal), `ivo` (counselor), `marina` (teaches 6º A math), `celia` (Lia's mother), `nilza` (Davi's mother, whose terms are shared).
+- **Escola Jardim das Águas** (Brazil): `sandra` (principal), `ivo` (counselor), `marina` (teaches 6º A math), `caetano` (teaches 9º A, which took a test like Saeb, and math to the 3ª série, which sits ENEM), `celia` (Lia's mother), `nilza` (Davi's mother, whose terms are shared).
 - **Serra Clara**, a small town in Brazil with two schools: `nair` (the town's office), `beto` (Escola Ipê Amarelo), `zilda` (Escola Rio Manso).
 - **Colegio Las Acacias** (Mexico): `lucia`, `ramiro`. **Oakfield Primary** (England): `priya`, `alun`. Both are practice spaces until someone reads their country's privacy law.
 - **A teacher alone,** in a country nobody prepared: `teresa`.
