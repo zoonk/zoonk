@@ -93,6 +93,7 @@ import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
 import { readRequired } from "./required/read-required";
+import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
@@ -173,6 +174,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   readPastTraining,
   readPeopleList,
   readRequired,
+  readSheets,
   recordPlanChange,
   recordTaught,
   renameGroup,

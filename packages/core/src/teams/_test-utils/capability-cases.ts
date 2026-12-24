@@ -165,6 +165,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  readSheets: { can: LEAD, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
   recordPlanChange: { can: ["victor"], input: () => ({ change: "canceled" }) },
   recordTaught: {
     can: THEIR_LEAD,
