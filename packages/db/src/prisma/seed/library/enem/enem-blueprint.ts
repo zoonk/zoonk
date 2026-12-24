@@ -1,4 +1,4 @@
-import { type PrismaClient } from "../../../../generated/prisma/client";
+import { type TransactionClient } from "../../../../index";
 import { daysFrom } from "../../_utils/dates";
 import { SEED_LANGUAGES, type SeedLanguage, localizeObject, t } from "../../_utils/localize";
 import { SEED_PROVENANCE } from "../../_utils/provenance";
@@ -518,7 +518,7 @@ function buildEdition(
 }
 
 async function writeBlueprint(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   {
     edition,
     language,
@@ -547,7 +547,7 @@ async function writeBlueprint(
     ...SEED_PROVENANCE,
   };
 
-  await prisma.examBlueprint.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.ExamBlueprint.upsert({ create: { id, ...data }, update: data });
 }
 
 export async function writeEnemBlueprint({
@@ -557,7 +557,7 @@ export async function writeEnemBlueprint({
 }: {
   edition: EnemEdition;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<void> {
   const { noticeHash } = await writeEnemSources({ edition, now, prisma });
 

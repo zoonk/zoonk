@@ -1,5 +1,5 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type Prisma, type StudyBlockKind } from "../../../generated/prisma/client";
+import { type JsonObject, type StudyBlockKind, found } from "../../../index";
 import { localTimeFields } from "../_utils/dates";
 import { seedId } from "../_utils/seed-id";
 import { type LearnerScope, scopeDay } from "./write-goal";
@@ -43,7 +43,7 @@ function pastBlockId(scope: LearnerScope, { day, position }: { day: number; posi
 function toBlock(event: HistoryEvent): {
   kind: StudyBlockKind;
   lessonId: string | null;
-  payload: Prisma.InputJsonObject;
+  payload: JsonObject;
 } {
   const { chapterId = null, lessonId = null, planItemId = null } = event.contentIds;
   const title = event.title || null;
@@ -150,18 +150,16 @@ async function writeStudyDay(
     status: "completed" as const,
   }));
 
-  await prisma.studySession.create({
-    data: {
-      createdAt: first.startedAt,
-      goalId,
-      id: sessionId,
-      localDate: scopeDay(scope, day),
-      missions: { picks: [], version: 1 },
-      userId,
-    },
+  await prisma.orm.public.StudySession.create({
+    createdAt: first.startedAt,
+    goalId,
+    id: sessionId,
+    localDate: scopeDay(scope, day),
+    missions: { picks: [], version: 1 },
+    userId,
   });
 
-  await prisma.studySessionBlock.createMany({ data: blocks });
+  await prisma.orm.public.StudySessionBlock.createAndCount(blocks);
 
   return blocks.flatMap((block, position) => {
     const event = timed[position];
@@ -190,29 +188,29 @@ async function settleCheckpoint(
   }
 
   await Promise.all([
-    prisma.learningEvent.updateMany({
-      data: {
-        correctAnswers: correct,
-        endedAt: completedAt,
-        incorrectAnswers: total - correct,
-        seconds,
-        ...localTimeFields(completedAt, learner.timeZone),
-      },
-      where: {
-        endedAt: checkpoint.completedAt,
-        kind: checkpoint.kind === "mock" ? "mock" : "checkpoint",
-        userId,
-      },
+    prisma.orm.public.LearningEvent.where({
+      endedAt: checkpoint.completedAt,
+      kind: checkpoint.kind === "mock" ? "mock" : "checkpoint",
+      userId,
+    }).updateAndCount({
+      correctAnswers: correct,
+      endedAt: completedAt,
+      incorrectAnswers: total - correct,
+      seconds,
+      ...localTimeFields(completedAt, learner.timeZone),
     }),
-    prisma.studySessionBlock.update({
-      data: { completedAt, estimatedMinutes: minutes ?? toBlockMinutes(seconds) },
-      where: { id: checkpoint.blockId },
-    }),
+    found(
+      prisma.orm.public.StudySessionBlock.where({ id: checkpoint.blockId }).updateAll({
+        completedAt,
+        estimatedMinutes: minutes ?? toBlockMinutes(seconds),
+      }),
+    ),
   ]);
 
-  const rows = await prisma.learningEvent.findMany({
-    where: { localDate: checkpoint.localDate, userId },
-  });
+  const rows = await prisma.orm.public.LearningEvent.where({
+    localDate: checkpoint.localDate,
+    userId,
+  }).all();
 
   const addUp = (pick: (row: (typeof rows)[number]) => number) =>
     rows.reduce((sum, row) => sum + pick(row), 0);
@@ -220,14 +218,13 @@ async function settleCheckpoint(
   const right = addUp((row) => row.correctAnswers);
   const wrong = addUp((row) => row.incorrectAnswers);
 
-  await prisma.dailyProgress.update({
-    data: {
+  await found(
+    prisma.orm.public.DailyProgress.where({ date: checkpoint.localDate, userId }).updateAll({
       correctAnswers: right,
       incorrectAnswers: wrong,
       timeSpentSeconds: addUp((row) => row.seconds),
-    },
-    where: { userDate: { date: checkpoint.localDate, userId } },
-  });
+    }),
+  );
 
   return settled;
 }

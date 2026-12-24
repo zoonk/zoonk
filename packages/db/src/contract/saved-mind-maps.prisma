@@ -1,0 +1,25 @@
+// use prisma-8
+namespace public {
+  native_enum SavedMindMapKind {
+    chapter = "chapter"
+    lesson = "lesson"
+  }
+
+  /// A map the learner saved to study again. Learner data: `targetId` and `goalId` are plain ids, so
+  /// a save outlives the content and goal it came from and still shows its `title`.
+  model SavedMindMap {
+    id        Uuid                         @id @default(sql`uuidv7()`)
+    userId    Uuid                         @map("user_id")
+    kind      zoonk.Enum(SavedMindMapKind)
+    /// The chapter or the lesson whose map was saved.
+    targetId  Uuid                         @map("target_id")
+    title     String
+    /// The goal it was saved from.
+    goalId    Uuid                         @map("goal_id")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "saved_mind_maps_user_id_kind_target_id_key")
+
+    @@index([userId, kind, targetId], map: "saved_mind_maps_user_id_kind_target_id_key", unique: true)
+    @@map("saved_mind_maps")
+  }
+}

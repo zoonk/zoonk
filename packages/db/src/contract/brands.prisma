@@ -1,0 +1,524 @@
+// use prisma-8
+namespace public {
+  native_enum BrandSiteState {
+    reading = "reading"
+    ready = "ready"
+    unreadable = "unreadable"
+    needsProof = "needsProof"
+    refused = "refused"
+  }
+
+  native_enum BrandClaimProof {
+    email = "email"
+    tag = "tag"
+    file = "file"
+    dns = "dns"
+  }
+
+  /// A company's page before and after someone claims it. A taken-down page keeps its row, so typing
+  /// the same address never makes it again.
+  model BrandSite {
+    id                 Uuid                                 @id @default(sql`uuidv7()`)
+    organizationId     Uuid                                 @map("organization_id")
+    state              zoonk.Enum(BrandSiteState)           @default("reading")
+    siteKind           String?                              @map("site_kind")
+    runId              String?                              @map("run_id")
+    /// `#rrggbb`.
+    color              String(storage: varchar, length: 7)?
+    /// The first is the main one.
+    languages          String?[]?
+    /// Opens an unclaimed page for anyone who holds it.
+    previewKey         String                               @map("preview_key")
+    claimedAt          DateTime(storage: timestamp)?        @map("claimed_at")
+    claimProof         zoonk.Enum(BrandClaimProof)?         @map("claim_proof")
+    removedAt          DateTime(storage: timestamp)?        @map("removed_at")
+    /// The company pays what people preparing for its openings use.
+    paysJobPrep        Boolean                              @default(false) @map("pays_job_prep")
+    /// The whole monthly bill, the subscription included. Null when the company set no limit.
+    monthlyLimitMicros BigInt?                              @map("monthly_limit_micros")
+    /// The company lets its team's AI tools read and suggest changes to what only its team sees.
+    toolsSeeTeam       Boolean                              @default(false) @map("tools_see_team")
+    /// The company's jobs page, which openings are read from.
+    jobsUrl            String?                              @map("jobs_url")
+    /// The jobs page as it was last read, so an unchanged one is never read by a model again.
+    jobsHash           String?                              @map("jobs_hash")
+    jobsReadAt         DateTime(storage: timestamp)?        @map("jobs_read_at")
+    firstOpenedAt      DateTime(storage: timestamp)?        @map("first_opened_at")
+    /// When staff made the page ahead of time for a company that hadn't asked for it.
+    prospectedAt       DateTime(storage: timestamp)?        @map("prospected_at")
+    createdAt          DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt          DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    organization       Organization                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([organizationId], map: "brand_sites_organization_id_key", unique: true)
+    @@index([previewKey], map: "brand_sites_preview_key_key", unique: true)
+    @@map("brand_sites")
+  }
+
+  /// `explorer` holds only the stops, bars and words. Core draws the activity on read. `productLines` is
+  /// `[{ productId, line }]`, in the page's order. `example` finishes the box's label, "I want to".
+  model BrandPage {
+    id             Uuid                                 @id @default(sql`uuidv7()`)
+    organizationId Uuid                                 @map("organization_id")
+    language       String(storage: varchar, length: 10)
+    question       String
+    example        String
+    explorer       Json(storage: jsonb)?
+    productLines   Json(storage: jsonb)                 @default(json`[]`) @map("product_lines")
+    /// Set by the company's own edit, which nothing Zoonk writes later replaces.
+    editedAt       DateTime(storage: timestamp)?        @map("edited_at")
+    model          String?
+    promptVersion  String?                              @map("prompt_version")
+    runId          String?                              @map("run_id")
+    generatedAt    DateTime(storage: timestamp)?        @map("generated_at")
+    createdAt      DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    organization   Organization                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "brand_pages_organization_id_language_key")
+
+    @@index([organizationId, language], map: "brand_pages_organization_id_language_key", unique: true)
+    @@map("brand_pages")
+  }
+
+  native_enum BrandClaimOutcome {
+    granted = "granted"
+    kept = "kept"
+  }
+
+  /// Someone proved they run the website of a page that's already someone else's, so staff decide whose
+  /// it is.
+  model BrandClaimDispute {
+    id             Uuid                           @id @default(sql`uuidv7()`)
+    organizationId Uuid                           @map("organization_id")
+    userId         Uuid                           @map("user_id")
+    /// How they proved it, when the dispute was opened.
+    proof          zoonk.Enum(BrandClaimProof)
+    outcome        zoonk.Enum(BrandClaimOutcome)?
+    settledAt      DateTime(storage: timestamp)?  @map("settled_at")
+    settledById    Uuid?                          @map("settled_by_id")
+    createdAt      DateTime(storage: timestamp)   @default(now()) @onCreate(now()) @map("created_at")
+    organization   Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user           User                           @relation(name: "BrandClaimDispute_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    settledBy      User?                          @relation(name: "BrandClaimDispute_settledBy", fields: [settledById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([organizationId, userId], map: "brand_claim_disputes_open_key", where: sql`(settled_at IS NULL)`, unique: true)
+    @@index([organizationId], map: "brand_claim_disputes_organization_id_idx")
+    @@index([userId], map: "brand_claim_disputes_user_id_idx")
+    @@index([settledById], map: "brand_claim_disputes_settled_by_id_idx")
+    @@map("brand_claim_disputes")
+  }
+
+  /// Only a verified address is exclusive, so asking for one nobody proved never blocks its owner.
+  model BrandDomain {
+    id             Uuid                          @id @default(sql`uuidv7()`)
+    organizationId Uuid                          @map("organization_id")
+    /// Lowercase, without a port.
+    hostname       String
+    /// The value of the TXT record that proves the address is the company's.
+    challenge      String
+    /// The company proved this exact name. Reserve it through provider setup and detachment.
+    provedAt       DateTime(storage: timestamp)? @map("proved_at")
+    /// Live now, only while the address routes to this site.
+    verifiedAt     DateTime(storage: timestamp)? @map("verified_at")
+    removeOwedAt   DateTime(storage: timestamp)? @map("remove_owed_at")
+    checkedAt      DateTime(storage: timestamp)? @map("checked_at")
+    failingSince   DateTime(storage: timestamp)? @map("failing_since")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([hostname], map: "brand_domains_verified_hostname_key", where: sql`(verified_at IS NOT NULL)`, unique: true)
+    @@index([hostname], map: "brand_domains_proved_hostname_key", where: sql`(proved_at IS NOT NULL)`, unique: true)
+    @@index([organizationId], map: "brand_domains_organization_id_key", unique: true)
+    @@map("brand_domains")
+  }
+
+  /// A guest has one too, with no `consentedAt`, for the goal they're on at that company's site.
+  model BrandPerson {
+    organizationId Uuid                          @map("organization_id")
+    userId         Uuid                          @map("user_id")
+    /// When they accepted that the company sees their name, email and progress. The company sees
+    /// nothing that names them before it.
+    consentedAt    DateTime(storage: timestamp)? @map("consented_at")
+    followedAt     DateTime(storage: timestamp)? @map("followed_at")
+    /// When they accepted, while following, that the company sees their name and email, never their
+    /// progress. Unfollowing clears it.
+    followAgreedAt DateTime(storage: timestamp)? @map("follow_agreed_at")
+    /// When they last opened what's new from the company they follow.
+    newsSeenAt     DateTime(storage: timestamp)? @map("news_seen_at")
+    currentGoalId  Uuid?                         @map("current_goal_id")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    user           User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    currentGoal    Goal?                         @relation(fields: [currentGoalId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@id([organizationId, userId])
+    @@index([userId], map: "brand_people_user_id_idx")
+    @@index([currentGoalId], map: "brand_people_current_goal_id_idx")
+    @@map("brand_people")
+  }
+
+  /// A need in general words, never one person's. Its answer is an ordinary course of the company.
+  model BrandProblem {
+    id               Uuid                                 @id @default(sql`uuidv7()`)
+    organizationId   Uuid                                 @map("organization_id")
+    language         String(storage: varchar, length: 10)
+    identityKey      String                               @map("identity_key")
+    title            String
+    summary          String
+    /// False when none of the company's products solves it; it still counts as asked.
+    answerable       Boolean
+    courseId         Uuid?                                @map("course_id")
+    /// Its place among the page's suggestions; null outside them.
+    starterPosition  Int(storage: int2)?                  @map("starter_position")
+    /// When someone on the team put it on the company's pages. Null for one a visitor brought, which only
+    /// the dashboard shows.
+    publishedAt      DateTime(storage: timestamp)?        @map("published_at")
+    /// Support tickets the company imported about it.
+    ticketCount      Int                                  @default(0) @map("ticket_count")
+    model            String?
+    promptVersion    String?                              @map("prompt_version")
+    runId            String?                              @map("run_id")
+    generatedAt      DateTime(storage: timestamp)?        @map("generated_at")
+    createdAt        DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt        DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    /// The problem it's the same as, which it counts under. Its people, tickets and course stay its own,
+    /// so emptying this undoes the merge.
+    mergedIntoId     Uuid?                                @map("merged_into_id")
+    goals            Goal[]
+    onboardingDrafts OnboardingDraft[]
+    products         BrandProblemProduct[]
+    organization     Organization                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "brand_problems_organization_id_language_identity_key_key")
+    course           Course?                              @relation(fields: [courseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    mergedInto       BrandProblem?                        @relation(name: "BrandProblem_mergedInto", fields: [mergedIntoId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    merged           BrandProblem[]                       @relation(name: "BrandProblem_mergedInto")
+
+    @@index([organizationId, language, identityKey], map: "brand_problems_organization_id_language_identity_key_key", unique: true)
+    @@index([courseId], map: "brand_problems_course_id_idx")
+    @@index([mergedIntoId], map: "brand_problems_merged_into_id_idx")
+    @@map("brand_problems")
+  }
+
+  model BrandProblemProduct {
+    problemId Uuid               @map("problem_id")
+    productId Uuid               @map("product_id")
+    /// Why it helps.
+    line      String
+    /// From 0, the product that helps most first.
+    position  Int(storage: int2)
+    problem   BrandProblem       @relation(fields: [problemId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    product   Product            @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([problemId, productId])
+    @@index([productId], map: "brand_problem_products_product_id_idx")
+    @@map("brand_problem_products")
+  }
+
+  native_enum BrandOpeningStatus {
+    open = "open"
+    closed = "closed"
+  }
+
+  /// A closed opening keeps the plans people started from it.
+  model BrandOpening {
+    id             Uuid                           @id @default(sql`uuidv7()`)
+    organizationId Uuid                           @map("organization_id")
+    slug           String
+    title          String
+    place          String?
+    team           String?
+    applyUrl       String                         @map("apply_url")
+    /// The posting's address on the company's jobs page. Null for an opening added by hand, which no
+    /// check closes.
+    postingUrl     String?                        @map("posting_url")
+    /// What the posting asks for, read from the text `sourceHash` names.
+    asks           Json(storage: jsonb)           @default(json`[]`)
+    /// English. What the posting expects applicants to have already, which the job's lessons start from.
+    /// Null when anyone could apply, so those lessons start from zero.
+    applicantsKnow String?                        @map("applicants_know")
+    /// The posting's own text.
+    sourceId       Uuid?                          @map("source_id")
+    sourceHash     String?                        @map("source_hash")
+    status         zoonk.Enum(BrandOpeningStatus) @default("open")
+    courseId       Uuid?                          @map("course_id")
+    model          String?
+    promptVersion  String?                        @map("prompt_version")
+    runId          String?                        @map("run_id")
+    generatedAt    DateTime(storage: timestamp)?  @map("generated_at")
+    /// Set by the company's own edit, which no later read replaces.
+    editedAt       DateTime(storage: timestamp)?  @map("edited_at")
+    createdAt      DateTime(storage: timestamp)   @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)   @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    goals          Goal[]
+    organization   Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "brand_openings_organization_id_slug_key")
+    source         Source?                        @relation(fields: [sourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    course         Course?                        @relation(fields: [courseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([organizationId, slug], map: "brand_openings_organization_id_slug_key", unique: true)
+    @@index([sourceId], map: "brand_openings_source_id_idx")
+    @@index([courseId], map: "brand_openings_course_id_idx")
+    @@map("brand_openings")
+  }
+
+  native_enum BrandDocumentOrigin {
+    site = "site"
+    upload = "upload"
+    github = "github"
+  }
+
+  native_enum BrandDocumentAudience {
+    public = "public"
+    team = "team"
+  }
+
+  native_enum BrandDocumentTopic {
+    product = "product"
+    culture = "culture"
+  }
+
+  native_enum BrandDocumentState {
+    owed = "owed"
+    reading = "reading"
+    ready = "ready"
+    failed = "failed"
+  }
+
+  native_enum BrandDocumentProblem {
+    blocked = "blocked"
+    notFound = "notFound"
+    empty = "empty"
+    unsupported = "unsupported"
+    tooBig = "tooBig"
+    /// A file with a page that can't be read, so none of it is used.
+    pagesUnread = "pagesUnread"
+  }
+
+  /// One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails
+  /// keeps the pages an earlier one brought.
+  model BrandDocument {
+    id               Uuid                              @id @default(sql`uuidv7()`)
+    organizationId   Uuid                              @map("organization_id")
+    origin           zoonk.Enum(BrandDocumentOrigin)
+    audience         zoonk.Enum(BrandDocumentAudience) @default("public")
+    topic            zoonk.Enum(BrandDocumentTopic)    @default("product")
+    title            String
+    /// Where its pages are read from: an address, or a file's place in our private storage.
+    url              String?
+    /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole, or
+    /// its company uses it without its `unreadPages`.
+    replacementUrl   String?                           @map("replacement_url")
+    replacementTitle String?                           @map("replacement_title")
+    state            zoonk.Enum(BrandDocumentState)    @default("owed")
+    /// Why the last reading brought nothing.
+    problem          zoonk.Enum(BrandDocumentProblem)?
+    /// The page numbers that `pagesUnread` is about; none when it's the whole file.
+    unreadPages      Int?[]?                           @default([]) @map("unread_pages")
+    /// What the other scanned pages say, so the company can use the file without `unreadPages` and
+    /// not pay to have it read again.
+    pagesRead        Json(storage: jsonb)?             @map("pages_read")
+    runId            String?                           @map("run_id")
+    /// How many pages it has, when that's more than we read.
+    pagesFound       Int?                              @map("pages_found")
+    readAt           DateTime(storage: timestamp)?     @map("read_at")
+    /// Null for a file, which only changes when someone sends it again.
+    nextReadAt       DateTime(storage: timestamp)?     @map("next_read_at")
+    /// The company took it out: nothing lists it, reads it or writes from it.
+    archivedAt       DateTime(storage: timestamp)?     @map("archived_at")
+    createdAt        DateTime(storage: timestamp)      @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt        DateTime(storage: timestamp)      @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    sources          BrandDocumentSource[]
+    organization     Organization                      @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([organizationId], map: "brand_documents_organization_id_idx")
+    @@index([nextReadAt], map: "brand_documents_next_read_at_idx")
+    @@map("brand_documents")
+  }
+
+  model BrandDocumentSource {
+    documentId Uuid                         @map("document_id")
+    sourceId   Uuid                         @map("source_id")
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    document   BrandDocument                @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    source     Source                       @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([documentId, sourceId])
+    @@index([sourceId], map: "brand_document_sources_source_id_idx")
+    @@map("brand_document_sources")
+  }
+
+  /// `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
+  /// cost. A company with a bill can't be deleted.
+  model BrandPeriod {
+    id             Uuid                          @id @default(sql`uuidv7()`)
+    organizationId Uuid                          @map("organization_id")
+    /// The plan it's a month of. Work a plan admitted is never on another plan's bill.
+    subscriptionId Uuid                          @map("subscription_id")
+    startsAt       DateTime(storage: timestamp)  @map("starts_at")
+    endsAt         DateTime(storage: timestamp)  @map("ends_at")
+    reservedMicros BigInt                        @default(0) @map("reserved_micros")
+    settledMicros  BigInt                        @default(0) @map("settled_micros")
+    /// When nothing more could be added to it.
+    closedAt       DateTime(storage: timestamp)? @map("closed_at")
+    /// When its invoice matched it and was sent, or it turned out to owe nothing.
+    billedAt       DateTime(storage: timestamp)? @map("billed_at")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    charges        BrandCharge[]
+    holds          BrandHold[]
+    notices        BrandBillNotice[]
+    organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: "brand_periods_organization_id_starts_at_idx")
+    subscription   Subscription                  @relation(fields: [subscriptionId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: "brand_periods_subscription_id_starts_at_key")
+
+    @@index([subscriptionId, startsAt], map: "brand_periods_subscription_id_starts_at_key", unique: true)
+    @@index([organizationId, startsAt], map: "brand_periods_organization_id_starts_at_idx")
+    @@map("brand_periods")
+  }
+
+  native_enum BrandBillNoticeKind {
+    limitNear = "limitNear"
+    limitReached = "limitReached"
+    usageJump = "usageJump"
+    paymentFailed = "paymentFailed"
+  }
+
+  /// What the owners are told about a bill, once per period.
+  model BrandBillNotice {
+    periodId  Uuid                            @map("period_id")
+    kind      zoonk.Enum(BrandBillNoticeKind)
+    /// Null while the email is owed.
+    sentAt    DateTime(storage: timestamp)?   @map("sent_at")
+    createdAt DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @map("created_at")
+    period    BrandPeriod                     @relation(fields: [periodId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+
+    @@id([periodId, kind])
+    @@index([sentAt], map: "brand_bill_notices_sent_at_idx")
+    @@map("brand_bill_notices")
+  }
+
+  /// Admitted work a company pays for, made before the work starts. The person, goal and lesson are
+  /// plain ids, so the bill outlives them. Deleting an account clears the person and goal, and the
+  /// person inside `workKey`.
+  model BrandHold {
+    id             Uuid                          @id @default(sql`uuidv7()`)
+    /// Names the piece of work, so a retry finds its hold instead of holding twice.
+    workKey        String                        @map("work_key")
+    organizationId Uuid                          @map("organization_id")
+    periodId       Uuid                          @map("period_id")
+    userId         Uuid?                         @map("user_id")
+    goalId         Uuid?                         @map("goal_id")
+    lessonId       Uuid?                         @map("lesson_id")
+    heldMicros     Int                           @map("held_micros")
+    /// What its calls and finish cost so far; null until the first.
+    settledMicros  Int?                          @map("settled_micros")
+    /// When the work ended and gave back what it didn't use. A late call still adds to the bill.
+    settledAt      DateTime(storage: timestamp)? @map("settled_at")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    drafts         OnboardingDraft[]
+    period         BrandPeriod                   @relation(fields: [periodId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: "brand_holds_period_id_settled_at_idx")
+
+    @@index([workKey], map: "brand_holds_work_key_key", unique: true)
+    @@index([periodId, settledAt], map: "brand_holds_period_id_settled_at_idx")
+    @@index([settledAt, createdAt], map: "brand_holds_settled_at_created_at_idx")
+    @@index([userId], map: "brand_holds_user_id_idx")
+    @@map("brand_holds")
+  }
+
+  native_enum BrandChargeKind {
+    ai = "ai"
+    lesson = "lesson"
+  }
+
+  /// One line of a company's bill, never changed once written, so it never says whose work it was.
+  /// `sourceKey` is the AI call's run, or the hold of a first finish.
+  model BrandCharge {
+    id             Uuid                         @id @default(sql`uuidv7()`)
+    organizationId Uuid                         @map("organization_id")
+    kind           zoonk.Enum(BrandChargeKind)
+    sourceKey      String                       @map("source_key")
+    periodId       Uuid                         @map("period_id")
+    amountMicros   Int                          @map("amount_micros")
+    lessonId       Uuid?                        @map("lesson_id")
+    occurredAt     DateTime(storage: timestamp) @map("occurred_at")
+    createdAt      DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    period         BrandPeriod                  @relation(fields: [periodId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: "brand_charges_period_id_kind_idx")
+
+    @@index([organizationId, kind, sourceKey], map: "brand_charges_organization_id_kind_source_key_key", unique: true)
+    @@index([periodId, kind], map: "brand_charges_period_id_kind_idx")
+    @@map("brand_charges")
+  }
+
+  /// What guests' AI on one company's site cost Zoonk that day.
+  model BrandGuestSpendDay {
+    organizationId Uuid         @map("organization_id")
+    day            zoonk.Day
+    spentMicros    Int          @default(0) @map("spent_micros")
+    organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@id([organizationId, day])
+    @@map("brand_guest_spend_days")
+  }
+
+  /// What guests' AI cost Zoonk that day on the pages of every company that doesn't pay, together.
+  model BrandGuestSharedDay {
+    day         zoonk.Day @id
+    spentMicros Int       @default(0) @map("spent_micros")
+
+    @@map("brand_guest_shared_days")
+  }
+
+  /// A page that went to someone else. What the last team kept to itself, with their plan and bills,
+  /// moved to a company nobody can open, so staff can bring it back for 30 days.
+  model BrandHandover {
+    id             Uuid                          @id @default(sql`uuidv7()`)
+    hiddenId       Uuid                          @map("hidden_id")
+    organizationId Uuid                          @map("organization_id")
+    /// The dispute staff settled with it, a plain id so it can be undone after whoever got the page
+    /// deletes their account. Null when the page was free to take, or was given back.
+    disputeId      Uuid?                         @map("dispute_id")
+    /// How the last team had proved the page was theirs.
+    claimProof     zoonk.Enum(BrandClaimProof)?  @map("claim_proof")
+    undoneAt       DateTime(storage: timestamp)? @map("undone_at")
+    /// When what was left there was deleted. The bills stay.
+    sweptAt        DateTime(storage: timestamp)? @map("swept_at")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    agreements     BrandHandoverAgreement[]
+    people         BrandHandoverPerson[]
+    hidden         Organization                  @relation(name: "BrandHandover_hidden", fields: [hiddenId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+    organization   Organization                  @relation(name: "BrandHandover_organization", fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "brand_handovers_organization_id_created_at_idx")
+
+    @@index([hiddenId], map: "brand_handovers_hidden_id_key", unique: true)
+    @@index([disputeId], map: "brand_handovers_dispute_id_key", unique: true)
+    @@index([organizationId, createdAt], map: "brand_handovers_organization_id_created_at_idx")
+    @@index([sweptAt, createdAt], map: "brand_handovers_swept_at_created_at_idx")
+    @@map("brand_handovers")
+  }
+
+  /// Who was on the last team, to put back.
+  model BrandHandoverPerson {
+    handoverId Uuid          @map("handover_id")
+    userId     Uuid          @map("user_id")
+    role       String
+    handover   BrandHandover @relation(fields: [handoverId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    user       User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([handoverId, userId])
+    @@index([userId], map: "brand_handover_people_user_id_idx")
+    @@map("brand_handover_people")
+  }
+
+  /// What someone agreed to with the last team, to bring back with it. The next one asks for itself.
+  model BrandHandoverAgreement {
+    handoverId     Uuid                          @map("handover_id")
+    userId         Uuid                          @map("user_id")
+    consentedAt    DateTime(storage: timestamp)? @map("consented_at")
+    followedAt     DateTime(storage: timestamp)? @map("followed_at")
+    followAgreedAt DateTime(storage: timestamp)? @map("follow_agreed_at")
+    newsSeenAt     DateTime(storage: timestamp)? @map("news_seen_at")
+    handover       BrandHandover                 @relation(fields: [handoverId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    user           User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([handoverId, userId])
+    @@index([userId], map: "brand_handover_agreements_user_id_idx")
+    @@map("brand_handover_agreements")
+  }
+}

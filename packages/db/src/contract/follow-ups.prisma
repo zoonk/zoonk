@@ -1,0 +1,68 @@
+// use prisma-8
+namespace public {
+  native_enum FollowUpKind {
+    placeExamSkills = "place_exam_skills"
+    refreshPath = "refresh_path"
+    prepareGoal = "prepare_goal"
+    prepareGoalLessons = "prepare_goal_lessons"
+    judgeGoalAudience = "judge_goal_audience"
+    prepareMockSupply = "prepare_mock_supply"
+    preparePlacementItems = "prepare_placement_items"
+    prepareLevelTestBank = "prepare_level_test_bank"
+    replenishLevelTestChecks = "replenish_level_test_checks"
+    rebuildGoalCurriculum = "rebuild_goal_curriculum"
+    writeLesson = "write_lesson"
+    writeSecondTake = "write_second_take"
+    classifyMistakeCause = "classify_mistake_cause"
+    findMistakePattern = "find_mistake_pattern"
+    suggestProfileTools = "suggest_profile_tools"
+    drawTutorFigure = "draw_tutor_figure"
+    rememberOnboarding = "remember_onboarding"
+    checkFactSensitivity = "check_fact_sensitivity"
+    voiceWord = "voice_word"
+    checkSpeechClip = "check_speech_clip"
+    gradeMockEssays = "grade_mock_essays"
+    writeSpeakingPaper = "write_speaking_paper"
+    reviewAlphabetLesson = "review_alphabet_lesson"
+    checkUploadVisibility = "check_upload_visibility"
+    readUpload = "read_upload"
+    answerResearchUpload = "answer_research_upload"
+    endWebPlusBesideStore = "end_web_plus_beside_store"
+    askToCancelSecondStorePlus = "ask_to_cancel_second_store_plus"
+    settleSessionDay = "settle_session_day"
+    settleTestOutPlans = "settle_test_out_plans"
+    makeChapterMindMap = "make_chapter_mind_map"
+    makeMindMap = "make_mind_map"
+    prepareContentFixMedia = "prepare_content_fix_media"
+    voiceContentFix = "voice_content_fix"
+    writeSentenceOrders = "write_sentence_orders"
+    updateLessonsShowing = "update_lessons_showing"
+    catchUpMockReplan = "catch_up_mock_replan"
+    settleMock = "settle_mock"
+    researchGoal = "research_goal"
+    repairExamGraphPlans = "repair_exam_graph_plans"
+    readBrandDocument = "read_brand_document"
+    writeBrandCourse = "write_brand_course"
+    rewriteLessons = "rewrite_lessons"
+    readJobsPage = "read_jobs_page"
+  }
+
+  /// Work owed after a learner's write; ended by the run that started it unless asked again since,
+  /// which `revision` counts.
+  model FollowUp {
+    id          Uuid                          @id @default(sql`uuidv7()`)
+    userId      Uuid                          @map("user_id")
+    kind        zoonk.Enum(FollowUpKind)
+    key         String
+    input       Json(storage: jsonb)
+    revision    Int                           @default(0)
+    requestedAt DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("requested_at")
+    /// A terminal failure waits for a new ask; dispatch and sweeps skip it.
+    failedAt    DateTime(storage: timestamp)? @map("failed_at")
+    user        User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "follow_ups_user_id_kind_key_key")
+
+    @@index([userId, kind, key], map: "follow_ups_user_id_kind_key_key", unique: true)
+    @@index([requestedAt], map: "follow_ups_requested_at_idx")
+    @@map("follow_ups")
+  }
+}

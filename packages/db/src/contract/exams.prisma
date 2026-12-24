@@ -1,0 +1,131 @@
+// use prisma-8
+namespace public {
+  /// `handedIn` is a closed paper whose progress hasn't settled yet: its `result` is set once every
+  /// answer has a verdict, and `finished` follows when the `settleMock` follow-up has recorded it.
+  native_enum MockExamStatus {
+    active = "active"
+    finished = "finished"
+    handedIn = "handedIn"
+  }
+
+  /// `conditions` fixes each section's questions and minutes when the mock starts. `result` keeps
+  /// numbers and title snapshots, so it survives content changes. `listeningPlays` counts plays by
+  /// item set id (`{ "<setId>": 1 }`), so another tab or device can't play past the exam's limit.
+  /// `finishedAt` is the hand-in's instant, which every later step credits. `verdicts` keeps each
+  /// sat question's grade (`{ "<itemId>": { "credit": 1, "isCorrect": true } }`) from the hand-in, so
+  /// the review and the recorded answers never grade it again.
+  model MockExam {
+    id               Uuid                          @id @default(sql`uuidv7()`)
+    userId           Uuid                          @map("user_id")
+    goalId           Uuid?                         @map("goal_id")
+    blockId          Uuid?                         @map("block_id")
+    examBlueprintId  Uuid?                         @map("exam_blueprint_id")
+    status           zoonk.Enum(MockExamStatus)    @default("active")
+    conditions       Json(storage: jsonb)
+    sectionIndex     Int(storage: int2)            @default(0) @map("section_index")
+    sectionStartedAt DateTime(storage: timestamp)  @map("section_started_at")
+    startedAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("started_at")
+    finishedAt       DateTime(storage: timestamp)? @map("finished_at")
+    result           Json(storage: jsonb)?
+    verdicts         Json(storage: jsonb)?
+    listeningPlays   Json(storage: jsonb)          @default(json`{}`) @map("listening_plays")
+    createdAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    answers          MockExamAnswer[]
+    attempts         Attempt[]
+    itemUses         MockItemUse[]
+    questionThreads  LessonQuestionThread[]
+    user             User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "mock_exams_user_id_goal_id_finished_at_idx")
+    goal             Goal?                         @relation(fields: [goalId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    block            StudySessionBlock?            @relation(fields: [blockId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    examBlueprint    ExamBlueprint?                @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([blockId], map: "mock_exams_block_id_key", unique: true)
+    @@index([userId, goalId, finishedAt], map: "mock_exams_user_id_goal_id_finished_at_idx")
+    @@index([goalId], map: "mock_exams_goal_id_idx")
+    @@index([examBlueprintId], map: "mock_exams_exam_blueprint_id_idx")
+    @@map("mock_exams")
+  }
+
+  /// A null pick is a blank answer. `itemId` is a plain id: the graded answer becomes an `Attempt` at
+  /// the end. `changes` counts changed answers in a section that limits them, like the GMAT's.
+  model MockExamAnswer {
+    id         Uuid                         @id @default(sql`uuidv7()`)
+    mockExamId Uuid                         @map("mock_exam_id")
+    itemId     Uuid                         @map("item_id")
+    answer     Json(storage: jsonb)?
+    flagged    Boolean                      @default(false)
+    durationMs Int                          @default(0) @map("duration_ms")
+    changes    Int(storage: int2)           @default(0)
+    revision   Uuid?
+    editWriter Uuid?                        @map("edit_writer")
+    editOrder  Int?                         @map("edit_order")
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    mockExam   MockExam                     @relation(fields: [mockExamId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "mock_exam_answers_mock_exam_id_item_id_key")
+
+    @@index([mockExamId, itemId], map: "mock_exam_answers_mock_exam_id_item_id_key", unique: true)
+    @@map("mock_exam_answers")
+  }
+
+  /// The exam's name is a snapshot, so the row stays readable without its blueprint.
+  model ExamResult {
+    id              Uuid                         @id @default(sql`uuidv7()`)
+    userId          Uuid                         @map("user_id")
+    goalId          Uuid?                        @map("goal_id")
+    examBlueprintId Uuid?                        @map("exam_blueprint_id")
+    examName        String                       @map("exam_name")
+    examDate        zoonk.Day?                   @map("exam_date")
+    /// Null when the learner only says pass or fail.
+    score           Float?
+    /// "irt" for item response theory scales like ENEM's, "percent" or "points" (with `maxScore`).
+    scale           String?
+    maxScore        Float?                       @map("max_score")
+    passed          Boolean?
+    /// On the result's scale; null when no estimate was shown.
+    estimateLow     Float?                       @map("estimate_low")
+    estimateHigh    Float?                       @map("estimate_high")
+    mocksTaken      Int(storage: int2)           @default(0) @map("mocks_taken")
+    reportedAt      DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("reported_at")
+    createdAt       DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user            User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    goal            Goal?                        @relation(fields: [goalId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    examBlueprint   ExamBlueprint?               @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "exam_results_exam_blueprint_id_reported_at_idx")
+
+    @@index([goalId], map: "exam_results_goal_id_key", unique: true)
+    @@index([userId], map: "exam_results_user_id_idx")
+    @@index([examBlueprintId, reportedAt], map: "exam_results_exam_blueprint_id_reported_at_idx")
+    @@map("exam_results")
+  }
+
+  model WritingAdmission {
+    id        Uuid                         @id
+    userId    Uuid                         @map("user_id")
+    localDate zoonk.Day                    @map("local_date")
+    extra     Boolean
+    itemIds   Uuid?[]?                     @map("item_ids")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "writing_admissions_user_id_local_date_extra_idx")
+
+    @@index([userId, localDate, extra], map: "writing_admissions_user_id_local_date_extra_idx")
+    @@map("writing_admissions")
+  }
+
+  model MockItemUse {
+    id         Uuid                          @id @default(sql`uuidv7()`)
+    userId     Uuid                          @map("user_id")
+    itemId     Uuid?                         @map("item_id")
+    mockExamId Uuid                          @map("mock_exam_id")
+    section    Int(storage: int2)
+    spentAt    DateTime(storage: timestamp)? @map("spent_at")
+    user       User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "mock_item_uses_user_id_item_id_key")
+    item       Item?                         @relation(fields: [itemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    mockExam   MockExam                      @relation(fields: [mockExamId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "mock_item_uses_mock_exam_id_section_idx")
+
+    @@index([userId, itemId], map: "mock_item_uses_user_id_item_id_key", unique: true)
+    @@index([mockExamId, section], map: "mock_item_uses_mock_exam_id_section_idx")
+    @@index([itemId], map: "mock_item_uses_item_id_idx")
+    @@map("mock_item_uses")
+  }
+}

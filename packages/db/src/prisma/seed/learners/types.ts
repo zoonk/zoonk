@@ -10,6 +10,8 @@ import {
   type BuddyKind,
   type GoalKind,
   type GoalStatus,
+  type JsonObject,
+  type JsonValue,
   type LanguageSkill,
   type MemoryCategory,
   type MilestoneKind,
@@ -17,8 +19,7 @@ import {
   type MistakeStatus,
   type PlanItemKind,
   type PlanItemStatus,
-  type Prisma,
-} from "../../../generated/prisma/client";
+} from "../../../index";
 import {
   type Localized,
   type LocalizedObject,
@@ -101,7 +102,7 @@ export type SeedAttempt = {
   item?: string;
   step?: { lesson: string; position: number };
   skill: string;
-  answer: Prisma.InputJsonObject;
+  answer: JsonObject;
   isCorrect: boolean;
   day: Day;
   inSession?: boolean;
@@ -136,7 +137,7 @@ type SeedHistory = {
   checkpoints?: SeedCheckpoint[];
 };
 
-type SeedConversationScenario = { chapter: string; level: string; content: Prisma.InputJsonValue };
+type SeedConversationScenario = { chapter: string; level: string; content: JsonValue };
 
 export type SeedLanguageHistory = {
   levels: { skill: LanguageSkill; start: number; score: number }[];
@@ -150,9 +151,9 @@ export type SeedLanguageHistory = {
     minutes: number;
     unitEvidence: boolean;
     spokenSeconds: number;
-    feedback: Prisma.InputJsonValue;
+    feedback: JsonValue;
   }[];
-  pattern: { day: Day; title: string; content: Prisma.InputJsonValue; mistakes: string[] } | null;
+  pattern: { day: Day; title: string; content: JsonValue; mistakes: string[] } | null;
 };
 
 export type SeedLearner = {

@@ -1,13 +1,13 @@
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
-import { type Prisma, type PrismaClient } from "../../../generated/prisma/client";
+import { type JsonObject, type JsonValue, type TransactionClient, and } from "../../../index";
 import { type SeedLanguage, localizeObject } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { libraryIds } from "./library-ids";
 import { type SeedCourse, type SeedItem, type SeedSkill } from "./types";
 
-type CourseLanguage = { course: SeedCourse; language: SeedLanguage; prisma: PrismaClient };
+type CourseLanguage = { course: SeedCourse; language: SeedLanguage; prisma: TransactionClient };
 
 export type SkillIds = ReadonlyMap<string, string>;
 
@@ -46,10 +46,11 @@ export async function findSkillIds({
     key: skill.key,
   }));
 
-  const rows = await prisma.skill.findMany({
-    select: { id: true, identityKey: true },
-    where: { identityKey: { in: skills.map((skill) => skill.identityKey) }, language },
-  });
+  const rows = await prisma.orm.public.Skill.where((row) =>
+    and(row.identityKey.in(skills.map((skill) => skill.identityKey)), row.language.eq(language)),
+  )
+    .select("id", "identityKey")
+    .all();
 
   const byIdentity = new Map(rows.map((row) => [row.identityKey, row.id]));
 
@@ -78,7 +79,7 @@ async function upsertSkill({ course, language, prisma }: CourseLanguage, skill: 
     ...SEED_PROVENANCE,
   };
 
-  await prisma.skill.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Skill.upsert({ create: { id, ...data }, update: data });
 }
 
 export async function writeSkills(context: CourseLanguage): Promise<SkillIds> {
@@ -100,10 +101,10 @@ export async function writeSkills(context: CourseLanguage): Promise<SkillIds> {
 
   await Promise.all(
     edges.map((edge) =>
-      prisma.skillPrerequisite.upsert({
+      prisma.orm.public.SkillPrerequisite.upsert({
+        conflictOn: ["skillId", "prerequisiteId"],
         create: edge,
         update: {},
-        where: { skillId_prerequisiteId: edge },
       }),
     ),
   );
@@ -111,7 +112,7 @@ export async function writeSkills(context: CourseLanguage): Promise<SkillIds> {
   return skillIds;
 }
 
-function completeItemContent(item: SeedItem, language: SeedLanguage): Prisma.InputJsonObject {
+function completeItemContent(item: SeedItem, language: SeedLanguage): JsonObject {
   const content = localizeObject(item.content, language);
 
   if (item.format === "multipleChoice") {
@@ -129,7 +130,7 @@ function completeItemContent(item: SeedItem, language: SeedLanguage): Prisma.Inp
   if (item.format === "essay" && Array.isArray(content.rubric)) {
     return {
       ...content,
-      rubric: content.rubric.map((row: Prisma.InputJsonValue | null) =>
+      rubric: content.rubric.map((row: JsonValue | null) =>
         isJsonObject(row) ? { points: null, ...row } : row,
       ),
     };
@@ -158,7 +159,7 @@ export async function writeItems({
         ...SEED_PROVENANCE,
       };
 
-      return prisma.item.upsert({ create: { id, ...data }, update: data, where: { id } });
+      return prisma.orm.public.Item.upsert({ create: { id, ...data }, update: data });
     }),
   );
 }
@@ -174,7 +175,8 @@ export async function writeVocabulary({
 
   const words = await Promise.all(
     (course.words ?? []).map(async (entry) => {
-      const word = await prisma.word.upsert({
+      const word = await prisma.orm.public.Word.upsert({
+        conflictOn: ["organizationId", "targetLanguage", "word", "readingKey"],
         create: {
           organizationId,
           romanization: entry.romanization,
@@ -182,7 +184,6 @@ export async function writeVocabulary({
           word: entry.text,
         },
         update: {},
-        where: { orgWord: { organizationId, readingKey: "", targetLanguage, word: entry.text } },
       });
 
       if (entry.pronunciation) {
@@ -195,10 +196,10 @@ export async function writeVocabulary({
           tip: entry.tip?.in(language) ?? null,
         };
 
-        await prisma.wordPronunciation.upsert({
+        await prisma.orm.public.WordPronunciation.upsert({
+          conflictOn: ["wordId", "userLanguage"],
           create: { ...guide, userLanguage: language, wordId: word.id },
           update: guide,
-          where: { wordPronunciation: { userLanguage: language, wordId: word.id } },
         });
       }
 
@@ -208,7 +209,8 @@ export async function writeVocabulary({
 
   const sentences = await Promise.all(
     (course.sentences ?? []).map(async (entry) => {
-      const sentence = await prisma.sentence.upsert({
+      const sentence = await prisma.orm.public.Sentence.upsert({
+        conflictOn: ["organizationId", "targetLanguage", "sentence"],
         create: {
           organizationId,
           romanization: entry.romanization,
@@ -216,7 +218,6 @@ export async function writeVocabulary({
           targetLanguage,
         },
         update: {},
-        where: { orgSentence: { organizationId, sentence: entry.text, targetLanguage } },
       });
 
       return [entry.text, sentence.id] as const;

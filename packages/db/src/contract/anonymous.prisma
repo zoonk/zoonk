@@ -1,0 +1,60 @@
+// use prisma-8
+namespace public {
+  // Nothing here points at a learner: no user, goal or mock id, days instead of times, and random ids
+  // (unlike uuidv7, `gen_random_uuid()` doesn't say when a row was written).
+  model AnonymousFirstAnswer {
+    id        Uuid    @id @default(sql`gen_random_uuid()`)
+    itemId    Uuid    @map("item_id")
+    isCorrect Boolean @map("is_correct")
+    item      Item    @relation(fields: [itemId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([itemId], map: "anonymous_first_answers_item_id_idx")
+    @@map("anonymous_first_answers")
+  }
+
+  /// `mockKey` groups one mock's answers and `learnerKey` one learner's mocks, both random, so the
+  /// pace still counts mocks and learners.
+  model AnonymousMockAnswer {
+    id              Uuid          @id @default(sql`gen_random_uuid()`)
+    examBlueprintId Uuid          @map("exam_blueprint_id")
+    mockKey         Uuid          @map("mock_key")
+    learnerKey      Uuid          @map("learner_key")
+    finishedOn      zoonk.Day     @map("finished_on")
+    durationMs      Int           @map("duration_ms")
+    examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "anonymous_mock_answers_exam_blueprint_id_finished_on_idx")
+
+    @@index([examBlueprintId, finishedOn], map: "anonymous_mock_answers_exam_blueprint_id_finished_on_idx")
+    @@index([mockKey], map: "anonymous_mock_answers_mock_key_idx")
+    @@map("anonymous_mock_answers")
+  }
+
+  /// One level test's answers, kept from its first answer so the daily check sees abandoned tests too.
+  /// `questions` holds each answered question as asked, since a check can remove it from the bank.
+  model AnonymousLevelTest {
+    id             Uuid                                 @id
+    language       String(storage: varchar, length: 10)
+    targetLanguage String(storage: varchar, length: 10) @map("target_language")
+    bankRunId      String                               @map("bank_run_id")
+    startScore     Float                                @map("start_score")
+    answers        Json(storage: jsonb)
+    questions      Json(storage: jsonb)
+
+    @@index([language, targetLanguage, bankRunId], map: "anonymous_level_tests_language_target_language_bank_run_id_idx")
+    @@map("anonymous_level_tests")
+  }
+
+  model AnonymousExamResult {
+    id              Uuid          @id @default(sql`gen_random_uuid()`)
+    examBlueprintId Uuid          @map("exam_blueprint_id")
+    score           Float
+    scale           String
+    maxScore        Float?        @map("max_score")
+    estimateLow     Float         @map("estimate_low")
+    estimateHigh    Float         @map("estimate_high")
+    reportedOn      zoonk.Day     @map("reported_on")
+    examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "anonymous_exam_results_exam_blueprint_id_reported_on_idx")
+
+    @@index([examBlueprintId, reportedOn], map: "anonymous_exam_results_exam_blueprint_id_reported_on_idx")
+    @@map("anonymous_exam_results")
+  }
+}

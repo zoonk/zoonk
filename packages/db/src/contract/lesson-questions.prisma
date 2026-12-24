@@ -1,0 +1,197 @@
+// use prisma-8
+namespace public {
+  /// The server words a tapped suggestion itself, so its words are never a learner's.
+  native_enum LessonScreenSuggestion {
+    simpler = "simpler"
+    deeper = "deeper"
+    example = "example"
+  }
+
+  /// Goals can have several plan threads. Other subjects have one thread per learner.
+  model LessonQuestionThread {
+    id                     Uuid                         @id @default(sql`uuidv7()`)
+    userId                 Uuid                         @map("user_id")
+    kind                   zoonk.Enum(TutorThreadKind)  @default("lesson")
+    libraryLessonId        Uuid?                        @map("library_lesson_id")
+    chapterId              Uuid?                        @map("chapter_id")
+    goalId                 Uuid?                        @map("goal_id")
+    subjectGoalId          Uuid?                        @map("subject_goal_id")
+    /// Stable within its goal's syllabus.
+    subjectKey             String?                      @map("subject_key")
+    itemId                 Uuid?                        @map("item_id")
+    mockExamId             Uuid?                        @map("mock_exam_id")
+    /// A finished call: its result is what the learner asks about.
+    languageConversationId Uuid?                        @map("language_conversation_id")
+    createdAt              DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt              DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    questions              LessonQuestion[]
+    user                   User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "lesson_question_threads_user_id_library_lesson_id_key")
+    libraryLesson          Lesson?                      @relation(fields: [libraryLessonId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    chapter                Chapter?                     @relation(fields: [chapterId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    goal                   Goal?                        @relation(name: "LessonQuestionThread_goal", fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    subjectGoal            Goal?                        @relation(name: "LessonQuestionThread_subjectGoal", fields: [subjectGoalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    item                   Item?                        @relation(fields: [itemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    mockExam               MockExam?                    @relation(fields: [mockExamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    languageConversation   LanguageConversation?        @relation(fields: [languageConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([userId, libraryLessonId], map: "lesson_question_threads_user_id_library_lesson_id_key", unique: true)
+    @@index([userId, chapterId], map: "lesson_question_threads_user_id_chapter_id_key", unique: true)
+    @@index([userId, mockExamId], map: "lesson_question_threads_user_id_mock_exam_id_key", unique: true)
+    @@index([userId, subjectGoalId, subjectKey], map: "lesson_question_threads_user_id_subject_goal_id_subject_key_key", unique: true)
+    @@index([userId, itemId], map: "lesson_question_threads_user_id_item_id_key", unique: true)
+    @@index([userId, languageConversationId], map: "lesson_question_threads_user_id_language_conversation_id_key", unique: true)
+    @@index([libraryLessonId], map: "lesson_question_threads_library_lesson_id_idx")
+    @@index([chapterId], map: "lesson_question_threads_chapter_id_idx")
+    @@index([goalId], map: "lesson_question_threads_goal_id_idx")
+    @@index([userId, goalId, updatedAt, id], map: "lesson_question_threads_user_id_goal_id_updated_at_id_idx")
+    @@index([subjectGoalId], map: "lesson_question_threads_subject_goal_id_idx")
+    @@index([itemId], map: "lesson_question_threads_item_id_idx")
+    @@index([mockExamId], map: "lesson_question_threads_mock_exam_id_idx")
+    @@index([languageConversationId], map: "lesson_question_threads_language_conversation_id_idx")
+    @@map("lesson_question_threads")
+  }
+
+  model LessonQuestion {
+    id                 Uuid                                  @id @default(sql`uuidv7()`)
+    threadId           Uuid                                  @map("thread_id")
+    requestId          Uuid                                  @map("request_id")
+    requestFingerprint String                                @map("request_fingerprint")
+    libraryStepId      Uuid?                                 @map("library_step_id")
+    stepNumber         Int?                                  @map("step_number")
+    contextKind        zoonk.Enum(LessonQuestionContextKind) @map("context_kind")
+    contextSnapshot    Json(storage: jsonb)                  @map("context_snapshot")
+    question           String
+    suggestion         zoonk.Enum(LessonScreenSuggestion)?
+    answer             String?
+    status             zoonk.Enum(LessonQuestionStatus)      @default("pending")
+    generationRevision Int                                   @default(0) @map("generation_revision")
+    requestedModel     String?                               @map("requested_model")
+    model              String?
+    promptVersion      String?                               @map("prompt_version")
+    runId              String?                               @map("run_id")
+    generatedAt        DateTime(storage: timestamp)?         @map("generated_at")
+    provider           String?
+    finishReason       String?                               @map("finish_reason")
+    sharedAnswerId     Uuid?                                 @map("shared_answer_id")
+    planChangeId       Uuid?                                 @map("plan_change_id")
+    toolOffer          Json(storage: jsonb)?                 @map("tool_offer")
+    /// The answer acts on this goal alone, even after the learner opens another. Null on questions
+    /// asked before it was saved.
+    goalId             Uuid?                                 @map("goal_id")
+    createdAt          DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt          DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    teachingChange     TeachingChange?
+    thread             LessonQuestionThread                  @relation(fields: [threadId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "lesson_questions_thread_id_request_id_key")
+    libraryStep        Step?                                 @relation(fields: [libraryStepId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    sharedAnswer       TutorSharedAnswer?                    @relation(fields: [sharedAnswerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    planChange         PlanChange?                           @relation(fields: [planChangeId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    goal               Goal?                                 @relation(fields: [goalId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([threadId, requestId], map: "lesson_questions_thread_id_request_id_key", unique: true)
+    @@index([createdAt], map: "lesson_questions_created_at_idx")
+    @@index([threadId, createdAt], map: "lesson_questions_thread_id_created_at_idx")
+    @@index([libraryStepId], map: "lesson_questions_library_step_id_idx")
+    @@index([sharedAnswerId], map: "lesson_questions_shared_answer_id_idx")
+    @@index([planChangeId], map: "lesson_questions_plan_change_id_idx")
+    @@index([goalId], map: "lesson_questions_goal_id_idx")
+    @@map("lesson_questions")
+  }
+
+  /// Written without any learner's memory or conversation, for the tutor's own suggestions only, so
+  /// no learner's words are ever in it.
+  model TutorSharedAnswer {
+    id            Uuid                               @id @default(sql`uuidv7()`)
+    stepId        Uuid                               @map("step_id")
+    suggestion    zoonk.Enum(LessonScreenSuggestion)
+    question      String
+    answer        String
+    model         String
+    promptVersion String                             @map("prompt_version")
+    runId         String                             @map("run_id")
+    generatedAt   DateTime(storage: timestamp)       @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt     DateTime(storage: timestamp)       @default(now()) @onCreate(now()) @map("created_at")
+    questions     LessonQuestion[]
+    step          Step                               @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "tutor_shared_answers_step_id_suggestion_key")
+
+    @@index([stepId, suggestion], map: "tutor_shared_answers_step_id_suggestion_key", unique: true)
+    @@map("tutor_shared_answers")
+  }
+
+  /// Progress outlives the conversation. Its plain id also prevents replaying a deleted chat.
+  model TutorQuestionActivity {
+    questionId     Uuid                         @id @map("question_id")
+    userId         Uuid                         @map("user_id")
+    goalId         Uuid?                        @map("goal_id")
+    conversationId Uuid?                        @map("conversation_id")
+    askedAt        DateTime(storage: timestamp) @map("asked_at")
+    user           User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "tutor_question_activity_user_id_asked_at_idx")
+    goal           Goal?                        @relation(fields: [goalId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "tutor_question_activity_goal_id_asked_at_idx")
+
+    @@index([userId, askedAt], map: "tutor_question_activity_user_id_asked_at_idx")
+    @@index([goalId, askedAt], map: "tutor_question_activity_goal_id_asked_at_idx")
+    @@index([conversationId], map: "tutor_question_activity_conversation_id_idx")
+    @@map("tutor_question_activity")
+  }
+
+  native_enum TutorFigureStatus {
+    drawing = "drawing"
+    ready = "ready"
+    failed = "failed"
+  }
+
+  /// One checked drawing per versioned screen and form, independent of who requested it.
+  model TutorFigure {
+    id            Uuid                          @id @default(sql`uuidv7()`)
+    stepId        Uuid                          @map("step_id")
+    form          String
+    status        zoonk.Enum(TutorFigureStatus) @default("drawing")
+    /// A validated figure, table or worked example.
+    content       Json(storage: jsonb)?
+    model         String?
+    promptVersion String?                       @map("prompt_version")
+    runId         String?                       @map("run_id")
+    generatedAt   DateTime(storage: timestamp)? @map("generated_at")
+    createdAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    changes       TeachingChange[]
+    step          Step                          @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "tutor_figures_step_id_form_key")
+
+    @@index([stepId, form], map: "tutor_figures_step_id_form_key", unique: true)
+    @@map("tutor_figures")
+  }
+
+  native_enum TeachingChangeStatus {
+    proposed = "proposed"
+    applied = "applied"
+    undone = "undone"
+  }
+
+  /// The teaching part of a buddy's change card: a sentence of the learner's to keep as a saying, so
+  /// the goal's lens changes their lessons. Applied only by the learner's tap, undone on its own.
+  model TeachingChange {
+    id         Uuid                             @id @default(sql`uuidv7()`)
+    questionId Uuid                             @map("question_id")
+    userId     Uuid                             @map("user_id")
+    goalId     Uuid                             @map("goal_id")
+    /// The learner's sentence exactly as they wrote it in the question.
+    text       String
+    form       String
+    figureId   Uuid?                            @map("figure_id")
+    status     zoonk.Enum(TeachingChangeStatus) @default("proposed")
+    sayingId   Uuid?                            @map("saying_id")
+    decidedAt  DateTime(storage: timestamp)?    @map("decided_at")
+    createdAt  DateTime(storage: timestamp)     @default(now()) @onCreate(now()) @map("created_at")
+    question   LessonQuestion                   @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user       User                             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    goal       Goal                             @relation(fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    figure     TutorFigure?                     @relation(fields: [figureId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    saying     LearnerSaying?                   @relation(fields: [sayingId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([questionId], map: "teaching_changes_question_id_key", unique: true)
+    @@index([userId], map: "teaching_changes_user_id_idx")
+    @@index([goalId], map: "teaching_changes_goal_id_idx")
+    @@index([figureId], map: "teaching_changes_figure_id_idx")
+    @@index([sayingId], map: "teaching_changes_saying_id_idx")
+    @@map("teaching_changes")
+  }
+}

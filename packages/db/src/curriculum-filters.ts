@@ -1,9 +1,14 @@
-import { type BrandSite, type Course, type Prisma } from "./generated/prisma/client";
+import { and, not } from "@prisma/orm-postgres/orm-client";
+import { type Filter } from "./filter";
+import { type BrandSite, type Course } from "./generated/contract/models";
 
-export function getPublishedCourseWhere(
-  where: Prisma.CourseWhereInput = {},
-): Prisma.CourseWhereInput {
-  return { ...where, isPublished: true };
+const isPublished: Filter<"Course"> = (course) => course.isPublished.eq(true);
+
+/** Published courses that also match `where`. */
+export function getPublishedCourseWhere(where?: Filter<"Course">): Filter<"Course"> {
+  return where
+    ? (course, tools) => and(isPublished(course, tools), where(course, tools))
+    : isPublished;
 }
 
 export function getCourseRouteWhere({
@@ -12,32 +17,41 @@ export function getCourseRouteWhere({
 }: {
   brandSlug: string;
   courseSlug: string;
-}): Prisma.CourseWhereInput {
-  return getPublishedCourseWhere({
-    organization: { kind: "brand", slug: brandSlug },
-    slug: courseSlug,
-  });
+}): Filter<"Course"> {
+  return getPublishedCourseWhere((course) =>
+    and(course.organization.some({ kind: "brand", slug: brandSlug }), course.slug.eq(courseSlug)),
+  );
 }
 
+const isOpen: Filter<"Course"> = (course) =>
+  not(
+    course.organization.some((organization) =>
+      organization.brandSite.some((site) => site.removedAt.isNotNull()),
+    ),
+  );
+
 /** Courses for new people to find. A company's leave with its page; whoever has a plan keeps theirs. */
-export function getOpenCourseWhere(where: Prisma.CourseWhereInput = {}): Prisma.CourseWhereInput {
-  return getPublishedCourseWhere({
-    // Nested, so a condition added on top never replaces it.
-    AND: [where, { NOT: { organization: { brandSite: { removedAt: { not: null } } } } }],
-  });
+export function getOpenCourseWhere(where?: Filter<"Course">): Filter<"Course"> {
+  return getPublishedCourseWhere(
+    where ? (course, tools) => and(isOpen(course, tools), where(course, tools)) : isOpen,
+  );
 }
+
+const isListed: Filter<"Course"> = (course) =>
+  and(
+    course.description.isNotNull(),
+    course.organization.some({ kind: "brand" }),
+    course.visibility.eq("public"),
+  );
 
 /**
  * A shared course made for a guest's goal is published before its details, which wait for a learner
  * with an account, so listing also needs the details.
  */
-export function getListedCourseWhere(where: Prisma.CourseWhereInput = {}): Prisma.CourseWhereInput {
-  return getOpenCourseWhere({
-    ...where,
-    description: { not: null },
-    organization: { kind: "brand" },
-    visibility: "public",
-  });
+export function getListedCourseWhere(where?: Filter<"Course">): Filter<"Course"> {
+  return getOpenCourseWhere(
+    where ? (course, tools) => and(isListed(course, tools), where(course, tools)) : isListed,
+  );
 }
 
 export function isListedCourse(

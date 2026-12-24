@@ -1,4 +1,4 @@
-import { type CourseLevel } from "../../../generated/prisma/client";
+import { type CourseLevel } from "../../../index";
 import { type Localized } from "../_utils/localize";
 import { type SeedLesson, type SeedSkill, type SeedStep } from "./types";
 

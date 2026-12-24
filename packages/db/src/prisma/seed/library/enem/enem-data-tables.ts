@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type PrismaClient } from "../../../../generated/prisma/client";
+import { type TransactionClient, newSource } from "../../../../index";
 import { libraryIds } from "../library-ids";
 
 const ARTIFACT_URL = "https://apisidra.ibge.gov.br/values/t/10091/n2/all/v/2513/p/2022";
@@ -193,7 +193,13 @@ export const censoLiteracyTable = {
   url: PAGE_URL,
 };
 
-export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: PrismaClient }) {
+export async function writeEnemDataTables({
+  now,
+  prisma,
+}: {
+  now: Date;
+  prisma: TransactionClient;
+}) {
   const source = {
     contentHash: censoLiteracyTable.sourceHash,
     extractedText: artifactText,
@@ -226,23 +232,18 @@ export async function writeEnemDataTables({ now, prisma }: { now: Date; prisma: 
     requestKey: "seed:ibge-censo-2022-literacy-regions",
   };
 
-  await prisma.source.upsert({
-    create: { id: sourceId, ...source },
+  await prisma.orm.public.Source.upsert({
+    create: newSource({ id: sourceId, ...source }),
     update: source,
-    where: { id: sourceId },
   });
 
-  await prisma.dataTable.upsert({
-    create: table,
-    update: table,
-    where: { id: censoLiteracyTable.id },
-  });
+  await prisma.orm.public.DataTable.upsert({ create: table, update: table });
 
-  await prisma.lessonDataTable.createMany({
-    data: (["en", "pt"] as const).map((language) => ({
+  await prisma.orm.public.LessonDataTable.createAndCount(
+    (["en", "pt"] as const).map((language) => ({
       dataTableId: censoLiteracyTable.id,
       lessonId: libraryIds.lesson("enem", "reading-charts", language),
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 }

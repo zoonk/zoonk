@@ -1,0 +1,53 @@
+// use prisma-8
+namespace public {
+  /// One lookup of an official table answers every lesson and question set that names the same data,
+  /// including a miss: a row with no `source` found nothing usable and is looked up again once
+  /// `checkedAt` is 30 days old. A confirmed table is looked up again after 90 days, and a later miss
+  /// never replaces it. `requestKey` is the normalized request (`toDataTableKey`); the other fields
+  /// are the confirmed table's, in its publisher's language, or the request's on a miss.
+  model DataTable {
+    id           Uuid                                 @id @default(sql`uuidv7()`)
+    requestKey   String                               @map("request_key")
+    publisher    String
+    publication  String
+    title        String?
+    measure      String
+    population   String?
+    geography    String?
+    period       String
+    unit         String?
+    language     String(storage: varchar, length: 10)
+    /// The official page a learner opens from the caption.
+    url          String?
+    /// The artifact the cells were read from (a CSV, a JSON response, an HTML or office table).
+    sourceId     Uuid?                                @map("source_id")
+    /// The artifact's `contentHash` when its cells were read, so a changed artifact can be told apart.
+    sourceHash   String?                              @map("source_hash")
+    /// Which table of the artifact, its header cells and each observation's cell (`DataTableCells`).
+    cells        Json(storage: jsonb)?
+    observations Json(storage: jsonb)?
+    checkedAt    DateTime(storage: timestamp)         @map("checked_at")
+    createdAt    DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt    DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    lessons      LessonDataTable[]
+    source       Source?                              @relation(fields: [sourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([requestKey], map: "data_tables_request_key_key", unique: true)
+    @@index([sourceId], map: "data_tables_source_id_idx")
+    @@map("data_tables")
+  }
+
+  /// An official table a lesson was planned and written with. Practice for the lesson's skills reads
+  /// the tables of the lessons that teach them through these rows.
+  model LessonDataTable {
+    lessonId    Uuid                         @map("lesson_id")
+    dataTableId Uuid                         @map("data_table_id")
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    lesson      Lesson                       @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    dataTable   DataTable                    @relation(fields: [dataTableId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([lessonId, dataTableId])
+    @@index([dataTableId], map: "library_lesson_data_tables_data_table_id_idx")
+    @@map("library_lesson_data_tables")
+  }
+}

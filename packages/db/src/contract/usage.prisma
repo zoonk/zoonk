@@ -1,0 +1,83 @@
+// use prisma-8
+namespace public {
+  native_enum UsageKind {
+    lessonStart = "lesson_start"
+    explanation = "explanation"
+    goal = "goal"
+    tutorMessage = "tutor_message"
+    upload = "upload"
+    conversation = "conversation"
+    assist = "assist"
+    /// Reading one that exists is free.
+    mindMap = "mind_map"
+    /// One that exists or is being written is free.
+    outline = "outline"
+    /// Past the plan's fair use, the mock asks questions the learner answered before instead.
+    mockQuestions = "mock_questions"
+    codeRun = "code_run"
+  }
+
+  /// Lessons count at first start or explicit map preparation; automatic preparation is uncounted. `targetId` is a plain
+  /// id, so usage survives content changes. `seconds` is a live call's time: the most it may run when
+  /// it connects, then how long it ran once it ends; 0 for every other use.
+  model UsageRecord {
+    id                    Uuid                          @id @default(sql`uuidv7()`)
+    userId                Uuid                          @map("user_id")
+    kind                  zoonk.Enum(UsageKind)
+    targetId              Uuid                          @map("target_id")
+    generated             Boolean                       @default(false)
+    /// A started lesson, registered upload or saved result of a multi-step assist.
+    countedAt             DateTime(storage: timestamp)? @map("counted_at")
+    /// No result. The attempt still counts toward spend, never toward the learner's allowance.
+    releasedAt            DateTime(storage: timestamp)? @map("released_at")
+    /// An unregistered file holds an upload until its signed token expires.
+    expiresAt             DateTime(storage: timestamp)? @map("expires_at")
+    /// Signatures issued or in flight for the same file. A failed signing gives up only its own hold.
+    signings              Int?
+    /// Only the answer attempt that took a message may return it.
+    tutorRevision         Int?                          @map("tutor_revision")
+    costMicros            Int                           @default(0) @map("cost_micros")
+    guestSpendMicros      Int?                          @map("guest_spend_micros")
+    /// The company that paid, so the use never counts against the learner's own allowance. A plain id.
+    sponsorOrganizationId Uuid?                         @map("sponsor_organization_id")
+    seconds               Int                           @default(0)
+    createdAt             DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    user                  User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "usage_records_user_id_kind_target_id_key")
+
+    @@index([userId, kind, targetId], map: "usage_records_user_id_kind_target_id_key", unique: true)
+    @@index([userId, createdAt], map: "usage_records_user_id_created_at_idx")
+    @@index([userId, kind, countedAt], map: "usage_records_user_id_kind_counted_at_idx")
+    @@index([targetId, kind], map: "usage_records_target_id_kind_idx")
+    @@map("usage_records")
+  }
+
+  /// All guests share one daily ceiling, however many there are. Accounts never take from it.
+  model GuestSpendDay {
+    day         zoonk.Day @id
+    spentMicros Int       @default(0) @map("spent_micros")
+
+    @@map("guest_spend_days")
+  }
+
+  /// A model grade claimed before it runs; notebook answers also retain their result for retries.
+  /// `questionId` is the step's or item's plain id.
+  model ModelGrade {
+    id         Uuid                         @id @default(sql`uuidv7()`)
+    userId     Uuid                         @map("user_id")
+    questionId Uuid                         @map("question_id")
+    result     Json(storage: jsonb)?
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    user       User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "model_grades_user_id_question_id_created_at_idx")
+
+    @@index([userId, questionId, createdAt], map: "model_grades_user_id_question_id_created_at_idx")
+    @@map("model_grades")
+  }
+
+  /// The guest prompt budget charge committed for a durable workflow run.
+  model WritingPromptSpend {
+    runId String @id @map("run_id")
+    count Int
+
+    @@map("writing_prompt_spend")
+  }
+}

@@ -1,0 +1,31 @@
+// use prisma-8
+namespace public {
+  /// `input` holds what the model read only when that text is stored elsewhere anyway; otherwise only
+  /// `inputHash`. Rows are kept 30 days. A `personal` run goes away with its learner or goal; one
+  /// about shared Library content is linked to neither.
+  model EvaluationRun {
+    id             Uuid                                 @id @default(sql`uuidv7()`)
+    task           String
+    model          String
+    requestedModel String                               @map("requested_model")
+    promptVersion  String                               @map("prompt_version")
+    userId         Uuid?                                @map("user_id")
+    goalId         Uuid?                                @map("goal_id")
+    contentScope   String(storage: varchar, length: 10) @map("content_scope")
+    traceId        String?                              @map("trace_id")
+    input          Json(storage: jsonb)?
+    inputHash      String                               @map("input_hash")
+    answers        Json(storage: jsonb)
+    latencyMs      Int                                  @map("latency_ms")
+    runId          String                               @map("run_id")
+    createdAt      DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    user           User?                                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    goal           Goal?                                @relation(fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([task, createdAt], map: "evaluation_runs_task_created_at_idx")
+    @@index([createdAt], map: "evaluation_runs_created_at_idx")
+    @@index([userId], map: "evaluation_runs_user_id_idx")
+    @@index([goalId], map: "evaluation_runs_goal_id_idx")
+    @@map("evaluation_runs")
+  }
+}

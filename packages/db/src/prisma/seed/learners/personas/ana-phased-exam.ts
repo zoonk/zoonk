@@ -1,5 +1,5 @@
 import { isJsonObject } from "@zoonk/utils/json";
-import { type PrismaClient } from "../../../../generated/prisma/client";
+import { type TransactionClient, found } from "../../../../index";
 import { SEED_LANGUAGES, type SeedLanguage, localizeText, t } from "../../_utils/localize";
 
 const OBJECTIVE_MINUTES = 330;
@@ -95,13 +95,13 @@ function isSeedLanguage(language: string): language is SeedLanguage {
  * with two papers, so the exam page numbers five days.
  */
 export async function writeAnaPhasedExam(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   { goalId, userId }: { goalId: string; userId: string },
 ): Promise<void> {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { examBlueprint: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("id")
+    .include("examBlueprint")
+    .firstOrThrow();
 
   const source = goal.examBlueprint;
   const edition = isJsonObject(source?.edition) ? source.edition : null;
@@ -125,21 +125,16 @@ export async function writeAnaPhasedExam(
   const examDates = phased.dates.map((day) => ({ ...first, date: day.date, label: day.label }));
   const { id: _id, ...fields } = source;
 
-  const copy = await prisma.examBlueprint.create({
-    data: {
-      ...fields,
-      edition: {
-        ...edition,
-        dates: [...dates.filter((date) => date.kind !== "exam"), ...examDates],
-      },
-      examDate: new Date(`${phased.dates.at(-1)?.date}T00:00:00.000Z`),
-      identityKey: `${source.identityKey}-phased-${goalId}`,
-      ownerId: userId,
-      structure: { ...structure, mock: { ...mock, sections: phased.sections } },
-      topicFrequency: source.topicFrequency ?? undefined,
-      visibility: "private",
-    },
+  const copy = await prisma.orm.public.ExamBlueprint.create({
+    ...fields,
+    edition: { ...edition, dates: [...dates.filter((date) => date.kind !== "exam"), ...examDates] },
+    examDate: new Date(`${phased.dates.at(-1)?.date}T00:00:00.000Z`),
+    identityKey: `${source.identityKey}-phased-${goalId}`,
+    ownerId: userId,
+    structure: { ...structure, mock: { ...mock, sections: phased.sections } },
+    topicFrequency: source.topicFrequency ?? undefined,
+    visibility: "private",
   });
 
-  await prisma.goal.update({ data: { examBlueprintId: copy.id }, where: { id: goalId } });
+  await found(prisma.orm.public.Goal.where({ id: goalId }).updateAll({ examBlueprintId: copy.id }));
 }

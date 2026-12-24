@@ -1,5 +1,5 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { type PrismaClient } from "../../../generated/prisma/client";
+import { type TransactionClient, and } from "../../../index";
 import { daysFrom, localDayFrom } from "../_utils/dates";
 import { localizeObject, localizeText } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
@@ -18,7 +18,7 @@ export type LearnerScope = {
   learner: SeedLearner;
   lookup: CourseLookup;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
   userId: string;
 };
 
@@ -103,12 +103,13 @@ async function writePlanItems(
   const written = listWrittenItems(scope, goal);
   const ids = written.map((entry) => entry.id);
 
-  await prisma.planItem.deleteMany({ where: { id: { notIn: ids }, planId } });
+  await prisma.orm.public.PlanItem.where((row) =>
+    and(row.id.notIn(ids), row.planId.eq(planId)),
+  ).deleteAndCount();
 
-  await prisma.planItem.updateMany({
-    data: { position: { increment: POSITION_OFFSET } },
-    where: { planId },
-  });
+  await prisma.orm.public.PlanItem.where({ planId }).updateAndCount((current, { fns }) => ({
+    position: fns.add(current.position, POSITION_OFFSET),
+  }));
 
   await Promise.all(
     written.map((entry, position) => {
@@ -126,7 +127,7 @@ async function writePlanItems(
         status: item.status,
       };
 
-      return prisma.planItem.upsert({ create: { id, ...data }, update: data, where: { id } });
+      return prisma.orm.public.PlanItem.upsert({ create: { id, ...data }, update: data });
     }),
   );
 
@@ -148,9 +149,9 @@ async function writePlanChanges(
 
   // The persona's plan is the seed's: changes the app made to it since the last run go with it,
   // or Today keeps announcing them.
-  await scope.prisma.planChange.deleteMany({
-    where: { id: { notIn: changes.map((entry) => entry.id) }, planId },
-  });
+  await scope.prisma.orm.public.PlanChange.where((row) =>
+    and(row.id.notIn(changes.map((entry) => entry.id)), row.planId.eq(planId)),
+  ).deleteAndCount();
 
   await Promise.all(
     changes.map(({ change, id }) => {
@@ -167,11 +168,7 @@ async function writePlanChanges(
         ...SEED_PROVENANCE,
       };
 
-      return scope.prisma.planChange.upsert({
-        create: { id, ...data },
-        update: data,
-        where: { id },
-      });
+      return scope.prisma.orm.public.PlanChange.upsert({ create: { id, ...data }, update: data });
     }),
   );
 }
@@ -216,17 +213,16 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
     generatedAt: daysFrom(now, goal.createdDay),
   };
 
-  await prisma.goal.upsert({
-    create: { id: goalId, ...goalData, subjectIsDiscipline: false },
-    update: goalData,
-    where: { id: goalId, userId },
-  });
+  // Found by its learner too, so a run never rewrites a goal that isn't this persona's.
+  const updated = await prisma.orm.public.Goal.where({ id: goalId, userId }).updateAndCount(
+    goalData,
+  );
 
-  await prisma.plan.upsert({
-    create: { id: planId, ...planData },
-    update: planData,
-    where: { id: planId },
-  });
+  if (updated === 0) {
+    await prisma.orm.public.Goal.create({ id: goalId, ...goalData, subjectIsDiscipline: false });
+  }
+
+  await prisma.orm.public.Plan.upsert({ create: { id: planId, ...planData }, update: planData });
 
   const written = await writePlanItems(scope, { goal, planId });
   await writePlanChanges(scope, { goal, planId, written });

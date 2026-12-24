@@ -1,0 +1,32 @@
+// use prisma-8
+namespace public {
+  /// Where the address was typed or turned on, so staff know which ones an account proves.
+  native_enum NewsletterSource {
+    blog = "blog"
+    /// Main's public pages.
+    site = "site"
+    /// The switch on Reminders, with a signed-in account's address.
+    app = "app"
+  }
+
+  /// An address that asked for Zoonk's newsletter. Keyed by address, since blog readers have no account.
+  model NewsletterSubscriber {
+    id             Uuid                                 @id @default(sql`uuidv7()`)
+    /// Trimmed and lowercased.
+    email          String
+    /// Set by the account's own switch, so deleting the account deletes the row even when the switch was saved during the deletion.
+    userId         Uuid?                                @map("user_id")
+    /// The app language to write to them in: the app's, or the browser's on the blog.
+    locale         String(storage: varchar, length: 10)
+    source         zoonk.Enum(NewsletterSource)
+    subscribedAt   DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("subscribed_at")
+    /// Set when the account owner or staff turned it off; a typed signup for the address never clears it.
+    unsubscribedAt DateTime(storage: timestamp)?        @map("unsubscribed_at")
+    user           User?                                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([email], map: "newsletter_subscribers_email_key", unique: true)
+    @@index([userId], map: "newsletter_subscribers_user_id_key", unique: true)
+    @@index([subscribedAt], map: "newsletter_subscribers_active_idx", where: sql`(unsubscribed_at IS NULL)`)
+    @@map("newsletter_subscribers")
+  }
+}

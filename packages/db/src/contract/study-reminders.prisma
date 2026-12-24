@@ -1,0 +1,37 @@
+// use prisma-8
+namespace public {
+  native_enum PushPlatform {
+    ios = "ios"
+    android = "android"
+  }
+
+  /// Created when the offer is claimed or settings are saved, never by a read.
+  model StudyReminder {
+    id            Uuid                                 @id @default(sql`uuidv7()`)
+    userId        Uuid                                 @map("user_id")
+    /// Local time, such as "19:00", in the learner's zone (the active goal's).
+    time          String(storage: varchar, length: 5)
+    locale        String(storage: varchar, length: 10)
+    emailOn       Boolean                              @default(false) @map("email_on")
+    pushOn        Boolean                              @default(false) @map("push_on")
+    /// The one phone push goes to; a device token belongs to one learner at a time.
+    pushToken     String?                              @map("push_token")
+    pushPlatform  zoonk.Enum(PushPlatform)?            @map("push_platform")
+    pushLabel     String?                              @map("push_label")
+    pushSessionId Uuid?                                @map("push_session_id")
+    offeredAt     DateTime(storage: timestamp)?        @map("offered_at")
+    /// The last time a channel was turned on; quiet after 7 days counts from it or the last study day.
+    enabledAt     DateTime(storage: timestamp)?        @map("enabled_at")
+    /// The learner-local date the sweep last sent or skipped, so a day is considered once.
+    processedOn   zoonk.Day?                           @map("processed_on")
+    createdAt     DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt     DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user          User                                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    pushSession   Session?                             @relation(fields: [pushSessionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([userId], map: "study_reminders_user_id_key", unique: true)
+    @@index([pushToken], map: "study_reminders_push_token_key", unique: true)
+    @@index([pushSessionId], map: "study_reminders_push_session_id_idx")
+    @@map("study_reminders")
+  }
+}

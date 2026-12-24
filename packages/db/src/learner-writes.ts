@@ -1,15 +1,16 @@
-import { type TransactionClient } from "./index";
-
-export type LearnerWriteTransaction = Pick<TransactionClient, "$executeRaw" | "$queryRaw">;
+import { type TransactionClient, executeSql, queryRows, sql } from "./index";
 
 export async function markLockedPlanInputsChanged(
-  tx: LearnerWriteTransaction,
+  tx: TransactionClient,
   { planIds }: { planIds: readonly string[] },
 ): Promise<void> {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE plans SET input_version = input_version + 1
     WHERE id = ANY(${[...planIds]}::uuid[])
-  `;
+  `,
+    tx,
+  );
 }
 
 /**
@@ -17,22 +18,26 @@ export async function markLockedPlanInputsChanged(
  * other instead of deadlocking.
  */
 export async function lockLearnerPlans(
-  tx: LearnerWriteTransaction,
+  tx: TransactionClient,
   { goalIds, userIds }: { goalIds?: readonly string[]; userIds: readonly string[] },
 ): Promise<string[]> {
-  const plans = await tx.$queryRaw<{ id: string }[]>`
+  const plans = await queryRows(
+    sql`
     SELECT plan.id FROM plans AS plan
     JOIN goals AS goal ON goal.id = plan.goal_id
     WHERE goal.user_id = ANY(${[...userIds]}::uuid[])
       AND (${goalIds === undefined} OR goal.id = ANY(${[...(goalIds ?? [])]}::uuid[]))
     ORDER BY plan.id FOR UPDATE OF plan
-  `;
+  `,
+    { id: "pg/text@1" },
+    tx,
+  );
 
   return plans.map((plan) => plan.id);
 }
 
 export async function markPlanInputsChanged(
-  tx: LearnerWriteTransaction,
+  tx: TransactionClient,
   { goalIds, userIds }: { goalIds?: readonly string[]; userIds: readonly string[] },
 ): Promise<string[]> {
   const planIds = await lockLearnerPlans(tx, { goalIds, userIds });
@@ -42,21 +47,29 @@ export async function markPlanInputsChanged(
 
 /** Plans lock before learners (see `lockLearnerPlans`), so a writer passes the plans it updates. */
 export async function lockLearner(
-  tx: LearnerWriteTransaction,
+  tx: TransactionClient,
   { lockPlanIds = [], userId }: { lockPlanIds?: readonly string[]; userId: string },
 ): Promise<void> {
   if (lockPlanIds.length > 0) {
-    await tx.$queryRaw`
+    await queryRows(
+      sql`
       SELECT plan.id FROM plans AS plan
       JOIN goals AS goal ON goal.id = plan.goal_id
       WHERE plan.id = ANY(${[...lockPlanIds]}::uuid[]) AND goal.user_id = ${userId}::uuid
       ORDER BY plan.id FOR UPDATE OF plan
-    `;
+    `,
+      {},
+      tx,
+    );
   }
 
-  const [user] = await tx.$queryRaw<{ id: string }[]>`
+  const [user] = await queryRows(
+    sql`
     SELECT id FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE
-  `;
+  `,
+    { id: "pg/text@1" },
+    tx,
+  );
 
   if (!user) {
     throw new Error("Cannot lock a missing learner");

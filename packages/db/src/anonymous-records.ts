@@ -1,6 +1,4 @@
-import { Prisma } from "./generated/prisma/client";
-import { escapeLike } from "./utils";
-import { type TransactionClient } from "./index";
+import { type Sql, type TransactionClient, executeSql, likePattern, or, sql } from "./index";
 
 /**
  * Learners' rows are personal and go with them, so deleting a learner first moves what each
@@ -9,8 +7,8 @@ import { type TransactionClient } from "./index";
  */
 
 /** Staff and Firebase Test Lab robots (`analytics_disabled`) aren't learners, so their answers never set an item's difficulty. */
-function liveFirstAnswers(where: Prisma.Sql): Prisma.Sql {
-  return Prisma.sql`
+function liveFirstAnswers(where: Sql): Sql {
+  return sql`
     SELECT item_id, is_correct
     FROM (
       SELECT DISTINCT ON (a.item_id, a.user_id) a.item_id, a.is_correct, a.from_lesson
@@ -22,15 +20,15 @@ function liveFirstAnswers(where: Prisma.Sql): Prisma.Sql {
     WHERE NOT from_lesson`;
 }
 
-export function firstAnswersSql(itemIds: Prisma.Sql): Prisma.Sql {
-  return Prisma.sql`(
-    (${liveFirstAnswers(Prisma.sql`a.item_id IN (${itemIds})`)})
+export function firstAnswersSql(itemIds: Sql): Sql {
+  return sql`(
+    (${liveFirstAnswers(sql`a.item_id IN (${itemIds})`)})
     UNION ALL
     SELECT item_id, is_correct FROM anonymous_first_answers WHERE item_id IN (${itemIds})
   )`;
 }
 
-const FINISHED_MOCK = Prisma.sql`m.status = 'finished'`;
+const FINISHED_MOCK = sql`m.status = 'finished'`;
 
 /** `learner` is a live learner's id, or the random key a deleted learner's mocks share. */
 export function mockAnswersSql({
@@ -39,8 +37,8 @@ export function mockAnswersSql({
 }: {
   examBlueprintId: string;
   mocks: number;
-}): Prisma.Sql {
-  return Prisma.sql`(
+}): Sql {
+  return sql`(
     WITH mocks AS (
       SELECT m.id AS mock_key, m.finished_at
       FROM mock_exams m
@@ -60,11 +58,11 @@ export function mockAnswersSql({
   )`;
 }
 
-const CALIBRATION_REPORT = Prisma.sql`
+const CALIBRATION_REPORT = sql`
   score IS NOT NULL AND scale IS NOT NULL AND estimate_low IS NOT NULL AND estimate_high IS NOT NULL`;
 
-export function examReportsSql(examBlueprintId: string): Prisma.Sql {
-  return Prisma.sql`(
+export function examReportsSql(examBlueprintId: string): Sql {
+  return sql`(
     SELECT score, scale, max_score, estimate_low, estimate_high, reported_at
     FROM exam_results
     WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND ${CALIBRATION_REPORT}
@@ -88,13 +86,17 @@ export async function anonymizeLearnerRecords({
   transaction: TransactionClient;
   userIds: readonly string[];
 }) {
-  const users = Prisma.sql`${[...userIds]}::uuid[]`;
+  const users = sql`${[...userIds]}::uuid[]`;
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO anonymous_first_answers (item_id, is_correct)
-    SELECT item_id, is_correct FROM (${liveFirstAnswers(Prisma.sql`a.user_id = ANY(${users})`)}) f`;
+    SELECT item_id, is_correct FROM (${liveFirstAnswers(sql`a.user_id = ANY(${users})`)}) f`,
+    transaction,
+  );
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH learners AS (SELECT id, gen_random_uuid() AS learner_key FROM unnest(${users}) id),
     mocks AS (
       SELECT m.id, l.learner_key, gen_random_uuid() AS mock_key, m.exam_blueprint_id,
@@ -105,38 +107,43 @@ export async function anonymizeLearnerRecords({
     INSERT INTO anonymous_mock_answers
       (exam_blueprint_id, mock_key, learner_key, finished_on, duration_ms)
     SELECT m.exam_blueprint_id, m.mock_key, m.learner_key, m.finished_on, a.duration_ms
-    FROM mocks m JOIN attempts a ON a.mock_exam_id = m.id`;
+    FROM mocks m JOIN attempts a ON a.mock_exam_id = m.id`,
+    transaction,
+  );
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO anonymous_exam_results
       (exam_blueprint_id, score, scale, max_score, estimate_low, estimate_high, reported_on)
     SELECT exam_blueprint_id, score, scale, max_score, estimate_low, estimate_high, reported_at::date
     FROM exam_results
-    WHERE user_id = ANY(${users}) AND exam_blueprint_id IS NOT NULL AND ${CALIBRATION_REPORT}`;
+    WHERE user_id = ANY(${users}) AND exam_blueprint_id IS NOT NULL AND ${CALIBRATION_REPORT}`,
+    transaction,
+  );
 
   // A company's bill keeps its holds, and each keeps a key of its own so none is made or charged twice.
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE brand_holds
     SET user_id = NULL, goal_id = NULL,
       work_key = replace(work_key, user_id::text, gen_random_uuid()::text)
-    WHERE user_id = ANY(${users})`;
+    WHERE user_id = ANY(${users})`,
+    transaction,
+  );
 
-  const byUser = { userId: { in: [...userIds] } };
+  await transaction.orm.public.Attempt.where((row) => row.userId.in([...userIds])).deleteAll();
+  await transaction.orm.public.MockExam.where((row) => row.userId.in([...userIds])).deleteAll();
 
-  await transaction.attempt.deleteMany({ where: byUser });
-  await transaction.mockExam.deleteMany({ where: byUser });
-  await transaction.learningEvent.deleteMany({ where: byUser });
-  await transaction.examResult.deleteMany({ where: byUser });
+  await transaction.orm.public.LearningEvent.where((row) =>
+    row.userId.in([...userIds]),
+  ).deleteAll();
 
-  await transaction.feedback.updateMany({
-    data: { email: null },
-    where: {
-      OR: [
-        byUser,
-        ...emails.map((email) => ({
-          email: { equals: escapeLike(email), mode: "insensitive" as const },
-        })),
-      ],
-    },
-  });
+  await transaction.orm.public.ExamResult.where((row) => row.userId.in([...userIds])).deleteAll();
+
+  await transaction.orm.public.Feedback.where((row) =>
+    or(
+      row.userId.in([...userIds]),
+      ...emails.map((email) => row.email.ilike(likePattern.equals(email))),
+    ),
+  ).updateAll({ email: null });
 }

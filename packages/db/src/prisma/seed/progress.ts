@@ -1,4 +1,4 @@
-import { type PrismaClient } from "../../generated/prisma/client";
+import { type TransactionClient } from "../../index";
 import { type SeedUsers } from "./users";
 
 export function seededRandom(seed: number) {
@@ -49,9 +49,10 @@ function buildOwnerDailyProgress(
     });
 }
 
-async function seedUserProgress(prisma: PrismaClient, users: SeedUsers, now: Date) {
+async function seedUserProgress(prisma: TransactionClient, users: SeedUsers, now: Date) {
   await Promise.all([
-    prisma.userProgress.upsert({
+    prisma.orm.public.UserProgress.upsert({
+      conflictOn: ["userId"],
       create: {
         currentEnergy: 72.5,
         lastActiveAt: now,
@@ -59,9 +60,9 @@ async function seedUserProgress(prisma: PrismaClient, users: SeedUsers, now: Dat
         userId: users.owner.id,
       },
       update: {},
-      where: { userId: users.owner.id },
     }),
-    prisma.userProgress.upsert({
+    prisma.orm.public.UserProgress.upsert({
+      conflictOn: ["userId"],
       create: {
         currentEnergy: 45.2,
         lastActiveAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
@@ -69,9 +70,9 @@ async function seedUserProgress(prisma: PrismaClient, users: SeedUsers, now: Dat
         userId: users.admin.id,
       },
       update: {},
-      where: { userId: users.admin.id },
     }),
-    prisma.userProgress.upsert({
+    prisma.orm.public.UserProgress.upsert({
+      conflictOn: ["userId"],
       create: {
         currentEnergy: 15,
         lastActiveAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
@@ -79,12 +80,11 @@ async function seedUserProgress(prisma: PrismaClient, users: SeedUsers, now: Dat
         userId: users.member.id,
       },
       update: {},
-      where: { userId: users.member.id },
     }),
   ]);
 }
 
-export async function seedProgress(prisma: PrismaClient, users: SeedUsers): Promise<void> {
+export async function seedProgress(prisma: TransactionClient, users: SeedUsers): Promise<void> {
   const now = new Date();
   const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 
@@ -94,10 +94,10 @@ export async function seedProgress(prisma: PrismaClient, users: SeedUsers): Prom
 
   await Promise.all(
     dailyProgressData.map((data) =>
-      prisma.dailyProgress.upsert({
+      prisma.orm.public.DailyProgress.upsert({
+        conflictOn: ["userId", "date"],
         create: data,
         update: {},
-        where: { userDate: { date: data.date, userId: data.userId } },
       }),
     ),
   );

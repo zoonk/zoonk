@@ -1,4 +1,4 @@
-import { type Prisma } from "../../../generated/prisma/client";
+import { type JsonObject } from "../../../index";
 import { type SeedCourse } from "../library/types";
 import { type SeedGoal, type SeedGraphSkill, type SeedPlanItem } from "./types";
 import { type LearnerScope } from "./write-goal";
@@ -78,7 +78,7 @@ function toGraphSkills(scope: LearnerScope, graph: readonly SeedGraphSkill[]) {
   }));
 }
 
-export function buildPlanGraph(scope: LearnerScope, goal: SeedGoal): Prisma.InputJsonObject {
+export function buildPlanGraph(scope: LearnerScope, goal: SeedGoal): JsonObject {
   const { lookup } = scope;
 
   if (goal.plan.graph) {

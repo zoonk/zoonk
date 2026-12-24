@@ -1,0 +1,106 @@
+// use prisma-8
+namespace public {
+  /// A mind map made from what someone asked for, not from a chapter. A public one is shared content
+  /// written from its `title` and `scope` alone and owned by nobody; a private one, made from someone's
+  /// own material or personal words, belongs to `ownerId` and is never searched or reused for anyone
+  /// else. Generation columns match `ChapterMindMap`, so both draw through one pipeline.
+  model MindMap {
+    id              Uuid                                 @id @default(sql`uuidv7()`)
+    language        String(storage: varchar, length: 10)
+    /// The normalized title for a public map; scoped to its owner for a private one.
+    identityKey     String                               @map("identity_key")
+    title           String
+    normalizedTitle String                               @map("normalized_title")
+    /// One line saying what the map covers and for whom, which the reuse classifier reads.
+    scope           String
+    visibility      zoonk.Enum(LibraryVisibility)
+    ownerId         Uuid?                                @map("owner_id")
+    /// Public maps only: the address of their page.
+    slug            String?
+    /// The request reader judged the topic fit for a public page anyone may find.
+    listable        Boolean                              @default(false)
+    /// When the map joined the sitemap: listable, its picture checked, and asked for by a second account.
+    listedAt        DateTime(storage: timestamp)?        @map("listed_at")
+    /// Private maps only: the unguessable code of their share link; cleared to stop sharing.
+    shareCode       String?                              @map("share_code")
+    /// The public chapter whose finished map this one copied, with no model call.
+    chapterId       Uuid?                                @map("chapter_id")
+    status          zoonk.Enum(GenerationStatus)         @default("pending")
+    runId           String?                              @map("run_id")
+    structure       Json(storage: jsonb)?
+    imageUrl        String?                              @map("image_url")
+    imageWidth      Int?                                 @map("image_width")
+    imageHeight     Int?                                 @map("image_height")
+    thumbnailUrl    String?                              @map("thumbnail_url")
+    /// The current picture passed its word-by-word check; cleared when a new picture is stored.
+    imageCheckedAt  DateTime(storage: timestamp)?        @map("image_checked_at")
+    model           String?
+    imageModel      String?                              @map("image_model")
+    promptVersion   String?                              @map("prompt_version")
+    generatedAt     DateTime(storage: timestamp)?        @map("generated_at")
+    /// A staff fix changed a public map's outline, so its picture is drawn again; cleared when that run ends.
+    redrawOwedAt    DateTime(storage: timestamp)?        @map("redraw_owed_at")
+    redrawAttempts  Int(storage: int2)                   @default(0) @map("redraw_attempts")
+    createdAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    learnerMaps     LearnerMindMap[]
+    owner           User?                                @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([identityKey, language], map: "mind_maps_identity_key_language_key", unique: true)
+    @@index([slug], map: "mind_maps_slug_key", unique: true)
+    @@index([shareCode], map: "mind_maps_share_code_key", unique: true)
+    @@index([chapterId], map: "mind_maps_chapter_id_key", unique: true)
+    @@index([ownerId], map: "mind_maps_owner_id_idx")
+    @@index(expression: sql`library_search_vector(language::text, ARRAY[title, normalized_title, scope])`, map: "mind_maps_search_idx", where: sql`(visibility = 'public'::"LibraryVisibility")`, type: "gin")
+    @@map("mind_maps")
+  }
+
+  native_enum LearnerMindMapStatus {
+    /// The request is being read, matched or admitted.
+    reading = "reading"
+    /// `mindMapId` names the map; its own status says whether it's drawn.
+    linked = "linked"
+    /// The request can't become a map (harmful or not a topic).
+    refused = "refused"
+    /// No allowance was left to draw a new map; `nearMapIds` holds maps close to it.
+    notDrawn = "notDrawn"
+    failed = "failed"
+  }
+
+  native_enum LearnerMindMapOrigin {
+    made = "made"
+    reused = "reused"
+    saved = "saved"
+  }
+
+  /// A learner's request for a map, or a public map they saved: their row in their list of maps.
+  /// Learner data: the map is `SetNull`, so the row keeps what they asked and its title snapshot.
+  model LearnerMindMap {
+    id         Uuid                                 @id @default(sql`uuidv7()`)
+    userId     Uuid                                 @map("user_id")
+    /// Sent by the client so a repeated submit answers with the same row.
+    clientKey  String                               @map("client_key")
+    /// Hash of what the client sent with `clientKey`, so the same key with other input is a conflict.
+    inputHash  String                               @map("input_hash")
+    language   String(storage: varchar, length: 10)
+    /// What the learner typed; private, never written to shared content.
+    words      String?
+    /// The learner's own uploads the map is made from.
+    sourceIds  Uuid?[]?                             @default([]) @map("source_ids")
+    status     zoonk.Enum(LearnerMindMapStatus)     @default("reading")
+    origin     zoonk.Enum(LearnerMindMapOrigin)     @default("made")
+    runId      String?                              @map("run_id")
+    title      String?
+    nearMapIds Uuid?[]?                             @default([]) @map("near_map_ids")
+    mindMapId  Uuid?                                @map("mind_map_id")
+    createdAt  DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt  DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user       User                                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "learner_mind_maps_user_id_client_key_key")
+    mindMap    MindMap?                             @relation(fields: [mindMapId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([userId, clientKey], map: "learner_mind_maps_user_id_client_key_key", unique: true)
+    @@index([userId, createdAt], map: "learner_mind_maps_user_id_created_at_idx")
+    @@index([mindMapId], map: "learner_mind_maps_mind_map_id_idx")
+    @@map("learner_mind_maps")
+  }
+}

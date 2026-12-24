@@ -5,7 +5,7 @@ import {
   type CourseLevel,
   type ItemFormat,
   type StepKind,
-} from "../../../generated/prisma/client";
+} from "../../../index";
 import { type Localized, type LocalizedObject, type SeedLanguage } from "../_utils/localize";
 
 export type SeedSkill = {

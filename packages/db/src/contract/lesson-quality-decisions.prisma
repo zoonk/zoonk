@@ -1,0 +1,30 @@
+// use prisma-8
+namespace public {
+  native_enum LessonQualityPhase {
+    codeCheck = "codeCheck"
+    firstReview = "firstReview"
+    practiceLoss = "practiceLoss"
+  }
+
+  native_enum LessonQualityOutcome {
+    needsFix = "needsFix"
+    passed = "passed"
+  }
+
+  model LessonQualityDecision {
+    id            Uuid                             @id @default(sql`uuidv7()`)
+    lessonId      Uuid                             @map("lesson_id")
+    phase         zoonk.Enum(LessonQualityPhase)
+    outcome       zoonk.Enum(LessonQualityOutcome)
+    writerRunId   String                           @map("writer_run_id")
+    reviewerRunId String?                          @map("reviewer_run_id")
+    blocking      Json(storage: jsonb)
+    minor         Json(storage: jsonb)
+    createdAt     DateTime(storage: timestamp)     @default(now()) @onCreate(now()) @map("created_at")
+    lesson        Lesson                           @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "lesson_quality_decisions_lesson_id_writer_run_id_phase_key")
+
+    @@index([lessonId, writerRunId, phase], map: "lesson_quality_decisions_lesson_id_writer_run_id_phase_key", unique: true)
+    @@index([phase, createdAt], map: "lesson_quality_decisions_phase_created_at_idx")
+    @@map("lesson_quality_decisions")
+  }
+}

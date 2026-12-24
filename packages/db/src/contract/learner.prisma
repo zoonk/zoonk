@@ -1,0 +1,185 @@
+// use prisma-8
+namespace public {
+  native_enum MasteryState {
+    new = "new"
+    learning = "learning"
+    solid = "solid"
+    mastered = "mastered"
+  }
+
+  native_enum AttemptEvidence {
+    independent = "independent"
+    guided = "guided"
+    replay = "replay"
+  }
+
+  native_enum MistakeCause {
+    gap = "gap"
+    misread = "misread"
+    trap = "trap"
+    time = "time"
+    guess = "guess"
+  }
+
+  native_enum MistakeStatus {
+    open = "open"
+    fixed = "fixed"
+  }
+
+  /// Skills are merged, never deleted, so the skill link is Restrict: learner state moves to the
+  /// skill it was merged into first. `recallDays` counts days it was remembered (gold at 3).
+  model LearnerSkill {
+    id             Uuid                          @id @default(sql`uuidv7()`)
+    userId         Uuid                          @map("user_id")
+    skillId        Uuid                          @map("skill_id")
+    state          zoonk.Enum(MasteryState)      @default("new")
+    stability      Float                         @default(0)
+    difficulty     Float                         @default(0)
+    due            DateTime(storage: timestamp)?
+    lastReviewedAt DateTime(storage: timestamp)? @map("last_reviewed_at")
+    helpedAt       DateTime(storage: timestamp)? @map("helped_at")
+    reps           Int                           @default(0)
+    lapses         Int                           @default(0)
+    recallDays     Int                           @default(0) @map("recall_days")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user           User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "learner_skills_user_id_skill_id_key")
+    skill          Skill                         @relation(fields: [skillId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+    @@index([userId, skillId], map: "learner_skills_user_id_skill_id_key", unique: true)
+    @@index([userId, due], map: "learner_skills_user_id_due_idx")
+    @@index([skillId], map: "learner_skills_skill_id_idx")
+    @@map("learner_skills")
+  }
+
+  /// `targetLanguage` is kept on the row so language stats never read content. A mock's answers keep
+  /// their mock, so each question is recorded once however often it's finished. `isPlacement` marks a
+  /// placement question's answer as a test's, never practice, even when a session asked it.
+  /// `focusTestId` is the Focus test sitting (kept on the goal) or the `TestOut` sitting it was
+  /// answered in, so only that sitting rewards it.
+  model Attempt {
+    id             Uuid                                  @id @default(sql`uuidv7()`)
+    userId         Uuid                                  @map("user_id")
+    stepId         Uuid?                                 @map("step_id")
+    itemId         Uuid?                                 @map("item_id")
+    skillId        Uuid?                                 @map("skill_id")
+    studySessionId Uuid?                                 @map("study_session_id")
+    mockExamId     Uuid?                                 @map("mock_exam_id")
+    focusTestId    Uuid?                                 @map("focus_test_id")
+    answer         Json(storage: jsonb)
+    targetLanguage String(storage: varchar, length: 10)? @map("target_language")
+    isCorrect      Boolean                               @map("is_correct")
+    /// Lesson origin survives deletion of the step.
+    fromLesson     Boolean                               @map("from_lesson")
+    evidence       zoonk.Enum(AttemptEvidence)?
+    cause          zoonk.Enum(MistakeCause)?
+    isPlacement    Boolean                               @default(false) @map("is_placement")
+    score          Float?
+    durationMs     Int                                   @map("duration_ms")
+    answeredAt     DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("answered_at")
+    localDate      zoonk.Day                             @map("local_date")
+    hour           Int(storage: int2)
+    weekday        Int(storage: int2)
+    mistakes       Mistake[]
+    user           User                                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "attempts_user_id_answered_at_idx")
+    step           Step?                                 @relation(fields: [stepId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    item           Item?                                 @relation(fields: [itemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    skill          Skill?                                @relation(fields: [skillId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    studySession   StudySession?                         @relation(fields: [studySessionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    mockExam       MockExam?                             @relation(fields: [mockExamId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "attempts_mock_exam_id_item_id_key")
+
+    @@index([mockExamId, itemId], map: "attempts_mock_exam_id_item_id_key", unique: true)
+    @@index([userId, answeredAt], map: "attempts_user_id_answered_at_idx")
+    @@index([userId, skillId], map: "attempts_user_id_skill_id_idx")
+    @@index([userId, skillId], map: "attempts_test_answers_user_id_skill_id_idx", where: sql`((mock_exam_id IS NULL) AND (is_placement OR ((item_id IS NOT NULL) AND (NOT from_lesson) AND (study_session_id IS NULL))))`)
+    @@index([stepId], map: "attempts_step_id_idx")
+    @@index([itemId], map: "attempts_item_id_idx")
+    @@index([skillId], map: "attempts_skill_id_idx")
+    @@index([studySessionId], map: "attempts_study_session_id_idx")
+    @@map("attempts")
+  }
+
+  model MistakePracticeRound {
+    id            Uuid
+    userId        Uuid                          @map("user_id")
+    scope         String
+    localDate     zoonk.Day                     @map("local_date")
+    mistakeIds    Uuid?[]?                      @map("mistake_ids")
+    seenLessonIds Uuid?[]?                      @default([]) @map("seen_lesson_ids")
+    steps         Json(storage: jsonb)          @default(json`[]`)
+    createdAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    endedAt       DateTime(storage: timestamp)? @map("ended_at")
+    user          User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "mistake_practice_one_open")
+
+    @@id([userId, id])
+    @@index([userId, scope], map: "mistake_practice_one_open", where: sql`(ended_at IS NULL)`, unique: true)
+    @@map("mistake_practice_rounds")
+  }
+
+  /// `snapshot` keeps the question and answer as text, so the entry outlives content changes.
+  model Mistake {
+    id        Uuid                          @id @default(sql`uuidv7()`)
+    userId    Uuid                          @map("user_id")
+    skillId   Uuid?                         @map("skill_id")
+    itemId    Uuid?                         @map("item_id")
+    stepId    Uuid?                         @map("step_id")
+    attemptId Uuid?                         @map("attempt_id")
+    cause     zoonk.Enum(MistakeCause)?
+    status    zoonk.Enum(MistakeStatus)     @default("open")
+    fixedAt   DateTime(storage: timestamp)? @map("fixed_at")
+    /// The last time the learner got it wrong; practice brings it back from the next local day.
+    missedAt  DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("missed_at")
+    snapshot  Json(storage: jsonb)
+    createdAt DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user      User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "mistakes_user_id_status_created_at_idx")
+    skill     Skill?                        @relation(fields: [skillId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    item      Item?                         @relation(fields: [itemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    step      Step?                         @relation(fields: [stepId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    attempt   Attempt?                      @relation(fields: [attemptId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([userId, status, createdAt], map: "mistakes_user_id_status_created_at_idx")
+    @@index([skillId], map: "mistakes_skill_id_idx")
+    @@index([itemId], map: "mistakes_item_id_idx")
+    @@index([stepId], map: "mistakes_step_id_idx")
+    @@index([attemptId], map: "mistakes_attempt_id_idx")
+    @@map("mistakes")
+  }
+
+  /// Says some work is in progress under `key` (a test's submission, a model grade, an essay grade), so
+  /// the same request sent twice at once runs it once. Taking it is one insert; finishing or failing
+  /// deletes it; one older than the work ever takes was left by a crash and can be taken again. The
+  /// table keeps its first user's name, test-out.
+  model WorkClaim {
+    key       String                       @id
+    userId    Uuid                         @map("user_id")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([userId], map: "test_out_claims_user_id_idx")
+    @@map("test_out_claims")
+  }
+
+  /// One sitting of a test-out: the questions picked for a chapter's topics (`chapterId`) or for a
+  /// language level's (`level`), exactly one of the two. Its answers are attempts whose `focusTestId`
+  /// is its id, saved one at a time; finishing sets `finishedAt` and records the `testOut` learning
+  /// event whose `testOutId` is its id. `questions` is `[{ id, skillId }]` in the order asked, empty
+  /// while they're being written.
+  model TestOut {
+    id         Uuid                          @id @default(sql`uuidv7()`)
+    userId     Uuid                          @map("user_id")
+    goalId     Uuid                          @map("goal_id")
+    /// A plain id, so the sitting outlives the chapter.
+    chapterId  Uuid?                         @map("chapter_id")
+    level      zoonk.Enum(CefrLevel)?
+    questions  Json(storage: jsonb)          @default(json`[]`)
+    createdAt  DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    finishedAt DateTime(storage: timestamp)? @map("finished_at")
+    user       User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    goal       Goal                          @relation(fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "test_outs_goal_id_finished_at_idx")
+
+    @@index([goalId, finishedAt], map: "test_outs_goal_id_finished_at_idx")
+    @@index([userId], map: "test_outs_user_id_idx")
+    @@map("test_outs")
+  }
+}

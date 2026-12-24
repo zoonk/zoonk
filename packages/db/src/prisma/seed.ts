@@ -16,11 +16,11 @@ async function main() {
 
 main()
   .then(async () => {
-    await prisma.$disconnect();
+    await prisma.close();
     process.exit(0);
   })
   .catch(async (error: unknown) => {
     reportFailure("Seeding the local database failed", { error });
-    await prisma.$disconnect();
+    await prisma.close();
     process.exit(1);
   });

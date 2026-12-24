@@ -1,4 +1,4 @@
-import { type MasteryState } from "../../../generated/prisma/client";
+import { type MasteryState } from "../../../index";
 import { daysFrom } from "../_utils/dates";
 
 type MemoryShape = {

@@ -1,8 +1,12 @@
 import {
   type AttemptEvidence,
-  type Prisma,
+  type Filter,
+  type JsonObject,
+  type NewRow,
   type StudyBlockKind,
-} from "../../../generated/prisma/client";
+  and,
+  or,
+} from "../../../index";
 import { localTimeFields } from "../_utils/dates";
 import { seedId } from "../_utils/seed-id";
 import { type SeedLearner } from "./types";
@@ -17,7 +21,7 @@ export type BuiltBlock = {
   estimatedMinutes: number;
   kind: StudyBlockKind;
   lessonId: string | null;
-  payload: Prisma.InputJsonObject & {
+  payload: JsonObject & {
     capsules: readonly { itemIds: readonly string[]; lessonId: string | null; title: string }[];
     chapterId: string | null;
     drills: readonly { itemIds: readonly string[] }[];
@@ -27,7 +31,7 @@ export type BuiltBlock = {
 };
 
 export type BlockAnswer = {
-  answer: Prisma.InputJsonObject;
+  answer: JsonObject;
   evidence: AttemptEvidence | null;
   itemId: string;
   skillId: string;
@@ -37,7 +41,7 @@ export type BuiltDay = {
   /** By the block's position. */
   answers: ReadonlyMap<number, readonly BlockAnswer[]>;
   blocks: readonly BuiltBlock[];
-  missions: Prisma.InputJsonObject;
+  missions: JsonObject;
 };
 
 export type FinishedBlock = BuiltBlock & {
@@ -75,13 +79,14 @@ async function stopAtUnwrittenLesson(
 ): Promise<SeedSession> {
   const ordinary = blocks.filter((block) => !isMistakesRun(block));
 
-  const written = await scope.prisma.lesson.findMany({
-    select: { id: true },
-    where: {
-      contentStatus: "completed",
-      id: { in: ordinary.flatMap((block) => (block.lessonId ? [block.lessonId] : [])) },
-    },
-  });
+  const written = await scope.prisma.orm.public.Lesson.where((row) =>
+    and(
+      row.contentStatus.eq("completed"),
+      row.id.in(ordinary.flatMap((block) => (block.lessonId ? [block.lessonId] : []))),
+    ),
+  )
+    .select("id")
+    .all();
 
   const writtenIds = new Set(written.map((lesson) => lesson.id));
 
@@ -159,22 +164,26 @@ export async function clearSessions(scope: LearnerScope, goalId: string): Promis
     .map((attempt) => seedId(`learner:${learner.key}:attempt:${attempt.key}`));
 
   // The seeded session keeps its id from run to run, whatever day an earlier run wrote it on.
-  const sessions = { OR: [{ goalId, userId }, { id: todaySessionId(learner) }] };
+  const sessions: Filter<"StudySession"> = (session) =>
+    or(
+      and(session.goalId.eq(goalId), session.userId.eq(userId)),
+      session.id.eq(todaySessionId(learner)),
+    );
 
   // One after the other: deleting the session unlinks its answers, the rows the first delete takes.
-  await prisma.attempt.deleteMany({
-    where: { OR: [{ id: { in: inSession } }, { studySession: sessions }] },
-  });
+  await prisma.orm.public.Attempt.where((row) =>
+    or(row.id.in(inSession), row.studySession.some(sessions)),
+  ).deleteAndCount();
 
-  await prisma.mockExam.deleteMany({ where: { goalId } });
-  await prisma.writingAdmission.deleteMany({ where: { userId } });
-  await prisma.studySession.deleteMany({ where: sessions });
+  await prisma.orm.public.MockExam.where({ goalId }).deleteAndCount();
+  await prisma.orm.public.WritingAdmission.where({ userId }).deleteAndCount();
+  await prisma.orm.public.StudySession.where(sessions).deleteAndCount();
 }
 
 function toBlockAttempts(
   scope: LearnerScope,
   { blocks, sessionId }: { blocks: readonly FinishedBlock[]; sessionId: string },
-): Prisma.AttemptCreateManyInput[] {
+): NewRow<"Attempt">[] {
   const { learner, userId } = scope;
 
   return blocks.flatMap(({ answers, completedAt, startedAt }) => {
@@ -231,13 +240,17 @@ async function writeDay(
     finished.map(({ position }, index) => [position, brainPower[index]]),
   );
 
-  await prisma.studySession.create({
-    data: { goalId, id, localDate: scopeDay(scope, 0), missions: day.missions, userId },
+  await prisma.orm.public.StudySession.create({
+    goalId,
+    id,
+    localDate: scopeDay(scope, 0),
+    missions: day.missions,
+    userId,
   });
 
   await Promise.all([
-    prisma.studySessionBlock.createMany({
-      data: placed.map(({ block, id: blockId, position, ...progress }) => ({
+    prisma.orm.public.StudySessionBlock.createAndCount(
+      placed.map(({ block, id: blockId, position, ...progress }) => ({
         ...block,
         ...progress,
         brainPower: powerByPosition.get(position) ?? 0,
@@ -245,11 +258,11 @@ async function writeDay(
         position,
         sessionId: id,
       })),
-    }),
+    ),
     writeAttempts(scope, { inSession: true, sessionId: id }),
-    prisma.attempt.createMany({
-      data: toBlockAttempts(scope, { blocks: finished, sessionId: id }),
-    }),
+    prisma.orm.public.Attempt.createAndCount(
+      toBlockAttempts(scope, { blocks: finished, sessionId: id }),
+    ),
   ]);
 
   return finished;

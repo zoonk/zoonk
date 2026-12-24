@@ -1,11 +1,14 @@
-import { type PrismaClient } from "../../generated/prisma/client";
+import { type TransactionClient } from "../../index";
 import { type SeedUsers } from "./users";
 
-export async function seedSubscriptions(prisma: PrismaClient, users: SeedUsers): Promise<void> {
+export async function seedSubscriptions(
+  prisma: TransactionClient,
+  users: SeedUsers,
+): Promise<void> {
   const allUsers = Object.values(users);
   const userIds = allUsers.map((user) => user.id);
 
-  await prisma.subscription.deleteMany({ where: { referenceId: { in: userIds } } });
+  await prisma.orm.public.Subscription.where((row) => row.referenceId.in(userIds)).deleteAndCount();
 
   const now = new Date();
   const oneYearFromNow = new Date(now);
@@ -22,5 +25,5 @@ export async function seedSubscriptions(prisma: PrismaClient, users: SeedUsers):
     stripeSubscriptionId: null,
   }));
 
-  await prisma.subscription.createMany({ data: subscriptionData });
+  await prisma.orm.public.Subscription.createAndCount(subscriptionData);
 }

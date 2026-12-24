@@ -1,0 +1,70 @@
+// use prisma-8
+namespace public {
+  native_enum ProfileQuestion {
+    work = "work"
+    tools = "tools"
+    studies = "studies"
+    watch = "watch"
+    listen = "listen"
+    play = "play"
+    read = "read"
+    activities = "activities"
+    conditions = "conditions"
+    learningSupport = "learning_support"
+    addressForm = "address_form"
+  }
+
+  native_enum ProfileAnswerOutcome {
+    answered = "answered"
+    declined = "declined"
+  }
+
+  native_enum AddressForm {
+    feminine = "feminine"
+    masculine = "masculine"
+    neutral = "neutral"
+  }
+
+  native_enum LearnerConditionKind {
+    adhd = "adhd"
+    autism = "autism"
+    dyslexia = "dyslexia"
+    dyscalculia = "dyscalculia"
+    blindOrLowVision = "blind_or_low_vision"
+    colorBlind = "color_blind"
+    deafOrHardOfHearing = "deaf_or_hard_of_hearing"
+    speech = "speech"
+    motor = "motor"
+    anxiety = "anxiety"
+    other = "other"
+  }
+
+  /// Records the version answered or declined; the answer lives in memory, conditions, sayings or the
+  /// address form. `noticed`: read from the learner's goals, not given by them.
+  model ProfileAnswer {
+    id         Uuid                             @id @default(sql`uuidv7()`)
+    userId     Uuid                             @map("user_id")
+    question   zoonk.Enum(ProfileQuestion)
+    version    Int
+    outcome    zoonk.Enum(ProfileAnswerOutcome)
+    origin     zoonk.Enum(MemoryOrigin)         @default("said")
+    answeredAt DateTime(storage: timestamp)     @map("answered_at")
+    user       User                             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "profile_answers_user_id_question_key")
+
+    @@index([userId, question], map: "profile_answers_user_id_question_key", unique: true)
+    @@map("profile_answers")
+  }
+
+  /// Consent-only health data, excluded from ordinary learning-profile reads.
+  model LearnerCondition {
+    id        Uuid                             @id @default(sql`uuidv7()`)
+    userId    Uuid                             @map("user_id")
+    condition zoonk.Enum(LearnerConditionKind)
+    note      String?
+    createdAt DateTime(storage: timestamp)     @default(now()) @onCreate(now()) @map("created_at")
+    user      User                             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "learner_conditions_user_id_condition_key")
+
+    @@index([userId, condition], map: "learner_conditions_user_id_condition_key", unique: true)
+    @@map("learner_conditions")
+  }
+}

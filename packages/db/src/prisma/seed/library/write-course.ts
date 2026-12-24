@@ -1,6 +1,6 @@
 import { buildChapterIdentityKey, buildLessonIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
-import { type CourseLevel, Prisma, type PrismaClient } from "../../../generated/prisma/client";
+import { type CourseLevel, type TransactionClient } from "../../../index";
 import { type SeedLanguage, localizeObject } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { seedId } from "../_utils/seed-id";
@@ -22,7 +22,7 @@ type CourseContext = {
   course: SeedCourse;
   courseId: string;
   language: SeedLanguage;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
   sentenceIds: ReadonlyMap<string, string>;
   skillIds: SkillIds;
   wordIds: ReadonlyMap<string, string>;
@@ -71,7 +71,7 @@ function arrangeSlots(placed: readonly Slot[], seeded: readonly Slot[]): Slot[] 
 
 function lessonSummary(lesson: SeedLesson, language: SeedLanguage) {
   const summary = lesson.steps?.find((step) => step.kind === "summary");
-  return summary ? localizeObject(summary.content, language) : Prisma.DbNull;
+  return summary ? localizeObject(summary.content, language) : null;
 }
 
 async function writeSteps(
@@ -110,27 +110,22 @@ async function writeSteps(
     (step, position) => step.seedKey !== undefined && step.seedKey !== String(position),
   );
 
-  const move = movesSteps
-    ? [
-        prisma.step.updateMany({
-          data: { position: { increment: POSITION_OFFSET } },
-          where: { lessonId, runId: SEED_PROVENANCE.runId, version },
-        }),
-      ]
-    : [];
+  await prisma.transaction(async (tx) => {
+    if (movesSteps) {
+      await tx.orm.public.Step.where({ lessonId, runId: SEED_PROVENANCE.runId, version }).updateAll(
+        (step, { fns }) => ({ position: fns.add(step.position, POSITION_OFFSET) }),
+      );
+    }
 
-  await prisma.$transaction(
-    [
-      ...move,
-      ...rows.map(({ data, id }) =>
-        prisma.step.upsert({ create: { id, ...data }, update: data, where: { id } }),
-      ),
-      prisma.step.deleteMany({
-        where: { id: { notIn: rows.map(({ id }) => id) }, lessonId, runId: SEED_PROVENANCE.runId },
-      }),
-    ],
-    SEED_TRANSACTION,
-  );
+    for (const { data, id } of rows) {
+      // oxlint-disable-next-line no-await-in-loop -- A transaction's connection runs one query at a time.
+      await tx.orm.public.Step.upsert({ create: { id, ...data }, update: data });
+    }
+
+    await tx.orm.public.Step.where({ lessonId, runId: SEED_PROVENANCE.runId })
+      .where((step) => step.id.notIn(rows.map(({ id }) => id)))
+      .deleteAll();
+  }, SEED_TRANSACTION);
 }
 
 function validateLessonVocabulary(lesson: SeedLesson) {
@@ -170,29 +165,22 @@ async function writeLessonVocabulary(context: CourseContext, lesson: SeedLesson,
     ...SEED_PROVENANCE,
   }));
 
-  await prisma.$transaction(
-    [
-      prisma.lessonWord.deleteMany({ where: { lessonId } }),
-      prisma.lessonSentence.deleteMany({ where: { lessonId } }),
-      prisma.lessonWord.createMany({ data: words }),
-      prisma.lessonSentence.createMany({ data: sentences }),
-    ],
-    SEED_TRANSACTION,
-  );
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.LessonWord.where({ lessonId }).deleteAndCount();
+    await tx.orm.public.LessonSentence.where({ lessonId }).deleteAndCount();
+    await tx.orm.public.LessonWord.createAndCount(words);
+    await tx.orm.public.LessonSentence.createAndCount(sentences);
+  });
 }
 
 async function seedContentVersion(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   { id, isWritten }: { id: string; isWritten: boolean },
 ): Promise<number | null> {
-  const existing = await prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      specStatus: true,
-      steps: { select: { retiredAt: true, runId: true, version: true } },
-    },
-    where: { id },
-  });
+  const existing = await prisma.orm.public.Lesson.where({ id })
+    .select("contentStatus", "specStatus")
+    .include("steps", (steps) => steps.select("retiredAt", "runId", "version"))
+    .first();
 
   if (!existing) {
     return 1;
@@ -233,7 +221,7 @@ async function writeLesson(
   const spec =
     isWritten && course.format !== "language"
       ? buildLessonSpec({ language, lesson, skills: course.skills })
-      : Prisma.DbNull;
+      : null;
 
   const outline = {
     description: lesson.description.in(language),
@@ -267,18 +255,17 @@ async function writeLesson(
   // seed writes a lesson's content only while it's the seed's or still empty.
   const version = await seedContentVersion(prisma, { id, isWritten });
 
-  await prisma.lesson.upsert({
+  await prisma.orm.public.Lesson.upsert({
     create: { id, ...outline, ...content },
     update: version === null ? outline : { ...outline, ...content },
-    where: { id },
   });
 
   await Promise.all(
     skillIds.map((skillId) =>
-      prisma.lessonSkill.upsert({
+      prisma.orm.public.LessonSkill.upsert({
+        conflictOn: ["lessonId", "skillId"],
         create: { lessonId: id, skillId },
         update: {},
-        where: { lessonId_skillId: { lessonId: id, skillId } },
       }),
     ),
   );
@@ -321,7 +308,7 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
     ...SEED_PROVENANCE,
   };
 
-  await prisma.chapter.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Chapter.upsert({ create: { id, ...data }, update: data });
 
   const lessonIds = await Promise.all(
     chapter.lessons.map((lesson) =>
@@ -329,10 +316,9 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
     ),
   );
 
-  const placed = await prisma.chapterLesson.findMany({
-    select: { lessonId: true, position: true },
-    where: { chapterId: id },
-  });
+  const placed = await prisma.orm.public.ChapterLesson.where({ chapterId: id })
+    .select("lessonId", "position")
+    .all();
 
   const slots = arrangeSlots(
     placed.map((row) => ({ id: row.lessonId, position: row.position })),
@@ -343,28 +329,22 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
     slots.some((slot) => slot.id === row.lessonId && slot.position !== row.position),
   );
 
-  const move = movesLessons
-    ? [
-        prisma.chapterLesson.updateMany({
-          data: { position: { increment: POSITION_OFFSET } },
-          where: { chapterId: id, lessonId: { in: lessonIds } },
-        }),
-      ]
-    : [];
+  await prisma.transaction(async (tx) => {
+    if (movesLessons) {
+      await tx.orm.public.ChapterLesson.where({ chapterId: id })
+        .where((slot) => slot.lessonId.in(lessonIds))
+        .updateAll((slot, { fns }) => ({ position: fns.add(slot.position, POSITION_OFFSET) }));
+    }
 
-  await prisma.$transaction(
-    [
-      ...move,
-      ...slots.map(({ id: lessonId, position }) =>
-        prisma.chapterLesson.upsert({
-          create: { chapterId: id, lessonId, position },
-          update: { position },
-          where: { chapterId_lessonId: { chapterId: id, lessonId } },
-        }),
-      ),
-    ],
-    SEED_TRANSACTION,
-  );
+    for (const { id: lessonId, position } of slots) {
+      // oxlint-disable-next-line no-await-in-loop -- A transaction's connection runs one query at a time.
+      await tx.orm.public.ChapterLesson.upsert({
+        conflictOn: ["chapterId", "lessonId"],
+        create: { chapterId: id, lessonId, position },
+        update: { position },
+      });
+    }
+  }, SEED_TRANSACTION);
 }
 
 /** Only the chapter a beginner opens on, since tagging them all would move the personas' plans. */
@@ -377,13 +357,13 @@ async function writeOpeningSkills({ course, language, prisma, skillIds }: Course
 
   const keys = new Set(chapter.lessons.flatMap((lesson) => lesson.skills));
 
-  await prisma.chapterSkill.createMany({
-    data: [...keys].map((key) => ({
+  await prisma.orm.public.ChapterSkill.createAndCount(
+    [...keys].map((key) => ({
       chapterId: libraryIds.chapter(course.key, chapter.key, language),
       skillId: skillIdOf(course, skillIds, key),
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 }
 
 async function writeCourseRow({
@@ -397,7 +377,7 @@ async function writeCourseRow({
   course: SeedCourse;
   language: SeedLanguage;
   organizationId: string;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<string> {
   const id = libraryIds.course(course.key, language);
   const title = course.title.in(language);
@@ -420,22 +400,21 @@ async function writeCourseRow({
     visibility: "public" as const,
   };
 
-  await prisma.course.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Course.upsert({ create: { id, ...data }, update: data });
 
-  await prisma.courseCategory.upsert({
+  await prisma.orm.public.CourseCategory.upsert({
+    conflictOn: ["courseId", "category"],
     create: { category: course.category, courseId: id },
     update: {},
-    where: { courseCategory: { category: course.category, courseId: id } },
   });
 
   return id;
 }
 
 async function writeOutline({ course, courseId, language, prisma }: CourseContext): Promise<void> {
-  const placed = await prisma.courseChapter.findMany({
-    select: { chapterId: true, level: true, position: true },
-    where: { courseId },
-  });
+  const placed = await prisma.orm.public.CourseChapter.where({ courseId })
+    .select("chapterId", "level", "position")
+    .all();
 
   const levels = [...new Set(course.chapters.map((chapter) => chapter.level))];
 
@@ -468,10 +447,10 @@ async function writeOutline({ course, courseId, language, prisma }: CourseContex
 
   await Promise.all(
     [...slots, ...existing].map(({ id: chapterId, level, position }) =>
-      prisma.courseChapter.upsert({
+      prisma.orm.public.CourseChapter.upsert({
+        conflictOn: ["courseId", "chapterId"],
         create: { area: areas.get(chapterId), chapterId, courseId, level, position },
         update: { area: areas.get(chapterId), level, position },
-        where: { courseId_chapterId: { chapterId, courseId } },
       }),
     ),
   );
@@ -490,7 +469,7 @@ export async function writeLibraryCourse({
   company?: SeedCompanyCourse;
   course: SeedCourse;
   organizationId: string;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<void> {
   const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
 
@@ -501,11 +480,7 @@ export async function writeLibraryCourse({
   const familyId = seedId(`family:${course.key}`);
 
   // The family is shared by every language, so it goes first and the languages run in parallel.
-  await prisma.courseFamily.upsert({
-    create: { id: familyId },
-    update: {},
-    where: { id: familyId },
-  });
+  await prisma.orm.public.CourseFamily.upsert({ create: { id: familyId }, update: {} });
 
   await Promise.all(
     course.languages.map(async (language) => {

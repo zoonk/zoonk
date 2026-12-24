@@ -1,0 +1,19 @@
+// use prisma-8
+namespace public {
+  /// The learner's onboarding missions, created with their first study goal (guests included). No
+  /// row means daily missions. Step and mission keys are core's catalog keys.
+  model OnboardingMissions {
+    userId     Uuid                          @id @map("user_id")
+    /// Steps earned, written only by core's settlement from facts it reads. Never removed.
+    done       String?[]?                    @default([])
+    /// Mission or step keys the learner skipped. A key in `done` reads as done.
+    skipped    String?[]?                    @default([])
+    createdAt  DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    /// When every mission was done or skipped; set once and never cleared. Daily missions start
+    /// the learner-local day after it.
+    resolvedAt DateTime(storage: timestamp)? @map("resolved_at")
+    user       User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@map("onboarding_missions")
+  }
+}

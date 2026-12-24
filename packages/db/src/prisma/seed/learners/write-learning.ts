@@ -1,5 +1,5 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type AttemptEvidence } from "../../../generated/prisma/client";
+import { type AttemptEvidence } from "../../../index";
 import { atLocalHour, localTimeFields, minutesBefore } from "../_utils/dates";
 import { localizeObject } from "../_utils/localize";
 import { seedId } from "../_utils/seed-id";
@@ -36,10 +36,10 @@ export async function writeLearnerSkills(scope: LearnerScope): Promise<void> {
       const skillId = lookup.skill(skill);
       const data = toLearnerSkillMemory(memory, now);
 
-      return prisma.learnerSkill.upsert({
+      return prisma.orm.public.LearnerSkill.upsert({
+        conflictOn: ["userId", "skillId"],
         create: { ...data, skillId, userId },
         update: data,
-        where: { userSkill: { skillId, userId } },
       });
     }),
   );
@@ -105,7 +105,7 @@ async function writeAttempt(
     ...localTimeFields(answeredAt, learner.timeZone),
   };
 
-  await prisma.attempt.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Attempt.upsert({ create: { id, ...data }, update: data });
 
   if (!attempt.mistake) {
     return;
@@ -130,10 +130,9 @@ async function writeAttempt(
     userId,
   };
 
-  await prisma.mistake.upsert({
+  await prisma.orm.public.Mistake.upsert({
     create: { id: mistakeId, ...mistake },
     update: mistake,
-    where: { id: mistakeId },
   });
 }
 

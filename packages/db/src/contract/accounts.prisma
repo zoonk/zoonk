@@ -1,0 +1,360 @@
+// use prisma-8
+namespace public {
+  // Better Auth models for Prisma
+  model User {
+    id                    Uuid                          @id @default(sql`uuidv7()`)
+    name                  String
+    email                 String
+    emailVerified         Boolean                       @default(false) @map("email_verified")
+    image                 String?
+    createdAt             DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt             DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    role                  String?
+    banned                Boolean?                      @default(false)
+    banReason             String?                       @map("ban_reason")
+    banExpires            DateTime(storage: timestamp)? @map("ban_expires")
+    analyticsDisabled     Boolean                       @default(false) @map("analytics_disabled")
+    stripeCustomerId      String?                       @map("stripe_customer_id")
+    /// Inactive for 30 days, a guest is deleted; signing up moves their progress to the account.
+    isAnonymous           Boolean                       @default(false) @map("is_anonymous")
+    username              String?
+    accounts              Account[]
+    aiCalls               AiCall[]
+    attempts              Attempt[]
+    brandAgreements       BrandHandoverAgreement[]
+    brandHandovers        BrandHandoverPerson[]
+    brandPeople           BrandPerson[]
+    certificates          Certificate[]
+    codeRuns              CodeRun[]
+    dailyProgress         DailyProgress[]
+    evaluationRuns        EvaluationRun[]
+    examResults           ExamResult[]
+    feedback              Feedback[]
+    followUps             FollowUp[]
+    goals                 Goal[]
+    goalUnderstandings    GoalUnderstanding[]
+    instrumentWaitlist    InstrumentWaitlistEntry[]
+    invitations           Invitation[]
+    languageConversations LanguageConversation[]
+    languageSkillLevels   LanguageSkillLevel[]
+    learnerCallScenarios  LearnerCallScenario[]
+    learnerConditions     LearnerCondition[]
+    learnerLanguages      LearnerLanguage[]
+    learnerMindMaps       LearnerMindMap[]
+    learnerSayings        LearnerSaying[]
+    learnerSkills         LearnerSkill[]
+    learnerSources        LearnerSource[]
+    learnerWords          LearnerWord[]
+    learningEvents        LearningEvent[]
+    learningProfile       UserLearningProfile?
+    liveCallConnections   LiveCallConnection[]
+    members               Member[]
+    memoryFacts           MemoryFact[]
+    milestones            Milestone[]
+    mindMaps              MindMap[]
+    mistakePatterns       MistakePattern[]
+    mistakePracticeRounds MistakePracticeRound[]
+    mistakes              Mistake[]
+    mockExams             MockExam[]
+    mockItemUses          MockItemUse[]
+    modelGrades           ModelGrade[]
+    newsletterSubscriber  NewsletterSubscriber?
+    oauthAccessTokens     OauthAccessToken[]
+    oauthClients          OauthClient[]
+    oauthConsents         OauthConsent[]
+    oauthRefreshTokens    OauthRefreshToken[]
+    onboardingDrafts      OnboardingDraft[]
+    onboardingMissions    OnboardingMissions?
+    ownedChapters         Chapter[]
+    ownedCourses          Course[]
+    ownedExamBlueprints   ExamBlueprint[]
+    ownedLessons          Lesson[]
+    ownedMediaAssets      MediaAsset[]
+    ownedSkills           Skill[]
+    ownedSources          Source[]
+    passkeys              Passkey[]
+    profileAnswers        ProfileAnswer[]
+    progress              UserProgress?
+    pronunciationReviews  PronunciationReview[]
+    questionActivity      TutorQuestionActivity[]
+    questionThreads       LessonQuestionThread[]
+    savedLessons          SavedLesson[]
+    savedMindMaps         SavedMindMap[]
+    sessions              Session[]
+    sourceRedirects       SourceRedirect[]
+    sourceUploads         SourceUpload[]
+    stepExampleLines      StepExampleLine[]
+    studyReminder         StudyReminder?
+    studySessions         StudySession[]
+    subscriptions         Subscription[]
+    teachingChanges       TeachingChange[]
+    testOuts              TestOut[]
+    usageRecords          UsageRecord[]
+    wordMeaningReviews    WordMeaningReview[]
+    workClaims            WorkClaim[]
+    writingAdmissions     WritingAdmission[]
+    brandClaims           BrandClaimDispute[]           @relation(name: "BrandClaimDispute_user")
+    decidedContentFixes   ContentFix[]                  @relation(name: "ContentFix_decider")
+    labeledSpokenTakes    SpokenTake[]                  @relation(name: "SpokenTake_labeledBy")
+    proposedContentFixes  ContentFix[]                  @relation(name: "ContentFix_proposer")
+    settledBrandClaims    BrandClaimDispute[]           @relation(name: "BrandClaimDispute_settledBy")
+    spokenTakes           SpokenTake[]                  @relation(name: "SpokenTake_user")
+
+    @@index([email], map: "users_email_key", unique: true)
+    @@index([username], map: "users_username_key", unique: true)
+    @@index([isAnonymous, createdAt], map: "users_is_anonymous_created_at_idx")
+    @@map("users")
+  }
+
+  model Session {
+    id                   Uuid                         @id @default(sql`uuidv7()`)
+    expiresAt            DateTime(storage: timestamp) @map("expires_at")
+    token                String
+    createdAt            DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt            DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    ipAddress            String?                      @map("ip_address")
+    userAgent            String?                      @map("user_agent")
+    userId               Uuid                         @map("user_id")
+    impersonatedBy       Uuid?                        @map("impersonated_by")
+    activeOrganizationId Uuid?                        @map("active_organization_id")
+    oauthAccessTokens    OauthAccessToken[]
+    oauthRefreshTokens   OauthRefreshToken[]
+    restoreKey           RestoreKey?
+    studyReminders       StudyReminder[]
+    user                 User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([token], map: "sessions_token_key", unique: true)
+    @@index([userId], map: "sessions_user_id_idx")
+    @@map("sessions")
+  }
+
+  /// Better Auth's passkey plugin owns these rows. A staff person's passkey approves content fixes.
+  model Passkey {
+    id           Uuid                          @id @default(sql`uuidv7()`)
+    name         String?
+    /// Base64 of the COSE public key.
+    publicKey    String                        @map("public_key")
+    userId       Uuid                          @map("user_id")
+    /// Base64url.
+    credentialID String                        @map("credential_id")
+    counter      Int
+    deviceType   String                        @map("device_type")
+    backedUp     Boolean                       @map("backed_up")
+    transports   String?
+    createdAt    DateTime(storage: timestamp)? @default(now()) @onCreate(now()) @map("created_at")
+    aaguid       String?
+    user         User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([credentialID], map: "passkeys_credential_id_key", unique: true)
+    @@index([userId], map: "passkeys_user_id_idx")
+    @@map("passkeys")
+  }
+
+  /// An Android restore key, which Google moves to the learner's next phone. It signs that phone in
+  /// only while the session that registered it lasts, so signing out ends every copy.
+  model RestoreKey {
+    /// The WebAuthn credential ID, base64url.
+    id        String                       @id
+    publicKey Bytes                        @map("public_key")
+    sessionId Uuid                         @map("session_id")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    session   Session                      @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([sessionId], map: "restore_keys_session_id_key", unique: true)
+    @@map("restore_keys")
+  }
+
+  model Account {
+    id                    Uuid                          @id @default(sql`uuidv7()`)
+    accountId             String                        @map("account_id")
+    providerId            String                        @map("provider_id")
+    userId                Uuid                          @map("user_id")
+    accessToken           String?                       @map("access_token")
+    refreshToken          String?                       @map("refresh_token")
+    idToken               String?                       @map("id_token")
+    accessTokenExpiresAt  DateTime(storage: timestamp)? @map("access_token_expires_at")
+    refreshTokenExpiresAt DateTime(storage: timestamp)? @map("refresh_token_expires_at")
+    scope                 String?
+    password              String?
+    createdAt             DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt             DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user                  User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([providerId, accountId], map: "accounts_provider_id_account_id_key", unique: true)
+    @@index([userId], map: "accounts_user_id_idx")
+    @@map("accounts")
+  }
+
+  model Verification {
+    id         Uuid                         @id @default(sql`uuidv7()`)
+    identifier String
+    value      String
+    expiresAt  DateTime(storage: timestamp) @map("expires_at")
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt  DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+    @@index([identifier], map: "verifications_identifier_idx")
+    @@map("verifications")
+  }
+
+  model Organization {
+    id               Uuid                          @id @default(sql`uuidv7()`)
+    name             String
+    slug             String
+    logo             String?
+    /// Since when its own website may still give it a logo. Null once it has one or someone took it off.
+    logoOwedAt       DateTime(storage: timestamp)? @default(now()) @onCreate(now()) @map("logo_owed_at")
+    createdAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    metadata         String?
+    kind             String                        @default("brand")
+    /// The registrable domain of the official site research fetched (vercel.com), measured from the
+    /// fetched address and never taken from model output. Only core writes it, never Better Auth.
+    domain           String?
+    website          String?
+    /// English, one or two neutral sentences.
+    description      String?
+    stripeCustomerId String?                       @map("stripe_customer_id")
+    brandClaims      BrandClaimDispute[]
+    brandDocuments   BrandDocument[]
+    brandDomain      BrandDomain?
+    brandGuestSpend  BrandGuestSpendDay[]
+    brandOpenings    BrandOpening[]
+    brandPages       BrandPage[]
+    brandPeople      BrandPerson[]
+    brandPeriods     BrandPeriod[]
+    brandProblems    BrandProblem[]
+    brandSite        BrandSite?
+    chapters         Chapter[]
+    courses          Course[]
+    goals            Goal[]
+    invitations      Invitation[]
+    items            Item[]
+    lessons          Lesson[]
+    mediaAssets      MediaAsset[]
+    members          Member[]
+    onboardingDrafts OnboardingDraft[]
+    products         Product[]
+    sentences        Sentence[]
+    skills           Skill[]
+    sources          Source[]
+    words            Word[]
+    brandHandovers   BrandHandover[]               @relation(name: "BrandHandover_organization")
+    hiddenFrom       BrandHandover?                @relation(name: "BrandHandover_hidden")
+
+    @@index([slug], map: "organizations_slug_key", unique: true)
+    @@index([domain], map: "organizations_domain_key", unique: true)
+    @@map("organizations")
+  }
+
+  model Member {
+    id             Uuid                         @id @default(sql`uuidv7()`)
+    organizationId Uuid                         @map("organization_id")
+    userId         Uuid                         @map("user_id")
+    role           String                       @default("member")
+    createdAt      DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    organization   Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "members_organization_id_user_id_key")
+    user           User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([organizationId, userId], map: "members_organization_id_user_id_key", unique: true)
+    @@index([userId], map: "members_user_id_idx")
+    @@map("members")
+  }
+
+  model Invitation {
+    id             Uuid                         @id @default(sql`uuidv7()`)
+    organizationId Uuid                         @map("organization_id")
+    email          String
+    role           String?
+    status         String                       @default("pending")
+    expiresAt      DateTime(storage: timestamp) @map("expires_at")
+    createdAt      DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    inviterId      Uuid                         @map("inviter_id")
+    organization   Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user           User                         @relation(fields: [inviterId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([organizationId], map: "invitations_organization_id_idx")
+    @@index([email], map: "invitations_email_idx")
+    @@map("invitations")
+  }
+
+  model Subscription {
+    id                     Uuid                             @id @default(sql`uuidv7()`)
+    plan                   String
+    provider               zoonk.Enum(SubscriptionProvider) @default("stripe")
+    referenceId            Uuid                             @map("reference_id")
+    stripeCustomerId       String?                          @map("stripe_customer_id")
+    stripeSubscriptionId   String?                          @map("stripe_subscription_id")
+    status                 String?                          @default("incomplete")
+    periodStart            DateTime(storage: timestamp)?    @map("period_start")
+    periodEnd              DateTime(storage: timestamp)?    @map("period_end")
+    trialStart             DateTime(storage: timestamp)?    @map("trial_start")
+    trialEnd               DateTime(storage: timestamp)?    @map("trial_end")
+    cancelAtPeriodEnd      Boolean?                         @default(false) @map("cancel_at_period_end")
+    cancelAt               DateTime(storage: timestamp)?    @map("cancel_at")
+    canceledAt             DateTime(storage: timestamp)?    @map("canceled_at")
+    endedAt                DateTime(storage: timestamp)?    @map("ended_at")
+    seats                  Int?
+    billingInterval        String?                          @map("billing_interval")
+    stripeScheduleId       String?                          @map("stripe_schedule_id")
+    /// Apple's originalTransactionId or Google Play's purchase token, required by a database check:
+    /// one Zoonk owner per subscription.
+    providerSubscriptionId String?                          @map("provider_subscription_id")
+    providerTransactionId  String?                          @map("provider_transaction_id")
+    providerProductId      String?                          @map("provider_product_id")
+    providerEnvironment    String?                          @map("provider_environment")
+    /// Rejects delayed notifications and concurrent stale updates.
+    providerSignedAt       DateTime(storage: timestamp)?    @map("provider_signed_at")
+    providerEventId        String?                          @map("provider_event_id")
+    /// Google Play refunds a purchase left unacknowledged for three days, so a pending one is checked again within hours. Null for other stores.
+    providerAcknowledged   Boolean?                         @map("provider_acknowledged")
+    /// Database checks keep it equal to `referenceId` for Apple and Google; its cascade closes
+    /// notification races during account deletion.
+    userId                 Uuid?                            @map("user_id")
+    brandPeriods           BrandPeriod[]
+    user                   User?                            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([provider, providerSubscriptionId], map: "subscriptions_provider_provider_subscription_id_key", unique: true)
+    @@index([referenceId], map: "subscriptions_reference_id_idx")
+    @@index([userId], map: "subscriptions_user_id_idx")
+    @@index([status], map: "subscriptions_status_idx")
+    @@check(expression: sql`((provider <> 'apple'::"SubscriptionProvider") OR (provider_subscription_id IS NOT NULL))`, map: "subscriptions_apple_provider_subscription_id_check")
+    @@check(expression: sql`((provider <> 'apple'::"SubscriptionProvider") OR (user_id IS NOT NULL))`, map: "subscriptions_apple_user_id_check")
+    @@check(expression: sql`((provider <> 'google'::"SubscriptionProvider") OR (provider_subscription_id IS NOT NULL))`, map: "subscriptions_google_provider_subscription_id_check")
+    @@check(expression: sql`((provider <> 'google'::"SubscriptionProvider") OR (user_id IS NOT NULL))`, map: "subscriptions_google_user_id_check")
+    @@check(expression: sql`((user_id IS NULL) OR (user_id = reference_id))`, map: "subscriptions_user_reference_matches_check")
+    @@map("subscriptions")
+  }
+
+  model RateLimit {
+    id          Uuid   @id @default(sql`uuidv7()`)
+    key         String
+    count       Int
+    lastRequest BigInt @map("last_request")
+
+    @@index([key], map: "rate_limits_key_key", unique: true)
+    @@map("rate_limits")
+  }
+
+  /// Kept so an admin can remove a deleted account's analytics from PostHog by hand. `userId` is its
+  /// PostHog distinct id, and nothing else about the person is kept.
+  model AccountDeletion {
+    id                 Uuid                          @id @default(sql`uuidv7()`)
+    userId             Uuid                          @map("user_id")
+    deletedAt          DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("deleted_at")
+    analyticsRemovedAt DateTime(storage: timestamp)? @map("analytics_removed_at")
+
+    @@index([analyticsRemovedAt, deletedAt], map: "account_deletions_analytics_removed_at_deleted_at_idx")
+    @@map("account_deletions")
+  }
+
+  // Marco Civil art. 15 requires six months of access records, including after account deletion.
+  model AccessRecord {
+    id        Uuid                         @id
+    userId    Uuid                         @map("user_id")
+    ipAddress String?                      @map("ip_address")
+    createdAt DateTime(storage: timestamp) @map("created_at")
+
+    @@index([createdAt], map: "access_records_created_at_idx")
+    @@map("access_records")
+  }
+}

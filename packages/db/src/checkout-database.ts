@@ -10,6 +10,7 @@ const MISSING_DATABASE = "3D000";
 const CONNECT_TIMEOUT_MS = 30_000;
 
 const PRISMA_COMMANDS = new Set([
+  "contract",
   "db",
   "debug",
   "dev",
@@ -18,6 +19,7 @@ const PRISMA_COMMANDS = new Set([
   "init",
   "mcp",
   "migrate",
+  "migration",
   "studio",
   "validate",
   "version",
@@ -64,8 +66,8 @@ export function requireCheckoutDatabase(
 }
 
 /**
- * Whether a Prisma CLI run opens the database. `generate`, `validate`, `format` and help read none,
- * and turbo runs `generate` before every build; `migrate diff` reads one only when told to.
+ * Whether a Prisma CLI run opens the database. `contract emit`, `migration plan` and help read none,
+ * and turbo emits the contract before every build.
  */
 export function opensDatabase(argv: string[]): boolean {
   if (argv.includes("--help") || argv.includes("-h")) {
@@ -76,11 +78,22 @@ export function opensDatabase(argv: string[]): boolean {
   const index = argv.findIndex((argument) => PRISMA_COMMANDS.has(argument));
   const command = argv[index];
 
-  if (command === "migrate" && argv[index + 1] === "diff") {
-    return argv.some((argument) => argument.endsWith("-config-datasource"));
+  if (command === "contract") {
+    return argv[index + 1] === "infer";
   }
 
   return command === "db" || command === "migrate" || command === "studio";
+}
+
+/** The name of a local database, for a command that must never run against a deployed one. */
+export function requireLocalDatabase(connectionString: string): string {
+  const { database, host } = parse(connectionString);
+
+  if (!database || (host && !host.startsWith("/") && !LOCAL_HOSTS.has(host.toLowerCase()))) {
+    throw new Error("This command erases a database, so it runs only against a local one");
+  }
+
+  return database;
 }
 
 /**

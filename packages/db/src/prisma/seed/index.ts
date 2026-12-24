@@ -1,5 +1,5 @@
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { type PrismaClient } from "../../generated/prisma/client";
+import { type TransactionClient } from "../../index";
 import { type SeedLanguage } from "./_utils/localize";
 import { writeSeedCompany } from "./company/write-company";
 import { buildPersonaOn } from "./learners/persona-day";
@@ -33,7 +33,7 @@ const LIBRARY_COURSES = [
   serbianCourse,
 ] as const;
 
-export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
+export async function writeSeedLibrary(prisma: TransactionClient): Promise<Date> {
   const now = new Date();
 
   // Items point at the blueprint of the exam they're written for, so it goes first.
@@ -41,14 +41,13 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
 
   // One statement that waits for another writer of the organization instead of failing on it
   // (an upsert that updates nothing reads first, then inserts).
-  await prisma.organization.createMany({
-    data: [{ name: "Zoonk AI", slug: AI_ORG_SLUG }],
-    skipDuplicates: true,
+  await prisma.orm.public.Organization.createAndCount([{ name: "Zoonk AI", slug: AI_ORG_SLUG }], {
+    onConflict: "skip",
   });
 
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = await prisma.orm.public.Organization.where({
+    slug: AI_ORG_SLUG,
+  }).firstOrThrow();
 
   await Promise.all(
     LIBRARY_COURSES.map((course) =>
@@ -68,7 +67,7 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
  * `@zoonk/core/seed/seed`. Every row has a stable id or key, so running it again only brings the rows
  * up to date.
  */
-export async function writeSeed(prisma: PrismaClient) {
+export async function writeSeed(prisma: TransactionClient) {
   const now = await writeSeedLibrary(prisma);
   await writeSeedCompany(prisma, { now });
   const learners = await writeLearners({ edition: getPlannedEnemEdition(now), now, prisma });
@@ -82,7 +81,7 @@ export async function writeSeed(prisma: PrismaClient) {
  * it, or none of it yet.
  */
 export async function writeSeedPersonaCopy(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   {
     awayDays,
     copyKey,
@@ -140,8 +139,8 @@ export async function writeSeedPersonaCopy(
 }
 
 export async function seedPlus(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   { now, userId }: { now: Date; userId: string },
 ) {
-  await prisma.subscription.create({ data: getSeedPlus({ now, userId }) });
+  await prisma.orm.public.Subscription.create(getSeedPlus({ now, userId }));
 }

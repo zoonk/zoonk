@@ -1,8 +1,9 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { Pool } from "pg";
+import { isConnectionSetup } from "./connection-setup";
 
-export const CONNECTION_TIMEOUT_MS = 10_000;
+const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
@@ -49,6 +50,11 @@ function logQueries(pool: Pool, file: string) {
 
     const query: Run = (...args) => {
       const sql = sqlOf(args[0]);
+
+      if (sql && isConnectionSetup(sql)) {
+        return run(...args);
+      }
+
       const at = performance.timeOrigin + performance.now();
       const started = performance.now();
 
@@ -57,7 +63,7 @@ function logQueries(pool: Pool, file: string) {
           `${JSON.stringify({ at, ms: performance.now() - started, rows: rowCountOf(value), sql })}\n`,
         );
 
-      // The pool's own `query()` (Prisma's reads) hands the client a callback; transactions await.
+      // The pool's own `query()` hands the client a callback; Prisma awaits its client.
       const callback = args.at(-1);
 
       if (typeof callback === "function") {

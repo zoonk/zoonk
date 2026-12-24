@@ -1,0 +1,29 @@
+// use prisma-8
+namespace public {
+  native_enum CodeRunStop {
+    done = "done"
+    error = "error"
+    timeout = "timeout"
+    tooMuchOutput = "too_much_output"
+    unavailable = "unavailable"
+  }
+
+  model CodeRun {
+    id          Uuid                          @id
+    userId      Uuid                          @map("user_id")
+    requestId   Uuid                          @map("request_id")
+    language    String
+    input       String?[]?                    @default([])
+    sandboxName String                        @map("sandbox_name")
+    stop        zoonk.Enum(CodeRunStop)?
+    output      String?
+    errorOutput String?                       @map("error_output")
+    startedAt   DateTime(storage: timestamp)  @map("started_at")
+    finishedAt  DateTime(storage: timestamp)? @map("finished_at")
+    user        User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "code_runs_user_id_request_id_key")
+
+    @@index([userId, requestId], map: "code_runs_user_id_request_id_key", unique: true)
+    @@index([userId, startedAt], map: "code_runs_user_id_started_at_idx")
+    @@map("code_runs")
+  }
+}

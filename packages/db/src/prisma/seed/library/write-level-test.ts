@@ -1,5 +1,5 @@
 import { isJsonObject } from "@zoonk/utils/json";
-import { type Prisma, type PrismaClient } from "../../../generated/prisma/client";
+import { type JsonValue, type TransactionClient, found, queryRows, sql } from "../../../index";
 import { type SeedLanguage } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { type SeedCourse } from "./types";
@@ -7,11 +7,11 @@ import { type SeedCourse } from "./types";
 const WRITTEN_AT = new Date("2026-01-01T00:00:00.000Z");
 
 /** The seed's entries replace their own ids; every entry the app wrote stays. */
-function mergeById(stored: unknown, seeded: readonly { id: string }[]): Prisma.InputJsonValue[] {
+function mergeById(stored: unknown, seeded: readonly { id: string }[]): JsonValue[] {
   const ids = new Set(seeded.map(({ id }) => id));
 
   const kept = (Array.isArray(stored) ? stored : []).filter(
-    (entry): entry is Prisma.InputJsonValue =>
+    (entry): entry is JsonValue =>
       entry !== null && !(isJsonObject(entry) && typeof entry.id === "string" && ids.has(entry.id)),
   );
 
@@ -29,7 +29,7 @@ export async function writeLevelTest({
 }: {
   course: SeedCourse;
   language: SeedLanguage;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<void> {
   const { levelTest, targetLanguage } = course;
 
@@ -40,8 +40,8 @@ export async function writeLevelTest({
   const languagePair = { language, targetLanguage };
 
   // Checked, so the daily sweep doesn't send hand-written questions to a model.
-  await prisma.languageLevelTest.createMany({
-    data: [
+  await prisma.orm.public.LanguageLevelTest.createAndCount(
+    [
       {
         ...languagePair,
         checkedAt: WRITTEN_AT,
@@ -50,27 +50,30 @@ export async function writeLevelTest({
         ...SEED_PROVENANCE,
       },
     ],
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
   // The same row lock the app takes to append level checks, so neither write loses the other's.
-  await prisma.$transaction(async (tx) => {
-    const [row] = await tx.$queryRaw<{ content: unknown }[]>`
+  await prisma.transaction(async (tx) => {
+    const [row] = await queryRows(
+      sql`
       SELECT content FROM language_level_tests
       WHERE language = ${language} AND target_language = ${targetLanguage}
-      FOR UPDATE`;
+      FOR UPDATE`,
+      { content: "pg/jsonb@1" },
+      tx,
+    );
 
     const bank = isJsonObject(row?.content) ? row.content : {};
 
-    await tx.languageLevelTest.update({
-      data: {
+    await found(
+      tx.orm.public.LanguageLevelTest.where(languagePair).updateAll({
         content: {
           ...bank,
           confirmations: mergeById(bank.confirmations, levelTest.confirmations),
           questions: mergeById(bank.questions, levelTest.questions),
         },
-      },
-      where: { languagePair },
-    });
+      }),
+    );
   });
 }

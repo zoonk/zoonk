@@ -10,43 +10,48 @@
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*.ts",
-    "./enums": "./src/generated/prisma/enums.ts",
+    "./enums": "./src/generated/contract/enums.ts",
     "./prisma/seed": "./src/prisma/seed/index.ts"
   },
   "scripts": {
-    "db:deploy": "prisma migrate deploy",
+    "db:deploy": "tsx src/deploy-migrations.mts",
     "db:generate": "node ../../scripts/dev/prisma-generate.mts",
-    "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset",
-    "db:reset:e2e": "node ../../scripts/run-test-env.mts e2e prisma migrate reset",
-    "db:reset:test": "node ../../scripts/run-test-env.mts test prisma migrate reset",
+    "db:migrate": "node src/plan-migration.mts",
+    "db:reset": "tsx src/reset-database.mts",
+    "db:reset:e2e": "node ../../scripts/run-test-env.mts e2e tsx src/reset-database.mts",
+    "db:reset:test": "node ../../scripts/run-test-env.mts test tsx src/reset-database.mts",
     "db:sync-content": "tsx --env-file-if-exists=.env src/prisma/sync-content.ts",
-    "db:seed": "prisma db seed",
-    "db:seed:e2e": "node ../../scripts/run-test-env.mts e2e prisma db seed",
+    "db:seed": "pnpm run prisma:seed",
+    "db:seed:e2e": "node ../../scripts/run-test-env.mts e2e pnpm run prisma:seed",
     "prisma:seed": "tsx src/prisma/seed.ts && pnpm --filter @zoonk/core seed",
-    "db:setup:e2e": "node ../../scripts/run-test-env.mts e2e --quiet-on-success prisma migrate deploy",
-    "db:setup:test": "node ../../scripts/run-test-env.mts test --quiet-on-success prisma migrate deploy",
+    "db:setup:e2e": "node ../../scripts/run-test-env.mts e2e --quiet-on-success tsx src/deploy-migrations.mts",
+    "db:setup:test": "node ../../scripts/run-test-env.mts test --quiet-on-success tsx src/deploy-migrations.mts",
     "db:studio": "prisma studio",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
     "@vercel/functions": "catalog:",
     "@zoonk/utils": "workspace:*",
+    "arktype": "2.2.10",
     "pg": "8.23.1",
     "pg-connection-string": "2.14.1"
   },
   "devDependencies": {
-    "@prisma/generator-helper": "7.10.1",
+    "@prisma/prisma7": "7.10.1",
     "@types/pg": "8.23.1",
     "@zoonk/ai": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "prisma": "7.10.1",
+    "prisma": "8.0.1",
     "tsx": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
+    "next": "catalog:",
     "server-only": "catalog:"
   }
 }

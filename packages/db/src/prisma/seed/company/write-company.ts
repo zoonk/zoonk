@@ -1,5 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type PrismaClient } from "../../../generated/prisma/client";
+import { type TransactionClient } from "../../../index";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
@@ -50,7 +50,7 @@ function companyId(row: string): string {
   return seedId(`company:${SLUG}:${row}`);
 }
 
-async function writeOrganization(prisma: PrismaClient): Promise<string> {
+async function writeOrganization(prisma: TransactionClient): Promise<string> {
   const data = {
     description: "Marlowick makes invoicing software for people who work for themselves.",
     domain: "marlowick.example",
@@ -58,33 +58,32 @@ async function writeOrganization(prisma: PrismaClient): Promise<string> {
     website: WEBSITE,
   };
 
-  const { id } = await prisma.organization.upsert({
+  const { id } = await prisma.orm.public.Organization.upsert({
+    conflictOn: ["slug"],
     create: { ...data, id: companyId("organization"), slug: SLUG },
     update: data,
-    where: { slug: SLUG },
   });
 
   return id;
 }
 
-async function writeTeam(prisma: PrismaClient, organizationId: string): Promise<void> {
+async function writeTeam(prisma: TransactionClient, organizationId: string): Promise<void> {
   await Promise.all(
     TEAM.map(async ({ email, name, role, username }) => {
       const person = { emailVerified: true, name, role: "member", username };
 
-      const user = await prisma.user.upsert({
+      const user = await prisma.orm.public.User.upsert({
+        conflictOn: ["email"],
         create: { ...person, email },
         update: person,
-        where: { email },
       });
 
       const id = companyId(`member:${email}`);
       await seedAccounts(prisma, { [email]: user });
 
-      await prisma.member.upsert({
+      await prisma.orm.public.Member.upsert({
         create: { id, organizationId, role, userId: user.id },
         update: { role },
-        where: { id },
       });
     }),
   );
@@ -98,7 +97,7 @@ async function writeSubscription({
 }: {
   now: Date;
   organizationId: string;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<void> {
   const id = companyId("subscription");
 
@@ -111,10 +110,10 @@ async function writeSubscription({
     status: "active",
   };
 
-  await prisma.subscription.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Subscription.upsert({ create: { id, ...data }, update: data });
 }
 
-async function writeProduct(prisma: PrismaClient, organizationId: string): Promise<string> {
+async function writeProduct(prisma: TransactionClient, organizationId: string): Promise<string> {
   const id = companyId("product");
   const name = "Marlowick Invoices";
 
@@ -129,7 +128,7 @@ async function writeProduct(prisma: PrismaClient, organizationId: string): Promi
     ...SEED_PROVENANCE,
   };
 
-  await prisma.product.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Product.upsert({ create: { id, ...data }, update: data });
   return id;
 }
 
@@ -139,7 +138,7 @@ async function writePage({
   productId,
 }: {
   organizationId: string;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
   productId: string;
 }): Promise<void> {
   const site = {
@@ -162,15 +161,15 @@ async function writePage({
   };
 
   await Promise.all([
-    prisma.brandSite.upsert({
+    prisma.orm.public.BrandSite.upsert({
+      conflictOn: ["organizationId"],
       create: { ...site, organizationId, previewKey: companyId("preview") },
       update: site,
-      where: { organizationId },
     }),
-    prisma.brandPage.upsert({
+    prisma.orm.public.BrandPage.upsert({
+      conflictOn: ["organizationId", "language"],
       create: { ...page, language: LANGUAGE, organizationId },
       update: page,
-      where: { organizationLanguage: { language: LANGUAGE, organizationId } },
     }),
   ]);
 }
@@ -181,7 +180,7 @@ async function writeProblem({
   productId,
 }: {
   organizationId: string;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
   productId: string;
 }): Promise<void> {
   const id = companyId("problem");
@@ -207,18 +206,18 @@ async function writeProblem({
     ...SEED_PROVENANCE,
   };
 
-  await prisma.brandProblem.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.BrandProblem.upsert({ create: { id, ...data }, update: data });
 
   const product = { line: "It reminds your customer before the invoice is due.", position: 0 };
 
-  await prisma.brandProblemProduct.upsert({
+  await prisma.orm.public.BrandProblemProduct.upsert({
+    conflictOn: ["problemId", "productId"],
     create: { ...product, problemId: id, productId },
     update: product,
-    where: { problemId_productId: { problemId: id, productId } },
   });
 }
 
-async function writeOpening(prisma: PrismaClient, organizationId: string): Promise<void> {
+async function writeOpening(prisma: TransactionClient, organizationId: string): Promise<void> {
   const slug = "customer-support-specialist";
 
   const data = {
@@ -238,16 +237,16 @@ async function writeOpening(prisma: PrismaClient, organizationId: string): Promi
     ...SEED_PROVENANCE,
   };
 
-  await prisma.brandOpening.upsert({
+  await prisma.orm.public.BrandOpening.upsert({
+    conflictOn: ["organizationId", "slug"],
     create: { ...data, organizationId, slug },
     update: data,
-    where: { organizationSlug: { organizationId, slug } },
   });
 }
 
 /** An invented company, claimed and subscribed, with one of each thing its page and dashboard show. */
 export async function writeSeedCompany(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   { now }: { now: Date },
 ): Promise<void> {
   const organizationId = await writeOrganization(prisma);

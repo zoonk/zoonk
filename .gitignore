@@ -101,3 +101,6 @@ debug.log
 
 # next-agents-md
 .next-docs/
+
+# The contract each developer's own database is at, which Prisma keeps beside the migrations
+/packages/db/src/migrations/app/refs

@@ -1,0 +1,101 @@
+// use prisma-8
+namespace public {
+  native_enum ContentFixStatus {
+    proposed = "proposed"
+    applied = "applied"
+    rejected = "rejected"
+    stale = "stale"
+    approved = "approved"
+    /// Its proposer took it back before anyone approved it.
+    withdrawn = "withdrawn"
+  }
+
+  native_enum ContentFixUnit {
+    course = "course"
+    chapter = "chapter"
+    lesson = "lesson"
+    item = "item"
+    levelTest = "level_test"
+    skill = "skill"
+    source = "source"
+    mediaAsset = "media_asset"
+    examBlueprint = "exam_blueprint"
+    itemSet = "item_set"
+    word = "word"
+    sentence = "sentence"
+    examSkillGraph = "exam_skill_graph"
+    languageSkillGraph = "language_skill_graph"
+    product = "product"
+    organization = "organization"
+    mindMap = "mind_map"
+    brandPage = "brand_page"
+    brandDocument = "brand_document"
+    brandOpening = "brand_opening"
+    brandProblem = "brand_problem"
+  }
+
+  /// A reviewed change to content. Staff propose changes to shared Library content from the CLI, and a
+  /// staff person approves them in Admin with a passkey. A company's team changes its own content by
+  /// hand, or approves with a passkey what its AI proposed. Approving applies `changes` only while every field still
+  /// holds its `before`. Content ids are plain columns, so the record outlives what it changed. A
+  /// passkey approves the selected fixes of one batch together; each then applies on its own.
+  model ContentFix {
+    id                Uuid                          @id @default(sql`uuidv7()`)
+    status            zoonk.Enum(ContentFixStatus)  @default("proposed")
+    /// The fixes proposed together, reviewed and approved on one page.
+    batchId           Uuid                          @map("batch_id")
+    unit              zoonk.Enum(ContentFixUnit)
+    unitId            Uuid                          @map("unit_id")
+    reason            String
+    /// Core's `contentFixChangesSchema`: each row's fields with their `before` and `after`.
+    changes           Json(storage: jsonb)
+    /// Core's `contentFixEffectsSchema`: what applying it does besides its changes.
+    effects           Json(storage: jsonb)
+    feedbackId        Uuid?                         @map("feedback_id")
+    revertsId         Uuid?                         @map("reverts_id")
+    proposerId        Uuid?                         @map("proposer_id")
+    proposerClientId  String                        @map("proposer_client_id")
+    /// The company whose content it changes, for its team to review. Null for Zoonk's staff. A plain
+    /// id, since losing it would hand the company's fix to staff.
+    organizationId    Uuid?                         @map("organization_id")
+    /// The key a company's request came with, held by one fix of its batch, so the same request sent
+    /// again finds that batch.
+    requestKey        String?                       @map("request_key")
+    /// What someone else had changed first and stayed out of that request, by the names it sent, so an
+    /// answer that got lost says the same again.
+    requestKept       String?[]?                    @default([]) @map("request_kept")
+    deciderId         Uuid?                         @map("decider_id")
+    /// When it applied, went stale, was rejected or was withdrawn; an approved fix waiting to apply
+    /// has none.
+    decidedAt         DateTime(storage: timestamp)? @map("decided_at")
+    /// Why approving found the content no longer as the fix described it.
+    staleReason       String?                       @map("stale_reason")
+    /// The WebAuthn challenge the approval's assertion must sign, cleared once an approval uses it.
+    approvalChallenge String?                       @map("approval_challenge")
+    approvalExpiresAt DateTime(storage: timestamp)? @map("approval_expires_at")
+    /// Set until all proposal media is ready.
+    mediaOwedAt       DateTime(storage: timestamp)? @map("voice_owed_at")
+    /// A company's AI tool asked for media the company would pay for, and nobody on its team has said
+    /// yes to making it. Nothing is made, held or billed until then.
+    mediaUnconfirmed  Boolean                       @default(false) @map("media_unconfirmed")
+    media             Json(storage: jsonb)
+    createdAt         DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt         DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    feedback          Feedback?                     @relation(fields: [feedbackId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    reverts           ContentFix?                   @relation(name: "ContentFix_reverts", fields: [revertsId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    proposer          User?                         @relation(name: "ContentFix_proposer", fields: [proposerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    decider           User?                         @relation(name: "ContentFix_decider", fields: [deciderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    revertedBy        ContentFix[]                  @relation(name: "ContentFix_reverts")
+
+    @@index([organizationId, requestKey], map: "content_fixes_organization_id_request_key_key", unique: true)
+    @@index([status, createdAt], map: "content_fixes_status_created_at_idx")
+    @@index([organizationId, status, createdAt], map: "content_fixes_organization_id_status_created_at_idx", where: sql`(organization_id IS NOT NULL)`)
+    @@index([batchId], map: "content_fixes_batch_id_idx")
+    @@index([unit, unitId], map: "content_fixes_unit_unit_id_idx")
+    @@index([feedbackId], map: "content_fixes_feedback_id_idx")
+    @@index([revertsId], map: "content_fixes_reverts_id_idx")
+    @@index([proposerId], map: "content_fixes_proposer_id_idx")
+    @@index([deciderId], map: "content_fixes_decider_id_idx")
+    @@map("content_fixes")
+  }
+}

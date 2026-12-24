@@ -1,8 +1,4 @@
-import {
-  type CourseFormat,
-  type GoalKind,
-  type PrismaClient,
-} from "../../../generated/prisma/client";
+import { type CourseFormat, type GoalKind, type TransactionClient } from "../../../index";
 import { seedId } from "../_utils/seed-id";
 import { libraryIds } from "./library-ids";
 import { type SeedCourse } from "./types";
@@ -28,14 +24,14 @@ export async function writeCourseFollowers({
 }: {
   courses: readonly SeedCourse[];
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<void> {
   const user = { emailVerified: true, name: "Course Follower", role: "member" };
 
-  const { id: userId } = await prisma.user.upsert({
+  const { id: userId } = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: { ...user, email: COURSE_FOLLOWER_EMAIL },
     update: user,
-    where: { email: COURSE_FOLLOWER_EMAIL },
   });
 
   await Promise.all(
@@ -59,7 +55,7 @@ export async function writeCourseFollowers({
           userId,
         };
 
-        return prisma.goal.upsert({ create: { id, ...data }, update: data, where: { id } });
+        return prisma.orm.public.Goal.upsert({ create: { id, ...data }, update: data });
       }),
     ),
   );

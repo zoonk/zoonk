@@ -1,0 +1,439 @@
+// use prisma-8
+namespace public {
+  native_enum SourceKind {
+    official = "official"
+    secondary = "secondary"
+    upload = "upload"
+  }
+
+  native_enum SourceReadState {
+    owed = "owed"
+    read = "read"
+    failed = "failed"
+  }
+
+  /// When `validUntil` passes, the source is fetched again and a model runs only if `contentHash`
+  /// changed. Private uploads are deleted with their owner.
+  model Source {
+    id                 Uuid                                 @id @default(sql`uuidv7()`)
+    language           String(storage: varchar, length: 10)
+    identityKey        String                               @map("identity_key")
+    kind               zoonk.Enum(SourceKind)
+    visibility         zoonk.Enum(LibraryVisibility)        @default("public")
+    ownerId            Uuid?                                @map("owner_id")
+    /// The company whose own document it's a page of: only that company's content reads it, and only
+    /// its members when it's private.
+    organizationId     Uuid?                                @map("organization_id")
+    url                String?
+    title              String
+    publisher          String?
+    mimeType           String?                              @map("mime_type")
+    blobUrl            String?                              @map("blob_url")
+    contentHash        String                               @map("content_hash")
+    fetchedAt          DateTime(storage: timestamp)         @map("fetched_at")
+    validUntil         DateTime(storage: timestamp)?        @map("valid_until")
+    nextCheckAt        DateTime(storage: timestamp)?        @map("next_check_at")
+    extractedText      String?                              @map("extracted_text")
+    /// Stored from extractedText so status and material filters can skip the full transcript.
+    hasReadableText    Boolean                              @map("has_readable_text")
+    readState          zoonk.Enum(SourceReadState)?         @map("read_state")
+    structure          Json(storage: jsonb)?
+    /// Whether past questions may be quoted, with the terms that say so.
+    reusePolicy        Json(storage: jsonb)?                @map("reuse_policy")
+    /// Lines a regulation or software page changed since `unnoticedFromHash` that no notice covers
+    /// yet. The write that moves `contentHash` adds them and the notice for them clears them, so a
+    /// failed notice run or research storing the page first can't lose a change.
+    unnoticedChanges   String?                              @map("unnoticed_changes")
+    unnoticedFromHash  String?                              @map("unnoticed_from_hash")
+    /// The latest move that added to `unnoticedChanges`: content written after it was written from the
+    /// current text.
+    unnoticedChangedAt DateTime(storage: timestamp)?        @map("unnoticed_changed_at")
+    /// Moves on with every save that adds to `unnoticedChanges` and every notice that clears them, so
+    /// a notice clears, and a failed notice run counts against, only the change it read.
+    unnoticedRevision  Int                                  @default(0) @map("unnoticed_revision")
+    /// The `SOURCE_READ_VERSION` that turned the page into `extractedText`. A text read the older way
+    /// differs only in how it was read, so saving it read the new way tells learners nothing changed.
+    readVersion        Int                                  @default(0) @map("read_version")
+    /// Notice runs that failed after their retries since the page last changed; a change whose notice
+    /// keeps failing isn't tried again until the page changes.
+    noticeFailures     Int                                  @default(0) @map("notice_failures")
+    /// The newer edition of the same document that replaced this one: lessons and practice sets
+    /// built on it are flagged and rewritten from the successor, and it's no longer checked.
+    replacedById       Uuid?                                @map("replaced_by_id")
+    createdAt          DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt          DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    brandDocuments     BrandDocumentSource[]
+    brandOpenings      BrandOpening[]
+    changeNotices      SourceChangeNotice[]
+    chapters           ChapterSource[]
+    dataTables         DataTable[]
+    examBlueprints     ExamBlueprint[]
+    goalSources        GoalSource[]
+    items              Item[]
+    learnerSources     LearnerSource[]
+    lessons            LessonSource[]
+    lookups            SourceLookup[]
+    redirectedFrom     SourceRedirect[]
+    releases           ProductRelease[]
+    steps              Step[]
+    stepSources        StepSource[]
+    uploads            SourceUpload[]
+    owner              User?                                @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    organization       Organization?                        @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    replacedBy         Source?                              @relation(name: "Source_replacedBy", fields: [replacedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    docsOf             Product[]                            @relation(name: "Product_docsSource")
+    releasesOf         Product[]                            @relation(name: "Product_releasesSource")
+    replaces           Source[]                             @relation(name: "Source_replacedBy")
+    websiteOf          Product[]                            @relation(name: "Product_websiteSource")
+
+    @@index([language, identityKey], map: "sources_language_identity_key_key", unique: true)
+    @@index([contentHash], map: "sources_content_hash_idx")
+    @@index([nextCheckAt], map: "sources_next_check_at_idx")
+    @@index([ownerId], map: "sources_owner_id_idx")
+    @@index([unnoticedChangedAt], map: "sources_unnoticed_changed_at_idx")
+    @@index([replacedById], map: "sources_replaced_by_id_idx")
+    @@index([organizationId], map: "sources_organization_id_idx", where: sql`(organization_id IS NOT NULL)`)
+    @@index(expression: sql`library_search_vector(language::text, ARRAY[title, publisher, url])`, map: "sources_search_idx", type: "gin")
+    @@map("sources")
+  }
+
+  native_enum SourceLookupKind {
+    law = "law"
+    guideline = "guideline"
+  }
+
+  /// One search for a law's official text or a clinical guideline's current edition answers every
+  /// lesson and practice set that names it until it's 30 days old, including a null `source` when no
+  /// acceptable text was found. `issuer` is the law's country code or the guideline's publisher, and
+  /// it and `name` are normalized.
+  model SourceLookup {
+    id         Uuid                                 @id @default(sql`uuidv7()`)
+    kind       zoonk.Enum(SourceLookupKind)
+    issuer     String
+    /// The document's language, which can differ from the lessons'.
+    language   String(storage: varchar, length: 10)
+    name       String
+    sourceId   Uuid?                                @map("source_id")
+    /// The namer's official domains, queries and terms, so a later check can search for a newer
+    /// edition. A guideline keeps its first naming's. Null for law lookups carried over from before it
+    /// was kept.
+    searchPlan Json(storage: jsonb)?                @map("search_plan")
+    checkedAt  DateTime(storage: timestamp)         @map("checked_at")
+    createdAt  DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt  DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    source     Source?                              @relation(fields: [sourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([kind, issuer, language, name], map: "source_lookups_kind_issuer_language_name_key", unique: true)
+    @@index([sourceId], map: "source_lookups_source_id_idx")
+    @@map("source_lookups")
+  }
+
+  /// The current edition is metadata, so lessons and items carry over between editions. A blueprint
+  /// read from a learner's private uploads is private to that learner and deleted with them.
+  model ExamBlueprint {
+    id                   Uuid                                 @id @default(sql`uuidv7()`)
+    language             String(storage: varchar, length: 10)
+    identityKey          String                               @map("identity_key")
+    name                 String
+    country              String(storage: varchar, length: 2)
+    board                String?
+    role                 String?
+    visibility           zoonk.Enum(LibraryVisibility)        @default("public")
+    ownerId              Uuid?                                @map("owner_id")
+    structure            Json(storage: jsonb)
+    edition              Json(storage: jsonb)?
+    topicFrequency       Json(storage: jsonb)?                @map("topic_frequency")
+    sourceId             Uuid?                                @map("source_id")
+    validUntil           DateTime(storage: timestamp)?        @map("valid_until")
+    nextCheckAt          DateTime(storage: timestamp)?        @map("next_check_at")
+    registrationEndsAt   DateTime(storage: timestamp)?        @map("registration_ends_at")
+    examDate             DateTime(storage: timestamp)?        @map("exam_date")
+    model                String
+    promptVersion        String                               @map("prompt_version")
+    runId                String                               @map("run_id")
+    generatedAt          DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt            DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt            DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    anonymousExamResults AnonymousExamResult[]
+    anonymousMockAnswers AnonymousMockAnswer[]
+    changeNotices        SourceChangeNotice[]
+    courseWeights        ExamCourseWeights[]
+    examResults          ExamResult[]
+    goals                Goal[]
+    items                Item[]
+    itemSets             ItemSet[]
+    mockExams            MockExam[]
+    skillGraphs          ExamSkillGraph[]
+    targetCutoffs        TargetCutoff[]
+    words                ExamBlueprintWords[]
+    owner                User?                                @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    source               Source?                              @relation(fields: [sourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([language, identityKey], map: "exam_blueprints_language_identity_key_key", unique: true)
+    @@index([nextCheckAt], map: "exam_blueprints_next_check_at_idx")
+    @@index([ownerId], map: "exam_blueprints_owner_id_idx")
+    @@index([sourceId], map: "exam_blueprints_source_id_idx")
+    @@index(expression: sql`library_search_vector(language::text, ARRAY[name, board, role, replace(identity_key, '-'::text, ' '::text)])`, map: "exam_blueprints_search_idx", where: sql`(visibility = 'public'::"LibraryVisibility")`, type: "gin")
+    @@map("exam_blueprints")
+  }
+
+  native_enum TargetCutoffStatus {
+    found = "found"
+    unknown = "unknown"
+  }
+
+  /// `unknown` means the lookup found none, so nothing is shown and nothing is guessed. `targetKey`
+  /// is the normalized course and institution, or position.
+  model TargetCutoff {
+    id              Uuid                           @id @default(sql`uuidv7()`)
+    examBlueprintId Uuid                           @map("exam_blueprint_id")
+    targetKey       String                         @map("target_key")
+    /// The next year looks it up again.
+    year            Int(storage: int2)
+    status          zoonk.Enum(TargetCutoffStatus)
+    /// On the exam's own scale, as the source gives it.
+    score           Float?
+    maxScore        Float?                         @map("max_score")
+    edition         String?
+    quota           String?
+    sourceUrl       String?                        @map("source_url")
+    sourceTitle     String?                        @map("source_title")
+    model           String
+    promptVersion   String                         @map("prompt_version")
+    runId           String                         @map("run_id")
+    createdAt       DateTime(storage: timestamp)   @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)   @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    examBlueprint   ExamBlueprint                  @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "target_cutoffs_exam_blueprint_id_target_key_year_key")
+
+    @@index([examBlueprintId, targetKey, year], map: "target_cutoffs_exam_blueprint_id_target_key_year_key", unique: true)
+    @@map("target_cutoffs")
+  }
+
+  native_enum CourseWeightsStatus {
+    found = "found"
+    unknown = "unknown"
+  }
+
+  /// `unknown` means the lookup found none, so nothing is weighed and nothing is guessed. It holds no
+  /// learner link, so it stays when the learner whose research looked it up goes.
+  model ExamCourseWeights {
+    id              Uuid                            @id @default(sql`uuidv7()`)
+    examBlueprintId Uuid                            @map("exam_blueprint_id")
+    targetKey       String                          @map("target_key")
+    /// The next year looks it up again.
+    year            Int(storage: int2)
+    status          zoonk.Enum(CourseWeightsStatus)
+    /// In the notice's order; empty when unknown.
+    subjects        Json(storage: jsonb)            @default(json`[]`)
+    edition         String?
+    sourceUrl       String?                         @map("source_url")
+    sourceTitle     String?                         @map("source_title")
+    model           String
+    promptVersion   String                          @map("prompt_version")
+    runId           String                          @map("run_id")
+    createdAt       DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    examBlueprint   ExamBlueprint                   @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "exam_course_weights_exam_blueprint_id_target_key_year_key")
+
+    @@index([examBlueprintId, targetKey, year], map: "exam_course_weights_exam_blueprint_id_target_key_year_key", unique: true)
+    @@map("exam_course_weights")
+  }
+
+  /// An exam's learner-facing text in one app language, by its official wording
+  /// (`{ "<official text>": "<translation>" }`). A text is added once and kept; only a staff fix
+  /// rewords it, renaming what learners' plans stored under the old word.
+  model ExamBlueprintWords {
+    id              Uuid                                 @id @default(sql`uuidv7()`)
+    examBlueprintId Uuid                                 @map("exam_blueprint_id")
+    language        String(storage: varchar, length: 10)
+    words           Json(storage: jsonb)                 @default(json`{}`)
+    registered      Boolean                              @default(true)
+    wordingDue      Boolean                              @default(false) @map("wording_due")
+    wordingFailedAt DateTime(storage: timestamp)?        @map("wording_failed_at")
+    /// Fingerprint of the source lines and known translations used by the claimed attempt.
+    wordingInput    String?                              @map("wording_input")
+    wordingOwner    Uuid?                                @map("wording_owner")
+    wordedAt        DateTime(storage: timestamp)?        @map("worded_at")
+    createdAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    examBlueprint   ExamBlueprint                        @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "exam_blueprint_words_exam_blueprint_id_language_key")
+
+    @@index([examBlueprintId, language], map: "exam_blueprint_words_exam_blueprint_id_language_key", unique: true)
+    @@map("exam_blueprint_words")
+  }
+
+  /// Every later learner of the notice in that language plans from it, whatever prompt version wrote
+  /// it, with no AI call. It belongs to the exam, so only an admin resets it.
+  model ExamSkillGraph {
+    id              Uuid                                 @id @default(sql`uuidv7()`)
+    examBlueprintId Uuid                                 @map("exam_blueprint_id")
+    language        String(storage: varchar, length: 10)
+    /// The graph as plans store it (`PlanGraph`).
+    graph           Json(storage: jsonb)
+    /// The exam's own course (format `exam`), never a subject course the exam reuses.
+    primaryCourseId Uuid?                                @map("primary_course_id")
+    model           String
+    promptVersion   String                               @map("prompt_version")
+    runId           String                               @map("run_id")
+    generatedAt     DateTime(storage: timestamp)         @map("generated_at")
+    createdAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    examBlueprint   ExamBlueprint                        @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "localized_exam_skill_graphs_exam_blueprint_id_language_key")
+    primaryCourse   Course?                              @relation(fields: [primaryCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([examBlueprintId, language], map: "localized_exam_skill_graphs_exam_blueprint_id_language_key", unique: true)
+    @@index([primaryCourseId], map: "localized_exam_skill_graphs_primary_course_id_idx")
+    @@map("localized_exam_skill_graphs")
+  }
+
+  /// The first graph kept for a shared language goal's typed words and shared answers: every later
+  /// goal with the same ones plans from it, so the same answers give the same plan.
+  model LanguageSkillGraph {
+    id              Uuid                         @id @default(sql`uuidv7()`)
+    promptKey       String                       @map("prompt_key")
+    /// The graph as plans store it (`PlanGraph`).
+    graph           Json(storage: jsonb)
+    primaryCourseId Uuid?                        @map("primary_course_id")
+    model           String
+    promptVersion   String                       @map("prompt_version")
+    runId           String                       @map("run_id")
+    generatedAt     DateTime(storage: timestamp) @map("generated_at")
+    createdAt       DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    primaryCourse   Course?                      @relation(fields: [primaryCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([promptKey], map: "language_skill_graphs_prompt_key_key", unique: true)
+    @@index([primaryCourseId], map: "language_skill_graphs_primary_course_id_idx")
+    @@map("language_skill_graphs")
+  }
+
+  native_enum LearnerSourceOrigin {
+    upload = "upload"
+    research = "research"
+  }
+
+  /// Public uploads are stored once and shared, so this row is how a learner keeps their own material
+  /// and how uploads are counted per day. The goals it serves are `GoalSource` rows.
+  model LearnerSource {
+    id              Uuid                            @id @default(sql`uuidv7()`)
+    userId          Uuid                            @map("user_id")
+    sourceId        Uuid                            @map("source_id")
+    origin          zoonk.Enum(LearnerSourceOrigin)
+    /// The companies whose page the learner gave it to, as plain ids. A company's site finds only its
+    /// own; zoonk.com finds every source of theirs.
+    organizationIds Uuid?[]?                        @default([]) @map("organization_ids")
+    createdAt       DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @map("created_at")
+    user            User                            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "learner_sources_user_id_source_id_key")
+    source          Source                          @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([userId, sourceId], map: "learner_sources_user_id_source_id_key", unique: true)
+    @@index([userId, createdAt], map: "learner_sources_user_id_created_at_idx")
+    @@index([sourceId], map: "learner_sources_source_id_idx")
+    @@map("learner_sources")
+  }
+
+  /// A source a goal reads: the learner's own material (`upload`) or what research found for it. The
+  /// same source can serve several goals. Written only from the learner's own `LearnerSource` rows.
+  model GoalSource {
+    goalId     Uuid                            @map("goal_id")
+    sourceId   Uuid                            @map("source_id")
+    /// `upload` wins over `research`, never the reverse.
+    origin     zoonk.Enum(LearnerSourceOrigin)
+    /// When the upload answered this goal's upload request; it answers each goal once.
+    answeredAt DateTime(storage: timestamp)?   @map("answered_at")
+    createdAt  DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @map("created_at")
+    goal       Goal                            @relation(fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    source     Source                          @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([goalId, sourceId])
+    @@index([sourceId], map: "goal_sources_source_id_idx")
+    @@map("goal_sources")
+  }
+
+  /// A private upload merged into the public copy it matched, so the id clients kept still finds it.
+  /// Only `userId`, the upload's owner, is led to the copy. One hop: only private uploads merge, and
+  /// only into public sources.
+  model SourceRedirect {
+    fromId    Uuid                         @id @map("from_id")
+    toId      Uuid                         @map("to_id")
+    userId    Uuid                         @map("user_id")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    to        Source                       @relation(fields: [toId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([toId], map: "source_redirects_to_id_idx")
+    @@index([userId], map: "source_redirects_user_id_idx")
+    @@map("source_redirects")
+  }
+
+  /// One per upload a learner sent: a file by its path, pasted text or a link by its content. `id` is
+  /// the upload id the allowance claims. It follows the source the upload became through dedupes,
+  /// merges and newer editions, so sending the same upload again answers with that source, even once
+  /// its file is gone or its text is no longer stored anywhere.
+  model SourceUpload {
+    id        Uuid                         @id
+    userId    Uuid                         @map("user_id")
+    sourceId  Uuid                         @map("source_id")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    source    Source                       @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([sourceId], map: "source_uploads_source_id_idx")
+    @@index([userId], map: "source_uploads_user_id_idx")
+    @@map("source_uploads")
+  }
+
+  /// Stored once per change, not per learner: Today reads the notices of the learner's goal. `fields`
+  /// lists the blueprint paths that changed.
+  model SourceChangeNotice {
+    id              Uuid                                 @id @default(sql`uuidv7()`)
+    sourceId        Uuid                                 @map("source_id")
+    examBlueprintId Uuid?                                @map("exam_blueprint_id")
+    language        String(storage: varchar, length: 10)
+    message         String
+    fields          String?[]?
+    previousHash    String                               @map("previous_hash")
+    contentHash     String                               @map("content_hash")
+    model           String
+    promptVersion   String                               @map("prompt_version")
+    runId           String                               @map("run_id")
+    generatedAt     DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt       DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    reviewFlags     ContentReviewFlag[]
+    source          Source                               @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "source_change_notices_source_id_created_at_idx")
+    examBlueprint   ExamBlueprint?                       @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "source_change_notices_exam_blueprint_id_created_at_idx")
+
+    @@index([examBlueprintId, createdAt], map: "source_change_notices_exam_blueprint_id_created_at_idx")
+    @@index([sourceId, createdAt], map: "source_change_notices_source_id_created_at_idx")
+    @@map("source_change_notices")
+  }
+
+  native_enum ContentReviewStatus {
+    open = "open"
+    rewritten = "rewritten"
+    dismissed = "dismissed"
+  }
+
+  /// Exactly one of `lessonId` and `itemId` is set.
+  model ContentReviewFlag {
+    id              Uuid                            @id @default(sql`uuidv7()`)
+    noticeId        Uuid                            @map("notice_id")
+    lessonId        Uuid?                           @map("lesson_id")
+    itemId          Uuid?                           @map("item_id")
+    status          zoonk.Enum(ContentReviewStatus) @default("open")
+    resolvedAt      DateTime(storage: timestamp)?   @map("resolved_at")
+    rewriteFailedAt DateTime(storage: timestamp)?   @map("rewrite_failed_at")
+    createdAt       DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)    @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    notice          SourceChangeNotice              @relation(fields: [noticeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "content_review_flags_notice_id_lesson_id_key")
+    lesson          Lesson?                         @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "content_review_flags_lesson_id_status_idx")
+    item            Item?                           @relation(fields: [itemId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "content_review_flags_item_id_status_idx")
+
+    @@index([noticeId, lessonId], map: "content_review_flags_notice_id_lesson_id_key", unique: true)
+    @@index([noticeId, itemId], map: "content_review_flags_notice_id_item_id_key", unique: true)
+    @@index([status, createdAt], map: "content_review_flags_status_created_at_idx")
+    @@index([lessonId, status], map: "content_review_flags_lesson_id_status_idx")
+    @@index([itemId, status], map: "content_review_flags_item_id_status_idx")
+    @@check(expression: sql`((lesson_id IS NULL) <> (item_id IS NULL))`, map: "content_review_flags_one_target_check")
+    @@map("content_review_flags")
+  }
+}

@@ -1,4 +1,4 @@
-import { type PrismaClient } from "../../../../generated/prisma/client";
+import { type TransactionClient } from "../../../../index";
 import { SEED_LANGUAGES } from "../../_utils/localize";
 import { SEED_PROVENANCE } from "../../_utils/provenance";
 import { anaGraph } from "../../learners/personas/ana-graph";
@@ -7,7 +7,7 @@ import { findSkillIds, skillIdOf } from "../write-skills";
 import { enemCourse } from "./enem-course";
 
 /** Keeps a graph the app already wrote; learner plans aren't read. */
-export async function writeEnemCourseGraph(prisma: PrismaClient) {
+export async function writeEnemCourseGraph(prisma: TransactionClient) {
   await Promise.all(
     SEED_LANGUAGES.map(async (language) => {
       const skills = await findSkillIds({ course: enemCourse, language, prisma });
@@ -29,7 +29,8 @@ export async function writeEnemCourseGraph(prisma: PrismaClient) {
         })),
       };
 
-      await prisma.examSkillGraph.upsert({
+      await prisma.orm.public.ExamSkillGraph.upsert({
+        conflictOn: ["examBlueprintId", "language"],
         create: {
           examBlueprintId: libraryIds.blueprint("enem", language),
           generatedAt: new Date(),
@@ -39,9 +40,6 @@ export async function writeEnemCourseGraph(prisma: PrismaClient) {
           ...SEED_PROVENANCE,
         },
         update: { primaryCourseId: libraryIds.course("enem", language) },
-        where: {
-          blueprintLanguage: { examBlueprintId: libraryIds.blueprint("enem", language), language },
-        },
       });
     }),
   );

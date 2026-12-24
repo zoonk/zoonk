@@ -17,7 +17,7 @@ async function writeMemory({ learner, now, prisma, userId }: LearnerScope, goalI
         userId,
       };
 
-      return prisma.memoryFact.upsert({ create: { id, ...data }, update: data, where: { id } });
+      return prisma.orm.public.MemoryFact.upsert({ create: { id, ...data }, update: data });
     }),
   );
 }
@@ -30,10 +30,10 @@ async function writeMilestones(scope: LearnerScope) {
       const earnedAt = daysFrom(now, day);
       const data = { earnedAt, shownAt: shown ? earnedAt : null };
 
-      return prisma.milestone.upsert({
+      return prisma.orm.public.Milestone.upsert({
+        conflictOn: ["userId", "kind", "key"],
         create: { ...data, key, kind, userId },
         update: data,
-        where: { userMilestone: { key, kind, userId } },
       });
     }),
   );

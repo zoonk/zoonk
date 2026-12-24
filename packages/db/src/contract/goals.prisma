@@ -1,0 +1,311 @@
+// use prisma-8
+namespace public {
+  native_enum GoalKind {
+    learn = "learn"
+    explain = "explain"
+    language = "language"
+    exam = "exam"
+  }
+
+  native_enum GoalStatus {
+    active = "active"
+    paused = "paused"
+    completed = "completed"
+    archived = "archived"
+  }
+
+  native_enum PlanItemKind {
+    lesson = "lesson"
+    chapter = "chapter"
+    checkpoint = "checkpoint"
+    boss = "boss"
+    practice = "practice"
+  }
+
+  native_enum PlanItemStatus {
+    todo = "todo"
+    done = "done"
+    skipped = "skipped"
+    testedOut = "tested_out"
+  }
+
+  native_enum PlanSetupTask {
+    placement = "placement"
+    notice = "notice"
+  }
+
+  /// A waiting proposal is `replaced` when a newer change changes the same thing, so the learner
+  /// never answers two that contradict.
+  native_enum PlanChangeStatus {
+    proposed = "proposed"
+    applied = "applied"
+    declined = "declined"
+    undone = "undone"
+    replaced = "replaced"
+  }
+
+  native_enum ResearchUploadReason {
+    noOfficialSource = "no_official_source"
+    unverified = "unverified"
+    classMaterial = "class_material"
+  }
+
+  native_enum GoalAudienceChoice {
+    general = "general"
+    practitioner = "practitioner"
+  }
+
+  model Goal {
+    id                         Uuid                                  @id @default(sql`uuidv7()`)
+    /// The audience the goal's curriculum is built for. Null is general.
+    audience                   zoonk.Enum(ContentAudience)?
+    audienceChoice             zoonk.Enum(GoalAudienceChoice)?       @map("audience_choice")
+    audienceJudgedPractitioner Boolean?                              @map("audience_judged_practitioner")
+    audienceEvidenceHash       String?                               @map("audience_evidence_hash")
+    audienceClaimId            String?                               @map("audience_claim_id")
+    /// Once opening generation starts, an inferred change needs a replacement curriculum.
+    audienceBuildStartedAt     DateTime(storage: timestamp)?         @map("audience_build_started_at")
+    subjectIsDiscipline        Boolean                               @map("subject_is_discipline")
+    requestedMock              Json(storage: jsonb)?                 @map("requested_mock")
+    contentCountry             String(storage: varchar, length: 2)?  @map("content_country")
+    userId                     Uuid                                  @map("user_id")
+    kind                       zoonk.Enum(GoalKind)
+    status                     zoonk.Enum(GoalStatus)                @default("active")
+    prompt                     String
+    displayName                String                                @map("display_name")
+    title                      String
+    livingPlanWindow           Json(storage: jsonb)?                 @map("living_plan_window")
+    details                    Json(storage: jsonb)                  @default(json`{}`)
+    language                   String(storage: varchar, length: 10)
+    targetLanguage             String(storage: varchar, length: 10)? @map("target_language")
+    /// A language goal's country (ISO 3166-1 alpha-2), only when the learner asked for one: their
+    /// buddy and practice calls use its variety, while lessons stay those of `targetLanguage`.
+    targetRegion               String(storage: varchar, length: 2)?  @map("target_region")
+    /// The exam date. A date on another goal kind is ignored.
+    targetDate                 zoonk.Day?                            @map("target_date")
+    timezone                   String?
+    examBlueprintId            Uuid?                                 @map("exam_blueprint_id")
+    /// The shared plan this goal copies, kept when its owner deletes it.
+    sourcePlanId               Uuid?                                 @map("source_plan_id")
+    sourceCourseId             Uuid?                                 @map("source_course_id")
+    primaryCourseId            Uuid?                                 @map("primary_course_id")
+    /// The goal's run saves its exact opening and lesson once. Retries keep the same skill and
+    /// course even when the lesson's chapter teaches other skills.
+    openingSkill               Json(storage: jsonb)?                 @map("opening_skill")
+    openingLessonId            Uuid?                                 @map("opening_lesson_id")
+    /// When the learner first opened the goal's lesson 1 for this goal, written by that start. Once
+    /// set, no later plan or answer replaces the goal's lesson 1.
+    openingStartedAt           DateTime(storage: timestamp)?         @map("opening_started_at")
+    /// When the learner chose lesson 1 over the questions that shape the plan, at creation or from
+    /// the overview; cleared by the next one they answer. While set, the build waits for none of them.
+    questionsLaterAt           DateTime(storage: timestamp)?         @map("questions_later_at")
+    /// The running curriculum's gate records which answers it reads, so later edits owe a rebuild.
+    curriculumQuestions        String?[]?                            @default([]) @map("curriculum_questions")
+    /// When the learner first pressed the plan reveal's action. Until then, resume brings the reveal
+    /// back. Learners can't write it, unlike `details`.
+    planRevealedAt             DateTime(storage: timestamp)?         @map("plan_revealed_at")
+    /// Written only by research, never from `details`, so a brand can rely on it.
+    productId                  Uuid?                                 @map("product_id")
+    /// Only an older release the learner named, studied in its pinned course; null follows the main course.
+    productReleaseId           Uuid?                                 @map("product_release_id")
+    /// When research decided whether the goal is about a product, linked or not; the skill graph waits for it.
+    productCheckedAt           DateTime(storage: timestamp)?         @map("product_checked_at")
+    /// The goal this one took over, once: a finished learn goal continued at its course's next level,
+    /// or a language goal moved to its exam. Learners can't write it, unlike `details`.
+    replacesGoalId             Uuid?                                 @map("replaces_goal_id")
+    /// The onboarding card the goal started from and its place on it, written only from a card the
+    /// learner owns, so confirming that card again returns this goal instead of making another.
+    onboardingDraftId          Uuid?                                 @map("onboarding_draft_id")
+    onboardingPlace            Int(storage: int2)?                   @map("onboarding_place")
+    /// The company whose site, profile or opening the goal started on, once the learner saw its notice.
+    /// Only core writes it. A goal started on zoonk.com that uses a company's course has none, so the
+    /// company never hears of it.
+    organizationId             Uuid?                                 @map("organization_id")
+    brandProblemId             Uuid?                                 @map("brand_problem_id")
+    brandOpeningId             Uuid?                                 @map("brand_opening_id")
+    generationRunId            String?                               @map("generation_run_id")
+    /// Asking for research again follows this run instead of paying again, unless it failed.
+    researchRunId              String?                               @map("research_run_id")
+    /// Cleared when the learner answers or dismisses it, or a later research run needs nothing.
+    researchUploadReason       zoonk.Enum(ResearchUploadReason)?     @map("research_upload_reason")
+    createdAt                  DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt                  DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    activeProfile              UserLearningProfile?
+    aiCalls                    AiCall[]
+    certificates               Certificate[]
+    currentFor                 BrandPerson[]
+    evaluationRuns             EvaluationRun[]
+    examResult                 ExamResult?
+    goalSources                GoalSource[]
+    languageConversations      LanguageConversation[]
+    learnerCallScenarios       LearnerCallScenario[]
+    mockExams                  MockExam[]
+    plan                       Plan?
+    questionActivity           TutorQuestionActivity[]
+    sayings                    LearnerSaying[]
+    skillOutlineAsks           SkillOutlineAsk[]
+    studySessions              StudySession[]
+    teachingChanges            TeachingChange[]
+    testOuts                   TestOut[]
+    tutorQuestions             LessonQuestion[]
+    user                       User                                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "goals_user_id_status_idx")
+    examBlueprint              ExamBlueprint?                        @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    sourceCourse               Course?                               @relation(name: "Goal_sourceCourse", fields: [sourceCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    primaryCourse              Course?                               @relation(name: "Goal_primaryCourse", fields: [primaryCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    openingLesson              Lesson?                               @relation(fields: [openingLessonId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    product                    Product?                              @relation(fields: [productId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    productRelease             ProductRelease?                       @relation(fields: [productReleaseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    replaces                   Goal?                                 @relation(name: "Goal_replaces", fields: [replacesGoalId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    onboardingDraft            OnboardingDraft?                      @relation(fields: [onboardingDraftId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "goals_onboarding_draft_id_onboarding_place_idx")
+    organization               Organization?                         @relation(fields: [organizationId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "goals_organization_id_created_at_idx")
+    brandProblem               BrandProblem?                         @relation(fields: [brandProblemId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    brandOpening               BrandOpening?                         @relation(fields: [brandOpeningId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    questionThreads            LessonQuestionThread[]                @relation(name: "LessonQuestionThread_goal")
+    replacedBy                 Goal?                                 @relation(name: "Goal_replaces")
+    subjectThreads             LessonQuestionThread[]                @relation(name: "LessonQuestionThread_subjectGoal")
+
+    @@index([replacesGoalId], map: "goals_replaces_goal_id_key", unique: true)
+    @@index([userId, status], map: "goals_user_id_status_idx")
+    @@index([examBlueprintId], map: "goals_exam_blueprint_id_idx")
+    @@index([sourceCourseId], map: "goals_source_course_id_idx")
+    @@index([primaryCourseId], map: "goals_primary_course_id_idx")
+    @@index([openingLessonId], map: "goals_opening_lesson_id_idx")
+    @@index([productId], map: "goals_product_id_idx")
+    @@index([productReleaseId], map: "goals_product_release_id_idx")
+    @@index([onboardingDraftId, onboardingPlace], map: "goals_onboarding_draft_id_onboarding_place_idx")
+    @@index([organizationId, createdAt], map: "goals_organization_id_created_at_idx", where: sql`(organization_id IS NOT NULL)`)
+    @@index([brandProblemId], map: "goals_brand_problem_id_idx", where: sql`(brand_problem_id IS NOT NULL)`)
+    @@index([brandOpeningId], map: "goals_brand_opening_id_idx", where: sql`(brand_opening_id IS NOT NULL)`)
+    @@map("goals")
+  }
+
+  model Plan {
+    id                   Uuid                          @id @default(sql`uuidv7()`)
+    goalId               Uuid                          @map("goal_id")
+    graph                Json(storage: jsonb)          @default(json`{}`)
+    settings             Json(storage: jsonb)          @default(json`{}`)
+    version              Int                           @default(1)
+    inputVersion         Int                           @default(0) @map("input_version")
+    /// Full pre-cut skill dependencies, including aliases, for content-writer invalidation.
+    sourceSkillIds       Uuid?[]?                      @default([]) @map("source_skill_ids")
+    model                String?
+    promptVersion        String?                       @map("prompt_version")
+    runId                String?                       @map("run_id")
+    generatedAt          DateTime(storage: timestamp)? @map("generated_at")
+    /// When a run claimed writing why a narrow goal needs each skill on this graph (an all-empty
+    /// result included). Null while the daily sweep still owes it; a build saving a new graph clears it.
+    connectionsCheckedAt DateTime(storage: timestamp)? @map("connections_checked_at")
+    /// Set when the last build gave up before it had skills, so placement and the plan offer to try
+    /// again; cleared when a new run starts.
+    buildFailedAt        DateTime(storage: timestamp)? @map("build_failed_at")
+    /// Until then, a skill's missing placement questions are still coming.
+    placementPreparedAt  DateTime(storage: timestamp)? @map("placement_prepared_at")
+    /// When the learner asked for the plan's lessons. The day reads as getting them until its
+    /// preparation finds none of them to outline or the ask goes stale.
+    lessonsAskedAt       DateTime(storage: timestamp)? @map("lessons_asked_at")
+    /// A plan built before research read the exam's notice waits for that reading until then; past
+    /// it, the reading arrives as a change the learner applies. Null when nothing is waited for.
+    noticeWaitUntil      DateTime(storage: timestamp)? @map("notice_wait_until")
+    /// A notice recorded before then is the plan's own, so Today never shows it as news.
+    noticeWaitEndedAt    DateTime(storage: timestamp)? @map("notice_wait_ended_at")
+    /// A system refresh that would plan from the same inputs writes nothing, so opening the app with
+    /// nothing new never moves the plan.
+    inputsKey            String?                       @map("inputs_key")
+    /// The highest stage id the plan ever gave its items, so one that left is never given again.
+    lastStage            Int(storage: int2)            @default(0) @map("last_stage")
+    /// A task leaves the list in the same transaction as its effect, so a retry or a later request
+    /// finishes what's left and never repeats one.
+    setupTasks           zoonk.Enum(PlanSetupTask)?[]? @default([]) @map("setup_tasks")
+    createdAt            DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt            DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    changes              PlanChange[]
+    items                PlanItem[]
+    goal                 Goal                          @relation(fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([goalId], map: "plans_goal_id_key", unique: true)
+    @@index([sourceSkillIds], map: "plans_source_skill_ids_idx", type: "gin", options: {})
+    @@map("plans")
+  }
+
+  /// A learner's ask to write a topic's lessons ahead of the plan. The topic reads as being written
+  /// while the ask is fresh and no chapter teaches it yet; the outline run it started deletes it when
+  /// that run ends.
+  model SkillOutlineAsk {
+    goalId  Uuid                         @map("goal_id")
+    skillId Uuid                         @map("skill_id")
+    askedAt DateTime(storage: timestamp) @map("asked_at")
+    goal    Goal                         @relation(fields: [goalId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@id([goalId, skillId])
+    @@map("skill_outline_asks")
+  }
+
+  model PlanItem {
+    id            Uuid                          @id @default(sql`uuidv7()`)
+    planId        Uuid                          @map("plan_id")
+    position      Int
+    /// The stage's id in its plan, which never changes and is never given to another stage; its number
+    /// on screen is its place among the stages that hold a lesson. Null outside a stage.
+    stage         Int(storage: int2)?
+    kind          zoonk.Enum(PlanItemKind)
+    status        zoonk.Enum(PlanItemStatus)    @default("todo")
+    lessonId      Uuid?                         @map("lesson_id")
+    chapterId     Uuid?                         @map("chapter_id")
+    skillId       Uuid?                         @map("skill_id")
+    /// A stand-in's size in its skill's lessons; null for every other item.
+    lessons       Int(storage: int2)?
+    /// The previous planner's estimate still used when issuing certificates for lessons it laid out.
+    minutes       Float?
+    /// What names the item and isn't a column: a stand-in's offset in its skill, the lesson a closer's
+    /// block starts with, a unit call's minutes.
+    facts         Json(storage: jsonb)?
+    titleSnapshot String                        @map("title_snapshot")
+    completedAt   DateTime(storage: timestamp)? @map("completed_at")
+    createdAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    plan          Plan                          @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "plan_items_plan_id_position_key")
+    lesson        Lesson?                       @relation(fields: [lessonId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    chapter       Chapter?                      @relation(fields: [chapterId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    skill         Skill?                        @relation(fields: [skillId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([planId, position], map: "plan_items_plan_id_position_key", unique: true)
+    @@index([lessonId], map: "plan_items_lesson_id_idx")
+    @@index([chapterId], map: "plan_items_chapter_id_idx")
+    @@index([skillId], map: "plan_items_skill_id_idx")
+    @@map("plan_items")
+  }
+
+  /// `payload` holds what the planner needs to reverse it. Changes bigger than a lesson start
+  /// `proposed` and wait for the learner's OK.
+  model PlanChange {
+    id            Uuid                          @id @default(sql`uuidv7()`)
+    planId        Uuid                          @map("plan_id")
+    kind          String
+    status        zoonk.Enum(PlanChangeStatus)  @default("applied")
+    reason        String
+    payload       Json(storage: jsonb)          @default(json`{}`)
+    model         String?
+    promptVersion String?                       @map("prompt_version")
+    runId         String?                       @map("run_id")
+    generatedAt   DateTime(storage: timestamp)? @map("generated_at")
+    createdAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    snapshot      PlanChangeSnapshot?
+    tutorAnswers  LessonQuestion[]
+    plan          Plan                          @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "plan_changes_plan_id_created_at_idx")
+
+    @@index([planId, createdAt], map: "plan_changes_plan_id_created_at_idx")
+    @@map("plan_changes")
+  }
+
+  /// Only a plan's latest change can be undone, so every commit deletes the plan's earlier snapshots. A re-plan for lessons written since keeps the open one, and undoing it re-plans after restoring.
+  model PlanChangeSnapshot {
+    id        Uuid                         @id @default(sql`uuidv7()`)
+    changeId  Uuid                         @map("change_id")
+    plan      Json(storage: jsonb)
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    change    PlanChange                   @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([changeId], map: "plan_change_snapshots_change_id_key", unique: true)
+    @@map("plan_change_snapshots")
+  }
+}

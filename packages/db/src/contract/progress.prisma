@@ -1,0 +1,34 @@
+// use prisma-8
+namespace public {
+  model UserProgress {
+    id              Uuid                         @id @default(sql`uuidv7()`)
+    userId          Uuid                         @map("user_id")
+    currentEnergy   Float                        @default(0) @map("current_energy")
+    totalBrainPower BigInt                       @default(0) @map("total_brain_power")
+    lastActiveAt    DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("last_active_at")
+    user            User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([userId], map: "user_progress_user_id_key", unique: true)
+    @@map("user_progress")
+  }
+
+  model DailyProgress {
+    id               Uuid               @id @default(sql`uuidv7()`)
+    userId           Uuid               @map("user_id")
+    date             zoonk.Day
+    dayOfWeek        Int(storage: int2) @map("day_of_week")
+    correctAnswers   Int                @default(0) @map("correct_answers")
+    incorrectAnswers Int                @default(0) @map("incorrect_answers")
+    /// Everything the learner finished on this learner-local day (lessons, replays, reviews, practice, calls, mocks and tests), so Activity never reads content tables.
+    lessonsCompleted Int                @default(0) @map("lessons_completed")
+    brainPowerEarned Int                @default(0) @map("brain_power_earned")
+    timeSpentSeconds Int                @default(0) @map("time_spent_seconds")
+    energyAtEnd      Float              @default(0) @map("energy_at_end")
+    user             User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "daily_progress_user_id_date_key")
+
+    @@index([userId, date], map: "daily_progress_user_id_date_key", unique: true)
+    @@index([userId, dayOfWeek], map: "daily_progress_user_id_day_of_week_idx")
+    @@index([date], map: "daily_progress_date_idx")
+    @@map("daily_progress")
+  }
+}

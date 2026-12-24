@@ -1,4 +1,4 @@
-import { type PrismaClient } from "../../../generated/prisma/client";
+import { type TransactionClient } from "../../../index";
 import { daysFrom } from "../_utils/dates";
 import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
@@ -6,7 +6,7 @@ import { type SeedLearner } from "./types";
 
 const SUBSCRIPTION_DAYS = 365;
 
-async function writeAccount(prisma: PrismaClient, learner: SeedLearner): Promise<string> {
+async function writeAccount(prisma: TransactionClient, learner: SeedLearner): Promise<string> {
   const data = {
     email: learner.email,
     emailVerified: !learner.isAnonymous,
@@ -16,10 +16,10 @@ async function writeAccount(prisma: PrismaClient, learner: SeedLearner): Promise
     username: learner.username,
   };
 
-  const user = await prisma.user.upsert({
+  const user = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: data,
     update: data,
-    where: { email: learner.email },
   });
 
   if (!learner.isAnonymous) {
@@ -48,18 +48,18 @@ async function writePlus({
 }: {
   learner: SeedLearner;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
   userId: string;
 }) {
   const id = seedId(`learner:${learner.key}:subscription`);
 
   if (!learner.plus) {
-    await prisma.subscription.deleteMany({ where: { id } });
+    await prisma.orm.public.Subscription.where({ id }).deleteAndCount();
     return;
   }
 
   const data = getSeedPlus({ now, userId });
-  await prisma.subscription.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.Subscription.upsert({ create: { id, ...data }, update: data });
 }
 
 export async function writeLearnerUser({
@@ -69,7 +69,7 @@ export async function writeLearnerUser({
 }: {
   learner: SeedLearner;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<string> {
   const userId = await writeAccount(prisma, learner);
 
@@ -81,10 +81,10 @@ export async function writeLearnerUser({
   };
 
   await Promise.all([
-    prisma.userLearningProfile.upsert({
+    prisma.orm.public.UserLearningProfile.upsert({
+      conflictOn: ["userId"],
       create: { ...profile, userId },
       update: profile,
-      where: { userId },
     }),
     writePlus({ learner, now, prisma, userId }),
   ]);

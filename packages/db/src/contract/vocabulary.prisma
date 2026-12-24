@@ -1,0 +1,131 @@
+// use prisma-8
+namespace public {
+  /// A spelling with one reading. Existing words and context-free tiles keep the empty key.
+  model Word {
+    id                   Uuid                                  @id @default(sql`uuidv7()`)
+    organizationId       Uuid                                  @map("organization_id")
+    targetLanguage       String(storage: varchar, length: 10)  @map("target_language")
+    word                 String
+    readingKey           String                                @default("") @map("reading_key")
+    readingLanguage      String(storage: varchar, length: 10)? @map("reading_language")
+    meaning              String?
+    romanization         String?
+    audioUrl             String?                               @map("audio_url")
+    model                String?
+    promptVersion        String?                               @map("prompt_version")
+    runId                String?                               @map("run_id")
+    generatedAt          DateTime(storage: timestamp)?         @map("generated_at")
+    audioModel           String?                               @map("audio_model")
+    audioPromptVersion   String?                               @map("audio_prompt_version")
+    audioRunId           String?                               @map("audio_run_id")
+    audioGeneratedAt     DateTime(storage: timestamp)?         @map("audio_generated_at")
+    /// Runs in which every voice's clip was unusable; automatic voicing stops at 3.
+    audioFailures        Int                                   @default(0) @map("audio_failures")
+    createdAt            DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt            DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    lessonWords          LessonWord[]
+    librarySteps         Step[]
+    pronunciationReviews PronunciationReview[]
+    pronunciations       WordPronunciation[]
+    organization         Organization                          @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "words_organization_id_target_language_word_reading_key_key")
+
+    @@index([organizationId, targetLanguage, word, readingKey], map: "words_organization_id_target_language_word_reading_key_key", unique: true)
+    @@map("words")
+  }
+
+  /// A guide for a reader language and the default tip outside a lesson.
+  model WordPronunciation {
+    id            Uuid                                 @id @default(sql`uuidv7()`)
+    wordId        Uuid                                 @map("word_id")
+    userLanguage  String(storage: varchar, length: 10) @map("user_language")
+    pronunciation String
+    tip           String?
+    model         String?
+    promptVersion String?                              @map("prompt_version")
+    runId         String?                              @map("run_id")
+    generatedAt   DateTime(storage: timestamp)?        @map("generated_at")
+    createdAt     DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    word          Word                                 @relation(fields: [wordId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "word_pronunciations_word_id_user_language_key")
+
+    @@index([wordId, userLanguage], map: "word_pronunciations_word_id_user_language_key", unique: true)
+    @@map("word_pronunciations")
+  }
+
+  model Sentence {
+    id                   Uuid                                 @id @default(sql`uuidv7()`)
+    organizationId       Uuid                                 @map("organization_id")
+    targetLanguage       String(storage: varchar, length: 10) @map("target_language")
+    sentence             String
+    romanization         String?
+    audioUrl             String?                              @map("audio_url")
+    model                String?
+    promptVersion        String?                              @map("prompt_version")
+    runId                String?                              @map("run_id")
+    generatedAt          DateTime(storage: timestamp)?        @map("generated_at")
+    audioModel           String?                              @map("audio_model")
+    audioPromptVersion   String?                              @map("audio_prompt_version")
+    audioRunId           String?                              @map("audio_run_id")
+    audioGeneratedAt     DateTime(storage: timestamp)?        @map("audio_generated_at")
+    /// Runs in which every voice's clip was unusable; automatic voicing stops at 3.
+    audioFailures        Int                                  @default(0) @map("audio_failures")
+    createdAt            DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt            DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    lessonSentences      LessonSentence[]
+    librarySteps         Step[]
+    pronunciationReviews PronunciationReview[]
+    organization         Organization                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "sentences_organization_id_target_language_sentence_key")
+
+    @@index([organizationId, targetLanguage, sentence], map: "sentences_organization_id_target_language_sentence_key", unique: true)
+    @@map("sentences")
+  }
+
+  /// The translation, distractors and note belong to the lesson, because meaning depends on the
+  /// situation ("banco" is a bank in one lesson and a bench in another).
+  model LessonWord {
+    lessonId         Uuid                         @map("lesson_id")
+    wordId           Uuid                         @map("word_id")
+    position         Int(storage: int2)
+    translation      String
+    distractors      String?[]?                   @default([])
+    note             String?
+    pronunciation    String?
+    pronunciationTip String?                      @map("pronunciation_tip")
+    model            String
+    promptVersion    String                       @map("prompt_version")
+    runId            String                       @map("run_id")
+    generatedAt      DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt        DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    lesson           Lesson                       @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    word             Word                         @relation(fields: [wordId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([lessonId, wordId])
+    @@index([wordId], map: "lesson_words_word_id_idx")
+    @@map("lesson_words")
+  }
+
+  model LessonSentence {
+    lessonId               Uuid                          @map("lesson_id")
+    sentenceId             Uuid                          @map("sentence_id")
+    position               Int(storage: int2)
+    translation            String
+    otherSentenceOrders    String?[]?                    @default([]) @map("other_sentence_orders")
+    otherTranslationOrders String?[]?                    @default([]) @map("other_translation_orders")
+    /// The default also marks sentences saved by a writer deployed before order generation.
+    ordersOwedAt           DateTime(storage: timestamp)? @default(now()) @onCreate(now()) @map("orders_owed_at")
+    explanation            String
+    distractors            String?[]?                    @default([])
+    translationDistractors String?[]?                    @default([]) @map("translation_distractors")
+    model                  String
+    promptVersion          String                        @map("prompt_version")
+    runId                  String                        @map("run_id")
+    generatedAt            DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt              DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    lesson                 Lesson                        @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    sentence               Sentence                      @relation(fields: [sentenceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([lessonId, sentenceId])
+    @@index([sentenceId], map: "lesson_sentences_sentence_id_idx")
+    @@index([ordersOwedAt, lessonId], map: "lesson_sentences_orders_owed_at_lesson_id_idx")
+    @@map("lesson_sentences")
+  }
+}

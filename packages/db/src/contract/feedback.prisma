@@ -1,0 +1,39 @@
+// use prisma-8
+namespace public {
+  native_enum FeedbackContentKind {
+    course = "course"
+    chapter = "chapter"
+    lesson = "lesson"
+    step = "step"
+    item = "item"
+    mediaAsset = "media_asset"
+    answerExplanation = "answer_explanation"
+    lessonQuestion = "lesson_question"
+    plan = "plan"
+    planChange = "plan_change"
+  }
+
+  native_enum FeedbackStatus {
+    new = "new"
+    read = "read"
+    replied = "replied"
+  }
+
+  /// Also emailed to the team. The user link is cleared when the account is deleted.
+  model Feedback {
+    id           Uuid                         @id @default(sql`uuidv7()`)
+    userId       Uuid?                        @map("user_id")
+    email        String?
+    message      String
+    context      Json(storage: jsonb)         @default(json`{}`)
+    status       zoonk.Enum(FeedbackStatus)   @default("new")
+    createdAt    DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt    DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    contentFixes ContentFix[]
+    user         User?                        @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([status, createdAt], map: "feedback_status_created_at_idx")
+    @@index([userId], map: "feedback_user_id_idx")
+    @@map("feedback")
+  }
+}

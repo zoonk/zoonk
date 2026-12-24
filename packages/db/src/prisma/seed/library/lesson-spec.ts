@@ -1,4 +1,4 @@
-import { type Prisma, type StepKind } from "../../../generated/prisma/client";
+import { type JsonObject, type StepKind } from "../../../index";
 import { type SeedLanguage, localizeObject } from "../_utils/localize";
 import { type SeedLesson, type SeedSkill, type SeedStep } from "./types";
 
@@ -18,7 +18,7 @@ const SCREEN_BY_KIND: Partial<Record<StepKind, ScreenKind>> = {
 const BRIEF_FIELDS = ["title", "question", "problem", "prompt", "text"] as const;
 const MAX_BRIEF_LENGTH = 160;
 
-function stepBrief(content: Prisma.InputJsonObject): string {
+function stepBrief(content: JsonObject): string {
   const text = BRIEF_FIELDS.map((field) => content[field]).find(
     (value): value is string => typeof value === "string",
   );
@@ -64,7 +64,7 @@ export function buildLessonSpec({
   language: SeedLanguage;
   lesson: SeedLesson;
   skills: readonly SeedSkill[];
-}): Prisma.InputJsonObject {
+}): JsonObject {
   const lessonSkills = lesson.skills.flatMap((key) => skills.filter((skill) => skill.key === key));
 
   return {

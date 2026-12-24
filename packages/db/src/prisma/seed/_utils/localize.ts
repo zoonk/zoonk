@@ -1,4 +1,4 @@
-import { type Prisma } from "../../../generated/prisma/client";
+import { type JsonObject, type JsonValue } from "../../../index";
 
 export const SEED_LANGUAGES = ["en", "pt"] as const;
 
@@ -55,7 +55,7 @@ function isList(value: LocalizedJson): value is readonly LocalizedJson[] {
   return Array.isArray(value);
 }
 
-function localizeValue(value: LocalizedJson, language: SeedLanguage): Prisma.InputJsonValue | null {
+function localizeValue(value: LocalizedJson, language: SeedLanguage): JsonValue | null {
   if (value instanceof Localized) {
     return value.in(language);
   }
@@ -71,10 +71,7 @@ function localizeValue(value: LocalizedJson, language: SeedLanguage): Prisma.Inp
   return localizeObject(value, language);
 }
 
-export function localizeObject(
-  value: LocalizedObject,
-  language: SeedLanguage,
-): Prisma.InputJsonObject {
+export function localizeObject(value: LocalizedObject, language: SeedLanguage): JsonObject {
   return Object.fromEntries(
     Object.entries(value).flatMap(([key, item]) =>
       item === undefined ? [] : [[key, localizeValue(item, language)]],

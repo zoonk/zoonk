@@ -1,4 +1,4 @@
-import { type PrismaClient } from "../../../generated/prisma/client";
+import { type TransactionClient, and, found } from "../../../index";
 import { findSkillIds } from "../library/write-skills";
 import { courseLookup } from "./course-lookup";
 import { type SeedLearner } from "./types";
@@ -30,10 +30,10 @@ async function scopeGuestSeed({ learner, prisma, userId }: Omit<LearnerScope, "l
 
   const id = learnerGoalId(learner, learner.goal);
 
-  const legacyGoal = await prisma.goal.findUnique({
-    select: { activeProfile: { select: { userId: true } }, userId: true },
-    where: { id },
-  });
+  const legacyGoal = await prisma.orm.public.Goal.where({ id })
+    .select("userId")
+    .include("activeProfile", (activeProfile) => activeProfile.select("userId"))
+    .first();
 
   if (legacyGoal?.userId === userId) {
     const activeOwner = legacyGoal.activeProfile?.userId;
@@ -42,10 +42,13 @@ async function scopeGuestSeed({ learner, prisma, userId }: Omit<LearnerScope, "l
       return learner;
     }
 
-    await prisma.goal.updateMany({
-      data: { userId: activeOwner },
-      where: { activeProfile: { userId: activeOwner }, id, userId },
-    });
+    await prisma.orm.public.Goal.where((row) =>
+      and(
+        row.activeProfile.some((activeProfile) => activeProfile.userId.eq(activeOwner)),
+        row.id.eq(id),
+        row.userId.eq(userId),
+      ),
+    ).updateAndCount({ userId: activeOwner });
   }
 
   return {
@@ -62,7 +65,7 @@ export async function writeLearner({
 }: {
   learner: SeedLearner;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<SeededLearner> {
   const { course } = learner.goal;
 
@@ -87,7 +90,9 @@ export async function writeLearner({
 
   const goalId = await writeGoal(scope, learner.goal);
 
-  await prisma.userLearningProfile.update({ data: { activeGoalId: goalId }, where: { userId } });
+  await found(
+    prisma.orm.public.UserLearningProfile.where({ userId }).updateAll({ activeGoalId: goalId }),
+  );
 
   await clearSessions(scope, goalId);
 

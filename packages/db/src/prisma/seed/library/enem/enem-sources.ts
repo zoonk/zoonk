@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type PrismaClient } from "../../../../generated/prisma/client";
+import { type TransactionClient, newSource } from "../../../../index";
 import { libraryIds } from "../library-ids";
 import { type EnemEdition, formatDatePt } from "./enem-edition";
 import { essayTotal } from "./enem-grading";
@@ -70,7 +70,7 @@ export async function writeEnemSources({
 }: {
   edition: EnemEdition;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }): Promise<{ noticeHash: string }> {
   const noticeText = Object.values(getNoticePassages(edition)).join("\n\n");
   const surveyText = Object.values(pastPaperPassages).join("\n\n");
@@ -103,15 +103,13 @@ export async function writeEnemSources({
   };
 
   await Promise.all([
-    prisma.source.upsert({
-      create: { id: noticeId, ...notice },
+    prisma.orm.public.Source.upsert({
+      create: newSource({ id: noticeId, ...notice }),
       update: notice,
-      where: { id: noticeId },
     }),
-    prisma.source.upsert({
-      create: { id: surveyId, ...survey },
+    prisma.orm.public.Source.upsert({
+      create: newSource({ id: surveyId, ...survey }),
       update: survey,
-      where: { id: surveyId },
     }),
     ...Object.values(essayScoringSources).map(({ id, title, url }) => {
       const data = {
@@ -125,7 +123,7 @@ export async function writeEnemSources({
         url,
       };
 
-      return prisma.source.upsert({ create: { id, ...data }, update: data, where: { id } });
+      return prisma.orm.public.Source.upsert({ create: newSource({ id, ...data }), update: data });
     }),
   ]);
 

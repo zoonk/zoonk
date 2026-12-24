@@ -13,10 +13,10 @@ async function writeLevels({ language, learner, prisma, userId }: LanguageScope)
     levels.map((level) => {
       const data = { score: level.score, startScore: level.start };
 
-      return prisma.languageSkillLevel.upsert({
+      return prisma.orm.public.LanguageSkillLevel.upsert({
+        conflictOn: ["userId", "language", "skill"],
         create: { ...data, language, skill: level.skill, userId },
         update: data,
-        where: { userLanguageSkill: { language, skill: level.skill, userId } },
       });
     }),
   );
@@ -30,10 +30,10 @@ async function writeWords({ language, learner, now, prisma, userId }: LanguageSc
       const wordId = seedId(`word:${language}:${word.text}`);
       const data = { language, learnedAt: daysFrom(now, word.day), text: word.text };
 
-      return prisma.learnerWord.upsert({
+      return prisma.orm.public.LearnerWord.upsert({
+        conflictOn: ["userId", "wordId"],
         create: { ...data, userId, wordId },
         update: data,
-        where: { userWord: { userId, wordId } },
       });
     }),
   );
@@ -47,10 +47,10 @@ async function writeScenarios({ learner, lookup, prisma }: LanguageScope) {
       const chapterId = lookup.chapter(scenario.chapter).id;
       const data = { content: scenario.content, ...SEED_PROVENANCE };
 
-      return prisma.conversationScenario.upsert({
+      return prisma.orm.public.ConversationScenario.upsert({
+        conflictOn: ["chapterId", "level", "targetRegion"],
         create: { ...data, chapterId, level: scenario.level },
         update: data,
-        where: { chapterLevelRegion: { chapterId, level: scenario.level, targetRegion: "" } },
       });
     }),
   );
@@ -93,10 +93,9 @@ async function writeConversations(scope: LanguageScope) {
         generatedAt: endedAt,
       };
 
-      return prisma.languageConversation.upsert({
+      return prisma.orm.public.LanguageConversation.upsert({
         create: { id, ...data },
         update: data,
-        where: { id },
       });
     }),
   );
@@ -122,7 +121,7 @@ async function writePattern({ language, learner, now, prisma, userId }: Language
     ...SEED_PROVENANCE,
   };
 
-  await prisma.mistakePattern.upsert({ create: { id, ...data }, update: data, where: { id } });
+  await prisma.orm.public.MistakePattern.upsert({ create: { id, ...data }, update: data });
 }
 
 /** Writes the units' call scenarios too, so tests and screenshots never wait for a model. */

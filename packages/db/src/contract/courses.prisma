@@ -1,0 +1,112 @@
+// use prisma-8
+namespace public {
+  /// A private course is built from one learner's own material or for a private subject: `userId` is
+  /// its owner, and it is never indexed or reused.
+  native_enum ContentAudience {
+    practitioner = "practitioner"
+  }
+
+  model Course {
+    id                    Uuid                                  @id @default(sql`uuidv7()`)
+    audience              zoonk.Enum(ContentAudience)?
+    country               String(storage: varchar, length: 2)?
+    familyId              Uuid?                                 @map("family_id")
+    organizationId        Uuid?                                 @map("organization_id")
+    userId                Uuid?                                 @map("user_id")
+    productId             Uuid?                                 @map("product_id")
+    /// The release the course teaches now: a product's main course moves to each new release.
+    productReleaseId      Uuid?                                 @map("product_release_id")
+    /// The release whose comparison with the course's lessons failed after its retries (the model
+    /// refused the release notes or its output kept failing its checks), on the notes page's
+    /// `uncomparableNotesHash`, so the course keeps its release and that comparison isn't paid for
+    /// again until those notes change. Not a relation: an id no release has never matches.
+    uncomparableReleaseId Uuid?                                 @map("uncomparable_release_id")
+    uncomparableNotesHash String?                               @map("uncomparable_notes_hash")
+    /// For an older release a learner named; it never moves. A product has one main course per language.
+    isPinned              Boolean                               @default(false) @map("is_pinned")
+    format                zoonk.Enum(CourseFormat)              @default("core")
+    isPublished           Boolean                               @default(false) @map("is_published")
+    /// Its company took it out. It leaves every list at once, and the plans people started keep it.
+    archivedAt            DateTime(storage: timestamp)?         @map("archived_at")
+    language              String(storage: varchar, length: 10)
+    slug                  String
+    title                 String
+    normalizedTitle       String                                @map("normalized_title")
+    description           String?
+    landingPage           Json(storage: jsonb)?                 @map("landing_page")
+    targetLanguage        String(storage: varchar, length: 10)? @map("target_language")
+    imageUrl              String?                               @map("image_url")
+    /// The instrument a public course teaches, by core's `InstrumentId`; null for every other course.
+    instrument            String(storage: varchar, length: 20)?
+    visibility            zoonk.Enum(LibraryVisibility)         @default("public")
+    outlineStatus         zoonk.Enum(GenerationStatus)?         @map("outline_status")
+    outlineRunId          String?                               @map("outline_run_id")
+    /// The `details*` and `icon*` columns name the runs that wrote those parts. Each is null when
+    /// people wrote that part, when no model was needed, and for courses made before provenance.
+    model                 String?
+    promptVersion         String?                               @map("prompt_version")
+    runId                 String?                               @map("run_id")
+    generatedAt           DateTime(storage: timestamp)?         @map("generated_at")
+    detailsModel          String?                               @map("details_model")
+    detailsPromptVersion  String?                               @map("details_prompt_version")
+    detailsRunId          String?                               @map("details_run_id")
+    detailsGeneratedAt    DateTime(storage: timestamp)?         @map("details_generated_at")
+    iconModel             String?                               @map("icon_model")
+    iconPromptVersion     String?                               @map("icon_prompt_version")
+    iconRunId             String?                               @map("icon_run_id")
+    iconGeneratedAt       DateTime(storage: timestamp)?         @map("icon_generated_at")
+    createdAt             DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt             DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    brandOpenings         BrandOpening[]
+    brandProblems         BrandProblem[]
+    categories            CourseCategory[]
+    certificates          Certificate[]
+    courseChapters        CourseChapter[]
+    examSkillGraphs       ExamSkillGraph[]
+    goFurtherLessons      Lesson[]
+    homeChapters          Chapter[]
+    languageSkillGraphs   LanguageSkillGraph[]
+    family                CourseFamily?                         @relation(fields: [familyId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "courses_family_id_language_idx")
+    organization          Organization?                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "courses_organization_id_slug_key")
+    user                  User?                                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "courses_user_id_slug_key")
+    product               Product?                              @relation(fields: [productId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "courses_product_id_language_idx")
+    productRelease        ProductRelease?                       @relation(fields: [productReleaseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    goals                 Goal[]                                @relation(name: "Goal_primaryCourse")
+    starts                Goal[]                                @relation(name: "Goal_sourceCourse")
+
+    @@index([organizationId, slug], map: "courses_organization_id_slug_key", unique: true)
+    @@index([userId, slug], map: "courses_user_id_slug_key", unique: true)
+    @@index([instrument, language], map: "courses_instrument_language_key", unique: true)
+    @@index([organizationId, normalizedTitle], map: "courses_organization_id_normalized_title_idx")
+    @@index([organizationId, isPublished, createdAt], map: "courses_organization_id_is_published_created_at_idx")
+    @@index([isPublished, normalizedTitle], map: "courses_is_published_normalized_title_idx")
+    @@index([isPublished, language, createdAt, id], map: "courses_is_published_language_created_at_id_idx")
+    @@index([userId, format], map: "courses_user_id_format_idx")
+    @@index([familyId, language], map: "courses_family_id_language_idx")
+    @@index([productId, language], map: "courses_product_id_language_idx")
+    @@index([productReleaseId], map: "courses_product_release_id_idx")
+    @@index(expression: sql`library_search_vector(language::text, ARRAY[title, normalized_title, description])`, map: "courses_search_idx", type: "gin")
+    @@check(expression: sql`((visibility = 'public'::"LibraryVisibility") OR (user_id IS NOT NULL) OR (target_language IS NULL))`, map: "courses_team_teaches_no_language")
+    @@map("courses")
+  }
+
+  model CourseFamily {
+    id        Uuid                         @id @default(sql`uuidv7()`)
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    courses   Course[]
+
+    @@map("course_families")
+  }
+
+  model CourseCategory {
+    id        Uuid                                 @id @default(sql`uuidv7()`)
+    courseId  Uuid                                 @map("course_id")
+    category  String(storage: varchar, length: 50)
+    createdAt DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    course    Course                               @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "course_categories_course_id_category_key")
+
+    @@index([courseId, category], map: "course_categories_course_id_category_key", unique: true)
+    @@index([category], map: "course_categories_category_idx")
+    @@map("course_categories")
+  }
+}

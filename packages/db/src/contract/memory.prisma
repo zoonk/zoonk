@@ -1,0 +1,78 @@
+// use prisma-8
+namespace public {
+  native_enum MemoryCategory {
+    goals = "goals"
+    background = "background"
+    routine = "routine"
+    preferences = "preferences"
+    learning = "learning"
+    context = "context"
+  }
+
+  native_enum MemoryOrigin {
+    said = "said"
+    noticed = "noticed"
+  }
+
+  native_enum MemoryFactStatus {
+    active = "active"
+    superseded = "superseded"
+    deleted = "deleted"
+  }
+
+  native_enum MilestoneKind {
+    badge = "badge"
+    belt = "belt"
+    glasses = "glasses"
+    buddyStage = "buddy_stage"
+  }
+
+  /// Sensitive facts are stored only when the learner explicitly asks. Deleted facts are purged 30
+  /// days after `deletedAt`, taking the facts they replaced.
+  model MemoryFact {
+    id             Uuid                          @id @default(sql`uuidv7()`)
+    userId         Uuid                          @map("user_id")
+    category       zoonk.Enum(MemoryCategory)
+    statement      String
+    origin         zoonk.Enum(MemoryOrigin)
+    status         zoonk.Enum(MemoryFactStatus)  @default("active")
+    supersededById Uuid?                         @map("superseded_by_id")
+    confidence     Float?
+    sensitive      Boolean                       @default(false)
+    /// Structured profile answer, cleared when the learner rewords the fact.
+    profileAnswer  Json(storage: jsonb)?         @map("profile_answer")
+    sourceRef      Json(storage: jsonb)?         @map("source_ref")
+    expiresAt      DateTime(storage: timestamp)? @map("expires_at")
+    lastUsedAt     DateTime(storage: timestamp)? @map("last_used_at")
+    deletedAt      DateTime(storage: timestamp)? @map("deleted_at")
+    model          String?
+    promptVersion  String?                       @map("prompt_version")
+    runId          String?                       @map("run_id")
+    generatedAt    DateTime(storage: timestamp)? @map("generated_at")
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    conversations  LanguageConversation[]
+    user           User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "memory_facts_user_id_category_status_idx")
+    supersededBy   MemoryFact?                   @relation(name: "MemoryFact_supersededBy", fields: [supersededById], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    supersedes     MemoryFact[]                  @relation(name: "MemoryFact_supersededBy")
+
+    @@index([userId, category, status], map: "memory_facts_user_id_category_status_idx")
+    @@index([supersededById], map: "memory_facts_superseded_by_id_idx")
+    @@index([deletedAt], map: "memory_facts_deleted_at_idx")
+    @@map("memory_facts")
+  }
+
+  /// Each is celebrated once (`shownAt`).
+  model Milestone {
+    id       Uuid                          @id @default(sql`uuidv7()`)
+    userId   Uuid                          @map("user_id")
+    kind     zoonk.Enum(MilestoneKind)
+    key      String
+    earnedAt DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("earned_at")
+    shownAt  DateTime(storage: timestamp)? @map("shown_at")
+    user     User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "milestones_user_id_kind_key_key")
+
+    @@index([userId, kind, key], map: "milestones_user_id_kind_key_key", unique: true)
+    @@map("milestones")
+  }
+}

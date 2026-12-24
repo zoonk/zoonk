@@ -1,0 +1,73 @@
+// use prisma-8
+namespace public {
+  native_enum StudyBlockKind {
+    review = "review"
+    learn = "learn"
+    practice = "practice"
+    produce = "produce"
+    checkpoint = "checkpoint"
+  }
+
+  native_enum StudyBlockStatus {
+    active = "active"
+    completed = "completed"
+    skipped = "skipped"
+  }
+
+  /// One activity record per goal and learner-local day. Better Auth owns `Session`.
+  model StudySession {
+    id              Uuid                          @id @default(sql`uuidv7()`)
+    userId          Uuid                          @map("user_id")
+    goalId          Uuid?                         @map("goal_id")
+    localDate       zoonk.Day                     @map("local_date")
+    /// Empty until the day's missions are picked.
+    missions        Json(storage: jsonb)          @default(json`{}`)
+    /// The goal's one Review of this local day, claimed when it's started or skipped.
+    reviewClaimedAt DateTime(storage: timestamp)? @map("review_claimed_at")
+    createdAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    attempts        Attempt[]
+    blocks          StudySessionBlock[]
+    user            User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "study_sessions_user_id_goal_id_local_date_key")
+    goal            Goal?                         @relation(fields: [goalId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([userId, goalId, localDate], map: "study_sessions_user_id_goal_id_local_date_key", unique: true)
+    @@index([userId, localDate], map: "study_sessions_user_id_local_date_idx")
+    @@index([goalId], map: "study_sessions_goal_id_idx")
+    @@map("study_sessions")
+  }
+
+  /// `payload` holds what the block needs (items, capsule skills) as plain ids.
+  model StudySessionBlock {
+    id               Uuid                          @id @default(sql`uuidv7()`)
+    sessionId        Uuid                          @map("session_id")
+    position         Int(storage: int2)
+    kind             zoonk.Enum(StudyBlockKind)
+    status           zoonk.Enum(StudyBlockStatus)  @default("active")
+    lessonId         Uuid?                         @map("lesson_id")
+    payload          Json(storage: jsonb)          @default(json`{}`)
+    canDo            String?                       @map("can_do")
+    estimatedMinutes Int(storage: int2)?           @map("estimated_minutes")
+    /// Brain Power the block earned, so session totals never read content or the ledger's JSON.
+    brainPower       Int                           @default(0) @map("brain_power")
+    startedAt        DateTime(storage: timestamp)? @map("started_at")
+    completedAt      DateTime(storage: timestamp)? @map("completed_at")
+    /// The learner-local date it was finished on, which can be later than its session's `localDate`.
+    /// Null until the block is completed; a trigger refuses a completed block without it at commit.
+    finishedOn       zoonk.Day?                    @map("finished_on")
+    /// A stage's Mistakes stop: the plan and the stage it was started or skipped for, claimed once.
+    mistakesPlanId   Uuid?                         @map("mistakes_plan_id")
+    mistakesStage    Int(storage: int2)?           @map("mistakes_stage")
+    createdAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    conversation     LanguageConversation?
+    mockExam         MockExam?
+    session          StudySession                  @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "study_session_blocks_session_id_position_key")
+    lesson           Lesson?                       @relation(fields: [lessonId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([sessionId, position], map: "study_session_blocks_session_id_position_key", unique: true)
+    @@index([mistakesPlanId, mistakesStage], map: "study_session_blocks_mistakes_plan_id_mistakes_stage_key", unique: true)
+    @@index([lessonId], map: "study_session_blocks_lesson_id_idx")
+    @@map("study_session_blocks")
+  }
+}

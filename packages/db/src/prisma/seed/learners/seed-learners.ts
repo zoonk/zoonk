@@ -1,4 +1,4 @@
-import { type PrismaClient } from "../../../generated/prisma/client";
+import { type TransactionClient } from "../../../index";
 import { type EnemEdition } from "../library/enem/enem-edition";
 import { guest } from "./personas/guest";
 import { type SeedPersonaName, buildPersona } from "./seed-personas";
@@ -12,7 +12,7 @@ export async function writeLearners({
 }: {
   edition: EnemEdition;
   now: Date;
-  prisma: PrismaClient;
+  prisma: TransactionClient;
 }) {
   const write = (learner: SeedLearner) => writeLearner({ learner, now, prisma });
 

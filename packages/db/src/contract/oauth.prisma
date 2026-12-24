@@ -1,0 +1,194 @@
+// use prisma-8
+namespace public {
+  // Better Auth OAuth provider and device authorization models for Prisma
+  model OauthClient {
+    id                               Uuid                         @id @default(sql`uuidv7()`)
+    clientId                         String                       @map("client_id")
+    clientSecret                     String?                      @map("client_secret")
+    clientDiscoveryId                String?                      @map("client_discovery_id")
+    disabled                         Boolean?                     @default(false)
+    skipConsent                      Boolean?                     @map("skip_consent")
+    enableEndSession                 Boolean?                     @map("enable_end_session")
+    subjectType                      String?                      @map("subject_type")
+    scopes                           String?[]?
+    clientCredentialsScopes          String?[]?                   @default([]) @map("client_credentials_scopes")
+    userId                           Uuid?                        @map("user_id")
+    createdAt                        DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt                        DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    name                             String?
+    uri                              String?
+    icon                             String?
+    contacts                         String?[]?
+    tos                              String?
+    policy                           String?
+    softwareId                       String?                      @map("software_id")
+    softwareVersion                  String?                      @map("software_version")
+    softwareStatement                String?                      @map("software_statement")
+    redirectUris                     String?[]?                   @map("redirect_uris")
+    postLogoutRedirectUris           String?[]?                   @map("post_logout_redirect_uris")
+    backchannelLogoutUri             String?                      @map("backchannel_logout_uri")
+    backchannelLogoutSessionRequired Boolean?                     @map("backchannel_logout_session_required")
+    tokenEndpointAuthMethod          String?                      @map("token_endpoint_auth_method")
+    applicationType                  String?                      @map("application_type")
+    jwks                             String?
+    jwksUri                          String?                      @map("jwks_uri")
+    grantTypes                       String?[]?                   @map("grant_types")
+    responseTypes                    String?[]?                   @map("response_types")
+    requirePKCE                      Boolean?                     @map("require_pkce")
+    dpopBoundAccessTokens            Boolean?                     @default(false) @map("dpop_bound_access_tokens")
+    referenceId                      String?                      @map("reference_id")
+    metadata                         String?
+    accessTokens                     OauthAccessToken[]
+    consents                         OauthConsent[]
+    refreshTokens                    OauthRefreshToken[]
+    resources                        OauthClientResource[]
+    user                             User?                        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([clientId], map: "oauth_clients_client_id_key", unique: true)
+    @@index([userId], map: "oauth_clients_user_id_idx")
+    @@map("oauth_clients")
+  }
+
+  model OauthResource {
+    id                            Uuid                         @id @default(sql`uuidv7()`)
+    identifier                    String
+    name                          String
+    accessTokenTtl                Int?                         @map("access_token_ttl")
+    refreshTokenTtl               Int?                         @map("refresh_token_ttl")
+    signingAlgorithm              String?                      @map("signing_algorithm")
+    signingKeyId                  String?                      @map("signing_key_id")
+    allowedScopes                 String?[]?                   @map("allowed_scopes")
+    customClaims                  String?                      @map("custom_claims")
+    dpopBoundAccessTokensRequired Boolean?                     @default(false) @map("dpop_bound_access_tokens_required")
+    disabled                      Boolean?                     @default(false)
+    createdAt                     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt                     DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    policyVersion                 Int?                         @default(1) @map("policy_version")
+    metadata                      String?
+    clients                       OauthClientResource[]
+
+    @@index([identifier], map: "oauth_resources_identifier_key", unique: true)
+    @@map("oauth_resources")
+  }
+
+  model OauthClientResource {
+    id         Uuid                         @id @default(sql`uuidv7()`)
+    clientId   String                       @map("client_id")
+    resourceId String                       @map("resource_id")
+    metadata   String?
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    client     OauthClient                  @relation(fields: [clientId], references: [clientId], onDelete: Cascade, onUpdate: Cascade, index: "oauth_client_resources_client_id_resource_id_key")
+    resource   OauthResource                @relation(fields: [resourceId], references: [identifier], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([clientId, resourceId], map: "oauth_client_resources_client_id_resource_id_key", unique: true)
+    @@index([resourceId], map: "oauth_client_resources_resource_id_idx")
+    @@map("oauth_client_resources")
+  }
+
+  model OauthRefreshToken {
+    id                      Uuid                          @id @default(sql`uuidv7()`)
+    token                   String
+    clientId                String                        @map("client_id")
+    sessionId               Uuid?                         @map("session_id")
+    userId                  Uuid                          @map("user_id")
+    referenceId             String?                       @map("reference_id")
+    authorizationCodeId     String?                       @map("authorization_code_id")
+    resources               String?[]?
+    requestedUserInfoClaims String?[]?                    @map("requested_user_info_claims")
+    expiresAt               DateTime(storage: timestamp)  @map("expires_at")
+    createdAt               DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    revoked                 DateTime(storage: timestamp)?
+    rotatedAt               DateTime(storage: timestamp)? @map("rotated_at")
+    rotationReplayResponse  String?                       @map("rotation_replay_response")
+    rotationReplayExpiresAt DateTime(storage: timestamp)? @map("rotation_replay_expires_at")
+    authTime                DateTime(storage: timestamp)? @map("auth_time")
+    confirmation            String?
+    scopes                  String?[]?
+    accessTokens            OauthAccessToken[]
+    client                  OauthClient                   @relation(fields: [clientId], references: [clientId], onDelete: Cascade, onUpdate: Cascade)
+    session                 Session?                      @relation(fields: [sessionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    user                    User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([token], map: "oauth_refresh_tokens_token_key", unique: true)
+    @@index([clientId], map: "oauth_refresh_tokens_client_id_idx")
+    @@index([sessionId], map: "oauth_refresh_tokens_session_id_idx")
+    @@index([userId], map: "oauth_refresh_tokens_user_id_idx")
+    @@index([authorizationCodeId], map: "oauth_refresh_tokens_authorization_code_id_idx")
+    @@map("oauth_refresh_tokens")
+  }
+
+  model OauthAccessToken {
+    id                      Uuid                          @id @default(sql`uuidv7()`)
+    token                   String
+    clientId                String                        @map("client_id")
+    sessionId               Uuid?                         @map("session_id")
+    userId                  Uuid?                         @map("user_id")
+    referenceId             String?                       @map("reference_id")
+    authorizationCodeId     String?                       @map("authorization_code_id")
+    resources               String?[]?
+    requestedUserInfoClaims String?[]?                    @map("requested_user_info_claims")
+    refreshId               Uuid?                         @map("refresh_id")
+    expiresAt               DateTime(storage: timestamp)  @map("expires_at")
+    createdAt               DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    revoked                 DateTime(storage: timestamp)?
+    confirmation            String?
+    scopes                  String?[]?
+    client                  OauthClient                   @relation(fields: [clientId], references: [clientId], onDelete: Cascade, onUpdate: Cascade)
+    session                 Session?                      @relation(fields: [sessionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    user                    User?                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    refreshToken            OauthRefreshToken?            @relation(fields: [refreshId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([token], map: "oauth_access_tokens_token_key", unique: true)
+    @@index([clientId], map: "oauth_access_tokens_client_id_idx")
+    @@index([sessionId], map: "oauth_access_tokens_session_id_idx")
+    @@index([userId], map: "oauth_access_tokens_user_id_idx")
+    @@index([authorizationCodeId], map: "oauth_access_tokens_authorization_code_id_idx")
+    @@index([refreshId], map: "oauth_access_tokens_refresh_id_idx")
+    @@map("oauth_access_tokens")
+  }
+
+  model OauthConsent {
+    id                      Uuid                         @id @default(sql`uuidv7()`)
+    clientId                String                       @map("client_id")
+    userId                  Uuid?                        @map("user_id")
+    referenceId             String?                      @map("reference_id")
+    resources               String?[]?
+    requestedUserInfoClaims String?[]?                   @map("requested_user_info_claims")
+    scopes                  String?[]?
+    createdAt               DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt               DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    client                  OauthClient                  @relation(fields: [clientId], references: [clientId], onDelete: Cascade, onUpdate: Cascade)
+    user                    User?                        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([clientId], map: "oauth_consents_client_id_idx")
+    @@index([userId], map: "oauth_consents_user_id_idx")
+    @@map("oauth_consents")
+  }
+
+  /// The id is a digest of a client assertion's `jti`, so a replayed assertion collides on insert.
+  model OauthClientAssertion {
+    id        String                       @id
+    expiresAt DateTime(storage: timestamp) @map("expires_at")
+
+    @@map("oauth_client_assertions")
+  }
+
+  model DeviceCode {
+    id              Uuid                          @id @default(sql`uuidv7()`)
+    deviceCode      String                        @map("device_code")
+    userCode        String                        @map("user_code")
+    userId          String?                       @map("user_id")
+    expiresAt       DateTime(storage: timestamp)  @map("expires_at")
+    status          String
+    lastPolledAt    DateTime(storage: timestamp)? @map("last_polled_at")
+    pollingInterval Int?                          @map("polling_interval")
+    clientId        String?                       @map("client_id")
+    scope           String?
+    oauthClientId   String?                       @map("oauth_client_id")
+    resources       String?[]?
+
+    @@index([deviceCode], map: "device_codes_device_code_key", unique: true)
+    @@index([userCode], map: "device_codes_user_code_key", unique: true)
+    @@map("device_codes")
+  }
+}

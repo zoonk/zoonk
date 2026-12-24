@@ -1,0 +1,92 @@
+// use prisma-8
+namespace public {
+  /// Made only from official pages research fetched. `normalizedName` and `aliases` are lookup keys:
+  /// lowercase letters and digits only, so "Next.js" and "next js" meet.
+  model Product {
+    id                     Uuid                          @id @default(sql`uuidv7()`)
+    organizationId         Uuid                          @map("organization_id")
+    slug                   String
+    name                   String
+    normalizedName         String                        @map("normalized_name")
+    aliases                String?[]?                    @default([])
+    website                String
+    /// One page can serve several products (a brand's one docs hub), so each product points at the
+    /// pages its research read.
+    websiteSourceId        Uuid?                         @map("website_source_id")
+    docsSourceId           Uuid?                         @map("docs_source_id")
+    /// English, one or two neutral sentences.
+    description            String
+    /// English. What someone who uses it already has and can do, which its company's lessons start from.
+    /// Null when it asks nothing of them, so those lessons start from zero.
+    customersKnow          String?                       @map("customers_know")
+    imageUrl               String?                       @map("image_url")
+    /// The official page that lists its releases; the daily sweep reads it again while learners use the product.
+    releasesSourceId       Uuid?                         @map("releases_source_id")
+    /// The releases page's hash the saved releases were read from, so a page whose hash differs is
+    /// read again even when an earlier check already saved that hash and then failed.
+    releasesHash           String?                       @map("releases_hash")
+    /// The releases page's hash a reading failed on after its retries (the model refused the page or
+    /// its output kept failing its checks), so checks skip that page until its hash changes.
+    unreadableReleasesHash String?                       @map("unreadable_releases_hash")
+    /// Its company took it out: nothing lists it, finds it or makes a course for it.
+    archivedAt             DateTime(storage: timestamp)? @map("archived_at")
+    model                  String
+    promptVersion          String                        @map("prompt_version")
+    runId                  String                        @map("run_id")
+    generatedAt            DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt              DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt              DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    brandProblems          BrandProblemProduct[]
+    courses                Course[]
+    goals                  Goal[]
+    releases               ProductRelease[]
+    organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "products_organization_id_normalized_name_key")
+    websiteSource          Source?                       @relation(name: "Product_websiteSource", fields: [websiteSourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    docsSource             Source?                       @relation(name: "Product_docsSource", fields: [docsSourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    releasesSource         Source?                       @relation(name: "Product_releasesSource", fields: [releasesSourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([organizationId, normalizedName], map: "products_organization_id_normalized_name_key", unique: true)
+    @@index([organizationId, slug], map: "products_organization_id_slug_key", unique: true)
+    @@index([normalizedName], map: "products_normalized_name_idx")
+    @@index([aliases], map: "products_aliases_idx", type: "gin", options: {})
+    @@index([docsSourceId], map: "products_docs_source_id_idx")
+    @@index([releasesSourceId], map: "products_releases_source_id_idx")
+    @@index([websiteSourceId], map: "products_website_source_id_idx")
+    @@map("products")
+  }
+
+  /// Stored at the level the official pages tell apart (Next.js 16, iPhone 17 Pro), never each patch.
+  /// The current release is the newest already out: on its `releasedAt`, or once the month ends for a
+  /// date the pages state only by month (`releasedMonthOnly`, `releasedAt` on its first day). A later
+  /// date is announced, and a release with no known date never becomes current.
+  model ProductRelease {
+    id                Uuid                          @id @default(sql`uuidv7()`)
+    productId         Uuid                          @map("product_id")
+    slug              String
+    name              String
+    normalizedName    String                        @map("normalized_name")
+    version           String?
+    releasedAt        zoonk.Day?                    @map("released_at")
+    releasedMonthOnly Boolean                       @default(false) @map("released_month_only")
+    /// When its own page was searched for because, as the newest listed release, it left the product
+    /// with no current one; each newest release is searched for once (`claimNewestReleaseSearch`).
+    pageSearchedAt    DateTime(storage: timestamp)? @map("page_searched_at")
+    supportEndsAt     zoonk.Day?                    @map("support_ends_at")
+    sourceId          Uuid?                         @map("source_id")
+    model             String
+    promptVersion     String                        @map("prompt_version")
+    runId             String                        @map("run_id")
+    generatedAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt         DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt         DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    courses           Course[]
+    goals             Goal[]
+    product           Product                       @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "product_releases_product_id_normalized_name_key")
+    source            Source?                       @relation(fields: [sourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([productId, normalizedName], map: "product_releases_product_id_normalized_name_key", unique: true)
+    @@index([productId, slug], map: "product_releases_product_id_slug_key", unique: true)
+    @@index([sourceId], map: "product_releases_source_id_idx")
+    @@map("product_releases")
+  }
+}

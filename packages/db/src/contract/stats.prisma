@@ -1,0 +1,48 @@
+// use prisma-8
+namespace public {
+  native_enum LearningEventKind {
+    lesson = "lesson"
+    review = "review"
+    questions = "questions"
+    mock = "mock"
+    checkpoint = "checkpoint"
+    session = "session"
+    explanation = "explanation"
+    conversation = "conversation"
+  }
+
+  /// Stats read it instead of content tables, so content is referenced by plain ids in `contentIds`,
+  /// never by foreign keys. `localDate`, `hour` and `weekday` are learner-local and describe when the
+  /// activity ended (or started, while `endedAt` is null).
+  model LearningEvent {
+    id               Uuid                          @id @default(sql`uuidv7()`)
+    userId           Uuid                          @map("user_id")
+    kind             zoonk.Enum(LearningEventKind)
+    /// The lesson's kind as text (legacy kinds included), so it survives enum changes.
+    lessonKind       String?                       @map("lesson_kind")
+    goalId           Uuid?                         @map("goal_id")
+    startedAt        DateTime(storage: timestamp)  @map("started_at")
+    /// Null until a started activity finishes, so completion rates count starts that never ended.
+    endedAt          DateTime(storage: timestamp)? @map("ended_at")
+    localDate        zoonk.Day                     @map("local_date")
+    hour             Int(storage: int2)
+    weekday          Int(storage: int2)
+    correctAnswers   Int                           @default(0) @map("correct_answers")
+    incorrectAnswers Int                           @default(0) @map("incorrect_answers")
+    seconds          Int                           @default(0)
+    brainPower       Int                           @default(0) @map("brain_power")
+    energyDelta      Float                         @default(0) @map("energy_delta")
+    contentIds       Json(storage: jsonb)          @default(json`{}`) @map("content_ids")
+    place            Json(storage: jsonb)?
+    titleSnapshot    String?                       @map("title_snapshot")
+    createdAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    user             User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "learning_events_user_id_local_date_idx")
+
+    @@index([userId, localDate], map: "learning_events_user_id_local_date_idx")
+    @@index([userId, hour], map: "learning_events_user_id_hour_idx")
+    @@index([userId, lessonKind, id], map: "learning_events_user_id_lesson_kind_id_idx")
+    @@index([localDate], map: "learning_events_local_date_idx")
+    @@index([contentIds], map: "learning_events_content_ids_idx", type: "gin", options: {})
+    @@map("learning_events")
+  }
+}

@@ -1,5 +1,5 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type LearningEventKind, type Prisma } from "../../../generated/prisma/client";
+import { type LearningEventKind, type NewRow } from "../../../index";
 import { localTimeFields } from "../_utils/dates";
 import { localizeText } from "../_utils/localize";
 import { seedId } from "../_utils/seed-id";
@@ -263,7 +263,7 @@ function toLedgerRow(
   goalId: string,
   event: HistoryEvent,
   order: number,
-): Prisma.LearningEventCreateManyInput {
+): NewRow<"LearningEvent"> {
   const endedAt = event.endedAt ?? studyMoment(scope, event.day, order * 5);
   const brainPower = getBrainPower(event.kind);
 
@@ -285,7 +285,7 @@ function toLedgerRow(
   };
 }
 
-function dayKeyOf(row: Prisma.LearningEventCreateManyInput): string {
+function dayKeyOf(row: NewRow<"LearningEvent">): string {
   return row.localDate instanceof Date ? row.localDate.toISOString() : row.localDate;
 }
 
@@ -295,15 +295,15 @@ const MAX_ENERGY = 100;
 
 function toDailyTotals(
   scope: LearnerScope,
-  rows: Prisma.LearningEventCreateManyInput[],
-): Prisma.DailyProgressCreateManyInput[] {
+  rows: NewRow<"LearningEvent">[],
+): NewRow<"DailyProgress">[] {
   const days = [...new Set(rows.map((row) => dayKeyOf(row)))].toSorted();
 
   return days.map((dayKey, index) => {
     const dayRows = rows.filter((row) => dayKeyOf(row) === dayKey);
     const date = new Date(dayKey);
 
-    const sum = (pick: (row: Prisma.LearningEventCreateManyInput) => number | undefined) =>
+    const sum = (pick: (row: NewRow<"LearningEvent">) => number | undefined) =>
       dayRows.reduce((total, row) => total + (pick(row) ?? 0), 0);
 
     return {
@@ -420,25 +420,24 @@ export async function writeHistory(scope: LearnerScope, goalId: string): Promise
     const key = `trapHunter:${contentIds.planItemId}`;
     const kind = "badge";
 
-    return [
-      prisma.milestone.upsert({
-        create: { ...data, key, kind, userId },
-        update: data,
-        where: { userMilestone: { key, kind, userId } },
-      }),
-    ];
+    return [{ data, key, kind } as const];
   });
 
-  await prisma.$transaction(
-    [
-      prisma.learningEvent.deleteMany({ where: { userId } }),
-      prisma.dailyProgress.deleteMany({ where: { userId } }),
-      prisma.learningEvent.createMany({ data: rows }),
-      prisma.dailyProgress.createMany({ data: toDailyTotals(scope, rows) }),
-      ...wins,
-    ],
-    SEED_TRANSACTION,
-  );
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.LearningEvent.where({ userId }).deleteAll();
+    await tx.orm.public.DailyProgress.where({ userId }).deleteAll();
+    await tx.orm.public.LearningEvent.createAndCount(rows);
+    await tx.orm.public.DailyProgress.createAndCount(toDailyTotals(scope, rows));
+
+    for (const { data, key, kind } of wins) {
+      // oxlint-disable-next-line no-await-in-loop -- A transaction's connection runs one query at a time.
+      await tx.orm.public.Milestone.upsert({
+        conflictOn: ["userId", "kind", "key"],
+        create: { ...data, key, kind, userId },
+        update: data,
+      });
+    }
+  }, SEED_TRANSACTION);
 
   const endTimes = rows.flatMap((row) => (row.endedAt ? [new Date(row.endedAt).getTime()] : []));
 
@@ -448,10 +447,10 @@ export async function writeHistory(scope: LearnerScope, goalId: string): Promise
     totalBrainPower: BigInt(learner.brainPower),
   };
 
-  await prisma.userProgress.upsert({
+  await prisma.orm.public.UserProgress.upsert({
+    conflictOn: ["userId"],
     create: { ...progress, userId },
     update: progress,
-    where: { userId },
   });
 }
 
@@ -468,26 +467,33 @@ export async function writeTodayHistory(
 
   // Seeded just after midnight, a block that began before it counts for the day before, which the
   // history has totals for already: its totals add to theirs.
-  const totals = toDailyTotals(scope, rows).map(({ date, userId, ...counts }) =>
-    scope.prisma.dailyProgress.upsert({
-      create: { ...counts, date, userId },
-      update: {
-        brainPowerEarned: { increment: counts.brainPowerEarned ?? 0 },
-        correctAnswers: { increment: counts.correctAnswers ?? 0 },
-        energyAtEnd: counts.energyAtEnd,
-        incorrectAnswers: { increment: counts.incorrectAnswers ?? 0 },
-        lessonsCompleted: { increment: counts.lessonsCompleted ?? 0 },
-        timeSpentSeconds: { increment: counts.timeSpentSeconds ?? 0 },
-      },
-      where: { userDate: { date, userId } },
-    }),
-  );
+  const totals = toDailyTotals(scope, rows);
 
   if (rows.length > 0) {
-    await scope.prisma.$transaction(
-      [scope.prisma.learningEvent.createMany({ data: rows }), ...totals],
-      SEED_TRANSACTION,
-    );
+    await scope.prisma.transaction(async (tx) => {
+      await tx.orm.public.LearningEvent.createAndCount(rows);
+
+      for (const total of totals) {
+        const { date, userId, ...counts } = total;
+
+        // oxlint-disable-next-line no-await-in-loop -- A transaction's connection runs one query at a time.
+        const added = await tx.orm.public.DailyProgress.where({ date, userId }).updateAndCount(
+          (day, { fns }) => ({
+            brainPowerEarned: fns.add(day.brainPowerEarned, counts.brainPowerEarned ?? 0),
+            correctAnswers: fns.add(day.correctAnswers, counts.correctAnswers ?? 0),
+            energyAtEnd: counts.energyAtEnd ?? 0,
+            incorrectAnswers: fns.add(day.incorrectAnswers, counts.incorrectAnswers ?? 0),
+            lessonsCompleted: fns.add(day.lessonsCompleted, counts.lessonsCompleted ?? 0),
+            timeSpentSeconds: fns.add(day.timeSpentSeconds, counts.timeSpentSeconds ?? 0),
+          }),
+        );
+
+        if (added === 0) {
+          // oxlint-disable-next-line no-await-in-loop -- A transaction's connection runs one query at a time.
+          await tx.orm.public.DailyProgress.create(total);
+        }
+      }
+    }, SEED_TRANSACTION);
   }
 
   return rowsByBlock.map((blockRows) =>

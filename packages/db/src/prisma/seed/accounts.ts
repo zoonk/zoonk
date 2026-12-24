@@ -1,10 +1,10 @@
-import { type PrismaClient, type User } from "../../generated/prisma/client";
+import { type TransactionClient, type User } from "../../index";
 
 const CREDENTIAL_PROVIDER_ID = "credential";
 const TEST_PASSWORD = "password123";
 
 export async function seedAccounts(
-  prisma: PrismaClient,
+  prisma: TransactionClient,
   users: Readonly<Record<string, Pick<User, "id">>>,
 ): Promise<void> {
   const accountData = Object.values(users).map((user) => ({
@@ -14,5 +14,5 @@ export async function seedAccounts(
     userId: user.id,
   }));
 
-  await prisma.account.createMany({ data: accountData, skipDuplicates: true });
+  await prisma.orm.public.Account.createAndCount(accountData, { onConflict: "skip" });
 }

@@ -1,0 +1,82 @@
+// use prisma-8
+capabilities {
+  conn.interactiveTransactions
+  db.checkConstraint
+  db.defaultInInsert
+  db.distinctOn
+  db.forKeyShare
+  db.forNoKeyUpdate
+  db.forShare
+  db.forUpdate
+  db.fullJoin
+  db.indexNullsOrder
+  db.insertOnConflictSkip
+  db.insertOnConflictTarget
+  db.insertOnConflictWithoutTarget
+  db.jsonAgg
+  db.jsonAggWithoutTruncation
+  db.lateral
+  db.lockNowait
+  db.lockOf
+  db.lockSkipLocked
+  db.outerReferencesInDerivedTables
+  db.returning
+  db.rightJoin
+  db.scalarList
+}
+
+namespace public {
+  native_enum GenerationStatus {
+    pending = "pending"
+    running = "running"
+    completed = "completed"
+    failed = "failed"
+  }
+
+  native_enum LessonQuestionContextKind {
+    lesson = "lesson"
+    step = "step"
+    answer = "answer"
+    chapter = "chapter"
+    plan = "plan"
+    mock = "mock"
+    subject = "subject"
+    item = "item"
+    call = "call"
+  }
+
+  native_enum TutorThreadKind {
+    lesson = "lesson"
+    chapter = "chapter"
+    plan = "plan"
+    mock = "mock"
+    subject = "subject"
+    item = "item"
+    call = "call"
+  }
+
+  native_enum LessonQuestionStatus {
+    pending = "pending"
+    running = "running"
+    completed = "completed"
+    failed = "failed"
+  }
+
+  native_enum CourseFormat {
+    coding = "coding"
+    core = "core"
+    exam = "exam"
+    instrument = "instrument"
+    language = "language"
+    personalized = "personalized"
+    practical = "practical"
+    question = "question"
+  }
+
+  native_enum SubscriptionProvider {
+    stripe = "stripe"
+    google = "google"
+    apple = "apple"
+    zoonk = "zoonk"
+  }
+}

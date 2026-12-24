@@ -1,4 +1,4 @@
-import { type PrismaClient, type User } from "../../generated/prisma/client";
+import { type TransactionClient, type User } from "../../index";
 
 export type SeedUsers = {
   admin: User;
@@ -16,8 +16,9 @@ export const SEED_USER_EMAILS = {
   owner: "owner@zoonk.test",
 } as const satisfies Record<keyof SeedUsers, string>;
 
-export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
-  const owner = await prisma.user.upsert({
+export async function seedUsers(prisma: TransactionClient): Promise<SeedUsers> {
+  const owner = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: {
       email: SEED_USER_EMAILS.owner,
       emailVerified: true,
@@ -26,10 +27,10 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
       username: "owner_user",
     },
     update: { username: "owner_user" },
-    where: { email: SEED_USER_EMAILS.owner },
   });
 
-  const admin = await prisma.user.upsert({
+  const admin = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: {
       email: SEED_USER_EMAILS.admin,
       emailVerified: true,
@@ -38,10 +39,10 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
       username: "admin_user",
     },
     update: { username: "admin_user" },
-    where: { email: SEED_USER_EMAILS.admin },
   });
 
-  const member = await prisma.user.upsert({
+  const member = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: {
       email: SEED_USER_EMAILS.member,
       emailVerified: true,
@@ -50,10 +51,10 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
       username: "member_user",
     },
     update: { username: "member_user" },
-    where: { email: SEED_USER_EMAILS.member },
   });
 
-  const logoutTest = await prisma.user.upsert({
+  const logoutTest = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: {
       email: SEED_USER_EMAILS.logoutTest,
       emailVerified: true,
@@ -62,10 +63,10 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
       username: "logout_test",
     },
     update: { username: "logout_test" },
-    where: { email: SEED_USER_EMAILS.logoutTest },
   });
 
-  const multiOrg = await prisma.user.upsert({
+  const multiOrg = await prisma.orm.public.User.upsert({
+    conflictOn: ["email"],
     create: {
       email: SEED_USER_EMAILS.multiOrg,
       emailVerified: true,
@@ -74,7 +75,6 @@ export async function seedUsers(prisma: PrismaClient): Promise<SeedUsers> {
       username: "multi_org",
     },
     update: { username: "multi_org" },
-    where: { email: SEED_USER_EMAILS.multiOrg },
   });
 
   return { admin, logoutTest, member, multiOrg, owner };

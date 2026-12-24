@@ -1,0 +1,512 @@
+// use prisma-8
+namespace public {
+  native_enum CourseLevel {
+    overview = "overview"
+    beginner = "beginner"
+    intermediate = "intermediate"
+    advanced = "advanced"
+  }
+
+  /// Private content is built from one learner's own material or for a subject private all the way
+  /// through (`classifyGoalScope` in core). A class test or a goal narrowed by follow-up answers is
+  /// shared by its general subject. A company's private content is its team's. Private content is never
+  /// indexed, listed or reused.
+  native_enum LibraryVisibility {
+    public = "public"
+    private = "private"
+  }
+
+  /// Mapped to `LibraryStepKind`: a legacy `StepKind` database type held the name.
+  native_enum StepKind {
+    hook = "hook"
+    explanation = "explanation"
+    workedExample = "worked_example"
+    check = "check"
+    typedAnswer = "typed_answer"
+    spokenAnswer = "spoken_answer"
+    activity = "activity"
+    multipleChoice = "multiple_choice"
+    fillBlank = "fill_blank"
+    matchColumns = "match_columns"
+    vocabulary = "vocabulary"
+    reading = "reading"
+    reply = "reply"
+    listening = "listening"
+    translation = "translation"
+    alphabet = "alphabet"
+    summary = "summary"
+
+    @@map("LibraryStepKind")
+  }
+
+  native_enum MediaKind {
+    image = "image"
+    audio = "audio"
+  }
+
+  /// `identityKey` is unique per language, so concurrent requests never create two copies.
+  model Chapter {
+    id                    Uuid                                  @id @default(sql`uuidv7()`)
+    language              String(storage: varchar, length: 10)
+    targetLanguage        String(storage: varchar, length: 10)? @map("target_language")
+    /// Claimed by one generation workflow at a time.
+    identityKey           String                                @map("identity_key")
+    slug                  String
+    title                 String
+    normalizedTitle       String                                @map("normalized_title")
+    description           String
+    objectives            String?[]?                            @default([])
+    level                 zoonk.Enum(CourseLevel)
+    homeCourseId          Uuid?                                 @map("home_course_id")
+    visibility            zoonk.Enum(LibraryVisibility)         @default("public")
+    /// Private content is deleted with its owner. A private row with no owner is its organization's, for
+    /// its members only.
+    ownerId               Uuid?                                 @map("owner_id")
+    /// The company whose course it was written for: only its courses use it. Null for Zoonk's library.
+    organizationId        Uuid?                                 @map("organization_id")
+    outlineStatus         zoonk.Enum(GenerationStatus)          @default("pending") @map("outline_status")
+    outlineRunId          String?                               @map("outline_run_id")
+    /// `[{ name, essential }]`
+    tools                 Json(storage: jsonb)                  @default(json`[]`)
+    model                 String
+    promptVersion         String                                @map("prompt_version")
+    runId                 String                                @map("run_id")
+    generatedAt           DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt             DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt             DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    conversations         LanguageConversation[]
+    conversationScenarios ConversationScenario[]
+    courses               CourseChapter[]
+    goalSkills            ChapterSkill[]
+    homeLessons           Lesson[]
+    lessons               ChapterLesson[]
+    mindMap               ChapterMindMap?
+    planItems             PlanItem[]
+    questionThreads       LessonQuestionThread[]
+    sources               ChapterSource[]
+    homeCourse            Course?                               @relation(fields: [homeCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "library_chapters_home_course_id_slug_key")
+    owner                 User?                                 @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    organization          Organization?                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([language, identityKey], map: "library_chapters_language_identity_key_key", unique: true)
+    @@index([homeCourseId, slug], map: "library_chapters_home_course_id_slug_key", unique: true)
+    @@index([language, level, normalizedTitle], map: "library_chapters_language_level_normalized_title_idx")
+    @@index([ownerId], map: "library_chapters_owner_id_idx")
+    @@index([organizationId], map: "library_chapters_organization_id_idx", where: sql`(organization_id IS NOT NULL)`)
+    @@index(expression: sql`library_search_vector(language::text, ARRAY[title, normalized_title, description] || objectives)`, map: "library_chapters_search_idx", type: "gin")
+    @@map("library_chapters")
+  }
+
+  /// The company pages picked for a course that answers for it, the most useful first, since a help
+  /// center has more than its writers can read. Whoever studies the course still decides which are read.
+  model ChapterSource {
+    chapterId Uuid                         @map("chapter_id")
+    sourceId  Uuid                         @map("source_id")
+    position  Int
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    chapter   Chapter                      @relation(fields: [chapterId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    source    Source                       @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([chapterId, sourceId])
+    @@index([sourceId], map: "chapter_sources_source_id_idx")
+    @@map("chapter_sources")
+  }
+
+  model CourseChapter {
+    courseId  Uuid                         @map("course_id")
+    chapterId Uuid                         @map("chapter_id")
+    level     zoonk.Enum(CourseLevel)
+    position  Int
+    /// Kept when the exam's active skill graph changes.
+    area      String?
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    course    Course                       @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "course_chapters_course_id_level_position_key")
+    chapter   Chapter                      @relation(fields: [chapterId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([courseId, chapterId])
+    @@index([courseId, level, position], map: "course_chapters_course_id_level_position_key", unique: true)
+    @@index([chapterId], map: "course_chapters_chapter_id_idx")
+    @@map("course_chapters")
+  }
+
+  model ChapterSkill {
+    chapterId Uuid                         @map("chapter_id")
+    skillId   Uuid                         @map("skill_id")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    chapter   Chapter                      @relation(fields: [chapterId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    skill     Skill                        @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([chapterId, skillId])
+    @@index([skillId], map: "chapter_skills_skill_id_idx")
+    @@map("chapter_skills")
+  }
+
+  model Lesson {
+    id                     Uuid                                  @id @default(sql`uuidv7()`)
+    language               String(storage: varchar, length: 10)
+    targetLanguage         String(storage: varchar, length: 10)? @map("target_language")
+    /// Claimed by one generation workflow at a time.
+    identityKey            String                                @map("identity_key")
+    slug                   String
+    title                  String
+    normalizedTitle        String                                @map("normalized_title")
+    description            String
+    canDo                  String?                               @map("can_do")
+    level                  zoonk.Enum(CourseLevel)
+    estimatedMinutes       Int(storage: int2)                    @map("estimated_minutes")
+    homeChapterId          Uuid?                                 @map("home_chapter_id")
+    visibility             zoonk.Enum(LibraryVisibility)         @default("public")
+    /// Private content is deleted with its owner. A private row with no owner is its organization's, for
+    /// its members only.
+    ownerId                Uuid?                                 @map("owner_id")
+    /// The company whose course it was written for: only its courses use it. Null for Zoonk's library.
+    organizationId         Uuid?                                 @map("organization_id")
+    spec                   Json(storage: jsonb)?
+    specStatus             zoonk.Enum(GenerationStatus)          @default("pending") @map("spec_status")
+    specRunId              String?                               @map("spec_run_id")
+    contentStatus          zoonk.Enum(GenerationStatus)          @default("pending") @map("content_status")
+    /// Claim held by the running content generation, so one workflow writes the steps.
+    contentRunId           String?                               @map("content_run_id")
+    /// Oldest first. The next draft is told what held them back; publishing clears them.
+    heldBackDrafts         Json(storage: jsonb)                  @default(json`[]`) @map("held_back_drafts")
+    /// Set when the last allowed draft was held back: nothing writes it again and plans move on.
+    setAsideAt             DateTime(storage: timestamp)?         @map("set_aside_at")
+    /// Runs that started writing the orders, claimed before each one pays for its model call.
+    sentenceOrdersAttempts Int(storage: int2)                    @default(0) @map("sentence_orders_attempts")
+    /// Public on SEO pages.
+    summary                Json(storage: jsonb)?
+    /// The map of the version staged on its steps (`Step.staged`), until it replaces `summary`.
+    stagedSummary          Json(storage: jsonb)?                 @map("staged_summary")
+    /// They belong to the lesson, not the goal that first asked, so every reuse gets them.
+    relatedQuestions       String?[]?                            @default([]) @map("related_questions")
+    goFurtherCourseId      Uuid?                                 @map("go_further_course_id")
+    model                  String
+    promptVersion          String                                @map("prompt_version")
+    runId                  String                                @map("run_id")
+    generatedAt            DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt              DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt              DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    chapters               ChapterLesson[]
+    dataTables             LessonDataTable[]
+    openingGoals           Goal[]
+    planItems              PlanItem[]
+    qualityDecisions       LessonQualityDecision[]
+    questionThreads        LessonQuestionThread[]
+    reviewFlags            ContentReviewFlag[]
+    sentences              LessonSentence[]
+    skills                 LessonSkill[]
+    sources                LessonSource[]
+    steps                  Step[]
+    studyBlocks            StudySessionBlock[]
+    words                  LessonWord[]
+    homeChapter            Chapter?                              @relation(fields: [homeChapterId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "library_lessons_home_chapter_id_slug_key")
+    owner                  User?                                 @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    organization           Organization?                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    goFurtherCourse        Course?                               @relation(fields: [goFurtherCourseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([language, identityKey], map: "library_lessons_language_identity_key_key", unique: true)
+    @@index([homeChapterId, slug], map: "library_lessons_home_chapter_id_slug_key", unique: true)
+    @@index([language, level, normalizedTitle], map: "library_lessons_language_level_normalized_title_idx")
+    @@index([ownerId], map: "library_lessons_owner_id_idx")
+    @@index([goFurtherCourseId], map: "library_lessons_go_further_course_id_idx")
+    @@index([organizationId], map: "library_lessons_organization_id_idx", where: sql`(organization_id IS NOT NULL)`)
+    @@index(expression: sql`library_search_vector(language::text, ARRAY[title, normalized_title, description, can_do])`, map: "library_lessons_search_idx", type: "gin")
+    @@map("library_lessons")
+  }
+
+  /// A staff draft of the activities an older lesson's skills call for, kept for the plan and screens
+  /// it was drafted from, so drafting that lesson again replays it without model calls.
+  model LessonActivityDraft {
+    lessonId  Uuid                         @map("lesson_id")
+    /// The fingerprint of the lesson's plan and live screens (`readLessonRepairBase`), and for a
+    /// language lesson its words and sentences too.
+    base      String
+    draft     Json(storage: jsonb)?
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+
+    @@id([lessonId, base])
+    @@map("lesson_activity_drafts")
+  }
+
+  model ChapterLesson {
+    chapterId Uuid                         @map("chapter_id")
+    lessonId  Uuid                         @map("lesson_id")
+    position  Int
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    chapter   Chapter                      @relation(fields: [chapterId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "chapter_lessons_chapter_id_position_key")
+    lesson    Lesson                       @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([chapterId, lessonId])
+    @@index([chapterId, position], map: "chapter_lessons_chapter_id_position_key", unique: true)
+    @@index([lessonId], map: "chapter_lessons_lesson_id_idx")
+    @@map("chapter_lessons")
+  }
+
+  /// `content` follows core's versioned step contract (`contractVersion`). Learner rows point at
+  /// steps with SetNull, so regenerating a lesson never deletes anyone's progress.
+  model Step {
+    id                 Uuid                          @id @default(sql`uuidv7()`)
+    lessonId           Uuid                          @map("lesson_id")
+    position           Int
+    /// What stays the same through every version of the screen: the first one's id, or the name the
+    /// device of whoever added it gave it. Null while its own id is that.
+    originId           Uuid?                         @map("origin_id")
+    /// A problem found after publishing publishes a new version; the replaced screens stay, retired,
+    /// so learners finish the version they opened.
+    version            Int(storage: int2)            @default(1)
+    /// Cleanup deletes replaced screens after the seven-day lesson progress window.
+    retiredAt          DateTime(storage: timestamp)? @map("retired_at")
+    /// A fixed version waits unread until its marks and pictures settle, then replaces the current one.
+    staged             Boolean                       @default(false)
+    /// A staged screen's practice question as written. It joins the practice bank as the screen's
+    /// item when its version is published, so learners never get it before.
+    stagedItem         Json(storage: jsonb)?         @map("staged_item")
+    kind               zoonk.Enum(StepKind)
+    contractVersion    Int(storage: int2)            @default(1) @map("contract_version")
+    content            Json(storage: jsonb)
+    skillId            Uuid?                         @map("skill_id")
+    itemId             Uuid?                         @map("item_id")
+    wordId             Uuid?                         @map("word_id")
+    sentenceId         Uuid?                         @map("sentence_id")
+    mediaAssetId       Uuid?                         @map("media_asset_id")
+    /// Null on older links; ordinary screen edits never change it.
+    pictureAvailableAt DateTime(storage: timestamp)? @map("picture_available_at")
+    /// Set when its picture, or an option's, failed its checks and was taken out, so nothing waits for it.
+    /// The daily sweep clears it to draw the picture again from a fresh plan.
+    pictureRemovedAt   DateTime(storage: timestamp)? @map("picture_removed_at")
+    /// Times the daily sweep drew a taken-out picture again; one that keeps failing isn't drawn again.
+    pictureRedraws     Int(storage: int2)            @default(0) @map("picture_redraws")
+    /// Set when a screen whose lines learners can hear is written, and cleared once every line has a
+    /// shared clip, so the daily sweep voices one whose voicing never ran or failed.
+    clipsOwedAt        DateTime(storage: timestamp)? @map("clips_owed_at")
+    /// Runs that ended with a line still silent; one that keeps failing isn't voiced again.
+    clipFailures       Int(storage: int2)            @default(0) @map("clip_failures")
+    /// The screen's citation, shown to learners. What its writer read is in `sources`.
+    sourceId           Uuid?                         @map("source_id")
+    /// Starts at 1.
+    sourcePage         Int(storage: int2)?           @map("source_page")
+    /// What the tagging step found on a teaching screen (core's `savedStepMarksSchema`); null until
+    /// the lesson is tagged.
+    marks              Json(storage: jsonb)?
+    model              String
+    promptVersion      String                        @map("prompt_version")
+    runId              String                        @map("run_id")
+    generatedAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt          DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt          DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    answerExplanations AnswerExplanation[]
+    attempts           Attempt[]
+    exampleLines       StepExampleLine[]
+    mistakes           Mistake[]
+    optionPictures     StepOptionPicture[]
+    questions          LessonQuestion[]
+    sharedTutorAnswers TutorSharedAnswer[]
+    sources            StepSource[]
+    tutorFigures       TutorFigure[]
+    lesson             Lesson                        @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "library_steps_lesson_id_version_position_key")
+    skill              Skill?                        @relation(fields: [skillId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    item               Item?                         @relation(fields: [itemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    word               Word?                         @relation(fields: [wordId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    sentence           Sentence?                     @relation(fields: [sentenceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    mediaAsset         MediaAsset?                   @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    source             Source?                       @relation(fields: [sourceId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+    @@index([lessonId, version, position], map: "library_steps_lesson_id_version_position_key", unique: true)
+    @@index([retiredAt], map: "library_steps_retired_at_idx")
+    @@index([skillId], map: "library_steps_skill_id_idx")
+    @@index([itemId], map: "library_steps_item_id_idx")
+    @@index([wordId], map: "library_steps_word_id_idx")
+    @@index([sentenceId], map: "library_steps_sentence_id_idx")
+    @@index([mediaAssetId], map: "library_steps_media_asset_id_idx")
+    @@index([sourceId], map: "library_steps_source_id_idx")
+    @@index([clipsOwedAt], map: "library_steps_clips_owed_at_idx")
+    @@index([pictureRemovedAt], map: "library_steps_picture_removed_at_idx")
+    @@map("library_steps")
+  }
+
+  /// A source the screen's writer read, at the `contentHash` it read, so a change to the source flags
+  /// the screens written from its earlier text. Null when the version wasn't recorded, such as a
+  /// screen cited before versions were.
+  model StepSource {
+    stepId      Uuid    @map("step_id")
+    sourceId    Uuid    @map("source_id")
+    contentHash String? @map("content_hash")
+    step        Step    @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    source      Source  @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([stepId, sourceId])
+    @@index([sourceId], map: "library_step_sources_source_id_idx")
+    @@map("library_step_sources")
+  }
+
+  /// A law's official text or a clinical guideline's current edition a lesson is planned and written
+  /// from. `articles` labels the parts of the text picked for the lesson, read again from the current
+  /// text, so its planner, writer, reviewer and fixer read the same ones.
+  model LessonSource {
+    lessonId    Uuid                         @map("lesson_id")
+    sourceId    Uuid                         @map("source_id")
+    /// A law's articles, picked when linked since an article keeps its number; empty for a guideline.
+    articles    String?[]?
+    /// In the source's language: a law's search terms, or a guideline's passage terms that pick its
+    /// pages each time the lesson is read, so a revision at the same address is read by its new pages.
+    searchTerms String?[]?                   @default([]) @map("search_terms")
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    lesson      Lesson                       @relation(fields: [lessonId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    source      Source                       @relation(fields: [sourceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([lessonId, sourceId])
+    @@index([sourceId], map: "library_lesson_sources_source_id_idx")
+    @@map("library_lesson_sources")
+  }
+
+  /// When a picture is taken out of use its row goes with it, and the option shows its description.
+  model StepOptionPicture {
+    stepId       Uuid                         @map("step_id")
+    optionId     String                       @map("option_id")
+    mediaAssetId Uuid                         @map("media_asset_id")
+    createdAt    DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    step         Step                         @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    mediaAsset   MediaAsset                   @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([stepId, optionId])
+    @@index([mediaAssetId], map: "library_step_option_pictures_media_asset_id_idx")
+    @@map("library_step_option_pictures")
+  }
+
+  /// `contextKey` hashes what it was written from, so a change in those facts writes it again. `text`
+  /// is null when nothing the learner shared fits, so the model isn't asked again for the same facts.
+  model StepExampleLine {
+    id            Uuid                         @id @default(sql`uuidv7()`)
+    userId        Uuid                         @map("user_id")
+    stepId        Uuid                         @map("step_id")
+    text          String?
+    contextKey    String                       @map("context_key")
+    model         String
+    promptVersion String                       @map("prompt_version")
+    runId         String                       @map("run_id")
+    generatedAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("generated_at")
+    createdAt     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    user          User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "step_example_lines_user_id_step_id_key")
+    step          Step                         @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([userId, stepId], map: "step_example_lines_user_id_step_id_key", unique: true)
+    @@index([stepId], map: "step_example_lines_step_id_idx")
+    @@map("step_example_lines")
+  }
+
+  /// `reuseKey` makes each picture or sound once (audio keys include the language). An image with
+  /// labels has the labels' `language`; one without text serves every language.
+  model MediaAsset {
+    id             Uuid                                  @id @default(sql`uuidv7()`)
+    kind           zoonk.Enum(MediaKind)
+    url            String
+    mimeType       String?                               @map("mime_type")
+    reuseKey       String                                @map("reuse_key")
+    language       String(storage: varchar, length: 10)?
+    prompt         String?
+    scene          Json(storage: jsonb)?
+    palette        String?
+    styleVersion   Int?                                  @map("style_version")
+    width          Int?
+    height         Int?
+    durationMs     Int?                                  @map("duration_ms")
+    visibility     zoonk.Enum(LibraryVisibility)         @default("public")
+    /// Private assets are deleted with their owner.
+    ownerId        Uuid?                                 @map("owner_id")
+    /// Only for a company's private material.
+    organizationId Uuid?                                 @map("organization_id")
+    model          String
+    promptVersion  String                                @map("prompt_version")
+    runId          String                                @map("run_id")
+    generatedAt    DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("generated_at")
+    /// What the screen or question a picture was drawn for tells learners who can't see it. Its check
+    /// holds the picture to it, so a check started later checks it the same way.
+    alt            String?
+    /// Set when a drawn picture, or a clip voiced while a learner waited, is stored, and cleared once
+    /// its check passes it or replaces it, so the daily sweep checks one whose check never started.
+    checkOwedAt    DateTime(storage: timestamp)?         @map("check_owed_at")
+    /// Checks that failed after their retries; one whose checks keep failing isn't checked again.
+    checkFailures  Int                                   @default(0) @map("check_failures")
+    createdAt      DateTime(storage: timestamp)          @default(now()) @onCreate(now()) @map("created_at")
+    items          Item[]
+    itemSets       ItemSet[]
+    stepOptions    StepOptionPicture[]
+    steps          Step[]
+    owner          User?                                 @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    organization   Organization?                         @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([reuseKey], map: "media_assets_reuse_key_key", unique: true)
+    @@index([ownerId], map: "media_assets_owner_id_idx")
+    @@index([checkOwedAt], map: "media_assets_check_owed_at_idx")
+    @@index([organizationId], map: "media_assets_organization_id_idx", where: sql`(organization_id IS NOT NULL)`)
+    @@map("media_assets")
+  }
+
+  /// A small drawing in the lessons' house style. Every lesson shares it, private ones included, so
+  /// its words are English and name a generic thing, never anything of a learner's.
+  model LessonIcon {
+    id            Uuid                          @id @default(sql`uuidv7()`)
+    /// Lowercase and singular ("rubber stamp"); unique, so the library keeps one drawing per name.
+    name          String
+    /// More English search words; with the name they make the icon's text-search document.
+    tags          String?[]?
+    /// What the drawing shows, in one English sentence.
+    description   String
+    /// `running` while the one lesson that claimed the name draws it, then `completed`, or `failed`
+    /// when the model couldn't draw it, so later lessons skip the name.
+    status        zoonk.Enum(GenerationStatus)
+    /// The workflow run whose insert claimed the name, so a retry of its claim step still draws it.
+    runId         String                        @map("run_id")
+    /// 256 px WebP with its sticker border.
+    url           String?
+    /// 96 px WebP with its sticker border.
+    smallUrl      String?                       @map("small_url")
+    styleVersion  Int(storage: int2)            @map("style_version")
+    model         String?
+    promptVersion String?                       @map("prompt_version")
+    generatedAt   DateTime(storage: timestamp)? @map("generated_at")
+    createdAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+
+    @@index([name], map: "lesson_icons_name_key", unique: true)
+    @@index(expression: sql`library_search_vector('en'::text, ARRAY[name] || tags)`, map: "lesson_icons_search_idx", where: sql`(status = 'completed'::"GenerationStatus")`, type: "gin")
+    @@map("lesson_icons")
+  }
+
+  /// A private chapter's picture stays in its owner's private files. A picture with serious mistakes
+  /// is drawn again; when that fails too, `imageUrl` is null and the outline is the map.
+  model ChapterMindMap {
+    id             Uuid                                 @id @default(sql`uuidv7()`)
+    redrawOwedAt   DateTime(storage: timestamp)?        @map("redraw_owed_at")
+    redrawAttempts Int(storage: int2)                   @default(0) @map("redraw_attempts")
+    chapterId      Uuid                                 @map("chapter_id")
+    language       String(storage: varchar, length: 10)
+    status         zoonk.Enum(GenerationStatus)         @default("pending")
+    runId          String?                              @map("run_id")
+    structure      Json(storage: jsonb)?
+    imageUrl       String?                              @map("image_url")
+    imageWidth     Int?                                 @map("image_width")
+    imageHeight    Int?                                 @map("image_height")
+    thumbnailUrl   String?                              @map("thumbnail_url")
+    /// The current picture passed its word-by-word check; cleared when a new picture is stored.
+    imageCheckedAt DateTime(storage: timestamp)?        @map("image_checked_at")
+    model          String?
+    imageModel     String?                              @map("image_model")
+    promptVersion  String?                              @map("prompt_version")
+    generatedAt    DateTime(storage: timestamp)?        @map("generated_at")
+    createdAt      DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @map("created_at")
+    updatedAt      DateTime(storage: timestamp)         @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+    chapter        Chapter                              @relation(fields: [chapterId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([chapterId], map: "chapter_mind_maps_chapter_id_key", unique: true)
+    @@map("chapter_mind_maps")
+  }
+
+  /// First lesson versions that use reading exercises for a language without an enabled runner.
+  model CodeLanguageDemand {
+    language String @id
+    lessons  Int
+
+    @@map("code_language_demand")
+  }
+}
