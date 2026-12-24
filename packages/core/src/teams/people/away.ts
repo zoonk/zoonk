@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { z } from "zod";
 import { systemDb } from "../access/system-db";
 import { CLOCK, readClock } from "../messages/owe-message";
 import { IN_A_MONTH } from "../path/_utils/in-a-month";
@@ -9,6 +10,24 @@ import { addDays, daysBetween, latest } from "../work/_utils/days";
 import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";
 import { readToday } from "./_utils/read-today";
+
+const leaveSchema = z.object({ from: z.string().nullable(), until: z.string().nullable() });
+
+type Leave = { from: string; until: string | null };
+
+/** A leave that's over moved their days already when it's the last one said of them, such as by the same press. */
+export async function wasSaid(
+  tx: TransactionClient,
+  { away, organizationId, personId }: { away: Leave; organizationId: string; personId: string },
+): Promise<boolean> {
+  const last = await systemDb(tx, organizationId).teamsHistory.findFirst({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    where: { aboutId: personId, what: "sayAway" },
+  });
+
+  const said = leaveSchema.safeParse(last?.after).data;
+  return said?.from === away.from && said.until === away.until;
+}
 
 /**
  * The days they were away are added to what was open, and they get what was given meanwhile. False when they

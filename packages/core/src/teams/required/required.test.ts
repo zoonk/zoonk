@@ -564,6 +564,39 @@ describe("somebody who's away", () => {
   });
 });
 
+describe("a leave that's over by the time somebody says it", () => {
+  it("moves their days once, however many times the same press arrives", async () => {
+    const world = await makeTeamsWorld();
+    const { db, people, refunds } = world;
+    const today = getCompanyDay(NEW_YORK, new Date());
+    const id = refunds.workOf("nina");
+    const inDays = (days: number) => toIsoDay(addDays(today, days));
+
+    await db.teamsWork.updateMany({
+      data: { createdAt: addDays(today, -60), dueOn: addDays(today, 5) },
+      where: { id },
+    });
+
+    const say = (from: number, until: number) =>
+      ask(world, {
+        capability: sayAway,
+        sent: { away: { from: inDays(from), until: inDays(until) }, personId: people.nina.id },
+      });
+
+    const answers = await Promise.all([say(-14, 0), say(-14, 0)]);
+    await say(-14, 0);
+
+    expect(answers).toMatchObject([{ status: "ready" }, { status: "ready" }]);
+
+    const readDay = async () => (await db.teamsWork.findFirstOrThrow({ where: { id } })).dueOn;
+    await expect(readDay()).resolves.toStrictEqual(addDays(today, 19));
+
+    // Another leave is another one.
+    await say(-30, -27);
+    await expect(readDay()).resolves.toStrictEqual(addDays(today, 22));
+  });
+});
+
 describe("a company's own course taught in a room", () => {
   it("is done for whoever was there, with who taught it on the proof, given before or not", async () => {
     const world = await makeTeamsWorld();

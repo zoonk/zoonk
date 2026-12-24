@@ -3,8 +3,9 @@ import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { toIsoDay } from "../required/_utils/today";
+import { lockPeople } from "../work/_utils/lock-people";
 import { readToday } from "./_utils/read-today";
-import { comeBack } from "./away";
+import { comeBack, wasSaid } from "./away";
 
 /**
  * Nothing reaches them meanwhile, and their days move by the ones they missed. Why isn't asked: it's theirs.
@@ -22,6 +23,8 @@ export const sayAway = defineTeamsChange({
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
   run: async ({ actor: { organizationId }, db, now, tx }, { away, personId }) => {
+    await lockPeople(tx, { organizationId, personIds: [personId] });
+
     const [person, { today }] = await Promise.all([
       db.teamsPerson.findFirst({
         include: { stays: { where: { toDay: null } } },
@@ -41,6 +44,11 @@ export const sayAway = defineTeamsChange({
     }
 
     const isAhead = person.awayFrom !== null && person.awayFrom > today;
+    const isOver = away !== null && away.until !== null && away.until <= toIsoDay(today);
+
+    if (isOver && !person.awayFrom && (await wasSaid(tx, { away, organizationId, personId }))) {
+      return { aboutId: personId, after: null, before: null, isRepeat: true, output: { personId } };
+    }
 
     if (away) {
       await db.teamsPerson.updateMany({
@@ -57,7 +65,7 @@ export const sayAway = defineTeamsChange({
       });
     }
 
-    if (away ? away.until !== null && away.until <= toIsoDay(today) : !isAhead) {
+    if (away ? isOver : !isAhead) {
       await comeBack(tx, { now, organizationId, personId });
     }
 
