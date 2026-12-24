@@ -79,7 +79,7 @@ final class LiveCallTests: XCTestCase {
     call.toggleMute()
     XCTAssertTrue(transport.isMuted)
 
-    transport.onEvent?(.words(id: "tr_1", speaker: .learner, startMs: nil, text: "Hi"))
+    transport.onEvent?(.words(id: "tr_1", speaker: .learner, order: 0, text: "Hi"))
     transport.onEvent?(.closed)
     XCTAssertEqual(call.phase, .ended)
     XCTAssertTrue(transport.isClosed)
@@ -812,10 +812,10 @@ final class FakeTransport: LiveCallTransport {
     onEvent?(.turnStarted)
 
     if let learner {
-      onEvent?(.words(id: UUID().uuidString, speaker: .learner, startMs: nil, text: learner))
+      onEvent?(.words(id: UUID().uuidString, speaker: .learner, order: 0, text: learner))
     }
 
-    onEvent?(.words(id: UUID().uuidString, speaker: .character, startMs: nil, text: character))
+    onEvent?(.words(id: UUID().uuidString, speaker: .character, order: 0, text: character))
     onEvent?(.turnEnded)
   }
 

@@ -106,7 +106,7 @@ export function createGptLiveWire(): LiveCallWire {
     const paused = last !== null && startMs - last.endMs >= UTTERANCE_PAUSE_MS;
     const stretch = (last?.stretch ?? 0) + (paused ? 1 : 0);
     const id = `${speaker}-${stretch}`;
-    const words: LiveCallEvent = { id, speaker, startMs, text, type: "words" };
+    const words: LiveCallEvent = { id, order: startMs, speaker, text, type: "words" };
     const answered = heard.character !== null && startMs < heard.character.startMs;
     heard[speaker] = { endMs: getNumber(event, "end_ms") ?? startMs, startMs, stretch };
 

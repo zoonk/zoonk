@@ -9,10 +9,18 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-/** Google says when each of the character's turns starts and ends, and sends words in order. */
+/**
+ * Google says when each of the character's turns starts and ends. It sends the learner's words only as
+ * the character answers them, and now and then after the answer's first ones.
+ */
 class GeminiLiveWire : LiveCallWire {
-    /** Who each transcript belongs to: only its first event says. */
-    private val speakers = mutableMapOf<String, Speaker>()
+    /** Only a transcript's first event says whose it is, and it comes as they start to speak. */
+    private class Transcript(
+        val speaker: Speaker,
+        val order: Long,
+    )
+
+    private val transcripts = mutableMapOf<String, Transcript>()
     private var learnerSpeaking = false
     private var note: String? = null
 
@@ -82,7 +90,8 @@ class GeminiLiveWire : LiveCallWire {
 
             "output.transcript.start" -> {
                 event.string("transcript_id")?.let {
-                    speakers[it] = if (event.string("source") == "user") Speaker.LEARNER else Speaker.CHARACTER
+                    val speaker = if (event.string("source") == "user") Speaker.LEARNER else Speaker.CHARACTER
+                    transcripts[it] = Transcript(speaker, order = transcripts.size.toLong())
                 }
                 null
             }
@@ -99,9 +108,9 @@ class GeminiLiveWire : LiveCallWire {
     private fun readWords(event: JsonObject): LiveCallEvent.Words? {
         if (event.string("transcription_type") == "interim") return null
         val id = event.string("transcript_id") ?: return null
-        val speaker = speakers[id] ?: return null
+        val transcript = transcripts[id] ?: return null
         val text = event.string("text")?.takeIf { it.isNotEmpty() } ?: return null
-        return LiveCallEvent.Words(id, speaker, text, startMs = null)
+        return LiveCallEvent.Words(id, transcript.speaker, text, transcript.order)
     }
 
     /**

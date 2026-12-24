@@ -40,7 +40,7 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
       examCuesSent: 0,
       metLabels: [],
       spokenMs: 74_000,
-      turns: turns.map((turn) => ({ ...turn, startMs: null, transcriptId: null })),
+      turns: turns.map((turn) => ({ ...turn, order: null, transcriptId: null })),
     }),
     leave: ignore,
     limit: null,
