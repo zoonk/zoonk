@@ -26,7 +26,8 @@ const HOUR_MS = 3_600_000;
 async function openKeys(page: Page, classId: string) {
   await page.goto(`/classes/${classId}/keys`);
   await page.getByRole("button", { name: "Make a code for the board" }).click();
-  const code = await page.getByText(/^\w{3}-\w{3}$/u).innerText();
+  // The box draws the dash itself, so nobody types it.
+  const code = (await page.getByText(/^\w{3}-\w{3}$/u).innerText()).replace("-", "");
   await page.getByRole("button", { exact: true, name: "Show their pictures" }).click();
 
   const pictures = async (name: string) => {
