@@ -170,6 +170,12 @@ export class CompanyWriter {
         },
         where: { id: test.id },
       });
+
+      // Its questions come after the lessons they're about, or they'd be out of date.
+      await prisma.step.updateMany({
+        data: { createdAt: new Date() },
+        where: { lessonId: test.id },
+      });
     }
 
     const { id: trainingId } = await this.db.teamsTraining.create({

@@ -5,7 +5,6 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -20,6 +19,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { useDayWords } from "../given/day";
+import { Signed } from "./signed";
 import { StateMark } from "./state-mark";
 
 type SeenProgress = z.output<typeof seeProgress.output>;
@@ -184,29 +184,6 @@ function NameDay({ person, today }: { person: Names["people"][number]; today: Da
   return day ? words(day) : null;
 }
 
-/** The day they signed, and which words: the ones the company put there on that day. */
-function Signed({
-  signed: { on, version },
-  today,
-}: {
-  signed: NonNullable<Names["people"][number]["signed"]>;
-  today: Date;
-}) {
-  const t = useExtracted();
-  const words = useDayWords(today);
-
-  return (
-    <ListRowDescription>
-      {t({
-        description:
-          "Under a person's name: the day they signed a company's document, and the day of the version they signed.",
-        message: "Signed {day}, version of {version}",
-        values: { day: words(on), version: words(version) },
-      })}
-    </ListRowDescription>
-  );
-}
-
 /** Who is where in it, by name. */
 export function ProgressNames({
   company,
@@ -222,7 +199,7 @@ export function ProgressNames({
           </ListRowLeading>
           <ListRowContent className={person.signed ? "py-2.5" : undefined}>
             <ListRowTitle>{person.name}</ListRowTitle>
-            {person.signed && <Signed signed={person.signed} today={today} />}
+            {person.signed && <Signed {...person.signed} />}
           </ListRowContent>
           <ListRowTrailing>
             <NameDay person={person} today={today} />

@@ -14,6 +14,9 @@ import { readPolicyDocument } from "./policy-document";
 /** What people read before they sign: far above a handbook of a hundred pages. */
 const MAX_WORDS = 300_000;
 
+/** A file's name is what people read over it, without how the file ends. */
+const FILE_ENDING = /\.(?:docx?|md|odt|pdf|pptx?|rtf|txt)$/iu;
+
 type Writing = { actor: TeamsActor; db: CompanyDb; tx: TransactionClient };
 
 /** Keeps the document's words as they are today: what somebody signs never changes with the file. */
@@ -27,7 +30,8 @@ async function keepPolicy(
     return notThere();
   }
 
-  const { title, words } = found;
+  const { words } = found;
+  const title = found.title.replace(FILE_ENDING, "");
 
   if (words === "") {
     return refuse("documentUnread");
