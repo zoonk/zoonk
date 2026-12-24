@@ -2264,7 +2264,7 @@ msgstr "İsteği daha nazik ifade et"
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "Bugün"
 
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.ILUiV0"
@@ -2275,12 +2275,12 @@ msgstr "Okulunuz hakkında soru sorun"
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.rUUGFi"
 msgid "which grade fell in math?"
-msgstr ""
+msgstr "matematikte hangi sınıf düştü?"
 
 #: src/demo/school-camera.tsx
 msgctxt "schoolDemo.31JG70"
 msgid "Which one is the same as 6/8?"
-msgstr ""
+msgstr "Hangisi 6/8’e eşit?"
 
 #: src/demo/school-camera.tsx
 #: src/demo/school-family.tsx
@@ -2288,81 +2288,81 @@ msgstr ""
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
-msgstr ""
+msgstr "Oran sınavı"
 
 #: src/demo/school-contract.tsx
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "Ayarlar"
 
 #: src/demo/school-contract.tsx
 msgctxt "schoolDemo.qvC6yP"
 msgid "Plan and billing"
-msgstr ""
+msgstr "Paket ve faturalandırma"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.MRCTCm"
 msgid "Tables of equal ratios"
-msgstr ""
+msgstr "Eşit oran tabloları"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.1WHtY_"
 msgid "Prices and speeds"
-msgstr ""
+msgstr "Fiyatlar ve hızlar"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
-msgstr ""
+msgstr "Bir sayının yüzdesi"
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
-msgstr ""
+msgstr "Sara cuma günü müzeye gidebilir mi?"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.4JfkmJ"
 msgid "Ten questions on ratios"
-msgstr ""
+msgstr "Oranlarla ilgili on soru"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.BCokWE"
 msgid "My street, drawn"
-msgstr ""
+msgstr "Sokağımın resmi"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.DutNx0"
 msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr ""
+msgstr "Her bardak maviye {amount} bardak sarı düşene kadar sarı ekle."
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.tp8Uro"
 msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr ""
+msgstr "2 bardak maviye 3 bardak sarı gerekir, öyleyse 8 bardağa 12 bardak. İkisi de aynı sayıyla çarpılır."
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.mgpWC_"
 msgid "Yellow for each cup of blue"
-msgstr ""
+msgstr "Her bardak maviye düşen sarı"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.8B-neQ"
 msgid "Cups of yellow"
-msgstr ""
+msgstr "Sarı bardak sayısı"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.sm45YH"
 msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr ""
+msgstr "Küçük bir karışımda 2 bardak mavi ve 3 bardak sarı var. Seninkinde 8 bardak mavi var. Aynı yeşil için ne kadar sarı gerekir?"
 
 #: src/demo/school-lesson-story.ts
 #: src/demo/school-library.tsx
@@ -2370,108 +2370,108 @@ msgstr ""
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Rkuz4_"
 msgid "Paint that matches"
-msgstr ""
+msgstr "Aynı rengi tutturmak"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.08hm0Z"
 msgid "Move the slider to add yellow."
-msgstr ""
+msgstr "Sarı eklemek için çubuğu kaydır."
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.qzCy9_"
 msgid "8 is four times 2."
-msgstr ""
+msgstr "8, 2’nin dört katıdır."
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.bv6fnw"
 msgid "Fractions of the same size"
-msgstr ""
+msgstr "Denk kesirler"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.-yksJM"
 msgid "Fractions and decimals on a line"
-msgstr ""
+msgstr "Sayı doğrusunda kesirler ve ondalık sayılar"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.-_UN91"
 msgid "A fraction of an amount"
-msgstr ""
+msgstr "Bir çokluğun kesri"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.dZwniV"
 msgid "Add and subtract fractions"
-msgstr ""
+msgstr "Kesirlerle toplama ve çıkarma"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.6YrjM5"
 msgid "Change one unit into another"
-msgstr ""
+msgstr "Birimleri dönüştürme"
 
 #: src/demo/school-library.tsx
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
-msgstr ""
+msgstr "Kütüphane"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"
 msgid "Same slice, another name"
-msgstr ""
+msgstr "Aynı dilim, başka bir ad"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.L4bzMh"
 msgid "Mix it by hand"
-msgstr ""
+msgstr "Elle karıştırma"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.NpUsoB"
 msgid "Two mixes on the board. Which one is greener?"
-msgstr ""
+msgstr "Tahtada iki karışım var. Hangisi daha yeşil?"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.e1mIx5"
 msgid "Which green is this?"
-msgstr ""
+msgstr "Bu hangi yeşil?"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.os1Y7O"
 msgid "In pairs, build three mixes that make the same green."
-msgstr ""
+msgstr "İkişerli çalışın, aynı yeşili veren üç karışım yapın."
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.Uw2mSB"
 msgid "Put every pair’s mixes in one table and find the rule."
-msgstr ""
+msgstr "Bütün ikililerin karışımlarını tek tabloda toplayın ve kuralı bulun."
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.EURfe-"
 msgid "One table for all"
-msgstr ""
+msgstr "Herkes için tek tablo"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.l4eJSB"
 msgid "Five questions, alone."
-msgstr ""
+msgstr "Beş soru, tek başına."
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.CNK-tx"
 msgid "What stayed"
-msgstr ""
+msgstr "Akılda kalanlar"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.Odwee7"
 msgid "Which mixes match?"
-msgstr ""
+msgstr "Hangi karışımlar aynı?"
 
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.MBqMTN"
 msgid "Your official curriculum"
-msgstr ""
+msgstr "Resmî müfredatınız"
 
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
-msgstr ""
+msgstr "Yapay zekâ"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
 #: src/demo/school-share-card.tsx
@@ -2488,55 +2488,55 @@ msgstr "Her sınıfa ders verin. <em>Her öğrenciyi tanıyın.</em>"
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"
 msgid "A plant in the dark"
-msgstr ""
+msgstr "Karanlıkta bir bitki"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.wcTWRH"
 msgid "My street, in 150 words"
-msgstr ""
+msgstr "150 kelimeyle sokağım"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.xI7xvP"
 msgid "Need to talk?"
-msgstr ""
+msgstr "Konuşman mı gerekiyor?"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.nZsKcI"
 msgid "Room 12"
-msgstr ""
+msgstr "12 numaralı sınıf"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.w2QYQi"
 msgid "18 of 24 students walk to school. What percent is that?"
-msgstr ""
+msgstr "24 öğrencinin 18’i okula yürüyerek geliyor. Bu yüzde kaç eder?"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.2KSXxU"
 msgid "Give work"
-msgstr ""
+msgstr "Ödev ver"
 
 #. [button] Starts giving a class something to write.
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.PR2IV_"
 msgid "Give it to {name}"
-msgstr ""
+msgstr "{name} sınıfına ver"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.Im3Sir"
 msgid "One long recess or two?"
-msgstr ""
+msgstr "Bir uzun teneffüs mü, iki kısa mı?"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.nYV8FK"
 msgid "Your school may have one long recess or two short ones. Write to the principal: say which one you’d choose and why."
-msgstr ""
+msgstr "Okulunda bir uzun ya da iki kısa teneffüs olabilir. Müdüre yaz: Hangisini seçerdin ve neden?"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.iuaBDC"
 msgid "Room 12 had one recess after lunch, long enough to finish a game. By two o’clock, half the room was looking at the door."
-msgstr ""
+msgstr "12 numaralı sınıfın öğle yemeğinden sonra, bir oyunu bitirecek kadar uzun tek bir teneffüsü vardı. Saat ikiye geldiğinde sınıfın yarısı kapıya bakıyordu."
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.tjb6fJ"
 msgid "What two classes tried"
-msgstr ""
+msgstr "İki sınıfın denedikleri"
