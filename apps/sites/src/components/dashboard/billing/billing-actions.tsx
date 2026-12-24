@@ -38,7 +38,7 @@ export function SubscribeBar({ resumes = false }: { resumes?: boolean }) {
           busy={pending}
           onClick={() => {
             closeToast(canceledToast);
-            run({ input: {}, kind: "subscribeCompany" });
+            run({ input: {}, kind: resumes ? "resumeCompanyPlan" : "subscribeCompany" });
           }}
         >
           {resumes ? t("Keep subscription") : t("Subscribe")}

@@ -2502,9 +2502,9 @@ msgid "You’re already subscribed."
 msgstr "You’re already subscribed."
 
 #: src/components/dashboard/use-brand-action.ts
-msgctxt "tEYDk2"
-msgid "This changed since you opened the page. Reload it and try again."
-msgstr "This changed since you opened the page. Reload it and try again."
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "This changed since you opened the page. Try again."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"

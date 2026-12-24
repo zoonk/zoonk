@@ -1,5 +1,10 @@
 import "server-only";
-import { cancelCompanyPlan, openBillingPortal, subscribeCompany } from "../billing/billing-actions";
+import {
+  cancelCompanyPlan,
+  openBillingPortal,
+  resumeCompanyPlan,
+  subscribeCompany,
+} from "../billing/billing-actions";
 import { setMonthlyLimit } from "../billing/set-monthly-limit";
 import { setToolsSeeTeam } from "../connections/set-tools-see-team";
 import { connectDomain, disconnectDomain } from "../domains/actions";
@@ -32,6 +37,7 @@ export const DIRECT_ACTIONS = {
   inviteMember,
   openBillingPortal,
   removeMember,
+  resumeCompanyPlan,
   setToolsSeeTeam,
   subscribeCompany,
 } as const;

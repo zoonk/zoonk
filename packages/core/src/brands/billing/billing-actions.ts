@@ -14,10 +14,16 @@ function defineBillingAction(ask: BillingPress["ask"]) {
   });
 }
 
-/** Straight to Stripe's page, or done at once for a canceled plan whose month still runs. */
+/** Straight to Stripe's page. */
 export const subscribeCompany = defineBillingAction("subscribe");
 
-/** Keeps the month that's paid, and subscribing again undoes it until then. */
+/**
+ * Turns a canceled plan back on while its month runs. A press of its own, so a Subscribe button left
+ * open since before the plan began never starts charging without Stripe's page.
+ */
+export const resumeCompanyPlan = defineBillingAction("resume");
+
+/** Keeps the month that's paid, and resuming undoes it until then. */
 export const cancelCompanyPlan = defineBillingAction("cancel");
 
 /** The card, the billing details and every invoice, on Stripe's own page. */

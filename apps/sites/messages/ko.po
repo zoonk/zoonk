@@ -2502,9 +2502,9 @@ msgid "You’re already subscribed."
 msgstr "이미 구독 중이에요."
 
 #: src/components/dashboard/use-brand-action.ts
-msgctxt "tEYDk2"
-msgid "This changed since you opened the page. Reload it and try again."
-msgstr "페이지를 연 뒤 내용이 바뀌었어요. 새로고침한 다음 다시 시도해 보세요."
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "페이지를 연 뒤 내용이 바뀌었어요. 다시 시도해 보세요."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"

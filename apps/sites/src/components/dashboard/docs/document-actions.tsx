@@ -17,7 +17,6 @@ import { isReadableFile, sendDocument } from "./send-document";
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
 function UpdateDocument({ document }: { document: DocumentSummary }) {
   const t = useExtracted();
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const failed = t("That didn’t go through. Try again.");
 
@@ -50,9 +49,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
         }),
       );
 
-      if (data?.status === "added") {
-        router.refresh();
-      } else {
+      if (data?.status !== "added") {
         showErrorToast(failed);
       }
     });

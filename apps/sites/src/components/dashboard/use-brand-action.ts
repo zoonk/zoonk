@@ -29,7 +29,7 @@ function useProblemWords() {
         message: "They’re already on the team.",
       }),
       alreadySubscribed: t("You’re already subscribed."),
-      gone: t("This changed since you opened the page. Reload it and try again."),
+      gone: t("This changed since you opened the page. Try again."),
       languageAdded: t("Your page is already in this language."),
       lastOwner: t("Make someone else an owner first."),
       unavailable: t("Subscribing isn’t open yet. Try again soon."),
@@ -50,6 +50,11 @@ export function useBrandAction() {
     action: BrandActionInput,
     { onDone, show }: { onDone?: () => void; show?: () => void } = {},
   ) {
+    // Some controls only look busy, and a double click on one would send it twice.
+    if (pending) {
+      return;
+    }
+
     startTransition(async () => {
       show?.();
       const { data: answer, error } = await safeAsync(() => brandAction(action));

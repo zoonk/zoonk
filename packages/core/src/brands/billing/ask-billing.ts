@@ -19,6 +19,7 @@ const TIMEOUT_MS: Record<BillingAsk["ask"], number> = {
   listInvoices: 10_000,
   openPortal: 20_000,
   reconcile: 20_000,
+  resume: 20_000,
   subscribe: 20_000,
 };
 
