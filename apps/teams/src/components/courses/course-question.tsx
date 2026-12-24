@@ -96,7 +96,10 @@ export function CourseQuestion({
       </ListRowContent>
       {opened === "words" && (
         <EditTextDialog
-          label={t("Answer")}
+          label={t({
+            description: "Label of a field: the answer to a question about a course.",
+            message: "Answer",
+          })}
           maxLength={MAX_ANSWER}
           multiline
           onClose={close}

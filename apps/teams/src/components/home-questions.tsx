@@ -15,7 +15,7 @@ export function HomeQuestions({ currency }: { currency: BillCurrency }) {
       answer: t({
         description: "Answers “Can I trust a course written by AI?”",
         message:
-          "Open any lesson before you give it. A second AI checks each one, your people can say “this isn’t how we do it”, and you can change every word.",
+          "Open any lesson before you give it. A second AI checks every lesson we write, your people can say “this isn’t how we do it”, and you can change every word of your own courses.",
       }),
       question: t({
         description: "A company asking whether it can rely on courses made by AI.",

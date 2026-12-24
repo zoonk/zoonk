@@ -67,7 +67,7 @@ export function OfferLines({ company, offer, people }: Paying) {
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{t("Lessons already written")}</ListRowTitle>
-              <ListRowDescription>{t("Nothing, mandatory courses included")}</ListRowDescription>
+              <ListRowDescription>{t("Nothing, required courses included")}</ListRowDescription>
             </ListRowContent>
           </ListRow>
           <ListRow className="items-center">

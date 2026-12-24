@@ -124,7 +124,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
       [
         t({
           description: "Over how people signed in to take a training, such as Google.",
-          message: "Signed in with",
+          message: "Logged in with",
         }),
         source === "here" ? toWay(proof.signedInWith) : null,
       ],
@@ -148,7 +148,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
     shows: t({
       description: "Over records of training, for a government inspector.",
       message:
-        "Each line says what was kept and how that person was signed in. It shows that the account finished the course, not who was looking at the screen.",
+        "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen.",
     }),
     title: (company: string) =>
       t({

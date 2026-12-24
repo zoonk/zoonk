@@ -20,9 +20,27 @@ function useReactionLabel() {
   const t = useExtracted();
 
   return (reaction: Reaction): string =>
-    ({ angry: t("Angry"), expectsIt: t("They expect it"), hurt: t("Hurt"), quiet: t("Quiet") })[
-      reaction
-    ];
+    ({
+      angry: t({
+        description:
+          "An answer to “How do you think they’ll take it?”: how somebody may react to news.",
+        message: "Angry",
+      }),
+      expectsIt: t({
+        description:
+          "An answer to “How do you think they’ll take it?”: the news won't surprise them.",
+        message: "They expect it",
+      }),
+      hurt: t({
+        description:
+          "An answer to “How do you think they’ll take it?”: how somebody may react to news. Sad, never injured.",
+        message: "Hurt",
+      }),
+      quiet: t({
+        description: "An answer to “How do you think they’ll take it?”: they may say nothing.",
+        message: "Quiet",
+      }),
+    })[reaction];
 }
 
 /** Something real, coming up. Two questions, and it's theirs alone. */
@@ -71,7 +89,13 @@ export function OwnScreen({ company }: { company: string }) {
     >
       <section className="flex flex-col gap-3">
         <h1 className="text-title text-balance">
-          <label htmlFor={aboutId}>{t("What do you have coming up?")}</label>
+          <label htmlFor={aboutId}>
+            {t({
+              description:
+                "Asks somebody at work which difficult conversation they have to have soon.",
+              message: "What do you have coming up?",
+            })}
+          </label>
         </h1>
         <Textarea
           autoFocus
@@ -79,7 +103,11 @@ export function OwnScreen({ company }: { company: string }) {
           id={aboutId}
           maxLength={MAX_CHARACTERS}
           onChange={(event) => setDescription(event.target.value)}
-          placeholder={t("Tomorrow I have to tell Rafa he didn’t get the job")}
+          placeholder={t({
+            description:
+              "An example in a field: a conversation somebody has to have. Use a name common where the language is spoken.",
+            message: "Tomorrow I have to tell Rafa he didn’t get the job",
+          })}
           value={description}
         />
         {stop && (
@@ -90,7 +118,12 @@ export function OwnScreen({ company }: { company: string }) {
       </section>
 
       <section className="flex flex-col gap-2.5">
-        <h2 className="font-semibold">{t("How do you think they’ll take it?")}</h2>
+        <h2 className="font-semibold">
+          {t({
+            description: "Asks how the other person may react to difficult news.",
+            message: "How do you think they’ll take it?",
+          })}
+        </h2>
         <div
           aria-label={t("How do you think they’ll take it?")}
           className="flex flex-wrap gap-2"
@@ -116,14 +149,22 @@ export function OwnScreen({ company }: { company: string }) {
 
       <section className="flex flex-col gap-2.5">
         <label className="font-semibold" htmlFor={offerId}>
-          {t("What can you offer?")}
+          {t({
+            description:
+              "Asks what somebody can give the other person in a difficult conversation, such as another project.",
+            message: "What can you offer?",
+          })}
         </label>
         <Textarea
           className="min-h-24"
           id={offerId}
           maxLength={MAX_CHARACTERS}
           onChange={(event) => setOffer(event.target.value)}
-          placeholder={t("Lead the Albany project. We talk about the role again in June")}
+          placeholder={t({
+            description:
+              "An example in a field: what a boss can offer whoever didn't get a job. “Lead” is an offer to that person.",
+            message: "Lead the Albany project. We talk about the role again in June",
+          })}
           value={offer}
         />
       </section>

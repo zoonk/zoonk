@@ -11,8 +11,15 @@ export function OwnBox({ company }: { company: string }) {
   return (
     <BoxLink
       href={getCompanyPath(company, "/practice/own")}
-      label={t("I have to")}
-      placeholder={t("tell a customer their table is two weeks late…")}
+      label={t({
+        description:
+          "Starts the sentence somebody finishes with a difficult conversation they have to have.",
+        message: "I have to",
+      })}
+      placeholder={t({
+        description: "The empty box's example, after “I have to”.",
+        message: "tell a customer their table is two weeks late…",
+      })}
     />
   );
 }
@@ -24,8 +31,15 @@ export function MakeBox({ company }: { company: string }) {
   return (
     <BoxLink
       href={getCompanyPath(company, "/practice/make")}
-      label={t("Our team should be ready for")}
-      placeholder={t("a customer who wants a refund after 45 days…")}
+      label={t({
+        description:
+          "Starts the sentence somebody finishes with the conversation their team should practice.",
+        message: "Our team should be ready for",
+      })}
+      placeholder={t({
+        description: "The empty box's example, after “Our team should be ready for”.",
+        message: "a customer who wants a refund after 45 days…",
+      })}
     />
   );
 }

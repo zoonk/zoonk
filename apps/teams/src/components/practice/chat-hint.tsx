@@ -32,7 +32,15 @@ export function useChatHint({
       if (!answer || "isFailed" in answer) {
         showFailed();
       } else {
-        setHint(answer.goal ?? t("Answer what {name} just said", { name }));
+        setHint(
+          answer.goal ??
+            t({
+              description:
+                "A hint in a practice by chat. {name} is the invented person somebody practices with, such as Diane.",
+              message: "Answer what {name} just said",
+              values: { name },
+            }),
+        );
       }
     });
 
@@ -44,7 +52,10 @@ export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => vo
 
   return (
     <Button
-      aria-label={t("Help")}
+      aria-label={t({
+        description: "[button] Asks for a hint in a practice by chat.",
+        message: "Help",
+      })}
       busy={isBusy}
       className="size-12 shrink-0"
       icon={<LightbulbIcon aria-hidden="true" />}

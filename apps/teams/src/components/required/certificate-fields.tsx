@@ -73,7 +73,7 @@ export function CertificateFields({
         <FieldLabel htmlFor={`${id}-from`}>
           {t({
             description: "Label of a field: the day somebody earned a certificate.",
-            message: "From",
+            message: "Earned on",
           })}
         </FieldLabel>
         <Input

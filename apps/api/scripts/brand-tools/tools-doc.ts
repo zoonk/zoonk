@@ -13,7 +13,7 @@ const WORDS = {
   },
   teams: {
     changes:
-      "What can change: courses, chapters, lessons and their screens, and the questions asked later. `describe_changes` says how. `ask_for_team` is for the rest: giving something to a team, a conversation to practice, or a message to whoever still has something to do.",
+      "What can change: courses, chapters, lessons and their screens, and the questions asked later. `describe_changes` says how. `ask_for_team` is for the rest: giving something to a team, a first month for new people, a conversation to practice, or a message to whoever still has something to do.",
     group: "team",
     suggest:
       "Nothing here gives anybody anything. A person [approves it first](/docs/approving), with a passkey.",

@@ -43,10 +43,19 @@ async function SituationRow({
               <Meter as="span" className="hidden w-28 sm:block">
                 <MeterFill as="span" className="bg-success" share={done / given} />
               </Meter>
-              {t("{done} of {given}", { done: String(done), given: String(given) })}
+              {t({
+                description:
+                  "How many people practiced a conversation, of everybody who was given it: 9 of 12.",
+                message: "{done} of {given}",
+                values: { done: String(done), given: String(given) },
+              })}
             </>
           )}
-          {isDraft && t("Draft")}
+          {isDraft &&
+            t({
+              description: "Beside a conversation to practice that isn't ready to give yet.",
+              message: "Draft",
+            })}
           <RowChevron />
         </ListRowTrailing>
       }
@@ -82,7 +91,12 @@ export async function CompanySituations({ company }: { company: string }) {
       {yours.length > 0 && (
         <PageSection>
           <PageSectionHeader>
-            <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
+            <PageSectionTitle>
+              {t({
+                description: "Title over the conversations to practice that the company wrote.",
+                message: "Your company’s",
+              })}
+            </PageSectionTitle>
             <span className="text-muted-foreground text-sm">
               <PracticePrice {...costs} />
             </span>
@@ -101,7 +115,12 @@ export async function CompanySituations({ company }: { company: string }) {
       )}
       {ready.length > 0 && (
         <PageSection>
-          <PageSectionTitle>{t("Ready to use")}</PageSectionTitle>
+          <PageSectionTitle>
+            {t({
+              description: "Title over the conversations to practice that Zoonk already wrote.",
+              message: "Ready to use",
+            })}
+          </PageSectionTitle>
           <ListGroup className="sm:grid sm:grid-cols-2 sm:gap-x-12 sm:[&>*:nth-child(2)]:border-t-0">
             {ready.map(({ id, title }) => (
               <ReadySituationRow company={company} id={id} key={id} title={title} />

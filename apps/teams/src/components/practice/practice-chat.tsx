@@ -86,7 +86,14 @@ function Typing({ name }: { name: string }) {
 
   return (
     <span className="text-muted-foreground flex h-7 items-center gap-1 self-start" role="status">
-      <span className="sr-only">{t("{name} is typing", { name })}</span>
+      <span className="sr-only">
+        {t({
+          description:
+            "For screen readers, in a practice by chat. {name} is the invented person somebody practices with, such as Diane.",
+          message: "{name} is typing",
+          values: { name },
+        })}
+      </span>
       {[0, 1, 2].map((dot) => (
         <span
           aria-hidden="true"
@@ -135,7 +142,10 @@ export function PracticeChat({
       footer={
         isOver ? (
           <TaskMainButton busy={isEnding} onClick={onEnd}>
-            {t("See how it went")}
+            {t({
+              description: "[button] Opens how a practice went, once it ended.",
+              message: "See how it went",
+            })}
           </TaskMainButton>
         ) : (
           <Composer
@@ -161,7 +171,7 @@ export function PracticeChat({
         hasSaid &&
         !isOver && (
           <Button busy={isEnding} onClick={onEnd} size="sm" variant="ghost">
-            {t("End")}
+            {t({ description: "[button] Ends a practice by chat.", message: "End" })}
           </Button>
         )
       }
@@ -180,7 +190,12 @@ export function PracticeChat({
         {chat.status === "waiting" && chat.answer === "" && <Typing name={name} />}
         {chat.status === "failed" && (
           <span className="flex items-center gap-2 self-end text-sm">
-            <span className="text-muted-foreground">{t("Not sent")}</span>
+            <span className="text-muted-foreground">
+              {t({
+                description: "Under a message that didn't leave, beside a button to try again.",
+                message: "Not sent",
+              })}
+            </span>
             <Button
               icon={<RotateCcwIcon aria-hidden="true" />}
               onClick={() => void chat.retry()}

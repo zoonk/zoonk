@@ -151,7 +151,7 @@ function ForGroup({
           {t({
             description:
               "In a sheet that gives a first month to a team. Nobody who is there already gets it. {name} is the team.",
-            message: "Whoever joins {name} from now on gets it, from their first day there.",
+            message: "Whoever joins {name} from now on gets it, starting the day they join.",
             values: { name: group.name },
           })}
         </p>

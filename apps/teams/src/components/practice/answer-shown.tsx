@@ -35,7 +35,11 @@ export function AnswerShown({
         answer={
           <div className="flex flex-col gap-3">
             <Textarea
-              aria-label={t("One thing about this line")}
+              aria-label={t({
+                description:
+                  "A field beside one line of a practice a colleague showed: what the reader says back about it.",
+                message: "One thing about this line",
+              })}
               className="min-h-24"
               maxLength={MAX_CHARACTERS}
               onChange={(event) => setText(event.target.value)}
@@ -53,7 +57,14 @@ export function AnswerShown({
                 )
               }
             >
-              {isSaved ? t("Sent") : t("Send to {name}", { name: shown.by })}
+              {isSaved
+                ? t({ description: "[button] The answer to a colleague left.", message: "Sent" })
+                : t({
+                    description:
+                      "[button] Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
+                    message: "Send to {name}",
+                    values: { name: shown.by },
+                  })}
             </Button>
           </div>
         }

@@ -93,7 +93,7 @@ export function ConnectForm({
             description:
               "What an AI tool can do for a company that trains its people. {tool} is the tool, such as Claude.",
             message:
-              "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name. It can suggest courses, and nobody gets one until a person approves.",
+              "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name unless an owner allows it. It can suggest courses, and nobody gets one until a person approves.",
             values: { tool },
           })}
         </p>

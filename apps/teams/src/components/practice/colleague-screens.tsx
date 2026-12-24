@@ -52,27 +52,54 @@ export function OtherPersonPart({
     <TaskFrame
       exitHref={exitHref}
       footer={footer}
-      headerTitle={t("You’re {name}", { name: first })}
+      headerTitle={t({
+        description:
+          "Over the page of whoever plays the invented person. {name} is the invented person somebody practices with, such as Diane.",
+        message: "You’re {name}",
+        values: { name: first },
+      })}
     >
       <header className="flex flex-col gap-3">
         <p className="text-muted-foreground text-sm">
           {partner
-            ? t("Don’t show {name}", { name: getFirstName(partner) })
+            ? t({
+                description:
+                  "Tells whoever plays the invented person to keep this page from their colleague. {name} is that colleague.",
+                message: "Don’t show {name}",
+                values: { name: getFirstName(partner) },
+              })
             : t("Don’t show this to your colleague")}
         </p>
         <h1 className="text-title text-balance">{title}</h1>
       </header>
       <dl className="flex flex-col gap-4">
         <div>
-          <dt className="text-muted-foreground text-sm">{t("You want")}</dt>
+          <dt className="text-muted-foreground text-sm">
+            {t({
+              description: "Label over what the invented person wants. “You” is whoever plays her.",
+              message: "You want",
+            })}
+          </dt>
           <dd>{wants}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground text-sm">{t("You say it only if they ask")}</dt>
+          <dt className="text-muted-foreground text-sm">
+            {t({
+              description:
+                "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
+              message: "You say it only if they ask",
+            })}
+          </dt>
           <dd>{hides}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground text-sm">{t("You never say your limit")}</dt>
+          <dt className="text-muted-foreground text-sm">
+            {t({
+              description:
+                "Label over the least the invented person accepts. “You” is whoever plays her.",
+              message: "You never say your limit",
+            })}
+          </dt>
           <dd>{limit}</dd>
         </div>
       </dl>
@@ -112,13 +139,29 @@ export function AnswererPart({
       exitHref={exitHref}
       footer={footer}
       headerTitle={
-        colleague ? t("With {name}", { name: colleague }) : t("Your colleague is {name}", { name })
+        colleague
+          ? t({
+              description: "Over a practice two colleagues do together. {name} is the colleague.",
+              message: "With {name}",
+              values: { name: colleague },
+            })
+          : t({
+              description:
+                "Over a practice two colleagues do together, before the other one joined. {name} is the invented person somebody practices with, such as Diane.",
+              message: "Your colleague is {name}",
+              values: { name },
+            })
       }
     >
       <header className="flex flex-col gap-3">
         {colleague && (
           <p className="text-muted-foreground text-sm">
-            {t("{colleague} is {name}", { colleague, name })}
+            {t({
+              description:
+                "A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.",
+              message: "{colleague} is {name}",
+              values: { colleague, name },
+            })}
           </p>
         )}
         <h1 className="text-title text-balance">{title}</h1>
@@ -126,7 +169,15 @@ export function AnswererPart({
       <p className="text-reading leading-relaxed">
         {story} {offer}
       </p>
-      <Checklist items={goals} label={(goal) => goal} title={t("Tick these together")} />
+      <Checklist
+        items={goals}
+        label={(goal) => goal}
+        title={t({
+          description:
+            "Title over three things a practice should have, which two colleagues mark after it.",
+          message: "Tick these together",
+        })}
+      />
     </TaskFrame>
   );
 }
@@ -144,7 +195,16 @@ export function ColleaguePlays({
   return (
     <OtherPersonPart
       exitHref={getCompanyPath(company, "/practice")}
-      footer={<DoneButton company={company} label={t("Hang up")} runId={runId} />}
+      footer={
+        <DoneButton
+          company={company}
+          label={t({
+            description: "[button] Whoever plays the customer ends the practice.",
+            message: "Hang up",
+          })}
+          runId={runId}
+        />
+      }
       part={part}
       partner={partner}
     />
@@ -161,7 +221,16 @@ export function ColleagueAnswers({
   return (
     <AnswererPart
       exitHref={getCompanyPath(company, "/practice")}
-      footer={<DoneButton company={company} label={t("We’re done")} runId={runId} />}
+      footer={
+        <DoneButton
+          company={company}
+          label={t({
+            description: "[button] Ends a practice two colleagues did together.",
+            message: "We’re done",
+          })}
+          runId={runId}
+        />
+      }
       partner={practice.partner}
       practice={practice}
     />

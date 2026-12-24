@@ -17,7 +17,7 @@ export function PasteThis({ words }: { words: string }) {
       <PageSectionTitle>
         {t({
           description: "Title over words somebody pastes into their own AI, such as Claude.",
-          message: "Paste this in it",
+          message: "Paste this into your AI",
         })}
       </PageSectionTitle>
       <Surface className="p-4 text-base">{words}</Surface>

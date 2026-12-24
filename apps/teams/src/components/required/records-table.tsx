@@ -80,7 +80,7 @@ export function RecordsTable({
     t("Language"),
     t({
       description: "Over how people signed in to take a training, such as Google.",
-      message: "Signed in with",
+      message: "Logged in with",
     }),
   ];
 

@@ -115,7 +115,7 @@ export function useWhatRecordsShow(): string {
   return t({
     description: "Over records of training, for a government inspector.",
     message:
-      "Each line says what was kept and how that person was signed in. It shows that the account finished the course, not who was looking at the screen.",
+      "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen.",
   });
 }
 

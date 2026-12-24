@@ -54,7 +54,12 @@ function Moment({ lines, review }: { lines: readonly Line[]; review: PracticeEnd
   return (
     <>
       <section className="ring-border flex flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset">
-        <h2 className="text-sm font-semibold">{t("The moment")}</h2>
+        <h2 className="text-sm font-semibold">
+          {t({
+            description: "Title over the two lines of a practice where it went well or wrong.",
+            message: "The moment",
+          })}
+        </h2>
         <div className="flex flex-col gap-3">
           {before && <OtherWords words={before.words} />}
           <LearnerBubble>{line.words || "…"}</LearnerBubble>
@@ -62,7 +67,9 @@ function Moment({ lines, review }: { lines: readonly Line[]; review: PracticeEnd
         {review.note && <p className="text-muted-foreground text-sm">{review.note}</p>}
       </section>
       <section className="flex flex-col gap-1.5">
-        <h2 className="text-sm font-semibold">{t("Try this")}</h2>
+        <h2 className="text-sm font-semibold">
+          {t({ description: "Title over one sentence to say next time.", message: "Try this" })}
+        </h2>
         <p className="text-xl leading-7 font-semibold tracking-tight text-balance">
           {review.tryThis}
         </p>
@@ -94,7 +101,16 @@ function WholeTalk({
   const t = useExtracted();
 
   return (
-    <Disclosure summary={isCall ? t("The whole call") : t("The whole chat")}>
+    <Disclosure
+      summary={
+        isCall
+          ? t({
+              description: "Opens every line of a practice by phone.",
+              message: "The whole call",
+            })
+          : t({ description: "Opens every line of a practice.", message: "The whole chat" })
+      }
+    >
       <div className="flex flex-col gap-4 pt-3">
         {lines.map(({ isDropped, position, side, words }) =>
           side === "person" ? (
@@ -109,7 +125,10 @@ function WholeTalk({
                   size="xs"
                   variant="ghost"
                 >
-                  {t("I didn’t say that")}
+                  {t({
+                    description: "[button] Takes out a line of a practice that was heard wrong.",
+                    message: "I didn’t say that",
+                  })}
                 </Button>
               )}
             </div>
@@ -167,7 +186,14 @@ export function PracticeResult({
 
       {end.hid && (
         <section className="bg-muted flex flex-col gap-2 rounded-2xl p-5">
-          <h2 className="text-sm font-semibold">{t("What {name} didn’t tell you", { name })}</h2>
+          <h2 className="text-sm font-semibold">
+            {t({
+              description:
+                "Title over a secret, after a practice ends. {name} is the invented person somebody practices with, such as Diane.",
+              message: "What {name} didn’t tell you",
+              values: { name },
+            })}
+          </h2>
           <p>{end.hid}</p>
         </section>
       )}
@@ -176,7 +202,10 @@ export function PracticeResult({
 
       {!isReviewing && !end.review && hasSaid && (
         <Button className="self-start" onClick={onReview} variant="outline">
-          {t("Show me the moment it turned")}
+          {t({
+            description: "[button] Opens the lines where a practice started to go well or wrong.",
+            message: "Show me the moment it turned",
+          })}
         </Button>
       )}
 

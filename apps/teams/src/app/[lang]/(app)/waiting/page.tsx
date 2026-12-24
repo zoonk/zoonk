@@ -46,7 +46,7 @@ async function WaitsFor({ name, waitsFor }: Waiting) {
       title: t("{company} opens soon", { company: name }),
     },
     yes: {
-      line: t("We told them. We’ll write to you when they say yes, usually the same day."),
+      line: t("We told them. We’ll write to you when they say yes."),
       title: t("Waiting for a yes from {company}", { company: name }),
     },
   }[waitsFor.for];

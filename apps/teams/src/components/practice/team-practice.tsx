@@ -23,7 +23,13 @@ async function PracticedList({
   return (
     situations.length > 0 && (
       <PageSection>
-        <PageSectionTitle>{t("Your team has practiced")}</PageSectionTitle>
+        <PageSectionTitle>
+          {t({
+            description:
+              "Title over the conversations a team practiced, never how each person did.",
+            message: "Your team has practiced",
+          })}
+        </PageSectionTitle>
         <ListGroup>
           {situations.map(({ done, given, id, title }) => (
             <ListRow className="items-center" key={id}>
