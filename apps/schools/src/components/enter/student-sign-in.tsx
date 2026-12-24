@@ -1,7 +1,7 @@
 "use client";
 
 import { StepBack } from "@/components/setup/step-back";
-import { enterWithNumberAction } from "@/lib/student-actions";
+import { sendNumber } from "@/lib/enter/enter-requests";
 import { type SignInClass } from "@zoonk/core/schools/keys/sign-in-student";
 import { useState } from "react";
 import { AdultHere, useAdultHere } from "./adult-here";
@@ -50,12 +50,7 @@ export function StudentSignIn({
       setGiven(next);
 
       enter(() =>
-        enterWithNumberAction({
-          classCode: current.code,
-          given: next,
-          isSharedDevice,
-          number: picked.number,
-        }),
+        sendNumber({ classCode: current.code, given: next, isSharedDevice, number: picked.number }),
       );
     }
   }

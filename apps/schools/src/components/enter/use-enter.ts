@@ -1,7 +1,7 @@
 "use client";
 
+import { type EnterStatus } from "@/lib/enter/enter-requests";
 import { clearDevice } from "@/lib/leave-device";
-import { type EnterStatus } from "@/lib/student-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { announceAuthChange } from "@zoonk/learner-web/lib/auth/auth-change";
@@ -19,10 +19,10 @@ export function useEnter({ onStatus }: { onStatus: (problem: EnterProblem) => vo
   const locale = useAppLocale();
   const [isEntering, startTransition] = useTransition();
 
-  function enter(send: () => Promise<EnterStatus>) {
+  function enter(send: () => Promise<{ status: EnterStatus } | null>) {
     startTransition(async () => {
-      const { data } = await safeAsync(send);
-      const status = data ?? "failed";
+      const { data: answer } = await safeAsync(send);
+      const status = answer?.status ?? "failed";
 
       if (status !== "ready") {
         onStatus(status);

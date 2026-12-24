@@ -1,6 +1,7 @@
 "use client";
 
-import { askFamilyCodeAction, passFamilyCodeAction } from "@/lib/family-actions";
+import { sendFamilyCode } from "@/lib/enter/enter-requests";
+import { askFamilyCodeAction } from "@/lib/family-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
@@ -152,16 +153,16 @@ export function FamilyCode({
 
   const check = (code: string, joinsAccount = false) =>
     startChecking(async () => {
-      const { data } = await safeAsync(() => passFamilyCodeAction({ code, joinsAccount, link }));
+      const { data: answer } = await safeAsync(() => sendFamilyCode({ code, joinsAccount, link }));
 
-      if (data?.status === "ready" || data?.status === "joined") {
+      if (answer?.status === "ready" || answer?.status === "joined") {
         announceAuthChange();
         location.replace(getPathname({ href: next, locale }));
-      } else if (data?.status === "adultSignedIn") {
-        setHere({ code, name: data.name });
+      } else if (answer?.status === "adultSignedIn") {
+        setHere({ code, name: answer.name });
       } else {
         setHere(null);
-        setProblem(data?.status ?? "failed");
+        setProblem(answer?.status ?? "failed");
       }
     });
 
