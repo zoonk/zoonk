@@ -124,7 +124,7 @@ async function SmallTeam({ company, seen }: { company: string; seen: Seen }) {
 
 /** How it goes for the people somebody leads. */
 function Going({ company, making, seen }: { company: string; making: Making; seen: Seen }) {
-  const { hard, trainingId } = seen;
+  const { canTeach, hard, trainingId } = seen;
   const [hardest] = hard;
 
   return (
@@ -135,7 +135,7 @@ function Going({ company, making, seen }: { company: string; making: Making; see
         <WhoStillHasIt company={company} seen={seen} />
         <SmallTeam company={company} seen={seen} />
       </Suspense>
-      {seen.data.canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
+      {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects
         action={
           making &&

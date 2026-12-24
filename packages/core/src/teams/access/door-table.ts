@@ -78,8 +78,40 @@ function callOn(
   return result;
 }
 
+/** No row: every table behind a door says whose it is. */
+const NOTHING: Where = { organizationId: { in: [] } };
+
+function isWhere(value: unknown): value is Where {
+  return typeof value === "object" && value !== null && value.constructor === Object;
+}
+
+function closeValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((one) => closeValue(one));
+  }
+
+  return isWhere(value) ? closeEmptyOr(value) : value;
+}
+
+/**
+ * Beside another filter, Prisma reads an empty `OR` as no filter, so asking for nobody would find everybody. Here
+ * it finds nobody, at any depth.
+ */
+function closeEmptyOr(where: Where): Where {
+  const { OR, ...others } = where;
+  const closed = Object.fromEntries(
+    Object.entries(others).map(([key, value]) => [key, closeValue(value)]),
+  );
+
+  if (!Array.isArray(OR)) {
+    return closed;
+  }
+
+  return OR.length === 0 ? { AND: [closed, NOTHING] } : { ...closed, OR: closeValue(OR) };
+}
+
 export function and(filter: Where, where: Where | undefined): Where {
-  return where ? { AND: [filter, where] } : filter;
+  return where ? { AND: [filter, closeEmptyOr(where)] } : filter;
 }
 
 function toRows(data: unknown): object[] {
