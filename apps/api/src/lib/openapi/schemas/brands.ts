@@ -119,6 +119,15 @@ export const academyCoursePlanInputSchema = companyPlanInputSchema.meta({
   id: "AcademyCoursePlanInput",
 });
 
+export const brandCoursePathParamsSchema = brandPathParamsSchema
+  .extend({
+    courseSlug: z
+      .string()
+      .min(1)
+      .meta({ description: "The course's `slug`, in any language it's written in" }),
+  })
+  .meta({ id: "BrandCoursePathParams" });
+
 export const academyCoursePathParamsSchema = brandPathParamsSchema
   .extend({ courseId: uuidSchema().meta({ description: "A course on the company's page" }) })
   .meta({ id: "AcademyCoursePathParams" });

@@ -3,9 +3,10 @@ import { prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
-import { type AcademyCourse, getAcademy } from "../academy/get-academy";
+import { getAcademy } from "../academy/get-academy";
 import { siteUrl } from "../sites/site-url";
-import { type BrandCourse, type BrandProfile } from "./contract";
+import { toBrandCourse } from "./_utils/brand-course";
+import { type BrandProfile } from "./contract";
 import { getProductCourseWhere } from "./list-brands";
 
 const MAX_COURSES = 24;
@@ -31,26 +32,16 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
   });
 }
 
-const toCourse = ({
-  id,
-  imageUrl,
-  lessons,
-  line,
-  product,
-  slug,
-  title,
-}: AcademyCourse): BrandCourse => ({ id, imageUrl, lessons, line, product, slug, title });
-
 /** The company's courses, as its own page groups them. */
 async function readPageCourses(place: { language: string; organizationId: string }) {
   const { firstCourses, shelves } = await getAcademy(place);
 
   return {
-    firstCourses: firstCourses.map((course) => toCourse(course)),
+    firstCourses: firstCourses.map((course) => toBrandCourse(course)),
     shelves: shelves.map(({ courses, guides, id, title }) => ({
-      courses: courses.map((course) => toCourse(course)),
+      courses: courses.map((course) => toBrandCourse(course)),
       guides: guides.map((guide) => ({
-        courses: guide.courses.map((course) => toCourse(course)),
+        courses: guide.courses.map((course) => toBrandCourse(course)),
         product: guide.product,
       })),
       id,

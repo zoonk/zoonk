@@ -55,7 +55,7 @@ const brandNewsSchema = z
 
 export type BrandNews = z.infer<typeof brandNewsSchema>;
 
-const brandCourseSchema = z
+export const brandCourseSchema = z
   .object({
     id: uuidSchema().meta({
       description: "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes",
