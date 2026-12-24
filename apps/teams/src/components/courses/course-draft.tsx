@@ -15,7 +15,7 @@ import { Surface } from "@zoonk/learn/_components/surface";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CourseQuestion } from "./course-question";
@@ -136,11 +136,15 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
   );
 }
 
-/** Its documents, by name. Nothing else of the company's was read for it. */
-function WrittenFrom({ documents }: Pick<SeenTraining, "documents">) {
+/** Its files by name, or the laws and guidelines we wrote it from when it had none. Nothing else was read for it. */
+function WrittenFrom({ documents, official }: Pick<SeenTraining, "documents" | "official">) {
   const t = useExtracted();
 
-  return documents.length > 0 ? (
+  if (documents.length === 0 && official === null) {
+    return null;
+  }
+
+  return (
     <PageSection>
       <PageSectionTitle>
         {t({
@@ -148,16 +152,44 @@ function WrittenFrom({ documents }: Pick<SeenTraining, "documents">) {
           message: "Written from",
         })}
       </PageSectionTitle>
-      <p className="text-muted-foreground text-sm">
-        {documents.map(({ title }) => title).join(", ")}
-      </p>
+      <ul className="text-muted-foreground flex flex-col gap-2 text-sm">
+        {documents.map(({ id, title }) => (
+          <li key={id}>{title}</li>
+        ))}
+        {official?.map(({ title, url }) => (
+          <li key={title}>
+            {url ? (
+              <a
+                className="hover:text-foreground inline-flex items-center gap-2 underline underline-offset-4"
+                href={url}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {title}
+                <ExternalLinkIcon aria-hidden="true" className="size-4 shrink-0" />
+              </a>
+            ) : (
+              title
+            )}
+          </li>
+        ))}
+        {official?.length === 0 && (
+          <li>
+            {t({
+              description:
+                "Under “Written from”, for a course with no file, and no law or guideline behind it.",
+              message: "No file and no law. Check that it’s how you do it.",
+            })}
+          </li>
+        )}
+      </ul>
     </PageSection>
-  ) : null;
+  );
 }
 
 export function CourseDraft({ company, training }: { company: string; training: SeenTraining }) {
   const t = useExtracted();
-  const { documents, editions, id, left } = training;
+  const { documents, editions, id, left, official } = training;
   const [first] = editions;
 
   if (!first) {
@@ -187,7 +219,7 @@ export function CourseDraft({ company, training }: { company: string; training: 
                 : t("There’s nothing in it yet.")}
             </p>
           )}
-          <WrittenFrom documents={documents} />
+          {!isGoing && <WrittenFrom documents={documents} official={official} />}
         </>
       )}
       {isGoing && <RefreshUntilReady again={t("Check again")} />}
