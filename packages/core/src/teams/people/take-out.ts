@@ -6,6 +6,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
+import { byName } from "./_utils/by-name";
 import { readToday } from "./_utils/read-today";
 import { bringBack, endStay } from "./stays";
 import { type TakenOut, giveBack, readHeld, readTakenOut } from "./what-they-held";
@@ -122,7 +123,6 @@ export const bringBackPerson = defineTeamsChange({
       : { leads: [], role: "learns" };
 
     const lostTeams = await db.teamsGroup.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
       select: { name: true },
       where: {
         id: { in: taken?.held.leads.map(({ groupId }) => groupId) ?? [], notIn: leads },
@@ -138,7 +138,7 @@ export const bringBackPerson = defineTeamsChange({
       after: { ...(taken && { role }), there: true },
       before: { there: false },
       output: {
-        lost: { leads: lostTeams.map(({ name }) => name), role: lostRole },
+        lost: { leads: lostTeams.toSorted(byName).map(({ name }) => name), role: lostRole },
         personId,
         waitsForPlan: back === "needsPlan",
       },

@@ -538,6 +538,15 @@
     }
   }
 
+  /* An open overlay stops the page's scrollbar, and its room, drawn by the root, dims with the page. */
+  :root:has(.overlay-dim[data-open]) {
+    background: color-mix(in srgb, black 50%, var(--background));
+
+    @variant dark {
+      background: color-mix(in srgb, black 70%, var(--background));
+    }
+  }
+
   /*
    * What focus, the line being typed, a link's anchor or a form's missing field scrolls to stops a
    * line of text above the pinned bottom bar, never behind it: the bar's measured height, or its

@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { byName } from "../people/_utils/by-name";
 import { pickWorkingHours, workingHoursSchema } from "./working-hours";
 
 /** When messages may leave: the company's hours, and the teams that have their own. */
@@ -22,16 +23,18 @@ export const seeWorkingHours = defineTeamsRead({
   run: async ({ db }) => {
     const [company, groups] = await Promise.all([
       db.teamsCompany.findFirstOrThrow({ select: { workingHours: true } }),
-      db.teamsGroup.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }] }),
+      db.teamsGroup.findMany(),
     ]);
 
     return {
       company: pickWorkingHours([company.workingHours]),
-      groups: groups.map(({ id, name, workingHours }) => ({
-        hours: workingHoursSchema.safeParse(workingHours).data ?? null,
-        id,
-        name,
-      })),
+      groups: groups
+        .toSorted(byName)
+        .map(({ id, name, workingHours }) => ({
+          hours: workingHoursSchema.safeParse(workingHours).data ?? null,
+          id,
+          name,
+        })),
     };
   },
   tool: false,

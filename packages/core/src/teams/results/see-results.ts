@@ -3,6 +3,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { countLearners } from "./_utils/count-learners";
 import { knowsTopicsSchema, teamStepSchema } from "./_utils/topics-contract";
@@ -63,7 +64,7 @@ export const seeResults = defineTeamsRead({
         const steps = knowsTopicsSchema.safeParse(said).data ?? [];
         return group && steps.length > 0 ? [{ ...group, steps }] : [];
       })
-      .toSorted((a, b) => a.name.localeCompare(b.name));
+      .toSorted(byName);
 
     const known = [...new Set(teams.flatMap(({ steps }) => steps.map((step) => step.trainingId)))];
 

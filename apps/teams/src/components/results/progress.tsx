@@ -60,7 +60,7 @@ export function Progress({
         {isGoing
           ? t({
               description: "A course was just given to a very large group. It takes a few minutes.",
-              message: "On its way to everyone",
+              message: "On its way",
             })
           : t({ description: "A course nobody was given.", message: "Nobody has it yet" })}
       </p>

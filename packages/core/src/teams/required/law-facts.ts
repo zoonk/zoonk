@@ -34,7 +34,7 @@ export type PlacedCompany = Pick<
   WithHeadcount;
 
 /** What the company typed, until more people than that are on its list. With nothing typed, whoever is on it. */
-export function toHeadcount({ size, team }: { size: number | null; team: number }): number | null {
+function toHeadcount({ size, team }: { size: number | null; team: number }): number | null {
   if (size !== null) {
     return Math.max(size, team);
   }

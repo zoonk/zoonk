@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { byName } from "./_utils/by-name";
 
 const MAX_NAME = 80;
 
@@ -21,10 +22,9 @@ export const listGroups = defineTeamsRead({
       include: {
         people: { include: { person: { select: { id: true, leftOn: true, name: true } } } },
       },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
     });
 
-    return groups.map(({ id, name, people }) => {
+    return groups.toSorted(byName).map(({ id, name, people }) => {
       const here = people.filter(({ person }) => !person.leftOn);
 
       return {
@@ -32,7 +32,7 @@ export const listGroups = defineTeamsRead({
         leads: here
           .filter(({ leads }) => leads)
           .map(({ person }) => person)
-          .toSorted((a, b) => a.name.localeCompare(b.name)),
+          .toSorted(byName),
         name,
         people: here.length,
       };

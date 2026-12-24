@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { byName } from "../people/_utils/by-name";
 
 /** The five things somebody can be, from the least. Leading is a mark on a team, beside the other four. */
 const ROLE_ROWS = ["learns", "leads", "writes", "runs", "owns"] as const;
@@ -78,7 +79,7 @@ export const listRolePeople = defineTeamsRead({
     return people.map(({ groups, id, name }) => ({
       id,
       name,
-      teams: groups.map(({ group }) => group),
+      teams: groups.map(({ group }) => group).toSorted(byName),
     }));
   },
   tool: false,

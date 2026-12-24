@@ -8,6 +8,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { findLanguagesOnTheirWay } from "../languages/language-on-its-way";
+import { byName } from "../people/_utils/by-name";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { type GivenThing, givenThingSchema, givenToSchema } from "./_utils/give-contract";
 import { checkTargets, reachedWhere } from "./_utils/reach-people";
@@ -51,19 +52,20 @@ export const listTargets = defineTeamsRead({
             where: { person: works },
           },
         },
-        orderBy: [{ name: "asc" }, { id: "asc" }],
       }),
       mayGiveToAll ? db.teamsPerson.count({ where: works }) : null,
     ]);
 
     return {
       everyone,
-      groups: groups.map(({ _count, id, name, people }) => ({
-        faces: people.map(({ person }) => person),
-        id,
-        name,
-        people: _count.people,
-      })),
+      groups: groups
+        .toSorted(byName)
+        .map(({ _count, id, name, people }) => ({
+          faces: people.map(({ person }) => person),
+          id,
+          name,
+          people: _count.people,
+        })),
     };
   },
   tool: false,
