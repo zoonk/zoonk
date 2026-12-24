@@ -34,7 +34,7 @@ type Asked = { code: string | null; isWritten: boolean; title: string };
 type SchoolContentWriting =
   | { forecastUsd: number; items: Asked[]; leftUsd: number; status: "preview" }
   | { runs: WritingKey[]; status: "start" }
-  | { message: string; status: "invalid" }
+  | { message: string; status: "full" | "notFound" }
   | { status: "forbidden" | "missingScope" | "unauthorized" };
 
 async function findUnit({ curriculum, from, grade, subject }: SchoolContentRequest) {
@@ -112,12 +112,12 @@ export async function requestSchoolContent({
   const unit = await findUnit(target);
 
   if (!unit) {
-    audit({ status: "invalid" });
+    audit({ status: "notFound" });
 
     return {
       message:
         "No curriculum of ours has that grade and subject, or nobody writes for that age yet.",
-      status: "invalid",
+      status: "notFound",
     };
   }
 
@@ -142,6 +142,6 @@ export async function requestSchoolContent({
   audit({ status: claim.status });
 
   return claim.status === "full"
-    ? { message: "That would go past this month's limit for our own writing.", status: "invalid" }
+    ? { message: "That would go past this month's limit for our own writing.", status: "full" }
     : { runs: claim.status === "claimed" ? claim.runs : [], status: "start" };
 }

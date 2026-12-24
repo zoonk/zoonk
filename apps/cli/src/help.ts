@@ -85,6 +85,16 @@ Official curricula
   staff load-curricula reading-texts --apply
                                            Load our texts to read aloud, each with its level. Free.
 
+Content for schools
+  staff write-school-content <curriculum> <grade> <subject> [code]
+                                           The next five official items nobody has written, or the
+                                           five from a code, with what writing them would cost and
+                                           what's left of this month's limit. Grades and subjects
+                                           are keys, such as bncc-2018 6 math.
+  staff write-school-content <curriculum> <grade> <subject> [code] --apply
+                                           Write them, on our own money. It refuses past the limit,
+                                           and what's written or being written is skipped.
+
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
                                            Draft activities for published lessons. A language

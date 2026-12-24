@@ -32,8 +32,10 @@ export const POST = withApiErrorBoundary("/staff/school-content", async (request
       });
     case "start":
       return NextResponse.json({ runIds: await Promise.all(result.runs.map(startWriting)) });
-    case "invalid":
+    case "full":
       return errors.badRequest(result.message);
+    case "notFound":
+      return errors.notFound(result.message);
     case "forbidden":
     case "missingScope":
     case "unauthorized":

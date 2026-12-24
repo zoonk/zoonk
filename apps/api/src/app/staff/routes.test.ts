@@ -15,6 +15,7 @@ import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
 import { POST as listRecords } from "./records/list/route";
 import { POST as previewSampleOpenings } from "./sample-openings/route";
+import { POST as writeSchoolContent } from "./school-content/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
 
@@ -64,6 +65,16 @@ const routes = [
   {
     call: () => loadCurricula(staffRequest({ body: { source: "bncc" }, path: "/staff/curricula" })),
     path: "/staff/curricula",
+  },
+  {
+    call: () =>
+      writeSchoolContent(
+        staffRequest({
+          body: { curriculum: "bncc-2018", grade: "6", subject: "math" },
+          path: "/staff/school-content",
+        }),
+      ),
+    path: "/staff/school-content",
   },
   {
     call: () => previewSampleOpenings(staffRequest({ body: {}, path: "/staff/sample-openings" })),

@@ -1,13 +1,17 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type ContentWriting, prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { logInfo } from "@zoonk/utils/logger";
 import { sumOf } from "@zoonk/utils/number";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
 import { SHOWN_CONTRACT_FIELDS } from "../../contracts/shown-contract";
 import { sumSpent } from "../../library/official-units/claim-writing";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { readSharedLibrary } from "../access/shared-library";
 import { getPlanLimit } from "../content/content-limits";
 import { nameCourse } from "../content/name-course";
@@ -119,23 +123,28 @@ const MOST_USD = 100_000;
 
 /** Null goes back to the usual amount. It never stops what's being written. */
 export async function changeContentLimit({
+  approval,
   contractId,
   usd,
 }: {
+  approval?: PasskeyAssertion;
   contractId: string;
   usd: number | null;
-}) {
-  const staff = await getStaffSessionUser();
+}): Promise<StaffSessionRefusal | StaffWriteHold | { status: "done" | "invalid" | "notFound" }> {
+  const isAmount = usd === null || (Number.isInteger(usd) && usd >= 0 && usd <= MOST_USD);
 
-  if (staff.status !== "ready") {
-    return staff;
+  if (!isUuid(contractId) || !isAmount) {
+    return { status: "invalid" };
   }
 
-  if (
-    !isUuid(contractId) ||
-    (usd !== null && (!Number.isInteger(usd) || usd < 0 || usd > MOST_USD))
-  ) {
-    return { status: "invalid" as const };
+  // It's how much of our own money a plan may spend, so it's signed like the plan was.
+  const gate = await approveStaffWrite({
+    approval,
+    write: { contractId, kind: "changeContentLimit", usd },
+  });
+
+  if (gate.status !== "ready") {
+    return gate;
   }
 
   const { count } = await prisma.organizationContract.updateMany({
@@ -143,5 +152,9 @@ export async function changeContentLimit({
     where: { id: contractId, product: "schools" },
   });
 
-  return { status: count === 1 ? ("done" as const) : ("notFound" as const) };
+  logInfo(
+    JSON.stringify({ contractId, event: "staff.content-limit-changed", staffId: gate.userId, usd }),
+  );
+
+  return { status: count === 1 ? "done" : "notFound" };
 }

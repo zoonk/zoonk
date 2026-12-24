@@ -1,5 +1,5 @@
 import { AdminDetailColumns } from "@/components/admin-detail";
-import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
+import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
 import { ContractContact } from "@/components/contracts/contract-facts";
 import { ContractPayments } from "@/components/contracts/contract-payments";
 import { ContractTermsList } from "@/components/contracts/contract-terms-list";
@@ -9,7 +9,9 @@ import { formatDay } from "@/lib/format";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import Link from "next/link";
+import { Suspense } from "react";
 import { STUDENTS } from "../school-words";
+import { ContentLimit } from "./content-use";
 import { toFacts } from "./plan-draft";
 
 function describeCovers({ coveredIds }: ShownContract, { school, schools }: SchoolCustomerDetail) {
@@ -80,6 +82,9 @@ export function SchoolContract({ customer }: { customer: SchoolCustomerDetail })
               peopleNow={students}
             />
           </AdminSection>
+          <Suspense fallback={<AdminSectionSkeleton />}>
+            <ContentLimit id={school.id} />
+          </Suspense>
           {contract.payments.length > 0 && contract.currency && (
             <AdminSection title="Payments">
               <ContractPayments
