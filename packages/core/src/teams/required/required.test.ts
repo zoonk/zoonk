@@ -177,6 +177,11 @@ describe("what the law asks of a company", () => {
     await expect(
       get(world, { capability: readRequired, sent: { trainingId } }),
     ).resolves.toMatchObject({ all: 1, taught: "elsewhere" });
+
+    // We measured nothing, so its record says nothing of the hours.
+    await expect(world.db.teamsProof.findFirst({ where: { trainingId } })).resolves.toMatchObject({
+      minimumMet: null,
+    });
   });
 
   it("asked twice at once is on the list once", async () => {
