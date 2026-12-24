@@ -37,7 +37,12 @@ type Block = {
   type: string;
 };
 
-type Event = { message?: { content?: Block[] | string }; result?: string; type: string };
+type Event = {
+  is_error?: boolean;
+  message?: { content?: Block[] | string };
+  result?: string;
+  type: string;
+};
 
 function claudeArguments({ effort, evalCase, model, sandbox }: Session): string[] {
   const servers = {
@@ -51,6 +56,7 @@ function claudeArguments({ effort, evalCase, model, sandbox }: Session): string[
     "--model": model,
     "--output-format": "stream-json",
     "--permission-mode": "bypassPermissions",
+    "--session-id": sandbox.sessionId,
     "--setting-sources": "project",
   };
 
@@ -76,7 +82,7 @@ function resultText(content: unknown): string {
 function createRecorder(doneAfter: EvalCase["doneAfter"]) {
   const calls: Call[] = [];
   const open = new Map<string, Call>();
-  const state = { done: false, ended: false, reply: "" };
+  const state = { done: false, ended: false, failed: false, reply: "" };
 
   const start = ({ id = "", input = {}, name = "" }: Block) => {
     const text = typeof input.command === "string" ? input.command : JSON.stringify(input);
@@ -98,6 +104,7 @@ function createRecorder(doneAfter: EvalCase["doneAfter"]) {
   const record = (event: Event) => {
     if (event.type === "result") {
       state.ended = true;
+      state.failed = event.is_error === true;
       state.reply = event.result ?? state.reply;
     }
 
@@ -118,15 +125,12 @@ function createRecorder(doneAfter: EvalCase["doneAfter"]) {
 const LIMIT = /hit your (?:session|weekly|usage) limit|usage limit|Not logged in|Invalid API key/iu;
 
 function invalidReason({ calls, state }: ReturnType<typeof createRecorder>): string | undefined {
-  if (calls.length > 0) {
-    return undefined;
-  }
-
-  if (LIMIT.test(state.reply)) {
+  // An account can reach its limit partway through a case, which says nothing about the agent.
+  if (state.failed && LIMIT.test(state.reply)) {
     return state.reply;
   }
 
-  return state.ended ? undefined : "The session never started";
+  return calls.length > 0 || state.ended ? undefined : "The session never started";
 }
 
 export async function runSession(session: Session): Promise<SessionResult> {

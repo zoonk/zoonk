@@ -213,8 +213,8 @@ const SECRETS = [
   "Library/Application Support/com.vercel.cli",
 ];
 
-/** What a session writes in its account's folder. The rest is what later sessions load and trust. */
-const ACCOUNT_STATE = ["session-env", "sessions", "tasks", "telemetry", "debug"];
+/** What a session writes in its account's folder, each under its own id. The rest is what other sessions load. */
+const SESSION_STATE = ["session-env", "tasks"];
 
 function quoted(path: string): string {
   return JSON.stringify(path);
@@ -229,7 +229,15 @@ function pattern(path: string): string {
  * writes, signals to other processes, local sockets (Postgres, Docker), `.env` files or logins. In
  * this language the last rule that matches wins.
  */
-function seatbelt(run: string, account: string): string {
+function seatbelt({
+  account,
+  run,
+  sessionId,
+}: {
+  account: string;
+  run: string;
+  sessionId: string;
+}): string {
   const home = realpathSync(HOME);
   const config = realpathSync(account);
 
@@ -237,7 +245,7 @@ function seatbelt(run: string, account: string): string {
 (allow default)
 (deny file-write*)
 (allow file-write* (subpath ${quoted(run)}) (subpath ${quoted(realpathSync(tmpdir()))})
-  ${ACCOUNT_STATE.map((name) => `(subpath ${quoted(join(config, name))})`).join(" ")}
+  ${SESSION_STATE.map((name) => `(subpath ${quoted(join(config, name, sessionId))})`).join(" ")}
   ; A login refreshed during a session is saved here, or the account would be signed out.
   (subpath ${quoted(join(home, "Library/Keychains"))})
   (regex #"^/private/tmp/(claude-|zsh)") (regex #"^/dev/"))
@@ -259,6 +267,7 @@ export type Sandbox = {
   profile: string;
   repo: string;
   run: string;
+  sessionId: string;
 };
 
 const BRANCH = "cw/task";
@@ -305,13 +314,29 @@ export async function openSandbox({
     GIT_TERMINAL_PROMPT: "0",
   };
 
+  const env = {
+    ...gitEnv,
+    CLAUDE_CONFIG_DIR: account,
+    HOME,
+    LANG: "en_US.UTF-8",
+    PATH: `${join(run, "tools")}:${process.env.PATH ?? ""}`,
+    SHELL: process.env.SHELL ?? "/bin/zsh",
+    T3CODE_CLI_PATH: join(run, "tools/t3"),
+    T3CODE_THREAD_ID: "eval-thread",
+    TERM: "xterm-256color",
+    TMPDIR: process.env.TMPDIR ?? "/tmp",
+    USER: process.env.USER ?? "",
+    ZOONK_EVAL_RUN: run,
+  };
+
   // Git runs what a repository's own config names, and a session can edit that, so git stays inside.
-  const profile = seatbelt(realpathSync(run), account);
+  const sessionId = randomUUID();
+  const profile = seatbelt({ account, run: realpathSync(run), sessionId });
 
   const runGit = (...args: string[]) =>
     execFileSync("/usr/bin/sandbox-exec", ["-p", profile, "git", "-C", repo, ...args], {
       encoding: "utf8",
-      env: { ...process.env, ...gitEnv },
+      env,
       maxBuffer: MAX_OUTPUT_BYTES,
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
@@ -335,24 +360,5 @@ export async function openSandbox({
 
   await evalCase.setup?.(checkout);
 
-  return {
-    checkout,
-    env: {
-      ...gitEnv,
-      CLAUDE_CONFIG_DIR: account,
-      HOME,
-      LANG: "en_US.UTF-8",
-      PATH: `${join(run, "tools")}:${process.env.PATH ?? ""}`,
-      SHELL: process.env.SHELL ?? "/bin/zsh",
-      T3CODE_CLI_PATH: join(run, "tools/t3"),
-      T3CODE_THREAD_ID: "eval-thread",
-      TERM: "xterm-256color",
-      TMPDIR: process.env.TMPDIR ?? "/tmp",
-      USER: process.env.USER ?? "",
-      ZOONK_EVAL_RUN: run,
-    },
-    profile,
-    repo,
-    run,
-  };
+  return { checkout, env, profile, repo, run, sessionId };
 }
