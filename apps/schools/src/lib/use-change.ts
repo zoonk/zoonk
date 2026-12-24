@@ -18,7 +18,11 @@ type Why = Partial<Record<string, string>>;
  * screen's own words, and anything else that went wrong is the app's one "didn't save". Someone who closes
  * either question changed their mind, so nothing is said.
  */
-export function useChange(whyByDefault: Why = {}) {
+export function useChange(
+  whyByDefault: Why = {},
+  /** What else to do for a reason, such as reading again what somebody else changed. */
+  { onRefused = {} }: { onRefused?: Partial<Record<string, () => void>> } = {},
+) {
   const router = useRouter();
   const onFailed = useChangeSaveFailed();
   const t = useExtracted();
@@ -54,6 +58,8 @@ export function useChange(whyByDefault: Why = {}) {
 
       const changedTheirMind =
         answer && (answer.status === "secondStepNeeded" || isWhyNeeded(answer));
+
+      onRefused[answer?.reason ?? ""]?.();
 
       if (reason) {
         showErrorToast(reason);

@@ -1,0 +1,93 @@
+import "server-only";
+import { type AttendanceMeaning } from "@zoonk/db";
+import { type SchoolsDb } from "../access/in-schools";
+import { toDay } from "../day/day-date";
+import { toInstant } from "../day/school-time";
+import { getLessonTime } from "./roll-slots";
+
+type Look = { meaning: AttendanceMeaning; slot: number; takenAt: Date };
+
+const isHere = ({ meaning }: Look) => meaning === "late" || meaning === "present";
+
+/**
+ * What a day's rolls come to for one child: the last class that said anything, in the order of the day and not in
+ * the order they were saved. One that didn't expect them saw nothing.
+ */
+export function readLooks<One extends Look>(looks: readonly One[]) {
+  const said = looks
+    .filter(({ meaning }) => meaning !== "notExpected")
+    .toSorted((a, b) => a.slot - b.slot || a.takenAt.getTime() - b.takenAt.getTime());
+
+  const last = said.at(-1) ?? null;
+
+  return {
+    isHere: last !== null && isHere(last),
+    last,
+    lastHere: said.findLast((look) => isHere(look)) ?? null,
+  };
+}
+
+export type SeenDay = {
+  /** Every class that expected them says they didn't have to come. */
+  isExcepted: boolean;
+  isHere: boolean;
+  /** The last thing a class said, when it's that they're away. */
+  isAway: "known" | "unknown" | null;
+  /** Their own class, and not a support group they also go to. */
+  isOwnClass: boolean;
+  /** When a class last had them. */
+  lastSeenAt: Date | null;
+};
+
+type Row = Look & { kind: string; personId: string };
+
+/** One school day of these children, by the id each is kept under now, from every class that took attendance. */
+export async function readSeenDays({
+  before = null,
+  day,
+  db,
+  personIds,
+  timeZone,
+}: {
+  /** Only what came before this class took it, or what another says of the same time. */
+  before?: { classId: string; slot: number } | null;
+  day: Date;
+  db: SchoolsDb;
+  personIds: readonly string[];
+  timeZone: string;
+}): Promise<Map<string, SeenDay>> {
+  const rows = await db.$queryRaw<Row[]>`
+    SELECT COALESCE(person.merged_into_id, person.id) AS "personId", enrollment.kind::text AS kind, roll.slot,
+      roll.taken_at AS "takenAt", COALESCE(mark.meaning::text, 'present') AS meaning
+    FROM school_people person
+      JOIN enrollments enrollment ON enrollment.person_id = person.id
+      JOIN attendance_rolls roll ON roll.class_id = enrollment.class_id AND roll.day = ${day}::date
+        AND enrollment.id = ANY(roll.expected)
+      LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = enrollment.id
+    WHERE (person.id = ANY(${[...personIds]}::uuid[]) OR person.merged_into_id = ANY(${[...personIds]}::uuid[]))
+      AND (${before === null} OR roll.slot < ${before?.slot ?? 0}::int
+        OR (roll.slot = ${before?.slot ?? 0}::int AND roll.class_id <> ${before?.classId ?? null}::uuid))`;
+
+  const toSeenAt = ({ slot, takenAt }: Row) => {
+    const time = getLessonTime(slot);
+    return time ? toInstant({ day: toDay(day), time, timeZone }) : takenAt;
+  };
+
+  return new Map(
+    [...Map.groupBy(rows, ({ personId }) => personId)].map(([personId, own]) => {
+      const { isHere: isIn, last, lastHere } = readLooks(own);
+      const away = last?.meaning === "excused" ? "known" : "unknown";
+
+      return [
+        personId,
+        {
+          isAway: last && !isIn ? away : null,
+          isExcepted: last === null,
+          isHere: isIn,
+          isOwnClass: last?.kind === "main",
+          lastSeenAt: lastHere && toSeenAt(lastHere),
+        },
+      ];
+    }),
+  );
+}

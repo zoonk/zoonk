@@ -14,11 +14,18 @@ const familyWordsSchema = z.object({
   allChildren: z.string(),
   answer: z.string(),
   arrived: z.string().includes("{child}"),
+  /** The same, read after its day. */
+  arrivedOn: z.string().includes("{child}").includes("{day}"),
   away: z.string().includes("{child}"),
+  /** They heard the child is at school, and that was wrong. */
+  awayAgain: z.string().includes("{child}"),
+  awayOn: z.string().includes("{child}").includes("{day}"),
   calling: z.string(),
   code: z.string(),
   codeEnds: z.string(),
   later: z.string(),
+  /** A class had the child that day, and a later one doesn't. */
+  left: z.string().includes("{child}"),
   meeting: z.string().includes("{child}").includes("{teacher}"),
   /** To the phones someone already had, when they add one. */
   newContact: z.string().includes("{address}"),

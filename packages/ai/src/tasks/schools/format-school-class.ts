@@ -17,7 +17,12 @@ export type ClassContext = {
 };
 
 export function formatParts(name: string, parts: readonly CurriculumPart[]): string {
-  const lines = parts.map(({ asks }, index) => `${index + 1}. "${asks}"`);
+  const lines = parts.map(({ asks, example }, index) =>
+    [`${index + 1}. "${asks}"`, example && `   Its official example: "${example}"`]
+      .filter(Boolean)
+      .join("\n"),
+  );
+
   return `${name}:\n${lines.length > 0 ? lines.join("\n") : "none"}`;
 }
 

@@ -95,7 +95,8 @@ export function WeekScreen({ week }: { week: Week }) {
 
     if (from.planned) {
       const sessionId = from.planned.id;
-      change(() => movePlanAction({ sessionId, to: place }));
+      const [itemId = ""] = from.itemIds;
+      change(() => movePlanAction({ itemId, sessionId, to: place }));
       return;
     }
 

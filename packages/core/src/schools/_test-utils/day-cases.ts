@@ -106,8 +106,9 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
       classSubjectId: null,
       day: "2026-09-08",
       marks: [{ code: "excused", enrollmentId }],
-      seen: { marks: [], revision: 0 },
+      seen: { marks: [], revision: 0, students: [enrollmentId] },
       slot: 1,
+      takenAt: "2026-09-08T13:00:00.000Z",
     }),
   },
 };

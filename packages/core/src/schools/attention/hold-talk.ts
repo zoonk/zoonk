@@ -61,20 +61,6 @@ export function listStepsTaken(
   return [...new Set(steps)];
 }
 
-/** What's left of a talk whose step didn't help: the step itself, and nothing decided. */
-export function toTried({ nextStep, seen }: Pick<Concern, "nextStep" | "seen">) {
-  return {
-    helped: false,
-    lookAgainOn: null,
-    nextStep: null,
-    ownerId: null,
-    seen: toJson([
-      ...z.array(z.unknown()).parse(seen),
-      ...(nextStep ? [{ is: "tried", step: nextStep }] : []),
-    ]),
-  };
-}
-
 /** The last talk about each thing, with whoever's. */
 export async function readTalked(db: SchoolsDb, personId?: string): Promise<TalkedAbout> {
   const closed = await db.concern.findMany({
@@ -151,7 +137,9 @@ export async function openTalks({
   return listOpenTalks(db, personId);
 }
 
-/** Added to what the team already said, when somebody put this student on the list before. */
+const readAll = ({ seen }: Pick<Concern, "seen">) => z.array(z.unknown()).parse(seen);
+
+/** Added to what the team already said, when somebody put this student on the list before and nothing was decided. */
 export async function addSaid({
   db,
   now,
@@ -164,15 +152,47 @@ export async function addSaid({
   said: Said | null;
 }): Promise<void> {
   const open = await holdTalks(db, personId);
-  const talk = open.find(({ why }) => why === TALK);
-  const seen = [...z.array(z.unknown()).parse(talk?.seen ?? []), ...(said ? [said] : [])];
+  const talk = open.find(({ nextStep, why }) => why === TALK && nextStep === null);
+  const seen = toJson([...(talk ? readAll(talk) : []), ...(said ? [said] : [])]);
 
   if (talk) {
-    await db.concern.update({ data: { seen: toJson(seen) }, where: { id: talk.id } });
+    await db.concern.update({ data: { seen }, where: { id: talk.id } });
     return;
   }
 
   await db.concern.create({
-    data: { createdAt: now, id: randomUUIDv7(), personId, seen: toJson(seen), why: TALK },
+    data: { createdAt: now, id: randomUUIDv7(), personId, seen, why: TALK },
+  });
+}
+
+/**
+ * Puts a concern back with nothing decided, and its step among those that were tried. What somebody added about the
+ * same thing meanwhile goes on with it, since it's one thing to talk about.
+ */
+export async function putBack(db: SchoolsDb, concern: Concern): Promise<void> {
+  const { helped, id, nextStep, personId, why } = concern;
+
+  const added = await db.concern.findFirst({
+    where: { closedAt: null, id: { not: id }, nextStep: null, personId, why },
+  });
+
+  if (added) {
+    await db.concern.delete({ where: { id: added.id } });
+  }
+
+  await db.concern.update({
+    data: {
+      closedAt: null,
+      helped: nextStep ? false : helped,
+      lookAgainOn: null,
+      nextStep: null,
+      ownerId: null,
+      seen: toJson([
+        ...readAll(concern),
+        ...(nextStep ? [{ is: "tried", step: nextStep }] : []),
+        ...(added ? readAll(added) : []),
+      ]),
+    },
+    where: { id },
   });
 }

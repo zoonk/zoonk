@@ -1,6 +1,5 @@
 "use client";
 
-import { useChange } from "@/lib/use-change";
 import { type TalkRow } from "@zoonk/core/schools/attention/see-to-talk";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -18,24 +17,21 @@ import { PrintNotice } from "./print-notice";
 import {
   type AbsenceNotice,
   type Talks,
+  bringTalkBackAction,
   endTalkAction,
   openNoticeAction,
   openTalksAction,
 } from "./talk-actions";
 import { TalkItem } from "./talk-row";
+import { useTalkChange } from "./use-talk-change";
 
-/**
- * The week's list. It's opened here and not with the page, since each opening is written down, and what
- * somebody presses changes its own row instead of opening everything again.
- */
-export function TalkList({ schoolId }: { schoolId: string }) {
-  const t = useExtracted();
+/** A student has a row for each step, and one for what nobody decided about yet. */
+const toKey = ({ lookAgainOn, nextStep, personId }: TalkRow) =>
+  [personId, nextStep ?? "", lookAgainOn ?? ""].join(":");
+
+/** Null while it opens. */
+function useTalks(schoolId: string) {
   const [seen, setSeen] = useState<Talks | "failed" | null>(null);
-  const [plannedId, setPlannedId] = useState<string | null>(null);
-  const [isAdding, setIsAdding] = useState(false);
-  const [notice, setNotice] = useState<AbsenceNotice | null>(null);
-  const [toPick, setToPick] = useState<AbsenceNotice | null>(null);
-  const { change } = useChange();
 
   const open = () =>
     void safeAsync(() => openTalksAction(schoolId)).then(({ data }) => setSeen(data ?? "failed"));
@@ -45,6 +41,28 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   useEffect(() => {
     openFirst();
   }, []);
+
+  return { open, seen, setSeen };
+}
+
+/**
+ * The week's list. It's opened here and not with the page, since each opening is written down, and what
+ * somebody presses changes its own row instead of opening everything again.
+ */
+export function TalkList({ schoolId }: { schoolId: string }) {
+  const t = useExtracted();
+  const { open, seen, setSeen } = useTalks(schoolId);
+  const [plannedKey, setPlannedKey] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [notice, setNotice] = useState<AbsenceNotice | null>(null);
+  const [toPick, setToPick] = useState<AbsenceNotice | null>(null);
+
+  const readAgain = () => {
+    setPlannedKey(null);
+    open();
+  };
+
+  const { change } = useTalkChange(readAgain);
 
   const page = {
     back: { href: "/today", label: t("Today") },
@@ -73,39 +91,46 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   }
 
   const { canChange, languages, people, talks } = seen;
-  const planned = talks.find(({ personId }) => personId === plannedId);
+  const planned = talks.find((talk) => toKey(talk) === plannedKey);
 
-  /** Null takes the student off the list. */
-  const update = (personId: string, changed: Partial<TalkRow> | null) =>
+  /** Null takes the row off the list. */
+  const update = (changedTalk: TalkRow, changed: Partial<TalkRow> | null) => {
+    const next = changed && { ...changedTalk, ...changed };
+
+    // Two rows of one student became one thing to talk about, which the list knows how to put together.
+    if (next && talks.some((talk) => talk !== changedTalk && toKey(talk) === toKey(next))) {
+      open();
+      return;
+    }
+
     setSeen({
       ...seen,
-      talks: talks.flatMap((talk) => {
-        if (talk.personId !== personId) {
-          return [talk];
-        }
-
-        return changed ? [{ ...talk, ...changed }] : [];
-      }),
+      talks: talks.flatMap((talk) => (talk === changedTalk ? (next ?? []) : talk)),
     });
+  };
 
-  const end = (personId: string) =>
-    change(() => endTalkAction({ isOver: true, personId }), {
-      onDone: () => {
-        setPlannedId(null);
-        update(personId, null);
+  const end = (talk: TalkRow) => {
+    const { nextStep, personId } = talk;
+
+    change(() => endTalkAction({ nextStep, personId }), {
+      onDone: ({ endedIds }) => {
+        setPlannedKey(null);
+        update(talk, null);
 
         showSuccessToast(t("Taken off the list"), {
           label: t("Undo"),
-          onClick: () => change(() => endTalkAction({ isOver: false, personId }), { onDone: open }),
+          onClick: () =>
+            change(() => bringTalkBackAction({ endedIds, personId }), { onDone: open }),
         });
       },
     });
+  };
 
   const print = async (personId: string) => {
     const { data } = await safeAsync(() => openNoticeAction(personId));
 
     if (data) {
-      setPlannedId(null);
+      setPlannedKey(null);
 
       if (data.done.steps.length > 0) {
         setToPick(data);
@@ -139,10 +164,11 @@ export function TalkList({ schoolId }: { schoolId: string }) {
           {talks.map((talk) => (
             <TalkItem
               canChange={canChange}
-              key={talk.personId}
+              key={toKey(talk)}
               languages={languages}
-              onChange={(changed) => update(talk.personId, changed)}
-              onPlan={() => setPlannedId(talk.personId)}
+              onChange={(changed) => update(talk, changed)}
+              onPlan={() => setPlannedKey(toKey(talk))}
+              onStale={readAgain}
               talk={talk}
             />
           ))}
@@ -155,13 +181,14 @@ export function TalkList({ schoolId }: { schoolId: string }) {
       )}
       {planned && (
         <PlanSheet
-          onClose={() => setPlannedId(null)}
-          onEnd={() => end(planned.personId)}
+          onClose={() => setPlannedKey(null)}
+          onEnd={() => end(planned)}
           onNotice={planned.canRefer ? () => void print(planned.personId) : null}
           onPlanned={(plan) => {
-            update(planned.personId, { ...plan, state: "planned" });
-            setPlannedId(null);
+            update(planned, { ...plan, lookAgainOn: null, state: "planned" });
+            setPlannedKey(null);
           }}
+          onStale={readAgain}
           people={people}
           talk={planned}
         />

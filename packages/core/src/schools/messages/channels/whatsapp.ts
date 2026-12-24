@@ -136,6 +136,7 @@ const repliedSchema = z.object({
 
 const reportedSchema = z.object({
   biz_opaque_callback_data: z.string().optional(),
+  recipient_id: z.string().optional(),
   status: z.string(),
 });
 
@@ -178,10 +179,15 @@ export function readWhatsAppEvents(body: unknown): ProviderEvent[] {
   const values = read.data.entry.flatMap(({ changes }) => changes.map(({ value }) => value));
 
   return values.flatMap(({ messages, statuses }): ProviderEvent[] => [
-    ...statuses.flatMap(({ biz_opaque_callback_data: reference, status }): ProviderEvent[] => {
-      const result = REPORTS[status];
-      return reference && result ? [{ kind: "report", reference, result }] : [];
-    }),
+    ...statuses.flatMap(
+      ({ biz_opaque_callback_data: reference, recipient_id: to, status }): ProviderEvent[] => {
+        const result = REPORTS[status];
+
+        return reference && result
+          ? [{ kind: "report", ...(to && { phone: `+${to}` }), reference, result }]
+          : [];
+      },
+    ),
     ...messages.flatMap(({ audio, button, context, from, id, text }): ProviderEvent[] =>
       from
         ? [

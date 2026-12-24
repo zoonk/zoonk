@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { getOwnLessonState, loadOwnLesson } from "../content/own-lesson-work";
 import { oweSchoolWork } from "../due/school-due";
 import { readPlannedClass } from "../teaching/plan-place";
 
@@ -43,6 +44,7 @@ export async function listOwnLessonIds({
 }
 
 const ownLessonSchema = z.object({
+  askedAt: z.date(),
   gradeKey: z.string(),
   id: z.string(),
   itemId: z.string().nullable(),
@@ -111,6 +113,31 @@ export const keepOwnLessons = defineSchoolChange({
       before: null,
       output: { added: added.length },
     };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+/** Asks once more for a lesson that failed for good. Its plan's limits hold as they did the first time. */
+export const askOwnLessonAgain = defineSchoolChange({
+  area: "teaching",
+  input: z.strictObject({ classSubjectId: uuidSchema(), lessonId: uuidSchema() }),
+  load: ({ lessonId }) => loadOwnLesson(lessonId),
+  name: "askOwnLessonAgain",
+  output: z.object({}),
+  run: async ({ db, loaded, now }, { classSubjectId, lessonId }) => {
+    const { gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });
+
+    const lesson = await db.ownLesson.findFirst({
+      where: { gradeKey: { in: gradeKeys }, id: lessonId, subjectKey: subject.subjectKey },
+    });
+
+    if (!lesson || getOwnLessonState({ ...lesson, loaded }) !== "stopped") {
+      return refuse("notThere");
+    }
+
+    await db.ownLesson.update({ data: { askedAt: now }, where: { id: lessonId } });
+    await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: lessonId });
+    return { after: { titles: [lesson.title] }, before: null, output: {} };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

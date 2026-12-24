@@ -13,8 +13,8 @@ export async function savePlansAction(sent: Unchecked<z.input<typeof savePlans.i
   return runChange(savePlans, sent);
 }
 
-export async function removePlanAction(sessionId: Unchecked<string>) {
-  return runChange(removePlan, { sessionId });
+export async function removePlanAction(sent: Unchecked<z.input<typeof removePlan.input>>) {
+  return runChange(removePlan, sent);
 }
 
 export async function movePlanAction(sent: Unchecked<z.input<typeof movePlan.input>>) {

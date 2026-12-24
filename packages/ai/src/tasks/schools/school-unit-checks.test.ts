@@ -25,9 +25,10 @@ const unit: SchoolUnit = {
     {
       code: "M6.1",
       parts: [
-        { asks: "Comparar e ordenar frações", inClass: true, lesson: 1 },
+        { asks: "Comparar e ordenar frações", example: null, inClass: true, lesson: 1 },
         {
           asks: "identificando frações equivalentes, sem regra de três",
+          example: null,
           inClass: false,
           lesson: 1,
         },
@@ -54,7 +55,9 @@ describe(findUnitFlaws, () => {
 
     const flaws = findUnitFlaws({
       items,
-      unit: withItem({ parts: [{ asks: "Comparar e ordenar frações", inClass: true, lesson: 1 }] }),
+      unit: withItem({
+        parts: [{ asks: "Comparar e ordenar frações", example: null, inClass: true, lesson: 1 }],
+      }),
     });
 
     expect(flaws.join(" ")).toContain("equivalentes");
@@ -67,7 +70,9 @@ describe(findUnitFlaws, () => {
     const split = (...asks: string[]) =>
       joinSmallWords({
         items,
-        unit: withItem({ parts: asks.map((one) => ({ asks: one, inClass: true, lesson: 1 })) }),
+        unit: withItem({
+          parts: asks.map((one) => ({ asks: one, example: null, inClass: true, lesson: 1 })),
+        }),
       });
 
     const joined = split(first?.asks ?? "", "identificando frações equivalentes", "regra de três");
@@ -86,12 +91,42 @@ describe(findUnitFlaws, () => {
     ).not.toStrictEqual([]);
   });
 
+  it("keeps an official example with the piece it explains", () => {
+    const example = "For example, 3 boxes of 4 pens.";
+
+    const multiply = [
+      {
+        code: "A",
+        examples: null,
+        explanation: null,
+        text: `Multiply to solve problems. ${example}`,
+      },
+    ];
+
+    const plan = (...parts: { asks: string; example: string | null }[]) =>
+      findUnitFlaws({
+        items: multiply,
+        unit: withItem({
+          code: "A",
+          parts: parts.map((part) => ({ ...part, inClass: true, lesson: 1 })),
+        }),
+      });
+
+    expect(plan({ asks: `Multiply to solve problems. ${example}`, example })).toStrictEqual([]);
+
+    expect(
+      plan({ asks: "Multiply to solve problems.", example: null }, { asks: example, example }).join(
+        " ",
+      ),
+    ).toContain("only an example");
+  });
+
   it("refuses a number no part holds", () => {
     const adding = [
       { code: "A", examples: null, explanation: null, text: "Add up to 20 without a line" },
     ];
 
-    const asked = { asks: "Add up", inClass: true, lesson: 1 };
+    const asked = { asks: "Add up", example: null, inClass: true, lesson: 1 };
 
     const planned = joinSmallWords({
       items: adding,
@@ -115,7 +150,7 @@ describe(findUnitFlaws, () => {
       findUnitFlaws({
         items,
         unit: withItem({
-          parts: [...parts, { asks: "Somar frações", inClass: true, lesson: null }],
+          parts: [...parts, { asks: "Somar frações", example: null, inClass: true, lesson: null }],
         }),
       }).join(" "),
     ).toContain("isn't copied");

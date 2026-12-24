@@ -21,15 +21,18 @@ export type HeardPiece =
 /** A start is refused long before this, so no child reaches it: it stops a microphone left open. */
 const MOST_MINUTES_A_TRY = 40;
 
-/** Their place, held until `change` is saved. Null once it's over or for one that never began. */
+type Attempt = { attemptId: string; schoolId: string; workId: string };
+
+/** Their place, held until `change` is saved. Null once this attempt is over, or for one that never began. */
 function changePlace(
-  { schoolId, workId }: { schoolId: string; workId: string },
+  { attemptId, schoolId, workId }: Attempt,
   change: (place: ReadingPlace) => ReadingPlace | null,
 ) {
   return workInSchool(schoolId, async ({ db }) => {
     await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
     const work = await db.work.findUnique({ where: { id: workId } });
-    const place = work?.state === "started" ? readPlace(work) : null;
+    const read = work?.state === "started" ? readPlace(work) : null;
+    const place = read?.attemptId === attemptId ? read : null;
     const next = place && change(place);
 
     if (next) {
@@ -48,12 +51,7 @@ function claimPiece({
   number,
   piece: { ms },
   ...work
-}: {
-  number: number;
-  piece: PieceOfVoice;
-  schoolId: string;
-  workId: string;
-}) {
+}: Attempt & { number: number; piece: PieceOfVoice }) {
   return changePlace(work, (place) => {
     if (place.hearing === number) {
       return { ...place, hearing: null, isBroken: true };
@@ -70,10 +68,13 @@ function claimPiece({
  * a server that stops in the middle leaves nothing behind. What's saved is a position in the text.
  */
 export async function hearPiece({
+  attemptId,
   audio,
   number,
   workId,
 }: {
+  /** The one `startReading` gave. */
+  attemptId: string;
   audio: Uint8Array;
   /** Which piece it is, from 0, so one sent again counts once. */
   number: number;
@@ -93,7 +94,7 @@ export async function hearPiece({
   }
 
   const { language, schoolId, text } = reading;
-  const work = { schoolId, workId };
+  const work = { attemptId, schoolId, workId };
   const claimed = await claimPiece({ ...work, number, piece });
 
   if (!claimed) {
@@ -104,7 +105,7 @@ export async function hearPiece({
     return { at: claimed.place.at, status: "heard" };
   }
 
-  // Null when it wasn't heard, whatever the reason, and then the reading gets no number.
+  // Null when it wasn't heard, or when somebody at home said no meanwhile, and then the reading gets no number.
   const said = await askAboutStudent({
     ask: () =>
       transcribeSpeech({
@@ -121,7 +122,7 @@ export async function hearPiece({
   const words = listTextWords(text);
 
   const saved = await changePlace(work, (place) => {
-    // They began again, or it was given up on, while this was being heard.
+    // It was given up on while this was being heard.
     if (place.hearing !== number) {
       return null;
     }
@@ -143,7 +144,11 @@ const MOST_PIECES = 1000;
 /** A few seconds of a student reading aloud, heard and gone. */
 export const sendPieceOfVoice = defineSchoolTask({
   files: "one",
-  input: z.strictObject({ number: z.int().min(0).max(MOST_PIECES), workId: uuidSchema() }),
+  input: z.strictObject({
+    attemptId: uuidSchema(),
+    number: z.int().min(0).max(MOST_PIECES),
+    workId: uuidSchema(),
+  }),
   name: "sendPieceOfVoice",
   /** How many words of the text are behind them. */
   output: z.object({ at: z.int() }),

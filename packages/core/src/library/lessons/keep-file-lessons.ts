@@ -2,12 +2,24 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
+import { createSkill } from "../skills/create-skill";
 import { createLibraryLesson } from "./create-library-lesson";
 
 const LESSON_MINUTES = 10;
 
 type FileText = { language: string; organizationId: string; text: string; title: string };
+
+type Topic = { canDo: string; title: string };
+
+/** A teacher picked it, and its writer says who wrote it. */
+const toPending = () => ({
+  generatedAt: new Date(),
+  model: "pending",
+  promptVersion: "pending",
+  runId: "pending",
+});
 
 async function keepText({ language, organizationId, text, title }: FileText): Promise<string> {
   const contentHash = createHash("sha256").update(text).digest("hex");
@@ -34,6 +46,48 @@ async function keepText({ language, organizationId, text, title }: FileText): Pr
   return id;
 }
 
+/** Internal: a lesson of `keepFileLessons`, for whoever writes it. Null when it's gone. */
+export async function readFileLesson(lessonId: string) {
+  const lesson = await prisma.lesson.findUnique({
+    select: { contentStatus: true, language: true, stage: true },
+    where: { id: lessonId },
+  });
+
+  return (
+    lesson && {
+      isReady: lesson.contentStatus === "completed",
+      language: lesson.language,
+      stage: lesson.stage,
+    }
+  );
+}
+
+/** What a topic teaches, private like its lesson: its questions and what students show of it need a skill. */
+async function keepSkill({
+  language,
+  organizationId,
+  sourceId,
+  topic: { canDo, title },
+}: Pick<FileText, "language" | "organizationId"> & { sourceId: string; topic: Topic }) {
+  const { skill } = await createSkill({
+    description: canDo || title,
+    example: null,
+    identityKey: scopeIdentityKey({
+      key: `file-skill:${sourceId}:${normalizeString(title)}`,
+      ownerId: organizationId,
+    }),
+    language,
+    level: "beginner",
+    name: title,
+    ownerId: null,
+    provenance: toPending(),
+    targetLanguage: null,
+    teamId: organizationId,
+  });
+
+  return skill.id;
+}
+
 /**
  * Internal: whoever calls it checked that this person may add to this organization's lessons. One lesson
  * for each topic of a file, private to the organization and taught from the file alone. The same file asked
@@ -43,14 +97,11 @@ export async function keepFileLessons({
   stage,
   topics,
   ...file
-}: FileText & {
-  stage: ContentStage | null;
-  topics: readonly { canDo: string; title: string }[];
-}): Promise<string[]> {
+}: FileText & { stage: ContentStage | null; topics: readonly Topic[] }): Promise<string[]> {
   const sourceId = await keepText(file);
 
   const lessons = await Promise.all(
-    topics.map(({ canDo, title }) =>
+    topics.map(async ({ canDo, title }) =>
       createLibraryLesson({
         canDo: canDo || null,
         contentOwner: { organizationId: file.organizationId, teamOnly: true },
@@ -61,13 +112,8 @@ export async function keepFileLessons({
         language: file.language,
         level: "beginner",
         ownerId: null,
-        provenance: {
-          generatedAt: new Date(),
-          model: "pending",
-          promptVersion: "pending",
-          runId: "pending",
-        },
-        skillIds: [],
+        provenance: toPending(),
+        skillIds: [await keepSkill({ ...file, sourceId, topic: { canDo, title } })],
         stage: stage ?? undefined,
         targetLanguage: null,
         title,

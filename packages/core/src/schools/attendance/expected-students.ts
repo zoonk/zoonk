@@ -9,10 +9,7 @@ export function inClassOn({ classId, day }: { classId: string; day: Date }) {
   return { OR: [{ endsOn: null }, { endsOn: { gte: day } }], classId, startsOn: { lte: day } };
 }
 
-/**
- * Whom a roll is about, named and in the school's order: who was expected when it was taken, or, before
- * that, who's in the class that day.
- */
+/** Who's in the class on a day, named and in the school's order, or else exactly these. */
 export async function listExpectedStudents({
   classId,
   day,
@@ -32,7 +29,7 @@ export async function listExpectedStudents({
   });
 
   const { languages, rollOrder } = findPlace({ changes: settings.place, code });
-  const nameOf = nameClassmates(enrollments.map(({ person }) => person));
+  const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));
 
   return sortClassmates({
     language: languages[0] ?? "en",
@@ -40,8 +37,10 @@ export async function listExpectedStudents({
     students: enrollments,
   }).map(({ id, number, person }) => ({
     enrollmentId: id,
-    name: nameOf(person),
+    name: nameOf({ ...person, number }),
     number,
     personId: person.id,
+    /** The record they're kept under, when this one was joined to another. */
+    wholeId: person.mergedIntoId ?? person.id,
   }));
 }

@@ -125,9 +125,7 @@ export const writeToTeacher = defineSchoolChange({
       school,
     });
 
-    const copy = await db.messageDelivery.findFirstOrThrow({
-      where: { messageId: messageId ?? "" },
-    });
+    const copy = await db.messageDelivery.findFirstOrThrow({ where: { messageId } });
 
     return { after: { written: true }, before: null, output: { deliveryId: copy.id } };
   },

@@ -8,6 +8,7 @@ import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { listTeaching } from "../teaching/list-teaching";
+import { creditSchema } from "./library-contract";
 import { getSharedIndexes } from "./search-library";
 import { listWrittenItems } from "./shared-items";
 import { readOwnItems } from "./teaching-tracks";
@@ -27,6 +28,8 @@ export const foundItemSchema = z
       }),
     ),
     code: z.string().nullable(),
+    /** Null when the title is ours, or its license asks for nothing. */
+    credit: creditSchema.nullable(),
     /** Null when everything found is of one grade. */
     gradeKey: z.string().nullable(),
     id: z.string(),
@@ -69,7 +72,7 @@ export async function findInLibrary({
   const shared = await getSharedIndexes([...followed, ...others]);
 
   const indexes = [
-    buildItemIndex(own.map((item) => ({ ...item, hidesText: false }))),
+    buildItemIndex(own.map((item) => ({ ...item, credit: null, hidesText: false }))),
     ...shared,
   ].filter(({ items }) => items.length > 0);
 
@@ -97,26 +100,29 @@ export async function findInLibrary({
   const isMixed = new Set(found.map(({ grades }) => grades.join(" "))).size > 1;
 
   return {
-    data: found.map(({ code, curriculum, grades, hidesText, id, shortTitle, subjects, text }) => ({
-      classes: tracks
-        .filter(
-          (track) =>
-            track.curriculum === curriculum &&
-            grades.includes(track.gradeKey) &&
-            subjects.includes(track.subjectKey),
-        )
-        .map(({ classId, className, classSubjectId, gradeKey, isOneOfSeveral }) => ({
-          classId,
-          className,
-          gradeKey: isOneOfSeveral ? gradeKey : null,
-          subjectId: classSubjectId,
-        })),
-      code,
-      gradeKey: isMixed ? (grades[0] ?? null) : null,
-      id,
-      isWritten: written.has(id),
-      title: shortTitle ?? (hidesText ? (code ?? "") : text),
-    })),
+    data: found.map(
+      ({ code, credit, curriculum, grades, hidesText, id, shortTitle, subjects, text }) => ({
+        classes: tracks
+          .filter(
+            (track) =>
+              track.curriculum === curriculum &&
+              grades.includes(track.gradeKey) &&
+              subjects.includes(track.subjectKey),
+          )
+          .map(({ classId, className, classSubjectId, gradeKey, isOneOfSeveral }) => ({
+            classId,
+            className,
+            gradeKey: isOneOfSeveral ? gradeKey : null,
+            subjectId: classSubjectId,
+          })),
+        code,
+        credit,
+        gradeKey: isMixed ? (grades[0] ?? null) : null,
+        id,
+        isWritten: written.has(id),
+        title: shortTitle ?? (hidesText ? (code ?? "") : text),
+      }),
+    ),
     status: "ready",
   };
 }

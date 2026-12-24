@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { type ClassSession, DbNull } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -10,6 +10,8 @@ import { toDate, toDay } from "../day/day-date";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { type SharedPlan } from "../library/library-contract";
 import { getSharedPlan } from "../library/shared-items";
+import { toJson } from "../work/to-json";
+import { clearOwnPlan, moveOn, readOwnPlan } from "./own-plan";
 import {
   type PlanPlace,
   aboutPlan,
@@ -79,7 +81,8 @@ export const savePlans = defineSchoolChange({
   }),
   load: ({ plans }) => loadPlans(plans),
   name: "savePlans",
-  output: z.object({ sessionIds: z.array(uuidSchema()) }),
+  /** `revisions`: the count each one's next change names, in the same order. */
+  output: z.object({ revisions: z.array(z.int()), sessionIds: z.array(uuidSchema()) }),
   run: async ({ actor, db, loaded, now }, { classSubjectId, gradeKey, plans }) => {
     const { classDays, gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });
     const grades = gradeKey === null ? gradeKeys : [gradeKey];
@@ -95,7 +98,7 @@ export const savePlans = defineSchoolChange({
     }
 
     await checkItems({ db, gradeKeys: grades, itemIds: plans.map(({ itemId }) => itemId) });
-    const sessionIds: string[] = [];
+    const saved: { revision: number; sessionId: string }[] = [];
 
     // One transaction has one connection, and each time is held in the order it was sent.
     for (const plan of plans) {
@@ -103,6 +106,10 @@ export const savePlans = defineSchoolChange({
       // oxlint-disable-next-line no-await-in-loop -- See above.
       const row = await holdSession({ classSubjectId, db, gradeKey, place: { day, slot } });
       const isSame = row.itemIds.includes(itemId);
+      // Taken out and put back, it's the copy its teacher had.
+      const isBack = planId !== null && row.planId === planId;
+      const before = readOwnPlan(row.ownPlan);
+      const own = isSame || isBack ? before : clearOwnPlan(before);
 
       if (row.state === "taught" || (row.itemIds.length > 0 && !isSame)) {
         return refuse("taken");
@@ -118,18 +125,16 @@ export const savePlans = defineSchoolChange({
 
         // oxlint-disable-next-line no-await-in-loop -- See above.
         await db.classSession.update({
-          // Taken out and put back, it's the copy its teacher had.
-          data:
-            planId !== null && row.planId === planId
-              ? data
-              : { ...data, ownPlan: DbNull, review: DbNull, seenPlanId: planId },
+          data: isBack
+            ? data
+            : { ...data, ownPlan: toJson(own), review: DbNull, seenPlanId: planId },
           where: { id: row.id },
         });
       }
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
       await oweWriting({ db, now, plan });
-      sessionIds.push(row.id);
+      saved.push({ revision: own.revision, sessionId: row.id });
     }
 
     await oweNextUnit(db, { classSubjectId, now });
@@ -137,11 +142,26 @@ export const savePlans = defineSchoolChange({
     return {
       after: { days: plans.map(({ day }) => day), items: plans.map(({ itemId }) => itemId) },
       before: null,
-      output: { sessionIds },
+      output: {
+        revisions: saved.map(({ revision }) => revision),
+        sessionIds: saved.map(({ sessionId }) => sessionId),
+      },
     };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
+
+/** The plan on the page, by what it's about: another may have taken its place since. */
+const onItem = onPlan.extend({ itemId: uuidSchema() });
+
+async function lockItem({
+  db,
+  itemId,
+  sessionId,
+}: { db: SchoolsDb } & z.output<typeof onItem>): Promise<ClassSession> {
+  const session = await lockPlan(db, sessionId);
+  return session.itemIds.includes(itemId) ? session : refuse("changedElsewhere");
+}
 
 /**
  * Takes a plan off its day. Its copy waits there, so putting it back is whole. What was said about it goes:
@@ -149,18 +169,16 @@ export const savePlans = defineSchoolChange({
  */
 export const removePlan = defineSchoolChange({
   area: "teaching",
-  input: onPlan,
+  input: onItem,
   name: "removePlan",
   output: z.object({}),
-  run: async ({ db }, { sessionId }) => {
-    const { day, itemIds } = await lockPlan(db, sessionId);
+  run: async ({ db }, { itemId, sessionId }) => {
+    const { day, itemIds, ownPlan } = await lockItem({ db, itemId, sessionId });
 
     await db.classSession.update({
-      data: { itemIds: [], review: DbNull },
+      data: { itemIds: [], ownPlan: toJson(moveOn(readOwnPlan(ownPlan))), review: DbNull },
       where: { id: sessionId },
     });
-
-    const [itemId = ""] = itemIds;
 
     const others = await db.classSession.count({
       where: { itemIds: { has: itemId }, planId: null },
@@ -181,11 +199,11 @@ const NOWHERE = 0;
 /** Moves a plan to another of its class's times. A plan that's already there comes to this one's. */
 export const movePlan = defineSchoolChange({
   area: "teaching",
-  input: onPlan.extend({ to: placeSchema }),
+  input: onItem.extend({ to: placeSchema }),
   name: "movePlan",
   output: z.object({}),
-  run: async ({ db, now, school }, { sessionId, to }) => {
-    const { classSubjectId, day, gradeKey, slot } = await lockPlan(db, sessionId);
+  run: async ({ db, now, school }, { itemId, sessionId, to }) => {
+    const { classSubjectId, day, gradeKey, slot } = await lockItem({ db, itemId, sessionId });
     const { classDays, subject } = await readPlannedClass({ classSubjectId, db });
     const from: PlanPlace = { day: toDay(day), slot };
 

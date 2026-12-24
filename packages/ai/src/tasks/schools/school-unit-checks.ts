@@ -139,7 +139,22 @@ function findPartFlaws({ entry, item }: { entry: SchoolUnitItem; item: OfficialI
   const words = toWords(item.text);
   const spans = findSpans({ parts: entry.parts.map(({ asks }) => asks), words });
 
+  const onlyExamples = entry.parts.filter(
+    ({ asks, example }) => example && toWords(asks).length <= toWords(example).length,
+  );
+
+  const lostExamples = entry.parts.filter(
+    ({ asks, example }) => example && !normalizeString(asks).includes(normalizeString(example)),
+  );
+
   return [
+    ...onlyExamples.map(
+      ({ asks }) =>
+        `${item.code}: "${asks}" is only an example. Keep it in the piece of the text it explains.`,
+    ),
+    ...lostExamples.map(
+      ({ example }) => `${item.code}: the example "${example}" isn't copied from its own piece.`,
+    ),
     ...entry.parts.flatMap(({ asks }, index) =>
       spans[index] && text.includes(normalizeString(asks))
         ? []

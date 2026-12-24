@@ -8,7 +8,11 @@ import {
 import { type HomeTranslation } from "@zoonk/core/schools/content/home-idea";
 import { type TakenContent, takeContentWork } from "@zoonk/core/schools/content/take-content-work";
 import { translateHomeIdea } from "@zoonk/core/schools/content/translate-home-idea";
-import { type WritingRun, beginWriting } from "@zoonk/core/schools/content/writing-run";
+import {
+  type OwnLessonRun,
+  type WritingRun,
+  beginWriting,
+} from "@zoonk/core/schools/content/writing-run";
 import { type WrittenUnit, storeSchoolUnit } from "@zoonk/core/schools/library/store-unit";
 
 /** What schools need now, and what a run that died left behind. */
@@ -26,7 +30,7 @@ export async function translateHomeIdeaStep(translation: HomeTranslation): Promi
   await translateHomeIdea(translation);
 }
 
-export async function beginWritingStep(key: WritingKey): Promise<WritingRun | null> {
+export async function beginWritingStep(key: WritingKey): Promise<OwnLessonRun | WritingRun | null> {
   "use step";
   return beginWriting(key);
 }

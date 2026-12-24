@@ -208,7 +208,7 @@ const CASES: Record<string, TaskCase> = {
   sendPieceOfVoice: {
     ...STUDENT,
     files: [noise],
-    input: ({ home: { given } }) => ({ number: 0, workId: given.workId }),
+    input: ({ home: { given } }) => ({ attemptId: randomUUID(), number: 0, workId: given.workId }),
     says: "unreadable",
   },
   sendSecondStepCode: { ...STUDENT, says: "UNAUTHORIZED" },

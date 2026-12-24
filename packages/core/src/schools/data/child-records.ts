@@ -80,9 +80,10 @@ async function forgetReceipts(
  * them and looks for what's left.
  */
 export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], Place> = {
+  // Whether they came is attendance, which stays: a case with no story is read from its columns and never changes.
   absences: {
     forget: (db, { ids }) =>
-      db.absence.updateMany({ data: { story: [], words: null }, where: { personId: { in: ids } } }),
+      db.absence.updateMany({ data: { story: [] }, where: { personId: { in: ids } } }),
   },
   assignments: "nobodys",
   attendance_marks: "stays",

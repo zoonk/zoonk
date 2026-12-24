@@ -18,7 +18,12 @@ const words = (id: string) => ({ choices: 0, isNumber: false, questionId: id, ri
 
 const student = (enrollmentId: string) => ({
   enrollmentId,
-  name: { full: `${enrollmentId} Full`, initials: enrollmentId[0] ?? "", short: enrollmentId },
+  name: {
+    full: `${enrollmentId} Full`,
+    initials: enrollmentId[0] ?? "",
+    kept: enrollmentId,
+    short: enrollmentId,
+  },
 });
 
 /** Three questions with circles and six to write fill a page, and the last question is alone on the second. */

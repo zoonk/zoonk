@@ -34,11 +34,10 @@ export async function translateHomeIdea({
     logWarning("A translated idea for home was left out", {
       extra: { planId, problems: problems.map(({ problem }) => problem), to },
     });
-
-    return;
   }
 
-  const said = JSON.stringify({ [to]: translated });
+  // Null is kept too, so what nobody would send home isn't paid for again.
+  const said = JSON.stringify({ [to]: problems.length > 0 ? null : translated });
 
   await changeSharedLibrary(
     (db) => db.$queryRaw`

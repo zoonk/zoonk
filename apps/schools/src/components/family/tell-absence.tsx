@@ -37,6 +37,7 @@ export function TellAbsence({
 
   const { change, pending } = useChange({
     alreadyAsked: t("The school asked you about this day. Answer their message."),
+    noClasses: t("There’s no school on those days."),
   });
 
   const last = addIsoDays({ day: startsOn, days: MOST_DAYS });

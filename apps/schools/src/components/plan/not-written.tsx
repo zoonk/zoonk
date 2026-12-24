@@ -1,26 +1,9 @@
 "use client";
 
+import { useLookAgain } from "@/lib/use-look-again";
 import { type ItemWait } from "@zoonk/core/schools/library/library-contract";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-
-const CHECK_MS = 30_000;
-
-/** While somebody writes it, the page looks again, and its lessons show up as each one is done. */
-function useNews(isWriting: boolean) {
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!isWriting) {
-      return;
-    }
-
-    const timer = setInterval(() => router.refresh(), CHECK_MS);
-    return () => clearInterval(timer);
-  }, [isWriting, router]);
-}
 
 export function useWaitWords(): (wait: ItemWait) => { more: string; title: string } {
   const t = useExtracted();
@@ -78,7 +61,7 @@ export function useWaitWords(): (wait: ItemWait) => { more: string; title: strin
 /** Nobody has written it yet, or somebody is. It says what happens next, once. */
 export function NotWritten({ wait }: { wait: ItemWait }) {
   const { more, title } = useWaitWords()(wait);
-  useNews(wait.kind === "writing");
+  useLookAgain(wait.kind === "writing");
 
   return (
     <div className="bg-muted/60 flex flex-col gap-1 rounded-2xl p-5" role="status">

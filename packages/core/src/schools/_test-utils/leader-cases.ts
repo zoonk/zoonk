@@ -47,6 +47,10 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     ...TALKS_ABOUT,
     input: ({ personId }) => ({ personId, words: "Quieter than before" }),
   },
+  bringTalkBack: {
+    ...TALKS_ABOUT,
+    input: ({ personId }) => ({ endedIds: [randomUUID()], personId }),
+  },
   changeNoteKinds: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -71,7 +75,7 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SEES_TALKS,
     input: ({ schoolId }) => ({ schoolId }),
   },
-  endTalk: { ...TALKS_ABOUT, input: ({ personId }) => ({ isOver: true, personId }) },
+  endTalk: { ...TALKS_ABOUT, input: ({ personId }) => ({ nextStep: null, personId }) },
   exportAnswer: {
     can: ["office", "principal"],
     canElsewhere: ["office", "principal"],
@@ -80,10 +84,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
         by: "whole",
         classIds: [],
         gradeKeys: [],
-        number: "students",
+        kind: "students",
         point: null,
         subjectKeys: [],
         termKey: null,
+        topic: null,
         when: null,
       },
       schoolId,
@@ -105,9 +110,18 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
       nextStep: "Call home",
       ownerId: staffId("coordinator"),
       personId,
+      replaces: null,
     }),
   },
-  sayItHelped: { ...TALKS_ABOUT, input: ({ personId }) => ({ helped: false, personId }) },
+  sayItHelped: {
+    ...TALKS_ABOUT,
+    input: ({ personId }) => ({
+      helped: false,
+      lookAgainOn: "2026-09-08",
+      nextStep: "Call home",
+      personId,
+    }),
+  },
   seeAbsenceNotice: { ...TALKS_ABOUT, input: ({ personId }) => ({ personId }) },
   seeFamiliesWaiting: {
     can: ["coordinator", "counselor", "office", "principal"],
@@ -154,6 +168,6 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
   tickTalk: {
     can: HAS_STUDENTS,
     canElsewhere: ["coordinator", "counselor", "principal"],
-    input: ({ personId }) => ({ isDone: true, personId }),
+    input: ({ personId }) => ({ isDone: true, nextStep: "Call home", personId }),
   },
 };

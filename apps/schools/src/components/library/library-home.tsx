@@ -1,9 +1,8 @@
-import { getItemPath, getShowLessonPath } from "@/lib/school-paths";
+import { getItemPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type NextForClass, type OwnLibraryLesson } from "@zoonk/core/schools/library/get-library";
 import {
   ListGroup,
-  ListRow,
   ListRowBody,
   ListRowContent,
   ListRowIcon,
@@ -16,9 +15,11 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { BookOpenIcon, FileTextIcon, FileUpIcon } from "lucide-react";
+import { FileTextIcon, FileUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
+import { ListCredits } from "./official-text";
+import { OwnLessonList } from "./own-lesson-list";
 
 function NextRow({ item, track }: NextForClass) {
   return (
@@ -44,43 +45,6 @@ function NextRow({ item, track }: NextForClass) {
         </ListRowBody>
       </ListRowLink>
     </li>
-  );
-}
-
-/** A lesson only this school has. While it's being written there's nothing to open. */
-function OwnLessonRow({ lesson: { id, isWritten, title, track } }: { lesson: OwnLibraryLesson }) {
-  const t = useExtracted();
-
-  const inside = (
-    <>
-      <ListRowIcon>
-        <BookOpenIcon />
-      </ListRowIcon>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
-        </ListRowContent>
-        {!isWritten && (
-          <ListRowTrailing className="font-sans">
-            {t({ description: "A lesson that isn't ready yet.", message: "Being written" })}
-          </ListRowTrailing>
-        )}
-      </ListRowBody>
-    </>
-  );
-
-  return isWritten && track ? (
-    <ListRowLink
-      href={getShowLessonPath({
-        classId: track.classId,
-        lessonId: id,
-        subjectId: track.classSubjectId,
-      })}
-    >
-      {inside}
-    </ListRowLink>
-  ) : (
-    <ListRow>{inside}</ListRow>
   );
 }
 
@@ -140,15 +104,10 @@ export function LibraryHome({
       {own.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Only at your school")}</PageSectionTitle>
-          <ListGroup as="ul">
-            {own.map((lesson) => (
-              <li key={lesson.id}>
-                <OwnLessonRow lesson={lesson} />
-              </li>
-            ))}
-          </ListGroup>
+          <OwnLessonList lessons={own} />
         </PageSection>
       )}
+      <ListCredits items={next.map(({ item }) => item)} />
     </div>
   );
 }

@@ -186,7 +186,7 @@ export async function copyClasses({
     data: next.flatMap(({ id, subjects }) =>
       subjects.map(({ grades, subjectKey }) => ({
         classId: newIds.get(id) ?? "",
-        grades: subjectGradesSchema.parse(grades),
+        grades: subjectGradesSchema.parse(grades).map(({ gift: _press, ...grade }) => grade),
         subjectKey,
       })),
     ),

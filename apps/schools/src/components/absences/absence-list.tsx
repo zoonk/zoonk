@@ -1,13 +1,14 @@
 "use client";
 
 import { Face } from "@/components/class/face";
-import { useRelationName } from "@/components/people/role-name";
-import { callFamilyAction, sayWhereTheyAreAction } from "@/lib/message-actions";
-import { getAnswerFilePath, getStudentPath } from "@/lib/school-paths";
+import { sayWhereTheyAreAction } from "@/lib/message-actions";
+import { showPastDay, showTimeOfDay } from "@/lib/school-clock";
+import { getStudentPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
@@ -23,6 +24,8 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { Phones, WhoAnswered } from "./family-calls";
+import { FamilySaid } from "./family-said";
 
 type State = WaitingAbsence["state"];
 
@@ -30,6 +33,7 @@ const STATE_ICONS = {
   alarm: TriangleAlertIcon,
   later: ClockIcon,
   nobody: TriangleAlertIcon,
+  notAsked: CircleDashedIcon,
   opened: MailOpenIcon,
   sent: SendIcon,
   toRead: MessageSquareTextIcon,
@@ -45,13 +49,18 @@ function useStateNames(): Record<State, string> {
 
   return {
     alarm: t({
-      description: "The family of a child who isn't at school didn't know. Somebody must call.",
-      message: "The family didn’t know",
+      description: "A child isn't at school and nobody knows where they are. Somebody must call.",
+      message: "Nobody knows where they are",
     }),
     later: t({ description: "A family said their child comes later.", message: "Coming later" }),
     nobody: t({
       description: "No adult of this child can get a message from the school.",
       message: "Nobody to write to",
+    }),
+    notAsked: t({
+      description:
+        "A child wasn't at school on an earlier day, and the school heard too late to ask the family why.",
+      message: "Nobody asked the family",
     }),
     opened: t({
       description: "A family opened a message and hasn't answered.",
@@ -71,66 +80,31 @@ function useStateNames(): Record<State, string> {
   };
 }
 
-/** Everyone to call for one child, one tap each. The tap also tells the others that somebody is on it. */
-function Phones({
-  absence: { absenceId, personId, phones },
-  isUrgent,
-}: {
-  absence: WaitingAbsence;
-  isUrgent: boolean;
-}) {
-  const t = useExtracted();
-  const nameRelation = useRelationName();
-
-  if (phones.length === 0) {
-    return (
-      <p className="text-sm">
-        {t("There’s no phone for this family. Look at the enrollment form.")}
-      </p>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-      {phones.map(({ name, number, relation, shown }, index) => (
-        <a
-          className={cn(
-            buttonVariants({
-              size: "lg",
-              variant: isUrgent && index === 0 ? "default" : "outline",
-            }),
-            "h-auto justify-start gap-3 py-2.5 text-start",
-          )}
-          href={`tel:${number}`}
-          key={`${name}-${number}`}
-          // oxlint-disable-next-line zoonk/held-press-control -- A link that dials: the phone takes the press itself.
-          onClick={() => void callFamilyAction({ absenceId, personId })}
-        >
-          <PhoneIcon aria-hidden="true" className="size-4.5!" />
-          <span className="flex flex-col">
-            <span>{shown}</span>
-            <span className="text-xs font-normal opacity-80">
-              {`${name} · ${nameRelation(relation)}`}
-            </span>
-          </span>
-        </a>
-      ))}
-    </div>
-  );
-}
+type Place = {
+  help: readonly { name: string; phone: string }[];
+  mayOpenFiles: boolean;
+  timeZone: string;
+  today: string;
+};
 
 function WaitingChild({
   absence,
   help,
-}: {
-  absence: WaitingAbsence;
-  help: readonly { name: string; phone: string }[];
-}) {
+  mayOpenFiles,
+  timeZone,
+  today,
+}: Place & { absence: WaitingAbsence }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const names = useStateNames();
   const { change, pending } = useChange({ notFound: t("Somebody already closed this one") });
   const [where, setWhere] = useState("");
-  const { absenceId, calling, className, heard, initials, name, personId, state } = absence;
+  const { absenceId, calling, className, day, heard, initials, name, personId, state } = absence;
+  const isPast = day < today;
+
+  const lastSeen =
+    absence.lastSeenAt && showTimeOfDay({ at: absence.lastSeenAt, locale, timeZone });
+
   const Icon = STATE_ICONS[state];
   const isUrgent = CALL_NOW.has(state);
   const isAlarm = state === "alarm";
@@ -152,7 +126,9 @@ function WaitingChild({
           >
             {name}
           </LearnLink>
-          <span className="text-muted-foreground text-sm">{className}</span>
+          <span className="text-muted-foreground text-sm">
+            {[className, isPast && showPastDay({ day, locale, today })].filter(Boolean).join(" · ")}
+          </span>
         </span>
         <span
           className={cn(
@@ -161,38 +137,20 @@ function WaitingChild({
           )}
         >
           <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-          {names[state]}
+          {lastSeen && isAlarm
+            ? t({
+                description:
+                  "A child who was at school this morning and isn't in class anymore, with when a class last had them.",
+                message: "In class until {time}",
+                values: { time: lastSeen },
+              })
+            : names[state]}
         </span>
       </div>
-      {heard.map(({ deliveryId, hasVoice, words }) => (
-        <div className="flex flex-col gap-2" key={deliveryId}>
-          {words && (
-            <blockquote className="bg-muted/60 rounded-xl p-4 text-base wrap-anywhere">
-              {words}
-            </blockquote>
-          )}
-          {hasVoice && (
-            // oxlint-disable-next-line jsx-a11y/media-has-caption -- Somebody hears it because nobody could write it down.
-            <audio
-              aria-label={t("Their voice")}
-              className="w-full max-w-md"
-              controls
-              preload="none"
-              src={getAnswerFilePath(deliveryId, "voice")}
-            />
-          )}
-        </div>
-      ))}
-      {calling && (
-        <p className="flex items-center gap-2 text-sm">
-          <DoneMark />
-          {t({
-            description: "Somebody at school said they're calling a child's family.",
-            message: "{name} is calling",
-            values: { name: calling },
-          })}
-        </p>
+      {heard.length > 0 && (
+        <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} />
       )}
+      {calling && <WhoAnswered absence={absence} />}
       <Phones absence={absence} isUrgent={isUrgent} />
       {isAlarm && help.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -222,12 +180,21 @@ function WaitingChild({
         }}
       >
         <Input
-          aria-label={t("Where is {name}?", { name })}
+          aria-label={
+            isPast ? t("Why wasn’t {name} here?", { name }) : t("Where is {name}?", { name })
+          }
           onChange={(event) => setWhere(event.target.value)}
-          placeholder={t({
-            description: "A field: somebody found out where a child who isn't at school is.",
-            message: "Where are they?",
-          })}
+          placeholder={
+            isPast
+              ? t({
+                  description: "A field: somebody found out why a child missed a day of school.",
+                  message: "Why weren’t they here?",
+                })
+              : t({
+                  description: "A field: somebody found out where a child who isn't at school is.",
+                  message: "Where are they?",
+                })
+          }
           value={where}
         />
         {isAlarm ? (
@@ -256,17 +223,14 @@ function WaitingChild({
 /** The children nobody has heard about, the ones a phone can't wait for first. */
 export function AbsenceList({
   absences,
-  help,
-}: {
-  absences: readonly WaitingAbsence[];
-  help: readonly { name: string; phone: string }[];
-}) {
+  ...place
+}: Place & { absences: readonly WaitingAbsence[] }) {
   const t = useExtracted();
 
   return absences.length > 0 ? (
     <ul className="flex flex-col gap-4">
       {absences.map((absence) => (
-        <WaitingChild absence={absence} help={help} key={absence.absenceId} />
+        <WaitingChild absence={absence} key={absence.absenceId} {...place} />
       ))}
     </ul>
   ) : (

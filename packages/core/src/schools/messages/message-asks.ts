@@ -13,7 +13,11 @@ export type AbsenceAnswer = (typeof ABSENCE_ANSWERS)[number];
 /** `SchoolMessage.asks`: what a message wants back. Null when it only tells something. */
 const messageAsksSchema = z.discriminatedUnion("kind", [
   /** Its words are ours, in every language: no model stands between a school and a missing child. */
-  z.object({ kind: z.literal("absence") }),
+  z.object({
+    kind: z.literal("absence"),
+    /** `again`: they were told the child is at school, and that was wrong. `left`: the child was, and isn't anymore. */
+    news: z.enum(["again", "left"]).nullable().default(null),
+  }),
   /** The child came in after all, so whoever was told hears that too. */
   z.object({ kind: z.literal("arrived") }),
   /** A device may listen to their child read. Its words are ours too: a family's say rests on them. */
@@ -52,6 +56,20 @@ export const MARKS_KINDS = ["report", "year"] as const satisfies MessageAsks["ki
 export function showsMarks(stored: unknown): boolean {
   const kind = readAsks(stored)?.kind;
   return MARKS_KINDS.some((one) => one === kind);
+}
+
+const ASKS_BACK = new Set<MessageAsks["kind"]>([
+  "absence",
+  "choice",
+  "file",
+  "meeting",
+  "signature",
+  "yesNo",
+]);
+
+/** Whether it waits for an answer, and doesn't only tell something. */
+export function asksBack(asks: MessageAsks | null): asks is MessageAsks {
+  return asks !== null && ASKS_BACK.has(asks.kind);
 }
 
 /** `MessageDelivery.answer`. A choice is its place in the options, so it's the same in every language. */

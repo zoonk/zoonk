@@ -134,6 +134,10 @@ const NEVER_CLOSED: ReadonlySet<SchoolArea> = new Set(["exports", "money", "sett
 type Asked = { action: SchoolAction; area: SchoolArea; audiences: readonly SchoolAudience[] };
 
 /** Lessons a student does alone are what School and lessons adds. */
+export function hasLessons({ name }: Pick<SchoolPlan, "name">): boolean {
+  return name === "schoolAndLessons";
+}
+
 function needsLessons({ area, audiences }: Asked): boolean {
   return area === "learning" && audiences.every((audience) => audience === "student");
 }
@@ -155,10 +159,7 @@ export function checkPlan(
     return "absent";
   }
 
-  if (
-    (name === null && SCHOOL_ONLY.has(area)) ||
-    (name !== "schoolAndLessons" && needsLessons(asked))
-  ) {
+  if ((name === null && SCHOOL_ONLY.has(area)) || (!hasLessons({ name }) && needsLessons(asked))) {
     return "absent";
   }
 

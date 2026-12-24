@@ -25,6 +25,8 @@ export async function makeMathTeacher() {
         place: { inClass: "6A", subject: "math" },
         role: "teacher",
       },
+      // With the principal, whoever a student may ask for: without two of them nobody of the class gets in.
+      { name: ["Nadia", "Yoon"], role: "counselor" },
     ],
   });
 
