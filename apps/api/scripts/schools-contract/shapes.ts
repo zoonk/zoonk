@@ -92,5 +92,9 @@ export const SCHOOL_SHAPES: Record<ShapeName, z.ZodType> = {
     own: testAnswerSchema
       .nullable()
       .meta({ description: "What they said so far. Never whether it was right" }),
+    saidAt: z.iso
+      .datetime()
+      .nullable()
+      .meta({ description: "When they said it, by the server's clock" }),
   }),
 };
