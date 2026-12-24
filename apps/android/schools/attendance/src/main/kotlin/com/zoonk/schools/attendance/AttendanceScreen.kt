@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -320,37 +321,64 @@ private fun Said(
     picked: SeeRollOutputStudentsInner?,
     onPick: (SeeRollOutputCodesInner) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        if (picked == null) {
-            val words =
-                when {
-                    !isTaken -> R.string.school_attendance_not_taken
-                    marks.isEmpty() -> R.string.school_attendance_everyone
-                    else -> null
-                }
-            words?.let {
-                Text(
-                    stringResource(it),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+    // Beside large words there's no room for a name.
+    val isLarge = LocalDensity.current.fontScale > LARGE_TEXT
+    if (isLarge) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 104.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            if (picked == null) {
+                NobodyPicked(marks, isTaken)
+            } else {
+                PickedName(picked)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Codes(roll, marks, picked, onPick) }
             }
-            return@Row
         }
-        val code = roll.codes.of(marks[picked.enrollmentId])
-        val quick = listOfNotNull(roll.codes.find(Meaning.UNEXCUSED), roll.codes.find(Meaning.LATE))
-        val language = currentLocale().language
-        Text(
-            picked.name.short,
-            Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        quick.forEach { SelectionChip(it.label.readName(language, roll.languages), it == code, onClick = { onPick(it) }) }
-        val reasons = roll.codes - quick.toSet()
-        if (reasons.isNotEmpty()) Why(picked, reasons, code, roll.languages, onPick)
+    } else {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            if (picked == null) {
+                NobodyPicked(marks, isTaken)
+            } else {
+                PickedName(picked, Modifier.weight(1f))
+                Codes(roll, marks, picked, onPick)
+            }
+        }
     }
+}
+
+private const val LARGE_TEXT = 1.3f
+
+@Composable
+private fun NobodyPicked(
+    marks: RollMarks,
+    isTaken: Boolean,
+) {
+    val words =
+        when {
+            !isTaken -> R.string.school_attendance_not_taken
+            marks.isEmpty() -> R.string.school_attendance_everyone
+            else -> return
+        }
+    Text(stringResource(words), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun PickedName(
+    picked: SeeRollOutputStudentsInner,
+    modifier: Modifier = Modifier,
+) = Text(picked.name.short, modifier, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun Codes(
+    roll: SeeRollOutput,
+    marks: RollMarks,
+    picked: SeeRollOutputStudentsInner,
+    onPick: (SeeRollOutputCodesInner) -> Unit,
+) {
+    val code = roll.codes.of(marks[picked.enrollmentId])
+    val quick = listOfNotNull(roll.codes.find(Meaning.UNEXCUSED), roll.codes.find(Meaning.LATE))
+    val language = currentLocale().language
+    quick.forEach { SelectionChip(it.label.readName(language, roll.languages), it == code, onClick = { onPick(it) }) }
+    val reasons = roll.codes - quick.toSet()
+    if (reasons.isNotEmpty()) Why(picked, reasons, code, roll.languages, onPick)
 }
 
 @Composable

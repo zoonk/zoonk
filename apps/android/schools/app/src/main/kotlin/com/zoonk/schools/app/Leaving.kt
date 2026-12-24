@@ -1,11 +1,13 @@
 package com.zoonk.schools.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.zoonk.android.data.AuthenticatedSession
 import kotlinx.coroutines.CoroutineScope
@@ -17,9 +19,10 @@ internal class Leaving(
     private val app: SchoolsContainer,
     private val session: AuthenticatedSession,
     private val scope: CoroutineScope,
+    asked: MutableState<List<String>>,
 ) {
     /** The classes whose work is only on this phone, while somebody is being asked. */
-    var unsent by mutableStateOf(emptyList<String>())
+    var unsent by asked
         private set
 
     fun sendThenLeave() {
@@ -53,5 +56,7 @@ internal fun rememberLeaving(
     session: AuthenticatedSession,
 ): Leaving {
     val scope = rememberCoroutineScope()
-    return remember(app, session) { Leaving(app, session, scope) }
+    // The question stays while the phone turns or changes its colors.
+    val asked = rememberSaveable(session.localId) { mutableStateOf(emptyList<String>()) }
+    return remember(app, session, asked) { Leaving(app, session, scope, asked) }
 }
