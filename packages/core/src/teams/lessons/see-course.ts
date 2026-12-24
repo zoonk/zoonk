@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
@@ -8,6 +9,7 @@ import { readWorkNeeds } from "../work/read-work-needs";
 import { WORK_NEEDS } from "../work/work-facts";
 import { readDoneAlone } from "./count-alone";
 import { findGiven, getGivenId, openCourse } from "./given";
+import { readTimeZone } from "./returns";
 
 const lessonSchema = z.object({
   id: uuidSchema(),
@@ -38,6 +40,8 @@ export const seeCourse = defineOwnRead({
     lessons: z.array(lessonSchema),
     situationId: uuidSchema().nullable(),
     title: z.string(),
+    /** Their day, where they are. */
+    today: z.date(),
     waitsFor: z.array(z.enum(WORK_NEEDS)),
   }),
   run: async ({ actor, db, now }, { givenId }) => {
@@ -55,12 +59,13 @@ export const seeCourse = defineOwnRead({
       ? await db.teamsAssignment.findFirst({ where: { id: work.assignmentId } })
       : null;
 
-    const [names, needs, doneAlone] = await Promise.all([
+    const [names, needs, doneAlone, timeZone] = await Promise.all([
       db.names.findMany({
         where: { id: { in: [assignment?.givenById, training.keeperId].flatMap((id) => id ?? []) } },
       }),
       readWorkNeeds({ now, organizationId, workIds: work ? [work.id] : [] }),
       readDoneAlone(db, { ...opened, now }),
+      readTimeZone(db),
     ]);
 
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
@@ -85,6 +90,7 @@ export const seeCourse = defineOwnRead({
       })),
       situationId: training.situationId,
       title: training.title,
+      today: getDateInTimeZone({ date: now, timeZone }),
       waitsFor: work ? (needs.get(work.id) ?? []) : [],
     };
   },

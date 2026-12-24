@@ -1,9 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { countMinutes, openCourse } from "../lessons/given";
+import { readTimeZone } from "../lessons/returns";
 import { readOpenWork } from "./see-today";
 
 const courseSchema = z.object({
@@ -22,16 +24,22 @@ export type MyCourse = z.output<typeof courseSchema>;
 export const seeMyCourses = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCourses",
-  output: z.object({ given: z.array(courseSchema), open: z.array(courseSchema) }),
+  output: z.object({
+    given: z.array(courseSchema),
+    open: z.array(courseSchema),
+    /** Their day, where they are. */
+    today: z.date(),
+  }),
   run: async ({ actor, db, now }) => {
     const { organizationId } = actor;
 
-    const [works, trainings] = await Promise.all([
+    const [works, trainings, timeZone] = await Promise.all([
       readOpenWork(db, { now, organizationId }),
       db.teamsTraining.findMany({
         orderBy: [{ title: "asc" }, { id: "asc" }],
         where: { isOpen: true, state: "ready" },
       }),
+      readTimeZone(db),
     ]);
 
     const given = works.filter(({ kind }) => kind === "training");
@@ -80,6 +88,7 @@ export const seeMyCourses = defineOwnRead({
             ]
           : [],
       ),
+      today: getDateInTimeZone({ date: now, timeZone }),
     };
   },
 });
