@@ -1,4 +1,4 @@
-import { assert, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { moveWithKeyboard } from "../_test-utils/keyboard";
 import { atLargeTextOnSmallPhone } from "../_test-utils/large-text";
@@ -23,6 +23,19 @@ function verdict() {
 async function openExplain() {
   await verdict().getByRole("button", { name: "Explain" }).click();
   return page.getByRole("dialog", { name: "Explain" });
+}
+
+/** Stops the verdict's bar partway up, until a press starts. */
+function holdRise({ propertyName, target }: TransitionEvent) {
+  if (propertyName !== "grid-template-rows" || !(target instanceof HTMLElement)) {
+    return;
+  }
+
+  const [rise] = target.getAnimations();
+  assert(rise);
+  rise.pause();
+  rise.currentTime = 80;
+  document.addEventListener("pointerdown", () => rise.finish(), { once: true });
 }
 
 describe("exact standalone bank mistake practice", () => {
@@ -96,23 +109,11 @@ describe("exact standalone bank mistake practice", () => {
     const feedback = { ...bankFeedback(), workedSteps: ["40 × 0.2 = 8"] };
     openPractice(null, { answer: async () => feedback }, question("numeric"));
 
+    document.addEventListener("transitionrun", holdRise);
+    onTestFinished(() => document.removeEventListener("transitionrun", holdRise));
+
     await page.getByRole("textbox").fill("8");
     await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict()).toBeVisible();
-
-    const rise = document
-      .getAnimations()
-      .find(
-        (animation) =>
-          animation instanceof CSSTransition &&
-          animation.transitionProperty === "grid-template-rows",
-      );
-
-    assert(rise);
-    rise.pause();
-    rise.currentTime = 80;
-    document.addEventListener("pointerdown", () => rise.finish(), { once: true });
 
     await verdict()
       .getByRole("button", { name: "Explain" })
