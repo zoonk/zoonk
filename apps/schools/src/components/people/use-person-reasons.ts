@@ -10,6 +10,9 @@ export function usePersonReasons(): Partial<Record<string, string>> {
     alreadyThere: t("They’re already there."),
     changedSince: t("Their class has changed since, so it can’t be undone."),
     closedYear: t("That school year is closed."),
+    otherScale: t(
+      "A term that’s closed was graded on another scale, so their grade can’t change this year.",
+    ),
     otherWay: t("Open the other person’s page and join them from there."),
     practiceSpace: t("Only first names until your school is confirmed."),
     sameClass: t("They’re in that class already."),
@@ -17,5 +20,6 @@ export function usePersonReasons(): Partial<Record<string, string>> {
     tooEarly: t("That’s before they joined this class."),
     tooLate: t("Someone has written about them in the new class, so it can’t be undone."),
     unreadable: t("We can’t read that phone or email."),
+    yearDecided: t("Their year is closed, so their grade stays."),
   };
 }

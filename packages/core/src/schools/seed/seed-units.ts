@@ -6,7 +6,7 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type TeachingPlan } from "../../library/official-units/school-unit-contract";
-import { changeSharedLibrary } from "../access/shared-library";
+import { changeSharedLibrary, readSharedLibrary } from "../access/shared-library";
 import { storeSchoolUnit } from "../library/store-unit";
 import { toJson } from "../work/to-json";
 import { seededId } from "./seeded-ids";
@@ -210,6 +210,27 @@ async function readUnit(file: string): Promise<Unit> {
   return unitSchema.parse(JSON.parse(await readFile(resolve(FOLDER, `${file}.json`), "utf8")));
 }
 
+/** Says which curriculum's grade and subject a course is, as one the writer makes has from the start. */
+async function placeCourse({
+  courseId,
+  curriculum,
+  ...place
+}: {
+  courseId: string;
+  curriculum: string;
+  gradeKey: string;
+  subjectKey: string;
+}): Promise<void> {
+  const { id: curriculumId } = await readSharedLibrary((db) =>
+    db.curriculumFramework.findFirstOrThrow({
+      select: { id: true },
+      where: { publisherId: curriculum },
+    }),
+  );
+
+  await prisma.course.update({ data: { ...place, curriculumId }, where: { id: courseId } });
+}
+
 async function seedUnit({
   course,
   curriculum,
@@ -219,22 +240,21 @@ async function seedUnit({
 }: SeededUnit): Promise<string> {
   const unit = await readUnit(file);
   const { courseId, lessonId, skillId } = await writeLessons({ course, file, unit });
+  const place = { curriculum, gradeKey, subjectKey };
+  await placeCourse({ ...place, courseId });
 
   await storeSchoolUnit({
-    courseId,
-    gradeKey,
     itemSkills: unit.itemSkills.map(({ code, skills }) => ({
       code,
       skillIds: skills.map((skill) => skillId(skill)),
     })),
-    items: { curriculum },
+    items: place,
     lessons: unit.lessons.map(({ proofs, status }, index) => ({
       lessonId: lessonId(index),
       proofs: proofs.map((proof) => ({ ...proof, lessonId: lessonId(index) })),
       status,
     })),
     plans: unit.plans,
-    subjectKey,
     unit: unit.unit,
   });
 
@@ -277,14 +297,14 @@ async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: 
   const skills = await prisma.lessonSkill.findMany({ where: { lessonId } });
   const proofs = plans.flatMap((plan) => plan.proofs.map((proof) => ({ ...proof, lessonId })));
 
+  const place = { curriculum: await nameRatios(), gradeKey: "6", subjectKey: "math" };
+  await placeCourse({ ...place, courseId });
+
   await storeSchoolUnit({
-    courseId,
-    gradeKey: "6",
     itemSkills: [{ code: RATIO_TABLES, skillIds: skills.map(({ skillId }) => skillId) }],
-    items: { curriculum: await nameRatios() },
+    items: place,
     lessons: [{ lessonId, proofs, status: "ready" }],
     plans,
-    subjectKey: "math",
     unit,
   });
 }

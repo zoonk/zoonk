@@ -76,7 +76,7 @@ export const seeContacts = defineSchoolRead({
     const ids = await listPersonIds(db, personId);
 
     const guardians = await db.guardian.findMany({
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
         adult: { select: { ...NAMES, contacts: CONTACTS, languages: true } },
         relation: true,
@@ -122,7 +122,7 @@ export const seeCustody = defineSchoolRead({
   run: async ({ db }, { personId }) => {
     const guardians = await db.guardian.findMany({
       include: { adult: { select: NAMES } },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       where: { childId: { in: await listPersonIds(db, personId) } },
     });
 

@@ -19,13 +19,13 @@ They are 15 to 18 years old.
 
 # The quick check
 
-`check`: exactly 5 questions. Every student holds up a card, and the side on top says A, B, C or D. The teacher sees the whole room in one look, so each answer has to mean something.
+`check`: exactly 5 questions. Every student shows A, B, C or D at the same moment, with a card, on paper or with a raised hand. The teacher sees the whole room in one look, so each answer has to mean something.
 
 - One idea a question, answered in under a minute without writing. The five go from one nearly everyone gets to one that shows who really understood, and together they cover every part in `PARTS` that can be asked this way.
 - `question`: works read aloud, once, to students who only see the board. Short, one sentence for the case and one for the question. No numbers to hold in their head: those go on the board.
 - `board`: exactly what the teacher writes or draws in chalk besides the letters and their answers, in under a minute. Null when the question needs nothing to look at.
-- `options`: {{#children}}2 or 3{{/children}}{{^children}}2 to 4{{/children}}, in the order of the letters. Each is a few words or a number, quick to write in chalk. Exactly one is right. Each wrong one is a mistake students make, so a card tells the teacher what to say next. Nobody picks one that's silly.
-- `shows`: on every option, what a student who holds it up is thinking, in a few words to the teacher. For the right one, what it proves.
+- `options`: {{#children}}2 or 3{{/children}}{{^children}}2 to 4{{/children}}, in the order of the letters. Each is a few words or a number, quick to write in chalk. Exactly one is right. Each wrong one is a mistake students make, so an answer tells the teacher what to say next. Nobody picks one that's silly.
+- `shows`: on every option, what a student who picks it is thinking, in a few words to the teacher. For the right one, what it proves.
 - The right letter varies, with no pattern.
 - `parts`: the numbers of the parts it checks.
 

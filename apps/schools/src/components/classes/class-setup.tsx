@@ -21,14 +21,13 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ClassFacts } from "./class-facts";
 import { type ClassView, type Person, type SubjectView } from "./class-setup-view";
-import { NamesField } from "./names-field";
+import { NOBODY, NamesField, areGradesPicked } from "./names-field";
 import { SubjectSheet } from "./subject-sheet";
 
 type Props = { schoolClass: ClassView; teachers: readonly Person[] };
@@ -144,37 +143,28 @@ function AddStudents({
 }: Pick<Props, "schoolClass"> & { onClose: () => void }) {
   const t = useExtracted();
   const { change, pending } = useChange();
-  const [students, setStudents] = useState("");
-  const [gradeKey, setGradeKey] = useState(gradeKeys[0] ?? "");
+  const [students, setStudents] = useState(NOBODY);
 
   return (
     <FormSheet
       action={t({ description: "Puts more students in a class.", message: "Add" })}
       busy={pending}
-      canSave={students.trim() !== ""}
+      canSave={students.names.trim() !== "" && areGradesPicked(students, gradeKeys)}
       onClose={onClose}
       onSubmit={() =>
-        change(() => addStudentsAction({ classId: id, gradeKey, students }), { onDone: onClose })
+        change(
+          () =>
+            addStudentsAction({ classId: id, grades: students.grades, students: students.names }),
+          { onDone: onClose },
+        )
       }
       title={t("Add students")}
     >
-      {gradeKeys.length > 1 && (
-        <NativeSelect
-          aria-label={t("Grade")}
-          className="w-full"
-          onChange={(event) => setGradeKey(event.target.value)}
-          value={gradeKey}
-        >
-          {grades
-            .filter(({ key }) => gradeKeys.includes(key))
-            .map(({ key, name }) => (
-              <NativeSelectOption key={key} value={key}>
-                {name}
-              </NativeSelectOption>
-            ))}
-        </NativeSelect>
-      )}
-      <NamesField onChange={setStudents} value={students} />
+      <NamesField
+        classGrades={grades.filter(({ key }) => gradeKeys.includes(key))}
+        onChange={setStudents}
+        value={students}
+      />
     </FormSheet>
   );
 }

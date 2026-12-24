@@ -34,7 +34,9 @@ export type ReadRow = {
   adults: { adult: ListAdult; relation: string }[];
   classes: SaidClass[];
   staff: (Omit<ListStaff, "teaches"> & { subjects: string[] }) | null;
-  student: Omit<ListStudent, "adults" | "classKeys"> | null;
+  student: Omit<ListStudent, "adults" | "classKeys" | "grades"> | null;
+  /** Of the class, as the line says it. It only tells one class from another. */
+  teacher: string;
 };
 
 export type ReadPeople = {
@@ -46,6 +48,7 @@ export type ReadPeople = {
   unreadPhones: string[];
 };
 
+const TEACHER_NAMES = ["name", "nameFamilyFirst", "givenName", "familyName"] as const;
 const PARENTS = ["mother", "father", "guardian"] as const;
 
 /** "Mom" and "Mãe" are the same to us. What we have no word for, such as "Avó", stays as written. */
@@ -195,6 +198,7 @@ function readStaffLine(line: Line, name: PersonName): { row: ReadRow; unread: st
         subjects: list("subject"),
       },
       student: null,
+      teacher: "",
     },
     unread,
   };
@@ -226,6 +230,7 @@ function readStudentLine(
         contacts: reachable ? [] : loose,
         rollNumber: /^\d{1,3}$/u.test(rollNumber) ? Number(rollNumber) : null,
       },
+      teacher: TEACHER_NAMES.flatMap((what) => read({ of: "teacher", what })).join(" "),
     },
     unread: [...own.unread, ...parents.flatMap(({ unread }) => unread)],
   };

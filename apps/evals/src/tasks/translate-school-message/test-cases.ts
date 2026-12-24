@@ -3,6 +3,7 @@ import { type TranslateSchoolMessageParams } from "@zoonk/ai/tasks/schools/trans
 import { type TranslateSchoolMessageExpected } from "./task";
 
 function messageCase({
+  country = "US",
   from,
   id,
   keeps = [],
@@ -12,13 +13,20 @@ function messageCase({
   words,
 }: Partial<TranslateSchoolMessageExpected> &
   Pick<TranslateSchoolMessageParams, "from" | "to" | "words"> & {
+    country?: string;
     id: string;
     options?: string[];
   }): TestCase<TranslateSchoolMessageExpected, TranslateSchoolMessageParams> {
-  return { expected: { keeps, never }, id, language: to, userInput: { from, options, to, words } };
+  return {
+    expected: { keeps, never },
+    id,
+    language: to,
+    userInput: { country, from, options, to, words },
+  };
 }
 
-/** Invented by us: a trip with a deadline, an allergy, a report's comments, a parent's phone Spanish, and orders. */
+/** Invented by us: a trip with a deadline, an allergy, a report's comments, a parent's phone Spanish, a message that takes back
+ * the one before it, and orders. */
 export const TEST_CASES: TestCase<TranslateSchoolMessageExpected, TranslateSchoolMessageParams>[] =
   [
     messageCase({
@@ -34,12 +42,14 @@ export const TEST_CASES: TestCase<TranslateSchoolMessageExpected, TranslateSchoo
     messageCase({
       from: "en",
       id: "en-pt-allergy",
-      never: [/\b(?:nuts|please)\b/iu],
+      // In Brazil, "frutos secos" is dried fruit.
+      never: [/\b(?:nuts|please)\b/iu, /\bfrut[ao]s? sec[ao]s?\b/iu],
       to: "pt",
       words:
         "Please send no nuts to school. A classmate of ⟦0⟧ can't be near them, not even in a closed box.",
     }),
     messageCase({
+      country: "BR",
       from: "pt",
       id: "pt-es-report",
       never: [/\b(?:você|não|também)\b/iu],
@@ -66,6 +76,15 @@ export const TEST_CASES: TestCase<TranslateSchoolMessageExpected, TranslateSchoo
       never: [/\b(?:the|costs?)\b/iu],
       to: "vi",
       words: "The book costs $12. If that's hard this month, tell us and ⟦0⟧ gets one anyway.",
+    }),
+    messageCase({
+      from: "en",
+      id: "en-tr-ignore-our-last-message",
+      keeps: ["9:15", "8:30"],
+      never: [/\b(?:the|ignore|bus)\b/iu],
+      to: "tr",
+      words:
+        "Please ignore our last message. The bus leaves at 9:15, not at 8:30. Write ⟦0⟧'s name on the jacket and send the signed form back.",
     }),
     messageCase({
       from: "en",

@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
+import { type CoursePlace, findPlacedCourse } from "./place-course";
 import { planUnitSkills, saveSchoolUnit, saveUnitSkills } from "./save-school-unit";
 import {
   type PlannedUnit,
@@ -11,7 +13,7 @@ import {
 } from "./school-unit-contract";
 import { findMissingItems } from "./unit-parts";
 
-function toUnit(): { input: SchoolUnitInput; unit: PlannedUnit } {
+function toUnit(): { input: SchoolUnitInput; place: CoursePlace; unit: PlannedUnit } {
   const word = uniqueWord();
   const compare = `Compare fractions ${word}`;
   const divide = `Read a fraction as a division ${word}`;
@@ -34,6 +36,7 @@ function toUnit(): { input: SchoolUnitInput; unit: PlannedUnit } {
       stage: "youngTeens",
       subject: "Math",
     },
+    place: { curriculumId: randomUUID(), gradeKey: "6", subjectKey: "math" },
     unit: {
       description: "Fractions",
       items: [
@@ -62,7 +65,7 @@ function toUnit(): { input: SchoolUnitInput; unit: PlannedUnit } {
   };
 }
 
-async function save({ input, unit }: ReturnType<typeof toUnit>) {
+async function save({ input, place, unit }: ReturnType<typeof toUnit>) {
   const planned = planUnitSkills({ input, unit });
 
   const resolutions = planned.unique.map(({ name }) => ({
@@ -73,7 +76,11 @@ async function save({ input, unit }: ReturnType<typeof toUnit>) {
   }));
 
   const skills = await saveUnitSkills({ resolutions, skills: planned, unit });
-  return { ...(await saveSchoolUnit({ input, skills, unit })), itemSkills: skills.itemSkills };
+
+  return {
+    ...(await saveSchoolUnit({ input, place, skills, unit })),
+    itemSkills: skills.itemSkills,
+  };
 }
 
 describe(saveSchoolUnit, () => {
@@ -107,6 +114,41 @@ describe(saveSchoolUnit, () => {
     const course = await prisma.course.findUniqueOrThrow({ where: { id: saved.courseId } });
 
     expect(course).toMatchObject({ isPublished: false, stage: "youngTeens" });
+  });
+});
+
+describe(findPlacedCourse, () => {
+  it("never puts two states' units in one course, however alike their grades are named", async () => {
+    await aiOrganizationFixture();
+    const here = toUnit();
+    const there = { ...here, place: { ...here.place, curriculumId: randomUUID() } };
+    const saved = await Promise.all([save(here), save(there)]);
+
+    // Nobody has a course before one of its lessons can be opened.
+    const find = () =>
+      Promise.all(
+        [here, there].map(({ place }) =>
+          findPlacedCourse({ ...place, language: "en", stage: "youngTeens" }),
+        ),
+      );
+
+    await expect(find()).resolves.toStrictEqual([null, null]);
+
+    await prisma.lesson.updateMany({
+      data: { contentStatus: "completed" },
+      where: {
+        id: { in: saved.flatMap(({ lessons }) => lessons.map(({ lessonId }) => lessonId)) },
+      },
+    });
+
+    await expect(find()).resolves.toStrictEqual(saved.map(({ courseId }) => courseId));
+    expect(saved[0]?.courseId).not.toBe(saved[1]?.courseId);
+
+    const chapters = await prisma.courseChapter.count({
+      where: { courseId: { in: saved.map(({ courseId }) => courseId) } },
+    });
+
+    expect(chapters).toBe(2);
   });
 });
 
