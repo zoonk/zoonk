@@ -86,9 +86,10 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   await page.getByRole("button", { exact: true, name: "Add" }).click();
 
   const quiz = page.getByRole("textbox", { name: "Student 1, Quiz" });
+
   await expect(quiz).toBeVisible();
 
-  const line = Promise.withResolvers<undefined>();
+  const line = Promise.withResolvers<null>();
 
   // The first save never gets an answer, and is lost only after she has typed another grade.
   await page.route(
@@ -106,7 +107,7 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   await isSending;
   await quiz.fill("90");
   await quiz.press("Enter");
-  line.resolve(undefined);
+  line.resolve(null);
 
   await page.getByRole("button", { name: "Try again" }).click();
 
