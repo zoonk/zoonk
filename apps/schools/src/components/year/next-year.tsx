@@ -73,7 +73,7 @@ function GroupRow({
       <NativeSelect
         aria-invalid={to === UNSAID || undefined}
         aria-label={t("Where {name} goes", { name: group.className })}
-        className="w-36 shrink-0"
+        className="w-36 min-w-24 shrink"
         onChange={(event) => onPick(event.target.value)}
         size="sm"
         value={to}
