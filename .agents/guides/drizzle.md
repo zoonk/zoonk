@@ -1,10 +1,30 @@
-# Prisma queries
+# Drizzle queries
 
-Use these conventions wherever Prisma is queried, including core capabilities, app-specific administration, authentication, and test fixtures. Query style does not change the repository's ownership or authorization boundaries.
+Use these conventions wherever the database is queried: core capabilities, Admin, authentication, scripts and test fixtures. Query style doesn't change who owns a read or who may make it.
 
-- Return full small Prisma models by default. Use `omit` for unused large fields such as `Step.content`, `Item.content`, and `Attempt.answer`; use `include` for relations and `select` on a relation when only specific fields are needed.
-- On a GET path, read a row once and pass it on: each helper's own `select` of the same row is another query. A relation `select` or `include` is a second query as large as the first, so read it only where it's used.
-- Use generated Prisma types or derive a query result type. Export missing model types from `packages/db/src/index.ts` instead of maintaining manual query-shape types.
-- Prisma 7 runs every `include` child query even when a `findMany` or `findFirst` parent returns no rows (`IN (NULL)`, [prisma/orm#30761](https://github.com/prisma/orm/issues/30761)). Don't hand-write joins to avoid it, but return before querying when an id list you pass to `in` is your own and empty.
+We're on Drizzle 1's release candidate, newer than most models' training: check `packages/db/node_modules/drizzle-orm/**/*.d.ts` before writing something unfamiliar. `packages/db/src/index.ts` lists our helpers and the operators; import both from `@zoonk/db`.
 
-For schema changes and migration generation, follow [database package instructions](../../packages/db/AGENTS.md).
+## Reading
+
+- `db.query.goals.findMany({ columns, with, where, orderBy, limit })` loads a row and its relations in one statement. It returns a table's own columns by default; use `columns` only to leave out large ones the caller doesn't need, such as a step's or item's `content` and an attempt's `answer`.
+- On a GET path, read a row once and pass it on: each helper's own read of the same row is another query.
+- **A missing row is `undefined`, never `null`.** `row === null` compiles and is never true: write `!row`. A row that must exist: `.then(foundRow)`, which throws.
+- **Every filter value must be defined.** `undefined` type-checks and throws when it runs, as an empty `OR: []` does. Leave an optional condition out (`...(goalId && { goalId })`), and return early for a list of your own that's empty. A value that may be null is `sameAs(value)`.
+- `{ plan: { goalId } }` means a related row matches, `{ plan: true }` that one exists, `{ plan: false }` that none does. An empty `{}` is dropped, so it means nothing.
+- A filter to share is an object that `satisfies Filter<"goals">`, or a function returning one.
+- **A sort by several columns is a list,** `orderBy: (row) => [asc(row.createdAt), asc(row.id)]`: an object sorts by its keys' order, which a lint fix would change. End a sort with a unique column when a limit follows it.
+- A condition Drizzle's filters don't have goes in `RAW: (row) => sql`…``, and one on a value inside a JSON column in `RAW: (row) => jsonAt(row.content, ["select"]).eq(value)`.
+
+## Writing, counting and grouping
+
+- `matching.goals({ … })` turns the same filter into a condition for `update`, `delete`, `select` and `db.$count`. It refuses a filter with no condition, so a write never reaches every row by accident.
+- A write that must change one row ends in `.returning().then(foundRow)`. To claim something once, put what makes it claimable in the write's own filter and read what came back.
+- **A query starts when it's awaited, or when `.then()` is called on it.** Build a transaction's writes inside its callback, with its `tx`, one after another. `db.transaction(run, { timeoutMs })`: PostgreSQL ends one that runs past its limit (5 s), and it wrote nothing.
+- `.values([])` and `.set({})` throw: check the list first. A counter is `sql`${tables.plans.version} + 1``.
+- An upsert that must not change an existing row is `.onConflictDoNothing()`, which returns nothing for it: read the row after.
+
+## Raw SQL
+
+`(await db.execute<{ id: string }>(sql`…`)).rows`. Values become parameters; a varying table or column name is `sql.identifier(name)`. **A list is `ANY(${sql.param([...ids])}::uuid[])`:** written plainly, it expands to `($1, $2)`.
+
+Types come from the tables: a row is `Goal`, exported from `packages/db/src/index.ts`. For the tables and migrations, follow the [database package](../../packages/db/AGENTS.md).

@@ -79,7 +79,7 @@ When you're:
 - **Making a narrated explainer for a YouTube playlist, or a playlist's style:** [zoonk-explainer](.agents/skills/zoonk-explainer/SKILL.md)
 - **Sending the apps to the stores, or retiring old app versions:** [zoonk-app-release](.agents/skills/zoonk-app-release/SKILL.md)
 - **Changing the App Store or Google Play listing:** [zoonk-store-listing](.agents/skills/zoonk-store-listing/SKILL.md)
-- **Querying with Prisma:** [Prisma queries](.agents/guides/prisma.md)
+- **Querying the database:** [Drizzle queries](.agents/guides/drizzle.md)
 - **Changing the schema or a migration:** [Database package](packages/db/AGENTS.md)
 - **Changing a core capability, a read, caching, admission or follow-ups:** [Core package](packages/core/AGENTS.md), [stored content](.agents/guides/stored-content.md)
 - **Finding, reusing, placing, saving or asking content, whose lesson or question it is:** [Whose content it is](.agents/guides/content-ownership.md)
