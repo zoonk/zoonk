@@ -25,7 +25,7 @@ export type KnownPerson = {
   teams: string[];
 };
 
-type Side = { name: string; team: string | null };
+type Side = { email: string | null; name: string; team: string | null };
 
 /** Two that may be one person. Nobody's joined to somebody else on a name alone. */
 type Doubt = {
@@ -77,12 +77,13 @@ function sharesId(a: Named, b: Named): boolean {
   return (a.email !== null && a.email === b.email) || (a.number !== null && a.number === b.number);
 }
 
+function haveTwoNumbers(a: Named, b: Named): boolean {
+  return a.number !== null && b.number !== null && a.number !== b.number;
+}
+
 /** Two different emails, or two different numbers, are two people whatever their names. */
 function areApart(a: Named, b: Named): boolean {
-  return (
-    (a.email !== null && b.email !== null && a.email !== b.email) ||
-    (a.number !== null && b.number !== null && a.number !== b.number)
-  );
+  return (a.email !== null && b.email !== null && a.email !== b.email) || haveTwoNumbers(a, b);
 }
 
 /** The same name, or a short form of it, as Dan is of Daniel. */
@@ -118,6 +119,11 @@ function mayBeSame(a: Named, b: Named): boolean {
   return sharesId(a, b) || (!areApart(a, b) && soundAlike(a.name, b.name));
 }
 
+/** One whole name with another email: a list from payroll often has the one people use at home. */
+function hasOneName(a: Named, b: Named): boolean {
+  return !haveTwoNumbers(a, b) && normalizeHeader(a.name) === normalizeHeader(b.name);
+}
+
 /** Two people can't sign in with one email or have one number, so the second comes without it. */
 function withoutIdsOf(person: PlannedPerson, others: readonly Named[]): PlannedPerson {
   return {
@@ -141,8 +147,16 @@ function merge(into: PlannedPerson, person: PlannedPerson): PlannedPerson {
   };
 }
 
-function toSide({ name, teams }: { name: string; teams: readonly string[] }): Side {
-  return { name, team: teams[0] ?? null };
+function toSide({
+  email,
+  name,
+  teams,
+}: {
+  email: string | null;
+  name: string;
+  teams: readonly string[];
+}): Side {
+  return { email, name, team: teams[0] ?? null };
 }
 
 function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
@@ -227,7 +241,11 @@ type Match = { doubt: Doubt | null; known: KnownPerson | null };
 
 function findKnown(
   person: PlannedPerson,
-  { answers, known }: { answers: Answers; known: readonly KnownPerson[] },
+  {
+    answers,
+    known,
+    people,
+  }: { answers: Answers; known: readonly KnownPerson[]; people: readonly PlannedPerson[] },
 ): Match {
   const sure = known.find((other) => isSureSame(person, other));
 
@@ -235,7 +253,11 @@ function findKnown(
     return { doubt: null, known: sure };
   }
 
-  const maybe = known.find((other) => mayBeSame(person, other));
+  const maybe =
+    known.find((other) => mayBeSame(person, other)) ??
+    known.find(
+      (other) => hasOneName(person, other) && !people.some((listed) => isSureSame(listed, other)),
+    );
 
   if (!maybe) {
     return { doubt: null, known: null };
@@ -307,7 +329,12 @@ export function planList({
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
   const lines = joinTeams(listed, { answers, doubts: teamDoubts });
   const { doubts, people } = joinLines(lines, answers);
-  const matched = people.map((person) => ({ ...findKnown(person, { answers, known }), person }));
+
+  const matched = people.map((person) => ({
+    ...findKnown(person, { answers, known, people }),
+    person,
+  }));
+
   const found = new Set(matched.flatMap((match) => (match.known ? [match.known.id] : [])));
 
   const changes = matched.flatMap((match) =>

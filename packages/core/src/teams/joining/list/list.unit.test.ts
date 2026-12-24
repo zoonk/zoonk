@@ -336,6 +336,30 @@ describe("what a list would do", () => {
     });
   });
 
+  it("asks about somebody of one whole name with another email, unless another line is them for sure", async () => {
+    const team = [
+      known({ email: "ivy@finch.example", id: "ivy", name: "Ivy Stone" }),
+      known({ email: "maria@finch.example", id: "maria", name: "Maria Silva" }),
+    ];
+
+    const listed = await readList(
+      "Name,Email\nIvy Stone,ivy@home.example\nMaria Silva,maria@finch.example\nMaria Silva,maria2@finch.example",
+    );
+
+    const plan = planList({ known: team, listed });
+    const [doubt] = plan.doubts;
+
+    expect(plan.doubts).toMatchObject([
+      { first: { email: "ivy@finch.example" }, second: { email: "ivy@home.example" } },
+    ]);
+
+    expect(plan.added).toHaveLength(2);
+
+    const joined = planList({ answers: { [doubt?.id ?? ""]: true }, known: team, listed });
+
+    expect(joined.added.map(({ email }) => email)).toStrictEqual(["maria2@finch.example"]);
+  });
+
   it("changes nothing of somebody only an owner may change", async () => {
     const listed = await readList("Name,Email\nVictor Hale,mine@a.example");
 
