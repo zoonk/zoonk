@@ -25311,6 +25311,16 @@
         "properties": {},
         "additionalProperties": false
       },
+      "HealthKind": {
+        "type": "string",
+        "enum": [
+          "allergy",
+          "medicine",
+          "condition",
+          "diet",
+          "other"
+        ]
+      },
       "HearMyAnswerInput": {
         "type": "object",
         "properties": {
@@ -56118,14 +56128,7 @@
             "type": "boolean"
           },
           "kind": {
-            "type": "string",
-            "enum": [
-              "allergy",
-              "medicine",
-              "condition",
-              "diet",
-              "other"
-            ]
+            "$ref": "#/components/schemas/HealthKind"
           },
           "noteId": {
             "type": "string",
@@ -60138,14 +60141,7 @@
                   "type": "boolean"
                 },
                 "kind": {
-                  "type": "string",
-                  "enum": [
-                    "allergy",
-                    "medicine",
-                    "condition",
-                    "diet",
-                    "other"
-                  ]
+                  "$ref": "#/components/schemas/HealthKind"
                 },
                 "words": {
                   "type": "string"

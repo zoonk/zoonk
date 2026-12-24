@@ -15,7 +15,7 @@ const target = ({ personId }: { personId: string }) => ({ person: personId });
 
 const HEALTH_KINDS = ["allergy", "medicine", "condition", "diet", "other"] as const;
 export type HealthKind = (typeof HEALTH_KINDS)[number];
-const kindSchema = z.enum(HEALTH_KINDS);
+const kindSchema = z.enum(HEALTH_KINDS).meta({ id: "HealthKind" });
 
 const noteSchema = z.object({
   id: z.string(),
