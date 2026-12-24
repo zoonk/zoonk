@@ -49,7 +49,7 @@ async function Person({ params }: Pick<Props, "params">) {
   const back =
     schoolClass && !keepsPeople
       ? { href: getClassPath(schoolClass.id), label: schoolClass.name }
-      : { href: "/people", label: t("People") };
+      : { href: "/people", label: t({ id: "schoolPeople", message: "People" }) };
 
   return (
     <PlaceChildPage

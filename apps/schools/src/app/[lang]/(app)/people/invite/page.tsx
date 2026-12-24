@@ -161,7 +161,7 @@ export default async function InvitePage({ searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={{ href: "/people", label: t("People") }}
+      back={{ href: "/people", label: t({ id: "schoolPeople", message: "People" }) }}
       measure="column"
       title={t("Invite people")}
     >

@@ -3042,7 +3042,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "업무 이메일 쓰기"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"

@@ -337,11 +337,10 @@ msgctxt "4ZMgSk"
 msgid "Your classes"
 msgstr "Sınıflarınız"
 
-#. A teacher reads students' work.
 #: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
-msgctxt "RDZVQL"
-msgid "Check"
-msgstr "Değerlendir"
+msgctxt "zzsP9x"
+msgid "Check their work"
+msgstr "Ödevleri değerlendirme"
 
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/help/page.tsx
@@ -464,6 +463,7 @@ msgctxt "hMzcSq"
 msgid "Messages"
 msgstr "Mesajlar"
 
+#. [families] When teachers meet a student's family, one after another.
 #: src/app/[lang]/(app)/messages/meetings/page.tsx
 #: src/components/messages/new-message-menu.tsx
 #: src/components/search/use-page-tasks.ts
@@ -513,6 +513,7 @@ msgctxt "1mnmBr"
 msgid "Person"
 msgstr "Kişi"
 
+#. [school] A school's students, families and staff.
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 #: src/app/[lang]/(app)/people/invite/page.tsx
 #: src/app/[lang]/(app)/people/page.tsx
@@ -520,7 +521,7 @@ msgstr "Kişi"
 #: src/components/app/school-navigation.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/search-dialog.tsx
-msgctxt "Tpy00S"
+msgctxt "schoolPeople"
 msgid "People"
 msgstr "Kişiler"
 
@@ -972,6 +973,11 @@ msgstr "Yaklaşan ders yok"
 msgctxt "5LO7Tf"
 msgid "Use my card"
 msgstr "Kartımı kullan"
+
+#: src/app/[lang]/(enter)/family/page.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "Veliyim"
 
 #. The title of the page a school's message opens. It says nothing of the child.
 #: src/app/[lang]/(enter)/m/page.tsx
@@ -2242,7 +2248,7 @@ msgstr "Hayır"
 #. [pass-option] An answer to a question on the screen.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
-#: src/components/family/family-code.tsx
+#: src/components/family/account-here.tsx
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "a5msuh"
 msgid "Yes"
@@ -3781,6 +3787,7 @@ msgstr "Bu kod doğru değil. Tahtaya tekrar bak."
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -3831,6 +3838,7 @@ msgstr "Şu adrese gönderdiğimiz kodu yazın: {address}"
 #: src/components/enter/invitation-card.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "gdlGkp"
 msgid "Send a new code"
@@ -3838,7 +3846,7 @@ msgstr "Yeni bir kod gönder"
 
 #. The invitation is for someone else.
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/family-code.tsx
+#: src/components/family/account-here.tsx
 msgctxt "5Yf-cs"
 msgid "That’s not me"
 msgstr "Bu ben değilim"
@@ -3855,7 +3863,7 @@ msgid "Log in to join"
 msgstr "Katılmak için giriş yap"
 
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/family-code.tsx
+#: src/components/family/account-here.tsx
 msgctxt "EqpYXR"
 msgid "Are you {name}?"
 msgstr "Bu siz misiniz: {name}?"
@@ -3879,6 +3887,7 @@ msgstr "Bu okulda başka bir kaydınız var. Okul sekreterliğinden ikisini birl
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "0Dh2VO"
 msgid "Too many tries today. Try again tomorrow."
@@ -3973,12 +3982,15 @@ msgid "We can’t send a code there yet. Ask the school’s office to add it."
 msgstr "Oraya henüz kod gönderemiyoruz. Okul sekreterliğinden bunu eklemesini isteyin."
 
 #: src/components/family/add-to-family.tsx
+#: src/components/family/family-door.tsx
 msgctxt "2aEc2Z"
 msgid "Write an email address, or a phone with its area code."
 msgstr "E-posta adresi ya da alan koduyla birlikte telefon numarası yazın."
 
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
+#: src/components/family/to-family-door.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
 msgstr "Bana kod gönder"
@@ -4114,9 +4126,9 @@ msgid "That code no longer works."
 msgstr "Bu kod artık çalışmıyor."
 
 #: src/components/family/family-code.tsx
-msgctxt "G93uVB"
-msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "Bu bağlantı artık açılmıyor. Okula sorun."
+msgctxt "O8Ii6i"
+msgid "This link doesn’t open anything anymore."
+msgstr "Bu bağlantı artık açılmıyor."
 
 #: src/components/family/family-code.tsx
 msgctxt "jbUdVP"
@@ -4215,6 +4227,36 @@ msgstr "Kaldırılmasını iste: {name}"
 msgctxt "YToTyN"
 msgid "Waiting for the office"
 msgstr "Okul sekreterliğinden cevap bekleniyor"
+
+#: src/components/family/family-door.tsx
+msgctxt "IP3-P8"
+msgid "Type your code"
+msgstr "Kodunuzu yazın"
+
+#: src/components/family/family-door.tsx
+msgctxt "LbbZ-u"
+msgid "If your school has {address}, a code is on its way there."
+msgstr "{address} okulunuzda kayıtlıysa kod yola çıktı."
+
+#: src/components/family/family-door.tsx
+msgctxt "VF3IAb"
+msgid "We can’t send a code to that phone. Type your email."
+msgstr "Bu telefona kod gönderemiyoruz. E-posta adresinizi yazın."
+
+#: src/components/family/family-door.tsx
+msgctxt "084osf"
+msgid "Write an email address."
+msgstr "Bir e-posta adresi yazın."
+
+#: src/components/family/family-door.tsx
+msgctxt "KK1uU3"
+msgid "Which email or phone does the school have for you?"
+msgstr "Okulda hangi e-postanız ya da telefonunuz kayıtlı?"
+
+#: src/components/family/family-door.tsx
+msgctxt "hW8aYI"
+msgid "Which email does the school have for you?"
+msgstr "Okulda hangi e-postanız kayıtlı?"
 
 #: src/components/family/linked-message.tsx
 msgctxt "1LBny5"
@@ -4330,9 +4372,9 @@ msgid "Send a photo or a file"
 msgstr "Fotoğraf ya da dosya gönder"
 
 #: src/components/family/question-card.tsx
-msgctxt "YAXwBl"
-msgid "Write your answer"
-msgstr "Cevabınızı yazın"
+msgctxt "pboIor"
+msgid "Answer the school"
+msgstr "Okula cevap yazın"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -6399,14 +6441,14 @@ msgstr "Sonraki"
 
 #. Puts work a student still owes on their page. {names} is one or two first names.
 #: src/components/marks/grades-bar.tsx
-msgctxt "c8MGgs"
-msgid "Ask {names} for it"
-msgstr "Şu öğrencilerden iste: {names}"
+msgctxt "EXLQI7"
+msgid "Ask {names} to hand it in"
+msgstr "Ödevi şu öğrencilerden iste: {names}"
 
 #: src/components/marks/grades-bar.tsx
-msgctxt "uE-BGU"
-msgid "{count, plural, one {Ask # student for it} other {Ask # students for it}}"
-msgstr "{count, plural, one {# öğrenciden iste} other {# öğrenciden iste}}"
+msgctxt "x54Zg-"
+msgid "{count, plural, one {Ask # student to hand it in} other {Ask # students to hand it in}}"
+msgstr "{count, plural, one {# öğrenciden ödevi iste} other {# öğrenciden ödevi iste}}"
 
 #: src/components/marks/grades-bar.tsx
 #: src/components/marks/year-bar.tsx
@@ -6659,11 +6701,10 @@ msgctxt "xIvudO"
 msgid "Your printer prints on"
 msgstr "Yazıcınızın bastığı yüz"
 
-#. A skill a student gets right every time.
 #: src/components/marks/report-facts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "Güçlü"
+msgctxt "5Ghl98"
+msgid "Solid"
+msgstr "Sağlam"
 
 #. A skill a student is still learning.
 #: src/components/marks/report-facts.tsx
@@ -9713,11 +9754,10 @@ msgctxt "M0vCGv"
 msgid "Overdue"
 msgstr "Gecikti"
 
-#. The next payment to make.
 #: src/components/settings/contract-payments.tsx
-msgctxt "nC-1Um"
-msgid "Up next"
-msgstr "Sıradaki"
+msgctxt "8X6Kwp"
+msgid "Next payment"
+msgstr "Sıradaki ödeme"
 
 #: src/components/settings/contract-payments.tsx
 msgctxt "60gRDz"
@@ -10129,9 +10169,9 @@ msgid "Only the principal, or whoever signs for the school, can say yes. We chec
 msgstr "Yalnızca müdür ya da okul adına imza yetkisi olan kişi evet diyebilir. Okulunuzla görüşürüz. O zamana kadar yalnızca adlar tutulur, soyadları tutulmaz."
 
 #: src/components/setup/agreement-step.tsx
-msgctxt "m4c_De"
-msgid "Your full name"
-msgstr "Adınız ve soyadınız"
+msgctxt "yk4PT9"
+msgid "Full name"
+msgstr "Ad ve soyad"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "xV5gJD"
@@ -11421,6 +11461,7 @@ msgctxt "AIaZfU"
 msgid "A good answer, for when you check"
 msgstr "Değerlendirirken bakacağınız iyi bir cevap"
 
+#. [test] One of the versions of a printed test, so neighbors don't share answers.
 #: src/components/tests/print-test.tsx
 msgctxt "K3Rq92"
 msgid "Version {letter}"
@@ -12328,12 +12369,10 @@ msgctxt "_b3UL8"
 msgid "Photo"
 msgstr "Fotoğraf"
 
-#. [reading-passage] Words a student types to hand in.
 #: src/components/work/own-work-fields.tsx
-#: src/components/writing/texts-first-fields.tsx
-msgctxt "aA8bDw"
-msgid "Text"
-msgstr "Metin"
+msgctxt "ruvJNY"
+msgid "Typed text"
+msgstr "Yazılan metin"
 
 #. [noun] A recording a student hands in.
 #: src/components/work/own-work-fields.tsx
@@ -12525,6 +12564,12 @@ msgctxt "SN1NMD"
 msgid "Read first"
 msgstr "Önce oku"
 
+#. [reading-passage] The words of a text a class reads before writing.
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "aA8bDw"
+msgid "Text"
+msgstr "Metin"
+
 #. [button] Lets a teacher rewrite a text a class reads first.
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "ly9mWF"
@@ -12567,7 +12612,7 @@ msgctxt "bL1Ts2"
 msgid "Read this one yourself"
 msgstr "Bunu kendiniz okuyun"
 
-#. One of the versions of a student's text, the first one 1.
+#. [text] One of the versions of a student's text, the first one 1.
 #: src/components/writing/writing-to-read.tsx
 msgctxt "AzAqMl"
 msgid "Version {number, number}"
@@ -13017,9 +13062,9 @@ msgstr "Yıl boyunca"
 
 #. The name of the first file to open, in a folder with a school's records.
 #: src/lib/records/record-words.ts
-msgctxt "xmtnm9"
-msgid "Start here"
-msgstr "Buradan başla"
+msgctxt "uH57PS"
+msgid "Read this first"
+msgstr "Önce bunu okuyun"
 
 #. The name of a folder with every table, to open in a spreadsheet or another system.
 #: src/lib/records/record-words.ts

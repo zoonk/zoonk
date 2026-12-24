@@ -1099,7 +1099,7 @@ msgstr "空行"
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "filwqD"
 msgid "Read"
-msgstr "読み込み済み"
+msgstr "既読"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "U-tnkA"

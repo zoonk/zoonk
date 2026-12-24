@@ -23,7 +23,7 @@ export function useAreaNames(marks: string): Record<SchoolArea, string> {
     messages: t("Messages"),
     money: t("Money"),
     notes: t("Teachers’ notes"),
-    people: t("People"),
+    people: t({ id: "schoolPeople", message: "People" }),
     results: t("Results"),
     roles: t("Who sees what"),
     settings: t("Settings"),

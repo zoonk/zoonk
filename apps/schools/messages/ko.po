@@ -337,11 +337,10 @@ msgctxt "4ZMgSk"
 msgid "Your classes"
 msgstr "담당 반"
 
-#. A teacher reads students' work.
 #: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
-msgctxt "RDZVQL"
-msgid "Check"
-msgstr "확인"
+msgctxt "zzsP9x"
+msgid "Check their work"
+msgstr "과제 확인"
 
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/help/page.tsx
@@ -464,6 +463,7 @@ msgctxt "hMzcSq"
 msgid "Messages"
 msgstr "메시지"
 
+#. [families] When teachers meet a student's family, one after another.
 #: src/app/[lang]/(app)/messages/meetings/page.tsx
 #: src/components/messages/new-message-menu.tsx
 #: src/components/search/use-page-tasks.ts
@@ -513,6 +513,7 @@ msgctxt "1mnmBr"
 msgid "Person"
 msgstr "개인 기록"
 
+#. [school] A school's students, families and staff.
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 #: src/app/[lang]/(app)/people/invite/page.tsx
 #: src/app/[lang]/(app)/people/page.tsx
@@ -520,7 +521,7 @@ msgstr "개인 기록"
 #: src/components/app/school-navigation.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/search-dialog.tsx
-msgctxt "Tpy00S"
+msgctxt "schoolPeople"
 msgid "People"
 msgstr "구성원"
 
@@ -972,6 +973,11 @@ msgstr "예정된 수업 없음"
 msgctxt "5LO7Tf"
 msgid "Use my card"
 msgstr "내 카드 쓰기"
+
+#: src/app/[lang]/(enter)/family/page.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "보호자예요"
 
 #. The title of the page a school's message opens. It says nothing of the child.
 #: src/app/[lang]/(enter)/m/page.tsx
@@ -2242,7 +2248,7 @@ msgstr "아니요"
 #. [pass-option] An answer to a question on the screen.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
-#: src/components/family/family-code.tsx
+#: src/components/family/account-here.tsx
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "a5msuh"
 msgid "Yes"
@@ -3781,6 +3787,7 @@ msgstr "코드가 달라요. 칠판을 다시 보세요."
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -3831,6 +3838,7 @@ msgstr "{address}에 보낸 코드를 입력하세요"
 #: src/components/enter/invitation-card.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "gdlGkp"
 msgid "Send a new code"
@@ -3838,7 +3846,7 @@ msgstr "새 코드 보내기"
 
 #. The invitation is for someone else.
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/family-code.tsx
+#: src/components/family/account-here.tsx
 msgctxt "5Yf-cs"
 msgid "That’s not me"
 msgstr "제가 아니에요"
@@ -3855,7 +3863,7 @@ msgid "Log in to join"
 msgstr "로그인하고 참여하기"
 
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/family-code.tsx
+#: src/components/family/account-here.tsx
 msgctxt "EqpYXR"
 msgid "Are you {name}?"
 msgstr "{name}님인가요?"
@@ -3879,6 +3887,7 @@ msgstr "이 학교에 다른 기록으로 이미 등록되어 있어요. 행정�
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "0Dh2VO"
 msgid "Too many tries today. Try again tomorrow."
@@ -3973,12 +3982,15 @@ msgid "We can’t send a code there yet. Ask the school’s office to add it."
 msgstr "그 연락처로는 아직 코드를 보내 드릴 수 없습니다. 학교 행정실에 등록을 요청해 주세요."
 
 #: src/components/family/add-to-family.tsx
+#: src/components/family/family-door.tsx
 msgctxt "2aEc2Z"
 msgid "Write an email address, or a phone with its area code."
 msgstr "이메일 주소나 전체 전화번호를 써 주세요."
 
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
+#: src/components/family/family-door.tsx
+#: src/components/family/to-family-door.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
 msgstr "코드 받기"
@@ -4114,9 +4126,9 @@ msgid "That code no longer works."
 msgstr "이제 쓸 수 없는 코드입니다."
 
 #: src/components/family/family-code.tsx
-msgctxt "G93uVB"
-msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "이제 열리지 않는 링크입니다. 학교에 문의해 주세요."
+msgctxt "O8Ii6i"
+msgid "This link doesn’t open anything anymore."
+msgstr "이제 열리지 않는 링크입니다."
 
 #: src/components/family/family-code.tsx
 msgctxt "jbUdVP"
@@ -4215,6 +4227,36 @@ msgstr "{name}님 삭제 요청하기"
 msgctxt "YToTyN"
 msgid "Waiting for the office"
 msgstr "행정실 답을 기다리는 중"
+
+#: src/components/family/family-door.tsx
+msgctxt "IP3-P8"
+msgid "Type your code"
+msgstr "코드를 입력하세요"
+
+#: src/components/family/family-door.tsx
+msgctxt "LbbZ-u"
+msgid "If your school has {address}, a code is on its way there."
+msgstr "학교에 {address} 정보가 있으면 코드가 곧 도착합니다."
+
+#: src/components/family/family-door.tsx
+msgctxt "VF3IAb"
+msgid "We can’t send a code to that phone. Type your email."
+msgstr "그 전화번호로는 코드를 보낼 수 없습니다. 이메일 주소를 써 주세요."
+
+#: src/components/family/family-door.tsx
+msgctxt "084osf"
+msgid "Write an email address."
+msgstr "이메일 주소를 써 주세요."
+
+#: src/components/family/family-door.tsx
+msgctxt "KK1uU3"
+msgid "Which email or phone does the school have for you?"
+msgstr "학교에 등록된 이메일이나 전화번호를 써 주세요"
+
+#: src/components/family/family-door.tsx
+msgctxt "hW8aYI"
+msgid "Which email does the school have for you?"
+msgstr "학교에 등록된 이메일을 써 주세요"
 
 #: src/components/family/linked-message.tsx
 msgctxt "1LBny5"
@@ -4330,9 +4372,9 @@ msgid "Send a photo or a file"
 msgstr "사진이나 파일 보내기"
 
 #: src/components/family/question-card.tsx
-msgctxt "YAXwBl"
-msgid "Write your answer"
-msgstr "답을 써 주세요"
+msgctxt "pboIor"
+msgid "Answer the school"
+msgstr "학교에 답장하기"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -6399,13 +6441,13 @@ msgstr "다음"
 
 #. Puts work a student still owes on their page. {names} is one or two first names.
 #: src/components/marks/grades-bar.tsx
-msgctxt "c8MGgs"
-msgid "Ask {names} for it"
+msgctxt "EXLQI7"
+msgid "Ask {names} to hand it in"
 msgstr "{names} 학생에게 제출 요청하기"
 
 #: src/components/marks/grades-bar.tsx
-msgctxt "uE-BGU"
-msgid "{count, plural, one {Ask # student for it} other {Ask # students for it}}"
+msgctxt "x54Zg-"
+msgid "{count, plural, one {Ask # student to hand it in} other {Ask # students to hand it in}}"
 msgstr "{count, plural, other {학생 #명에게 제출 요청하기}}"
 
 #: src/components/marks/grades-bar.tsx
@@ -6659,11 +6701,10 @@ msgctxt "xIvudO"
 msgid "Your printer prints on"
 msgstr "프린터 인쇄 방식"
 
-#. A skill a student gets right every time.
 #: src/components/marks/report-facts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "잘해요"
+msgctxt "5Ghl98"
+msgid "Solid"
+msgstr "안정"
 
 #. A skill a student is still learning.
 #: src/components/marks/report-facts.tsx
@@ -7030,7 +7071,7 @@ msgstr "파일을 보냄"
 #: src/components/plan/step-list.tsx
 msgctxt "bW7B87"
 msgid "New"
-msgstr "새로 옴"
+msgstr "신규"
 
 #. A message to a family reached nobody.
 #: src/components/messages/talk.tsx
@@ -9713,11 +9754,10 @@ msgctxt "M0vCGv"
 msgid "Overdue"
 msgstr "기한 지남"
 
-#. The next payment to make.
 #: src/components/settings/contract-payments.tsx
-msgctxt "nC-1Um"
-msgid "Up next"
-msgstr "다음"
+msgctxt "8X6Kwp"
+msgid "Next payment"
+msgstr "다음 결제"
 
 #: src/components/settings/contract-payments.tsx
 msgctxt "60gRDz"
@@ -10129,8 +10169,8 @@ msgid "Only the principal, or whoever signs for the school, can say yes. We chec
 msgstr "교장 선생님이나 학교를 대표해 서명하는 분만 동의할 수 있어요. 저희가 학교에 확인하고, 그때까지는 성을 뺀 이름만 보관해요."
 
 #: src/components/setup/agreement-step.tsx
-msgctxt "m4c_De"
-msgid "Your full name"
+msgctxt "yk4PT9"
+msgid "Full name"
 msgstr "성명"
 
 #: src/components/setup/agreement-step.tsx
@@ -11421,6 +11461,7 @@ msgctxt "AIaZfU"
 msgid "A good answer, for when you check"
 msgstr "채점할 때 볼 모범 답안"
 
+#. [test] One of the versions of a printed test, so neighbors don't share answers.
 #: src/components/tests/print-test.tsx
 msgctxt "K3Rq92"
 msgid "Version {letter}"
@@ -12328,12 +12369,10 @@ msgctxt "_b3UL8"
 msgid "Photo"
 msgstr "사진"
 
-#. [reading-passage] Words a student types to hand in.
 #: src/components/work/own-work-fields.tsx
-#: src/components/writing/texts-first-fields.tsx
-msgctxt "aA8bDw"
-msgid "Text"
-msgstr "글"
+msgctxt "ruvJNY"
+msgid "Typed text"
+msgstr "입력한 글"
 
 #. [noun] A recording a student hands in.
 #: src/components/work/own-work-fields.tsx
@@ -12525,6 +12564,12 @@ msgctxt "SN1NMD"
 msgid "Read first"
 msgstr "먼저 읽기"
 
+#. [reading-passage] The words of a text a class reads before writing.
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "aA8bDw"
+msgid "Text"
+msgstr "지문"
+
 #. [button] Lets a teacher rewrite a text a class reads first.
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "ly9mWF"
@@ -12567,7 +12612,7 @@ msgctxt "bL1Ts2"
 msgid "Read this one yourself"
 msgstr "이 글은 직접 읽어 주세요"
 
-#. One of the versions of a student's text, the first one 1.
+#. [text] One of the versions of a student's text, the first one 1.
 #: src/components/writing/writing-to-read.tsx
 msgctxt "AzAqMl"
 msgid "Version {number, number}"
@@ -13017,9 +13062,9 @@ msgstr "한 해 동안"
 
 #. The name of the first file to open, in a folder with a school's records.
 #: src/lib/records/record-words.ts
-msgctxt "xmtnm9"
-msgid "Start here"
-msgstr "여기부터 보세요"
+msgctxt "uH57PS"
+msgid "Read this first"
+msgstr "먼저 읽어 주세요"
 
 #. The name of a folder with every table, to open in a spreadsheet or another system.
 #: src/lib/records/record-words.ts

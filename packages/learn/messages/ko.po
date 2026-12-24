@@ -5396,7 +5396,7 @@ msgstr "내 말로 설명하기"
 #: src/onboarding/entry/clarification-step.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr "다른 이유가 있어요"
+msgstr "기타"
 
 #: src/language-variety/country-field.tsx
 msgctxt "LTldLR"
