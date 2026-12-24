@@ -153,28 +153,44 @@ type FailureSender = {
   captureMessage: (message: string, context: CaptureContext) => unknown;
 };
 
-const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
+const ERROR_CODE = /^[A-Z][A-Z0-9_]+(?:\.[A-Z0-9_]+)*$/u;
+const SQL_STATE = /^[0-9A-Z]{5}$/u;
 
-/** A library's fixed code, such as Prisma's `P2028` or Node's `ECONNRESET`, never a value. */
-function getErrorCode(error: unknown): string | undefined {
-  const code: unknown = error instanceof Error && Reflect.get(error, "code");
-  return typeof code === "string" && ERROR_CODE.test(code) ? code : undefined;
+function readText(error: Error, key: "code" | "sqlState"): string {
+  const value: unknown = Reflect.get(error, key);
+  return typeof value === "string" ? value : "";
 }
 
 /**
- * Prisma gives `P2028` both to a transaction that never got a connection and to one that ran past
- * its limit, and only these fixed words of its message tell them apart.
+ * A library's fixed code, such as Prisma's `RUNTIME.TRANSACTION_TIMEOUT`, Node's `ECONNRESET` or
+ * PostgreSQL's `23505`, never a value.
  */
-function getTransactionTimeout(error: unknown): "start" | "run" | undefined {
-  if (!(error instanceof Error) || getErrorCode(error) !== "P2028") {
+function getErrorCode(error: unknown): string | undefined {
+  if (!(error instanceof Error)) {
     return undefined;
   }
 
-  if (error.message.includes("Unable to start a transaction")) {
-    return "start";
+  const [code, sqlState] = [readText(error, "code"), readText(error, "sqlState")];
+
+  if (ERROR_CODE.test(code)) {
+    return code;
   }
 
-  return error.message.includes("expired transaction") ? "run" : undefined;
+  return SQL_STATE.test(sqlState) ? sqlState : undefined;
+}
+
+/**
+ * Tells work that never got a database connection from a transaction that ran past its limit. The
+ * first has no code, only these fixed words from the connection pool.
+ */
+function getDatabaseTimeout(error: unknown): "start" | "run" | undefined {
+  if (getErrorCode(error) === "RUNTIME.TRANSACTION_TIMEOUT") {
+    return "run";
+  }
+
+  return error instanceof Error && error.message === "timeout exceeded when trying to connect"
+    ? "start"
+    : undefined;
 }
 
 /**
@@ -187,12 +203,12 @@ export function sendFailureReport(sentry: FailureSender, report: FailureReport):
   const scope = key ? [operation, key] : [operation];
   const fingerprint = ["failure", ...scope];
   const code = getErrorCode(error);
-  const transactionTimeout = getTransactionTimeout(error);
+  const databaseTimeout = getDatabaseTimeout(error);
 
   const tags = {
     ...report.tags,
     ...(code && { "error.code": code }),
-    ...(transactionTimeout && { "error.transaction_timeout": transactionTimeout }),
+    ...(databaseTimeout && { "error.transaction_timeout": databaseTimeout }),
     "failure.operation": operation,
     ...(key && { "failure.key": key }),
   };
