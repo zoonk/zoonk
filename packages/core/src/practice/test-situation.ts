@@ -1,5 +1,4 @@
 import "server-only";
-import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -11,7 +10,7 @@ import { notThere, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
 import { HOLD_REFUSALS } from "./_utils/hold-refusals";
 import { type PracticeTestResult, planSelfTest } from "./self-test";
-import { hasPassed, hashPage, readTest } from "./situations";
+import { hashPage, lockSituation, putInUse, readTest, readWritten } from "./situations";
 
 type AskedTest = { hash: string; organizationId: string; situationId: string };
 
@@ -30,10 +29,11 @@ export const askSituationTest = defineTeamsChange({
       return notThere();
     }
 
-    const page = practicePageSchema.parse(situation.page);
+    const page = readWritten(situation);
+    const isInUse = situation.state === "ready" && situation.editedPage === null;
 
     // The same words would get the same answer, so they're never paid for twice.
-    if (hasPassed({ ...situation, page }) || readTest({ ...situation, page })) {
+    if (isInUse || readTest({ ...situation, page })) {
       return refuse("tested");
     }
 
@@ -88,14 +88,14 @@ export async function planSituationTest({
     where: { id: situationId },
   });
 
-  const page = practicePageSchema.safeParse(situation?.page).data;
+  const page = situation && readWritten(situation);
 
-  return situation && page && hashPage(page) === hash
+  return page && hashPage(page) === hash
     ? { ...planSelfTest(page), language: situation.language }
     : null;
 }
 
-/** Keeps how it went with the page it was made with, and gives a draft that passed to people. */
+/** Keeps how it went with the page it was made with, and gives a page that passed to people. */
 export async function saveSituationTest({
   hash,
   organizationId,
@@ -104,18 +104,17 @@ export async function saveSituationTest({
 }: AskedTest & { result: PracticeTestResult }): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const db = systemDb(tx, organizationId);
-    const situation = await db.teamsSituation.findFirst({ where: { id: situationId } });
-    const page = practicePageSchema.safeParse(situation?.page).data;
+    const situation = await lockSituation(db, { id: situationId, now: new Date() });
+    const page = situation && readWritten(situation);
 
     if (page && hashPage(page) === hash) {
       await db.teamsSituation.updateMany({
         data: {
           test: result,
           testedHash: hash,
-          ...(result.problems.length === 0 && { state: "ready" }),
+          ...(result.problems.length === 0 && putInUse(page)),
         },
-        // Somebody may be saving another page right now: this one's words have to be there still.
-        where: { id: situationId, updatedAt: situation?.updatedAt },
+        where: { id: situationId },
       });
     }
   });

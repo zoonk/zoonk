@@ -245,14 +245,14 @@ describe("giving", () => {
     expect(messages).toHaveLength(people);
   });
 
-  it("never gives a conversation whose page didn't pass its test, alone or in a course", async () => {
+  it("never gives a conversation with no page that passed its test, alone or in a course", async () => {
     const situation = await world.db.teamsSituation.create({
       data: {
         channels: ["chat"],
         language: "en",
         page: { ...sofaArrivedTorn.page, offer: "Changed since it was tested." },
         readyId: sofaArrivedTorn.id,
-        state: "ready",
+        state: "draft",
         title: "The sofa arrived torn",
       },
     });

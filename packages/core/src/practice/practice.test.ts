@@ -12,9 +12,11 @@ import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/holds";
+import { ask, get } from "../teams/_test-utils/ask-teams";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
+import { seeToday } from "../teams/today/see-today";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
 import { closeLeftPractice } from "./close-left-practice";
@@ -30,7 +32,7 @@ import { startOwnSituation } from "./own-situation";
 import { sofaArrivedTorn } from "./ready/sofa-arrived-torn";
 import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
-import { saveSituationPage } from "./situations";
+import { openSituation, saveSituationPage, seeSituationPage } from "./situations";
 import { startPractice } from "./start-practice";
 import { writeTeamTopics } from "./team-topics";
 import { askSituationTest } from "./test-situation";
@@ -592,7 +594,7 @@ describe("a practice", () => {
       where: { id: situationId },
     });
 
-    const ask = () =>
+    const askTest = () =>
       tested.as("writer", () =>
         runTeamsCapability({
           capability: askSituationTest,
@@ -607,10 +609,10 @@ describe("a practice", () => {
         where: { organizationId: tested.organizationId },
       });
 
-    await Promise.all([ask(), ask()]);
+    await Promise.all([askTest(), askTest()]);
     const [first, ...others] = await holds();
     await prisma.$transaction((tx) => settleHoldInWrite(tx, first?.id ?? ""));
-    await ask();
+    await askTest();
     const after = await holds();
 
     expect(others).toHaveLength(0);
@@ -653,38 +655,72 @@ describe("a practice", () => {
     await expect(topics()).resolves.toHaveLength(0);
   });
 
-  it("takes an edited situation away from people until it's tested", async () => {
+  it("leaves people the page they had while another is written, and gives them ours back at once", async () => {
     const edited = await makeTeamsWorld();
-    const { situationId } = edited.practice;
+    const { db, people, practice } = edited;
+    const { situationId } = practice;
     const { page } = sofaArrivedTorn;
 
-    const save = (offer: string) =>
-      edited.as("writer", () =>
-        runTeamsCapability({
-          capability: saveSituationPage,
-          company: edited.address,
-          sent: { channels: ["chat"], page: { ...page, offer }, situationId },
-        }),
-      );
+    const { id: assignmentId } = await db.teamsAssignment.create({
+      data: { kind: "situation", situationId },
+    });
 
-    const isFound = async () => {
-      const seen = await edited.as("nina", () =>
-        runOwn({
-          capability: seeSituation,
-          company: edited.address,
-          sent: { situationId, workId: null },
-        }),
-      );
+    const { id: workId } = await db.teamsWork.create({
+      data: { assignmentId, kind: "situation", personId: people.noah.id, situationId },
+    });
 
-      return seen.status === "ready";
-    };
+    const save = (changed: Partial<typeof page>) =>
+      get(edited, {
+        as: "writer",
+        capability: saveSituationPage,
+        sent: { channels: ["phone", "chat"], page: { ...page, ...changed }, situationId },
+      });
 
-    await save("Anything they ask for.");
-    const whileEdited = await isFound();
-    await save(page.offer);
+    const whatPeopleHave = () =>
+      get(edited, { as: "noah", capability: seeSituation, sent: { situationId, workId } });
 
-    expect(whileEdited).toBe(false);
-    await expect(isFound()).resolves.toBe(true);
+    const written = () =>
+      get(edited, { as: "writer", capability: seeSituationPage, sent: { situationId } });
+
+    const before = await whatPeopleHave();
+    await save({ offer: "Anything they ask for.", title: "A torn sofa" });
+    const [meanwhile, waiting] = [await whatPeopleHave(), await written()];
+    const { open } = await get(edited, { as: "noah", capability: seeToday });
+    await save({});
+    const after = await written();
+
+    expect(meanwhile).toStrictEqual(before);
+    expect(open.map(({ id }) => id)).toContain(workId);
+
+    expect(waiting).toMatchObject({
+      inUse: page,
+      isTested: false,
+      page: { offer: "Anything they ask for.", title: "A torn sofa" },
+    });
+
+    expect(after).toMatchObject({ inUse: null, isTested: true, page });
+  });
+
+  it("gives nobody a page that never passed, however it's edited", async () => {
+    const drafted = await makeTeamsWorld();
+    const { db } = drafted;
+    const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday." };
+
+    const { id: situationId } = await db.teamsSituation.create({
+      data: { channels: ["chat"], language: "en", page, title: page.title },
+    });
+
+    const sent = { channels: ["chat"], page: { ...page, story: "Another." }, situationId };
+    await get(drafted, { as: "writer", capability: saveSituationPage, sent });
+    const open = { isOpen: true, situationId };
+
+    await expect(
+      ask(drafted, { as: "writer", capability: openSituation, sent: open }),
+    ).resolves.toStrictEqual({ reason: "notTested", status: "refused" });
+
+    await expect(
+      get(drafted, { as: "writer", capability: seeSituationPage, sent: { situationId } }),
+    ).resolves.toMatchObject({ inUse: null, isTested: false, page: { story: "Another." } });
   });
 
   it("makes one of their own once, with a first name only, and none about a layoff", async () => {

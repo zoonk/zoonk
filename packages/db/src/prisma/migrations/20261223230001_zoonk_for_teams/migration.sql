@@ -609,6 +609,7 @@ CREATE TABLE "teams_situations" (
     "state" "TeamsContentState" NOT NULL DEFAULT 'draft',
     "channels" "PracticeChannel"[],
     "page" JSONB NOT NULL,
+    "edited_page" JSONB,
     "test" JSONB,
     "tested_hash" TEXT,
     "ready_id" TEXT,
