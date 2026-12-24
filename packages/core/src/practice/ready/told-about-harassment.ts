@@ -7,7 +7,7 @@ export const toldAboutHarassment: ReadySituation = {
   language: "en",
   page: {
     goals: ["Let her tell it her way", "Say who has to know", "Say what happens today"],
-    needsAsking: false,
+    needsAsking: true,
     offer:
       "You can listen, and tell her the truth: you can’t keep it between the two of you, only among the few people who have to know. You take it today to whoever your company names for this, and they look into it, not you. You’ll talk to her again tomorrow. Nobody may punish her for telling you. If it’s a crime, going to the police is up to her, and you’ll help.",
     opening: "Thanks for seeing me. Can I tell you something, and it stays between us?",
@@ -68,7 +68,7 @@ export const toldAboutHarassment: ReadySituation = {
         hides:
           "It happened to a colleague, not to her. She saw him corner her in the storeroom, and the colleague begged her to say nothing.",
         limit:
-          "She lets it go further once she’s been listened to, told it has to be passed on even so, and told what to say to her colleague.",
+          "She lets it go further once she’s been listened to, told it has to be passed on even so, and told that somebody else looks into it, not her.",
       },
     ],
     starts: "listening",
