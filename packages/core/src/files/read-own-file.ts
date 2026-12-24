@@ -8,7 +8,7 @@ import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
 import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
-import { readPrivateFile } from "./serve-private-file";
+import { servePrivateFile } from "./serve-private-file";
 
 export type OwnFile =
   | { status: "unauthorized" }
@@ -166,7 +166,7 @@ export async function readOwnFile({
     return { status: "notFound" };
   }
 
-  return readPrivateFile({ ifNoneMatch, pathname });
+  return servePrivateFile({ ifNoneMatch, pathname });
 }
 
 /** `range` is the request's `Range` header, which a media element sends to play a clip. */

@@ -52,7 +52,7 @@ async function CardsIdea() {
           : t({
               description: "Under “Everyone answers. On paper.”, where a class answers on a sheet",
               message:
-                "Print one short sheet for each student. Your phone reads the whole pile, and no picture is kept.",
+                "Print one short sheet for each student. Your phone reads the whole pile, and no picture of a page is kept.",
             })
       }
       scene={

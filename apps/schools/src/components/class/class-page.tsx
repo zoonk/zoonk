@@ -4,11 +4,14 @@ import {
   getClassPlanPath,
   getClassWorkPath,
   getGivePath,
+  getGradesPath,
 } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { HandIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -17,20 +20,27 @@ import { ClassMenu } from "./class-menu";
 /** The top of every page about one class. */
 export async function ClassPage({
   askedSubjectId,
+  bar,
   children,
-  seen: { id, may, name },
+  readout,
+  seen: { id, may, name, schoolId },
   subjectId,
   tab,
 }: {
   /** The subject this person picked themselves, when they did. */
   askedSubjectId?: string;
+  /** The page's main action, in a `BottomBar`. */
+  bar?: React.ReactNode;
   children: React.ReactNode;
+  /** What ends the title's row, in place of attendance and giving work. */
+  readout?: React.ReactNode;
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
-  tab: "plan" | "students" | "work";
-  seen: Pick<SeenClass, "id" | "may" | "name">;
+  tab: "grades" | "plan" | "students" | "work";
+  seen: Pick<SeenClass, "id" | "may" | "name" | "schoolId">;
 }) {
-  const t = await getExtracted();
+  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
+  const words = await getSchoolWords({ language, schoolId });
 
   const actions = (may.askRoom || may.giveWork) && (
     <>
@@ -65,11 +75,14 @@ export async function ClassPage({
         href: "/classes",
         label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       }}
-      readout={actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>}
+      bar={bar}
+      readout={
+        readout ?? (actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>)
+      }
       title={name}
     >
-      {actions && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
-      {(may.plan || may.seeWork) && (
+      {actions && !readout && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
+      {(may.plan || may.seeWork || may.seeMarks) && (
         <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
           <PageTab current={tab === "students"} href={getClassPath(id)}>
             {t("Students")}
@@ -82,6 +95,11 @@ export async function ClassPage({
           {may.seeWork && (
             <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
               {t({ description: "[noun] What a class was given to do.", message: "Work" })}
+            </PageTab>
+          )}
+          {may.seeMarks && words && (
+            <PageTab current={tab === "grades"} href={getGradesPath({ classId: id })}>
+              {words.marks}
             </PageTab>
           )}
         </PageTabs>

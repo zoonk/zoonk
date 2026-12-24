@@ -4,6 +4,8 @@ import { type Paper } from "./paper";
 export type DocumentProps = {
   /** One per document in a file, such as the student's id. */
   id: string;
+  /** One of many in a file, so its pages count from 1. */
+  isInSet?: boolean;
   lang: string;
   paper: Paper;
 };
@@ -13,6 +15,7 @@ export function PrintDocument({
   children,
   footer,
   id,
+  isInSet,
   kind,
   lang,
   paper,
@@ -34,7 +37,7 @@ export function PrintDocument({
       lang={lang}
       style={{ page: name }}
     >
-      <style>{documentPageRule({ footer, name, paper })}</style>
+      <style>{documentPageRule({ footer, isInSet, name, paper })}</style>
       {children}
     </article>
   );

@@ -1,0 +1,137 @@
+import "server-only";
+import { workInSchool } from "../access/work-in-school";
+import { roundToStep } from "../places/round-to-step";
+import { readYear } from "../years/saved-year";
+import { seededClassId, seededEnrollmentId, seededId, seededSubjectId } from "./seeded-ids";
+import { type SeededSchool } from "./write-school";
+
+/** By a student's full name, then by subject. */
+type ByStudent<Value> = Partial<Record<string, Partial<Record<string, Value>>>>;
+
+export type SeededClassYear = {
+  className: string;
+  comments: ByStudent<string>;
+  /** Each term's, for the students whose year is worth looking at. The rest get ordinary ones. */
+  marks: ByStudent<number[]>;
+  recovery: ByStudent<number>;
+  school: SeededSchool;
+};
+
+const LOWEST = 6.2;
+const SPREAD = 3.4;
+const TURNS = 7;
+const STEP = 0.1;
+
+/** Between 6.2 and 9.6, the same each time it's written. */
+function toOrdinaryMark(turn: number): number {
+  return roundToStep({
+    rounding: "nearest",
+    step: STEP,
+    value: LOWEST + (((turn * TURNS) % (TURNS * 2 + 1)) / (TURNS * 2 + 1)) * SPREAD,
+  });
+}
+
+/** A whole year of one class, with every term closed and all but the last one shared. */
+export async function seedClassYear({
+  className,
+  comments,
+  marks,
+  recovery,
+  school: { classes, key },
+}: SeededClassYear): Promise<void> {
+  const classId = seededClassId(key, className);
+  const { students = [], subjects = [] } = classes.find(({ name }) => name === className) ?? {};
+
+  await workInSchool(seededId(key, "school"), async ({ db }) => {
+    const { rules } = await readYear(db, seededId(key, "year"));
+
+    const columns = subjects.flatMap((subject) => {
+      const base = {
+        classId,
+        classSubjectId: seededSubjectId(key, { name: className, subject }),
+        subject,
+      };
+
+      return [
+        ...rules.terms.map((term, index) => ({
+          ...base,
+          createdAt: new Date(`${term.starts}T15:00:00Z`),
+          id: seededId(key, "column", className, subject, term.key),
+          index,
+          isRecovery: false,
+          key: `prova-${term.key}`,
+          termKey: term.key,
+          title: "Prova",
+        })),
+        {
+          ...base,
+          createdAt: new Date(`${rules.ends}T15:00:00Z`),
+          id: seededId(key, "column", className, subject, "recovery"),
+          index: -1,
+          isRecovery: true,
+          key: "recovery",
+          termKey: rules.terms.at(-1)?.key ?? "",
+          title: "Recuperação",
+        },
+      ];
+    });
+
+    await db.markColumn.createMany({
+      data: columns.map(({ index: _index, subject: _subject, ...column }) => column),
+      skipDuplicates: true,
+    });
+
+    const given = columns.flatMap((column, at) =>
+      students.flatMap((name, position) => {
+        const full = name.join(" ");
+        const { index, isRecovery, subject } = column;
+
+        const number = isRecovery
+          ? recovery[full]?.[subject]
+          : (marks[full]?.[subject]?.[index] ?? toOrdinaryMark(position * 3 + at));
+
+        return number === undefined
+          ? []
+          : [{ column, enrollmentId: seededEnrollmentId(key, name), full, number }];
+      }),
+    );
+
+    await db.mark.createMany({
+      data: given.map(({ column, enrollmentId, number }) => ({
+        classId,
+        columnId: column.id,
+        enrollmentId,
+        number,
+      })),
+      skipDuplicates: true,
+    });
+
+    const lastKey = rules.terms.at(-1)?.key;
+
+    await db.termResult.createMany({
+      data: given.flatMap(({ column, enrollmentId, full, number }) => {
+        const { classSubjectId, isRecovery, subject, termKey } = column;
+        const term = rules.terms.find((one) => one.key === termKey);
+        const closedAt = new Date(`${term?.ends}T20:00:00Z`);
+        const isShared = termKey !== lastKey;
+
+        return isRecovery
+          ? []
+          : [
+              {
+                calculated: { value: number },
+                classId,
+                classSubjectId,
+                closedAt,
+                comment: isShared ? null : (comments[full]?.[subject] ?? null),
+                enrollmentId,
+                familySeesAt: isShared ? closedAt : null,
+                studentSeesAt: isShared ? closedAt : null,
+                termKey,
+              },
+            ];
+      }),
+      skipDuplicates: true,
+    });
+  });
+}

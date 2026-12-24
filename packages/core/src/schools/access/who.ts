@@ -25,12 +25,7 @@ function toCaller(rows: SchoolSessionRow[]): SchoolCaller | null {
   return first && !isMixed
     ? {
         kind: first.kind,
-        places: rows.map(({ deliveryId, keyId, personId, schoolId }) => ({
-          deliveryId,
-          keyId,
-          personId,
-          schoolId,
-        })),
+        places: rows.map(({ keyId, personId, schoolId }) => ({ keyId, personId, schoolId })),
       }
     : null;
 }

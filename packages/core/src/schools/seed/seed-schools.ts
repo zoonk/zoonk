@@ -3,8 +3,11 @@ import { prisma } from "@zoonk/db";
 import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-country";
 import { seedClassLesson } from "./seed-class-lesson";
+import { seedClassTest } from "./seed-class-test";
 import { seedClassWork } from "./seed-class-work";
+import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { seedFamilies } from "./seed-families";
 import { seedUnits } from "./seed-units";
 import { seededId } from "./seeded-ids";
 import {
@@ -167,7 +170,7 @@ const JARDIM: SeededSchool = {
         ["Igor", "Meireles"],
         ["Júlia", "Carvalhal"],
       ],
-      subjects: ["math", "portuguese"],
+      subjects: ["math", "portuguese", "science", "history", "computing"],
     },
   ],
   color: "#0e7fb8",
@@ -186,6 +189,12 @@ const JARDIM: SeededSchool = {
       name: ["Célia", "Fontes"],
       relation: "mother",
     },
+    {
+      children: [{ maySee: true, name: ["Davi", "Esteves"] }],
+      email: at("nilza"),
+      name: ["Nilza", "Esteves"],
+      relation: "mother",
+    },
   ],
   key: "seed-jardim",
   life: [
@@ -196,6 +205,7 @@ const JARDIM: SeededSchool = {
         words: "Alergia a camarão. O remédio está na mochila dela.",
       },
       className: "6º A",
+      hasMarks: false,
       subject: "math",
     },
   ],
@@ -354,7 +364,7 @@ const OAKFIELD: SeededSchool = {
   contract: ENDING_TRIAL,
   key: "seed-oakfield",
   name: "Oakfield Primary",
-  place: "GB",
+  place: "GB-ENG",
   staff: [
     { email: at("priya"), name: ["Priya", "Nair"], role: "principal" },
     { email: at("alun"), name: ["Alun", "Rees"], place: { inClass: "5 Elm" }, role: "teacher" },
@@ -433,6 +443,24 @@ const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
   },
 ];
 
+/** A year that's over and not closed: every term is, some students need a second exam and one a council. */
+const YEAR_AT_JARDIM = {
+  className: "6º A",
+  comments: {
+    "Davi Esteves": {
+      history: "Conta bem o que leu e liga um fato ao outro.",
+      math: "Já resolve frações equivalentes. O próximo passo é problemas com frações.",
+    },
+  },
+  marks: {
+    "Davi Esteves": { math: [4.1, 5.2, 6, 6.3] },
+    "Heitor Lobo": { math: [3.5, 4, 4.5, 5], portuguese: [5, 5.2, 5.5, 5.5] },
+    "Tainá Moreira": { science: [5, 5.4, 5.8, 6.2] },
+  },
+  recovery: { "Heitor Lobo": { math: 4.8, portuguese: 5 }, "Tainá Moreira": { science: 7.1 } },
+  school: JARDIM,
+} satisfies SeededClassYear;
+
 const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN, HARBOR];
 
 async function payByCard({ key }: SeededSchool): Promise<void> {
@@ -489,10 +517,25 @@ export async function seedSchools(): Promise<void> {
 
   const math = { className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] } as const;
 
-  const { courseId, itemIds, lessonId, skillName } = await seedClassLesson(math);
-  await seedClassWork({ ...math, away: ["Ben", "Ito"], itemIds, skillName });
+  const { courseId, lessonId, ...practice } = await seedClassLesson(math);
+  await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
+  await seedClassTest({ ...math, ...practice });
   const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
   await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });
+  await seedClassYear(YEAR_AT_JARDIM);
+
+  await seedFamilies({
+    adults: [
+      { reads: "en", who: ["Jill", "Moss"] },
+      { reads: "ar", who: ["Tariq", "Saleh"] },
+    ],
+    away: ["Omar", "Saleh"],
+    child: ["Ava", "Moss"],
+    className: "6A",
+    mother: ["Jill", "Moss"],
+    school: RIVERBEND,
+    teacher: ["Grace", "Lin"],
+  });
 
   await payByCard(RIVERBEND);
   await seedCustomers();

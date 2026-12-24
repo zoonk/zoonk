@@ -2,7 +2,7 @@ import { PrintText, type SpeakMath } from "./print-text";
 
 export type Question = {
   choices?: string[];
-  /** A figure drawn from data, such as a table to fill in. */
+  /** A chart, a map or a figure, drawn by whoever prints it. */
   drawing?: React.ReactNode;
   /** Millimeters of empty paper to draw on. */
   drawingRoom?: number;
@@ -11,7 +11,7 @@ export type Question = {
   figure?: {
     /** What it shows, for someone who can't see it. */
     alt: string;
-    /** A data URL. */
+    /** A data URL, or an address the page has loaded before it prints. */
     src: string;
     /** Millimeters. */
     width: number;
@@ -104,7 +104,7 @@ export function Questions({
                 // oxlint-disable-next-line next/no-img-element -- Paper has no image service.
                 <img alt={figure.alt} src={figure.src} style={{ width: `${figure.width}mm` }} />
               )}
-              {drawing}
+              {drawing && <div data-slot="print-drawing">{drawing}</div>}
               {items && <Items items={items} speakMath={speakMath} />}
               {choices && <Choices choices={choices} speakMath={speakMath} />}
               {drawingRoom && (

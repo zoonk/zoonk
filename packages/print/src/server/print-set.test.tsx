@@ -172,7 +172,7 @@ describe("a printed set", () => {
   it.each(Object.keys(PAPERS) as Paper[])(
     "draws an answer sheet's marks where the camera looks for them, on %s",
     async (paper) => {
-      const { bubbles, corners, shapes } = drawSheet(paper);
+      const { bubbles, corners, drawing, words } = drawSheet(paper);
 
       const { pdf } = await print([
         {
@@ -180,12 +180,13 @@ describe("a printed set", () => {
             <AnswerSheet
               alt="Respostas"
               details={[]}
+              drawing={drawing}
               id="sheet"
               lang="pt-BR"
               paper={paper}
               school={SCHOOL}
-              shapes={shapes}
               student="Ana"
+              words={words}
             />
           ),
           id: "sheet",

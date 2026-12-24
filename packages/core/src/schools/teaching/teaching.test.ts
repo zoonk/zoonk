@@ -115,8 +115,8 @@ describe("a teacher's plans", () => {
       }),
     );
 
-    const find = (id: string) => getPlanForSkill({ classSubjectId, gradeKey: "6", skillId: id });
-    const place = { isWritten: true, itemId: items.first, title: "Item 1" };
+    const find = (id: string) => getPlanForSkill({ classSubjectId, skillId: id });
+    const place = { gradeKey: null, isWritten: true, itemId: items.first, title: "Item 1" };
 
     await expect(find(skillId)).resolves.toStrictEqual({ ...place, wasTaught: false });
     await expect(find(randomUUID())).resolves.toBeNull();

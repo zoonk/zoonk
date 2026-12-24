@@ -38,7 +38,7 @@ const PLANTS = [
   "They were the same the first week. Then the dark one stopped and its leaves came off.",
 ];
 
-type Given = { classId: string; db: SchoolsDb; key: string; teacherId: string };
+export type Given = { classId: string; db: SchoolsDb; key: string; teacherId: string };
 
 /** The student who missed the last days, so there's something to catch up on. */
 async function beAway({ classId, db, key, name }: Given & { name: SeededName }): Promise<Date[]> {
@@ -67,7 +67,8 @@ async function beAway({ classId, db, key, name }: Given & { name: SeededName }):
   return rolls.map(({ day }) => new Date(day.getTime() + NOON_MS)).toReversed();
 }
 
-async function answerPractice({
+/** Answers a set of questions for these students, some of them wrong and most of them missing the last. */
+export async function answerPractice({
   assignmentId,
   classId,
   db,
@@ -76,6 +77,7 @@ async function answerPractice({
   timeZone,
 }: Given & { assignmentId: string; students: readonly SeededName[]; timeZone: string }) {
   const { content } = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+  // A test's questions have the same shape.
   const { questions, versions } = readAssignmentContent({ content, kind: "practice" });
   const workId = (name: SeededName) => seededId(key, "work", assignmentId, ...name);
 

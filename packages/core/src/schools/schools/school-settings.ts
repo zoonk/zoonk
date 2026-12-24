@@ -16,12 +16,24 @@ const roleSchema = z.strictObject({
     .describe("What it's given for. Only for a role the school made"),
 });
 
-/** `plansAndTests` holds nothing about a student. The rest read what one did. */
-export const AI_TOOLS = ["comments", "handwriting", "plansAndTests", "readAloud"] as const;
+/**
+ * `plansAndTests` holds nothing about a student, and `messages` are what a school and a family write to each
+ * other, translated with every name taken out. The rest read what a student did.
+ */
+export const AI_TOOLS = [
+  "comments",
+  "handwriting",
+  "messages",
+  "plansAndTests",
+  "readAloud",
+] as const;
 export type AiTool = (typeof AI_TOOLS)[number];
 
 export const MIN_HELPER_MINUTES = 2;
 export const MAX_HELPER_MINUTES = 60;
+
+/** From the end of classes to early evening, so families, who come later, never hear at night. */
+const CALM_TIME = /^1[5-9]:00$/u;
 
 /** What a school decided for itself. What's missing is the place's, or off. */
 export const schoolSettingsSchema = z.strictObject({
@@ -33,6 +45,11 @@ export const schoolSettingsSchema = z.strictObject({
     .partialRecord(z.enum(AI_TOOLS), z.boolean())
     .default({})
     .describe("What a teacher may ask AI to do. Missing, it's off when it reads about a student"),
+  calmTime: z
+    .string()
+    .regex(CALM_TIME)
+    .default("17:00")
+    .describe("When shared marks reach students, by the school's clock. Families see them later"),
   helperMinutes: z
     .int()
     .min(MIN_HELPER_MINUTES)
@@ -65,6 +82,12 @@ export const schoolSettingsSchema = z.strictObject({
       "The last grade that signs in with pictures. Missing, it's worked out from their age",
     ),
   place: schoolChangesSchema.default({}),
+  quietHours: z
+    .strictObject({ from: z.iso.time({ precision: -1 }), to: z.iso.time({ precision: -1 }) })
+    .default({ from: "20:00", to: "07:00" })
+    .describe(
+      "When no message goes out, by the school's clock, except about a child who isn't there",
+    ),
   readsPlans: z
     .boolean()
     .default(false)

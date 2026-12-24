@@ -8,6 +8,8 @@ type ReportCardProps = DocumentProps & {
   details: string[];
   /** What isn't a subject's, such as attendance or the mark to pass. */
   facts: { label: string; value: string }[];
+  /** One sentence the place asks for, such as how to talk about the report. */
+  note?: string | null;
   rows: { label: string; values: string[] }[];
   school: School;
   signatures: string[];
@@ -19,6 +21,7 @@ export function ReportCard({
   comments,
   details,
   facts,
+  note = null,
   rows,
   school,
   signatures,
@@ -33,45 +36,50 @@ export function ReportCard({
     >
       <SchoolHeader details={details} school={school} />
       <h1>{student}</h1>
-      <table>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th key={column.label} scope="col">
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <th scope="row">{row.label}</th>
-              {row.values.map((value, index) => (
-                <td
-                  data-result={columns[index + 1]?.isResult ? "" : undefined}
-                  key={columns[index + 1]?.label}
-                >
-                  {value}
-                </td>
+      {rows.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th key={column.label} scope="col">
+                  {column.label}
+                </th>
               ))}
             </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <th scope="row">{row.label}</th>
+                {row.values.map((value, index) => (
+                  <td
+                    data-result={columns[index + 1]?.isResult ? "" : undefined}
+                    key={columns[index + 1]?.label}
+                  >
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {facts.length > 0 && (
+        <ul data-slot="facts">
+          {facts.map(({ label, value }) => (
+            <li key={label}>
+              <span>{label}</span> <strong>{value}</strong>
+            </li>
           ))}
-        </tbody>
-      </table>
-      <ul data-slot="facts">
-        {facts.map(({ label, value }) => (
-          <li key={label}>
-            <span>{label}</span> <strong>{value}</strong>
-          </li>
-        ))}
-      </ul>
+        </ul>
+      )}
       {comments.map(({ from, text }) => (
         <section key={from}>
           <h2>{from}</h2>
           <p>{text}</p>
         </section>
       ))}
+      {note && <p data-slot="note">{note}</p>}
       <p data-slot="signatures">
         {signatures.map((signature) => (
           <span key={signature}>{signature}</span>

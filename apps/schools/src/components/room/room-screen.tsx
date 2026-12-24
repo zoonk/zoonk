@@ -183,7 +183,7 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
     <RoomBoardView
       actions={
         <EnterButton onClick={() => onMove({ kind: asked.isShown ? "next" : "show" })} size="lg">
-          {asked.isShown ? t("Next question") : t("Show the answer")}
+          {asked.isShown || set.testId ? t("Next question") : t("Show the answer")}
         </EnterButton>
       }
       board={{
@@ -234,6 +234,7 @@ function RoomPlay({
     <RoomCardsScreen
       asked={asked}
       boardButton={boardButton}
+      isTest={playing.set.testId !== undefined}
       of={room.students.filter(({ isAway }) => !isAway).length}
       onBack={() => {
         setReadingId(null);

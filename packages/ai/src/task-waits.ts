@@ -103,6 +103,7 @@ export const TASK_WAITS = {
   /** `understand-brand-need` and the library judge, matching one request after another. */
   "match-brand-problems": "learner",
   "match-list-columns": "learner",
+  "match-spoken-answer": "learner",
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",
@@ -155,6 +156,7 @@ export const TASK_WAITS = {
   "transcribe-material": "learner",
   "transcribe-speech": "learner",
   "translate-exam-words": "learner",
+  "translate-school-message": "learner",
   "understand-brand-need": "learner",
   "understand-goal": "learner",
   "unsafe-prompt": "learner",
@@ -166,11 +168,16 @@ export const TASK_WAITS = {
   "write-brand-page": "learner",
   "write-class-questions": "later",
   "write-first-stop-practice": "learner",
+  /** Goes to a family at the school's calm hour, and nobody watches it being written. */
+  "write-home-idea": "later",
   "write-item-set": "soon",
   "write-listening-set": "soon",
   "write-opening-path": "learner",
+  /** A teacher asked for a class's drafts and reads the first while the others are written. */
+  "write-report-comment": "soon",
   "write-school-class": "later",
   "write-team-path": "learner",
+  "write-test-question": "learner",
   "write-writing-prompt": "soon",
   "writing-feedback": "learner",
 } as const satisfies Record<string, CallWait>;

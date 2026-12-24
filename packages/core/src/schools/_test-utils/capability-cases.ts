@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { AGREEMENT_VERSION } from "../schools/agreement-version";
 import { DAY_CASES } from "./day-cases";
+import { FAMILY_CASES } from "./family-cases";
 import { GETTING_IN_CASES } from "./getting-in-cases";
 import { LESSON_CASES } from "./lesson-cases";
+import { MARKS_CASES } from "./marks-cases";
 import { ROOM_CASES } from "./room-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 import { TEACHING_CASES } from "./teaching-cases";
+import { TEST_CASES } from "./test-cases";
 import { WORK_CASES } from "./work-cases";
 import { YEAR_CASES } from "./year-cases";
 
@@ -97,10 +100,13 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
   },
   ...DAY_CASES,
+  ...FAMILY_CASES,
   ...LESSON_CASES,
   ...GETTING_IN_CASES,
+  ...MARKS_CASES,
   ...ROOM_CASES,
   ...TEACHING_CASES,
+  ...TEST_CASES,
   ...WORK_CASES,
   addSchoolToNetwork: {
     can: ["principal"],

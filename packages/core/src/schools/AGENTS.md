@@ -38,7 +38,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **What needs a second step** answers `secondStepNeeded`, and the app's `useSecondStep` asks and sends it again. `recordSecondStep` is only for tests and [pass-second-step.ts](access/pass-second-step.ts).
 
-**A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the contact ends it, and so does whatever ends the key that opened it. A key that's lost or replaced goes through `stopKeys`, which deletes its sessions in the same change. One stopped for wrong tries keeps them, so nobody's guesses put a child out of a lesson. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
+**A child's or a family's session** is made by `startStudentSession` or `startFamilySession` once their key or code was checked, and is read with every request. A message's link makes none: it opens that message alone (`askByLink`, `changeByLink` in [run-by-link.ts](access/run-by-link.ts)). Taking out the contact ends it, and so does whatever ends the key that opened it. A key that's lost or replaced goes through `stopKeys`, which deletes its sessions in the same change. One stopped for wrong tries keeps them, so nobody's guesses put a child out of a lesson. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
 
 **What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.
 
@@ -52,11 +52,30 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A whole room answers through `saveRoom`** ([save-room.ts](room/save-room.ts)). Its questions were sealed for the teacher's phone before the class (`sealRoomSet`), so what comes back is what was asked, with or without a signal, and can't be made up. A card's number is whoever had it in that class that day. What's on a class's board is `showOnBoard`, one kind for each thing that can go there ([board.ts](room/board.ts)), and it says `isPassing`: no history and no page read again. A place whose file says `answerCards: false` never mentions cards.
 
-**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or once `mayTeacherUseAi` said yes, for what a teacher asks. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built.
+**A test is an assignment of its own kind** ([tests](tests)). While `givenById` is null it's a draft only its teacher sees. `giveTest` freezes its questions, its versions and whose sheet is whose, since a printed sheet has to read the same next month. After that one thing changes, a key that was wrong, and only through `fixTestQuestion`: everyone gets the point, sheets read later too. When our own question is the one corrected, a content fix owes `correctGivenQuestions`, which puts every class of an open year right. On a screen the server keeps the time (`test-clock.ts`): time nobody was there is given back up to the closing time, and the teacher sees how long it was. A try whose student never came back stays `started`: ask `isTryOver` before you count one. The year's first test is never a mark and is never shared.
+
+**A mark is typed, then closed, then shared** (`marks/`). `readMarkBook` is the one reader of a class's marks, live or closed: a term nobody closed is worked out as it's read, and `closeTerm` writes `TermResult`, which a later change of rules never touches. A mark in a closed term changes only through `changeClosedMark`, with a reason. A blank is never a zero.
+
+**What a student and a family see of a mark goes out through `shareResults`** ([share-results.ts](marks/share-results.ts)), a test's too: at the school's calm hour, the student first. Both read it with `seeSharedMarks`, which asks who may see it again at every read, so nothing about a mark is ever sent in a message.
+
+**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or once `mayTeacherUseAi` said yes, for what a teacher asks. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built. A family's and a school's words to each other go through `askAboutMessage` instead, on from the start and with nobody's name.
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 
 **A new table** goes in its migration between `SET ROLE zoonk_schools_owner;` and `RESET ROLE;`, with `SELECT protect_school_table('its_name');`. Changing one needs the same two lines. Our local server lets you forget them and production doesn't, so a test reads the migrations. Under row security an enum in an index is never used: make it a partial index.
+
+## What a family hears
+
+Two mistakes hurt a child here: a message to an adult who may no longer hear about them, and a child nobody looked for.
+
+- **Everything a school says to a family is `writeMessage`** ([write-message.ts](messages/write-message.ts)), in the transaction of what needs it said, to whom `listFamilies` names then. Custody is asked again when each copy leaves and when it's opened. A message that says how a child is doing is for adults who may see them (`showsMarks`), and a notice for whoever gets messages.
+- **A try is written before it leaves and never sent again.** One the provider never answered for is looked up, goes another way or waits for the office: a second message about one missing child is worse than one phone call. Everything that sends goes through `deliverMessage`, and `runSchoolWork` in tests does what the workflow does each minute.
+- **A new way to send** is one `Channel` ([channel.ts](messages/channels/channel.ts)), there only when its account's keys are, and tested against what its provider answers. No screen names a way that isn't in `openChannels`.
+- **A family's words are only for whoever they answered.** Neither the principal nor another teacher reads a talk that isn't theirs, and an answer to the school's own message goes to the office.
+- **What the school's own rules say** (a child who isn't there, a code) is written ahead in every family's language ([family-words.json](messages/family-words/family-words.json)) and never waits for a model. Anything else is translated by `translateMessage`, which takes every name out first.
+- **Opened means a person touched the page.** A phone's preview and a mail filter fetch it too.
+- **A paper that goes home in a bag isn't proof.** `checkHolder` asks for a code wherever we can reach the adult, and what we can't is handed over in person ([may-go-home.ts](invitations/may-go-home.ts)). A family's code never brings a job here.
+- **An alarm ends when somebody writes where the child is,** or the class sees them. A family's tap, a reload or a day later never ends it.
 
 ## A school's plan
 

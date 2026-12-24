@@ -1,7 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { getClassPath, getNewcomerPath, getPlanPath, getRollPath } from "@/lib/school-paths";
+import { getClassPath, getRollPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
@@ -12,7 +12,6 @@ import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import {
   ListGroup,
   ListRowContent,
-  ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -23,15 +22,16 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
+import { formatClockTime } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetName } from "@zoonk/utils/time-zone";
-import { CircleAlertIcon, ClipboardListIcon, FileTextIcon, UserPlusIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
 import { ClassCard, NextClassCard } from "./class-card";
 import { getStep, overlaps, pickNow } from "./pick-now";
+import { ToCheck } from "./to-check";
 import { useNow } from "./use-now";
 
 type School = Today["schools"][number];
@@ -120,106 +120,6 @@ function MeetingRow({
   );
 }
 
-function ToCheck({
-  newcomers,
-  news,
-  toRead,
-  untaken,
-}: Pick<Today, "newcomers"> & {
-  news: readonly PlanNews[];
-  toRead: number;
-  untaken: TodayMeeting[];
-}) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-
-  return (
-    <PageSection>
-      <PageSectionTitle>{t("To check")}</PageSectionTitle>
-      <ListGroup>
-        {news.map(({ className, id, kind, title }) => (
-          <ListRowLink href={getPlanPath(id)} key={id}>
-            <ListRowIcon>
-              {kind === "corrected" ? <CircleAlertIcon /> : <FileTextIcon />}
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {kind === "corrected"
-                  ? t({
-                      description:
-                        "A mistake was fixed in a class somebody planned. {title} is its topic.",
-                      message: "Mistake fixed: {title}",
-                      values: { title },
-                    })
-                  : t({
-                      description:
-                        "Zoonk finished writing a class somebody planned. {title} is its topic.",
-                      message: "Ready: {title}",
-                      values: { title },
-                    })}
-              </ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
-          </ListRowLink>
-        ))}
-        {toRead > 0 && (
-          <ListRowLink href="/plans">
-            <ListRowIcon>
-              <FileTextIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("Plans to read")}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>{toRead}</ListRowTrailing>
-          </ListRowLink>
-        )}
-        {untaken.map((meeting) => (
-          <ListRowLink
-            href={getRollPath({
-              classId: meeting.classId,
-              day: meeting.day,
-              slot: meeting.roll?.slot,
-            })}
-            key={toKey(meeting)}
-          >
-            <ListRowIcon>
-              <ClipboardListIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description: "A class whose attendance nobody took yet. {name} is the class.",
-                  message: "Attendance not taken, {name}",
-                  values: { name: meeting.className },
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-        ))}
-        {newcomers.map(({ className, enrollmentId, name, startsOn }) => (
-          <ListRowLink href={getNewcomerPath(enrollmentId)} key={enrollmentId}>
-            <ListRowIcon>
-              <UserPlusIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description: "{name} is a new student and {className} the class.",
-                  message: "{name} joins {className}",
-                  values: { className, name },
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>
-              {formatIsoDate({ isoDate: startsOn, locale, today: startsOn })}
-            </ListRowTrailing>
-          </ListRowLink>
-        ))}
-      </ListGroup>
-    </PageSection>
-  );
-}
-
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
 export function TeacherDay({
   isKept = false,
@@ -262,13 +162,15 @@ export function TeacherDay({
       (one) => one.classSubjectId === classSubjectId && one.day === day && one.slot === sessionSlot,
     ) ?? null;
 
+  const toCheck =
+    untaken.length + today.newcomers.length + today.fixedTests.length + news.length + toRead;
+
   const { next } = today;
   const clocks = getClockNames(today);
   const nextZone = today.schools.find(({ id }) => id === next?.schoolId)?.timeZone ?? "UTC";
   const nextToday = getIsoDay({ now: new Date(now), timeZone: nextZone });
   const isTomorrow = next?.day === addIsoDays({ day: nextToday, days: 1 });
-  const checks = untaken.length + today.newcomers.length + news.length + toRead;
-  const hasMore = later.length + checks > 0;
+  const hasMore = later.length + toCheck > 0;
 
   return (
     <div className="flex flex-col gap-10">
@@ -302,8 +204,8 @@ export function TeacherDay({
       )}
 
       {current.length === 0 && !next && !hasMore && (
-        // Not under a student who needs them: that is something to do.
-        <p className="text-muted-foreground text-sm [[data-slot=asks-card]~*_&]:hidden">
+        // Not under somebody who needs them: that is something to do.
+        <p className="text-muted-foreground text-sm [:is([data-slot=asks-card],[data-slot=absences-card],[data-slot=family-requests])~*_&]:hidden">
           {today.hasClasses ? t("No classes coming up") : t("Nothing to do today")}
         </p>
       )}
@@ -326,8 +228,14 @@ export function TeacherDay({
         </PageSection>
       )}
 
-      {checks > 0 && (
-        <ToCheck newcomers={today.newcomers} news={news} toRead={toRead} untaken={untaken} />
+      {toCheck > 0 && (
+        <ToCheck
+          fixedTests={today.fixedTests}
+          newcomers={today.newcomers}
+          news={news}
+          toRead={toRead}
+          untaken={untaken}
+        />
       )}
     </div>
   );

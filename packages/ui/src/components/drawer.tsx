@@ -123,7 +123,9 @@ function watchDrawerEdges(box: HTMLDivElement | null) {
   const update = () => {
     const remaining = box.scrollHeight - box.clientHeight - Math.max(0, box.scrollTop);
     box.toggleAttribute("data-scrolled", box.scrollTop > 0.5);
-    box.toggleAttribute("data-more-below", remaining > 0.5);
+    // The last row's touch area can reach past the padding under it, with nothing more to see there.
+    const under = Number(getComputedStyle(box).paddingBottom.replace("px", ""));
+    box.toggleAttribute("data-more-below", remaining > under + 0.5);
   };
 
   const resized = new ResizeObserver(update);

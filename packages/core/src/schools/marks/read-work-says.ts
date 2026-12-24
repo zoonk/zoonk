@@ -1,0 +1,162 @@
+import "server-only";
+import { type Assignment, type Work } from "@zoonk/db";
+import { type SchoolsDb } from "../access/in-schools";
+import { isTryOver } from "../tests/test-clock";
+import { readTestRules } from "../tests/test-rules";
+import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
+import { findLatestTry, isWorkDone } from "../work/work-decision";
+import { type ColumnKind, type WorkSays } from "./cell";
+
+export type AskedWork = Pick<
+  Assignment,
+  "classSubjectId" | "createdAt" | "dueAt" | "enrollmentIds" | "id" | "kind"
+> &
+  /** Read only for a test, which is worth what its questions are. */
+  Partial<Pick<Assignment, "content">>;
+
+type Try = Pick<
+  Work,
+  | "assignmentId"
+  | "decision"
+  | "endsAt"
+  | "enrollmentId"
+  | "id"
+  | "place"
+  | "startedAt"
+  | "state"
+  | "try"
+  | "variant"
+>;
+
+type Score = { answered: string[]; points: number; waiting: number; workId: string };
+
+/** What a teacher's column makes of each kind of work. The rest counts as homework alone. */
+export function toColumnKind({ kind }: Pick<Assignment, "kind">): ColumnKind | null {
+  if (kind === "test") {
+    return "test";
+  }
+
+  return kind === "file" || kind === "writing" || kind === "readAloud" ? "handIn" : null;
+}
+
+/** Whether it can be a column of marks. The year's first test says what a class knows, and is never a mark. */
+export function canBeColumn({ kind, rules }: Pick<Assignment, "kind" | "rules">): boolean {
+  return toColumnKind({ kind }) !== null && !(kind === "test" && readTestRules(rules).isFirst);
+}
+
+async function readScores(db: SchoolsDb, workIds: readonly string[]): Promise<Map<string, Score>> {
+  const rows = await db.$queryRaw<Score[]>`
+    SELECT work_id AS "workId", COALESCE(sum(points), 0)::float AS points,
+      count(*) FILTER (WHERE verdict = 'waiting')::int AS waiting, array_agg(question_key) AS answered
+    FROM work_answers WHERE work_id = ANY(${[...workIds]}::uuid[]) AND round = 1
+    GROUP BY work_id`;
+
+  return new Map(rows.map((row) => [row.workId, row]));
+}
+
+/** A finished test out of what its own version was worth. A question everyone gets counts for a blank too. */
+function toScore({
+  content,
+  score,
+  variant,
+}: {
+  content: unknown;
+  score?: Score;
+  variant: string;
+}) {
+  const { questions, versions } = readAssignmentContent({ content, kind: "test" });
+  const asked = new Set(versions[variant]?.map(({ questionId }) => questionId));
+  const own = questions.filter(({ id }) => asked.has(id));
+  const answered = new Set(score?.answered);
+
+  const given = own.filter(({ everyoneGetsPoints, id }) => everyoneGetsPoints && !answered.has(id));
+  const sum = (some: typeof own) => some.reduce((total, { points }) => total + points, 0);
+
+  return { outOf: sum(own), points: (score?.points ?? 0) + sum(given) };
+}
+
+export type WorkReader = {
+  /** How much of what they were asked by now is done. Work that isn't due and isn't done isn't counted yet. */
+  countHomework: (
+    enrollmentId: string,
+    asked: readonly AskedWork[],
+  ) => { done: number; of: number };
+  /** Null for work that wasn't given to them. */
+  says: (enrollmentId: string, asked: AskedWork) => WorkSays | null;
+};
+
+export async function readWorkSays({
+  asked,
+  db,
+  now,
+}: {
+  asked: readonly AskedWork[];
+  db: SchoolsDb;
+  now: Date;
+}): Promise<WorkReader> {
+  const works: Try[] = await db.work.findMany({
+    select: {
+      assignmentId: true,
+      decision: true,
+      endsAt: true,
+      enrollmentId: true,
+      id: true,
+      place: true,
+      startedAt: true,
+      state: true,
+      try: true,
+      variant: true,
+    },
+    where: { assignmentId: { in: asked.map(({ id }) => id) } },
+  });
+
+  const tests = new Set(asked.filter(({ kind }) => kind === "test").map(({ id }) => id));
+
+  const scores = await readScores(
+    db,
+    works.flatMap(({ assignmentId, id }) => (tests.has(assignmentId) ? [id] : [])),
+  );
+
+  const triesOf = Map.groupBy(
+    works,
+    ({ assignmentId, enrollmentId }) => `${assignmentId}:${enrollmentId}`,
+  );
+
+  const isFor = ({ enrollmentIds }: AskedWork, enrollmentId: string) =>
+    enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
+
+  const isLate = ({ dueAt }: AskedWork) => dueAt !== null && dueAt < now;
+
+  return {
+    countHomework: (enrollmentId, given) => {
+      const own = given.filter((one) => isFor(one, enrollmentId));
+      const done = own.filter(({ id }) => isWorkDone(triesOf.get(`${id}:${enrollmentId}`) ?? []));
+      const late = own.filter((one) => !done.includes(one) && isLate(one));
+      return { done: done.length, of: done.length + late.length };
+    },
+    says: (enrollmentId, one) => {
+      if (!isFor(one, enrollmentId)) {
+        return null;
+      }
+
+      const ended = (triesOf.get(`${one.id}:${enrollmentId}`) ?? []).filter((work) =>
+        isTryOver({ closesAt: one.dueAt, now, work }),
+      );
+
+      const latest = findLatestTry(ended);
+
+      if (!latest) {
+        return { is: "notIn", isLate: isLate(one) };
+      }
+
+      const score = scores.get(latest.id);
+
+      return one.kind !== "test" || (score?.waiting ?? 0) > 0
+        ? { is: "in" }
+        : {
+            is: "scored",
+            ...toScore({ content: one.content, score, variant: latest.variant ?? FIRST_VERSION }),
+          };
+    },
+  };
+}

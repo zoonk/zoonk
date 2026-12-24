@@ -7,6 +7,8 @@ export type PlanTime = PlanClass["times"][number];
 type PlanDraft = {
   /** Null for the whole class. */
   gradeKey: string | null;
+  /** The class did it before. */
+  isAgain: boolean;
   itemId: string;
   /** Null when the class has no free time ahead. */
   time: PlanTime | null;

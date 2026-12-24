@@ -9,7 +9,7 @@ type FoundFile = Exclude<OwnFile, { status: "unauthorized" }>;
  * Internal: whoever calls it checked that this file may be opened. A matching ETag answers `notModified`
  * without downloading.
  */
-export async function readPrivateFile({
+export async function servePrivateFile({
   ifNoneMatch,
   pathname,
 }: {

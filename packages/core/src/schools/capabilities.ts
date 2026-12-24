@@ -31,6 +31,7 @@ import { sayHowItWent } from "./day/say-how-it-went";
 import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
+import { FAMILY_CAPABILITIES } from "./families/family-capabilities";
 import { exportHistory, seeHistory } from "./history/see-history";
 import {
   answerImport,
@@ -56,6 +57,7 @@ import {
 } from "./keys/class-keys";
 import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
@@ -76,10 +78,7 @@ import { seePerson } from "./people/see-person";
 import { seeContract } from "./plans/see-contract";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
-import { openBoard, showOnBoard } from "./room/board";
-import { seeBoardLesson } from "./room/board-lesson";
-import { saveRoom } from "./room/save-room";
-import { seeRoom } from "./room/see-room";
+import { ROOM_CAPABILITIES } from "./room/room-capabilities";
 import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { countAsks, seeAsks } from "./safety/see-asks";
@@ -104,6 +103,7 @@ import {
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
 import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
+import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
@@ -303,11 +303,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
+  ...ROOM_CAPABILITIES,
+  ...FAMILY_CAPABILITIES,
+  ...MARKS_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
-  // Asking the whole room at once.
-  openBoard,
-  saveRoom,
-  seeBoardLesson,
-  seeRoom,
-  showOnBoard,
+  ...TEST_CAPABILITIES,
 ];

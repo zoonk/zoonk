@@ -13,9 +13,10 @@ import { nameCourses } from "../classes/name-courses";
 import { listItemSkills } from "../library/item-lessons";
 import { getCourseUnits } from "../student/get-my-day";
 import { getPlan } from "../teaching/get-plan";
+import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
-import { STAGES, isOldEnough } from "../work/old-enough";
+import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { pickRoomItems } from "./pick-room-items";
@@ -48,14 +49,12 @@ export type RoomToAsk = Omit<Seen, "askedItemIds" | "courses" | "lessonIds"> & {
     sealed: string;
     /** The skill it's on, or the planned class whose check it is. */
     skillId: string;
+    /** Set when they're a test, which says no answer in front of the class. */
+    testId?: string;
     title: string;
   } | null;
   skills: { id: string; name: string }[];
 };
-
-function getYoungest({ courses }: Seen): number | null {
-  return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
-}
 
 /** The lessons a class is at, its latest first, and then the next ones, to see what it already knows. */
 async function listLessonsNow(room: Seen): Promise<string[]> {
@@ -200,6 +199,42 @@ async function makeSet({
   );
 
   return toSet({ classSubjectId, levels, questions, skillId, title: skill.name });
+}
+
+/** A test given to be answered with cards, as the class is asked it. Null for any other. */
+export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<RoomToAsk | null>> {
+  "use cache: private";
+
+  const answer = await askSchool(seeCardTest, { assignmentId });
+
+  if (answer.status !== "ready" || !answer.data) {
+    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
+  }
+
+  const { classId, classSubjectId, content, title } = answer.data;
+  const room = await askSchool(seeRoom, { classId, classSubjectId });
+
+  if (room.status !== "ready" || !room.data) {
+    return room.status === "ready" ? { data: null, status: "ready" } : room;
+  }
+
+  const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room.data;
+
+  return {
+    data: {
+      ...rest,
+      lessons: [],
+      set: {
+        questions: listAsked({ content }).map((asked) => toRoomQuestion({ ...asked, level: 0 })),
+        sealed: sealRoomSet({ classSubjectId, content, testId: assignmentId, title }),
+        skillId: assignmentId,
+        testId: assignmentId,
+        title,
+      },
+      skills: [],
+    },
+    status: "ready",
+  };
 }
 
 /** A class ready to be asked, with its questions already on the teacher's phone. Null in a year that's over. */

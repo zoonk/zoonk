@@ -13,25 +13,29 @@ export function getClassSubjectPath({
   return `/classes/${classId}?subject=${subjectId}` as const;
 }
 
+type SkillNeed = { classSubjectId: string; personIds: readonly string[]; skillId: string };
+
+function toSkillQuery({ classSubjectId, personIds, skillId }: SkillNeed): string {
+  return new URLSearchParams({
+    for: personIds.join(","),
+    skill: skillId,
+    subject: classSubjectId,
+  }).toString();
+}
+
 /** Where practice for some of a class starts, with who it's for and what they need. */
 export function getGivePracticePath({
   classId,
   classSubjectId,
   personIds,
   skillId,
-}: {
-  classId: string;
-  classSubjectId: string;
-  personIds: readonly string[];
-  skillId: string;
-}) {
-  const query = new URLSearchParams({
-    for: personIds.join(","),
-    skill: skillId,
-    subject: classSubjectId,
-  });
+}: SkillNeed & { classId: string }) {
+  return `/classes/${classId}/give?${toSkillQuery({ classSubjectId, personIds, skillId })}` as const;
+}
 
-  return `/classes/${classId}/give?${query.toString()}` as const;
+/** The class that would teach a skill again, or practice on it while nobody has written one. */
+export function getSkillPlanPath({ classId, ...needs }: SkillNeed & { classId: string }) {
+  return `/classes/${classId}/plan/skill?${toSkillQuery(needs)}` as const;
 }
 
 /** Today's, whatever day that is at the school. */
@@ -87,6 +91,32 @@ export function getShowLessonPath({
   subjectId: string;
 }) {
   return `/classes/${classId}/show/${lessonId}?subject=${subjectId}` as const;
+}
+
+/** A test given to be answered with cards, asked now. */
+export function getAskTestPath({
+  assignmentId,
+  classId,
+}: {
+  assignmentId: string;
+  classId: string;
+}) {
+  return `/classes/${classId}/ask?test=${assignmentId}` as const;
+}
+
+/** A test, from its first draft to what the class answered. */
+export function getTestPath(assignmentId: string) {
+  return `/tests/${assignmentId}` as const;
+}
+
+/** Reading a pile of tests with the phone's camera. */
+export function getScanPath(assignmentId: string) {
+  return `/tests/${assignmentId}/scan` as const;
+}
+
+/** A student's own, on their screen. */
+export function getTestToTakePath(assignmentId: string) {
+  return `/test/${assignmentId}` as const;
 }
 
 export function getStudentPath(personId: string) {
@@ -196,19 +226,22 @@ export function getPiecePath({
 
 /** An item about to be planned for a class, on a day or on its next free one. */
 export function getNewPlanPath({
+  again,
   day,
   gradeKey,
   itemId,
   slot,
   subjectId,
 }: {
+  /** The class did it before, so its page offers another activity. */
+  again?: boolean;
   day?: string;
   gradeKey?: string | null;
   itemId: string;
   slot?: number;
   subjectId: string;
 }) {
-  return `/library/${itemId}/plan${toQuery({ class: subjectId, day, grade: gradeKey, slot })}` as const;
+  return `/library/${itemId}/plan${toQuery({ again: again ? 1 : null, class: subjectId, day, grade: gradeKey, slot })}` as const;
 }
 
 /** A class somebody planned. */
@@ -245,4 +278,70 @@ export function getWeekPath(day?: string) {
 
 export function getLibraryPath(find?: string) {
   return `/library${toQuery({ find })}` as const;
+}
+
+/** One child, as their family sees them. */
+export function getChildPath(personId: string) {
+  return `/children/${personId}` as const;
+}
+
+/** How a child is doing, once a term's marks were shared with their family. */
+export function getReportPath(personId: string) {
+  return `${getChildPath(personId)}/report` as const;
+}
+
+/** A talk, by a copy of its first message. */
+export function getTalkPath(deliveryId: string) {
+  return `/messages/${deliveryId}` as const;
+}
+
+/** A message to many: how far it got and what each family said. */
+export function getSentMessagePath(deliveryId: string) {
+  return `/messages/sent/${deliveryId}` as const;
+}
+
+/** Writing to a class's families, or to one. */
+export function getNewMessagePath({ classId, personId }: { classId: string; personId?: string }) {
+  return `/messages/new?class=${classId}${personId ? (`&for=${personId}` as const) : ""}` as const;
+}
+
+/** What a family sent with an answer, or a recording that came with their words. */
+export function getAnswerFilePath(deliveryId: string, which: "file" | "said" | "voice") {
+  return `/api/message-files/${deliveryId}/${which}` as const;
+}
+
+type TermOfSubject = { classId: string; subjectId?: string; termKey?: string };
+
+function toTermQuery({ subjectId, termKey }: Omit<TermOfSubject, "classId">): string {
+  const query = new URLSearchParams(
+    Object.entries({ subject: subjectId, term: termKey }).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  );
+
+  return query.size > 0 ? `?${query.toString()}` : "";
+}
+
+/** A class's marks in one of its subjects. */
+export function getGradesPath({ classId, ...of }: TermOfSubject) {
+  return `/classes/${classId}/grades${toTermQuery(of)}` as const;
+}
+
+/** What a teacher writes about each student for a term's report. */
+export function getReportsPath({ classId, ...of }: TermOfSubject) {
+  return `/classes/${classId}/reports${toTermQuery(of)}` as const;
+}
+
+/** A class's report cards, as they print. */
+export function getPapersPath(classId: string) {
+  return `/classes/${classId}/papers` as const;
+}
+
+export function getCouncilPath(classId: string) {
+  return `/classes/${classId}/council` as const;
+}
+
+/** A student's own test with its explanations, once its results are out. */
+export function getOwnTestPath(assignmentId: string) {
+  return `/my-marks/${assignmentId}` as const;
 }

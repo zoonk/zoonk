@@ -3,7 +3,7 @@ import { LazyRoom } from "@/components/room/lazy-room";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getAskPath } from "@/lib/school-paths";
-import { getRoom } from "@zoonk/core/schools/room/get-room";
+import { getRoom, getTestRoom } from "@zoonk/core/schools/room/get-room";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -22,18 +22,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Room({ params, searchParams }: Props) {
-  const [{ classId }, { plan, skill, subject }] = await Promise.all([params, searchParams]);
+  const [{ classId }, { plan, skill, subject, test }] = await Promise.all([params, searchParams]);
+  const testId = readId(test);
 
   if (!isUuid(classId)) {
     notFound();
   }
 
-  const answer = await getRoom({
-    classId,
-    classSubjectId: readId(subject),
-    sessionId: readId(plan),
-    skillId: readId(skill),
-  });
+  const answer = testId
+    ? await getTestRoom(testId)
+    : await getRoom({
+        classId,
+        classSubjectId: readId(subject),
+        sessionId: readId(plan),
+        skillId: readId(skill),
+      });
 
   if (answer.status === "signedOut") {
     return <LessonSignIn next={getAskPath({ classId })} />;

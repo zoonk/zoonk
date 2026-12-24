@@ -326,6 +326,7 @@
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
         "packages/core/src/exams/mocks/prepare-mock-questions.ts",
         "packages/core/src/schools/ai/ask-about-content.ts",
+        "packages/core/src/schools/ai/ask-about-message.ts",
         "packages/core/src/schools/ai/ask-about-student.ts",
         "packages/learn/src/_utils/locale.ts",
         "packages/ui/src/fonts.ts"
@@ -601,6 +602,8 @@
       "files": [
         "packages/core/src/schools/access/in-schools.ts",
         "packages/core/src/schools/access/pass-second-step.ts",
+        "packages/core/src/schools/access/sent-code.ts",
+        "packages/core/src/schools/messages/reply-keys.ts",
         "packages/core/src/schools/access/school-facts.ts",
         "packages/core/src/library/lessons/lesson-versions.ts",
         "packages/core/src/schools/access/second-step.ts",
@@ -767,6 +770,8 @@
         "apps/main/src/components/marketing/playables/playable-piano.tsx",
         "packages/ui/src/lib/sounds.ts",
         "packages/ui/src/lib/held-press-script.ts",
+        "apps/schools/src/components/absences/use-ring.ts",
+        "apps/schools/src/components/family/use-read-aloud.ts",
         "packages/learn/src/speech/use-voice-recorder.ts",
         "packages/learn/src/speech/speech-player-provider.tsx",
         "packages/learn/src/language/conversation/use-call-microphone.ts",

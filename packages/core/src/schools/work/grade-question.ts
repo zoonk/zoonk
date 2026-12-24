@@ -60,13 +60,15 @@ function isBlank(answer: QuestionAnswer | null): boolean {
 function getVerdict({
   answer,
   format,
+  hasNoKey = false,
   isCorrect,
 }: {
   answer: QuestionAnswer | null;
   format: GivenQuestion["format"];
+  hasNoKey?: boolean;
   isCorrect: boolean;
 }): QuestionVerdict {
-  if (answer === null || isBlank(answer)) {
+  if (hasNoKey || answer === null || isBlank(answer)) {
     return "notAnAnswer";
   }
 
@@ -92,8 +94,39 @@ export function gradeQuestion({
 
   return {
     picked: answer && "text" in answer ? null : snapshot.answer,
-    verdict: getVerdict({ answer, format: question.format, isCorrect }),
+    verdict: getVerdict({
+      answer,
+      format: question.format,
+      hasNoKey: question.hasNoKey,
+      isCorrect,
+    }),
   };
+}
+
+/** How an answer and the right one read, in the question's own words. `why` is the key's reason. */
+export function readAnswerPair({
+  answer,
+  question,
+}: {
+  answer: QuestionAnswer | null;
+  question: GivenQuestion;
+}): { right: string | null; steps: string[]; why: string | null; yours: string | null } {
+  const yours = answer && "text" in answer ? answer.text : null;
+
+  if (question.format === "typed") {
+    return { right: question.content.acceptedAnswers[0] ?? null, steps: [], why: null, yours };
+  }
+
+  const graded = gradeByCode(question, answer ?? { dontKnow: true });
+
+  return "correctAnswer" in graded.snapshot
+    ? {
+        right: graded.snapshot.correctAnswer ?? null,
+        steps: "workedSteps" in graded ? graded.workedSteps : [],
+        why: ("explanation" in graded ? graded.explanation : graded.snapshot.explanation) ?? null,
+        yours: graded.snapshot.answer ?? null,
+      }
+    : { right: null, steps: [], why: null, yours };
 }
 
 /** Null while the teacher hasn't said. */

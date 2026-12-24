@@ -25,7 +25,10 @@ const MOST_SKILLS = 6;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
-type GiveRoom = Omit<Room, "askedItemIds" | "courses" | "lessonIds" | "ownLessonIds">;
+type GiveRoom = Omit<
+  Room,
+  "askedItemIds" | "courses" | "lessonIds" | "newLessonIds" | "ownLessonIds"
+>;
 
 /** Null for whoever may not give work here, or a year that's over. */
 export type GiveMenu = GiveRoom & {
@@ -37,6 +40,7 @@ function toRoom({
   askedItemIds: _asked,
   courses: _courses,
   lessonIds: _lessons,
+  newLessonIds: _new,
   ownLessonIds: _own,
   ...room
 }: Room) {

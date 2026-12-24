@@ -23,3 +23,8 @@ export function canWriteFor(age: number): boolean {
 export function isOldEnough({ age, stage }: { age: number; stage: ContentStage | null }): boolean {
   return age >= YOUNGEST[stage ?? "everyoneElse"];
 }
+
+/** The youngest a class's courses are for, whom what's asked of all of it must suit. */
+export function getYoungest({ courses }: { courses: readonly { age: number }[] }): number | null {
+  return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
+}

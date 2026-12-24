@@ -1,0 +1,69 @@
+import { planAlarmToTell } from "../../absences/raise-alarm";
+import { ALARM_WORK } from "../../absences/settle-absence";
+import { TELL_WORK, tellAbsence } from "../../absences/tell-absence";
+import { workInSchool } from "../../access/work-in-school";
+import { REPORT_WORK, tellReport } from "../../families/tell-report";
+import { DELIVERY_WORK, deliverMessage } from "../deliver-message";
+import {
+  PREPARE_WORK,
+  listLanguagesToWrite,
+  releaseMessage,
+  translateMessage,
+} from "../prepare-message";
+
+const AGAIN_MS = 600_000;
+
+type Row = { rowId: string; schoolId: string; tries: number };
+
+async function takeDue(schoolId: string, kind: string): Promise<Row[]> {
+  const now = new Date();
+
+  const rows = await workInSchool(schoolId, async ({ db }) => {
+    const due = await db.schoolDue.findMany({ where: { dueAt: { lte: now }, kind } });
+
+    for (const { id, tries } of due) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db.schoolDue.update({
+        data: { dueAt: new Date(now.getTime() + (tries + 1) * AGAIN_MS), tries: tries + 1 },
+        where: { id },
+      });
+    }
+
+    return due.map(({ rowId, tries }) => ({ rowId, schoolId, tries: tries + 1 }));
+  });
+
+  return rows ?? [];
+}
+
+async function runEach<Item>(items: readonly Item[], work: (item: Item) => Promise<unknown>) {
+  const results = await Promise.allSettled(items.map((item) => work(item)));
+
+  return results.flatMap((result) => (result.status === "rejected" ? [String(result.reason)] : []));
+}
+
+/**
+ * What the workflow does each minute, for one school alone so tests can share a database: the same steps in the
+ * same order. Answers with what died on the way, and who heard of an alarm.
+ */
+export async function runSchoolWork(schoolId: string) {
+  const alarms: { personId: string }[] = [];
+
+  const died = [
+    ...(await runEach(await takeDue(schoolId, TELL_WORK), (row) => tellAbsence(row))),
+    ...(await runEach(await takeDue(schoolId, ALARM_WORK), async (row) => {
+      alarms.push(...(await planAlarmToTell(row)));
+    })),
+    ...(await runEach(await takeDue(schoolId, REPORT_WORK), (row) => tellReport(row))),
+    ...(await runEach(await takeDue(schoolId, PREPARE_WORK), async (row) => {
+      for (const language of await listLanguagesToWrite(row)) {
+        // oxlint-disable-next-line no-await-in-loop -- As the workflow's own steps.
+        await translateMessage({ ...row, language });
+      }
+
+      await releaseMessage(row);
+    })),
+    ...(await runEach(await takeDue(schoolId, DELIVERY_WORK), (row) => deliverMessage(row))),
+  ];
+
+  return { alarmed: alarms.map(({ personId }) => personId), died };
+}

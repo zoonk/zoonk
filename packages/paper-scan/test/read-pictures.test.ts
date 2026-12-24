@@ -107,6 +107,16 @@ describe("a printed answer sheet", () => {
     expect(written.map(({ number }) => number)).toStrictEqual([13]);
   });
 
+  it("takes one nobody wrote on for blank, and asks about none of its rows", async () => {
+    const { image, page } = await printed({});
+    const { toPicture } = findSheet(image)!;
+    const { questions } = readSheet({ image, page, toPicture });
+
+    expect(
+      questions.filter(({ answer, isDoubtful }) => isDoubtful || answer !== null),
+    ).toHaveLength(0);
+  });
+
   it("reads a sheet that was folded, with one column a whole row off", async () => {
     const image = await open("folded-sheet.jpg");
     const found = findSheet(image);

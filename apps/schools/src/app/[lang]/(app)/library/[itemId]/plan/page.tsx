@@ -51,7 +51,7 @@ async function Draft({ params, searchParams }: Props) {
   return (
     <PlanScreen
       back={{ href: getItemPath({ itemId, subjectId: classSubjectId }), label: page.item.title }}
-      draft={{ gradeKey, itemId, time }}
+      draft={{ gradeKey, isAgain: query.again === "1", itemId, time }}
       fit={
         <Suspense fallback={null}>
           <MadeToFit page={page} schoolClass={schoolClass} />

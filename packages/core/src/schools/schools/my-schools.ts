@@ -15,7 +15,7 @@ export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
 
 export type MySchool = Pick<
   SchoolFacts,
-  "color" | "crestUrl" | "id" | "keepsRecords" | "kind" | "name" | "place"
+  "color" | "crestUrl" | "id" | "keepsRecords" | "kind" | "name" | "place" | "timeZone"
 >;
 
 /** What someone is at a school, for the menu that goes from one to another. */
@@ -38,8 +38,9 @@ function toMySchool({
   kind,
   name,
   place,
+  timeZone,
 }: SchoolFacts): MySchool {
-  return { color, crestUrl, id, keepsRecords, kind, name, place };
+  return { color, crestUrl, id, keepsRecords, kind, name, place, timeZone };
 }
 
 /** Every reason this person is anywhere now, read once for all the menus of a page. */

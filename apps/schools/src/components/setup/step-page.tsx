@@ -23,7 +23,8 @@ export function StepPage({
   school?: StepSchool;
   /** In place of `back`, for the question before on this same page. */
   start?: React.ReactNode;
-  title: React.ReactNode;
+  /** Left out where what's inside has its own. */
+  title?: React.ReactNode;
 }) {
   return (
     <div className={cn("bg-background flex min-h-dvh flex-col", FRAME_GUTTER_CLASS)}>
@@ -42,7 +43,7 @@ export function StepPage({
         )}
       </header>
       <main className="mx-auto flex w-full max-w-155 flex-1 flex-col gap-8 px-(--page-gutter) pt-4 pb-10 lg:pt-14">
-        <PageTitle variant="headline">{title}</PageTitle>
+        {title && <PageTitle variant="headline">{title}</PageTitle>}
         {children}
       </main>
       {bar && <div className="px-(--page-gutter)">{bar}</div>}

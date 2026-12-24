@@ -4,13 +4,13 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarDaysIcon, PrinterIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { PrintNow } from "../app/print-now";
 import { BringList } from "./bring-list";
 import { ChangeIt } from "./change-it";
 import { NewerNotice } from "./newer-notice";
@@ -27,11 +27,15 @@ import { type PlanActions, usePlanActions } from "./use-plan-actions";
 /** Changing it in the teacher's words, for whoever may and whose school lets them ask AI. */
 function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
   const t = useExtracted();
-  const { draft, page, seen } = view;
+  const { draft, page, schoolClass, seen } = view;
   const at = seen ?? actions.time;
   const lasts = getLength(at);
   const isTooLong = lasts !== null && page.content !== null && page.content.minutes > lasts;
-  const mayAsk = draft ? at !== null : Boolean(seen?.may.askAi) && !seen?.may.read;
+  const mayAsk = draft
+    ? at !== null && schoolClass.asksAi
+    : Boolean(seen?.may.askAi) && !seen?.may.read;
+
+  const again = draft?.isAgain ? t("Another activity") : null;
 
   return (
     mayAsk && (
@@ -42,7 +46,7 @@ function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
         onUndo={seen?.undoes ? actions.undo : null}
         said={seen?.said ?? null}
         suggested={
-          isTooLong ? t("I only have {minutes, number} minutes", { minutes: lasts }) : null
+          isTooLong ? t("I only have {minutes, number} minutes", { minutes: lasts }) : again
         }
       />
     )

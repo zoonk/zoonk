@@ -52,6 +52,10 @@ const termChoiceSchema = z.strictObject({
   count: z.int().min(1).max(12),
   key,
   name: localizedSchema.describe("Whole name of one term, with {n} for its number"),
+  names: z
+    .array(localizedSchema)
+    .optional()
+    .describe("Each term's own name, in order, where a number isn't what people say"),
   weights: z.array(z.number().positive()).optional(),
   words: placeWordsSchema.optional(),
 });
@@ -207,7 +211,9 @@ const holidaySchema = z.strictObject({
 
 export const reportCardSchema = z.strictObject({
   every: z.enum(["term", "year"]),
-  shows: z.array(z.enum(["absences", "attendance", "bands", "comment", "pass-mark", "terms"])),
+  shows: z.array(
+    z.enum(["absences", "attendance", "bands", "comment", "meeting", "pass-mark", "terms"]),
+  ),
   source: sourceSchema.optional(),
 });
 
@@ -262,6 +268,12 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .literal(false)
     .optional()
     .describe("Set where paper cards aren't offered. A teacher counts hands there"),
+  childMissing: z
+    .array(
+      z.strictObject({ name: z.string().min(1), phone: z.string().min(1), source: sourceSchema }),
+    )
+    .optional()
+    .describe("Whom the country says to call when nobody can find a child, the first one first"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
   help: z
     .array(

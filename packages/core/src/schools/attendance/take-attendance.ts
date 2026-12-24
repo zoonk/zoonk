@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { toDate, toDay } from "../day/day-date";
 import { type ClassDays, readClassDays } from "../day/read-class";
 import { toMeaning } from "./attendance-codes";
@@ -142,6 +143,7 @@ async function saveMarks({
 
 /** A family is told about a child nobody explained, and isn't once someone says they're here. */
 async function followAbsences({
+  by,
   current,
   day,
   db,
@@ -149,7 +151,9 @@ async function followAbsences({
   marks,
   now,
   rules,
+  school,
 }: {
+  by: string;
   current: readonly RollMark[];
   day: Date;
   db: SchoolsDb;
@@ -157,6 +161,7 @@ async function followAbsences({
   marks: readonly RollMark[];
   now: Date;
   rules: ClassDays["rules"];
+  school: SchoolFacts;
 }): Promise<void> {
   const unexplained = new Set(
     rules.attendance.codes.filter(({ meaning }) => meaning === "unexcused").map(({ key }) => key),
@@ -185,7 +190,7 @@ async function followAbsences({
   const toPeople = (ids: string[]) => ids.flatMap((id) => personOf.get(id) ?? []);
 
   await writeAbsences({ day, db, isToday, now, personIds: toPeople(started) });
-  await endAbsences({ day, db, now, personIds: toPeople(ended) });
+  await endAbsences({ by, day, db, now, personIds: toPeople(ended), school });
 }
 
 function toFields({ day, marks, slot }: { day: string; marks: readonly RollMark[]; slot: number }) {
@@ -202,7 +207,7 @@ function toFields({ day, marks, slot }: { day: string; marks: readonly RollMark[
  * meanwhile, so the screen shows both and asks.
  */
 export const takeAttendance = defineSchoolChange({
-  alsoChanges: ["teaching"],
+  alsoChanges: ["messages", "teaching"],
   area: "attendance",
   fromQueue: true,
   input: takeAttendanceInput,
@@ -270,7 +275,8 @@ export const takeAttendance = defineSchoolChange({
     }
 
     if (school.keepsRecords && !isSame) {
-      await followAbsences({ current, day: date, db, isToday: day === today, marks, now, rules });
+      const isToday = day === today;
+      await followAbsences({ by, current, day: date, db, isToday, marks, now, rules, school });
     }
 
     const isAway = new Set(
