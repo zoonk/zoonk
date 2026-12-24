@@ -9,7 +9,7 @@ import { createAnswerStream } from "../_utils/answer-stream";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import turnTemplate from "./practice-line-turn.prompt.md";
-import { type PracticeScene } from "./practice-page";
+import { type PracticeSpeaker, describePerson } from "./practice-speaker";
 import { type PracticeSaid, formatPracticeTranscript } from "./practice-transcript";
 import { PRACTICE_REASONS, type PracticeTurn } from "./practice-turn";
 import promptTemplate from "./write-practice-line.prompt.md";
@@ -26,9 +26,6 @@ const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
 const TASK = "write-practice-line";
 const EMPTY_LINE_MESSAGE = "AI provider returned an empty practice line";
-
-/** What the other person knows as they speak. Their limit isn't in it, so they can't let it slip. */
-type PracticeSpeaker = Pick<PracticeScene, "hides" | "person" | "story" | "wants">;
 
 type PracticeLineInput = {
   analytics?: AiGenerationContext;
@@ -77,11 +74,6 @@ function getTurnPrompt({ misses = "none", reason, reveal }: PracticeTurn): strin
       showsPart: reveal === "part" && !isLeaving,
     },
   }).trim();
-}
-
-function describePerson({ person }: PracticeSpeaker): string {
-  const age = person.age === null ? "" : `, ${person.age}`;
-  return `${person.name}${age}, a ${person.gender}. ${person.about}. ${person.relation}.`;
 }
 
 /* oxlint-disable sort-keys -- The order they are read in: what stays the same all conversation comes first, for the cache. */
