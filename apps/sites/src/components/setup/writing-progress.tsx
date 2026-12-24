@@ -15,10 +15,13 @@ const DONE = 100;
 export function WritingProgress({
   company,
   courses,
+  now,
   startedAt,
 }: {
   company: React.ComponentProps<typeof CompanyMark>;
   courses: number;
+  /** When the server drew this. */
+  now: Date;
   /** An ISO instant. */
   startedAt: string | null;
 }) {
@@ -27,6 +30,7 @@ export function WritingProgress({
   const value = useAnimatedProgress({
     active: true,
     estimatedMs: USUAL_SECONDS * MS_PER_SECOND,
+    now: now.getTime(),
     progress: 0,
     since: startedAt ? Date.parse(startedAt) : undefined,
     target: DONE,

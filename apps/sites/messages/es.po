@@ -2925,7 +2925,7 @@ msgstr "Imprimir"
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr "Solo tú puedes ver esto"
+msgstr "Privada"
 
 #. The button that shows a company's academy to everyone.
 #: src/components/private-bar.tsx

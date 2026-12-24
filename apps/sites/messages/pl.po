@@ -2925,7 +2925,7 @@ msgstr "Drukuj"
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr "Widzisz to tylko ty"
+msgstr "Prywatna"
 
 #. The button that shows a company's academy to everyone.
 #: src/components/private-bar.tsx

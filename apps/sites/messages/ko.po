@@ -2925,7 +2925,7 @@ msgstr "인쇄"
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr "나에게만 보여요"
+msgstr "비공개"
 
 #. The button that shows a company's academy to everyone.
 #: src/components/private-bar.tsx

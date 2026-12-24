@@ -2925,7 +2925,7 @@ msgstr "Yazdır"
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr "Bunu yalnızca sen görüyorsun"
+msgstr "Yayında değil"
 
 #. The button that shows a company's academy to everyone.
 #: src/components/private-bar.tsx

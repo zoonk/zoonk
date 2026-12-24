@@ -3,6 +3,7 @@ import { getMainLanguage, toCompany } from "@/lib/site";
 import { type AcademyCourse, getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -59,8 +60,9 @@ async function hasHiddenCourses(language: string): Promise<boolean> {
 export async function AcademyWriting({ site }: { site: LiveSite }) {
   const language = getMainLanguage(site);
 
-  const [t, progress, { courses, writing }] = await Promise.all([
+  const [t, now, progress, { courses, writing }] = await Promise.all([
     getExtracted(),
+    getRequestInstant(),
     getPageProgress({ language, site }),
     getAcademy({ language, organizationId: site.organizationId }),
   ]);
@@ -98,6 +100,7 @@ export async function AcademyWriting({ site }: { site: LiveSite }) {
         <WritingProgress
           company={toCompany(site)}
           courses={courses.length}
+          now={now}
           startedAt={writing.startedAt}
         />
       )}
