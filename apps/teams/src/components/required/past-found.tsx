@@ -208,11 +208,17 @@ export function PastFound({ company, list }: { company: string; list: List }) {
       },
     );
 
+  const taken = kinds.reduce((sum, kind) => sum + kind.people, 0);
+
   return (
     <>
       <div className="grid grid-cols-3 gap-6">
-        <Count count={kinds.reduce((sum, kind) => sum + kind.people, 0)}>
-          {t({ description: "Under a number of trainings people took.", message: "trainings" })}
+        <Count count={taken}>
+          {t({
+            description: "Under a number of trainings people took.",
+            message: "{count, plural, one {training} other {trainings}}",
+            values: { count: taken },
+          })}
         </Count>
         <Count count={people}>
           {t("{count, plural, one {person} other {people}}", { count: people })}

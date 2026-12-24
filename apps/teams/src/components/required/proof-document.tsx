@@ -99,7 +99,10 @@ function TrainingProof({ training: { law, missing, records, title } }: { trainin
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
         {law && (
-          <a className="soft-link text-muted-foreground w-fit text-sm" href={law.url}>
+          <a
+            className="soft-link hit-area text-muted-foreground relative w-fit text-sm"
+            href={law.url}
+          >
             {law.name}
           </a>
         )}
