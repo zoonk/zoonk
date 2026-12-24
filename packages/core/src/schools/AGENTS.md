@@ -29,6 +29,14 @@ One question judges every change here: can one school's child ever show up anywh
 
 **Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there with the sweep that takes it, or it stays owed for good.
 
+**What opens is never stored.** A class's code, a card, three pictures and an invitation are worked out from their row's id with our own secret ([derive-key.ts](keys/derive-key.ts)), so a card prints again as it was and the row has only what finds it. Wrong tries are taken before they're compared ([daily-tries.ts](access/daily-tries.ts)). An invitation opens the very roles it was made for, so someone given another needs a new one. Closing a year ends what its classes' cards, codes and pictures open, even for a child who is in the next one.
+
+**Nobody gives what they don't have,** and somebody who signs in can always change roles ([role-rules.ts](roles/role-rules.ts)). A change to `settings.roles` or to who has a role takes `holdRoles` first.
+
+**The history shows what reads by itself.** A name, a mark or a word in `before` and `after` is shown as it changed, and a private area only says it was opened. Name your capability in `use-history-words.ts` in the schools app, or its row says only which part of the records it was.
+
+**What needs a second step** answers `secondStepNeeded`, and the app's `useSecondStep` asks and sends it again. `recordSecondStep` is only for tests and [pass-second-step.ts](access/pass-second-step.ts).
+
 **A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the key, the contact or the enrollment ends it. To end the sessions of a key that's stopped, delete them in the same change: `db.schoolSession.deleteMany({ where: { keyId } })`. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
 
 **What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.

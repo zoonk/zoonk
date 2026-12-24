@@ -52,7 +52,7 @@ export const seePerson = defineSchoolRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seePerson",
   output: personSchema,
-  run: async ({ actor, db, school }, { personId }) => {
+  run: async ({ db, may, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
     const person = await db.schoolPerson.findUniqueOrThrow({
@@ -108,7 +108,7 @@ export const seePerson = defineSchoolRead({
       languages: person.languages,
       name: toShownName(person),
       numbers:
-        actor.canChange("people") && person.officialNumbers
+        may("change", "people") && person.officialNumbers
           ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
           : [],
       roles: person.roles.map(({ classSubject, id, role, schoolClass }) => ({

@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { headers } from "next/headers";
@@ -9,6 +9,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { readDeliveryLink } from "./delivery-link";
 import { moveFamilySession } from "./move-family-session";
+import { recordAccess } from "./record-access";
 import { digestToken, readSchoolSessionToken } from "./school-session-token";
 
 /** 30 days, on a device of their own. */
@@ -53,14 +54,16 @@ async function startFamily({
   }
 
   const token = makeToken();
-  const earlier = readSchoolSessionToken(await headers());
+  const request = await headers();
+  const earlier = readSchoolSessionToken(request);
+  const id = randomUUID();
   const endsAt = new Date(Date.now() + OWN_DEVICE_MS);
 
   const started = await workInSchool(schoolId, async ({ db }) => {
     const found = await find(db);
 
     if (!found) {
-      return false;
+      return null;
     }
 
     const same = {
@@ -77,16 +80,18 @@ async function startFamily({
       await db.schoolSession.deleteMany({ where: same });
 
       await db.schoolSession.createMany({
-        data: { ...found, endsAt, kind: "family", tokenDigest: digestToken(token) },
+        data: { ...found, endsAt, id, kind: "family", tokenDigest: digestToken(token) },
       });
     }
 
-    return true;
+    return found;
   });
 
   if (!started) {
     return { status: "notFound" };
   }
+
+  await recordAccess({ id, personId: started.personId, request });
 
   if (earlier) {
     await moveFamilySession({ from: earlier, to: token });
@@ -113,6 +118,7 @@ export async function startStudentSession({
   }
 
   const now = new Date();
+  const id = randomUUID();
 
   const started = await workInSchool(schoolId, async ({ db, school }) => {
     const caller = { kind: "student" as const, places: [{ personId, schoolId }] };
@@ -129,13 +135,18 @@ export async function startStudentSession({
     const token = makeToken();
 
     await db.schoolSession.createMany({
-      data: { endsAt, keyId, kind: "student", personId, tokenDigest: digestToken(token) },
+      data: { endsAt, id, keyId, kind: "student", personId, tokenDigest: digestToken(token) },
     });
 
     return { endsAt, status: "ready" as const, token };
   });
 
-  return started ?? { status: "notFound" };
+  if (!started) {
+    return { status: "notFound" };
+  }
+
+  await recordAccess({ id, personId, request: await headers() });
+  return started;
 }
 
 /** For whoever checked a code sent to that phone or address. */

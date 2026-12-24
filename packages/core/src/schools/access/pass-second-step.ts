@@ -8,6 +8,7 @@ import { sendSecondStepCode } from "@zoonk/auth/school-emails";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { passPasskeyGate } from "../../approvals/passkey-gate";
+import { countOnceToday } from "../../brands/_utils/daily-count";
 import { digestSecret } from "./seal";
 import { recordSecondStep } from "./second-step";
 import { getSchoolCaller } from "./who";
@@ -18,6 +19,8 @@ const RESEND_MS = 30_000;
 const CODE_DIGITS = 6;
 const CODE_BASE = 10;
 const MOST_WRONG = 5;
+/** For one account in a day, however many codes it asks for and wherever it's signed in. */
+const DAILY = { sends: 10, wrong: 15 } as const;
 
 type SecondStepPerson = { email: string; sessionId: string; userId: string };
 
@@ -53,29 +56,46 @@ function digestCode(person: SecondStepPerson, code: string): string {
   return digestSecret(`second-step:${person.sessionId}:${code}`);
 }
 
-/** One at a time for each session, whoever sends them. */
+const dailyKeyOf = ({ userId }: SecondStepPerson, what: keyof typeof DAILY) =>
+  `school-second-step-${what}:${userId}`;
+
+/** False, and nothing counted, once this account has had its share of the day. */
+function countToday(tx: TransactionClient, person: SecondStepPerson, what: keyof typeof DAILY) {
+  return countOnceToday(tx, { key: dailyKeyOf(person, what), limit: DAILY[what] });
+}
+
+/** One at a time for each account, whoever sends them. */
 function inTurn<T>(
   person: SecondStepPerson,
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${codeOf(person)}, 0))::text`;
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`school-second-step:${person.userId}`}, 0))::text`;
     return run(tx);
   });
 }
 
-async function sendCode(person: SecondStepPerson): Promise<void> {
+/** False when this account has asked for too many today. */
+async function sendCode(person: SecondStepPerson): Promise<boolean> {
   const code = String(randomInt(CODE_BASE ** CODE_DIGITS)).padStart(CODE_DIGITS, "0");
   const identifier = codeOf(person);
   const now = Date.now();
 
-  const isNew = await inTurn(person, async (tx) => {
+  const sending = await inTurn(person, async (tx) => {
     const sent = await tx.verification.findFirst({
       where: { createdAt: { gt: new Date(now - RESEND_MS) }, identifier },
     });
 
     if (sent && readValue(sent.value).wrong < MOST_WRONG) {
-      return false;
+      return "onItsWay";
+    }
+
+    const wrongToday = await tx.verification.count({
+      where: { expiresAt: { gt: new Date(now) }, identifier: dailyKeyOf(person, "wrong") },
+    });
+
+    if (wrongToday >= DAILY.wrong || !(await countToday(tx, person, "sends"))) {
+      return "tooMany";
     }
 
     await tx.verification.deleteMany({ where: { identifier } });
@@ -88,18 +108,20 @@ async function sendCode(person: SecondStepPerson): Promise<void> {
       },
     });
 
-    return true;
+    return "new";
   });
 
-  if (isNew) {
+  if (sending === "new") {
     await sendSecondStepCode({ code, email: person.email });
   }
+
+  return sending !== "tooMany";
 }
 
 export type SecondStep =
   | { email: string; status: "code" }
   | { options: PasskeyApprovalOptions; status: "passkey" }
-  | { status: "signedOut" };
+  | { status: "signedOut" | "tooMany" };
 
 /** Asks for one of the person's passkeys, or emails a code when they have none or it isn't at hand. */
 export async function askSecondStep({ byEmail }: { byEmail: boolean }): Promise<SecondStep> {
@@ -117,12 +139,12 @@ export async function askSecondStep({ byEmail }: { byEmail: boolean }): Promise<
     return { options: gate.options, status: "passkey" };
   }
 
-  await sendCode(person);
-  return { email: person.email, status: "code" };
+  const isSent = await sendCode(person);
+  return isSent ? { email: person.email, status: "code" } : { status: "tooMany" };
 }
 
 /** `gone`: it ended, was used or was missed too often, so only a new one opens. */
-type Tried = "gone" | "right" | "wrong";
+type Tried = "gone" | "right" | "tooMany" | "wrong";
 
 function tryCode(person: SecondStepPerson, code: string): Promise<Tried> {
   const identifier = codeOf(person);
@@ -141,6 +163,12 @@ function tryCode(person: SecondStepPerson, code: string): Promise<Tried> {
     if (digest === digestCode(person, code)) {
       await tx.verification.deleteMany({ where: { identifier } });
       return "right";
+    }
+
+    // Spent, the code goes too, or it could be guessed for free from here on.
+    if (!(await countToday(tx, person, "wrong"))) {
+      await tx.verification.deleteMany({ where: { identifier } });
+      return "tooMany";
     }
 
     await tx.verification.update({
@@ -168,7 +196,7 @@ export type SecondStepProof = { approval: PasskeyAssertion } | { code: string };
 /** Lets this very session past the second step for twelve hours, once its proof is right. */
 export async function passSecondStep(
   proof: SecondStepProof,
-): Promise<{ status: "gone" | "passed" | "signedOut" | "wrong" }> {
+): Promise<{ status: "gone" | "passed" | "signedOut" | "tooMany" | "wrong" }> {
   const person = await getPerson();
 
   if (!person) {

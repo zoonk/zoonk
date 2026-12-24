@@ -13,6 +13,9 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import {
   BookOpenIcon,
   CalendarDaysIcon,
+  ClockIcon,
+  EyeIcon,
+  KeyRoundIcon,
   type LucideIcon,
   SchoolIcon,
   ToggleRightIcon,
@@ -62,6 +65,13 @@ export async function SettingsList({
         message: "What your school uses",
       }),
     },
+    isTheirs && {
+      href: "/settings/students",
+      icon: KeyRoundIcon,
+      label: t("How students sign in"),
+    },
+    areas.roles && { href: "/settings/roles", icon: EyeIcon, label: t("Who sees what") },
+    areas.history && { href: "/settings/history", icon: ClockIcon, label: t("History") },
   ].filter((row): row is Row => Boolean(row));
 
   return (

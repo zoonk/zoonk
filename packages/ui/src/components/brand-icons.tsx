@@ -36,6 +36,15 @@ export function AppleBrandIcon({ children, ...props }: BrandIconProps) {
   );
 }
 
+export function MicrosoftBrandIcon({ children, ...props }: BrandIconProps) {
+  return (
+    <BrandIcon {...props}>
+      <path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z" />
+      {children}
+    </BrandIcon>
+  );
+}
+
 function FacebookBrandIcon({ children, ...props }: BrandIconProps) {
   return (
     <BrandIcon {...props}>

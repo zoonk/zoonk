@@ -52,6 +52,11 @@ export function getRollPath({
   return `/classes/${classId}/attendance?day=${day}${slot ? `&slot=${slot}` : ""}` as const;
 }
 
+/** How a class's students sign in. */
+export function getClassKeysPath(classId: string) {
+  return `/classes/${classId}/keys` as const;
+}
+
 export function getStudentPath(personId: string) {
   return `/people/${personId}` as const;
 }

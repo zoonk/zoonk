@@ -5,9 +5,15 @@ import { AI_HELP, schoolChangesSchema } from "../places/place-schema";
 
 const areas = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
 
+export const roleAccessSchema = z.partialRecord(z.enum(areas), z.enum(["see", "change"]));
+
 const roleSchema = z.strictObject({
-  access: z.partialRecord(z.enum(areas), z.enum(["see", "change"])),
+  access: roleAccessSchema,
   name: z.string().min(1).optional().describe("Only for a role the school made"),
+  reach: z
+    .enum(["classes", "school", "students"])
+    .optional()
+    .describe("What it's given for. Only for a role the school made"),
 });
 
 /** What a school decided for itself. What's missing is the place's, or off. */
@@ -30,6 +36,13 @@ export const schoolSettingsSchema = z.strictObject({
     )
     .default([])
     .describe("What a quick note can say, good things first. Empty takes the usual ones"),
+  picturesUpTo: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "The last grade that signs in with pictures. Missing, it's worked out from their age",
+    ),
   place: schoolChangesSchema.default({}),
   roles: z.record(z.string(), roleSchema).default({}),
   toolsOff: z.array(z.string()).default([]),

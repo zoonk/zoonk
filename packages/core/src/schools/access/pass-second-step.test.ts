@@ -92,6 +92,27 @@ describe("the second step", () => {
     });
   });
 
+  it("takes only so many wrong codes in a day, however many codes are sent or devices ask", async () => {
+    const { principal } = world.accounts;
+
+    const guessOnce = async () => {
+      await signInToSchool(principal);
+      await askSecondStep({ byEmail: true });
+      const wrong = getSentCode() === "000000" ? "111111" : "000000";
+      const tries = [1, 2, 3, 4, 5].map(() => passSecondStep({ code: wrong }));
+      return Promise.all(tries);
+    };
+
+    await guessOnce();
+    await guessOnce();
+    await guessOnce();
+
+    await signInToSchool(principal);
+
+    await expect(askSecondStep({ byEmail: true })).resolves.toStrictEqual({ status: "tooMany" });
+    expect(sendSecondStepCode).toHaveBeenCalledTimes(3);
+  });
+
   it("asks for a passkey first from someone who has one, and still offers the email", async () => {
     const { principal } = world.accounts;
     await signInToSchool(principal);

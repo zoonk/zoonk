@@ -6,6 +6,7 @@ import {
   openCustodyAction,
   removeGuardianAction,
 } from "@/lib/people-actions";
+import { useChange } from "@/lib/use-change";
 import { type seeCustody } from "@zoonk/core/schools/people/family";
 import {
   ListGroup,
@@ -31,13 +32,13 @@ import { useSecondStep } from "../second-step/second-step-provider";
 import { type SeenContacts } from "./contact-rows";
 import { FormSheet } from "./form-sheet";
 import { useRelationName } from "./role-name";
-import { usePersonChange } from "./use-person-change";
+import { usePersonReasons } from "./use-person-reasons";
 
 type Custody = z.output<typeof seeCustody.output>[number];
 
 /**
- * Each switch saves by itself, since a judge's order can't wait for someone to find a Save button. It moves
- * at once and goes back when the change isn't saved, so what it shows is what the school has.
+ * Each switch saves by itself, since a judge's order can't wait for someone to find a Save button. One that
+ * isn't saved goes back, so it never shows a right nobody gave or took away.
  */
 function CustodyRows({
   adult,
@@ -50,8 +51,8 @@ function CustodyRows({
 }) {
   const t = useExtracted();
   const toRelation = useRelationName();
-  const { change, isChanging } = usePersonChange();
-  const [shown, setShown] = useOptimistic(adult);
+  const { change, pending } = useChange(usePersonReasons());
+  const [shown, show] = useOptimistic(adult);
   const { id: adultId, name } = adult;
 
   const set = (changes: Partial<Custody>) => {
@@ -67,8 +68,7 @@ function CustodyRows({
           personId,
           relation: next.relation,
         }),
-      () => onChanged(next),
-      () => setShown(next),
+      { onDone: () => onChanged(next), show: () => show(next) },
     );
   };
 
@@ -78,32 +78,31 @@ function CustodyRows({
       <ListGroup>
         <SwitchSettingRow
           checked={shown.maySee}
-          disabled={isChanging}
+          disabled={pending}
           label={t("Can see the child’s school life")}
           onCheckedChange={(maySee) => set({ maySee, ...(!maySee && { getsMessages: false }) })}
         />
         <SwitchSettingRow
           checked={shown.getsMessages}
-          disabled={isChanging || !shown.maySee}
+          disabled={pending || !shown.maySee}
           label={t("Gets messages")}
           onCheckedChange={(getsMessages) => set({ getsMessages })}
         />
         <SwitchSettingRow
           checked={shown.mayPickUp}
-          disabled={isChanging}
+          disabled={pending}
           label={t("Can pick up")}
           onCheckedChange={(mayPickUp) => set({ mayPickUp })}
         />
       </ListGroup>
       <Button
         className="self-start"
-        disabled={isChanging}
+        disabled={pending}
         edge="start"
         onClick={() =>
-          change(
-            () => removeGuardianAction({ adultId, personId }),
-            () => onChanged(null),
-          )
+          change(() => removeGuardianAction({ adultId, personId }), {
+            onDone: () => onChanged(null),
+          })
         }
         size="sm"
         variant="ghost"
@@ -129,7 +128,7 @@ function AddAdult({
 }) {
   const t = useExtracted();
   const id = useId();
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [relation, setRelation] = useState("");
@@ -137,7 +136,7 @@ function AddAdult({
   return (
     <FormSheet
       action={t("Add")}
-      busy={isChanging}
+      busy={pending}
       canSave={givenName.trim() !== "" && relation.trim() !== ""}
       onClose={onClose}
       onSave={() =>
@@ -151,11 +150,13 @@ function AddAdult({
               personId,
               relation: relation.trim(),
             }),
-          () => {
-            setGivenName("");
-            setFamilyName("");
-            setRelation("");
-            onClose();
+          {
+            onDone: () => {
+              setGivenName("");
+              setFamilyName("");
+              setRelation("");
+              onClose();
+            },
           },
         )
       }

@@ -115,6 +115,14 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
           <PeopleSearch key={kind} kind={kind} query={query} />
         </div>
         {canChange && <Add school={current.school} />}
+        {(current.areas.roles === "change" || current.areas.contacts === "change") && (
+          <LearnLink className={buttonVariants({ variant: "outline" })} href="/people/invite">
+            {t({
+              description: "Opens the page that lets staff and families in.",
+              message: "Invite",
+            })}
+          </LearnLink>
+        )}
       </div>
       {canChange && <Undo schoolId={schoolId} />}
       <PageTabs label={t("People")}>

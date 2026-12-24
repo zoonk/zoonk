@@ -1,5 +1,7 @@
+import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { LockedOut } from "@/components/keys/locked-out";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
@@ -48,6 +50,8 @@ async function Today() {
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
     <div className="flex flex-col gap-10">
+      <LeftSchool />
+      <LockedOut />
       {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
       {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
     </div>
@@ -68,11 +72,15 @@ async function NoSchool() {
         </EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
+        <LeftSchool />
         <LearnLink className={buttonVariants()} href={NEW_SCHOOL_PATH}>
           {t({
             description: "Starts setting up the person's own school.",
             message: "Add a school",
           })}
+        </LearnLink>
+        <LearnLink className={buttonVariants({ variant: "outline" })} href="/join">
+          {t("I have a code")}
         </LearnLink>
       </EmptyContent>
     </Empty>

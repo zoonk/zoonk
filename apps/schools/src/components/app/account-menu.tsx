@@ -1,7 +1,11 @@
 "use client";
 
+import { leaveSchool } from "@/lib/leave-device";
 import { forgetPerson, listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceBarAccount, PlaceSideAccount } from "@zoonk/learn/shell/place-account";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { logout } from "@zoonk/learner-web/lib/logout";
 import {
   AlertDialog,
@@ -13,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
+import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
 import { SettingsMenuItem } from "./settings-link";
@@ -20,17 +25,33 @@ import { SettingsMenuItem } from "./settings-link";
 type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
   at: "bar" | "side";
   hasSettings: boolean;
+  /** A child's and a family's session is this app's own, and an adult's is Zoonk's. */
+  kind: "adult" | "family" | "student";
 };
 
-async function leave() {
+async function leaveAdult() {
   await forgetPerson();
   await logout();
 }
 
-export function AccountMenu({ at, hasSettings, person }: Props) {
+export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   const t = useExtracted();
+  const locale = useAppLocale();
+  const onFailed = useChangeSaveFailed();
   const Account = at === "bar" ? PlaceBarAccount : PlaceSideAccount;
   const [unsent, setUnsent] = useState<string[]>([]);
+
+  const leave = async () => {
+    const { error } = await safeAsync(() =>
+      kind === "adult"
+        ? leaveAdult()
+        : leaveSchool(getPathname({ href: kind === "student" ? "/student" : "/", locale })),
+    );
+
+    if (error) {
+      onFailed();
+    }
+  };
 
   const sendThenLeave = async () => {
     await sendWaitingRolls();

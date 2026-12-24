@@ -55,7 +55,12 @@ async function Setup(props: Params) {
 
   return (
     <ClassSetup
-      schoolClass={toClassView({ isAlone: setup.isAlone, language, setup })}
+      schoolClass={toClassView({
+        isAlone: setup.isAlone,
+        language,
+        seesKeys: areas.keys !== undefined,
+        setup,
+      })}
       teachers={teachers.map((teacher) => toPerson(teacher))}
     />
   );

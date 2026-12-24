@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { sendSchoolJoinRequest } from "@zoonk/auth/school-join-email";
+import { sendSchoolJoinRequest } from "@zoonk/auth/school-emails";
 import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";

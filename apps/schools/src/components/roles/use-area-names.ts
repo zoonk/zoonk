@@ -1,0 +1,44 @@
+"use client";
+
+import { type SchoolArea } from "@zoonk/core/schools/access/areas";
+import { useExtracted } from "next-intl";
+
+/** What each part of a school's records is called, wherever someone's rights or the history name it. */
+export function useAreaNames(marks: string): Record<SchoolArea, string> {
+  const t = useExtracted();
+
+  return {
+    attendance: t("Attendance"),
+    care: t("Students who asked for help"),
+    classes: t("Classes"),
+    contacts: t({ description: "Families, their phones and addresses.", message: "Families" }),
+    custody: t("What each adult may do"),
+    exports: t({ description: "Files taken out of the app.", message: "Downloads" }),
+    health: t("Health"),
+    history: t("History"),
+    keys: t({ description: "How a class's students sign in.", message: "Signing in" }),
+    learning: t("What students know"),
+    marks,
+    messages: t("Messages"),
+    money: t("Money"),
+    notes: t("Notes"),
+    people: t("People"),
+    results: t("Results"),
+    roles: t("Who sees what"),
+    settings: t("Settings"),
+    support: t("Support plans"),
+    teaching: t({ description: "Plans and the class diary.", message: "Lessons" }),
+    work: t({ description: "What students are given to do.", message: "Work and tests" }),
+  };
+}
+
+/** Whom a role is given for. */
+export function useReachNames() {
+  const t = useExtracted();
+
+  return {
+    classes: t({ description: "How far a role goes.", message: "Own classes" }),
+    school: t({ description: "How far a role goes.", message: "Whole school" }),
+    students: t({ description: "How far a role goes.", message: "Own students" }),
+  };
+}

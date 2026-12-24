@@ -17,6 +17,8 @@ export type ClassView = Pick<
   curricula: { counts: { grade: string; subject: string }[]; name: string; publisherId: string }[];
   grades: Named[];
   isAlone: boolean;
+  /** Whether this person also gives out the ways to sign in. */
+  seesKeys: boolean;
   subjects: SubjectView[];
   teacher: Person | null;
 };

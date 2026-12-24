@@ -299,56 +299,109 @@
   }
 }
 
-/* Cards to cut out. */
+/* Cards to cut out, ten to a page of either size: five rows of 52 mm leave Letter its two unprinted edges. */
 [data-kind="cut-cards"] {
-  h1 {
-    margin-bottom: 4mm;
-    font-size: 11pt;
+  section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 6mm;
+
+    &:not(:last-child) {
+      break-after: page;
+    }
+  }
+
+  :is(h1, h2) {
+    width: 170mm;
+    height: 6mm;
+    margin: 0;
+    overflow: hidden;
+    font-size: 9pt;
+    line-height: 5mm;
+    white-space: nowrap;
   }
 
   ul {
     display: grid;
-    grid-template-columns: repeat(2, 85.6mm);
-    justify-content: center;
+    grid-template-columns: repeat(2, 85mm);
   }
 
   li {
     display: flex;
     align-items: center;
     gap: 4mm;
-    height: 54mm;
+    height: 52mm;
     margin: 0 -1px -1px 0;
     border: var(--rule);
     padding: 5mm;
   }
 
-  p {
+  li > div {
     display: flex;
     flex: 1;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
+    align-self: stretch;
     min-width: 0;
-    line-height: 1.25;
+    padding-block: 3mm;
+    line-height: 1.2;
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    margin: 0;
   }
 
   span {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 8pt;
+    font-size: 7.5pt;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
   strong {
-    margin-block: 2mm;
-    font-size: 13pt;
-    line-height: 1.15;
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15pt;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  em {
+    font-size: 11pt;
+    font-style: normal;
+    font-weight: 600;
   }
 
   b {
-    font-size: 13pt;
+    margin-left: auto;
+    font-family: var(--print-mono);
+    font-size: 11pt;
+    font-weight: 400;
     letter-spacing: 0.4mm;
   }
+}
+
+[data-slot="card-crest"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 1.6mm;
+  color: white;
+  object-fit: contain;
+  font-size: 7pt;
+  font-style: normal;
+  font-weight: 600;
+  print-color-adjust: exact;
 }
 
 [data-slot="qr-code"] {

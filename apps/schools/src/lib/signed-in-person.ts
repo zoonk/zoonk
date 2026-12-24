@@ -1,8 +1,9 @@
 import "server-only";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getSession } from "@zoonk/core/users/get-session";
 
-/** Null for a guest too: a school's people are always named. */
-export async function getSignedInPerson() {
+/** An adult's Zoonk account. Null for a guest too: a school's people are always named. */
+export async function getAccount() {
   const session = await getSession();
 
   if (!session || session.user.isAnonymous) {
@@ -11,4 +12,17 @@ export async function getSignedInPerson() {
 
   const { email, image, name } = session.user;
   return { email, image, name };
+}
+
+/** Whoever is signed in. A child, or a family on its phone, has a name here and no account. */
+export async function getSignedInPerson() {
+  const account = await getAccount();
+
+  if (account) {
+    return { ...account, kind: "adult" as const };
+  }
+
+  const mine = await getMyName();
+  const kind = mine?.isStudent ? ("student" as const) : ("family" as const);
+  return mine && { email: null, image: null, kind, name: mine.name };
 }

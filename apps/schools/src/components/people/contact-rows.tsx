@@ -1,6 +1,7 @@
 "use client";
 
 import { addContactAction, stopContactAction } from "@/lib/people-actions";
+import { useChange } from "@/lib/use-change";
 import { type seeContacts } from "@zoonk/core/schools/people/family";
 import {
   ListGroup,
@@ -20,7 +21,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
 import { FormSheet } from "./form-sheet";
-import { usePersonChange } from "./use-person-change";
+import { usePersonReasons } from "./use-person-reasons";
 
 export type SeenContacts = z.output<typeof seeContacts.output>;
 type Contact = SeenContacts["own"][number];
@@ -39,24 +40,23 @@ function AddContact({
   const t = useExtracted();
   const id = useId();
   const locale = useAppLocale();
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [address, setAddress] = useState("");
   const [language, setLanguage] = useState<string>(locale);
   const names = new Intl.DisplayNames(locale, { type: "language" });
 
   return (
     <FormSheet
-      busy={isChanging}
+      busy={pending}
       canSave={address.trim() !== ""}
       onClose={onClose}
       onSave={() =>
-        change(
-          () => addContactAction({ address, language, personId }),
-          () => {
+        change(() => addContactAction({ address, language, personId }), {
+          onDone: () => {
             setAddress("");
             onClose();
           },
-        )
+        })
       }
       open={open}
       title={t("Add a phone or email")}
@@ -101,7 +101,7 @@ export function ContactRows({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [isOpen, setIsOpen] = useState(false);
   const names = new Intl.DisplayNames(locale, { type: "language" });
 
@@ -134,7 +134,7 @@ export function ContactRows({
                         ? t("Use {address} again", { address: shown })
                         : t("Stop using {address}", { address: shown })
                     }
-                    disabled={isChanging}
+                    disabled={pending}
                     edge="end"
                     onClick={() =>
                       change(() =>

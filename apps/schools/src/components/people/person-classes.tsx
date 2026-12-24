@@ -1,6 +1,7 @@
 "use client";
 
 import { leaveSchoolAction, moveStudentAction, undoEnrollmentAction } from "@/lib/people-actions";
+import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import {
   ListGroup,
@@ -19,13 +20,13 @@ import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "./form-sheet";
-import { usePersonChange } from "./use-person-change";
+import { usePersonReasons } from "./use-person-reasons";
 
 type ClassChoice = { id: string; name: string };
 
 function useUndo(personId: string) {
   const t = useExtracted();
-  const { change } = usePersonChange();
+  const { change } = useChange(usePersonReasons());
 
   return (said: string) =>
     showSuccessToast(said, {
@@ -52,7 +53,7 @@ function MoveForm({
   const id = useId();
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const others = classes.filter(({ name }) => name !== now);
   const [classId, setClassId] = useState(others[0]?.id ?? "");
   const [from, setFrom] = useState(today);
@@ -60,17 +61,16 @@ function MoveForm({
 
   return (
     <FormSheet
-      busy={isChanging}
+      busy={pending}
       canSave={classId !== ""}
       onClose={onClose}
       onSave={() =>
-        change(
-          () => moveStudentAction({ classId, from, personId: person.id }),
-          () => {
+        change(() => moveStudentAction({ classId, from, personId: person.id }), {
+          onDone: () => {
             onClose();
             sayDone(t("{name} is in {class}", { class: into, name: person.givenName }));
           },
-        )
+        })
       }
       open={open}
       title={now ? t("Change class") : t("Put in a class")}
@@ -116,21 +116,20 @@ function LeaveForm({
   const id = useId();
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [lastDay, setLastDay] = useState(today);
 
   return (
     <FormSheet
-      busy={isChanging}
+      busy={pending}
       onClose={onClose}
       onSave={() =>
-        change(
-          () => leaveSchoolAction({ lastDay, personId: person.id }),
-          () => {
+        change(() => leaveSchoolAction({ lastDay, personId: person.id }), {
+          onDone: () => {
             onClose();
             sayDone(t("{name} has left", { name: person.givenName }));
           },
-        )
+        })
       }
       open={open}
       title={t("{name} is leaving", { name: person.givenName })}

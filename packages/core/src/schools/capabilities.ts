@@ -30,6 +30,7 @@ import { sayHowItWent } from "./day/say-how-it-went";
 import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
+import { exportHistory, seeHistory } from "./history/see-history";
 import {
   answerImport,
   fillImport,
@@ -38,6 +39,22 @@ import {
   undoImport,
 } from "./imports/import-capabilities";
 import { seeImport, seeLastImport } from "./imports/see-import";
+import {
+  inviteFamilies,
+  inviteStaff,
+  seeFamiliesToInvite,
+  seeStaffToInvite,
+} from "./invitations/invite";
+import {
+  listLockedOut,
+  makeClassCards,
+  openClassCode,
+  openClassPictures,
+  openStudentCard,
+  openStudentPictures,
+  seeClassKeys,
+} from "./keys/class-keys";
+import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
@@ -56,6 +73,8 @@ import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
 import { seeContract } from "./plans/see-contract";
+import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
+import { endRole, giveRole } from "./roles/staff-roles";
 import { seeFirstDay } from "./schools/first-day";
 import {
   addSchoolToNetwork,
@@ -208,4 +227,26 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeStudentFamily,
   seeStudentLearning,
   takeAttendance,
+
+  // Getting in: keys, invitations, roles and the history of all of it.
+  changeSignInSettings,
+  dropRole,
+  endRole,
+  exportHistory,
+  giveRole,
+  inviteFamilies,
+  inviteStaff,
+  listLockedOut,
+  makeClassCards,
+  openClassCode,
+  openClassPictures,
+  openStudentCard,
+  openStudentPictures,
+  saveRole,
+  seeClassKeys,
+  seeFamiliesToInvite,
+  seeHistory,
+  seeRoles,
+  seeSignInSettings,
+  seeStaffToInvite,
 ];

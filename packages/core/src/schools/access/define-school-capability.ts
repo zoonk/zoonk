@@ -9,8 +9,6 @@ import { type FoundTarget, type SchoolTarget } from "./targets";
 /** Who is doing it, as they are at the school it's about. */
 export type SchoolActor = {
   audience: SchoolAudience;
-  /** What else their role lets them change, for a change that writes in more than one area. */
-  canChange: (area: SchoolArea) => boolean;
   /** Their id at the school that knows them, which for a town's people is the town. */
   personId: string;
   role: string;

@@ -11,7 +11,10 @@ import { AccountMenu } from "./account-menu";
 async function Account({ at }: { at: "bar" | "side" }) {
   const [person, current] = await Promise.all([getSignedInPerson(), getCurrentSchool()]);
   const hasSettings = at === "bar" && current !== null && canOpenSettings(current.areas);
-  return person && <AccountMenu at={at} hasSettings={hasSettings} person={person} />;
+
+  return (
+    person && <AccountMenu at={at} hasSettings={hasSettings} kind={person.kind} person={person} />
+  );
 }
 
 export function SchoolSideAccount() {

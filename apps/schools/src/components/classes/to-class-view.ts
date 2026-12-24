@@ -13,10 +13,12 @@ export function toPerson({ familyName, givenName, id }: SavedPerson): Person {
 export function toClassView({
   isAlone,
   language,
+  seesKeys,
   setup,
 }: {
   isAlone: boolean;
   language: string;
+  seesKeys: boolean;
   setup: SavedSetup;
 }): ClassView {
   const { canAdd, curricula, grades, languages, own, subjects, teacher, titles, year, ...rest } =
@@ -37,6 +39,7 @@ export function toClassView({
     })),
     grades: grades.map((grade) => read(grade)),
     isAlone,
+    seesKeys,
     subjects: subjects.map(({ teacher: theirs, ...subject }) => ({
       ...subject,
       name: nameSubject({ key: subject.key, language, languages, subjects: year.subjects, titles }),

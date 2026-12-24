@@ -47,5 +47,9 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **Every school and person in a drawing or a test is made up,** and comes from several countries.
 - **Whose school a page shows** comes from `getCurrentSchool`, for its lists and its menu. A page about something finds its school from that thing, and an action names the school its form was drawn for, never the current one.
 - **A page nobody may open answers as one that isn't there:** `readyOrMissing` on the capability's answer. A menu shows only what `areas` has.
+- **Ways in are `[lang]/(enter)`,** with nothing of anybody around them. What a card's square or an invitation's link holds comes after the address's `#`, so no server writes it down, and leaves the address as soon as it's read.
+- **A child signs in on a device somebody else just used.** The page is replaced and never pushed, the browser's storage is cleared (`leave-device.ts`), and an adult signed in here or on Zoonk itself is asked to log out first.
+- **A write goes through `useChange`,** which asks for the second step when it's needed and says why a change was turned down. An action answers with the change's own status (`run-change.ts`).
+- **A Server Action can't read the page's language.** It returns where to go, and the client opens it.
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core. Nothing here passes it to the API yet: what does goes through this app's proxy, by a short list, as `apps/sites` does.
 - **Tests:** `pnpm e2e:schools`. They sign in to the database as production does, never as a superuser. `makeSchool` writes one invented school for a test.

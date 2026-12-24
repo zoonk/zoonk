@@ -2,6 +2,7 @@
 
 import { addStudentAction } from "@/lib/people-actions";
 import { getSetupPath } from "@/lib/setup-paths";
+import { useChange } from "@/lib/use-change";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -20,7 +21,7 @@ import { FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "./form-sheet";
-import { usePersonChange } from "./use-person-change";
+import { usePersonReasons } from "./use-person-reasons";
 
 type ClassChoice = { id: string; name: string };
 
@@ -38,7 +39,7 @@ function AddStudent({
   const t = useExtracted();
   const id = useId();
   const today = useIsoToday();
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
@@ -47,7 +48,7 @@ function AddStudent({
   return (
     <FormSheet
       action={t("Add")}
-      busy={isChanging}
+      busy={pending}
       canSave={givenName.trim() !== "" && classId !== ""}
       onClose={onClose}
       onSave={() =>
@@ -59,11 +60,13 @@ function AddStudent({
               schoolId: school.id,
               startsOn,
             }),
-          () => {
-            showSuccessToast(t("{name} is in", { name: givenName.trim() }));
-            setGivenName("");
-            setFamilyName("");
-            onClose();
+          {
+            onDone: () => {
+              showSuccessToast(t("{name} is in", { name: givenName.trim() }));
+              setGivenName("");
+              setFamilyName("");
+              onClose();
+            },
           },
         )
       }

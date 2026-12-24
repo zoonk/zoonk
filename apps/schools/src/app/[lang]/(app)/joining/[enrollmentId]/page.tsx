@@ -1,6 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { SeatBeside } from "@/components/student/seat-beside";
-import { getNewcomerPath, getStudentPath } from "@/lib/school-paths";
+import { getClassKeysPath, getNewcomerPath, getStudentPath } from "@/lib/school-paths";
 import { getNewcomer } from "@zoonk/core/schools/day/get-day";
 import {
   ListGroup,
@@ -13,7 +13,7 @@ import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { isUuid } from "@zoonk/utils/uuid";
-import { UserIcon } from "lucide-react";
+import { KeyRoundIcon, UserIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -43,7 +43,8 @@ async function Newcomer({ params }: Props) {
     notFound();
   }
 
-  const { beside, className, classmates, name, personId, startsOn } = answer.data;
+  const { beside, classId, className, classmates, maySeeKeys, name, personId, startsOn } =
+    answer.data;
 
   return (
     <PlaceChildPage
@@ -65,6 +66,16 @@ async function Newcomer({ params }: Props) {
             <ListRowTitle>{name.full}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
+        {maySeeKeys && (
+          <ListRowLink href={getClassKeysPath(classId)}>
+            <ListRowIcon>
+              <KeyRoundIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("How students sign in")}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        )}
       </ListGroup>
     </PlaceChildPage>
   );

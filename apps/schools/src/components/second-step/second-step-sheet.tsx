@@ -23,9 +23,9 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 type Asked =
   | { email: string; round: number; status: "code" }
   | { options: PasskeyApprovalOptions; status: "passkey" }
-  | { status: "failed" | "loading" };
+  | { status: "failed" | "loading" | "tooMany" };
 
-type Problem = "failed" | "gone" | "wrong" | null;
+type Problem = "failed" | "gone" | "tooMany" | "wrong" | null;
 
 async function ask(byEmail: boolean): Promise<Asked> {
   const { data } = await safeAsync(() => askSecondStepAction(byEmail));
@@ -34,7 +34,11 @@ async function ask(byEmail: boolean): Promise<Asked> {
     return { email: data.email, round: Date.now(), status: "code" };
   }
 
-  return data?.status === "passkey" ? data : { status: "failed" };
+  if (data?.status === "passkey") {
+    return data;
+  }
+
+  return { status: data?.status === "tooMany" ? "tooMany" : "failed" };
 }
 
 function ProblemLine({ id, problem }: { id?: string; problem: Problem }) {
@@ -43,6 +47,7 @@ function ProblemLine({ id, problem }: { id?: string; problem: Problem }) {
   const words = {
     failed: t("That didn’t work. Try again."),
     gone: t("That code no longer works."),
+    tooMany: t("Too many tries today. Try again tomorrow."),
     wrong: t("That code isn’t right. Try again."),
   };
 
@@ -61,6 +66,8 @@ function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: (
   const [problem, setProblem] = useState<Problem>(null);
   const [isChecking, startCheck] = useTransition();
   const [isSending, startSend] = useTransition();
+  /** This code opens nothing anymore. */
+  const isOver = problem === "gone" || problem === "tooMany";
 
   function check() {
     startCheck(async () => {
@@ -69,7 +76,7 @@ function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: (
       if (data?.status === "passed") {
         onPassed();
       } else {
-        setProblem(data?.status === "gone" || data?.status === "wrong" ? data.status : "failed");
+        setProblem(!data || data.status === "signedOut" ? "failed" : data.status);
         // Empty boxes, so the next try starts by typing.
         setCode("");
       }
@@ -90,7 +97,7 @@ function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: (
           aria-describedby={problemId}
           aria-label={t("Code from the email")}
           autoFocus
-          disabled={problem === "gone"}
+          disabled={isOver}
           invalid={problem === "wrong"}
           onChange={(next) => {
             setCode(next);
@@ -107,11 +114,11 @@ function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: (
           onClick={() => startSend(onAsk)}
           size="lg"
           type="button"
-          variant={problem === "gone" ? "default" : "ghost"}
+          variant={isOver ? "default" : "ghost"}
         >
           {t("Send a new code")}
         </Button>
-        {problem !== "gone" && (
+        {!isOver && (
           <EnterButton
             busy={isChecking}
             disabled={code.length < CODE_LENGTH}
@@ -199,6 +206,14 @@ function AskedStep({
 
   if (asked.status === "passkey") {
     return <PasskeyStep onAsk={onAsk} onPassed={onPassed} options={asked.options} />;
+  }
+
+  if (asked.status === "tooMany") {
+    return (
+      <DrawerContent className="pt-2">
+        <ProblemLine problem="tooMany" />
+      </DrawerContent>
+    );
   }
 
   return asked.status === "failed" ? (

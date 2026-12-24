@@ -77,7 +77,7 @@ async function SignInIdea() {
       })}
       lead={t({
         description: "Under “No email. No password.”",
-        message: "They sign in with a class code, a printed card or three pictures only they know.",
+        message: "They sign in with a printed card, or with their number and three pictures.",
       })}
       scene={
         <Scene height={760} phone={540}>

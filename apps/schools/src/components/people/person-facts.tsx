@@ -1,6 +1,7 @@
 "use client";
 
 import { changePersonAction } from "@/lib/people-actions";
+import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import {
   ListGroup,
@@ -17,7 +18,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "./form-sheet";
-import { usePersonChange } from "./use-person-change";
+import { usePersonReasons } from "./use-person-reasons";
 
 function FactsForm({
   isStudent,
@@ -32,7 +33,7 @@ function FactsForm({
 }) {
   const t = useExtracted();
   const id = useId();
-  const { change, isChanging } = usePersonChange();
+  const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState(person.givenName);
   const [familyName, setFamilyName] = useState(person.familyName ?? "");
   const [calledName, setCalledName] = useState(person.calledName ?? "");
@@ -41,7 +42,7 @@ function FactsForm({
 
   return (
     <FormSheet
-      busy={isChanging}
+      busy={pending}
       canSave={givenName.trim() !== ""}
       onClose={onClose}
       onSave={() =>
@@ -58,7 +59,7 @@ function FactsForm({
               },
               personId: person.id,
             }),
-          onClose,
+          { onDone: onClose },
         )
       }
       open={open}

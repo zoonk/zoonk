@@ -62,9 +62,8 @@ export function ToolSwitches({
               aria-label={name}
               checked={on}
               onCheckedChange={(next) =>
-                change(() => {
-                  show({ on: next, tool });
-                  return switchToolAction({ on: next, schoolId, tool });
+                change(() => switchToolAction({ on: next, schoolId, tool }), {
+                  show: () => show({ on: next, tool }),
                 })
               }
             />

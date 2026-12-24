@@ -1,18 +1,21 @@
 "use client";
 
 import { setClassTeacherAction } from "@/lib/class-actions";
+import { getClassKeysPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import {
   ListGroup,
   ListRowButton,
   ListRowContent,
   ListRowIcon,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SelectRow } from "@zoonk/learn/_components/select-row";
 import {
   GraduationCapIcon,
+  KeyRoundIcon,
   type LucideIcon,
   MonitorIcon,
   SunMediumIcon,
@@ -142,7 +145,7 @@ export function ClassFacts({
   const shifts = useShiftNames();
   const [open, setOpen] = useState<keyof typeof SHEETS | null>(null);
   const Sheet = open && SHEETS[open];
-  const { gradeKeys, grades, isAlone, name, room, shift } = schoolClass;
+  const { gradeKeys, grades, id, isAlone, name, room, seesKeys, shift } = schoolClass;
   const unsaid = t({ description: "A setting nobody filled in yet.", message: "Not set" });
 
   const roomText =
@@ -181,6 +184,16 @@ export function ClassFacts({
           value={roomText}
         />
         {!isAlone && <ClassTeacher schoolClass={schoolClass} teachers={teachers} />}
+        {seesKeys && (
+          <ListRowLink href={getClassKeysPath(id)}>
+            <ListRowIcon>
+              <KeyRoundIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("How students sign in")}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        )}
       </ListGroup>
       {Sheet && <Sheet onClose={() => setOpen(null)} schoolClass={schoolClass} />}
     </>

@@ -8,7 +8,16 @@ import { type SavedYear, holdYear } from "./saved-year";
 
 const input = z.strictObject({ yearId: uuidSchema() });
 const yearOf = ({ yearId }: { yearId: string }) => ({ year: yearId });
-const EVERY_AREA = ["attendance", "marks", "people", "results", "teaching"] as const;
+
+const EVERY_AREA = [
+  "attendance",
+  "classes",
+  "keys",
+  "marks",
+  "people",
+  "results",
+  "teaching",
+] as const;
 
 async function setState(db: SchoolsDb, { id, state }: Pick<SavedYear, "id" | "state">) {
   await db.schoolYear.update({ data: { state }, where: { id } });

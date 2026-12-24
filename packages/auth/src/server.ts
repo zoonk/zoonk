@@ -7,7 +7,6 @@ import {
   getBaseUrl,
   getDevelopmentTrustedOrigins,
 } from "@zoonk/utils/origin";
-import { getIP } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import {
   admin as adminPlugin,
@@ -53,6 +52,8 @@ import { trustedOriginPlugin } from "./plugins/trusted-origin";
 import { nameProviderAccount } from "./provider-username";
 import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
+import { microsoftProvider } from "./providers/microsoft";
+import { getRequestIp } from "./request-ip";
 import { grantStoreReviewPlus, reviewIdentifierStorage } from "./store-review";
 import { stripePlugin } from "./stripe/plugin";
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, normalizeUsername } from "./username-rules";
@@ -72,16 +73,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
             data: {
               createdAt: session.createdAt,
               id: session.id,
-              ipAddress: context?.headers
-                ? (getIP(context.headers, {
-                    advanced: {
-                      ipAddress: {
-                        ...context.context.options.advanced?.ipAddress,
-                        ipv6Subnet: 128,
-                      },
-                    },
-                  }) ?? session.ipAddress)
-                : session.ipAddress,
+              ipAddress: (context?.headers && getRequestIp(context.headers)) ?? session.ipAddress,
               userId: session.userId,
             },
           });
@@ -203,4 +195,4 @@ export const fullPlugins = [
   nextCookies(),
 ] as const;
 
-export const socialProviders = { ...appleProvider, ...googleProvider };
+export const socialProviders = { ...appleProvider, ...googleProvider, ...microsoftProvider };

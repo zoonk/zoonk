@@ -1,0 +1,143 @@
+"use client";
+
+import { type SeenClassKeys } from "@/components/keys/class-keys-screen";
+import { openStudentCardAction, openStudentPicturesAction } from "@/lib/keys-actions";
+import { useChange } from "@/lib/use-change";
+import { type KeyPicture } from "@zoonk/core/schools/keys/key-pictures";
+import {
+  ListGroup,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
+import { IdCardIcon, type LucideIcon, RefreshCwIcon, SearchXIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { KeyPictureArt, usePictureNames } from "./key-picture";
+
+type Student = SeenClassKeys["students"][number];
+
+type Card = Extract<
+  Awaited<ReturnType<typeof openStudentCardAction>>,
+  { status: "ready" }
+>["data"]["card"];
+
+/** The three, in order, only once somebody asks: this page may be on the room's wall. */
+function Pictures({ onOpen, pictures }: { onOpen: () => void; pictures: KeyPicture[] | null }) {
+  const t = useExtracted();
+  const names = usePictureNames();
+
+  return pictures ? (
+    <ol className="grid grid-cols-3 gap-3">
+      {pictures.map((name, index) => (
+        <li
+          className="bg-muted/60 flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl"
+          // oxlint-disable-next-line react/no-array-index-key -- The same picture can come twice.
+          key={index}
+        >
+          <KeyPictureArt className="size-1/2" name={name} />
+          <span className="text-sm font-medium">{names[name]}</span>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <Button onClick={onOpen} size="lg" type="button" variant="outline">
+      {t("Show their pictures")}
+    </Button>
+  );
+}
+
+function WayRow({
+  disabled,
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  disabled: boolean;
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <ListRowButton chevron={false} disabled={disabled} onClick={onClick}>
+      <ListRowIcon>
+        <Icon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{label}</ListRowTitle>
+      </ListRowContent>
+    </ListRowButton>
+  );
+}
+
+/** One child's ways in: their pictures again, their card again, or new ones. */
+export function StudentKeysSheet({
+  onClose,
+  onPrint,
+  student,
+}: {
+  onClose: () => void;
+  onPrint: (card: Card) => void;
+  student: Student;
+}) {
+  const t = useExtracted();
+  const { change, pending } = useChange();
+  const [pictures, setPictures] = useState<KeyPicture[] | null>(null);
+  const { enrollmentId, name, way } = student;
+
+  const openPictures = (isNew: boolean) =>
+    change(() => openStudentPicturesAction({ enrollmentId, isNew }), {
+      onDone: (data) => setPictures(data.pictures),
+    });
+
+  const openCard = (isLost: boolean) =>
+    change(() => openStudentCardAction({ enrollmentId, isLost }), {
+      onDone: ({ card }) => onPrint(card),
+    });
+
+  return (
+    <Drawer onOpenChange={(open) => !open && onClose()} open>
+      <DrawerPopup>
+        <DrawerHeader closeLabel={t("Close")}>
+          <DrawerTitle>{name}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerContent className="flex flex-col gap-5 pt-2">
+          {way === "pictures" && (
+            <Pictures onOpen={() => openPictures(false)} pictures={pictures} />
+          )}
+          <ListGroup aria-busy={pending}>
+            {way === "pictures" && (
+              <WayRow
+                disabled={pending}
+                icon={RefreshCwIcon}
+                label={t("Give them new pictures")}
+                onClick={() => openPictures(true)}
+              />
+            )}
+            <WayRow
+              disabled={pending}
+              icon={IdCardIcon}
+              label={t("Print their card")}
+              onClick={() => openCard(false)}
+            />
+            <WayRow
+              disabled={pending}
+              icon={SearchXIcon}
+              label={t("They lost it: cancel it and print another")}
+              onClick={() => openCard(true)}
+            />
+          </ListGroup>
+        </DrawerContent>
+      </DrawerPopup>
+    </Drawer>
+  );
+}

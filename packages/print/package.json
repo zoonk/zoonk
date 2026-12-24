@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./documents/cut-cards": "./src/documents/cut-cards.tsx",
+    "./paper": "./src/paper.ts",
     "./print-area": "./src/print-area.tsx",
     "./print.css": "./src/print.css",
     "./samples/samples": "./src/samples/samples.ts"
@@ -18,7 +20,7 @@
     "@zoonk/utils": "workspace:*",
     "pdf-lib": "1.17.1",
     "playwright-core": "catalog:",
-    "qr": "0.7.2",
+    "qr": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

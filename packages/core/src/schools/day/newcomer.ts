@@ -19,12 +19,14 @@ export const seeNewcomer = defineSchoolRead({
     classId: z.string(),
     className: z.string(),
     classmates: z.array(classmateSchema),
+    /** Whether this person also gives out the ways to sign in. */
+    maySeeKeys: z.boolean(),
     name: shownNameSchema,
     personId: z.string(),
     schoolId: z.string(),
     startsOn: z.iso.date(),
   }),
-  run: async ({ db, school }, { enrollmentId }) => {
+  run: async ({ db, may, school }, { enrollmentId }) => {
     const { besideId, classId, schoolClass, startsOn } = await db.enrollment.findUniqueOrThrow({
       include: { schoolClass: true },
       where: { id: enrollmentId },
@@ -51,6 +53,7 @@ export const seeNewcomer = defineSchoolRead({
       classId,
       className: schoolClass.name,
       classmates,
+      maySeeKeys: may("see", "keys"),
       name: own.name,
       personId: own.personId,
       schoolId: school.id,

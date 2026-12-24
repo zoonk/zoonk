@@ -343,7 +343,8 @@ model AccountDeletion {
   @@map("account_deletions")
 }
 
-// Marco Civil art. 15 requires six months of access records, including after account deletion.
+// Marco Civil art. 15 requires six months of access records, including after account deletion. A school's
+// students and families have no account, so theirs names their person at the school in `userId`.
 model AccessRecord {
   id        String   @id @db.Uuid
   userId    String   @map("user_id") @db.Uuid

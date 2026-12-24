@@ -136,6 +136,7 @@ export type {
   SchoolHistory,
   SchoolImport,
   SchoolKey,
+  SchoolKeyKind,
   SchoolKind,
   SchoolYearState,
   SchoolLogin,
