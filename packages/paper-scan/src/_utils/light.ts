@@ -19,7 +19,6 @@ export type Light = {
 
 type LevelAt = (place: { brightness: number; column: number; row: number }) => number;
 
-/** How bright each cell of the mark and of the paper around it is. */
 export function readCells({ image, matrix }: { image: GrayImage; matrix: Homography }) {
   const seen = new Float64Array(SPAN * SPAN);
 

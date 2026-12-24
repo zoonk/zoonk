@@ -4,9 +4,9 @@ export const MARK_CELLS = 6;
 
 /**
  * 60 patterns of 16 cells. Turned any way, each differs from every other, and from itself turned, in
- * at least 6 cells, and no larger set does: 16 cells hold at most 256 patterns 6 apart, and 16 of
- * those look the same upside down. Seen from behind, through thin paper, each still differs in 2.
- * The first cell is the highest bit, read left to right and top to bottom.
+ * at least 6 cells (a Nordstrom-Robinson code, without the patterns that look the same upside down).
+ * Seen from behind, through thin paper, each still differs in 2. The first cell is the highest bit,
+ * read left to right and top to bottom. Schools keep printed cards for years, so never change it.
  */
 export const CARD_PATTERNS = [
   489, 603, 924, 1127, 1490, 1713, 1834, 2292, 2355, 2735, 2886, 3102, 3461, 3965, 4157, 4518, 4805,

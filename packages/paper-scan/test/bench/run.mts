@@ -210,7 +210,6 @@ function sheetReport(results: Result[]) {
     .join("");
 }
 
-/** Rows are named for whole meters, and the total goes last. */
 function order(name: string) {
   return name === "all" ? Infinity : Number(name.replace(" m", ""));
 }

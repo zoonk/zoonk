@@ -4,7 +4,6 @@ import { sampleAt } from "./image.ts";
 import { type PageMap, type Spot, placeIn, spotAt } from "./page-map.ts";
 
 export type AlignedRow = {
-  /** Rows that stand under each other, and are lined up right or wrong together. */
   column: number;
   /** Circles stand where none was printed, so the row could be its neighbor. */
   isLost: boolean;
@@ -232,7 +231,6 @@ function bestShift({
 
 const OUTSIDE = BUBBLE_RADIUS + 0.7;
 
-/** How much brighter the paper just outside the circle is than its line, on one side. */
 function stepAt({
   image,
   side,

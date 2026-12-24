@@ -55,7 +55,6 @@ function tileRange({
   const low = new Uint8Array(columns * rows).fill(255);
   const high = new Uint8Array(columns * rows);
 
-  // Every other line is enough: anything a card needs is wider than one pixel.
   for (let y = 0; y < rows * TILE; y += 2) {
     const line = y * width;
     const tiles = Math.floor(y / TILE) * columns;
@@ -87,7 +86,6 @@ function tileRange({
   return { high, low };
 }
 
-/** Each tile's darkest or brightest among itself and the eight around it. */
 function spread({
   columns,
   pick,

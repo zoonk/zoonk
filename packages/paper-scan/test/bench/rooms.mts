@@ -9,7 +9,6 @@ import { toSvg } from "./to-svg.mts";
 
 const CARD_PIXELS = 2048;
 
-/** Students a camera at the front can see, row by row. */
 const ROWS = [
   { count: 3, distance: 2, width: 1.5 },
   { count: 5, distance: 3.2, width: 3.1 },

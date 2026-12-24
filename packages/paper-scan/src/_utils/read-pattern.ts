@@ -37,7 +37,6 @@ export function makePatternBook(patterns: readonly number[]): PatternBook {
   );
 }
 
-/** Where the cell seen at this place was printed, when the mark is turned clockwise. */
 function turnCell({
   column,
   row,

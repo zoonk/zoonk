@@ -4,7 +4,6 @@ import { type Random, seededRandom } from "./random.mts";
 
 const SIZE = 600;
 
-/** Things on a school's walls, floor and shirts that look a little like a card. */
 export async function makePosters(folder: string) {
   const random = seededRandom(99);
 
@@ -60,7 +59,6 @@ function grid({
     .join("");
 }
 
-/** A black frame with squares inside: the closest thing to a card that isn't one. */
 function framed(inside: string) {
   return `<path d="M50 50H550V550H50zM130 130V470H470V130z" fill="#141414"/>${inside}`;
 }

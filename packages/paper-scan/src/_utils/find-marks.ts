@@ -6,7 +6,6 @@ import { type Point, halve } from "./image.ts";
 import { simplifyOutline, walkOutlines } from "./outlines.ts";
 import { type PatternBook, readPattern } from "./read-pattern.ts";
 
-/** Above this, outlines are found in a smaller copy and read in the full picture. */
 const MAX_PIXELS = 4_000_000;
 
 export type Mark = {

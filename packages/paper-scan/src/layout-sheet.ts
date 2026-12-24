@@ -207,7 +207,6 @@ function startPage(cursor: Cursor) {
   cursor.y = BODY_TOP;
 }
 
-/** `x` is where the bubbles start. */
 function bubbleRow({ question, x, y }: { question: ChoiceQuestion; x: number; y: number }) {
   const { choices, number } = question;
 
@@ -225,7 +224,6 @@ function bubbleRow({ question, x, y }: { question: ChoiceQuestion; x: number; y:
   };
 }
 
-/** What every page of a paper size has in the same place. */
 export function frameOf(paper: Paper): Omit<SheetPage, "bubbles" | "page" | "written"> {
   const { height, width } = PAPER_SIZE[paper];
   const right = width - EDGE - CORNER;

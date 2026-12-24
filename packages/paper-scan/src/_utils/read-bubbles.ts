@@ -7,7 +7,6 @@ import { type PageMap, type Spot, placeIn } from "./page-map.ts";
 type ReadBubble = {
   /** From 0, clean paper, to 1, solid ink. The printed letter doesn't count. */
   darkness: number;
-  /** Its middle in the picture. */
   place: Point;
   state: "doubtful" | "empty" | "filled";
 };
@@ -152,7 +151,6 @@ function median(values: number[]) {
   return values.toSorted((a, b) => a - b)[values.length >> 1]!;
 }
 
-/** Points inside the circle, evenly spread and clear of its line. */
 const INSIDE: Point[] = grid(BUBBLE_RADIUS * 0.78);
 const LINE = ring(BUBBLE_RADIUS);
 const OUTSIDE_NEAR = ring(BUBBLE_RADIUS + 0.75);
@@ -218,7 +216,6 @@ function share(values: number[], limit: number) {
   return values.filter((value) => value > limit).length / values.length;
 }
 
-/** Printed black next to paper, as a share, from the frames of the corner marks. */
 function readInkShare({
   image,
   page,

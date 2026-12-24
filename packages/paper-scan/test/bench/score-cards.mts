@@ -28,7 +28,6 @@ export type CardScore = {
 const FRAME_MS = 200;
 const HIDDEN = 0.97;
 
-/** Every card in one still. `farther` shows the room in fewer pixels, as if from farther away. */
 export async function scoreStill({
   farther = 1,
   folder,
@@ -78,7 +77,6 @@ export async function scoreStill({
   return score;
 }
 
-/** Five seconds of one room at five frames a second, answers counted once they're steady. */
 export async function scoreLook({
   folder,
   seed,

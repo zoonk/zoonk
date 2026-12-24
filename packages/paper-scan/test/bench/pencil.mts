@@ -67,7 +67,6 @@ export function pencil({
   );
 }
 
-/** A mark rubbed out: a soft gray patch, and sometimes a trace of the line. */
 export function eraser({
   bubble,
   hand,

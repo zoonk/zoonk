@@ -85,7 +85,6 @@ export function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-/** A clockwise turn between 45 and 135 degrees. */
 function isCorner(before: Point, at: Point, after: Point) {
   const { cross, dot } = turn(before, at, after);
 

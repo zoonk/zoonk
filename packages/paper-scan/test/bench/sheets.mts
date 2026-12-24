@@ -24,7 +24,6 @@ export type SheetTruth = {
   marks: { answer: number | null; kind: MarkKind; number: number }[];
   name: string;
   paper: Paper;
-  /** Things worth telling apart when a sheet reads badly. */
   notes: Record<string, number | string>;
   questions: SheetQuestion[];
 };
@@ -201,7 +200,6 @@ function planQuestions(random: Random): SheetQuestion[] {
   ];
 }
 
-/** From above with a tilt, sometimes upside down or sideways. */
 function planCamera(random: Random) {
   const height = random.between(0.35, 0.42);
   const degree = Math.PI / 180;

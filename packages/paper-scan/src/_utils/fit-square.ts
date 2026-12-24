@@ -180,7 +180,6 @@ function fitSide({
   };
 }
 
-/** How far outward the picture goes from dark to light fastest. */
 function findEdge({
   image,
   contrast,

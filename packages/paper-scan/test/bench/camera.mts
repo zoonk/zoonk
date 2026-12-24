@@ -50,7 +50,6 @@ export async function photograph({
   random,
   size,
 }: {
-  /** Shows a wider scene in fewer pixels when under 1. */
   crop?: number;
   faults: Faults;
   picture: Buffer | string;
@@ -94,7 +93,6 @@ export async function photograph({
   };
 }
 
-/** Where a point of the scene, from 0 to 1, lands in the picture. */
 export function toPicture({
   crop = 1,
   faults,

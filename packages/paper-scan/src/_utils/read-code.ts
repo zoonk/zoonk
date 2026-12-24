@@ -69,7 +69,6 @@ function bestNear({ cells, look, shift }: { cells: number[]; look: Look; shift: 
 const QUICK_LOOK = [0.2, 0.8];
 const FULL_LOOK = [0.3, 0.5, 0.7];
 
-/** Highest when every look lands inside a cell, and none on the line between two. */
 function spreadOf(cells: number[], look: Look, shift: Shift) {
   const values = cells.map((at) => cellAt({ at, look, shift, spots: QUICK_LOOK }));
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -104,7 +103,6 @@ function cellAt({
   return sum / spots.length ** 2;
 }
 
-/** Cells around a cell that say what's light and dark there. */
 const REACH = 3;
 
 function isInk(cells: number[]) {

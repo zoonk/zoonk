@@ -14,7 +14,6 @@ const LOOK_PLACES = Array.from({ length: LOOKS * LOOKS }, (_, at) => ({
   y: (Math.floor(at / LOOKS) + 0.5) / LOOKS_PER_CELL,
 })).filter(({ x, y }) => Math.min(x, y) > EDGE && Math.max(x, y) < MARK_CELLS - EDGE);
 
-/** Blurs to try, as a share of a cell. */
 const BLURS = [0.12, 0.25, 0.4];
 
 /**
@@ -58,7 +57,6 @@ function expectedLooks(pattern: Float32Array) {
   return looks;
 }
 
-/** The mark with its frame and some paper around it, blurred, looked at as `mismatch` looks. */
 function drawBlurred(pattern: Float32Array, blur: number) {
   const reach = (x: number) =>
     Array.from({ length: SPAN }, (_, at) => {

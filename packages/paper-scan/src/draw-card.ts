@@ -7,7 +7,6 @@ export type Answer = "A" | "B" | "C" | "D";
 /** The letter on each edge, clockwise from the top. The one that's up is the answer. */
 export const CARD_ANSWERS: readonly Answer[] = ["A", "B", "C", "D"];
 
-/** Cards are numbered from 1 to this. */
 export const CARD_COUNT = CARD_PATTERNS.length;
 
 const MARK_SHARE = 0.82;
@@ -19,10 +18,13 @@ const LETTER_SHARE = 0.026;
  * upright when its side is up and is too small to read from the next desk. The corner to the left
  * of the A is cut, so a hand can tell the sides apart too.
  */
-export function drawCard({ number, side }: { number: number; side: number }): Drawing & {
-  /** Where to cut the card out. */
-  cut: string;
-} {
+export function drawCard({
+  number,
+  side,
+}: {
+  number: number;
+  side: number;
+}): Drawing & { cut: string } {
   const pattern = CARD_PATTERNS[number - 1];
 
   if (pattern === undefined) {

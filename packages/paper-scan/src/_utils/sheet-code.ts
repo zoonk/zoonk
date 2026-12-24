@@ -129,7 +129,6 @@ function inverse(a: number) {
   return exponents[255 - logarithms[a]!]!;
 }
 
-/** Highest power first. */
 function evaluate(polynomial: readonly number[], x: number) {
   return polynomial.reduce((value, term) => multiply(value, x) ^ term, 0);
 }
@@ -225,7 +224,6 @@ function repairAt({
     : null;
 }
 
-/** Gauss elimination in the byte field. The last column is the right-hand side. */
 function solve(rows: number[][]): number[] | null {
   const table = rows.map((row) => [...row]);
 

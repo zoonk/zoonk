@@ -1,6 +1,5 @@
 import { MARK_CELLS } from "./mark-shape.ts";
 
-/** The mark's cells and one cell of paper around them. */
 export const SPAN = MARK_CELLS + 2;
 
 export const PLACES = Array.from({ length: SPAN * SPAN }, (_, at) => at);
@@ -14,7 +13,6 @@ export const SIDES = [0, 1, 2, 3].map((side) => ({
 
 export const INSIDE = PLACES.filter((at) => !isPaper(at) && !isFrame(at));
 
-/** How many cells in from the outermost ring. */
 function depth(at: number) {
   const column = at % SPAN;
   const row = Math.floor(at / SPAN);
@@ -40,7 +38,6 @@ export function isFrame(at: number) {
   return depth(at) === 1;
 }
 
-/** Pulls a slope toward flat when few cells back it. */
 const SLOPE_DOUBT = 15;
 
 type Plane = { base: number; perColumn: number; perRow: number };

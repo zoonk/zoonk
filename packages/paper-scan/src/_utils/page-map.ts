@@ -7,7 +7,6 @@ export type PageMap = (x: number, y: number) => Point;
 
 export type FoundCorner = { corners: Point[]; index: number };
 
-/** How far the page is from flat at one corner mark, and how fast that changes. */
 type Bend = { perX: Point; perY: Point; shift: Point };
 
 const FLAT: Bend = { perX: { x: 0, y: 0 }, perY: { x: 0, y: 0 }, shift: { x: 0, y: 0 } };
@@ -20,7 +19,6 @@ export function mapPage({
   corners,
   found,
 }: {
-  /** Where each corner mark is printed. */
   corners: readonly Box[];
   found: readonly FoundCorner[];
 }): PageMap | null {
@@ -65,7 +63,6 @@ export function mapPage({
   };
 }
 
-/** The four cubic curves that join two ends with set values and slopes. */
 function curves(at: number) {
   const t = Math.min(Math.max(at, 0), 1);
   const rest = 1 - t;
@@ -125,7 +122,6 @@ function cornersOf({ height, width, x, y }: Box): Point[] {
   ];
 }
 
-/** The page around one point, as if it were flat there. */
 export type Spot = { across: Point; down: Point; middle: Point };
 
 const SPOT_REACH = 3;

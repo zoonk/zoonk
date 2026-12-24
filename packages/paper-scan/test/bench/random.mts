@@ -5,7 +5,6 @@ export type Random = {
   pick: <T>(list: readonly T[]) => T;
 };
 
-/** The same seed draws the same pictures on every machine. */
 export function seededRandom(seed: number): Random {
   let state = (seed * 2_654_435_761) >>> 0;
 

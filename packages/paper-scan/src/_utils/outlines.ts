@@ -95,7 +95,6 @@ function walkOne({
 
 const TOLERANCE = 1.6;
 
-/** The outline's corners, without the small steps pixels leave on a straight line. */
 export function simplifyOutline(points: Int16Array, count: number): Point[] {
   const first = farthestFrom({ count, from: 0, points });
   const second = farthestFrom({ count, from: first, points });

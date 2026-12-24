@@ -4,7 +4,6 @@ import { type Drawing, type DrawnShape } from "@zoonk/paper-scan/drawing";
 const INK = { black: "#000", gray: "#999" };
 
 type Look = {
-  /** More SVG, drawn over the shapes in millimeters. */
   extra?: string;
   paper?: string;
   /** Without it, the drawing is as large as it prints. */

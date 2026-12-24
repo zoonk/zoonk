@@ -22,7 +22,6 @@ export function trackCards({
   cards,
   tracked,
 }: {
-  /** When the frame was taken, in milliseconds. */
   at: number;
   cards: readonly SeenCard[];
   tracked: readonly TrackedCard[];

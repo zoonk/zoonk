@@ -69,7 +69,6 @@ export function readSheet({
 
 const CUT_PIXELS_PER_MM = 8;
 
-/** A part of the page, straightened. */
 export function cutOut({
   box,
   image,
