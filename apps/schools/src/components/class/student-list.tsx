@@ -23,7 +23,7 @@ function NoteFace({ name, onPress }: { name: Student["name"]; onPress: () => voi
 
   return (
     <button
-      aria-label={t("Write a note about {name}", { name: name.full })}
+      aria-label={t("Write a note about {name}", { name: `${name.full} (${name.initials})` })}
       className="focus-visible:ring-ring/50 hit-area press relative rounded-full outline-none focus-visible:ring-[3px]"
       onClick={onPress}
       suppressHydrationWarning
