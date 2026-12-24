@@ -15,7 +15,6 @@ async function signInMathTeacher(input: { baseURL: string | undefined; context: 
     runInCore("write-curriculum.ts", null),
   ]);
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core's own script wrote it.
   const { curriculum, first } = JSON.parse(written) as Awaited<ReturnType<typeof writeItems>>;
 
   await asSchool(schoolId, (db) =>
