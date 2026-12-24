@@ -62,7 +62,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.goto(`${required}/law/us-forklifts`);
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByRole("link", { name: "Record a class" }).click();
-  await page.getByLabel("Place").fill("Syracuse warehouse");
+  await page.getByLabel("Taught at").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
   await page.getByRole("button", { name: "Add people" }).click();
   await page.getByRole("button", { name: "Carla Mendes" }).click();

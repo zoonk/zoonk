@@ -18,7 +18,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
   await page.getByRole("link", { name: "Record who was taught in person" }).click();
-  await page.getByLabel("Place").fill("The back room");
+  await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   // A search that doesn't get through says so, and never that nobody has that name.
   const actions = `**/courses/${trainingId}/taught`;
@@ -80,7 +80,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
   });
 
   await page.goto(`/c/${company}/courses/${trainingId}/taught`);
-  await page.getByLabel("Place").fill("The back room");
+  await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await page.getByRole("button", { name: "Add people" }).click();
   await page.getByRole("dialog").getByRole("button", { name: group }).click();

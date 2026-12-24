@@ -53,7 +53,7 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
   await open();
-  await page.getByLabel("Place").fill("The back room");
+  await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await addTeam(page, group);
   await tick(ana);
@@ -65,11 +65,11 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
   // By its link, as anybody opens it again. The app kept the page they left.
   await open();
 
-  await expect(page.getByLabel("Place")).toHaveValue("");
+  await expect(page.getByLabel("Taught at")).toHaveValue("");
   await expect(page.getByLabel("Taught by")).toHaveValue("");
   await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
 
-  await page.getByLabel("Place").fill("The shop");
+  await page.getByLabel("Taught at").fill("The shop");
 
   // Back and Forward still find what they were writing.
   await page.goBack();
@@ -78,7 +78,7 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 
   await page.goForward();
 
-  await expect(page.getByLabel("Place")).toHaveValue("The shop");
+  await expect(page.getByLabel("Taught at")).toHaveValue("The shop");
 
   await page.getByLabel("Taught by").fill("Ruth Adler");
   await addTeam(page, group);

@@ -110,7 +110,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
       [
         t({
           description: "Label of a field: the room or address where a training happened.",
-          message: "Place",
+          message: "Taught at",
         }),
         [taught?.at, day(taught?.on ?? null)].filter(Boolean).join(", ") || null,
       ],

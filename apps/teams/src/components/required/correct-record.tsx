@@ -88,7 +88,7 @@ function CorrectSheet({
       key: "taughtAt",
       label: t({
         description: "Label of a field: the room or address where a training happened.",
-        message: "Place",
+        message: "Taught at",
       }),
       type: "text",
     },
