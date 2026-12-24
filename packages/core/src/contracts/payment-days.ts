@@ -2,7 +2,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { type ContractTerms } from "./contract-terms";
 
 /** The same day some months later, or that month's last day when it has no such day. */
-export function addMonths(day: string, months: number): string {
+function addMonths(day: string, months: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   const monthEnd = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 0));
   monthEnd.setUTCDate(Math.min(monthEnd.getUTCDate(), date.getUTCDate()));

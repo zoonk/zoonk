@@ -222,7 +222,6 @@
     "./contracts/change-contract": "./src/contracts/change-contract.ts",
     "./contracts/contract-file": "./src/contracts/contract-file.ts",
     "./contracts/contract-needs": "./src/contracts/contract-needs.ts",
-    "./contracts/contract-proposal": "./src/contracts/contract-proposal.ts",
     "./contracts/contract-terms": "./src/contracts/contract-terms.ts",
     "./contracts/give-contract": "./src/contracts/give-contract.ts",
     "./contracts/shown-contract": "./src/contracts/shown-contract.ts",
