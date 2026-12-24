@@ -131,7 +131,7 @@ function listStudents({ people }: School) {
         .filter(Boolean)
         .join(" "),
     )
-    .toSorted();
+    .toSorted((a, b) => a.localeCompare(b));
 }
 
 const FIXED: Partial<ListAnswers> = {
