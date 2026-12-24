@@ -160,7 +160,7 @@ test("an owner answers a customer first, then has it in their group chat and see
 
   const address = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`/c/${address}/people/waiting`);
-  await page.getByRole("button", { name: "Let all 2 in" }).click();
+  await page.getByRole("button", { name: "Let both in" }).click();
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
 

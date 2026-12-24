@@ -61,7 +61,7 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
 
   await page.goto(`/c/${address}/people`);
   await page.getByRole("link", { name: "Noah Reyes wants to join" }).click();
-  await page.getByRole("button", { name: "Let them in" }).click();
+  await page.getByRole("button", { name: /^Let in /u }).click();
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
 
