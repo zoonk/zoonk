@@ -18,6 +18,20 @@ const OWNERS: Record<string, string> = {
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
   "Enter/SecondStepSheet.swift: checking, sending":
     "The second step's sheet: closing it answers whoever asked, and only a new code goes on.",
+  "Teacher/Classes/QuickNote.swift: change":
+    "The note's sheet, over any pane: closing it is leaving, and the note itself still saves.",
+  "Teacher/Classes/QuickNote.swift: notes.removing":
+    "A class's or a student's page, with no split: the undo itself still goes on.",
+  "Teacher/Writing/MeetingsScreen.swift: cancelling":
+    "The meetings' page, with no split: a time that was taken out stays out.",
+  "Teacher/Writing/MeetingsScreen.swift: offering":
+    "The sheet that offers times, over any pane: closing it is leaving, and the times still save.",
+  "Teacher/Writing/NewMessageScreen.swift: sending":
+    "Writing a message, a task with no split: a message that's on its way still leaves.",
+  "Teacher/Writing/SentMessageScreen.swift: taking":
+    "A sent message's page, with no split: taking it back still goes on.",
+  "Today/HowItWentSheet.swift: change":
+    "The diary's sheet, over any pane: closing it is leaving, and the line itself still saves.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
