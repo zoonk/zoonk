@@ -172,7 +172,8 @@ model TeamsCompany {
   helpOn            Boolean                 @default(true) @map("help_on")
   /// The most its AI may cost in a month, in millionths of `currency`. Null: no limit.
   aiLimitMicros     BigInt?                 @map("ai_limit_micros")
-  /// Fixed by its first plan, by card or by contract. Null until then.
+  /// What it pays in, which its country decides and nobody picks. Fixed by its first plan, by card or by
+  /// contract. Null until then.
   currency          String?                 @db.VarChar(3)
   /// Whether its own AI may suggest changes. Reading needs no switch.
   aiProposes        Boolean                 @default(false) @map("ai_proposes")
