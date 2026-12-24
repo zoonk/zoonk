@@ -2,6 +2,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { systemDb } from "../access/system-db";
+import { lockTraining } from "./lock-training";
 
 const questionSchema = z.object({
   /** What was picked or typed. Null while nobody answered. */
@@ -51,15 +52,19 @@ export async function changeBrief(
     trainingId,
   }: { change: (brief: Brief) => Partial<Brief>; organizationId: string; trainingId: string },
 ): Promise<Brief> {
-  await tx.$queryRaw`
-    SELECT 1 FROM teams_trainings
-    WHERE id = ${trainingId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+  const training = await lockTraining(tx, { organizationId, trainingId });
 
-  const db = systemDb(tx, organizationId);
-  const training = await db.teamsTraining.findFirstOrThrow({ where: { id: trainingId } });
+  if (!training) {
+    throw new Error("The training this was asked for is gone.");
+  }
+
   const brief = readBrief(training.brief);
   const changed = briefSchema.parse({ ...brief, ...change(brief) });
 
-  await db.teamsTraining.updateMany({ data: { brief: changed }, where: { id: trainingId } });
+  await systemDb(tx, organizationId).teamsTraining.updateMany({
+    data: { brief: changed },
+    where: { id: trainingId },
+  });
+
   return changed;
 }

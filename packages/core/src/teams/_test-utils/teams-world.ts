@@ -6,7 +6,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { toBrief } from "../trainings/brief";
+import { hashText } from "../trainings/points/point-pages";
 import { signedInAs } from "./sign-in";
+import { makeCourse } from "./teams-courses";
 
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
@@ -110,6 +113,43 @@ async function seat(
   return { id: person.id, userId: user.id };
 }
 
+/** What a training holds once it was written from a document: a course, a rule nobody settled and a question. */
+async function addCourse(
+  { db, organizationId }: Awaited<ReturnType<typeof makeCompany>>,
+  { title, trainingId }: { title: string; trainingId: string },
+) {
+  const { courseId, lessonIds } = await makeCourse({ organizationId });
+  const [lessonId = ""] = lessonIds;
+  const questionId = randomUUID();
+  const words = `${title}: above $2,000, a lead has to agree.`;
+
+  const [edition, point] = await Promise.all([
+    db.teamsEdition.create({ data: { courseId, language: "en", readyAt: FIRST_DAY, trainingId } }),
+    db.teamsPoint.create({
+      data: { key: title, page: 5, textHash: hashText(words), trainingId, words },
+    }),
+    db.teamsTraining.updateMany({
+      data: {
+        brief: toBrief({
+          questions: [
+            {
+              answer: null,
+              answeredById: null,
+              choices: ["We do", "The customer"],
+              id: questionId,
+              noteId: null,
+              question: "Who pays to send it back?",
+            },
+          ],
+        }),
+      },
+      where: { id: trainingId },
+    }),
+  ]);
+
+  return { courseId, editionId: edition.id, lessonId, pointId: point.id, questionId };
+}
+
 /** Finch Home: two teams, one of every kind of person, a course given to Support and one to the Warehouse. */
 export async function makeTeamsWorld() {
   const company = await makeCompany();
@@ -138,6 +178,8 @@ export async function makeTeamsWorld() {
       data: { keeperId: people.writer.id, state: "ready", title },
     });
 
+    const course = await addCourse(company, { title, trainingId: training.id });
+
     const assignment = await db.teamsAssignment.create({
       data: {
         dueOn: new Date("2026-04-10"),
@@ -162,6 +204,7 @@ export async function makeTeamsWorld() {
     });
 
     return {
+      ...course,
       assignmentId: assignment.id,
       trainingId: training.id,
       workOf: (persona: Persona) =>
@@ -176,6 +219,10 @@ export async function makeTeamsWorld() {
   });
 
   const lifting = await give({ group: "Warehouse", title: "Safe lifting", to: ["carla", "elena"] });
+
+  const law = await db.teamsTraining.create({
+    data: { cardId: "test-law", state: "ready", title: "Fire safety" },
+  });
 
   const list = await db.teamsImport.create({
     data: {
@@ -234,6 +281,8 @@ export async function makeTeamsWorld() {
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
     groupId,
+    /** A law's course the company took as it is, given to nobody. */
+    lawTrainingId: law.id,
     lifting,
     people,
     /** A situation open to everybody, and for each of Support a chat where they said one line. */

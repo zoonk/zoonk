@@ -12,13 +12,31 @@ export type CapabilityCase = {
 
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
+const WRITE = [...RUN, "writer"] as const;
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  addPoints: {
+    can: WRITE,
+    input: ({ refunds }) => ({ pointIds: [refunds.pointId], trainingId: refunds.trainingId }),
+  },
+  answerCourseQuestion: {
+    can: WRITE,
+    input: ({ refunds }) => ({
+      answer: "We do",
+      questionId: refunds.questionId,
+      trainingId: refunds.trainingId,
+    }),
+  },
   // One already added, which whoever may add it hears.
   applyPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
+  approveEdition: {
+    can: WRITE,
+    input: ({ refunds: { editionId, trainingId } }) => ({ editionId, trainingId }),
+  },
   // Somebody already said yes to her, which whoever may answer hears.
   approvePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
+  approveTraining: { can: WRITE, input: ({ refunds: { trainingId } }) => ({ trainingId }) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   changeCompanySettings: { can: RUN, input: () => ({ size: 148 }) },
   changeGroupPeople: {
@@ -31,6 +49,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  changeTraining: {
+    can: WRITE,
+    input: ({ refunds: { trainingId } }) => ({ isOpen: false, trainingId }),
+  },
   declinePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
   listGroups: { can: LEAD, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
@@ -40,6 +62,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
   },
   listPeopleLists: { can: RUN, input: () => ({}) },
+  listPoints: { can: WRITE, input: ({ refunds: { trainingId } }) => ({ trainingId }) },
+  listTrainings: { can: WRITE, input: () => ({}) },
   listWaitingPeople: { can: LEAD, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeJoinLink: {
@@ -47,12 +71,35 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), maxPeople: 5 }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
   },
+  markLessonRead: {
+    can: WRITE,
+    input: ({ refunds: { lessonId, trainingId } }) => ({ lessonId, trainingId }),
+  },
   readCompanySettings: { can: RUN, input: () => ({}) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
+  },
+  // A law's, which nobody retires here, so the others still find theirs.
+  retireTraining: { can: RUN, input: ({ lawTrainingId }) => ({ trainingId: lawTrainingId }) },
+  seeTraining: { can: WRITE, input: ({ refunds: { trainingId } }) => ({ trainingId }) },
+  settlePoints: {
+    can: WRITE,
+    input: ({ refunds }) => ({
+      as: "open",
+      pointIds: [refunds.pointId],
+      trainingId: refunds.trainingId,
+    }),
+  },
+  startBlankCourse: {
+    can: WRITE,
+    input: () => ({ requestId: randomUUID(), title: "Close the shop" }),
+  },
+  startCourse: {
+    can: WRITE,
+    input: () => ({ requestId: randomUUID(), title: "Refunds", words: "give refunds" }),
   },
   startPeopleList: {
     can: RUN,

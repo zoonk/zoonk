@@ -67,7 +67,20 @@ async function areTheirs(
  */
 export async function requestWriting(
   tx: TransactionClient,
-  { lessons, now = new Date(), payer, userId }: Asked & { lessons: readonly string[] },
+  {
+    again = false,
+    courseId = null,
+    lessons,
+    now = new Date(),
+    payer,
+    userId,
+  }: Asked & {
+    /** Writes over what's there, such as to add a rule. Otherwise a written lesson is left out. */
+    again?: boolean;
+    /** The company's own course they're in, to read it against its documents afterwards. */
+    courseId?: string | null;
+    lessons: readonly string[];
+  },
 ): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" } | { status: "notFound" }> {
   const freeCourseId = payer.kind === "free" ? await findFreeCourseId(tx, payer) : null;
 
@@ -81,9 +94,8 @@ export async function requestWriting(
 
   const states = await getLessonGenerationStates(lessons, tx);
 
-  const lessonIds = [...states].flatMap(([id, state]) =>
-    state.status === "notStarted" || state.status === "failed" ? [id] : [],
-  );
+  const wanted = new Set(again ? ["ready"] : ["failed", "notStarted"]);
+  const lessonIds = [...states].flatMap(([id, { status }]) => (wanted.has(status) ? [id] : []));
 
   if (lessonIds.length === 0) {
     return { lessonIds, status: "owed" };
@@ -96,7 +108,11 @@ export async function requestWriting(
     return held;
   }
 
-  await owe(tx, { input: { job: "writeLessons", lessons: held.lessons, requestId }, userId });
+  await owe(tx, {
+    input: { again, courseId, job: "writeLessons", lessons: held.lessons, requestId },
+    userId,
+  });
+
   return { lessonIds, status: "owed" };
 }
 

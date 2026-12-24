@@ -21,6 +21,19 @@ import { listGroups, makeGroup, renameGroup } from "./people/groups";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
+import { answerCourseQuestion } from "./trainings/answer-question";
+import {
+  approveEdition,
+  approveTraining,
+  changeTraining,
+  markLessonRead,
+  retireTraining,
+} from "./trainings/change-training";
+import { listPoints } from "./trainings/list-points";
+import { listTrainings } from "./trainings/list-trainings";
+import { seeTraining } from "./trainings/see-training";
+import { addPoints, settlePoints } from "./trainings/settle-points";
+import { startBlankCourse, startCourse } from "./trainings/start-course";
 import { seeMyWork } from "./work/see-my-work";
 
 /**
@@ -28,23 +41,36 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  addPoints,
+  answerCourseQuestion,
   applyPeopleList,
+  approveEdition,
   approvePeople,
+  approveTraining,
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
   changeRole,
+  changeTraining,
   declinePeople,
   listGroups,
   listJoinLinks,
   listPeople,
   listPeopleLists,
+  listPoints,
+  listTrainings,
   listWaitingPeople,
   makeGroup,
   makeJoinLink,
+  markLessonRead,
   readCompanySettings,
   readPeopleList,
   renameGroup,
+  retireTraining,
+  seeTraining,
+  settlePoints,
+  startBlankCourse,
+  startCourse,
   startPeopleList,
   stopJoinLink,
   takeOutPerson,
