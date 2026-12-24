@@ -57,7 +57,8 @@ async function readTypedPage({
 
   const { words } = readBrief(training?.brief);
 
-  return words
+  // A file picked alone gives the course its own name for words.
+  return words && words !== training?.title
     ? [
         {
           page: null,
