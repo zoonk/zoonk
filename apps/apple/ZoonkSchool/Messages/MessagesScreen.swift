@@ -5,7 +5,6 @@ import ZoonkSchoolsAPI
 struct MessagesScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @Environment(SchoolSessions.self) private var sessions
 
   let person: SchoolPerson
 
@@ -18,10 +17,8 @@ struct MessagesScreen: View {
         let isSeveral = Set(talks.map(\.schoolId)).count > 1
 
         PlacePage(.messages) {
-          if sessions.here.school?.writesToFamilies == true {
-            Section { StartWriting().listBlock() }
-          }
-
+          StartWriting()
+        } content: {
           Section {
             ForEach(talks, id: \.id) { talk in
               Button {

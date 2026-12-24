@@ -1,7 +1,7 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// Over a school's messages, for whoever writes to families at the school the menu shows: a new one,
+/// Beside a school's messages, for whoever writes to families at the school the menu shows: a new one,
 /// which starts with the class it's about, and the times a teacher can meet.
 struct StartWriting: View {
   @Environment(SchoolDependencies.self) private var dependencies
@@ -9,13 +9,15 @@ struct StartWriting: View {
   @Environment(SchoolRouter.self) private var router
 
   var body: some View {
-    if let school = sessions.here.school, school.writesToFamilies {
+    if let school = sessions.here.school, school.keepsRecords, !school.roles.isEmpty,
+      school.areas["messages"] == .change
+    {
       let classes = dependencies.teacher.classes.lists[school.id]
 
       if classes.value?.classes.isEmpty != true {
         HStack(spacing: 8) {
-          writeMenu(classes.value, at: school)
           meetingsButton(at: school)
+          writeMenu(classes.value, at: school)
         }
         .loads(classes, refreshable: false, retriesAFailure: true)
       }
@@ -67,13 +69,7 @@ struct StartWriting: View {
         Image(systemName: "calendar.badge.clock")
       }
     }
-    .buttonStyle(.outline)
-  }
-}
-
-extension SchoolHere {
-  /// Whether this person writes to families there.
-  var writesToFamilies: Bool {
-    keepsRecords && !roles.isEmpty && areas["messages"] == .change
+    .labelStyle(.iconOnly)
+    .buttonStyle(.outline.icon)
   }
 }

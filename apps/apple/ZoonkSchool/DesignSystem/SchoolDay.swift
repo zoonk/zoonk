@@ -10,10 +10,10 @@ enum SchoolDay {
       ? PlanDate.weekdayName(day) : PlanDate.text(day, today: today, weekday: true)
   }
 
-  /// A time of day as its reader writes one, from the school's `HH:mm`.
+  /// An hour of the timetable as its reader writes one, from the school's `HH:mm`.
   static func time(_ wire: String) -> String {
     let parts = wire.split(separator: ":").compactMap { Int($0) }
-    return parts.count >= 2 ? PlanDate.timeOfDay(minutes: parts[0] * 60 + parts[1]) : wire
+    return parts.count >= 2 ? PlanDate.clockTime(minutes: parts[0] * 60 + parts[1]) : wire
   }
 
   static func time(_ moment: Date, in zone: String) -> String {

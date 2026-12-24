@@ -112,6 +112,7 @@ private struct SeenClassPage: View {
               }
             }
             .buttonStyle(.outline)
+            .besideTitle()
           }
         }
         .listBlock()

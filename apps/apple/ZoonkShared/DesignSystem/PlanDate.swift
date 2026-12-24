@@ -155,6 +155,13 @@ enum PlanDate {
       Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: .gmt))
   }
 
+  /// An hour of a timetable, such as "9:30": they all fall in one day, so none says AM or PM.
+  static func clockTime(minutes: Int) -> String {
+    Date(timeIntervalSince1970: Double(minutes) * 60).formatted(
+      Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
+        .hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits))
+  }
+
   /// An instant's time of day in the learner's zone, written in the app's language.
   static func timeOfDay(_ moment: Date, in timeZone: TimeZone = .current) -> String {
     moment.formatted(
