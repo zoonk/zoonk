@@ -25072,6 +25072,24 @@
             "nullable": true,
             "type": "string"
           },
+          "credit": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "license": {
+                "nullable": true,
+                "type": "string"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "license",
+              "words"
+            ],
+            "additionalProperties": false
+          },
           "gradeKey": {
             "nullable": true,
             "type": "string"
@@ -25088,6 +25106,7 @@
         },
         "required": [
           "code",
+          "credit",
           "gradeKey",
           "id",
           "isWritten",
@@ -32186,6 +32205,9 @@
             "nullable": true,
             "type": "string"
           },
+          "isOffered": {
+            "type": "boolean"
+          },
           "isShared": {
             "type": "boolean"
           },
@@ -32216,6 +32238,7 @@
           "framework",
           "gradeKeys",
           "heading",
+          "isOffered",
           "isShared",
           "language",
           "link",
@@ -34074,6 +34097,24 @@
           "title": {
             "type": "string"
           },
+          "credit": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "license": {
+                "nullable": true,
+                "type": "string"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "license",
+              "words"
+            ],
+            "additionalProperties": false
+          },
           "isWritten": {
             "type": "boolean"
           },
@@ -34088,6 +34129,7 @@
           "code",
           "id",
           "title",
+          "credit",
           "isWritten",
           "skillIds"
         ],
