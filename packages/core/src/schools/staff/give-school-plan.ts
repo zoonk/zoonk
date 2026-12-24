@@ -1,14 +1,17 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { endContract } from "../../contracts/change-contract";
 import { giveContract } from "../../contracts/give-contract";
 
 /** A school's network and its schools, or the school alone: whoever two plans could meet on. */
-export async function findSigner(organizationId: string) {
+export async function findSigner(
+  organizationId: string,
+  db: Pick<TransactionClient, "school"> = prisma,
+) {
   const school = isUuid(organizationId)
-    ? await prisma.school.findUnique({
+    ? await db.school.findUnique({
         select: { id: true, parentId: true, timeZone: true },
         where: { id: organizationId },
       })
@@ -20,10 +23,7 @@ export async function findSigner(organizationId: string) {
 
   const headId = school.parentId ?? school.id;
 
-  const inside = await prisma.school.findMany({
-    select: { id: true },
-    where: { parentId: headId },
-  });
+  const inside = await db.school.findMany({ select: { id: true }, where: { parentId: headId } });
 
   return { headId, memberIds: [headId, ...inside.map(({ id }) => id)], timeZone: school.timeZone };
 }

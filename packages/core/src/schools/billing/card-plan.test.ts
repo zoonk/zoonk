@@ -1,0 +1,302 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { readSchoolFacts } from "../access/school-facts";
+import { recordSecondStep } from "../access/second-step";
+import { changeSchoolPlan } from "./change-plan";
+import { handleSchoolEvent, tendSchoolBill } from "./sync-card-plan";
+import type Stripe from "stripe";
+
+const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
+
+// Stripe is an external service; what we save of it is real.
+vi.mock("@zoonk/auth/stripe/client", () => ({
+  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+vi.mock("./ask-bill", () => import("../../_test-utils/ask-bill-here"));
+
+const STUDENTS = [
+  ["Ava", "Moss"],
+  ["Ben", "Ito"],
+] as const;
+
+const DAYS_A_YEAR = 365;
+const TRIAL_DAYS = 60;
+
+let fake: ReturnType<typeof createFakeStripe>;
+
+function daysFromNow(days: number): Date {
+  return new Date(Date.now() + days * MS_PER_DAY);
+}
+
+const toSeconds = (date: Date) => Math.floor(date.getTime() / 1000);
+
+/** A school in Oregon with its principal signed in, past the second step. */
+async function makeSchool({ students = STUDENTS as readonly (readonly [string, string])[] } = {}) {
+  const school = await makeOneSchool({
+    classes: [{ grade: "6", name: "6A", students, subjects: ["math"] }],
+    contract: null,
+    place: "US-OR",
+  });
+
+  const { user, userId } = await prisma.schoolLogin.findFirstOrThrow({
+    include: { user: true },
+    where: { schoolId: school.schoolId },
+  });
+
+  await recordSecondStep({ sessionId: await signInToSchool(user), userId });
+  return school;
+}
+
+type What = Parameters<typeof changeSchoolPlan>[0]["sent"]["what"];
+
+function change(schoolId: string, what: What, plan?: "school" | "schoolAndLessons") {
+  return changeSchoolPlan({ language: "en", sent: { plan, schoolId, what } });
+}
+
+function hear(subscriptionId: string) {
+  const event = { data: { object: { id: subscriptionId, object: "subscription" } } };
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The handler reads everything else fresh.
+  return handleSchoolEvent(event as unknown as Stripe.Event);
+}
+
+function getCheckout() {
+  const checkout = fake.rows.checkouts.at(-1);
+
+  if (!checkout) {
+    throw new Error("No checkout was opened");
+  }
+
+  return checkout;
+}
+
+async function pay(schoolId: string, plan: "school" | "schoolAndLessons" = "schoolAndLessons") {
+  await expect(change(schoolId, "checkout", plan)).resolves.toMatchObject({ status: "ready" });
+
+  const subscriptionId = fake.payCheckout(getCheckout().id);
+  await hear(subscriptionId);
+  return subscriptionId;
+}
+
+async function getPlan(schoolId: string) {
+  const facts = await readSchoolFacts(schoolId);
+  return facts?.plan;
+}
+
+function readItems(subscriptionId: string) {
+  const row = fake.rows.subscriptions.find(({ id }) => id === subscriptionId);
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What the fake wrote.
+  const items = row?.items as { data: { price: { unit_amount: number }; quantity: number }[] };
+  return items.data;
+}
+
+/** Moves a paid year so it started that many days ago. */
+function startYear(subscriptionId: string, daysAgo: number, data: Record<string, unknown> = {}) {
+  const [item] = readItems(subscriptionId);
+
+  fake.set("subscriptions", subscriptionId, {
+    items: {
+      data: [
+        {
+          ...item,
+          current_period_end: toSeconds(daysFromNow(DAYS_A_YEAR - daysAgo)),
+          current_period_start: toSeconds(daysFromNow(-daysAgo)),
+        },
+      ],
+    },
+    ...data,
+  });
+}
+
+describe("a school that pays by card", () => {
+  beforeEach(() => {
+    fake = createFakeStripe();
+    stripe.client = fake.client;
+    vi.mocked(sendEmail).mockClear();
+    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
+  });
+
+  it("tries everything for 60 days, once, whichever school it opens", async () => {
+    const { schoolId } = await makeSchool();
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "none" });
+
+    const both = await Promise.all([change(schoolId, "trial"), change(schoolId, "trial")]);
+
+    expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    const plan = await getPlan(schoolId);
+
+    expect(plan).toMatchObject({ isTrial: true, name: "schoolAndLessons", state: "active" });
+    expect(Number(plan?.endsAt)).toBeGreaterThan(Number(daysFromNow(TRIAL_DAYS)));
+
+    const official = await prisma.officialSchool.create({
+      data: {
+        authority: "Test",
+        name: "Quill",
+        number: randomUUID(),
+        place: "US-OR",
+        searchName: "quill",
+      },
+    });
+
+    const again = await makeSchool();
+
+    await prisma.school.updateMany({
+      data: { confirmedAt: null, officialSchoolId: official.id },
+      where: { id: { in: [schoolId, again.schoolId] } },
+    });
+
+    await expect(change(again.schoolId, "trial")).resolves.toStrictEqual({
+      reason: "hasPlan",
+      status: "refused",
+    });
+  });
+
+  it("pays for its students when the trial ends, and keeps every day of it", async () => {
+    const { schoolId } = await makeSchool();
+    await change(schoolId, "trial");
+    const trial = await getPlan(schoolId);
+
+    const subscriptionId = await pay(schoolId);
+
+    expect(getCheckout()).toMatchObject({
+      line_items: [
+        // Two students are under the smallest bill, whoever sends what.
+        { price_data: { currency: "usd", unit_amount: 120_000 }, quantity: 1 },
+      ],
+      subscription_data: {
+        metadata: { organizationId: schoolId, plan: "schoolAndLessons", students: "2" },
+        trial_end: toSeconds(trial?.endsAt ?? new Date(0)),
+      },
+    });
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({
+      endsAt: null,
+      isTrial: true,
+      state: "active",
+    });
+
+    // The first bill fails for a month, and the plan ends like any other.
+    startYear(subscriptionId, 1, { status: "past_due" });
+    await tendSchoolBill(schoolId);
+    await tendSchoolBill(schoolId);
+
+    expect(sendEmail).toHaveBeenCalledOnce();
+    await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "active" });
+
+    startYear(subscriptionId, 30);
+    await tendSchoolBill(schoolId);
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "notice" });
+
+    // And they come back, another day.
+    fake.set("subscriptions", subscriptionId, { ended_at: toSeconds(daysFromNow(-1)) });
+    await pay(schoolId, "school");
+
+    expect(getCheckout().subscription_data).not.toHaveProperty("trial_end");
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({ name: "school", state: "active" });
+  });
+
+  it("counts its students again only when its year is about to end", async () => {
+    const students = Array.from({ length: 200 }, (_, index) => [`S${index}`, "Quill"] as const);
+    const school = await makeSchool({ students });
+    const subscriptionId = await pay(school.schoolId, "school");
+
+    expect(readItems(subscriptionId)).toMatchObject([
+      { price: { unit_amount: 800 }, quantity: 200 },
+    ]);
+
+    await school.within((db) =>
+      db.enrollment.updateMany({
+        data: { endsOn: daysFromNow(-3) },
+        where: { id: school.enrollmentId(["S0", "Quill"]) },
+      }),
+    );
+
+    startYear(subscriptionId, 300);
+    await tendSchoolBill(school.schoolId);
+
+    expect(readItems(subscriptionId)).toMatchObject([{ quantity: 200 }]);
+    expect(sendEmail).not.toHaveBeenCalled();
+
+    startYear(subscriptionId, 364);
+    await tendSchoolBill(school.schoolId);
+    await tendSchoolBill(school.schoolId);
+
+    expect(readItems(subscriptionId)).toMatchObject([
+      { price: { unit_amount: 800 }, quantity: 199 },
+    ]);
+
+    expect(sendEmail).toHaveBeenCalledOnce();
+  });
+
+  it("gets its money back for a second plan, paid twice or beside one our team gave", async () => {
+    const { schoolId } = await makeSchool();
+    await change(schoolId, "checkout", "school");
+    const [one, two] = [getCheckout().id, getCheckout().id];
+    const first = fake.payCheckout(one);
+    const second = fake.payCheckout(two);
+    await Promise.all([hear(first), hear(second)]);
+
+    const ended = fake.rows.subscriptions.filter((row) => row.ended_at);
+
+    expect(ended).toHaveLength(1);
+    expect(fake.rows.refunds).toMatchObject([{ amount: 120_000 }]);
+
+    await expect(change(schoolId, "checkout")).resolves.toStrictEqual({
+      reason: "hasPlan",
+      status: "refused",
+    });
+
+    await expect(
+      prisma.subscription.count({ where: { endedAt: null, referenceId: schoolId } }),
+    ).resolves.toBe(1);
+  });
+
+  it("stops at the end of what it paid, and goes on if it changes its mind", async () => {
+    const { schoolId } = await makeSchool();
+    const subscriptionId = await pay(schoolId);
+
+    await expect(change(schoolId, "stop")).resolves.toMatchObject({ status: "ready" });
+
+    expect(fake.rows.subscriptions).toMatchObject([
+      { cancel_at_period_end: true, id: subscriptionId },
+    ]);
+
+    await expect(change(schoolId, "stop")).resolves.toMatchObject({ status: "refused" });
+    await expect(change(schoolId, "renewAgain")).resolves.toMatchObject({ status: "ready" });
+    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at_period_end: false }]);
+  });
+
+  it("believes no subscription that only says it's a school's, and nobody without its money", async () => {
+    const [mine, theirs] = [await makeSchool(), await makeSchool()];
+    const subscriptionId = await pay(theirs.schoolId);
+
+    fake.set("subscriptions", subscriptionId, {
+      metadata: {
+        kind: "school",
+        organizationId: mine.schoolId,
+        plan: "schoolAndLessons",
+        students: "2",
+      },
+    });
+
+    await hear(subscriptionId);
+
+    await expect(getPlan(mine.schoolId)).resolves.toMatchObject({ state: "none" });
+
+    await signInToSchool(await userFixture());
+
+    await expect(change(mine.schoolId, "trial")).resolves.toStrictEqual({ status: "notFound" });
+  });
+});

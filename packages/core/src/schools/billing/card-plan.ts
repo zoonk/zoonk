@@ -1,0 +1,85 @@
+import "server-only";
+import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
+import { getTranslation } from "@zoonk/auth/translations/get-translations";
+import { prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { CONTRACT_PLANS } from "../../contracts/contract-terms";
+import { type SchoolPlanName } from "../plans/school-plan";
+import { countStudents } from "./count-students";
+import { type Quote, quoteYear } from "./quote";
+import type Stripe from "stripe";
+
+/** What Stripe keeps of a school's plan. Whose it is, is still read from the customer. */
+const metadataSchema = z.object({
+  kind: z.literal(SCHOOL_KIND),
+  organizationId: uuidSchema(),
+  plan: z.enum(CONTRACT_PLANS.schools),
+  /** Counted on the day the year started. New ones are free until the next. */
+  students: z.coerce.number().int().min(0),
+});
+
+export type CardPlan = z.output<typeof metadataSchema>;
+
+export function toMetadata({
+  organizationId,
+  plan,
+  students,
+}: Omit<CardPlan, "kind">): Record<string, string> {
+  return { kind: SCHOOL_KIND, organizationId, plan, students: String(students) };
+}
+
+/** Null for a subscription that isn't a school's. */
+export function readCardPlan(object: { metadata: Stripe.Metadata | null }): CardPlan | null {
+  return metadataSchema.safeParse(object.metadata).data ?? null;
+}
+
+/** From what our server knows: the school's place, and who studies there today unless they were counted. */
+export async function quoteSchool({
+  plan,
+  schoolId,
+  students,
+}: {
+  plan: SchoolPlanName;
+  schoolId: string;
+  students?: number;
+}): Promise<Quote> {
+  const { isPublic, place } = await prisma.school.findUniqueOrThrow({
+    select: { isPublic: true, place: true },
+    where: { id: schoolId },
+  });
+
+  return quoteYear({
+    isPublic,
+    place,
+    plan,
+    students: students ?? (await countStudents(schoolId)),
+  });
+}
+
+/** One line on the invoice: students times one number, or the smallest bill. */
+export function toLine({ amount, currency, perStudent, students }: Quote) {
+  return {
+    price: {
+      currency,
+      recurring: { interval: "year" as const },
+      unit_amount: perStudent ?? amount,
+    },
+    quantity: perStudent === null ? 1 : students,
+  };
+}
+
+export async function getPlanProduct({
+  language,
+  plan,
+}: {
+  language: string;
+  plan: SchoolPlanName;
+}): Promise<{ description: string; name: string }> {
+  const t = await getTranslation(language);
+
+  return {
+    description: t.schoolPlanBilled,
+    name: plan === "school" ? t.schoolPlanName : t.schoolLessonsPlanName,
+  };
+}

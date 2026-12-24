@@ -4,6 +4,7 @@ import { seeAiHelp } from "./ai/see-ai-help";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
+import { changePlan } from "./billing/change-plan";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -132,6 +133,7 @@ import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
  * here fails its own area's checks, and one without a case in `capability-cases.ts` fails there.
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
+  changePlan,
   acceptAgreement,
   addContact,
   addGuardian,
