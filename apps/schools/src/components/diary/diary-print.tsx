@@ -31,7 +31,7 @@ export function DiaryPrint({
         variant="outline"
       >
         <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-        {t({ description: "[button] Prints what's on the page.", message: "Print" })}
+        {t({ description: "Prints what's on the page.", message: "Print" })}
       </Button>
       {isPicking && (
         <PrintSheet

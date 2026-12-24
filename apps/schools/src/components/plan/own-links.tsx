@@ -56,7 +56,7 @@ function LinkRow({ link: { title, url }, onRemove }: { link: PlanLink; onRemove?
       {onRemove && (
         <Button
           aria-label={t({
-            description: "[button] Takes a link off a class plan.",
+            description: "Takes a link off a class plan.",
             message: "Remove {title}",
             values: { title },
           })}
@@ -88,7 +88,7 @@ function AddLinkSheet({
 
   return (
     <FormSheet
-      action={t({ description: "[button] Adds a link to a class plan.", message: "Add" })}
+      action={t({ description: "Adds a link to a class plan.", message: "Add" })}
       busy={busy}
       canSave={url !== null}
       onClose={onClose}
