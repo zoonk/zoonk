@@ -27,7 +27,7 @@ const CUTS: Record<TeamsCompanyModel, ((within: Within) => Where | null) | null>
   TeamsGroupPerson: byPerson,
   TeamsHistory: () => NONE,
   TeamsImport: () => NONE,
-  TeamsLink: () => ({ personId: null }),
+  TeamsLink: null,
   TeamsMessage: byPerson,
   TeamsNote: ({ me }) => ({ toId: me }),
   TeamsPath: null,

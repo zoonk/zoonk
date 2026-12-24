@@ -27,8 +27,6 @@ enum TeamsLinkKind {
   join
   /// Shows an inspector the proofs it names, and nothing else.
   inspect
-  /// Gives somebody who left their own certificates.
-  left
 }
 
 enum TeamsImportKind {
@@ -277,7 +275,6 @@ model TeamsPerson {
   buddyOf        TeamsPerson[]           @relation("Buddy")
   stays          TeamsStay[]
   groups         TeamsGroupPerson[]
-  links          TeamsLink[]             @relation("LinkFor")
   linksMade      TeamsLink[]             @relation("LinkMaker")
   keeps          TeamsTraining[]         @relation("Keeper")
   answersFor     TeamsTraining[]         @relation("Answerer")
@@ -381,9 +378,6 @@ model TeamsLink {
   stoppedAt      DateTime?        @map("stopped_at")
   /// How many may join with it, as whoever made it said.
   maxPeople      Int?             @map("max_people")
-  /// The one person it's for, when it gives somebody who left their certificates.
-  personId       String?          @map("person_id") @db.Uuid
-  person         TeamsPerson?     @relation("LinkFor", fields: [organizationId, personId], references: [organizationId, id], onDelete: Cascade)
   /// The team whoever joins with it lands in.
   groupId        String?          @map("group_id") @db.Uuid
   group          TeamsGroup?      @relation(fields: [organizationId, groupId], references: [organizationId, id], onDelete: NoAction)
@@ -401,7 +395,6 @@ model TeamsLink {
 
   @@unique([organizationId, id])
   @@index([organizationId, kind])
-  @@index([organizationId, personId])
   @@index([organizationId, groupId])
   @@index([organizationId, assignmentId])
   @@index([organizationId, madeById])

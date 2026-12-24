@@ -20,7 +20,7 @@ CREATE TYPE "TeamsOwnCourses" AS ENUM ('everyone', 'some_groups', 'nobody');
 CREATE TYPE "TeamsRole" AS ENUM ('learns', 'writes', 'runs', 'owns');
 
 -- CreateEnum
-CREATE TYPE "TeamsLinkKind" AS ENUM ('join', 'inspect', 'left');
+CREATE TYPE "TeamsLinkKind" AS ENUM ('join', 'inspect');
 
 -- CreateEnum
 CREATE TYPE "TeamsImportKind" AS ENUM ('people', 'proofs');
@@ -326,7 +326,6 @@ CREATE TABLE "teams_links" (
     "ends_at" TIMESTAMP(3) NOT NULL,
     "stopped_at" TIMESTAMP(3),
     "max_people" INTEGER,
-    "person_id" UUID,
     "group_id" UUID,
     "assignment_id" UUID,
     "made_by_id" UUID,
@@ -816,9 +815,6 @@ CREATE UNIQUE INDEX "teams_links_digest_key" ON "teams_links"("digest");
 CREATE INDEX "teams_links_organization_id_kind_idx" ON "teams_links"("organization_id", "kind");
 
 -- CreateIndex
-CREATE INDEX "teams_links_organization_id_person_id_idx" ON "teams_links"("organization_id", "person_id");
-
--- CreateIndex
 CREATE INDEX "teams_links_organization_id_group_id_idx" ON "teams_links"("organization_id", "group_id");
 
 -- CreateIndex
@@ -1097,9 +1093,6 @@ ALTER TABLE "teams_group_people" ADD CONSTRAINT "teams_group_people_organization
 
 -- AddForeignKey
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "teams_companies"("organization_id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_person_id_fkey" FOREIGN KEY ("organization_id", "person_id") REFERENCES "teams_people"("organization_id", "id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_group_id_fkey" FOREIGN KEY ("organization_id", "group_id") REFERENCES "teams_groups"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
