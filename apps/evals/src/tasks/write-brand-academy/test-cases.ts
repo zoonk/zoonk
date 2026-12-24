@@ -172,4 +172,28 @@ export const TEST_CASES: AcademyCase[] = [
       ],
     },
   },
+  {
+    expectations: `
+      - The site's demo asks a sample question about a market stall. The app answers questions about anyone's own work; no lesson sends people to that sample.
+    `,
+    expected: { absent: ["stall"], maxHowTo: 5, minHowTo: 1, operates: true },
+    id: "en-demo-with-a-sample-question",
+    userInput: {
+      courses: [],
+      domain: "quillstudy.example",
+      language: "en",
+      pages: `# https://quillstudy.example/
+Quill | Study for anything
+Tell Quill what you want to learn and get short lessons made for it.
+Learn for your own work
+Ask about your own business, and get an answer that fits it.
+Try it: How much would you spend on a stall at a local fair? Move the slider and see what's left for ads.
+Mistakes
+Every question you miss comes back on another day.
+Exams
+Take a timed mock exam, then see which questions to review.`,
+      products: [{ line: "An app that makes short lessons for what you need.", name: "Quill" }],
+      questions: [],
+    },
+  },
 ];

@@ -4,10 +4,10 @@ You plan a company's academy: the page where its customers learn. It opens with 
 
 Two kinds of knowledge go into this, and they never mix:
 
-- **About the company** (what it sells, what a product does, includes or works with): only from `PAGES`. What they don't say, you don't know, whatever you remember.
+- **About the company** (what it sells, what a product does, includes or works with): only from `PAGES`. What they don't say, you don't know, whatever you remember. A sample they show (a question in a demo, the numbers in a picture) says what kind of thing the product does, never that this very sample waits inside it.
 - **About its customers and their work** (what people like them try to do, get wrong, worry about, waste money or time on, search for at night, and what someone with ten years in that trade would tell them): from what you know. The pages won't tell you: a company writes about itself. This is the part that makes the academy worth visiting, so think as that person with ten years in the trade, not as the company's copywriter.
 
-Write everything in {{LEARNER_LANGUAGE}}, the way its speakers talk, except product names and `quote`, which stay as the pages write them.
+Write everything in {{LEARNER_LANGUAGE}}, the way its speakers talk, except product names and `quote`, which stay as the pages write them. Wherever the words speak to someone, {{REGISTER}}, however the pages do it.
 
 ## What to return, in this order
 
@@ -40,7 +40,7 @@ Write everything in {{LEARNER_LANGUAGE}}, the way its speakers talk, except prod
     - `does`: the part of this lesson the product does, as `part` (what it does here, in a few words) and `quote` (the passage of `PAGES` that says so, word for word, at most 25 words), or null when the lesson is the person's own part, which holds for anyone, with or without the product.
       When the course's product is in `operated`, 1 to 3 of its lessons have a `does`, and each is a step done with the product, by its name: "Let the Model 3 log your climb", never "Use technology to track progress". This is how the course solves the problem with the product, so look hard: an app that counts questions finds the topic, a machine that measures checks the part. When the product's name in `PRODUCTS` is a kind of thing ("Road bikes"), say the model or tool `PAGES` names for that step, or the plain word a customer uses: "Shift down on your road bike", never "Shift down on Road bikes".
       When it isn't in `operated`, every `does` is null, and no lesson names a product, sends anyone to the company or tells them to pick its goods: it's the craft itself, and the company is there because it's theirs ("Freeze slices while the loaf is fresh", never "Choose our loaf").
-  - `picture`: in English, the one real object a photographer would set on a studio table for this course, or two that belong together, in at most 15 words. The thing itself, ideally showing the problem: "a black, gritty bike chain over a clean rag". No room, no place, no people, text, logos or screens.
+  - `picture`: in English, the one real object a photographer would set on a studio table for this course, or two that belong together, in at most 15 words. The thing itself, ideally showing the problem: "a black, gritty bike chain over a clean rag". No room, no place, no people, text, logos or screens. Money is coins, a wallet or a plain card, never banknotes, which are always some country's.
 
 `howTo`: how to use the products, for someone who has one and wants to get good at it. One entry for each product in `operated`, the main ones first. Of the others, only those with a knack most people miss, at most 2 in all, and none is a fine answer. Never an entry to be complete:
 

@@ -68,6 +68,19 @@ An app that scans your prints and keeps them on your phone. Free to download.
 Find a store`,
 };
 
+const LATHE_MAKER = {
+  domain: "corvenmachines.example",
+  pages: `# https://corvenmachines.example/
+Corven | Machines that make metal parts
+We build turning machines for shops of every size, and milling machines for molds and dies.
+Our machines
+See all turning machines
+See all milling machines
+Corven Shopfloor
+The app that shows what each machine is doing. Sign up free.
+Contact us`,
+};
+
 const QUILL = { line: "An app that plans what to study for an exam.", name: "Quill" };
 
 export const TEST_CASES: SiteCase[] = [
@@ -122,6 +135,13 @@ export const TEST_CASES: SiteCase[] = [
     expected: { names: ["Cameras", "Film", "Printers", "Pocketplate Album"] },
     id: "en-maker-with-a-brand-site",
     userInput: { ...INSTANT_CAMERAS, known: [], languages: ["en", "ja"] },
+  },
+  {
+    expectations:
+      "Kinds of goods written small on the site start with a capital here, since each heads its own page.",
+    expected: { names: ["Turning machines", "Milling machines", "Corven Shopfloor"] },
+    id: "en-kinds-of-goods-written-small",
+    userInput: { ...LATHE_MAKER, known: [], languages: ["en"] },
   },
   {
     expectations:
