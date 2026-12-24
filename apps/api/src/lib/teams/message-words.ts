@@ -249,4 +249,36 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  notice: async ({ company, facts: { hasReadBefore }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description:
+            "Button in an email: opens the page about what the company sees of somebody.",
+          message: "Read it",
+        }),
+        path: `/c/${company.address}/what-they-see`,
+      },
+      lines: [
+        t({
+          description: "Email about what a company sees of somebody who learns there.",
+          message: "They see what you finish. Never what you got wrong.",
+        }),
+      ],
+      subject: hasReadBefore
+        ? t({
+            description: "Email subject. {company} is a company's name.",
+            message: "What {company} sees about you changed",
+            values: { company: company.name },
+          })
+        : t({
+            description: "Email subject. {company} is a company's name.",
+            message: "What {company} sees about you",
+            values: { company: company.name },
+          }),
+    };
+  },
 };

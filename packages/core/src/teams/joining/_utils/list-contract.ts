@@ -39,7 +39,14 @@ export const personFieldsSchema = z.object({
 /** What a list changed and what was there before, which is all undoing it needs. */
 export const madeSchema = z.object({
   added: z.array(uuidSchema()),
-  changed: z.array(z.object({ before: personFieldsSchema, id: uuidSchema() })),
+  changed: z.array(
+    z.object({
+      before: personFieldsSchema,
+      /** Whether they had an account there already, or came in later by an email the list gave them. */
+      hadCome: z.boolean(),
+      id: uuidSchema(),
+    }),
+  ),
   ended: z.array(uuidSchema()),
   groups: z.array(uuidSchema()),
   joined: z.array(memberSchema),

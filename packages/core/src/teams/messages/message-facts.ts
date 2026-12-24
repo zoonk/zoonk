@@ -2,6 +2,7 @@ import "server-only";
 import { type TeamsPerson } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
@@ -32,6 +33,8 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
+  /** They haven't read what the company sees of them, or it changed since. */
+  notice: { hasReadBefore: boolean };
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
@@ -67,6 +70,22 @@ async function readName(
   id: string | null,
 ): Promise<string | null> {
   const person = id ? await db.teamsPerson.findFirst({ where: { id, leftOn: null } }) : null;
+  return person?.name ?? null;
+}
+
+/** Whoever invited them by hand, or else whoever runs it. */
+async function findInviter(db: SystemDb, about: string): Promise<string | null> {
+  const byHand = isUuid(about) ? await readName(db, about) : null;
+
+  if (byHand) {
+    return byHand;
+  }
+
+  const person = await db.teamsPerson.findFirst({
+    orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+    where: { leftOn: null, role: { in: ["runs", "owns"] } },
+  });
+
   return person?.name ?? null;
 }
 
@@ -152,12 +171,18 @@ export const MESSAGE_READERS: Readers = {
       const [buddy, first, from, lead] = await Promise.all([
         readName(db, person.buddyId),
         readFirstWork(db, person.id),
-        readName(db, message.about),
+        findInviter(db, message.about),
         readLead(db, person.id),
       ]);
 
       return { buddy, first, from, lead, path: `/i/${token}` };
     },
+    to: "themselves",
+  },
+
+  notice: {
+    read: async ({ message, person }) =>
+      person.noticeHash === message.about ? null : { hasReadBefore: person.noticeHash !== null },
     to: "themselves",
   },
 };

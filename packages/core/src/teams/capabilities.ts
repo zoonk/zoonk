@@ -22,9 +22,14 @@ import { seeOffer } from "./money/see-offer";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
+import { inviteAgain } from "./people/invite-again";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
+import { readHistory } from "./settings/history";
+import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
+import { markNoticeRead, seeNotice } from "./settings/own-notice";
+import { listRolePeople, listRoles } from "./settings/roles";
 import { seeMyWork } from "./work/see-my-work";
 
 /**
@@ -38,16 +43,22 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeNoticeLine,
   changeRole,
   declinePeople,
+  inviteAgain,
   listGroups,
   listJoinLinks,
   listPeople,
   listPeopleLists,
+  listRolePeople,
+  listRoles,
   listWaitingPeople,
   makeGroup,
   makeJoinLink,
   readCompanySettings,
+  readHistory,
+  readNotice,
   readPeopleList,
   recordPlanChange,
   renameGroup,
@@ -55,6 +66,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeBill,
   seeOffer,
   setAiLimit,
+  sendNotice,
   startPeopleList,
   stopJoinLink,
   switchUse,
@@ -69,11 +81,13 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   dropPracticeLine,
   endPractice,
   goBackInPractice,
+  markNoticeRead,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
   seeMyPlace,
   seeMyWork,
+  seeNotice,
   seePractice,
   settlePracticeLine,
   startPractice,
