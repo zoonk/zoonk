@@ -455,7 +455,9 @@ private fun ColumnScope.Entry(
                     null
                 },
             onPasteMaterial = { vm.paste(it, canAttach, canUpload, language) },
-            onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canAttach, canUpload, language) },
+            onReceiveFiles = { uris ->
+                vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canAttach, canUpload, language)
+            },
         )
 
         vm.heldGoal?.let { held ->
