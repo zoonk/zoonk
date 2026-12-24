@@ -6,11 +6,15 @@ import { AsksForMe } from "@/components/safety/asks-for-me";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { TeacherDay } from "@/components/today/teacher-day";
+import { canKeepClasses } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
+import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
+import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -21,7 +25,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { SchoolIcon } from "lucide-react";
+import { CalendarDaysIcon, SchoolIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -35,6 +39,27 @@ export async function generateMetadata(): Promise<Metadata> {
 async function readFirstDay({ areas, school }: CurrentSchool) {
   const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
   return answer?.status === "ready" && hasFirstDay(answer.data) ? answer.data : null;
+}
+
+/** Plans waiting for whoever looks after the school's classes, where somebody reads them first. */
+async function countPlansToRead({ areas, school }: CurrentSchool): Promise<number> {
+  const answer = canKeepClasses(areas) ? await getPlansToRead({ schoolId: school.id }) : null;
+  return answer?.status === "ready" ? answer.data.length : 0;
+}
+
+/** Only a teacher has a week to look at. */
+async function WeekLink() {
+  const current = await getCurrentSchool();
+  const t = await getExtracted();
+
+  return (
+    current?.areas.teaching === "change" && (
+      <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/week">
+        <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
+        {t({ description: "[noun] A teacher's classes of one week.", message: "Week" })}
+      </LearnLink>
+    )
+  );
 }
 
 async function Today() {
@@ -54,14 +79,21 @@ async function StaffToday() {
     return <NoSchool />;
   }
 
-  const firstDay = await readFirstDay(current);
+  const [firstDay, nextPlans, news, toRead] = await Promise.all([
+    readFirstDay(current),
+    answer.data.hasClasses ? listNextPlans() : [],
+    answer.data.hasClasses ? getPlanNews() : [],
+    countPlansToRead(current),
+  ]);
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
     <div className="flex flex-col gap-10">
       <LeftSchool />
       <LockedOut />
-      {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
+      {(answer.data.hasClasses || !firstDay) && (
+        <TeacherDay news={news} nextPlans={nextPlans} toRead={toRead} today={answer.data} />
+      )}
       {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
     </div>
   );
@@ -113,7 +145,14 @@ export default async function TodayPage() {
   const t = await getExtracted();
 
   return (
-    <SchoolRootPage title={t("Today")}>
+    <SchoolRootPage
+      action={
+        <Suspense fallback={null}>
+          <WeekLink />
+        </Suspense>
+      }
+      title={t("Today")}
+    >
       <Suspense fallback={null}>
         <AsksForMe />
       </Suspense>

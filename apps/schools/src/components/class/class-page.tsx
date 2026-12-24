@@ -1,4 +1,10 @@
-import { getAskPath, getClassPath, getClassWorkPath, getGivePath } from "@/lib/school-paths";
+import {
+  getAskPath,
+  getClassPath,
+  getClassPlanPath,
+  getClassWorkPath,
+  getGivePath,
+} from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -21,7 +27,7 @@ export async function ClassPage({
   children: React.ReactNode;
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
-  tab: "students" | "work";
+  tab: "plan" | "students" | "work";
   seen: Pick<SeenClass, "id" | "may" | "name">;
 }) {
   const t = await getExtracted();
@@ -63,14 +69,21 @@ export async function ClassPage({
       title={name}
     >
       {actions && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
-      {may.seeWork && (
+      {(may.plan || may.seeWork) && (
         <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
           <PageTab current={tab === "students"} href={getClassPath(id)}>
             {t("Students")}
           </PageTab>
-          <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
-            {t({ description: "[noun] What a class was given to do.", message: "Work" })}
-          </PageTab>
+          {may.plan && (
+            <PageTab current={tab === "plan"} href={getClassPlanPath(id)}>
+              {t({ description: "[noun] What a class is going to be taught.", message: "Plan" })}
+            </PageTab>
+          )}
+          {may.seeWork && (
+            <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
+              {t({ description: "[noun] What a class was given to do.", message: "Work" })}
+            </PageTab>
+          )}
         </PageTabs>
       )}
       {children}

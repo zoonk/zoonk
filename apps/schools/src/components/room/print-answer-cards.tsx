@@ -5,27 +5,14 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CARD_COUNT, drawCard } from "@zoonk/paper-scan/draw-card";
 import { AnswerCards } from "@zoonk/print/documents/answer-cards";
 import { getPaper } from "@zoonk/print/paper";
-import { PrintArea } from "@zoonk/print/print-area";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { PrintNow } from "../app/print-now";
 
 /** As large as the paper takes: a phone reads it from the last row. */
 const CARD_MM = 190;
-
-function PrintNow({ onDone }: { onDone: () => void }) {
-  const onDoneRef = useRef(onDone);
-
-  useEffect(() => {
-    const done = () => onDoneRef.current();
-    globalThis.addEventListener("afterprint", done, { once: true });
-    globalThis.print();
-    return () => globalThis.removeEventListener("afterprint", done);
-  }, []);
-
-  return null;
-}
 
 /** Opens the print window on the class's answer cards, one a page. They last the whole year. */
 export function PrintAnswerCards({
@@ -70,18 +57,15 @@ export function PrintAnswerCards({
         })}
       </Button>
       {isPrinting && (
-        <>
-          <PrintArea>
-            <AnswerCards
-              cards={cards}
-              id="answer-cards"
-              lang={language}
-              paper={getPaper(place)}
-              title={title}
-            />
-          </PrintArea>
-          <PrintNow onDone={() => setIsPrinting(false)} />
-        </>
+        <PrintNow onDone={() => setIsPrinting(false)}>
+          <AnswerCards
+            cards={cards}
+            id="answer-cards"
+            lang={language}
+            paper={getPaper(place)}
+            title={title}
+          />
+        </PrintNow>
       )}
     </>
   );

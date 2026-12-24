@@ -1,0 +1,237 @@
+"use client";
+
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { Button } from "@zoonk/ui/components/button";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CalendarDaysIcon, PrinterIcon, Trash2Icon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { PrintNow } from "../app/print-now";
+import { BringList } from "./bring-list";
+import { ChangeIt } from "./change-it";
+import { NewerNotice } from "./newer-notice";
+import { NotWritten } from "./not-written";
+import { PickTime, useTimeName } from "./pick-time";
+import { PlanBar } from "./plan-bar";
+import { type PlanView, getLength } from "./plan-parts";
+import { ClassPages } from "./print-class";
+import { ReviewWords } from "./review-words";
+import { useStepLinks } from "./step-links";
+import { StepList } from "./step-list";
+import { type PlanActions, usePlanActions } from "./use-plan-actions";
+
+/** Changing it in the teacher's words, for whoever may and whose school lets them ask AI. */
+function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
+  const t = useExtracted();
+  const { draft, page, seen } = view;
+  const at = seen ?? actions.time;
+  const lasts = getLength(at);
+  const isTooLong = lasts !== null && page.content !== null && page.content.minutes > lasts;
+  const mayAsk = draft ? at !== null : Boolean(seen?.may.askAi) && !seen?.may.read;
+
+  return (
+    mayAsk && (
+      <ChangeIt
+        busy={actions.busyWith === "ask"}
+        key={seen?.revision}
+        onChange={actions.ask}
+        onUndo={seen?.undoes ? actions.undo : null}
+        said={seen?.said ?? null}
+        suggested={
+          isTooLong ? t("I only have {minutes, number} minutes", { minutes: lasts }) : null
+        }
+      />
+    )
+  );
+}
+
+function PlanMenu({
+  onPick,
+  onRemove,
+  view: { draft, schoolClass, seen },
+}: {
+  onPick: () => void;
+  onRemove: () => void;
+  view: PlanView;
+}) {
+  const t = useExtracted();
+  const canMove = schoolClass.times.length > 1;
+
+  if (!(draft ? canMove : seen?.may.change)) {
+    return null;
+  }
+
+  return (
+    <TaskHeaderMenu>
+      {canMove && (
+        <DropdownMenuItem onClick={onPick}>
+          <CalendarDaysIcon aria-hidden="true" />
+          {t("Another time")}
+        </DropdownMenuItem>
+      )}
+      {seen && (
+        <DropdownMenuItem onClick={onRemove}>
+          <Trash2Icon aria-hidden="true" />
+          {t("Take it off the calendar")}
+        </DropdownMenuItem>
+      )}
+    </TaskHeaderMenu>
+  );
+}
+
+/** The class itself, with what to bring and who needs it another way beside it. */
+function PlanBody({
+  actions,
+  fit,
+  onWrite,
+  view,
+  words,
+}: {
+  actions: PlanActions;
+  fit: React.ReactNode;
+  onWrite: (words: string) => void;
+  view: PlanView;
+  words: string;
+}) {
+  const { page, schoolClass, seen } = view;
+  const { changes, content, item, shared } = page;
+  const language = shared?.language ?? item.language;
+  const links = useStepLinks({ page, planId: seen?.id ?? null, schoolClass });
+
+  if (!content) {
+    return <NotWritten isAsked={seen !== null} />;
+  }
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
+      <div className="flex min-w-0 flex-col gap-6">
+        <div
+          aria-busy={actions.busyWith === "ask"}
+          className={cn("transition-opacity", actions.busyWith === "ask" && "opacity-50")}
+        >
+          <StepList
+            changes={changes}
+            content={content}
+            language={language}
+            links={links}
+            room={schoolClass.room}
+          />
+        </div>
+        <Change actions={actions} view={view} />
+        {seen?.review && (
+          <ReviewWords
+            busy={actions.busyWith === "save"}
+            onSend={
+              seen.may.read
+                ? null
+                : () => actions.write({ onDone: () => onWrite(""), state: null, words })
+            }
+            onWrite={onWrite}
+            planner={seen.planner}
+            reads={seen.may.read}
+            review={seen.review}
+            written={words}
+          />
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-9">
+        <BringList bring={content.plan.bring} language={language} />
+        {fit}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One class on one page, whether it's about to be planned, planned, taught or read by whoever looks after the
+ * school's classes.
+ */
+export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const { back, draft, page, schoolClass, seen } = view;
+  const { content, item, names, newer, shared } = page;
+  const actions = usePlanActions(view);
+  const nameTime = useTimeName(schoolClass.today);
+  const [isPicking, setIsPicking] = useState(false);
+  const [words, setWords] = useState("");
+
+  const at = seen ?? actions.time;
+  const language = shared?.language ?? item.language;
+  const title = at ? `${schoolClass.className}, ${nameTime(at)}` : schoolClass.className;
+
+  const name = (localized: Record<string, string>) =>
+    readName({ language: locale, languages: schoolClass.languages, name: localized });
+
+  return (
+    <PlaceChildPage
+      actions={<PlanMenu onPick={() => setIsPicking(true)} onRemove={actions.remove} view={view} />}
+      back={back}
+      bar={<PlanBar {...view} actions={actions} onDone={() => setWords("")} words={words} />}
+      readout={
+        content && (
+          <Button
+            busy={actions.busyWith === "print"}
+            onClick={actions.print}
+            size="lg"
+            variant="outline"
+          >
+            <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+            {t({ description: "[button] Prints this page.", message: "Print" })}
+          </Button>
+        )
+      }
+      title={title}
+    >
+      {newer && seen && (
+        <NewerNotice
+          busy={actions.busyWith !== null}
+          canTake={seen.may.change}
+          language={language}
+          newer={newer}
+          onAnswer={actions.answerNewer}
+        />
+      )}
+      {draft && !at && (
+        <p className="text-muted-foreground text-sm" role="status">
+          {t("This class has no free time in the next weeks.")}
+        </p>
+      )}
+      <PlanBody actions={actions} fit={fit} onWrite={setWords} view={view} words={words} />
+      {isPicking && (
+        <PickTime
+          canTrade={seen !== null}
+          current={at}
+          names={names}
+          onClose={() => setIsPicking(false)}
+          onPick={(time) => {
+            setIsPicking(false);
+            actions.move(time);
+          }}
+          times={schoolClass.times}
+          title={t("Another time")}
+          today={schoolClass.today}
+        />
+      )}
+      {actions.isPrinting && content && (
+        <PrintNow onDone={actions.donePrinting}>
+          <ClassPages
+            content={content}
+            details={[
+              `${name(schoolClass.subjectName)}, ${name(schoolClass.gradeName)}`,
+              item.code ?? item.title,
+            ]}
+            language={language}
+            schoolClass={schoolClass}
+            starts={at?.starts ?? null}
+            title={title}
+          />
+        </PrintNow>
+      )}
+    </PlaceChildPage>
+  );
+}

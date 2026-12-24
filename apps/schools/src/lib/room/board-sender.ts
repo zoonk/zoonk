@@ -22,8 +22,11 @@ const GIVE_UP_MS = 12_000;
 /** A screen of a lesson. */
 type ScreenWish = { at: number; lessonId: string; version: number };
 
+/** A step of the class's plan. */
+type StepWish = { at: number; planId: string; sessionId: string };
+
 /** What the board should say, whatever it says now. */
-export type BoardWish = QuestionWish | ScreenWish;
+export type BoardWish = QuestionWish | ScreenWish | StepWish;
 
 export type QuestionWish = {
   answer: Extract<ShowOnBoard["shown"], { kind: "answer" }>["answer"] | null;
@@ -107,6 +110,10 @@ export function getNextStep(said: Says, wish: BoardWish | null): ShowOnBoard["sh
 
   if ("lessonId" in wish) {
     return says && "lessonId" in says && says.at === wish.at ? null : { ...wish, kind: "screen" };
+  }
+
+  if ("sessionId" in wish) {
+    return says && "sessionId" in says && says.at === wish.at ? null : { ...wish, kind: "step" };
   }
 
   return getQuestionStep(says && "questionId" in says ? says : null, wish);

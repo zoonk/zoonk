@@ -26,6 +26,14 @@ function useSchoolPlaces({ areas = NOWHERE, isStudent = false }: Props): FramePl
       label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       tab: true,
     },
+    areas.teaching === "change"
+      ? {
+          href: "/library",
+          icon: BookOpenIcon,
+          label: t({ description: "A school's official topics.", message: "Library" }),
+          tab: true,
+        }
+      : undefined,
     // A teacher finds their own students in their classes.
     areas.people === "change"
       ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }

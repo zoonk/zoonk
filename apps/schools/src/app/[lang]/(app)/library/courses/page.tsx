@@ -77,8 +77,8 @@ export default async function CoursesPage({ searchParams }: Search) {
   return (
     <PlaceChildPage
       back={{
-        href: "/classes",
-        label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+        href: "/library",
+        label: t({ description: "A school's official topics.", message: "Library" }),
       }}
       title={t("Add courses")}
     >

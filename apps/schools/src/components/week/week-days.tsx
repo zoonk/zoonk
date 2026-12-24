@@ -1,0 +1,47 @@
+"use client";
+
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { cn } from "@zoonk/ui/lib/utils";
+import { formatClockTime } from "@zoonk/utils/date-format";
+import { WeekCard, type WeekCards, useDayNames } from "./week-grid";
+import { toPlaceKey } from "./week-parts";
+
+/** On a phone and a tablet: the same week as a list, day by day. */
+export function WeekDays(cards: WeekCards) {
+  const locale = useAppLocale();
+  const { classes, week } = cards;
+  const { isToday, nameDay, nameHoliday, numberDay } = useDayNames(week);
+
+  return (
+    <ol className="flex flex-col gap-7 lg:hidden">
+      {week.days
+        .filter(({ date, holiday }) => holiday || classes.some(({ time }) => time.day === date))
+        .map(({ date, holiday }) => (
+          <li className="flex flex-col gap-2" key={date}>
+            <h2 className={cn("text-sm font-medium", !isToday(date) && "text-muted-foreground")}>
+              <span aria-current={isToday(date) ? "date" : undefined}>
+                {`${nameDay(date)} ${numberDay(date)}`}
+              </span>
+              {holiday && <span className="font-normal">{` · ${nameHoliday(holiday)}`}</span>}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {classes
+                .filter(({ time }) => time.day === date)
+                .toSorted((a, b) => (a.time.starts ?? "99").localeCompare(b.time.starts ?? "99"))
+                .map((shown) => (
+                  <li
+                    className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-start [&_.min-h-24]:min-h-16"
+                    key={toPlaceKey(shown)}
+                  >
+                    <span className="text-muted-foreground pt-3 font-mono text-xs tabular-nums">
+                      {shown.time.starts && formatClockTime({ locale, time: shown.time.starts })}
+                    </span>
+                    <WeekCard cards={cards} shown={shown} />
+                  </li>
+                ))}
+            </ul>
+          </li>
+        ))}
+    </ol>
+  );
+}

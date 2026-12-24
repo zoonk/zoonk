@@ -1,5 +1,6 @@
 import { LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyRoom } from "@/components/room/lazy-room";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getAskPath } from "@/lib/school-paths";
 import { getRoom } from "@zoonk/core/schools/room/get-room";
@@ -20,12 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function readId(value: string | string[] | undefined): string | undefined {
-  return typeof value === "string" && isUuid(value) ? value : undefined;
-}
-
 async function Room({ params, searchParams }: Props) {
-  const [{ classId }, { skill, subject }] = await Promise.all([params, searchParams]);
+  const [{ classId }, { plan, skill, subject }] = await Promise.all([params, searchParams]);
 
   if (!isUuid(classId)) {
     notFound();
@@ -34,6 +31,7 @@ async function Room({ params, searchParams }: Props) {
   const answer = await getRoom({
     classId,
     classSubjectId: readId(subject),
+    sessionId: readId(plan),
     skillId: readId(skill),
   });
 

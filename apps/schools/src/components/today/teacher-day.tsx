@@ -1,12 +1,14 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { getClassPath, getNewcomerPath, getRollPath } from "@/lib/school-paths";
+import { getClassPath, getNewcomerPath, getPlanPath, getRollPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { type NextPlan } from "@zoonk/core/schools/teaching/get-plan-list";
+import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import {
   ListGroup,
   ListRowContent,
@@ -23,7 +25,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetName } from "@zoonk/utils/time-zone";
-import { CircleAlertIcon, ClipboardListIcon, UserPlusIcon } from "lucide-react";
+import { CircleAlertIcon, ClipboardListIcon, FileTextIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
@@ -33,6 +35,8 @@ import { getStep, overlaps, pickNow } from "./pick-now";
 import { useNow } from "./use-now";
 
 type School = Today["schools"][number];
+
+const NOTHING: readonly never[] = [];
 
 function toKey({ classId, classSubjectId, day, starts }: TodayMeeting): string {
   return `${classId}:${classSubjectId}:${day}:${starts}`;
@@ -74,7 +78,7 @@ function MeetingRow({
   clashes,
   clock,
   isKept,
-  meeting: { classId, className, day, languages, roll, starts, subjectKey, subjectName },
+  meeting: { classId, className, day, languages, plans, roll, starts, subjectKey, subjectName },
   school,
 }: {
   clashes: boolean;
@@ -97,9 +101,10 @@ function MeetingRow({
         <SubjectGlyph subject={getSchoolSubject(subjectKey)} />
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>{className}</ListRowTitle>
+        <ListRowTitle>{plans[0]?.title ?? className}</ListRowTitle>
       </ListRowContent>
       <ListRowTrailing className="font-sans">
+        {plans[0]?.title && <span>{className}</span>}
         {clashes && (
           <>
             <CircleAlertIcon aria-hidden="true" className="text-warning size-4" />
@@ -115,7 +120,16 @@ function MeetingRow({
   );
 }
 
-function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: TodayMeeting[] }) {
+function ToCheck({
+  newcomers,
+  news,
+  toRead,
+  untaken,
+}: Pick<Today, "newcomers"> & {
+  news: readonly PlanNews[];
+  toRead: number;
+  untaken: TodayMeeting[];
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -123,6 +137,42 @@ function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: T
     <PageSection>
       <PageSectionTitle>{t("To check")}</PageSectionTitle>
       <ListGroup>
+        {news.map(({ className, id, kind, title }) => (
+          <ListRowLink href={getPlanPath(id)} key={id}>
+            <ListRowIcon>
+              {kind === "corrected" ? <CircleAlertIcon /> : <FileTextIcon />}
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {kind === "corrected"
+                  ? t({
+                      description:
+                        "A mistake was fixed in a class somebody planned. {title} is its topic.",
+                      message: "Mistake fixed: {title}",
+                      values: { title },
+                    })
+                  : t({
+                      description:
+                        "Zoonk finished writing a class somebody planned. {title} is its topic.",
+                      message: "Ready: {title}",
+                      values: { title },
+                    })}
+              </ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
+          </ListRowLink>
+        ))}
+        {toRead > 0 && (
+          <ListRowLink href="/plans">
+            <ListRowIcon>
+              <FileTextIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("Plans to read")}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>{toRead}</ListRowTrailing>
+          </ListRowLink>
+        )}
         {untaken.map((meeting) => (
           <ListRowLink
             href={getRollPath({
@@ -173,11 +223,19 @@ function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: T
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
 export function TeacherDay({
   isKept = false,
+  news = NOTHING,
+  nextPlans = NOTHING,
   today,
+  toRead = 0,
 }: {
   /** Drawn from what this phone kept, so attendance is all there is to open. */
   isKept?: boolean;
+  news?: readonly PlanNews[];
+  /** What each class would do the next time it's free. */
+  nextPlans?: readonly NextPlan[];
   today: Today;
+  /** How many plans wait for this person. */
+  toRead?: number;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -195,12 +253,22 @@ export function TeacherDay({
   const schoolOf = ({ schoolId }: { schoolId: string }) =>
     isOne ? null : (today.schools.find(({ id }) => id === schoolId) ?? null);
 
+  const findNext = ({
+    classSubjectId,
+    day,
+    sessionSlot,
+  }: TodayMeeting | NonNullable<Today["next"]>) =>
+    nextPlans.find(
+      (one) => one.classSubjectId === classSubjectId && one.day === day && one.slot === sessionSlot,
+    ) ?? null;
+
   const { next } = today;
   const clocks = getClockNames(today);
   const nextZone = today.schools.find(({ id }) => id === next?.schoolId)?.timeZone ?? "UTC";
   const nextToday = getIsoDay({ now: new Date(now), timeZone: nextZone });
   const isTomorrow = next?.day === addIsoDays({ day: nextToday, days: 1 });
-  const hasMore = later.length + untaken.length + today.newcomers.length > 0;
+  const checks = untaken.length + today.newcomers.length + news.length + toRead;
+  const hasMore = later.length + checks > 0;
 
   return (
     <div className="flex flex-col gap-10">
@@ -213,6 +281,7 @@ export function TeacherDay({
               isKept={isKept}
               key={toKey(meeting)}
               meeting={meeting}
+              next={findNext(meeting)}
               onSaidHowItWent={() => setSaid((earlier) => [...earlier, toKey(meeting)])}
               school={schoolOf(meeting)}
               step={getStep({ meeting, now })}
@@ -227,6 +296,7 @@ export function TeacherDay({
             isTomorrow ? t("Tomorrow") : showComingDay({ day: next.day, locale, today: nextToday })
           }
           meeting={next}
+          next={findNext(next)}
           school={schoolOf(next)}
         />
       )}
@@ -256,8 +326,8 @@ export function TeacherDay({
         </PageSection>
       )}
 
-      {untaken.length + today.newcomers.length > 0 && (
-        <ToCheck newcomers={today.newcomers} untaken={untaken} />
+      {checks > 0 && (
+        <ToCheck newcomers={today.newcomers} news={news} toRead={toRead} untaken={untaken} />
       )}
     </div>
   );
