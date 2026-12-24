@@ -2264,23 +2264,23 @@ msgstr "依頼をやわらかくする"
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "今日"
 
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.ILUiV0"
 msgid "Ask about your school"
-msgstr ""
+msgstr "学校について質問する"
 
 #. A principal typed this question about the school's numbers.
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.rUUGFi"
 msgid "which grade fell in math?"
-msgstr ""
+msgstr "算数の成績が下がった学年は？"
 
 #: src/demo/school-camera.tsx
 msgctxt "schoolDemo.31JG70"
 msgid "Which one is the same as 6/8?"
-msgstr ""
+msgstr "6/8と同じ大きさなのはどれ？"
 
 #: src/demo/school-camera.tsx
 #: src/demo/school-family.tsx
@@ -2288,81 +2288,81 @@ msgstr ""
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
-msgstr ""
+msgstr "比のテスト"
 
 #: src/demo/school-contract.tsx
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 #: src/demo/school-contract.tsx
 msgctxt "schoolDemo.qvC6yP"
 msgid "Plan and billing"
-msgstr ""
+msgstr "プランと請求"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.MRCTCm"
 msgid "Tables of equal ratios"
-msgstr ""
+msgstr "等しい比の表"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.1WHtY_"
 msgid "Prices and speeds"
-msgstr ""
+msgstr "値段と速さ"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
-msgstr ""
+msgstr "数の百分率"
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
-msgstr ""
+msgstr "金曜日の博物館見学に、さくらさんは参加できますか？"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.4JfkmJ"
 msgid "Ten questions on ratios"
-msgstr ""
+msgstr "比の問題10問"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.BCokWE"
 msgid "My street, drawn"
-msgstr ""
+msgstr "わたしの家の前の道（絵）"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.DutNx0"
 msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr ""
+msgstr "青1カップにつき黄色が{amount}カップになるまで、黄色を足そう。"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.tp8Uro"
 msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr ""
+msgstr "青2カップに黄色3カップなので、青8カップには黄色12カップです。どちらも同じ倍数で増えます。"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.mgpWC_"
 msgid "Yellow for each cup of blue"
-msgstr ""
+msgstr "青1カップあたりの黄色"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.8B-neQ"
 msgid "Cups of yellow"
-msgstr ""
+msgstr "黄色のカップ数"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.sm45YH"
 msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr ""
+msgstr "少ないほうは、青2カップに黄色3カップです。きみのは青8カップ。同じ緑にするには、黄色は何カップ？"
 
 #: src/demo/school-lesson-story.ts
 #: src/demo/school-library.tsx
@@ -2370,173 +2370,173 @@ msgstr ""
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Rkuz4_"
 msgid "Paint that matches"
-msgstr ""
+msgstr "同じ色の絵の具"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.08hm0Z"
 msgid "Move the slider to add yellow."
-msgstr ""
+msgstr "スライダーを動かして、黄色を足そう。"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.qzCy9_"
 msgid "8 is four times 2."
-msgstr ""
+msgstr "8は2の4倍です。"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.bv6fnw"
 msgid "Fractions of the same size"
-msgstr ""
+msgstr "大きさの等しい分数"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.-yksJM"
 msgid "Fractions and decimals on a line"
-msgstr ""
+msgstr "数直線上の分数と小数"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.-_UN91"
 msgid "A fraction of an amount"
-msgstr ""
+msgstr "ある量の何分のいくつ"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.dZwniV"
 msgid "Add and subtract fractions"
-msgstr ""
+msgstr "分数の足し算と引き算"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.6YrjM5"
 msgid "Change one unit into another"
-msgstr ""
+msgstr "単位の換算"
 
 #: src/demo/school-library.tsx
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
-msgstr ""
+msgstr "ライブラリ"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"
 msgid "Same slice, another name"
-msgstr ""
+msgstr "同じ大きさ、別の表し方"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.L4bzMh"
 msgid "Mix it by hand"
-msgstr ""
+msgstr "手で混ぜてみよう"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.NpUsoB"
 msgid "Two mixes on the board. Which one is greener?"
-msgstr ""
+msgstr "黒板に2つの混ぜ方があります。緑が濃いのはどちら？"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.e1mIx5"
 msgid "Which green is this?"
-msgstr ""
+msgstr "これはどの緑？"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.os1Y7O"
 msgid "In pairs, build three mixes that make the same green."
-msgstr ""
+msgstr "ペアで、同じ緑になる混ぜ方を3つ作ろう。"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.Uw2mSB"
 msgid "Put every pair’s mixes in one table and find the rule."
-msgstr ""
+msgstr "全ペアの混ぜ方を1つの表にまとめて、きまりを見つけよう。"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.EURfe-"
 msgid "One table for all"
-msgstr ""
+msgstr "みんなの表を1つに"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.l4eJSB"
 msgid "Five questions, alone."
-msgstr ""
+msgstr "5問を一人で。"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.CNK-tx"
 msgid "What stayed"
-msgstr ""
+msgstr "ふり返り"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.Odwee7"
 msgid "Which mixes match?"
-msgstr ""
+msgstr "同じ緑になるのはどれ？"
 
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.MBqMTN"
 msgid "Your official curriculum"
-msgstr ""
+msgstr "国のカリキュラム"
 
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
-msgstr ""
+msgstr "人工知能"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.sLZgkv"
 msgid "for schools"
-msgstr ""
+msgstr "学校向け"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.jKnpKV"
 msgid "Teach every class. <em>Know every student.</em>"
-msgstr ""
+msgstr "どのクラスも教えられる。<em>一人ひとりがわかる。</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"
 msgid "A plant in the dark"
-msgstr ""
+msgstr "暗いところの植物"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.wcTWRH"
 msgid "My street, in 150 words"
-msgstr ""
+msgstr "わたしの家の前の道を300字で"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.xI7xvP"
 msgid "Need to talk?"
-msgstr ""
+msgstr "だれかに話したい？"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.nZsKcI"
 msgid "Room 12"
-msgstr ""
+msgstr "6年1組の教室"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.w2QYQi"
 msgid "18 of 24 students walk to school. What percent is that?"
-msgstr ""
+msgstr "24人中18人が歩いて学校に来ます。何％でしょう？"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.2KSXxU"
 msgid "Give work"
-msgstr ""
+msgstr "課題を出す"
 
 #. [button] Starts giving a class something to write.
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.PR2IV_"
 msgid "Give it to {name}"
-msgstr ""
+msgstr "{name}に出す"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.Im3Sir"
 msgid "One long recess or two?"
-msgstr ""
+msgstr "休み時間は長く1回？それとも2回？"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.nYV8FK"
 msgid "Your school may have one long recess or two short ones. Write to the principal: say which one you’d choose and why."
-msgstr ""
+msgstr "休み時間を長く1回にするか、短く2回にするか。どちらがよいか、その理由も入れて、校長先生に手紙を書きましょう。"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.iuaBDC"
 msgid "Room 12 had one recess after lunch, long enough to finish a game. By two o’clock, half the room was looking at the door."
-msgstr ""
+msgstr "6年1組の休み時間は昼食のあとの1回で、遊びを最後まで楽しめる長さでした。でも2時になるころには、クラスの半分がドアのほうを見ていました。"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.tjb6fJ"
 msgid "What two classes tried"
-msgstr ""
+msgstr "2つのクラスが試したこと"
