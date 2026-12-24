@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A teacher asks the whole class at once. -->
     <string name="school_room_ask">Ask everyone</string>
     <string name="school_room_skills">Skills</string>
@@ -49,7 +49,7 @@
     <string name="school_room_table">Table number %1$d</string>
     <!-- %1$s is a student. -->
     <string name="school_room_move">Move %1$s to the next table</string>
-    <string name="school_room_table_got">How many at table %1$d got it?</string>
+    <string name="school_room_table_got" tools:ignore="PluralsCandidate">How many at table %1$d got it?</string>
     <!-- How far one table got in a race. %2$s is a share, such as 40%. -->
     <string name="school_room_table_place">Table %1$d: %2$s</string>
 </resources>
