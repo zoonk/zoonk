@@ -6043,13 +6043,6 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} ekibindeki kişiler"
 
-#: src/components/people/group-people.tsx
-#: src/components/people/people-search.tsx
-#: src/components/people/person-picker.tsx
-msgctxt "0qphDz"
-msgid "Search people"
-msgstr "Kişi ara"
-
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #: src/components/people/list-notes.tsx
@@ -6176,6 +6169,11 @@ msgstr "{count, number} yeni kişi"
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
 msgstr "{count, number} kişi değişti"
+
+#: src/components/people/people-input.tsx
+msgctxt "0qphDz"
+msgid "Search people"
+msgstr "Kişi ara"
 
 #: src/components/people/people-lists.tsx
 msgctxt "YN6X3n"

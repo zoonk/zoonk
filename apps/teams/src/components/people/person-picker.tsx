@@ -10,10 +10,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PeopleInput } from "./people-input";
 import { SearchFailed } from "./search-failed";
 import { useFoundPeople } from "./use-found-people";
 
@@ -76,7 +76,6 @@ export function PersonPicker({
   onPick: (person: Person) => void;
   title: string;
 }) {
-  const t = useExtracted();
   const [search, setSearch] = useState("");
 
   const { failures, people, retry } = useFoundPeople({
@@ -99,13 +98,7 @@ export function PersonPicker({
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-4 pt-2">
           {children}
-          <Input
-            aria-label={t("Search people")}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("Search people")}
-            type="search"
-            value={search}
-          />
+          <PeopleInput onSearch={setSearch} value={search} />
           <div
             aria-busy={(people === null && failures === 0) || busy}
             className="sm:h-80 sm:overflow-y-auto"

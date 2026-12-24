@@ -2,15 +2,13 @@
 
 import { getCompanyPath } from "@/lib/company-paths";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Input } from "@zoonk/ui/components/input";
-import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { PeopleInput } from "./people-input";
 
 const PAUSE_MS = 250;
 
 /** Finds somebody by name as they type, and keeps what they typed in the address. */
 export function PeopleSearch({ company, search }: { company: string; search: string }) {
-  const t = useExtracted();
   const router = useRouter();
   const [typed, setTyped] = useState(search);
   const [searching, startTransition] = useTransition();
@@ -31,15 +29,5 @@ export function PeopleSearch({ company, search }: { company: string; search: str
     }, PAUSE_MS);
   };
 
-  return (
-    <Input
-      aria-busy={searching}
-      aria-label={t("Search people")}
-      className="max-w-sm"
-      onChange={(event) => find(event.target.value)}
-      placeholder={t("Search people")}
-      type="search"
-      value={typed}
-    />
-  );
+  return <PeopleInput aria-busy={searching} className="max-w-sm" onSearch={find} value={typed} />;
 }
