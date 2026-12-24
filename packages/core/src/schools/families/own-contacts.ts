@@ -10,7 +10,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { digestSecret } from "../access/seal";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
-import { type TakenWork, finishSchoolWork, oweSchoolWorks } from "../due/school-due";
+import { type TakenWork, finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { readEmails, readPhones } from "../imports/read-contacts";
 import { isSame } from "../keys/derive-key";
 import { openChannels } from "../messages/channels/open-channels";
@@ -48,7 +48,25 @@ function listReachable<Reached extends ReachableContact>(contacts: readonly Reac
   return listWaysToReach({ channels: new Set(openChannels().keys()), contacts });
 }
 
-/** Whether one of these still has to hear about a new one. */
+/**
+ * Who hears of a new phone. Also where messages are off: whoever took over somebody's page would turn them off
+ * first, and this one is about the person's own way in.
+ */
+function listEarlier<Reached extends ReachableContact>({
+  addedId,
+  contacts,
+}: {
+  addedId: string;
+  contacts: readonly Reached[];
+}) {
+  return listReachable(
+    contacts.flatMap((contact) =>
+      contact.id === addedId ? [] : [{ ...contact, stoppedAt: null }],
+    ),
+  );
+}
+
+/** Whether one of these is new and the others still have to hear about it. */
 async function isSomeoneUnheard(
   db: SchoolsDb,
   contacts: readonly { id: string }[],
@@ -96,14 +114,10 @@ export const addOwnContact = defineSchoolChange({
       where: { personChannelAddress: key },
     });
 
-    // Owed with the change and decided here: turning messages off a moment later doesn't keep one from hearing.
-    await oweSchoolWorks(db, {
-      dueAt: now,
-      kind: CONTACT_WORK,
-      rowIds: listReachable(contacts.filter((contact) => contact.id !== id)).map(
-        (earlier) => earlier.id,
-      ),
-    });
+    // Owed with the change, so a phone is never added without the earlier ones hearing.
+    if (listEarlier({ addedId: id, contacts }).length > 0) {
+      await oweSchoolWork(db, { dueAt: now, kind: CONTACT_WORK, rowId: id });
+    }
 
     return {
       after: { address: found.address, channel: found.channel },
@@ -249,9 +263,9 @@ export async function passNewContact({
 }
 
 /**
- * Tells one phone or address somebody had that there's a new one, so a stolen session shows. It goes even where
- * messages were just turned off, since whoever stole it would do that first. Told again when it didn't go:
- * hearing twice is better than never.
+ * Tells every phone and address somebody had that there's a new one, so a stolen session shows. Nothing of
+ * theirs can be added or taken out before it did. When one didn't go, all are told again: hearing twice is
+ * better than never.
  */
 export async function tellNewContact({
   rowId,
@@ -259,33 +273,35 @@ export async function tellNewContact({
   tries,
 }: Pick<TakenWork, "rowId" | "schoolId" | "tries">): Promise<void> {
   const known = await workInSchool(schoolId, async ({ db, school }) => {
-    const earlier = await db.contact.findUnique({
-      include: { person: { include: { contacts: { orderBy: { verifiedAt: "desc" } } } } },
+    const added = await db.contact.findUnique({
+      include: { person: { include: { contacts: true } } },
       where: { id: rowId },
     });
 
-    const added = earlier?.person.contacts.find(
-      ({ id, verifiedAt }) => id !== rowId && verifiedAt !== null,
+    return (
+      added && {
+        address: added.address,
+        earlier: listEarlier({ addedId: rowId, contacts: added.person.contacts }),
+        language: pickLanguage({ contacts: added.person.contacts, person: added.person, school }),
+        school: school.name,
+      }
     );
-
-    return earlier && added
-      ? {
-          address: added.address,
-          contact: earlier,
-          language: pickLanguage({ contacts: [earlier], person: earlier.person, school }),
-          school: school.name,
-        }
-      : null;
   });
 
   if (known) {
-    const { address, ...to } = known;
+    const { address, earlier, ...to } = known;
 
     const title = fillWords(getFamilyWords(to.language).newContact, {
       address: hideAddress(address),
     });
 
-    const { error } = await safeAsync(() => writeToContact({ ...to, title, words: "" }));
+    const told = await Promise.all(
+      earlier.map((contact) =>
+        safeAsync(() => writeToContact({ ...to, contact, title, words: "" })),
+      ),
+    );
+
+    const [error] = told.flatMap((one) => one.error ?? []);
 
     if (error && tries <= MOST_TRIES) {
       throw error;

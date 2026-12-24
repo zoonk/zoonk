@@ -209,6 +209,30 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       expect(mail.to(old)).toHaveLength(1);
     });
 
+    it("reaches the one they had though its messages were turned off before", async () => {
+      await atHome((db) =>
+        db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: old } }),
+      );
+
+      await asMother(() => askNewContact(to()));
+      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+      const [first, second] = await listContacts();
+
+      // Somebody signs in with the old one meanwhile, and the words still name the new one.
+      await atHome((db) =>
+        db.contact.update({
+          data: { verifiedAt: new Date("2099-01-01") },
+          where: { id: first?.id ?? "" },
+        }),
+      );
+
+      await work();
+
+      expect(second?.address).toBe(NEW);
+      expect(mail.to(old)).toMatchObject([{ title: expect.stringContaining("n•••@example.com") }]);
+      expect(mail.to(NEW)).toHaveLength(1);
+    });
+
     it("keeps one of two that are taken out at the same moment", async () => {
       await asMother(() => askNewContact(to()));
       await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
