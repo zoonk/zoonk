@@ -9,6 +9,7 @@ import { seeGroup } from "@zoonk/core/teams/giving/see-group";
 import { stopGiving } from "@zoonk/core/teams/giving/stop-giving";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
 import { listGroups, makeGroup } from "@zoonk/core/teams/people/groups";
+import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 import { type Giving } from "./giving";
@@ -33,6 +34,8 @@ const previewSchema = companySchema.extend({ input: previewGiving.input });
 const stoppingSchema = companySchema.extend({ input: stopGiving.input });
 
 export type GiveChoices = {
+  /** What writing costs, for whoever may have it done. */
+  cost: z.output<typeof seeWritingCost.output> | null;
   targets: z.output<typeof listTargets.output>;
   things: z.output<typeof listGiveable.output>;
 };
@@ -49,9 +52,10 @@ export async function openGiveAction(
 
   const asked = { company: data.company, input: {} };
 
-  const [targets, things] = await Promise.all([
+  const [targets, things, cost] = await Promise.all([
     readTeams(listTargets, asked),
     readTeams(listGiveable, asked),
+    readTeams(seeWritingCost, asked),
   ]);
 
   if (targets.status !== "ready") {
@@ -59,7 +63,14 @@ export async function openGiveAction(
   }
 
   return things.status === "ready"
-    ? { data: { targets: targets.data, things: things.data }, status: "ready" }
+    ? {
+        data: {
+          cost: cost.status === "ready" ? cost.data : null,
+          targets: targets.data,
+          things: things.data,
+        },
+        status: "ready",
+      }
     : things;
 }
 

@@ -207,9 +207,14 @@ export function GiveForm({
   what: NamedThing;
 }) {
   const t = useExtracted();
-  const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone });
   const [draft, setDraft] = useState<Draft>(() => getFirstDraft({ law: from.law, thing, today }));
   const { preview, read } = usePreview({ company, draft, from, thing });
+
+  const waiting = (preview?.languages ?? [])
+    .filter(({ state }) => state === "onItsWay")
+    .reduce((sum, { people }) => sum + people, 0);
+
+  const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, waiting });
   const giving = toGiving(draft, { from, thing });
   const isCourse = thing.kind === "training" || thing.kind === "situation";
 
@@ -266,7 +271,14 @@ export function GiveForm({
         {isCourse && (
           <GiveMore draft={draft} onChange={update} withPractice={Boolean(preview?.practice)} />
         )}
-        <GiveNotes hasDate={isCourse && draft.when.kind !== "none"} preview={preview} />
+        <GiveNotes
+          company={company}
+          cost={choices?.cost ?? null}
+          hasDate={isCourse && draft.when.kind !== "none"}
+          onAsked={() => read(draft)}
+          preview={preview}
+          thing={thing}
+        />
       </DrawerContent>
       <GiveFooter
         canGive={hasTargets(draft, from)}

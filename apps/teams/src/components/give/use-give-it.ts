@@ -36,7 +36,16 @@ function useRefusals(): Record<string, string> {
 }
 
 /** Saves it, and says how many people have it now. */
-export function useGiveIt({ company, onDone }: { company: string; onDone: () => void }) {
+export function useGiveIt({
+  company,
+  onDone,
+  waiting,
+}: {
+  company: string;
+  onDone: () => void;
+  /** Whoever gets it once it's written in their language. */
+  waiting: number;
+}) {
   const t = useExtracted();
   const refusals = useRefusals();
   const { change, pending } = useChange();
@@ -54,7 +63,7 @@ export function useGiveIt({ company, onDone }: { company: string; onDone: () => 
               })
             : t(
                 "{count, plural, =0 {Whoever joins gets it} one {# person has it} other {# people have it}}",
-                { count: people },
+                { count: Math.max(0, people - waiting) },
               ),
         );
 
