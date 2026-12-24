@@ -73,7 +73,7 @@ function MissingRows({
       <PageSectionTitle>
         {t({
           description: "Over trainings that some people still have to take.",
-          message: "Missing",
+          message: "Still to do",
         })}
       </PageSectionTitle>
       <ListGroup>

@@ -239,7 +239,10 @@ export function FinishWork({ company, left, workId }: Shown) {
       progress={
         isShort
           ? {
-              label: t({ description: "Names a bar of the time spent.", message: "Time" }),
+              label: t({
+                description: "Names a bar of how long somebody spent on lessons.",
+                message: "Time spent",
+              }),
               value: (time.done / time.least) * PERCENT,
             }
           : undefined

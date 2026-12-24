@@ -36,7 +36,7 @@ function useFacts(certificate: Certificate): { name: string; value: string | nul
     {
       name: t({
         description: "Label of a field: the room or address where a training happened.",
-        message: "Where",
+        message: "Place",
       }),
       value: has.has("place") || taught.at ? taught.at : null,
     },

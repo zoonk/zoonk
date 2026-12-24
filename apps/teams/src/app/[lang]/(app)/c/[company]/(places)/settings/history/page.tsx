@@ -18,7 +18,7 @@ type Props = PageProps<"/[lang]/c/[company]/settings/history">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("History") };
+  return { title: t("Change history") };
 }
 
 async function Entries({ after, company }: { after?: string; company: string }) {
@@ -92,7 +92,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
         const { after } = await searchParams;
         return <Entries after={typeof after === "string" ? after : undefined} company={address} />;
       }}
-      title={t("History")}
+      title={t("Change history")}
     />
   );
 }

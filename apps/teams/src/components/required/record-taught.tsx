@@ -51,7 +51,7 @@ function TaughtFields({
         <FieldLabel htmlFor={`${id}-at`}>
           {t({
             description: "Label of a field: the room or address where a training happened.",
-            message: "Where",
+            message: "Place",
           })}
         </FieldLabel>
         <Input

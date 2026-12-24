@@ -50,9 +50,21 @@ export function Progress({
   const counts: Record<WorkState, number> = { done, notYet, started };
 
   const words: Record<WorkState, string> = {
-    done: t("{count, number} done", { count: done }),
-    notYet: t("{count, number} not yet", { count: notYet }),
-    started: t("{count, number} started", { count: started }),
+    done: t({
+      description: "Beside a course: how many people finished it.",
+      message: "{count, plural, one {# done} other {# done}}",
+      values: { count: done },
+    }),
+    notYet: t({
+      description: "Beside a course: how many people haven’t begun it.",
+      message: "{count, plural, one {# not yet} other {# not yet}}",
+      values: { count: notYet },
+    }),
+    started: t({
+      description: "Beside a course: how many people began it and haven’t finished.",
+      message: "{count, plural, one {# started} other {# started}}",
+      values: { count: started },
+    }),
   };
 
   if (people === 0) {

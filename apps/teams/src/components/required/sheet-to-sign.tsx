@@ -46,7 +46,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
     {
       name: t({
         description: "Label of a field: the room or address where a training happened.",
-        message: "Where",
+        message: "Place",
       }),
       value: sheet.at,
     },

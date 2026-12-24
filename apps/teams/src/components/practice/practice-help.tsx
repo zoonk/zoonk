@@ -46,7 +46,12 @@ export function PracticeHelp({
       {emergency && (
         <a className={buttonVariants({ className: "w-full", size: "xl" })} href={toDial(emergency)}>
           <PhoneIcon aria-hidden="true" />
-          {t("Call {number}", { number: emergency })}
+          {t({
+            description:
+              "A button. Dials an emergency number, such as 911: a real phone call, not a practice.",
+            message: "Call {number}",
+            values: { number: emergency },
+          })}
         </a>
       )}
 

@@ -85,7 +85,7 @@ function LeavingPage({
         <PageSectionTitle>
           {t({
             description: "Title of what somebody keeps when they leave a company.",
-            message: "Yours",
+            message: "Yours to keep",
           })}
         </PageSectionTitle>
         <ListGroup>

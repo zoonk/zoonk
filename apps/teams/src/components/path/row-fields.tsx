@@ -249,7 +249,7 @@ export function WordsField({
   const labels = {
     do: t({ description: "A field: something to do at work.", message: "What to do" }),
     meet: t({ description: "A field: what a meeting at work is for.", message: "What for" }),
-    say: t({ description: "A field: a question about a new person.", message: "The question" }),
+    say: t({ description: "A field: a question about a new person.", message: "What to ask" }),
   };
 
   const examples = {

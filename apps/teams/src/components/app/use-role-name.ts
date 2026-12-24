@@ -13,7 +13,10 @@ export function useRoleName(): (person: Pick<MyCompany, "leads" | "role">) => st
       description: "What somebody is at a company: they only learn there.",
       message: "Learns",
     }),
-    owns: t({ description: "What somebody is at a company: its owner.", message: "Owns it" }),
+    owns: t({
+      description: "What somebody is at a company, beside “Leads” and “Learns”: they’re its owner.",
+      message: "Owns it",
+    }),
     runs: t({
       description: "What somebody is at a company: they run its training.",
       message: "Runs training",

@@ -64,6 +64,6 @@ export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPl
       ? [{ icon: CreditCardIcon, label: t("Plan and bills"), path: "/settings/billing" }]
       : []),
     { icon: DownloadIcon, label: t("Your data"), path: "/settings/data" },
-    { icon: HistoryIcon, label: t("History"), path: "/settings/history" },
+    { icon: HistoryIcon, label: t("Change history"), path: "/settings/history" },
   ];
 }

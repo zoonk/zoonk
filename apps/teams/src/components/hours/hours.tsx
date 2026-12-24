@@ -94,7 +94,7 @@ function HoursRow({
         <Input
           aria-label={t({
             description: "When work starts, in a field with a time.",
-            message: "From",
+            message: "Starts at",
           })}
           className={TIME_CLASS}
           onChange={(event) => setTime("from", event.target.value)}
@@ -102,7 +102,10 @@ function HoursRow({
           value={hours.from}
         />
         <Input
-          aria-label={t({ description: "When work ends, in a field with a time.", message: "To" })}
+          aria-label={t({
+            description: "When work ends, in a field with a time.",
+            message: "Ends at",
+          })}
           className={TIME_CLASS}
           onChange={(event) => setTime("to", event.target.value)}
           type="time"

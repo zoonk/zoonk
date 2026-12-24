@@ -55,8 +55,8 @@ async function Given({ company, given }: { company: string; given: Found["given"
         {giver
           ? t({
               description:
-                "Title over a practice somebody was given. {name} is the colleague who gave it.",
-              message: "From {name}",
+                "Title over practices a colleague asked this person to do. {name} is that colleague.",
+              message: "Asked by {name}",
               values: { name: giver },
             })
           : t("For you")}
@@ -146,7 +146,7 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
                   t({
                     description:
                       "Beside a practice somebody showed: the colleague who saw it wrote back.",
-                    message: "Answered",
+                    message: "Got an answer",
                   })}
               </ListRowTrailing>
             </ListRowLink>

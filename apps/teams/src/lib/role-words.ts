@@ -24,7 +24,11 @@ export function useRoleWords(): Record<RoleRow, { can: string; name: string }> {
     },
     owns: {
       can: t("The bill and closing the company"),
-      name: t({ description: "What somebody is at a company: its owner.", message: "Owns it" }),
+      name: t({
+        description:
+          "What somebody is at a company, beside “Leads” and “Learns”: they’re its owner.",
+        message: "Owns it",
+      }),
     },
     runs: {
       can: t("Everything, except the bill"),
