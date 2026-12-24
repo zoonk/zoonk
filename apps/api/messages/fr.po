@@ -33,12 +33,12 @@ msgstr "Consulte tes e-mails"
 #: src/app/auth/[locale]/claim/page.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
-msgstr ""
+msgstr "Retour"
 
 #: src/app/auth/[locale]/claim/page.tsx
 msgctxt "KPL2U8"
 msgid "Step {current, number} of {total, number}"
-msgstr ""
+msgstr "Étape {current, number} sur {total, number}"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
@@ -375,37 +375,37 @@ msgstr "La facture de {company} est bien plus élevée que le mois dernier"
 #: src/lib/brands/setup-email.ts
 msgctxt "3HRWWL"
 msgid "We wrote your courses. Only you can see them until you go live."
-msgstr ""
+msgstr "Nous avons préparé vos cours. Vous seul pouvez les voir jusqu’à leur mise en ligne."
 
 #. Button in an email to a company's owners. Opens the courses we wrote for them.
 #: src/lib/brands/setup-email.ts
 msgctxt "SKLK32"
 msgid "See your academy"
-msgstr ""
+msgstr "Voir votre académie"
 
 #. Email subject. {company} is the company whose courses are written.
 #: src/lib/brands/setup-email.ts
 msgctxt "luw6Cx"
 msgid "The {company} academy is ready"
-msgstr ""
+msgstr "L’académie de {company} est prête"
 
 #. Email to a company's owners who started making its academy a day ago and stopped halfway.
 #: src/lib/brands/setup-email.ts
 msgctxt "a2qO9Q"
 msgid "Everything you added is saved. Go on from where you stopped."
-msgstr ""
+msgstr "Tout ce que vous avez ajouté est enregistré. Reprenez là où vous en étiez."
 
 #. Button in an email to a company's owners. Opens the step where they stopped making its academy.
 #: src/lib/brands/setup-email.ts
 msgctxt "RTVXrA"
 msgid "Go on"
-msgstr ""
+msgstr "Continuer"
 
 #. Email subject. {company} is a company whose academy isn't open to its customers yet.
 #: src/lib/brands/setup-email.ts
 msgctxt "XrTxP9"
 msgid "The {company} academy isn’t live yet"
-msgstr ""
+msgstr "L’académie de {company} n’est pas encore en ligne"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

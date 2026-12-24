@@ -164,7 +164,7 @@ msgstr "自分のAIに依頼する"
 #: src/components/making-steps.tsx
 msgctxt "02JUKM"
 msgid "Your products"
-msgstr ""
+msgstr "製品"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "CYxjGC"
@@ -229,7 +229,7 @@ msgstr "ホーム"
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "WJuGNe"
 msgid "Your academy is live"
-msgstr ""
+msgstr "アカデミーを公開しました"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -504,7 +504,7 @@ msgstr "もう一度試す"
 #: src/components/private-bar.tsx
 msgctxt "TaW_Jm"
 msgid "Your academy"
-msgstr ""
+msgstr "アカデミー"
 
 #. Title over the box where a company says what it does, because we couldn't read its website.
 #: src/app/[host]/[lang]/setup/page.tsx
@@ -517,7 +517,7 @@ msgstr "{company}はどんな企業ですか？"
 #: src/components/unclaimed-state.tsx
 msgctxt "LfcwYK"
 msgid "We can’t build an academy for {website}"
-msgstr ""
+msgstr "{website}のアカデミーは作成できません"
 
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
@@ -627,13 +627,13 @@ msgstr "続ける"
 #: src/components/claim-client.tsx
 msgctxt "LVWik9"
 msgid "Use your @{domain} email to show it’s yours."
-msgstr ""
+msgstr "自社のものだと証明するには、@{domain}のメールアドレスを使ってください。"
 
 #. Title over the box for a work email, after someone said yes to “Is this you?”. “It” is what we just found out about their company.
 #: src/components/claim-client.tsx
 msgctxt "Prkdlf"
 msgid "Where should we save it?"
-msgstr ""
+msgstr "どこに保存しますか？"
 
 #: src/components/claim-code.tsx
 msgctxt "5UeJRL"
@@ -784,7 +784,7 @@ msgstr "トップページにタグを追加"
 #: src/components/company-home.tsx
 msgctxt "L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
+msgstr "ほかにしたいことはありますか？"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -1219,14 +1219,14 @@ msgstr "要約"
 #: src/components/dashboard/show-on-page.tsx
 msgctxt "K7AkdL"
 msgid "Show"
-msgstr ""
+msgstr "表示"
 
 #. Takes a course off a company's page.
 #: src/components/dashboard/courses/course-actions.tsx
 #: src/components/dashboard/courses/page-course-row.tsx
 msgctxt "VA_Z1S"
 msgid "Hide"
-msgstr ""
+msgstr "非表示"
 
 #: src/components/dashboard/courses/course-actions.tsx
 #: src/components/dashboard/courses/course-screen.tsx
@@ -1309,7 +1309,7 @@ msgstr "チーム限定"
 #: src/components/dashboard/courses/course-words.tsx
 msgctxt "iSnOEa"
 msgid "The line under its title"
-msgstr ""
+msgstr "タイトルの下の説明文"
 
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
@@ -1333,7 +1333,7 @@ msgstr "エクスポート"
 #: src/components/dashboard/courses/hidden-courses.tsx
 msgctxt "ThUvIL"
 msgid "Hidden"
-msgstr ""
+msgstr "非表示"
 
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts
@@ -1359,7 +1359,7 @@ msgstr "{count, plural, other {#人}}"
 #: src/components/dashboard/courses/other-courses.tsx
 msgctxt "APSWKf"
 msgid "Not on your page"
-msgstr ""
+msgstr "ページに未掲載"
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1388,29 +1388,29 @@ msgstr "編集"
 #: src/components/dashboard/courses/page-course-row.tsx
 msgctxt "wmFdws"
 msgid "Move up"
-msgstr ""
+msgstr "上に移動する"
 
 #: src/components/dashboard/courses/page-course-row.tsx
 msgctxt "H_r5m6"
 msgid "Move down"
-msgstr ""
+msgstr "下に移動する"
 
 #: src/components/dashboard/courses/page-course-row.tsx
 msgctxt "rGhJSn"
 msgid "Move “{title}”"
-msgstr ""
+msgstr "「{title}」を移動"
 
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/components/dashboard/courses/page-courses.tsx
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
-msgstr ""
+msgstr "{product}の使い方"
 
 #. Over the first courses for people who just got one of a company's products, one card for each.
 #: src/components/dashboard/courses/page-courses.tsx
 msgctxt "_aBLH2"
 msgid "Get started"
-msgstr ""
+msgstr "はじめに"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1572,12 +1572,12 @@ msgstr "ダウンロード"
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "ykxqoF"
 msgid "Send it to your customers"
-msgstr ""
+msgstr "お客さまに送る"
 
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "OKhRC6"
 msgid "Share"
-msgstr ""
+msgstr "共有する"
 
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
@@ -1588,37 +1588,37 @@ msgstr "アドレス"
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "6yqpqK"
 msgid "Print a poster"
-msgstr ""
+msgstr "ポスターを印刷"
 
 #. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "1bl-Uc"
 msgid "Add our new prices"
-msgstr ""
+msgstr "新しい価格を追加して"
 
 #. Drawn as the AI assistant's answer: the change it made waits for the person to say yes.
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "Ek5KZp"
 msgid "Ready for you to approve"
-msgstr ""
+msgstr "承認待ちです"
 
 #. An example of a job at any kind of company, drawn in a small picture.
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "Jahf7l"
 msgid "Customer support"
-msgstr ""
+msgstr "カスタマーサポート"
 
 #. Drawn as a button beside a job: someone who wants it learns what it asks for.
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "SSl2nr"
 msgid "Prepare"
-msgstr ""
+msgstr "準備する"
 
 #. What a company can do with its academy: connect the AI assistant it already uses, which then changes courses for it.
 #: src/components/dashboard/home-cards.tsx
 msgctxt "UU1Uon"
 msgid "Let your own AI run it"
-msgstr ""
+msgstr "自社のAIに運営を任せる"
 
 #: src/components/dashboard/home-cards.tsx
 #: src/components/dashboard/jobs/no-jobs.tsx
@@ -1629,28 +1629,28 @@ msgstr "求人への応募準備をサポートしましょう"
 #: src/components/dashboard/home-cards.tsx
 msgctxt "5r7zpu"
 msgid "Change any lesson"
-msgstr ""
+msgstr "レッスンを自由に変更"
 
 #. What a company can do with its academy: read which problems its customers bring most.
 #: src/components/dashboard/home-cards.tsx
 msgctxt "z18W2R"
 msgid "See where people get stuck"
-msgstr ""
+msgstr "利用者がどこでつまずいているかを見る"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "6g-RkT"
 msgid "Invite your team"
-msgstr ""
+msgstr "チームを招待"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "S_wfyK"
 msgid "What else you can do"
-msgstr ""
+msgstr "ほかにできること"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "uUSyIN"
 msgid "Hide {title}"
-msgstr ""
+msgstr "{title}を非表示にする"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -2258,7 +2258,7 @@ msgstr "ページから外しました"
 #: src/components/dashboard/show-on-page.tsx
 msgctxt "xfUEPO"
 msgid "Show “{title}”"
-msgstr ""
+msgstr "「{title}」を表示する"
 
 #: src/components/dashboard/show-on-page.tsx
 msgctxt "F_VSqb"
@@ -2580,7 +2580,7 @@ msgstr "そのアドレスを開けません。確認してもう一度お試し
 #: src/components/dashboard/sources/use-add-document.ts
 msgctxt "GFazdK"
 msgid "That’s plenty for a good start. You can add more once your academy is live."
-msgstr ""
+msgstr "最初はこれで十分です。アカデミーの公開後に追加できます。"
 
 #: src/components/dashboard/sources/use-add-document.ts
 #: src/components/dashboard/subscribe-invite.tsx
@@ -2622,7 +2622,7 @@ msgstr "独自ドメインを使うには、サブスクリプションに登録
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "ClTZmv"
 msgid "Subscribe to write and change lessons."
-msgstr ""
+msgstr "レッスンの作成・変更には登録が必要です。"
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
@@ -2840,7 +2840,7 @@ msgstr "ページを更新しました"
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "DAh-fj"
 msgid "Line under your name"
-msgstr ""
+msgstr "企業名の下に表示する説明"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "j0Wbhq"
@@ -2851,12 +2851,12 @@ msgstr "回答例"
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "QX-gfi"
 msgid "Groups of courses"
-msgstr ""
+msgstr "コースのグループ"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "lM1Dyj"
 msgid "Group {number}"
-msgstr ""
+msgstr "グループ{number}"
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.
@@ -2881,7 +2881,7 @@ msgstr "私たちは"
 #: src/components/describe-page.tsx
 msgctxt "sG2-55"
 msgid "That’s all we can read today. Try again tomorrow."
-msgstr ""
+msgstr "本日読み取れるのはここまでです。明日もう一度お試しください。"
 
 #: src/components/keep-going-button.tsx
 msgctxt "JiaScE"
@@ -2891,13 +2891,13 @@ msgstr "続ける"
 #: src/components/making-steps.tsx
 msgctxt "wNnnFa"
 msgid "Your first courses"
-msgstr ""
+msgstr "最初のコース"
 
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx
 msgctxt "FZ4OdO"
 msgid "Build an academy for your company"
-msgstr ""
+msgstr "自社のアカデミーを作成する"
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
@@ -2909,30 +2909,30 @@ msgstr "このページのオーナーになりました"
 #: src/components/poster/poster.tsx
 msgctxt "i7PdcD"
 msgid "Scan to learn"
-msgstr ""
+msgstr "スキャンして学ぶ"
 
 #: src/components/poster/poster.tsx
 msgctxt "apr6-g"
 msgid "QR code"
-msgstr ""
+msgstr "QRコード"
 
 #: src/components/poster/print-button.tsx
 msgctxt "CXRlIo"
 msgid "Print"
-msgstr ""
+msgstr "印刷する"
 
 #. On a company's academy before it goes live, for its team: nobody else can open it yet.
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr ""
+msgstr "自分だけに表示されています"
 
 #. The button that shows a company's academy to everyone.
 #: src/components/private-bar.tsx
 #: src/components/setup/go-live.tsx
 msgctxt "IHq0Pe"
 msgid "Go live"
-msgstr ""
+msgstr "公開する"
 
 #: src/components/setup/academy-writing.tsx
 #: src/components/setup/add-questions.tsx
@@ -2940,271 +2940,271 @@ msgstr ""
 #: src/components/setup/material-list.tsx
 msgctxt "Rkd_93"
 msgid "What customers ask you"
-msgstr ""
+msgstr "お客さまからよくある質問"
 
 #. Under “Writing your academy”: whoever waits can close the page, and gets an email once the courses are written.
 #: src/components/setup/academy-writing.tsx
 msgctxt "QN_-9E"
 msgid "You can leave. We’ll email you when it’s ready."
-msgstr ""
+msgstr "このページを閉じても大丈夫です。準備ができたらメールでお知らせします。"
 
 #. Title while a company's courses are written, over the list where each one shows up.
 #: src/components/setup/academy-writing.tsx
 msgctxt "H_prue"
 msgid "Writing your academy"
-msgstr ""
+msgstr "アカデミーを作成しています"
 
 #. When what a company typed or sent has no question about using what it sells.
 #: src/components/setup/add-questions.tsx
 msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
-msgstr ""
+msgstr "回答できる質問が見つかりませんでした。質問をもう少し追加してください。"
 
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
-msgstr ""
+msgstr "1行に1つ質問を入力"
 
 #. Two example questions, one on each line, in the box where a company types what its customers ask.
 #: src/components/setup/add-questions.tsx
 msgctxt "-edlKX"
 msgid "Can I freeze it?\nHow long does it keep?"
-msgstr ""
+msgstr "冷凍できますか？\nどのくらい日持ちしますか？"
 
 #. Opens a file: the support questions a company's help desk exports as a CSV.
 #: src/components/setup/add-questions.tsx
 msgctxt "Bn47AA"
 msgid "Support tickets (CSV)"
-msgstr ""
+msgstr "お問い合わせ一覧（CSV）"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"
 msgid "Your company"
-msgstr ""
+msgstr "企業情報"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 #. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
 #: src/components/setup/edit-company.tsx
 msgctxt "frXzeW"
 msgid "What you offer"
-msgstr ""
+msgstr "提供内容"
 
 #: src/components/setup/finish-later.tsx
 msgctxt "c6IvRW"
 msgid "Finish later"
-msgstr ""
+msgstr "あとで続ける"
 
 #. Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.
 #: src/components/setup/go-live.tsx
 msgctxt "PJUC1X"
 msgid "Free. People learn on their own Zoonk plan."
-msgstr ""
+msgstr "無料です。利用者はそれぞれ自分のZoonkプランで学びます。"
 
 #. Title over the web address people will open a company's academy at.
 #: src/components/setup/go-live.tsx
 msgctxt "2XxLhT"
 msgid "Your academy’s address"
-msgstr ""
+msgstr "アカデミーのURL"
 
 #: src/components/setup/is-this-you.tsx
 msgctxt "G5e8UX"
 msgid "Remove {title}"
-msgstr ""
+msgstr "{title}を取り除く"
 
 #. Names the box where a company types one more thing it sells, and the button that opens it.
 #: src/components/setup/is-this-you.tsx
 msgctxt "MREOVC"
 msgid "Add something you sell"
-msgstr ""
+msgstr "販売する商品やサービスを追加"
 
 #. The button that answers “Is this you?”, under a company's name, logo and what it sells.
 #: src/components/setup/is-this-you.tsx
 msgctxt "a5msuh"
 msgid "Yes"
-msgstr ""
+msgstr "はい"
 
 #. Title over a company's name, logo and what it sells, which we read on its website. Asks whoever typed the website whether it's their company.
 #: src/components/setup/is-this-you.tsx
 msgctxt "9nolCI"
 msgid "Is this you?"
-msgstr ""
+msgstr "こちらの企業でお間違いないですか？"
 
 #. Title over the names of a company's products and services.
 #: src/components/setup/is-this-you.tsx
 #: src/components/setup/known-so-far.tsx
 msgctxt "c5ufq6"
 msgid "What you sell"
-msgstr ""
+msgstr "販売している商品やサービス"
 
 #. [found-just-now] On a product a company sells: we just found it on the website they added.
 #: src/components/setup/known-so-far.tsx
 msgctxt "foundJustNow"
 msgid "New"
-msgstr ""
+msgstr "新着"
 
 #. Title of a panel with what we found out about a company from the websites and files it gave us.
 #: src/components/setup/known-so-far.tsx
 msgctxt "u5u90K"
 msgid "What we know so far"
-msgstr ""
+msgstr "現時点でわかっていること"
 
 #. Title over the guides and files that say how to use what a company sells. Empty until it gives us one.
 #: src/components/setup/known-so-far.tsx
 msgctxt "FYOOGO"
 msgid "How to use it"
-msgstr ""
+msgstr "使い方"
 
 #: src/components/setup/known-so-far.tsx
 #: src/components/setup/material-list.tsx
 msgctxt "uCgk-A"
 msgid "Help center or guides"
-msgstr ""
+msgstr "ヘルプセンターまたはガイド"
 
 #. Title over the questions a company's customers ask most. Empty until it gives us some.
 #: src/components/setup/known-so-far.tsx
 msgctxt "JNCOEe"
 msgid "What customers ask"
-msgstr ""
+msgstr "お客さまからよくある質問"
 
 #: src/components/setup/material-list.tsx
 msgctxt "gH15me"
 msgid "We couldn’t read it"
-msgstr ""
+msgstr "読み取れませんでした"
 
 #. Under a website a company added that may be someone else's: until it shows the website is its own, its courses aren't written from it.
 #: src/components/setup/material-list.tsx
 msgctxt "9lkxvm"
 msgid "Show it’s yours and we’ll use it"
-msgstr ""
+msgstr "自社のサイトだと証明すると、利用できます"
 
 #. Under a company's website: how many of its products and services we found on it.
 #: src/components/setup/material-list.tsx
 msgctxt "VHwf8i"
 msgid "{count, number} things you sell"
-msgstr ""
+msgstr "販売している商品・サービスが{count, number}件"
 
 #. Under a website a company added: the one or two products we found on it, such as “Found Halden Bikes”.
 #: src/components/setup/material-list.tsx
 msgctxt "rE3aWi"
 msgid "Found {products}"
-msgstr ""
+msgstr "見つかった商品・サービス：{products}"
 
 #: src/components/setup/material-list.tsx
 msgctxt "QtGX6t"
 msgid "Not used yet"
-msgstr ""
+msgstr "まだ使用されていません"
 
 #: src/components/setup/material-list.tsx
 msgctxt "0rwXw7"
 msgid "Web address"
-msgstr ""
+msgstr "ウェブアドレス"
 
 #: src/components/setup/material-list.tsx
 msgctxt "MGuWjp"
 msgid "Another website"
-msgstr ""
+msgstr "別のウェブサイト"
 
 #: src/components/setup/material-list.tsx
 msgctxt "m4vqJl"
 msgid "Files"
-msgstr ""
+msgstr "ファイル"
 
 #. Under “What customers ask you”: how many different questions we have.
 #: src/components/setup/material-list.tsx
 msgctxt "UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{count, plural, other {#件の質問}}"
 
 #. Says why to add the questions customers ask: the courses answer them.
 #: src/components/setup/material-list.tsx
 msgctxt "ub2LfE"
 msgid "We answer the most common ones first"
-msgstr ""
+msgstr "よくある質問から先に回答します"
 
 #. Says why to add a help center or guides: what courses get from them.
 #: src/components/setup/material-list.tsx
 msgctxt "zf6mCj"
 msgid "Shows people how to use what you sell"
-msgstr ""
+msgstr "販売している商品・サービスの使い方を利用者に伝えます"
 
 #. Says why to add another website: we find the products sold there too.
 #: src/components/setup/material-list.tsx
 msgctxt "bDK7dM"
 msgid "Adds what you sell there"
-msgstr ""
+msgstr "そのサイトで販売している商品・サービスも追加されます"
 
 #. Examples of files a company can give us to write its courses from.
 #: src/components/setup/material-list.tsx
 msgctxt "-Mxum_"
 msgid "Manuals, slides, brochures"
-msgstr ""
+msgstr "マニュアル、スライド、パンフレット"
 
 #: src/components/setup/material-list.tsx
 msgctxt "C2CIgC"
 msgid "Sending"
-msgstr ""
+msgstr "送信中"
 
 #. The button that has a company's courses written from its website and everything it added.
 #: src/components/setup/material-step.tsx
 msgctxt "KUC89m"
 msgid "Build my academy"
-msgstr ""
+msgstr "アカデミーを作成する"
 
 #. Under “What else should we read?”: nothing more is needed, and what a company adds makes its courses better.
 #: src/components/setup/material-step.tsx
 msgctxt "SA-8ql"
 msgid "Your website is enough. More makes better courses."
-msgstr ""
+msgstr "ウェブサイトだけで十分です。資料を追加すると、よりよいコースを作成できます。"
 
 #. Title over a company's websites, files and guides that we read before writing its courses.
 #: src/components/setup/material-step.tsx
 msgctxt "tgdVy0"
 msgid "What else should we read?"
-msgstr ""
+msgstr "ほかに何を読み込みますか？"
 
 #. Title while we read the website of a company that just typed its address, before we show who we think it is.
 #: src/components/setup/reading-website.tsx
 msgctxt "scpz1-"
 msgid "Reading your website"
-msgstr ""
+msgstr "ウェブサイトを読み取っています…"
 
 #: src/components/setup/setup-back.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
-msgstr ""
+msgstr "戻る"
 
 #. Title where a company's team logs in to go on setting up its academy. {website} is like “acme.com”.
 #: src/components/setup/setup-gate.tsx
 msgctxt "cOx446"
 msgid "Log in to go on with {website}"
-msgstr ""
+msgstr "{website}の設定を続けるにはログインしてください"
 
 #. Title for someone logged in with an account that isn't on the team setting up a company's academy. {website} is like “acme.com”.
 #: src/components/setup/setup-gate.tsx
 msgctxt "NnSZn4"
 msgid "Someone else is setting up {website}"
-msgstr ""
+msgstr "{website}は別の人が設定しています"
 
 #. Over the ways to show that a website a company just added is its own. Until then nothing is written from it.
 #: src/components/setup/source-sheet.tsx
 msgctxt "NFYuQq"
 msgid "Is it yours? Show it and we’ll use it."
-msgstr ""
+msgstr "自社のサイトですか？証明すると、利用できます。"
 
 #. Under the address of a company's help center or shop, which its website links to.
 #: src/components/setup/suggested-row.tsx
 msgctxt "C9SxsE"
 msgid "Linked from your website"
-msgstr ""
+msgstr "ウェブサイトからリンクされています"
 
 #: src/components/setup/suggested-row.tsx
 msgctxt "jCnGlZ"
 msgid "Add {title}"
-msgstr ""
+msgstr "{title}を追加する"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
@@ -3305,16 +3305,16 @@ msgstr "{website}を読み取れませんでした"
 #: src/components/unclaimed-state.tsx
 msgctxt "4u11mr"
 msgid "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy."
-msgstr ""
+msgstr "自社のものだと証明できれば、アカデミーの作成には一文かファイルがあれば十分です。"
 
 #. Title for a website, such as a government's or a person's own, whose academy we build only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
 msgctxt "oh-Auh"
 msgid "Only the owner of {website} can build its academy"
-msgstr ""
+msgstr "{website}のアカデミーを作成できるのは、所有者だけです"
 
 #. The name of the page where a company teaches its customers. {company} is the company's name, like “Halden Bikes”: put it wherever your language puts a name beside “academy”.
 #: src/lib/academy-name.ts
 msgctxt "VnJbUM"
 msgid "{company} Academy"
-msgstr ""
+msgstr "{company}アカデミー"

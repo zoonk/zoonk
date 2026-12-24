@@ -15,7 +15,7 @@ msgstr "Zoonk para empresas"
 #: src/app/[lang]/page.tsx
 msgctxt "r2-YQ5"
 msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
-msgstr ""
+msgstr "Escribe el sitio web de tu empresa y obtén una academia: cursos sobre los problemas de tus clientes y sobre cómo usar tus productos. Descúbrela antes de pagar."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -224,43 +224,43 @@ msgstr "Repara <em>una cadena que patina</em>"
 #: src/components/home-ideas.tsx
 msgctxt "xKrvxf"
 msgid "Show what your product <em>can do.</em>"
-msgstr ""
+msgstr "Muestra lo que tu producto <em>puede hacer.</em>"
 
 #. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
 msgctxt "9h9tw8"
 msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
-msgstr ""
+msgstr "Cursos sobre los problemas de tus clientes, con tu producto como parte de la solución. Y cómo usarlo, paso a paso."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "bh0M8B"
 msgid "A booking app’s academy, opening on a course about clients who don’t show up."
-msgstr ""
+msgstr "La academia de una app de reservaciones, abierta en un curso sobre clientes que no se presentan."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "81dqiR"
 msgid "A robot maker’s academy, opening on a course about running a machine all night."
-msgstr ""
+msgstr "La academia de un fabricante de robots, abierta en un curso sobre cómo operar una máquina toda la noche."
 
 #. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
 msgctxt "mf149D"
 msgid "Or they bring <em>their own.</em>"
-msgstr ""
+msgstr "O traen <em>su propio problema.</em>"
 
 #. Under “Or they bring their own.”
 #: src/components/home-ideas.tsx
 msgctxt "-mxSxR"
 msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
-msgstr ""
+msgstr "Escriben un problema o adjuntan una foto. Tu academia responde con lecciones que usan tus productos."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "PqEqaF"
 msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr ""
+msgstr "El recuadro al final de la academia de una tienda de bicicletas, con una foto adjunta."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -476,7 +476,7 @@ msgstr "Cualquiera de los {count} idiomas"
 #: src/components/prices.tsx
 msgctxt "startAcademy"
 msgid "Start"
-msgstr ""
+msgstr "Comenzar"
 
 #. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
 #: src/components/prices.tsx
@@ -488,7 +488,7 @@ msgstr "Paga a medida que <em>aprenden.</em>"
 #: src/components/reading-website.tsx
 msgctxt "websiteBox.scpz1-"
 msgid "Reading your website"
-msgstr ""
+msgstr "Leyendo tu sitio web"
 
 #. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
@@ -573,7 +573,7 @@ msgstr "yourcompany.com"
 #: src/components/website-box.tsx
 msgctxt "websiteBox.startAcademy"
 msgid "Start"
-msgstr ""
+msgstr "Comenzar"
 
 #. Under the box when what was typed isn't a website's address. One short line.
 #: src/components/website-box.tsx
@@ -585,13 +585,13 @@ msgstr "Escribe un sitio web, como yourcompany.com."
 #: src/components/website-box.tsx
 msgctxt "websiteBox.aGNnE2"
 msgid "We couldn’t read your website. Try again."
-msgstr ""
+msgstr "No pudimos leer tu sitio web. Inténtalo de nuevo."
 
 #. Under the box where a visitor types their company's website.
 #: src/components/website-box.tsx
 msgctxt "websiteBox.1XiS88"
 msgid "See your academy before you pay."
-msgstr ""
+msgstr "Descubre tu academia antes de pagar."
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts
