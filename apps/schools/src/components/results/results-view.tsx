@@ -1,9 +1,11 @@
 "use client";
 
+import { usePickedPath } from "@/lib/use-picked-path";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type Results } from "@zoonk/core/schools/results/see-results";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { ResultsGrid } from "./results-grid";
 import { getResultsPath } from "./results-path";
@@ -13,15 +15,21 @@ export function ResultsView({
   marks,
   results,
   schoolId,
+  termLabel,
 }: {
   /** What this place calls them, such as "Grades". */
   marks: string;
   results: Results;
   schoolId: string;
+  termLabel: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { languages, measure, measures, termKey, terms } = results;
+
+  const { isOpening, pick, picked } = usePickedPath({ termKey }, (next) =>
+    getResultsPath({ measure, termKey: next.termKey }),
+  );
 
   const say = (name: Results["terms"][number]["name"]) =>
     readName({ language: locale, languages, name });
@@ -36,30 +44,34 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <PageTabs label={t("Counted by")}>
-          {measures.map((one) => (
-            <PageTab
-              current={one === measure}
-              href={getResultsPath({ measure: one, termKey })}
-              key={one}
-            >
-              {names[one]}
-            </PageTab>
-          ))}
-        </PageTabs>
-        {terms.length > 1 && (
-          <PageTabs label={t("When")}>
-            {terms.map(({ key, name }) => (
+      <div className="flex min-w-0 items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <PageTabs label={t("Counted by")}>
+            {measures.map((one) => (
               <PageTab
-                current={key === termKey}
-                href={getResultsPath({ measure, termKey: key })}
-                key={key}
+                current={one === measure}
+                href={getResultsPath({ measure: one, termKey })}
+                key={one}
               >
-                {say(name)}
+                {names[one]}
               </PageTab>
             ))}
           </PageTabs>
+        </div>
+        {terms.length > 1 && (
+          <NativeSelect
+            aria-busy={isOpening}
+            aria-label={termLabel}
+            onChange={({ target: { value } }) => pick({ termKey: value })}
+            size="sm"
+            value={picked.termKey}
+          >
+            {terms.map(({ key, name }) => (
+              <NativeSelectOption key={key} value={key}>
+                {say(name)}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
         )}
       </div>
       {measures.length > 0 ? (

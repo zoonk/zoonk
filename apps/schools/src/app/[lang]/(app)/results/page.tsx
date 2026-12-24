@@ -63,7 +63,12 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <div className="flex flex-col gap-12">
       {results ? (
-        <ResultsView marks={words?.marks ?? ""} results={results} schoolId={schoolId} />
+        <ResultsView
+          marks={words?.marks ?? ""}
+          results={results}
+          schoolId={schoolId}
+          termLabel={words?.term ?? ""}
+        />
       ) : (
         <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
       )}
