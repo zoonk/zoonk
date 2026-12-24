@@ -1,4 +1,5 @@
 import { CertificateView } from "@/components/required/certificate-view";
+import { FindCertificate } from "@/components/required/find-certificate";
 import { StepPage } from "@/components/steps/step-page";
 import { readCertificate } from "@zoonk/core/teams/proof/read-certificate";
 import { type Metadata } from "next";
@@ -14,25 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** What a printed code opens for anybody who types it. */
 async function Certificate({ params }: Pick<Props, "params">) {
-  const [t, { code }] = await Promise.all([getExtracted(), params]);
+  const { code } = await params;
   const certificate = await readCertificate(code);
 
   return certificate ? (
     <CertificateView certificate={certificate} />
   ) : (
-    <StepPage
-      title={t({
-        description: "Somebody typed the code of a certificate that doesn't exist.",
-        message: "We don’t have a certificate with this code",
-      })}
-    >
-      <p className="text-muted-foreground">
-        {t({
-          description: "Under a certificate's code that we don't know.",
-          message: "Check the code on the paper. It’s 12 letters and numbers.",
-        })}
-      </p>
-    </StepPage>
+    <FindCertificate key={code} typed={decodeURIComponent(code)} />
   );
 }
 

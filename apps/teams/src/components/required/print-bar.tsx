@@ -5,7 +5,14 @@ import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** Any browser turns the page into a PDF or paper by itself. */
-export function PrintBar({ back }: { back?: React.ReactNode }) {
+export function PrintBar({
+  back,
+  label,
+}: {
+  back?: React.ReactNode;
+  /** What it saves, when that isn't the page on the screen. */
+  label?: string;
+}) {
   const t = useExtracted();
 
   return (
@@ -13,11 +20,12 @@ export function PrintBar({ back }: { back?: React.ReactNode }) {
       <BottomBar>
         <BottomBarActions secondary={back}>
           <EnterButton onClick={() => globalThis.print()} size="xl">
-            {t({
-              description:
-                "[button] Opens the browser's own way to print a page or save it as a PDF.",
-              message: "Print or save as PDF",
-            })}
+            {label ??
+              t({
+                description:
+                  "[button] Opens the browser's own way to print a page or save it as a PDF.",
+                message: "Print or save as PDF",
+              })}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>
