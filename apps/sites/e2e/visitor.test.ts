@@ -161,7 +161,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   await expect(page.getByRole("heading", { name: "Where should we save it?" })).toBeVisible();
 });
 
-test("someone with no account fixes what we found, enters one code and finds their company as they left it", async ({
+test("someone with no account fixes what we found, enters one code and has their academy built from it", async ({
   page,
 }) => {
   const company = await visitedCompany({
@@ -242,6 +242,47 @@ test("someone with no account fixes what we found, enters one code and finds the
       where: { id: organizationId },
     }),
   ).resolves.toStrictEqual({ members: [{ userId }], products: [{ name: "Desk lamps" }] });
+
+  await page.getByRole("button", { name: "Build my academy" }).click();
+
+  await expect(page.getByRole("heading", { name: "Writing your academy" })).toBeVisible();
+
+  await expect(
+    prisma.academyWrite.findMany({
+      select: { product: { select: { name: true } } },
+      where: { product: { organizationId } },
+    }),
+  ).resolves.toStrictEqual([{ product: { name: "Desk lamps" } }]);
+});
+
+test("an owner looks over the academy alone, and going live opens it to everyone", async ({
+  page,
+  visitSite,
+}) => {
+  const company = await visitedCompany({ name: "Alder Lamps", site: { state: "draft" } });
+  const { host, organizationId, slug, url } = company;
+
+  const [{ cookies, userId }, course] = await Promise.all([createAccount(), addCourse(company)]);
+  await prisma.member.create({ data: { organizationId, role: "owner", userId } });
+
+  await visitSite({ cookie: cookies, host });
+  await page.goto(url);
+
+  await expect(page.getByRole("heading", { name: "Alder Lamps Academy" })).toBeVisible();
+  await expect(page.getByText("Only you see this")).toBeVisible();
+  await expect(page.getByRole("link", { name: course.title })).toBeVisible();
+
+  await page.getByRole("link", { name: "Go live" }).click();
+  await page.getByRole("textbox").fill(slug);
+  await page.getByRole("button", { name: "Go live" }).click();
+
+  await expect(page.getByRole("heading", { name: "Your academy is live" })).toBeVisible();
+
+  await page.context().clearCookies();
+  await page.goto(url);
+
+  await expect(page.getByRole("link", { name: course.title })).toBeVisible();
+  await expect(page.getByText("Only you see this")).toBeHidden();
 });
 
 test("Make it yours shows the claim from its prefetch", async ({ page }) => {
