@@ -1,4 +1,9 @@
-import { TaskAside, getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
+import {
+  TaskActionBar,
+  TaskActions,
+  TaskAside,
+  getTaskAsideRootProps,
+} from "@zoonk/learn/_components/task-layout";
 import { type TutorItem } from "@zoonk/learn/questions/question-tutor";
 import { useState } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -134,6 +139,32 @@ function IdeaScreens() {
 }
 
 describe("the buddy beside a run of questions", () => {
+  it("shows its whole face at the end of a phone's bottom bar", async () => {
+    stubTutorApi({});
+    const { innerHeight, innerWidth } = globalThis;
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
+    await page.viewport(390, 844);
+
+    render(
+      TUTOR.wrap(
+        { ...EVEN, answered: false, blockId: null, missed: false, position: 0 },
+        <TaskActionBar>
+          <TaskActions ask={TUTOR.button}>
+            <button data-enter="bound" type="button">
+              Continue
+            </button>
+          </TaskActions>
+        </TaskActionBar>,
+      ),
+    );
+
+    const button = page.getByRole("button", { name: /Pip/u });
+    await expect.element(button).toBeVisible();
+    const face = button.element().querySelector("svg")?.getBoundingClientRect();
+
+    expect(face?.width).toBeGreaterThanOrEqual(24);
+  });
+
   it("keeps the passage in place while asking about it with a tablet keyboard", async () => {
     stubTutorApi({});
     render(<QuestionRun questions={[{ ...EVEN, text: "Read this passage. ".repeat(1600) }]} />);
