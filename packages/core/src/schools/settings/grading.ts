@@ -3,7 +3,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { checkYearRules, toSchoolChanges } from "../places/check-rules";
+import { findPlace } from "../places/find-place";
 import {
   attendanceMinimumSchema,
   localizedSchema,
@@ -47,6 +49,7 @@ export const seeGrading = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ yearId: uuidSchema() }),
   name: "seeGrading",
+  notOnPhone: "setup",
   output: z.object({
     groups: z.array(
       z.object({
@@ -133,6 +136,7 @@ export const previewGrading = defineSchoolRead({
   area: "settings",
   input: changeSchema,
   name: "previewGrading",
+  notOnPhone: "setup",
   output: z.discriminatedUnion("status", [
     z.object({ effects: gradingEffectsSchema, status: z.literal("ready") }),
     /** Marks are already on this scale, so another one starts with the next year. */
@@ -171,6 +175,36 @@ async function changeDraft({ asked, db }: { asked: Asked; db: SchoolsDb }): Prom
   }
 }
 
+/**
+ * The same change on the rules the years to come start from, which may already say something else for other
+ * grades. What doesn't hold together there leaves them as they were, and next year's settings change it.
+ */
+function changeFuture({
+  asked,
+  isNow,
+  place,
+  rules,
+  school,
+}: {
+  asked: Asked;
+  isNow: boolean;
+  place: SchoolFacts["settings"]["place"];
+  rules: YearRules;
+  school: SchoolFacts;
+}) {
+  const { attendance, passing, scales, stages } = findPlace({ changes: place, code: school.place });
+  const future = { ...rules, attendance, passing, scales, stages };
+  const change = applyGradingChange({ ...asked, rules: future });
+  const checked = checkYearRules({ change, rules: future });
+
+  if (checked.status === "ready") {
+    return toSchoolChanges(change);
+  }
+
+  // It was asked for next year alone, so nothing would change at all.
+  return isNow ? {} : refuse(checked.broken ? "underTheLaw" : "rules");
+}
+
 const GRADING = ["attendance", "passing", "scales"] as const;
 
 function pickGrading(rules: Partial<YearRules>) {
@@ -190,6 +224,7 @@ export const changeGrading = defineSchoolChange({
     when: z.enum(["nextYear", "now"]).default("now"),
   }),
   name: "changeGrading",
+  notOnPhone: "setup",
   output: z.object({ effects: gradingEffectsSchema.nullable() }),
   run: async ({ db, school }, { seen, when, yearId, ...asked }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
@@ -219,7 +254,9 @@ export const changeGrading = defineSchoolChange({
 
     await changeSettings(db, {
       schoolId: school.id,
-      toNext: ({ place }) => ({ place: { ...place, ...toSchoolChanges(result.changed) } }),
+      toNext: ({ place }) => ({
+        place: { ...place, ...changeFuture({ asked, isNow, place, rules, school }) },
+      }),
     });
 
     return {

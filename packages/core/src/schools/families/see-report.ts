@@ -19,6 +19,7 @@ export const seeReportWords = defineSchoolRead({
   audiences: ["family"],
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeReportWords",
+  notOnPhone: "step",
   output: z.array(wordsSchema),
   run: async ({ actor, db, now, school }, { personId }) => {
     const enrollment = await db.enrollment.findFirst({

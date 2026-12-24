@@ -8,7 +8,8 @@ import { getSchoolDay } from "../access/school-day";
 import { oweNextUnit } from "../content/owe-content";
 import { toDate, toDay } from "../day/day-date";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
-import { type SharedPlan, getSharedPlan } from "../library/shared-items";
+import { type SharedPlan } from "../library/library-contract";
+import { getSharedPlan } from "../library/shared-items";
 import {
   type PlanPlace,
   aboutPlan,

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { findPlace } from "../places/find-place";
 import { ruleFor } from "../places/rule-for";
 import { readSchoolSettings } from "../schools/school-settings";
 import { readYear } from "../years/saved-year";
@@ -50,6 +51,17 @@ async function addMark(
 
   await db.mark.create({ data: { classId, columnId: column.id, enrollmentId, number } });
 }
+
+const toScale = (max: number) => ({
+  scale: {
+    better: "higher" as const,
+    kind: "number" as const,
+    max,
+    min: 0,
+    pass: max / 2,
+    step: 1,
+  },
+});
 
 describe("a rule changed in week ten", () => {
   let school: School;
@@ -191,12 +203,82 @@ describe("a rule changed in week ten", () => {
     expect(new Set(place.scales?.map(({ key }) => key)).size).toBe(place.scales?.length);
   });
 
+  it("keeps what waits for next year when other grades change now", async () => {
+    const { yearId } = school;
+    const later = { change: toScale(10), grades: ["6"], yearId };
+    const now = { change: toScale(20), grades: ["12"], yearId };
+    await changeSchool(changeGrading, { ...later, seen: null, when: "nextYear" });
+
+    await expect(changeSchool(changeGrading, { ...now, seen: NOTHING })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(readScale(school, "12")).resolves.toMatchObject({ max: 20 });
+    await expect(readScale(school, "6")).resolves.toMatchObject({ max: 100 });
+
+    const { place } = await readSettings(school);
+    const { scales, stages } = findPlace({ changes: place, code: "US-OR" });
+    const nextOf = (grade: string) => ruleFor({ grade, rules: scales, stages });
+
+    expect(["6", "9", "12"].map((grade) => nextOf(grade))).toMatchObject([
+      { max: 10 },
+      { max: 100 },
+      { max: 20 },
+    ]);
+  });
+
   it("counts who falls under a new attendance line", async () => {
-    const asked = { change: { attendance: 0.9 }, grades: ["6"], yearId: school.yearId };
+    const asked = {
+      change: { attendance: { decides: true, share: 0.9 } },
+      grades: ["6"],
+      yearId: school.yearId,
+    };
 
     await expect(askSchool(previewGrading, asked)).resolves.toMatchObject({
       data: { effects: { ...NOTHING, nowUnder: 1 } },
     });
+  });
+
+  it("leaves a line that's only watched as it was, and fails nobody for it", async () => {
+    const early = await makeOneSchool({
+      classes: [{ grade: "pequenas", name: "Girassol", students: [], subjects: [] }],
+      place: "BR",
+    });
+
+    const { yearId } = early;
+
+    const read = () =>
+      early.within(async (db) => {
+        const { rules } = await readYear(db, yearId);
+
+        return ruleFor({
+          grade: "pequenas",
+          rules: rules.attendance.minimums,
+          stages: rules.stages,
+        });
+      });
+
+    const before = await read();
+
+    expect(before).toMatchObject({ decides: false, share: 0.6 });
+
+    const save = (attendance: { decides: boolean; share: number }) =>
+      changeSchool(changeGrading, {
+        change: { attendance },
+        grades: ["pequenas"],
+        seen: NOTHING,
+        yearId,
+      });
+
+    await save({ decides: false, share: 0.6 });
+
+    const { for: _before, ...rule } = before ?? {};
+
+    await expect(read()).resolves.toMatchObject(rule);
+
+    await save({ decides: true, share: 0.7 });
+
+    await expect(read()).resolves.toMatchObject({ decides: true, share: 0.7 });
   });
 
   it("never goes under the law, and says which", async () => {
@@ -204,7 +286,11 @@ describe("a rule changed in week ten", () => {
       classes: [{ grade: "6", name: "6A", students: [], subjects: ["math"] }],
     });
 
-    const asked = { change: { attendance: 0.8 }, grades: ["6"], yearId: texan.yearId };
+    const asked = {
+      change: { attendance: { decides: true, share: 0.8 } },
+      grades: ["6"],
+      yearId: texan.yearId,
+    };
 
     await expect(askSchool(previewGrading, asked)).resolves.toMatchObject({
       data: { law: { at: "Tex. Educ. Code 25.092(a), (a-1)" }, least: 0.9, status: "invalid" },

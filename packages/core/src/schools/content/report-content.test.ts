@@ -35,11 +35,14 @@ describe("saying what's wrong with what we wrote", () => {
     await school.signIn();
 
     await expect(
-      reportContent({
-        classSubjectId: school.subjectId("6A", "math"),
-        itemId,
-        message: "Step 3 is wrong, Ava found it.",
-      }),
+      reportContent(
+        {
+          classSubjectId: school.subjectId("6A", "math"),
+          itemId,
+          message: "Step 3 is wrong, Ava found it.",
+        },
+        "web",
+      ),
     ).resolves.toBe(true);
 
     await expect(readReports()).resolves.toStrictEqual([
@@ -56,15 +59,17 @@ describe("saying what's wrong with what we wrote", () => {
     await school.signIn();
 
     await expect(
-      reportContent({
-        classSubjectId: school.subjectId("6A", "math"),
-        itemId: randomUUID(),
-        message: "Wrong.",
-      }),
+      reportContent(
+        { classSubjectId: school.subjectId("6A", "math"), itemId: randomUUID(), message: "Wrong." },
+        "web",
+      ),
     ).resolves.toBe(false);
 
     await expect(
-      reportContent({ classSubjectId: other.subjectId("6A", "math"), itemId, message: "Wrong." }),
+      reportContent(
+        { classSubjectId: other.subjectId("6A", "math"), itemId, message: "Wrong." },
+        "web",
+      ),
     ).resolves.toBe(false);
 
     await expect(readReports()).resolves.toStrictEqual([]);

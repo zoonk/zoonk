@@ -255,6 +255,9 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   splitPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   startImport: { ...onImport, input: ({ schoolId }) => ({ fileName: "people.xlsx", schoolId }) },
   stopContact: { ...onPerson, input: ({ personId }) => ({ contactId: randomUUID(), personId }) },
-  undoEnrollmentChange: onPerson,
+  undoEnrollmentChange: {
+    ...onPerson,
+    input: ({ personId }) => ({ changeId: randomUUID(), personId }),
+  },
   undoImport: onImport,
 };

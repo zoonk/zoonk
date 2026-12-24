@@ -15,6 +15,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "./form-sheet";
@@ -135,6 +136,10 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
   const [isOpen, setIsOpen] = useState(false);
   const languages = new Intl.DisplayNames(locale, { type: "language" });
 
+  // A list says it in the school's own words, which stay as they were written.
+  const toLanguage = (said: string) =>
+    LANGUAGE_CODE_PATTERN.test(said) ? (languages.of(said) ?? said) : said;
+
   const known = [
     person.birthDate && {
       name: t("Born"),
@@ -143,7 +148,7 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
     ...person.numbers.map(({ label, value }) => ({ name: label, value })),
     person.languages.length > 0 && {
       name: t("Speaks"),
-      value: person.languages.map((language) => languages.of(language) ?? language).join(", "),
+      value: person.languages.map((said) => toLanguage(said)).join(", "),
     },
   ].filter((fact) => fact !== false && fact !== null && fact !== "");
 

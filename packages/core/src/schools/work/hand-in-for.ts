@@ -29,6 +29,7 @@ export const handInFor = defineSchoolChange({
     enrollmentId: uuidSchema(),
   }),
   name: "handInFor",
+  notOnPhone: "step",
   output: z.object({
     claimed: claimedFileSchema.nullable(),
     files: z.array(shownFileSchema),
@@ -84,6 +85,7 @@ export const seeWorkFile = defineSchoolRead({
   audiences: ["staff", "student"],
   input: z.strictObject({ name: z.string(), workId: uuidSchema() }),
   name: "seeWorkFile",
+  notOnPhone: "step",
   output: z.object({ pathname: z.string().nullable() }),
   run: async ({ db }, { name, workId }) => {
     const { fileUrls } = await db.work.findUniqueOrThrow({ where: { id: workId } });

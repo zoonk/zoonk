@@ -1,4 +1,4 @@
-import { type LibraryItem } from "@zoonk/core/schools/library/shared-items";
+import { type LibraryItem } from "@zoonk/core/schools/library/library-contract";
 import { ItemText } from "@zoonk/learn/questions/item-text";
 import { ExternalLinkIcon } from "lucide-react";
 import { ItemCode } from "./item-code";

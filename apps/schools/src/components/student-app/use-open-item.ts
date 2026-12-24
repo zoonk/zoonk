@@ -8,7 +8,7 @@ import {
   getReadPath,
   getTestToTakePath,
 } from "@/lib/school-paths";
-import { type DayItem } from "@zoonk/core/schools/student/plan-day";
+import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";

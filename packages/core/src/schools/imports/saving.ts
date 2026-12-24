@@ -1,3 +1,4 @@
+import { type SchoolYearState } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Place } from "../places/find-place";
 import { type UnderstoodList } from "./understand-list";
@@ -21,7 +22,8 @@ export type Saving = {
   list: UnderstoodList;
   place: Place;
   today: Date;
-  year: { id: string; startsOn: Date };
+  /** Held until the list is saved, and never a closed one. */
+  year: { endsOn: Date; id: string; startsOn: Date; state: SchoolYearState };
 };
 
 export type SavedClasses = {

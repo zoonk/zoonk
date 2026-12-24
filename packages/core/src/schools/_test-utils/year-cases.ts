@@ -60,7 +60,7 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   })),
   changeClass: everywhere(CLASS_KEEPERS, ({ classId }) => ({ classId, shift: "morning" })),
   changeGrading: everywhere(PRINCIPAL, ({ yearId }) => ({
-    change: { attendance: 0.95 },
+    change: { attendance: { decides: true, share: 0.95 } },
     grades: ["6"],
     seen: null,
     yearId,
@@ -101,7 +101,7 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   })),
   openSchoolYear: everywhere(CLASS_KEEPERS, ({ yearId }) => ({ yearId })),
   previewGrading: everywhere(SETTINGS_READERS, ({ yearId }) => ({
-    change: { attendance: 0.95 },
+    change: { attendance: { decides: true, share: 0.95 } },
     grades: ["6"],
     yearId,
   })),

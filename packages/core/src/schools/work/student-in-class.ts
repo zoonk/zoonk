@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { goingPast } from "../people/enroll";
 import { yearRulesSchema } from "../places/year-schema";
 
 /** The enrollment a student works under in a class today. The runner already checked it's open. */
@@ -17,7 +18,7 @@ export async function findStudentInClass({
       schoolClass: { include: { year: { select: { endsOn: true, rules: true, state: true } } } },
     },
     orderBy: { startsOn: "desc" },
-    where: { classId: classId ?? undefined, endsOn: null, personId },
+    where: { ...goingPast(db, new Date(0)), classId: classId ?? undefined, personId },
   });
 
   if (!classId || !enrollment) {

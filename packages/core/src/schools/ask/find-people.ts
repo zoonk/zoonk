@@ -3,9 +3,9 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
+import { toNumberKey } from "../imports/compare-people";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { toShownName } from "../people/list-people";
-import { toNumberKey } from "../people/person-fields";
 import { toWords } from "./words";
 
 export const MAX_TYPED = 200;
@@ -19,7 +19,7 @@ const SHORTEST_NAME = 3;
 
 const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
 
-const foundSchema = z.object({
+export const foundPersonSchema = z.object({
   /** Whose parent they are here. */
   children: z.array(z.string()),
   /** Where a student is now, their main class first. */
@@ -36,7 +36,7 @@ const foundSchema = z.object({
   roles: z.array(z.string()),
 });
 
-export type FoundPerson = z.output<typeof foundSchema>;
+export type FoundPerson = z.output<typeof foundPersonSchema>;
 
 const startsName = (word: string) => ({
   OR: [{ searchName: { startsWith: word } }, { searchName: { contains: ` ${word}` } }],
@@ -65,7 +65,7 @@ export const findPeople = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema(), typed: z.string().trim().min(1).max(MAX_TYPED) }),
   name: "findPeople",
-  output: z.object({ people: z.array(foundSchema) }),
+  output: z.object({ people: z.array(foundPersonSchema) }),
   run: async ({ now, reach, schools }, { typed }) => {
     const [{ timeZone } = { timeZone: "UTC" }] = schools;
     const day = getSchoolDay({ now, timeZone });

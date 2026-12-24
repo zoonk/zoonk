@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SharedPlan } from "../library/shared-items";
+import { type SharedPlan } from "../library/library-contract";
 import { readOwnPlan, toClassContent } from "../teaching/own-plan";
 
 /** One step of the class's plan, with only what students read. */

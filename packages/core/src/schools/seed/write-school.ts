@@ -123,9 +123,9 @@ const EVERYTHING: SeededContract = {
 async function writeSchoolRow(school: SeededSchool): Promise<string> {
   const id = seededId(school.key, "school");
 
-  // Whoever students talk to first, then who stands in.
+  // Whoever students talk to first, then who stands in. Someone here for one child isn't everybody's.
   const helpers = (["counselor", "principal"] as const).flatMap((kind) =>
-    school.staff.filter(({ role }) => role === kind),
+    school.staff.filter(({ place, role }) => role === kind && !place),
   );
 
   const helperPlaces = helpers.flatMap(({ name, room }) =>

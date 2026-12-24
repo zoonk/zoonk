@@ -7,73 +7,73 @@ export function useClassWords(words: Words | null) {
 
   return {
     ask: t({
-        description:
-          "[search-words] What people at a school type to find the page where a teacher asks the whole class a question at once and everybody answers with a paper card or a screen. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "ask class, quick question, poll, answer cards, raise cards, live quiz",
-      }),
+      description:
+        "[search-words] What people at a school type to find the page where a teacher asks the whole class a question at once and everybody answers with a paper card or a screen. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "ask class, quick question, poll, answer cards, raise cards, live quiz",
+    }),
     attendance: t({
-        description:
-          "[search-words] What people at a school type to find the page where a class's attendance is taken or corrected. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance",
-      }),
+      description:
+        "[search-words] What people at a school type to find the page where a class's attendance is taken or corrected. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance",
+    }),
     comments: t({
-        description:
-          "[search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "write comments, report card comments, remarks, feedback for families",
-      }),
+      description:
+        "[search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "write comments, report card comments, remarks, feedback for families",
+    }),
     give: t({
-        description:
-          "[search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "give homework, assign, assignment, make test, new test, exam, quiz, practice, exercises, essay, writing, read aloud, project",
-      }),
+      description:
+        "[search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "give homework, assign, assignment, make test, new test, exam, quiz, practice, exercises, essay, writing, read aloud, project",
+    }),
     grades: `${words?.marks}, ${words?.mark}, ${words?.council}, ${t({
-        description:
-          "[search-words] What people at a school type to find the page with a class's grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "grades, enter grades, change grade, wrong grade, average, close term, gradebook, points, recovery",
-      })}`,
+      description:
+        "[search-words] What people at a school type to find the page with a class's grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "grades, enter grades, change grade, wrong grade, average, close term, gradebook, points, recovery",
+    })}`,
     keys: t({
-        description:
-          "[search-words] What people at a school type to find how a class's students get in: a paper card with a code, pictures only the child knows, or a code on the board. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "lost card, new card, print cards, login card, forgot password, forgot pictures, class code, log in, sign in, get in, locked out, student access",
-      }),
+      description:
+        "[search-words] What people at a school type to find how a class's students get in: a paper card with a code, pictures only the child knows, or a code on the board. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "lost card, new card, print cards, login card, forgot password, forgot pictures, class code, log in, sign in, get in, locked out, student access",
+    }),
     message: t({
-        description:
-          "[search-words] What people at a school type to find the page that writes a message to families. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "message, write families, tell parents, send message, notify, announcement, notice, mother, father, mom, dad, family, call home, permission",
-      }),
+      description:
+        "[search-words] What people at a school type to find the page that writes a message to families. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "message, write families, tell parents, send message, notify, announcement, notice, mother, father, mom, dad, family, call home, permission",
+    }),
     note: t({
-        description:
-          "[search-words] What people at a school type to find where a teacher writes something down about a student. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "note, write down, behavior, behaviour, incident, fight, praise, occurrence",
-      }),
+      description:
+        "[search-words] What people at a school type to find where a teacher writes something down about a student. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "note, write down, behavior, behaviour, incident, fight, praise, occurrence",
+    }),
     papers: `${words?.reportCard}, ${t({
-        description:
-          "[search-words] What people at a school type to find the page that prints a class's report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "print report cards, report card, term report, transcript, final grades, print grades",
-      })}`,
+      description:
+        "[search-words] What people at a school type to find the page that prints a class's report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "print report cards, report card, term report, transcript, final grades, print grades",
+    })}`,
     plan: t({
-        description:
-          "[search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "lesson plan, plan class, next class, already taught, diary, covered topics, syllabus",
-      }),
+      description:
+        "[search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "lesson plan, plan class, next class, already taught, diary, covered topics, syllabus",
+    }),
     setup: t({
-        description:
-          "[search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "class teacher, change teacher, add subject, remove subject, timetable, schedule, hours, rename class, delete class",
-      }),
+      description:
+        "[search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "class teacher, change teacher, add subject, remove subject, timetable, schedule, hours, rename class, delete class",
+    }),
     work: t({
-        description:
-          "[search-words] What people at a school type to find the work a class was given and what students handed in. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
-        message:
-          "homework, handed in, turned in, correct work, check work, test results, scan tests, due",
-      }),
+      description:
+        "[search-words] What people at a school type to find the work a class was given and what students handed in. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "homework, handed in, turned in, correct work, check work, test results, scan tests, due",
+    }),
   };
 }

@@ -7,6 +7,7 @@ import { unseal } from "../access/seal";
 import { toDate, toDay } from "../day/day-date";
 import { readAlerts } from "../day/read-alerts";
 import { readClassDays } from "../day/read-class";
+import { shownNameSchema } from "../day/see-class";
 import { getFullName } from "../day/shown-name";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
@@ -29,7 +30,7 @@ const studentSchema = z.object({
   /** The code of what they are when it isn't "here". */
   code: z.string().nullable(),
   enrollmentId: z.string(),
-  name: z.object({ full: z.string(), initials: z.string(), short: z.string() }),
+  name: shownNameSchema,
   number: z.int().nullable(),
   personId: z.string(),
   /** What the family told the school about this day. */
@@ -44,7 +45,7 @@ const slotSchema = z.object({
   subjectName: localizedSchema.nullable(),
 });
 
-const rollSchema = z.object({
+export const rollSchema = z.object({
   canChange: z.boolean(),
   classId: z.string(),
   className: z.string(),

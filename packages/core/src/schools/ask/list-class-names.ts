@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -18,9 +19,23 @@ const classSchema = z.object({
 /** This year's classes by name with their subjects, for the search box, which asks for them as it opens. */
 export const listClassNames = defineSchoolList({
   area: "classes",
+  complete: async ({ classes, languages }) => {
+    const subjects = await nameCourses(classes.flatMap((one) => one.subjects));
+    const named = new Map(subjects.map((subject) => [subject.id, subject]));
+
+    return {
+      classes: classes.map((one) => ({
+        ...one,
+        subjects: one.subjects.map((subject) => named.get(subject.id) ?? subject),
+      })),
+      languages,
+    };
+  },
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listClassNames",
+  // `openSearch` has it, with what this person may do in each.
+  notOnPhone: "step",
   output: z.object({ classes: z.array(classSchema), languages: z.array(z.string()) }),
   run: async ({ now, reach, schools }) => {
     const [school] = schools;

@@ -1,7 +1,6 @@
 "use client";
 
 import { type SheetsReading } from "@/camera/sheets.worker";
-import { useReason } from "@/components/reason/reason-provider";
 import { NOTHING_READ, type ReadStudent, addPage, toWaitingSheet } from "@/lib/tests/count-pile";
 import {
   type Look,
@@ -89,18 +88,6 @@ export function usePile({ assignmentId, paper }: { assignmentId: string; paper: 
   const [asked, setAsked] = useState<readonly Asked[]>([]);
   const [shown, setShown] = useState<Shown | null>(null);
   const [refused, setRefused] = useState(0);
-  /** The term is closed, and only someone above whoever holds the phone can add a sheet to it. */
-  const [isOverTheirHead, setIsOverTheirHead] = useState(false);
-  const withReason = useReason();
-  /** One reason is enough for the whole pile. */
-  const why = useRef<string | undefined>(undefined);
-
-  const askOnce: Parameters<typeof sendWaitingSheets>[0] = (send) =>
-    withReason((given) => {
-      why.current = given ?? why.current;
-      return send(why.current);
-    });
-
   const look = useRef<Look | null>(null);
   /** The page just read, until another comes or this one leaves the camera. */
   const resting = useRef<string | null>(null);
@@ -140,13 +127,7 @@ export function usePile({ assignmentId, paper }: { assignmentId: string; paper: 
     playSound("select", { silent: false });
     putSheet(toWaitingSheet({ assignmentId, enrollmentId, page, paper, read }));
 
-    void sendWaitingSheets(askOnce).then((turnedDown) => {
-      setRefused((all) => all + turnedDown.length);
-
-      if (turnedDown.some(({ reason }) => reason === "someoneAbove")) {
-        setIsOverTheirHead(true);
-      }
-    });
+    void sendWaitingSheets().then((turnedDown) => setRefused((all) => all + turnedDown.length));
   };
 
   /** What a settled page still needs from a person goes in line, and the rest is done at once. */
@@ -195,7 +176,6 @@ export function usePile({ assignmentId, paper }: { assignmentId: string; paper: 
   return {
     asked: asked[0] ?? null,
     isAllRead: count.count === count.of,
-    isOverTheirHead,
     /** They were there and left it blank, which is an answer too. */
     onBlank: () => settleAsked((first) => ({ ...first, isBlank: false })),
     /** Puts the page back on the pile, to be read again. */

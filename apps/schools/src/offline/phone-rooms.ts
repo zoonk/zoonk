@@ -108,7 +108,8 @@ async function sendRoom(phone: PhoneRoom): Promise<"done" | "refused" | "waiting
   const input = toInput(phone);
 
   const answer = await postToApp<Answer>({
-    body: { change: "saveRoom", input },
+    // What's asked grows between two sends, so each is a change of its own. The answers' ids keep them from counting twice.
+    body: { change: "saveRoom", input, key: crypto.randomUUID() },
     path: "/api/room",
   });
 

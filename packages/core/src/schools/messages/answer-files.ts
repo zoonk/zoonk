@@ -14,6 +14,7 @@ export const seeAnswerFile = defineSchoolRead({
   area: "messages",
   input: z.strictObject({ deliveryId: uuidSchema(), which: z.enum(["file", "said", "voice"]) }),
   name: "seeAnswerFile",
+  notOnPhone: "step",
   output: z.object({ pathname: z.string().nullable() }),
   run: async ({ db }, { deliveryId, which }) => {
     const { answer, message } = await db.messageDelivery.findUniqueOrThrow({

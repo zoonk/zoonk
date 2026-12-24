@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findPlace } from "../places/find-place";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { writeWorkbook } from "./_test-utils/write-workbook";
+import { type Comparable } from "./compare-people";
 import { type ListAnswers, NO_ANSWERS } from "./list-contract";
 import { type ReadList, readList, readListText } from "./read-list";
 import { understandList } from "./understand-list";
@@ -104,13 +105,19 @@ describe("lists as school systems export them", () => {
       list.staff.map((person) => [
         toFullName(person),
         person.role ?? person.roleText,
-        person.subjects,
-        person.classKeys,
+        person.teaches,
       ]),
     ).toStrictEqual([
-      ["Marina Alves", "teacher", ["Matemática", "Ciências"], ["6 a", "girassol"]],
-      ["Rita Nunes", "office", [], []],
-      ["Caio Prado", "Merendeiro", [], []],
+      [
+        "Marina Alves",
+        "teacher",
+        [
+          { classKeys: ["6 a"], subjects: ["Matemática"] },
+          { classKeys: ["6 a", "girassol"], subjects: ["Ciências"] },
+        ],
+      ],
+      ["Rita Nunes", "office", [{ classKeys: [], subjects: [] }]],
+      ["Caio Prado", "Merendeiro", [{ classKeys: [], subjects: [] }]],
     ]);
 
     expect(list.classes).toStrictEqual([
@@ -231,6 +238,148 @@ describe("people the school has already", () => {
 
     expect(unsure.students.map(({ id }) => id)).not.toContain("known");
     expect(unsure.doubts.samePerson.some(({ people }) => people.includes("known"))).toBe(true);
+  });
+
+  it("never takes a different number or birth date for the same child", () => {
+    const here = { ...known, classKeys: ["6 a"], familyName: null, givenName: "Ana" };
+
+    const read = readListText(
+      "Name,ID,Class,DOB\nAna Green,99999,6A,11/30/2015\nEve Fox,1,6A,1/2/2015",
+    );
+
+    const look = (facts: Partial<Comparable>) => {
+      const existing = { staff: [], students: [{ ...here, ...facts }] };
+      const { doubts, students } = understand({ code: "US", existing, read });
+      return [students.some(({ id }) => id === "known"), doubts.samePerson.length];
+    };
+
+    // Her own birth date, then her own number, say she's somebody else.
+    expect(look({ birthDate: "2014-04-09" })).toStrictEqual([false, 0]);
+
+    expect(look({ birthDate: null, numbers: [{ label: "ID", value: "11111" }] })).toStrictEqual([
+      false,
+      0,
+    ]);
+
+    expect(look({ birthDate: null, numbers: [{ label: "ID", value: "999-99" }] })).toStrictEqual([
+      true,
+      0,
+    ]);
+
+    // One of the two dates is a mistake, and only a person knows whether it is.
+    expect(
+      look({ birthDate: "2014-04-09", numbers: [{ label: "ID", value: "99999" }] }),
+    ).toStrictEqual([false, 1]);
+  });
+
+  it("completes a first name only where it's alone on both sides, and asks about the others", () => {
+    const bare = { ...known, birthDate: null, classKeys: ["6 a"], familyName: null };
+
+    const look = (names: string[], list: string) => {
+      const students = names.map((givenName) => ({ ...bare, givenName, id: givenName }));
+
+      const { doubts, students: found } = understand({
+        code: "US",
+        existing: { staff: [], students },
+        read: readListText(`Name,Class\nEve Fox,6A\n${list}`),
+      });
+
+      return [
+        found.filter(({ id }) => names.includes(id)).map(({ id }) => id),
+        doubts.samePerson.map(({ people }) => people),
+      ];
+    };
+
+    expect(look(["Ana"], "Ana Green,6A\nAna Moss,6B")).toStrictEqual([["Ana"], []]);
+
+    expect(look(["Ana"], "Ana Green,6A\nAna Moss,6A")).toStrictEqual([
+      [],
+      [
+        ["Ana", "0.3"],
+        ["Ana", "0.4"],
+      ],
+    ]);
+
+    expect(look(["Ana", "Ana 2"], "Ana Green,6A")).toStrictEqual([
+      [],
+      [
+        ["Ana", "0.3"],
+        ["Ana 2", "0.3"],
+      ],
+    ]);
+
+    // Somebody wrote a parent beside her, so she isn't only a name.
+    const { doubts, students } = understand({
+      code: "US",
+      existing: { staff: [], students: [{ ...bare, givenName: "Ana", hasFamily: true }] },
+      read: readListText("Name,Class\nEve Fox,6A\nAna Green,6A"),
+    });
+
+    expect(students.map(({ id }) => id)).not.toContain("known");
+    expect(doubts.samePerson).toHaveLength(1);
+  });
+
+  it("gives one line to one child, whatever else is answered", () => {
+    const bare = {
+      ...known,
+      birthDate: null,
+      classKeys: ["6 a"],
+      familyName: null,
+      givenName: "Ana",
+    };
+
+    const list = understand({
+      answers: { samePerson: { "0.3|known": true, "0.4|known": true } },
+      code: "US",
+      existing: { staff: [], students: [bare] },
+      read: readListText(
+        "Name,Class,DOB\nEve Fox,6A,1/2/2015\nAna Green,6A,1/3/2015\nAna Moss,6A,1/4/2015",
+      ),
+    });
+
+    expect(list.students.map((student) => [student.id, toFullName(student)])).toStrictEqual([
+      ["0.2", "Eve Fox"],
+      ["known", "Ana Green"],
+      ["0.4", "Ana Moss"],
+    ]);
+
+    expect(list.doubts.samePerson).toStrictEqual([]);
+  });
+
+  it("never joins by itself what somebody said is two children", () => {
+    const bare = {
+      ...known,
+      birthDate: null,
+      classKeys: ["6 a"],
+      familyName: null,
+      givenName: "Ana",
+    };
+
+    // Two lines of one Ana Green, and she isn't the Ana who's here.
+    const list = understand({
+      answers: { samePerson: { "0.3|0.4": true, "0.4|known": false } },
+      code: "US",
+      existing: { staff: [], students: [bare] },
+      read: readListText("Name,Class\nEve Fox,6A\nAna Green,6A\nAna Green,6A"),
+    });
+
+    expect(list.students.map(({ id }) => id)).toStrictEqual(["0.2", "0.3"]);
+  });
+
+  it("asks whose line it is when it looks like two different children", () => {
+    const list = understand({
+      code: "US",
+      read: readListText(
+        "Name,Class,DOB,Email\nAva Brooks,3A,1/2/2015,home@example.com\nAva Brooks,3A,,home@example.com\nAva Brooks,3A,1/3/2015,home@example.com",
+      ),
+    });
+
+    expect(list.students).toHaveLength(3);
+
+    expect(list.doubts.samePerson.map(({ people }) => people)).toStrictEqual([
+      ["0.2", "0.3"],
+      ["0.3", "0.4"],
+    ]);
   });
 
   it("never joins two people on a name alone", () => {

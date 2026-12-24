@@ -1,22 +1,28 @@
 import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
+import { defineSchoolTask } from "../phone/define-school-task";
+import { listTeaching } from "../teaching/list-teaching";
 import { getSharedIndexes } from "./search-library";
 import { listWrittenItems } from "./shared-items";
-import { askTeaching, readOwnItems } from "./teaching-tracks";
+import { readOwnItems } from "./teaching-tracks";
 
 const MOST_FOUND = 12;
 
-export type FoundItem = {
-  code: string | null;
-  /** Shown only when what was found is from more than one. */
-  gradeKey: string | null;
-  id: string;
-  isWritten: boolean;
-  title: string;
-};
+export const foundItemSchema = z.object({
+  code: z.string().nullable(),
+  /** Null when everything found is of one grade. */
+  gradeKey: z.string().nullable(),
+  id: z.string(),
+  isWritten: z.boolean(),
+  title: z.string(),
+});
+export type FoundItem = z.output<typeof foundItemSchema>;
 
 /**
  * What a teacher typed, as a code written any way or as words. Their own classes' curriculum answers
@@ -33,7 +39,7 @@ export async function findInLibrary({
 }): Promise<SchoolAnswer<FoundItem[]>> {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: 0, kind: "ahead" }, schoolId });
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
 
   if (answer.status !== "ready") {
     return answer;
@@ -89,3 +95,23 @@ export async function findInLibrary({
     status: "ready",
   };
 }
+
+const MOST_TYPED = 200;
+
+export const searchLibrary = defineSchoolTask({
+  input: z.strictObject({
+    /** The school's place. */
+    place: z.string().min(1),
+    schoolId: uuidSchema(),
+    typed: z.string().max(MOST_TYPED),
+  }),
+  name: "searchLibrary",
+  output: z.object({ items: z.array(foundItemSchema) }),
+  run: async (asked) => {
+    const answer = await findInLibrary(asked);
+
+    return answer.status === "ready"
+      ? { data: { items: answer.data }, status: answer.status }
+      : answer;
+  },
+});

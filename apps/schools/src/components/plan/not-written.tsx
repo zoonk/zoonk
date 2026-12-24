@@ -1,6 +1,6 @@
 "use client";
 
-import { type ItemWait } from "@zoonk/core/schools/content/get-item-wait";
+import { type ItemWait } from "@zoonk/core/schools/library/library-contract";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";

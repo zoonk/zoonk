@@ -3,7 +3,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
 import { toFullName } from "../keys/key-students";
+import { inClassFrom } from "../people/enroll";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
 import { holdRoles, liveRole, mustKeepSomeone, mustNotGiveMore } from "./role-rules";
 
@@ -52,6 +54,7 @@ export const giveRole = defineSchoolChange({
     ]),
   }),
   name: "giveRole",
+  notOnPhone: "setup",
   output: z.object({ personId: z.string(), roleId: z.string() }),
   run: async ({ db, may, now, school }, { classId, role, studentId, who }) => {
     const held = await holdRoles({ db, school });
@@ -82,7 +85,13 @@ export const giveRole = defineSchoolChange({
 
     // A child here is a student, whatever anyone calls them.
     const isStudent =
-      person && (await db.enrollment.count({ where: { endsOn: null, personId: person.id } })) > 0;
+      person &&
+      (await db.enrollment.count({
+        where: {
+          ...inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
+          personId: person.id,
+        },
+      })) > 0;
 
     if (!person || person.mergedIntoId || isStudent) {
       return refuse(isStudent ? "isStudent" : "notFound");
@@ -107,6 +116,7 @@ export const endRole = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ roleId: uuidSchema(), schoolId: uuidSchema() }),
   name: "endRole",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, school }, { roleId }) => {
     const held = await holdRoles({ db, school });

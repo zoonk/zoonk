@@ -1,7 +1,7 @@
 "use server";
 
 import { changeSchool, openSchoolRecord } from "@zoonk/core/schools/access/run-school-capability";
-import { askForPersonNow, goToStudent, sayWeTalked } from "@zoonk/core/schools/safety/asks";
+import { askForPerson, goToStudent, sayWeTalked } from "@zoonk/core/schools/safety/asks";
 import { seeAsks } from "@zoonk/core/schools/safety/see-asks";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -18,7 +18,7 @@ async function getStudentId(): Promise<string | null> {
 /** What the page shows after pressing. Null when it didn't get through. */
 export async function askForPersonAction(): Promise<Talk | null> {
   const personId = await getStudentId();
-  const answer = personId && (await askForPersonNow({ personId }));
+  const answer = personId && (await changeSchool(askForPerson, { personId }));
   return answer && answer.status === "ready" ? readTalk(personId) : null;
 }
 

@@ -2,7 +2,7 @@
 
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { type DayItem } from "@zoonk/core/schools/student/plan-day";
+import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { SubjectLabel } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

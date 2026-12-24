@@ -17,11 +17,22 @@ const PERCENT = 100;
 const MOST_CARRIED = 10;
 const USUAL_SHARE = 0.75;
 
-/** The least attendance to pass, or that it doesn't decide. */
+type Attendance = "decides" | "none" | "watched";
+
+function toAttendance(saved: GradingGroup["attendance"]): Attendance {
+  if (!saved) {
+    return "none";
+  }
+
+  return saved.decides ? "decides" : "watched";
+}
+
+/** The least attendance to pass, one somebody only watches, or that nobody counts it. */
 export function AttendanceSheet({ group, onClose, yearId }: SheetProps) {
   const t = useExtracted();
   const shareId = useId();
-  const saved = group.attendance?.share ?? null;
+  const saved = group.attendance;
+  const savedShare = Math.round((saved?.share ?? USUAL_SHARE) * PERCENT);
 
   const { asking, pending, submit } = useGradingChange({
     grades: group.grades,
@@ -29,28 +40,33 @@ export function AttendanceSheet({ group, onClose, yearId }: SheetProps) {
     yearId,
   });
 
-  const [decides, setDecides] = useState<"no" | "yes">(saved === null ? "no" : "yes");
-  const [share, setShare] = useState(String(Math.round((saved ?? USUAL_SHARE) * PERCENT)));
-  const value = Number(share);
+  const [picked, setPicked] = useState(() => toAttendance(saved));
+  const [typed, setTyped] = useState(String(savedShare));
+  const value = Number(typed);
+  // A place may ask for a part of a percent, which the box doesn't show and saving mustn't lose.
+  const share = saved && value === savedShare ? saved.share : value / PERCENT;
 
   return (
     <FormSheet
       busy={pending}
-      canSave={decides === "no" || (value > 0 && value <= PERCENT)}
+      canSave={picked === "none" || (value > 0 && value <= PERCENT)}
       onClose={onClose}
-      onSubmit={() => submit({ attendance: decides === "no" ? null : value / PERCENT })}
+      onSubmit={() =>
+        submit({ attendance: picked === "none" ? null : { decides: picked === "decides", share } })
+      }
       title={t("Attendance")}
     >
       <ChoiceRows
         choices={[
-          { label: t("There’s a minimum to pass"), value: "yes" },
-          { label: t("It doesn’t decide who passes"), value: "no" },
+          { label: t("There’s a minimum to pass"), value: "decides" },
+          { label: t("Watched, but nobody fails for it"), value: "watched" },
+          { label: t("Nobody counts it"), value: "none" },
         ]}
         label={t("Attendance")}
-        onChange={setDecides}
-        value={decides}
+        onChange={setPicked}
+        value={picked}
       />
-      {decides === "yes" && (
+      {picked !== "none" && (
         <Field>
           <FieldLabel htmlFor={shareId}>{t("At least, in %")}</FieldLabel>
           <Input
@@ -58,10 +74,10 @@ export function AttendanceSheet({ group, onClose, yearId }: SheetProps) {
             inputMode="numeric"
             max={PERCENT}
             min={1}
-            onChange={(event) => setShare(event.target.value)}
+            onChange={(event) => setTyped(event.target.value)}
             required
             type="number"
-            value={share}
+            value={typed}
           />
         </Field>
       )}

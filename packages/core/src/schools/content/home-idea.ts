@@ -11,7 +11,8 @@ import { READY_PLAN, planContentSchema } from "../library/plan-content";
 /** `TeachingPlan.atHomeIn`: the plan's own words in each language a family reads. */
 const translatedSchema = z.record(z.string(), atHomeSchema);
 
-export type HomeIdea = AtHome & { language: string };
+export const homeIdeaSchema = atHomeSchema.extend({ language: z.string() });
+export type HomeIdea = z.output<typeof homeIdeaSchema>;
 
 type Found = {
   id: string;

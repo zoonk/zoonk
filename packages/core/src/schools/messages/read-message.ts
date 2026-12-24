@@ -3,6 +3,7 @@ import { type Contact, type SchoolMessage, type SchoolPerson } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName } from "../day/shown-name";
+import { findLanguage } from "../people/read-language";
 import { findPlace } from "../places/find-place";
 import { type ComposedMessage, composeMessage } from "./compose-message";
 import { type MessageAsks, readAsks, readTranslations } from "./message-asks";
@@ -12,7 +13,7 @@ export function getSchoolLanguage({ place, settings }: SchoolFacts): string {
   return findPlace({ changes: settings.place, code: place }).languages[0] ?? "en";
 }
 
-/** What an adult reads: what they chose for the phone we write to, then what the school knows of them. */
+/** What an adult reads: what they chose for the phone we write to, then what the school wrote that we know. */
 export function pickLanguage({
   contacts,
   person,
@@ -24,7 +25,7 @@ export function pickLanguage({
 }): string {
   return (
     contacts.find(({ language }) => language)?.language ??
-    person.languages[0] ??
+    findLanguage(person.languages) ??
     getSchoolLanguage(school)
   );
 }

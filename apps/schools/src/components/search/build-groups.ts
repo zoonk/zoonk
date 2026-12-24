@@ -22,6 +22,8 @@ export type SearchRow =
   | { href: string; id: string; kind: "class"; name: string }
   | { id: string; item: SchoolSearch["items"][number]; href: string; kind: "item" }
   | { href: string; id: string; kind: "person"; person: FoundPerson }
+  /** One of a student's own subjects, or a piece of its work. */
+  | { href: string; id: string; kind: "subject"; name: string; subjectKey: string }
   | {
       /** What the sentence filled in: a class, a subject, a person or a day. */
       filled: { className?: string; day?: string; person?: string; subject?: string };
@@ -34,7 +36,10 @@ export type SearchRow =
   /** It's about a class and nobody said which, so choosing one is what's left. */
   | { icon: LucideIcon; id: string; kind: "pick"; label: string; task: ClassTask };
 
-export type SearchGroup = { id: "classes" | "items" | "pages" | "people"; rows: SearchRow[] };
+export type SearchGroup = {
+  id: "classes" | "items" | "pages" | "people" | "subjects" | "work";
+  rows: SearchRow[];
+};
 
 type Known = {
   classes: readonly SearchClass[];

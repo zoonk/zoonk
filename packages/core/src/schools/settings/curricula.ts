@@ -34,6 +34,7 @@ export const seeCurricula = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ yearId: uuidSchema() }),
   name: "seeCurricula",
+  notOnPhone: "setup",
   output: z.object({
     followed: z.array(
       z.object({ curriculum: z.string().nullable(), grade: z.string(), subject: z.string() }),
@@ -99,6 +100,7 @@ export const setYearCurriculum = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "setYearCurriculum",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { curriculum, grades, subject, yearId }) => {
     const isKnown =
@@ -171,6 +173,7 @@ export const previewOwnCurriculum = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ sheet: sheetSchema, yearId: uuidSchema() }),
   name: "previewOwnCurriculum",
+  notOnPhone: "setup",
   output: z.object({
     items: z.number(),
     problems: z.array(
@@ -207,6 +210,7 @@ export const bringCurriculum = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "bringCurriculum",
+  notOnPhone: "setup",
   output: z.object({ items: z.number() }),
   run: async ({ db, now, school }, { name, sheet, yearId }) => {
     const { rules } = await holdUnclosedYear(db, yearId);
@@ -275,6 +279,7 @@ export const removeOwnCurriculum = defineSchoolChange({
   area: "settings",
   input: z.strictObject({ frameworkId: uuidSchema(), yearId: uuidSchema() }),
   name: "removeOwnCurriculum",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { frameworkId, yearId }) => {
     const framework = await db.curriculumFramework.findFirst({

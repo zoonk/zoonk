@@ -2,6 +2,7 @@
 
 import { leaveSchoolAction, moveStudentAction, undoEnrollmentAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
+import { type ClassChoice } from "@zoonk/core/schools/people/class-choices";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import {
   ListGroup,
@@ -15,24 +16,34 @@ import { useFormatIsoDate, useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { ClassFields, useClassPick } from "./class-fields";
 import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
-type ClassChoice = { id: string; name: string };
+type Place = SeenPerson["enrollments"][number];
 
 function useUndo(personId: string) {
   const t = useExtracted();
   const { change } = useChange(usePersonReasons());
 
-  return (said: string) =>
+  /** Takes back this change and no other, however long the message stays. */
+  return (said: string, changeId: string) =>
     showSuccessToast(said, {
       label: t("Undo"),
-      onClick: () => change(() => undoEnrollmentAction(personId)),
+      onClick: () => change(() => undoEnrollmentAction({ changeId, personId })),
     });
+}
+
+/** The class they're in on a day, or the next one they start in. One who leaves next week is still in theirs. */
+function findPlace(places: readonly Place[], today: string): Place | null {
+  const main = places.filter(
+    ({ endsOn, kind }) => kind === "main" && (endsOn === null || endsOn >= today),
+  );
+
+  return main.find(({ startsOn }) => startsOn <= today) ?? main.at(-1) ?? null;
 }
 
 function MoveForm({
@@ -44,7 +55,7 @@ function MoveForm({
 }: {
   classes: ClassChoice[];
   /** Their class today, when they have one. */
-  now: string | null;
+  now: Place | null;
   onClose: () => void;
   open: boolean;
   person: SeenPerson;
@@ -54,41 +65,33 @@ function MoveForm({
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
   const { change, pending } = useChange(usePersonReasons());
-  const others = classes.filter(({ name }) => name !== now);
-  const [classId, setClassId] = useState(others[0]?.id ?? "");
+  // Someone with a last day may also stay where they are.
+  const choices = classes.filter((one) => one.id !== now?.classId || now.endsOn !== null);
+  const pick = useClassPick({ classes: choices, grade: now?.gradeKey });
   const [from, setFrom] = useState(today);
-  const into = others.find((one) => one.id === classId)?.name ?? "";
+  const { classId, className, gradeKey, isReady } = pick;
 
   return (
     <FormSheet
       busy={pending}
-      canSave={classId !== ""}
+      canSave={isReady}
       onClose={onClose}
       onSave={() =>
-        change(() => moveStudentAction({ classId, from, personId: person.id }), {
-          onDone: () => {
+        change(() => moveStudentAction({ classId, from, gradeKey, personId: person.id }), {
+          onDone: ({ changeId }) => {
             onClose();
-            sayDone(t("{name} is in {class}", { class: into, name: person.givenName }));
+
+            sayDone(
+              t("{name} is in {class}", { class: className, name: person.givenName }),
+              changeId,
+            );
           },
         })
       }
       open={open}
       title={now ? t("Change class") : t("Put in a class")}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-class`}>{t("Class")}</FieldLabel>
-        <NativeSelect
-          id={`${id}-class`}
-          onChange={(event) => setClassId(event.target.value)}
-          value={classId}
-        >
-          {others.map((one) => (
-            <NativeSelectOption key={one.id} value={one.id}>
-              {one.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      <ClassFields classes={choices} pick={pick} />
       <Field>
         <FieldLabel htmlFor={`${id}-from`}>{t("Starts")}</FieldLabel>
         <Input
@@ -114,6 +117,7 @@ function LeaveForm({
 }) {
   const t = useExtracted();
   const id = useId();
+  const formatDate = useFormatIsoDate();
   const today = useIsoToday();
   const sayDone = useUndo(person.id);
   const { change, pending } = useChange(usePersonReasons());
@@ -125,9 +129,18 @@ function LeaveForm({
       onClose={onClose}
       onSave={() =>
         change(() => leaveSchoolAction({ lastDay, personId: person.id }), {
-          onDone: () => {
+          onDone: ({ changeId }) => {
             onClose();
-            sayDone(t("{name} has left", { name: person.givenName }));
+
+            sayDone(
+              lastDay < today
+                ? t("{name} has left", { name: person.givenName })
+                : t("{name}’s last day is {date}", {
+                    date: formatDate(lastDay, "sentence"),
+                    name: person.givenName,
+                  }),
+              changeId,
+            );
           },
         })
       }
@@ -154,9 +167,9 @@ export function PersonClasses({ classes, person }: { classes: ClassChoice[]; per
   const formatDate = useFormatIsoDate();
   const today = useIsoToday();
   const [open, setOpen] = useState<"leave" | "move" | null>(null);
-  const now = person.enrollments.find(({ endsOn, kind }) => endsOn === null && kind === "main");
+  const now = findPlace(person.enrollments, today);
 
-  const toSpan = ({ endsOn, startsOn }: SeenPerson["enrollments"][number]) => {
+  const toSpan = ({ endsOn, startsOn }: Place) => {
     const from = formatDate(startsOn);
 
     if (endsOn) {
@@ -174,7 +187,9 @@ export function PersonClasses({ classes, person }: { classes: ClassChoice[]; per
           {person.enrollments.map((row) => (
             <ListRow key={row.id}>
               <ListRowContent>
-                <ListRowTitle className={row.endsOn ? "text-muted-foreground" : undefined}>
+                <ListRowTitle
+                  className={row.endsOn && row.endsOn < today ? "text-muted-foreground" : undefined}
+                >
                   {row.className}
                 </ListRowTitle>
               </ListRowContent>
@@ -200,8 +215,8 @@ export function PersonClasses({ classes, person }: { classes: ClassChoice[]; per
       </div>
       <MoveForm
         classes={classes}
-        key={now?.className ?? ""}
-        now={now?.className ?? null}
+        key={now?.id ?? ""}
+        now={now}
         onClose={() => setOpen(null)}
         open={open === "move"}
         person={person}
