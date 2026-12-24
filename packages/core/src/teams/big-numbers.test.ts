@@ -16,17 +16,22 @@ const userOf = async (email: string) =>
 const rows: string[] = [];
 
 async function time(label: string, act: () => Promise<unknown>, runs = 7) {
-  const times: number[] = [];
-  for (let i = 0; i < runs; i++) {
-    const from = performance.now();
-    const out = await act();
-    times.push(performance.now() - from);
-    if (i === 0) rows.push(`${label} -> ${JSON.stringify(out)?.slice(0, 160)}`);
+  try {
+    const times: number[] = [];
+    for (let i = 0; i < runs; i++) {
+      const from = performance.now();
+      const out = await act();
+      times.push(performance.now() - from);
+      if (i === 0) rows.push(`${label} -> ${JSON.stringify(out)?.slice(0, 160)}`);
+    }
+    times.sort((a, b) => a - b);
+    const { statements } = await countDatabaseStatements(act);
+    rows.push(
+      `${label}: ${statements} statements, best ${times[0]?.toFixed(0)} ms, middle ${times[Math.floor(runs / 2)]?.toFixed(0)} ms`,
+    );
+  } catch (error) {
+    rows.push(`${label} FAILED ${String(error).slice(0, 300)}`);
   }
-  times.sort((a, b) => a - b);
-  rows.push(
-    `${label}: best ${times[0]?.toFixed(0)} ms, middle ${times[Math.floor(runs / 2)]?.toFixed(0)} ms`,
-  );
 }
 
 describe("a company of five thousand", () => {
