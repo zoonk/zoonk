@@ -91,7 +91,7 @@ async function Invite({
   const current = asked ?? (canInviteStaff ? undefined : classes[0]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {classes.length > 0 && (
         <PageTabs label={t("Who to invite")}>
           {canInviteStaff && (
@@ -111,7 +111,7 @@ async function Invite({
       ) : (
         <Staff school={school} />
       )}
-    </div>
+    </>
   );
 }
 

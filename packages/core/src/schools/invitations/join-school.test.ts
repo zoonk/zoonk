@@ -6,7 +6,7 @@ import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type Account, signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { seeRoles } from "../roles/school-roles";
+import { saveRole, seeRoles } from "../roles/school-roles";
 import { giveRole } from "../roles/staff-roles";
 import { inviteFamilies, inviteStaff, seeFamiliesToInvite, seeStaffToInvite } from "./invite";
 import { joinSchool, seeInvitation } from "./join-school";
@@ -194,6 +194,38 @@ describe("an invitation", () => {
     await expect(
       prisma.schoolLogin.count({ where: { schoolId, userId: account.id } }),
     ).resolves.toBe(1);
+  });
+
+  it("for a parent who works there is made only by someone who may change families", async () => {
+    const { personId, schoolId } = world.home;
+    const invited = await inviteNewPerson({ givenName: "Pat", role: "finance" });
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.guardian.create({
+        data: { adultId: invited.personId, childId: personId, maySee: true, relation: "father" },
+      }),
+    );
+
+    const access = {
+      exports: "change",
+      money: "change",
+      roles: "change",
+      settings: "see",
+    } as const;
+
+    await world.as("principal", () =>
+      changeSchool(saveRole, { access, own: null, role: "finance", schoolId }),
+    );
+
+    const invite = () =>
+      changeSchool(inviteStaff, { isNew: true, personIds: [invited.personId], schoolId });
+
+    await expect(world.as("finance", invite)).resolves.toStrictEqual({
+      reason: "notYours",
+      status: "refused",
+    });
+
+    await expect(world.as("principal", invite)).resolves.toMatchObject({ status: "ready" });
   });
 
   it("typed wrong too often in a day opens nothing for that account, right or not", async () => {

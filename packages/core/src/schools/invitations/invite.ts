@@ -32,6 +32,7 @@ function listStaffNotIn({
 }) {
   return db.schoolPerson.findMany({
     include: {
+      children: { select: { id: true }, where: { maySee: true } },
       contacts: { select: { address: true }, where: { channel: "email", stoppedAt: null } },
       roles: {
         include: {
@@ -183,9 +184,14 @@ function mustHaveTheirRoles({
   school,
 }: {
   may: May;
-  people: readonly { roles: readonly { role: string }[] }[];
+  people: readonly { children: readonly unknown[]; roles: readonly { role: string }[] }[];
   school: SchoolFacts;
 }): void {
+  // A parent who works here gets their children with the same code, and families are asked for apart.
+  if (people.some(({ children }) => children.length > 0) && !may("change", "contacts")) {
+    refuse("notYours");
+  }
+
   const roles = people.flatMap((person) => person.roles);
 
   // Who runs a town's office is our team's to say, so its code is too.

@@ -5,6 +5,7 @@ import { switchSchoolAction } from "@/lib/switch-school-action";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import {
   DropdownMenu,
@@ -60,6 +61,7 @@ function SchoolOption({ school }: { school: MenuSchool }) {
 
 function Menu({ current, hasAccount, pathname, schools }: Props & { pathname: string | null }) {
   const t = useExtracted();
+  const router = useRouter();
   const onFailed = useChangeSaveFailed();
   const [isSwitching, startTransition] = useTransition();
 
@@ -69,11 +71,11 @@ function Menu({ current, hasAccount, pathname, schools }: Props & { pathname: st
     }
 
     startTransition(async () => {
-      const { data, error } = await safeAsync(() =>
-        switchSchoolAction(schoolId, pathname ?? "/today"),
-      );
+      const { data } = await safeAsync(() => switchSchoolAction(schoolId, pathname ?? "/today"));
 
-      if (error ?? data) {
+      if (data?.status === "ready") {
+        router.push(data.href);
+      } else {
         onFailed();
       }
     });

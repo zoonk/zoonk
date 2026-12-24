@@ -15,6 +15,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ClockIcon, ShieldCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
+import { SendAgreement } from "./send-agreement";
 import { StepPage, type StepSchool } from "./step-page";
 
 type Agreement = {
@@ -128,6 +129,7 @@ export function AgreementStep({
           "Only the principal, or whoever signs for the school, can say yes. We check with your school, and until then it holds first names only.",
         )}
       </p>
+      <SendAgreement next={next} schoolId={schoolId} />
       {children}
       <form
         id={id}

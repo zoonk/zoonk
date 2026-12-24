@@ -79,3 +79,33 @@ export async function emailInvitationsAction(sent: Unchecked<z.input<typeof emai
     ? emailInvitations({ ...parsed.data, school: school.name })
     : { status: "notFound" as const };
 }
+
+const agreementSchema = z.strictObject({
+  email: z.email(),
+  name: z.string().trim().min(1),
+  schoolId: uuidSchema(),
+});
+
+/** Whoever can say yes for a school joins it as its principal, and finds the agreement on their Today. */
+export async function sendAgreementAction(sent: Unchecked<z.input<typeof agreementSchema>>) {
+  const parsed = agreementSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return { status: "invalid" as const };
+  }
+
+  const { email, name, schoolId } = parsed.data;
+  const [givenName = "", ...rest] = name.split(/\s+/u);
+
+  const given = await runChange(giveRole, {
+    classId: null,
+    role: "principal",
+    schoolId,
+    studentId: null,
+    who: { familyName: rest.join(" "), givenName },
+  });
+
+  return given.status === "ready"
+    ? emailInvitationsAction({ people: [{ email, personId: given.data.personId }], schoolId })
+    : given;
+}
