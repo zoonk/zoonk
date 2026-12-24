@@ -12,6 +12,7 @@ import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ChosenWay } from "./chosen-way";
@@ -112,6 +113,11 @@ export function NewCourse({
     );
   };
 
+  const continueLabel = t({
+    description: "Beside what a team has to learn: shows what it would make and its price.",
+    message: "Continue",
+  });
+
   return (
     <>
       <ComposerBox
@@ -157,12 +163,14 @@ export function NewCourse({
           label={t("Add a file")}
           onFiles={material.addFiles}
         />
-        <CompanyBoxButton busy={pending && !found}>
-          {t({
-            description: "Beside what a team has to learn: shows what it would make and its price.",
-            message: "Continue",
-          })}
-        </CompanyBoxButton>
+        {found ? (
+          // It says what it would make, so writing that is the page's one main action.
+          <Button size="lg" type="submit" variant="outline">
+            {continueLabel}
+          </Button>
+        ) : (
+          <CompanyBoxButton busy={pending}>{continueLabel}</CompanyBoxButton>
+        )}
       </ComposerBox>
       {found ? (
         <ChosenWay
