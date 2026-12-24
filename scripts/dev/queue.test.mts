@@ -176,10 +176,16 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
 
     const long = start(0);
     await sleep(WAITING_CHECK_MS);
+    const places = readdirSync(queue).filter((name) => !running.endsWith(name));
     const short = start(1);
     await sleep(WAITING_CHECK_MS);
 
     expect(existsSync(log)).toBe(false);
+
+    // A name used again could be removed by a process that saw it disappear, and free a taken turn.
+    expect(places).toHaveLength(1);
+    expect(readdirSync(queue)).toHaveLength(3);
+    expect(readdirSync(queue)).not.toContain(places[0]);
 
     rmSync(running);
     await Promise.all([long, short]);

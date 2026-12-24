@@ -120,11 +120,16 @@ function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string })
 }
 
 function expectedSeconds(command: string): number {
-  const records = logDirectory
-    ? readQueueRecords({ directory: logDirectory, since: new Date(Date.now() - MS_PER_WEEK) })
-    : [];
+  try {
+    const records = logDirectory
+      ? readQueueRecords({ directory: logDirectory, since: new Date(Date.now() - MS_PER_WEEK) })
+      : [];
 
-  return Math.round(usualSeconds(records, command) ?? UNKNOWN_JOB_SECONDS);
+    return Math.max(1, Math.round(usualSeconds(records, command) ?? UNKNOWN_JOB_SECONDS));
+  } catch {
+    // An unreadable log only costs the job its estimate, never its turn.
+    return UNKNOWN_JOB_SECONDS;
+  }
 }
 
 /**

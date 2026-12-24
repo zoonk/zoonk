@@ -18,7 +18,7 @@ const PR_QUERY = `query($owner: String!, $name: String!, $number: Int!, $comment
       baseRefName body changedFiles createdAt headRefName headRefOid isDraft mergeable number state title url
       baseRef { rules(first: 100) { nodes { parameters { ... on RequiredStatusChecksParameters { requiredStatusChecks { context } } } } } }
       timelineItems(last: 100, itemTypes: [READY_FOR_REVIEW_EVENT]) { nodes { ... on ReadyForReviewEvent { createdAt } } }
-      reactions(last: 100) { nodes { content user { login } } }
+      reactions(last: 100, content: EYES) { nodes { content user { login } } }
       comments(first: 100, after: $comments) { nodes { author { kind: __typename login } body createdAt updatedAt } ${PAGE_INFO} }
       reviewThreads(first: 100, after: $threads) { nodes { isResolved } ${PAGE_INFO} }
       commits(last: 1) { nodes { commit {
