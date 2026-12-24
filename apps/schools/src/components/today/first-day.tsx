@@ -15,7 +15,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import {
   ClockIcon,
   FileTextIcon,
-  HeartHandshakeIcon,
   type LucideIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -44,10 +43,15 @@ function NextJob({ action, href, icon: Icon, label }: Job) {
   );
 }
 
-export function hasFirstDay(facts: FirstDayFacts): boolean {
+export function hasFirstDay({
+  facts,
+  paysFor,
+}: {
+  facts: FirstDayFacts;
+  paysFor: boolean;
+}): boolean {
   return (
-    facts.hasNoPlan ||
-    facts.needsHelperFor !== null ||
+    (facts.hasNoPlan && paysFor) ||
     !facts.hasYear ||
     facts.students === 0 ||
     facts.needsRest ||
@@ -70,17 +74,6 @@ export async function FirstDay({
   const t = await getExtracted();
 
   const jobs: Job[] = [
-    facts.needsHelperFor !== null && {
-      action: t("Pick someone"),
-      href: "/settings/talk",
-      icon: HeartHandshakeIcon,
-      label: t({
-        description:
-          "To whoever runs a school. {name} was one of the adults students can ask to talk to, and doesn't work there anymore.",
-        message: "Who can students ask for instead of {name}?",
-        values: { name: facts.needsHelperFor },
-      }),
-    },
     !facts.hasYear && {
       action: t({ description: "Opens the first step of setting a school up.", message: "Start" }),
       href: getSetupPath(schoolId),

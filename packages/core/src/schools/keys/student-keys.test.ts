@@ -292,13 +292,13 @@ describe("how a student gets in", () => {
 
     await guessAfter(MANY_TRIES);
 
-    await expect(seeGuessed()).resolves.toStrictEqual([{ classId, className: "6A" }]);
+    await expect(seeGuessed()).resolves.toMatchObject([{ classId, className: "6A" }]);
     await expect(findSignInClass(code)).resolves.not.toBeNull();
 
     await guessAfter(CLASS_TRIES);
 
     await expect(findSignInClass(code)).resolves.toBeNull();
-    await expect(seeGuessed()).resolves.toStrictEqual([{ classId, className: "6A" }]);
+    await expect(seeGuessed()).resolves.toMatchObject([{ classId, className: "6A" }]);
 
     await expect(openCode(classId)).resolves.not.toBe(code);
     await expect(seeGuessed()).resolves.toStrictEqual([]);

@@ -24,6 +24,13 @@ const FUNDAMENTAL = ["anos-iniciais", "anos-finais"];
 const YEAR_NAME = { en: "Grade {n}", pt: "{n}º ano" };
 
 export const BRAZIL: PlaceFile = {
+  absenceNotice: {
+    done: { en: "What the school did", pt: "O que a escola fez" },
+    law: "Lei nº 9.394/1996, art. 12, VIII",
+    source: ldb("art. 12, VIII"),
+    title: { en: "Notice of absences", pt: "Comunicação de faltas" },
+    to: { en: "Child protection council", pt: "Conselho Tutelar" },
+  },
   ai: [
     { for: EARLY_CHILDHOOD, most: "off", source: aiResolution("art. 21, § 1º") },
     { for: ["anos-iniciais"], most: "off", source: aiResolution("art. 22, § 2º") },

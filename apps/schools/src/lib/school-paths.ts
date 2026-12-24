@@ -52,6 +52,16 @@ export function getRollPath({
   return `/classes/${classId}/attendance?day=${day}${slot ? `&slot=${slot}` : ""}` as const;
 }
 
+/** Every class of a school whose attendance is late today. */
+export function getNotTakenPath(schoolId: string) {
+  return `/today/not-taken?school=${schoolId}` as const;
+}
+
+/** Families of a school who asked for something, or whom nobody read yet. */
+export function getFamiliesWaitingPath(schoolId: string) {
+  return `/today/families?school=${schoolId}` as const;
+}
+
 /** How a class's students sign in. */
 export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;

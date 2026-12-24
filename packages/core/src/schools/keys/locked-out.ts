@@ -43,7 +43,9 @@ export const listLockedOut = defineSchoolList({
   input: z.strictObject({}),
   name: "listLockedOut",
   output: z.object({
-    guessedAt: z.array(z.object({ classId: z.string(), className: z.string() })),
+    guessedAt: z.array(
+      z.object({ classId: z.string(), className: z.string(), schoolId: z.string() }),
+    ),
     students: z.array(
       z.object({
         classId: z.string(),
@@ -57,7 +59,7 @@ export const listLockedOut = defineSchoolList({
   run: async ({ now, reach, schools }) => {
     const classes = await reach.schoolClass.findMany({
       orderBy: { name: "asc" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, schoolId: true },
       where: guessedAt({ now, schools }),
     });
 
@@ -71,7 +73,11 @@ export const listLockedOut = defineSchoolList({
     });
 
     return {
-      guessedAt: classes.map(({ id, name }) => ({ classId: id, className: name })),
+      guessedAt: classes.map(({ id, name, schoolId }) => ({
+        classId: id,
+        className: name,
+        schoolId,
+      })),
       students: enrollments.map(({ classId, id, person, schoolClass, schoolId }) => ({
         classId,
         className: schoolClass.name,

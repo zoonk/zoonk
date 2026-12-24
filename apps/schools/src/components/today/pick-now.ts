@@ -15,6 +15,11 @@ export type DayNow = {
   untaken: TodayMeeting[];
 };
 
+/** One class at one hour of one day. */
+export function getMeetingKey({ classId, classSubjectId, day, starts }: TodayMeeting): string {
+  return `${classId}:${classSubjectId}:${day}:${starts}`;
+}
+
 export function overlaps(a: TodayMeeting, b: TodayMeeting): boolean {
   return (
     a.startsAt !== null &&
@@ -34,6 +39,11 @@ function getKey({ classId, roll }: TodayMeeting): string {
   return `${classId}:${roll?.slot}`;
 }
 
+/** Whether its room is filling up. A class nobody gave a time may be on all day. */
+export function hasBegun({ startsAt }: TodayMeeting, now: number): boolean {
+  return startsAt === null || Date.parse(startsAt) - EARLY_MS <= now;
+}
+
 /** Which class the clock is at. A class nobody gave a time comes after the ones that have one. */
 export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: number }): DayNow {
   const timed = meetings.filter(({ startsAt }) => startsAt !== null);
@@ -41,9 +51,7 @@ export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: numb
   const over = timed.filter(({ endsAt }) => endsAt !== null && Date.parse(endsAt) <= now);
   const ahead = timed.filter((meeting) => !over.includes(meeting));
 
-  const on = ahead.filter(
-    ({ startsAt }) => startsAt !== null && Date.parse(startsAt) - EARLY_MS <= now,
-  );
+  const on = ahead.filter((meeting) => hasBegun(meeting, now));
 
   const [next] = ahead;
   // While one class ends, the next one's ten minutes have begun: the one still on comes first.
