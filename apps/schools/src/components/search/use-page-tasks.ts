@@ -180,7 +180,7 @@ function useOfficePages({
         description:
           "[search-words] What people at a school type to let a teacher or a family in. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
         message:
-          "invite, invitation, new teacher, add teacher, new staff, family access, parent can't log in, teacher can't log in",
+          "invite, invitation, new teacher, add teacher, new staff, family access, parent can’t log in, teacher can’t log in",
       }),
     },
     areas.care !== undefined && {
