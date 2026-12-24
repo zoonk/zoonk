@@ -376,7 +376,7 @@ describe("a class of 30 with no signal", () => {
       {
         ...late,
         by: seenBy,
-        marks: late.marks.map((mark) => ({ ...mark, code: "excused" })),
+        marks: late.marks.map((mark) => ({ ...mark, code: "tardy" })),
         seen: { ...late.seen, revision: 1 },
       },
       randomUUID(),

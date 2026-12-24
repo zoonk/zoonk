@@ -1,6 +1,7 @@
 "use client";
 
 import { type SessionKind, leaveDevice } from "@/lib/leave-device";
+import { wait } from "@/lib/wait";
 import { listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
 import { listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { listSheetClasses, sendWaitingSheets } from "@/offline/waiting-sheets";
@@ -28,6 +29,8 @@ import { type SchoolBuddy } from "../buddy/school-buddy";
 import { TalkMenuItem } from "../safety/talk-menu";
 import { HelpMenuItem } from "./help-link";
 import { SettingsMenuItem } from "./settings-link";
+
+const MOST_WAIT_MS = 3000;
 
 type Props = {
   at: "bar" | "side";
@@ -62,7 +65,11 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   };
 
   const sendThenLeave = async () => {
-    await Promise.all([sendWaitingRolls(), sendWaitingRooms(), sendWaitingSheets()]);
+    // On a line that carries nothing, whoever has the phone next would find the app still open.
+    await Promise.race([
+      Promise.all([sendWaitingRolls(), sendWaitingRooms(), sendWaitingSheets()]),
+      wait(MOST_WAIT_MS),
+    ]);
 
     const left = [
       ...new Set([...listWaitingClasses(), ...listWaitingRooms(), ...listSheetClasses()]),

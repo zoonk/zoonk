@@ -37556,7 +37556,12 @@
       },
       "ListTodayInput": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "bringsTomorrow": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
         "additionalProperties": false
       },
       "ListTodayOutput": {
