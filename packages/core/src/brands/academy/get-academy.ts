@@ -219,7 +219,10 @@ export async function getAcademyCourse({
     which: { OR: [{ courseId: id }, { originalId: id }], language: { in: offered } },
   });
 
-  const course = [language, named.language, ...offered]
+  // A link in a language the company turned off opens the course in one its page still has.
+  const instead = offered.includes(named.language) ? [named.language] : offered;
+
+  const course = [language, ...instead]
     .map((wanted) => versions.find((version) => version.language === wanted))
     .find((version) => version !== undefined);
 
