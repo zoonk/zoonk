@@ -25,8 +25,8 @@ internal fun GuideScene(
     taps: BlockTaps,
     tool: @Composable (GuideTool) -> Unit,
     picture: @Composable () -> Unit,
-    later: List<List<GuideBlock>> = emptyList(),
     modifier: Modifier = Modifier,
+    later: List<List<GuideBlock>> = emptyList(),
 ) {
     if (scene.isEmpty()) return
 

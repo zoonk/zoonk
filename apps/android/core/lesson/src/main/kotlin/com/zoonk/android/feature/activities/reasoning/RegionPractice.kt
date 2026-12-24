@@ -2,6 +2,8 @@ package com.zoonk.android.feature.activities.reasoning
 
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,23 +12,39 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.zoonk.android.R
@@ -50,11 +68,14 @@ import com.zoonk.android.ui.components.writtenFractionDigits
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
+import kotlin.math.roundToInt
+import androidx.compose.ui.input.key.key as pressedKey
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapContent
 import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
 
@@ -317,47 +338,100 @@ private fun RegionMap(
             }
         }
     val prompt = (props.content as MapContent).value.prompt
-    Canvas(
-        Modifier
-            .heightIn(max = height)
-            .aspectRatio((crop.width / crop.height).toFloat())
-            .semantics {
-                contentDescription = prompt
-                if (taps != null && !props.isLocked) {
-                    customActions =
-                        taps.names.filterKeys { it in ids && it !in picked }.map { (id, name) ->
-                            CustomAccessibilityAction(name) {
-                                tap(id)
-                                true
-                            }
-                        }
+    Box(Modifier.heightIn(max = height).aspectRatio((crop.width / crop.height).toFloat())) {
+        Canvas(Modifier.matchParentSize().semantics { contentDescription = prompt }.then(pick)) {
+            drawBaseMap(map, MapFit(crop, size), fill = { region ->
+                when {
+                    region.id !in ids -> colors.surfaceContainerHigh
+                    region.id == taps?.wrong -> wrong.copy(alpha = 0.2f)
+                    !checked && region.id in picked -> accent
+                    checked && region.id in legend -> legend[region.id]
+                    checked && region.id in correct -> colors.tertiary.copy(alpha = 0.4f)
+                    checked && region.id in picked -> wrong.copy(alpha = 0.2f)
+                    else -> land
                 }
-            }.then(pick),
-    ) {
-        drawBaseMap(map, MapFit(crop, size), fill = { region ->
-            when {
-                region.id !in ids -> colors.surfaceContainerHigh
-                region.id == taps?.wrong -> wrong.copy(alpha = 0.2f)
-                !checked && region.id in picked -> accent
-                checked && region.id in legend -> legend[region.id]
-                checked && region.id in correct -> colors.tertiary.copy(alpha = 0.4f)
-                checked && region.id in picked -> wrong.copy(alpha = 0.2f)
-                else -> land
+            }, borderColor = colors.surface, insetColor = colors.outlineVariant) { zoom ->
+                val dash = 2.dp.toPx() / zoom
+                map.regions.filter { it.id in marked }.forEach { region ->
+                    val color =
+                        if (!checked) {
+                            if (region.id == taps?.wrong) wrong else accent
+                        } else if (region.id in correct) {
+                            colors.tertiary
+                        } else {
+                            wrong
+                        }
+                    val effect = if (region.id in picked) null else PathEffect.dashPathEffect(floatArrayOf(2 * dash, dash))
+                    drawPath(region.path, color, style = Stroke(dash, join = StrokeJoin.Round, pathEffect = effect))
+                }
             }
-        }, borderColor = colors.surface, insetColor = colors.outlineVariant) { zoom ->
-            val dash = 2.dp.toPx() / zoom
-            map.regions.filter { it.id in marked }.forEach { region ->
-                val color =
-                    if (!checked) {
-                        if (region.id == taps?.wrong) wrong else accent
-                    } else if (region.id in correct) {
-                        colors.tertiary
-                    } else {
-                        wrong
-                    }
-                val effect = if (region.id in picked) null else PathEffect.dashPathEffect(floatArrayOf(2 * dash, dash))
-                drawPath(region.path, color, style = Stroke(dash, join = StrokeJoin.Round, pathEffect = effect))
+        }
+        if (taps != null && !props.isLocked) {
+            RegionKeys(map, crop, taps.names.filterKeys { it in ids && it !in picked }, taps.wrong, tap, Modifier.matchParentSize())
+        }
+    }
+}
+
+/** Each region a turn can be answered with, over its shape, for a screen reader and a keyboard; a touch goes to the map under them. */
+@Composable
+private fun RegionKeys(
+    map: BaseMap,
+    crop: MapBox,
+    names: Map<String, String>,
+    wrong: String?,
+    tap: (String) -> Unit,
+    modifier: Modifier,
+) {
+    // The smallest is on top, so exploring by touch finds a country inside its neighbor's box.
+    val regions = remember(map, names) { map.regions.filter { it.id in names }.sortedByDescending { it.box.width * it.box.height } }
+    val struck = stringResource(R.string.questions_wrong)
+
+    Layout(
+        content = {
+            regions.forEach { region ->
+                key(region.id) {
+                    var isFocused by remember { mutableStateOf(false) }
+                    val ring = if (isFocused) MaterialTheme.colorScheme.primary else Color.Transparent
+                    Box(
+                        Modifier
+                            .border(2.dp, ring, RoundedCornerShape(ZoonkRadius.sm))
+                            .onFocusChanged { isFocused = it.isFocused }
+                            .onKeyEvent { event ->
+                                val isPress = event.pressedKey == Key.Enter || event.pressedKey == Key.Spacebar
+                                if (isPress && event.type == KeyEventType.KeyUp) tap(region.id)
+                                isPress
+                            }.focusable()
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = names.getValue(region.id)
+                                if (region.id == wrong) stateDescription = struck
+                                onClick {
+                                    tap(region.id)
+                                    true
+                                }
+                            },
+                    )
+                }
+            }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val fit = MapFit(crop, Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()))
+        val boxes = regions.map { fit.toFrame(it.box) }
+        val least = LEAST_KEY.roundToPx()
+        val placed =
+            measurables.zip(boxes) { key, box ->
+                key.measure(Constraints.fixed(maxOf(box.width.roundToInt(), least), maxOf(box.height.roundToInt(), least)))
+            }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placed.zip(boxes).forEach { (key, box) ->
+                key.place(
+                    (box.x + (box.width - key.width) / 2).roundToInt(),
+                    (box.y + (box.height - key.height) / 2).roundToInt(),
+                )
             }
         }
     }
 }
+
+private val LEAST_KEY = 24.dp

@@ -181,14 +181,20 @@ fun GuideScreen(
                             ToolBlock(tool, step, shown.control(actions), taps, free, navigator)
                         }
                         val picture = @Composable { StepPicture(step, PictureFrame.Question) }
-                        GuideScene(shown.progress.scene.take(shown.drawn), taps, tool, picture, shown.later)
+                        GuideScene(shown.progress.scene.take(shown.drawn), taps, tool, picture, later = shown.later)
                         if (shown.turn.asksInBar && isWideBar()) {
                             Box(Modifier.bringIntoViewRequester(answers).padding(bottom = PAGE_ROOM)) {
                                 GuideAnswer(shown, isNudged, actions)
                             }
                         }
                         // Under the answers, so they hold still when a press adds to the drawing.
-                        GuideScene(shown.added, taps, tool, picture, modifier = Modifier.bringIntoViewRequester(lit))
+                        GuideScene(
+                            shown.added,
+                            taps,
+                            tool,
+                            picture,
+                            modifier = Modifier.bringIntoViewRequester(lit).padding(bottom = PAGE_ROOM),
+                        )
                     },
                 )
             }

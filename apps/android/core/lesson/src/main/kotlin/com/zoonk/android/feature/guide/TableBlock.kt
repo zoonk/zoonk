@@ -95,7 +95,8 @@ private fun bandColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
 
 /**
  * A lesson's table, with a frame behind each column that can be pressed whole. Columns are equal while their longest words
- * fit. When large text makes them wider than the frame, the table scrolls sideways and opens on the space being asked.
+ * fit. When large text makes them wider than the frame, the table scrolls sideways and opens on the space being
+ * asked or just filled.
  */
 @Composable
 private fun Grid(
@@ -109,10 +110,11 @@ private fun Grid(
     val asked =
         remember(block) {
             block.rows.firstNotNullOfOrNull { row ->
-                row.indexOfFirst { it.state == GuidePartState.NOW }.takeIf {
-                    it >=
-                        0
-                }
+                val at =
+                    row.indexOfFirst {
+                        it.state == GuidePartState.NOW || (it.state == GuidePartState.DONE && !it.text.isNullOrEmpty())
+                    }
+                at.takeIf { it >= 0 }
             }
         }
     val scroll = rememberScrollState()
@@ -261,7 +263,7 @@ private fun Cell(
             GuidePartState.WRONG -> PartLook.wrong()
             else -> PartLook()
         }
-    val isShown = cell.text != null || state == GuidePartState.NOW
+    val isShown = !cell.text.isNullOrEmpty() || state == GuidePartState.NOW
     Box(
         Modifier
             .padding(CELL_GAP)

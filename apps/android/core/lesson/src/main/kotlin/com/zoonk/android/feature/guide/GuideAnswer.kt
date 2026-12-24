@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.guide
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.LocalDensity
@@ -256,6 +258,7 @@ private fun ChoiceButton(
             .heightIn(min = CHOICE_HEIGHT)
             .alpha(if (look == ChoiceLook.Idle) DIM_ALPHA else 1f)
             .clip(shape)
+            .background(if (look == ChoiceLook.Right) MaterialTheme.colorScheme.tertiary.copy(alpha = RIGHT_ALPHA) else Color.Transparent)
             .border(line, shape)
             .padding(CHOICE_PADDING)
             .semantics(mergeDescendants = true) { said?.let { stateDescription = it } },
@@ -283,6 +286,7 @@ private fun ChoiceWords(
 private val CHOICE_HEIGHT = 52.dp
 private val CHOICE_PADDING = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
 private const val STRUCK_LINE = 0.5f
+private const val RIGHT_ALPHA = 0.09f
 
 @Composable
 private fun TypeAnswer(
