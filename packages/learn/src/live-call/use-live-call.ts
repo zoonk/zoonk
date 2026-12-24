@@ -32,6 +32,7 @@ import {
 import { useCallSoFar } from "./use-call-so-far";
 import { useConnectCall } from "./use-connect-call";
 import { useExchangeChecks } from "./use-exchange-checks";
+import { type HearLine, useLineAnswers } from "./use-line-answers";
 
 /** What the engine needs to know about a call: the rest stays with the product it belongs to. */
 export type LiveCallTask = {
@@ -40,6 +41,8 @@ export type LiveCallTask = {
     connectionId: string;
     turns: ConversationTurn[];
   }) => Promise<ExchangeCheck | null>;
+  /** What our server makes of each line while the character already answers it. Must keep its identity. */
+  hearLine?: HearLine;
   /** The whole call's talk time. */
   minutes: number;
   /** Must keep its identity between renders, as `checkExchange` must. */
@@ -52,11 +55,13 @@ function useLearnerInput({
   dispatch,
   mutedRef,
   onLearnerWords,
+  onLine,
   record,
 }: {
   dispatch: (event: CallEndingEvent) => void;
   mutedRef: RefObject<boolean>;
   onLearnerWords: () => void;
+  onLine: ReturnType<typeof useLineAnswers>;
   record: (event: ReplyGapEvent) => void;
 }) {
   const spoken = useRef(NO_SPOKEN_TIME);
@@ -81,11 +86,15 @@ function useLearnerInput({
     onLearnerWords();
   }, [onLearnerWords]);
 
-  const onSent = useCallback(() => {
-    onLearnerWords();
-    record({ type: "cue" });
-    dispatch({ at: Date.now(), type: "sent" });
-  }, [dispatch, onLearnerWords, record]);
+  const onSent = useCallback(
+    (text: string) => {
+      onLearnerWords();
+      record({ type: "cue" });
+      dispatch({ at: Date.now(), type: "sent" });
+      onLine({ text, type: "lineOver" });
+    },
+    [dispatch, onLearnerWords, onLine, record],
+  );
 
   const onTyping = useCallback(() => dispatch({ at: Date.now(), type: "typing" }), [dispatch]);
   const getSpokenMs = useCallback(() => spoken.current.spokenMs, []);
@@ -181,6 +190,8 @@ export function useLiveCall({
     onChecked: ending.checked,
   });
 
+  const onLine = useLineAnswers({ connection, ending, hearLine: task.hearLine, sessionRef });
+
   const liveSession = phase === "live" ? session : null;
   const { muted, mutedRef, toggleMute } = useCallMute(liveSession);
   const problem = useCallProblem({ phase, release, setPhase });
@@ -199,6 +210,7 @@ export function useLiveCall({
     dispatch: ending.dispatch,
     mutedRef,
     onLearnerWords: checks.onLearnerWords,
+    onLine,
     record: report.record,
   });
 
@@ -218,6 +230,7 @@ export function useLiveCall({
     dispatch: ending.dispatch,
     hangUp: endAtDeadline,
     onLearnerWords: input.onWords,
+    onLine,
     onLive: input.onLive,
     onTurnEnded: checks.onTurnEnded,
     phaseRef,
@@ -248,7 +261,6 @@ export function useLiveCall({
   });
 
   const live = ending.callLength !== null;
-
   const { getSpokenMs } = input;
 
   const getCallSoFar = useCallback(

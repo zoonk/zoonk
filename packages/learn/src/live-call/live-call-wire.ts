@@ -1,6 +1,7 @@
 import { type LiveCallProtocol } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { createGeminiLiveWire } from "./gemini-live-wire";
 import { createGptLiveWire } from "./gpt-live-wire";
+import { createGptRealtimeWire } from "./gpt-realtime-wire";
 
 export type LiveCallSpeaker = "character" | "learner";
 
@@ -15,6 +16,11 @@ export type LiveCallEvent =
    * model can send one side's words after the other's answer; null when they come in order.
    */
   | { id: string; speaker: LiveCallSpeaker; startMs: number | null; text: string; type: "words" }
+  /**
+   * GPT Realtime only. The person's line, whole, with the character already answering it, and what
+   * one of its answers said, once it's written.
+   */
+  | { text: string; type: "answered" | "lineOver" }
   | { type: "closed" };
 
 /** What the call hears, and what the model gets back without the call knowing. */
@@ -26,10 +32,13 @@ export type WireStep = { events: LiveCallEvent[]; replies: string[] };
  * three platforms.
  */
 export type LiveCallWire = {
-  /** A message that has the character say something now: a cue, or its answer to a typed reply. */
-  say: (text: string) => string;
+  /**
+   * Has the character say something now: a cue, or its answer to a typed reply. Several messages for
+   * a model that needs them, and none while one still has to wait for its turn.
+   */
+  say: (text: string) => string | string[];
   /** An exam's timed instruction, which the examiner acts on in its own words. */
-  instruct: (text: string) => string;
+  instruct: (text: string) => string | string[];
   read: (message: string, at: number) => WireStep;
   tick: (at: number) => WireStep;
 };
@@ -37,6 +46,7 @@ export type LiveCallWire = {
 const WIRES: Record<LiveCallProtocol, () => LiveCallWire> = {
   "gemini-live": createGeminiLiveWire,
   "gpt-live": createGptLiveWire,
+  "gpt-realtime": createGptRealtimeWire,
 };
 
 /** Our server says which model answered the call. */
