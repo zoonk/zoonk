@@ -146,7 +146,7 @@ export const seePath = defineTeamsRead({
     const system = systemDb(prisma, organizationId);
     const { today } = await readToday(db, now);
 
-    const [givings, { inIt }, rows, given] = await Promise.all([
+    const [givings, inIt, rows, given] = await Promise.all([
       readGivings(system, path),
       findWhoIsInIt(system, { pathId, today }),
       describeRows(db, readRows(path)),

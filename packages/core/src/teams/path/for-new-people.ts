@@ -13,6 +13,7 @@ import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { readTimeZone } from "../lessons/returns";
 import { CLOCK, readClock } from "../messages/owe-message";
+import { whereTheyMayLead } from "../people/_utils/find-leads";
 import { latest } from "../work/_utils/days";
 import { finishWork } from "../work/finish-work";
 import { type Who, findPlaces } from "./_utils/find-who";
@@ -51,7 +52,6 @@ async function readOpenRows(
       person: { select: { id: true, name: true } },
     },
     orderBy: [{ dueOn: "asc" }, { id: "asc" }],
-    take: MOST_ROWS,
     where: {
       AND: [where ?? {}],
       assignment: { pathId: { not: null } },
@@ -116,24 +116,22 @@ export async function listForNewPeople(
   db: SystemDb,
   { personId, runs, today }: { personId: string; runs: boolean; today: Date },
 ): Promise<ForNewPerson[]> {
-  const leads = { leads: true, personId };
-
-  // Whoever runs the company leads whoever has nobody, which the rows' own rule settles.
   const rows = await readOpenRows(db, {
+    OR: [
+      { assignment: { checkerId: personId } },
+      { person: { buddyId: personId } },
+      { person: await whereTheyMayLead(db, { personId, runs }) },
+    ],
     personId: { not: personId },
-    ...(!runs && {
-      OR: [
-        { assignment: { checkerId: personId } },
-        { person: { buddyId: personId } },
-        { person: { groups: { some: { group: { people: { some: leads } } } } } },
-      ],
-    }),
   });
 
-  return rows.filter(
-    ({ dueOn, isBefore, waits, who }) =>
-      who.id === personId && !waits && (isBefore || dueOn <= today),
-  );
+  // What nobody ever ticked stays open, so the latest ones are what to show of a list this long.
+  return rows
+    .filter(
+      ({ dueOn, isBefore, waits, who }) =>
+        who.id === personId && !waits && (isBefore || dueOn <= today),
+    )
+    .slice(-MOST_ROWS);
 }
 
 const rowSchema = z.object({

@@ -12,9 +12,8 @@ import { readRows } from "./_utils/month-rows";
 import {
   type TeamsPath,
   bringUpToDate,
-  findWhoIsInIt,
   giveRows,
-  holdWhoIsInIt,
+  holdWhoHasIt,
   moveRow,
   readGivings,
   saveRows,
@@ -116,18 +115,18 @@ async function changeRow(
     organizationId,
     path,
   }: { change: RowChange; now: Date; organizationId: string; path: TeamsPath },
-): Promise<number> {
+): Promise<void> {
   const db = systemDb(tx, organizationId);
   const { id: pathId } = path;
   const rows = readRows(path);
   const old = rows.find(({ id }) => id === change.rowId);
 
   if (change.rowId && !old) {
-    return notThere();
+    notThere();
   }
 
   if (!old && rows.length >= MAX_ROWS) {
-    return refuse("tooMany");
+    refuse("tooMany");
   }
 
   const { today } = await readToday(db, now);
@@ -147,24 +146,27 @@ async function changeRow(
 
   // What was given is known by its rows, so a month that's with people keeps one of them.
   if (givings.length > 0 && !next.some(({ thing }) => isPicked(thing))) {
-    return refuse("lastRow");
+    refuse("lastRow");
   }
 
   await saveRows(db, { path, rows: next });
+  const kept = old && saved?.id === old.id ? { after: saved, before: old } : null;
 
-  if (old && saved?.id === old.id) {
-    await updateGiven(db, saved);
-    await holdWhoIsInIt(tx, { organizationId, pathId, today });
-    await moveRow(tx, { after: saved, before: old, organizationId, today });
+  if (kept) {
+    await updateGiven(db, kept.after);
   } else if (old) {
     await stopRow(db, { now, row: old });
-    await holdWhoIsInIt(tx, { organizationId, pathId, today });
+  }
+
+  const personIds = await holdWhoHasIt(tx, { organizationId, pathId, today });
+
+  if (kept) {
+    await moveRow(tx, { ...kept, organizationId, today });
+  } else if (old) {
     await dropTasks(db, old);
   }
 
-  const { inIt, touched } = await findWhoIsInIt(db, { pathId, today });
-  await bringUpToDate(tx, { now, organizationId, personIds: touched });
-  return inIt.length;
+  await bringUpToDate(tx, { now, organizationId, personIds });
 }
 
 /**
@@ -175,7 +177,7 @@ export const changePath = defineTeamsChange({
   input: z.strictObject({ change: changeSchema, pathId: uuidSchema() }),
   name: "changePath",
   needs: "writes",
-  output: z.object({ pathId: uuidSchema(), people: z.int() }),
+  output: z.object({ pathId: uuidSchema() }),
   reach: "company",
   run: async ({ actor: { organizationId }, db, now, tx }, { change, pathId }) => {
     const path = await db.teamsPath.findFirst({ where: { id: pathId } });
@@ -201,7 +203,7 @@ export const changePath = defineTeamsChange({
         aboutId: pathId,
         after: { title: change.title },
         before: { title },
-        output: { pathId, people: 0 },
+        output: { pathId },
       };
     }
 
@@ -214,8 +216,8 @@ export const changePath = defineTeamsChange({
       }
     }
 
-    const people = await changeRow(tx, { change, now, organizationId, path });
-    return { aboutId: pathId, after: { title }, before: { title }, output: { pathId, people } };
+    await changeRow(tx, { change, now, organizationId, path });
+    return { aboutId: pathId, after: { title }, before: { title }, output: { pathId } };
   },
   tool: false,
 });

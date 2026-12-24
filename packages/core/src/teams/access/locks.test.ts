@@ -314,7 +314,7 @@ describe("what somebody has, while more is given to them", () => {
   });
 
   it("moves with its first month while its course is put away", async () => {
-    const { assignmentId, move } = await startMonth("leo");
+    const { assignmentId, move, workId } = await startMonth("leo");
 
     // What's given stops first, and then whoever has it is held.
     const putAway = {
@@ -326,6 +326,10 @@ describe("what somebody has, while more is given to them", () => {
         }),
     };
 
-    await expect(actWhileHeld(move, putAway)).resolves.toMatchObject({ people: 1 });
+    await actWhileHeld(move, putAway);
+
+    await expect(world.db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject({
+      dueOn: new Date("2099-01-07"),
+    });
   });
 });

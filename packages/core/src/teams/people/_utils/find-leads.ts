@@ -6,6 +6,34 @@ const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
 
 type Named = { id: string; name: string };
 
+/**
+ * Narrows a query to whoever `findLeadsOf` may name this person for. `findLeadsOf` still answers: everybody who
+ * leads a team is let through, since only one who leads it alone has nobody else.
+ */
+export async function whereTheyMayLead(
+  db: SystemDb,
+  { personId, runs }: { personId: string; runs: boolean },
+) {
+  const leads = await db.teamsGroupPerson.findMany({
+    select: { groupId: true, personId: true },
+    where: { leads: true, person: STILL_THERE },
+  });
+
+  const theirs = leads.filter((lead) => lead.personId === personId);
+
+  return {
+    OR: [
+      { groups: { some: { groupId: { in: theirs.map(({ groupId }) => groupId) } } } },
+      ...(runs
+        ? [
+            { groups: { none: { groupId: { in: leads.map(({ groupId }) => groupId) } } } },
+            { id: { in: leads.map((lead) => lead.personId) } },
+          ]
+        : []),
+    ],
+  };
+}
+
 export async function findLeadsOf(
   db: SystemDb,
   personIds: readonly string[],

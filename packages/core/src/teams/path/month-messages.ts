@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -26,9 +27,8 @@ export async function prepareFirstDays({ now, organizationId }: OneCompany): Pro
   const { today } = await readToday(db, now);
 
   const people = await db.teamsPerson.findMany({
-    orderBy: [{ firstDay: "asc" }, { id: "asc" }],
+    orderBy: { id: "asc" },
     select: { id: true },
-    take: GIVE_LOT,
     where: {
       approvedAt: { not: null },
       firstDay: { gt: today, lte: addDays(today, AHEAD_DAYS) },
@@ -37,9 +37,13 @@ export async function prepareFirstDays({ now, organizationId }: OneCompany): Pro
     },
   });
 
-  await prisma.$transaction((tx) =>
-    giveMissing(tx, { now, organizationId, personIds: people.map(({ id }) => id) }),
-  );
+  await chunk(people, GIVE_LOT).reduce<Promise<unknown>>(async (earlier, lot) => {
+    await earlier;
+
+    return prisma.$transaction((tx) =>
+      giveMissing(tx, { now, organizationId, personIds: lot.map(({ id }) => id) }),
+    );
+  }, Promise.resolve());
 }
 
 async function findWhoToTell({ now, organizationId }: OneCompany): Promise<string[]> {

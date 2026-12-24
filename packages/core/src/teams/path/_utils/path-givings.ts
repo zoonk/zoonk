@@ -152,13 +152,29 @@ export async function saveRows(
   }
 }
 
-export async function findWhoIsInIt(
-  db: SystemDb,
-  { pathId, today }: { pathId: string; today: Date },
-): Promise<{ inIt: string[]; touched: string[] }> {
+type OneMonth = { pathId: string; today: Date };
+
+export async function findWhoIsInIt(db: SystemDb, { pathId, today }: OneMonth): Promise<string[]> {
   const works = await db.teamsWork.findMany({
-    distinct: ["personId", "dueOn"],
-    select: { dueOn: true, personId: true },
+    distinct: ["personId"],
+    select: { personId: true },
+    where: { assignment: { pathId }, dueOn: { gte: today }, person: { leftOn: null } },
+  });
+
+  return works.map(({ personId }) => personId);
+}
+
+/**
+ * Whoever a change to it reaches, held after what they're given changes and before what they have of it does:
+ * that may be the last thing somebody has in it.
+ */
+export async function holdWhoHasIt(
+  tx: TransactionClient,
+  { organizationId, pathId, today }: OneMonth & { organizationId: string },
+): Promise<string[]> {
+  const works = await systemDb(tx, organizationId).teamsWork.findMany({
+    distinct: ["personId"],
+    select: { personId: true },
     where: {
       OR: [{ doneOn: null }, { dueOn: { gte: today } }],
       assignment: { pathId },
@@ -166,21 +182,9 @@ export async function findWhoIsInIt(
     },
   });
 
-  const ahead = works.filter(({ dueOn }) => dueOn && dueOn >= today);
-
-  return {
-    inIt: [...new Set(ahead.map(({ personId }) => personId))],
-    touched: [...new Set(works.map(({ personId }) => personId))],
-  };
-}
-
-/** Everybody at once, after what they're given changes and before what they have of it does. */
-export async function holdWhoIsInIt(
-  tx: TransactionClient,
-  { organizationId, pathId, today }: { organizationId: string; pathId: string; today: Date },
-): Promise<void> {
-  const { touched } = await findWhoIsInIt(systemDb(tx, organizationId), { pathId, today });
-  await lockPeople(tx, { organizationId, personIds: touched });
+  const personIds = works.map(({ personId }) => personId);
+  await lockPeople(tx, { organizationId, personIds });
+  return personIds;
 }
 
 function toPlace(day: number): number {

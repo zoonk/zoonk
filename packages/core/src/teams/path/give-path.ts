@@ -153,7 +153,7 @@ export const givePath = defineTeamsChange({
 
     const { today } = await readToday(db, now);
 
-    const [givings, { inIt }] = await Promise.all([
+    const [givings, inIt] = await Promise.all([
       readGivings(db, path),
       findWhoIsInIt(db, { pathId, today }),
     ]);

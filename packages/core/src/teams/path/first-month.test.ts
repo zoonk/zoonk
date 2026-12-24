@@ -405,10 +405,7 @@ describe("somebody's first month", () => {
     const change = (sent: object) =>
       get(world, { as: "writer", capability: changePath, sent: { change: sent, pathId } });
 
-    await expect(
-      change({ kind: "row", rowId: rowOf("Day ten"), thing: todo("Day eight", { day: 8 }) }),
-    ).resolves.toMatchObject({ people: 2 });
-
+    await change({ kind: "row", rowId: rowOf("Day ten"), thing: todo("Day eight", { day: 8 }) });
     await change({ kind: "row", thing: todo("Day two", { day: 2 }) });
     await change({ kind: "takeOut", rowId: rowOf("Day five") });
 
@@ -422,6 +419,18 @@ describe("somebody's first month", () => {
       ["Day one", "2026-06-08"],
       ["Day two", "2026-06-09"],
       ["Day eight", "2026-06-17"],
+    ]);
+
+    // The last thing Ana had left becomes something else, and she's still in her first month.
+    await change({
+      kind: "row",
+      rowId: rowOf("Day ten"),
+      thing: { at: null, day: 8, kind: "meet", who: LEAD, words: "Talk about the week" },
+    });
+
+    await expect(listDays(world, early.id)).resolves.toStrictEqual([
+      ["Day one", "2026-06-01"],
+      ["Talk about the week", "2026-06-10"],
     ]);
 
     const veterans = await world.db.teamsWork.count({
@@ -586,5 +595,24 @@ describe("somebody's first month", () => {
     ]);
 
     await expect(get(world, { as: "leo", capability: listNewPeople })).resolves.toHaveLength(size);
+
+    // Two of them have nobody else: one in no team, and one who leads theirs. They're Maya's to greet, behind
+    // everybody Leo has.
+    const alone = people.slice(-2).map(({ id }) => id);
+    const { id: groupId } = await world.db.teamsGroup.create({ data: { name: "Night shift" } });
+    await world.db.teamsGroupPerson.deleteMany({ where: { personId: { in: alone } } });
+
+    await world.db.teamsGroupPerson.create({
+      data: { groupId, joinedOn: now, leads: true, personId: alone[0] ?? "" },
+    });
+
+    await world.db.teamsWork.updateMany({
+      data: { dueOn: new Date("2026-06-03") },
+      where: { assignment: { pathId, words: "Say hello" }, personId: { in: alone } },
+    });
+
+    const { rows: forMaya } = await get(world, { as: "maya", capability: seeNewPeopleToMe });
+
+    expect(forMaya.map(({ personId }) => personId).toSorted()).toStrictEqual(alone.toSorted());
   });
 });
