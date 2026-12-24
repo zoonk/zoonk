@@ -7357,11 +7357,11 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "{level} 레벨"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "학습한 주제"
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr ""
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7374,6 +7374,12 @@ msgstr "Zoonk에서 이 레벨의 모든 레슨과 퀴즈를 완료하면 수여
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Zoonk에서 학습 계획의 모든 레슨과 퀴즈를 완료하면 수여돼요."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "학습한 주제"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

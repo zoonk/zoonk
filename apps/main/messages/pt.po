@@ -7357,11 +7357,11 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Nível {level}"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "Tópicos abordados"
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr ""
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7374,6 +7374,12 @@ msgstr "Concedido por concluir todas as aulas e quizzes deste nível no Zoonk."
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Concedido por concluir todas as aulas e quizzes de um plano de estudos no Zoonk."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "Tópicos abordados"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"
