@@ -121,11 +121,14 @@ function createOptions({
 const PROMPT_VERSION_TEXT = `${promptTemplate}\n${turnTemplate}`;
 /** A bracket that opens on a letter: "(11) 5555-0100" is a phone number. */
 const STAGE_DIRECTION = /\*[^*\n]+\*|\(\p{L}[^()\n]*\)|\[\p{L}[^[\]\n]*\]/gu;
+/** A line break some models write as a tag. */
+const BREAK_TAG = /<br\s*\/?>/giu;
 const OWN_LABEL = /^(?:OTHER|YOU)\s*:\s*/iu;
 
 /** Each message on its own line, without the stage directions a model slips in. */
 export function cleanPracticeLine(text: string): string {
   return text
+    .replaceAll(BREAK_TAG, "\n")
     .split("\n")
     .map((message) =>
       toPlainLine(message.replace(OWN_LABEL, "").replaceAll(STAGE_DIRECTION, " ")).trim(),

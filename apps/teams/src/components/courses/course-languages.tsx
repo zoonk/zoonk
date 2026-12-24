@@ -118,7 +118,11 @@ function LanguageRow({
                   size="lg"
                   variant="outline"
                 >
-                  {t("Bring it up to date")}
+                  {t({
+                    description:
+                      "[button] Writes a course's other language again after the course changed.",
+                    message: "Update it",
+                  })}
                 </Button>
                 <p className="text-muted-foreground text-center text-xs">{toPrice()}</p>
               </div>

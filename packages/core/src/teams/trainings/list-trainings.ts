@@ -24,7 +24,7 @@ const trainingSchema = z.object({
 
 type CourseSize = { isWriting: boolean; lessons: number };
 
-async function measureCourses(
+export async function measureCourses(
   db: TransactionClient,
   editions: readonly { chapterIds: string[]; courseId: string }[],
 ): Promise<Map<string, CourseSize>> {

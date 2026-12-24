@@ -11,7 +11,9 @@ import {
   makeCourseTopicsStep,
   makeTeamTopicsStep,
   oweLeadNotesStep,
+  oweNewPeopleNotesStep,
   oweRemindersStep,
+  prepareFirstDaysStep,
   renewStep,
 } from "./steps/company-day-steps";
 
@@ -54,8 +56,8 @@ async function openWeek({
 
 /**
  * What a company's morning brings before anybody starts: who's out, who's back, next year's round of what comes around,
- * the certificates people earned alone before it covered them, and who has something due in a week or in two days. A
- * closed one only has who's out. Run twice the same day, it changes nothing.
+ * the certificates people earned alone before it covered them, who has something due in a week or in two days, and
+ * what new people need from others. A closed one only has who's out. Run twice the same day, it changes nothing.
  */
 export async function companyDayWorkflow({
   isClosed,
@@ -92,6 +94,8 @@ export async function companyDayWorkflow({
   );
 
   await oweRemindersStep(company);
+  await prepareFirstDaysStep(company);
+  await oweNewPeopleNotesStep(company);
   const monday = await findMondayStep(company);
 
   if (monday) {

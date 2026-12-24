@@ -61,7 +61,7 @@ export async function readDueSoon({
   const works = await db.teamsWork.findMany({
     include: { assignment: true, situation: true, training: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { doneOn: null, dueOn, personId: person.id },
+    where: { assignment: { pathId: null }, doneOn: null, dueOn, personId: person.id },
   });
 
   const titles = works.flatMap(
@@ -132,6 +132,8 @@ export async function readLeadWeek({
     include: { assignment: true, situation: true, training: true },
     orderBy: [{ dueOn: "asc" }, { id: "asc" }],
     where: {
+      // A first month says its own, on each day.
+      assignment: { pathId: null },
       doneOn: null,
       dueOn: { lt: new Date(monday.getTime() + WEEK_DAYS * MS_PER_DAY) },
       personId: { in: await listLedPeople(db, person.id) },

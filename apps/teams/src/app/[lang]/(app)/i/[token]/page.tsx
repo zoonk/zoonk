@@ -4,7 +4,7 @@ import { StepPage } from "@/components/steps/step-page";
 import { MY_COMPANY_PATH, getCompanyPath } from "@/lib/company-paths";
 import { readInvitation } from "@zoonk/core/teams/joining/invitation";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { getPathname, redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
@@ -54,6 +54,8 @@ async function Invitation({ params }: Pick<Props, "params">) {
       company={invitation.company}
       loginHref={getLoginPath({ locale, next: `/i/${token}` })}
       name={invitation.name}
+      pageHref={getPathname({ href: `/i/${token}`, locale })}
+      signedInAs={invitation.signedInAs}
       token={token}
     />
   );
