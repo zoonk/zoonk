@@ -11,6 +11,7 @@ import { readWaitingProposals } from "../proposals/see-proposals";
 import { countMissing } from "../required/company-part";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { countLearners } from "./_utils/count-learners";
+import { findWhoseDay } from "./_utils/whose-day";
 import { countStates } from "./_utils/work-state";
 
 const WEEKS = 8;
@@ -97,15 +98,16 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
 
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
     const [first] = them;
+    const { dueOn, people } = findWhoseDay(them, today);
 
     return first?.training && first.dueOn
       ? [
           {
-            dueOn: first.dueOn,
+            dueOn: dueOn ?? first.dueOn,
             id: first.training.id,
             kind: "due" as const,
             title: first.training.title,
-            toGo: countStates(them).people,
+            toGo: countStates(people).people,
           },
         ]
       : [];

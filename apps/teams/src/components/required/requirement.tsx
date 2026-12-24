@@ -1,11 +1,11 @@
 import { Give } from "@/components/give/give";
 import { type GiveFrom } from "@/components/give/giving";
-import { findWhoseDay } from "@/components/results/whose-day";
 import { toIsoDay } from "@/lib/days";
 import { readWords } from "@/lib/laws";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {

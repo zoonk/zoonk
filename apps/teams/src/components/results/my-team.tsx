@@ -4,6 +4,7 @@ import { PickFrom } from "@/components/people/pick-from";
 import { PickedBar } from "@/components/people/picked-bar";
 import { PickingProvider } from "@/components/people/picking";
 import { getPersonPath, getShownPath, getTrainingPath } from "@/lib/lead-paths";
+import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { type seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import {
   ListGroup,
@@ -22,7 +23,6 @@ import { EarIcon, PlayIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { StateMark } from "./state-mark";
-import { findWhoseDay } from "./whose-day";
 import { WriteTo } from "./write-to";
 
 type SeenTeam = z.output<typeof seeMyTeam.output>;

@@ -12,12 +12,12 @@ import {
   ProgressNames,
   Said,
 } from "@/components/results/progress";
-import { findWhoseDay } from "@/components/results/whose-day";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
+import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
