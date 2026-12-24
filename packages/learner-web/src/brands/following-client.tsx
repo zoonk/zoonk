@@ -13,7 +13,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useDeferredValue, useState } from "react";
@@ -81,7 +81,7 @@ export function FollowingClient({
   const t = useExtracted();
   const [typed, setTyped] = useState("");
   const query = useDeferredValue(typed).trim();
-  const words = normalizeString(query);
+  const words = normalizeForSearch(query);
 
   const isShown = (brand: FollowableBrand | FollowedBrand) =>
     !words || getBrandWords(brand).includes(words);

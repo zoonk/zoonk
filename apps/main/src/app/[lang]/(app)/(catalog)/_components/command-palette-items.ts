@@ -1,7 +1,7 @@
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type AppRoute } from "@zoonk/learner-web/i18n/navigation";
 import { type getMenu } from "@zoonk/learner-web/lib/menu";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import {
   ArrowLeftRightIcon,
   BookOpenIcon,
@@ -318,5 +318,5 @@ export function matchesPaletteSearch({ query, value }: { query: string; value: s
 }
 
 function normalizePaletteSearchText(value: string) {
-  return normalizeString(value);
+  return normalizeForSearch(value);
 }
