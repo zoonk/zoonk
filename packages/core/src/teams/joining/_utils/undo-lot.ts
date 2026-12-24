@@ -1,15 +1,27 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { type SystemDb, systemDb } from "../../access/system-db";
+import { giveAndTell } from "../../giving/give-and-tell";
+import { readToday } from "../../people/_utils/read-today";
 import { endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
 import { toDay } from "./known-people";
-import { type Made } from "./list-contract";
+import { type Made, type Member } from "./list-contract";
 import { setLeads } from "./list-teams";
 
 type Lot = { made: Made; now: Date; organizationId: string };
+
+/** Takes people out of the teams a list put them in. */
+async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void> {
+  await Promise.all(
+    [...Map.groupBy(joined, ({ groupId }) => groupId)].map(([groupId, members]) =>
+      db.teamsGroupPerson.deleteMany({
+        where: { groupId, personId: { in: members.map(({ personId }) => personId) } },
+      }),
+    ),
+  );
+}
 
 /** Whoever came in keeps their record as somebody who left, and whoever never did leaves none. */
 async function removePeople(
@@ -17,7 +29,13 @@ async function removePeople(
   { lot, made, now, organizationId }: Lot & { lot: readonly string[] },
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
+  const gone = new Set(lot);
   await endStays(tx, { now, organizationId, personIds: lot });
+
+  await leaveTeams(
+    db,
+    made.joined.filter(({ personId }) => gone.has(personId)),
+  );
 
   const kept = await db.teamsProof.findMany({
     select: { personId: true },
@@ -32,20 +50,23 @@ async function removePeople(
     },
   });
 
-  const gone = new Set(lot);
-  return { ...made, added: made.added.filter((id) => !gone.has(id)) };
+  return {
+    ...made,
+    added: made.added.filter((id) => !gone.has(id)),
+    joined: made.joined.filter(({ personId }) => !gone.has(personId)),
+  };
 }
 
 type Changed = Made["changed"][number];
 
 /**
  * Whoever came in by an email this takes back leaves with what they did, and the person it was for is there again
- * as they were.
+ * as they were. It answers who each of them is now.
  */
 async function splitWhoCame(
   tx: TransactionClient,
   { lot, now, organizationId }: Omit<Lot, "made"> & { lot: readonly Changed[] },
-): Promise<Set<string>> {
+): Promise<Map<string, string>> {
   const db = systemDb(tx, organizationId);
 
   const came = await db.teamsPerson.findMany({
@@ -60,7 +81,7 @@ async function splitWhoCame(
   });
 
   if (came.length === 0) {
-    return new Set();
+    return new Map();
   }
 
   await endStays(tx, { now, organizationId, personIds: came.map(({ id }) => id) });
@@ -91,7 +112,7 @@ async function splitWhoCame(
   });
 
   await openStays(tx, { now, organizationId, personIds: back.map(({ id }) => id) });
-  return new Set(came.map(({ id }) => id));
+  return new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
 }
 
 async function restorePeople(
@@ -122,31 +143,48 @@ async function restorePeople(
     personIds: lot.flatMap(({ before, id }) => ("email" in before && !split.has(id) ? [id] : [])),
   });
 
-  return { ...made, changed: made.changed.slice(lot.length) };
+  const toWho = (member: Member): Member => ({
+    ...member,
+    personId: split.get(member.personId) ?? member.personId,
+  });
+
+  return {
+    ...made,
+    changed: made.changed.slice(lot.length),
+    joined: made.joined.map((member) => toWho(member)),
+    left: made.left.map((member) => toWho(member)),
+  };
 }
 
-async function restoreTeams(db: SystemDb, { made, now }: Omit<Lot, "organizationId">) {
-  const { groups, joined, left, promoted } = made;
-  const byGroup = Map.groupBy(joined, ({ groupId }) => groupId);
+/** Puts the next people back in the teams they were in, and their lists with them. */
+async function restoreTeams(
+  tx: TransactionClient,
+  { made, now, organizationId, personIds }: Lot & { personIds: readonly string[] },
+): Promise<Made> {
+  const db = systemDb(tx, organizationId);
+  const { today } = await readToday(db, now);
+  const back = new Set(personIds);
+  const isBack = ({ personId }: Member) => back.has(personId);
 
-  await Promise.all(
-    [...byGroup].map(([groupId, members]) =>
-      db.teamsGroupPerson.deleteMany({
-        where: { groupId, personId: { in: members.map(({ personId }) => personId) } },
-      }),
-    ),
+  await leaveTeams(
+    db,
+    made.joined.filter((member) => isBack(member)),
   );
 
-  await setLeads(db, { leads: false, members: promoted });
-
   await db.teamsGroupPerson.createMany({
-    data: left.map((member) => ({ ...member, joinedOn: toUTCMidnight(now) })),
+    data: made.left
+      .filter((member) => isBack(member))
+      .map((member) => ({ ...member, joinedOn: today })),
     skipDuplicates: true,
   });
 
-  await db.teamsGroup.deleteMany({
-    where: { id: { in: groups }, people: { none: {} }, targets: { none: {} } },
-  });
+  await giveAndTell(tx, { now, organizationId, personIds });
+
+  return {
+    ...made,
+    joined: made.joined.filter((member) => !isBack(member)),
+    left: made.left.filter((member) => !isBack(member)),
+  };
 }
 
 /** Undoes the next part of what a list did, the last thing it did first. */
@@ -174,6 +212,23 @@ export async function undoLot(
     return removePeople(tx, { ...given, lot: added });
   }
 
-  await restoreTeams(systemDb(tx, organizationId), { made, now });
-  return { ...made, state: "undone" };
+  const moved = [...new Set([...made.joined, ...made.left].map(({ personId }) => personId))].slice(
+    0,
+    size,
+  );
+
+  const next = await restoreTeams(tx, { ...given, personIds: moved });
+
+  if (next.joined.length + next.left.length > 0) {
+    return next;
+  }
+
+  const db = systemDb(tx, organizationId);
+  await setLeads(db, { leads: false, members: made.promoted });
+
+  await db.teamsGroup.deleteMany({
+    where: { id: { in: made.groups }, people: { none: {} }, targets: { none: {} } },
+  });
+
+  return { ...next, state: "undone" };
 }

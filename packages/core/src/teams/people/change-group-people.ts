@@ -2,8 +2,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { giveAndTell } from "../giving/give-and-tell";
 import { GIVE_LOT } from "../work/give-lot";
-import { giveMissing } from "../work/give-missing";
 import { readToday } from "./_utils/read-today";
 
 const BY_NAME = [{ name: "asc" as const }, { id: "asc" as const }];
@@ -101,7 +101,7 @@ export const changeGroupPeople = defineTeamsChange({
       });
     }
 
-    await giveMissing(tx, { now, organizationId: actor.organizationId, personIds });
+    await giveAndTell(tx, { now, organizationId: actor.organizationId, personIds });
 
     const wasIn = (move: { groupId: string; personId: string }) =>
       held.some((own) => own.groupId === move.groupId && own.personId === move.personId);

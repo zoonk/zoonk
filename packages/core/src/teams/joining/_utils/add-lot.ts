@@ -1,7 +1,8 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { type SystemDb, systemDb } from "../../access/system-db";
+import { giveAndTell } from "../../giving/give-and-tell";
+import { readToday } from "../../people/_utils/read-today";
 import { endStays, openStays } from "../../people/stays";
 import { type PersonChange, type PlannedPerson } from "../list/plan-list";
 import { NO_INVITATION } from "../tokens";
@@ -34,7 +35,7 @@ async function addPeople(
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
 
-  const isTaken = await findTaken(db, lot);
+  const [isTaken, { today }] = await Promise.all([findTaken(db, lot), readToday(db, now)]);
 
   const people = await db.teamsPerson.createManyAndReturn({
     data: lot.map(({ email, firstDay, language, name, number, place }) => ({
@@ -54,7 +55,7 @@ async function addPeople(
   // In their teams first, so what a team was given reaches them as they come in.
   const teams = await addToTeams(db, {
     people: ids.map((id, index) => ({ id, teams: lot[index]?.teams ?? [] })),
-    today: toUTCMidnight(now),
+    today,
   });
 
   await openStays(tx, { now, organizationId, personIds: ids });
@@ -132,6 +133,7 @@ async function changePeople(
   { listId, lot, made, now, organizationId }: Lot & { lot: readonly PersonChange[] },
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
+  const { today } = await readToday(db, now);
   const changed = await saveChanges(db, lot);
 
   await inviteNewEmails(tx, {
@@ -142,13 +144,15 @@ async function changePeople(
 
   const teams = await addToTeams(db, {
     people: lot.map(({ id, teams: listed }) => ({ id, teams: listed })),
-    today: toUTCMidnight(now),
+    today,
   });
 
   const left = await moveTo(db, {
     joined: teams.joined,
     people: lot.filter(({ teams: listed }) => listed.length === 1).map(({ id }) => id),
   });
+
+  await giveAndTell(tx, { now, organizationId, personIds: lot.map(({ id }) => id) });
 
   return {
     ...made,
@@ -198,9 +202,14 @@ export async function addLot(
     return takeOut(tx, { ...given, lot: leave });
   }
 
-  const leads = await addLeads(systemDb(tx, organizationId), {
-    people: agreed.add,
-    today: toUTCMidnight(now),
+  const db = systemDb(tx, organizationId);
+  const { today } = await readToday(db, now);
+  const leads = await addLeads(db, { people: agreed.add, today });
+
+  await giveAndTell(tx, {
+    now,
+    organizationId,
+    personIds: leads.joined.map(({ personId }) => personId),
   });
 
   return {

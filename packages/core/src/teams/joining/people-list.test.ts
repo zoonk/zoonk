@@ -2,10 +2,12 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
+import { letWaitingIn } from "../people/let-waiting-in";
 import { forgetOldLists } from "./forget-old-lists";
 import {
   addPeopleFromList,
@@ -14,7 +16,7 @@ import {
   readPeopleFrom,
   undoPeopleFromList,
 } from "./import-people";
-import { letWaitingIn, oweFirstInvitations } from "./let-in";
+import { oweFirstInvitations } from "./let-in";
 import { movePeople } from "./move-people";
 
 const FAMILIES = ["Silva", "Okafor", "Nowak", "Kaya", "Rossi", "Tanaka", "Dubois", "Weber"];
@@ -262,6 +264,53 @@ describe("bringing people from a list", () => {
       await undoPeopleFromList({ company, listId: second.listId });
 
       await expect(snapshot(world)).resolves.toStrictEqual(before);
+    });
+  });
+
+  it("gives whoever it moves what their new team has, from the company's own day, and undoing gives back what they had", async () => {
+    const world = await makeTeamsWorld();
+    const { address: company, db, lifting, refunds } = world;
+    // Whatever the hour, one of these is on another day than UTC.
+    const timeZone = new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+    await db.teamsCompany.updateMany({ data: { timeZone }, where: {} });
+
+    const readAda = async () => {
+      const ada = await db.teamsPerson.findFirstOrThrow({
+        include: {
+          groups: { include: { group: true } },
+          messages: { where: { kind: "given" } },
+          works: true,
+        },
+        where: { email: "ada@finch.example" },
+      });
+
+      return {
+        given: ada.works.map(({ trainingId }) => trainingId),
+        teams: ada.groups.map(({ group, joinedOn }) => ({ joinedOn, name: group.name })),
+        told: ada.messages.map(({ about }) => about),
+      };
+    };
+
+    const joinedOn = getDateInTimeZone({ date: new Date(), timeZone });
+
+    await world.as("maya", async () => {
+      const first = await readAs(world, "Name,Email,Team\nAda Bell,ada@finch.example,Support");
+      await addPeopleFromList({ answers: {}, company, left: [], listId: first.listId });
+      const second = await readAs(world, "Name,Email,Team\nAda Bell,ada@finch.example,Warehouse");
+      await addPeopleFromList({ answers: {}, company, left: [], listId: second.listId });
+
+      await expect(readAda()).resolves.toStrictEqual({
+        given: [lifting.trainingId],
+        teams: [{ joinedOn, name: "Warehouse" }],
+        told: [lifting.assignmentId],
+      });
+
+      await undoPeopleFromList({ company, listId: second.listId });
+
+      await expect(readAda()).resolves.toMatchObject({
+        given: [refunds.trainingId],
+        teams: [{ joinedOn, name: "Support" }],
+      });
     });
   });
 

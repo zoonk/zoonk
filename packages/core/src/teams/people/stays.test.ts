@@ -135,6 +135,11 @@ describe("somebody who comes and goes", () => {
       before: { outOf: ["Support"], who: ["Nina Park", "Noah Fischer"] },
     });
 
+    // One message each, however much the new team brings.
+    const told = await db.teamsMessage.findMany({ where: { kind: "given" } });
+
+    expect(told.map(({ personId }) => personId).toSorted()).toStrictEqual(both.toSorted());
+
     // Nobody else moved, and whoever leads each team still does.
     const others = await db.teamsGroupPerson.findMany({
       where: { personId: { in: [people.leo.id, people.elena.id] } },
