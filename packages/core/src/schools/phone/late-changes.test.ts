@@ -119,8 +119,9 @@ describe("what a phone sends late", () => {
         classSubjectId: null,
         day: getIsoDay({ now: new Date(), timeZone: "America/Chicago" }),
         marks: [],
-        seen: { marks: [], revision: 0 },
+        seen: { marks: [], revision: 0, students: [] },
         slot: 1,
+        takenAt: new Date().toISOString(),
       },
     };
 
