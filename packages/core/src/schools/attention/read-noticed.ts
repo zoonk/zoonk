@@ -178,13 +178,13 @@ async function readYearStandings(
   const calendarOf = makeCalendars();
 
   return lined.flatMap(({ gradeKey: grade, personId, schoolClass }): [string, Seen][] => {
-    const [first, ...rest] = (placesOf.get(personId) ?? []).flatMap(
-      ({ id }) => counts.get(id)?.all ?? [],
-    );
+    const counted = (placesOf.get(personId) ?? []).flatMap(({ id }) => counts.get(id) ?? []);
+    const [first, ...rest] = counted.map(({ all }) => all);
+    const [since = today] = counted.map((one) => one.since).toSorted();
 
     const year = calendarOf({ grade: getMainGrade(schoolClass), rules, yearId });
     const days = year.filter((day) => hasClasses(day));
-    const gone = days.filter(({ date }) => date <= today).length;
+    const gone = days.filter(({ date }) => date >= since && date <= today).length;
 
     if (!first || gone === 0) {
       return [];
@@ -197,7 +197,8 @@ async function readYearStandings(
       standing: getAttendanceStanding({
         count,
         grade,
-        // As many days, sessions or lessons a day as there were so far.
+        // As many days, sessions or lessons a day as since their first attendance. Counted from the year's
+        // first day, a school that began in October would have a year of a few weeks, and one absence be near.
         planned: Math.round((count.expected / gone) * days.length),
         rules,
       }),

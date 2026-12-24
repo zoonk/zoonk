@@ -1,17 +1,22 @@
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { openSchoolRecord } from "../access/run-school-capability";
+import { toDate } from "../day/day-date";
 import { seeAbsenceNotice } from "./absence-notice";
+import { seeToTalk } from "./see-to-talk";
 
 const ANA = ["Ana", "Prado"] as const;
+const CAIO = ["Caio", "Sá"] as const;
+/** Three weeks of October, when this school first took attendance. */
+const DAYS = [5, 6, 7, 8, 9, 13, 14, 15, 16, 19, 20, 21, 22, 23, 26];
 
 describe("the letter about a student who missed too much", () => {
   let school: OneSchool;
 
   beforeAll(async () => {
     school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [ANA], subjects: ["math"] }],
+      classes: [{ grade: "6", name: "6A", students: [ANA, CAIO], subjects: ["math"] }],
       place: "BR",
       staff: [],
       timeZone: "America/Sao_Paulo",
@@ -19,6 +24,43 @@ describe("the letter about a student who missed too much", () => {
   });
 
   beforeEach(() => school.signIn());
+
+  it("reads the law's line against the whole year, though attendance began in October", async () => {
+    vi.useFakeTimers({ now: new Date("2026-10-26T15:00:00Z"), toFake: ["Date"] });
+
+    // Ana is away once, and Caio for most of it.
+    const days = DAYS.map((day, index) => ({
+      away: [...(index === 0 ? [ANA] : []), ...(index < 12 ? [CAIO] : [])].map((name) => ({
+        code: "falta",
+        enrollmentId: school.enrollmentId(name),
+        meaning: "unexcused" as const,
+      })),
+      day: toDate(`2026-10-${String(day).padStart(2, "0")}`),
+    }));
+
+    await school.within(async (db) => {
+      for (const { away, day } of days) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await db.attendanceRoll.create({
+          data: {
+            classId: school.classId("6A"),
+            day,
+            expected: [school.enrollmentId(ANA), school.enrollmentId(CAIO)],
+            marks: { create: away },
+            takenAt: new Date(),
+          },
+        });
+      }
+    });
+
+    const seen = await openSchoolRecord(seeToTalk, { schoolId: school.schoolId });
+    vi.useRealTimers();
+
+    expect(
+      seen.status === "ready" &&
+        seen.data.talks.map(({ name, reasons }) => [name, reasons.map(({ is }) => is)]),
+    ).toStrictEqual([["Caio Sá", ["awayOften"]]]);
+  });
 
   it("tells only what was done about absences this year", async () => {
     const now = new Date();
