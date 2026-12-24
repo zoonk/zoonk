@@ -1,227 +1,169 @@
-/* oxlint-disable no-magic-numbers -- Where drawn cards and marks lie, in a phone's pixels. */
 "use client";
 
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Button } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { cn } from "@zoonk/ui/lib/utils";
-import { XIcon } from "lucide-react";
+import { CameraView } from "@/camera/camera-view";
+import { useCamera } from "@/camera/use-camera";
+import { SchoolProviders } from "@/components/app/school-providers";
+import { RoomCardsScreen } from "@/components/room/room-cards-screen";
+import { ScanPanel } from "@/components/scan/scan-panel";
+import { SheetOverlay } from "@/components/scan/sheet-overlay";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
-import { AnswerBars, Crest, SCHOOLS, SchoolScreen } from "./school-frame";
+import { useMemo } from "react";
+import { type HeldCard, drawFilledSheet, drawRoom } from "./camera/draw-scene";
+import { SceneContext } from "./camera/scene";
+import { CLASS, toId, toShownName } from "./school-data";
 
-/** A phone's camera over the room, with what it read under it. */
-function CameraScreen({ children, seen }: { children: ReactNode; seen: ReactNode }) {
-  return (
-    <SchoolScreen>
-      <div className="relative flex-1 overflow-hidden bg-[radial-gradient(120%_80%_at_50%_10%,#8b8f98_0%,#565b66_45%,#2a2d35_100%)]">
-        <span className="absolute top-4 left-4 flex size-10 items-center justify-center rounded-full bg-black/35 text-white">
-          <XIcon aria-hidden="true" className="size-5" />
-        </span>
-        {seen}
-      </div>
-      <div className="flex flex-col gap-5 p-4 pb-6">{children}</div>
-    </SchoolScreen>
-  );
-}
+const HELD: readonly HeldCard[] = [
+  { answer: "B", at: [96, 210], number: 1, tilt: -4 },
+  { answer: "B", at: [268, 180], number: 3, tilt: 5 },
+  { answer: "A", at: [440, 214], number: 4, tilt: -3 },
+  { answer: "B", at: [612, 176], number: 5, tilt: 4 },
+  { answer: "B", at: [150, 402], number: 6, tilt: 6 },
+  { answer: "D", at: [334, 384], number: 7, tilt: -5 },
+  { answer: "B", at: [530, 410], number: 8, tilt: 2 },
+  { answer: "B", at: [96, 610], number: 9, tilt: -3 },
+  { answer: "A", at: [280, 592], number: 10, tilt: 7 },
+  { answer: "B", at: [462, 618], number: 11, tilt: -6 },
+  { answer: "B", at: [634, 588], number: 12, tilt: 3 },
+];
 
-const LETTERS = ["A", "B", "C", "D"] as const;
-const QUARTER_TURN = 90;
+/** What the class said so far, by the card's side. The two still to answer are at the end of the list. */
+const SAID = [1, 1, 1, 0, 1, 1, 3, 1, 1, 0, 1, 1, 1, 2, 0, 1, 1, 3, 1, 1, 0, 1];
 
-/** A printed card: the side that's up is the answer. */
-function PaperCard({
-  at: [left, top],
-  letter,
-  name,
-  read,
-  seed,
-}: {
-  at: readonly [number, number];
-  letter: (typeof LETTERS)[number];
-  name: string;
-  read: boolean;
-  seed: number;
-}) {
-  return (
-    <span className="absolute flex w-16 flex-col items-center gap-1" style={{ left, top }}>
-      <span
-        className={cn(
-          "rounded-meter grid size-14 grid-cols-5 bg-white p-1.5 shadow-lg",
-          read && "ring-success ring-3",
-        )}
-        style={{
-          transform: `rotate(${LETTERS.indexOf(letter) * QUARTER_TURN + (seed % 7) - 3}deg)`,
-        }}
-      >
-        {Array.from({ length: 25 }, (_, index) => (
-          <span
-            className={cn(
-              (index < 5 || index % 5 === 0 || (index * 7 + seed * (index % 4)) % 5 < 2) &&
-                "bg-neutral-900",
-            )}
-            key={index}
-          />
-        ))}
-      </span>
-      {read && (
-        <span className="rounded-sm bg-black/60 px-1.5 text-[11px] font-medium text-white">
-          {name}
-        </span>
-      )}
-    </span>
-  );
-}
-
-const CLASS_SIZE = 24;
-
-const CARDS = [
-  { at: [16, 84], letter: "B", name: "Ava" },
-  { at: [102, 64], letter: "B", name: "Camila" },
-  { at: [190, 88], letter: "A", name: "Daniel" },
-  { at: [276, 68], letter: "B", name: "Ella" },
-  { at: [50, 178], letter: "B", name: "Farah" },
-  { at: [140, 164], letter: "D", name: "Gabriel" },
-  { at: [234, 178], letter: "B", name: "Hana" },
-  { at: [16, 272], letter: "B", name: "Isaac" },
-  { at: [106, 268], letter: "A", name: "Jada" },
-  { at: [194, 278], letter: "B", name: "Kofi" },
-  { at: [278, 266], letter: "B", name: "Layla" },
-] as const;
-
-const READ = 9;
+const toEnrollment = (index: number) => toId(index + 100);
 
 /** One phone reads the whole class. */
 export function CardsScan() {
   const t = useExtracted("schoolDemo");
+  const { cards, picture } = useMemo(() => drawRoom(HELD), []);
 
   return (
-    <CameraScreen
-      seen={CARDS.map((card, index) => (
-        <PaperCard key={card.name} {...card} read={index < READ} seed={index * 5 + 7} />
-      ))}
-    >
-      <BigQuantity>
-        {t({
-          description: "How many cards of the class a phone's camera has read so far.",
-          message: "{read} of {all}",
-          values: { all: String(CLASS_SIZE), read: "18" },
-        })}
-      </BigQuantity>
-      <AnswerBars
-        answers={[
-          { count: 4, label: "A" },
-          { count: 11, label: "B", right: true },
-          { count: 1, label: "C" },
-          { count: 2, label: "D" },
-        ]}
-      />
-      <Button size="lg">{t("Next question")}</Button>
-    </CameraScreen>
+    <SchoolProviders>
+      <SceneContext value={{ cards, picture }}>
+        <RoomCardsScreen
+          asked={{
+            answers: Object.fromEntries(
+              SAID.map((choice, index) => {
+                const enrollmentId = toEnrollment(index);
+                const at = "2027-03-11T09:20:00.000Z";
+
+                return [
+                  enrollmentId,
+                  { at, choice, enrollmentId, id: enrollmentId, via: "card" as const },
+                ];
+              }),
+            ),
+            hands: [],
+            isSaved: false,
+            isShown: false,
+            questionId: "one",
+          }}
+          boardButton={null}
+          isTest={false}
+          of={CLASS.length}
+          onBack={() => null}
+          onMove={() => null}
+          question={{
+            context: null,
+            id: "one",
+            image: null,
+            isTrueFalse: false,
+            language: "en",
+            level: 1,
+            options: ["1/2", "3/4", "2/3", "4/5"],
+            question: t("Which one is the same as 6/8?"),
+            reason: null,
+            right: 1,
+            visual: null,
+          }}
+          students={CLASS.map((full, index) => ({
+            enrollmentId: toEnrollment(index),
+            isAway: false,
+            name: toShownName(full),
+            number: index + 1,
+          }))}
+        />
+      </SceneContext>
+    </SchoolProviders>
   );
 }
 
-const STUDENT = "Daniel Kim";
+const PICKED = [1, 2, 0, 3, 1, 0, 1, 2, 0, 2];
+const RIGHT = [1, 2, 0, 3, 1, 0, 1, 2, 3, 0];
+const CHOICES = 4;
+const OWNER = 3;
+const READ = 17;
 
-/** What the student picked in each question, then what was right. */
-const ANSWERS = ["BB", "CC", "AA", "DD", "BB", "AA", "BB", "CC", "AD", "CA"].map((pair, index) => ({
-  number: index + 1,
-  picked: pair[0],
-  right: pair[1],
+const LAYOUT = RIGHT.map((right, index) => ({
+  choices: CHOICES,
+  isNumber: false,
+  questionId: toId(index),
+  right,
 }));
 
-function Bubbles({ picked, right }: { picked?: string; right?: string }) {
-  return (
-    <span className="flex gap-1.5">
-      {LETTERS.map((letter) => (
-        <span
-          className={cn(
-            "flex size-4 items-center justify-center rounded-full border border-neutral-400 text-[8px]",
-            picked === letter && "border-neutral-900 bg-neutral-900 text-white ring-2",
-            picked === letter && (right === letter ? "ring-[#4a97e8]" : "ring-[#e11d48]"),
-          )}
-          key={letter}
-        >
-          {letter}
-        </span>
-      ))}
-    </span>
-  );
-}
+const nothing = () => null;
 
-function Sheet() {
-  const t = useExtracted("schoolDemo");
+function PileCamera() {
+  const { state, videoRef } = useCamera({ isOn: true });
+  const { reading } = useMemo(() => drawFilledSheet({ choices: CHOICES, picked: PICKED }), []);
 
   return (
-    <div className="absolute top-16 left-1/2 flex w-[286px] -translate-x-1/2 -rotate-2 flex-col gap-4 rounded-sm bg-white p-5 text-neutral-900 shadow-2xl">
-      <div className="flex items-start justify-between">
-        <span className="flex flex-col gap-0.5">
-          <span className="flex items-center gap-1.5 text-[9px] font-semibold">
-            <Crest className="size-3.5" school="riverbend" />
-            {SCHOOLS.riverbend.name}
-          </span>
-          <span className="mt-1 text-sm font-semibold">{STUDENT}</span>
-          <span className="text-[9px] text-neutral-500">{t("Ratios test")}</span>
-        </span>
-        <span className="grid size-11 grid-cols-7 gap-px">
-          {Array.from({ length: 49 }, (_, index) => (
-            <span
-              className={cn(
-                ((index * 11 + 3) % 5 < 2 || index < 3 || index % 7 === 0) && "bg-neutral-900",
-              )}
-              key={index}
-            />
-          ))}
-        </span>
-      </div>
-      <ol className="flex flex-col gap-1.5">
-        {ANSWERS.map(({ number, picked, right }) => (
-          <li className="flex items-center justify-between" key={number}>
-            <span className="w-4 font-mono text-[10px] text-neutral-500">{number}</span>
-            <span
-              className="mr-3 h-1.5 flex-1 rounded-full bg-neutral-200"
-              style={{ maxWidth: `${50 + ((number * 17) % 45)}%` }}
-            />
-            <Bubbles picked={picked} right={right} />
-          </li>
-        ))}
-      </ol>
-    </div>
+    <CameraView
+      className="size-full"
+      label=""
+      onRetry={() => null}
+      state={state}
+      videoRef={videoRef}
+    >
+      <SheetOverlay layouts={Object.fromEntries([["A", LAYOUT]])} reading={reading} />
+    </CameraView>
   );
 }
 
 /** A phone over a pile of paper tests. */
 export function PaperScan() {
-  const t = useExtracted("schoolDemo");
+  const { picture } = useMemo(() => drawFilledSheet({ choices: CHOICES, picked: PICKED }), []);
 
   return (
-    <CameraScreen seen={<Sheet />}>
-      <span className="flex items-end justify-between">
-        <span className="flex flex-col gap-1">
-          <span className="text-base font-medium">{STUDENT}</span>
-          <BigQuantity>
-            {t({
-              description: "A test's score: right answers, of all questions.",
-              message: "{right} of {all}",
-              values: { all: "10", right: "8" },
-            })}
-          </BigQuantity>
-        </span>
-        <DoneMark className="size-8" />
-      </span>
-      <Meter>
-        <MeterFill className="bg-success" share={17 / CLASS_SIZE} />
-      </Meter>
-      <span className="text-muted-foreground flex justify-between font-mono text-xs">
-        <span>
-          {t({
-            description: "How many paper tests a phone's camera has read so far.",
-            message: "{count, plural, one {# read} other {# read}}",
-            values: { count: 17 },
-          })}
-        </span>
-        <span>{CLASS_SIZE}</span>
-      </span>
-    </CameraScreen>
+    <SchoolProviders>
+      <SceneContext value={{ cards: null, picture }}>
+        <div className="bg-background flex h-dvh flex-col overflow-hidden">
+          <div className="relative min-h-0 min-w-0 flex-1">
+            <PileCamera />
+          </div>
+          <ScanPanel
+            assignmentId={toId(1)}
+            hasCamera
+            isReadingFile={false}
+            onFiles={nothing}
+            pile={{
+              asked: null,
+              isAllRead: false,
+              missing: [],
+              onBlank: nothing,
+              onForget: nothing,
+              onLeaveOut: nothing,
+              onOwner: nothing,
+              onRow: nothing,
+              onSeen: nothing,
+              onStill: () => false,
+              pagesOf: {},
+              read: { count: READ, of: CLASS.length },
+              refused: 0,
+              shown: {
+                isAgain: false,
+                name: toShownName(CLASS[OWNER]),
+                pages: { of: 1, read: 1 },
+                score: { got: 8, of: RIGHT.length },
+                sheet: 4,
+                waiting: 0,
+              },
+              stranger: null,
+              unread: [],
+            }}
+            students={[]}
+          />
+        </div>
+      </SceneContext>
+    </SchoolProviders>
   );
 }

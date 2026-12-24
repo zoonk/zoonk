@@ -2,11 +2,13 @@
 
 import { type SchoolMenu, useSchoolPlaces } from "@/components/app/school-navigation";
 import { SchoolProviders } from "@/components/app/school-providers";
+import { canSearch } from "@/lib/can-open";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { PlaceIdentity } from "@zoonk/learn/shell/place-identity";
 import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { type ReactNode } from "react";
 import { Crest, SCHOOLS, type SchoolId } from "./school-frame";
 
@@ -42,7 +44,14 @@ export function SchoolApp({
         account={null}
         identity={null}
         navigation={null}
-        tabs={<PlaceTabBar label="" pathname={at} places={places} />}
+        tabs={
+          <PlaceTabBar
+            label=""
+            onSearch={canSearch(MENUS[who]) ? openCommandPalette : undefined}
+            pathname={at}
+            places={places}
+          />
+        }
       >
         {children}
       </PlaceFrame>

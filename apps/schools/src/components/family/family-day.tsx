@@ -75,7 +75,11 @@ async function TodayMark({
   );
 }
 
-async function ChildSection({
+/**
+ * One child, whether they're at school, and what's coming.
+ * @lintignore The site's pictures draw it (`scripts/marketing/studio`).
+ */
+export async function ChildSection({
   child,
   school,
   timeZone,

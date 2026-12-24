@@ -27,11 +27,11 @@ async function schoolMessages(locale: string) {
   return readMessages(await import(`../../../../apps/schools/messages/${locale}.po`));
 }
 
-export default getRequestConfig(async () => {
+export default getRequestConfig(async ({ locale: asked }) => {
   const request = await headers();
 
   const locale = getSupportedLocaleFromLanguage(
-    request.get("X-NEXT-INTL-LOCALE") ?? (await lang()),
+    asked ?? request.get("X-NEXT-INTL-LOCALE") ?? (await lang()),
   );
 
   const [english, schools, studio] = await Promise.all([

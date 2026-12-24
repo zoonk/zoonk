@@ -13,8 +13,9 @@ export const PIECES = {
   cards: "school-cards",
   codeBr: "school-code-br",
   codeUs: "school-code-us",
-  comment: "school-comment",
   contract: "school-contract",
+  diary: "school-diary",
+  exams: "school-exams",
   family: "school-family",
   lesson: "school-lesson",
   library: "school-library",
@@ -29,6 +30,7 @@ export const PIECES = {
   rules: "school-rules",
   student: "school-student",
   talk: "school-talk",
+  writing: "school-writing",
 } as const satisfies Record<string, string>;
 
 export type PieceName = keyof typeof PIECES;

@@ -2,7 +2,11 @@
   "extends": "@zoonk/tsconfig/nextjs.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "paths": { "@/*": ["../../../apps/main/src/*", "../../../apps/schools/src/*"] },
+    "paths": {
+      "@/camera/use-camera": ["./src/demo/camera/use-camera.ts"],
+      "@/camera/use-card-reader": ["./src/demo/camera/use-card-reader.ts"],
+      "@/*": ["../../../apps/main/src/*", "../../../apps/schools/src/*"]
+    },
     "types": ["node"]
   },
   "include": [
