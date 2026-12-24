@@ -105,7 +105,7 @@ const invitedSchema = z.object({
   until: z.iso.datetime(),
 });
 
-type Invited = z.infer<typeof invitedSchema>;
+export type Invited = z.infer<typeof invitedSchema>;
 
 type Invitee = { id: string; name: string; roleIds: readonly string[] };
 
@@ -137,7 +137,7 @@ async function stopOutdated({
 }
 
 /** The same code while it lasts, so a page printed twice is one page. */
-async function makeInvitations({
+export async function makeInvitations({
   db,
   isNew,
   now,

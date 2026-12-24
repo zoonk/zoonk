@@ -462,6 +462,9 @@ importers:
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
+      '@zoonk/print':
+        specifier: workspace:*
+        version: link:../../packages/print
       '@zoonk/review':
         specifier: workspace:*
         version: link:../../packages/review
@@ -2246,6 +2249,9 @@ importers:
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../learn
+      '@zoonk/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils

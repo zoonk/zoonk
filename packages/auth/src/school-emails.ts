@@ -6,7 +6,7 @@ import {
   EMAIL_MUTED_COLOR,
   EMAIL_TEXT_STYLE,
 } from "./email-style";
-import { getRequestTranslation } from "./translations/get-translations";
+import { getRequestTranslation, getTranslation } from "./translations/get-translations";
 
 async function send(email: {
   html: string;
@@ -64,19 +64,21 @@ export async function sendSchoolJoinRequest({
   });
 }
 
-/** In the inviter's language, since the person invited may have no account yet. */
+/** In the inviter's language, since the person invited may have no account yet, unless the caller knows theirs. */
 export async function sendSchoolInvitation({
   email,
+  language,
   person,
   school,
   url,
 }: {
   email: string;
+  language?: string;
   person: string;
   school: string;
   url: string;
 }): Promise<void> {
-  const t = await getRequestTranslation();
+  const t = await (language ? getTranslation(language) : getRequestTranslation());
 
   const fill = (text: string) =>
     text.replace("{person}", () => person).replace("{school}", () => school);

@@ -8,6 +8,7 @@ import { readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { sumStudents } from "./customer-row";
+import { readLeaders } from "./leaders";
 import { readMonthlyUse } from "./monthly-use";
 
 function findRequest(id: string) {
@@ -125,8 +126,9 @@ export async function getSchoolCustomer(id: string) {
 
   const shown = pickContract(contracts, today);
 
-  const [joins, plans] = await Promise.all([
+  const [joins, leaders, plans] = await Promise.all([
     readJoins([school, ...schools]),
+    readLeaders([school.id, ...schools.map((one) => one.id)]),
     readPlans({ parent, school }),
   ]);
 
@@ -135,6 +137,7 @@ export async function getSchoolCustomer(id: string) {
     contracts: contracts.map((contract) => toShownContract(contract, today)),
     currentId: shown?.id ?? null,
     joins,
+    leaders,
     names,
     plans,
     school: {
