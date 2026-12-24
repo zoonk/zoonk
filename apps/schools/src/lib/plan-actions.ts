@@ -2,7 +2,11 @@
 
 import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { askPlanChange } from "@zoonk/core/schools/teaching/ask-plan-change";
-import { answerNewerPlan, undoPlanChange } from "@zoonk/core/schools/teaching/change-plan";
+import {
+  answerNewerPlan,
+  changePlanLinks,
+  undoPlanChange,
+} from "@zoonk/core/schools/teaching/change-plan";
 import { answerPlan, sendPlans } from "@zoonk/core/schools/teaching/review-plans";
 import { movePlan, removePlan, savePlans } from "@zoonk/core/schools/teaching/save-plan";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -31,6 +35,12 @@ const askedSchema = z.strictObject({
 export async function changePlanAction(sent: Unchecked<z.input<typeof askedSchema>>) {
   const parsed = askedSchema.safeParse(sent);
   return parsed.success ? askPlanChange(parsed.data) : ({ status: "notFound" } as const);
+}
+
+export async function changePlanLinksAction(
+  sent: Unchecked<z.input<typeof changePlanLinks.input>>,
+) {
+  return runChange(changePlanLinks, sent);
 }
 
 export async function undoPlanAction(sent: Unchecked<z.input<typeof undoPlanChange.input>>) {

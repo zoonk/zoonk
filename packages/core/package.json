@@ -1300,6 +1300,7 @@
     "./schools/teaching/get-plans-to-read": "./src/schools/teaching/get-plans-to-read.ts",
     "./schools/teaching/get-week": "./src/schools/teaching/get-week.ts",
     "./schools/teaching/newer-plan": "./src/schools/teaching/newer-plan.ts",
+    "./schools/teaching/own-plan": "./src/schools/teaching/own-plan.ts",
     "./schools/teaching/plan-for-skill": "./src/schools/teaching/plan-for-skill.ts",
     "./schools/teaching/plan-news": "./src/schools/teaching/plan-news.ts",
     "./schools/teaching/review-plans": "./src/schools/teaching/review-plans.ts",

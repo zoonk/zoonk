@@ -11,7 +11,7 @@ import { getSharedItem, getSharedPlan } from "../library/shared-items";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { readName } from "../places/read-name";
 import { changeClassPlan, saidSchema } from "./change-plan";
-import { toClassContent } from "./own-plan";
+import { moveLinks, toClassContent } from "./own-plan";
 import { onPlan } from "./plan-place";
 import { seePlan } from "./see-plan";
 
@@ -100,6 +100,11 @@ async function askModel({ item, plan, shared }: Asked, said: string) {
       ...changed,
       hasCheck: changed.hasCheck && content.hasCheck,
       hasWorksheet: changed.hasWorksheet && content.hasWorksheet,
+      links: moveLinks({
+        before: content.plan.steps,
+        links: content.links,
+        now: changed.plan.steps,
+      }),
     }
   );
 }

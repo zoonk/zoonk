@@ -30,7 +30,7 @@ function isSame(first: unknown, second: unknown): boolean {
 }
 
 /** The step it was: by its title, or by being the only one of its kind on both sides. */
-function findEarlier({
+export function findEarlier({
   before,
   now,
   step,

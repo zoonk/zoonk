@@ -10,11 +10,14 @@ import { findNewer } from "./newer-plan";
 import {
   type OwnClass,
   clearOwnPlan,
+  moveLinks,
   moveOn,
   ownClassSchema,
+  planLinksSchema,
   readOwnPlan,
   stepBack,
   stepOwnPlan,
+  toOwnClass,
 } from "./own-plan";
 import { findPinnedPlan } from "./pin-plan";
 import { aboutPlan, lockPlan, onPlan } from "./plan-place";
@@ -51,6 +54,44 @@ export const changeClassPlan = defineSchoolChange({
     });
 
     return { after: { said }, before: null, output: { revision: next.revision } };
+  },
+  target: aboutPlan,
+  whenChanged: {
+    ask: ({ sessionId }) => ({ sessionId }),
+    reason: "changedElsewhere",
+    see: seePlan,
+  },
+});
+
+/** Puts the teacher's own links beside the steps, all of them at once: one that's left out is gone. */
+export const changePlanLinks = defineSchoolChange({
+  area: "teaching",
+  input: onPlan.extend({ ...seen, links: planLinksSchema, planId: uuidSchema() }),
+  load: ({ planId }) => getSharedPlan(planId),
+  name: "changePlanLinks",
+  output: z.object({ revision: z.int() }),
+  run: async ({ db, loaded }, { links, planId, revision, sessionId }) => {
+    const { ownPlan, planId: planned } = await lockPlan(db, sessionId);
+    const own = checkSeen({ ownPlan, revision });
+
+    if (!loaded || planned !== planId) {
+      return refuse("changedElsewhere");
+    }
+
+    const content = own.content ?? toOwnClass(loaded.content);
+
+    if (links.some(({ step }) => step >= content.plan.steps.length)) {
+      return refuse("notThere");
+    }
+
+    const next = stepOwnPlan({ content: { ...content, links }, own, planId, said: null });
+    await db.classSession.update({ data: { ownPlan: toJson(next) }, where: { id: sessionId } });
+
+    return {
+      after: { links: links.map(({ title }) => title) },
+      before: { links: content.links.map(({ title }) => title) },
+      output: { revision: next.revision },
+    };
   },
   target: aboutPlan,
   whenChanged: {
@@ -100,7 +141,8 @@ function correctOwn({
   corrects: readonly { from: string; to: string }[];
   own: OwnClass;
 }): OwnClass {
-  return corrects.reduce((value, swap) => swapText({ swap, value }) ?? value, own);
+  const corrected = corrects.reduce((value, swap) => swapText({ swap, value }) ?? value, own);
+  return { ...corrected, links: own.links };
 }
 
 /** The version they answer, with every one there is of what it teaches. */
@@ -110,9 +152,20 @@ async function loadNewer({ planId }: { planId: string }) {
   return latest && itemId ? { latest, plans: await listItemPlans(itemId) } : null;
 }
 
+/** The newer class with the links its teacher had beside the last one. Null while there were none. */
+function keepLinks({ newer, own }: { newer: OwnClass; own: OwnClass | null }): OwnClass | null {
+  return own && own.links.length > 0
+    ? {
+        ...newer,
+        links: moveLinks({ before: own.plan.steps, links: own.links, now: newer.plan.steps }),
+      }
+    : null;
+}
+
 /**
  * Answers a newer version: takes it, or stays with what was planned, and isn't asked about it again. One
- * that only puts a mistake right keeps what the teacher changed; any other replaces it, and undo brings it back.
+ * that only puts a mistake right keeps what the teacher changed; any other replaces it but for their links, and
+ * undo brings it back.
  */
 export const answerNewerPlan = defineSchoolChange({
   area: "teaching",
@@ -141,7 +194,9 @@ export const answerNewerPlan = defineSchoolChange({
     const { corrects = [] } = findNewer({ ...loaded, mine, seenPlanId }) ?? {};
 
     const content =
-      own.content && corrects.length > 0 ? correctOwn({ corrects, own: own.content }) : null;
+      own.content && corrects.length > 0
+        ? correctOwn({ corrects, own: own.content })
+        : keepLinks({ newer: toOwnClass(loaded.latest.content), own: own.content });
 
     await db.classSession.update({
       data: {

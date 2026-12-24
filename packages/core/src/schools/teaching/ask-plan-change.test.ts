@@ -1,7 +1,9 @@
 import { type ClassChange, changeSchoolClass } from "@zoonk/ai/tasks/schools/change-school-class";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeMathTeacher } from "../_test-utils/math-teacher";
+import { changeSchool } from "../access/run-school-capability";
 import { askPlanChange } from "./ask-plan-change";
+import { changePlanLinks } from "./change-plan";
 import { getPlan } from "./get-plan";
 
 vi.mock("@zoonk/ai/tasks/schools/change-school-class", () => ({ changeSchoolClass: vi.fn() }));
@@ -68,6 +70,39 @@ describe(askPlanChange, () => {
     });
 
     expect(changeSchoolClass).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a teacher's link beside its step when the class gets shorter, and on a newer look at it", async () => {
+    const { items, planOne } = await makeMathTeacher();
+    const sessionId = await planOne();
+
+    const add = (step: number, url: string, revision: number) =>
+      changeSchool(changePlanLinks, {
+        links: [{ step, title: "Half a pizza", url }],
+        planId: items.planId,
+        revision,
+        sessionId,
+      });
+
+    await expect(add(3, "data:text/html,hello", 0)).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(add(40, "https://video.example/pizza", 0)).resolves.toMatchObject({
+      reason: "notThere",
+    });
+
+    await add(3, "https://video.example/pizza", 0);
+    answerWith(SHORTER);
+    await askPlanChange({ revision: 1, said: "I only have 35 minutes", sessionId });
+
+    // The third step left, so what was fourth is third.
+    const content = await readContent(sessionId);
+
+    expect(content?.links).toStrictEqual([
+      { step: 2, title: "Half a pizza", url: "https://video.example/pizza" },
+    ]);
+
+    // What a model reads of the class has no address in it.
+    expect(JSON.stringify(vi.mocked(changeSchoolClass).mock.calls)).not.toContain("video.example");
   });
 
   it("changes nothing for something that isn't about the class, or when no answer comes", async () => {

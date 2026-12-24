@@ -3431,6 +3431,94 @@
         }
       }
     },
+    "/schools/changePlanLinks": {
+      "post": {
+        "operationId": "changePlanLinks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Change plan links",
+        "tags": [
+          "teaching"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePlanLinksInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ChangePlanLinksOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "description": "It can't be done as things are now. Error code: REFUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePlanLinksRefusal"
+                }
+              }
+            }
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/changeStudentGrade": {
       "post": {
         "operationId": "changeStudentGrade",
@@ -23244,6 +23332,105 @@
         "properties": {},
         "additionalProperties": false
       },
+      "ChangePlanLinksInput": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanLink"
+            }
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "sessionId",
+          "revision",
+          "links",
+          "planId"
+        ],
+        "additionalProperties": false
+      },
+      "ChangePlanLinksOutput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "ChangePlanLinksRefusal": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable machine-readable error code. Clients must preserve unknown codes for forward compatibility.",
+                "example": "VALIDATION_ERROR"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "Why, in one word. A build must accept one it doesn't know"
+                  },
+                  "now": {
+                    "description": "What's there now, when somebody else changed it first",
+                    "nullable": true,
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/SeePlanOutput"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "message": {
+                "type": "string",
+                "description": "Error message"
+              }
+            },
+            "required": [
+              "code",
+              "details",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
       "ChangeStudentGradeInput": {
         "type": "object",
         "properties": {
@@ -23916,6 +24103,13 @@
           },
           "hasWorksheet": {
             "type": "boolean"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanLink"
+            }
           }
         },
         "required": [
@@ -23927,7 +24121,8 @@
           "sources",
           "worksheet",
           "hasCheck",
-          "hasWorksheet"
+          "hasWorksheet",
+          "links"
         ],
         "additionalProperties": false
       },
@@ -38164,6 +38359,14 @@
           "hasWorksheet": {
             "type": "boolean"
           },
+          "links": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanLink"
+            }
+          },
           "minutes": {
             "type": "integer",
             "minimum": 0,
@@ -38177,6 +38380,7 @@
         "required": [
           "hasCheck",
           "hasWorksheet",
+          "links",
           "minutes",
           "plan"
         ],
@@ -38992,6 +39196,32 @@
         "required": [
           "language",
           "planId"
+        ],
+        "additionalProperties": false
+      },
+      "PlanLink": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "step",
+          "title",
+          "url"
         ],
         "additionalProperties": false
       },

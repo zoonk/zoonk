@@ -69,6 +69,10 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
       sessionId,
     }),
   },
+  changePlanLinks: {
+    ...onPlan,
+    input: ({ sessionId }) => ({ links: [], planId: randomUUID(), revision: 0, sessionId }),
+  },
   keepOwnLessons: {
     can: PLANS,
     canElsewhere: LEADS,
