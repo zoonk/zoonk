@@ -32,7 +32,7 @@ export function NoticeSettings({
   unread: number;
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const [writing, setWriting] = useState(false);
 
   return (
@@ -55,10 +55,7 @@ export function NoticeSettings({
           maxLength={MAX_LINE}
           multiline
           onClose={() => setWriting(false)}
-          onSave={async (text) => {
-            const saved = await changeNoticeLineAction(company, text);
-            return saved.status === "ready";
-          }}
+          onSave={(text) => save(() => changeNoticeLineAction(company, text))}
           placeholder={t("Such as who to ask, or what you agreed with your union.")}
           title={t("Add a line of your own")}
           value={line ?? ""}

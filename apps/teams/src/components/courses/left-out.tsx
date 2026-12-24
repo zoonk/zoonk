@@ -40,7 +40,7 @@ function OpenPoint({
   const t = useExtracted();
   const toPlace = usePlace();
   const refusals = useCourseRefusals();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const [isLeaving, setIsLeaving] = useState(false);
   const { earlierWords, id, isLaw, words } = point;
   const isGone = words === "";
@@ -114,20 +114,12 @@ function OpenPoint({
           })}
           maxLength={MAX_WHY}
           onClose={() => setIsLeaving(false)}
-          onSave={async (why) => {
-            const saved = await settlePointsAction(company, {
-              as: "leftOut",
-              pointIds: [id],
-              trainingId,
-              why,
-            });
-
-            if (saved.status !== "ready") {
-              change(async () => saved, { refusals });
-            }
-
-            return saved.status === "ready";
-          }}
+          onSave={(why) =>
+            save(
+              () => settlePointsAction(company, { as: "leftOut", pointIds: [id], trainingId, why }),
+              { refusals },
+            )
+          }
           placeholder={t("Only the warehouse does this")}
           title={isGone ? (earlierWords ?? "") : words}
           value=""
