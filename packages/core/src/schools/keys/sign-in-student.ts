@@ -11,7 +11,7 @@ import { deriveCode, derivePictures, isSame } from "./derive-key";
 import { findKeyByCode, findKeyByLink } from "./find-key";
 import { type SignInWay, getSignInWay } from "./grade-way";
 import { readTypedCode } from "./key-code";
-import { KEY_STOPPED, MOST_WRONG_TRIES } from "./key-students";
+import { MOST_WRONG_TRIES } from "./key-students";
 import { listLiveKeys } from "./live-keys";
 
 /**
@@ -141,13 +141,6 @@ async function stopForTries({
 }): Promise<void> {
   await db.schoolKey.updateMany({ data: { stoppedAt: new Date() }, where: { id: keyId } });
 
-  if (personId) {
-    await db.concern.createMany({
-      data: { personId, seen: { tries: MOST_WRONG_TRIES }, why: KEY_STOPPED },
-      skipDuplicates: true,
-    });
-  }
-
   await writeSchoolHistory({
     db,
     entry: {
@@ -243,6 +236,10 @@ function mustAskDevice({ isSharedDevice, way }: WhoseDevice & { way: SignInWay }
   return isSharedDevice === null && way === "card";
 }
 
+function isShared({ isSharedDevice, way }: WhoseDevice & { way: SignInWay }): boolean {
+  return way === "pictures" || (isSharedDevice ?? true);
+}
+
 /** With the class's code, the child's number, and then their pictures or what's on their card. */
 export async function signInWithNumber({
   classCode,
@@ -271,7 +268,7 @@ export async function signInWithNumber({
   return mustAskDevice({ isSharedDevice, way })
     ? { status: "askDevice" }
     : startStudentSession({
-        isSharedDevice: isSharedDevice ?? true,
+        isSharedDevice: isShared({ isSharedDevice, way }),
         keyId,
         personId,
         schoolId: found.schoolId,
@@ -344,7 +341,7 @@ export async function signInWithCard({
     session: mustAskDevice({ isSharedDevice, way })
       ? { status: "askDevice" }
       : await startStudentSession({
-          isSharedDevice: isSharedDevice ?? true,
+          isSharedDevice: isShared({ isSharedDevice, way }),
           keyId,
           personId,
           schoolId,

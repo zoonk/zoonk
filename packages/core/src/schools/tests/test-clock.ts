@@ -52,7 +52,8 @@ export function startClock({
 /**
  * The clock when the page is heard from again. Time nobody was there is given back, so a power cut costs a
  * student a minute and not the test. In all it gives back as much as the test lasts, and never goes past the
- * moment it closes for everyone: beyond that a teacher gives more time. How long it was is kept for them.
+ * moment it closes for everyone, or past the longer time their teacher gave them alone. How long it was is kept
+ * for whoever reads the test.
  */
 export function moveClock({
   clock,
@@ -72,11 +73,12 @@ export function moveClock({
 
   const given = Math.min(away - AWAY_AFTER_MS, backMs);
   const back = new Date(endsAt.getTime() + given);
+  const last = closesAt && new Date(Math.max(closesAt.getTime(), endsAt.getTime()));
 
   return {
     awayMs: awayMs + away,
     backMs: backMs - given,
-    endsAt: earliest(back, closesAt),
+    endsAt: earliest(back, last),
     seenAt: now,
   };
 }
@@ -86,10 +88,11 @@ export function isTimeUp({ endsAt }: Pick<TestClock, "endsAt">, now: Date): bool
 }
 
 /**
- * Whether a try on a screen is over by its clock, for one whose page never came back to say so. It stays
- * `started` in its row, since a student who comes back after a power cut goes on with it.
+ * Whether a try is over: it was handed in, or its time ran out. One whose page never came back to say so stays
+ * `started` in its row, since a student who comes back after a power cut goes on with it. Nothing else answers
+ * this: a list that reads `state` alone waits for them forever.
  */
-export function isLeftOver({
+export function isTryOver({
   closesAt,
   now,
   work,
@@ -99,13 +102,8 @@ export function isLeftOver({
   work: Pick<Work, "endsAt" | "place" | "startedAt" | "state">;
 }): boolean {
   return (
-    work.state === "started" && isTimeUp(moveClock({ clock: readClock(work), closesAt, now }), now)
+    work.state !== "started" || isTimeUp(moveClock({ clock: readClock(work), closesAt, now }), now)
   );
-}
-
-/** Whether a try counts: it was handed in, or its time ran out. */
-export function isTryOver(tried: Parameters<typeof isLeftOver>[0]): boolean {
-  return tried.work.state !== "started" || isLeftOver(tried);
 }
 
 function earliest(a: Date | null, b: Date | null): Date | null {

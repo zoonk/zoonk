@@ -10,6 +10,8 @@ import { type z } from "zod";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { addMarkColumn } from "../marks/columns";
+import { saveMarks } from "../marks/save-marks";
 import { listMyWork } from "../student/list-my-work";
 import { readAssignmentContent } from "./assignment-content";
 import { checkAnswer, checkWork, seeToCheck } from "./check-work";
@@ -94,6 +96,48 @@ describe("work a teacher gives", () => {
     await expect(
       asTeacher(() => changeSchool(takeBackWork, { assignmentId: second.assignmentId })),
     ).resolves.toStrictEqual({ reason: "started", status: "refused" });
+  });
+
+  it("takes its empty column with it, and stays once it has a grade", async () => {
+    const { classSubjectId, enrollmentId } = world.home;
+
+    const giveInGrades = async () => {
+      const { assignmentId } = await ready(give(plants));
+      const source = { assignmentId, is: "work" as const };
+      const column = { classSubjectId, source, termKey: "1", title: "Plants", weight: 1 };
+      const { columnId } = await asTeacher(() => ready(changeSchool(addMarkColumn, column)));
+      return { assignmentId, columnId };
+    };
+
+    const takeBack = (assignmentId: string) =>
+      asTeacher(() => changeSchool(takeBackWork, { assignmentId }));
+
+    const empty = await giveInGrades();
+
+    await expect(takeBack(empty.assignmentId)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      inOwnSchool(({ db }) => db.markColumn.count({ where: { id: empty.columnId } })),
+    ).resolves.toBe(0);
+
+    const { assignmentId, columnId } = await giveInGrades();
+
+    await asTeacher(() =>
+      ready(
+        changeSchool(saveMarks, {
+          classSubjectId,
+          marks: [
+            { columnId, enrollmentId, typed: { is: "mark", value: 88 }, was: { is: "blank" } },
+          ],
+        }),
+      ),
+    );
+
+    await expect(
+      asTeacher(() => ready(askSchool(seeAssignment, { assignmentId }))),
+    ).resolves.toMatchObject({ canTakeBack: false });
+
+    await expect(takeBack(assignmentId)).resolves.toMatchObject({ reason: "graded" });
   });
 
   it("refuses a student of another class, a day that passed and a lesson for older readers", async () => {

@@ -3,23 +3,23 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { closedTermSchema } from "../marks/book-term";
-import { ruleFor } from "../places/rule-for";
+import { haveOneScale } from "../marks/book-cell";
+import { closedTermSchema } from "../marks/closed-term";
 import { type YearRules } from "../places/year-schema";
-import { isSameScale } from "../settings/grading-change";
 import { getNextGrade } from "../years/move-up";
 import { holdYears, readYear } from "../years/saved-year";
 import { holdPerson } from "./enroll";
 
 /**
- * What's closed stays in the grade it was earned in. A closed term is read on its student's scale, so a grade
- * marked on another one would turn an 8 out of 10 into 8 out of 100.
+ * A closed term stays on the scale of the grade it was earned in, so it's never in the way. A mark in a term
+ * that's still open is read in the grade they're in, and on another scale an 8 out of 10 would be an 8 out of
+ * 100.
  */
-async function refuseWhatIsClosed({
+async function refuseWhatWouldTurn({
   db,
   enrollmentId,
   gradeKey,
-  rules: { scales, stages },
+  rules,
   was,
 }: {
   db: SchoolsDb;
@@ -34,14 +34,23 @@ async function refuseWhatIsClosed({
     return refuse("yearDecided");
   }
 
-  const hasMark = results.some(
-    ({ calculated, closedAt }) =>
-      closedAt !== null && (closedTermSchema.safeParse(calculated).data?.value ?? null) !== null,
+  if (haveOneScale(rules, [{ gradeKey: was }, { gradeKey }])) {
+    return;
+  }
+
+  const inClosed = results.flatMap(({ calculated, closedAt, termKey }) =>
+    closedAt && termKey ? closedTermSchema.parse(calculated).parts : [],
   );
 
-  const [old, next] = [was, gradeKey].map((grade) => ruleFor({ grade, rules: scales, stages }));
+  const open = await db.mark.count({
+    where: {
+      columnId: { notIn: inClosed.map(({ columnId }) => columnId) },
+      enrollmentId,
+      isExcused: false,
+    },
+  });
 
-  if (hasMark && !isSameScale(old ?? null, next ?? null)) {
+  if (open > 0) {
     refuse("otherScale");
   }
 }
@@ -116,7 +125,7 @@ export const changeStudentGrade = defineSchoolChange({
     }
 
     const { rules, state } = await readYear(db, schoolClass.yearId);
-    await refuseWhatIsClosed({ db, enrollmentId, gradeKey, rules, was });
+    await refuseWhatWouldTurn({ db, enrollmentId, gradeKey, rules, was });
     await db.enrollment.update({ data: { gradeKey }, where: { id: enrollmentId } });
 
     if (state === "open" && row.kind === "main") {

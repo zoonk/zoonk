@@ -1,10 +1,13 @@
+import { countLateTest } from "./count-late";
 import { changeTest, draftTest, dropTest } from "./draft-test";
+import { endTest } from "./end-test";
 import { fixKey } from "./fix-key";
 import { giveMoreTime, giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
 import { seeCardTest } from "./see-card-test";
-import { listTestsByNumber, seeTestPaper } from "./see-paper";
+import { seeTestPaper } from "./see-paper";
+import { listTestsByNumber, seePile } from "./see-pile";
 import { seeStudentTest } from "./see-student-test";
 import { seeTest } from "./see-test";
 import { shareTest, takeBackTest } from "./share-test";
@@ -18,8 +21,10 @@ export const TEST_CAPABILITIES = [
   askForQuestion,
   beatTest,
   changeTest,
+  countLateTest,
   draftTest,
   dropTest,
+  endTest,
   fixKey,
   giveMoreTime,
   giveTest,
@@ -28,6 +33,7 @@ export const TEST_CAPABILITIES = [
   rereadSheet,
   saveSheet,
   seeCardTest,
+  seePile,
   seeTestToTake,
   seeStudentTest,
   seeTest,

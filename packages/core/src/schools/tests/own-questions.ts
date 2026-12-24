@@ -20,6 +20,8 @@ export type TestAnswer = z.infer<typeof testAnswerSchema>;
 export type ShownTestQuestion = ReturnType<typeof showQuestion> & {
   /** What they said so far, in their own version's places. Never whether it was right. */
   own: TestAnswer | null;
+  /** When they said it, by the server's clock. */
+  saidAt: string | null;
 };
 
 /** A saved answer back in the places its student's version shows. */
@@ -72,6 +74,7 @@ function showOwnQuestions({
           {
             ...showQuestion({ choices, question }),
             own: answer ? toOwnAnswer({ answer, choices }) : null,
+            saidAt: answer?.answeredAt.toISOString() ?? null,
           },
         ]
       : [];

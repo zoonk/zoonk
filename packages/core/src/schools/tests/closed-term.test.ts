@@ -15,21 +15,26 @@ import {
   toOptions,
 } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { shareTerm } from "../marks/close-term";
+import { closeTerm, shareTerm } from "../marks/close-term";
 import { addMarkColumn } from "../marks/columns";
 import { closeClassYear, seePapers } from "../marks/papers";
 import { saveMarks } from "../marks/save-marks";
 import { seeGrades } from "../marks/see-grades";
+import { seeOwnTest } from "../marks/see-own-test";
 import { shareYear } from "../marks/share-year";
 import { seeSharedMarks } from "../marks/shared-marks";
+import { moveStudent } from "../people/enrollments";
 import { readAssignmentContent } from "../work/assignment-content";
 import { checkAnswer } from "../work/check-work";
 import { readYear } from "../years/saved-year";
 import { correctGivenQuestions } from "./correct-given-tests";
+import { countLateTest } from "./count-late";
+import { endTest } from "./end-test";
 import { fixKey } from "./fix-key";
 import { giveMoreTime, giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
 import { seeTest } from "./see-test";
+import { shareTest } from "./share-test";
 import { swapSheets } from "./swap-sheets";
 import { answerTest, handInTest, startTest } from "./take-test";
 
@@ -79,8 +84,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     vi.useRealTimers();
   });
 
-  /** The test fills a column of the first term, everyone has 70 in the second, and both are closed. */
-  const closeYear = async (assignmentId: string, excused: readonly Name[] = []) => {
+  const addColumn = async (assignmentId: string) => {
     const { columnId } = await ready(
       changeSchool(addMarkColumn, {
         classSubjectId,
@@ -90,6 +94,38 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
         weight: 1,
       }),
     );
+
+    return columnId;
+  };
+
+  /** What came in late, first seen beside the student and then put in the closed term. */
+  const countLate = async (assignmentId: string, name: Name) => {
+    const readLate = async () => {
+      const { students } = await ready(askSchool(seeTest, { assignmentId }));
+      return students.filter(({ cameAfter }) => cameAfter).map((student) => student.name.full);
+    };
+
+    const late = { assignmentId, enrollmentId: school.enrollmentId(name) };
+
+    await expect(readLate()).resolves.toStrictEqual([name.join(" ")]);
+
+    await signInToSchool(teacher);
+
+    await expect(changeSchool(countLateTest, late)).resolves.toStrictEqual(NEEDS_SOMEONE);
+
+    await school.signIn();
+
+    await expect(changeSchool(countLateTest, late)).resolves.toStrictEqual(NEEDS_WHY);
+
+    await school.signInAgain();
+    await ready(changeSchool(countLateTest, { ...late, why: WHY }));
+
+    await expect(readLate()).resolves.toStrictEqual([]);
+  };
+
+  /** The test fills a column of the first term, everyone has 70 in the second, and both are closed. */
+  const closeYear = async (assignmentId: string, excused: readonly Name[] = []) => {
+    const columnId = await addColumn(assignmentId);
 
     await writeColumns(school, [
       {
@@ -159,6 +195,26 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     school.asStudent(name, () =>
       ready(askSchool(seeSharedMarks, { personId: school.personId(name) })),
     );
+
+  /** Her own page: what her first term came to, and the points of each test she was shown. */
+  const readOwn = async () => {
+    const { terms, tests } = await seeOwn(ANA);
+    return { term: terms[0]?.subjects[0]?.value, tests: tests.map(({ points }) => points) };
+  };
+
+  const close = () => changeSchool(closeTerm, { classSubjectId, termKey: TERM });
+
+  /** The tests the first term waits for, with who and why. */
+  const readWaiting = async () => {
+    const { terms } = await ready(askSchool(seeGrades, { classSubjectId }));
+
+    return Object.fromEntries(
+      (terms[0]?.openTests ?? []).map(({ assignmentId, students }) => [
+        assignmentId,
+        Object.fromEntries(students.map(({ is, name }) => [name, is])),
+      ]),
+    );
+  };
 
   const readContent = async (assignmentId: string) => {
     const { content } = await school.within((db) =>
@@ -343,6 +399,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       return ready(
         changeSchool(answerTest, {
           answer: { selectedIndex: choices.indexOf(right) },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId,
           submissionId: randomUUID(),
@@ -376,6 +433,134 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 2 });
     await expect(termOf(ANA)).resolves.toBe(33);
+
+    await countLate(assignmentId, ANA);
+
+    await expect(termOf(ANA)).resolves.toBe(67);
+    await expect(termOf(BO)).resolves.toBe(33);
+  });
+
+  it("counts a sheet read after the term closed over what was written in its place", async () => {
+    const assignmentId = await school.give();
+    await ready(changeSchool(saveSheet, await school.fill(assignmentId, ANA)));
+    await ready(changeSchool(saveSheet, await school.fill(assignmentId, BO)));
+    await closeYear(assignmentId, [CY]);
+    vi.setSystemTime(new Date(Date.now() + 60_000));
+    await ready(changeSchool(saveSheet, await school.fill(assignmentId, CY, { wrong: [1, 2] })));
+
+    await expect(termOf(CY)).resolves.toBeNull();
+
+    await countLate(assignmentId, CY);
+
+    await expect(termOf(CY)).resolves.toBe(33);
+    await expect(outcomeOf(CY)).resolves.toBe("failed");
+  });
+
+  it("is corrected in the class its student moved to, and stays theirs to look at", async () => {
+    const assignmentId = await school.give();
+    const sheet = await school.fill(assignmentId, ANA, { wrong: [0, 1] });
+    await ready(changeSchool(saveSheet, sheet));
+    await ready(changeSchool(saveSheet, await school.fill(assignmentId, BO)));
+    await addColumn(assignmentId);
+    await ready(changeSchool(shareTest, { assignmentId }));
+    vi.setSystemTime(new Date("2026-10-05T15:00:00Z"));
+    await school.signIn();
+
+    await ready(
+      changeSchool(moveStudent, {
+        classId: school.classId("6B"),
+        from: "2026-10-05",
+        personId: school.personId(ANA),
+      }),
+    );
+
+    const { rules } = await school.within((db) => readYear(db, school.yearId));
+    vi.setSystemTime(new Date(`${rules.terms[0]?.ends}T18:00:00Z`));
+    await school.signIn();
+    const inB = { classSubjectId: school.subjectId("6B", "math"), termKey: TERM };
+    await ready(changeSchool(closeTerm, inB));
+    const { studentSeesAt } = await ready(changeSchool(shareTerm, inB));
+    vi.setSystemTime(new Date(studentSeesAt));
+
+    await expect(readOwn()).resolves.toStrictEqual({ term: 33, tests: [1] });
+
+    await expect(
+      school.asStudent(ANA, () =>
+        askSchool(seeOwnTest, { assignmentId, personId: school.personId(ANA) }),
+      ),
+    ).resolves.toMatchObject({ data: { points: 1 }, status: "ready" });
+
+    // The class that gave the test is still open, and hers is closed in the other one.
+    const questionId = sheet.answers[0]?.questionId ?? "";
+    const fix = { assignmentId, questionId, right: null };
+
+    await expect(changeSchool(fixKey, fix)).resolves.toStrictEqual(NEEDS_WHY);
+
+    await school.signInAgain();
+    await ready(changeSchool(fixKey, { ...fix, why: WHY }));
+
+    await expect(readOwn()).resolves.toStrictEqual({ term: 67, tests: [2] });
+  });
+
+  it("waits to close for whoever is still in a test, and for a page nobody read", async () => {
+    const onScreens = await school.draft([
+      { kind: "way", way: "screens" },
+      { kind: "tries", tries: 2 },
+    ]);
+
+    await ready(
+      changeSchool(giveTest, {
+        assignmentId: onScreens,
+        when: { day: TEST_DAY, ends: null, starts: null },
+      }),
+    );
+
+    const onPaper = await school.give();
+    await addColumn(onScreens);
+    await addColumn(onPaper);
+
+    const { rules } = await school.within((db) => readYear(db, school.yearId));
+
+    await school.within((db) =>
+      db.assignment.update({
+        data: { dueAt: new Date(`${rules.ends}T00:00:00Z`) },
+        where: { id: onScreens },
+      }),
+    );
+
+    const start = (name: Name) =>
+      school.asStudent(name, () => ready(changeSchool(startTest, { assignmentId: onScreens })));
+
+    const { workId } = await start(ANA);
+    await school.asStudent(ANA, () => ready(changeSchool(handInTest, { workId })));
+    vi.setSystemTime(new Date(`${rules.terms[0]?.ends}T18:00:00Z`));
+    await start(BO);
+
+    for (const name of [ANA, BO, CY]) {
+      // oxlint-disable-next-line no-await-in-loop -- One sheet after another.
+      const sheet = await school.fill(onPaper, name);
+      const answers = name === CY ? sheet.answers.slice(0, 1) : sheet.answers;
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await ready(changeSchool(saveSheet, { ...sheet, answers }));
+    }
+
+    await expect(close()).resolves.toMatchObject({ reason: "testOpen" });
+
+    await expect(readWaiting()).resolves.toStrictEqual({
+      [onPaper]: { Cy: "pageMissing" },
+      [onScreens]: { Ana: "mayRetry", Bo: "going", Cy: "notTaken" },
+    });
+
+    await ready(changeSchool(endTest, { assignmentId: onScreens }));
+    await ready(changeSchool(endTest, { assignmentId: onPaper }));
+    vi.setSystemTime(new Date(Date.now() + 1000));
+
+    await expect(readWaiting()).resolves.toStrictEqual({});
+
+    await expect(school.scoreOf(onPaper, CY)).resolves.toMatchObject({ got: 1, of: 3 });
+
+    // Cy never took the one on a screen, which is a mark that's missing and never a zero.
+    await expect(close()).resolves.toMatchObject({ reason: "missing" });
   });
 
   it("asks for the same to put an answer that was read back among those waiting", async () => {
@@ -401,6 +586,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       await ready(
         changeSchool(answerTest, {
           answer: { text: "Because of its wheels." },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: written?.id ?? "",
           submissionId: randomUUID(),
@@ -425,6 +611,12 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(check("waiting")).resolves.toStrictEqual(NEEDS_SOMEONE);
     await expect(check("wrong")).resolves.toStrictEqual(NEEDS_SOMEONE);
+
+    // Whoever may change it changes it to something: a closed term never has a mark missing.
+    await school.signIn();
+
+    await expect(check("waiting")).resolves.toMatchObject({ reason: "missing" });
+    await expect(check("wrong")).resolves.toStrictEqual(NEEDS_WHY);
     await expect(termOf(ANA)).resolves.toBe(25);
   });
 });

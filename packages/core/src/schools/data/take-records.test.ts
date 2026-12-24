@@ -10,12 +10,14 @@ import { type Records, takeRecords } from "./take-records";
 
 const DAY = new Date("2026-09-08");
 
-const toCell = (value: number) => ({
-  from: null,
-  isAsked: false,
-  isTyped: false,
-  state: "given",
-  value,
+const toPart = (value: number, { id, title }: { id: string; title: string }) => ({
+  assignmentId: null,
+  cell: { from: null, isAsked: false, isTyped: false, state: "given", value },
+  columnId: id,
+  enrollmentId: "",
+  kind: "byHand",
+  title,
+  weight: 1,
 });
 
 async function readAll<T>(rows: AsyncIterable<T> | null): Promise<T[]> {
@@ -73,11 +75,12 @@ describe("taking a school's records out", () => {
         data: { ...ofClass, key: "homework:1", termKey: "1", title: "Homework" },
       });
 
-      const [quiz] = columns;
-
       // Closed with a homework mark nobody typed, which has no row of its own.
       const calculated = {
-        cells: { [homework.id]: toCell(80), [quiz?.id ?? ""]: toCell(88) },
+        gradeKey: "6",
+        parts: [...columns.slice(0, 1).map((quiz) => toPart(88, quiz)), toPart(80, homework)].map(
+          (part) => ({ ...part, enrollmentId }),
+        ),
         value: 84,
       };
 

@@ -49,11 +49,10 @@ function given(id: string, over: Partial<Given> = {}): Given {
     isDone: false,
     isForClass: true,
     isGiven: true,
+    isOpen: true,
     isStarted: false,
     kind: "practice",
     lessonId: null,
-    onScreen: true,
-    opensAt: null,
     repliedAt: null,
     title: id,
     ...over,
@@ -129,16 +128,42 @@ describe(planDay, () => {
       subjects: [{ ...math, isOpen: true }],
       work: [
         given("class", { kind: "lesson", lessonId: "2", title: null }),
-        test("now", { ...due(TODAY), opensAt: "2026-09-09T12:00:00.000Z" }),
-        test("friday", { ...due("2026-09-18"), opensAt: "2026-09-18T12:00:00.000Z" }),
-        test("closed", due("2026-09-08")),
-        test("on paper", { onScreen: false }),
+        test("now", due(TODAY)),
+        test("friday", { ...due("2026-09-18"), isOpen: false }),
+        test("closed", { ...due("2026-09-08"), isOpen: false }),
+        test("on paper", { isOpen: false }),
       ],
     });
 
     expect(day.top).toMatchObject({ isOpen: true, title: "now" });
     expect(day.tests).toMatchObject([{ isOpen: false, title: "friday" }]);
     expect(titles(day.due)).toStrictEqual(["Lesson 2"]);
+  });
+
+  it("offers another try as one, never as something to do", () => {
+    const again = given("again", { ...due("2026-09-08"), isDone: true, kind: "test" });
+    const day = plan({ awayOn: ["2026-09-09"], work: [again] });
+
+    expect(day).toMatchObject({ catchUp: null, due: [], top: null });
+    expect(day.tests).toMatchObject([{ isAgain: true, isOpen: true, title: "again" }]);
+
+    // Once they start it, it's a test that's open.
+    const started = plan({ work: [{ ...again, isDone: false, isStarted: true }] });
+
+    expect(started).toMatchObject({ tests: [], top: { isAgain: false, title: "again" } });
+  });
+
+  it("tells someone who was away of a test on paper, and opens only the one on a screen", () => {
+    const day = plan({
+      awayOn: ["2026-09-09"],
+      work: [
+        given("on paper", { isOpen: false, kind: "test" }),
+        given("on a screen", { kind: "test" }),
+      ],
+    });
+
+    expect(day.catchUp?.map(({ items }) => titles(items))).toStrictEqual([["on a screen"]]);
+    expect(day.tests).toMatchObject([{ isMissed: true, isOpen: false, title: "on paper" }]);
   });
 
   it("never offers a lesson written for someone older", () => {

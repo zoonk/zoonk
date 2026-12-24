@@ -84,8 +84,8 @@ export function LateChangesList({
     notInClass: gone,
     otherQuestions: gone,
     otherRoom: gone,
+    otherSheet: gone,
     otherTest: gone,
-    otherVersion: gone,
     planEnded: gone,
     yearClosed: t("That school year is closed. You can throw this one away."),
   });

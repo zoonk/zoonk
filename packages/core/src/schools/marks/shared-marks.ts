@@ -10,11 +10,19 @@ import { type PaperFacts, paperFactsSchema } from "./paper-facts";
 import { readShared } from "./read-shared";
 import { isHeldBack } from "./report-card";
 
-const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
+const partSchema = z.object({
+  cell: cellSchema,
+  /** The column it's in. */
+  id: z.string(),
+  title: z.string(),
+  weight: z.number(),
+});
 
 const subjectSchema = z
   .object({
     comment: z.string().nullable(),
+    /** The grade it was earned in, whose scale in `paper` it's on. */
+    gradeKey: z.string(),
     id: z.string(),
     key: z.string(),
     name: localizedSchema,

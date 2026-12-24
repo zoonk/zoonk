@@ -1,3 +1,4 @@
+import { FRAMES_TO_SETTLE, findRowsToCut } from "@/lib/tests/pile";
 import { FIRST_BLANK } from "@zoonk/core/schools/tests/test-rules";
 import { type GrayImage, toGray } from "@zoonk/paper-scan/gray-image";
 import { hasInk } from "@zoonk/paper-scan/has-ink";
@@ -13,7 +14,7 @@ type SheetRow = {
   bubbles: Point[];
   isDoubtful: boolean;
   number: number;
-  /** The row itself, as a picture to look at. Empty for one nobody has to look at. */
+  /** The row itself, as a picture to look at. Empty for one that's clear and says what earlier frames did. */
   piece: string;
 };
 
@@ -52,6 +53,10 @@ const AROUND = 1.3;
 const PIECE_HEIGHT = ROW * AROUND;
 
 let reading: SheetsToRead | null = null;
+/** What the last frames of the page in sight said, so a row they read apart is cut out to be looked at. */
+let lately: { frames: { answer: number | null; isDoubtful: boolean }[][]; key: string } | null =
+  null;
+
 let canvas: OffscreenCanvas | null = null;
 
 async function toPicture({ data, height, width }: GrayImage): Promise<string> {
@@ -93,13 +98,18 @@ async function readFrame(image: GrayImage): Promise<SheetsReading["seen"]> {
 
   const { questions, written } = readSheet({ image, page, toPicture: toFrame });
 
+  const key = `${code.student}:${code.page}`;
+  const before = lately?.key === key ? lately.frames : [];
+  const toCut = findRowsToCut({ before, rows: questions });
+  lately = { frames: [...before, questions].slice(-FRAMES_TO_SETTLE), key };
+
   const rows = questions.map(async ({ answer, bubbles, isDoubtful, number }, index) => {
     const spots = page.bubbles[index]?.bubbles ?? [];
     const [first] = spots;
     const last = spots.at(-1);
 
     const piece =
-      isDoubtful && first && last
+      toCut.has(index) && first && last
         ? await toPicture(
             cutOut({
               box: {

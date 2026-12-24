@@ -1,6 +1,6 @@
 import { type SheetReading } from "@/camera/sheets.worker";
 import { describe, expect, it } from "vitest";
-import { type Look, addFrame, isUntouched, settleStill } from "./pile";
+import { type Look, addFrame, findRowsToCut, isUntouched, settleStill } from "./pile";
 
 function reading(answers: (number | null | "?")[], over: Partial<SheetReading> = {}): SheetReading {
   return {
@@ -60,6 +60,33 @@ describe("reading a pile of sheets", () => {
 
     expect(settled?.doubts.map(({ number }) => number)).toStrictEqual([2, 3]);
     expect(settled?.read.choices.get(1)).toBe(0);
+  });
+
+  it("always has the piece of paper to show for a row two clear frames read apart", () => {
+    const said = [
+      [0, 2, "?"],
+      [0, 1, "?"],
+      [0, 1, "?"],
+      [0, 1, "?"],
+      [0, 1, "?"],
+    ] as const;
+
+    // Only the rows a frame cuts out come with a piece, as the camera's worker sends them.
+    const seen = said.map((answers) => reading([...answers]));
+
+    const frames = seen.map(({ rows, ...frame }, at) => {
+      const toCut = findRowsToCut({ before: seen.slice(0, at).map((one) => one.rows), rows });
+
+      return {
+        ...frame,
+        rows: rows.map((row, index) => ({ ...row, piece: toCut.has(index) ? row.piece : "" })),
+      };
+    });
+
+    expect(hold(frames)?.doubts).toMatchObject([
+      { number: 2, piece: "piece 2" },
+      { number: 3, piece: "piece 3" },
+    ]);
   });
 
   it("goes by a scanner's one picture, and still asks about what isn't clear", () => {

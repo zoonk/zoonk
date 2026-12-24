@@ -1,13 +1,17 @@
 "use client";
 
+import { type ShownRead } from "@/lib/tests/pile-book";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
-import { type Shown } from "./use-pile";
 import { type Stranger } from "./use-stranger";
 
 /** Whose test was just read, and how it went. */
-export function ShownSheet({ shown: { isAgain, name, pages, score, waiting } }: { shown: Shown }) {
+export function ShownSheet({
+  shown: { isAgain, name, pages, score, waiting },
+}: {
+  shown: ShownRead;
+}) {
   const t = useExtracted();
   const isWhole = pages.read === pages.of;
 

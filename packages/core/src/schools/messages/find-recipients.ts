@@ -8,6 +8,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readInClassNow } from "../attendance/expected-students";
 import { nameClassmates } from "../day/shown-name";
+import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { readAnswer, readAsks } from "./message-asks";
 import { pickLanguage } from "./read-message";
 import { listFamilies } from "./write-message";
@@ -117,15 +118,22 @@ async function listNotHandedIn({
   since: Date;
 }): Promise<z.output<typeof groupSchema>[]> {
   const given = await db.assignment.findMany({
-    include: { works: { select: { enrollmentId: true, state: true } } },
+    include: { works: { select: { ...WORK_STATE_FIELDS, enrollmentId: true, sheet: true } } },
     orderBy: { dueAt: "desc" },
     take: MOST_GROUPS,
     where: { classId, dueAt: { gte: since, lte: now }, givenById: { not: null } },
   });
 
-  return given.map(({ enrollmentIds, id, title, works }) => {
+  return given.map(({ enrollmentIds, id, title, works, ...asked }) => {
     const done = new Set(
-      works.filter(({ state }) => state !== "started").map(({ enrollmentId }) => enrollmentId),
+      [...Map.groupBy(works, ({ enrollmentId }) => enrollmentId)].flatMap(
+        ([enrollmentId, tries]) => {
+          const state = findWorkState({ asked, now, tries });
+          // A test with a page still to be read was handed in all the same.
+          const isIn = state !== "started" || tries.some(({ sheet }) => sheet !== null);
+          return isIn ? [enrollmentId] : [];
+        },
+      ),
     );
 
     return {

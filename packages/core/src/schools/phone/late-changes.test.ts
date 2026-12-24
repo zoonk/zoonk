@@ -108,6 +108,44 @@ describe("what a phone sends late", () => {
     ]);
   });
 
+  it("fills the office's list only so far", async () => {
+    const personId = school.personId(["Paula", "Nadar"]);
+
+    const late = {
+      key: randomUUID(),
+      name: "takeAttendance",
+      sent: {
+        by: personId,
+        classId: school.classId("6A"),
+        classSubjectId: null,
+        day: getIsoDay({ now: new Date(), timeZone: "America/Chicago" }),
+        marks: [],
+        seen: { marks: [], revision: 0 },
+        slot: 1,
+      },
+    };
+
+    await leave();
+
+    await expect(send(late)).resolves.toStrictEqual({ status: "held" });
+
+    await school.within((db) =>
+      db.schoolReceipt.createMany({
+        data: Array.from({ length: 500 }, () => ({
+          capability: "takeAttendance",
+          digest: "",
+          key: randomUUID(),
+          outcome: "held" as const,
+          personId,
+        })),
+      }),
+    );
+
+    await expect(send({ ...late, key: randomUUID() })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+  });
+
   it("keeps a sheet and what was written on it once, and waits for the office after its teacher left", async () => {
     const blobs = keepBlobStoreInMemory();
     const assignmentId = await school.give();
@@ -180,6 +218,7 @@ describe("what a phone sends late", () => {
         name: "answerTest",
         sent: {
           answer: { selectedIndex: 0 },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: open?.questions[0]?.questionId,
           submissionId: randomUUID(),

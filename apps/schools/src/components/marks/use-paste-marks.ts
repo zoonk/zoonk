@@ -11,16 +11,18 @@ const MOST_NAMED = 5;
 
 type Pasted = { column: GradeColumn; student: GradeStudent; text: string };
 
-/** Which mark each pasted value lands on, down and across from where it was pasted. */
+/** Which mark each pasted value lands on, down and across from where it was pasted. A closed one stays. */
 function placeRows({
   columns,
   from,
   students,
+  termKey,
   text,
 }: {
   columns: readonly GradeColumn[];
   from: MarkPlace;
   students: readonly GradeStudent[];
+  termKey: string;
   text: string;
 }): Pasted[] {
   const x = columns.findIndex(({ id }) => id === from.columnId);
@@ -32,7 +34,10 @@ function placeRows({
       const student = students[y + down];
       const column = columns[x + across];
 
-      return student && column && student.cells[column.id]?.state !== "notOwed"
+      return student &&
+        column &&
+        student.cells[column.id]?.state !== "notOwed" &&
+        !student.terms[termKey]?.isClosed
         ? [{ column, student, text: value }]
         : [];
     }),
@@ -45,18 +50,20 @@ export function usePasteMarks({
   save,
   scales,
   students,
+  termKey,
   toTyped,
 }: {
   columns: readonly GradeColumn[];
   save: (marks: readonly TypedPlace[]) => void;
   scales: SeenGrades["scales"];
   students: readonly GradeStudent[];
+  termKey: string;
   toTyped: (student: GradeStudent, columnId: string, typed: TypedMark) => TypedPlace;
 }) {
   const t = useExtracted();
 
   return (from: MarkPlace, text: string) => {
-    const read = placeRows({ columns, from, students, text }).map((one) => ({
+    const read = placeRows({ columns, from, students, termKey, text }).map((one) => ({
       ...one,
       typed: readTypedMark({ scale: scales[one.student.gradeKey] ?? null, text: one.text }),
     }));

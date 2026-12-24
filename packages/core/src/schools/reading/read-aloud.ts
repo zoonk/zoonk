@@ -95,7 +95,7 @@ export const seeReadAloud = defineSchoolRead({
   name: "seeReadAloud",
   output: readingSchema.nullable(),
   run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
-    const found = await findStudentInClass({ classId, db, personId });
+    const found = await findStudentInClass({ classId, db, now, personId, school });
     const given = await readText(db, assignmentId);
 
     if (!found || !given) {
@@ -146,7 +146,7 @@ export const startReading = defineSchoolChange({
   name: "startReading",
   output: ownReading,
   run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
-    const found = await findStudentInClass({ classId, db, personId });
+    const found = await findStudentInClass({ classId, db, now, personId, school });
 
     if (!found || !(await readText(db, assignmentId))) {
       return refuse("notForYou");

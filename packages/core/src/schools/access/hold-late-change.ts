@@ -10,6 +10,8 @@ import { type SchoolTarget } from "./targets";
 
 /** How long a phone keeps what it couldn't send: two days. */
 const QUEUE_MS = 172_800_000;
+/** More than the paper tests of every class one teacher has. */
+const MOST_HELD = 500;
 
 /** Who did it, as their phone was told. */
 const saidBySchema = z.object({ by: z.string() });
@@ -71,6 +73,14 @@ export async function holdIfLate({
   }
 
   await narrow(found.school);
+
+  const held = await db.schoolReceipt.count({
+    where: { outcome: "held", personId: found.grant.personId },
+  });
+
+  if (held >= MOST_HELD) {
+    return NOT_FOUND;
+  }
 
   return holdForOffice({
     db,

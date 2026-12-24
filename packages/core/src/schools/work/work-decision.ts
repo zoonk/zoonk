@@ -32,8 +32,11 @@ export function findLatestTry<Try extends Pick<Tried, "try">>(tries: readonly Tr
   return tries.toSorted((a, b) => b.try - a.try)[0] ?? null;
 }
 
-/** Whether a student has nothing left to do: they ended their latest try, and nobody asked for another. */
+/**
+ * Whether a student has nothing left to do: they ended a try, and nobody asked for another since. One they
+ * start again by themselves is their own business, and never takes back what they did.
+ */
 export function isWorkDone(tries: readonly Tried[]): boolean {
-  const latest = findLatestTry(tries);
-  return latest !== null && latest.state !== "started" && !readWorkDecision(latest)?.again;
+  const ended = findLatestTry(tries.filter(({ state }) => state !== "started"));
+  return ended !== null && !readWorkDecision(ended)?.again;
 }

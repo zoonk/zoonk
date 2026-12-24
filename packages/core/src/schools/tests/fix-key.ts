@@ -4,8 +4,8 @@ import { after } from "next/server";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { whySchema } from "../marks/close-again";
-import { settleClosedTest } from "../marks/settle-test";
+import { whySchema } from "../marks/change-closed";
+import { holdClosedTest } from "../marks/settle-test";
 import { type GivenQuestion } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
 import { TRUE_FALSE } from "../work/question-choices";
@@ -132,6 +132,9 @@ export const fixKey = defineSchoolChange({
   needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ itemId: z.string().nullable() }),
   run: async ({ db, may, now, school }, { assignmentId, questionId, right, why }) => {
+    await holdTest(db, assignmentId);
+    const closed = await holdClosedTest({ assignmentId, db, now, school });
+
     const fixed = await fixTestQuestion({
       assignmentId,
       by: "teacher",
@@ -146,13 +149,7 @@ export const fixKey = defineSchoolChange({
       return refuse("otherQuestion");
     }
 
-    const settled = await settleClosedTest({
-      assignmentId,
-      db,
-      now,
-      school,
-      who: { mayChangeClosed: may("see", "results"), why },
-    });
+    const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 
     return {
       after: { questionId, right: fixed.right, title: fixed.title, ...settled },

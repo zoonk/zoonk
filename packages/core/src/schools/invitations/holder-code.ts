@@ -15,9 +15,9 @@ type Invited = {
   schoolId: string;
 };
 
-const codeFor = ({ id }: Pick<Contact, "id">): CodeFor => ({
-  opens: id,
-  owner: id,
+const codeFor = ({ contactId, keyId }: { contactId: string; keyId: string }): CodeFor => ({
+  opens: keyId,
+  owner: contactId,
   what: "family-code",
 });
 
@@ -78,7 +78,6 @@ export function findHolder({ holderId, personId, schoolId }: Invited) {
 const ANSWERS = {
   gone: { status: "codeGone" },
   right: { status: "proven" },
-  tooMany: { status: "tooMany" },
   wrong: { status: "codeWrong" },
 } as const;
 
@@ -90,8 +89,13 @@ const ANSWERS = {
  */
 export async function checkHolder({
   code,
+  keyId,
   ...invited
-}: Invited & { code: string | null }): Promise<HolderAnswer> {
+}: Invited & {
+  code: string | null;
+  /** The letter's own, so another one's code never opens it. */
+  keyId: string;
+}): Promise<HolderAnswer> {
   const known = await findHolder(invited);
 
   if (!known) {
@@ -100,16 +104,15 @@ export async function checkHolder({
   }
 
   const { contact } = known;
+  const asked = codeFor({ contactId: contact.id, keyId });
 
   if (code === null) {
-    const isSent = await sendCode(codeFor(contact), (made) =>
-      sendFamilyCode({ code: made, ...known }),
-    );
+    const isSent = await sendCode(asked, (made) => sendFamilyCode({ code: made, ...known }));
 
     return isSent
       ? { sentTo: hideAddress(contact.address), status: "codeNeeded" }
       : { status: "tooMany" };
   }
 
-  return ANSWERS[await tryCode(codeFor(contact), code)];
+  return ANSWERS[await tryCode(asked, code)];
 }
