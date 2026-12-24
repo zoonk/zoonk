@@ -356,6 +356,7 @@ fun ShownVerdict.explains(
     language: String,
     boardMisses: Boolean,
     recap: Boolean,
+    asksWhy: Boolean = true,
 ): Boolean {
     if (fixing || result.disputed) return false
     val answer = barAnswer()
@@ -371,7 +372,7 @@ fun ShownVerdict.explains(
         rightReason() != null ||
         step.content.wordHints != null ||
         step.kind == StepKind.Reply ||
-        canAskWhy() ||
+        (asksWhy && canAskWhy()) ||
         boardMisses ||
         step.boardExplains(this.answer, result) ||
         recap ||

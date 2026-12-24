@@ -162,12 +162,13 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         tutorSuggestions = tutorSuggestions,
     )
 
-private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
+/** The lesson's map, where it has one to draw. */
+fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
 
 private fun PlayableLibraryLessonResponseNotGeneratedLesson.toOutline() =
     LessonOutline(id = id.toString(), title = title, description = description)
 
-private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
+fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
 
 /**
  * The lesson's screen at [index] as the app plays it. One this build can't show becomes [StepContent.Unsupported] instead of

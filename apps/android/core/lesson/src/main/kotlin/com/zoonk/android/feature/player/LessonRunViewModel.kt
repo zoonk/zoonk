@@ -741,7 +741,13 @@ abstract class LessonRunViewModel(
     private val day = DayChoices(choices)
 
     /** "I can't talk now", for the rest of the day on this device: spoken screens are heard instead, or left out with nothing to hear. */
-    val cantTalk: Boolean get() = day.cantTalk
+    val cantTalk: Boolean get() = !gradesSpeech || day.cantTalk
+
+    /** Whether anybody grades what's said out loud; where nobody does, those screens are heard instead for everyone. */
+    protected open val gradesSpeech: Boolean get() = true
+
+    /** Whether "Explain my answer" is there for this learner. */
+    open val explainsAnswers: Boolean get() = true
 
     /** "I can talk now" while speaking's notice shows is its "Turn back on". */
     fun setCantTalk(chosen: Boolean) {
@@ -774,7 +780,7 @@ abstract class LessonRunViewModel(
     /** What today's choices leave nothing to do on: sentences to hear, and spoken screens with nothing to hear instead. */
     private fun leaveOutUnanswerable(opening: Boolean) {
         leaveOutUnheardDictations()
-        if (day.cantTalk) dispatch(LessonAction.SkipSkill(DaySkill.Speaking(day.cantListen), opening))
+        if (cantTalk) dispatch(LessonAction.SkipSkill(DaySkill.Speaking(day.cantListen), opening))
     }
 
     /**

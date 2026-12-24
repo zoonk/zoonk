@@ -394,7 +394,7 @@ fun LessonRunScreen(
     val visibleAnswer = remember(screenKey, shown != null) { mutableStateOf<String?>(null) }
     val boardMisses = rememberBoardMisses(screenKey.orEmpty())
     val hasRecap = state != null && remember(state) { state.screenRecap() } != null
-    val explains = shown?.explains(lesson.language, boardMisses.value != null, hasRecap) == true
+    val explains = shown?.explains(lesson.language, boardMisses.value != null, hasRecap, viewModel.explainsAnswers) == true
     var explaining by rememberSaveable { mutableStateOf<String?>(null) }
     val explainOpen = explains && screenKey != null && explaining == screenKey
     val tracker = LocalEventTracker.current
@@ -603,7 +603,7 @@ fun LessonRunScreen(
                                     exercise != null && promptAudioUrl(exercise, viewModel.cantListen) != null,
                             visibleAnswer = visibleAnswer.value,
                             next = resultNext(state, verdict.step.id, verdict.result),
-                            hyperdriveStreak = screen?.hyperdriveStreak,
+                            hyperdriveStreak = screen?.hyperdriveStreak?.takeIf { slots.showsStreak },
                             language = lesson.language,
                             onExplain = if (explains) openExplain else null,
                             explainFocus = explainRow,
@@ -688,14 +688,19 @@ fun LessonRunScreen(
                     shown = shown,
                     boardMisses = boardMisses.value,
                     recap = { LessonRecapSection(state, screen) },
-                    explainAnswer = {
-                        ExplainAnswer(
-                            explanation = explanations[shown.step.id],
-                            onExplain = viewModel::explainAnswer,
-                            onCreateAccount = limits::openSignIn,
-                            onSubscribe = limits::openSubscription,
-                        )
-                    },
+                    explainAnswer =
+                        if (viewModel.explainsAnswers) {
+                            {
+                                ExplainAnswer(
+                                    explanation = explanations[shown.step.id],
+                                    onExplain = viewModel::explainAnswer,
+                                    onCreateAccount = limits::openSignIn,
+                                    onSubscribe = limits::openSubscription,
+                                )
+                            }
+                        } else {
+                            null
+                        },
                     targetLanguage = language.languages.target,
                 )
             }

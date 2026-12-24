@@ -7,4 +7,6 @@
     <cache-path name="mind-maps" path="mind-maps/" />
     <!-- A finished mock exam's file, for the learner's own tools. -->
     <cache-path name="mock-exports" path="mock-exports/" />
+    <!-- A document handed in or sent at a school, opened in the phone's own app for it. -->
+    <cache-path name="work-files" path="work-files/" />
 </paths>

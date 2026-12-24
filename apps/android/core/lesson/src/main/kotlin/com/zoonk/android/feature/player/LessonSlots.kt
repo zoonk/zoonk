@@ -26,6 +26,8 @@ class LessonSlots(
     /** Before the "…" menu. */
     val header: (@Composable () -> Unit)? = null,
     val menu: LessonMenu = LessonMenu(),
+    /** Right answers in a row, which a school neither counts nor rewards. */
+    val showsStreak: Boolean = true,
     /** The lesson's end didn't save, more than once. */
     val onReportSaveFailure: () -> Unit = {},
 )

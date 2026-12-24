@@ -53,6 +53,7 @@ class VoiceRecorder(
     private val context: Context,
     private val scope: CoroutineScope,
     microphone: CoroutineDispatcher = Dispatchers.IO,
+    private val maxDurationMs: Long = MAX_DURATION_MS,
 ) {
     /** Opening and closing the microphone block, so they run off the main thread, one at a time: a take opens after the last one let go. */
     private val microphone = microphone.limitedParallelism(1)
@@ -186,11 +187,11 @@ class VoiceRecorder(
         }
     }
 
-    /** Meters the take and ends it at [MAX_DURATION_MS], so the recorder never stops itself under a live screen. */
+    /** Meters the take and ends it at [maxDurationMs], so the recorder never stops itself under a live screen. */
     private fun watch(recorder: MediaRecorder): Job =
         scope.launch {
             launch {
-                delay(MAX_DURATION_MS)
+                delay(maxDurationMs)
                 stop()
             }
             while (isActive) {
@@ -220,7 +221,7 @@ class VoiceRecorder(
         opening++
         take.watch.cancel()
         val started = (status.value as? Status.Recording)?.startedAt ?: SystemClock.elapsedRealtime()
-        val durationMs = (SystemClock.elapsedRealtime() - started).coerceAtMost(MAX_DURATION_MS)
+        val durationMs = (SystemClock.elapsedRealtime() - started).coerceAtMost(maxDurationMs)
         status.value = Status.Idle
         recentLevels.value = emptyList()
         // A ViewModel closes its scope before onCleared throws the take away.
