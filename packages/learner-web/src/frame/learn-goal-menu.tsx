@@ -6,10 +6,9 @@ import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { Suspense } from "react";
 import { CompanyHomeLink, CompanyName } from "../company/company-home-link";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { useFrameLearner } from "../components/learner/learner-seed-provider";
+import { FramePart, useFrameLearner } from "../components/learner/learner-seed-provider";
 import { usePathname } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
@@ -156,8 +155,8 @@ export function LearnGoalMenu(props: MenuProps) {
   );
 
   return (
-    <Suspense fallback={pending}>
+    <FramePart fallback={pending}>
       <GoalMenu {...props} />
-    </Suspense>
+    </FramePart>
   );
 }

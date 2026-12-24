@@ -1,8 +1,9 @@
 "use client";
 
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { createContext, use, useLayoutEffect, useOptimistic } from "react";
+import { Suspense, createContext, use, useLayoutEffect, useOptimistic } from "react";
 import {
   type LearnerSummarySeedValue,
   type LearnerSummaryState,
@@ -56,9 +57,37 @@ function SeedMerge({ seed }: { seed: Seed }) {
 }
 
 /** Given while rendering, so the frame can use it in the same server render and hydration; only the first counts. */
-export function ProvideLearnerSeed({ seed }: { seed: Seed | null }) {
+export function ProvideLearnerSeed({
+  children,
+  seed,
+}: {
+  children?: React.ReactNode;
+  seed: Seed | null;
+}) {
   use(LearnerSeedContext)?.channel.resolve(seed);
-  return seed && <SeedMerge seed={seed} />;
+
+  return (
+    <>
+      {children}
+      {seed && (
+        <AfterHydration>
+          <Suspense fallback={null}>
+            <SeedMerge seed={seed} />
+          </Suspense>
+        </AfterHydration>
+      )}
+    </>
+  );
+}
+
+export function FramePart({
+  children,
+  fallback,
+}: {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+}) {
+  return useIsMounted() ? <Suspense fallback={fallback}>{children}</Suspense> : fallback;
 }
 
 /** Only server rendering and hydration need the seed. A client mount follows the store from its first render. */

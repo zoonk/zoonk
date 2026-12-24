@@ -18,9 +18,10 @@ export default async function StatsLayout({ children }: LayoutProps<"/[lang]">) 
         measure="list"
         nav={<StatsNav />}
       >
-        <LearnerClock>{children}</LearnerClock>
+        <LearnerSummarySeed>
+          <LearnerClock>{children}</LearnerClock>
+        </LearnerSummarySeed>
       </SectionPage>
-      <LearnerSummarySeed />
     </>
   );
 }

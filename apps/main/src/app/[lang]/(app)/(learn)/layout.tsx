@@ -7,8 +7,9 @@ export const metadata: Metadata = { robots: { follow: false, index: false } };
 export default function LearnLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <>
-      <LearnerClock>{children}</LearnerClock>
-      <LearnerSummarySeed />
+      <LearnerSummarySeed>
+        <LearnerClock>{children}</LearnerClock>
+      </LearnerSummarySeed>
     </>
   );
 }
