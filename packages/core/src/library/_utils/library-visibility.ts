@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
-import { listPrivateCompanies } from "../../brands/sites/list-private-companies";
+import { listUnopened } from "../../brands/academy/list-unopened";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type PrivateTo } from "../private-to";
 import { teamRowsVisibleTo } from "./content-organization";
@@ -98,21 +98,23 @@ export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]
   return Promise.resolve(rows.filter((row) => row.visibility === "public"));
 }
 
-/** Each row with who may read it now: until a company's academy is live, its public rows are its team's. */
-async function withReaders<T extends VisibleRow>(
+/** Each row with who may read it now: until a company's academy is live, what it has is its team's. */
+async function withReaders<T extends OpenedRow>(
   rows: readonly T[],
+  kind: ContentKind,
 ): Promise<{ readers: VisibleRow; row: T }[]> {
-  const companyOf = (row: T) => (row.visibility === "public" ? row.organizationId : null);
-  const companies = new Set(rows.flatMap((row) => companyOf(row) ?? []));
-  const privateCompanies = await listPrivateCompanies([...companies]);
+  const ids = rows
+    .filter((row) => row.visibility === "public" && row.organizationId !== null)
+    .map((row) => row.id);
 
-  return rows.map((row) => {
-    const organizationId = companyOf(row);
+  const unopened = await listUnopened({ ids, kind });
 
-    return organizationId && privateCompanies.has(organizationId)
-      ? { readers: { organizationId, ownerId: null, visibility: "private" }, row }
-      : { readers: row, row };
-  });
+  return rows.map((row) => ({
+    readers: unopened.has(row.id)
+      ? { organizationId: row.organizationId, ownerId: null, visibility: "private" }
+      : row,
+    row,
+  }));
 }
 
 /** Apply after the shared cache: cached rows are not filtered for a particular viewer. */
@@ -120,7 +122,7 @@ export async function filterVisibleLibraryRows<T extends OpenedRow>(
   rows: readonly T[],
   kind: ContentKind,
 ): Promise<T[]> {
-  const read = await withReaders(rows);
+  const read = await withReaders(rows, kind);
 
   if (read.every(({ readers }) => readers.visibility === "public")) {
     return [...rows];

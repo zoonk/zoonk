@@ -4,7 +4,7 @@ import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
@@ -793,9 +793,19 @@ describe(getPlayableLibraryLesson, () => {
 
     const lessonId = answer.lessons[0]?.lesson.id ?? "";
 
+    await prisma.course.update({ data: { isPublished: false }, where: { id: answer.course.id } });
+
+    // One we wrote about its product, which people study whatever the company does with its page.
+    const ours = await companyCourseFixture({ lessons: 1, organizationId: organization.id });
+    const ourLessonId = ours.lessons[0]?.lesson.id ?? "";
+
     mockSession(stranger.id);
 
     await expect(getPlayableLibraryLesson({ lessonId })).resolves.toBeNull();
+
+    await expect(getPlayableLibraryLesson({ lessonId: ourLessonId })).resolves.toMatchObject({
+      status: "ready",
+    });
 
     mockSession(owner.id);
 
