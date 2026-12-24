@@ -22,6 +22,16 @@ describe("what a phone sends without the fields that have no value", () => {
     expect(fillNulls(answer, "words")).toBe("words");
   });
 
+  it("fills whatever kind of value could have been there", () => {
+    const measured = z.strictObject({
+      by: z.enum(["marks", "days"]).nullable(),
+      due: z.strictObject({ on: z.string() }).nullable(),
+      to: z.union([z.literal("all"), z.strictObject({ id: z.string() })]).nullable(),
+    });
+
+    expect(fillNulls(measured, {})).toStrictEqual({ by: null, due: null, to: null });
+  });
+
   it("finds them inside lists and in whichever shape was sent", () => {
     const work = z.strictObject({
       asked: z.discriminatedUnion("kind", [

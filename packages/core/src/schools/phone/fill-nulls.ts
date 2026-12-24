@@ -24,9 +24,9 @@ function setNull(sent: unknown, path: readonly PropertyKey[]): void {
 export function fillNulls(schema: z.ZodType, sent: unknown): unknown {
   const { error } = schema.safeParse(sent, { reportInput: true });
 
+  // However the problem is called: a missing word, choice of words and choice of shapes each have their own.
   const missing =
-    error?.issues.filter((issue) => issue.code === "invalid_type" && issue.input === undefined) ??
-    [];
+    error?.issues.filter((issue) => "input" in issue && issue.input === undefined) ?? [];
 
   if (missing.length === 0) {
     return sent;
