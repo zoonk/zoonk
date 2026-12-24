@@ -1,9 +1,11 @@
 "use client";
 
-import { type ClaimMethod } from "@/lib/claim-methods";
-import { beginClaimAction, finishClaimAction, finishProvenClaimAction } from "@/lib/page-actions";
+import { type ClaimMethod, getFirstMethod } from "@/lib/claim-methods";
+import { beginClaimAction } from "@/lib/page-actions";
+import { sendClaim } from "@/lib/send-claim";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
@@ -19,6 +21,7 @@ import { type Account, PageOwner } from "./claim-owner";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
 import { PageIsYours } from "./page-is-yours";
+import { useAddress } from "./use-address";
 
 type Step =
   | { href: string; kind: "yours" }
@@ -26,21 +29,6 @@ type Step =
   | { kind: "disputed" }
   | { kind: "form" }
   | { kind: "proof"; proof: Proof };
-
-/** The way they had picked, when this page still takes it. */
-function getFirstMethod({
-  chosen,
-  emailAllowed,
-}: {
-  chosen: ClaimMethod | null;
-  emailAllowed: boolean;
-}): ClaimMethod {
-  if (chosen && (emailAllowed || chosen !== "email")) {
-    return chosen;
-  }
-
-  return emailAllowed ? "email" : "dns";
-}
 
 /** The claim as it goes: what's being proved, what stopped it, and the two requests it makes. */
 function useClaim({
@@ -56,7 +44,9 @@ function useClaim({
   provenEmail: string | null;
   website: string;
 }) {
-  const [slug, setSlug] = useState(initial.slug);
+  const language = useAppLocale();
+  const address = useAddress({ initial: initial.slug });
+  const slug = address.name;
   const [name, setName] = useState(initial.name);
   const [method, setMethod] = useState(initialMethod);
   const [step, setStep] = useState<Step>({ kind: "form" });
@@ -77,7 +67,7 @@ function useClaim({
 
   const stop = (reason: Refusal) => {
     // Another address, or a moment later, may still work. Anything else needs proving again.
-    if (!["changed", "failed", "lookalike", "reserved", "taken", "unrelated"].includes(reason)) {
+    if (!["changed", "failed", "full", "reserved", "taken"].includes(reason)) {
       setProven(null);
     }
 
@@ -137,18 +127,16 @@ function useClaim({
     });
   };
 
-  /** Without a `proof`, the address they signed in with is the one that counts. */
   const finish = (proof?: { id: string; token: string }) => {
     setRefusal(null);
 
     startTransition(async () => {
       const { data } = await safeAsync(() =>
-        proof ? finishClaimAction({ ...claim, ...proof }) : finishProvenClaimAction(slug),
+        sendClaim({ language, proof: proof && { ...claim, ...proof }, slug }),
       );
 
       if (data?.status === "claimed") {
         setStep({ href: data.url, kind: "yours" });
-        leave(data.url);
         return;
       }
 
@@ -173,11 +161,11 @@ function useClaim({
   };
 
   return {
+    address,
     begin,
     busy: asking || leaving,
     email,
     finish,
-    leaving,
     method,
     name,
     /** Who the page goes to, when that isn't who the address already says. */
@@ -189,9 +177,7 @@ function useClaim({
       setMethod(next);
     },
     setName,
-    setSlug,
     showForm,
-    slug,
     step,
     useAnotherAccount,
   };
@@ -204,7 +190,6 @@ function useClaim({
  */
 export function ClaimClient({
   account,
-  addresses,
   emailAllowed,
   hasOwner,
   initial,
@@ -213,12 +198,10 @@ export function ClaimClient({
 }: {
   /** Who's logged in, and so who the page goes to. */
   account: Account | null;
-  /** The names its page can have, which all come from its website. */
-  addresses: string[];
   emailAllowed: boolean;
   /** Whoever takes over a page someone already runs keeps its address. */
   hasOwner: boolean;
-  /** What they had filled in before signing in, or the address we kept for them. */
+  /** What they had filled in before signing in, or the free address we suggest. */
   initial: { method: ClaimMethod | null; name: string; slug: string };
   /** The work address they signed in with just now, which leaves nothing more to prove. */
   provenEmail: string | null;
@@ -251,7 +234,7 @@ export function ClaimClient({
   );
 
   if (step.kind === "yours") {
-    return <PageIsYours href={step.href} leaving={claim.leaving} />;
+    return <PageIsYours href={step.href} />;
   }
 
   if (step.kind === "disputed") {
@@ -334,7 +317,7 @@ export function ClaimClient({
       })}
     >
       <ClaimForm
-        addresses={addresses}
+        address={claim.address}
         busy={busy}
         emailAllowed={emailAllowed}
         error={error}
@@ -343,11 +326,9 @@ export function ClaimClient({
         name={claim.name}
         onMethod={claim.setMethod}
         onName={claim.setName}
-        onSlug={claim.setSlug}
         onSubmit={claim.proven ? () => finish() : claim.begin}
         owner={claim.proven && owner}
         proven={claim.proven}
-        slug={claim.slug}
         website={website}
       />
     </StepScreen>

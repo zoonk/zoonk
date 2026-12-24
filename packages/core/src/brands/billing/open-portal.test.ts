@@ -1,13 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  openBrandAction,
-  signBrandAction,
-  signInWithPasskey,
-} from "../../_test-utils/brand-member";
-import { approveBrandAction } from "../approvals/brand-action-approval";
-import { requestBrandAction } from "../approvals/request-brand-action";
+import { pressAsOwner } from "../../_test-utils/brand-member";
 
 const stripe = vi.hoisted(() => ({ createSession: vi.fn() }));
 
@@ -23,6 +17,8 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
   },
 }));
 
+vi.mock("./ask-billing", () => import("../../_test-utils/ask-billing-here"));
+
 const action = { input: {}, kind: "openBillingPortal" } as const;
 
 describe("a company's card and invoices", () => {
@@ -30,7 +26,7 @@ describe("a company's card and invoices", () => {
     stripe.createSession.mockReset();
   });
 
-  it("open only with the owner's passkey, and an approval left on screen never opens them again", async () => {
+  it("open with one press, and their address is kept nowhere", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
     const url = `https://billing.stripe.test/${organizationId}`;
@@ -41,23 +37,16 @@ describe("a company's card and invoices", () => {
       where: { id: organizationId },
     });
 
-    const key = await signInWithPasskey(owner);
-    const requestId = await openBrandAction({ action, organizationId });
-    const signed = await signBrandAction({ key, requestId });
-
-    expect(stripe.createSession).not.toHaveBeenCalled();
-
-    await expect(approveBrandAction(signed)).resolves.toStrictEqual({
+    await expect(pressAsOwner({ action, organizationId, owner })).resolves.toStrictEqual({
       returnTo: url,
       status: "done",
     });
 
-    await expect(approveBrandAction(signed)).resolves.toStrictEqual({
-      returnTo: `https://${organization.slug}.zoonk.app/dashboard/settings/billing`,
-      status: "done",
+    expect(stripe.createSession).toHaveBeenCalledExactlyOnceWith({
+      configuration: "bpc_company",
+      customer: `cus_${organizationId}`,
+      return_url: `https://${organization.slug}.zoonk.app/dashboard/settings/billing`,
     });
-
-    expect(stripe.createSession).toHaveBeenCalledOnce();
 
     await expect(prisma.verification.count({ where: { value: { contains: url } } })).resolves.toBe(
       0,
@@ -66,10 +55,9 @@ describe("a company's card and invoices", () => {
 
   it("have nothing to open before a company ever subscribed", async () => {
     const { organization, owner } = await brandSiteFixture();
-    await signInWithPasskey(owner);
 
     await expect(
-      requestBrandAction({ action, organizationId: organization.id }),
+      pressAsOwner({ action, organizationId: organization.id, owner }),
     ).resolves.toStrictEqual({ problem: "gone", status: "refused" });
   });
 });

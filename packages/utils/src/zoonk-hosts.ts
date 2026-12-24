@@ -1,0 +1,23 @@
+/** Names under `zoonk.app` that are never a company's page, so one of these never opens one. */
+export const ZOONK_HOSTS: ReadonlySet<string> = new Set([
+  "admin",
+  "api",
+  "app",
+  "assets",
+  "auth",
+  "blog",
+  "brands",
+  "cdn",
+  "dashboard",
+  "docs",
+  "help",
+  "login",
+  "mail",
+  "new",
+  "preview",
+  "sites",
+  "static",
+  "status",
+  "support",
+  "www",
+]);

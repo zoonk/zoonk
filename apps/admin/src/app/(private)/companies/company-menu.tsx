@@ -65,7 +65,7 @@ export function CompanyMenu({
         {...dialogOf("address")}
         action={changeAddressAction}
         confirmLabel="Change"
-        description={`Links to ${slug}.zoonk.app stop working. Give a name only to the company people know by it.`}
+        description={`Links to ${slug}.zoonk.app keep working, and nobody else can have it. Give a name only to the company people know by it.`}
         title={`Change ${website}'s address?`}
       >
         <input name="organizationId" type="hidden" value={organizationId} />

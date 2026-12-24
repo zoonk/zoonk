@@ -29,17 +29,6 @@ export function luminance({
   return RED_WEIGHT * linear(red) + GREEN_WEIGHT * linear(green) + BLUE_WEIGHT * linear(blue);
 }
 
-/** The point at which white and black have equal contrast on the same surface. */
-const CROSSOVER = Math.sqrt((1 + FLARE) * FLARE) - FLARE;
-
-export function inkOn(color: string) {
-  const [red = 0, green = 0, blue = 0] = (color.match(/[a-f\d]{2}/giu) ?? []).map((pair) =>
-    Number.parseInt(pair, 16),
-  );
-
-  return luminance({ blue, green, red }) > CROSSOVER ? "#000" : "#fff";
-}
-
 export function contrastBetween(one: number, two: number) {
   return (Math.max(one, two) + FLARE) / (Math.min(one, two) + FLARE);
 }

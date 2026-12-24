@@ -2,7 +2,7 @@
 
 import { useRelationName, useRoleName } from "@/components/people/role-name";
 import { StepPage } from "@/components/setup/step-page";
-import { joinSchoolAction } from "@/lib/join-actions";
+import { sendInvitation } from "@/lib/enter/enter-requests";
 import {
   type InvitationProof,
   type SeenInvitation,
@@ -73,17 +73,17 @@ export function InvitationCard({
         return;
       }
 
-      const { data } = await safeAsync(() => joinSchoolAction(proof, code));
+      const { data: answer } = await safeAsync(() => sendInvitation({ code, proof }));
 
-      if (data?.status === "ready") {
+      if (answer?.status === "ready") {
         location.replace(getPathname({ href: "/today", locale }));
-      } else if (data?.status === "codeNeeded") {
-        setAsked({ problem: null, sentTo: data.sentTo });
-      } else if (data?.status === "codeGone" || data?.status === "codeWrong") {
-        const problem = data.status === "codeGone" ? "gone" : "wrong";
+      } else if (answer?.status === "codeNeeded") {
+        setAsked({ problem: null, sentTo: answer.sentTo });
+      } else if (answer?.status === "codeGone" || answer?.status === "codeWrong") {
+        const problem = answer.status === "codeGone" ? "gone" : "wrong";
         setAsked((earlier) => earlier && { ...earlier, problem });
-      } else if (data) {
-        onProblem(data.status);
+      } else if (answer) {
+        onProblem(answer.status);
       } else {
         onFailed();
       }

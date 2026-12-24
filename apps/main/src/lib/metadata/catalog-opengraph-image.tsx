@@ -1,16 +1,14 @@
 import "server-only";
-import { countEms } from "@/lib/certificates/certificate-layout";
-import { getContentLocale } from "@zoonk/utils/locale";
+import { countEms, getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
+import {
+  getOpenGraphText,
+  getOpenGraphWordBreak,
+} from "@zoonk/learner-web/lib/open-graph/word-break";
 import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
-import {
-  getOpenGraphPieces,
-  getOpenGraphText,
-  getOpenGraphWordBreak,
-} from "./open-graph-word-break";
 import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
 import { SHARE_CARD_SIZE } from "./share-card-image";
@@ -30,20 +28,10 @@ const TITLE_HEIGHT = 440;
 const LEAD_HEIGHT = 66;
 
 const LARGEST_TITLE_SIZE = 112;
-const SMALLEST_TITLE_SIZE = 36;
-const TITLE_SIZE_STEP = 2;
 const TITLE_LINE_HEIGHT = 1.02;
 
 /** Geist's average advance at the title's weight and tracking. */
 export const NARROW_EM = 0.51;
-
-const WORD_SPACE_EM = 0.25;
-
-/** A word that fills its line to the last pixel wraps. */
-const WORD_SLACK = 1.03;
-
-/** Geist's letters by kind at the title's weight: one average is short for a word such as "mesmo". */
-const LETTER_EM = { capital: 0.66, slim: 0.35, usual: 0.55, wide: 0.85 };
 
 /** What a card says on its left: an optional line above the title, and the title. */
 type ShareCardText = {
@@ -126,57 +114,6 @@ function getMaxTitleLength(title: string): number {
     : MAX_TITLE_LENGTH;
 }
 
-function getLetterEm(letter: string): number {
-  if (/[mwMW]/u.test(letter)) {
-    return LETTER_EM.wide;
-  }
-
-  if (/[fijlrt.,:;!'’|]/u.test(letter)) {
-    return LETTER_EM.slim;
-  }
-
-  return countEms({
-    narrow: /\p{Lu}/u.test(letter) ? LETTER_EM.capital : LETTER_EM.usual,
-    text: letter,
-  });
-}
-
-function getWordEms(word: string): number {
-  let ems = 0;
-
-  for (const letter of word) {
-    ems += getLetterEm(letter);
-  }
-
-  return ems * WORD_SLACK;
-}
-
-/** How many lines the words take, filled one after another as Satori fills them. */
-function getLines({
-  language,
-  size,
-  text,
-}: {
-  language: string;
-  size: number;
-  text: string;
-}): number {
-  const room = TITLE_WIDTH / size;
-  const space = getContentLocale(language) === "ja" ? 0 : WORD_SPACE_EM;
-  const words = getOpenGraphPieces({ language, text }).map((piece) => getWordEms(piece));
-
-  const { lines } = words.reduce(
-    ({ lines: count, used }, word) =>
-      used + space + word <= room
-        ? { lines: count, used: used + space + word }
-        : { lines: word <= room ? count + 1 : Infinity, used: word },
-    { lines: 0, used: Infinity },
-  );
-
-  return lines;
-}
-
-/** The largest size whose every word fits its line and whose lines all fit under the logo. */
 function getTitleFontSize({
   hasLead,
   language,
@@ -186,21 +123,14 @@ function getTitleFontSize({
   language: string;
   title: ShareCardTitle;
 }): number {
-  const room = TITLE_HEIGHT - (hasLead ? LEAD_HEIGHT : 0);
-  const halves = [title.lead, title.accent ?? ""].filter(Boolean);
-  let size = LARGEST_TITLE_SIZE;
-
-  while (
-    size > SMALLEST_TITLE_SIZE &&
-    halves.reduce((sum, text) => sum + getLines({ language, size, text }), 0) *
-      size *
-      TITLE_LINE_HEIGHT >
-      room
-  ) {
-    size -= TITLE_SIZE_STEP;
-  }
-
-  return size;
+  return getOpenGraphTextSize({
+    height: TITLE_HEIGHT - (hasLead ? LEAD_HEIGHT : 0),
+    language,
+    largest: LARGEST_TITLE_SIZE,
+    lineHeight: TITLE_LINE_HEIGHT,
+    texts: [title.lead, title.accent ?? ""].filter(Boolean),
+    width: TITLE_WIDTH,
+  });
 }
 
 /** A white card lying on the field, with rounded corners and the posters' tilt. */

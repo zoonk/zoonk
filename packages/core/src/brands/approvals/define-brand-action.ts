@@ -4,11 +4,15 @@ import { type BrandRole } from "../team/roles";
 
 /** Why an action can't run now, for a screen to put in words. */
 export type BrandActionProblem =
+  | "addressRefused"
+  | "addressTaken"
+  | "addressesFull"
   | "alreadyMember"
   | "alreadySubscribed"
   | "gone"
   | "languageAdded"
   | "lastOwner"
+  | "tooManyAddresses"
   | "unavailable";
 
 export type BrandActionRefusal = { problem: BrandActionProblem; status: "refused" };
@@ -16,15 +20,46 @@ export type BrandActionRefusal = { problem: BrandActionProblem; status: "refused
 export type BrandActionResult =
   | BrandActionRefusal
   | {
-      /** `returnTo` lets in whoever opens it, so it's given once and never kept with the request. */
-      opensOnce?: boolean;
+      /** Where the person goes next, an address the server built, such as a checkout. */
       returnTo?: string;
       status: "done";
     };
 
-/** Something a session alone can't do for a company: it runs only once a passkey approves it. */
-type BrandActionDefinition<Input, Details> = {
+type BrandActionDefinition<Input> = {
   input: z.ZodType<Input>;
+  role: Exclude<BrandRole, "member">;
+  /** Checks again what it depends on in its own transaction, since two can run at once. */
+  run: (actor: BrandActor, input: Input) => Promise<BrandActionResult>;
+};
+
+/** Something a person does for their company with one press in the dashboard. */
+export function defineBrandAction<Input>({ input, role, run }: BrandActionDefinition<Input>) {
+  return {
+    bind(value: unknown) {
+      const parsed = input.safeParse(value);
+
+      return parsed.success
+        ? { input: parsed.data, run: (actor: BrandActor) => run(actor, parsed.data) }
+        : null;
+    },
+    role,
+  };
+}
+
+/** Something that can wait on zoonk.com for a passkey. */
+export function defineApprovedAction<Input, Details>({
+  input,
+  read,
+  returnPath,
+  role,
+  run,
+  ...definition
+}: BrandActionDefinition<Input> & {
+  /**
+   * `always` is for what a stolen session must not do. `fromTools` runs on a person's own press,
+   * and needs the passkey only when an AI tool of theirs prepared it.
+   */
+  passkey: "always" | "fromTools";
   /** What the approver reads, from the rows as they are now. The passkey approves exactly this. */
   read: (
     actor: BrandActor,
@@ -32,22 +67,9 @@ type BrandActionDefinition<Input, Details> = {
   ) => Promise<BrandActionRefusal | { details: Details; status: "ready" }>;
   /** Where the approver goes back to on the company's site. */
   returnPath: string;
-  role: Exclude<BrandRole, "member">;
-  /**
-   * Runs after the approval, and checks again what it depends on in its own transaction.
-   * `returnTo` replaces the return page with another address the server built, such as a checkout.
-   */
-  run: (actor: BrandActor, input: Input) => Promise<BrandActionResult>;
-};
-
-export function defineBrandAction<Input, Details>({
-  input,
-  read,
-  returnPath,
-  role,
-  run,
-}: BrandActionDefinition<Input, Details>) {
+}) {
   return {
+    ...definition,
     bind(value: unknown) {
       const parsed = input.safeParse(value);
 

@@ -2,11 +2,7 @@
 
 import { announceAbsence } from "@zoonk/core/schools/absences/announce-absence";
 import { recordAiChoice, sayAiChoice } from "@zoonk/core/schools/ai/family-no";
-import {
-  type FamilyCodeAnswer,
-  askFamilyCode,
-  passFamilyCode,
-} from "@zoonk/core/schools/families/family-code";
+import { askFamilyCode } from "@zoonk/core/schools/families/family-code";
 import {
   answerFamilyRequest,
   askForAdult,
@@ -19,10 +15,8 @@ import {
 } from "@zoonk/core/schools/families/own-contacts";
 import { bookTogether } from "@zoonk/core/schools/meetings/book-meeting";
 import { askToCorrectAlert } from "@zoonk/core/schools/people/health-notes";
-import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { cookies } from "next/headers";
 import { z } from "zod";
 import { runChange } from "./run-change";
 
@@ -34,37 +28,6 @@ const code = z.string().regex(/^\d{6}$/u);
 export async function askFamilyCodeAction(sent: Unchecked<string>) {
   const parsed = link.safeParse(sent);
   return parsed.success ? askFamilyCode(parsed.data) : { status: "notFound" as const };
-}
-
-const codeSchema = z.strictObject({ code, joinsAccount: z.boolean(), link });
-
-/** The token goes in a cookie no script reads, and never in the answer. */
-export async function passFamilyCodeAction(
-  sent: Unchecked<z.input<typeof codeSchema>>,
-): Promise<Exclude<FamilyCodeAnswer, { status: "ready" }> | { status: "ready" }> {
-  const parsed = codeSchema.safeParse(sent);
-
-  if (!parsed.success) {
-    return { status: "wrong" };
-  }
-
-  const answer = await passFamilyCode(parsed.data);
-
-  if (answer.status !== "ready") {
-    return answer;
-  }
-
-  const jar = await cookies();
-
-  jar.set(SCHOOL_SESSION_COOKIE, answer.token, {
-    expires: answer.endsAt,
-    httpOnly: true,
-    path: "/",
-    sameSite: "lax",
-    secure: true,
-  });
-
-  return { status: "ready" };
 }
 
 export async function askForAdultAction(sent: Unchecked<z.input<typeof askForAdult.input>>) {
