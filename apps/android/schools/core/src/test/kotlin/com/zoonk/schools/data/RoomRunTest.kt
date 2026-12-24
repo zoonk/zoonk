@@ -76,6 +76,33 @@ class RoomRunTest {
     }
 
     @Test
+    fun `moves each table by the part of it that got it, and leaves out who didn't answer`() {
+        val run =
+            RoomRun
+                .start(room(), usesCards = true, nowMillis = 0, teams = listOf(listOf("ana", "bo"), listOf("cy", "dee", "eli")))
+                .answer(card("ana", 1))
+                .answer(card("cy", 1))
+                .answer(card("dee", 0))
+                .show()
+        assertEquals(listOf(1.0 / 6, 0.5 / 6), run.places())
+    }
+
+    @Test
+    fun `a race asks something harder after most got the last one, and easier after few did`() {
+        val left = room().set!!.questions.mapIndexed { index, one -> one.copy(level = index.toDouble()) }
+        val last = left[2]
+        val others = left - last
+        assertEquals(listOf(3.0, 1.0, 0.0), listOf(0.7, 0.3, null).map { pickNextInRace(others, last, it)?.level })
+    }
+
+    @Test
+    fun `splits a class into even tables`() {
+        val class26 = List(26) { "$it" }
+        val teams = splitTeams(4, class26)
+        assertEquals(listOf(7, 6, 7, 6) to class26, teams.map { it.size } to teams.flatten())
+    }
+
+    @Test
     fun `counts hands for the class`() {
         val run =
             start()

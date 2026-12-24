@@ -69,7 +69,8 @@ internal fun RoomEnd(
         ) {
             PageTitleRow(run.set.title)
             if (isWaiting) SavedOnPhone()
-            if (!run.isTest) {
+            if (run.isRace) RaceTrack(run.places(), isOver = true)
+            if (!run.isTest && !run.countsTables) {
                 run.asked.filter { it.isShown }.forEach { asked ->
                     val question = run.find(asked.questionId) ?: return@forEach
                     val right = asked.bars(question)[question.right.toInt()]

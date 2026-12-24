@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,14 +25,17 @@ import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.ApiJson
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.RoomQuestion
 import com.zoonk.schools.paper.CardAnswer
+import kotlinx.serialization.json.decodeFromJsonElement
 
 /** Each choice's words. True or false has the app's own. */
 @Composable
@@ -45,12 +49,13 @@ internal fun letterOf(choice: Int) =
         .orEmpty()
 
 /**
- * One question on the teacher's phone, in the words to write on a chalkboard or read out. [bars] are what the room said, once it's
- * shown, and [count] is where the hands of each choice are counted before that.
+ * One question on the teacher's phone, in the words to write on a chalkboard or read out. [bars] are what the room said, once the answer
+ * [isShown], and [count] is where the hands of each choice are counted before that.
  */
 @Composable
 internal fun RoomQuestionView(
     question: RoomQuestion,
+    isShown: Boolean,
     bars: List<Int>?,
     count: (@Composable (choice: Int) -> Unit)? = null,
 ) {
@@ -59,13 +64,16 @@ internal fun RoomQuestionView(
         question.image?.let {
             Box(Modifier.fillMaxWidth(), Alignment.Center) { PrivatePicture(it.url, it.alt, it.width, it.height, PictureFrame.Hero) }
         }
+        // The same chart a lesson draws, in the same shape.
+        val visual = remember(question.id) { question.visual?.let { ApiJson.decodeFromJsonElement<LessonVisual>(it) } }
+        visual?.let { LessonVisual(it, compact = true) }
         QuestionTitle(question.question)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             question.choiceWords().forEachIndexed { index, words ->
-                Choice(letterOf(index), words, isRight = bars != null && index == question.right.toInt(), bars, index, count)
+                Choice(letterOf(index), words, isRight = isShown && index == question.right.toInt(), bars, index, count)
             }
         }
-        if (bars != null) {
+        if (isShown) {
             question.reason?.let {
                 ItemText(it, style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
             }
@@ -95,7 +103,7 @@ private fun Choice(
                 Text(letter, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
                 ItemLine(words, Modifier.weight(1f), MaterialTheme.typography.titleMedium)
                 if (isRight) DoneMark()
-                if (bars == null) count?.invoke(index)
+                count?.takeIf { bars == null }?.invoke(index)
             }
             bars?.let { CountBar(it[index], it.max(), isRight) }
         }

@@ -1,5 +1,6 @@
 package com.zoonk.schools.room
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,12 +26,16 @@ import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.RoomQuestion
 import com.zoonk.schools.api.models.RoomToAsk
+import com.zoonk.schools.data.lastTeams
+import com.zoonk.schools.ui.readName
 
 private val COLUMN = 640.dp
 private const val SHOWN = 5
@@ -39,13 +44,17 @@ private const val SHOWN = 5
 @Composable
 internal fun RoomStart(
     room: RoomToAsk,
+    onSubject: (String?) -> Unit,
     onSkill: (String?) -> Unit,
-    onStart: (usesCards: Boolean) -> Unit,
+    /** With who sits at each table of a race, or nobody when it isn't one. */
+    onStart: (usesCards: Boolean, teams: List<List<String>>) -> Unit,
     onClose: () -> Unit,
 ) {
     val set = room.set
     val isTest = set?.testId != null
     var usesCards by rememberSaveable { mutableStateOf(room.offersCards) }
+    var isRace by rememberSaveable { mutableStateOf(false) }
+    var teams by rememberSaveable { mutableStateOf(room.lastTeams()) }
 
     TaskScaffold(
         onClose = onClose,
@@ -57,7 +66,7 @@ internal fun RoomStart(
                 {
                     TaskActionBar {
                         TaskActions { main ->
-                            Button(onClick = { onStart(usesCards && room.offersCards) }, main) {
+                            Button(onClick = { onStart(usesCards && room.offersCards, if (isRace) teams else emptyList()) }, main) {
                                 Text(stringResource(R.string.school_room_start))
                             }
                         }
@@ -73,6 +82,19 @@ internal fun RoomStart(
                 .padding(pagePadding()),
             Arrangement.spacedBy(24.dp),
         ) {
+            if (!isTest && room.subjects.size > 1) {
+                val language = currentLocale().language
+                val tabs =
+                    room.subjects.map {
+                        FilterTab(
+                            it.id,
+                            it.name.readName(language, room.languages),
+                            0,
+                            it.id == room.classSubjectId,
+                        )
+                    }
+                FilterChips(tabs, stringResource(R.string.school_class_subjects), onSelect = onSubject)
+            }
             if (!isTest && room.skills.size > 1) {
                 val tabs = room.skills.map { FilterTab(it.id, it.name, 0, it.id == set?.skillId) }
                 FilterChips(tabs, stringResource(R.string.school_room_skills), onSelect = onSkill, wrap = true)
@@ -86,30 +108,43 @@ internal fun RoomStart(
                 return@Column
             }
             PageTitleRow(set.title)
+            if (!isRace) Questions(if (isTest) set.questions else set.questions.take(SHOWN))
             if (!isTest) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    set.questions.take(SHOWN).forEachIndexed { index, question ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(
-                                "${index + 1}",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            ItemLine(question.question, Modifier.weight(1f), MaterialTheme.typography.bodyLarge)
-                        }
-                    }
+                SelectionChips {
+                    Way(R.string.school_room_questions, !isRace) { isRace = false }
+                    Way(R.string.school_room_race, isRace) { isRace = true }
                 }
-                if (room.offersCards) {
-                    SelectionChips {
-                        SelectionChip(stringResource(R.string.school_room_cards), usesCards, { usesCards = true }, role = Role.RadioButton)
-                        SelectionChip(
-                            stringResource(R.string.school_room_hands),
-                            !usesCards,
-                            { usesCards = false },
-                            role = Role.RadioButton,
-                        )
-                    }
+            }
+            if (isRace) PickTeams(room.students.filter { !it.isAway }, teams) { teams = it }
+            if (room.offersCards && !isTest) {
+                SelectionChips {
+                    Way(R.string.school_room_cards, usesCards) { usesCards = true }
+                    Way(R.string.school_room_hands, !usesCards) { usesCards = false }
                 }
+            }
+            if (usesCards) HoldCard()
+        }
+    }
+}
+
+@Composable
+private fun Way(
+    @StringRes words: Int,
+    selected: Boolean,
+    onPick: () -> Unit,
+) = SelectionChip(stringResource(words), selected, onPick, role = Role.RadioButton)
+
+@Composable
+private fun Questions(questions: List<RoomQuestion>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        questions.forEachIndexed { index, question ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "${index + 1}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                ItemLine(question.question, Modifier.weight(1f), MaterialTheme.typography.bodyLarge)
             }
         }
     }

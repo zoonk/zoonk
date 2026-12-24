@@ -27,11 +27,12 @@ fun EntryProviderScope<NavKey>.roomEntries(
         val store = app.room
         val close: () -> Unit = { navigator.back() }
         var skillId by rememberSaveable { mutableStateOf<String?>(null) }
-        val place = remember(page, skillId) { RoomPlace(page.classId, page.classSubjectId, skillId, page.testId) }
+        var subjectId by rememberSaveable { mutableStateOf(page.classSubjectId) }
+        val place = remember(page, subjectId, skillId) { RoomPlace(page.classId, subjectId, skillId, page.testId) }
         // What this phone kept is on the screen before the school answers.
         LaunchedEffect(place) { store.restore(place) }
         val kept by store.run.collectAsState()
-        val run = remember(kept, page) { store.findOpen(RoomPlace(page.classId, page.classSubjectId, testId = page.testId)) }
+        val run = remember(kept, place) { store.findOpen(place.copy(skillId = null)) }
 
         if (run != null) {
             if (run.isOver) RoomEnd(run, store, onClose = close) else RoomPlay(run, store, onClose = close)
@@ -41,7 +42,16 @@ fun EntryProviderScope<NavKey>.roomEntries(
                 val state by room.collectShown()
                 val scope = rememberCoroutineScope()
                 ResourceScaffold(state, close, onRetry = { scope.launch { room.refresh() } }, onGoHome = close) { shown ->
-                    RoomStart(shown, onSkill = { skillId = it }, onStart = { usesCards -> store.start(shown, usesCards) }, onClose = close)
+                    RoomStart(
+                        shown,
+                        onSubject = {
+                            subjectId = it
+                            skillId = null
+                        },
+                        onSkill = { skillId = it },
+                        onStart = { usesCards, teams -> store.start(shown, usesCards, teams) },
+                        onClose = close,
+                    )
                 }
             }
         }

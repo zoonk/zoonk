@@ -129,19 +129,29 @@ private fun QuestionView(
                     .verticalScroll(rememberBarScrollState())
                     .centeredColumn(COLUMN)
                     .padding(pagePadding()),
+                Arrangement.spacedBy(24.dp),
             ) {
                 RoomQuestionView(
                     run.question,
-                    bars = if (asked.isShown) asked.bars(run.question) else null,
+                    isShown = asked.isShown,
+                    bars = if (asked.isShown && !run.countsTables) asked.bars(run.question) else null,
                     count =
-                        if (run.usesCards) {
+                        if (run.usesCards || run.isRace) {
                             null
                         } else {
                             { choice ->
-                                Hands(letterOf(choice), asked.hands[choice], here) { n -> store.change { it.countHands(choice, n) } }
+                                CountPicker(
+                                    stringResource(R.string.school_room_hands_for, letterOf(choice)),
+                                    asked.hands[choice],
+                                    here,
+                                ) { n ->
+                                    store.change { it.countHands(choice, n) }
+                                }
                             }
                         },
                 )
+                if (asked.isShown && run.countsTables) TableHands(run) { table, count -> store.change { it.countHands(table, count) } }
+                if (asked.isShown && run.isRace) RaceTrack(run.places())
             }
         }
     }
@@ -149,14 +159,13 @@ private fun QuestionView(
 
 /** How many hands, in one tap: every number the room can have is there to press. */
 @Composable
-private fun Hands(
-    letter: String,
+internal fun CountPicker(
+    label: String,
     count: Int?,
     most: Int,
     onPick: (Int) -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val label = stringResource(R.string.school_room_hands_for, letter)
     val said = if (count == null) label else "$label: $count"
     if (count == null) {
         IconButton(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) {

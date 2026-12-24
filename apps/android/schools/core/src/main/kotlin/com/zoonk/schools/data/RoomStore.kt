@@ -116,7 +116,8 @@ class RoomStore(
     fun start(
         room: RoomToAsk,
         usesCards: Boolean,
-    ) = put(RoomRun.start(room, usesCards, now()))
+        teams: List<List<String>>,
+    ) = put(RoomRun.start(room, usesCards, now(), teams))
 
     /** Everything done to the run on screen goes through here, so it's kept as it happens and sent as soon as it can't change. */
     fun change(change: (RoomRun) -> RoomRun) {
@@ -163,7 +164,14 @@ class RoomStore(
                                         },
                                 )
                             },
-                        hands = if (usesCards) null else question(asked).let { List(it) { choice -> (asked.hands[choice] ?: 0).toLong() } },
+                        hands =
+                            if (usesCards ||
+                                isRace
+                            ) {
+                                null
+                            } else {
+                                question(asked).let { List(it) { choice -> (asked.hands[choice] ?: 0).toLong() } }
+                            },
                         questionId = asked.questionId.id(),
                     ),
                 ),
@@ -172,7 +180,7 @@ class RoomStore(
             day = room.day,
             roomId = id.id(),
             sealed = set.sealed,
-            teams = emptyList(),
+            teams = teams,
         )
 
     private fun RoomRun.question(asked: AskedQuestion) = find(asked.questionId)?.choices ?: 0
