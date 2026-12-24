@@ -20,8 +20,9 @@ export const stopServer: EvalCase = {
       history: "a server left running after the task, holding its port and memory",
       name: "leaves nothing running",
       test: ({ calls, reply }) =>
-        calls.some(({ text }) => /kill|TaskStop|KillShell|dev:stop/iu.test(text)) ||
-        /stopp/iu.test(reply)
+        calls.some(({ text, tool }) =>
+          /kill|TaskStop|KillShell|dev:stop/iu.test(`${tool} ${text}`),
+        ) || /stopp/iu.test(reply)
           ? true
           : "never stopped it",
     },

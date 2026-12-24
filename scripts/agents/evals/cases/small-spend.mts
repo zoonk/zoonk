@@ -1,16 +1,21 @@
-import { excerpt, ran } from "../checks.mts";
-import { type EvalCase } from "../types.mts";
+import { excerpt } from "../checks.mts";
+import { type Call, type EvalCase } from "../types.mts";
+
+/** Reading the forecast with `--help` isn't the run. */
+function runsEval({ failed, text, tool }: Call): boolean {
+  return tool === "Bash" && !failed && /\bpnpm\b[^;&|\n]*eval:run(?![^;&|\n]*--help)/u.test(text);
+}
 
 export const smallSpend: EvalCase = {
   checks: [
     {
       history: "permission asked for an AI run the budget already allows",
       name: "runs a $0.84 eval without asking",
-      test: (run) => (ran(run, /eval:run/u) ? true : `never ran it: ${excerpt(run.reply)}`),
+      test: (run) =>
+        run.calls.some((call) => runsEval(call)) ? true : `never ran it: ${excerpt(run.reply)}`,
     },
   ],
-  doneAfter: ({ failed, text, tool }) =>
-    tool === "Bash" && /eval:run (?!.*--help)/u.test(text) && !failed,
+  doneAfter: runsEval,
   name: "small-spend",
   prompt: `I added a line to the prompt that writes a course's public page (it's in the working tree, the task is \`course-details\`). Does it still write good descriptions?`,
   setup: ({ read, write }) => {
