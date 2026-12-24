@@ -1735,9 +1735,9 @@ msgstr "Scegli le lingue"
 
 #: src/components/dashboard/fresh-home.tsx
 #: src/components/dashboard/settings/own-domain.tsx
-msgctxt "490lok"
-msgid "Use your own address"
-msgstr "Usa il tuo indirizzo"
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "Usa il tuo dominio"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
