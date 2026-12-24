@@ -69,14 +69,17 @@ private fun AdultDay(
     val worksHere = who.schools.any { it.roles.isNotEmpty() }
     val hasFamily = who.schools.any { it.isFamily }
     when {
-        worksHere -> {
+        worksHere && hasFamily -> {
+            // Collected out here so both are asked for at once.
+            val family by store.family.collectShown()
             OwnDay(store.teacher, modifier) {
                 TeacherDay(it)
-                if (hasFamily) {
-                    val family by store.family.collectShown()
-                    (family as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, isOnly = false) }
-                }
+                (family as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, isOnly = false) }
             }
+        }
+
+        worksHere -> {
+            OwnDay(store.teacher, modifier) { TeacherDay(it) }
         }
 
         hasFamily -> {

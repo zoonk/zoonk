@@ -113,7 +113,7 @@ class SchoolSessions(
 
     override val current: AuthenticatedSession? get() = (state.value as? SchoolSessionState.SignedIn)?.person?.session
 
-    /** Whoever was here opens at once, with no signal too; whether the school still knows them is asked right after. */
+    /** Whoever was here opens at once, with no signal too. Whether the school still knows them is [askAgain]'s, as the app shows. */
     suspend fun restore() {
         if (restored) return
         restored = true
@@ -126,10 +126,9 @@ class SchoolSessions(
         // Someone may have signed in while the file was read.
         if (state.value != SchoolSessionState.Restoring) return
         publish(kept.withoutEnded())
-        askAgain()
     }
 
-    /** On each return to the app: a session's last minute may have passed, or the school may have ended it. */
+    /** On each opening of the app, the first one too: a session's last minute may have passed, or the school may have ended it. */
     fun askAgain() {
         if (state.value == SchoolSessionState.Restoring) return
         if (here.people.any(::hasEnded)) keep(here.withoutEnded())
