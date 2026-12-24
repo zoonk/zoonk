@@ -96,9 +96,9 @@ function getState([first]: Opened, today: string): TalkRow["state"] {
  */
 async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
   const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
-  const talked = await readTalked(db);
+  const [talked, waiting] = await Promise.all([readTalked(db), listOpenTalks(db)]);
   const noticed = await readNoticed({ db, now, school, talked });
-  const openOf = Map.groupBy(await listOpenTalks(db), ({ personId }) => personId);
+  const openOf = Map.groupBy(waiting, ({ personId }) => personId);
 
   return [...new Set([...openOf.keys(), ...noticed.keys()])].flatMap((personId) => {
     const all = openOf.get(personId) ?? [];

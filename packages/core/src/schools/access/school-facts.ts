@@ -69,12 +69,20 @@ export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<Scho
     return [];
   }
 
+  const named = { in: [...ids] };
+
+  // Their networks come as rows of their own, since an include is a second trip.
   const rows = await prisma.school.findMany({
-    include,
-    where: { OR: [{ id: { in: [...ids] } }, { parentId: { in: [...ids] } }] },
+    where: { OR: [{ id: named }, { parentId: named }, { schools: { some: { id: named } } }] },
   });
 
-  return readFacts(rows);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+
+  return readFacts(
+    rows
+      .filter(({ id, parentId }) => ids.includes(id) || (parentId && ids.includes(parentId)))
+      .map((row) => ({ ...row, parent: (row.parentId && byId.get(row.parentId)) || null })),
+  );
 }
 
 /** Every school there is, for the rare work that's owed to all of them. A network isn't one. */

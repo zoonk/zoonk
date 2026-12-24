@@ -131,26 +131,29 @@ export const listToday = defineSchoolList({
     const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
     const onDays = { in: [...new Set(days.values())].map((day) => toDate(day)) };
 
-    const rolls =
-      meetings.length === 0
-        ? []
-        : await reach.attendanceRoll.findMany({
-            include: { marks: { select: { meaning: true } } },
-            where: { classId: { in: classIds }, day: onDays },
-          });
-
     const next = listNext(dayOf);
 
-    const sessions =
+    // None needs another, so they share a trip.
+    const [rolls, sessions, fixedTests, newcomers, toCheck] = await Promise.all([
+      meetings.length === 0
+        ? []
+        : reach.attendanceRoll.findMany({
+            include: { marks: { select: { meaning: true } } },
+            where: { classId: { in: classIds }, day: onDays },
+          }),
       taught.length === 0
         ? []
-        : await reach.classSession.findMany({
+        : reach.classSession.findMany({
             omit: { board: true, ownPlan: true },
             where: {
               classSubjectId: { in: taught.map(({ subject }) => subject.id) },
               day: { in: [...onDays.in, ...(next ? [toDate(next.day)] : [])] },
             },
-          });
+          }),
+      listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
+      listNewcomers({ classIds, now, reach, schools }),
+      listToCheck({ now, reach, schools, taught }),
+    ]);
 
     const listSessions = (meeting: {
       classSubjectId: string | null;
@@ -173,11 +176,7 @@ export const listToday = defineSchoolList({
 
     return {
       asOf: now.toISOString(),
-      fixedTests: await listFixedTests({
-        classSubjectIds: taught.map(({ subject }) => subject.id),
-        now,
-        reach,
-      }),
+      fixedTests,
       hasClasses: taught.length > 0,
       meetings: meetings.map(({ rollSlot, ...meeting }) => {
         const roll = rolls.find(
@@ -204,10 +203,10 @@ export const listToday = defineSchoolList({
           state: over?.state ?? ("planned" as const),
         };
       }),
-      newcomers: await listNewcomers({ classIds, now, reach, schools }),
+      newcomers,
       next: next && { ...next, plans: listPlans(next) },
       schools: schools.filter(({ id }) => taughtSchools.has(id)),
-      toCheck: await listToCheck({ now, reach, schools, taught }),
+      toCheck,
     };
   },
 });

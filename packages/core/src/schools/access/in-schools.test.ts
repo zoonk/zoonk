@@ -199,10 +199,12 @@ describe("a school's records", () => {
 
     it("gives the pooled connection back as it was, after a commit and after a failure", async () => {
       const change = await open(world.home.schoolId);
+      const read = [change.id];
 
+      // Nobody waits for a read's end, so what comes next on its connection is what could go wrong.
       await Promise.allSettled(
         Array.from({ length: 30 }, (_, index) =>
-          inSchools({ change, read: [] }, async (db) => {
+          inSchools(index % 3 === 0 ? { read } : { change, read: [] }, async (db) => {
             await db.schoolPerson.count();
 
             if (index % 2 === 0) {

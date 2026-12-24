@@ -98,45 +98,46 @@ export const seePerson = defineSchoolRead({
   run: async ({ db, may, now, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
-    const person = await db.schoolPerson.findUniqueOrThrow({
-      include: {
-        children: { select: { child: { select: NAMES }, relation: true } },
-        enrollments: {
-          orderBy: { kind: "asc" },
-          select: { schoolClass: { select: { id: true, name: true } } },
-          where: openOn({ now, schools: [school] }),
-        },
-        merged: { select: NAMES },
-        roles: {
-          select: {
-            classSubject: { select: { schoolClass: { select: { name: true } } } },
-            id: true,
-            role: true,
-            schoolClass: { select: { name: true } },
+    // None needs another, so they share a trip.
+    const [person, enrollments, alerts, why] = await Promise.all([
+      db.schoolPerson.findUniqueOrThrow({
+        include: {
+          children: { select: { child: { select: NAMES }, relation: true } },
+          enrollments: {
+            orderBy: { kind: "asc" },
+            select: { schoolClass: { select: { id: true, name: true } } },
+            where: openOn({ now, schools: [school] }),
           },
-          where: { endsAt: null },
+          merged: { select: NAMES },
+          roles: {
+            select: {
+              classSubject: { select: { schoolClass: { select: { name: true } } } },
+              id: true,
+              role: true,
+              schoolClass: { select: { name: true } },
+            },
+            where: { endsAt: null },
+          },
         },
-      },
-      where: { id: personId },
-    });
-
-    const enrollments = await db.enrollment.findMany({
-      include: { schoolClass: { select: { gradeKeys: true, name: true, yearId: true } } },
-      orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
-      // Not a class they left before its first day.
-      where: {
-        OR: [{ endsOn: null }, { endsOn: { gte: db.enrollment.fields.startsOn } }],
-        personId: { in: ids },
-      },
-    });
+        where: { id: personId },
+      }),
+      db.enrollment.findMany({
+        include: { schoolClass: { select: { gradeKeys: true, name: true, yearId: true } } },
+        orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
+        // Not a class they left before its first day.
+        where: {
+          OR: [{ endsOn: null }, { endsOn: { gte: db.enrollment.fields.startsOn } }],
+          personId: { in: ids },
+        },
+      }),
+      readAlerts({ db, personIds: [personId] }),
+      whyNotForget(db, { now, personId, school }),
+    ]);
 
     const gradesOf = await readGradeNames(
       db,
       enrollments.map(({ schoolClass }) => schoolClass.yearId),
     );
-
-    const alerts = await readAlerts({ db, personIds: [personId] });
-    const why = await whyNotForget(db, { now, personId, school });
 
     return {
       birthDate: toIsoDay(person.birthDate),

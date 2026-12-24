@@ -235,22 +235,15 @@ async function readStandings(
     years,
   }: { students: Enrolled[]; today: string; years: ReadonlyMap<string, YearRules> },
 ): Promise<Map<string, Seen>> {
-  const found = new Map<string, Seen>();
   const byYear = Map.groupBy(students, ({ schoolClass }) => schoolClass.year.id);
 
-  for (const [yearId, rules] of years) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    const own = await readYearStandings(db, {
-      rules,
-      students: byYear.get(yearId) ?? [],
-      today,
-      yearId,
-    });
+  const all = await Promise.all(
+    [...years].map(([yearId, rules]) =>
+      readYearStandings(db, { rules, students: byYear.get(yearId) ?? [], today, yearId }),
+    ),
+  );
 
-    own.forEach(([personId, seen]) => found.set(personId, seen));
-  }
-
-  return found;
+  return new Map(all.flat());
 }
 
 const WORSE = { below: 3, close: 1, plan: 2 } as const;
@@ -307,10 +300,12 @@ export async function readNoticed({
   const years = new Map(rows.map(({ id, rules }) => [id, yearRulesSchema.parse(rules)]));
   const ids = students.map((student) => student.personId);
 
-  const days = await readDays(db, { ids, today });
-  const late = await readLateWork(db, { ids: students.map(({ id }) => id), now, today });
-  const closed = await readClosedMarks(db, { ids, yearIds });
-  const standings = await readStandings(db, { students, today, years });
+  const [days, late, closed, standings] = await Promise.all([
+    readDays(db, { ids, today }),
+    readLateWork(db, { ids: students.map(({ id }) => id), now, today }),
+    readClosedMarks(db, { ids, yearIds }),
+    readStandings(db, { students, today, years }),
+  ]);
 
   return new Map(
     students.flatMap(({ gradeKey, personId: id, schoolClass }): [string, Seen[]][] => {

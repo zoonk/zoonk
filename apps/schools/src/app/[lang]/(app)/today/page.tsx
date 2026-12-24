@@ -5,7 +5,7 @@ import { FamilyDay } from "@/components/family/family-day";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { MySteps } from "@/components/today/my-steps";
-import { readWaiting } from "@/components/today/read-waiting";
+import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
 import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { canSeeContract } from "@/lib/can-open";
@@ -37,7 +37,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** What's left to set up, for whoever sets this school up. */
-async function readFirstDay({ areas, school }: CurrentSchool) {
+async function readFirstDay(current: CurrentSchool | null) {
+  if (!current) {
+    return null;
+  }
+
+  const { areas, school } = current;
   const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
   return answer?.status === "ready" ? answer.data : null;
 }
@@ -81,28 +86,38 @@ async function Today() {
 }
 
 async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {
-  const [answer, current] = await Promise.all([getToday(), getCurrentSchool()]);
+  // Which school it is takes no trip of its own, so all that's read here leaves at once.
+  const current = await getCurrentSchool();
+
+  const [answer, facts, waiting] = await Promise.all([
+    getToday(),
+    readFirstDay(current),
+    mine && readWaiting(mine),
+  ]);
 
   if (answer.status !== "ready") {
     return <SignInGate next="/today" />;
   }
 
-  if (!current || !mine) {
+  if (!current || !waiting) {
     return <NoSchool />;
   }
 
-  const facts = await readFirstDay(current);
   const paysFor = canSeeContract(current.areas);
   const firstDay = facts && hasFirstDay({ facts, paysFor }) ? facts : null;
 
-  const [{ counts, day, schools, steps }, nextPlans, news] = await Promise.all([
-    readWaiting({
-      goneHelper: facts?.needsHelperFor ?? null,
-      mine,
-      ownClassIds: new Set(
-        answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
-      ),
-    }),
+  const { counts, day, steps } = waiting;
+
+  const schools = withOwnDay({
+    goneHelper: facts?.needsHelperFor ?? null,
+    ownClassIds: new Set(
+      answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
+    ),
+    schoolId: current.school.id,
+    schools: waiting.schools,
+  });
+
+  const [nextPlans, news] = await Promise.all([
     answer.data.hasClasses ? listNextPlans() : [],
     answer.data.hasClasses ? getPlanNews() : [],
   ]);
