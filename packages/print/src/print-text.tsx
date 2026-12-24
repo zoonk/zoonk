@@ -28,6 +28,9 @@ function PrintedMath({
   );
 }
 
+/** The space in "R$ 12,50", where a line must not end. */
+const SPACE_IN_PRICE = /(?<=\p{Sc})\s(?=\d)/gu;
+
 function PrintedSegment({
   segment,
   speakMath,
@@ -47,7 +50,7 @@ function PrintedSegment({
     case "displayMath":
       return <PrintedMath isDisplay latex={segment.text} speakMath={speakMath} />;
     case "text":
-      return segment.text;
+      return segment.text.replaceAll(SPACE_IN_PRICE, "\u00A0");
     default:
       throw new Error("Unknown rich text segment.");
   }

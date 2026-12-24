@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { type Drawing, DrawnShapeView, toShapeKey } from "../drawn-shape";
 import { type DocumentProps, PrintDocument } from "../print-document";
 import { type School } from "../school-header";
@@ -36,7 +37,14 @@ export function AnswerSheet({
         }}
       >
         <h1>{student}</h1>
-        <p>{[school.name, ...details].join(" · ")}</p>
+        <p>
+          {[school.name, ...details].map((fact, index) => (
+            <Fragment key={fact}>
+              {index > 0 && " · "}
+              <span>{fact}</span>
+            </Fragment>
+          ))}
+        </p>
       </div>
       <svg
         aria-label={alt}
