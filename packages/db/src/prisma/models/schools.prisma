@@ -1023,7 +1023,8 @@ model Concern {
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
 
-  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL"))
+  /// One with nothing decided. A new worry sits beside an older one whose step is still being tried.
+  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL AND next_step IS NULL"))
   @@index([personId])
   @@index([schoolId], map: "concerns_open_idx", where: raw("closed_at IS NULL"))
   @@map("concerns")

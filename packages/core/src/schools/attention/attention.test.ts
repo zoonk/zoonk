@@ -6,7 +6,7 @@ import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { toDate } from "../day/day-date";
-import { addToTalk, endTalk, planTalk, sayItHelped, tickTalk } from "./change-talks";
+import { addToTalk, bringTalkBack, endTalk, planTalk, sayItHelped, tickTalk } from "./change-talks";
 import { listMySteps } from "./my-steps";
 import { seeToTalk } from "./see-to-talk";
 
@@ -53,20 +53,37 @@ describe("the students a team talks about in its weekly meeting", () => {
     });
   }
 
-  async function list() {
+  async function openTalks() {
     const answer = await openSchoolRecord(seeToTalk, { schoolId: school.schoolId });
 
     if (answer.status !== "ready") {
       throw new Error(`Expected the list, got ${answer.status}`);
     }
 
-    return answer.data.talks.map(({ name, nextStep, owner, reasons, state }) => ({
+    return answer.data.talks;
+  }
+
+  async function list() {
+    const talks = await openTalks();
+
+    return talks.map(({ name, nextStep, owner, reasons, state }) => ({
       name,
       nextStep,
       owner: owner?.name ?? null,
       reasons,
       state,
     }));
+  }
+
+  async function find(name: readonly [string, string], state: string) {
+    const talks = await openTalks();
+    const found = talks.find((one) => one.name === name.join(" ") && one.state === state);
+
+    if (!found) {
+      throw new Error(`Nobody is ${state}`);
+    }
+
+    return found;
   }
 
   const countRows = () => school.within((db) => db.concern.count());
@@ -111,7 +128,7 @@ describe("the students a team talks about in its weekly meeting", () => {
   });
 
   it("gives the next step only to somebody who has the student, and never says them why", async () => {
-    const plan = { ...ofAva(), nextStep: "Call home on Sunday" };
+    const plan = { ...ofAva(), nextStep: "Call home on Sunday", replaces: null };
 
     await expect(
       changeSchool(planTalk, { ...plan, ownerId: school.personId(THEO) }),
@@ -144,9 +161,15 @@ describe("the students a team talks about in its weekly meeting", () => {
       { status: "notFound" },
     );
 
-    await expect(changeSchool(tickTalk, { ...ofAva(), isDone: true })).resolves.toMatchObject({
-      status: "ready",
-    });
+    const tick = { ...ofAva(), isDone: true };
+
+    await expect(
+      changeSchool(tickTalk, { ...tick, nextStep: "Meet the family" }),
+    ).resolves.toStrictEqual({ reason: "stepChanged", status: "refused" });
+
+    await expect(
+      changeSchool(tickTalk, { ...tick, nextStep: "Call home on Sunday" }),
+    ).resolves.toMatchObject({ status: "ready" });
   });
 
   it("asks in two weeks if it helped, and counts again from there", async () => {
@@ -160,7 +183,14 @@ describe("the students a team talks about in its weekly meeting", () => {
 
     await expect(list()).resolves.toMatchObject([{ name: "Ava Moss", state: "back" }]);
 
-    await changeSchool(sayItHelped, { ...ofAva(), helped: true });
+    const { lookAgainOn } = await find(AVA, "back");
+
+    await changeSchool(sayItHelped, {
+      ...ofAva(),
+      helped: true,
+      lookAgainOn: lookAgainOn ?? "",
+      nextStep: "Call home on Sunday",
+    });
 
     await expect(list()).resolves.toStrictEqual([]);
 
@@ -192,11 +222,12 @@ describe("the students a team talks about in its weekly meeting", () => {
       }),
     );
 
-    await changeSchool(endTalk, { ...ben, isOver: true });
+    const ended = await changeSchool(endTalk, { ...ben, nextStep: null });
 
     await expect(list()).resolves.toStrictEqual([]);
 
-    await changeSchool(endTalk, { ...ben, isOver: false });
+    const endedIds = ended.status === "ready" ? ended.data.endedIds : [];
+    await changeSchool(bringTalkBack, { ...ben, endedIds: [...endedIds, asked.id] });
 
     await expect(list()).resolves.toMatchObject(listed);
 
@@ -205,5 +236,59 @@ describe("the students a team talks about in its weekly meeting", () => {
     );
 
     expect(after.closedAt).toStrictEqual(asked.closedAt);
+  });
+
+  it("shows a new worry beside the step that waits, and hears each answer about its own step", async () => {
+    const ben = { personId: school.personId(BEN) };
+    const start = Date.now();
+    const pass = (days: number) => vi.setSystemTime(start + days * 86_400_000);
+    const step = { ownerId: school.personId(GRACE), ...ben };
+
+    await changeSchool(planTalk, { ...step, nextStep: "Call home", replaces: null });
+    await changeSchool(tickTalk, { ...ben, isDone: true, nextStep: "Call home" });
+
+    pass(8);
+
+    await expect(list()).resolves.toStrictEqual([]);
+
+    await changeSchool(addToTalk, { ...ben, words: "Fell asleep in class" });
+
+    const fresh = { reasons: [{ words: "Fell asleep in class" }], state: "new" };
+
+    await expect(list()).resolves.toMatchObject([fresh]);
+
+    pass(14);
+
+    const back = { nextStep: "Call home", reasons: [{ is: "said" }], state: "back" };
+
+    await expect(list()).resolves.toMatchObject([back, fresh]);
+
+    // Two people have the question open. One says no, and the team agrees on another step.
+    const { lookAgainOn } = await find(BEN, "back");
+    const say = { ...ben, lookAgainOn: lookAgainOn ?? "", nextStep: "Call home" };
+    await changeSchool(sayItHelped, { ...say, helped: false });
+
+    await expect(list()).resolves.toMatchObject([
+      { nextStep: null, reasons: [{ is: "said" }, { is: "said" }], state: "new" },
+    ]);
+
+    // What didn't help is still known when it's taken off by mistake and put back.
+    const ended = await changeSchool(endTalk, { ...ben, nextStep: null });
+    const endedIds = ended.status === "ready" ? ended.data.endedIds : [];
+
+    await expect(changeSchool(bringTalkBack, { ...ben, endedIds })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(list()).resolves.toMatchObject([{ reasons: [{}, {}], state: "new" }]);
+
+    await changeSchool(planTalk, { ...step, nextStep: "See the tutor", replaces: null });
+
+    await expect(changeSchool(sayItHelped, { ...say, helped: true })).resolves.toStrictEqual({
+      reason: "stepChanged",
+      status: "refused",
+    });
+
+    await expect(list()).resolves.toMatchObject([{ nextStep: "See the tutor", state: "planned" }]);
   });
 });

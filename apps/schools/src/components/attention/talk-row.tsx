@@ -1,7 +1,6 @@
 "use client";
 
 import { getStudentPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
 import { type TalkRow } from "@zoonk/core/schools/attention/see-to-talk";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -11,18 +10,39 @@ import { useExtracted } from "next-intl";
 import { Face } from "../class/face";
 import { sayItHelpedAction, tickTalkAction } from "./talk-actions";
 import { useReasonText } from "./use-reason-text";
+import { useTalkChange } from "./use-talk-change";
 
 type Change = (changed: Partial<TalkRow> | null) => void;
 
 /** Two weeks after a step was done. Yes takes them off, and no asks for another step. */
-function DidItHelp({ onChange, talk }: { onChange: Change; talk: TalkRow }) {
+function DidItHelp({
+  onChange,
+  onStale,
+  talk: { lookAgainOn, nextStep, personId },
+}: {
+  onChange: Change;
+  onStale: () => void;
+  talk: TalkRow;
+}) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const { change, pending } = useTalkChange(onStale);
 
   const answer = (helped: boolean) =>
-    change(() => sayItHelpedAction({ helped, personId: talk.personId }), {
-      onDone: () => onChange(helped ? null : { nextStep: null, owner: null, state: "new" }),
-    });
+    change(
+      () =>
+        sayItHelpedAction({
+          helped,
+          lookAgainOn: lookAgainOn ?? "",
+          nextStep: nextStep ?? "",
+          personId,
+        }),
+      {
+        onDone: () =>
+          onChange(
+            helped ? null : { lookAgainOn: null, nextStep: null, owner: null, state: "new" },
+          ),
+      },
+    );
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -42,15 +62,17 @@ function NextStep({
   canChange,
   onChange,
   onPlan,
+  onStale,
   talk: { nextStep, owner, personId, state },
 }: {
   canChange: boolean;
   onChange: Change;
   onPlan: () => void;
+  onStale: () => void;
   talk: TalkRow;
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const { change, pending } = useTalkChange(onStale);
   const isDone = state === "done";
 
   return (
@@ -85,7 +107,7 @@ function NextStep({
           )
         }
         onClick={() =>
-          change(() => tickTalkAction({ isDone: !isDone, personId }), {
+          change(() => tickTalkAction({ isDone: !isDone, nextStep: nextStep ?? "", personId }), {
             onDone: () => onChange({ state: isDone ? "planned" : "done" }),
           })
         }
@@ -102,12 +124,15 @@ export function TalkItem({
   languages,
   onChange,
   onPlan,
+  onStale,
   talk,
 }: {
   canChange: boolean;
   languages: string[];
   onChange: Change;
   onPlan: () => void;
+  /** Somebody changed this step first, so what's on the screen is read again. */
+  onStale: () => void;
   talk: TalkRow;
 }) {
   const t = useExtracted();
@@ -145,9 +170,17 @@ export function TalkItem({
             {t({ description: "What a team does next about a student.", message: "Next step" })}
           </Button>
         )}
-        {state === "back" && canChange && <DidItHelp onChange={onChange} talk={talk} />}
+        {state === "back" && canChange && (
+          <DidItHelp onChange={onChange} onStale={onStale} talk={talk} />
+        )}
         {(state === "planned" || state === "done") && (
-          <NextStep canChange={canChange} onChange={onChange} onPlan={onPlan} talk={talk} />
+          <NextStep
+            canChange={canChange}
+            onChange={onChange}
+            onPlan={onPlan}
+            onStale={onStale}
+            talk={talk}
+          />
         )}
       </div>
     </li>

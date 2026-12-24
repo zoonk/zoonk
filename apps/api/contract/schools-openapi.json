@@ -2769,6 +2769,87 @@
         }
       }
     },
+    "/schools/bringTalkBack": {
+      "post": {
+        "operationId": "bringTalkBack",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Bring talk back",
+        "tags": [
+          "care"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BringTalkBackInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BringTalkBackOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/callFamily": {
       "post": {
         "operationId": "callFamily",
@@ -22030,6 +22111,45 @@
         ],
         "additionalProperties": false
       },
+      "BringTalkBackInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "endedIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "endedIds"
+        ],
+        "additionalProperties": false
+      },
+      "BringTalkBackOutput": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      },
       "CallFamilyInput": {
         "type": "object",
         "properties": {
@@ -23837,29 +23957,29 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "isOver": {
-            "type": "boolean",
-            "description": "False puts back what was just taken off"
+          "nextStep": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
           "personId",
-          "isOver"
+          "nextStep"
         ],
         "additionalProperties": false
       },
       "EndTalkOutput": {
         "type": "object",
         "properties": {
-          "saved": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
+          "endedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "saved"
+          "endedIds"
         ],
         "additionalProperties": false
       },
@@ -37084,12 +37204,17 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "replaces": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
           "personId",
           "nextStep",
-          "ownerId"
+          "ownerId",
+          "replaces"
         ],
         "additionalProperties": false
       },
@@ -56149,11 +56274,21 @@
           },
           "helped": {
             "type": "boolean"
+          },
+          "lookAgainOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "nextStep": {
+            "type": "string"
           }
         },
         "required": [
           "personId",
-          "helped"
+          "helped",
+          "lookAgainOn",
+          "nextStep"
         ],
         "additionalProperties": false
       },
@@ -63970,6 +64105,12 @@
                 "initials": {
                   "type": "string"
                 },
+                "lookAgainOn": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -64229,6 +64370,7 @@
                 "canRefer",
                 "className",
                 "initials",
+                "lookAgainOn",
                 "name",
                 "nextStep",
                 "owner",
@@ -65411,6 +65553,9 @@
           "initials": {
             "type": "string"
           },
+          "kept": {
+            "type": "string"
+          },
           "short": {
             "type": "string"
           }
@@ -65418,6 +65563,7 @@
         "required": [
           "full",
           "initials",
+          "kept",
           "short"
         ],
         "additionalProperties": false
@@ -67624,11 +67770,15 @@
           },
           "isDone": {
             "type": "boolean"
+          },
+          "nextStep": {
+            "type": "string"
           }
         },
         "required": [
           "personId",
-          "isDone"
+          "isDone",
+          "nextStep"
         ],
         "additionalProperties": false
       },

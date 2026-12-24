@@ -96,6 +96,7 @@ The library, its classes and its lessons are everyone's, so a unit is written on
 
 - **Who to talk about is found by rules anyone can read** ([notice-rules.ts](attention/notice-rules.ts)), never by a model or a score. What a rule sees is worked out as the list is read, and no row is written about a child until somebody does something. Whoever gets a next step reads the step and the name, never why.
 - **A list nobody can finish is a list nobody opens.** Before changing a rule, count who comes up each week in a simulated year: about ten new names in a school of 400.
+- **A student has a row for each step and one for what nobody decided yet.** An answer names the step it was shown (`nextStep`, `lookAgainOn`), so an old screen never ends a new step, and a new worry never waits behind one.
 - **Results are never a ranking of a person** ([see-results.ts](results/see-results.ts)): classes come by name, nobody who teaches is named, and fewer than five students are never a number, nor one that can be worked out from the numbers beside it.
 - **Time a read of a whole school on the made-up town** (`db:town`), and check it against a count written another way. Row security hides from the planner how few rows are a school's, so start from its classes and look the rest up one by one.
 
