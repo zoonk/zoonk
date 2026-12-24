@@ -20,7 +20,6 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.Visit
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.savedJson
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.PendingTakeDisputes
@@ -62,7 +61,6 @@ import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
@@ -231,8 +229,11 @@ abstract class LessonRunViewModel(
     /** Written screens are available while their run is admitted. */
     val state: StateFlow<LessonPlayerState?> = mutableState.asStateFlow()
 
-    /** The lesson as its app reads it, asked again when its screens change on the server. */
-    protected abstract val read: Resource<LessonLoad>
+    /** The lesson as its app has it, or, [again], as the server has it now. Null when it can't be read. */
+    protected abstract suspend fun readLesson(again: Boolean): PlayableLesson?
+
+    /** What the app holds of the lesson is behind: an exercise put off was handed in. */
+    protected open fun lessonChanged() = Unit
 
     protected abstract val places: LessonPlaceSaves
 
@@ -253,13 +254,13 @@ abstract class LessonRunViewModel(
         input: LessonClockInput,
     ): LessonClockResult
 
-    /** [unplayable]: the screens this app couldn't show, which the learner passed with Continue. */
+    /** Null when an answer the screens show never arrived. [unplayable]: the screens this app couldn't show, which the learner passed. */
     protected abstract suspend fun sendCompletion(
         session: AuthenticatedSession,
         runId: String,
         skippedWriting: List<String>,
         unplayable: List<String>,
-    ): LibraryLessonCompletion
+    ): LibraryLessonCompletion?
 
     /** A spoken screen's take, in an app whose lessons have them. */
     protected open suspend fun sendTake(
@@ -716,8 +717,7 @@ abstract class LessonRunViewModel(
                 scriptAsked = null
                 return@launch
             }
-            read.refresh()
-            val fresh = (read.state.value.value as? LessonLoad.Ready)?.lesson
+            val fresh = readLesson(again = true)
             if (fresh?.readingScript != script) scriptAsked = null
         }
     }
@@ -965,7 +965,7 @@ abstract class LessonRunViewModel(
                 dispatch(LessonAction.CheckResolved(stepId, response.toStepResult(null), counts = false))
             }
         }
-        if (reopened != null && response.readings != null) read.invalidate()
+        if (reopened != null && response.readings != null) lessonChanged()
         return response
     }
 
@@ -1133,7 +1133,7 @@ abstract class LessonRunViewModel(
                 if (!admit()) return@launch
                 // The run keeps the screens it starts with, and the copy shown on opening may predate a plan change or
                 // a rewrite, so a stale one is read again first, as Apple's player does. Offline, the copy plays.
-                val reading = async { read.load() }
+                val reading = async { readLesson(again = false) }
                 restoreChecks(opened)
                 val pending = owner?.let { places.resend(drafts, it, lessonId) }
                 onStarting()
@@ -1149,9 +1149,9 @@ abstract class LessonRunViewModel(
                         val hasHeld = heldDeviceVerdicts.isNotEmpty()
                         heldDeviceVerdicts.forEach { held -> unsaved.getOrPut(held.stepId) { mutableListOf() } += held.inRun(runId) }
                         heldDeviceVerdicts.clear()
-                        reading.await()
+                        val current = reading.await()
                         if (sessions.current != owner) return@launch
-                        val lesson = (read.state.value.value as? LessonLoad.Ready)?.lesson?.takeUnless { hosted } ?: opened
+                        val lesson = current?.takeUnless { hosted } ?: opened
                         this@LessonRunViewModel.lesson = lesson
                         val state = playFrom(lesson, outcome.run, pending?.get(runId))
                         if (sessions.current != owner) return@launch
@@ -1258,7 +1258,7 @@ abstract class LessonRunViewModel(
         repeat(15) {
             delay(PICTURE_POLL)
             if (sessions.current != owner) return
-            read.refresh()
+            readLesson(again = true)
         }
     }
 
@@ -1270,8 +1270,7 @@ abstract class LessonRunViewModel(
             val isLastRead = steps.none { it.isWaitingForPicture(openedAt, now()) }
             if (!isLastRead) delay(PICTURE_POLL)
 
-            read.refresh()
-            val fresh = (read.state.value.value as? LessonLoad.Ready)?.lesson?.steps.orEmpty()
+            val fresh = readLesson(again = true)?.steps.orEmpty()
             if (sessions.current != owner) return
             dispatch(LessonAction.PicturesRead(fresh, openedAt))
 
@@ -1514,13 +1513,8 @@ abstract class LessonRunViewModel(
                 invalidating = setOf(DataDomain.UserProgress, DataDomain.LearnerModel, DataDomain.Goals, DataDomain.UserSession),
             ) { session ->
                 if (session != owner) return@mutate null
-                try {
-                    CompletionOutcome.Completed(
-                        sendCompletion(session, runId, state.skippedWritingStepIds, state.unplayableStepIds),
-                    )
-                } catch (e: ApiException) {
-                    if (e.status == UNPROCESSABLE) CompletionOutcome.Incomplete else throw e
-                }
+                sendCompletion(session, runId, state.skippedWritingStepIds, state.unplayableStepIds)
+                    ?.let(CompletionOutcome::Completed) ?: CompletionOutcome.Incomplete
             }
 
         when (val outcome = (result as? MutationResult.Done)?.value) {
@@ -1552,8 +1546,7 @@ abstract class LessonRunViewModel(
 
         runClock(restarted.run)
 
-        read.refresh()
-        val pictures = ((read.state.value.value as? LessonLoad.Ready)?.lesson?.steps).orEmpty().pictures()
+        val pictures = readLesson(again = true)?.steps.orEmpty().pictures()
         val run = restarted.run
 
         dispatch(
@@ -1577,7 +1570,6 @@ abstract class LessonRunViewModel(
         val PICTURE_POLL = 4.seconds
         val SPOKEN_TIMEOUT = 60.seconds
         const val MAX_ANSWER_DURATION_MS = 3_600_000L
-        const val UNPROCESSABLE = 422
         const val RUN_FINISHED = 409
         val REFUSED_CHECK_STATUSES = setOf(400, 404, RUN_FINISHED, 422)
         const val ROUNDS = "rounds"

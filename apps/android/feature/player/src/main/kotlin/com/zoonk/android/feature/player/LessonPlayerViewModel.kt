@@ -16,6 +16,7 @@ import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.goalcontent.ChapterKey
@@ -26,6 +27,8 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
+import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
@@ -126,7 +129,13 @@ class LessonPlayerViewModel(
      */
     val lessonSaved: Boolean? get() = runSaved?.invoke()
 
-    override val read get() = store.lesson(lessonId)
+    override suspend fun readLesson(again: Boolean): PlayableLesson? {
+        val read = store.lesson(lessonId)
+        if (again) read.refresh() else read.load()
+        return (read.state.value.value as? LessonLoad.Ready)?.lesson
+    }
+
+    override fun lessonChanged() = store.lesson(lessonId).invalidate()
 
     override val places get() = store.places
 
@@ -163,7 +172,12 @@ class LessonPlayerViewModel(
         runId: String,
         skippedWriting: List<String>,
         unplayable: List<String>,
-    ) = store.api.complete(session, lessonId, runId, skippedWriting, unplayable)
+    ): LibraryLessonCompletion? =
+        try {
+            store.api.complete(session, lessonId, runId, skippedWriting, unplayable)
+        } catch (e: ApiException) {
+            if (e.status == UNPROCESSABLE) null else throw e
+        }
 
     override suspend fun sendTake(
         session: AuthenticatedSession,
@@ -379,6 +393,10 @@ class LessonPlayerViewModel(
         val goalId = activeGoalId() ?: return null
         val lessons = chapters?.lessons(ChapterKey(UUID.fromString(goalId), UUID.fromString(chapterId))) ?: return null
         return nextPlannedLesson(lessons, lessonId)?.lessonId?.toString()
+    }
+
+    private companion object {
+        const val UNPROCESSABLE = 422
     }
 }
 
