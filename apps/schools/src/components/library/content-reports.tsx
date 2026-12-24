@@ -1,6 +1,6 @@
 "use client";
 
-import { reportContentAction } from "@/lib/content-actions";
+import { getMyEmailAction, reportContentAction } from "@/lib/content-actions";
 import {
   type ContentFeedbackAdapters,
   ContentFeedbackProvider,
@@ -19,8 +19,7 @@ export function ContentReports({
 }) {
   const adapters = useMemo(
     (): ContentFeedbackAdapters => ({
-      // Everyone here has an account, whose email the action reads itself, so the form asks for none.
-      getViewerEmail: () => Promise.resolve(""),
+      getViewerEmail: () => getMyEmailAction(),
       platform: "web",
       sendMessage: ({ message }) => reportContentAction({ classSubjectId, itemId, message }),
     }),
