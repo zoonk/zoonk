@@ -126,7 +126,7 @@ test("a family's page shows their child, a question of the school's, and what th
 
   await page.goto("/today");
 
-  await expect(page.getByRole("heading", { name: "Ava" })).toBeVisible();
+  await expect(page.getByRole("heading", { exact: true, name: "Ava" })).toBeVisible();
   await expect(page.getByText("May Ava come to the museum on Friday?")).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Yes" }).click();

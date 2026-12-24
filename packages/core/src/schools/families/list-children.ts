@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { toDay } from "../day/day-date";
-import { getInitials } from "../day/shown-name";
+import { getFullName, getInitials } from "../day/shown-name";
 import { composeMessage } from "../messages/compose-message";
 import { readAsks, readTranslations } from "../messages/message-asks";
 import { pickLanguage } from "../messages/read-message";
@@ -195,7 +195,7 @@ export const listQuestions = defineSchoolList({
   run: async ({ now, personIds, reach, schools }) => {
     const rows = await reach.messageDelivery.findMany({
       include: {
-        message: { include: { absence: { select: { state: true } } } },
+        message: { include: { absence: { select: { state: true } }, sender: true } },
         person: { include: { contacts: { select: { language: true } } } },
       },
       orderBy: { createdAt: "desc" },
@@ -234,6 +234,7 @@ export const listQuestions = defineSchoolList({
         children: childIds.flatMap((childId) => names.get(childId) ?? []),
         language: pickLanguage({ contacts: person.contacts, person, school }),
         original: { language: message.language, words: message.words },
+        teacher: message.sender ? getFullName(message.sender) : "",
         translations: readTranslations(message.translations),
       });
 

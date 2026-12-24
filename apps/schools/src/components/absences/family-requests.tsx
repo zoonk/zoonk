@@ -33,7 +33,7 @@ export function FamilyRequests({ requests }: { requests: readonly Request[] }) {
     change(() => answerFamilyRequestAction({ isYes, personId: childId, requestId: id }));
 
   return (
-    <PageSection>
+    <PageSection data-slot="family-requests">
       <PageSectionTitle>{t("Families asked")}</PageSectionTitle>
       <ListGroup>
         {requests.map((request) => {

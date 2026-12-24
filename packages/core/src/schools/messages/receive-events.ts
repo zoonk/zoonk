@@ -110,7 +110,14 @@ async function keepVoice({
 
   const upload = { ...(await readWhatsAppVoice({ accessToken, id: voice })), name: "voice" };
   const stored = await storeAnswerFile({ deliveryId, schoolId, upload });
-  return stored.status === "ready" ? stored.file : null;
+
+  if (stored.status !== "ready") {
+    // A family spoke and nobody can hear it, so somebody of ours has to look.
+    reportFailure("A family's voice couldn't be kept", { key: "schoolVoiceReply" });
+    return null;
+  }
+
+  return stored.file;
 }
 
 /** An answer by text or WhatsApp, which lands where a tap on the page would. */

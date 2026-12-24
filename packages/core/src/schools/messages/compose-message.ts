@@ -75,7 +75,7 @@ export function composeMessage({
   children,
   language,
   original,
-  teacher = "",
+  teacher,
   translations,
 }: {
   asks: MessageAsks | null;
@@ -84,7 +84,8 @@ export function composeMessage({
   /** The reader's. */
   language: string;
   original: { language: string; words: string };
-  teacher?: string;
+  /** Who wants to meet, for a message about a meeting. The one who sent it. */
+  teacher: string;
   translations: Partial<Record<string, MessageText>>;
 }): ComposedMessage {
   const family = getFamilyWords(language);

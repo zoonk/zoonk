@@ -4,7 +4,7 @@ import { get, put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { type OwnFile } from "../../files/read-own-file";
 import { optimizeImage } from "../../images/optimize-image";
-import { takeTry } from "../access/daily-tries";
+import { returnTry, takeTry } from "../access/daily-tries";
 import { MAX_WORK_FILE_BYTES, getWorkFileType, pickEnding } from "../work/work-file-names";
 import { type StoredFile, getAnswerFolder, signAnswerFile } from "./message-files";
 
@@ -49,11 +49,6 @@ export async function storeAnswerFile({
     return { status: "tooBig" };
   }
 
-  // A forwarded link is anybody's, so it can fill nobody's storage.
-  if (!(await takeTry({ key: `school-answer-file:${deliveryId}`, limit: MOST_A_DAY }))) {
-    return { status: "tooMany" };
-  }
-
   const kept = await toKept(upload);
 
   if (!kept) {
@@ -70,6 +65,28 @@ export async function storeAnswerFile({
   });
 
   return { file: { pathname, proof: signAnswerFile({ deliveryId, pathname }) }, status: "ready" };
+}
+
+/**
+ * The same for whoever has the message's page open. A forwarded link is anybody's, so it can fill nobody's
+ * storage, and what it uses up is never a reply that came from the family's own phone.
+ */
+export async function storeSentFile(
+  sent: Parameters<typeof storeAnswerFile>[0],
+): Promise<StoredAnswerFile> {
+  const tryId = await takeTry({ key: `school-answer-file:${sent.deliveryId}`, limit: MOST_A_DAY });
+
+  if (!tryId) {
+    return { status: "tooMany" };
+  }
+
+  const stored = await storeAnswerFile(sent);
+
+  if (stored.status !== "ready") {
+    await returnTry(tryId);
+  }
+
+  return stored;
 }
 
 /** For a capability that already said this person may have it. */

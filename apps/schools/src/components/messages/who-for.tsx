@@ -34,7 +34,7 @@ function useGroupName() {
       : t({
           description:
             "Students whose family didn't say yes to an earlier message, as people to write to.",
-          message: "{count, number} no answer to “{title}”",
+          message: "{count, number} haven’t answered “{title}”",
           values: { count, title: title ?? "" },
         });
   };
@@ -100,10 +100,11 @@ export function WhoFor({
             key={one.id}
             onPressedChange={() => onWho(one.id)}
             pressed={who === one.id}
+            className="max-w-full"
             size="lg"
             variant="outline"
           >
-            {nameGroup(one)}
+            <span className="truncate">{nameGroup(one)}</span>
           </Toggle>
         ))}
         <Toggle

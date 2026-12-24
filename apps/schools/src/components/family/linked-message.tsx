@@ -58,15 +58,15 @@ function StopHere({ link, message }: { link: string; message: SeenMessage }) {
   return (
     <Button
       className="text-muted-foreground h-auto self-start text-start"
-      dir={getTextDirection(message.language)}
       disabled={isStopped || isSaving}
       edge="start"
-      lang={message.language}
       onClick={() => set(true)}
       size="lg"
       variant="ghost"
     >
-      {message.ours.stop}
+      <span dir={getTextDirection(message.language)} lang={message.language}>
+        {message.ours.stop}
+      </span>
     </Button>
   );
 }

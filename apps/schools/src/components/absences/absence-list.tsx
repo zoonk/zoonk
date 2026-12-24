@@ -136,9 +136,9 @@ function WaitingChild({
       )}
       data-slot="waiting-child"
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
         <Face className="size-12 text-base" initials={initials} />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-1/2">
           <LearnLink
             className="text-lg font-semibold wrap-anywhere"
             href={getStudentPath(personId)}
@@ -149,7 +149,7 @@ function WaitingChild({
         </span>
         <span
           className={cn(
-            "flex items-center gap-2 text-end text-sm font-medium",
+            "flex items-center gap-2 text-sm font-medium max-sm:w-full sm:text-end",
             isUrgent && "text-warning-text",
           )}
         >
@@ -193,7 +193,10 @@ function WaitingChild({
           <div className="flex flex-wrap gap-2">
             {help.map(({ name: called, phone }) => (
               <a
-                className={buttonVariants({ size: "lg", variant: "outline" })}
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "outline" }),
+                  "h-auto justify-start py-2.5 text-start whitespace-normal",
+                )}
                 href={`tel:${phone}`}
                 key={phone}
               >

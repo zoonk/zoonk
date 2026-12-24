@@ -150,6 +150,7 @@ export const seeThread = defineSchoolRead({
           children: names,
           language: isMine ? message.language : reader,
           original: { language: message.language, words: message.words },
+          teacher: message.sender ? getFullName(message.sender) : "",
           translations: readTranslations(message.translations),
         });
 
@@ -250,6 +251,7 @@ export const seeSentMessage = defineSchoolRead({
       children: [],
       language: message.language,
       original: message,
+      teacher: "",
       translations: {},
     });
 

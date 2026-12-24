@@ -97,6 +97,7 @@ function toListed({
     children,
     language,
     original: { language: message.language, words: message.words },
+    teacher: sender ? getFullName(sender) : "",
     translations: readTranslations(message.translations),
   });
 

@@ -120,7 +120,7 @@ export function ChildReport({
 
   return (
     <PlaceChildPage
-      actions={
+      readout={
         heard[0] && (
           <ReadAloudButton
             language={heard[0].language}

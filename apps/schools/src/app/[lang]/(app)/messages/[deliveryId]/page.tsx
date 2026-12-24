@@ -52,6 +52,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
 
   const school = mine?.schools.find(({ id }) => id === schoolId);
   const asked = messages.find(({ isMine, kind }) => !isMine && ASKS.has(kind));
+  const hasOwnField = asked !== undefined && asked.kind !== "meeting" && asked.kind !== "report";
 
   return (
     <PlaceChildPage
@@ -69,7 +70,8 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
         <div className="flex max-w-2xl min-w-0 flex-1 flex-col gap-8">
           {asked && <OwnMessage deliveryId={asked.deliveryId} key={asked.deliveryId} />}
           <Talk
-            canWrite={canWrite}
+            // A question has its own place to write, under its answers.
+            canWrite={canWrite && !hasOwnField}
             id={deliveryId}
             messages={messages.filter(({ id }) => id !== asked?.id)}
             other={other?.name.split(" ")[0] ?? ""}

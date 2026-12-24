@@ -104,7 +104,10 @@ function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
             </BubbleContent>
           </Bubble>
         )}
-        <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs">
+        <span
+          className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs"
+          data-slot="said-when"
+        >
           {original && (
             <Button
               aria-pressed={isOriginal}

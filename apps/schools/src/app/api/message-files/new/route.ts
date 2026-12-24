@@ -1,5 +1,5 @@
 import { readTheirMessage } from "@/lib/message-target";
-import { storeAnswerFile } from "@zoonk/core/schools/messages/store-answer-file";
+import { storeSentFile } from "@zoonk/core/schools/messages/store-answer-file";
 import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
 
 /** A paper, a photo or a voice for one answer, by whoever that message was sent to. */
@@ -17,7 +17,7 @@ export const POST = appPostRoute("newMessageFileRoute", async (request) => {
     return { status: "notFound" };
   }
 
-  return storeAnswerFile({
+  return storeSentFile({
     deliveryId: message.id,
     schoolId: message.schoolId,
     upload: { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name, type: file.type },
