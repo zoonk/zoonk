@@ -24,7 +24,10 @@ const PARALLELS = {
   inClass: PARALLELS_PARTS,
   item: SCHOOL_ITEMS.parallels,
   language: BRAZIL_GRADE_6.language,
-  lessons: [],
+  lessons: [
+    { title: "Como desenhar linhas sem encontro?" },
+    { title: "Como traçar quatro lados?" },
+  ],
   minutes: MINUTES,
   parts: PARALLELS_PARTS,
   plan: parallelsClass as SchoolClass,

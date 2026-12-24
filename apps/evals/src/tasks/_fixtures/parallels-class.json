@@ -1,104 +1,103 @@
 {
-  "title": "Linhas que nunca se cruzam",
-  "goal": "Traçar retas paralelas e perpendiculares com régua e esquadro e construir com elas um quadrilátero de medidas dadas.",
+  "title": "Retas que nunca se encontram",
+  "goal": "Com régua e esquadro, traçar retas paralelas e perpendiculares e construir quadriláteros com elas.",
   "bring": [
     "16 réguas de 30 cm, uma por dupla",
-    "16 esquadros, um por dupla. Se faltarem, corte triângulos de papel grosso (veja o preparo)",
-    "48 folhas de sulfite sem linhas: 32 inteiras e 16 cortadas ao meio para os cartões",
-    "4 folhas A4 de papel grosso e 1 tesoura, só se faltarem esquadros",
-    "1 rolo de fita adesiva",
-    "Giz e 1 cabo de vassoura para traçar no quadro"
+    "16 esquadros, um por dupla. Se faltar, dobre uma folha ao meio duas vezes: um canto dela serve de canto reto",
+    "48 folhas brancas: 32 para a atividade e 16 para a prática",
+    "32 cartões A, B, C, D, ou uma folha dobrada em quatro por aluno",
+    "Lápis dos alunos e giz"
   ],
   "steps": [
     {
       "kind": "start",
-      "title": "Cruzam ou não cruzam?",
-      "minutes": 5,
-      "do": "Deixe as duas linhas no quadro antes de a turma entrar. Entregue meia folha a cada um, com A na frente e B no verso. Faça a pergunta, conte os cartões e anote o placar, sem dizer quem acertou.",
-      "say": "Se eu continuar essas duas linhas para a direita, para fora do quadro, elas se cruzam algum dia?",
-      "board": "Linha de cima: horizontal, 1 m. Linha de baixo: começa 20 cm abaixo e termina 18 cm abaixo. Não escreva as medidas. Ao lado: A = se cruzam, B = nunca se cruzam",
-      "watch": "Quem levanta B confiou no olho. Quem inclina a cabeça ou mede com os dedos já está comparando a distância."
+      "title": "Vão se encontrar?",
+      "minutes": 4,
+      "do": "Deixe as duas retas no quadro antes da aula. Faça a pergunta, conte os cartões A e B e anote os totais sem dar a resposta.",
+      "say": "Se estas retas continuarem para os dois lados, elas se encontram um dia?",
+      "board": "Duas retas de 60 cm, uma acima da outra. Espaço de 20 cm na ponta esquerda e 18 cm na direita. Não escreva as medidas.\nA: nunca se encontram\nB: um dia se encontram",
+      "watch": "Todos com um cartão no alto. Muitos A é o normal: o par engana."
     },
     {
       "kind": "activity",
-      "title": "O esquadro que desliza",
-      "minutes": 20,
-      "do": "Forme duplas e entregue 1 régua, 1 esquadro e 2 folhas (2 min). Mostre o deslize uma vez no quadro. Siga a atividade abaixo: 6 min por desenho, 1 min para trocar de função e 5 min para medir.",
-      "say": "Antes de traçar a segunda linha, escrevam: ela vai cruzar a primeira ou não?",
-      "board": "Desenho 1: canto reto na régua\nDesenho 2: canto fechado na régua\nDeslizar 6 cm. Marcar 5 cm.",
-      "watch": "Se as duas distâncias do mesmo desenho dão igual, a régua ficou firme. Se diferem mais de 2 mm, ela girou."
+      "title": "No olho e no esquadro",
+      "minutes": 23,
+      "do": "Forme duplas e entregue uma folha por aluno, uma régua e um esquadro por dupla. Conduza a atividade abaixo, um passo por vez.",
+      "say": null,
+      "board": "Régua deitada. Esquadro em pé sobre ela, com o canto reto no 5. Seta do 5 até o 9.",
+      "watch": "4 cm perto das duas pontas: conseguiu. Medidas diferentes: o esquadro girou ou a régua andou."
     },
     {
       "kind": "discuss",
-      "title": "Dois desenhos lado a lado",
-      "minutes": 7,
-      "do": "Cole no quadro um Desenho 1 e um Desenho 2. Faça a pergunta, ouça três duplas e só então escreva a frase. Cada dupla marca nas suas folhas os lados paralelos com a mesma letra e os cantos retos com um quadradinho.",
-      "say": "O que esses dois desenhos têm igual, e o que só o primeiro tem?",
-      "board": "Retas paralelas mantêm sempre a mesma distância, e retas perpendiculares se cruzam formando ângulos retos.\nDesenho 1: retângulo. Desenho 2: paralelogramo.",
-      "watch": "No Desenho 1 devem aparecer quatro quadradinhos, e no Desenho 2, nenhum. Quadradinho no 2 mostra que cruzar virou perpendicular."
+      "title": "O que o espaço mostra",
+      "minutes": 6,
+      "do": "Mostre um par feito no olho com medidas diferentes e um feito no esquadro. Depois da resposta, escreva as frases e peça que apontem um exemplo de cada na folha.",
+      "say": "O que precisa acontecer com o espaço entre duas retas para elas nunca se encontrarem?",
+      "board": "Retas paralelas nunca se encontram: o espaço entre elas é sempre igual.\nRetas perpendiculares se cruzam formando cantos retos.",
+      "watch": "Dedo nas duas retas em pé: paralelas. Dedo no canto com a base: perpendiculares."
     },
     {
       "kind": "practice",
-      "title": "A rampa de skate",
-      "minutes": 12,
-      "do": "Peça que cada um construa a rampa no verso da sua folha, com a base inclinada no papel. A dupla reveza régua e esquadro. No fim, cada um mede a rampa do colega. Só então conte que ela deve dar 5 cm.",
-      "say": "Esta é uma rampa vista de lado. Construam com as medidas certas e descubram quanto mede a parte inclinada.",
-      "board": "Esboço de quadrilátero: base 8 cm, parede esquerda 4 cm, topo 5 cm, rampa \"?\" ligando o topo à base.\nParede perpendicular à base. Topo paralelo à base.",
-      "watch": "Rampa entre 4,8 e 5,2 cm: usou bem o esquadro. Fora disso, encaixe o esquadro nos dois cantos da parede."
+      "title": "Um retângulo inclinado",
+      "minutes": 9,
+      "do": "Entregue uma folha por dupla. Um traça a base e um lado; o outro traça os dois lados que faltam.",
+      "say": "A base está inclinada. Como fazer os quatro cantos ficarem retos?",
+      "board": "1. Trace uma base inclinada de 6 cm.\n2. Em cada ponta, trace um lado de 4 cm perpendicular à base.\n3. Ligue as pontas e teste os quatro cantos.",
+      "watch": "O último lado mede 6 cm e o esquadro encaixa nos quatro cantos: conseguiu."
     },
     {
       "kind": "check",
-      "title": "Cartões e a resposta",
-      "minutes": 6,
-      "do": "Leia uma pergunta por vez e conte até três para os cartões subirem juntos. Respostas: B, A, B, A, A. Depois, dois alunos medem a distância entre as linhas do início nas duas pontas, com régua e canto de folha: 20 cm e 18 cm.",
-      "say": "Elas se aproximam 2 cm a cada metro, e ainda faltam 18 cm. A quantos metros daqui se cruzam? (9 metros depois da ponta direita)",
-      "board": null,
-      "watch": "Muitos erros na 1: volte à distância. Na 3: encaixe o esquadro no Desenho 2. Cartão que sobe atrasado está copiando."
+      "title": "Cartões e resposta final",
+      "minutes": 8,
+      "do": "Leia as 5 questões, uma por vez; todos levantam o cartão ao seu sinal. Depois, dois alunos medem o espaço nas pontas do par do início e a turma vota de novo.",
+      "say": "E agora: elas se encontram? De que lado, e como as medidas mostram isso?",
+      "board": "Ponta esquerda: 20 cm\nPonta direita: 18 cm\nElas se encontram à direita, fora do quadro.",
+      "watch": "Cartão B e braço apontando para a direita: usou as medidas."
     }
   ],
   "activity": {
-    "title": "O esquadro que desliza",
-    "groups": "16 duplas, com duas folhas cada. Um segura a régua e o outro desliza o esquadro e traça. No segundo desenho, trocam.",
-    "prepare": "Se faltarem esquadros: em cada folha A4 grossa, marque 10 cm nos dois lados de cada canto, ligue as marcas e corte. Cada folha dá 4 triângulos, e 4 folhas dão os 16.",
+    "title": "Deslizar sem girar",
+    "groups": "16 duplas. Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
+    "prepare": "Trace o par de retas do início. Se faltar esquadro, dobre as folhas.",
     "steps": [
-      "Deitem a régua inclinada na primeira folha e tracem a base ao longo dela. A régua não sai mais do lugar.",
-      "Encostem na régua um lado do canto reto do esquadro. Tracem uma linha pelo outro lado desse canto.",
-      "Parem e escrevam a previsão: se o esquadro deslizar 6 cm, a nova linha vai cruzar a primeira algum dia?",
-      "Deslizem o esquadro 6 cm, lidos na régua, e tracem a nova linha. Marquem 5 cm em cada linha, a partir da base, e liguem as marcas.",
-      "Troquem de função e façam o Desenho 2 na outra folha. Agora encostem na régua um canto fechado, façam a previsão e repitam 6 cm e 5 cm.",
-      "Nos dois desenhos, meçam a distância entre as linhas traçadas pelo esquadro, no meio e perto da ponta. Um lado do canto reto fica sobre uma linha, e o outro mostra por onde medir.",
-      "Comparem as duas distâncias de cada desenho com a previsão que escreveram."
+      "Cada um traça com a régua duas retas de 10 cm, a uns 6 cm uma da outra. A posição é no olho, tentando que nunca se encontrem.",
+      "A dupla mede o espaço perto das duas pontas. Uma borda do canto reto fica sobre uma reta, e a régua segue a outra borda até a segunda reta. Anotam.",
+      "No verso, deitam a régua perto da parte de baixo. Apoiam nela uma borda do canto reto, com o canto no 5, e traçam 10 cm pela borda em pé.",
+      "Antes de deslizar até o 9, cada um prevê: em cima, o espaço será maior, menor ou igual a 4 cm? Deslizam, traçam e medem embaixo e em cima.",
+      "Traçam a base pela régua, do 5 ao 9. Comparam as medidas dos dois lados da folha.",
+      "Um marca 6 cm de altura nas duas retas. O outro marca 6 cm em uma e 3 cm na outra. Cada um liga suas marcas e fecha um quadrilátero, a figura de quatro lados.",
+      "Preveem em qual figura os quatro cantos são retos. Testam com o esquadro."
     ],
-    "question": "Trocamos o canto do esquadro, e mesmo assim as linhas não se cruzam. O que ficou igual nos dois desenhos?",
-    "answer": "O esquadro só deslizou, não girou. Então as linhas têm a mesma inclinação, e a distância entre elas não muda.",
-    "trouble": "A régua escorrega no meio do deslize. Quem segura deve apertar com a mão aberta. Se já escorregou, realinhem a régua com a base traçada e refaçam só a segunda linha.",
-    "safety": "Quem tem dificuldade para segurar ou traçar diz onde o esquadro para, lê as medidas e confere os cantos, enquanto o colega risca."
+    "question": "O que o esquadro não pode fazer enquanto desliza? O que muda se ele fizer?",
+    "answer": "Não pode girar. Se girar, o espaço fica maior de um lado e menor do outro, e as retas acabam se encontrando.",
+    "trouble": "A régua escorrega junto com o esquadro. Peça para segurar com a mão aberta, longe do esquadro, e refazer só a segunda reta.",
+    "safety": null
   },
   "mistakes": [
     {
-      "seen": "Acha que linha inclinada não pode ser paralela. Diz do Desenho 1: \"Não são paralelas, estão tortas\".",
-      "ask": "Gire a folha até a base ficar na horizontal. O que mudou na distância entre as linhas?",
-      "noticed": "Nada mudou, só a posição da folha."
+      "seen": "\"São paralelas, porque não se tocam\", sobre um par com 6 cm em uma ponta e 5 cm na outra.",
+      "ask": "O espaço foi de 6 para 5. O que acontece com ele se as retas continuarem?",
+      "noticed": "O espaço diminui até acabar, e elas se encontram."
     },
     {
-      "seen": "Chama de perpendicular qualquer cruzamento. No Desenho 2, aponta a base e a linha inclinada: \"Elas se encontram, então são\".",
-      "ask": "Encoste o canto reto do esquadro nesse encontro. As duas linhas acompanham os dois lados dele?",
-      "noticed": "Uma linha acompanha e a outra escapa."
+      "seen": "Na base inclinada, traça o lado em pé, seguindo a borda da folha.",
+      "ask": "Apoie o esquadro na base. A outra borda cai em cima do lado que você traçou?",
+      "noticed": "Não cai. O lado segue a base, não a folha."
     }
   ],
-  "behind": "Prenda a régua na folha com dois pedaços de fita, ao longo da base já traçada. O aluno só precisa deslizar o esquadro e riscar.",
-  "ahead": "Dá para construir um quadrilátero com exatamente três ângulos retos? Tente com o esquadro. Resposta: não. Com três ângulos retos, os lados opostos ficam paralelos, e o quarto ângulo também sai reto.",
+  "behind": "Na folha da dupla, trace você a base e marque um X em cada ponta, onde vai o canto do esquadro.",
+  "ahead": "Um quadrilátero pode ter exatamente três cantos retos? Tente traçar. Resposta: não. Com três cantos retos, o quarto também fica reto.",
   "rooms": {
     "projector": [
       {
-        "step": 3,
-        "change": "Fotografe com seu celular um Desenho 1 e um Desenho 2 e projete os dois juntos. A turma do fundo vê os cantos, e você marca os paralelos e os ângulos retos por cima da projeção."
+        "step": 5,
+        "change": "Depois que os alunos medirem, projete o mesmo par de retas prolongado para a direita. A turma vê o encontro, a 5,4 m da ponta direita no tamanho real."
       }
     ],
     "tablets": [
       {
         "step": 4,
-        "change": "Quem terminar no papel refaz a rampa num programa de geometria já instalado, com os comandos de reta paralela e perpendicular. Depois arrasta um canto e diz quais lados continuam paralelos."
+        "change": "A dupla que terminar e testar o retângulo faz a lição \"Como traçar quatro lados?\", que traz também uma figura com um lado inclinado."
       }
     ]
   }
