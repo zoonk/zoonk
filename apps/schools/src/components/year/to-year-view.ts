@@ -1,6 +1,6 @@
 import "server-only";
 import { nameGrades } from "@/lib/name-grades";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { type SavedYear, type YearView } from "./year-view";
 
 /** The year with every name in the reader's language, which is all the screen draws. */

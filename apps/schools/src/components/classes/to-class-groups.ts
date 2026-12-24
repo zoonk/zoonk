@@ -1,7 +1,7 @@
 import "server-only";
 import { getSubjectCourse } from "@zoonk/core/schools/classes/class-shape";
 import { type getClasses } from "@zoonk/core/schools/classes/get-classes";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ClassGroup, type ClassRow } from "./class-list";
 
 type Answer = Awaited<ReturnType<typeof getClasses>>;

@@ -30,7 +30,13 @@ type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.
   output: Output;
 };
 
-type Given = { actor: SchoolActor; now: Date; school: SchoolFacts };
+type Given = {
+  actor: SchoolActor;
+  /** Whether they could also do this to the same target, so a screen offers only what they may. */
+  may: (action: SchoolAction, area: SchoolArea) => boolean;
+  now: Date;
+  school: SchoolFacts;
+};
 
 type LoadSpec<Input extends z.ZodObject, Loaded> = {
   /**

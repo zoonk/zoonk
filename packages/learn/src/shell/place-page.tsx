@@ -61,6 +61,7 @@ export function PlaceChildPage({
   back,
   bar,
   children,
+  readout,
   subtitle,
   title,
   ...page
@@ -69,6 +70,8 @@ export function PlaceChildPage({
   back: { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
+  /** The page's one number, at the end of its title's row. */
+  readout?: React.ReactNode;
   subtitle?: React.ReactNode;
   title: React.ReactNode;
 }) {
@@ -81,6 +84,7 @@ export function PlaceChildPage({
             <PageTitle>{title}</PageTitle>
             {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
           </PageHeaderContent>
+          {readout}
         </PageHeader>
         {children}
         {bar}

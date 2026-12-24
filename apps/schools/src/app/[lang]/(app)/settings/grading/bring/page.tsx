@@ -4,7 +4,7 @@ import { readCurrentYearId } from "@/components/grading/read-grading";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { canChangeRules } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getCurricula } from "@zoonk/core/schools/settings/get-settings";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

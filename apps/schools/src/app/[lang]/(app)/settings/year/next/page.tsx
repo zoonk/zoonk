@@ -3,7 +3,7 @@ import { SettingsPage } from "@/components/settings/settings-page";
 import { NextYear, NextYearSkeleton } from "@/components/year/next-year";
 import { canKeepClasses } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getNextYear } from "@zoonk/core/schools/years/get-years";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";

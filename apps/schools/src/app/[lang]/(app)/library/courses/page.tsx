@@ -4,7 +4,7 @@ import { CourseShelf, CourseShelfSkeleton } from "@/components/courses/course-sh
 import { canKeepClasses } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getCourseShelf } from "@zoonk/core/schools/courses/get-course-shelf";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";

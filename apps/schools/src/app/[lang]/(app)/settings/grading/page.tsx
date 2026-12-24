@@ -6,7 +6,7 @@ import { SettingsPage } from "@/components/settings/settings-page";
 import { canChangeRules } from "@/lib/can-open";
 import { nameGrades } from "@/lib/name-grades";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getCurricula, getGrading } from "@zoonk/core/schools/settings/get-settings";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";

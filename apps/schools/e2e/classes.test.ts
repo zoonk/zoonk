@@ -7,7 +7,7 @@ test("a teacher alone makes a class from first names in one box", async ({
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Teresa Orr" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Teresa Orr" });
 
   await makeSchool({
     classes: [],
@@ -42,7 +42,7 @@ test("the office gives a class its teacher and hours, typed the way a school say
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Rita Alvarez" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Rita Alvarez" });
 
   await makeSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],

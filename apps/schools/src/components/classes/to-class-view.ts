@@ -1,5 +1,5 @@
 import "server-only";
-import { readName } from "@zoonk/core/schools/places/place-words";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ClassView, type Named, type Person, type SavedSetup } from "./class-setup-view";
 import { nameSubject } from "./to-class-groups";
 

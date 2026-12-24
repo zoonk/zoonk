@@ -7,7 +7,7 @@ test("a coordinator adds two strike days and takes them back", async ({
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Ivo Sampaio" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Ivo Sampaio" });
 
   await makeSchool({
     classes: [{ grade: "6", name: "6º A", students: [["Lia", "Fontes"]], subjects: ["math"] }],
@@ -42,7 +42,7 @@ test("changing what a mark needs says what it does to marks already given", asyn
   context,
   page,
 }) => {
-  const email = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
 
   await makeSchool({
     classes: [
