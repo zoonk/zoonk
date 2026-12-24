@@ -55,7 +55,7 @@ async function storeLogo({
   return stored?.data ?? null;
 }
 
-/** The website at an email's domain, or one somebody typed. Null when it doesn't answer or isn't one company's. */
+/** The website at an email's domain, or one somebody typed. Null when it isn't one company's. */
 export async function readCompanySite(typed: string): Promise<CompanySite | null> {
   const account = await readAccount();
   const address = companyAddress(typed.split("@").at(-1) ?? "");
@@ -76,12 +76,14 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
 
   const reading = await readBrandSite(address.domain);
 
+  const { domain } = address;
+
+  // One that doesn't answer still has a name in its address, to put right in one press.
   if (reading.status === "unreachable") {
-    return null;
+    return { color: null, description: null, domain, logo: null, name: toName(domain) };
   }
 
   const { description = null, iconUrl, siteName, themeColor, url } = reading.site;
-  const { domain } = address;
   const icon = await readBrandIcon({ iconUrl, url });
   const logo = icon && (await storeLogo({ bytes: icon.bytes, domain }));
 

@@ -1,0 +1,95 @@
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { CompanyName } from "@/components/steps/company-name";
+import { StepPage } from "@/components/steps/step-page";
+import { MY_COMPANY_PATH, NEW_COMPANY_PATH, WAITING_PATH } from "@/lib/company-paths";
+import { type MyCompanies, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("Almost there") };
+}
+
+type Waiting = MyCompanies["waiting"][number];
+
+function toIsoDay(date: Date): string {
+  return date.toISOString().slice(0, "YYYY-MM-DD".length);
+}
+
+async function WaitsFor({ name, waitsFor }: Waiting) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  const words = {
+    day: {
+      line: t("We’ll write to you when it opens."),
+      title:
+        waitsFor.for === "day"
+          ? t("You start on {day}", {
+              day: formatIsoDate({
+                isoDate: toIsoDay(waitsFor.day),
+                locale,
+                role: "sentence",
+                today: toIsoDay(new Date()),
+                weekday: true,
+              }),
+            })
+          : "",
+    },
+    plan: {
+      line: t("Whoever set it up has one thing left to do. We’ll write to you when it opens."),
+      title: t("{company} opens soon", { company: name }),
+    },
+    yes: {
+      line: t("We told them. We’ll write to you when they say yes, usually the same day."),
+      title: t("Waiting for a yes from {company}", { company: name }),
+    },
+  }[waitsFor.for];
+
+  return (
+    <StepPage mark={<CompanyName name={name} />} title={words.title}>
+      <p>{words.line}</p>
+    </StepPage>
+  );
+}
+
+async function Waits() {
+  const [t, mine] = await Promise.all([getExtracted(), getMyCompanies()]);
+
+  if (!mine) {
+    return <SignInGate next={WAITING_PATH} />;
+  }
+
+  const [first] = mine.waiting;
+
+  if (first) {
+    return <WaitsFor {...first} />;
+  }
+
+  const isIn = mine.companies.length > 0;
+
+  return (
+    <StepPage title={isIn ? t("You’re in") : t("You’re not in a company yet")}>
+      <LearnLink
+        className={buttonVariants({ className: "self-start", size: "lg" })}
+        href={isIn ? MY_COMPANY_PATH : NEW_COMPANY_PATH}
+        prefetch={false}
+      >
+        {isIn ? t("Open it") : t("Add a company")}
+      </LearnLink>
+    </StepPage>
+  );
+}
+
+export default function WaitingPage() {
+  return (
+    <Suspense fallback={<StepPage title="" />}>
+      <Waits />
+    </Suspense>
+  );
+}

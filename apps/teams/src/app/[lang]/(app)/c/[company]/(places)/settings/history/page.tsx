@@ -1,0 +1,91 @@
+import { EmptyPlace } from "@/components/app/empty-place";
+import { HistoryRows } from "@/components/settings/history-rows";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getHistoryWords } from "@/lib/history-words";
+import { getMyPlace } from "@/lib/my-company";
+import { getHistory } from "@/lib/reads";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { DownloadIcon, HistoryIcon } from "lucide-react";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/c/[company]/settings/history">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("History") };
+}
+
+async function Entries({ after, company }: { after?: string; company: string }) {
+  const [t, words, { entries, next }] = await Promise.all([
+    getExtracted(),
+    getHistoryWords(),
+    getHistory(company, after),
+  ]);
+
+  if (entries.length === 0) {
+    return <EmptyPlace icon={HistoryIcon} title={t("Nothing yet")} />;
+  }
+
+  return (
+    <>
+      <HistoryRows
+        rows={entries.map((entry) => ({
+          at: entry.at,
+          id: entry.id,
+          what: words.toWhat(entry),
+          who: words.toWho(entry),
+        }))}
+      />
+      {next && (
+        <LearnLink
+          className={buttonVariants({ className: "self-start", variant: "outline" })}
+          href={`${getCompanyPath(company, "/settings/history")}?after=${next}`}
+        >
+          {t({ description: "Leads to earlier changes in a long list.", message: "Earlier" })}
+        </LearnLink>
+      )}
+    </>
+  );
+}
+
+async function Export({ params }: Pick<Props, "params">) {
+  const [t, { address }] = await Promise.all([
+    getExtracted(),
+    getMyPlace({ params, place: "settings" }),
+  ]);
+
+  return (
+    <a
+      className={buttonVariants({ size: "bar", variant: "outline" })}
+      download
+      href={`/api/history/${address}`}
+    >
+      <DownloadIcon aria-hidden="true" />
+      {t({ description: "Downloads the history as a table.", message: "Export" })}
+    </a>
+  );
+}
+
+export default async function HistoryPage({ params, searchParams }: Props) {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage
+      actions={
+        <Suspense fallback={null}>
+          <Export params={params} />
+        </Suspense>
+      }
+      params={params}
+      render={async ({ address }) => {
+        const { after } = await searchParams;
+        return <Entries after={typeof after === "string" ? after : undefined} company={address} />;
+      }}
+      title={t("History")}
+    />
+  );
+}

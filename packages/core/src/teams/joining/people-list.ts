@@ -10,6 +10,7 @@ import {
   MAX_FILE_NAME,
   MAX_ROWS,
   UNDO_DAYS,
+  agreedSchema,
   madeSchema,
   planSchema,
 } from "./_utils/list-contract";
@@ -56,6 +57,12 @@ export const readPeopleList = defineTeamsRead({
   output: planSchema,
   reach: "people",
   run: async ({ actor, db }, { listId }) => {
+    const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "people" } });
+
+    if (list?.appliedAt) {
+      return refuse("alreadyAdded");
+    }
+
     const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db, actor)]);
 
     if (!open) {
@@ -69,7 +76,6 @@ export const readPeopleList = defineTeamsRead({
 
     return {
       added: added.length,
-      appliedAt: open.list.appliedAt,
       changed: changed.map(({ id, name }) => ({ id, name })),
       doubts,
       fileName: open.list.fileName,
@@ -84,7 +90,7 @@ export const readPeopleList = defineTeamsRead({
   tool: false,
 });
 
-/** The lists that can still be undone, the newest first. */
+/** Lists being added or undone, with how far they got, and the ones that can still be undone. The newest first. */
 export const listPeopleLists = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPeopleLists",
@@ -93,8 +99,12 @@ export const listPeopleLists = defineTeamsRead({
     z.object({
       added: z.int().nonnegative(),
       appliedAt: z.date(),
+      /** People already moved, of `total`, while it's being added. */
+      done: z.int().nonnegative(),
       fileName: z.string().nullable(),
       id: uuidSchema(),
+      state: z.enum(["adding", "added", "undoing"]),
+      total: z.int().nonnegative(),
       undoUntil: z.date(),
     }),
   ),
@@ -105,24 +115,31 @@ export const listPeopleLists = defineTeamsRead({
       where: {
         appliedAt: { gt: new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY) },
         kind: "people",
-        undoneAt: null,
       },
     });
 
-    return lists.flatMap(({ appliedAt, fileName, id, made }) => {
-      const changes = madeSchema.safeParse(made);
+    return lists.flatMap(({ appliedAt, fileName, id, made: saved, rows }) => {
+      const made = madeSchema.safeParse(saved).data;
+      const agreed = agreedSchema.safeParse(rows).data;
 
-      return appliedAt && changes.success
-        ? [
-            {
-              added: changes.data.added.length,
-              appliedAt,
-              fileName,
-              id,
-              undoUntil: new Date(appliedAt.getTime() + UNDO_DAYS * MS_PER_DAY),
-            },
-          ]
-        : [];
+      if (!appliedAt || !made || !agreed || made.state === "undone") {
+        return [];
+      }
+
+      const { add, change, leave } = agreed;
+
+      return [
+        {
+          added: made.added.length,
+          appliedAt,
+          done: made.added.length + made.changedCount + made.leftCount,
+          fileName,
+          id,
+          state: made.state,
+          total: add.length + change.length + leave.length,
+          undoUntil: new Date(appliedAt.getTime() + UNDO_DAYS * MS_PER_DAY),
+        },
+      ];
     });
   },
   tool: false,

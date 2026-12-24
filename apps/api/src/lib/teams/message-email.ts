@@ -1,8 +1,9 @@
-import { getTeamsUrl, type TeamsEmail } from "@zoonk/core/teams/messages/send-messages";
+import { type TeamsEmail, getTeamsUrl } from "@zoonk/core/teams/messages/send-messages";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { type MessageWords } from "./message-parts";
 import { MESSAGE_WRITERS } from "./message-words";
+
 const FONT = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const INK = "#18181b";
 const MUTED = "#71717a";

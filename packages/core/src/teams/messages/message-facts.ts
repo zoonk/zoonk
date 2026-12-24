@@ -242,6 +242,12 @@ export const MESSAGE_READERS: Readers = {
 
   leadWeek: { read: readLeadWeek, to: "leads" },
 
+  notice: {
+    read: async ({ message, person }) =>
+      person.noticeHash === message.about ? null : { hasReadBefore: person.noticeHash !== null },
+    to: "themselves",
+  },
+
   nudge: { read: readNudge, to: "themselves" },
 
   question: {
@@ -257,12 +263,6 @@ export const MESSAGE_READERS: Readers = {
           }
         : null;
     },
-    to: "themselves",
-  },
-
-  notice: {
-    read: async ({ message, person }) =>
-      person.noticeHash === message.about ? null : { hasReadBefore: person.noticeHash !== null },
     to: "themselves",
   },
 };

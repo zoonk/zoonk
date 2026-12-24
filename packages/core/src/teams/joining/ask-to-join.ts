@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { writeZoonkHistory } from "../access/history";
@@ -142,6 +143,7 @@ async function findLink(token: string, now: Date) {
 
 /** All a stranger with a link learns: whose it is. Null once it ended, like one that never was. */
 export async function readJoinLink(token: string): Promise<{ company: string } | null> {
+  await io();
   const link = await findLink(token, new Date());
 
   const organization =
