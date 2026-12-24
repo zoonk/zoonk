@@ -2235,6 +2235,79 @@
         }
       }
     },
+    "/schools/askForCodeByAddress": {
+      "post": {
+        "operationId": "askForCodeByAddress",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Ask for code by address",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskForCodeByAddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AskForCodeByAddressOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/askForFamilyCode": {
       "post": {
         "operationId": "askForFamilyCode",
@@ -15222,6 +15295,79 @@
         }
       }
     },
+    "/schools/seeFamilyDoor": {
+      "post": {
+        "operationId": "seeFamilyDoor",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "See family door",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeFamilyDoorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeFamilyDoorOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeFamilyRequests": {
       "post": {
         "operationId": "seeFamilyRequests",
@@ -19615,6 +19761,79 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SignInFamilyOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/signInFamilyByAddress": {
+      "post": {
+        "operationId": "signInFamilyByAddress",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Sign in family by address",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInFamilyByAddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignInFamilyByAddressOutput"
                     }
                   },
                   "required": [
@@ -24428,6 +24647,31 @@
         "properties": {},
         "additionalProperties": false
       },
+      "AskForCodeByAddressInput": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "address",
+          "attemptId"
+        ],
+        "additionalProperties": false
+      },
+      "AskForCodeByAddressOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "AskForFamilyCodeInput": {
         "type": "object",
         "properties": {
@@ -25476,7 +25720,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           },
           "planId": {
@@ -26239,7 +26483,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           }
         },
@@ -41079,7 +41323,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           },
           "minutes": {
@@ -41098,6 +41342,32 @@
           "links",
           "minutes",
           "plan"
+        ],
+        "additionalProperties": false
+      },
+      "OwnPlanLink": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "step",
+          "title",
+          "url"
         ],
         "additionalProperties": false
       },
@@ -42125,32 +42395,6 @@
         "required": [
           "language",
           "planId"
-        ],
-        "additionalProperties": false
-      },
-      "PlanLink": {
-        "type": "object",
-        "properties": {
-          "step": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "url": {
-            "type": "string",
-            "maxLength": 2000,
-            "format": "uri"
-          }
-        },
-        "required": [
-          "step",
-          "title",
-          "url"
         ],
         "additionalProperties": false
       },
@@ -63852,12 +64096,7 @@
             "additionalProperties": {
               "type": "array",
               "items": {
-                "type": "string",
-                "enum": [
-                  "full",
-                  "half",
-                  "empty"
-                ]
+                "$ref": "#/components/schemas/SkillState"
               }
             }
           }
@@ -65035,6 +65274,23 @@
         "required": [
           "today",
           "waiting"
+        ],
+        "additionalProperties": false
+      },
+      "SeeFamilyDoorInput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "SeeFamilyDoorOutput": {
+        "type": "object",
+        "properties": {
+          "takesPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "takesPhones"
         ],
         "additionalProperties": false
       },
@@ -72858,6 +73114,52 @@
         ],
         "additionalProperties": false
       },
+      "SignInFamilyByAddressInput": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "joinsAccount": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "attemptId",
+          "code",
+          "joinsAccount"
+        ],
+        "additionalProperties": false
+      },
+      "SignInFamilyByAddressOutput": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignInWithPicturesOutput"
+              }
+            ]
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "additionalProperties": false
+      },
       "SignInFamilyInput": {
         "type": "object",
         "properties": {
@@ -73286,6 +73588,14 @@
           "title"
         ],
         "additionalProperties": false
+      },
+      "SkillState": {
+        "type": "string",
+        "enum": [
+          "full",
+          "half",
+          "empty"
+        ]
       },
       "StartLessonInput": {
         "type": "object",

@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { questionFillsPage } from "../_utils/fills-page";
 import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
 import { ItemStem, ItemSupport } from "../questions/item-text";
 import { QuestionPages } from "./question-pages";
@@ -106,7 +107,11 @@ export function QuestionLead({
   ].some(Boolean);
 
   return (
-    <QuestionPages support={hasReading && support} readingKey={question.itemId}>
+    <QuestionPages
+      fillsPage={questionFillsPage(question)}
+      support={hasReading && support}
+      readingKey={question.itemId}
+    >
       {!hasReading && support}
       {children}
     </QuestionPages>

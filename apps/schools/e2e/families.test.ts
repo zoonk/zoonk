@@ -12,7 +12,7 @@ import {
   seededSubjectId,
 } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
-import { toLinkPath, writeFamilyMessage } from "./family";
+import { setTypedCode, toLinkPath, writeFamilyMessage } from "./family";
 import { makeSchool } from "./school";
 
 const AVA = ["Ava", "Moss"] as const;
@@ -111,6 +111,53 @@ test("a mother says why her child is away from the message's link, and one forwa
 
   await expect(page.getByText("This message isn’t here anymore")).toBeVisible();
   await expect(page.getByText("Ava")).toHaveCount(0);
+
+  // Whoever still has a child here gets in another way.
+  await page.getByRole("link", { name: "Send me a code" }).click();
+
+  await expect(
+    page.getByRole("textbox", { name: "Which email does the school have" }),
+  ).toBeVisible();
+
+  await phone.close();
+});
+
+test("a mother with no message gets in with the email her school has, and nobody hears whether one is there", async ({
+  baseURL,
+  browser,
+}) => {
+  const email = `${uniqueTag()}@example.com`;
+  await makeFamily({ email });
+
+  const phone = await browser.newContext({ baseURL });
+  const page = await phone.newPage();
+  const address = page.getByRole("textbox", { name: "Which email does the school have" });
+  const code = page.getByRole("textbox", { name: "Your code" });
+  const send = page.getByRole("button", { name: "Send me a code" });
+
+  await page.goto("/family");
+  await address.fill(`nobody-${email}`);
+  await send.click();
+
+  await expect(page.getByText(`If your school has nobody-${email}`)).toBeVisible();
+
+  await page.getByRole("button", { name: "Back" }).click();
+  await address.fill(email);
+  await send.click();
+
+  await expect(page.getByText(`If your school has ${email}`)).toBeVisible();
+
+  await setTypedCode({ code: "246810", email });
+  await code.pressSequentially("111111");
+
+  await expect(page.getByText("That code isn’t right. Try again.")).toBeVisible();
+
+  // An old phone drops the page while she reads her mail.
+  await page.reload();
+  await code.pressSequentially("246810");
+
+  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page.getByRole("heading", { exact: true, name: "Ava" })).toBeVisible();
 
   await phone.close();
 });

@@ -3,6 +3,11 @@
     <!-- The app's name, under its icon. "Zoonk" is the company's name and stays as it is. -->
     <string name="school_app_name">Zoonk School</string>
     <string name="school_place_today">Today</string>
+    <!-- A student's school subjects, in the app's bar. -->
+    <string name="school_place_subjects">Subjects</string>
+    <!-- The groups of students a school teaches. -->
+    <string name="school_place_classes">Classes</string>
+    <string name="school_place_messages">Messages</string>
     <!-- Read by a screen reader after a school's name, on the button that lists a person's schools. -->
     <string name="school_menu_open">, open another school</string>
     <string name="school_menu_have_code">I have a code</string>

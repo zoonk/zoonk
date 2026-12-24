@@ -76,6 +76,7 @@ import com.zoonk.android.feature.questions.ReviewedAnswerPair
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
+import com.zoonk.android.feature.questions.fillsPage
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.statementOptions
 import com.zoonk.android.feature.questions.trueFalseLabel
@@ -289,6 +290,7 @@ internal fun DuelPlay(
         spokenTitle = true,
         duel = true,
         hasPassage = !question?.context.isNullOrBlank(),
+        fillsPage = question?.fillsPage == true,
         question = null,
         place = read.questions.indexOf(question),
         app = app,

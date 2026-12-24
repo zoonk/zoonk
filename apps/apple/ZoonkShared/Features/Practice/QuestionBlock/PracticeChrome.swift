@@ -21,7 +21,7 @@ private enum PracticeTaskKind {
 struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   @Environment(\.practiceActionsHidden) private var actionsHidden
   private let kind: PracticeTaskKind
-  private var hasPassage = false
+  private var reading = SpreadReading()
   private let segments: [TaskSegment]?
   private let index: Int
   private let fillsHeight: Bool
@@ -34,9 +34,10 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   private var band: BarBand?
 
   /// `note` is the bar's one line, right over its buttons, as `bottomBar`'s. `fillsHeight`: one
-  /// column is at least the screen's height, so a word bank waits at its bottom, as in a lesson.
+  /// column on a narrow window is at least the screen's height, so a word bank waits at its bottom,
+  /// as in a lesson.
   init(
-    isResult: Bool = false, isSpread: Bool = true, hasPassage: Bool = false,
+    isResult: Bool = false, isSpread: Bool = true, reading: SpreadReading = .init(),
     segments: [TaskSegment]? = nil, index: Int = 0,
     note: BarNote? = nil, band: BarBand? = nil, fillsHeight: Bool = false,
     @ViewBuilder stimulus: @escaping () -> Stimulus,
@@ -48,7 +49,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       segments: segments, index: index, note: note,
       band: band, fillsHeight: fillsHeight, stimulus: stimulus, response: response,
       actions: actions)
-    self.hasPassage = hasPassage
+    self.reading = reading
   }
 
   fileprivate init(
@@ -96,7 +97,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       } else {
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 20, isSpread: kind == .spread,
-          atHingeOnly: kind == .result, hasPassage: hasPassage,
+          atHingeOnly: kind == .result, reading: reading,
           fillsHeight: fillsHeight, centersContent: centersContent,
           note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
           usesPracticeBar: !actionsHidden
@@ -219,7 +220,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   /// A result: its page and its way on get a page each only at a hinge, and one centered column
   /// elsewhere, as main's.
   var atHingeOnly = false
-  var hasPassage = false
+  var reading = SpreadReading()
   /// Only one column fills the height: on a spread, the turn's page leaves its bank under the turn.
   var fillsHeight = false
   var centersContent = false
@@ -233,7 +234,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   @ViewBuilder let actions: () -> Actions
 
   var body: some View {
-    PaneSplit(isSpread: isSpread, atHingeOnly: atHingeOnly, hasPassage: hasPassage) {
+    PaneSplit(isSpread: isSpread, atHingeOnly: atHingeOnly, reading: reading) {
       ScrollingPage(readableWidth: readableWidth, spacing: spacing, content: stimulus)
         .pageHeader(header)
     } secondary: {
@@ -275,7 +276,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
 
   var body: some View {
     ScrollingPage(
-      readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight,
+      readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight && !isWide,
       centersContent: centersContent, content: content
     )
     .pageHeader(header)

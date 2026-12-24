@@ -1299,6 +1299,7 @@ private struct MatchColumnsView: View {
         Text(ref.side == .left ? pairs[ref.index].left : rightItems[ref.index])
       }
     }
+    .activityPanel()
     .matchBoardFeedback($picking, locked: matched.count, isPlaying: !context.isLocked)
   }
 

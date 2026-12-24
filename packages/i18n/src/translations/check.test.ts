@@ -165,6 +165,20 @@ describe(checkCatalogs, () => {
     ]);
   });
 
+  it("lets a school's app say “you” to adults its own way in German, and in Portuguese only as everyone does", () => {
+    const [main, schools] = [
+      { de: "Versuch es noch einmal.", pt: "Tente de novo." },
+      { de: "Versuchen Sie es noch einmal.", pt: "Tenta de novo." },
+    ];
+
+    expect(
+      summary([
+        catalog("main", [{ english: "Try again.", translations: main }]),
+        catalog("schools", [{ english: "Try again.", translations: schools }]),
+      ]),
+    ).toMatchObject([{ kind: "wordings", locale: "pt" }]);
+  });
+
   it("lets two senses of one English read differently once every copy names its sense", () => {
     const catalogs = [
       catalog("learn", [

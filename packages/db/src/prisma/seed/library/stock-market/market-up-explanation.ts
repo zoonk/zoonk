@@ -78,8 +78,8 @@ export const marketUpExplanation: SeedLesson = {
               "A cesta de ações do índice vale 2% mais que no fechamento de ontem",
             ),
             t(
-              "Right. It's the basket as a whole, weighted by size, compared with yesterday's close.",
-              "Isso. É a cesta como um todo, pesada pelo tamanho, comparada com o fechamento de ontem.",
+              "It's the basket as a whole, weighted by size, compared with yesterday's close.",
+              "É a cesta como um todo, pesada pelo tamanho, comparada com o fechamento de ontem.",
             ),
             true,
           ),
