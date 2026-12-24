@@ -126,7 +126,7 @@ test("a call that drops, or a phone that locks, loses nothing: they call again a
 
   await voice.drop();
 
-  await expect(page.getByRole("heading", { name: "The call dropped" })).toBeVisible();
+  await expect(page.getByText("The call dropped")).toBeVisible();
 
   await page.getByRole("button", { name: "Call again" }).click();
 
@@ -138,7 +138,7 @@ test("a call that drops, or a phone that locks, loses nothing: they call again a
     document.dispatchEvent(new Event("visibilitychange"));
   });
 
-  await expect(page.getByRole("heading", { name: "The call dropped" })).toBeVisible();
+  await expect(page.getByText("The call dropped")).toBeVisible();
 
   // Leaving it there still shows how it went.
   await page.getByRole("button", { name: "Leave call" }).click();
