@@ -1,4 +1,7 @@
 {
+  "name": "@zoonk/print",
+  "private": true,
+  "type": "module",
   "exports": {
     "./documents/answer-cards": "./src/documents/answer-cards.tsx",
     "./documents/cut-cards": "./src/documents/cut-cards.tsx",
@@ -7,9 +10,6 @@
     "./print.css": "./src/print.css",
     "./samples/samples": "./src/samples/samples.ts"
   },
-  "name": "@zoonk/print",
-  "private": true,
-  "type": "module",
   "scripts": {
     "samples": "tsx scripts/samples.ts",
     "test": "vitest run",

@@ -8,8 +8,9 @@ export function useAreaNames(marks: string): Record<SchoolArea, string> {
   const t = useExtracted();
 
   return {
+    asks: t("Students who asked to talk"),
     attendance: t("Attendance"),
-    care: t("Students who asked for help"),
+    care: t("Students to look out for"),
     classes: t("Classes"),
     contacts: t({ description: "Families, their phones and addresses.", message: "Families" }),
     custody: t("What each adult may do"),
