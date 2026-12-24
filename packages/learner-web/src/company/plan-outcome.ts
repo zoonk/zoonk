@@ -23,7 +23,12 @@ export type PlanOutcome =
   | { status: "failed" }
   | { companySlug: string; status: "consentNeeded" }
   | { goalId: string; status: "started" }
-  | { status: "gone" };
+  | { status: "gone" }
+  /** Nobody is logged in here, or they haven't accepted yet what this site's company sees. */
+  | { status: "loginNeeded" };
+
+/** The API found no session: this person logs in, or accepts what the company sees, first. */
+export const LOGIN_NEEDED = 401;
 
 /** What the API's error says beside its code. */
 export function readErrorDetails(body: unknown) {
@@ -67,6 +72,10 @@ export async function readPlanOutcome(response: LearnerApiResponse): Promise<Pla
 
   if (response.status === httpStatus.notFound) {
     return { status: "gone" };
+  }
+
+  if (response.status === LOGIN_NEEDED) {
+    return { status: "loginNeeded" };
   }
 
   const { code, details } = readErrorDetails(response.json);

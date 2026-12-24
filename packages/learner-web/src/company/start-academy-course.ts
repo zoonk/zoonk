@@ -8,6 +8,7 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "../i18n/navigation";
+import { getLoginPath } from "../lib/auth/login-href";
 import { ensureGuestSession } from "../lib/guest/ensure-guest-session";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { startAcademyCourseAction } from "./academy-course-actions";
@@ -70,6 +71,9 @@ export function useStartAcademyCourse({
           return;
         case "gone":
           router.refresh();
+          return;
+        case "loginNeeded":
+          leave(getLoginPath({ locale, next: pathname }));
           return;
         case "failed":
           setError({ message: t("We couldn’t start your plan. Try again."), needsAccount: false });
