@@ -42,8 +42,11 @@ export function useCommandPaletteSearch<TResults>(options: {
       return;
     }
 
+    const focused = document.activeElement;
+
+    // Given the whole page, closing would focus its first link, "Skip to content".
     returnFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      focused instanceof HTMLElement && focused !== document.body ? focused : null;
 
     setIsOpen(true);
   }, [isOpen]);

@@ -40,7 +40,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **The history shows what reads by itself.** A name, a mark or a word in `before` and `after` is shown as it changed, and a private area only says it was opened. Name your capability in `use-history-words.ts` in the schools app, or its row says only which part of the records it was.
 
-**What somebody types in the box on every page** is matched by our own code, never a model ([ask/](ask)): people by `findPeople`, topics by `findTopics`, and classes, days and pages by the words people use for them. A row only opens a page with what was said filled in. It never sends, prints or changes anything, and a page is offered only where its own read would answer (`getMyClassAreas`).
+**What somebody types in the box on every page** is matched by our own code, never a model ([ask/](ask)): people by `findPeople`, topics by `findTopics`, and classes, days and pages by the words people use for them. A row only opens a page with what was said filled in. It never sends, prints or changes anything, and a page is offered only where its own read would answer (`getMyClassAreas`). What somebody types may be a child's name, so no address holds it: it goes in a request's body, or stays in memory on its way to Help.
 
 **What needs a second step** answers `secondStepNeeded`, and the app's `useSecondStep` asks and sends it again. `recordSecondStep` is only for tests and [pass-second-step.ts](access/pass-second-step.ts).
 

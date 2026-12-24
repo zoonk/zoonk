@@ -19,7 +19,7 @@ const SHORTEST_NAME = 3;
 
 const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
 
-export const foundPersonSchema = z.object({
+const foundPersonSchema = z.object({
   /** Whose parent they are here. */
   children: z.array(z.string()),
   /** Where a student is now, their main class first. */

@@ -196,7 +196,7 @@ const toClassRow = ({ id, name }: Pick<SearchClass, "id" | "name">): SearchRow =
 });
 
 /** What's there before anybody types: the places of the menu. */
-export function listPlaces(pageTasks: readonly PageTask[]): SearchGroup[] {
+function listPlaces(pageTasks: readonly PageTask[]): SearchGroup[] {
   const rows = pageTasks.filter(({ isPlace }) => isPlace).map((task) => toPageRow(task));
   return [{ id: "pages", rows }];
 }

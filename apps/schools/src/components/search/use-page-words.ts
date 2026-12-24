@@ -98,7 +98,7 @@ export function usePageWords(): Partial<Record<string, string>> {
       description:
         "[search-words] What people in a school's office type to find the school year's dates, terms and holidays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
       message:
-        "school year, calendar, holiday, no school, term dates, next year, close year, new year, first day",
+        "school year, calendar, holiday, no school, term dates, next year, close year, new year, back to school",
     }),
     "/today": t({
       description:
