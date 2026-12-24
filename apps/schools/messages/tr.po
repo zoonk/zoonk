@@ -4086,6 +4086,33 @@ msgctxt "X7XjEG"
 msgid "{points} of {all}"
 msgstr "{points} / {all}"
 
+#: src/components/family/child-section.tsx
+msgctxt "grwA_N"
+msgid "Not at school"
+msgstr ""
+
+#. How a meeting happens.
+#: src/components/family/child-section.tsx
+#: src/components/family/meeting-times.tsx
+msgctxt "Y4jIi0"
+msgid "At school"
+msgstr ""
+
+#: src/components/family/child-section.tsx
+msgctxt "oEKLp0"
+msgid "Came in late"
+msgstr ""
+
+#: src/components/family/child-section.tsx
+msgctxt "Il4UhF"
+msgid "No classes today"
+msgstr ""
+
+#: src/components/family/child-section.tsx
+msgctxt "P6s7B_"
+msgid "We don’t know yet"
+msgstr ""
+
 #: src/components/family/family-code.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "jXVVEG"
@@ -4105,33 +4132,6 @@ msgstr ""
 #: src/components/family/family-code.tsx
 msgctxt "5vuFcA"
 msgid "See all your children in one place"
-msgstr ""
-
-#: src/components/family/family-day.tsx
-msgctxt "grwA_N"
-msgid "Not at school"
-msgstr ""
-
-#. How a meeting happens.
-#: src/components/family/family-day.tsx
-#: src/components/family/meeting-times.tsx
-msgctxt "Y4jIi0"
-msgid "At school"
-msgstr ""
-
-#: src/components/family/family-day.tsx
-msgctxt "oEKLp0"
-msgid "Came in late"
-msgstr ""
-
-#: src/components/family/family-day.tsx
-msgctxt "Il4UhF"
-msgid "No classes today"
-msgstr ""
-
-#: src/components/family/family-day.tsx
-msgctxt "P6s7B_"
-msgid "We don’t know yet"
 msgstr ""
 
 #. A family's page, when no school asks them anything.

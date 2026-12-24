@@ -30,5 +30,14 @@ export default withIntl({
   devIndicators: false,
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
-  turbopack: { rules: { ...tailwindRules } },
+  turbopack: {
+    rules: {
+      ...tailwindRules,
+      "*.ts": {
+        condition: { all: [{ path: /apps\/schools\/src\//u }, { content: /^"use server"/u }] },
+        loaders: ["./no-actions.mts"],
+        type: "ecmascript",
+      },
+    },
+  },
 });

@@ -4086,6 +4086,33 @@ msgctxt "X7XjEG"
 msgid "{points} of {all}"
 msgstr "{points} de {all}"
 
+#: src/components/family/child-section.tsx
+msgctxt "grwA_N"
+msgid "Not at school"
+msgstr "Não está na escola"
+
+#. How a meeting happens.
+#: src/components/family/child-section.tsx
+#: src/components/family/meeting-times.tsx
+msgctxt "Y4jIi0"
+msgid "At school"
+msgstr "Na escola"
+
+#: src/components/family/child-section.tsx
+msgctxt "oEKLp0"
+msgid "Came in late"
+msgstr "Chegou mais tarde"
+
+#: src/components/family/child-section.tsx
+msgctxt "Il4UhF"
+msgid "No classes today"
+msgstr "Sem aula hoje"
+
+#: src/components/family/child-section.tsx
+msgctxt "P6s7B_"
+msgid "We don’t know yet"
+msgstr "Ainda não sabemos"
+
 #: src/components/family/family-code.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "jXVVEG"
@@ -4106,33 +4133,6 @@ msgstr "Seu código"
 msgctxt "5vuFcA"
 msgid "See all your children in one place"
 msgstr "Veja todos os seus filhos em um só lugar"
-
-#: src/components/family/family-day.tsx
-msgctxt "grwA_N"
-msgid "Not at school"
-msgstr "Não está na escola"
-
-#. How a meeting happens.
-#: src/components/family/family-day.tsx
-#: src/components/family/meeting-times.tsx
-msgctxt "Y4jIi0"
-msgid "At school"
-msgstr "Na escola"
-
-#: src/components/family/family-day.tsx
-msgctxt "oEKLp0"
-msgid "Came in late"
-msgstr "Chegou mais tarde"
-
-#: src/components/family/family-day.tsx
-msgctxt "Il4UhF"
-msgid "No classes today"
-msgstr "Sem aula hoje"
-
-#: src/components/family/family-day.tsx
-msgctxt "P6s7B_"
-msgid "We don’t know yet"
-msgstr "Ainda não sabemos"
 
 #. A family's page, when no school asks them anything.
 #: src/components/family/family-day.tsx

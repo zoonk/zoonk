@@ -1,4 +1,4 @@
-import { ChildSection } from "@/components/family/family-day";
+import { ChildSection } from "@/components/family/child-section";
 import { QuestionCard } from "@/components/family/question-card";
 import { getFamilyWords } from "@zoonk/core/schools/messages/family-words/family-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
