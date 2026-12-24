@@ -72,36 +72,31 @@ export async function setLimitAction(sent: Unchecked<z.input<typeof limitSchema>
     : { status: "failed" };
 }
 
-/** Leaves for the page Stripe opened. It returns only when there's none. */
-function leaveFor(opened: Awaited<ReturnType<typeof openCheckout>>): void {
-  if (opened.status === "open") {
-    leaveFromAction(opened.returnTo);
-  }
+/** Leaves for the page Stripe opened. It answers only when there's none. */
+function leaveFor(opened: Awaited<ReturnType<typeof openCheckout>>): Saved {
+  return opened.status === "open" ? leaveFromAction(opened.returnTo) : toSaved(opened);
 }
 
 export async function openCheckoutAction(
   sent: Unchecked<z.input<typeof checkoutSchema>>,
-): Promise<void> {
+): Promise<Saved> {
   const { data } = checkoutSchema.safeParse(sent);
 
-  if (data) {
-    leaveFor(
-      await openCheckout({
-        company: data.company,
-        locale: data.locale,
-        page: data.page,
-        words: data.words,
-      }),
-    );
-  }
+  return data
+    ? leaveFor(
+        await openCheckout({
+          company: data.company,
+          locale: data.locale,
+          page: data.page,
+          words: data.words,
+        }),
+      )
+    : { status: "failed" };
 }
 
-export async function openCardPageAction(company: Unchecked<string>): Promise<void> {
+export async function openCardPageAction(company: Unchecked<string>): Promise<Saved> {
   const { data } = addressSchema.safeParse(company);
-
-  if (data) {
-    leaveFor(await openCardPage(data));
-  }
+  return data ? leaveFor(await openCardPage(data)) : { status: "failed" };
 }
 
 export async function changePlanAction(

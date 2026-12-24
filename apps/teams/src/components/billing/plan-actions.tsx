@@ -100,7 +100,7 @@ export function PlanActions({
           <ListRowTitle>{t("Card and billing details")}</ListRowTitle>
         </ListRowContent>
       </ListRowButton>
-      {plan.endsAt ? (
+      {plan.isTheirsToKeep && (
         <ListRowButton
           aria-busy={pending || undefined}
           chevron={false}
@@ -113,9 +113,8 @@ export function PlanActions({
             <ListRowTitle>{t("Keep the plan")}</ListRowTitle>
           </ListRowContent>
         </ListRowButton>
-      ) : (
-        <CancelPlan company={company} endsAt={monthEndsAt} />
       )}
+      {!plan.endsAt && <CancelPlan company={company} endsAt={monthEndsAt} />}
     </ListGroup>
   );
 }

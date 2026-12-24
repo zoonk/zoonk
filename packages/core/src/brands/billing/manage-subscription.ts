@@ -144,7 +144,12 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
 export async function resumeSubscription(organizationId: string): Promise<BillingPressAnswer> {
   const live = await findLiveSubscription(organizationId);
 
-  if (!live?.stripeSubscriptionId || !isEnding(live)) {
+  if (
+    !live?.stripeSubscriptionId ||
+    !isEnding(live) ||
+    // The card ended for it, and would charge beside it.
+    (await hasContract(organizationId))
+  ) {
     return { problem: "gone", status: "refused" };
   }
 

@@ -35,7 +35,13 @@ const monthSchema = z.object({
 
 const planSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("none") }),
-  z.object({ endsAt: z.date().nullable(), kind: z.literal("card"), paidBy: z.date().nullable() }),
+  z.object({
+    endsAt: z.date().nullable(),
+    /** False when our team set its last day, since a contract starts there. */
+    isTheirsToKeep: z.boolean(),
+    kind: z.literal("card"),
+    paidBy: z.date().nullable(),
+  }),
   z.object({
     aiInsideCents: cents.nullable(),
     endsOn: z.date().nullable(),
@@ -85,6 +91,7 @@ async function readPlan(organizationId: string, now: Date): Promise<Plan> {
 
   return {
     endsAt: plan.cancelAt ?? (plan.cancelAtPeriodEnd ? plan.periodEnd : null),
+    isTheirsToKeep: plan.cancelAtPeriodEnd === true,
     kind: "card",
     paidBy:
       isUnpaid && plan.periodStart ? new Date(plan.periodStart.getTime() + MS_PER_WEEK) : null,

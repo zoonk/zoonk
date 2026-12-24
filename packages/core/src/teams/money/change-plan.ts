@@ -51,9 +51,18 @@ const recordPlanChange = defineTeamsChange({
   tool: false,
 });
 
-type Opened = { returnTo: string; status: "open" } | { status: "forbidden" | "refused" };
+type Opened =
+  | { returnTo: string; status: "open" }
+  /** Paid already, as in another tab: there's no page to open, and this one shows the plan. */
+  | { status: "done" }
+  | { status: "forbidden" | "refused" };
 
-function toOpened(answer: BillingPressAnswer): Opened {
+function toOpened(answer: BillingPressAnswer, organizationId: string): Opened {
+  if (answer.status === "refused" && answer.problem === "alreadySubscribed") {
+    revalidateCacheTags([getTeamsTag(organizationId)]);
+    return { status: "done" };
+  }
+
   return answer.status === "done" && answer.returnTo
     ? { returnTo: answer.returnTo, status: "open" }
     : { status: "refused" };
@@ -106,7 +115,7 @@ export async function openCheckout({
   }
 
   const ask = { ask: "openTeamsCheckout", ...payer, locale, page, words } as const;
-  return toOpened(await pressBilling(ask));
+  return toOpened(await pressBilling(ask), payer.organizationId);
 }
 
 export async function openCardPage(company: string): Promise<Opened> {
@@ -117,7 +126,7 @@ export async function openCardPage(company: string): Promise<Opened> {
   }
 
   const { organizationId } = payer;
-  return toOpened(await pressBilling({ ask: "openTeamsPortal", organizationId }));
+  return toOpened(await pressBilling({ ask: "openTeamsPortal", organizationId }), organizationId);
 }
 
 export async function changePlan({
