@@ -8,6 +8,8 @@ import { readBrief } from "./brief";
 
 const pointSchema = z.object({
   document: z.string().nullable(),
+  /** The document it's a page of, to open it there. Null once it was taken out. */
+  documentId: uuidSchema().nullable(),
   /** What the page said before it changed. */
   earlierWords: z.string().nullable(),
   id: uuidSchema(),
@@ -32,7 +34,7 @@ export const listPoints = defineTeamsRead({
   needs: "writes",
   output: z.object({ points: z.array(pointSchema), title: z.string(), trainingId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor: { seesNames }, db }, { trainingId }) => {
+  run: async ({ actor: { organizationId, seesNames }, db }, { trainingId }) => {
     const [training, points] = await Promise.all([
       db.teamsTraining.findFirst({ where: { id: trainingId } }),
       db.teamsPoint.findMany({
@@ -48,7 +50,14 @@ export const listPoints = defineTeamsRead({
 
     const [sources, lessons] = await Promise.all([
       prisma.source.findMany({
-        select: { id: true, title: true },
+        select: {
+          brandDocuments: {
+            select: { documentId: true },
+            where: { document: { archivedAt: null, organizationId } },
+          },
+          id: true,
+          title: true,
+        },
         where: { id: { in: points.flatMap(({ sourceId }) => sourceId ?? []) } },
       }),
       prisma.lesson.findMany({
@@ -57,13 +66,14 @@ export const listPoints = defineTeamsRead({
       }),
     ]);
 
-    const titles = new Map(sources.map(({ id, title }) => [id, title]));
+    const sourceOf = new Map(sources.map((source) => [source.id, source]));
     const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
     const aside = new Set(readBrief(training.brief).aside);
 
     const shown = points.map(
       ({ earlierWords, id, key, lessonId, page, settledBy, sourceId, state, why, words }) => ({
-        document: titles.get(sourceId ?? "") ?? null,
+        document: sourceOf.get(sourceId ?? "")?.title ?? null,
+        documentId: sourceOf.get(sourceId ?? "")?.brandDocuments[0]?.documentId ?? null,
         earlierWords,
         id,
         isAside: aside.has(key),

@@ -12,6 +12,7 @@ export const readCallPerson = defineOwnRead({
   output: z.object({
     organizationId: z.string(),
     personId: z.string(),
+    role: z.enum(["learns", "owns", "runs", "writes"]),
     userId: z.string(),
   }) satisfies z.ZodType<OwnScope>,
   run: async ({ actor, db }, { runId }) => {

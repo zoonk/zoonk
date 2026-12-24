@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
+import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { findWeek, isOver, readMonth, readMonths } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";
@@ -53,7 +54,7 @@ export const seeFirstMonth = defineTeamsRead({
       return notThere();
     }
 
-    const { awayFrom, awayUntil, buddy, buddyUntil } = person;
+    const { awayUntil, buddy, buddyUntil } = person;
 
     return {
       awayUntil,
@@ -65,7 +66,7 @@ export const seeFirstMonth = defineTeamsRead({
         until: buddyUntil,
       },
       id: person.id,
-      isAway: awayFrom !== null && awayFrom <= today,
+      isAway: isAwayOn(today, person),
       items: month.items,
       me,
       name: person.name,

@@ -3,12 +3,17 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getCompanyCaller } from "../../companies/company-caller";
-import { deleteFolders, deleteStoredFiles } from "../../files/delete-stored-files";
+import {
+  deleteFolders,
+  deletePublicFolder,
+  deleteStoredFiles,
+} from "../../files/delete-stored-files";
 import { findCompanyId } from "../access/find-company";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
 import { findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
+import { changeLogo, getPublicFolder } from "../company/change-logo";
 import { lockCompany } from "../people/_utils/lock-company";
 import { listCompanyFolders } from "../proof/proof-files";
 
@@ -122,10 +127,20 @@ export async function deleteCompany({
         return { reason: "bill", status: "refused" };
       }
 
-      const files = await listFiles(tx, organizationId);
+      const [files, logos] = await Promise.all([
+        listFiles(tx, organizationId),
+        // Each logo they ever sent is stored still, and its history goes with the rows.
+        systemDb(tx, organizationId).teamsHistory.count({ where: { what: changeLogo.name } }),
+      ]);
+
       await deleteRows(tx, organizationId);
       await deleteStoredFiles(files);
       await deleteFolders(listCompanyFolders(organizationId));
+
+      if (logos > 0) {
+        await deletePublicFolder(getPublicFolder(organizationId));
+      }
+
       return { data: {}, status: "ready" };
     },
     { timeout: TIMEOUT_MS },

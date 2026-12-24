@@ -3,6 +3,7 @@ import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { seeOwnAi } from "@zoonk/core/teams/ai/own-ai";
 import { listDocuments } from "@zoonk/core/teams/documents/list-documents";
+import { seeDocumentPage } from "@zoonk/core/teams/documents/see-document-page";
 import { listNotes, seeNote } from "@zoonk/core/teams/notes/answer-notes";
 import { listProposals, seeProposal } from "@zoonk/core/teams/proposals/see-proposals";
 import { listPoints } from "@zoonk/core/teams/trainings/list-points";
@@ -42,6 +43,19 @@ export async function getWritingCost(company: string) {
 export async function getDocuments(company: string) {
   "use cache: private";
   return askTeams(listDocuments, { company, input: {} });
+}
+
+export async function getDocumentPage({
+  company,
+  ...input
+}: {
+  company: string;
+  documentId: string;
+  page?: number;
+  pointId?: string;
+}) {
+  "use cache: private";
+  return askTeams(seeDocumentPage, { company, input });
 }
 
 export async function getProposals(company: string) {

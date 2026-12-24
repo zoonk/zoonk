@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient } from "@zoonk/db";
 import { databaseSchema } from "@zoonk/db/schema";
 import { type TeamsChange, type TeamsColumn, type TeamsOwnModel } from "@zoonk/db/teams-models";
 import {
@@ -13,7 +13,12 @@ import { SHOWN, type ShownModel } from "./own-columns";
 import { type ScalarReads, type ScalarWhere, openScalarReads } from "./scalar-reads";
 
 /** Somebody at a company, for themselves. */
-export type OwnScope = { organizationId: string; personId: string; userId: string };
+export type OwnScope = {
+  organizationId: string;
+  personId: string;
+  role: TeamsPerson["role"];
+  userId: string;
+};
 
 const NAMES = ["id", "name"] as const;
 
@@ -63,8 +68,11 @@ export type OwnDb = OwnTables &
       TeamsAdds<"TeamsShownPractice", "organizationId" | "personId">;
   };
 
-/** What they may read of the company, each from something of theirs or open to everybody. */
-function shownTo(personId: string): Record<ShownModel, Where> {
+/**
+ * What they may read of the company, each from something of theirs or open to everybody. Whoever writes its
+ * situations finds every one, to practice it too.
+ */
+function shownTo({ personId, role }: OwnScope): Record<ShownModel, Where> {
   const isTheirs = { works: { some: { personId } } };
   const isOpen = { isOpen: true, state: "ready" };
   const training = { OR: [isOpen, isTheirs] };
@@ -79,7 +87,8 @@ function shownTo(personId: string): Record<ShownModel, Where> {
     TeamsPoint: { state: { in: ["practiced", "taught"] }, training },
     TeamsProof: { personId },
     TeamsShownPractice: { personId },
-    TeamsSituation: { OR: [isOpen, isTheirs, { trainings: { some: training } }] },
+    TeamsSituation:
+      role === "learns" ? { OR: [isOpen, isTheirs, { trainings: { some: training } }] } : {},
     TeamsText: { OR: [{ kind: "notice" }, { trainings: { some: training } }] },
     TeamsTraining: training,
     TeamsWork: { personId },
@@ -126,13 +135,13 @@ function openShown(
   tx: TransactionClient,
   { model, scope }: { model: ShownModel; scope: OwnScope },
 ): object {
-  const { organizationId, personId } = scope;
+  const { organizationId } = scope;
   const columns: readonly string[] = SHOWN[model];
 
   return openScalarReads({
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `SHOWN` lists this model's own columns.
     columns: columns as TeamsColumn<ShownModel>[],
-    filter: { organizationId, ...shownTo(personId)[model] },
+    filter: { organizationId, ...shownTo(scope)[model] },
     model,
     tx,
   });

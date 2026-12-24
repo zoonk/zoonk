@@ -103,7 +103,6 @@ function mockSorted(sorted: Partial<SortedNeed>) {
     ...sorted,
   };
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only its data is read.
   vi.mocked(sortTeamNeed).mockResolvedValue({ data } as Awaited<ReturnType<typeof sortTeamNeed>>);
 }
 
@@ -117,18 +116,14 @@ describe("trying it before an account", () => {
 
     vi.mocked(cookies).mockImplementation(
       async () =>
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What reads a visitor is all this has.
         ({ get: () => ({ value: token.getStore() }) }) as unknown as Awaited<
           ReturnType<typeof cookies>
         >,
     );
 
-    vi.mocked(markPracticeLine).mockResolvedValue(
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only its data is read.
-      { data: { danger: null, marks: { ...NO_MARKS, asked: true } } } as Awaited<
-        ReturnType<typeof markPracticeLine>
-      >,
-    );
+    vi.mocked(markPracticeLine).mockResolvedValue({
+      data: { danger: null, marks: { ...NO_MARKS, asked: true } },
+    } as Awaited<ReturnType<typeof markPracticeLine>>);
 
     await leave(DAY_MICROS);
   });

@@ -4,9 +4,11 @@ import { getMyCompany } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
+import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -31,6 +33,12 @@ async function Requirement({ params }: Pick<Props, "params">) {
   const { address, role } = mine;
   const required = await getRequirement(address, training);
   const runs = role === "runs" || role === "owns";
+  const { cardId, isOwnCourse, taught } = required;
+
+  const lessons =
+    cardId && !isOwnCourse && taught === "here"
+      ? await listOurLessons({ cardId, locale: await getAppLocale() })
+      : null;
 
   return (
     <PlaceChildPage
@@ -57,7 +65,7 @@ async function Requirement({ params }: Pick<Props, "params">) {
       className="gap-9"
       title={required.title}
     >
-      <RequirementView company={address} required={required} runs={runs} />
+      <RequirementView company={address} lessons={lessons} required={required} runs={runs} />
     </PlaceChildPage>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { type Said, toNames, toText } from "./history-entry";
+import { type HistoryEntry, type Said, toNames, toText } from "./history-entry";
 
 type Kind =
   | "answerForWhoTheyLead"
@@ -13,6 +13,7 @@ type Kind =
   | "changeCompanySettings"
   | "changeGroupPeople"
   | "changeLastDay"
+  | "changeLogo"
   | "changeNoticeLine"
   | "changePath"
   | "changeRole"
@@ -64,6 +65,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     work: t("what the company has"),
   };
 
+  const toWho = ({ people, who }: HistoryEntry["after"]) => {
+    const names = toNames(who);
+
+    return names.length > 0
+      ? format.list(names)
+      : t("{count, plural, one {# person} other {# people}}", { count: Number(toText(people)) });
+  };
+
   return {
     answerForWhoTheyLead: ({ about, after }) =>
       after.answer === "yes"
@@ -90,7 +99,28 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       t("changed {things}", {
         things: format.list(Object.keys(after).map((key) => fields[key] ?? key)),
       }),
-    changeGroupPeople: ({ about }) => t("changed who’s in {team}", { team: about ?? "" }),
+    changeGroupPeople: ({ about, after, before }) => {
+      const into = format.list(toNames(after.into));
+      const outOf = format.list(toNames(before.outOf));
+      const [came, went] = [toWho(after), toWho(before)] as const;
+
+      if (Array.isArray(after.leads)) {
+        return t("changed who leads {team}", { team: about ?? "" });
+      }
+
+      if (after.isMove === true) {
+        return t("moved {who} from {before} to {after}", { after: into, before: outOf, who: came });
+      }
+
+      const parts = [
+        into ? t("put {who} in {team}", { team: into, who: came }) : null,
+        outOf ? t("took {who} out of {team}", { team: outOf, who: went }) : null,
+      ].filter((part) => part !== null);
+
+      return parts.length > 0
+        ? format.list(parts)
+        : t("changed who’s in {team}", { team: about ?? "" });
+    },
     changeLastDay: ({ about, after }) =>
       after.day
         ? t("said {name}’s last day is {day}", {
@@ -103,6 +133,8 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
             name: about ?? "",
           })
         : t("said {name} stays", { name: about ?? "" }),
+    changeLogo: ({ after }) =>
+      after.has === true ? t("changed the logo") : t("took the logo off"),
     changeNoticeLine: () => t("changed what people are told"),
     changePath: ({ after }) => t("changed {title}", { title: toText(after.title) }),
     changeRole: ({ about, after, before }) =>

@@ -47,7 +47,7 @@ function useRoleChange({
 
   const setLeads = (groupId: string, leads: (before: string[]) => string[]) => {
     const before = groups.find(({ id }) => id === groupId)?.leads.map(({ id }) => id) ?? [];
-    return changeGroupPeopleAction(company, { groupId, leads: leads(before) });
+    return changeGroupPeopleAction(company, { groups: [{ groupId, leads: leads(before) }] });
   };
 
   return {

@@ -3,12 +3,14 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
+import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
 import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
 import { endLastDays } from "../people/end-last-days";
 import { forgetWhoLeft } from "../people/forget-who-left";
 import { daysBetween } from "../work/_utils/days";
+import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 
@@ -63,12 +65,16 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
   );
 }
 
-/** Everybody, in lots, when something here comes around again. Nobody when nothing does. */
-export async function listRenewalLots(organizationId: string): Promise<string[][]> {
+/**
+ * Everybody, in lots, when something here comes around again, or a language they waited for isn't there yet.
+ * Nobody when neither does.
+ */
+export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const db = systemDb(prisma, organizationId);
 
-  const [again, people] = await Promise.all([
+  const [again, isLate, people] = await Promise.all([
     db.teamsAssignment.count({ where: { everyMonths: { not: null }, stoppedAt: null } }),
+    hasLateLanguage(db, now),
     db.teamsPerson.findMany({
       orderBy: { id: "asc" },
       select: { id: true },
@@ -76,7 +82,7 @@ export async function listRenewalLots(organizationId: string): Promise<string[][
     }),
   ]);
 
-  if (again === 0) {
+  if (again === 0 && !isLate) {
     return [];
   }
 
@@ -120,6 +126,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
       doneOn: null,
       dueOn: { gt: today, lte: new Date(today.getTime() + LOOK_AHEAD_DAYS * MS_PER_DAY) },
       person: { leftOn: null },
+      ...notExcusedOn(today),
     },
   });
 
@@ -139,6 +146,30 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
           kind: "dueSoon",
           notBefore: now,
           personIds: [...new Set(them.map(({ personId }) => personId))],
+        }),
+      ),
+    ),
+  );
+}
+
+/** Whoever keeps a course right is asked on the day half a year passed. After that it waits on their Today. */
+export async function askKeepers({ now, organizationId }: OneCompany): Promise<void> {
+  const db = systemDb(prisma, organizationId);
+  const { today } = await readToday(db, now);
+
+  const trainings = await db.teamsTraining.findMany({
+    select: { id: true, keeperId: true },
+    where: { askKeeperOn: today, keeperId: { not: null }, state: "ready" },
+  });
+
+  await prisma.$transaction((tx) =>
+    Promise.all(
+      trainings.map(({ id: about, keeperId }) =>
+        oweMessages(tx, {
+          about,
+          kind: "stillRight",
+          notBefore: now,
+          personIds: keeperId ? [keeperId] : [],
         }),
       ),
     ),

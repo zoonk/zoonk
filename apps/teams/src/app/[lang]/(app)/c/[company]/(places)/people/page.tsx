@@ -6,6 +6,8 @@ import { MovingList, UndoList } from "@/components/people/people-lists";
 import { PeopleSearch } from "@/components/people/people-search";
 import { PeopleTabs } from "@/components/people/people-tabs";
 import { PersonRows } from "@/components/people/person-rows";
+import { PickedBar } from "@/components/people/picked-bar";
+import { PickButton } from "@/components/people/picking";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { WaitingRow } from "@/components/people/waiting-row";
 import { getOffer } from "@/lib/billing";
@@ -58,34 +60,42 @@ async function People({ params, searchParams }: Props) {
   const latest = ours.find(({ added, state }) => added > 0 && state === "added");
 
   return (
-    <PageTabsGroup>
-      <PeopleTabs company={address} current="people" people={total} teams={groups.length} />
-      <div className="flex flex-col gap-6">
-        {ours.map(({ state, ...list }) =>
-          state === "added" ? null : <MovingList key={list.id} list={{ ...list, state }} />,
-        )}
-        {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
-        <PlanWaitsRow company={address} offer={offer} />
-        {(total > FEW || search) && <PeopleSearch company={address} search={search ?? ""} />}
-        {people.length > 0 ? (
-          <PersonRows company={address} people={people} />
-        ) : (
-          <EmptyPlace
-            icon={UsersIcon}
-            title={search ? t("Nobody by that name") : t("Nobody here yet")}
-          />
-        )}
-        {next && (
-          <LearnLink
-            className={buttonVariants({ className: "self-start", variant: "outline" })}
-            href={`${getCompanyPath(address, "/people")}?${more}`}
-          >
-            {t({ description: "Leads to the next people of a long list.", message: "Next" })}
-          </LearnLink>
-        )}
-        {latest && !search && <UndoList company={address} list={latest} />}
-      </div>
-    </PageTabsGroup>
+    <>
+      <PageTabsGroup>
+        <PeopleTabs company={address} current="people" people={total} teams={groups.length} />
+        <div className="flex flex-col gap-6">
+          {ours.map(({ state, ...list }) =>
+            state === "added" ? null : <MovingList key={list.id} list={{ ...list, state }} />,
+          )}
+          {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
+          <PlanWaitsRow company={address} offer={offer} />
+          {people.length > 0 && (
+            <div className="flex items-center gap-3">
+              {(total > FEW || search) && <PeopleSearch company={address} search={search ?? ""} />}
+              {total > 1 && <PickButton />}
+            </div>
+          )}
+          {people.length > 0 ? (
+            <PersonRows company={address} people={people} />
+          ) : (
+            <EmptyPlace
+              icon={UsersIcon}
+              title={search ? t("Nobody by that name") : t("Nobody here yet")}
+            />
+          )}
+          {next && (
+            <LearnLink
+              className={buttonVariants({ className: "self-start", variant: "outline" })}
+              href={`${getCompanyPath(address, "/people")}?${more}`}
+            >
+              {t({ description: "Leads to the next people of a long list.", message: "Next" })}
+            </LearnLink>
+          )}
+          {latest && !search && <UndoList company={address} list={latest} />}
+        </div>
+      </PageTabsGroup>
+      <PickedBar company={address} teams={groups} />
+    </>
   );
 }
 

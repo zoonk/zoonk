@@ -1,16 +1,30 @@
 import { canChange } from "@/components/courses/can-change";
-import { WrittenFrom } from "@/components/courses/course-draft";
 import { ChangeIt } from "@/components/courses/draft-bar";
+import { SourceRows } from "@/components/courses/source-rows";
 import { Give } from "@/components/give/give";
+import { RecordRow } from "@/components/required/record-row";
 import { Keeper } from "@/components/results/keeper";
-import { HardSubjects, Helped, Progress, ProgressNames } from "@/components/results/progress";
+import {
+  HardSubjects,
+  Helped,
+  News,
+  Progress,
+  ProgressNames,
+  Said,
+} from "@/components/results/progress";
 import { WriteTo } from "@/components/results/write-to";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
+import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
+import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -20,11 +34,6 @@ type Props = PageProps<"/[lang]/c/[company]/courses/[training]">;
 async function readProgress({ params }: Pick<Props, "params">) {
   const { company, training: trainingId } = await params;
   return { company, seen: await getProgress({ company, trainingId }) };
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, { seen }] = await Promise.all([getExtracted(), readProgress({ params })]);
-  return { title: seen.status === "ready" ? seen.data.title : t("Course") };
 }
 
 /** For whoever writes the company's courses. Anybody else who leads sees how it goes, and nothing of how it's made. */
@@ -41,79 +50,92 @@ async function readMaking({ params }: Pick<Props, "params">) {
     : null;
 }
 
-/** Up to this many, everybody fits under the count, and one message reaches whoever still has it. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [t, { seen }, making] = await Promise.all([
+    getExtracted(),
+    readProgress({ params }),
+    readMaking({ params }),
+  ]);
+
+  const title = seen.status === "ready" ? seen.data.title : making?.training.title;
+  return { title: title ?? t("Course") };
+}
+
+/** Up to this many, everybody fits under the count. */
 const SMALL_TEAM = 20;
 
-async function SmallTeam({ params }: Pick<Props, "params">) {
-  const { company, seen } = await readProgress({ params });
+type Seen = Extract<Awaited<ReturnType<typeof getProgress>>, { status: "ready" }>["data"];
 
-  if (seen.status !== "ready" || seen.data.people === 0 || seen.data.people > SMALL_TEAM) {
+/** Whoever still has it, when one message can still be about them, and everybody's names in a small team. */
+async function WhoStillHasIt({ company, seen }: { company: string; seen: Seen }) {
+  const { done, dueOn, people: count, title, today, trainingId } = seen;
+
+  if (count === 0 || done === count) {
     return null;
   }
 
-  const { dueOn, title, today, trainingId } = seen.data;
-  const names = await getProgressNames({ company, trainingId });
+  const [started, notYet] = await Promise.all(
+    (["started", "notYet"] as const).map((state) =>
+      getProgressNames({ company, state, trainingId }),
+    ),
+  );
 
-  if (names.status !== "ready") {
+  // More than a page of them is a reminder's work, not somebody's note.
+  if (
+    started?.status !== "ready" ||
+    notYet?.status !== "ready" ||
+    started.data.next ||
+    notYet.data.next
+  ) {
     return null;
   }
-
-  const { people } = names.data;
-  const toGo = people.filter(({ state }) => state !== "done");
 
   const thing = {
     dueOn,
     id: trainingId,
     kind: "training",
     minutes: null,
-    people: toGo,
+    people: [...started.data.people, ...notYet.data.people],
     title,
   } as const;
 
-  return (
-    <>
-      {toGo.length > 0 && <WriteTo company={company} thing={thing} today={today} />}
-      <ProgressNames
-        company={company}
-        people={[...toGo, ...people.filter(({ state }) => state === "done")]}
-        today={today}
-      />
-    </>
-  );
+  return <WriteTo company={company} thing={thing} today={today} />;
 }
 
-async function Training({ params }: Pick<Props, "params">) {
-  const [t, { company, seen }, making] = await Promise.all([
-    getExtracted(),
-    readProgress({ params }),
-    readMaking({ params }),
-  ]);
+const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const;
 
-  if (seen.status !== "ready") {
-    notFound();
+async function SmallTeam({ company, seen }: { company: string; seen: Seen }) {
+  const { people: count, today, trainingId } = seen;
+
+  if (count === 0 || count > SMALL_TEAM) {
+    return null;
   }
 
-  const { hard, title, today, trainingId } = seen.data;
+  const names = await getProgressNames({ company, trainingId });
+
+  return names.status === "ready" ? (
+    <ProgressNames
+      company={company}
+      people={names.data.people.toSorted((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])}
+      today={today}
+    />
+  ) : null;
+}
+
+/** How it goes for the people somebody leads. */
+function Going({ company, making, seen }: { company: string; making: Making; seen: Seen }) {
+  const { canTeach, hard, trainingId } = seen;
   const [hardest] = hard;
 
   return (
-    <PlaceChildPage
-      actions={
-        <Give
-          company={company}
-          from={{ what: { thing: { kind: "training", trainingId }, title } }}
-          size="bar"
-          today={today}
-        />
-      }
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
-      title={title}
-    >
-      <Progress company={company} {...seen.data} />
+    <>
+      <Progress company={company} {...seen} />
+      <News company={company} news={seen.news} trainingId={trainingId} />
       <Suspense fallback={null}>
-        <SmallTeam params={params} />
+        <WhoStillHasIt company={company} seen={seen} />
+        <SmallTeam company={company} seen={seen} />
       </Suspense>
+      {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects
         action={
           making &&
@@ -128,11 +150,75 @@ async function Training({ params }: Pick<Props, "params">) {
         }
         hard={hard}
       />
-      <Helped helped={seen.data.helped} />
-      {(seen.data.keeper !== null || seen.data.languages.length > 0) && (
-        <Keeper company={company} {...seen.data} />
+      <Helped helped={seen.helped} />
+    </>
+  );
+}
+
+type Making = Awaited<ReturnType<typeof readMaking>>;
+
+function LessonsLink({ href }: { href: string }) {
+  const t = useExtracted();
+
+  return (
+    <LearnLink className={buttonVariants({ size: "bar", variant: "ghost" })} href={href}>
+      {t({
+        description: "[navigation-action] Opens the lessons of a course, to read or change.",
+        message: "Lessons",
+      })}
+    </LearnLink>
+  );
+}
+
+/** How a course goes, for whoever leads people who take it. Whoever only writes sees its lessons and nobody's record. */
+async function Training({ params }: Pick<Props, "params">) {
+  const [t, { company, seen: answer }, making] = await Promise.all([
+    getExtracted(),
+    readProgress({ params }),
+    readMaking({ params }),
+  ]);
+
+  const { training: trainingId } = await params;
+  const lessonsHref = getDraftPath({ company, trainingId });
+
+  if (answer.status !== "ready") {
+    return making ? redirect({ href: lessonsHref, locale: await getAppLocale() }) : notFound();
+  }
+
+  const seen = answer.data;
+  const { keeper, languages, said, title, today } = seen;
+  const hasLessons = Boolean(making?.training.editions.length);
+
+  return (
+    <PlaceChildPage
+      actions={
+        <>
+          {hasLessons && <LessonsLink href={lessonsHref} />}
+          <Give
+            company={company}
+            from={{ what: { thing: { kind: "training", trainingId }, title } }}
+            size="bar"
+            today={today}
+          />
+        </>
+      }
+      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+      className="gap-10"
+      title={title}
+    >
+      <Going company={company} making={making} seen={seen} />
+      <Said said={said} />
+      {(keeper !== null || languages.length > 0) && (
+        <Keeper
+          company={company}
+          keeper={keeper}
+          languages={languages}
+          languagesHref={hasLessons ? lessonsHref : undefined}
+          trainingId={trainingId}
+        >
+          {making && <SourceRows company={company} {...making.training} />}
+        </Keeper>
       )}
-      {making && <WrittenFrom {...making.training} />}
     </PlaceChildPage>
   );
 }

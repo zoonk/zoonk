@@ -2,9 +2,9 @@ import { type BrandDocument, prisma } from "@zoonk/db";
 import { BrandDocumentProblem } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { sourceStructureSchema } from "../../library/sources/source-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readBrief } from "../trainings/brief";
+import { WITH_SIZE, countPages } from "./_utils/document-size";
 
 const MAX_DOCUMENTS = 500;
 
@@ -25,14 +25,20 @@ const documentSchema = z.object({
   url: z.string().nullable(),
 });
 
-type Row = BrandDocument & {
-  _count: { sources: number };
-  sources: { source: { structure: unknown } }[];
-};
+/** What the company keeps. One it took away stays for the courses written from it. */
+export const KEPT_DOCUMENTS = { archivedAt: null } as const;
 
-function countPages({ _count, origin, sources }: Row): number | null {
-  const file = origin === "upload" ? sources[0]?.source : null;
-  return sourceStructureSchema.safeParse(file?.structure).data?.pages ?? (_count.sources || null);
+function isBeingRead(state: BrandDocument["state"]): boolean {
+  return state === "owed" || state === "reading";
+}
+
+/** The name it goes by: a newer file's own, while that one is being read. */
+export function getDocumentTitle({
+  replacementTitle,
+  state,
+  title,
+}: Pick<BrandDocument, "replacementTitle" | "state" | "title">): string {
+  return (isBeingRead(state) && replacementTitle) || title;
 }
 
 /** What the company's courses are written from. Nothing here answers anybody: a course reads the ones picked for it. */
@@ -45,13 +51,10 @@ export const listDocuments = defineTeamsRead({
   run: async ({ actor: { organizationId }, db }) => {
     const [rows, trainings] = await Promise.all([
       prisma.brandDocument.findMany({
-        include: {
-          _count: { select: { sources: true } },
-          sources: { select: { source: { select: { structure: true } } }, take: 1 },
-        },
+        include: WITH_SIZE,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: MAX_DOCUMENTS,
-        where: { archivedAt: null, organizationId },
+        where: { ...KEPT_DOCUMENTS, organizationId },
       }),
       db.teamsTraining.findMany({
         orderBy: [{ title: "asc" }, { id: "asc" }],
@@ -65,7 +68,7 @@ export const listDocuments = defineTeamsRead({
     }));
 
     return rows.map((row) => {
-      const isReading = row.state === "owed" || row.state === "reading";
+      const isReading = isBeingRead(row.state);
 
       return {
         courses: picks.flatMap(({ course, documentIds }) =>
@@ -77,7 +80,7 @@ export const listDocuments = defineTeamsRead({
         pages: countPages(row),
         problem: row.state === "failed" ? row.problem : null,
         readAt: row.readAt?.toISOString() ?? null,
-        title: (isReading && row.replacementTitle) || row.title,
+        title: getDocumentTitle(row),
         unreadPages: row.unreadPages,
         url: row.origin === "upload" ? null : row.url,
       };

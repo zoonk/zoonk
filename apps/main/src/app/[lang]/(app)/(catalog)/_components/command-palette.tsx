@@ -4,21 +4,13 @@ import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
+import { PaletteDialog } from "@zoonk/learn/shell/palette";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { logout } from "@zoonk/learner-web/lib/logout";
 import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
-import {
-  Command,
-  CommandDialog,
-  CommandDialogDescription,
-  CommandDialogTitle,
-  CommandInput,
-  CommandKeyHints,
-  CommandList,
-} from "@zoonk/ui/components/command";
+import { CommandList } from "@zoonk/ui/components/command";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
-import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
@@ -157,7 +149,7 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
     [locale],
   );
 
-  const { closePalette, isOpen, onSelectItem, open, query, results, returnFocusRef, setQuery } =
+  const { closePalette, isOpen, onSelectItem, query, results, returnFocusRef, setQuery } =
     useCommandPaletteSearch<CatalogSearchResults>({
       emptyResults: NO_CATALOG_RESULTS,
       minQueryLength: MIN_QUERY_LENGTH,
@@ -170,18 +162,6 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
     query.trim().length < MIN_QUERY_LENGTH
       ? EMPTY_SEARCH_RESULTS
       : toPaletteSearchResults({ catalog: results, plan, query });
-
-  useEffect(
-    () =>
-      listenForCommandPaletteOpen((initial) => {
-        open();
-
-        if (initial) {
-          setQuery(initial);
-        }
-      }),
-    [open, setQuery],
-  );
 
   const [highlighted, setHighlighted] = useState(-1);
 
@@ -241,48 +221,26 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
     runPaletteItem(item);
   }
 
-  /** The search hook owns the query and results reset, so every close goes through it. */
-  function handleDialogOpenChange(nextOpen: boolean) {
-    if (!nextOpen) {
-      closePalette();
-    }
-  }
-
   return (
-    <CommandDialog finalFocus={returnFocusRef} onOpenChange={handleDialogOpenChange} open={isOpen}>
-      <CommandDialogTitle>{t("Search or ask")}</CommandDialogTitle>
-      <CommandDialogDescription>
-        {t("Go to a page, run an action or ask a question.")}
-      </CommandDialogDescription>
-      <Command
-        autoHighlight="always"
-        inline
-        itemToStringValue={getPaletteItemSearchValue}
-        items={shown.groups}
-        keepHighlight
-        mode="none"
-        onItemHighlighted={(_item, { index }) => setHighlighted(index)}
-        onValueChange={setQuery}
-        open
-        value={query}
-      >
-        <CommandInput
-          aria-label={t("Search or ask")}
-          cancelLabel={t("Cancel")}
-          placeholder={t("Search or ask…")}
-        />
-        <CommandList>
-          {shown.groups.map((group) => (
-            <PaletteResultGroup
-              group={group}
-              key={group.id}
-              onSelectItem={handlePaletteItemSelect}
-            />
-          ))}
-        </CommandList>
-      </Command>
-
-      <CommandKeyHints close={t("close")} move={t("move")} open={t("open")} />
-    </CommandDialog>
+    <PaletteDialog
+      description={t("Go to a page, run an action or ask a question.")}
+      finalFocus={returnFocusRef}
+      isOpen={isOpen}
+      itemToStringValue={getPaletteItemSearchValue}
+      items={shown.groups}
+      keepHighlight
+      label={t("Search or ask")}
+      onClose={closePalette}
+      onItemHighlighted={(_item, { index }) => setHighlighted(index)}
+      onValueChange={setQuery}
+      placeholder={t("Search or ask…")}
+      value={query}
+    >
+      <CommandList>
+        {shown.groups.map((group) => (
+          <PaletteResultGroup group={group} key={group.id} onSelectItem={handlePaletteItemSelect} />
+        ))}
+      </CommandList>
+    </PaletteDialog>
   );
 }

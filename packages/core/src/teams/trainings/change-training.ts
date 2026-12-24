@@ -3,6 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { giveOut } from "../giving/give-out";
+import { listGivings } from "../giving/give-what-waited";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
@@ -132,6 +134,14 @@ export const approveEdition = defineTeamsChange({
       data: { behindSince: null, readyAt: readyAt ?? now },
       where: { id: editionId },
     });
+
+    // Whoever waited for it in their language gets it with the yes.
+    const givings = readyAt ? [] : await listGivings(tx, { organizationId, trainingId });
+
+    await givings.reduce<Promise<unknown>>(async (earlier, assignmentId) => {
+      await earlier;
+      return giveOut(tx, { assignmentId, now, organizationId, userId: actor.userId });
+    }, Promise.resolve());
 
     return {
       aboutId: trainingId,

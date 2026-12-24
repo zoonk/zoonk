@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -18,6 +17,8 @@ import {
 } from "./_utils/give-contract";
 import { isTested } from "./_utils/is-tested";
 import { checkTargets } from "./_utils/reach-people";
+import { findNamed, nameSome } from "./_utils/read-giving";
+import { checkDay } from "./change-day";
 import { countWhoWorksThere, giveOut } from "./give-out";
 
 type Checking = { db: CompanyDb; organizationId: string; tx: TransactionClient };
@@ -124,16 +125,11 @@ export const give = defineTeamsChange({
     await checkTargets({ actor, db }, to);
     await checkPlan(checking);
 
-    const [{ row, title }, { timeZone }] = await Promise.all([
+    const [{ row, title }, dueOn, named] = await Promise.all([
       readThing(checking, what),
-      db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } }),
+      checkDay(db, { day: by?.kind === "day" ? by.day : null, now }),
+      to.kind === "some" ? findNamed(db, to) : [],
     ]);
-
-    const dueOn = by?.kind === "day" ? new Date(by.day) : null;
-
-    if (dueOn && dueOn < getDateInTimeZone({ date: now, timeZone })) {
-      return refuse("dayPassed");
-    }
 
     const assignment = await db.teamsAssignment.create({
       data: {
@@ -164,9 +160,11 @@ export const give = defineTeamsChange({
     const after: HistoryFields = {
       by: by?.kind === "day" ? by.day : (by?.days ?? null),
       everyMonths,
+      forEveryone: to.kind === "everyone",
       kind: what.kind,
       people: given.people,
       title,
+      to: nameSome(named),
     };
 
     return {

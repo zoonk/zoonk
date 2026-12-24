@@ -1,12 +1,13 @@
 import { EmptyPlace } from "@/components/app/empty-place";
 import { getDocuments } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getDocumentPath } from "@/lib/training-paths";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
+  ListRowLinkWithAction,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -55,11 +56,14 @@ function useDocumentLine({ courses, isReading, problem, unreadPages }: Document)
 function DocumentRow({ company, document }: { company: string; document: Document }) {
   const t = useExtracted();
   const line = useDocumentLine(document);
-  const { isFile, isReading, pages, problem, title } = document;
+  const { id, isFile, isReading, pages, problem, title } = document;
   const Icon = isFile ? FileTextIcon : GlobeIcon;
 
   return (
-    <ListRow>
+    <ListRowLinkWithAction
+      action={<DocumentMenu company={company} document={document} />}
+      href={getDocumentPath({ company, documentId: id })}
+    >
       <ListRowIcon>
         {isReading && <Spinner />}
         {!isReading && problem && <CircleAlertIcon className="text-warning" />}
@@ -69,15 +73,12 @@ function DocumentRow({ company, document }: { company: string; document: Documen
         <ListRowTitle>{title}</ListRowTitle>
         <ListRowDescription>{line}</ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>
-        {pages !== null && (
-          <span className="max-sm:hidden">
-            {t("{count, plural, one {# page} other {# pages}}", { count: pages })}
-          </span>
-        )}
-        <DocumentMenu company={company} document={document} />
-      </ListRowTrailing>
-    </ListRow>
+      {pages !== null && (
+        <ListRowTrailing className="max-sm:hidden">
+          {t("{count, plural, one {# page} other {# pages}}", { count: pages })}
+        </ListRowTrailing>
+      )}
+    </ListRowLinkWithAction>
   );
 }
 

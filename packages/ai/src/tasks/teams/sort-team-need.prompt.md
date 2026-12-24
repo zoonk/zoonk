@@ -32,5 +32,5 @@ The number of the one in `CONVERSATIONS` nearest to it goes in `conversation`. I
 Leave `language` and `law` null and `chapters` empty when `way` is another one.{{#visitor}} The same goes for `conversation`.{{/visitor}}
 {{#visitor}}
 
-`lessons`: for `own` and `talk`, the 4 or 5 short lessons it would have, in the order people need them, in {{LEARNER_LANGUAGE}}, at most 6 words each. Each says one thing people can do after it, in words a new person there knows, and never "Introduction" or "Summary". `NEED` is all you know of the company: no rule, number, name or product of its own that `NEED` doesn't say. Empty when `way` is another one.
+`lessons`: 4 or 5 whenever `way` is `own` or `talk`, since somebody may still want the course. They're the short lessons it would have, in the order people need them, in {{LEARNER_LANGUAGE}}, at most 6 words each. Each says one thing people can do after it, in words a new person there knows, and never "Introduction" or "Summary". `NEED` is all you know of the company: no rule, number, name or product of its own that `NEED` doesn't say. Empty for the other ways.
 {{/visitor}}

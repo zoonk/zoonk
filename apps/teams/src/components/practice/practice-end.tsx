@@ -25,6 +25,7 @@ import {
 } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
 import { PracticeResult } from "./practice-result";
+import { trySituationAction } from "./try-actions";
 import { usePracticeAction } from "./use-practice-action";
 import { useStartCall } from "./use-start-call";
 
@@ -32,6 +33,7 @@ import { useStartCall } from "./use-start-call";
 export function PracticeEndScreen({
   company,
   end,
+  exitHref,
   isReviewing,
   onReview,
   practice,
@@ -40,6 +42,7 @@ export function PracticeEndScreen({
 }: {
   company: string;
   end: PracticeEnd;
+  exitHref: string;
   isReviewing: boolean;
   onReview: () => void;
   practice: SeenPractice;
@@ -47,7 +50,7 @@ export function PracticeEndScreen({
   title: string;
 }) {
   const t = useExtracted();
-  const { channel, comesBack, isHard, lines, situationId, whoAsked, workId } = practice;
+  const { channel, comesBack, isHard, lines, situationId, tryOf, whoAsked, workId } = practice;
   const isCall = channel === "phone";
   const byChat = usePracticeAction();
   const byPhone = useStartCall();
@@ -57,19 +60,38 @@ export function PracticeEndScreen({
   const back = isCall ? backByPhone : backByChat;
   const drop = usePracticeAction();
   const remove = usePracticeAction();
-  const home = getCompanyPath(company, "/practice");
   const isWon = end.how === "agreed";
   const moment = end.review?.moment;
 
   const first = lines.find(({ side }) => side === "person")?.position;
 
-  // A call asks for the microphone in this press, so its page starts talking at once.
+  const toNote = (): string => {
+    if (tryOf) {
+      return t("Only a try. Nobody else sees it");
+    }
+
+    return end.counts
+      ? t("It counts. Only you see how it went")
+      : t("Too short to count. Only you see how it went");
+  };
+
   // One of their own has no page to start from, so it goes back to its first line.
   const startAgain = (hard: boolean) =>
     again.run(async () => {
       if (situationId) {
         const start = isCall ? startCallAction : startChatAction;
         return start({ company, isHard: hard, situationId, workId });
+      }
+
+      if (tryOf) {
+        const tried = await trySituationAction({
+          channel: isCall ? "phone" : "chat",
+          company,
+          isHard: hard,
+          situationId: tryOf,
+        });
+
+        return tried.status === "ready" ? tried.data : ({ isFailed: true } as const);
       }
 
       return first === undefined
@@ -79,7 +101,7 @@ export function PracticeEndScreen({
 
   return (
     <TaskFrame
-      exitHref={home}
+      exitHref={exitHref}
       footer={
         <PracticeButtons>
           <Button
@@ -89,10 +111,10 @@ export function PracticeEndScreen({
             size="xl"
             variant="outline"
           >
-            {isWon && situationId ? t("Make it harder") : t("Start again")}
+            {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (
-            <TaskMainLink href={home}>{t("Done")}</TaskMainLink>
+            <TaskMainLink href={exitHref}>{t("Done")}</TaskMainLink>
           ) : (
             <TaskMainButton
               busy={back.isBusy}
@@ -117,18 +139,14 @@ export function PracticeEndScreen({
         }}
         end={end}
         isReviewing={isReviewing}
-        note={
-          end.counts
-            ? t("It counts. Only you see how it went")
-            : t("Too short to count. Only you see how it went")
-        }
+        note={toNote()}
         onReview={onReview}
         practice={practice}
       >
         <ListGroup>
           {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
           {comesBack && <ComesBackRow byPhone={isCall} {...comesBack} />}
-          {lines.some(({ side }) => side === "person") && (
+          {!tryOf && lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
               <ListRowIcon>
                 <SendIcon />
@@ -148,6 +166,7 @@ export function PracticeEndScreen({
       <Button
         busy={remove.isBusy}
         className="text-muted-foreground self-start"
+        edge="start"
         icon={<Trash2Icon aria-hidden="true" />}
         onClick={() => remove.run(() => deleteAction({ company, runId }))}
         variant="ghost"

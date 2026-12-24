@@ -1,11 +1,10 @@
-import { BoxLink } from "@/components/app/box-link";
+import { CourseShelf } from "@/components/library/course-shelf";
 import { getCompanyPath } from "@/lib/company-paths";
-import { LIBRARY_PATH } from "@/lib/library-paths";
+import { getTrainingPath } from "@/lib/lead-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
 import { getNotes, getProposals, getTrainings } from "@/lib/my-trainings";
 import {
   DOCUMENTS_PATH,
-  NEW_COURSE_PATH,
   getChangesPath,
   getDraftPath,
   getNotePath,
@@ -29,13 +28,13 @@ import {
   BookOpenIcon,
   CalendarDaysIcon,
   FlagIcon,
-  LibraryIcon,
   type LucideIcon,
   RefreshCwIcon,
   ShieldCheckIcon,
   SparklesIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { CourseBox } from "./course-box";
 
 type Ready<Read extends (...args: never[]) => Promise<unknown>> =
   Extract<Awaited<ReturnType<Read>>, { status: "ready" }> extends { data: infer Data }
@@ -52,27 +51,6 @@ type ToRead = {
   id: string;
   title: string;
 };
-
-/** Where whoever writes for a company says what its people need. */
-async function CourseBox({ company }: { company: string }) {
-  const t = await getExtracted();
-
-  return (
-    <BoxLink
-      href={getCompanyPath(company, NEW_COURSE_PATH)}
-      label={t({
-        description:
-          "Starts the sentence somebody finishes with what their team has to be able to do.",
-        message: "Our team needs to",
-      })}
-      placeholder={t({
-        description:
-          "The empty box's example on a company's New course page, after “Our team needs to”.",
-        message: "handle refunds after 30 days the new way…",
-      })}
-    />
-  );
-}
 
 /** Only what waits for a person: what their AI asks, a draft, a change and what somebody says is wrong. */
 async function listToRead(company: string, trainings: readonly Training[]): Promise<ToRead[]> {
@@ -120,7 +98,7 @@ async function listToRead(company: string, trainings: readonly Training[]): Prom
         title,
       })),
     ...trainings
-      .filter(({ state }) => state === "draft")
+      .filter(({ isOurs, state }) => state === "draft" && !isOurs)
       .map(({ id, lessons, title, writing }) => ({
         description: writing ? t("Being written") : null,
         end: lessons > 0 ? countLessons(lessons) : undefined,
@@ -155,13 +133,14 @@ function ToReadRow({ row: { description, end, href, icon: Icon, title } }: { row
 }
 
 async function YourRow({
-  company,
-  training: { id, isRequired, keeper, lessons, title },
+  href,
+  training: { isRequired, keeper, lessons, state, title },
 }: {
-  company: string;
+  href: string;
   training: Training;
 }) {
   const t = await getExtracted();
+  const isWaiting = state === "draft";
 
   return (
     <ListRowLink
@@ -172,18 +151,34 @@ async function YourRow({
           {keeper ? <PersonAvatar person={keeper} /> : <RowChevron />}
         </ListRowTrailing>
       }
-      href={getDraftPath({ company, trainingId: id })}
+      href={href}
     >
       <ListRowIcon>{isRequired ? <ShieldCheckIcon /> : <BookOpenIcon />}</ListRowIcon>
-      <ListRowContent>
+      <ListRowContent className={isWaiting ? "py-2.5" : undefined}>
         <ListRowTitle>{title}</ListRowTitle>
+        {isWaiting && (
+          <ListRowDescription>
+            {t({
+              description:
+                "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
+              message: "Needs your part",
+            })}
+          </ListRowDescription>
+        )}
       </ListRowContent>
     </ListRowLink>
   );
 }
 
 /** Every course the company has, for whoever writes them: what waits for somebody first. */
-export async function CompanyCourses({ company }: { company: string }) {
+export async function CompanyCourses({
+  company,
+  seesProgress,
+}: {
+  company: string;
+  /** A course opens on how it goes. For whoever only writes, on its lessons. */
+  seesProgress: boolean;
+}) {
   const [t, found] = await Promise.all([getExtracted(), getTrainings(company)]);
 
   if (found.status !== "ready") {
@@ -191,40 +186,14 @@ export async function CompanyCourses({ company }: { company: string }) {
   }
 
   const toRead = await listToRead(company, found.data);
-  const yours = found.data.filter(({ open, state }) => state === "ready" && open === 0);
+  // A law's course of ours is never a draft to read: until it's given, it waits for the company's own part.
+  const yours = found.data.filter(
+    ({ isOurs, open, state }) => (isOurs || state === "ready") && open === 0,
+  );
 
   return (
     <>
       <CourseBox company={company} />
-      <ListGroup>
-        <ListRowLink href={getCompanyPath(company, LIBRARY_PATH)}>
-          <ListRowIcon>
-            <LibraryIcon />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>
-              {t({
-                description: "The page of the courses zoonk.com has, for a company to give.",
-                message: "Zoonk’s courses",
-              })}
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
-        <ListRowLink href={getCompanyPath(company, PATHS_PATH)}>
-          <ListRowIcon>
-            <CalendarDaysIcon />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>
-              {t({
-                description:
-                  "The page of what each new person at a company gets in their first month.",
-                message: "First months",
-              })}
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
-      </ListGroup>
       {toRead.length > 0 && (
         <PageSection>
           <PageSectionTitle>
@@ -256,14 +225,36 @@ export async function CompanyCourses({ company }: { company: string }) {
             {t("Documents")}
           </LearnLink>
         </PageSectionHeader>
-        {yours.length > 0 && (
-          <ListGroup>
-            {yours.map((training) => (
-              <YourRow company={company} key={training.id} training={training} />
-            ))}
-          </ListGroup>
-        )}
+        <ListGroup>
+          {yours.map((training) => (
+            <YourRow
+              href={
+                // One of ours on a law has a page that shows it to whoever may read it, with how it goes beside.
+                seesProgress && !training.isOurs
+                  ? getTrainingPath(company, training.id)
+                  : getDraftPath({ company, trainingId: training.id })
+              }
+              key={training.id}
+              training={training}
+            />
+          ))}
+          <ListRowLink href={getCompanyPath(company, PATHS_PATH)}>
+            <ListRowIcon>
+              <CalendarDaysIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description:
+                    "The page of what each new person at a company gets in their first month.",
+                  message: "First months",
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        </ListGroup>
       </PageSection>
+      <CourseShelf company={company} />
     </>
   );
 }

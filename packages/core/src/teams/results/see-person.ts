@@ -3,12 +3,17 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { isAwayOn } from "../people/_utils/is-away";
+import { getProofFile } from "../proof/_utils/proof-file";
 import { readToday } from "./_utils/read-today";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
 const workSchema = z.object({
+  /** What gives it to them: something for more people is taken back from all of them. */
+  assignmentId: uuidSchema(),
+  by: z.enum(["everyone", "firstMonth", "name", "team"]),
   doneOn: z.date().nullable(),
   dueOn: z.date().nullable(),
   id: uuidSchema(),
@@ -32,6 +37,26 @@ function isOnMonthAlone({
   return pathId !== null && (kind === "meeting" || kind === "task");
 }
 
+function toBy({
+  forEveryone,
+  pathId,
+  targets,
+}: {
+  forEveryone: boolean;
+  pathId: string | null;
+  targets: readonly unknown[];
+}): z.output<typeof workSchema>["by"] {
+  if (pathId) {
+    return "firstMonth";
+  }
+
+  if (forEveryone) {
+    return "everyone";
+  }
+
+  return targets.length > 0 ? "name" : "team";
+}
+
 /** What somebody was given and the day they finished each. How it went is theirs. */
 export const seePerson = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
@@ -41,7 +66,15 @@ export const seePerson = defineTeamsRead({
     awayUntil: z.date().nullable(),
     /** Training from elsewhere, or in person, that still counts. */
     certificates: z.array(
-      z.object({ id: uuidSchema(), title: z.string(), validUntil: z.date().nullable() }),
+      z.object({
+        /** Of a certificate of ours, which has a page. */
+        code: z.string().nullable(),
+        /** Whether there's a photo of it to open. */
+        hasFile: z.boolean(),
+        id: uuidSchema(),
+        title: z.string(),
+        validUntil: z.date().nullable(),
+      }),
     ),
     groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
     /** Whether they have a first month, which has a page of its own. */
@@ -63,7 +96,15 @@ export const seePerson = defineTeamsRead({
       }),
       db.teamsWork.findMany({
         include: {
-          assignment: { select: { language: true, pathId: true, words: true } },
+          assignment: {
+            select: {
+              forEveryone: true,
+              language: true,
+              pathId: true,
+              targets: { where: { personId } },
+              words: true,
+            },
+          },
           situation: { select: { title: true } },
           training: { select: { cardId: true, title: true } },
         },
@@ -93,17 +134,25 @@ export const seePerson = defineTeamsRead({
 
     return {
       awayUntil: person.awayUntil,
-      certificates: proofs.map(({ id, title, validUntil }) => ({ id, title, validUntil })),
+      certificates: proofs.map((proof) => ({
+        code: proof.source === "inPerson" ? proof.code : null,
+        hasFile: getProofFile(proof) !== null,
+        id: proof.id,
+        title: proof.title,
+        validUntil: proof.validUntil,
+      })),
       groups: person.groups.map(({ group }) => group),
       hasMonth: works.some(({ assignment }) => assignment.pathId !== null),
       id: person.id,
-      isAway: person.awayFrom !== null && person.awayFrom <= now,
+      isAway: isAwayOn(today, person),
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,
       works: works
         .filter((work) => !isOnMonthAlone(work))
         .map(({ assignment, id, kind, result, situation, training, ...work }) => ({
+          assignmentId: work.assignmentId,
+          by: toBy(assignment),
           doneOn: work.doneOn,
           dueOn: work.dueOn,
           id,

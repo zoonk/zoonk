@@ -2,11 +2,19 @@ import { CourseDraft } from "@/components/courses/course-draft";
 import { CourseLanguages } from "@/components/courses/course-languages";
 import { CourseMenu } from "@/components/courses/course-menu";
 import { DraftBar } from "@/components/courses/draft-bar";
+import { OurCourse } from "@/components/required/our-course";
+import { Said } from "@/components/results/progress";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getTrainingPath } from "@/lib/lead-paths";
+import { getMyCompany } from "@/lib/my-company";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
+import { hasSettings, leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getRequirementPath } from "@/lib/required-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -23,20 +31,60 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: seen.status === "ready" ? seen.data.title : t("Course") };
 }
 
+/** A law's course of ours has nothing to edit: whoever runs the company has a page for it, and others read it here. */
+async function openOurs({ params }: Pick<Props, "params">, trainingId: string): Promise<void> {
+  const [mine, locale] = await Promise.all([getMyCompany(params), getAppLocale()]);
+
+  if (mine && hasSettings(mine)) {
+    redirect({ href: getRequirementPath(mine.address, trainingId), locale });
+  }
+}
+
 async function Draft({ params }: Pick<Props, "params">) {
-  const [t, { company, seen }] = await Promise.all([getExtracted(), readTraining({ params })]);
+  const [t, { company, seen }, mine] = await Promise.all([
+    getExtracted(),
+    readTraining({ params }),
+    getMyCompany(params),
+  ]);
+
   const training = readyOrMissing(seen);
+
+  if (training.law) {
+    await openOurs({ params }, training.id);
+
+    return (
+      <PlaceChildPage
+        back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+        className="gap-9"
+        title={training.title}
+      >
+        <OurCourse company={company} law={training.law} />
+      </PlaceChildPage>
+    );
+  }
+
   const cost = readyOrMissing(await getWritingCost(company));
+  // Its own page is how it goes, which this one is opened from.
+  const hasPage = training.state === "ready" && mine !== null && leadsPeople(mine);
 
   return (
     <PlaceChildPage
       actions={<CourseMenu company={company} training={training} />}
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+      back={
+        hasPage
+          ? { href: getTrainingPath(company, training.id), label: training.title }
+          : { href: getCompanyPath(company, "/courses"), label: t("Courses") }
+      }
       bar={<DraftBar company={company} cost={cost} training={training} />}
       className="gap-10"
-      title={training.title}
+      title={
+        hasPage
+          ? t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })
+          : training.title
+      }
     >
       <CourseDraft company={company} training={training} />
+      {!hasPage && <Said said={training.said} />}
       <CourseLanguages company={company} cost={cost} training={training} />
     </PlaceChildPage>
   );

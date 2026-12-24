@@ -3,17 +3,10 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { getExtracted } from "next-intl/server";
 import { GiveSituation } from "./give-situation";
@@ -52,52 +45,16 @@ async function PracticedList({
   );
 }
 
-function HardTopic({
-  place,
-  topic: { goal, title },
-}: {
-  place: number;
-  topic: Team["hard"][number]["topics"][number];
-}) {
-  return (
-    <li>
-      <ListRow>
-        <ListRowLeading className="text-muted-foreground font-mono text-xs">{place}</ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{goal}</ListRowTitle>
-          <ListRowDescription>{title}</ListRowDescription>
-        </ListRowContent>
-      </ListRow>
-    </li>
-  );
-}
-
-/** For whoever leads a team: how many have practiced what they were given, and what's hard. */
 export async function TeamPractice({ company }: { company: string }) {
-  const [t, found] = await Promise.all([getExtracted(), getTeamPractice(company)]);
-
-  if (found.status !== "ready") {
-    return null;
-  }
-
-  const { hard, situations, today } = found.data;
+  const found = await getTeamPractice(company);
 
   return (
-    <>
-      <PracticedList company={company} situations={situations} today={today} />
-      {hard.map(({ group, topics }) => (
-        <PageSection key={group}>
-          <PageSectionHeader>
-            <PageSectionTitle>{t("Hard for {team}", { team: group })}</PageSectionTitle>
-            <PageSectionDetail>{t("New on Mondays")}</PageSectionDetail>
-          </PageSectionHeader>
-          <ListGroup as="ol">
-            {topics.map((topic, index) => (
-              <HardTopic key={topic.title + topic.goal} place={index + 1} topic={topic} />
-            ))}
-          </ListGroup>
-        </PageSection>
-      ))}
-    </>
+    found.status === "ready" && (
+      <PracticedList
+        company={company}
+        situations={found.data.situations}
+        today={found.data.today}
+      />
+    )
   );
 }

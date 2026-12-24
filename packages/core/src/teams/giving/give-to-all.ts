@@ -13,6 +13,6 @@ export function listLotsToGive(given: Given): Promise<string[][]> {
 export async function giveOneLot({
   personIds,
   ...given
-}: Given & { personIds: string[] }): Promise<void> {
+}: Given & { isRedated?: boolean; personIds: string[] }): Promise<void> {
   await prisma.$transaction((tx) => giveLot(tx, { ...given, now: new Date(), personIds }));
 }

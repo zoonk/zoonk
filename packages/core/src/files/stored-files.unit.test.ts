@@ -34,6 +34,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
+  "teams/company/change-logo.ts": "the company's public logo",
   "teams/company/read-company-site.ts": "the logo of a public website",
   "teams/proof/proof-files.ts": "always private",
 };

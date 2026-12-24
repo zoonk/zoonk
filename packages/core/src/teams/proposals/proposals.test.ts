@@ -116,6 +116,17 @@ function toSupport(world: TeamsWorld, what: object) {
   return { to: { groupIds: [world.groupId("Support")], kind: "teams" }, what };
 }
 
+/** A new person's first month, as their AI sends it. */
+const month = (trainingId: string | null) => ({
+  path: {
+    things: [
+      { day: 1, kind: "learn", trainingId },
+      { day: 1, kind: "meet", who: { kind: "buddy" }, words: "Coffee together" },
+    ],
+    title: "First month in Support",
+  },
+});
+
 /** A course their AI wrote, to give to Support, waiting on one page. */
 async function waitingCourse(course?: object) {
   const world = await payingWorld();
@@ -142,7 +153,7 @@ async function waitingCourse(course?: object) {
   return { asked, batchId, openAll, proposalId, reviewUrl, see, world };
 }
 
-type Waiting = Awaited<ReturnType<typeof waitingCourse>>;
+type Waiting = Pick<Awaited<ReturnType<typeof waitingCourse>>, "proposalId" | "see" | "world">;
 
 function approve({ proposalId, world }: Waiting, reviewed: string, persona: Persona = "victor") {
   return world.as(persona, () => approveProposal({ company: world.address, proposalId, reviewed }));
@@ -326,6 +337,39 @@ describe("what a company's AI asks for", () => {
         requestKey: "nina",
       }).success,
     ).toBe(false);
+  });
+
+  it("saves a first month once somebody says yes, and gives it to nobody", async () => {
+    const [world, other] = await Promise.all([payingWorld(), payingWorld()]);
+
+    await expect(askFor(world, month(other.refunds.trainingId))).resolves.toMatchObject({
+      status: "invalid",
+    });
+
+    const asked = await askFor(world, month(null));
+    const proposalId = asked.status === "proposed" ? asked.proposalId : "";
+    const see = () => get(world, { as: "victor", capability: seeProposal, sent: { proposalId } });
+
+    const { path } = await see();
+
+    expect(path).toMatchObject({
+      rows: [{ picked: null }, { thing: { words: "Coffee together" } }],
+      title: "First month in Support",
+    });
+
+    await expect(world.db.teamsPath.count({ where: {} })).resolves.toBe(0);
+
+    const signed = await sign({ proposalId, see, world });
+
+    await expect(signed()).resolves.toMatchObject({ status: "applied" });
+
+    await expect(world.db.teamsPath.findMany({ where: {} })).resolves.toMatchObject([
+      { title: "First month in Support" },
+    ]);
+
+    await expect(
+      world.db.teamsAssignment.count({ where: { pathId: { not: null } } }),
+    ).resolves.toBe(0);
   });
 
   it("tells their AI why somebody said no, and nothing of it is left to approve", async () => {

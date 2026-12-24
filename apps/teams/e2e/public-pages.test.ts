@@ -13,6 +13,9 @@ const PAGES = [
   { headline: "Ask the AI you already use.", path: "/your-ai" },
   { headline: "Start free. $5 a person when your team joins.", path: "/pricing" },
   { headline: "You see who finished. Never what they got wrong.", path: "/privacy" },
+  { headline: "Terms for teams", path: "/terms" },
+  { headline: "Train your team from your own AI", path: "/docs" },
+  { headline: "Everything a tool can do", path: "/docs/tools" },
 ];
 
 const SCREENS = [
@@ -68,7 +71,7 @@ test("what a visitor typed goes with them before any script loads", async ({
   await page.getByRole("textbox").first().fill("atender melhor");
   await page.getByRole("textbox").first().press("Enter");
 
-  await expect(page).toHaveURL(/\/pt\/new\?need=atender\+melhor$/u);
+  await expect(page).toHaveURL(/\/pt\/start\?need=atender\+melhor$/u);
 
   await page.close();
 });
@@ -144,23 +147,26 @@ test("an AI agent asking for Markdown reads the prices of its reader's country a
   expect(american).toContain("BRL: 19 a month for each person");
 });
 
-test("a law's page says what it asks beside each lesson, in the money of its place, and only in the languages it has", async ({
+test("a law's page says what it asks, promises no course before ours is written, and only opens in the languages it has", async ({
   page,
 }) => {
   await page.goto("/pt/required/br-harassment");
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lei 14.457");
 
-  await expect(page.getByRole("listitem").filter({ hasText: "O que é assédio" })).toContainText(
-    "1, 2, 5",
-  );
-
   await expect(page.getByRole("link", { name: "Lei nº 14.457" })).toHaveAttribute(
     "href",
     /^https:\/\/www\.planalto\.gov\.br\//u,
   );
 
-  await expect(page.getByText("R$ 19")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "O que é assédio" })).toHaveText(
+    "O que é assédio",
+  );
+
+  await page.goto("/en/required/br-harassment");
+
+  await expect(page.getByText("Our course on it isn’t ready yet.")).toBeVisible();
+  await expect(page.getByText("a course ready to give to your team")).toBeHidden();
 
   await page.goto("/fr/required/br-harassment");
 

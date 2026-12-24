@@ -127,6 +127,7 @@ describe("zoonk's courses, for a company", () => {
           db: ownDb(prisma, {
             organizationId: world.organizationId,
             personId: nina.id,
+            role: "learns",
             userId: nina.userId,
           }),
           tx: prisma,

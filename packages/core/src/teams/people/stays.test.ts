@@ -117,19 +117,34 @@ describe("somebody who comes and goes", () => {
       where: { id: refunds.workOf("nina") },
     });
 
-    const move = (personId: string) => [
-      { groupId: groupId("Support"), remove: [personId] },
-      { add: [personId], groupId: groupId("Warehouse") },
-    ];
+    const both = [people.nina.id, people.noah.id];
 
-    await [...move(people.nina.id), ...move(people.noah.id)].reduce<Promise<unknown>>(
-      async (earlier, sent) => {
-        await earlier;
-        const answer = await run(changeGroupPeople, sent);
+    await expect(
+      run(changeGroupPeople, {
+        groups: [
+          { groupId: groupId("Support"), remove: both },
+          { add: both, groupId: groupId("Warehouse") },
+        ],
+      }),
+    ).resolves.toStrictEqual({ data: { people: 2 }, status: "ready" });
 
-        expect(answer.status).toBe("ready");
-      },
-      Promise.resolve(),
+    const history = await db.teamsHistory.findFirst({ where: { what: "changeGroupPeople" } });
+
+    expect(history).toMatchObject({
+      after: { into: ["Warehouse"], isMove: true, who: ["Nina Park", "Noah Fischer"] },
+      before: { outOf: ["Support"], who: ["Nina Park", "Noah Fischer"] },
+    });
+
+    // Nobody else moved, and whoever leads each team still does.
+    const others = await db.teamsGroupPerson.findMany({
+      where: { personId: { in: [people.leo.id, people.elena.id] } },
+    });
+
+    expect(others.map(({ groupId: id, leads }) => ({ id, leads }))).toStrictEqual(
+      expect.arrayContaining([
+        { id: groupId("Support"), leads: true },
+        { id: groupId("Warehouse"), leads: true },
+      ]),
     );
 
     const [ninas, noahs] = await Promise.all([worksOf("nina"), worksOf("noah")]);

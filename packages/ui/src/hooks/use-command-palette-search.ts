@@ -2,10 +2,12 @@
 
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { type RefObject, useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { listenForCommandPaletteOpen } from "../lib/command-palette-event";
 import { useShortcut } from "./use-keyboard";
 
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 
+/** A palette's words, its answers, and what opens it: the key and every `openCommandPalette`. */
 export function useCommandPaletteSearch<TResults>(options: {
   debounceMs?: number;
   emptyResults: TResults;
@@ -16,7 +18,6 @@ export function useCommandPaletteSearch<TResults>(options: {
   isOpen: boolean;
   isPending: boolean;
   onSelectItem: () => void;
-  open: () => void;
   query: string;
   returnFocusRef: RefObject<HTMLElement | null>;
   results: TResults;
@@ -78,6 +79,18 @@ export function useCommandPaletteSearch<TResults>(options: {
 
   useShortcut("search", toggle);
 
+  useEffect(
+    () =>
+      listenForCommandPaletteOpen((initial) => {
+        open();
+
+        if (initial) {
+          handleQueryChange(initial);
+        }
+      }),
+    [handleQueryChange, open],
+  );
+
   const onSelectItem = useCallback(() => {
     closePalette();
   }, [closePalette]);
@@ -120,7 +133,6 @@ export function useCommandPaletteSearch<TResults>(options: {
     isOpen,
     isPending,
     onSelectItem,
-    open,
     query,
     results: query.trim().length < minQueryLength ? emptyResults : results,
     returnFocusRef,

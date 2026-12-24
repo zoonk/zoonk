@@ -299,12 +299,12 @@ describe("somebody's first month", () => {
 
     await get(world, {
       capability: changeGroupPeople,
-      sent: { groupId: world.groupId("Support"), remove: [theo.id] },
-    });
-
-    await get(world, {
-      capability: changeGroupPeople,
-      sent: { add: [theo.id], groupId: world.groupId("Warehouse") },
+      sent: {
+        groups: [
+          { groupId: world.groupId("Support"), remove: [theo.id] },
+          { add: [theo.id], groupId: world.groupId("Warehouse") },
+        ],
+      },
     });
 
     const moved = await theo.today();

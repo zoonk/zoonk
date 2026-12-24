@@ -7,35 +7,23 @@ import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useWantLabel } from "@zoonk/learn/company/want-label";
 import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
+import { PaletteDialog, PaletteGroupRows } from "@zoonk/learn/shell/palette";
 import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
-import {
-  Command,
-  CommandCollection,
-  CommandDialog,
-  CommandDialogDescription,
-  CommandDialogTitle,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandInput,
-  CommandItem,
-  CommandKeyHints,
-  CommandList,
-} from "@zoonk/ui/components/command";
+import { CommandItem, CommandList } from "@zoonk/ui/components/command";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
-import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
 import { BookOpenIcon, type LucideIcon, PackageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 
 type Ask = { problemId: string } | { words: string };
 
@@ -160,12 +148,9 @@ function PaletteRow({ asking, item, onAsk, onOpen }: RowActions & { item: Item }
 
 function PaletteGroup({ group, ...actions }: RowActions & { group: Group }) {
   return (
-    <CommandGroup items={group.items}>
-      <CommandGroupLabel>{group.label}</CommandGroupLabel>
-      <CommandCollection>
-        {(item: Item) => <PaletteRow item={item} key={item.id} {...actions} />}
-      </CommandCollection>
-    </CommandGroup>
+    <PaletteGroupRows {...group}>
+      {(item) => <PaletteRow item={item} key={item.id} {...actions} />}
+    </PaletteGroupRows>
   );
 }
 
@@ -235,52 +220,26 @@ function Palette({ companySlug }: { companySlug: string }) {
     [language],
   );
 
-  const { closePalette, isOpen, open, query, results, returnFocusRef, setQuery } =
+  const { closePalette, isOpen, query, results, returnFocusRef, setQuery } =
     useCommandPaletteSearch<SiteSearchResults>({ emptyResults: NO_RESULTS, onSearch: search });
 
   const groups = useGroups({ query, results });
 
-  useEffect(
-    () =>
-      listenForCommandPaletteOpen((initial) => {
-        open();
-
-        if (initial) {
-          setQuery(initial);
-        }
-      }),
-    [open, setQuery],
-  );
-
   return (
-    <CommandDialog
+    <PaletteDialog
+      description={t("Go to a page, run an action or ask a question.")}
       finalFocus={returnFocusRef}
-      onOpenChange={(next) => !next && closePalette()}
-      open={isOpen}
+      isOpen={isOpen}
+      items={groups}
+      itemToStringValue={(item: Item) => item.label}
+      label={t("Search or ask")}
+      onClose={closePalette}
+      onValueChange={setQuery}
+      placeholder={t("Search or ask…")}
+      value={query}
     >
-      <CommandDialogTitle>{t("Search or ask")}</CommandDialogTitle>
-      <CommandDialogDescription>
-        {t("Go to a page, run an action or ask a question.")}
-      </CommandDialogDescription>
-      <Command
-        autoHighlight="always"
-        inline
-        items={groups}
-        itemToStringValue={(item: Item) => item.label}
-        mode="none"
-        onValueChange={setQuery}
-        open
-        value={query}
-      >
-        <CommandInput
-          aria-label={t("Search or ask")}
-          cancelLabel={t("Cancel")}
-          placeholder={t("Search or ask…")}
-        />
-        <PaletteResults companySlug={companySlug} groups={groups} onOpen={closePalette} />
-      </Command>
-      <CommandKeyHints close={t("close")} move={t("move")} open={t("open")} />
-    </CommandDialog>
+      <PaletteResults companySlug={companySlug} groups={groups} onOpen={closePalette} />
+    </PaletteDialog>
   );
 }
 

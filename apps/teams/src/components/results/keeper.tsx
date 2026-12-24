@@ -1,5 +1,6 @@
 "use client";
 
+import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import {
   ListGroup,
@@ -7,6 +8,7 @@ import {
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -18,25 +20,42 @@ import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
 import { useLanguageName } from "../given/given-title";
 import { useChange } from "../use-change";
-import { sayStillRightAction } from "./lead-actions";
 
-type Props = { company: string } & Pick<
-  z.output<typeof seeProgress.output>,
-  "keeper" | "languages" | "trainingId"
->;
+type Props = {
+  /** What it was written from, for whoever writes the company's courses. */
+  children?: React.ReactNode;
+  company: string;
+  /** Where another language is added. */
+  languagesHref?: string;
+} & Pick<z.output<typeof seeProgress.output>, "keeper" | "languages" | "trainingId">;
 
 /** One person keeps it right, and is asked again every six months whether it still is. */
-export function Keeper({ company, keeper, languages, trainingId }: Props) {
+export function Keeper({ children, company, keeper, languages, languagesHref, trainingId }: Props) {
   const t = useExtracted();
   const format = useFormatter();
   const nameOf = useLanguageName();
   const { change, pending } = useChange();
 
+  const languageRow = (
+    <>
+      <ListRowIcon>
+        <LanguagesIcon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>
+          {t({ description: "Title over the languages a course is in.", message: "Languages" })}
+        </ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing>{format.list(languages.map((code) => nameOf(code)))}</ListRowTrailing>
+    </>
+  );
+
   return (
     <PageSection>
       <PageSectionTitle>
         {t({
-          description: "Title over the person who keeps a course true, and the languages it's in.",
+          description:
+            "Title over the person who keeps a course true, its documents and the languages it's in.",
           message: "Who keeps it right",
         })}
       </PageSectionTitle>
@@ -66,22 +85,13 @@ export function Keeper({ company, keeper, languages, trainingId }: Props) {
             )}
           </ListRow>
         )}
-        {languages.length > 0 && (
-          <ListRow>
-            <ListRowIcon>
-              <LanguagesIcon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description: "Title over the languages a course is in.",
-                  message: "Languages",
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>{format.list(languages.map((code) => nameOf(code)))}</ListRowTrailing>
-          </ListRow>
-        )}
+        {children}
+        {languages.length > 0 &&
+          (languagesHref ? (
+            <ListRowLink href={languagesHref}>{languageRow}</ListRowLink>
+          ) : (
+            <ListRow>{languageRow}</ListRow>
+          ))}
       </ListGroup>
     </PageSection>
   );

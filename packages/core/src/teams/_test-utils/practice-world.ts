@@ -1,4 +1,5 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { toColleagueCode } from "../../practice/colleague-code";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
 import { type SystemDb } from "../access/system-db";
@@ -132,10 +133,21 @@ export async function makePractices({
       endedAt: PRACTICED_ON,
       ending: "personLeft" as const,
       mood: 3,
-      page: { isHard: false, language: "en", scene },
+      page: { isHard: false, language: "en", scene, side: "play" },
       situationId: situation.id,
       userId: people[persona].userId,
     })),
+  });
+
+  // Somebody none of the others is, so everybody can try the same code.
+  const invite = await db.practiceRun.create({
+    data: {
+      channel: "colleague",
+      mood: 3,
+      page: { isHard: false, language: "en", scene, side: "answer" },
+      situationId: situation.id,
+      userId: people.waiting.userId,
+    },
   });
 
   const asked = isAsked
@@ -147,6 +159,8 @@ export async function makePractices({
     practice: {
       askedWorkOf: (persona: Persona) =>
         asked.find(({ personId }) => personId === people[persona].id)?.id ?? "",
+      /** What somebody waiting for a colleague shows them. */
+      code: toColleagueCode(invite.id),
       colleagueRunOf: (persona: Persona) =>
         withColleagues.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       deletedRunOf: (persona: Persona) =>

@@ -9,12 +9,10 @@ export function GiveSituation({
   situation: { id, title },
   today,
   ...button
-}: {
-  company: string;
-  situation: { id: string; title: string };
-  today: Date;
-  size?: React.ComponentProps<typeof Give>["size"];
-}) {
+}: { company: string; situation: { id: string; title: string }; today: Date } & Pick<
+  React.ComponentProps<typeof Give>,
+  "size" | "variant"
+>) {
   const t = useExtracted();
 
   return (

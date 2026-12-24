@@ -195,7 +195,6 @@ function DocTokens({ link, tokens }: InDocs & { tokens: readonly Token[] }) {
       throw new Error(`The guide can't draw Markdown's “${token.type}” yet`);
     }
 
-    // oxlint-disable-next-line react/no-array-index-key -- A page's words never move.
     return <DocToken link={link} key={index} token={token} />;
   });
 }

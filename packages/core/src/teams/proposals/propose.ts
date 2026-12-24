@@ -79,7 +79,7 @@ async function findProblem(
   db: SystemDb,
   { lessons, payload }: { lessons: Proposal | null; payload: ProposalPayload },
 ): Promise<string | null> {
-  const { give, message } = payload;
+  const { give, message, path } = payload;
 
   if (message && !(await isTheirs(db, message.about))) {
     return "message.about: nothing of yours has that id.";
@@ -87,6 +87,23 @@ async function findProblem(
 
   if (message && !(await hasTeams(db, message.to))) {
     return "message.to: no team of yours has one of those ids. get_workplace has them.";
+  }
+
+  const things = path?.things ?? [];
+
+  const named = [
+    ...things
+      .flatMap((thing) => (thing.kind === "learn" ? (thing.trainingId ?? []) : []))
+      .map((id) => ({ id, kind: "training" as const })),
+    ...things
+      .flatMap((thing) => (thing.kind === "practice" ? (thing.situationId ?? []) : []))
+      .map((id) => ({ id, kind: "situation" as const })),
+  ];
+
+  const isAllTheirs = await Promise.all(named.map((thing) => isTheirs(db, thing)));
+
+  if (isAllTheirs.includes(false)) {
+    return "path.things: nothing of yours has one of those ids.";
   }
 
   return findGiveProblem(db, { give, lessons });

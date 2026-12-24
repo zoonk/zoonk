@@ -2,10 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { type TeamsChange } from "../access/define-teams-capability";
+import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { changeDay, changeTheirDay } from "./change-day";
 import { give } from "./give";
-import { stopGiving } from "./stop-giving";
+import { seeGiving } from "./see-giving";
+import { stopGiving, takeBack } from "./stop-giving";
 
 const FAR = "2099-01-08";
 
@@ -14,7 +16,7 @@ const some = (attrs: object) => ({ groupIds: [], kind: "some", personIds: [], ..
 describe("giving", () => {
   let world: TeamsWorld;
 
-  const run = (persona: Persona, capability: TeamsChange, sent: object) =>
+  const run = (persona: Persona, capability: TeamsCapability, sent: object) =>
     world.as(persona, () =>
       runTeamsCapability({ capability, company: world.organizationId, sent }),
     );
@@ -83,6 +85,124 @@ describe("giving", () => {
     });
 
     await expect(run("maya", stopGiving, sent)).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("says who has it and gives them its new day, but for whoever got a day of their own later", async () => {
+    const { db, people } = world;
+
+    const assignment = await db.teamsAssignment.create({
+      data: { dueOn: new Date(FAR), kind: "task", words: "Learn the new till" },
+    });
+
+    const { id: assignmentId } = assignment;
+
+    await db.teamsAssignmentTarget.createMany({
+      data: [people.nina.id, people.noah.id].map((personId) => ({ assignmentId, personId })),
+    });
+
+    const daysOf = async () => {
+      const works = await db.teamsWork.findMany({ where: { assignmentId } });
+
+      return Object.fromEntries(
+        works.map(({ dueOn, personId }) => [
+          personId === people.nina.id ? "nina" : "noah",
+          dueOn?.toISOString().slice(0, FAR.length),
+        ]),
+      );
+    };
+
+    const redate = (day: string) =>
+      run("leo", changeDay, { assignmentId, by: { day, kind: "day" } });
+
+    await expect(redate("2099-02-01")).resolves.toMatchObject({ status: "ready" });
+    await expect(daysOf()).resolves.toStrictEqual({ nina: "2099-02-01", noah: "2099-02-01" });
+
+    const ninas = await db.teamsWork.findFirstOrThrow({
+      where: { assignmentId, personId: people.nina.id },
+    });
+
+    await run("leo", changeTheirDay, { day: "2099-03-01", workId: ninas.id });
+
+    await expect(daysOf()).resolves.toStrictEqual({ nina: "2099-03-01", noah: "2099-02-01" });
+
+    await expect(redate("2020-01-01")).resolves.toStrictEqual({
+      reason: "dayPassed",
+      status: "refused",
+    });
+
+    await db.teamsWork.updateMany({ data: { startedOn: new Date() }, where: { id: ninas.id } });
+
+    await expect(run("leo", seeGiving, { assignmentId })).resolves.toStrictEqual({
+      data: { forEveryone: false, notYet: 1, started: 1, to: ["Nina Park", "Noah Fischer"] },
+      status: "ready",
+    });
+  });
+
+  it("lets nobody but whoever runs the company change one person's day for what everybody has", async () => {
+    const { db, people } = world;
+
+    const assignment = await db.teamsAssignment.create({
+      data: { forEveryone: true, kind: "task", words: "Read the fire plan" },
+    });
+
+    const work = await db.teamsWork.create({
+      data: { assignmentId: assignment.id, kind: "task", personId: people.nina.id },
+    });
+
+    const sent = { day: FAR, workId: work.id };
+
+    await expect(run("leo", changeTheirDay, sent)).resolves.toStrictEqual({
+      reason: "everyoneIsTheirs",
+      status: "refused",
+    });
+
+    await expect(run("maya", changeTheirDay, sent)).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("is taken back from one person alone, and whoever started keeps it", async () => {
+    const { db, people } = world;
+
+    const assignment = await db.teamsAssignment.create({
+      data: { kind: "task", words: "Tidy the back room" },
+    });
+
+    const { id: assignmentId } = assignment;
+    const both = [people.nina.id, people.noah.id];
+
+    await db.teamsAssignmentTarget.createMany({
+      data: both.map((personId) => ({ assignmentId, personId })),
+    });
+
+    const [ninas, noahs] = await db.teamsWork.createManyAndReturn({
+      data: both.map((personId, index) => ({
+        assignmentId,
+        kind: "task" as const,
+        personId,
+        startedOn: index === 0 ? new Date() : null,
+      })),
+    });
+
+    await expect(run("leo", takeBack, { workId: noahs?.id })).resolves.toStrictEqual({
+      data: { stillHasIt: false },
+      status: "ready",
+    });
+
+    const readStopped = async () => {
+      const { stoppedAt } = await db.teamsAssignment.findFirstOrThrow({
+        where: { id: assignmentId },
+      });
+
+      return stoppedAt !== null;
+    };
+
+    await expect(readStopped()).resolves.toBe(false);
+
+    await expect(run("leo", takeBack, { workId: ninas?.id })).resolves.toStrictEqual({
+      data: { stillHasIt: true },
+      status: "ready",
+    });
+
+    await expect(readStopped()).resolves.toBe(true);
   });
 
   it("writes to each person it reaches once, and gives nothing twice", async () => {

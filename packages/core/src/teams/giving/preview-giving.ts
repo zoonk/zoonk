@@ -1,11 +1,14 @@
 import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { type TeamsPerson } from "@zoonk/db";
+import { type TeamsEdition, type TeamsPerson, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
+import { findLanguagesOnTheirWay } from "../languages/language-on-its-way";
+import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { type GivenThing, givenThingSchema, givenToSchema } from "./_utils/give-contract";
 import { checkTargets, reachedWhere } from "./_utils/reach-people";
 
@@ -14,10 +17,10 @@ const FACES = 3;
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const languageSchema = z.object({
-  /** Whether what's given is ready in it. */
-  isReady: z.boolean(),
   language: z.string(),
   people: z.int(),
+  /** `onItsWay`: being written, and whoever reads it gets the course once it's there. */
+  state: z.enum(["missing", "onItsWay", "ready"]),
 });
 
 /** Whom this person can give to, for the sheet's list. */
@@ -116,6 +119,21 @@ function pickChannel({ isByChat, isByPhone }: { isByChat: boolean; isByPhone: bo
   return isByChat ? ("chat" as const) : null;
 }
 
+/** How many lessons one more language is, for whoever may have it written. Null when it can't be, or isn't theirs to ask. */
+async function countToWrite(
+  { leads, organizationId, role }: TeamsActor,
+  editions: readonly TeamsEdition[],
+): Promise<number | null> {
+  const [first] = editions;
+
+  const course =
+    first && holdsNeed({ leads, role }, "writes")
+      ? await findTeachableCourse(prisma, { ...first, organizationId })
+      : null;
+
+  return course?.isOwn ? course.lessons.length : null;
+}
+
 /** What giving this to them does, said before anybody presses: how many, in which languages and with what AI. */
 export const previewGiving = defineTeamsRead({
   input: z.strictObject({ to: givenToSchema, what: givenThingSchema }),
@@ -126,6 +144,8 @@ export const previewGiving = defineTeamsRead({
     currency: z.string(),
     /** Every language they read, with what's ready. Empty when what's given has no language. */
     languages: z.array(languageSchema),
+    /** The lessons one more language takes. Null for whoever can't have it written. */
+    lessonsToWrite: z.int().nullable(),
     /** Who gets something new. */
     people: z.int(),
     /** How they'd practice, when it has a conversation and the company left it on. */
@@ -134,7 +154,7 @@ export const previewGiving = defineTeamsRead({
     whoHaveIt: z.int(),
   }),
   reach: "people",
-  run: async ({ actor, db }, { to, what }) => {
+  run: async ({ actor, db, now }, { to, what }) => {
     await checkTargets({ actor, db }, to);
 
     const [people, company, editions, channels] = await Promise.all([
@@ -143,7 +163,10 @@ export const previewGiving = defineTeamsRead({
         select: { callsOn: true, chatsOn: true, country: true, currency: true, languages: true },
       }),
       what.kind === "training"
-        ? db.teamsEdition.findMany({ where: { trainingId: what.trainingId } })
+        ? db.teamsEdition.findMany({
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            where: { trainingId: what.trainingId },
+          })
         : [],
       readChannels(db, what),
     ]);
@@ -159,22 +182,37 @@ export const previewGiving = defineTeamsRead({
       editions.filter(({ readyAt }) => readyAt).map(({ language }) => language),
     );
 
+    const beingWritten = await findLanguagesOnTheirWay(db, {
+      now,
+      trainingIds: editions.slice(0, 1).map(({ trainingId }) => trainingId),
+    });
+
+    const onItsWay = new Set(beingWritten.map(({ language }) => language));
+
+    const languages =
+      editions.length === 0
+        ? []
+        : [...readers]
+            .map(([language, them]) => ({
+              language,
+              people: them.length,
+              state:
+                (ready.has(language) && ("ready" as const)) ||
+                (onItsWay.has(language) && ("onItsWay" as const)) ||
+                ("missing" as const),
+            }))
+            .toSorted((a, b) => b.people - a.people || a.language.localeCompare(b.language));
+
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
     const having = await countHaving(db, { people, what });
 
     return {
       currency: company.currency ?? getBillCurrency(company.country),
-      languages:
-        editions.length === 0
-          ? []
-          : [...readers]
-              .map(([language, them]) => ({
-                isReady: ready.has(language),
-                language,
-                people: them.length,
-              }))
-              .toSorted((a, b) => b.people - a.people || a.language.localeCompare(b.language)),
+      languages,
+      lessonsToWrite: languages.some(({ state }) => state === "missing")
+        ? await countToWrite(actor, editions)
+        : null,
       people: people.length - having,
       practice: pickChannel({ isByChat, isByPhone }),
       whoHaveIt: having,

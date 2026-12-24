@@ -9,6 +9,7 @@ import {
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
 import { systemDb } from "../access/system-db";
+import { giveWhatWaited } from "../giving/give-what-waited";
 import { changeBrief } from "../trainings/brief";
 import { type TeachableCourse, findTeachableCourse } from "../trainings/find-teachable-course";
 import { lockTraining } from "../trainings/lock-training";
@@ -212,7 +213,7 @@ export async function finishLanguage({
     course.lessons.every(({ isWritten }) => isWritten) &&
     waiting.every(({ isWritten }) => isWritten);
 
-  await prisma.$transaction(async (tx) => {
+  const isReady = await prisma.$transaction(async (tx) => {
     const db = systemDb(tx, organizationId);
     const training = await lockTraining(tx, { organizationId, trainingId });
 
@@ -223,13 +224,13 @@ export async function finishLanguage({
     });
 
     if (!isWhole || untold.length > 0 || training?.state !== "ready") {
-      return;
+      return false;
     }
 
     const edition = training.editions.find((one) => one.courseId === courseId);
 
     if (!edition) {
-      return;
+      return false;
     }
 
     await publishWaitingLessons(tx, { edition, waiting });
@@ -238,5 +239,11 @@ export async function finishLanguage({
       data: { behindSince: null, readyAt: new Date() },
       where: { courseId, trainingId },
     });
+
+    return true;
   });
+
+  if (isReady) {
+    await giveWhatWaited({ organizationId, trainingId });
+  }
 }

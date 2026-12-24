@@ -40,3 +40,8 @@ export function getPlaces({ leads, role }: Pick<MyCompany, "leads" | "role">): r
 export function hasSettings({ role }: Pick<MyCompany, "role">): boolean {
   return role === "runs" || role === "owns";
 }
+
+/** Whether how people do is theirs to see and what they learn theirs to give: a team's lead, or whoever runs it. */
+export function leadsPeople({ leads, role }: Pick<MyCompany, "leads" | "role">): boolean {
+  return leads || role === "runs" || role === "owns";
+}

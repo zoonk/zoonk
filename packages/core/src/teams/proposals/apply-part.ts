@@ -7,6 +7,7 @@ import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { stopWith, toOutcome } from "../access/teams-answer";
 import { give } from "../giving/give";
+import { makePath } from "../path/make-path";
 import { shareCompany } from "../people/_utils/lock-company";
 import { writeToPeople } from "../results/write-to-people";
 import { approveTraining } from "../trainings/change-training";
@@ -100,6 +101,8 @@ async function toSteps(tx: TransactionClient, applying: Applying): Promise<Step[
       return toGiving(tx, applying);
     case "message":
       return toMessage(tx, applying);
+    case "path":
+      return [{ capability: makePath, sent: { from: { ...applying.payload.path, kind: "rows" } } }];
     case "situation":
       return [{ capability: makeSentSituation, sent: applying.payload.situation ?? {} }];
     default:

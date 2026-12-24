@@ -6,13 +6,54 @@ import { RecordsTable } from "./records-table";
 
 type Training = InspectorFile["trainings"][number];
 
-/** Who still has it, and who's on leave and why. Nobody is left out of the file by being quiet about them. */
+/** Somebody who isn't counted for now, and until when. Of somebody away nobody says why, since it's theirs. */
+function Excused({ person: { excused, name } }: { person: Training["missing"][number] }) {
+  const t = useExtracted();
+  const day = useRecordDay();
+  const until = excused?.until ?? null;
+
+  if (excused?.isAway) {
+    return (
+      <p>
+        {until
+          ? t({
+              description:
+                "In proof of training: somebody who hasn't taken it since they're not at work for now.",
+              message: "{name}, away until {day}",
+              values: { day: day(until), name },
+            })
+          : t({
+              description:
+                "In proof of training: somebody who hasn't taken it since they're not at work for now.",
+              message: "{name}, away",
+              values: { name },
+            })}
+      </p>
+    );
+  }
+
+  return (
+    <p>
+      {[
+        t({
+          description: "In proof of training: somebody who doesn't need it until a day.",
+          message: "{name}, excused until {day}",
+          values: { day: day(until), name },
+        }),
+        excused?.why,
+      ]
+        .filter(Boolean)
+        .join(". ")}
+    </p>
+  );
+}
+
+/** Who still has it, and who's away or excused. Nobody is left out of the file by being quiet about them. */
 function Missing({ missing }: Pick<Training, "missing">) {
   const t = useExtracted();
   const format = useFormatter();
-  const day = useRecordDay();
   const waiting = missing.filter(({ excused }) => !excused);
-  const away = missing.filter(({ excused }) => excused);
+  const excused = missing.filter((person) => person.excused);
 
   if (missing.length === 0) {
     return null;
@@ -32,15 +73,8 @@ function Missing({ missing }: Pick<Training, "missing">) {
           {format.list(waiting.map(({ name }) => name))}
         </p>
       )}
-      {away.map(({ excused, name }) => (
-        <p key={name}>
-          {t({
-            description:
-              "In proof of training: somebody who hasn't taken it since they're on leave. {why} is the reason, in the company's words.",
-            message: "{name}, on leave until {day}. {why}",
-            values: { day: day(excused?.until ?? null), name, why: excused?.why ?? "" },
-          })}
-        </p>
+      {excused.map((person) => (
+        <Excused key={person.name} person={person} />
       ))}
     </div>
   );

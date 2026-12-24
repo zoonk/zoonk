@@ -1,7 +1,5 @@
 "use client";
 
-import { changeLogoAction } from "@/lib/dashboard/page-actions";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { FileButton } from "@zoonk/ui/components/file-button";
@@ -9,18 +7,23 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { useChangeSaveFailed } from "../_components/save-error";
 
 /** What one request to our servers can carry. */
 const MAX_BYTES = 4_000_000;
 
+/** A company's mark as everybody sees it, and a picture of its own for it. */
 export function LogoField({
   color,
   logo,
   name,
+  onChange,
 }: {
   color: string | null;
   logo: string | null;
   name: string;
+  /** Null takes it off. Answers `saved`, `tooSmall` or `unreadable`, and anything else is a save that failed. */
+  onChange: (file: File | null) => Promise<string>;
 }) {
   const t = useExtracted();
   const onFailed = useChangeSaveFailed();
@@ -33,13 +36,13 @@ export function LogoField({
     }
 
     startTransition(async () => {
-      const { data } = await safeAsync(() => changeLogoAction(file));
+      const { data } = await safeAsync(() => onChange(file));
 
-      if (data?.status === "tooSmall") {
+      if (data === "tooSmall") {
         showErrorToast(t("That picture is too small to look sharp. Choose a larger one."));
-      } else if (data?.status === "unreadable") {
+      } else if (data === "unreadable") {
         showErrorToast(t("We couldn’t open that picture. Try a PNG or JPEG."));
-      } else if (data?.status !== "saved") {
+      } else if (data !== "saved") {
         onFailed();
       }
     });
@@ -65,11 +68,7 @@ export function LogoField({
         </FileButton>
         {logo && (
           <Button busy={saving} onClick={() => change(null)} variant="ghost">
-            {t({
-              description: "[company-content] Takes a company's logo off its page.",
-              id: "removeCompanyContent",
-              message: "Remove",
-            })}
+            {t({ description: "[button] Takes a company's logo off.", message: "Remove" })}
           </Button>
         )}
       </div>

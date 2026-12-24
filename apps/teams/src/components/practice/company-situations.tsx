@@ -8,12 +8,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { MessagesSquareIcon } from "lucide-react";
@@ -88,9 +83,9 @@ export async function CompanySituations({ company }: { company: string }) {
         <PageSection>
           <PageSectionHeader>
             <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
-            <PageSectionDetail>
+            <span className="text-muted-foreground text-sm">
               <PracticePrice {...costs} />
-            </PageSectionDetail>
+            </span>
           </PageSectionHeader>
           <ListGroup>
             {yours.map((situation) => (

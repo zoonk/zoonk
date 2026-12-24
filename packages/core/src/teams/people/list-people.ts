@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { WORKS_THERE, findPeopleByName } from "./_utils/find-by-name";
 
 const PAGE_SIZE = 50;
 const MAX_SEARCH = 80;
@@ -53,11 +54,12 @@ export const listPeople = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { after, groupId, search }) => {
+    const named = search ? await findPeopleByName(db, search) : null;
+
     const where = {
-      approvedAt: { not: null },
-      leftOn: null,
+      ...WORKS_THERE,
       ...(groupId && { groups: { some: { groupId } } }),
-      ...(search && { name: { contains: search, mode: "insensitive" as const } }),
+      ...(named && { id: { in: named.map(({ id }) => id) } }),
     };
 
     const [found, total] = await Promise.all([
