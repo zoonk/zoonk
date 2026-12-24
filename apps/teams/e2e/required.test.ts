@@ -74,7 +74,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.goto(`${required}/past`);
 
   await page
-    .getByRole("textbox", { name: "Or paste it" })
+    .getByRole("textbox", { name: "Paste your list" })
     .fill("Maya Torres, Forklifts, 2025-11-04");
 
   await page.getByRole("button", { name: "Continue" }).click();
