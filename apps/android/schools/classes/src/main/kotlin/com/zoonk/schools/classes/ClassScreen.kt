@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -292,8 +293,9 @@ internal fun Alert(words: String) {
 @Composable
 private fun SkillCells(states: List<SkillState>) {
     val said =
-        stringResource(
-            R.string.school_class_knows,
+        pluralStringResource(
+            R.plurals.school_class_knows,
+            states.size,
             states.count { it == SkillState.FULL },
             states.size,
             states.count { it == SkillState.HALF },

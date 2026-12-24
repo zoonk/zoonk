@@ -3145,9 +3145,9 @@ msgid "Write a note about {name}"
 msgstr "Notiz zu {name} schreiben"
 
 #: src/components/class/student-list.tsx
-msgctxt "MJNE_x"
-msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr "Kann {known, number} von {all, number} Kompetenzen, lernt gerade {learning, number}"
+msgctxt "Bo11MB"
+msgid "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}"
+msgstr "{all, plural, one {Kann {known, number} von # Kompetenz, lernt gerade {learning, number}} other {Kann {known, number} von # Kompetenzen, lernt gerade {learning, number}}}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
