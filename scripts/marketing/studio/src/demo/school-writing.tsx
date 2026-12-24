@@ -6,13 +6,13 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
-import { CLASS_NAME, toId, useSchoolPlace } from "./school-data";
-import { SCHOOLS } from "./school-frame";
+import { CLASS_NAME, toId, useCast, useSchoolPlace } from "./school-data";
 
 /** Something to write, with what to read before it. */
 export function SomethingToWrite() {
   const t = useExtracted("schoolDemo");
   const { language } = useSchoolPlace();
+  const { schoolName } = useCast();
 
   return (
     <SchoolApp at="/library">
@@ -36,7 +36,7 @@ export function SomethingToWrite() {
         <WritingView
           details={[]}
           place="US"
-          school={{ crestUrl: null, name: SCHOOLS.riverbend.name }}
+          school={{ crestUrl: null, name: schoolName }}
           task={{
             content: {
               kind: "opinion",

@@ -2,23 +2,19 @@ import { ChildSection } from "@/components/family/child-section";
 import { QuestionCard } from "@/components/family/question-card";
 import { getFamilyWords } from "@zoonk/core/schools/messages/family-words/family-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { toInitials } from "@zoonk/ui/components/company-mark";
 import { getExtracted } from "next-intl/server";
 import { SchoolApp, SchoolRoot } from "./school-app";
-import { TEACHER, TODAY, toId } from "./school-data";
+import { TODAY, getCast, toId } from "./school-data";
 import { FamilyLetter, PickTime } from "./school-family-letter";
-import { SCHOOLS } from "./school-frame";
+import { SCHOOLS, type SchoolId } from "./school-frame";
 
-const PARENT = "Aisha Khan";
-
-const toSchool = (id: "acacias" | "maple" | "riverbend") => ({
-  ...SCHOOLS[id],
-  crestUrl: null,
-  id,
-});
+const toSchool = (id: SchoolId) => ({ ...SCHOOLS[id], crestUrl: null, id });
 
 /** What a family opens from a message: the question, and answers to tap. */
 export async function AbsenceQuestion() {
   const language = await getAppLocale();
+  const cast = getCast(language);
   const words = getFamilyWords(language);
 
   return (
@@ -32,10 +28,11 @@ export async function AbsenceQuestion() {
         kind: "absence",
         language,
         state: "asked",
-        title: words.away.replace("{child}", "Ben"),
+        title: words.away.replace("{child}", cast.away),
         words: words.what,
       }}
-      school={toSchool("riverbend")}
+      school={cast.look}
+      sender={cast.teacher}
       words={words}
     />
   );
@@ -43,6 +40,7 @@ export async function AbsenceQuestion() {
 
 /** What the teachers wrote, in the language this family reads, whatever the page around it is in. */
 export async function FamilyReport() {
+  const cast = getCast(await getAppLocale());
   const words = getFamilyWords("es");
 
   return (
@@ -54,7 +52,7 @@ export async function FamilyReport() {
           {
             subject: "Lenguajes",
             subjectKey: "spanish",
-            words: "Diego lee muy bien en voz alta y ayuda a su mesa con las palabras difíciles.",
+            words: `${cast.reported} lee muy bien en voz alta y ayuda a su mesa con las palabras difíciles.`,
           },
           {
             subject: "Matemáticas",
@@ -64,9 +62,10 @@ export async function FamilyReport() {
           },
         ],
         reportOf: toId(1),
-        title: words.report.replace("{child}", "Diego"),
+        title: words.report.replace("{child}", cast.reported),
       }}
-      school={toSchool("acacias")}
+      school={cast.look}
+      sender={cast.teacher}
       words={words}
     />
   );
@@ -75,12 +74,13 @@ export async function FamilyReport() {
 /** Times a teacher offered, one of them picked. */
 export async function MeetingTimes() {
   const language = await getAppLocale();
+  const cast = getCast(language);
   const words = getFamilyWords(language);
 
   return (
     <PickTime
-      school={toSchool("riverbend")}
-      title={words.meeting.replace("{child}", "Omar").replace("{teacher}", TEACHER)}
+      school={cast.look}
+      title={words.meeting.replace("{child}", cast.children[0]).replace("{teacher}", cast.teacher)}
     />
   );
 }
@@ -88,13 +88,15 @@ export async function MeetingTimes() {
 /** Two children, two schools, one page. */
 export async function FamilyToday() {
   const [t, language] = await Promise.all([getExtracted("schoolDemo"), getAppLocale()]);
+  const { children, parent, school, siblingSchool } = getCast(language);
+  const [older, younger] = children;
   const words = getFamilyWords(language);
 
   const shared = { languages: [language], today: { at: `${TODAY}T09:06:00.000Z`, day: TODAY } };
 
   return (
     <SchoolApp at="/today" who="family">
-      <SchoolRoot person={{ name: PARENT }} title={t("Today")}>
+      <SchoolRoot person={{ name: parent }} title={t("Today")}>
         <div className="flex flex-col gap-10">
           <QuestionCard
             question={{
@@ -105,8 +107,8 @@ export async function FamilyToday() {
               deliveryId: toId(1),
               kind: "yesNo",
               language,
-              schoolId: "maple",
-              title: words.about.replace("{child}", "Sara"),
+              schoolId: siblingSchool,
+              title: words.about.replace("{child}", younger),
               words: t({
                 description: "What a school asks a family. Sara is their child.",
                 message: "Can Sara go to the museum on Friday?",
@@ -134,12 +136,12 @@ export async function FamilyToday() {
                 },
               ],
               id: toId(2),
-              initials: "OK",
-              name: "Omar",
-              schoolId: "riverbend",
+              initials: toInitials(`${older} ${parent.split(" ").at(-1)}`, 2),
+              name: older,
+              schoolId: school,
               today: { ...shared.today, state: "here" },
             }}
-            school={toSchool("riverbend")}
+            school={toSchool(school)}
             timeZone="UTC"
           />
           <ChildSection
@@ -156,12 +158,12 @@ export async function FamilyToday() {
                 },
               ],
               id: toId(3),
-              initials: "SK",
-              name: "Sara",
-              schoolId: "maple",
+              initials: toInitials(`${younger} ${parent.split(" ").at(-1)}`, 2),
+              name: younger,
+              schoolId: siblingSchool,
               today: { ...shared.today, state: "here" },
             }}
-            school={toSchool("maple")}
+            school={toSchool(siblingSchool)}
             timeZone="UTC"
           />
         </div>

@@ -10,7 +10,8 @@ import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { type ReactNode } from "react";
-import { Crest, SCHOOLS, type SchoolId } from "./school-frame";
+import { useCast } from "./school-data";
+import { Crest, SCHOOLS } from "./school-frame";
 
 export type Who = "family" | "principal" | "student" | "teacher";
 
@@ -62,12 +63,12 @@ export function SchoolApp({
 /** A page the menu lists, under whose school it is and who's looking. */
 export function SchoolRoot({
   person,
-  school = "riverbend",
   ...page
 }: Omit<React.ComponentProps<typeof PlaceRootPage>, "account" | "identity"> & {
   person: Pick<React.ComponentProps<typeof PlaceBarAccount>["person"], "buddy" | "name">;
-  school?: SchoolId;
 }) {
+  const { school } = useCast();
+
   return (
     <PlaceRootPage
       account={<PlaceBarAccount onLogout={() => null} person={{ email: null, ...person }} />}

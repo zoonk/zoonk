@@ -4,23 +4,23 @@ import { AttendanceScreen } from "@/components/attendance/attendance-screen";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
 import {
-  CLASS,
+  AWAY,
   CLASS_ID,
   CLASS_NAME,
+  LATE,
   TODAY,
+  TOLD_AWAY,
   toId,
   toShownName,
+  useCast,
   useSchoolPlace,
 } from "./school-data";
-
-const AWAY = new Set(["Ben Carter", "Rosa Duarte"]);
-const LATE = "Omar Khan";
-const TOLD = "Rosa Duarte";
 
 /** Everyone starts as here; a tap marks who isn't. */
 export function Attendance() {
   const t = useExtracted("schoolDemo");
   const { language, place } = useSchoolPlace();
+  const { students } = useCast();
   const { codes } = place.attendance;
   const keyOf = (meaning: string) => codes.find((code) => code.meaning === meaning)?.key ?? null;
 
@@ -48,16 +48,18 @@ export function Attendance() {
           seenBy: toId(2),
           slot,
           slots: [slot],
-          students: CLASS.map((full, index) => ({
+          students: students.map((full, index) => ({
             alerts: [],
             code:
-              (AWAY.has(full) && keyOf("unexcused")) || (full === LATE && keyOf("late")) || null,
+              ((index === AWAY || index === TOLD_AWAY) && keyOf("unexcused")) ||
+              (index === LATE && keyOf("late")) ||
+              null,
             enrollmentId: toId(index + 100),
             found: null,
             name: toShownName(full),
             number: index + 1,
             personId: toId(index + 200),
-            told: full === TOLD ? { words: null } : null,
+            told: index === TOLD_AWAY ? { words: null } : null,
           })),
           takenBy: null,
           today: TODAY,

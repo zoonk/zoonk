@@ -6,12 +6,12 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
 import {
-  CLASS,
   CLASS_ID,
   CLASS_NAME,
   TODAY,
   toId,
   toShownName,
+  useCast,
   useSchoolPlace,
 } from "./school-data";
 
@@ -30,6 +30,7 @@ const SCORES = [8, 9, 6, 8, 7, 9, 5, 8, 10, 7, 8, 6];
 export function TestResults() {
   const t = useExtracted("schoolDemo");
   const { language } = useSchoolPlace();
+  const { students } = useCast();
   const text = t("18 of 24 students walk to school. What percent is that?");
 
   const skills = [
@@ -70,7 +71,7 @@ export function TestResults() {
               id: "missed",
               itemId: null,
               language,
-              of: CLASS.length,
+              of: students.length,
               right: 9,
               skillId: null,
               support: { context: null, image: null, visual: null },
@@ -82,11 +83,11 @@ export function TestResults() {
           skillNames: {},
           skills: skills.map((skill, index) => ({
             ...skill,
-            of: CLASS.length * 3,
+            of: students.length * 3,
             skillId: toId(index),
             students: [],
           })),
-          students: CLASS.map((full, index) => ({
+          students: students.map((full, index) => ({
             cameAfter: false,
             enrollmentId: toId(index + 100),
             fit: null,

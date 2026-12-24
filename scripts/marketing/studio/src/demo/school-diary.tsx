@@ -5,8 +5,7 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { PrintArea } from "@zoonk/print/print-area";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
-import { CLASS, CLASS_NAME, TEACHER, toId, useSchoolPlace } from "./school-data";
-import { SCHOOLS } from "./school-frame";
+import { CLASS_NAME, toId, useCast, useSchoolPlace } from "./school-data";
 
 const DAYS = [1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19];
 /** Who was away, by their place in the class and the day's place in the month. */
@@ -16,6 +15,7 @@ const AWAY = new Set(["1:3", "1:4", "7:8", "11:1", "14:12", "17:6", "17:7", "20:
 export function ClassRecord() {
   const t = useExtracted("schoolDemo");
   const { language, name, place, words } = useSchoolPlace();
+  const { schoolName, students, teacher } = useCast();
   const math = place.subjects.find(({ key }) => key === "math");
   const { codes } = place.attendance;
   const [here = ""] = place.diary.here;
@@ -46,7 +46,7 @@ export function ClassRecord() {
                   months: [
                     {
                       month: "2027-03",
-                      rows: CLASS.map((student, row) => {
+                      rows: students.map((student, row) => {
                         const cells = DAYS.map((_, column) =>
                           AWAY.has(`${row}:${column}`) ? away : here,
                         );
@@ -77,7 +77,7 @@ export function ClassRecord() {
                     items: [{ code: null, id: toId(index), title }],
                     slot: 1,
                   })),
-                  teachers: [TEACHER],
+                  teachers: [teacher],
                   termKey: "1",
                 },
               ],
@@ -85,7 +85,7 @@ export function ClassRecord() {
               language,
               languages: [language],
               place: place.code,
-              schoolName: SCHOOLS.riverbend.name,
+              schoolName,
               subjects: math ? [{ id: toId(1), key: "math", name: math.name }] : [],
               terms: [{ key: "1", name: termName }],
               words,

@@ -8,8 +8,10 @@ import { countTerms } from "@zoonk/core/schools/places/place-words";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
-import { toId, useSchoolPlace } from "./school-data";
-import { SCHOOLS } from "./school-frame";
+import { toId, useCast, useSchoolPlace } from "./school-data";
+
+const NORTHERN_YEAR = ["2026-08-17", "2027-06-11"] as const;
+const SOUTHERN_YEAR = ["2027-02-08", "2027-12-17"] as const;
 
 const COUNTS = { classes: 18, families: 731, known: 0, staff: 38, students: 412 };
 
@@ -25,13 +27,14 @@ const toEnd = (value: number) => ({ en: String(value) });
 /** A class list that was read, with the only questions it left. */
 export function ListRead() {
   const { language, place } = useSchoolPlace();
+  const { look, same } = useCast();
 
   return (
     <SchoolProviders>
       <PeopleFound
         importId={toId(1)}
         languages={[language]}
-        school={{ ...SCHOOLS.riverbend, crestUrl: null }}
+        school={look}
         schoolId={toId(1)}
         seen={{
           counts: COUNTS,
@@ -41,13 +44,10 @@ export function ListRead() {
             noClass: 0,
             pair: null,
             rows: [],
-            samePerson: [
-              {
-                id: "maya",
-                people: [toPerson("Maya Singh", "3A"), toPerson("Maya J. Singh", "3A")],
-              },
-              { id: "leo", people: [toPerson("Leo Vance", "8B"), toPerson("Leonard Vance", "8B")] },
-            ],
+            samePerson: same.map(([name, again], index) => {
+              const className = ["3A", "8B"][index] ?? "";
+              return { id: name, people: [toPerson(name, className), toPerson(again, className)] };
+            }),
             sharedName: null,
           },
           grades: place.stages.flatMap(({ grades }) => grades),
@@ -68,27 +68,29 @@ export function OwnRules() {
   const t = useExtracted("schoolDemo");
   const { language, name, place, words } = useSchoolPlace();
   const grades = place.stages.flatMap((stage) => stage.grades);
+  const { look, schoolName } = useCast();
+  const [starts, ends] = place.code === "BR" ? SOUTHERN_YEAR : NORTHERN_YEAR;
   const [terms] = place.terms;
   const scale = place.scales.findLast(({ kind }) => kind === "number");
 
   return (
     <SchoolProviders>
       <ConfirmSchool
-        school={{ ...SCHOOLS.riverbend, crestUrl: null }}
+        school={look}
         schoolId={toId(1)}
         start={{
           allGrades: grades,
           curricula: [t("Your official curriculum")],
-          ends: "2027-06-11",
+          ends,
           grades,
           isDone: false,
           kind: "school",
           languages: [language],
-          name: SCHOOLS.riverbend.name,
+          name: schoolName,
           place: place.code === "default" ? "GH" : place.code,
           prepared: true,
           scale: scale?.kind === "number" ? { from: toEnd(scale.min), to: toEnd(scale.max) } : null,
-          starts: "2026-08-17",
+          starts,
           terms: terms?.count ?? 0,
           town: null,
         }}

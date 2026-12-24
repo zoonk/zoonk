@@ -92,10 +92,15 @@ const SHEET = { left: 90, scale: 2.55, top: 90 };
 /** One student's sheet with its answers filled in, and where a phone finds each of them. */
 export function drawFilledSheet({
   choices,
+  name,
   picked,
+  under,
 }: {
   choices: number;
+  name: string;
   picked: readonly number[];
+  /** The line under the name: the test and its class. */
+  under: string;
 }) {
   const [page] = layoutSheet({
     paper: "a4",
@@ -113,7 +118,11 @@ export function drawFilledSheet({
     .map(({ bubbles, number }) => bubbles[picked[number - 1] ?? -1])
     .filter((bubble) => bubble !== undefined);
 
-  const inside = `<g transform="translate(${left} ${top}) scale(${scale})"><rect width="${page.width}" height="${page.height}" fill="#fff"/>${drawShapes(drawSheet({ code: { student: 4, test: 1, version: 0 }, page }))}${marks.map(({ x, y }) => `<circle cx="${x}" cy="${y}" r="2.1" fill="#222"/>`).join("")}</g>`;
+  const { x, y } = page.header;
+
+  const words = `<g font-family="sans-serif" fill="#111"><text x="${x}" y="${y + 5}" font-size="4.6" font-weight="700">${name}</text><text x="${x}" y="${y + 10}" font-size="3">${under}</text></g>`;
+
+  const inside = `<g transform="translate(${left} ${top}) scale(${scale})"><rect width="${page.width}" height="${page.height}" fill="#fff"/>${drawShapes(drawSheet({ code: { student: 4, test: 1, version: 0 }, page }))}${words}${marks.map((mark) => `<circle cx="${mark.x}" cy="${mark.y}" r="2.1" fill="#222"/>`).join("")}</g>`;
 
   return {
     picture: toPicture(inside),

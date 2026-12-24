@@ -3,21 +3,22 @@
 import { AlsoWaiting } from "@/components/today/also-waiting";
 import { useWaitingLines } from "@/components/today/use-waiting-lines";
 import { WaitingCard } from "@/components/today/waiting-card";
-import { TODAY, toId } from "./school-data";
-import { SCHOOLS } from "./school-frame";
+import { TODAY, toId, useCast } from "./school-data";
 
 const NOW = `${TODAY}T09:30:00.000Z`;
 const FAMILIES = 2;
 
 /** What waits for a principal at half past nine: the child nobody has heard from comes first. */
 export function PrincipalWaits() {
+  const { look } = useCast();
+
   const [first, ...others] = useWaitingLines({
     counts: null,
     now: Date.parse(NOW),
     schools: [
       {
         absent: { count: 1, isAlarm: false },
-        crest: { ...SCHOOLS.riverbend, crestUrl: null },
+        crest: look,
         families: FAMILIES,
         goneHelper: null,
         guessedAt: [],

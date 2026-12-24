@@ -9,8 +9,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/componen
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolApp, SchoolRoot } from "./school-app";
-import { CLASS, CLASS_ID, CLASS_NAME, TEACHER, TODAY, toId, useSchoolPlace } from "./school-data";
-import { SCHOOLS } from "./school-frame";
+import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 import { useMixingClass } from "./school-mixing-class";
 
 const CLASS_DAY = "2027-03-18";
@@ -45,6 +44,7 @@ function useCodes(): { found: { code: string; title: string }[]; typed: string }
 export function LibraryTyped() {
   const t = useExtracted("schoolDemo");
   const { found, typed } = useCodes();
+  const { teacher } = useCast();
 
   const items = found.map(({ code, title }, index): FoundItem => ({
     classes: [],
@@ -58,7 +58,7 @@ export function LibraryTyped() {
 
   return (
     <SchoolApp at="/library">
-      <SchoolRoot person={{ name: TEACHER }} title={t("Library")}>
+      <SchoolRoot person={{ name: teacher }} title={t("Library")}>
         <div className="flex flex-col gap-6">
           <InputGroup className="bg-card h-14 rounded-2xl">
             <InputGroupAddon>
@@ -189,6 +189,7 @@ export function CodeBrazil() {
 export function ClassPlan() {
   const t = useExtracted("schoolDemo");
   const { language } = useSchoolPlace();
+  const { schoolName, students } = useCast();
   const content = useMixingClass();
 
   const time = {
@@ -246,8 +247,8 @@ export function ClassPlan() {
           place: "US",
           readsPlans: false,
           room: [],
-          school: { crestUrl: null, id: toId(1), name: SCHOOLS.riverbend.name },
-          students: CLASS.length,
+          school: { crestUrl: null, id: toId(1), name: schoolName },
+          students: students.length,
           subjectKey: "math",
           subjectName: {},
           taughtItemIds: [],

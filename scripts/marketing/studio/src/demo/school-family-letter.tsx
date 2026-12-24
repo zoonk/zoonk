@@ -6,7 +6,7 @@ import { MessageView } from "@/components/family/message-view";
 import { StepPage } from "@/components/setup/step-page";
 import { type FamilyWords } from "@zoonk/core/schools/messages/family-words/family-words";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
-import { TEACHER, TODAY, toId } from "./school-data";
+import { TODAY, toId } from "./school-data";
 
 type School = { color: string; crestUrl: null; name: string };
 
@@ -14,10 +14,12 @@ type School = { color: string; crestUrl: null; name: string };
 export function FamilyLetter({
   message,
   school,
+  sender,
   words,
 }: {
   message: Partial<SeenMessage> & Pick<SeenMessage, "kind" | "language" | "title">;
   school: School;
+  sender: string;
   words: FamilyWords;
 }) {
   return (
@@ -37,7 +39,7 @@ export function FamilyLetter({
             reportOf: null,
             school,
             schoolId: toId(1),
-            sender: TEACHER,
+            sender,
             sentAt: `${TODAY}T08:12:00.000Z`,
             state: null,
             timeZone: "UTC",

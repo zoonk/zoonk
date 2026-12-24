@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { useMemo } from "react";
 import { type HeldCard, drawFilledSheet, drawRoom } from "./camera/draw-scene";
 import { SceneContext } from "./camera/scene";
-import { CLASS, toId, toShownName } from "./school-data";
+import { CLASS_NAME, toId, toShownName, useCast } from "./school-data";
 
 const HELD: readonly HeldCard[] = [
   { answer: "B", at: [96, 210], number: 1, tilt: -4 },
@@ -33,6 +33,7 @@ const toEnrollment = (index: number) => toId(index + 100);
 
 /** One phone reads the whole class. */
 export function CardsScan() {
+  const { students } = useCast();
   const t = useExtracted("schoolDemo");
   const { cards, picture } = useMemo(() => drawRoom(HELD), []);
 
@@ -59,7 +60,7 @@ export function CardsScan() {
           }}
           boardButton={null}
           isTest={false}
-          of={CLASS.length}
+          of={students.length}
           onBack={() => null}
           onMove={() => null}
           question={{
@@ -75,7 +76,7 @@ export function CardsScan() {
             right: 1,
             visual: null,
           }}
-          students={CLASS.map((full, index) => ({
+          students={students.map((full, index) => ({
             enrollmentId: toEnrollment(index),
             isAway: false,
             name: toShownName(full),
@@ -87,8 +88,8 @@ export function CardsScan() {
   );
 }
 
-const PICKED = [1, 2, 0, 3, 1, 0, 1, 2, 0, 2];
-const RIGHT = [1, 2, 0, 3, 1, 0, 1, 2, 3, 0];
+const PICKED = [1, 2, 0, 3, 1, 0, 1, 2, 0, 2, 3, 1, 2, 0, 1, 3, 2, 1, 0, 2];
+const RIGHT = [1, 2, 0, 3, 1, 0, 1, 2, 3, 0, 3, 1, 2, 0, 1, 3, 1, 1, 0, 2];
 const CHOICES = 4;
 const OWNER = 3;
 const READ = 17;
@@ -102,9 +103,21 @@ const LAYOUT = RIGHT.map((right, index) => ({
 
 const nothing = () => null;
 
+function useFilledSheet() {
+  const t = useExtracted("schoolDemo");
+  const { students } = useCast();
+  const name = students[OWNER] ?? "";
+  const under = `${t("Ratios test")} · ${CLASS_NAME}`;
+
+  return useMemo(
+    () => drawFilledSheet({ choices: CHOICES, name, picked: PICKED, under }),
+    [name, under],
+  );
+}
+
 function PileCamera() {
   const { state, videoRef } = useCamera({ isOn: true });
-  const { reading } = useMemo(() => drawFilledSheet({ choices: CHOICES, picked: PICKED }), []);
+  const { reading } = useFilledSheet();
 
   return (
     <CameraView
@@ -121,7 +134,8 @@ function PileCamera() {
 
 /** A phone over a pile of paper tests. */
 export function PaperScan() {
-  const { picture } = useMemo(() => drawFilledSheet({ choices: CHOICES, picked: PICKED }), []);
+  const { students } = useCast();
+  const { picture } = useFilledSheet();
 
   return (
     <SchoolProviders>
@@ -147,11 +161,11 @@ export function PaperScan() {
               onSeen: nothing,
               onStill: () => false,
               pagesOf: {},
-              read: { count: READ, of: CLASS.length },
+              read: { count: READ, of: students.length },
               refused: 0,
               shown: {
                 isAgain: false,
-                name: toShownName(CLASS[OWNER]),
+                name: toShownName(students[OWNER] ?? ""),
                 pages: { of: 1, read: 1 },
                 score: { got: 8, of: RIGHT.length },
                 sheet: 4,

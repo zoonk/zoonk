@@ -1,5 +1,7 @@
 import { ContractView } from "@/components/settings/contract-view";
+import { PRICES, getYearPrice } from "@zoonk/core/schools/billing/prices";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { SchoolApp } from "./school-app";
 import { toId } from "./school-data";
@@ -7,15 +9,20 @@ import { toId } from "./school-data";
 const SCHOOLS_COVERED = 14;
 const AGREED = 3000;
 const STUDENTS = 2941;
+const CENTS = 100;
 
 const PAYMENTS = [
   { dueOn: "2027-08-10", state: "next" },
   { dueOn: "2027-02-10", state: "paid" },
 ] as const;
 
-/** What a town agreed to, and nothing to buy. No amount: each town's price is its own. */
+/** What a town agreed to, at the price our own page gives a public network of its size. */
 export async function TownContract() {
-  const t = await getExtracted("schoolDemo");
+  const [t, language] = await Promise.all([getExtracted("schoolDemo"), getAppLocale()]);
+  const place = language === "pt" ? "br-public" : "us";
+  const { currency } = PRICES[place];
+  const { bill } = getYearPrice({ place, plan: "schoolAndLessons", students: AGREED });
+  const amount = bill * CENTS;
 
   return (
     <SchoolApp at="/settings" who="principal">
@@ -28,14 +35,14 @@ export async function TownContract() {
           bill={null}
           contract={{
             contract: {
-              amount: null,
-              currency: "usd",
+              amount,
+              currency,
               endsOn: "2027-12-31",
               hasFile: true,
               id: toId(1),
               isYear: true,
               payments: PAYMENTS.map(({ dueOn, state }, index) => ({
-                amount: null,
+                amount: amount / PAYMENTS.length,
                 dueOn,
                 hasInvoice: true,
                 id: toId(index),
