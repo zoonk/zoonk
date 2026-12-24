@@ -27,13 +27,18 @@ const ICONS: Record<PlaceId, LucideIcon> = {
   today: SunIcon,
 };
 
+/** Asked on Today, about a course. */
+const STILL_RIGHT = "/courses/*/still-right";
+
 /** Other addresses that belong to a place, after the company's own. A page opened from a place and not under it goes here. */
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
   courses: ["/learn", "/approve"],
   settings: ["/history"],
   team: ["/people"],
-  today: ["/first-month", "/what-they-see", "/questions"],
+  today: ["/first-month", "/what-they-see", "/questions", STILL_RIGHT],
 };
+
+const LEAVES: Partial<Record<PlaceId, readonly string[]>> = { courses: [STILL_RIGHT] };
 
 /** A phone's tab bar has room for five; the others are behind More. */
 const PHONE_TABS = 4;
@@ -71,12 +76,16 @@ export function useCompanyPlaces(): { places: FramePlace[]; settings: FramePlace
   const { current } = open;
   const listed = getPlaces(current);
 
+  const toPaths = (paths?: readonly string[]) =>
+    paths?.map((path) => getCompanyPath(current.address, path));
+
   const toPlace = (id: PlaceId, index: number): FramePlace => ({
-    covers: COVERS[id]?.map((path) => getCompanyPath(current.address, path)),
+    covers: toPaths(COVERS[id]),
     exact: id === "today",
     href: getCompanyPath(current.address, PLACE_PATHS[id]),
     icon: ICONS[id],
     label: names[id],
+    leaves: toPaths(LEAVES[id]),
     tab: listed.length <= PHONE_TABS + 1 ? index <= PHONE_TABS : index < PHONE_TABS,
   });
 
