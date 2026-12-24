@@ -271,7 +271,10 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
   return (
     <SitePageFrame home site={site}>
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-(--page-gutter) pb-10 lg:gap-16 lg:px-8">
-        <div className="flex flex-col items-center gap-3 text-center lg:-mb-6 lg:gap-4">
+        <div
+          className="flex flex-col items-center gap-3 text-center lg:-mb-6 lg:gap-4"
+          data-slot="poster-words"
+        >
           <CompanyMark className="size-12 lg:size-14" {...toCompany(site)} />
           <div className="flex flex-col gap-1.5 lg:gap-2">
             <h1 className="text-headline wrap-anywhere">{name}</h1>

@@ -1,7 +1,14 @@
 "use client";
 
-import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
-import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
+import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { useStartAcademyCourse } from "@zoonk/learner-web/company/start-academy-course";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -10,6 +17,25 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CompanyMain } from "./company-page";
 import { CoursePicture } from "./course-card";
+
+function Lessons({ lessons }: { lessons: string[] }) {
+  return (
+    <ListGroup as="ol">
+      {lessons.map((lesson, index) => (
+        <li key={lesson}>
+          <ListRow className="gap-4">
+            <ListRowLeading className="text-muted-foreground w-4 justify-end font-mono text-sm tabular-nums">
+              {index + 1}
+            </ListRowLeading>
+            <ListRowContent className="py-3">
+              <ListRowTitle className="text-base font-normal">{lesson}</ListRowTitle>
+            </ListRowContent>
+          </ListRow>
+        </li>
+      ))}
+    </ListGroup>
+  );
+}
 
 /** A course before anyone starts it: what it solves and the lessons it promises. */
 export function CourseScreen({
@@ -25,18 +51,24 @@ export function CourseScreen({
   const signUpHref = useSignUpHref();
   const { busy, error, start } = useStartAcademyCourse({ companySlug, courseId: id });
   const words = t({ description: "Starts a course from its page.", message: "Start" });
-  const problem = error && <GoalErrorAlert error={error} signUpHref={signUpHref} />;
+  const problem = error && <GoalErrorMessage error={error} />;
+
+  // Where a plan needs an account, creating one is the only way on, so it takes Start's place.
+  const drawAction = (className: string) =>
+    error?.needsAccount ? (
+      <SignUpMainLink href={signUpHref} />
+    ) : (
+      <Button busy={busy} className={className} onClick={start} size="lg">
+        {words}
+      </Button>
+    );
 
   return (
     <CompanyMain
       bar={
         <div className="contents lg:hidden">
           <BottomBar note={problem}>
-            <BottomBarActions>
-              <Button busy={busy} className="w-full" onClick={start} size="lg">
-                {words}
-              </Button>
-            </BottomBarActions>
+            <BottomBarActions>{drawAction("w-full")}</BottomBarActions>
           </BottomBar>
         </div>
       }
@@ -58,23 +90,10 @@ export function CourseScreen({
           <p className="text-muted-foreground text-lg">{line}</p>
         </div>
         <div className="flex flex-col items-start gap-4 max-lg:hidden">
-          <Button busy={busy} className="px-8" onClick={start} size="lg">
-            {words}
-          </Button>
+          {drawAction("px-8")}
           {problem}
         </div>
-        <ListGroup as="ol">
-          {lessons.map((lesson, index) => (
-            <li key={lesson}>
-              <ListRow className="items-center gap-4 py-3">
-                <span className="text-muted-foreground w-4 shrink-0 text-end font-mono text-sm tabular-nums">
-                  {index + 1}
-                </span>
-                <span className="min-w-0 text-base wrap-anywhere">{lesson}</span>
-              </ListRow>
-            </li>
-          ))}
-        </ListGroup>
+        <Lessons lessons={lessons} />
       </div>
     </CompanyMain>
   );
