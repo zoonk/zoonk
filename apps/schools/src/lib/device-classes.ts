@@ -21,6 +21,11 @@ export async function getDeviceClasses(): Promise<SignInClass[]> {
   return found.filter((known) => known !== null);
 }
 
+export async function hasDeviceClasses(): Promise<boolean> {
+  const codes = await readCodes();
+  return codes.length > 0;
+}
+
 export async function isDeviceOf(code: string): Promise<boolean> {
   const codes = await readCodes();
   return codes.includes(code);

@@ -14,16 +14,11 @@ export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
 
 export type MySchool = Pick<
   SchoolFacts,
-  "color" | "crestUrl" | "id" | "keepsRecords" | "kind" | "name"
+  "color" | "crestUrl" | "id" | "keepsRecords" | "kind" | "name" | "place"
 >;
 
 /** What someone is at a school, for the menu that goes from one to another. */
-type MyPlace = {
-  isFamily: boolean;
-  /** The place's own word for who runs a school and who answers for a child, in its languages. */
-  place: string;
-  roles: { name: string | null; role: string }[];
-};
+type MyPlace = { isFamily: boolean; roles: { name: string | null; role: string }[] };
 
 type MySchools = {
   /** Null for someone in no school yet. */
@@ -34,8 +29,16 @@ type MySchools = {
   schools: (MyPlace & MySchool)[];
 };
 
-function toMySchool({ color, crestUrl, id, keepsRecords, kind, name }: SchoolFacts): MySchool {
-  return { color, crestUrl, id, keepsRecords, kind, name };
+function toMySchool({
+  color,
+  crestUrl,
+  id,
+  keepsRecords,
+  kind,
+  name,
+  place,
+}: SchoolFacts): MySchool {
+  return { color, crestUrl, id, keepsRecords, kind, name, place };
 }
 
 /** Every reason this person is anywhere now, read once for all the menus of a page. */
@@ -63,7 +66,6 @@ function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {
 
   return {
     isFamily: here.some(({ audience }) => audience === "family"),
-    place: school.place,
     roles: [...roles].map((role) => ({ name: getSchoolRole({ role, school }).name, role })),
   };
 }

@@ -1,6 +1,6 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
-import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { SCHOOL_AREAS, type SchoolArea, asksSecondStep, isPrivateArea } from "../access/areas";
@@ -85,6 +85,8 @@ const rowSchema = z.object({
   actorName: z.string(),
   area: z.string(),
   at: z.iso.datetime(),
+  /** Which change or read it was, for the page to name. */
+  capability: z.string(),
   changes: z.array(changeSchema),
   className: z.string().nullable(),
   id: z.string(),
@@ -108,8 +110,10 @@ export const seeHistory = defineSchoolRead({
     kinds: z.array(z.enum(KINDS)),
     rows: z.array(rowSchema),
     timeZone: z.string(),
+    /** The last day there is to download, by the school's own clock. */
+    today: z.iso.date(),
   }),
-  run: async ({ db, may, school }, { after, kind, name }) => {
+  run: async ({ db, may, now, school }, { after, kind, name }) => {
     const areas = listAreas(may, kind ? HISTORY_KINDS[kind] : AREAS);
 
     const found = await db.schoolHistory.findMany({
@@ -131,21 +135,18 @@ export const seeHistory = defineSchoolRead({
         actorName: row.actorName,
         area: row.area,
         at: row.createdAt.toISOString(),
+        capability: row.capability,
         changes: hidesChanges(row.area) ? [] : toShownChanges(row.before, row.after),
         className: row.classId && (classes.get(row.classId) ?? null),
         id: row.id,
         personName: row.personId && (people.get(row.personId) ?? null),
       })),
       timeZone: school.timeZone,
+      today: getIsoDay({ now, timeZone: school.timeZone }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
-
-function startOfDay({ day, timeZone }: { day: string; timeZone: string }): Date {
-  const midnight = new Date(`${day}T00:00:00Z`);
-  return new Date(midnight.getTime() - getTimeZoneOffsetMs({ date: midnight, timeZone }));
-}
 
 /** What a sealed text says stays with whoever may open it, one at a time. */
 function toFileValue(fields: unknown): string {
@@ -165,15 +166,15 @@ export const exportHistory = defineSchoolChange({
   run: async ({ db, may, school }, { day }) => {
     const { timeZone } = school;
 
+    const startOf = (isoDay: string) =>
+      getStartOfLocalDay({ localDate: new Date(`${isoDay}T00:00:00Z`), timeZone });
+
     const found = await db.schoolHistory.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: MOST_ROWS_A_DAY,
       where: {
         area: { in: may("see", "history") ? listAreas(may) : [] },
-        createdAt: {
-          gte: startOfDay({ day, timeZone }),
-          lt: startOfDay({ day: addIsoDays({ day, days: 1 }), timeZone }),
-        },
+        createdAt: { gte: startOf(day), lt: startOf(addIsoDays({ day, days: 1 })) },
       },
     });
 

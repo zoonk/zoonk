@@ -1,5 +1,7 @@
+import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { LockedOut } from "@/components/keys/locked-out";
 import { FirstDay } from "@/components/today/first-day";
 import { getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
@@ -39,7 +41,14 @@ async function Today() {
   if (current) {
     const schoolId = current.school.id;
     const facts = await getFirstDay({ schoolId });
-    return facts.status === "ready" && <FirstDay facts={facts.data} schoolId={schoolId} />;
+
+    return (
+      <div className="flex flex-col gap-8">
+        <LeftSchool />
+        <LockedOut />
+        {facts.status === "ready" && <FirstDay facts={facts.data} schoolId={schoolId} />}
+      </div>
+    );
   }
 
   return (
@@ -53,11 +62,15 @@ async function Today() {
         </EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
+        <LeftSchool />
         <LearnLink className={buttonVariants()} href={NEW_SCHOOL_PATH}>
           {t({
             description: "Starts setting up the person's own school.",
             message: "Add a school",
           })}
+        </LearnLink>
+        <LearnLink className={buttonVariants({ variant: "outline" })} href="/join">
+          {t("I have a code")}
         </LearnLink>
       </EmptyContent>
     </Empty>

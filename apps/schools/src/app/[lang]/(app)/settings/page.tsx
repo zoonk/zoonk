@@ -1,6 +1,7 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { SettingsList, SettingsListSkeleton } from "@/components/settings/settings-list";
+import { canOpenSettings } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { type Metadata } from "next";
@@ -20,8 +21,8 @@ async function Settings() {
     return <SignInGate next="/settings" />;
   }
 
-  return current?.areas.settings === "change" ? (
-    <SettingsList school={current.school.name} />
+  return current && canOpenSettings(current.areas) ? (
+    <SettingsList areas={current.areas} school={current.school.name} />
   ) : (
     notFound()
   );

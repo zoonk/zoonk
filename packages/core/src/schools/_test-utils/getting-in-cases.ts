@@ -24,6 +24,11 @@ const READS_HISTORY = ["coordinator", "office", "principal", "townOffice"] as co
 
 /** Keys, invitations, roles and the history of all of it. */
 export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
+  changeSignInSettings: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ helpers: [], picturesUpTo: "none", schoolId }),
+  },
   dropRole: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -120,6 +125,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
   seeRoles: {
     can: ["principal"],
     canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeSignInSettings: {
+    can: ["finance", "office", "principal", "townOffice"],
+    canElsewhere: ["finance", "office", "principal", "townOffice"],
     input: ({ schoolId }) => ({ schoolId }),
   },
   seeStaffToInvite: {

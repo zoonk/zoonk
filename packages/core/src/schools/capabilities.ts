@@ -24,6 +24,7 @@ import {
   openStudentPictures,
   seeClassKeys,
 } from "./keys/class-keys";
+import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
@@ -120,6 +121,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   undoImport,
 
   // Getting in: keys, invitations, roles and the history of all of it.
+  changeSignInSettings,
   dropRole,
   endRole,
   exportHistory,
@@ -137,5 +139,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeFamiliesToInvite,
   seeHistory,
   seeRoles,
+  seeSignInSettings,
   seeStaffToInvite,
 ];

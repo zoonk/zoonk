@@ -1,3 +1,4 @@
+import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import {
   ListGroup,
   ListRowContent,
@@ -6,19 +7,39 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { SchoolIcon } from "lucide-react";
+import { ClockIcon, EyeIcon, KeyRoundIcon, type LucideIcon, SchoolIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 
-export function SettingsList({ school }: { school: string }) {
+type Row = { href: string; icon: LucideIcon; label: string };
+
+/** Each page of the settings this person may open. */
+export function SettingsList({ areas, school }: { areas: SchoolAreas; school: string }) {
+  const t = useExtracted();
+  const isTheirs = areas.settings === "change";
+
+  const rows = [
+    isTheirs && { href: "/settings/school", icon: SchoolIcon, label: school },
+    isTheirs && {
+      href: "/settings/students",
+      icon: KeyRoundIcon,
+      label: t("How students sign in"),
+    },
+    areas.roles && { href: "/settings/roles", icon: EyeIcon, label: t("Who sees what") },
+    areas.history && { href: "/settings/history", icon: ClockIcon, label: t("History") },
+  ].filter((row): row is Row => Boolean(row));
+
   return (
     <ListGroup>
-      <ListRowLink href="/settings/school">
-        <ListRowIcon>
-          <SchoolIcon aria-hidden="true" />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>{school}</ListRowTitle>
-        </ListRowContent>
-      </ListRowLink>
+      {rows.map(({ href, icon: Icon, label }) => (
+        <ListRowLink href={href} key={href}>
+          <ListRowIcon>
+            <Icon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{label}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      ))}
     </ListGroup>
   );
 }

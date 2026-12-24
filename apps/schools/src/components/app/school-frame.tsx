@@ -1,3 +1,4 @@
+import { canOpenSettings } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { Suspense } from "react";
@@ -8,7 +9,7 @@ import { SettingsSideLink } from "./settings-link";
 
 async function Settings() {
   const current = await getCurrentSchool();
-  return current?.areas.settings === "change" && <SettingsSideLink />;
+  return current && canOpenSettings(current.areas) && <SettingsSideLink />;
 }
 
 const TODAY_ALONE: SchoolMenu = { people: false };
