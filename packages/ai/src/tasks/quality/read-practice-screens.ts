@@ -6,6 +6,12 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import systemPrompt from "./read-practice-screens.prompt.md";
 
+/**
+ * The cheapest that reads as well (24 Dec 2026): on 32 generated practices Luna answered all 64 clear
+ * screens at $0.27 per 1k practices, as Haiku 5.5 did, and Flash Lite 63. On this task's eval it found
+ * 6 of 7 planted faults and flagged no clear screen. All three missed the seventh, two steps that
+ * could come in either order.
+ */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.5-flash-lite"] as const;
 
