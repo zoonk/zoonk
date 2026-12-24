@@ -37,7 +37,7 @@ export const skillReportsSchema = z.strictObject({
   source: sourceSchema,
 });
 
-export const habitLevelsSchema = z.strictObject({
+const habitLevelsSchema = z.strictObject({
   levels: levelScaleSchema.shape.levels,
   source: sourceSchema,
 });
