@@ -36,6 +36,7 @@
     "./lib/motion": "./src/lib/motion.ts",
     "./lib/on-demand": "./src/lib/on-demand.ts",
     "./lib/overlay-actions": "./src/lib/overlay-actions.ts",
+    "./lib/palette-on-demand": "./src/lib/palette-on-demand.ts",
     "./lib/pinned-top": "./src/lib/pinned-top.ts",
     "./lib/scroll-behavior": "./src/lib/scroll-behavior.ts",
     "./lib/scroll-overflow": "./src/lib/scroll-overflow.ts",

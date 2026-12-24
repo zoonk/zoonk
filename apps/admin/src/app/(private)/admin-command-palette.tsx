@@ -15,13 +15,11 @@ import {
 } from "@zoonk/ui/components/command";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
-import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
 import { FileIcon, type LucideIcon } from "lucide-react";
 import { type Route } from "next";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
 import { searchAdminAction } from "./_actions/search-admin";
 import { adminPages } from "./admin-navigation";
 
@@ -49,13 +47,11 @@ export function AdminCommandPalette() {
 }
 
 function Palette({ currentUrl }: { currentUrl: string }) {
-  const { closePalette, isOpen, isPending, open, query, results, returnFocusRef, setQuery } =
+  const { closePalette, isOpen, isPending, query, results, returnFocusRef, setQuery } =
     useCommandPaletteSearch<typeof EMPTY_RESULTS>({
       emptyResults: EMPTY_RESULTS,
       onSearch: search,
     });
-
-  useEffect(() => listenForCommandPaletteOpen(open), [open]);
 
   const trimmedQuery = query.trim();
 
