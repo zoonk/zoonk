@@ -271,7 +271,6 @@ export function LessonEditor({
   canEdit: boolean;
   /** Where the app shows the lesson's course; each lesson is one step below it, by its id. */
   coursePath: string;
-  /** Whether whoever took it is asked about it again, with questions of its own. */
   hasReview?: boolean;
   lesson: BrandLessonDetail;
 }) {

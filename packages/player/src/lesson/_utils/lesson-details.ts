@@ -3,7 +3,6 @@ import { type LessonPlayerLessonInput } from "../lesson-player-types";
 
 const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
-/** What the screens around a lesson read of it. */
 export function lessonDetails(lesson: LessonPlayerLessonInput) {
   return {
     id: lesson.id,
