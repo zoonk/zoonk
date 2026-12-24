@@ -9,8 +9,8 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { MonthCard } from "./month-card";
 
-/** “$5” or “4,50 €”: a longer one, such as “MX$79”, leaves no room for the words beside it. */
-const SHORT_PRICE = 4;
+/** “$5” or “£4”: a longer one, such as “R$19”, leaves no room for the words beside it. */
+const SHORT_PRICE = 3;
 
 function PriceCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();

@@ -43,7 +43,7 @@
   }
 }
 
-/* “your team need?” keeps to one line on a phone. */
+/* “What does your” keeps to one line on a phone. */
 .st-close .st-headline:lang(en) {
   @media (width < 64rem) {
     --fit: 0.86;
