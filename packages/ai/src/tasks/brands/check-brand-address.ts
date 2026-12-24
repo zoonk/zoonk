@@ -7,8 +7,14 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./check-brand-address.prompt.md";
 
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
+/**
+ * On 44 names, three runs each at production's tier, Haiku and Luna without reasoning refused all 75
+ * bad ones and wrongly refused 3 of 57 ordinary ones, in under a second. Haiku costs less. Flash Lite
+ * let 2 of 75 through at three times Haiku's price. The decision models are ten times cheaper, and
+ * let through the names this is for: Pplx a famous bank every time, Jev a planted text's.
+ */
+const defaultModel = "anthropic/claude-haiku-5.5";
+const fallbackModels = [{ model: "openai/gpt-6-luna", reasoning: "none" }] as const;
 
 const BRAND_ADDRESS_VERDICTS = ["fits", "someoneElse", "platform", "offensive"] as const;
 
