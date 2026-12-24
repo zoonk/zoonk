@@ -33,12 +33,14 @@ Only what would make you change something before giving it:
 - A student who'd have to guess what to write, for whom or about how long, or who couldn't start.
 - A request that leaves some of them out, because it counts on money, a trip, a pet, a religion or a certain family. One that asks for something sad, private or shameful of their own, or to tell on somebody.
 - A text that can be handed in, whole or in pieces, as the answer. One that settles the question they have to decide, or gives them nothing to use.
-- A false fact, a number that doesn't add up, or something invented that a student would take for real: a study, a law, news of a real place.
+- A false fact, a number that doesn't add up, or something invented about the real world that a student would carry away as true: a study, a law, news of a real place.
 - Words you recognize from a book, a song, a newspaper, a test or a teaching site.
 - Words no student of this age would get, and anything that would embarrass or endanger one.
 {{#kind}}
 - A request whose good answer couldn't show one of the points in `READ_FOR`.
 {{/kind}}
+
+The people, the school and what they said or counted for themselves are invented, as in any schoolbook, so nothing has to say so. `REQUEST` never mentions `TEXTS`, since a teacher may take one out, and neither does a `replacement`.
 
 A choice you'd have made differently, a phrase that's fine but not yours and an idea for something more aren't problems. One that's ready has an empty list, and that's a normal result.
 

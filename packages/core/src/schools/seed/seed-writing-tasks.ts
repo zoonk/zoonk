@@ -2,21 +2,30 @@ import "server-only";
 import { finishTask } from "../../library/official-units/writing-task";
 import { readSharedLibrary } from "../access/shared-library";
 import { storeWritingTask } from "../library/store-writing-task";
-import { listTextsFor } from "../reading/reading-texts";
-import { getStageAge } from "../work/old-enough";
 import { type WritingSample, readWritingSamples, toWrittenTask } from "./writing-samples";
 
 async function seedTask(sample: WritingSample): Promise<void> {
   const { code, curriculum, language, stage } = sample;
 
-  const { id: itemId } = await readSharedLibrary((db) =>
-    db.curriculumItem.findFirstOrThrow({
+  const { itemId, shelf } = await readSharedLibrary(async (db) => {
+    const item = await db.curriculumItem.findFirst({
       select: { id: true },
       where: { code, framework: { publisherId: curriculum } },
-    }),
-  );
+    });
 
-  const shelf = await listTextsFor({ age: getStageAge(stage), languages: [language] });
+    return {
+      itemId: item?.id,
+      shelf: await db.readingText.findMany({
+        select: { author: true, id: true, source: true, text: true, title: true },
+        where: { language },
+      }),
+    };
+  });
+
+  // Whoever has a list of their own, such as an older sample, keeps it, and it may not have the item.
+  if (!itemId) {
+    return;
+  }
 
   await storeWritingTask({
     itemId,
