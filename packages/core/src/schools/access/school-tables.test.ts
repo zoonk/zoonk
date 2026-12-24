@@ -64,11 +64,29 @@ const closedTables = closedSchoolModels.map((model) => model.table).toSorted();
 describe("a school's tables", () => {
   it("are tested as a role like production's, since a superuser sees everything", async () => {
     const roles = await prisma.$queryRaw`
-      SELECT rolsuper AS super, pg_has_role(current_user, 'zoonk_schools', 'USAGE') AS inherits,
+      SELECT rolsuper AS super, rolbypassrls AS bypass, pg_has_role(current_user, 'zoonk_schools', 'USAGE') AS inherits,
         pg_has_role(current_user, 'zoonk_schools_owner', 'USAGE') AS "inheritsOwner"
       FROM pg_roles WHERE rolname = current_user`;
 
-    expect(roles).toStrictEqual([{ inherits: false, inheritsOwner: false, super: false }]);
+    expect(roles).toStrictEqual([
+      { bypass: false, inherits: false, inheritsOwner: false, super: false },
+    ]);
+  });
+
+  it("leaves ordinary records usable by the apps without making them owners", async () => {
+    const missing = await prisma.$queryRaw`
+      SELECT c.relname, privilege
+      FROM pg_class c CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) privilege
+      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r','p')
+        AND c.relowner <> 'zoonk_schools_owner'::regrole AND c.relname <> '_prisma_migrations'
+        AND NOT EXISTS (SELECT FROM pg_depend WHERE objid = c.oid AND deptype = 'e')
+        AND (c.relowner = current_user::regrole OR NOT has_table_privilege(current_user, c.oid, privilege)
+          OR (c.relrowsecurity AND NOT EXISTS (
+            SELECT FROM pg_policy WHERE polrelid = c.oid AND current_user::regrole = ANY(polroles)
+              AND polcmd = '*' AND polpermissive
+          )))`;
+
+    expect(missing).toStrictEqual([]);
   });
 
   it("are every table with a school, and those that aren't closed are named", () => {
