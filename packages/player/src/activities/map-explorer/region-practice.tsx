@@ -98,13 +98,18 @@ function RegionResult({
   );
 }
 
+/** Land against the page, clear enough in dark to tell one region from the next. */
+const LAND_CLASS = "fill-foreground/15 dark:fill-foreground/25";
+
 function RegionPicker({
+  className,
   picked,
   regions,
   count,
   change,
   disabled,
 }: {
+  className?: string;
   disabled: boolean;
   picked: string[];
   regions: (Region & { option: string; accessibleName: string })[];
@@ -116,7 +121,7 @@ function RegionPicker({
   const slots = Array.from({ length: count }, (_, i) => i);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", className)}>
       {slots.map((index) => {
         const id = picked[index] ?? "";
 
@@ -238,7 +243,7 @@ export function RegionPractice({
     }
 
     if (!checked) {
-      return picked.includes(id) ? "fill-viz-accent" : "fill-foreground/10";
+      return picked.includes(id) ? "fill-viz-accent" : LAND_CLASS;
     }
 
     const tone = legend.get(id)?.tone;
@@ -251,7 +256,7 @@ export function RegionPractice({
       return "fill-success/40";
     }
 
-    return picked.includes(id) ? "fill-destructive/20" : "fill-foreground/10";
+    return picked.includes(id) ? "fill-destructive/20" : LAND_CLASS;
   }
 
   return (
@@ -263,7 +268,8 @@ export function RegionPractice({
       <MapSurface
         className={cn(
           "w-full",
-          !preview && (showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
+          showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72",
+          preview && "max-h-[min(30rem,60dvh)]",
         )}
         crop={{ height: drawing.height, width: drawing.width, x: 0, y: 0 }}
         tap={editable ? tap : undefined}
@@ -294,8 +300,10 @@ export function RegionPractice({
             ))}
         </MapShapes>
       </MapSurface>
-      {!preview && !showsDebrief && (
+      {!showsDebrief && (
         <RegionPicker
+          // Pressing the map answers a turn, so its list is only for a keyboard or a screen reader.
+          className={preview ? "sr-only focus-within:not-sr-only" : undefined}
           disabled={!editable}
           count={target.count}
           picked={picked}
