@@ -20,6 +20,7 @@ export function NoticeSettings({
   line,
   people,
   read,
+  unread,
 }: {
   /** The page itself, as people see it. */
   children: React.ReactNode;
@@ -27,22 +28,25 @@ export function NoticeSettings({
   line: string | null;
   people: number;
   read: number;
+  /** How many get an email when it's sent. */
+  unread: number;
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const [writing, setWriting] = useState(false);
-  const unread = people - read;
 
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">
-          {t("{read} of {people} have read it", { people: String(people), read: String(read) })}
-        </span>
-        <Meter className="max-w-sm">
-          <MeterFill className="bg-success" share={people > 0 ? read / people : 0} />
-        </Meter>
-      </div>
+      {people > 1 && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">
+            {t("{read} of {people} have read it", { people: String(people), read: String(read) })}
+          </span>
+          <Meter className="max-w-sm">
+            <MeterFill className="bg-success" share={read / people} />
+          </Meter>
+        </div>
+      )}
       {children}
       {writing && (
         <EditTextDialog
