@@ -6834,7 +6834,7 @@ msgctxt "tdoF0z"
 msgid "Pick a line, and say one thing about it"
 msgstr "Choisis une réplique et fais une remarque dessus"
 
-#. A field beside one line of a practice a colleague showed: what the reader says back about it.
+#. A field under a practice a colleague showed: what the reader says back about the line they picked.
 #: src/components/practice/answer-shown.tsx
 msgctxt "qBUl9g"
 msgid "One thing about this line"

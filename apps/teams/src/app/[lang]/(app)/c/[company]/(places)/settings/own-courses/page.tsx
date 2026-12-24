@@ -38,9 +38,6 @@ async function WhoLearns({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <FreshVisit>
-        <WhoForm company={address} groups={groups} who={who} />
-      </FreshVisit>
       <p className="text-muted-foreground max-w-prose text-sm">
         {t({
           description:
@@ -49,6 +46,9 @@ async function WhoLearns({ params }: Pick<Props, "params">) {
           values: { price: formatPrice(lessonCents, currency, locale) },
         })}
       </p>
+      <FreshVisit>
+        <WhoForm company={address} groups={groups} who={who} />
+      </FreshVisit>
     </>
   );
 }

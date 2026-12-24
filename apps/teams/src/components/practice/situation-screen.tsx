@@ -113,8 +113,6 @@ export function SituationScreen({
         {story} {offer}
       </p>
 
-      {!isHard && <Goals goals={goals.map((goal) => ({ goal }))} />}
-
       {canCall || canChat ? (
         <>
           {canCall && canChat && (
@@ -158,6 +156,8 @@ export function SituationScreen({
           {t("Chats are off here. You can still practice together")}
         </QuietLine>
       )}
+      {/* Last, so turning them off moves nothing somebody could be pressing. */}
+      {!isHard && <Goals goals={goals.map((goal) => ({ goal }))} />}
     </TaskFrame>
   );
 }

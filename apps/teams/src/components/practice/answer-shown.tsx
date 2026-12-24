@@ -1,7 +1,8 @@
 "use client";
 
 import { type seeShownPractice } from "@zoonk/core/practice/shown-to-me";
-import { Button } from "@zoonk/ui/components/button";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -12,7 +13,7 @@ import { usePracticeAction } from "./use-practice-action";
 
 const MAX_CHARACTERS = 1000;
 
-/** The lead reads one, picks a line and says one thing beside it. */
+/** The lead reads one, picks a line and says one thing about it. */
 export function AnswerShown({
   company,
   shown,
@@ -33,25 +34,28 @@ export function AnswerShown({
       <p className="text-muted-foreground text-sm">
         {t("Pick a line, and say one thing about it")}
       </p>
-      <ShownWords
-        answer={
-          <div className="flex flex-col gap-3">
-            <Textarea
-              aria-label={t({
-                description:
-                  "A field beside one line of a practice a colleague showed: what the reader says back about it.",
-                message: "One thing about this line",
-              })}
-              className="min-h-24"
-              maxLength={MAX_CHARACTERS}
-              onChange={(event) => setText(event.target.value)}
-              placeholder={t("One thing about this line")}
-              value={text}
-            />
-            <Button
+      <ShownWords answerLine={line} lines={shown.words.lines} onPick={setLine} />
+      {/* In the bar, so picking another line moves none of them. */}
+      <BottomBar>
+        <div className="flex w-full flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+          <Textarea
+            aria-label={t({
+              description:
+                "A field under a practice a colleague showed: what the reader says back about the line they picked.",
+              message: "One thing about this line",
+            })}
+            className="lg:max-w-column max-h-40 min-h-12 py-3"
+            maxLength={MAX_CHARACTERS}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t("One thing about this line")}
+            rows={1}
+            value={text}
+          />
+          <BottomBarActions>
+            <EnterButton
               busy={send.isBusy}
-              className="self-end"
-              disabled={text.trim() === "" || isSaved}
+              disabled={line === null || text.trim() === "" || isSaved}
+              enter="off"
               onClick={() =>
                 line !== null &&
                 send.run(() =>
@@ -67,13 +71,10 @@ export function AnswerShown({
                     message: "Send to {name}",
                     values: { name: shown.by },
                   })}
-            </Button>
-          </div>
-        }
-        answerLine={line}
-        lines={shown.words.lines}
-        onPick={setLine}
-      />
+            </EnterButton>
+          </BottomBarActions>
+        </div>
+      </BottomBar>
     </>
   );
 }
