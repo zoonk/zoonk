@@ -78,6 +78,9 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     schoolId,
     subject: "math",
   })),
+  listClassNames: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
+    schoolId,
+  })),
   listClasses: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
     schoolId,
   })),

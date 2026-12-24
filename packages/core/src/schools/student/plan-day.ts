@@ -3,6 +3,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { type CourseUnit } from "../../library/courses/load-course-lessons";
 import { isOldEnough } from "../work/old-enough";
 import { findOpenLessons } from "../work/open-lessons";
+import { isOngoing } from "./is-ongoing";
 import { type MyWork } from "./list-my-work";
 
 type Subject = MyWork["subjects"][number];
@@ -67,7 +68,7 @@ function listCourseLessons(course: StudentCourse | undefined) {
   return course?.units.flatMap(({ lessons }) => lessons) ?? [];
 }
 
-function toItem({
+export function toItem({
   given,
   library,
   subject,
@@ -296,13 +297,7 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
   const missed = listMissed({ library, mine });
   const isMissed = new Set(missed.flatMap(({ items }) => items.map(({ key }) => key)));
 
-  const ongoing = mine.work.filter(
-    ({ dueAt, isDone, kind, onScreen, opensAt }) =>
-      !isDone &&
-      (opensAt ?? "") <= mine.now &&
-      // A test closes. Anything else can still be handed in after its day.
-      (kind !== "test" || (onScreen && (dueAt === null || dueAt > mine.now))),
-  );
+  const ongoing = mine.work.filter((given) => isOngoing({ given, now: mine.now }));
 
   const open = ongoing.filter(
     ({ id, isGiven, isStarted, kind }) =>
