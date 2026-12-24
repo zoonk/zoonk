@@ -14,7 +14,7 @@ import { compareWithBaseline, comparisonRows, readBaseline } from "./baseline.mt
 import { markBusy } from "./busy.mts";
 import { type Finding } from "./checks.mts";
 import { readTypeScale } from "./craft-scale.mts";
-import { checkExposure } from "./exposure.mts";
+import { checkExposure, checkSchoolViewers } from "./exposure.mts";
 import { readShortcuts } from "./keys.mts";
 import { type LoadReport, measureLoad, warmUp } from "./measure.mts";
 import { type SoakReport, judgeSoak, measureSoak, soakRows } from "./memory.mts";
@@ -89,6 +89,10 @@ const storageState =
 const intruder = values.intruder
   ? await signIn({ app: values.app, baseUrl, checkout: served, email: values.intruder })
   : undefined;
+
+if (values.app === "schools" && intruder) {
+  checkSchoolViewers(learner, intruder.learner);
+}
 
 const baseline = values.baseline ? await readBaseline(resolve(values.baseline)) : null;
 const laps = Number(values.soak ?? 0);
@@ -304,7 +308,7 @@ const report = renderReport({
     ...header,
     ...(learner
       ? [
-          `Exposure: each path opened signed out${intruder ? ` and as ${values.intruder}` : ""} must not carry ${learner.email}'s email, account id or full name`,
+          `Exposure: each path opened signed out${intruder ? ` and as ${values.intruder}` : ""} must not carry ${learner.schoolNames?.length ? "the viewer’s identity or anyone’s name from their school" : `${learner.email}'s email, account id or full name`}`,
         ]
       : []),
     ...(baseline ? [`Baseline: ${values.baseline}`] : []),

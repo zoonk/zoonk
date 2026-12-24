@@ -4,7 +4,25 @@ import { redactQuery } from "./requests.mts";
 
 type StorageState = Awaited<ReturnType<APIRequestContext["storageState"]>>;
 
-export type Learner = { email?: string; id: string; name: string; schoolNames?: string[] };
+export type Learner = {
+  email?: string;
+  id: string;
+  name: string;
+  schoolNames?: string[];
+  schools?: string[];
+};
+
+export function checkSchoolViewers(learner: Learner | undefined, intruder: Learner) {
+  const other = intruder.schools;
+
+  if (
+    !learner?.schools?.length ||
+    !other?.length ||
+    learner.schools.some((key) => other.includes(key))
+  ) {
+    throw new Error("Choose --email and --intruder from different seeded schools.");
+  }
+}
 
 async function read(baseUrl: string, path: string, storageState?: StorageState) {
   const context = await request.newContext({ baseURL: baseUrl, storageState });
@@ -45,7 +63,7 @@ function identities(learner: Learner): string[] {
       ...(learner.email ? [learner.email] : []),
       learner.id,
       ...fullName,
-      ...(learner.schoolNames ?? []),
+      ...(learner.schoolNames ?? []).filter((name) => name.includes(" ")),
     ]),
   ];
 }
@@ -62,6 +80,23 @@ export function exposureFindings({
   const shown = identities(learner).filter((identity) =>
     spellings(identity).some((spelling) => body.includes(spelling)),
   );
+
+  for (const name of new Set(learner.schoolNames)) {
+    const [first] = name.split(" ");
+
+    if (
+      first &&
+      !shown.includes(name) &&
+      spellings(first).some(
+        (word) =>
+          body.includes(`>${word}<`) ||
+          body.includes(`"${word}"`) ||
+          body.includes(String.raw`\"${word}\"`),
+      )
+    ) {
+      shown.push(first);
+    }
+  }
 
   return shown.length > 0
     ? [

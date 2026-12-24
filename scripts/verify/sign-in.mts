@@ -150,6 +150,7 @@ async function openAppSession({
 
 const schoolViewer = z.object({
   names: z.array(z.string()),
+  schools: z.array(z.string()),
   session: z
     .object({ cookie: z.string(), id: z.string(), name: z.string(), token: z.string() })
     .optional(),
@@ -199,7 +200,10 @@ export async function signIn({
       origins: [],
     };
 
-    return { learner: { id, name, schoolNames: school.names }, storageState };
+    return {
+      learner: { id, name, schoolNames: school.names, schools: school.schools },
+      storageState,
+    };
   }
 
   const { learner, storageState } = await signInWithCode({
@@ -210,7 +214,7 @@ export async function signIn({
   });
 
   return {
-    learner: { ...learner, schoolNames: school?.names },
+    learner: { ...learner, schoolNames: school?.names, schools: school?.schools },
     storageState: await openAppSession({ app, baseUrl, storageState }),
   };
 }

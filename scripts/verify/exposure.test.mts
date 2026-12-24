@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { exposureFindings } from "./exposure.mts";
+import { checkSchoolViewers, exposureFindings } from "./exposure.mts";
 
 const learner = { email: "v2-stocks@zoonk.test", id: "01J9Z7Q4M3", name: "Pedro Lima" };
 
@@ -53,5 +53,24 @@ describe("whether someone else received the learner's page", () => {
 
     assert.equal(finding?.level, "fail");
     assert.match(finding.message, /Ben Ito/u);
+  });
+
+  it("recognizes the short name on a class face without matching part of a public word", () => {
+    const teacher = { ...learner, schoolNames: ["Ava Moss"] };
+
+    const check = (body: string) =>
+      exposureFindings({ body, learner: teacher, viewer: "another school" });
+
+    assert.equal(check("<b>Ava</b>").length, 1);
+    assert.equal(check(String.raw`{"short":"Ava"}`).length, 1);
+    assert.equal(check(String.raw`{\"short\":\"Ava\"}`).length, 1);
+    assert.deepEqual(check("<b>Available</b>"), []);
+  });
+
+  it("refuses to call someone who belongs to both schools an outsider", () => {
+    const teacher = { ...learner, schools: ["home", "second"] };
+    assert.throws(() => checkSchoolViewers(teacher, { ...learner, schools: ["second"] }));
+    assert.throws(() => checkSchoolViewers(teacher, { ...learner, schools: [] }));
+    checkSchoolViewers(teacher, { ...learner, schools: ["away"] });
   });
 });

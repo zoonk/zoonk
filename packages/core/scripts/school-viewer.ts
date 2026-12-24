@@ -7,6 +7,7 @@ import {
 } from "@zoonk/db/local-database";
 import { z } from "zod";
 import { addSchoolSession } from "../src/schools/_test-utils/school-session";
+import { CUSTOMERS } from "../src/schools/seed/seed-customers";
 import { SCHOOLS } from "../src/schools/seed/seed-schools";
 import { seededId, seededPersonId } from "../src/schools/seed/seeded-ids";
 import { type SeededSchool } from "../src/schools/seed/write-school";
@@ -31,10 +32,15 @@ async function viewer(address: string) {
       .map((person) => ({ person, school })),
   );
 
-  const names = matches.flatMap(({ school }) => people(school).map(({ name }) => name.join(" ")));
+  const schools = [...new Set(matches.map(({ school }) => school.key))];
+
+  const names = matches.flatMap(({ school }) =>
+    people(school).map(({ name }) => name.join(" ").trim()),
+  );
 
   if (address.includes("@")) {
-    return { names };
+    const customer = CUSTOMERS.find(({ payer }) => payer?.email === address);
+    return { names, schools: customer ? [...schools, customer.key] : schools };
   }
 
   const [match] = matches;
@@ -63,6 +69,7 @@ async function viewer(address: string) {
 
   return {
     names,
+    schools,
     session: { cookie: SCHOOL_SESSION_COOKIE, id, name: person.name.join(" "), token },
   };
 }
