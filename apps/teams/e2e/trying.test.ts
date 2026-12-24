@@ -252,7 +252,8 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
     { email: writerEmail, name: "Aisha Bello", role: "writes" },
   ]);
 
-  await typeInBox(page, "to calm angry customers");
+  const tried = "/start?need=calm%20angry%20customers";
+  await page.goto(tried);
   await page.getByRole("button", { name: "Take it" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/c/${address}/practice/situation/`, "u"));
@@ -268,7 +269,7 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   await expect(page).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
 
   const writer = await writing.newPage();
-  await typeInBox(writer, "to calm angry customers");
+  await writer.goto(tried);
   await writer.getByRole("button", { name: "Take it" }).click();
 
   await expect(writer).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
