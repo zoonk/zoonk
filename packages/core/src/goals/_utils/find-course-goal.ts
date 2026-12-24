@@ -1,12 +1,14 @@
 import { type CourseGetPayload, type TransactionClient } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
 
+const family = { select: { courses: { select: { id: true } } } } as const;
+
 const membership = {
   select: {
-    family: { select: { courses: { select: { id: true } } } },
+    family,
     format: true,
     id: true,
-    listedAs: { select: { format: true, id: true, targetLanguage: true } },
+    listedAs: { select: { family, format: true, id: true, targetLanguage: true } },
     productId: true,
     targetLanguage: true,
     visibility: true,
@@ -15,10 +17,14 @@ const membership = {
 
 type Membership = CourseGetPayload<typeof membership>;
 
+function listEditions(course: Pick<Membership, "family" | "id">) {
+  return course.family?.courses ?? [course];
+}
+
 /** The catalog's course in place of one of the same kind; a language's course isn't its exam's. */
-function listListedCourse({ format, listedAs, targetLanguage }: Membership) {
+function listListedEditions({ format, listedAs, targetLanguage }: Membership) {
   return listedAs?.format === format && listedAs.targetLanguage === targetLanguage
-    ? [listedAs]
+    ? listEditions(listedAs)
     : [];
 }
 
@@ -61,10 +67,10 @@ export async function getCourseGoalIds(
 
   return new Map([
     ...followed.flatMap(({ course, goalId }) =>
-      listListedCourse(course).map(({ id }) => [id, goalId] as const),
+      listListedEditions(course).map(({ id }) => [id, goalId] as const),
     ),
     ...followed.flatMap(({ course, goalId }) =>
-      (course.family?.courses ?? [course]).map(({ id }) => [id, goalId] as const),
+      listEditions(course).map(({ id }) => [id, goalId] as const),
     ),
   ]);
 }

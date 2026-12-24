@@ -33,15 +33,16 @@ function matchCourses(courses: readonly CourseCardData[], query: string): Course
     return [...courses];
   }
 
-  const titles = courses.filter((course) => course.match.title.includes(words));
+  const hasTitle = (course: CourseCardData) =>
+    course.match.titles.some((title) => title.includes(words));
+
+  const titles = courses.filter((course) => hasTitle(course));
 
   if (words.length < MIN_LINE_QUERY_LENGTH) {
     return titles;
   }
 
-  const lines = courses.filter(
-    (course) => !course.match.title.includes(words) && course.match.line.includes(words),
-  );
+  const lines = courses.filter((course) => !hasTitle(course) && course.match.line.includes(words));
 
   return [...titles, ...lines];
 }

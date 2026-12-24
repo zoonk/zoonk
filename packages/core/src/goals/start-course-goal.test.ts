@@ -465,8 +465,11 @@ describe(startCoursePath, () => {
   });
 
   it("opens the learner's goal from the course the catalog lists in its place, unless that teaches a language another way", async () => {
-    const [accounting, french, user] = await Promise.all([
-      publicCourse({ title: "Accounting" }),
+    const family = await prisma.courseFamily.create({ data: {} });
+
+    const [accounting, edition, french, user] = await Promise.all([
+      publicCourse({ familyId: family.id, title: "Accounting" }),
+      publicCourse({ familyId: family.id, language: "pt", title: "Contabilidade" }),
       publicCourse({ format: "language", targetLanguage: "fr", title: "French" }),
       userFixture(),
     ]);
@@ -484,6 +487,7 @@ describe(startCoursePath, () => {
     mockSession(user.id);
 
     await expect(findCoursePathStart(accounting.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(findCoursePathStart(edition.id)).resolves.toMatchObject({ goalId: goal.id });
     await expect(findCoursePathStart(french.id)).resolves.toBeNull();
   });
 

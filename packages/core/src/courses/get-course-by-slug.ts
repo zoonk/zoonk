@@ -13,6 +13,7 @@ async function getCachedCourse(params: { brandSlug: string; courseSlug: string }
   const course = await prisma.course.findFirst({
     include: {
       categories: true,
+      listedAs: { select: { description: true, isPublished: true } },
       organization: { include: { brandSite: { select: { removedAt: true } } } },
     },
     where: { ...getCourseRouteWhere(params), visibility: "public" },
