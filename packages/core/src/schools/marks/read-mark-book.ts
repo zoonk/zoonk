@@ -8,8 +8,14 @@ import { type Scale } from "../places/place-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { findScale, readCell } from "./book-cell";
 import { type BookAsked, type BookRows, readBookRows } from "./book-rows";
-import { type BookTerm, type TermPlace, readRecovery, readTerm } from "./book-term";
-import { type Cell } from "./cell";
+import {
+  type BookTerm,
+  type TermPlace,
+  closedTermSchema,
+  readRecovery,
+  readTerm,
+} from "./book-term";
+import { type Cell, NOT_OWED } from "./cell";
 import { toBookColumn } from "./mark-columns";
 
 export type BookStudent = {
@@ -57,11 +63,26 @@ export async function readMarkBook(asked: BookAsked) {
   // A class's page asks for each term several times: for its table, its year and its report cards.
   const terms = new Map<string, BookTerm>();
 
+  /** What the work and whoever typed say now, whatever was closed. */
+  const readLiveCell = (enrollmentId: string, columnId: string): Cell | null => {
+    const place = places.find(({ id }) => id === enrollmentId);
+    const column = columns.find(({ id }) => id === columnId);
+    return place && column ? readCell({ column, place, rows }) : null;
+  };
+
   return {
+    /** In a closed term, the mark it was closed with. */
     cellOf: (enrollmentId: string, columnId: string): Cell | null => {
-      const place = places.find(({ id }) => id === enrollmentId);
       const column = columns.find(({ id }) => id === columnId);
-      return place && column ? readCell({ column, place, rows }) : null;
+
+      const closed =
+        column && !column.isRecovery
+          ? resultOf.get(`${enrollmentId}:${column.classSubjectId}:${column.termKey}`)
+          : undefined;
+
+      return closed?.closedAt
+        ? (closedTermSchema.parse(closed.calculated).cells[columnId] ?? NOT_OWED)
+        : readLiveCell(enrollmentId, columnId);
     },
     classId,
     classIds: [classId, ...rows.otherClassIds],
@@ -71,6 +92,7 @@ export async function readMarkBook(asked: BookAsked) {
       .map((column) => toBookColumn(column)),
     enrollmentsOf: (personId: string) => (placesOf.get(personId) ?? []).map(({ id }) => id),
     grade: getMainGrade(rows.row),
+    liveCellOf: readLiveCell,
     recoveryOf: (personId: string, subjectKey: string): Cell | null =>
       readRecovery({ personId, rows, subjectKey }),
     rules,

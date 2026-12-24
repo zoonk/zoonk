@@ -144,5 +144,7 @@ export const MARKS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ personId }) => ({ personId }),
   },
   shareTerm: { can: MARKS, canElsewhere: LEADS, input: ofTerm },
+  shareYear: { can: WHOLE_CLASS, canElsewhere: LEADS, input: ofClass },
   takeBackTerm: { can: MARKS, canElsewhere: LEADS, input: ofTerm },
+  takeBackYear: { can: WHOLE_CLASS, canElsewhere: LEADS, input: ofClass },
 };

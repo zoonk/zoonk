@@ -8,14 +8,18 @@ import { type SchoolFacts, listSchoolIds } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
+import { isInClosedTerm } from "../marks/settle-test";
 import { askingKindSchema } from "../work/answer-questions";
 import { type GivenQuestion, readAssignmentContent } from "../work/assignment-content";
 import { correctQuestion } from "../work/correct-question";
+import { toJson } from "../work/to-json";
 import { fixTestQuestion, toRightKey } from "./fix-key";
+import { holdTest } from "./hold-test";
 import { type Key, readKey } from "./question-key";
+import { type TestRules } from "./test-rules";
 
 const AT_ONCE = 5;
-const SHOWN = ["learning", "teaching", "work"] as const;
+const SHOWN = ["learning", "marks", "teaching", "work"] as const;
 
 /** Where the right choice now is in the copy a school gave. Null when that copy never offered it. */
 function findRight(question: GivenQuestion, key: Key): number | null {
@@ -29,6 +33,44 @@ function findRight(question: GivenQuestion, key: Key): number | null {
 
   const place = question.content.options.findIndex(({ text }) => text === key.text);
   return place === -1 ? null : place;
+}
+
+/**
+ * In a closed term nothing changes by itself, since nobody can be asked for a reason here. The test says what
+ * we found, and its teacher sees whose mark would move. False when it already says so.
+ */
+async function proposeFix({
+  assignmentId,
+  db,
+  now,
+  questionId,
+  right,
+}: {
+  assignmentId: string;
+  db: SchoolsDb;
+  now: Date;
+  questionId: string;
+  right: number | null;
+}): Promise<boolean> {
+  const { rules } = await holdTest(db, assignmentId);
+
+  if (rules.found.some((one) => one.questionId === questionId && one.right === right)) {
+    return false;
+  }
+
+  const others = rules.found.filter((one) => one.questionId !== questionId);
+
+  await db.assignment.update({
+    data: {
+      rules: toJson({
+        ...rules,
+        found: [...others, { at: now.toISOString(), questionId, right }],
+      } satisfies TestRules),
+    },
+    where: { id: assignmentId },
+  });
+
+  return true;
 }
 
 async function correctOne({
@@ -59,6 +101,10 @@ async function correctOne({
 
   if (right !== null && given && findRight(question, given) === right) {
     return false;
+  }
+
+  if (kind === "test" && (await isInClosedTerm(db, assignmentId))) {
+    return proposeFix({ assignmentId, db, now, questionId: question.id, right });
   }
 
   const { timeZone } = school;
@@ -147,7 +193,8 @@ async function correctInSchool({
 
 /**
  * The key of a question in the bank was wrong and we fixed it. Every class of an open year that was given
- * it is put right: in a test everyone gets its points, and what each student knows is worked out again.
+ * it is put right: in a test everyone gets its points, and what each student knows is worked out again. A
+ * test whose term is closed waits for a person.
  * Doing it twice changes nothing more.
  */
 export async function correctGivenQuestions(itemId: string): Promise<void> {

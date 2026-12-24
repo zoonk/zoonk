@@ -36,6 +36,8 @@ type SavedMark = { isExcused: boolean; level: string | null; number: number | nu
 
 const NOTHING = { from: null, isAsked: false, isTyped: false, value: null };
 
+export const NOT_OWED: Cell = { ...NOTHING, state: "notOwed" };
+
 function toStateOfWork(says: WorkSays | null, hasOthers: boolean): Cell["state"] {
   if (says?.is === "in") {
     return "toCheck";
@@ -67,7 +69,7 @@ export function toCell({
   scale: Scale | null;
 }): Cell {
   if (!isMarked(scale)) {
-    return { ...NOTHING, state: "notOwed" };
+    return NOT_OWED;
   }
 
   const typed = mark?.level ?? mark?.number ?? null;

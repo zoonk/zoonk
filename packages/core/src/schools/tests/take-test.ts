@@ -8,6 +8,7 @@ import { answerQuestions } from "../work/answer-questions";
 import { holdWork } from "../work/hold-work";
 import { findOpenTry, openTry } from "../work/open-try";
 import { toJson } from "../work/to-json";
+import { hurryTry } from "./count-try";
 import { readTest } from "./hold-test";
 import { type ShownTestQuestion, findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
 import { findOwnTest, getState, toVariant } from "./own-test";
@@ -114,6 +115,8 @@ async function endWork({
     data: { finishedAt, state: waiting > 0 ? "handedIn" : "finished" },
     where: { id: workId, state: "started" },
   });
+
+  await hurryTry(db, { now: finishedAt, workId });
 }
 
 const beatSchema = z.object({

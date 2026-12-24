@@ -4,11 +4,12 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { type BookTerm } from "./book-term";
+import { cellSchema } from "./cell-schema";
 import { paperFactsSchema, readPaperFacts } from "./paper-facts";
 import { getFamilyTime } from "./plan-sharing";
 import { readMarkBook } from "./read-mark-book";
 import { readWorkSays } from "./read-work-says";
-import { cellSchema } from "./see-grades";
 
 const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
 
@@ -43,6 +44,8 @@ const sharedSchema = z.object({
 
 export type SharedMarks = z.output<typeof sharedSchema>;
 
+type SharedYet = Pick<BookTerm, "familySeesAt" | "studentSeesAt">;
+
 /**
  * What a student sees of their own marks, and a family of its child's: only what a teacher shared, once its
  * hour came. The student's comes first. Null before anything was, and in a class nobody's in anymore.
@@ -68,7 +71,7 @@ export const seeSharedMarks = defineSchoolRead({
     const book = await readMarkBook({ classId, db, now, school });
     const student = book.students.find((one) => one.personId === personId);
 
-    const isShown = ({ familySeesAt, studentSeesAt }: ReturnType<typeof book.termOf>) => {
+    const isShown = ({ familySeesAt, studentSeesAt }: SharedYet) => {
       const at = isFamily ? familySeesAt : studentSeesAt;
       return at !== null && at <= now;
     };
@@ -130,7 +133,14 @@ export const seeSharedMarks = defineSchoolRead({
     return terms.length === 0 && tests.length === 0
       ? null
       : {
-          paper: await readPaperFacts({ book, db, isShown, personIds: [personId], school }),
+          paper: await readPaperFacts({
+            book,
+            db,
+            isShown,
+            isYearShown: (year) => year !== null && isShown(year),
+            personIds: [personId],
+            school,
+          }),
           scale: student?.scale ?? null,
           terms,
           tests,

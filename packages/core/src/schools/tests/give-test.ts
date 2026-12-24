@@ -6,11 +6,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { toDate } from "../day/day-date";
 import { toInstant } from "../day/school-time";
+import { whySchema } from "../marks/close-again";
+import { isInClosedTerm } from "../marks/settle-test";
 import { fitsCard } from "../room/room-set";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { readClassToGive } from "../work/given-to";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
+import { oweTries } from "./count-try";
 import { type TestContent, holdDraftTest } from "./hold-test";
 import { pickShort } from "./pick-test";
 import { MOST_WITH_CARDS, SHORT_VERSION, type TestRules, dealSheets } from "./test-rules";
@@ -144,34 +147,59 @@ export const giveTest = defineSchoolChange({
 
 /** Lets a class, or one student, go on for longer: a fire drill, a line that dropped, an arm in a cast. */
 export const giveMoreTime = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks"],
   area: "work",
   input: z.strictObject({
     assignmentId: uuidSchema(),
     /** Null for everyone. */
     enrollmentId: uuidSchema().nullable(),
     minutes: z.int().min(1).max(60),
+    /** Only for a test that's in a closed term, whose mark is worked out again once the time is over. */
+    why: whySchema.optional(),
   }),
   name: "giveMoreTime",
+  needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ works: z.int() }),
-  run: async ({ db, now }, { assignmentId, enrollmentId, minutes }) => {
+  run: async ({ db, may, now }, { assignmentId, enrollmentId, minutes, why }) => {
     await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
+    const isClosed = await isInClosedTerm(db, assignmentId);
+
+    if (isClosed && !may("see", "results")) {
+      return refuse("someoneAbove");
+    }
+
+    if (isClosed && !why) {
+      return refuse("whyNeeded");
+    }
 
     // It counts from now for someone whose time already ran out. Whoever handed it in is done, unless the
     // teacher names them.
-    const works = await db.$executeRaw`
+    // Their page is as good as seen now, or the time since would be given back on top.
+    const works = await db.$queryRaw<{ endsAt: Date; id: string }[]>`
       UPDATE works SET state = 'started', finished_at = NULL,
-        ends_at = GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int)
+        ends_at = GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int),
+        place = CASE WHEN ends_at < ${now}::timestamp
+          THEN COALESCE(place, '{}'::jsonb) || jsonb_build_object('seenAt', ${now.toISOString()}::text)
+          ELSE place END
       WHERE assignment_id = ${assignmentId}::uuid AND ends_at IS NOT NULL
         AND (enrollment_id = ${enrollmentId}::uuid OR (${enrollmentId}::uuid IS NULL
-          AND (state = 'started' OR finished_at >= ends_at)))`;
+          AND (state = 'started' OR finished_at >= ends_at)))
+      RETURNING id, ends_at AS "endsAt"`;
 
     await db.$executeRaw`
       UPDATE assignments SET due_at = GREATEST(due_at,
         (SELECT max(ends_at) FROM works WHERE assignment_id = ${assignmentId}::uuid))
       WHERE id = ${assignmentId}::uuid AND due_at IS NOT NULL`;
 
-    return { after: { enrollmentId, minutes }, before: null, output: { works } };
+    if (isClosed) {
+      await oweTries(db, works);
+    }
+
+    return {
+      after: { enrollmentId, minutes, ...(why && { why }) },
+      before: why ? {} : null,
+      output: { works: works.length },
+    };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

@@ -1,5 +1,6 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { z } from "zod";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { toDay } from "../day/day-date";
@@ -13,6 +14,18 @@ export type Sharing = { familySeesAt: Date; studentSeesAt: Date };
 /** When a family sees what its child sees from this moment. */
 export function getFamilyTime(studentSeesAt: Date): Date {
   return new Date(studentSeesAt.getTime() + HOURS_BEFORE_FAMILY * MS_PER_HOUR);
+}
+
+export const sharingSchema = z.object({
+  familySeesAt: z.iso.datetime(),
+  studentSeesAt: z.iso.datetime(),
+});
+
+export function showSharing(studentSeesAt: Date): z.output<typeof sharingSchema> {
+  return {
+    familySeesAt: getFamilyTime(studentSeesAt).toISOString(),
+    studentSeesAt: studentSeesAt.toISOString(),
+  };
 }
 
 /** The next calm hour by the school's own clock: today's, or tomorrow's once it has passed. */

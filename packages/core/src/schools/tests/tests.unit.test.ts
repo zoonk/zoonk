@@ -127,10 +127,16 @@ describe("a test's clock", () => {
   });
 
   it("waits through a power cut, and never past the moment it closes for everyone", () => {
-    const clock = { awayMs: 0, endsAt: at("15:30:00"), seenAt: at("15:10:00") };
+    const clock = {
+      awayMs: 0,
+      backMs: 30 * 60_000,
+      endsAt: at("15:30:00"),
+      seenAt: at("15:10:00"),
+    };
 
     expect(moveClock({ clock, closesAt, now: at("15:21:00") })).toStrictEqual({
       awayMs: 11 * 60_000,
+      backMs: 20 * 60_000,
       endsAt: at("15:40:00"),
       seenAt: at("15:21:00"),
     });
@@ -138,8 +144,26 @@ describe("a test's clock", () => {
     expect(moveClock({ clock, closesAt, now: at("15:55:00") }).endsAt).toStrictEqual(closesAt);
   });
 
+  it("gives back as much as the test lasts in all, however long and often nobody was there", () => {
+    const clock = startClock({ closesAt: null, minutes: 30, now: at("08:00:00") });
+    const once = moveClock({ clock, closesAt: null, now: at("08:21:00") });
+
+    expect(once.endsAt).toStrictEqual(at("08:50:00"));
+
+    // The rest of the day away: ten minutes were left to give back.
+    const { awayMs, endsAt } = moveClock({ clock: once, closesAt: null, now: at("17:00:00") });
+
+    expect(endsAt).toStrictEqual(at("09:00:00"));
+    expect(awayMs).toBe(9 * 60 * 60_000);
+  });
+
   it("doesn't start again once it has run out", () => {
-    const clock = { awayMs: 0, endsAt: at("15:30:00"), seenAt: at("15:30:10") };
+    const clock = {
+      awayMs: 0,
+      backMs: 30 * 60_000,
+      endsAt: at("15:30:00"),
+      seenAt: at("15:30:10"),
+    };
 
     expect(moveClock({ clock, closesAt, now: at("15:50:00") }).endsAt).toStrictEqual(
       at("15:30:00"),

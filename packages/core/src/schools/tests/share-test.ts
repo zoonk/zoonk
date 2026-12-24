@@ -2,23 +2,11 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { getFamilyTime } from "../marks/plan-sharing";
+import { sharingSchema, showSharing } from "../marks/plan-sharing";
 import { shareResults, takeBackResults } from "../marks/share-results";
 import { readTest } from "./hold-test";
 
 const ofTest = z.strictObject({ assignmentId: uuidSchema() });
-
-export const sharingSchema = z.object({
-  familySeesAt: z.iso.datetime(),
-  studentSeesAt: z.iso.datetime(),
-});
-
-export function showSharing(studentSeesAt: Date): z.output<typeof sharingSchema> {
-  return {
-    familySeesAt: getFamilyTime(studentSeesAt).toISOString(),
-    studentSeesAt: studentSeesAt.toISOString(),
-  };
-}
 
 /**
  * What each student got goes to them at the school's calm hour, and to their family after it. The year's

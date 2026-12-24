@@ -8,20 +8,13 @@ import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { toSchoolDay } from "../work/given-rows";
-import { CELL_STATES, COLUMN_KINDS, type Cell } from "./cell";
+import { COLUMN_KINDS, type Cell } from "./cell";
+import { cellSchema } from "./cell-schema";
 import { judgeYear, readYearAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
 import { findCurrentTerm, isTermEnding } from "./term-days";
-
-export const cellSchema = z.object({
-  from: z.object({ outOf: z.number(), points: z.number() }).nullable(),
-  isAsked: z.boolean(),
-  isTyped: z.boolean(),
-  state: z.enum(CELL_STATES),
-  value: z.union([z.number(), z.string()]).nullable(),
-});
 
 const columnSchema = z.object({
   assignmentId: z.string().nullable(),

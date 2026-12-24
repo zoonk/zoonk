@@ -32,6 +32,7 @@ function planNextYear({
   return opened.ok ? opened.rules : null;
 }
 
+const PASSED = z.object({ outcome: z.literal("passed") });
 const HELD = z.object({ outcome: z.literal("failed") });
 
 /** Students whose year was decided, and who stay in their grade. */
@@ -43,7 +44,11 @@ async function listHeld(db: SchoolsDb, yearId: string): Promise<Set<string>> {
 
   return new Set(
     results
-      .filter(({ calculated, decided }) => HELD.safeParse(decided ?? calculated).success)
+      // Whoever passes by the rules after a mark was put right isn't held by what people had said before.
+      .filter(
+        ({ calculated, decided }) =>
+          !PASSED.safeParse(calculated).success && HELD.safeParse(decided ?? calculated).success,
+      )
       .map(({ enrollmentId }) => enrollmentId),
   );
 }
