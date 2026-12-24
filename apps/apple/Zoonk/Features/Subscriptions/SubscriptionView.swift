@@ -1065,7 +1065,13 @@ private struct PlanStatus: View {
   let state: State
 
   var body: some View {
-    Label {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      Image(
+        systemName: state == .active
+          ? "checkmark.circle" : state == .ending ? "pause.circle" : "exclamationmark.circle"
+      )
+      .accessibilityHidden(true)
+
       switch state {
       case .active:
         Text("Active", tableName: "Subscriptions", comment: "Status for an active subscription")
@@ -1077,12 +1083,7 @@ private struct PlanStatus: View {
           comment:
             "Beside Plus on the subscription page when the last renewal payment didn't go through.")
       }
-    } icon: {
-      Image(
-        systemName: state == .active
-          ? "checkmark.circle" : state == .ending ? "pause.circle" : "exclamationmark.circle")
     }
-    .labelStyle(.titleAndIcon)
     .typeStyle(.meta.weight(.medium))
     .foregroundStyle(state == .active ? Color(.foreground) : Color.warningText)
   }
