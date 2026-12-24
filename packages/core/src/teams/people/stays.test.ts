@@ -271,7 +271,11 @@ describe("somebody who comes and goes", () => {
     const longAgo = new Date("2026-01-05");
     const { id: personId } = people.former;
     await db.teamsPerson.updateMany({ data: { leftOn: longAgo }, where: { id: personId } });
-    await db.teamsStay.updateMany({ data: { toDay: longAgo }, where: { personId } });
+
+    await db.teamsStay.updateMany({
+      data: { fromDay: longAgo, toDay: longAgo },
+      where: { personId },
+    });
 
     const left = await listLeft();
 
