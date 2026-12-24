@@ -5,6 +5,7 @@ import { addDaysAction, removeDaysAction } from "@/lib/year-actions";
 import {
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowTitle,
   ListRowTrailing,
@@ -96,7 +97,7 @@ function DayRow({
           <XIcon aria-hidden="true" />
         </Button>
       ) : (
-        canChange && <span aria-hidden="true" className="size-4 shrink-0" />
+        canChange && <ListRowChevronSpace />
       )}
     </ListRow>
   );
@@ -113,6 +114,7 @@ export function DayList({
   yearId: string;
 }) {
   const t = useExtracted();
+  const hasActions = canChange && groups.some(({ own }) => own.length > 0);
 
   return (
     groups.length > 0 && (
@@ -126,7 +128,7 @@ export function DayList({
         <ListGroup>
           {groups.map((group) => (
             <DayRow
-              canChange={canChange}
+              canChange={hasActions}
               group={group}
               key={`${group.kind} ${group.starts} ${group.title}`}
               yearId={yearId}

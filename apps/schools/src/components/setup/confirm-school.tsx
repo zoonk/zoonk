@@ -9,6 +9,7 @@ import {
   ListGroup,
   ListRow,
   ListRowButton,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowIcon,
   ListRowTitle,
@@ -77,7 +78,7 @@ function Fact({
   ) : (
     <ListRow>
       {facts}
-      <span aria-hidden="true" className="size-4 shrink-0" />
+      <ListRowChevronSpace />
     </ListRow>
   );
 }
