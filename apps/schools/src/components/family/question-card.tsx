@@ -18,7 +18,7 @@ const MOST_HERE = 3;
 
 /** One thing a school asks, answered where it's read. */
 export function QuestionCard({
-  question: { choices, deliveryId, kind, language, title, words },
+  question: { choices, deliveryId, language, title, words },
 }: {
   question: FamilyQuestion;
 }) {
@@ -73,7 +73,7 @@ export function QuestionCard({
               lang={language}
               onClick={() => answer(key)}
               size="lg"
-              variant={kind === "yesNo" && key === "yes" ? "default" : "outline"}
+              variant="outline"
             >
               {label}
             </Button>
