@@ -113,6 +113,16 @@ async function WhoStillHasIt({ company, seen }: { company: string; seen: Seen })
 
 const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const;
 
+type Named = { dueOn: Date | null; state: keyof typeof STATE_ORDER };
+
+/** Whoever still has it first, by the day it's for. */
+function byStateThenDay(a: Named, b: Named): number {
+  const toDay = ({ dueOn, state }: Named) =>
+    dueOn && state !== "done" ? dueOn.getTime() : Number.MAX_SAFE_INTEGER;
+
+  return STATE_ORDER[a.state] - STATE_ORDER[b.state] || toDay(a) - toDay(b);
+}
+
 async function SmallTeam({ company, seen }: { company: string; seen: Seen }) {
   const { people: count, today, trainingId } = seen;
 
@@ -125,7 +135,7 @@ async function SmallTeam({ company, seen }: { company: string; seen: Seen }) {
   return names.status === "ready" ? (
     <ProgressNames
       company={company}
-      people={names.data.people.toSorted((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])}
+      people={names.data.people.toSorted(byStateThenDay)}
       today={today}
     />
   ) : null;
