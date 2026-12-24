@@ -23,10 +23,20 @@ const askSchema = z.strictObject({
 
 export type AskedZoonk = z.input<typeof askSchema>;
 
+/** Null when it isn't a school of theirs, so nothing is sent with names nobody hid. */
+async function findNamesToHide(schoolId: string): Promise<string[] | null> {
+  const reader = await readSchoolReader();
+
+  const isTheirs =
+    reader?.caller.kind === "adult" && reader.schools.some(({ id }) => id === schoolId);
+
+  return isTheirs ? workInSchool(schoolId, ({ db }) => listNameWords(db)) : null;
+}
+
 /** What whoever works at a school writes to our team. The names of its people stay at the school. */
 export async function askZoonk(sent: Unchecked<AskedZoonk>): Promise<boolean> {
   const { data } = askSchema.safeParse(sent);
-  const [reader, session] = await Promise.all([readSchoolReader(), getSession()]);
+  const session = await getSession();
 
   if (!data || !session || session.user.isAnonymous) {
     return false;
@@ -36,18 +46,17 @@ export async function askZoonk(sent: Unchecked<AskedZoonk>): Promise<boolean> {
     return false;
   }
 
-  const school = reader?.schools.find(({ id }) => id === data.schoolId);
-  const names = school && (await workInSchool(school.id, ({ db }) => listNameWords(db)));
+  const { message, schoolId, topic } = data;
+  const names = schoolId ? await findNamesToHide(schoolId) : [];
+
+  if (!names) {
+    return false;
+  }
 
   await saveFeedbackMessage({
-    context: {
-      platform: "web",
-      screen: "schoolHelp",
-      topic: data.topic,
-      url: school && `/schools/${school.id}`,
-    },
+    context: { platform: "web", schoolId: schoolId ?? undefined, screen: "schoolHelp", topic },
     email: session.user.email,
-    message: hideNames(data.message, names ?? []).text.replaceAll(/⟦\d+⟧/gu, "…"),
+    message: hideNames(message, names).text.replaceAll(/⟦\d+⟧/gu, "…"),
     userId: null,
   });
 

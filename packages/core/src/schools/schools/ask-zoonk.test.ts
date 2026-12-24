@@ -9,7 +9,7 @@ const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: [
 function readAsked(schoolId: string) {
   return prisma.feedback.findMany({
     select: { message: true },
-    where: { context: { equals: `/schools/${schoolId}`, path: ["url"] } },
+    where: { context: { equals: schoolId, path: ["schoolId"] } },
   });
 }
 
@@ -31,14 +31,17 @@ describe("writing to our team from a school", () => {
     ]);
   });
 
-  it("never says it comes from a school that isn't theirs", async () => {
+  it("refuses to write for a school that isn't theirs", async () => {
     const [school, other] = await Promise.all([
       makeOneSchool({ classes: [CLASS] }),
       makeOneSchool({ classes: [CLASS] }),
     ]);
 
     await school.signIn();
-    await askZoonk({ message: "Our invoice is wrong.", schoolId: other.schoolId });
+
+    await expect(
+      askZoonk({ message: "Our invoice is wrong.", schoolId: other.schoolId }),
+    ).resolves.toBe(false);
 
     await expect(readAsked(other.schoolId)).resolves.toStrictEqual([]);
   });
