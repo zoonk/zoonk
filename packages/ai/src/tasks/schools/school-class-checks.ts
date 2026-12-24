@@ -31,6 +31,15 @@ const MAX_HOME_CHARACTERS = 300;
 /** Some languages say the same in half as many words again. */
 const TRANSLATED_ROOM = 1.5;
 const EM_DASH = "—";
+const PAIR = 2;
+/** So few of anything can be asked of any class: "2 students come to the board". */
+const MOST_OF_ANY_CLASS = 4;
+/** A number of people or of pairs, in the languages classes are written in most. Its reader sees the rest. */
+const HEADCOUNT =
+  /(?<![\p{N}.,/])(?<count>\p{N}+)\s+(?:pairs|students|pupils|children|duplas|alunos|estudantes|crianças|parejas|alumnos|estudiantes|niños)(?!\p{L})/giu;
+/** Teams count things too, such as "6 groups of 2 counters", so only where a teacher makes them. */
+const TEAMS =
+  /(?<![\p{N}.,/])(?<count>\p{N}+)\s+(?:groups|teams|trios|grupos|equipes|equipos)(?!\p{L})/giu;
 
 export type ClassProblem = {
   piece: "activity" | "check" | "home" | "plan" | "worksheet";
@@ -69,6 +78,44 @@ export function findLongTexts({ rooms: _rooms, ...plan }: SchoolClass): string[]
   ].filter((problem) => problem !== false);
 }
 
+/** The numbers of students, pairs or groups a text counts on, which are right for one class and wrong for the next. */
+function findHeadcounts(text: string, patterns: readonly RegExp[]): string[] {
+  return patterns.flatMap((pattern) =>
+    [...text.matchAll(pattern)]
+      .filter(({ groups }) => Number(groups?.count) > MOST_OF_ANY_CLASS)
+      .map(([words]) => words),
+  );
+}
+
+/** What makes a class right for one size only. What the teacher hands out and makes stops it. */
+function findSizeProblems({ activity, bring }: SchoolClass): string[] {
+  const { groupSize, groups } = activity;
+
+  const counted = [groups, ...bring.map(({ thing }) => thing)].flatMap((text) =>
+    findHeadcounts(text, [HEADCOUNT, TEAMS]),
+  );
+
+  const needsGroups = bring.some(({ who }) => who === "group");
+
+  return [
+    ...counted.map(
+      (words) =>
+        `"${words}" is right for one class only. Say what one student, pair or group needs or does, and never how many there are.`,
+    ),
+    ...(needsGroups && (groupSize === null || groupSize <= PAIR)
+      ? ["`bring` has something for a `group`, and nobody works in groups of 3 or more."]
+      : []),
+    ...(groupSize !== null && groupSize < 1 ? ["`groupSize` is 1 or more, or null."] : []),
+  ];
+}
+
+/** The same said in passing, which a teacher can read around: it goes back once and never stops a class. */
+export function findSizeWords({ activity, steps }: SchoolClass): string[] {
+  return [activity.prepare ?? "", ...activity.steps, ...steps.map((step) => step.do)]
+    .flatMap((text) => findHeadcounts(text, [HEADCOUNT]))
+    .map((words) => `"${words}" is right for one class only. Say it for a class of any size.`);
+}
+
 export function findClassProblems({
   minutes,
   plan,
@@ -93,7 +140,10 @@ export function findClassProblems({
     JSON.stringify(plan).includes(EM_DASH) && "The text has an em dash.",
   ].filter((problem) => problem !== false);
 
-  return problems.map((problem) => ({ piece: "plan" as const, problem }));
+  return [...problems, ...findSizeProblems(plan)].map((problem) => ({
+    piece: "plan" as const,
+    problem,
+  }));
 }
 
 export function findAtHomeProblems(

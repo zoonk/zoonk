@@ -1077,10 +1077,14 @@
         "title": "Quem a pesquisa ouviu?",
         "goal": "Planejar uma pesquisa, coletar respostas, passá-las para a planilha e escrever nela uma conclusão que os dados sustentam.",
         "bring": [
-          "32 cartões A, B, C, D (ou uma folha dobrada em quatro por aluno)",
-          "10 folhas de sulfite: 8 para os grupos e 2 de reserva",
-          "Seu celular carregado, com a planilha de 8 abas pronta",
-          "Lápis e caderno dos alunos"
+          { "who": "class", "thing": "Seu celular carregado, com a planilha pronta" },
+          { "who": "class", "thing": "2 folhas de sulfite de reserva" },
+          { "who": "group", "thing": "1 folha de sulfite" },
+          {
+            "who": "student",
+            "thing": "1 conjunto de cartões A, B, C e D, ou uma folha dobrada em quatro"
+          },
+          { "who": "student", "thing": "Lápis e caderno" }
         ],
         "steps": [
           {
@@ -1096,10 +1100,10 @@
             "kind": "activity",
             "title": "A folha que viaja",
             "minutes": 23,
-            "do": "Forme os 8 grupos e siga a atividade abaixo. O celular vai sempre com você.",
+            "do": "Forme os grupos e siga a atividade abaixo. O celular vai sempre com você.",
             "say": "Que escolha da turma vocês querem pesquisar: para o recreio, uma festa, um campeonato?",
-            "board": "Pergunta: ____\n     A: Resposta | B: Turma | C: Nossa mesa | D: C × 8\n2:  ____\n3:  ____\n4:  ____\n5:  outra ou em branco\n6:  Total",
-            "watch": "Total 32 em B e em D, e 4 em C: a conta fechou. Outro número: recontem."
+            "board": "Pergunta: ____\n     A: Resposta | B: Turma | C: Nossa mesa | D: C × grupos\n2:  ____\n3:  ____\n4:  ____\n5:  outra ou em branco\n6:  Total",
+            "watch": "Em B, o total é o número de alunos; em C, o da mesa: a conta fechou. Outro número: recontem."
           },
           {
             "kind": "discuss",
@@ -1114,7 +1118,7 @@
             "kind": "practice",
             "title": "Prova ou passa do ponto?",
             "minutes": 10,
-            "do": "Cada dupla escreve uma frase que a folha prova e uma que passa do ponto; a outra dupla descobre qual é qual. Após 2 min, leve o celular: cada grupo digita uma frase provada em A8 e a relê com os gráficos (1 min cada).",
+            "do": "Cada dupla escreve uma frase que a folha prova e uma que passa do ponto; a outra dupla descobre qual é qual. Após 2 min, leve o celular: cada grupo digita uma frase provada em A8 e a relê com os gráficos (menos de 1 min cada).",
             "say": "Usem números da folha e digam quem foi ouvido.",
             "board": null,
             "watch": "A frase provada traz um número e \"desta turma\". Sem isso, peça o que falta."
@@ -1131,18 +1135,19 @@
         ],
         "activity": {
           "title": "A folha que viaja",
-          "groups": "8 grupos de 4, numerados em roda. Todos votam em todas as folhas. Na contagem, dois contam e dois calculam D.",
-          "prepare": "Numa planilha no celular, escreva Resposta em A1, Turma em B1, Outra ou branco em A5 e Total em A6. Ponha respostas e números de teste em A2:A4 e B2:B5, e =SOMA(B2:B5) em B6. Selecione A1:B5 e insira um gráfico de colunas e um de setores (pizza), abaixo da linha 10. Duplique a aba até ter 8, com nomes de 1 a 8. Teste em modo avião se os gráficos de cada aba mudam com ela.",
+          "groupSize": 4,
+          "groups": "Numere os grupos em roda. Todos votam em todas as folhas. Na contagem, dois contam e dois calculam D.",
+          "prepare": "Numa planilha no celular, escreva Resposta em A1, Turma em B1, Outra ou branco em A5 e Total em A6. Ponha respostas e números de teste em A2:A4 e B2:B5, e =SOMA(B2:B5) em B6. Selecione A1:B5 e insira um gráfico de colunas e um de setores (pizza), abaixo da linha 10. Duplique a aba até ter uma para cada grupo, com nomes de 1 em diante. Teste em modo avião se os gráficos de cada aba mudam com ela.",
           "steps": [
             "(4 min) Cada grupo escolhe uma prática e pergunta o que a turma deveria ter nela. Escreve na folha a pergunta, três respostas curtas e a tabela do quadro, e copia as respostas no caderno.",
             "(1 min) Cada um faz um risco em C e outro em B. O grupo anota seu palpite: qual resposta vence na turma?",
-            "(8 min) Ao seu sinal, a cada minuto, a folha vai para o grupo seguinte. Lá, cada aluno faz um risco só em B, até a folha voltar. Enquanto isso, leve o celular a um grupo por minuto: ele abre a aba com seu número e troca A2, A3 e A4 pelas suas respostas.",
-            "(2 min) O grupo conta os riscos e escreve os números. Em D, multiplica C por 8, porque 32 alunos são 8 grupos de 4, e confere os totais.",
-            "(8 min) Leve o celular de novo, 1 min por grupo. Cada aluno digita um número, de B2 a B5. O grupo olha os dois gráficos e anota se a maior fatia passa da metade.",
+            "(8 min) Ao seu sinal, a folha vai para o grupo seguinte, até voltar ao seu: divida os 8 minutos pelo número de grupos. Lá, cada aluno faz um risco só em B. Enquanto isso, leve o celular a um grupo por vez: ele abre a aba com seu número e troca A2, A3 e A4 pelas suas respostas.",
+            "(2 min) O grupo conta os riscos e escreve os números. Em D, multiplica C pelo número de grupos, como se toda mesa fosse igual à sua. O total de B tem que dar o número de alunos.",
+            "(8 min) Leve o celular de novo, o mesmo tempo para cada grupo. Cada aluno digita um número, de B2 a B5. O grupo olha os dois gráficos e anota se a maior fatia passa da metade.",
             "Durante esse rodízio, os outros comparam B com D e com o palpite, e circulam a maior diferença entre B e D. O grupo 1 faz isso depois de digitar."
           ],
           "question": "Se só a sua mesa votasse, a conclusão sobre a turma seria a mesma? Como vocês sabem?",
-          "answer": "\"Não. Dança teve 0 na nossa mesa, e 0 vezes 8 é 0, mas na turma teve 7.\" Ou: \"Deu igual, mas só soubemos porque ouvimos todos.\"",
+          "answer": "\"Não. Dança teve 0 na nossa mesa, e 0 vezes qualquer número é 0, mas na turma teve 7.\" Ou: \"Deu igual, mas só soubemos porque ouvimos todos.\"",
           "trouble": "As folhas se acumulam numa mesa. Pare todos, deixe uma folha por grupo e volte a passar ao seu sinal.",
           "safety": "Leia cada pergunta antes de a folha sair: o voto é sobre o que a turma deveria ter, nunca sobre o que alguém faz ou vive. Ninguém escreve nome nem comenta voto. Se alguém contar algo pessoal, converse depois, a sós."
         },

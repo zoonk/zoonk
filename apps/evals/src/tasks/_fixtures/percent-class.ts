@@ -12,7 +12,8 @@ export const PERCENT_PARTS = [
 export const PERCENT_CLASS: SchoolClass = {
   activity: {
     answer: "Each square is worth the same share of the money, so I count squares.",
-    groups: "Pairs",
+    groupSize: 2,
+    groups: "Each draws their own square, and they compare after every step.",
     prepare: null,
     question: "If 100 squares are worth $40, what is one square worth?",
     safety: null,
@@ -26,7 +27,10 @@ export const PERCENT_CLASS: SchoolClass = {
   },
   ahead: "15 squares are worth $9. What is the whole square worth? $60.",
   behind: "Start from one row, already labeled 10%.",
-  bring: ["32 sheets of squared paper", "Chalk"],
+  bring: [
+    { thing: "Chalk", who: "class" },
+    { thing: "1 sheet of squared paper", who: "student" },
+  ],
   goal: "Find a percent of an amount, and the whole from a part, on a 10 by 10 square.",
   mistakes: [
     {

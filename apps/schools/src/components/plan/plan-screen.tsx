@@ -131,6 +131,7 @@ function PlanBody({
             language={language}
             links={links}
             room={schoolClass.room}
+            students={schoolClass.students}
           />
         </div>
         <Change actions={actions} view={view} />
@@ -151,7 +152,7 @@ function PlanBody({
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-9">
-        <BringList bring={content.plan.bring} language={language} />
+        <BringList language={language} plan={content.plan} students={schoolClass.students} />
         {fit}
       </div>
     </div>

@@ -1289,6 +1289,7 @@
     "./schools/student/get-my-subjects": "./src/schools/student/get-my-subjects.ts",
     "./schools/teaching/ask-plan-change": "./src/schools/teaching/ask-plan-change.ts",
     "./schools/teaching/change-plan": "./src/schools/teaching/change-plan.ts",
+    "./schools/teaching/class-sets": "./src/schools/teaching/class-sets.ts",
     "./schools/teaching/compare-plans": "./src/schools/teaching/compare-plans.ts",
     "./schools/teaching/get-plan": "./src/schools/teaching/get-plan.ts",
     "./schools/teaching/get-plan-list": "./src/schools/teaching/get-plan-list.ts",

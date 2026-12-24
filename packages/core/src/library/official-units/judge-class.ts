@@ -9,6 +9,7 @@ import {
   findLateParts,
   findLongTexts,
   findQuestionsProblems,
+  findSizeWords,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type CheckQuestion } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { findKeyMismatch } from "../items/key-mismatch";
@@ -56,7 +57,10 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
 
   // Worth writing again once, and never a reason to keep a good class from its teacher.
   const better = [
-    ...findLongTexts(plan).map((problem) => ({ piece: "plan" as const, problem })),
+    ...[...findLongTexts(plan), ...findSizeWords(plan)].map((problem) => ({
+      piece: "plan" as const,
+      problem,
+    })),
     ...findLateParts(questions).map((problem) => ({ piece: "worksheet" as const, problem })),
   ].map((problem) => ({ ...problem, reviewer: "code" as const, stops: false, swap: null }));
 

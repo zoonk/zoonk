@@ -36,6 +36,10 @@ export const planInEnglish: Sample = {
     {
       content: (
         <ClassPlan
+          bring={[
+            { name: "For the class", things: ["Chalk"] },
+            { name: "For each pair × 13", things: ["4 blue and 6 yellow counters", "1 worksheet"] },
+          ]}
           check={[
             {
               board: "Ana: 2 syrup, 6 water\nLeo: 3 syrup, 8 water",
@@ -67,6 +71,7 @@ export const planInEnglish: Sample = {
             },
           ]}
           details={["Grade 6 math", "Tables of equal ratios"]}
+          groups="13 pairs"
           icons={[]}
           id="plan"
           lang="en"
@@ -74,7 +79,8 @@ export const planInEnglish: Sample = {
           plan={{
             activity: {
               answer: "Multiply both numbers by the same number.",
-              groups: "13 pairs. One lays out the counters, the other writes the table.",
+              groupSize: 2,
+              groups: "One lays out the counters, the other writes the table.",
               prepare: "Count out 4 blue and 6 yellow counters for each pair.",
               question: "What do you do to a row to get another row with the same green?",
               safety: null,
@@ -88,7 +94,6 @@ export const planInEnglish: Sample = {
             },
             ahead: "A mix has 10 blue and 15 yellow. How much yellow goes with 7 blue? 10.5.",
             behind: "Fill in the blue column before class, so only the yellow one is left.",
-            bring: ["Blue and yellow counters", "13 worksheets"],
             goal: "Fill in a table of equal ratios and tell whether two mixes match.",
             mistakes: [
               {
@@ -163,8 +168,13 @@ export const planInTurkish: Sample = {
     {
       content: (
         <ClassPlan
+          bring={[
+            { name: "Sınıf için", things: ["Tebeşir"] },
+            { name: "Her çift için × 17", things: ["2 kâğıt şerit"] },
+          ]}
           check={[]}
           details={["6. sınıf matematik", "Denk kesirler"]}
+          groups="17 çift"
           icons={[]}
           id="plan"
           lang="tr"
@@ -172,7 +182,8 @@ export const planInTurkish: Sample = {
           plan={{
             activity: {
               answer: "Katlar değişir, boyalı kısım değişmez.",
-              groups: "İkişerli.",
+              groupSize: 2,
+              groups: "Biri katlar, öbürü boyar.",
               prepare: null,
               question: "Boyalı kısım ne zaman aynı kalır?",
               safety: null,
@@ -185,7 +196,6 @@ export const planInTurkish: Sample = {
             },
             ahead: "8'e katla.",
             behind: "İlk katı sen yap.",
-            bring: ["34 kâğıt şerit", "Tebeşir", "Cevap kartları"],
             goal: "Denk kesirleri tanımak.",
             mistakes: [
               {

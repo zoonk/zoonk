@@ -47,6 +47,7 @@ export const classSchema = z
     readsPlans: z.boolean(),
     room: z.array(roomThingSchema),
     school: z.object({ crestUrl: z.string().nullable(), id: z.string(), name: z.string() }),
+    /** How many it's given to: the class, or one grade of it. */
     students: z.int(),
     subjectKey: z.string(),
     subjectName: localizedSchema,
@@ -118,7 +119,12 @@ async function readPlanClass({
     readsPlans: school.settings.readsPlans,
     room: roomSchema.parse(room).has ?? [],
     school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
-    students: await db.enrollment.count({ where: inClassOn({ classId: subject.classId, day }) }),
+    students: await db.enrollment.count({
+      where: {
+        ...inClassOn({ classId: subject.classId, day }),
+        ...(gradeKey !== null && { gradeKey }),
+      },
+    }),
     subjectKey: subject.subjectKey,
     subjectName: rules.subjects.find((one) => one.key === subject.subjectKey)?.name ?? {
       en: subject.subjectKey,

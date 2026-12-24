@@ -23781,7 +23781,26 @@
           "bring": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "who": {
+                  "type": "string",
+                  "enum": [
+                    "class",
+                    "group",
+                    "pair",
+                    "student"
+                  ]
+                },
+                "thing": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "who",
+                "thing"
+              ],
+              "additionalProperties": false
             }
           },
           "steps": {
@@ -23840,6 +23859,12 @@
               "title": {
                 "type": "string"
               },
+              "groupSize": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
               "groups": {
                 "type": "string"
               },
@@ -23869,6 +23894,7 @@
             },
             "required": [
               "title",
+              "groupSize",
               "groups",
               "prepare",
               "steps",
@@ -38285,7 +38311,26 @@
           "bring": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "who": {
+                  "type": "string",
+                  "enum": [
+                    "class",
+                    "group",
+                    "pair",
+                    "student"
+                  ]
+                },
+                "thing": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "who",
+                "thing"
+              ],
+              "additionalProperties": false
             }
           },
           "gone": {

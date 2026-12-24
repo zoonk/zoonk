@@ -675,11 +675,19 @@
         "title": "Retas que nunca se encontram",
         "goal": "Com régua e esquadro, traçar retas paralelas e perpendiculares e construir quadriláteros com elas.",
         "bring": [
-          "16 réguas de 30 cm, uma por dupla",
-          "16 esquadros, um por dupla. Se faltar, dobre uma folha ao meio duas vezes: um canto dela serve de canto reto",
-          "48 folhas brancas: 32 para a atividade e 16 para a prática",
-          "32 cartões A, B, C, D, ou uma folha dobrada em quatro por aluno",
-          "Lápis dos alunos e giz"
+          { "who": "class", "thing": "Giz" },
+          { "who": "pair", "thing": "1 régua de 30 cm" },
+          {
+            "who": "pair",
+            "thing": "1 esquadro, ou uma folha dobrada ao meio duas vezes: um canto dela serve de canto reto"
+          },
+          { "who": "pair", "thing": "1 folha branca para a prática" },
+          { "who": "student", "thing": "1 folha branca para a atividade" },
+          {
+            "who": "student",
+            "thing": "1 conjunto de cartões A, B, C e D, ou uma folha dobrada em quatro"
+          },
+          { "who": "student", "thing": "Lápis" }
         ],
         "steps": [
           {
@@ -730,7 +738,8 @@
         ],
         "activity": {
           "title": "Deslizar sem girar",
-          "groups": "16 duplas. Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
+          "groupSize": 2,
+          "groups": "Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
           "prepare": "Trace o par de retas do início. Se faltar esquadro, dobre as folhas.",
           "steps": [
             "Cada um traça com a régua duas retas de 10 cm, a uns 6 cm uma da outra. A posição é no olho, tentando que nunca se encontrem.",

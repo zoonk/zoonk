@@ -23,7 +23,8 @@ function step(kind: SchoolClass["steps"][number]["kind"]) {
 const CLASS: SchoolClass = {
   activity: {
     answer: "They match.",
-    groups: "Pairs",
+    groupSize: 2,
+    groups: "One folds, the other marks.",
     prepare: null,
     question: "What matches?",
     safety: null,
@@ -33,7 +34,10 @@ const CLASS: SchoolClass = {
   },
   ahead: "Try eighths.",
   behind: "Fold the first one for them.",
-  bring: ["26 paper strips", "Chalk"],
+  bring: [
+    { thing: "Chalk", who: "class" },
+    { thing: "1 paper strip", who: "pair" },
+  ],
   goal: "Say which of two folds is bigger.",
   mistakes: [{ ask: "Which is longer?", noticed: "Half is.", seen: "1/4 is more than 1/2." }],
   rooms: { projector: [], tablets: [{ change: "Do the lesson.", step: 3 }] },
