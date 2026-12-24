@@ -52,6 +52,25 @@ export function getRollPath({
   return `/classes/${classId}/attendance?day=${day}${slot ? `&slot=${slot}` : ""}` as const;
 }
 
+/** Asking the whole class at once, in one of its subjects and on one skill. */
+export function getAskPath({
+  classId,
+  skillId,
+  subjectId,
+}: {
+  classId: string;
+  skillId?: string;
+  subjectId?: string;
+}) {
+  const query = new URLSearchParams(
+    Object.entries({ skill: skillId, subject: subjectId }).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  );
+
+  return `/classes/${classId}/ask${query.size > 0 ? `?${query.toString()}` : ""}` as const;
+}
+
 export function getStudentPath(personId: string) {
   return `/people/${personId}` as const;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetRooms, listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
 import { forgetPerson, listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { PlaceBarAccount, PlaceSideAccount } from "@zoonk/learn/shell/place-account";
 import { logout } from "@zoonk/learner-web/lib/logout";
@@ -23,6 +24,7 @@ type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
 };
 
 async function leave() {
+  forgetRooms();
   await forgetPerson();
   await logout();
 }
@@ -33,8 +35,8 @@ export function AccountMenu({ at, hasSettings, person }: Props) {
   const [unsent, setUnsent] = useState<string[]>([]);
 
   const sendThenLeave = async () => {
-    await sendWaitingRolls();
-    const left = listWaitingClasses();
+    await Promise.all([sendWaitingRolls(), sendWaitingRooms()]);
+    const left = [...new Set([...listWaitingClasses(), ...listWaitingRooms()])];
     setUnsent(left);
 
     if (left.length === 0) {
@@ -50,9 +52,9 @@ export function AccountMenu({ at, hasSettings, person }: Props) {
       <AlertDialog onOpenChange={(open) => !open && setUnsent([])} open={unsent.length > 0}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("Attendance isn’t sent yet")}</AlertDialogTitle>
+            <AlertDialogTitle>{t("Not everything is sent yet")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("{names} is only on this phone. Logging out deletes it.", {
+              {t("What you did with {names} is only on this phone. Logging out deletes it.", {
                 names: unsent.join(", "),
               })}
             </AlertDialogDescription>

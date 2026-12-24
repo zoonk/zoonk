@@ -36,6 +36,25 @@ function toEarlierAnswer(earlier: Earlier): Outcome | null {
     : { reason: "alreadySent", status: "refused" };
 }
 
+/** Which reads are read again: the student's own, the school's, or none for what's gone in a moment. */
+function listTags({
+  capability,
+  personId,
+  schoolId,
+}: {
+  capability: ChangeCapability;
+  personId: string;
+  schoolId: string;
+}): string[] {
+  if (capability.isPassing) {
+    return [];
+  }
+
+  return capability.isOwnWork
+    ? [getOwnWorkTag(personId)]
+    : [capability.area, ...capability.alsoChanges].map((area) => getSchoolTag({ area, schoolId }));
+}
+
 async function saveChange({
   capability,
   hasStep,
@@ -109,7 +128,7 @@ async function saveChange({
   const changed = await run(given);
   const data = capability.output.parse(changed.output);
 
-  if (!capability.isOwnWork) {
+  if (!capability.isOwnWork && !capability.isPassing) {
     await writeSchoolHistory({
       db,
       entry: {
@@ -129,11 +148,7 @@ async function saveChange({
 
   return {
     outcome: { data, status: "ready" },
-    tags: capability.isOwnWork
-      ? [getOwnWorkTag(grant.personId)]
-      : [capability.area, ...capability.alsoChanges].map((area) =>
-          getSchoolTag({ area, schoolId: school.id }),
-        ),
+    tags: listTags({ capability, personId: grant.personId, schoolId: school.id }),
   };
 }
 

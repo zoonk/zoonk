@@ -136,6 +136,8 @@ model SchoolLogin {
 }
 
 enum SchoolKeyKind {
+  /// Follows what a class has on its board, for one day.
+  board
   classCode
   card
   pictures

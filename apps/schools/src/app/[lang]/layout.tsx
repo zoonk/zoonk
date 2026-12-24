@@ -45,6 +45,7 @@ export const instant = {
       params: {
         assignmentId: "sample",
         classId: "00000000-0000-7000-8000-000000000000",
+        code: "K7M2QP",
         enrollmentId: "00000000-0000-7000-8000-000000000000",
         importId: "00000000-0000-7000-8000-000000000000",
         lang: "en",

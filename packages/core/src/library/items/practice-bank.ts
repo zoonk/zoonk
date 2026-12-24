@@ -54,9 +54,12 @@ export function readBankQuestions(itemIds: readonly string[]) {
 
 /** Which of these skills have a question to practice with, for readers of these ages. */
 export async function listSkillsToPractice({
+  formats = FORMATS,
   skillIds,
   stages,
 }: {
+  /** Fewer than every kind, such as those a paper card can answer. */
+  formats?: readonly (typeof FORMATS)[number][];
   skillIds: readonly string[];
   stages: readonly (ContentStage | null)[];
 }): Promise<Set<string>> {
@@ -65,6 +68,7 @@ export async function listSkillsToPractice({
     select: { skillId: true },
     where: {
       ...askableWhere(),
+      format: { in: [...formats] },
       OR: stages.map((stage) => ({ stage })),
       skillId: { in: [...skillIds] },
     },

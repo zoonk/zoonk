@@ -6,7 +6,8 @@ import { pickPractice } from "./pick-practice";
 import { copyBankQuestions } from "./practice-questions";
 import { toJson } from "./to-json";
 
-function pickStage({
+/** Their own age's questions on a skill, or an easier age's when theirs has none. */
+export function pickStage({
   age,
   candidates,
   skillId,

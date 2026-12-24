@@ -12,6 +12,8 @@ const FEDERAL_HOLIDAYS: Source = {
 const GRADE_NAME = { en: "Grade {n}", es: "{n}.º grado" };
 
 export const UNITED_STATES: PlaceFile = {
+  /** Cards aren't offered here, and the lead knows why. */
+  answerCards: false,
   attendance: {
     codes: [
       { key: "unexcused", label: { en: "Absent", es: "Falta" }, meaning: "unexcused", short: "A" },

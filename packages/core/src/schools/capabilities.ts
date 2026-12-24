@@ -56,6 +56,9 @@ import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-n
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
+import { openBoard, showOnBoard } from "./room/board";
+import { saveRoom } from "./room/save-room";
+import { seeRoom } from "./room/see-room";
 import { askForPerson, countAsks, goToStudent, sayWeTalked, seeAsks, seeTalk } from "./safety/asks";
 import { changeHelpers, seeHelperSettings } from "./safety/helper-settings";
 import { seeFirstDay } from "./schools/first-day";
@@ -255,4 +258,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
+  // Asking the whole room at once.
+  openBoard,
+  saveRoom,
+  seeRoom,
+  showOnBoard,
 ];

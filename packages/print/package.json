@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./documents/answer-cards": "./src/documents/answer-cards.tsx",
+    "./paper": "./src/paper.ts",
     "./print-area": "./src/print-area.tsx",
     "./print.css": "./src/print.css",
     "./samples/samples": "./src/samples/samples.ts"

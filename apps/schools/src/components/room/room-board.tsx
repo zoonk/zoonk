@@ -1,0 +1,211 @@
+"use client";
+
+import { type RoomBoard } from "@zoonk/core/schools/room/board";
+import { ItemPicture } from "@zoonk/learn/questions/item-picture";
+import { ItemLine, ItemStem, ItemText } from "@zoonk/learn/questions/item-text";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { RaceTrack } from "./race-track";
+import { useChoices } from "./use-choices";
+
+/** Letters a back row reads: the longer the question, the smaller, and never under what nine meters needs. */
+const LONG = 150;
+const MEDIUM = 70;
+/** Four of these fit side by side. */
+const SHORT_CHOICE = 18;
+
+function getStemClass(length: number): string {
+  if (length > LONG) {
+    return "text-[3cqw] leading-[1.25]";
+  }
+
+  return length > MEDIUM ? "text-[3.7cqw] leading-[1.18]" : "text-[4.6cqw] leading-[1.12]";
+}
+
+function BoardChoices({ board, isRow }: { board: RoomBoard; isRow: boolean }) {
+  const t = useExtracted();
+  const choices = useChoices(board.question);
+  const { answer, question } = board;
+  const most = Math.max(1, ...(answer?.bars ?? []));
+
+  return (
+    <ol
+      className={cn(
+        "grid gap-[1.6cqw]",
+        isRow && "auto-cols-fr grid-flow-col",
+        !isRow && choices.length > 2 && "grid-cols-2",
+      )}
+    >
+      {choices.map(({ letter, text }, index) => {
+        const isRight = answer?.right === index;
+        const count = answer?.bars?.[index];
+
+        return (
+          <li
+            className={cn(
+              "bg-muted/60 relative flex min-w-0 flex-col gap-[0.8cqw] rounded-[1.6cqw] px-[2cqw] py-[1.6cqw]",
+              answer && !isRight && "opacity-55",
+              isRight && "bg-success/12 ring-success ring-[0.35cqw]",
+            )}
+            data-right={isRight || undefined}
+            key={letter}
+          >
+            <span className="flex items-center justify-between text-[2.9cqw] leading-none font-semibold">
+              {letter}
+              {isRight && (
+                <CheckIcon
+                  aria-label={t("Right")}
+                  className="text-success size-[3cqw]"
+                  role="img"
+                />
+              )}
+            </span>
+            <span className="text-[3cqw] leading-[1.2] font-medium text-balance wrap-anywhere">
+              <ItemLine locale={question?.language} text={text} />
+            </span>
+            {count !== undefined && (
+              <span className="mt-auto flex items-center gap-[1cqw] pt-[0.6cqw] text-[2.4cqw] leading-none font-semibold tabular-nums">
+                <span className="bg-foreground/10 h-[0.9cqw] flex-1 overflow-hidden rounded-full">
+                  <span
+                    className={cn(
+                      "block h-full rounded-full",
+                      isRight ? "bg-success" : "bg-foreground/45",
+                    )}
+                    style={{ width: `${(count / most) * 100}%` }}
+                  />
+                </span>
+                {count}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function BoardQuestion({ board }: { board: RoomBoard }) {
+  const { question } = board;
+
+  if (!question) {
+    return null;
+  }
+
+  const { context, image, isTrueFalse, language, options, question: stem, visual } = question;
+  const hasPicture = Boolean(image ?? visual);
+
+  const isRow =
+    !hasPicture && (isTrueFalse || (options ?? []).every((text) => text.length <= SHORT_CHOICE));
+
+  return (
+    <div
+      className={cn(
+        "grid min-h-0 flex-1 content-center gap-[3cqw]",
+        hasPicture && "grid-cols-2 items-center",
+      )}
+      dir="auto"
+      lang={language}
+    >
+      <div className="flex min-w-0 flex-col gap-[1.4cqw]">
+        {context && (
+          <ItemText className="text-[2.7cqw] leading-[1.3]" locale={language} text={context} />
+        )}
+        <div
+          className={cn(
+            "font-semibold tracking-tight text-balance wrap-anywhere",
+            getStemClass(stem.length + (context?.length ?? 0) / 2),
+          )}
+        >
+          <ItemStem heading="h1" locale={language} text={stem} />
+        </div>
+        {hasPicture && <BoardChoices board={board} isRow={false} />}
+      </div>
+      {hasPicture ? (
+        <div className="[--picture-max-h:56cqh]">
+          {image && <ItemPicture image={image} />}
+          <LessonVisual visual={visual} />
+        </div>
+      ) : (
+        <BoardChoices board={board} isRow={isRow} />
+      )}
+    </div>
+  );
+}
+
+/** How many have answered, which says nothing about who or what. */
+function BoardCount({ answered, of }: Pick<RoomBoard, "answered" | "of">) {
+  return (
+    <div className="flex min-w-0 items-center gap-[1.4cqw] text-[2.6cqw] leading-none tabular-nums">
+      <span className="font-semibold">{answered}</span>
+      <Meter className="h-[0.9cqw] w-[24cqw]">
+        <MeterFill share={answered / Math.max(of, 1)} />
+      </Meter>
+      <span className="text-muted-foreground">{of}</span>
+    </div>
+  );
+}
+
+function BoardSteps({ at, length }: Pick<RoomBoard, "at" | "length">) {
+  return (
+    <span aria-hidden="true" className="flex w-[34cqw] gap-[0.35cqw]">
+      {Array.from({ length }, (_, index) => (
+        <span
+          className={cn(
+            "h-[0.55cqw] flex-1 rounded-full",
+            index <= at ? "bg-primary" : "bg-foreground/10",
+          )}
+          key={index}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * What the whole room sees, sized by the screen it's on: one question, its choices and how many answered. It
+ * names nobody and scores nobody.
+ */
+export function RoomBoardView({
+  actions,
+  board,
+  exit,
+}: {
+  /** The teacher's, when the board is their own screen. */
+  actions?: React.ReactNode;
+  board: RoomBoard;
+  exit?: React.ReactNode;
+}) {
+  const { answer, answered, at, className, length, of, question, race } = board;
+
+  return (
+    <div
+      className="bg-background text-foreground @container-size flex h-dvh w-full flex-col overflow-hidden"
+      data-slot="room-board"
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-[2cqw] px-[3cqw] py-[2.2cqw]">
+        <header className="flex shrink-0 items-center gap-[1.6cqw]">
+          {exit}
+          <BoardSteps at={question ? at : length} length={length} />
+          <span className="text-muted-foreground ms-auto text-[1.8cqw] leading-none">
+            {className}
+          </span>
+        </header>
+        <main aria-live="polite" className="flex min-h-0 flex-1 flex-col">
+          <BoardQuestion board={board} />
+          {race && !question && <RaceTrack isOver teams={race.teams} />}
+        </main>
+        <footer className="flex shrink-0 items-end gap-[3cqw]">
+          {race && question ? (
+            <RaceTrack className="flex-1" teams={race.teams} />
+          ) : (
+            question && !answer && <BoardCount answered={answered} of={of} />
+          )}
+          {actions && <div className="ms-auto flex shrink-0 gap-2">{actions}</div>}
+        </footer>
+      </div>
+    </div>
+  );
+}

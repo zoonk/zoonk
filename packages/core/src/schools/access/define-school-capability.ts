@@ -84,6 +84,8 @@ type ChangeSpec<
      * that student's reads are read again instead of the whole school's.
      */
     isOwnWork?: true;
+    /** What's on a class's board this second: no history, and no page to read again. */
+    isPassing?: true;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
     /** For what's harmless in a practice space and not in a school that keeps records. */
@@ -158,6 +160,7 @@ export type ChangeCapability<
   needsSecondStepIn: ((school: SchoolFacts) => boolean) | null;
   timeout: number | undefined;
   isOwnWork: boolean;
+  isPassing: boolean;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -262,6 +265,7 @@ export function defineSchoolChange<
     fromQueue: spec.fromQueue ?? false,
     inClosedYear: spec.inClosedYear ?? false,
     isOwnWork: spec.isOwnWork ?? false,
+    isPassing: spec.isPassing ?? false,
     kind: "one",
     needsSecondStepIn: spec.needsSecondStepIn ?? null,
     prepare: prepareWith(spec.input, (input) => ({

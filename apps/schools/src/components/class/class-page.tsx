@@ -1,10 +1,16 @@
-import { getAttendancePath, getClassPath, getClassWorkPath, getGivePath } from "@/lib/school-paths";
+import {
+  getAskPath,
+  getAttendancePath,
+  getClassPath,
+  getClassWorkPath,
+  getGivePath,
+} from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { ClipboardCheckIcon, PlusIcon } from "lucide-react";
+import { ClipboardCheckIcon, HandIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** The top of every page about one class. */
@@ -25,15 +31,29 @@ export async function ClassPage({
   return (
     <PlaceChildPage
       actions={
-        may.seeAttendance && (
-          <LearnLink
-            className={buttonVariants({ size: "bar", variant: "outline" })}
-            href={getAttendancePath(id)}
-          >
-            <ClipboardCheckIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Attendance")}
-          </LearnLink>
-        )
+        <>
+          {may.askRoom && (
+            <LearnLink
+              className={buttonVariants({ size: "bar", variant: "outline" })}
+              href={getAskPath({ classId: id, subjectId })}
+            >
+              <HandIcon aria-hidden="true" data-icon="inline-start" />
+              {t({
+                description: "A teacher asks the whole class at once.",
+                message: "Ask everyone",
+              })}
+            </LearnLink>
+          )}
+          {may.seeAttendance && (
+            <LearnLink
+              className={buttonVariants({ size: "bar", variant: "outline" })}
+              href={getAttendancePath(id)}
+            >
+              <ClipboardCheckIcon aria-hidden="true" data-icon="inline-start" />
+              {t("Attendance")}
+            </LearnLink>
+          )}
+        </>
       }
       back={{ href: "/today", label: t("Today") }}
       readout={
