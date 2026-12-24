@@ -20,6 +20,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   // Somebody already said yes to her, which whoever may answer hears.
   approvePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
   askOwnerToPay: { can: RUN, input: () => ({ words: "Could you add a card?" }) },
+  authorizePayer: { can: ["victor"], input: () => ({}) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   changeCompanySettings: { can: RUN, input: () => ({ size: 148 }) },
   changeGroupPeople: {
@@ -66,8 +67,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
   seeOffer: { can: RUN, input: () => ({}) },
-  setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   sendNotice: { can: RUN, input: () => ({}) },
+  setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),

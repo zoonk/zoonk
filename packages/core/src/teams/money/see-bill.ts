@@ -22,6 +22,7 @@ const kindsSchema = z
 
 const monthSchema = z.object({
   ai: z.object({ cents, kinds: kindsSchema }),
+  currency: z.string(),
   endsAt: z.date(),
   id: z.string(),
   people: z.object({ cents, count: z.int().nonnegative() }),

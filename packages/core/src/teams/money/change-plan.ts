@@ -1,16 +1,15 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { reportFailure } from "@zoonk/utils/logger";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { askBilling } from "../../brands/billing/ask-billing";
-import { getSession } from "../../users/get-session";
-import { defineTeamsChange } from "../access/define-teams-capability";
-import { findCompanyId } from "../access/find-company";
+import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { oweMessages } from "../messages/owe-message";
 import { listOwnerIds } from "./_utils/teams-bill-settings";
-import { seeBill } from "./see-bill";
 
 const MAX_WORDS = 1000;
 
@@ -54,17 +53,32 @@ export const recordPlanChange = defineTeamsChange({
 
 type Opened = { returnTo: string; status: "open" } | { status: "forbidden" | "refused" };
 
-/** Only an owner reads the bill, so whoever may read it may pay it. */
-async function findPayer(company: string) {
-  const [answer, session, organizationId] = await Promise.all([
-    runTeamsCapability({ capability: seeBill, company, sent: {} }),
-    getSession(),
-    findCompanyId(prisma, company),
-  ]);
+/** Never a tool: an AI that may read the bill, in an owner's name, can't pay it or stop it. */
+export const authorizePayer = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "authorizePayer",
+  needs: "owns",
+  output: z.object({ organizationId: uuidSchema(), userId: uuidSchema() }),
+  reach: "company",
+  run: ({ actor: { organizationId, userId } }) => Promise.resolve({ organizationId, userId }),
+  tool: false,
+});
 
-  return answer.status === "ready" && session && organizationId
-    ? { email: session.user.email, organizationId }
-    : null;
+async function findPayer(company: string) {
+  const answer = await runTeamsCapability({ capability: authorizePayer, company, sent: {} });
+
+  if (answer.status !== "ready") {
+    return null;
+  }
+
+  const { organizationId, userId } = authorizePayer.output.parse(answer.data);
+
+  const { email } = await prisma.user.findUniqueOrThrow({
+    select: { email: true },
+    where: { id: userId },
+  });
+
+  return { email, organizationId };
 }
 
 /** Stripe's page to add a card. `words` say the price of a person there, whose own price says zero. */
@@ -123,7 +137,13 @@ export async function changePlan({
     return { status };
   }
 
-  await changeTeams(recordPlanChange, { company, input: { change } });
+  const recorded = await changeTeams(recordPlanChange, { company, input: { change } });
+
+  // Stripe has done it, so the owner hears it's done, and we hear that the history missed it.
+  if (recorded.status !== "ready") {
+    reportFailure("An owner changed a company's plan and its history missed it", { key: change });
+  }
+
   return { status: "done" };
 }
 
