@@ -141,12 +141,12 @@ export function ProveWebsite({ documentId, domain, isHosted }: Website) {
       <div className="max-w-form flex flex-col gap-6">
         <ProofLines method={method} proof={step.proof} />
         <div className="flex flex-col gap-3">
-          <Button busy={busy} onClick={() => proof.finish({ id, token })} size="lg">
+          <EnterButton busy={busy} onClick={() => proof.finish({ id, token })} size="lg">
             {t({
               description: "Asks us to look on the person's website or domain now.",
               message: "Check now",
             })}
-          </Button>
+          </EnterButton>
           {error}
           <Button
             className="mx-auto"
