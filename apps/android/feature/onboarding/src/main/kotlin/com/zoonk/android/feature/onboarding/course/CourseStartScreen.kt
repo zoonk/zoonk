@@ -56,7 +56,7 @@ import com.zoonk.android.feature.onboarding.setup.LevelChoiceList
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepHeading
-import com.zoonk.android.feature.onboarding.start.CreateAccountButton
+import com.zoonk.android.feature.onboarding.start.AccountActions
 import com.zoonk.android.feature.onboarding.start.GoalFooter
 import com.zoonk.android.feature.onboarding.start.GoalLimitButtons
 import com.zoonk.android.feature.onboarding.start.HeldGoalSlots
@@ -267,7 +267,7 @@ private fun CourseStartForm(
             }
             OnboardingActions {
                 if (limit.needsAccount) {
-                    CreateAccountButton { remedy(AppRoute.Login) }
+                    AccountActions { remedy(AppRoute.Login) }
                 } else {
                     GoalLimitButtons(limit, onSubscribe = { remedy(AppRoute.Subscription) }, onOpenPlan = { remedy(AppRoute.Plan()) })
                 }

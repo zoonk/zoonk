@@ -2,11 +2,9 @@
 
 import { UserRoundPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { SignUpMainLink } from "../../_components/subscribe-gate";
-import { LearnLink } from "../../learn-link";
+import { SignUpLinks } from "../../_components/subscribe-gate";
 import { type OnboardingRoutes } from "../onboarding-actions";
 import {
-  ONBOARDING_ACTION_LINK_CLASS,
   OnboardingActions,
   OnboardingColumn,
   OnboardingDescription,
@@ -22,10 +20,7 @@ export function GuestGoalGate({ routes }: { routes: OnboardingRoutes }) {
     <OnboardingColumn
       bar={
         <OnboardingActions>
-          <LearnLink className={ONBOARDING_ACTION_LINK_CLASS.other} href={routes.today}>
-            {t("Today")}
-          </LearnLink>
-          <SignUpMainLink href={routes.signUp} />
+          <SignUpLinks href={routes.signUp} />
         </OnboardingActions>
       }
     >
@@ -33,11 +28,11 @@ export function GuestGoalGate({ routes }: { routes: OnboardingRoutes }) {
         <UserRoundPlusIcon />
       </StepIcon>
       <OnboardingHeading>
-        <OnboardingTitle>{t("Create a free account to start another goal")}</OnboardingTitle>
+        <OnboardingTitle>{t("More goals at once come with a free account")}</OnboardingTitle>
         <OnboardingDescription>
           {t({
             description:
-              "Creating an account keeps the plan and progress the learner made as a guest.",
+              "The plan and progress a guest made come with them, whether they create an account or log in to one.",
             message:
               "Without an account, you can follow one goal. Your plan and progress come with you.",
           })}

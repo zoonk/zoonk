@@ -38,6 +38,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.speaking.CallsPaused
 import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -50,6 +51,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.hasWayOn
@@ -241,8 +243,11 @@ internal fun CallAccess(
                     val words = limitWords(limit, if (writing) LimitSubject.Help else LimitSubject.Calls)
                     GateWords(words.title, words.line)
                     if (limit.needsAccount) {
-                        Button(onClick = { exits.open(AppRoute.Login) }, modifier = Modifier.barAction()) {
-                            Text(stringResource(R.string.limit_create_account))
+                        TaskActions { main ->
+                            LogInAction(onClick = { exits.open(AppRoute.Login) })
+                            Button(onClick = { exits.open(AppRoute.Login) }, modifier = main) {
+                                Text(stringResource(R.string.limit_create_account))
+                            }
                         }
                     } else if (limit.hasWayOn) {
                         Button(onClick = subscribe, modifier = Modifier.barAction()) {

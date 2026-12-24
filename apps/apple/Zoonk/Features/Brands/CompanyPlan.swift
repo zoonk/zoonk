@@ -27,7 +27,7 @@ final class CompanyPlanStart {
   private(set) var isStarting = false
   @ObservationIgnored private var task: Task<Void, Never>?
 
-  fileprivate var error: GoalError? {
+  var error: GoalError? {
     if case .error(let error) = stop { error } else { nil }
   }
 

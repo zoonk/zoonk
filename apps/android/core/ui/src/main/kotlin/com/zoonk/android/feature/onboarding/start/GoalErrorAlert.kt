@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -17,11 +18,13 @@ import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.limitLifted
 
@@ -45,7 +48,10 @@ fun GoalErrorAlert(
         error.needsAccount -> {
             Column(alert, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(goalErrorMessage(error), style = MaterialTheme.typography.bodyLarge)
-                CreateAccountButton(onCreateAccount)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CreateAccountButton(onCreateAccount, Modifier.fillMaxWidth())
+                    LogInAction(onCreateAccount)
+                }
             }
         }
 
@@ -60,9 +66,21 @@ fun GoalErrorAlert(
     }
 }
 
+/** Main's `SignUpLinks`: a guest's two ways into an account, in the bar of a screen that needs one. */
 @Composable
-fun CreateAccountButton(onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_create_account)) }
+fun AccountActions(onAccount: () -> Unit) {
+    TaskActions { main ->
+        LogInAction(onAccount)
+        CreateAccountButton(onAccount, main)
+    }
+}
+
+@Composable
+private fun CreateAccountButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    Button(onClick = onClick, modifier = modifier) { Text(stringResource(R.string.onboarding_create_account)) }
 }
 
 /** The gate a learner meets on trying to start a goal that only subscribing makes room for. */
