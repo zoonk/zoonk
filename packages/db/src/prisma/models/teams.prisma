@@ -100,6 +100,8 @@ enum TeamsNoteKind {
 }
 
 enum TeamsProposalKind {
+  /// Lessons with nothing beside them.
+  lessons
   give
   situation
   path
@@ -857,6 +859,8 @@ model TeamsProposal {
   clientId       String             @map("client_id")
   /// What whoever decided was shown. Another one means it changed since, and the yes doesn't hold.
   digest         String?
+  /// The lessons and the practice of it that somebody opened. A yes waits for all of them.
+  openedIds      String[]           @default([]) @map("opened_ids") @db.Uuid
   decidedById    String?            @map("decided_by_id") @db.Uuid
   decidedAt      DateTime?          @map("decided_at")
   /// What the AI is told when somebody says no.
