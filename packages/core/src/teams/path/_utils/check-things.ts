@@ -14,7 +14,8 @@ export async function checkThings(checking: Checking, things: readonly PathThing
   );
 
   const ids = [...new Set(named)];
-  const found = await checking.db.names.count({ where: { id: { in: ids } } });
+
+  const found = ids.length > 0 ? await checking.db.names.count({ where: { id: { in: ids } } }) : 0;
 
   if (found !== ids.length) {
     notThere();

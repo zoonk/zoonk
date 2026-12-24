@@ -143,7 +143,7 @@ export const seePerson = defineTeamsRead({
       groups: person.groups.map(({ group }) => group),
       hasMonth: works.some(({ assignment }) => assignment.pathId !== null),
       id: person.id,
-      isAway: person.awayFrom !== null && person.awayFrom <= now,
+      isAway: person.awayFrom !== null && person.awayFrom <= today,
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,

@@ -95,7 +95,7 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
       answer: t({
         description: "Answers “What do I get by myself?”",
         message:
-          "Every mandatory course to read, one course for your team, and a practice call. Bring in a second person and everything opens.",
+          "Every mandatory course to read, one course for your team, and one practice. Bring in a second person and everything opens.",
       }),
       question: t({
         description:

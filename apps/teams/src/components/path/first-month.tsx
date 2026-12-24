@@ -179,7 +179,14 @@ export function FirstMonth({
   const { buddy, id: personId, items, shown, today, week, weeks } = month;
 
   const mine = items.filter(({ who }) => who?.id === me);
-  const theirs = items.filter(({ day, kind, who }) => kind !== "say" && (day > 0 || !who));
+
+  // Something they do and somebody else checks is both people's. A talk with whoever reads is on theirs alone.
+  const theirs = items.filter(
+    (item) =>
+      item.kind !== "say" &&
+      (item.day > 0 || !item.who) &&
+      !(item.kind === "meet" && mine.includes(item)),
+  );
 
   const others = items.filter(
     (item) => !mine.includes(item) && !theirs.includes(item) && item.who !== null,

@@ -10,6 +10,8 @@ import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { countInTeams } from "../ai/count-teams";
 import { givenBySchema } from "../giving/_utils/give-contract";
+import { sortRows } from "../path/path-parts";
+import { describeRows, describedThingSchema } from "../path/see-paths";
 import { closeProposal } from "./close-proposal";
 import { digestProposal, findProposal, findProposalProblem } from "./find-proposal";
 import { type ProposedTo, listParts, payloadSchema, reachesPeople } from "./proposal-contract";
@@ -94,6 +96,8 @@ export const seeProposal = defineTeamsRead({
     message: toSchema.extend({ thing: z.string().nullable(), words: z.string() }).nullable(),
     newCourse: z.boolean(),
     parts: z.array(partSchema),
+    /** A first month, in its order. */
+    path: z.object({ rows: z.array(describedThingSchema), title: z.string() }).nullable(),
     problem: z.enum(["closed", "media", "unread"]).nullable(),
     reason: z.string(),
     /** Names exactly what this page shows. */
@@ -114,7 +118,7 @@ export const seeProposal = defineTeamsRead({
     }
 
     const { batchId, clientId, openedIds, parts, payload, state, why } = proposal;
-    const { give, message, reason, situation } = payload;
+    const { give, message, path, reason, situation } = payload;
     const opened = new Set(openedIds);
 
     const readGiven = async () => {
@@ -153,6 +157,10 @@ export const seeProposal = defineTeamsRead({
       },
       newCourse: give?.what.kind === "newCourse",
       parts: parts.map((part) => ({ ...part, isOpened: opened.has(part.id) })),
+      path: path && {
+        rows: await describeRows(db, sortRows(path.things.map((thing) => ({ thing })))),
+        title: path.title,
+      },
       problem: findProposalProblem(proposal),
       reason,
       reviewed: digestProposal(proposal, { userId }),
@@ -174,7 +182,7 @@ export const listProposals = defineTeamsRead({
     z.object({
       at: z.date(),
       id: uuidSchema(),
-      parts: z.array(z.enum(["give", "message", "situation"])),
+      parts: z.array(z.enum(["give", "message", "path", "situation"])),
       title: z.string().nullable(),
       via: z.string().nullable(),
     }),
@@ -203,7 +211,10 @@ export const listProposals = defineTeamsRead({
           at: createdAt,
           id,
           parts: proposal ? listParts(proposal.payload) : [],
-          title: titles.find((title) => title !== null) ?? (proposal?.payload.reason || null),
+          title:
+            titles.find((title) => title !== null) ??
+            proposal?.payload.path?.title ??
+            (proposal?.payload.reason || null),
           via: await findToolName(prisma, clientId),
         };
       }),
