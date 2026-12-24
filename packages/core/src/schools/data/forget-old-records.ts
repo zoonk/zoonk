@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readSchoolFacts } from "../access/school-facts";
+import { deleteHeldPictures } from "../late/held-changes";
 import { findPlace } from "../places/find-place";
 import { type Kept } from "../places/place-file-schema";
 import { type Deleting, deleteBatch } from "./delete-batch";
@@ -12,6 +13,8 @@ import { forgetWork } from "./forget-work";
 
 /** What a device sent twice is only needed while it may send it again. */
 const RECEIPT_DAYS = 90;
+/** Nobody answered for what somebody sent after they left. */
+const HELD_DAYS = 30;
 
 function monthsBefore(now: Date, months: number): Date {
   const day = new Date(now);
@@ -20,14 +23,24 @@ function monthsBefore(now: Date, months: number): Date {
 }
 
 async function forgetReceipts(deleting: Deleting): Promise<void> {
-  const before = new Date(deleting.now.getTime() - RECEIPT_DAYS * MS_PER_DAY);
+  const daysAgo = (days: number) => new Date(deleting.now.getTime() - days * MS_PER_DAY);
 
   await deleteBatch(deleting, ({ db }) =>
     db.schoolReceipt.deleteMany({
-      // One that's held waits for the office, however long it takes.
-      where: { createdAt: { lt: before }, outcome: { not: "held" } },
+      where: { createdAt: { lt: daysAgo(RECEIPT_DAYS) }, outcome: { not: "held" } },
     }),
   );
+
+  await deleteBatch(deleting, async ({ db }) => {
+    const held = await db.schoolReceipt.findMany({
+      where: { createdAt: { lt: daysAgo(HELD_DAYS) }, outcome: "held" },
+    });
+
+    // Files go before the rows that name them, so one that couldn't be deleted is found again.
+    await deleteHeldPictures(db, held);
+
+    await db.schoolReceipt.deleteMany({ where: { id: { in: held.map(({ id }) => id) } } });
+  });
 }
 
 /**

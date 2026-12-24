@@ -33,7 +33,10 @@ const NOT_SAID =
 /** The teacher hasn't read it yet, so nothing speaks for them. */
 const FOR_THE_TEACHER = /\b(?:I|[Ww]e|[Ee]u|[Nn]ós)\b/u;
 
-const listWords = (text: string) => text.match(/[\p{L}\p{N}’']+/gu) ?? [];
+/** The student's own words, which a note may repeat. */
+const QUOTED = /(?<!\p{L})['‘"“][^'’"”]+['’"”]/gu;
+
+const listWords = (text: string) => text.match(/\p{L}+(?:[’']\p{L}+)*/gu) ?? [];
 const countWords = (text: string) => text.split(/\s+/u).filter(Boolean).length;
 const countSentences = (text: string) => text.split(/[.?]+(?:\s|$)/u).filter(Boolean).length;
 
@@ -68,7 +71,7 @@ function listNoteFlaws({ note }: StudentWritingSchema, age: number) {
   return [
     !note.trim() && "no note",
     NOT_SAID.test(note) && "a note that marks or cheers",
-    FOR_THE_TEACHER.test(note) && "a note that speaks for the teacher",
+    FOR_THE_TEACHER.test(note.replaceAll(QUOTED, "")) && "a note that speaks for the teacher",
     countWords(note) > (isChild ? LONGEST_CHILD_NOTE : LONGEST_NOTE) && "a long note",
     countSentences(note) > (isChild ? MOST_CHILD_SENTENCES : MOST_SENTENCES) &&
       "too many sentences",

@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
@@ -102,12 +102,10 @@ export const seeClassWork = defineSchoolRead({
 
     const own = orderSubjects(subjects, rules).filter(({ id }) => isTheirs(id));
 
-    const students = await listExpectedStudents({
-      classId,
-      day: year.state === "closed" ? year.endsOn : getSchoolDay(toNow({ now, school })),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
     });
 
     const inClass = new Set(students.map(({ enrollmentId }) => enrollmentId));
@@ -173,10 +171,6 @@ export const seeClassWork = defineSchoolRead({
   target: ({ classId }) => ({ class: classId }),
 });
 
-function toNow({ now, school }: { now: Date; school: { timeZone: string } }) {
-  return { now, timeZone: school.timeZone };
-}
-
 const oneSchema = givenSchema.extend({
   /** What a whole room answered to each question at once, by cards or by hands. */
   asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
@@ -241,12 +235,10 @@ export const seeAssignment = defineSchoolRead({
     const rules = yearRulesSchema.parse(year.rules);
     const givenDay = getSchoolDay({ now: row.createdAt, timeZone: school.timeZone });
 
-    const inClass = await listExpectedStudents({
-      classId: row.classId,
-      day: year.state === "closed" ? year.endsOn : getSchoolDay(toNow({ now, school })),
+    const inClass = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassNow({ classId: row.classId, now, timeZone: school.timeZone, year }),
     });
 
     const receivers = new Set(row.enrollmentIds);

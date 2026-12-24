@@ -13,7 +13,7 @@ import { makeClass } from "../classes/make-class";
 import { listMeetings } from "../day/class-meets";
 import { leaveSchool, moveStudent } from "../people/enrollments";
 import { buildCalendar } from "../places/calendar";
-import { VELDORA_RULES } from "../seed/invented-country";
+import { VELDORA_RULES } from "../seed/invented-rules";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./change-year";
 import { makeNextYear, seeNextYear } from "./next-year";

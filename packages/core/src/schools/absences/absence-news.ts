@@ -43,6 +43,12 @@ async function writeNews({
     return;
   }
 
+  const talkOf = new Map(
+    messages.flatMap(({ deliveries }) =>
+      deliveries.map((copy) => [copy.personId, copy.talkId] as const),
+    ),
+  );
+
   await writeMessage({
     db,
     dueAt: now,
@@ -56,7 +62,7 @@ async function writeNews({
       threadId: messages[0]?.id,
       words: "",
     },
-    recipients: toTell,
+    recipients: toTell.map((one) => ({ ...one, talkId: talkOf.get(one.personId) })),
     school,
   });
 }

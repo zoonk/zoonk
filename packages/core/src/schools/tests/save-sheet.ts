@@ -47,6 +47,21 @@ const saveSheetInput = z.strictObject({
 
 export type SaveSheet = z.input<typeof saveSheetInput>;
 
+/** Where what was written in a sheet's boxes goes, by answer. */
+export function listSheetPictures({
+  schoolId,
+  sheet: { answers, assignmentId },
+}: {
+  schoolId: string;
+  sheet: Pick<SaveSheet, "answers" | "assignmentId">;
+}): { id: string; pathname: string }[] {
+  const folder = getWorkFolder({ assignmentId, schoolId });
+
+  return answers
+    .filter(({ picture }) => picture)
+    .map(({ id }) => ({ id, pathname: `${folder}/${id}.webp` }));
+}
+
 /**
  * The work a sheet is. A sheet is one student's for good: once it was read it's of whoever has it by now,
  * whoever the phone thought it was. The test is held, so two phones take turns.
@@ -132,18 +147,19 @@ export const saveSheet = defineSchoolChange({
     });
 
     const readAt = new Date(at);
-    const folder = getWorkFolder({ assignmentId, schoolId: school.id });
-    const toPicture = (id: string) => `${folder}/${id}.webp`;
+    const schoolId = school.id;
+    const pictures = listSheetPictures({ schoolId, sheet: { answers, assignmentId } });
+    const pathOf = new Map(pictures.map(({ id, pathname }) => [id, pathname]));
 
     const recorded = await answerQuestions({
-      answers: answers.map(({ choice, id, picture, questionId }) => ({
+      answers: answers.map(({ choice, id, questionId }) => ({
         answer: choice === null ? null : { selectedIndex: choice },
         answeredAt: readAt > now ? now : readAt,
         questionId,
         submissionId: id,
         via: "sheet" as const,
         work,
-        ...(picture && { picture: getWorkFileName(toPicture(id)) }),
+        ...(pathOf.has(id) && { picture: getWorkFileName(pathOf.get(id) ?? "") }),
       })),
       assignmentId,
       db,
@@ -151,7 +167,7 @@ export const saveSheet = defineSchoolChange({
     });
 
     const fresh = answers.filter((_, index) => recorded[index]?.status === "recorded");
-    const files = fresh.flatMap(({ id, picture }) => (picture ? [toPicture(id)] : []));
+    const files = fresh.flatMap(({ id }) => pathOf.get(id) ?? []);
 
     if (files.length > 0) {
       await db.work.update({ data: { fileUrls: { push: files } }, where: { id: work.id } });
@@ -168,9 +184,8 @@ export const saveSheet = defineSchoolChange({
       before: null,
       output: {
         isNew: fresh.length > 0,
-        pictures: answers
-          .filter(({ picture }) => picture)
-          .map(({ id }) => toPicture(id))
+        pictures: pictures
+          .map(({ pathname }) => pathname)
           .filter((pathname) => [...work.fileUrls, ...files].includes(pathname)),
       },
     };

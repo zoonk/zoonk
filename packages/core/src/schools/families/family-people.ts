@@ -5,6 +5,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { unseal } from "../access/seal";
+import { readAlerts } from "../day/read-alerts";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
 import { FAMILY_LANGUAGES } from "../messages/family-words/family-words";
@@ -12,6 +14,7 @@ import { pickLanguage } from "../messages/read-message";
 import { toNameFields } from "../people/person-fields";
 import { listPersonIds } from "../people/person-ids";
 import { toJson } from "../work/to-json";
+import { holdGuardians, readAskedAlert } from "./asked-alert";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
@@ -38,7 +41,10 @@ function readAsked({ asked }: Pick<Guardian, "asked">) {
 const aboutChild = z.strictObject({ personId: uuidSchema() });
 const target = ({ personId }: { personId: string }) => ({ person: personId });
 
-/** What a family knows of itself at this school: who may pick the child up, and how we reach this adult. */
+/**
+ * What a family knows of itself at this school: who may pick the child up, how we reach this adult, and what
+ * everyone who's with the child reads about them.
+ */
 export const seeFamily = defineSchoolRead({
   area: "people",
   audiences: ["family"],
@@ -55,9 +61,13 @@ export const seeFamily = defineSchoolRead({
         relation: z.string(),
       }),
     ),
+    /** What everyone with the child knows, in the school's own words. */
+    alerts: z.array(z.string()),
     asked: z.array(
       z.object({ id: z.string(), name: z.string(), relation: z.string(), what: z.string() }),
     ),
+    /** What this adult said is wrong or missing there, until the office answers. */
+    askedAlert: z.string().nullable(),
     contacts: z.array(
       z.object({
         channel: z.enum(["call", "email", "text", "whatsapp"]),
@@ -71,11 +81,15 @@ export const seeFamily = defineSchoolRead({
     schoolId: z.string(),
   }),
   run: async ({ actor, db, school }, { personId }) => {
+    const childIds = await listPersonIds(db, personId);
+
     const guardians = await db.guardian.findMany({
       include: { adult: true },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { childId: { in: await listPersonIds(db, personId) } },
+      where: { childId: { in: childIds } },
     });
+
+    const alerts = await readAlerts({ db, personIds: [personId] });
 
     const me = await db.schoolPerson.findUniqueOrThrow({
       include: { contacts: { orderBy: { createdAt: "asc" } } },
@@ -83,6 +97,7 @@ export const seeFamily = defineSchoolRead({
     });
 
     const own = guardians.find(({ adultId }) => adultId === actor.personId);
+    const askedAlert = own && readAskedAlert(own);
 
     return {
       adults: guardians
@@ -95,6 +110,7 @@ export const seeFamily = defineSchoolRead({
           name: getFullName(adult),
           relation,
         })),
+      alerts: alerts.get(personId) ?? [],
       asked: own
         ? readAsked(own).people.map(({ familyName, givenName, id, relation, what }) => ({
             id,
@@ -103,6 +119,7 @@ export const seeFamily = defineSchoolRead({
             what,
           }))
         : [],
+      askedAlert: askedAlert ? unseal(askedAlert.words) : null,
       contacts: me.contacts.map(({ address, channel, id, returnedAt, stoppedAt }) => ({
         channel,
         id,
@@ -136,7 +153,9 @@ export const askForAdult = defineSchoolChange({
   name: "askForAdult",
   output: z.object({}),
   run: async ({ actor, db }, { ask, personId }) => {
-    const where = { adultId: actor.personId, childId: { in: await listPersonIds(db, personId) } };
+    const childIds = await listPersonIds(db, personId);
+    await holdGuardians(db, childIds);
+    const where = { adultId: actor.personId, childId: { in: childIds } };
     const own = await db.guardian.findFirstOrThrow({ where });
     const asked = readAsked(own);
 
@@ -185,42 +204,59 @@ export const askForAdult = defineSchoolChange({
   target,
 });
 
-const requestSchema = z.object({
+const askedBySchema = z.object({
   /** The adult who asked. */
   by: z.string(),
   child: z.string(),
   childId: z.string(),
   id: z.string(),
-  name: z.string(),
-  relation: z.string(),
-  what: z.enum(["add", "remove"]),
 });
 
-/** What families asked the office to change, the oldest first. */
+const requestSchema = z.discriminatedUnion("what", [
+  askedBySchema.extend({ name: z.string(), relation: z.string(), what: z.enum(["add", "remove"]) }),
+  /**
+   * Something wrong or missing in what everyone knows about the child. Its words are about health, so they're
+   * only on the child's page (`seeHealth`).
+   */
+  askedBySchema.extend({ what: z.literal("alert") }),
+]);
+
+/** What families asked the office to change, the oldest first. What's about health is only for whoever may change it. */
 export const seeFamilyRequests = defineSchoolRead({
   area: "contacts",
   forChangers: true,
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeFamilyRequests",
   output: z.array(requestSchema),
-  run: async ({ db }) => {
+  run: async ({ db, may }) => {
+    const keepsHealth = may("change", "health");
+
     const rows = await db.guardian.findMany({
       include: { adult: true, child: true },
       orderBy: { updatedAt: "asc" },
       where: { NOT: { asked: { equals: DbNull } } },
     });
 
-    return rows.flatMap((row) =>
-      readAsked(row).people.map(({ familyName, givenName, id, relation, what }) => ({
+    return rows.flatMap((row) => {
+      const asked = {
         by: getFullName(row.adult),
         child: getFullName(row.child),
         childId: row.childId,
-        id,
-        name: [givenName, familyName].filter(Boolean).join(" "),
-        relation,
-        what,
-      })),
-    );
+      };
+
+      const alert = keepsHealth ? readAskedAlert(row) : null;
+
+      return [
+        ...(alert ? [{ ...asked, id: alert.id, what: "alert" as const }] : []),
+        ...readAsked(row).people.map(({ familyName, givenName, id, relation, what }) => ({
+          ...asked,
+          id,
+          name: [givenName, familyName].filter(Boolean).join(" "),
+          relation,
+          what,
+        })),
+      ];
+    });
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
@@ -251,8 +287,7 @@ export const answerFamilyRequest = defineSchoolChange({
     const childIds = await listPersonIds(db, personId);
 
     // Two people in the office may press yes at once, and one adult is written.
-    await db.$queryRaw`
-      SELECT id FROM guardians WHERE child_id = ANY (${childIds}::uuid[]) ORDER BY id FOR UPDATE`;
+    await holdGuardians(db, childIds);
 
     const request = await findRequest(db, { childIds, id: requestId });
 

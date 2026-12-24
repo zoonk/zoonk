@@ -23,7 +23,7 @@ function toKept(roll: Roll): Roll {
     students: roll.students.map((student) => ({
       ...student,
       alerts: [],
-      name: { ...student.name, full: student.name.short },
+      name: { ...student.name, full: student.name.kept, short: student.name.kept },
       told: null,
     })),
   };
@@ -40,7 +40,7 @@ export async function getKeptDay(): Promise<KeptDay | null> {
     return null;
   }
 
-  const today = { ...answer.data, fixedTests: [], newcomers: [] };
+  const today = { ...answer.data, fixedTests: [], newcomers: [], toCheck: [] };
 
   const asked = new Map(
     today.meetings.flatMap(({ classId, day, roll }) =>

@@ -19,6 +19,8 @@ type Picked = { id: string | null; name: string };
 
 export type ClassChoice = { id: string; name: string };
 
+export type RoleChoice = { name: string; reach: RoleReach; role: string };
+
 function PickedPerson({ onClear, person }: { onClear: () => void; person: Picked }) {
   const t = useExtracted();
 
@@ -43,19 +45,17 @@ function splitName(name: string): { familyName: string; givenName: string } {
   return { familyName: rest.join(" "), givenName };
 }
 
-/** Gives the role to one of the staff, or to someone new, for what the role is about. */
+/** Gives a role to one of the staff, or to someone new, for what the role is about. Asks which when there are more. */
 export function GiveRoleSheet({
   classes,
   onClose,
-  reach,
-  role,
+  roles,
   schoolId,
   title,
 }: {
   classes: readonly ClassChoice[];
   onClose: () => void;
-  reach: RoleReach;
-  role: string;
+  roles: readonly RoleChoice[];
   schoolId: string;
   title: string;
 }) {
@@ -67,12 +67,14 @@ export function GiveRoleSheet({
   const [person, setPerson] = useState<Picked | null>(null);
   const [student, setStudent] = useState<Picked | null>(null);
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const [picked, setPicked] = useState(roles[0]);
+  const reach = picked?.reach;
 
   const isFor =
     reach === "school" || (reach === "classes" ? classId !== "" : student?.id !== undefined);
 
   function give() {
-    if (!person) {
+    if (!person || !picked) {
       return;
     }
 
@@ -82,7 +84,7 @@ export function GiveRoleSheet({
       () =>
         giveRoleAction({
           classId: reach === "classes" ? classId : null,
-          role,
+          role: picked.role,
           schoolId,
           studentId: reach === "students" ? (student?.id ?? null) : null,
           who,
@@ -121,6 +123,24 @@ export function GiveRoleSheet({
           />
         )}
       </Field>
+      {roles.length > 1 && (
+        <Field>
+          <FieldLabel htmlFor={`${id}-role`}>{t("What do they do?")}</FieldLabel>
+          <NativeSelect
+            id={`${id}-role`}
+            onChange={(event) =>
+              setPicked(roles.find(({ role }) => role === event.target.value) ?? picked)
+            }
+            value={picked?.role}
+          >
+            {roles.map(({ name, role }) => (
+              <NativeSelectOption key={role} value={role}>
+                {name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
       {reach === "classes" && (
         <Field>
           <FieldLabel htmlFor={`${id}-class`}>{t("Which class?")}</FieldLabel>

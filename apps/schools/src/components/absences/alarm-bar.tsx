@@ -7,7 +7,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 import { PhoneCallIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { type z } from "zod";
 import { useRing } from "./use-ring";
 
@@ -23,8 +23,15 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
   const t = useExtracted();
   const format = useFormatter();
   const router = useRouter();
+  const [read, setRead] = useState(first);
   const [alarms, setAlarms] = useState(first);
-  const known = useRef(new Set(first.map(({ absenceId }) => absenceId)));
+
+  // Whoever finds the child reads the page again, and the bar has to go with it.
+  if (read !== first) {
+    setRead(first);
+    setAlarms(first);
+  }
+
   const isRinging = alarms.some(({ isTaken }) => !isTaken);
 
   useRing(isRinging);
@@ -35,9 +42,8 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
     if (data) {
       const isChanged =
         data.alarms.length !== alarms.length ||
-        data.alarms.some(({ absenceId }) => !known.current.has(absenceId));
+        data.alarms.some((found) => alarms.every(({ absenceId }) => absenceId !== found.absenceId));
 
-      known.current = new Set(data.alarms.map(({ absenceId }) => absenceId));
       setAlarms(data.alarms);
 
       if (isChanged) {

@@ -14,12 +14,12 @@ import {
   toGiven,
 } from "./find-allowed";
 import { holdGrant } from "./hold-grant";
-import { holdIfLate } from "./hold-late-change";
+import { findLate, holdIfLate } from "./hold-late-change";
 import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { runRead } from "./run-read";
-import { NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
+import { ALREADY_SENT, NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
 import { getSchoolDay } from "./school-day";
 import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
@@ -46,9 +46,7 @@ function toEarlierAnswer(earlier: Earlier): Outcome | null {
     return { data: earlier.output, status: "ready" };
   }
 
-  return earlier.status === "held"
-    ? { status: "held" }
-    : { reason: "alreadySent", status: "refused" };
+  return earlier.status === "held" ? { status: "held" } : ALREADY_SENT;
 }
 
 /** Which reads are read again: the student's own, the school's, or none for what's gone in a moment. */
@@ -199,7 +197,7 @@ function toRefusal(error: unknown): Outcome {
 /**
  * Whether this person may make this change now, with nothing made. For what has to happen before it and
  * outside it, such as storing a file: the change itself checks again. Answers with the school it would change,
- * which nobody has to say.
+ * which nobody has to say. What somebody who has just left sent may be made too: it's kept for the office.
  */
 export async function checkChange({
   capability,
@@ -220,15 +218,14 @@ export async function checkChange({
   const isPast = await isPastSecondStep({ capability, needed, reader });
   const read = reader.schools.map(({ id }) => id);
 
-  const found = await openSchools({ read, writes: false }, ({ db }) =>
-    findAllowed({
-      asked: toAsked(capability),
-      db,
-      now: new Date(),
-      reader,
-      target: prepared.target,
-    }),
-  );
+  const found = await openSchools({ read, writes: false }, async ({ db }) => {
+    const about = { db, now: new Date(), reader, target: prepared.target };
+
+    return (
+      (await findAllowed({ ...about, asked: toAsked(capability) })) ??
+      (await findLate({ ...about, capability }))
+    );
+  });
 
   if (!found) {
     return { status: "notFound" };

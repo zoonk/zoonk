@@ -5,6 +5,7 @@ import { LibraryHome, LibraryRowsSkeleton } from "@/components/library/library-h
 import { LibrarySearch } from "@/components/library/library-search";
 import { type CurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { COURSES_PATH } from "@/lib/school-paths";
 import { findInLibrary } from "@zoonk/core/schools/library/find-in-library";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
 import { findPlace } from "@zoonk/core/schools/places/find-place";
@@ -68,7 +69,7 @@ export default async function LibraryPage({ searchParams }: Search) {
       action={
         <LearnLink
           className={buttonVariants({ size: "lg", variant: "outline" })}
-          href="/library/courses"
+          href={COURSES_PATH}
         >
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t("Add a course")}

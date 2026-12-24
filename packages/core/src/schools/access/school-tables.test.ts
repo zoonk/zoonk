@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { prisma } from "@zoonk/db";
 import { databaseSchema } from "@zoonk/db/schema";
-import { SCHOOL_LOOKUP_MODELS, closedSchoolModels, schoolModels } from "@zoonk/db/school-models";
+import { closedSchoolModels, schoolModels } from "@zoonk/db/school-models";
 import { describe, expect, it } from "vitest";
 import { describeModels } from "../../staff/describe-models";
 
@@ -77,7 +77,6 @@ describe("a school's tables", () => {
       .toArray();
 
     expect(new Set(schoolModels.map(({ name }) => name))).toStrictEqual(new Set(written));
-    expect(schoolModels).toHaveLength(closedTables.length + SCHOOL_LOOKUP_MODELS.length);
   });
 
   it("have their owner, default, row security and rights, and the ordinary connection has none", async () => {

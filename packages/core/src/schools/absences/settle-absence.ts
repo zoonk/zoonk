@@ -129,8 +129,26 @@ export async function answerAbsence({
 /** Whether words that arrived by phone may be about an absence: these are the ones somebody still looks into. */
 const OPEN: Absence["state"][] = ["alarm", "asked", "explained", "toRead"];
 
+type Looked = { childId: string; db: SchoolsDb; now: Date; school: Pick<SchoolFacts, "timeZone"> };
+
+/** The child's case of today, or an alarm nobody ended, whatever day it's from. By any record of the child's. */
+export async function findOpenCase({ childId, db, now, school }: Looked): Promise<Absence | null> {
+  const day = getSchoolDay({ now, timeZone: school.timeZone });
+
+  return db.absence.findFirst({
+    orderBy: { day: "desc" },
+    where: {
+      OR: [
+        { day, state: { in: OPEN } },
+        { day: { lt: day }, state: "alarm" },
+      ],
+      personId: { in: await listWholePerson(db, childId) },
+    },
+  });
+}
+
 /**
- * Words an adult wrote on a day the child has an open case, when nothing says what they answer. The office reads
+ * What an adult wrote or said on a day the child has an open case, when nothing says what they answer. The office reads
  * them at once beside the case. They settle nothing, take nothing back, and the others go on being asked. False
  * when there's no such case, so they're only wherever else they went.
  */
@@ -140,27 +158,31 @@ export async function noteFamilyWords({
   db,
   now,
   school,
+  voice = null,
   words,
-}: {
+}: Looked & {
   adultId: string;
-  /** Any record of the child's. */
-  childId: string;
-  db: SchoolsDb;
-  now: Date;
-  school: Pick<SchoolFacts, "timeZone">;
+  /** Their recording, under the copy it's kept beside. */
+  voice?: { deliveryId: string; pathname: string } | null;
   /** Sealed. */
-  words: string;
+  words: string | null;
 }): Promise<boolean> {
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
-  const personId = { in: await listWholePerson(db, childId) };
-  const open = await db.absence.findFirst({ where: { day, personId, state: { in: OPEN } } });
+  const open = await findOpenCase({ childId, db, now, school });
   const absence = open && (await holdAbsence(db, open.id));
 
   if (!absence || !OPEN.includes(absence.state) || readCase(absence).isForgotten) {
     return false;
   }
 
-  const step = { at: now, isUnsure: true, personId: adultId, step: "answered" as const, words };
+  const step = {
+    at: now,
+    isUnsure: true,
+    personId: adultId,
+    step: "answered" as const,
+    words,
+    ...(voice && { deliveryId: voice.deliveryId, voice: voice.pathname }),
+  };
+
   const { state, story } = await addToCase(db, { absence, steps: [step] });
 
   if (state !== "alarm") {

@@ -1,6 +1,5 @@
 import { numberedGrades } from "../places/files/numbered-grades";
 import { type PlaceFile } from "../places/place-file-schema";
-import { type SchoolChanges } from "../places/place-schema";
 
 const LAW = { at: "Schools Act, 9", readOn: "2026-12-23", url: "https://example.com/schools-act" };
 
@@ -78,8 +77,3 @@ export const VELDORA: PlaceFile = {
   words: { en: { marks: "Weights", principal: "Harbormaster" } },
   year: { ends: { month: 5, nth: 1, weekday: 4 }, starts: { month: 7, nth: 2, weekday: 0 } },
 };
-
-const { ai: _ai, code: _code, parent: _parent, words: _words, ...rules } = VELDORA;
-
-/** The same country as one school's own rules, for a school in a place nobody prepared. */
-export const VELDORA_RULES: SchoolChanges = rules;

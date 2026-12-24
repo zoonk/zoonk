@@ -12,6 +12,7 @@ import {
 import { cancelMeeting, listMyMeetings, offerMeetings } from "../meetings/offer-times";
 import { seeAnswerFile } from "../messages/answer-files";
 import { answerMessage } from "../messages/answer-message";
+import { bringWords } from "../messages/bring-words";
 import { seeRecipients } from "../messages/find-recipients";
 import { listTalks } from "../messages/list-talks";
 import { openMessage, stopMessages } from "../messages/open-message";
@@ -64,6 +65,7 @@ export const FAMILY_CAPABILITIES = [
   offerMeetings,
   listMyMeetings,
   answerMessage,
+  bringWords,
   changeQuietHours,
   seeQuietHours,
   seeAnswerFile,

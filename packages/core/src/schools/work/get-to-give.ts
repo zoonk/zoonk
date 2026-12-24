@@ -42,6 +42,8 @@ const giveRoomSchema = toGiveSchema.omit({
 });
 
 const giveMenuSchema = giveRoomSchema.extend({
+  /** Lessons, practice and questions about earlier years all come from one. */
+  hasCourse: z.boolean(),
   lessons: z.array(z.object({ id: z.string(), minutes: z.number(), title: z.string() })),
   skills: z.array(z.object({ id: z.string(), name: z.string() })),
 });
@@ -138,6 +140,7 @@ export async function getGiveMenu({
   return {
     data: {
       ...toRoom(room),
+      hasCourse: room.courses.length > 0,
       lessons: [
         ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
         ...lessons,

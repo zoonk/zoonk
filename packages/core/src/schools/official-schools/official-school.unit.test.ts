@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findPlace } from "../places/find-place";
-import { pickStages, quietName, toSchoolSearch } from "./official-school";
+import { pickStages, toSchoolSearch } from "./official-school";
+import { quietName } from "./quiet-name";
 import { OFFICIAL_LISTS, type OfficialList } from "./sources";
 
 function read(name: keyof typeof OFFICIAL_LISTS, row: Record<string, string>) {

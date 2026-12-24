@@ -1,6 +1,7 @@
 "use client";
 
-import { type BoardWish, makeBoardSender } from "@/lib/room/board-sender";
+import { makeBoardSender } from "@/lib/room/board-sender";
+import { type BoardWish } from "@/lib/room/board-wish";
 import {
   type PhoneRoom,
   findOpenRoom,

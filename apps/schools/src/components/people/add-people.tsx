@@ -1,12 +1,14 @@
 "use client";
 
 import { addStudentAction } from "@/lib/people-actions";
+import { getStudentPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { useChange } from "@/lib/use-change";
 import { type ClassChoice } from "@zoonk/core/schools/people/class-choices";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
@@ -17,7 +19,7 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
+import { BriefcaseIcon, FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { ClassFields, useClassPick } from "./class-fields";
@@ -37,6 +39,7 @@ function AddStudent({
 }) {
   const t = useExtracted();
   const id = useId();
+  const router = useRouter();
   const today = useIsoToday();
   const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
@@ -61,11 +64,16 @@ function AddStudent({
               startsOn,
             }),
           {
-            onDone: () => {
+            onDone: ({ personId }) => {
               showSuccessToast(t("{name} is in", { name: givenName.trim() }));
               setGivenName("");
               setFamilyName("");
               onClose();
+
+              // Their family, birth date and health are next, on the same enrollment form.
+              if (school.keepsRecords) {
+                router.push(getStudentPath(personId));
+              }
             },
           },
         )
@@ -112,9 +120,12 @@ function AddStudent({
 /** One more person, or a whole list again: who's here already isn't added twice. */
 export function AddPeople({
   classes,
+  mayInvite,
   school,
 }: {
   classes: ClassChoice[];
+  /** Whoever gives roles adds the staff too. */
+  mayInvite: boolean;
   school: Pick<MySchool, "id" | "keepsRecords">;
 }) {
   const t = useExtracted();
@@ -135,6 +146,12 @@ export function AddPeople({
             <DropdownMenuItem onClick={() => setIsOpen(true)}>
               <UserPlusIcon aria-hidden="true" />
               {t("One student")}
+            </DropdownMenuItem>
+          )}
+          {mayInvite && (
+            <DropdownMenuItem render={<LearnLink href="/people/invite" />}>
+              <BriefcaseIcon aria-hidden="true" />
+              {t("Someone who works here")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem render={<LearnLink href={getSetupPath(school.id, "people")} />}>

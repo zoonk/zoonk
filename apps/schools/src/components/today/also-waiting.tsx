@@ -1,6 +1,13 @@
 "use client";
 
-import { getNewcomerPath, getPlanPath, getRollPath, getTestPath } from "@/lib/school-paths";
+import {
+  getClassWorkPath,
+  getGivenPath,
+  getNewcomerPath,
+  getPlanPath,
+  getRollPath,
+  getTestPath,
+} from "@/lib/school-paths";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import {
@@ -18,6 +25,7 @@ import {
   CircleAlertIcon,
   ClipboardListIcon,
   FileTextIcon,
+  InboxIcon,
   KeyRoundIcon,
   UserPlusIcon,
 } from "lucide-react";
@@ -33,8 +41,9 @@ export function AlsoWaiting({
   lines,
   newcomers,
   news,
+  toCheck,
   untaken,
-}: Pick<Today, "fixedTests" | "newcomers"> & {
+}: Pick<Today, "fixedTests" | "newcomers" | "toCheck"> & {
   /** Nothing more urgent is above it. */
   isAlone: boolean;
   lines: readonly WaitingLine[];
@@ -45,7 +54,9 @@ export function AlsoWaiting({
   const t = useExtracted();
   const locale = useAppLocale();
 
-  if (fixedTests.length + lines.length + newcomers.length + news.length + untaken.length === 0) {
+  const waiting = [fixedTests, lines, newcomers, news, toCheck, untaken];
+
+  if (waiting.every((some) => some.length === 0)) {
     return null;
   }
 
@@ -102,6 +113,25 @@ export function AlsoWaiting({
                 })}
               </ListRowTitle>
             </ListRowContent>
+          </ListRowLink>
+        ))}
+        {toCheck.map(({ assignmentId, classId, className, count }) => (
+          <ListRowLink
+            href={assignmentId ? getGivenPath(assignmentId) : getClassWorkPath(classId)}
+            key={classId}
+          >
+            <ListRowIcon>
+              <InboxIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description: "On a teacher's day: what students handed in and nobody read yet.",
+                  message: "Students’ work to read",
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing className="font-sans">{`${className} · ${count}`}</ListRowTrailing>
           </ListRowLink>
         ))}
         {fixedTests.map(({ assignmentId, className, isWaiting, title }) => (
