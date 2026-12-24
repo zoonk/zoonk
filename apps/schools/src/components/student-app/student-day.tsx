@@ -70,8 +70,9 @@ export function StudentDay({
   const [first = null, ...others] = next;
   const now = top ?? first;
 
-  // One thing to do now. Someone who was away starts there, and the class's lesson waits its turn.
-  const isAwayFirst = catchUp !== null && !isInClass;
+  // One thing to do now. Someone who was away starts there, and the class's lesson waits its turn. A test
+  // that's open closes, so it comes before both.
+  const isAwayFirst = catchUp !== null && !isInClass && now?.kind !== "test";
 
   return (
     <div className="flex flex-col gap-10">

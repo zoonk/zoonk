@@ -9,12 +9,45 @@ import { useChoiceText } from "./test-choices";
 
 type Question = TestPage["questions"][number];
 
+function TallyRow({
+  children,
+  count,
+  isRight,
+  most,
+}: {
+  children: React.ReactNode;
+  count: number;
+  isRight: boolean;
+  most: number;
+}) {
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_1.75rem] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_1.75rem]">
+      <span
+        className={cn(
+          "flex items-start gap-1.5 text-sm leading-snug wrap-anywhere max-sm:col-span-2",
+          isRight && "font-semibold",
+        )}
+      >
+        {children}
+      </span>
+      <span aria-hidden="true" className="bg-foreground/8 h-2 overflow-hidden rounded-full">
+        <span
+          className={cn("block h-full rounded-full", isRight ? "bg-success" : "bg-foreground/30")}
+          style={{ width: `${(count / most) * 100}%` }}
+        />
+      </span>
+      <span className="text-end font-mono text-sm tabular-nums">{count}</span>
+    </li>
+  );
+}
+
 /** How many of the class chose each answer. The right one says so in words too, never by its color alone. */
 export function QuestionTally({ question }: { question: Question }) {
   const t = useExtracted();
   const choiceText = useChoiceText();
   const { choices, language, of, right } = question;
-  const most = Math.max(1, ...choices.map(({ count }) => count));
+  const blanks = of - choices.reduce((sum, { count }) => sum + count, 0);
+  const most = Math.max(1, blanks, ...choices.map(({ count }) => count));
 
   if (choices.length === 0) {
     return (
@@ -34,41 +67,27 @@ export function QuestionTally({ question }: { question: Question }) {
         const words = choiceText({ place, text });
 
         return (
-          <li
-            className="grid grid-cols-[minmax(0,1fr)_1.75rem] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_1.75rem]"
-            key={words}
-          >
-            <span
-              className={cn(
-                "flex items-start gap-1.5 text-sm leading-snug wrap-anywhere max-sm:col-span-2",
-                isRight && "font-semibold",
-              )}
-              lang={language}
-            >
-              <span className="min-w-0">
-                <ItemLine locale={language} text={words} />
-              </span>
-              {isRight && (
-                <CheckIcon
-                  aria-label={t("Right")}
-                  className="text-success mt-0.5 size-4 shrink-0"
-                  role="img"
-                />
-              )}
+          <TallyRow count={count} isRight={isRight} key={words} most={most}>
+            <span className="min-w-0" lang={language}>
+              <ItemLine locale={language} text={words} />
             </span>
-            <span aria-hidden="true" className="bg-foreground/8 h-2 overflow-hidden rounded-full">
-              <span
-                className={cn(
-                  "block h-full rounded-full",
-                  isRight ? "bg-success" : "bg-foreground/30",
-                )}
-                style={{ width: `${(count / most) * 100}%` }}
+            {isRight && (
+              <CheckIcon
+                aria-label={t("Right")}
+                className="text-success mt-0.5 size-4 shrink-0"
+                role="img"
               />
-            </span>
-            <span className="text-end font-mono text-sm tabular-nums">{count}</span>
-          </li>
+            )}
+          </TallyRow>
         );
       })}
+      {blanks > 0 && (
+        <TallyRow count={blanks} isRight={false} most={most}>
+          <span className="text-muted-foreground">
+            {t({ description: "A question a student didn't answer.", message: "Blank" })}
+          </span>
+        </TallyRow>
+      )}
     </ul>
   );
 }

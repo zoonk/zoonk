@@ -15,9 +15,18 @@ import { ShownSheet, StrangerNote } from "./shown-sheet";
 import { type Pile } from "./use-pile";
 
 /** What the sheet in front of the camera said, or what a person has to say about it. */
-function NowRead({ pile, students }: { pile: Pile; students: TestOnPaper["students"] }) {
+function NowRead({
+  isWaiting,
+  pile,
+  students,
+}: {
+  /** The camera is on and nothing else is being read. */
+  isWaiting: boolean;
+  pile: Pile;
+  students: TestOnPaper["students"];
+}) {
   const t = useExtracted();
-  const { asked, isAllRead, shown, stranger, unread } = pile;
+  const { asked, shown, stranger, unread } = pile;
 
   if (asked && !asked.enrollmentId) {
     return (
@@ -60,7 +69,7 @@ function NowRead({ pile, students }: { pile: Pile; students: TestOnPaper["studen
   }
 
   return (
-    !isAllRead && (
+    isWaiting && (
       <p className="text-lg font-medium text-balance">{t("Hold the phone over the first test")}</p>
     )
   );
@@ -118,7 +127,11 @@ export function ScanPanel({
         aria-live="polite"
         className="mx-auto flex min-h-48 w-full max-w-xl flex-1 flex-col justify-end gap-5 px-5 pt-5 pb-5 landscape:justify-start"
       >
-        <NowRead pile={pile} students={students} />
+        <NowRead
+          isWaiting={!isAllRead && progress.hasCamera && !progress.isReadingFile}
+          pile={pile}
+          students={students}
+        />
         {!asked && <PileProgress pile={pile} {...progress} />}
         {waiting.length > 0 && !navigator.onLine && (
           <p className="text-muted-foreground text-sm">
