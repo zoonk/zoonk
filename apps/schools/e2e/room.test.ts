@@ -3,18 +3,34 @@ import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { type Answer, CARD_ANSWERS, drawCard } from "@zoonk/paper-scan/draw-card";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { writeSchoolCourse } from "../../../packages/core/src/schools/_test-utils/seeded-lesson";
-import { itemFixture } from "../../../packages/testing/src/fixtures/skills";
+import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
+import { libraryChapterFixture } from "../../../packages/testing/src/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  lessonSkillFixture,
+  libraryLessonFixture,
+} from "../../../packages/testing/src/fixtures/library-lessons";
+import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills";
 import { signInTeacher } from "./teacher";
 
 const QUESTION = "Which one rolls?";
 
 /** A class outside the places without cards, at a course with one question a card can answer. */
 async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
-  const [schoolClass, { course, skill }] = await Promise.all([
+  const [schoolClass, course, chapter, lesson, skill] = await Promise.all([
     signInTeacher(input),
-    writeSchoolCourse(),
+    courseFixture({ stage: "youngTeens" }),
+    libraryChapterFixture(),
+    libraryLessonFixture({ stage: "youngTeens" }),
+    skillFixture(),
   ]);
+
+  await prisma.courseChapter.create({
+    data: { chapterId: chapter.id, courseId: course.id, level: "beginner", position: 0 },
+  });
+
+  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
+  await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
   const { classSubjectId, schoolId } = schoolClass;
 
