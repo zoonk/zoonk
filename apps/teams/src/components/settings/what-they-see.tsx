@@ -87,7 +87,7 @@ export async function WhatTheySee({
     <>
       {line && <p className="max-w-prose whitespace-pre-line">{line}</p>}
       <div className="grid items-start gap-10 lg:grid-cols-2">
-        <section className="bg-muted flex flex-col gap-3 rounded-2xl p-5">
+        <section className="bg-muted flex flex-col gap-3 rounded-2xl px-5 pt-5 pb-2">
           <h2 className="text-xl font-semibold tracking-[-0.02em]">{words.onlyYouTitle}</h2>
           <Lines lines={ONLY_PERSON_SEES.map((id) => ({ id, words: words.onlyYou[id] }))} />
         </section>

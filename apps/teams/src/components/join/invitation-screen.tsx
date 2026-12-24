@@ -1,5 +1,6 @@
 "use client";
 
+import { GivenIcon } from "@/components/given/given-icon";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
@@ -23,7 +24,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { BookOpenIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
@@ -97,11 +97,11 @@ export function InvitationScreen({
     >
       {waits.length > 0 && (
         <ListGroup as="ul">
-          {waits.map(({ id, kind, minutes, title }) => (
+          {waits.map(({ id, isRequired, kind, minutes, title }) => (
             <li key={id}>
               <ListRow>
                 <ListRowIcon>
-                  {kind === "training" ? <BookOpenIcon /> : <MessagesSquareIcon />}
+                  <GivenIcon isRequired={isRequired} kind={kind} />
                 </ListRowIcon>
                 <ListRowContent>
                   <ListRowTitle>{title}</ListRowTitle>

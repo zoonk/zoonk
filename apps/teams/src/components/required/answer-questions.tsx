@@ -11,30 +11,8 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
 type Question = z.output<typeof seeQuestionsToMe.output>["questions"][number];
-type InCompany = { company: string; question: Question };
 
-function QuestionAnswer({ company, question: { from, id } }: InCompany) {
-  const { change, pending } = useChange();
-
-  return (
-    <AnswerBox
-      busy={pending}
-      from={from}
-      onSend={(answer) =>
-        change(() => answerQuestionAction({ company, input: { answer, questionId: id } }))
-      }
-    />
-  );
-}
-
-function OneQuestion({
-  company,
-  isFirst,
-  question,
-}: InCompany & {
-  /** The one to answer now. The others wait their turn under it. */
-  isFirst: boolean;
-}) {
+function OneQuestion({ question }: { question: Question }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { answer, answerBy, from, title, words } = question;
@@ -60,8 +38,36 @@ function OneQuestion({
         <TheirWords>{words}</TheirWords>
       </h2>
       {answer && <p className="border-border border-s-2 ps-4 whitespace-pre-line">{answer}</p>}
-      {isFirst && <QuestionAnswer company={company} question={question} />}
     </article>
+  );
+}
+
+/** The one to answer now, and the rest under it. */
+function AnswerNow({
+  children,
+  company,
+  question,
+}: {
+  children: React.ReactNode;
+  company: string;
+  question: Question;
+}) {
+  const { change, pending } = useChange();
+  const { from, id } = question;
+
+  return (
+    <>
+      <OneQuestion question={question} />
+      <AnswerBox
+        busy={pending}
+        from={from}
+        onSend={(answer) =>
+          change(() => answerQuestionAction({ company, input: { answer, questionId: id } }))
+        }
+      >
+        {children}
+      </AnswerBox>
+    </>
   );
 }
 
@@ -75,16 +81,15 @@ export function AnswerQuestions({
 }) {
   const first = questions.find(({ answer }) => !answer);
 
-  return (
-    <div className="flex flex-col gap-12">
-      {questions.map((question) => (
-        <OneQuestion
-          company={company}
-          isFirst={question === first}
-          key={question.id}
-          question={question}
-        />
-      ))}
-    </div>
+  const others = questions
+    .filter((question) => question !== first)
+    .map((question) => <OneQuestion key={question.id} question={question} />);
+
+  return first ? (
+    <AnswerNow company={company} key={first.id} question={first}>
+      {others}
+    </AnswerNow>
+  ) : (
+    others
   );
 }

@@ -12,10 +12,13 @@ const MAX_ANSWER = 1000;
 /** Writes back to whoever asked or told them something, name or no name. */
 export function AnswerBox({
   busy,
+  children,
   from,
   onSend,
 }: {
   busy: boolean;
+  /** What the page still shows under the field, since the bar ends it. */
+  children?: React.ReactNode;
   from: string | null;
   onSend: (answer: string) => void;
 }) {
@@ -43,6 +46,7 @@ export function AnswerBox({
           value={answer}
         />
       </div>
+      {children}
       <BottomBar>
         <BottomBarActions>
           <EnterButton

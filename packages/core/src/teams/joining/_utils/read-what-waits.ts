@@ -10,7 +10,9 @@ const MOST_SHOWN = 3;
 
 export type Waiting = {
   id: string;
-  kind: "practice" | "training";
+  /** A law asks for it. */
+  isRequired: boolean;
+  kind: "situation" | "training";
   minutes: number | null;
   title: string;
 };
@@ -51,7 +53,13 @@ export async function readWhatWaits(
         const minutes = countMinutes(edition?.lessons ?? []) || null;
 
         return [
-          { id: training.id, kind: "training", minutes, title: edition?.title ?? training.title },
+          {
+            id: training.id,
+            isRequired: training.cardId !== null,
+            kind: "training",
+            minutes,
+            title: edition?.title ?? training.title,
+          },
         ];
       }
 
@@ -59,7 +67,8 @@ export async function readWhatWaits(
         ? [
             {
               id: situation.id,
-              kind: "practice",
+              isRequired: false,
+              kind: "situation",
               minutes: PRACTICE_MINUTES,
               title: situation.title,
             },

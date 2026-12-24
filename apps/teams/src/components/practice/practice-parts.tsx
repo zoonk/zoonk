@@ -26,7 +26,7 @@ export function GoalMark({ isDone, label }: { isDone: boolean; label?: string })
       )}
       role={label ? "img" : undefined}
     >
-      {isDone && <CheckIcon aria-hidden="true" className="size-2.5 stroke-3" />}
+      {isDone && <CheckIcon aria-hidden="true" className="size-3 stroke-3" />}
     </span>
   );
 }
