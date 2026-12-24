@@ -75,7 +75,6 @@ import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -304,7 +303,7 @@ fun StartGoalScreen(
                     SetupColumn {
                         when {
                             upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
-                                GuestGoalGate(actions.createAccount, onBackToToday = { navigator.showRoot(AppTab.Today) })
+                                GuestGoalGate(actions.createAccount)
                             }
 
                             upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {

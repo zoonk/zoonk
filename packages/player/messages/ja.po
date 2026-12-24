@@ -3586,12 +3586,6 @@ msgid "Create a free account"
 msgstr "無料アカウントを作成する"
 
 #: src/lesson/access/lesson-access-screen.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "ログイン"
-
-#: src/lesson/access/lesson-access-screen.tsx
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "これまでの学習内容はすべて引き継がれます。"
@@ -3621,6 +3615,12 @@ msgstr "リンクが古いか、正しく入力されていない可能性があ
 msgctxt "jRli8g"
 msgid "This lesson isn’t available"
 msgstr "このレッスンは利用できません"
+
+#: src/lesson/access/lesson-access-screen.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "ログイン"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "_bnFyB"

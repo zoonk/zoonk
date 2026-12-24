@@ -8,6 +8,7 @@ import {
   PageSubtitle,
   PageTitle,
 } from "@zoonk/learn/_components/page";
+import { LogInLink } from "@zoonk/learn/_components/subscribe-gate";
 import { TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -152,13 +153,18 @@ export async function AuthGate({
   return (
     <GateMessage className={className} gate={gate} heading={heading}>
       {gate.kind === "account" ? (
-        <PendingLink
-          className={buttonVariants()}
-          href={gate.login}
-          icon={<UserPlusIcon aria-hidden="true" />}
-        >
-          {t("Create a free account")}
-        </PendingLink>
+        <div className="flex flex-wrap gap-2">
+          <PendingLink
+            className={buttonVariants()}
+            href={gate.login}
+            icon={<UserPlusIcon aria-hidden="true" />}
+          >
+            {t("Create a free account")}
+          </PendingLink>
+          <PendingLink className={buttonVariants({ variant: "ghost" })} href={gate.login}>
+            {t("Log in")}
+          </PendingLink>
+        </div>
       ) : (
         <div className="flex flex-wrap gap-2">
           <PendingLink
@@ -244,6 +250,8 @@ async function GateActions({ gate }: { gate: Gate }) {
           {t("Build my plan")}
         </Link>
       )}
+
+      {gate.kind === "account" && <LogInLink href={gate.login} />}
 
       <LearnerDocumentLink href={gate.login}>
         {gate.kind === "account" ? t("Create a free account") : t("Log in")}

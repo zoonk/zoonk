@@ -131,7 +131,7 @@ extension View {
         }
       }
       .barTitleAfterHero(destination.title)
-      .visitorLogIn()
+      .offersLogIn()
     }
   }
 }

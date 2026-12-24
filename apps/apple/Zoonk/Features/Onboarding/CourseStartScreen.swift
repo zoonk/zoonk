@@ -108,6 +108,8 @@ struct CourseStartScreen: View {
     .bottomBar {
       OpeningClock(availableAt: limit?.availableAt) { now in
         if limit == .guest {
+          LogInButton()
+            .quietAction()
           CreateAccountButton()
         } else if let limit, GoalLimitGate(limit, at: now) != nil {
           GoalLimitActions(limit: limit)

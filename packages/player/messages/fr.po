@@ -3586,12 +3586,6 @@ msgid "Create a free account"
 msgstr "Créer un compte gratuit"
 
 #: src/lesson/access/lesson-access-screen.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Se connecter"
-
-#: src/lesson/access/lesson-access-screen.tsx
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "Tu gardes tout ce que tu as appris."
@@ -3621,6 +3615,12 @@ msgstr "Le lien est peut-être ancien ou mal saisi."
 msgctxt "jRli8g"
 msgid "This lesson isn’t available"
 msgstr "Cette leçon n’est pas disponible"
+
+#: src/lesson/access/lesson-access-screen.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Se connecter"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "_bnFyB"

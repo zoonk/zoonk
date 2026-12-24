@@ -15,6 +15,7 @@
     ".": {
       "entry": [
         "scripts/agents/guard-command.mts",
+        "scripts/agents/evals/environment/*.mts",
         "scripts/ai/spend-report.mts!",
         "scripts/agents/guard-delegation.mts",
         "scripts/agents/guard-pr-push.mts",

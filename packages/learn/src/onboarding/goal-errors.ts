@@ -61,11 +61,7 @@ export function useGoalLimitWords() {
       case "dailyGoals":
         return { cap: { period: "day", tier: "plus" }, title: newGoals.day };
       case "guest":
-        return {
-          line: t(
-            "Without an account, you study one goal. Create a free account to start another.",
-          ),
-        };
+        return { line: t("Without an account, you study one goal.") };
       case "monthlyExplanations":
         return { cap: rolling, title: t("You’ve used your quick explanations") };
       case "monthlyGoals":

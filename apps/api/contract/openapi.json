@@ -19225,7 +19225,7 @@
     },
     "/me/weekly-recap": {
       "get": {
-        "description": "The week's logbook: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
+        "description": "The week's logbook, for one goal or for everything the learner studied: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
         "operationId": "getCurrentUserWeeklyRecap",
         "security": [
           {
@@ -19244,12 +19244,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Adds the goal's stages completed that week and next week's focus",
+              "description": "Counts only what was studied in this goal, and adds its stages completed that week and what comes next. Without it, everything the learner studied",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Adds the goal's stages completed that week and next week's focus"
+            "description": "Counts only what was studied in this goal, and adds its stages completed that week and what comes next. Without it, everything the learner studied"
           },
           {
             "in": "query",
@@ -54929,7 +54929,7 @@
           },
           "studied": {
             "type": "boolean",
-            "description": "Whether the learner finished an activity that day, in any goal"
+            "description": "Whether the learner finished an activity that day in the goal this one was studied in, or in any goal when it belongs to none"
           }
         },
         "required": [
@@ -96515,7 +96515,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then"
+            "description": "Every challenge won by the week's end, in any goal, so the week shows the Challenge wins trophy's tier it had then"
           },
           "comparison": {
             "type": "object",
@@ -105966,7 +105966,7 @@
           },
           "studied": {
             "type": "boolean",
-            "description": "Whether the learner finished an activity that day, in any goal"
+            "description": "Whether the learner finished an activity that day in this goal"
           }
         },
         "required": [

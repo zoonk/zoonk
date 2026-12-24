@@ -82,6 +82,7 @@ import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.StoryKeys
 import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.writing.WritingTaskName
 import com.zoonk.android.feature.writing.toName
@@ -359,7 +360,7 @@ internal fun WritingSignUp(
     onClose: () -> Unit,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
-    // The same page a failed question gets, as the web's: the title says what's needed, the bar's one action gives it.
+    // The same page a failed question gets, as the web's: the title says what's needed, the bar gives it.
     RunPage(
         onClose = onClose,
         title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
@@ -367,6 +368,7 @@ internal fun WritingSignUp(
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
+                    LogInAction(onCreateAccount)
                     Button(onClick = onCreateAccount, modifier = width) { Text(stringResource(R.string.limit_create_account)) }
                 }
             }
@@ -625,7 +627,8 @@ internal fun WriteScreen(
                 StatusLine(ui.send, ui.saveFailed)
                 TaskActions { width ->
                     if (ui.send == WritingSend.SignUpRequired) {
-                        // Sending again would only meet the gate, so its way on is the bar's one action.
+                        // Sending again would only meet the gate, so its way on is an account.
+                        LogInAction(onClick = { navigator.open(AppRoute.Login) })
                         Button(onClick = { navigator.open(AppRoute.Login) }, modifier = width) {
                             Text(stringResource(R.string.limit_create_account))
                         }

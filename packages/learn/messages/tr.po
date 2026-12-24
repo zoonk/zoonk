@@ -289,6 +289,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Ücretsiz hesap oluştur"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Giriş yap"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -3808,7 +3814,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {# gün sonra} other {# gün içinde}}"
 
 #: src/exam/exam-hero.tsx
-#: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -9312,15 +9317,16 @@ msgid "We can’t teach {instrument} yet"
 msgstr "Henüz {instrument} dersleri veremiyoruz"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "lMKRgM"
-msgid "Create a free account to start another goal"
-msgstr "Başka bir hedefe başlamak için ücretsiz hesap oluştur"
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "XR04oI"
+msgid "More goals at once come with a free account"
+msgstr "Ücretsiz hesapla aynı anda daha fazla hedef üzerinde çalışabilirsin"
 
-#. Creating an account keeps the plan and progress the learner made as a guest.
+#. The plan and progress a guest made come with them, whether they create an account or log in to one.
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "LCl_qZ"
 msgid "Without an account, you can follow one goal. Your plan and progress come with you."
-msgstr "Hesap oluşturmadan tek bir hedef üzerinde çalışabilirsin. Hesap oluşturduğunda planın ve ilerlemen korunur."
+msgstr "Hesap oluşturmadan tek bir hedef üzerinde çalışabilirsin. Planın ve ilerlemen hesabına aktarılır."
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
@@ -9482,9 +9488,9 @@ msgid "No more quick explanations today"
 msgstr "Bugünkü hızlı açıklama hakkın bitti"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Hesap açmadan tek bir hedef üzerinde çalışabilirsin. Başka bir hedefe başlamak için ücretsiz hesap aç."
+msgctxt "goalErrors.VsBcXM"
+msgid "Without an account, you study one goal."
+msgstr "Hesap açmadan tek bir hedef üzerinde çalışabilirsin."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.9i5-dN"
@@ -10283,11 +10289,6 @@ msgstr "Aynı anda daha fazla hedef için abonelik gerekiyor"
 msgctxt "TwH3p9"
 msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
 msgstr "{count, plural, one {Bu hedefe başlamak için başka bir hedefi duraklat.} other {Bunlardan birine başlamak için başka bir hedefi duraklat.}}"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "XR04oI"
-msgid "More goals at once come with a free account"
-msgstr "Ücretsiz hesapla aynı anda daha fazla hedef üzerinde çalışabilirsin"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "An59dM"

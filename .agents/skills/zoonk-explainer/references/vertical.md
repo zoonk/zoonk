@@ -2,7 +2,7 @@
 
 ![One frame of each style on a tall frame](vertical.jpg)
 
-`--vertical` draws the same video at 1080 by 1920, for Reels and TikTok, with the same voices, music and times. Nothing is recorded again. It isn't a crop: the scenes still draw on the 1920 by 1080 stage, and the parts that matter are cut out of it, enlarged and put one over the other. The backdrop is painted again for the tall frame, headlines are broken again to fill it, and the captions are in the picture, with the word being said in another color, so the file has no caption track.
+`--vertical` draws the same video at 1080 by 1920, for Reels and TikTok, with the same voices, music and times. Nothing is recorded again. It isn't a crop: the scenes still draw on the 1920 by 1080 stage, and the parts that matter are cut out of it, enlarged and put one over the other. The backdrop is painted again for the tall frame (white in a scene that calls none, so give every scene one), headlines are broken again to fill it, and the captions are in the picture, with the word being said in another color, so the file has no caption track.
 
 ## Steps
 
