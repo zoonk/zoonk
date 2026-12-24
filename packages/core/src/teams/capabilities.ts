@@ -31,6 +31,7 @@ import { startPractice } from "../practice/start-practice";
 import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { seeDayOne } from "./company/day-one";
 import { give } from "./giving/give";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGroup } from "./giving/see-group";
@@ -139,6 +140,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   saveLawPart,
   seeAi,
   seeBill,
+  seeDayOne,
   seeGroup,
   seeHome,
   seeMyTeam,

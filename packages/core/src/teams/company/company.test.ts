@@ -19,6 +19,7 @@ function finch(attrs: Partial<NewCompany> = {}): NewCompany {
     domain: null,
     languages: ["en", "es"],
     name: `Finch ${randomUUID()}`,
+    need: null,
     pageId: null,
     personName: "Maya Torres",
     region: "NY",
