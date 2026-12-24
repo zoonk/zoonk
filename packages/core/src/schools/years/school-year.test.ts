@@ -9,6 +9,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { setSubjectHours } from "../classes/change-class";
 import { makeClass } from "../classes/make-class";
 import { listMeetings } from "../day/class-meets";
+import { leaveSchool, moveStudent } from "../people/enrollments";
 import { buildCalendar } from "../places/calendar";
 import { VELDORA_RULES } from "../seed/invented-country";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./change-days";
@@ -442,6 +443,76 @@ describe("a school's year", () => {
     await ready(changeSchool(closeSchoolYear, { yearId }));
 
     await expect(countStudents(grace)).resolves.toBe(0);
+  });
+
+  it("lets the office move a student and let one go after next year was planned", async () => {
+    const school = await makeOneSchool({
+      classes: [
+        {
+          grade: "6",
+          name: "6A",
+          students: [
+            ["Ava", "Moss"],
+            ["Ben", "Ito"],
+          ],
+          subjects: ["math"],
+        },
+        { grade: "6", name: "6B", students: [], subjects: ["math"] },
+        { grade: "7", name: "7A", students: [], subjects: ["math"] },
+      ],
+    });
+
+    const { yearId } = school;
+    const to7A = { classId: school.classId("7A") };
+
+    const made = await ready(
+      changeSchool(makeNextYear, {
+        groups: [{ classId: school.classId("6A"), gradeKey: "6", to: to7A }],
+        yearId,
+      }),
+    );
+
+    await ready(
+      changeSchool(moveStudent, {
+        classId: school.classId("6B"),
+        from: "2026-11-09",
+        personId: school.personId(["Ava", "Moss"]),
+      }),
+    );
+
+    await ready(
+      changeSchool(leaveSchool, {
+        lastDay: "2026-11-20",
+        personId: school.personId(["Ben", "Ito"]),
+      }),
+    );
+
+    setToday("2027-07-20");
+    await ready(changeSchool(openSchoolYear, { yearId: made.yearId }));
+
+    const places = await school.within((db) =>
+      db.enrollment.findMany({
+        orderBy: [{ person: { givenName: "asc" } }, { startsOn: "asc" }],
+        select: {
+          person: { select: { givenName: true } },
+          schoolClass: { select: { name: true } },
+          whyEnded: true,
+        },
+      }),
+    );
+
+    expect(
+      places.map(({ person, schoolClass, whyEnded }) => [
+        person.givenName,
+        schoolClass.name,
+        whyEnded,
+      ]),
+    ).toStrictEqual([
+      ["Ava", "6A", "moved"],
+      ["Ava", "6B", "yearEnded"],
+      ["Ava", "7A", null],
+      ["Ben", "6A", "left"],
+    ]);
   });
 
   it("moves a weekly class to a timetable of two weeks, and splits the year in quarters", async () => {

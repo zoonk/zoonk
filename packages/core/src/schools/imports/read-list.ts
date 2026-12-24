@@ -23,7 +23,7 @@ const OLD_OFFICE_MARK = "d0cf11e0";
 const MARK_BYTES = 4;
 const MAX_COLUMNS = 80;
 /** Four times the largest school we were asked to bring in one go. A few merged cells could claim more. */
-export const MAX_LIST_ROWS = 10_000;
+const MAX_LIST_ROWS = 10_000;
 const MAX_CELLS = 400_000;
 /** No name, class or address is longer, and what reads them slows down on text without end. */
 const MAX_CELL = 300;
@@ -38,7 +38,12 @@ function toCell(text: string, longest: number): string {
   );
 }
 
-class TooBigError extends Error {}
+class TooBigError extends Error {
+  constructor() {
+    super("The file says it holds more than one school could");
+    this.name = "TooBigError";
+  }
+}
 
 /** What one file may fill, however many sheets, tables and merged cells it says it has. */
 function makeBudget(longest: number) {

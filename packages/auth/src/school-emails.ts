@@ -1,0 +1,66 @@
+import { sendEmail } from "@zoonk/mailer";
+import { escapeHtml } from "@zoonk/utils/escape-html";
+import {
+  EMAIL_BUTTON_STYLE,
+  EMAIL_MONO_FONT,
+  EMAIL_MUTED_COLOR,
+  EMAIL_TEXT_STYLE,
+} from "./email-style";
+import { getRequestTranslation } from "./translations/get-translations";
+
+async function send(email: { html: string; subject: string; to: string }): Promise<void> {
+  const { error } = await sendEmail({
+    htmlBody: `<div style="${EMAIL_TEXT_STYLE}">${email.html}</div>`,
+    subject: email.subject,
+    to: email.to,
+  });
+
+  if (error) {
+    throw error;
+  }
+}
+
+function quiet(text: string): string {
+  return `<p style="margin:0;font-size:12px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(text)}</p>`;
+}
+
+/** In the inviter's language, since the person invited may have no account yet. */
+export async function sendSchoolInvitation({
+  email,
+  person,
+  school,
+  url,
+}: {
+  email: string;
+  person: string;
+  school: string;
+  url: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  const fill = (text: string) =>
+    text.replace("{person}", () => person).replace("{school}", () => school);
+
+  await send({
+    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolInvitationIntro))}</p><p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(t.schoolInvitationAction)}</a></p>${quiet(t.schoolInvitationExpiry)}`,
+    subject: fill(t.schoolInvitationSubject),
+    to: email,
+  });
+}
+
+/** Before someone who is already signed in opens or changes what few people may. */
+export async function sendSecondStepCode({
+  code,
+  email,
+}: {
+  code: string;
+  email: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await send({
+    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(t.schoolCodeIntro)}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p>${quiet(t.schoolCodeDisclaimer)}`,
+    subject: t.schoolCodeSubject.replace("{code}", () => code),
+    to: email,
+  });
+}

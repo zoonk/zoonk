@@ -42,6 +42,7 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { forgetSchoolLists } from "../schools/forget-school-lists";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
@@ -297,6 +298,7 @@ async function sweep(): Promise<SweepCounts> {
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
+    schoolLists: forgetSchoolLists(),
     sentenceOrders: writeOwedSentenceOrders(),
     silentAudio: voiceSilentAudio(),
     skillLevels: tagOwedSkillLevels(),

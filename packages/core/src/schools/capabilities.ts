@@ -21,14 +21,40 @@ import {
   takeCourseFromClass,
   takeCourseFromGrade,
 } from "./courses/give-course";
+import {
+  answerImport,
+  fillImport,
+  saveImport,
+  startImport,
+  undoImport,
+} from "./imports/import-capabilities";
+import { seeImport, seeLastImport } from "./imports/see-import";
+import { addStudent, changePerson } from "./people/change-person";
+import { seeClassChoices } from "./people/class-choices";
+import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
+import {
+  addContact,
+  addGuardian,
+  changeCustody,
+  removeGuardian,
+  seeContacts,
+  seeCustody,
+  stopContact,
+} from "./people/family";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import { joinPeople, splitPeople } from "./people/join-people";
+import { listPeople } from "./people/list-people";
+import { seePerson } from "./people/see-person";
+import { seeFirstDay } from "./schools/first-day";
 import {
   addSchoolToNetwork,
   joinNetwork,
   leaveNetwork,
   removeSchoolFromNetwork,
 } from "./schools/join-network";
+import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
 import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
 import { seeSchoolTools, switchSchoolTool } from "./settings/change-tools";
 import {
   bringCurriculum,
@@ -50,12 +76,7 @@ import { seeGivenLesson, seeGivenWork, seeLessonWorks, seeNextLesson } from "./w
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
 import { makeNextYear, seeNextYear } from "./years/next-year";
-import {
-  closeSchoolYear,
-  dropDraftYear,
-  openSchoolYear,
-  startSchoolYear,
-} from "./years/open-and-close";
+import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./years/open-and-close";
 import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
 
 /**
@@ -63,25 +84,49 @@ import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
  * here fails its own area's checks, and one without a case in `capability-cases.ts` fails there.
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
+  acceptAgreement,
+  addContact,
+  addGuardian,
   addSchoolToNetwork,
+  addStudent,
   answerGivenLesson,
+  answerImport,
   askToCorrectAlert,
+  changeCustody,
+  changePerson,
   changeSchoolCrest,
   changeSchoolLook,
+  changeSchoolStart,
+  fillImport,
   finishLesson,
   joinNetwork,
+  joinPeople,
   keepLessonClock,
   keepLessonPlace,
   leaveNetwork,
+  leaveSchool,
   listAlerts,
+  listPeople,
+  moveStudent,
+  openFirstYear,
   openNextLesson,
+  removeGuardian,
   removeSchoolFromNetwork,
   saveHealthNote,
+  saveImport,
+  seeAgreement,
   seeAiHelp,
+  seeClassChoices,
+  seeContacts,
+  seeCustody,
+  seeFirstDay,
   seeGivenLesson,
   seeGivenWork,
+  seeImport,
+  seeLastImport,
   seeLessonWorks,
   seeNextLesson,
+  seePerson,
   seeSchoolLook,
 
   // The year, its classes and how the school works.
@@ -126,8 +171,13 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   closeSchoolYear,
   dropDraftYear,
   openSchoolYear,
-  startSchoolYear,
   listSchoolYears,
   seeSchoolYear,
+  seeSchoolStart,
+  splitPeople,
+  startImport,
   startLesson,
+  stopContact,
+  undoEnrollmentChange,
+  undoImport,
 ];

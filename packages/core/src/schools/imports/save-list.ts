@@ -1,0 +1,74 @@
+import "server-only";
+import { randomUUIDv7 } from "node:crypto";
+import { isUuid } from "@zoonk/utils/uuid";
+import { type Filled } from "./import-content";
+import { saveClasses, saveEnrollments } from "./save-classes";
+import { fillKnown, findAdults, saveContacts, saveGuardians, savePeople } from "./save-people";
+import { saveRoles } from "./save-staff";
+import { type MadeRows, type Saving } from "./saving";
+
+/** Everything a list says, in the transaction that saves it. */
+export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made: MadeRows }> {
+  const { can, db, keepsRecords, list } = saving;
+  const adults = keepsRecords && can.custody ? list.adults : [];
+  const listed = list.students.map(({ id }) => id);
+
+  const known = await db.schoolPerson.findMany({
+    select: { id: true },
+    where: {
+      id: { in: [...listed, ...list.staff.map(({ id }) => id)].filter((id) => isUuid(id)) },
+    },
+  });
+
+  const isKnown = new Set(known.map(({ id }) => id));
+  const newStaff = list.staff.filter(({ id }) => !isKnown.has(id));
+  const adultIds = await findAdults({ adults, db, staff: newStaff, students: list.students });
+
+  const ids = new Map([
+    ...listed.filter((id) => !isKnown.has(id)).map((id) => [id, randomUUIDv7()] as const),
+    ...adultIds,
+  ]);
+
+  const existing = await db.schoolPerson.findMany({
+    select: { id: true },
+    where: { id: { in: [...adultIds.values()] } },
+  });
+
+  const there = new Set(existing.map(({ id }) => id));
+
+  const classes = await saveClasses(saving);
+
+  const filled = await fillKnown({
+    db,
+    keepsRecords,
+    known: list.students.filter(({ id }) => isKnown.has(id)),
+  });
+
+  const people = await savePeople({
+    adults: adults.filter(({ id }) => !there.has(ids.get(id) ?? "")),
+    ids,
+    saving: {
+      ...saving,
+      list: { ...list, staff: newStaff.filter(({ id }) => !there.has(ids.get(id) ?? "")) },
+    },
+  });
+
+  // A practice space writes a phone only for someone who works here, so the job comes first.
+  const { roles, subjects } = await saveRoles({ classes, ids, saving });
+  const contacts = can.contacts ? await saveContacts({ adults, ids, saving }) : [];
+  const guardians = can.custody ? await saveGuardians({ ids, saving }) : [];
+  const enrollments = await saveEnrollments({ classes, ids, saving });
+
+  return {
+    filled,
+    made: {
+      classes: classes.made.map(({ id }) => id),
+      contacts,
+      enrollments,
+      guardians,
+      people,
+      roles,
+      subjects: [...classes.subjects, ...subjects],
+    },
+  };
+}

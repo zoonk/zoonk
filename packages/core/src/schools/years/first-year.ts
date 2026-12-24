@@ -2,9 +2,11 @@ import "server-only";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { openYear } from "../places/open-year";
 import { type YearRules } from "../places/year-schema";
+import { pickCurrentYear } from "./current-year";
 import { followPlaceCurricula } from "./place-curricula";
 import { nameYear } from "./saved-year";
 
@@ -70,4 +72,30 @@ export async function makeFirstYear({
 
   const { id } = await db.schoolYear.findFirstOrThrow({ select: { id: true }, where: { name } });
   return id;
+}
+
+/** The year a school is in, or getting ready for. A new school's is made the first time something needs one. */
+export async function findOrOpenYear({
+  db,
+  now,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  school: SchoolFacts;
+}): Promise<{ id: string; startsOn: Date }> {
+  const years = await db.schoolYear.findMany({
+    omit: { rules: true },
+    where: { state: { not: "closed" } },
+  });
+
+  const day = getSchoolDay({ now, timeZone: school.timeZone });
+
+  return (
+    pickCurrentYear({ day, years }) ??
+    db.schoolYear.findUniqueOrThrow({
+      omit: { rules: true },
+      where: { id: await makeFirstYear({ db, now, school }) },
+    })
+  );
 }

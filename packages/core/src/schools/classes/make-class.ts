@@ -6,8 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { pickCurrentYear } from "../years/current-year";
-import { makeFirstYear } from "../years/first-year";
+import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear } from "../years/saved-year";
 import { classNameSchema } from "./class-shape";
 import { readStudentNames } from "./read-student-names";
@@ -69,26 +68,6 @@ export async function addTypedStudents({
   return people.length;
 }
 
-/** The year a class made today belongs to. A new school's first class opens its first year too. */
-async function findYearToUse({
-  db,
-  now,
-  school,
-}: {
-  db: SchoolsDb;
-  now: Date;
-  school: SchoolFacts;
-}) {
-  const years = await db.schoolYear.findMany({
-    omit: { rules: true },
-    where: { state: { not: "closed" } },
-  });
-
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
-  const current = pickCurrentYear({ day, years });
-  return holdUnclosedYear(db, current?.id ?? (await makeFirstYear({ db, now, school })));
-}
-
 /** A class with its grades and subjects, and for a teacher alone its students from one box. */
 export const makeClass = defineSchoolChange({
   alsoChanges: ["people", "teaching"],
@@ -107,9 +86,9 @@ export const makeClass = defineSchoolChange({
   name: "makeClass",
   output: z.object({ classId: z.string(), students: z.number() }),
   run: async ({ db, now, school }, { gradeKeys, name, students, subjectKeys, yearId }) => {
-    const { id, rules } = yearId
-      ? await holdUnclosedYear(db, yearId)
-      : await findYearToUse({ db, now, school });
+    // A new school's first class opens its first year too.
+    const year = yearId ? { id: yearId } : await findOrOpenYear({ db, now, school });
+    const { id, rules } = await holdUnclosedYear(db, year.id);
 
     const [gradeKey] = gradeKeys;
 

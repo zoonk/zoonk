@@ -4,6 +4,8 @@ import { type SchoolsDb } from "../access/in-schools";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
+  /** A list somebody brought, once it can no longer be undone. */
+  | "forgetList"
   /** An absence nobody explained, to tell the adults who may know. */
   | "tellAbsence"
   /** A class's subject took a course nobody has written. */
@@ -27,13 +29,15 @@ export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<void>
 }
 
 /**
- * The one way a sweep finds work, in every school at once. Whoever takes a piece has ten minutes for it,
+ * The one way a sweep finds its kind of work, in every school at once. Whoever takes a piece has ten minutes for it,
  * and more each time, before another sweep takes it again. Two sweeps never take the same.
  */
 export function takeDueSchoolWork({
+  kind,
   limit,
   now,
 }: {
+  kind: SchoolDueKind;
   limit: number;
   now: Date;
 }): Promise<TakenWork[]> {
@@ -41,7 +45,7 @@ export function takeDueSchoolWork({
     UPDATE school_dues SET tries = tries + 1, updated_at = ${now}::timestamp,
       due_at = ${now}::timestamp + (tries + 1) * INTERVAL '10 minutes'
     WHERE id IN (
-      SELECT id FROM school_dues WHERE due_at <= ${now}::timestamp ORDER BY due_at LIMIT ${limit}
+      SELECT id FROM school_dues WHERE kind = ${kind} AND due_at <= ${now}::timestamp ORDER BY due_at LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
     )
     RETURNING school_id AS "schoolId", kind, row_id AS "rowId", tries`;

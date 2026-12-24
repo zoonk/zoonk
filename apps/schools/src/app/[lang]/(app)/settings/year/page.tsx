@@ -44,7 +44,7 @@ async function Year({ canClose, ...school }: Search & { canClose: boolean; schoo
   const [t, shown] = await Promise.all([getExtracted(), readShownYear(school)]);
 
   if (!shown) {
-    return <NoYear schoolId={school.schoolId} />;
+    return <NoYear canSetUp={canClose} schoolId={school.schoolId} />;
   }
 
   const { year, years } = shown;

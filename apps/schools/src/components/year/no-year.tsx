@@ -1,8 +1,5 @@
-"use client";
-
-import { useChange } from "@/lib/use-change";
-import { startYearAction } from "@/lib/year-actions";
-import { Button } from "@zoonk/ui/components/button";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Empty,
   EmptyContent,
@@ -13,10 +10,9 @@ import {
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** A school with no year yet. Its place says when one starts, so there's nothing to fill in. */
-export function NoYear({ schoolId }: { schoolId: string }) {
+/** A school nobody finished opening. Whoever runs it goes on where that stopped. */
+export function NoYear({ canSetUp, schoolId }: { canSetUp: boolean; schoolId: string }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
 
   return (
     <Empty>
@@ -28,11 +24,13 @@ export function NoYear({ schoolId }: { schoolId: string }) {
           <h2>{t("Your school year isn’t set up yet")}</h2>
         </EmptyTitle>
       </EmptyHeader>
-      <EmptyContent>
-        <Button busy={pending} onClick={() => change(() => startYearAction(schoolId))}>
-          {t("Set it up")}
-        </Button>
-      </EmptyContent>
+      {canSetUp && (
+        <EmptyContent>
+          <LearnLink className={buttonVariants()} href={`/setup/${schoolId}`}>
+            {t("Set it up")}
+          </LearnLink>
+        </EmptyContent>
+      )}
     </Empty>
   );
 }

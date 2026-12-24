@@ -1,7 +1,6 @@
 import "server-only";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { YEAR_ENDED } from "../access/school-day";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { getRollComparison } from "../classes/roll-order";
 import { listSubjectKeys } from "../classes/subject-keys";
@@ -240,15 +239,12 @@ export async function copyClasses({
       return goesTo ? [{ ...goesTo, personId: student.personId }] : [];
     });
 
-  await db.enrollment.updateMany({
-    data: { endsOn: new Date(from.rules.ends), whyEnded: YEAR_ENDED },
-    where: { endsOn: null, schoolClass: { yearId: from.id } },
-  });
-
   await db.enrollment.createMany({
     data: [...Map.groupBy(moving, ({ classId }) => classId)].flatMap(([classId, students]) =>
       students.map(({ gradeKey, personId }, index) => ({
         classId: newIds.get(classId) ?? "",
+        // One person has one open place. This one opens with its year, so today's stays theirs until then.
+        endsOn: new Date(to.rules.ends),
         gradeKey,
         number: index + 1,
         personId,

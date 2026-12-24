@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { workInSchool } from "../access/work-in-school";
-import { openYear } from "../places/open-year";
+import { AGREEMENT_VERSION } from "../schools/agreement-version";
 import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
+import { YEAR_CASES } from "./year-cases";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
 export type CapabilityCase = {
@@ -33,6 +33,37 @@ const WITH_CHILDREN = [
 ] as const;
 
 const HEALTH_WRITERS = ["office", "principal"] as const;
+const PEOPLE_WRITERS = ["office", "principal"] as const;
+
+const PEOPLE_READERS = [
+  "coordinator",
+  "counselor",
+  "helper",
+  "homeroom",
+  "mathTeacher",
+  "office",
+  "principal",
+  "substitute",
+  "townOffice",
+] as const;
+
+const SCHOOL_WIDE = ["coordinator", "counselor", "office", "principal"] as const;
+
+/** Changes to one person's record, by whoever keeps the school's. */
+const onPerson = {
+  can: PEOPLE_WRITERS,
+  canElsewhere: PEOPLE_WRITERS,
+  input: ({ personId }: WorldPlace) => ({ personId }),
+};
+
+const custody = { getsMessages: true, mayPickUp: false, maySee: true, relation: "mother" };
+
+/** A list on its way in, for whoever may bring people. What isn't there is only said to them. */
+const onImport = {
+  can: PEOPLE_WRITERS,
+  canElsewhere: PEOPLE_WRITERS,
+  input: ({ schoolId }: WorldPlace) => ({ importId: randomUUID(), schoolId }),
+};
 
 function rejoin({ home, townId }: SchoolWorld) {
   return prisma.school.update({
@@ -41,206 +72,55 @@ function rejoin({ home, townId }: SchoolWorld) {
   });
 }
 
-const CLASS_KEEPERS = ["coordinator", "office", "principal"] as const;
-const SCHOOL_READERS = ["coordinator", "counselor", "office", "principal", "townOffice"] as const;
-const CLASS_TEACHERS = ["homeroom", "mathTeacher", "substitute"] as const;
-const TEACHING = ["coordinator", ...CLASS_TEACHERS, "principal"] as const;
-const PRINCIPAL = ["principal"] as const;
-
-const YEAR = openYear({ code: "US-TX", year: 2026 });
-
-const OWN_SHEET = {
-  columns: { code: 0, grade: 1, text: 2 },
-  rows: [["S1", "6", "Reads a tide table"]],
-  subject: "science",
-};
-
-/** The same people wherever in the school it is. */
-function everywhere(can: readonly Persona[], input: CapabilityCase["input"]): CapabilityCase {
-  return { can, canElsewhere: can, input };
-}
-
-/** Puts back 7B's math, which nobody teaches, so it's the one that can be taken out. */
-function restoreSubject({ home, homeElsewhere }: SchoolWorld) {
-  return workInSchool(home.schoolId, ({ db }) =>
-    db.classSubject.createMany({
-      data: {
-        classId: homeElsewhere.classId,
-        id: homeElsewhere.classSubjectId,
-        subjectKey: "math",
-      },
-      skipDuplicates: true,
-    }),
-  );
-}
-
-/** The year, its classes, its courses and how the school works. */
-const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
-  addClassSubject: everywhere(CLASS_KEEPERS, ({ classId }) => ({ classId, subjectKey: "art" })),
-  addSchoolDays: everywhere(CLASS_KEEPERS, ({ yearId }) => ({
-    from: "2026-10-05",
-    kind: "no-class",
-    title: "Storm",
-    to: "2026-10-06",
-    yearId,
-  })),
-  addStudentsToClass: everywhere(["office", "principal"], ({ classId }) => ({
-    classId,
-    gradeKey: "6",
-    students: "Ada",
-  })),
-  bringCurriculum: everywhere(PRINCIPAL, ({ yearId }) => ({
-    name: "Our coast",
-    sheet: OWN_SHEET,
-    yearId,
-  })),
-  changeClass: everywhere(CLASS_KEEPERS, ({ classId }) => ({ classId, shift: "morning" })),
-  changeGrading: everywhere(PRINCIPAL, ({ yearId }) => ({
-    change: { attendance: 0.95 },
-    grades: ["6"],
-    seen: null,
-    yearId,
-  })),
-  closeSchoolYear: everywhere(PRINCIPAL, ({ yearId }) => ({ yearId })),
-  dropDraftYear: everywhere(CLASS_KEEPERS, ({ yearId }) => ({ yearId })),
-  giveCourseToClass: {
-    can: TEACHING,
-    canElsewhere: ["coordinator", "principal"],
-    input: ({ classId }) => ({ classId, courseId: null, grade: "6", subject: "math" }),
-  },
-  giveCourseToGrade: everywhere(["coordinator", "principal"], ({ schoolId }) => ({
-    courseId: null,
-    grade: "6",
-    schoolId,
-    subject: "math",
-  })),
-  listClasses: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
-    schoolId,
-  })),
-  listCourseGrades: everywhere(TEACHING, ({ schoolId }) => ({ schoolId })),
-  listSchoolYears: everywhere(SCHOOL_READERS, ({ schoolId }) => ({ schoolId })),
-  listTeachers: everywhere(SCHOOL_READERS, ({ schoolId }) => ({ schoolId })),
-  makeClass: everywhere(CLASS_KEEPERS, ({ schoolId }) => ({
-    gradeKeys: ["6"],
-    name: "6Z",
-    schoolId,
-  })),
-  makeNextYear: everywhere(CLASS_KEEPERS, ({ yearId }, { home, homeElsewhere }) => ({
-    groups: [
-      { classId: home.classId, gradeKey: "6", to: { classId: homeElsewhere.classId } },
-      { classId: homeElsewhere.classId, gradeKey: "7", to: "leaves" },
-    ],
-    yearId,
-  })),
-  openSchoolYear: everywhere(CLASS_KEEPERS, ({ yearId }) => ({ yearId })),
-  previewGrading: everywhere(SETTINGS_READERS, ({ yearId }) => ({
-    change: { attendance: 0.95 },
-    grades: ["6"],
-    yearId,
-  })),
-  previewOwnCurriculum: everywhere(SETTINGS_READERS, ({ yearId }) => ({
-    sheet: OWN_SHEET,
-    yearId,
-  })),
-  removeClass: everywhere(CLASS_KEEPERS, ({ classId }) => ({ classId })),
-  removeClassSubject: {
-    ...everywhere(CLASS_KEEPERS, ({ classSubjectId }) => ({ classSubjectId })),
-    undo: restoreSubject,
-  },
-  removeOwnCurriculum: everywhere(PRINCIPAL, ({ yearId }) => ({
-    frameworkId: randomUUID(),
-    yearId,
-  })),
-  removeSchoolDays: everywhere(CLASS_KEEPERS, ({ yearId }) => ({
-    days: [{ date: "2026-10-05", kind: "no-class", title: "Storm" }],
-    yearId,
-  })),
-  seeClassSetup: {
-    can: [...SCHOOL_READERS, ...CLASS_TEACHERS],
-    canElsewhere: SCHOOL_READERS,
-    input: ({ classId }) => ({ classId }),
-  },
-  seeCurricula: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
-  seeGrading: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
-  seeNewClass: everywhere(SCHOOL_READERS, ({ schoolId }) => ({ schoolId })),
-  seeNextYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
-  seeSchoolTools: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),
-  seeSchoolYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
-  setClassCurriculum: everywhere(CLASS_KEEPERS, ({ classSubjectId }) => ({
-    classSubjectId,
-    curriculum: null,
-    grade: "6",
-  })),
-  setClassTeacher: everywhere(CLASS_KEEPERS, ({ classId }, { home, staffId }) => ({
-    classId,
-    personId: classId === home.classId ? staffId("homeroom") : null,
-  })),
-  setDayLength: everywhere(CLASS_KEEPERS, ({ yearId }) => ({ minutes: 435, yearId })),
-  setHolidayDate: everywhere(CLASS_KEEPERS, ({ yearId }) => ({
-    date: "2026-11-11",
-    key: "veterans",
-    yearId,
-  })),
-  setSchoolCycle: everywhere(CLASS_KEEPERS, ({ yearId }) => ({
-    cycle: { by: "week", weeks: 2 },
-    yearId,
-  })),
-  setSubjectHours: everywhere(CLASS_KEEPERS, ({ classSubjectId }) => ({
-    classSubjectId,
-    meets: [{ day: 1, ends: "09:50", starts: "09:00" }],
-  })),
-  setSubjectTeacher: everywhere(CLASS_KEEPERS, ({ classSubjectId }, { home, staffId }) => ({
-    classSubjectId,
-    personId: classSubjectId === home.classSubjectId ? staffId("mathTeacher") : null,
-  })),
-  setYearCurriculum: everywhere(PRINCIPAL, ({ yearId }) => ({
-    curriculum: null,
-    grades: ["6"],
-    subject: "art",
-    yearId,
-  })),
-  setYearDates: everywhere(CLASS_KEEPERS, ({ yearId }) => {
-    const { ends, starts, terms } = YEAR.ok ? YEAR.rules : { ends: "", starts: "", terms: [] };
-
-    return {
-      ends,
-      starts,
-      terms: terms.map((term) => ({ ends: term.ends, key: term.key, starts: term.starts })),
-      yearId,
-    };
-  }),
-  splitYear: everywhere(CLASS_KEEPERS, ({ yearId }) => ({ into: "quarter", yearId })),
-  startSchoolYear: everywhere(CLASS_KEEPERS, ({ schoolId }) => ({ schoolId })),
-  switchSchoolTool: everywhere(PRINCIPAL, ({ schoolId }) => ({
-    on: true,
-    schoolId,
-    tool: "attendance",
-  })),
-  takeCourseFromClass: {
-    can: TEACHING,
-    canElsewhere: ["coordinator", "principal"],
-    input: ({ classId }) => ({ classId, courseId: null, grade: "6", subject: "math" }),
-  },
-  takeCourseFromGrade: everywhere(["coordinator", "principal"], ({ schoolId }) => ({
-    courseId: null,
-    grade: "6",
-    schoolId,
-    subject: "math",
-  })),
-};
-
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
+  acceptAgreement: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({
+      acceptedAs: "Principal",
+      name: "Paula Nadar",
+      schoolId,
+      version: AGREEMENT_VERSION,
+    }),
+  },
+  addContact: { ...onPerson, input: ({ personId }) => ({ address: "home@example.com", personId }) },
+  addGuardian: {
+    ...onPerson,
+    input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
+  },
   ...LESSON_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }, { stranger }) => ({ networkId: schoolId, schoolId: stranger.schoolId }),
   },
+  addStudent: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ classId, schoolId }) => ({
+      classId,
+      facts: { givenName: "Jun" },
+      schoolId,
+      startsOn: "2026-09-16",
+    }),
+  },
+  answerImport: {
+    ...onImport,
+    input: ({ schoolId }) => ({ answers: {}, importId: randomUUID(), schoolId }),
+  },
   askToCorrectAlert: {
     can: ["mother", "motherByPhone"],
     canElsewhere: [],
     input: ({ personId }) => ({ personId, words: "It's sesame, not peanuts" }),
+  },
+  changeCustody: {
+    ...onPerson,
+    input: ({ personId }) => ({ ...custody, adultId: randomUUID(), personId }),
+  },
+  changePerson: {
+    ...onPerson,
+    input: ({ personId }) => ({ facts: { givenName: "Ava" }, personId }),
   },
   changeSchoolCrest: {
     can: ["principal"],
@@ -252,22 +132,58 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ color: "#1a6b4f", name: "Riverside Middle School", schoolId }),
   },
+  changeSchoolStart: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId, town: "Alder" }),
+  },
+  fillImport: {
+    ...onImport,
+    input: ({ schoolId }) => ({
+      chosen: {},
+      importId: randomUUID(),
+      leftOut: [],
+      schoolId,
+      sheets: [],
+    }),
+  },
   joinNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }, { townId }) => ({ networkId: townId, schoolId }),
   },
+  joinPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   leaveNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId }),
     undo: rejoin,
   },
+  leaveSchool: {
+    ...onPerson,
+    // Before they came, so nobody's leaving changes who the next person finds.
+    input: ({ personId }) => ({ lastDay: "2001-01-01", personId }),
+  },
   listAlerts: {
     can: WITH_CHILDREN,
     canElsewhere: WITH_CHILDREN,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  listPeople: {
+    can: PEOPLE_READERS,
+    canElsewhere: PEOPLE_READERS,
+    input: ({ schoolId }) => ({ kind: "students", schoolId }),
+  },
+  moveStudent: {
+    ...onPerson,
+    input: ({ classId, personId }) => ({ classId, from: "2026-10-05", personId }),
+  },
+  openFirstYear: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  removeGuardian: { ...onPerson, input: ({ personId }) => ({ adultId: randomUUID(), personId }) },
   removeSchoolFromNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -283,10 +199,53 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "Peanuts. The pen is in the office",
     }),
   },
+  saveImport: onImport,
+  seeAgreement: {
+    can: SETTINGS_READERS,
+    canElsewhere: SETTINGS_READERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeClassChoices: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeContacts: {
+    can: [...SCHOOL_WIDE, "helper", "homeroom", "mathTeacher"],
+    canElsewhere: SCHOOL_WIDE,
+    input: ({ personId }) => ({ personId }),
+  },
+  seeCustody: onPerson,
+  seeFirstDay: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeImport: onImport,
+  seeLastImport: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  seePerson: {
+    can: PEOPLE_READERS,
+    canElsewhere: [...SCHOOL_WIDE, "townOffice"],
+    input: ({ personId }) => ({ personId }),
+  },
   seeSchoolLook: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
   ...YEAR_CASES,
+  seeSchoolStart: {
+    can: SETTINGS_READERS,
+    canElsewhere: SETTINGS_READERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
+  splitPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
+  startImport: { ...onImport, input: ({ schoolId }) => ({ fileName: "people.xlsx", schoolId }) },
+  stopContact: { ...onPerson, input: ({ personId }) => ({ contactId: randomUUID(), personId }) },
+  undoEnrollmentChange: onPerson,
+  undoImport: onImport,
 };

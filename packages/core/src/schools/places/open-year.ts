@@ -3,11 +3,12 @@ import { findDates, getWeekday } from "./date-rules";
 import { type Place, findPlace } from "./find-place";
 import { type BrokenRule, findAgeIssues, findBrokenRules, findCodeIssues } from "./lawful-changes";
 import { type PlaceFile, type SchoolChanges } from "./place-schema";
+import { trimRules } from "./trim-rules";
 import { type YearRules, yearRulesSchema } from "./year-schema";
 
 type Dates = { ends: string; starts: string };
 
-type OpenedYear =
+export type OpenedYear =
   | { broken: BrokenRule[]; issues: string[]; ok: false }
   | { ok: true; rules: YearRules };
 
@@ -152,7 +153,8 @@ export function openYear({
   termDates?: Dates[];
   year: number;
 }): OpenedYear {
-  const chosen = findPlace({ changes, code, files });
+  const place = findPlace({ changes, code, files });
+  const chosen = trimRules(place, place.stages);
   const official = findPlace({ code, files });
 
   const broken = findBrokenRules({ chosen, official });

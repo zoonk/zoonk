@@ -4,7 +4,6 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { YEAR_ENDED, getSchoolDay } from "../access/school-day";
-import { makeFirstYear } from "./first-year";
 import { type SavedYear, holdYear } from "./saved-year";
 
 const input = z.strictObject({ yearId: uuidSchema() });
@@ -15,19 +14,40 @@ async function setState(db: SchoolsDb, { id, state }: Pick<SavedYear, "id" | "st
   await db.schoolYear.update({ data: { state }, where: { id } });
 }
 
-/** The first year of a school that has none, by its place's own rules. */
-export const startSchoolYear = defineSchoolChange({
-  alsoChanges: EVERY_AREA,
-  area: "classes",
-  input: z.strictObject({ schoolId: uuidSchema() }),
-  name: "startSchoolYear",
-  output: z.object({ yearId: z.string() }),
-  run: async ({ db, now, school }) => {
-    const yearId = await makeFirstYear({ db, now, school });
-    return { after: { yearId }, before: null, output: { yearId } };
-  },
-  target: ({ schoolId }) => ({ school: schoolId }),
-});
+/** Ends everyone's place in the year before, and opens the one they were given in this. */
+async function moveIn(db: SchoolsDb, { id, rules }: Pick<SavedYear, "id" | "rules">) {
+  const planned = { endsOn: { not: null }, schoolClass: { yearId: id }, whyEnded: null };
+
+  const last = await db.schoolYear.findFirst({
+    orderBy: { startsOn: "desc" },
+    select: { endsOn: true, id: true },
+    where: { startsOn: { lt: new Date(rules.starts) } },
+  });
+
+  if (last) {
+    const inLast = { schoolClass: { yearId: last.id } };
+
+    // They left after this year was planned.
+    await db.enrollment.deleteMany({
+      where: {
+        ...planned,
+        person: {
+          enrollments: {
+            none: { ...inLast, OR: [{ endsOn: null }, { whyEnded: YEAR_ENDED }] },
+            some: { ...inLast, whyEnded: "left" },
+          },
+        },
+      },
+    });
+
+    await db.enrollment.updateMany({
+      data: { endsOn: last.endsOn, whyEnded: YEAR_ENDED },
+      where: { ...inLast, endsOn: null },
+    });
+  }
+
+  await db.enrollment.updateMany({ data: { endsOn: null }, where: planned });
+}
 
 /** Turns the draft into the year everyone works in. */
 export const openSchoolYear = defineSchoolChange({
@@ -37,12 +57,13 @@ export const openSchoolYear = defineSchoolChange({
   name: "openSchoolYear",
   output: z.object({}),
   run: async ({ db, target }) => {
-    const { id, name, state } = await holdYear(db, target.id);
+    const { id, name, rules, state } = await holdYear(db, target.id);
 
     if (state !== "draft") {
       return refuse("notDraft");
     }
 
+    await moveIn(db, { id, rules });
     await setState(db, { id, state: "open" });
     return { after: { name, state: "open" }, before: { name, state }, output: {} };
   },
@@ -90,7 +111,7 @@ async function isUsed(db: SchoolsDb, yearId: string): Promise<boolean> {
   );
 }
 
-/** Throws a draft away, so it can be made again. Its students go back to where they were. */
+/** Throws a draft away, so it can be made again. */
 export const dropDraftYear = defineSchoolChange({
   alsoChanges: ["people", "roles", "teaching"],
   area: "classes",
@@ -98,7 +119,7 @@ export const dropDraftYear = defineSchoolChange({
   name: "dropDraftYear",
   output: z.object({}),
   run: async ({ db, target }) => {
-    const { id, name, rules, state } = await holdYear(db, target.id);
+    const { id, name, state } = await holdYear(db, target.id);
 
     if (state !== "draft") {
       return refuse("notDraft");
@@ -108,30 +129,9 @@ export const dropDraftYear = defineSchoolChange({
       return refuse("inUse");
     }
 
-    const inDraft = { schoolClass: { yearId: id } };
-
-    const moved = await db.enrollment.findMany({ select: { personId: true }, where: inDraft });
-    await db.enrollment.deleteMany({ where: inDraft });
+    await db.enrollment.deleteMany({ where: { schoolClass: { yearId: id } } });
     await db.schoolClass.deleteMany({ where: { yearId: id } });
     await db.schoolYear.delete({ where: { id } });
-
-    const last = await db.schoolYear.findFirst({
-      orderBy: { startsOn: "desc" },
-      select: { id: true },
-      where: { startsOn: { lt: new Date(rules.starts) }, state: "open" },
-    });
-
-    if (last) {
-      await db.enrollment.updateMany({
-        data: { endsOn: null, whyEnded: null },
-        where: {
-          kind: "main",
-          personId: { in: moved.map(({ personId }) => personId) },
-          schoolClass: { yearId: last.id },
-          whyEnded: YEAR_ENDED,
-        },
-      });
-    }
 
     return { after: { name: null }, before: { name }, output: {} };
   },

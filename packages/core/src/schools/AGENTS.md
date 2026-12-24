@@ -17,7 +17,7 @@ One question judges every change here: can one school's child ever show up anywh
 - **A change returns `before` and `after`,** and the runner writes the history, the receipt and the cleared reads. `alsoChanges` names other areas whose pages show it. `refuse("reason")` saves nothing and tells the screen why.
 - **Never catch a duplicate.** A failed query ends the transaction, and it then refuses to commit. `createMany` with `skipDuplicates`, then read.
 - **A closed year never changes.** The runner refuses every change about one of its classes, whatever the area. What may still be put right says `inClosedYear`. A change about the year itself takes it with `holdUnclosedYear` ([saved-year.ts](years/saved-year.ts)), which also keeps two people's changes to its rules apart.
-- **An enrollment that ends only because its year did** has `whyEnded: YEAR_ENDED`. `openOn` still counts it until the year is closed, for 90 days at most, and counts next year's from the day that year opens, so the holidays between them put nobody out. Count a class's students with `inClassOn`.
+- **An enrollment that ends only because its year did** has `whyEnded: YEAR_ENDED`. `openOn` still counts it until the year is closed, for 90 days at most, and counts next year's from the day that year opens (a draft's places already have a last day, since a person has one open place), so the holidays between them put nobody out. Count a class's students with `inClassOn`.
 - **Private areas** (care, custody, health, support) are opened with `openSchoolRecord`, from an action the person took. Every opening is in the history, so a page fetched ahead can't be one.
 - **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([health-notes.ts](people/health-notes.ts)). `reach.personNote` shows a note only in its own area, and alerts in the others.
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
@@ -27,7 +27,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **In an action that only asks,** such as what a change would do, `askSchoolNow` reads once and keeps nothing.
 
-**Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there.
+**Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there with the sweep that takes it, or it stays owed for good.
 
 **A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the key, the contact or the enrollment ends it. To end the sessions of a key that's stopped, delete them in the same change: `db.schoolSession.deleteMany({ where: { keyId } })`. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
 

@@ -4,7 +4,7 @@ import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
-import { PresentationIcon, SunIcon } from "lucide-react";
+import { PresentationIcon, SunIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 type Props = { areas?: SchoolAreas };
@@ -23,6 +23,10 @@ function useSchoolPlaces(areas: SchoolAreas): FramePlace[] {
       label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       tab: true,
     },
+    // A teacher finds their own students in their classes.
+    areas.people === "change"
+      ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }
+      : undefined,
   ];
 
   return places.filter((place) => place !== undefined);

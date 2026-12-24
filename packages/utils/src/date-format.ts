@@ -127,8 +127,8 @@ export function formatIsoDate({
   return getDateFormatter(locale, getIsoDateOptions(date)).format(isoDateToUtc(date.isoDate));
 }
 
-/** Around a range's dash, Node writes a thin space and browsers may not, which breaks hydration. */
-const THIN_SPACE = "\u2009";
+/** Node and browsers disagree on the space around a range's dash, and React won't hydrate over it. */
+const THIN_SPACES = /[\u2009\u202F]/gu;
 
 export function formatIsoDateRange({
   locale,
@@ -142,7 +142,7 @@ export function formatIsoDateRange({
 }): string {
   return getDateFormatter(locale, getIsoRangeOptions(range))
     .formatRange(isoDateToUtc(range.start), isoDateToUtc(range.end))
-    .replaceAll(THIN_SPACE, " ");
+    .replaceAll(THIN_SPACES, " ");
 }
 
 /** The same date in its parts, for a screen that sets one of them apart (a big month, a small year). */

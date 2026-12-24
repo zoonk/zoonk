@@ -312,6 +312,13 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
       identified.set(persona, identity);
       return asSomeone(await identity, act);
     },
+    /** Runs as whoever opened the practice space, past their second step. */
+    asPracticePrincipal: async <T>(act: () => Promise<T>): Promise<T> => {
+      const account = accounts.practicePrincipal;
+      const sessionId = await addSession(account);
+      await recordSecondStep({ sessionId, userId: account.id });
+      return asSomeone({ account, request: new Headers(), sessionId }, act);
+    },
     course,
     /** The mother's copy of a message about the child. */
     deliveryId,

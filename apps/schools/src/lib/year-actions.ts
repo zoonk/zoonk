@@ -17,7 +17,6 @@ import {
   closeSchoolYear,
   dropDraftYear,
   openSchoolYear,
-  startSchoolYear,
 } from "@zoonk/core/schools/years/open-and-close";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
@@ -52,10 +51,6 @@ export async function setCycleAction(sent: Unchecked<z.input<typeof setSchoolCyc
 
 export async function makeNextYearAction(sent: Unchecked<z.input<typeof makeNextYear.input>>) {
   return runChange(makeNextYear, sent);
-}
-
-export async function startYearAction(schoolId: Unchecked<string>) {
-  return runChange(startSchoolYear, { schoolId });
 }
 
 export async function openYearAction(yearId: Unchecked<string>) {

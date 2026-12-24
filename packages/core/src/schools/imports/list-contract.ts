@@ -5,7 +5,7 @@ export type ListContact = { address: string; channel: "call" | "email" | "text" 
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
 
 /** Someone the list names, before anything is saved. `rows` are the lines that said so. */
-export type ListPerson = Named & {
+type ListPerson = Named & {
   birthDate: string | null;
   contacts: ListContact[];
   id: string;
@@ -37,7 +37,6 @@ export type ListClass = { gradeKeys: string[]; key: string; name: string; shift:
 export type RowProblem = "birthDate" | "letter" | "name" | "short";
 /** One line a person has to look at, with what we did read of it. */
 export type RowDoubt = {
-  cells: string[];
   id: string;
   name: string;
   problem: RowProblem;
@@ -51,6 +50,8 @@ export type ClassDoubt = { key: string; name: string; students: number };
 
 /** What the person who brought the list said about its doubts. */
 export type ListAnswers = {
+  /** The class of everyone the list gives none, such as a teacher's own list of names. */
+  classForRest?: { gradeKey: string; name: string };
   classes: Record<string, string[]>;
   rows: Record<string, { birthDate?: string | null; name?: string; skip?: boolean }>;
   samePerson: Record<string, boolean>;
