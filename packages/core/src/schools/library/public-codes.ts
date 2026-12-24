@@ -8,7 +8,7 @@ import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
 import { readSharedLibrary } from "../access/shared-library";
 import { listItemLessons } from "./item-lessons";
 import { type LibraryItem, type SharedPlan } from "./library-contract";
-import { READY_PLAN } from "./plan-content";
+import { type PlanContent, READY_PLAN } from "./plan-content";
 import { getSharedItem, listGradeItems, listItemPlans, pickPlan } from "./shared-items";
 
 const ID_TAIL = 6;
@@ -102,15 +102,65 @@ export async function findPublicCode({
   return codes.find((one) => one.where === where && one.code === code) ?? null;
 }
 
+type Check = PlanContent["check"][number];
+type Exercise = PlanContent["worksheet"]["exercises"][number];
+
+/** A class as its public page has it. */
+export type PublicPlan = {
+  content: Pick<PlanContent, "icons" | "minutes" | "sources"> & {
+    check: (Pick<Check, "board" | "figure" | "question"> & {
+      options: Pick<Check["options"][number], "text">[];
+    })[];
+    plan: Pick<PlanContent["plan"], "activity"> & {
+      steps: Pick<PlanContent["plan"]["steps"][number], "kind" | "minutes">[];
+    };
+    worksheet: { exercises: Pick<Exercise, "figure" | "items" | "room" | "text">[]; title: string };
+  };
+  language: string;
+};
+
+/** Students search for a code too, so no key of the check or the worksheet ever leaves here. */
+function withoutAnswers({ content, language }: SharedPlan): PublicPlan {
+  const { check, icons, minutes, plan, sources, worksheet } = content;
+
+  return {
+    content: {
+      check: check.map(({ board, figure, options, question }) => ({
+        board,
+        figure,
+        options: options.map(({ text }) => ({ text })),
+        question,
+      })),
+      icons,
+      minutes,
+      plan: {
+        activity: plan.activity,
+        steps: plan.steps.map((step) => ({ kind: step.kind, minutes: step.minutes })),
+      },
+      sources,
+      worksheet: {
+        exercises: worksheet.exercises.map(({ figure, items, room, text }) => ({
+          figure,
+          items,
+          room,
+          text,
+        })),
+        title: worksheet.title,
+      },
+    },
+    language,
+  };
+}
+
 export type PublicCodePage = {
   item: LibraryItem;
   lessons: WrittenLesson[];
   /** The written ones that come after it in its grade, in the curriculum's order. */
   next: { code: string | null; path: Pick<PublicCode, "code" | "where">; title: string }[];
-  plan: SharedPlan;
+  plan: PublicPlan;
 };
 
-/** What anyone may read of a code: the same as whoever teaches it, without a class. */
+/** What anyone may read of a code: the same as whoever teaches it, without a class or the answers. */
 export async function getPublicCodePage({
   itemId,
   language,
@@ -152,6 +202,6 @@ export async function getPublicCodePage({
         return found ? [{ code, path: { code: found.code, where: found.where }, title }] : [];
       })
       .slice(0, MOST_NEXT),
-    plan,
+    plan: withoutAnswers(plan),
   };
 }

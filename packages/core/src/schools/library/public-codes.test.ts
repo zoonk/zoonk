@@ -41,4 +41,18 @@ describe("the public page of a code", () => {
 
     expect(JSON.stringify(page)).not.toContain("What item");
   });
+
+  it("asks what the class asks, and gives a student who finds it none of the answers", async () => {
+    const items = await writeItems();
+    const page = await getPublicCodePage({ itemId: items.first, language: "en" });
+
+    expect(page?.plan.content).toMatchObject({
+      check: [{ options: [{ text: "One half" }, { text: "One quarter" }] }],
+      worksheet: { exercises: [{ text: "Shade a third of the strip." }] },
+    });
+
+    expect(JSON.stringify(page)).not.toMatch(
+      /isCorrect|Compares the folds|Counts the parts|Two of the six pieces|Shades three pieces/u,
+    );
+  });
 });

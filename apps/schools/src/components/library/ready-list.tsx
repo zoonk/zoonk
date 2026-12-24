@@ -1,5 +1,6 @@
 import { type ItemPiece, getPiecePath, getShowLessonPath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
+import { type PublicPlan } from "@zoonk/core/schools/library/public-codes";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -69,8 +70,9 @@ export function ReadyList({
   moreLessons,
   plan,
   track,
-}: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "plan" | "track"> & {
+}: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "track"> & {
   isOnPage?: boolean;
+  plan: Pick<PublicPlan, "content"> | null;
 }) {
   const t = useExtracted();
   const at = { itemId: item.id, subjectId: track?.classSubjectId };

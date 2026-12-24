@@ -69,7 +69,7 @@ test("an AI agent asking for Markdown reads the prices of every country", async 
   expect(await response.text()).toContain("School 48, School and lessons 180");
 });
 
-test("a teacher who searched a code reads its class, prints its worksheet, and finds no page for one nobody wrote", async ({
+test("whoever searched a code reads its class without the answers, and finds no page for one nobody wrote", async ({
   page,
   request,
 }) => {
@@ -83,6 +83,21 @@ test("a teacher who searched a code reads its class, prints its worksheet, and f
   await expect(page.getByRole("heading", { level: 1, name: /Item 1/u })).toBeVisible();
   await expect(page.getByText("Fold the strip.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Print" }).first()).toBeVisible();
+  await expect(page.getByText("Shade a third of the strip.")).toBeVisible();
+  await expect(page.getByText("One quarter")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Answers/u })).toHaveAttribute("href", /\/new$/u);
+
+  const sent = await Promise.all(
+    ["text/html", "text/markdown"].map(async (accept) => {
+      const answer = await request.get(`/codes/world/${code}`, { headers: { accept } });
+      return answer.text();
+    }),
+  );
+
+  // A student searches for it too.
+  expect(sent.join("\n")).not.toMatch(
+    /isCorrect|Compares the folds|Counts the parts|Two of the six pieces|Shades three pieces/u,
+  );
 
   const missing = await request.get(`/codes/world/${curriculum}-two`);
 

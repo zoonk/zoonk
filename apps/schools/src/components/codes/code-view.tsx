@@ -3,7 +3,7 @@ import { ReadyList } from "@/components/library/ready-list";
 import { WrittenWith } from "@/components/library/written-with";
 import { ActivityWords } from "@/components/plan/activity-words";
 import { CheckQuestions } from "@/components/plan/check-questions";
-import { SheetPages } from "@/components/plan/sheet-pages";
+import { StudentPages } from "@/components/plan/sheet-pages";
 import { getCodePath } from "@/lib/alternates";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { type PublicCode, type PublicCodePage } from "@zoonk/core/schools/library/public-codes";
@@ -12,6 +12,7 @@ import { PrintArea } from "@zoonk/print/print-area";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { useExtracted } from "next-intl";
+import { AnswersRow } from "./answers-row";
 import { PrintButton } from "./print-button";
 
 /** Whose paper it is, before a school has put its own name on it. */
@@ -93,7 +94,7 @@ function Next({ next }: Pick<PublicCodePage, "next">) {
   );
 }
 
-/** What anyone reads of an official topic: the class somebody wrote for it, whole, before signing up. */
+/** What anyone reads of an official topic: the class somebody wrote for it, with its answers kept for teachers. */
 export function CodeView({ page, place }: { page: PublicCodePage } & Pick<PublicCode, "place">) {
   const t = useExtracted();
   const { item, next, plan } = page;
@@ -117,7 +118,7 @@ export function CodeView({ page, place }: { page: PublicCodePage } & Pick<Public
             </PrintButton>
           </div>
           <PrintArea onScreen="paper">
-            <SheetPages
+            <StudentPages
               content={plan.content}
               details={[item.code ?? item.title]}
               language={plan.language}
@@ -132,6 +133,7 @@ export function CodeView({ page, place }: { page: PublicCodePage } & Pick<Public
           <section className="flex flex-col gap-8">
             <Headline size="small">{t("Quick check")}</Headline>
             <CheckQuestions check={plan.content.check} icons={plan.content.icons} />
+            <AnswersRow itemId={item.id} />
           </section>
           {next.length > 0 && <Next next={next} />}
           <div className="flex flex-col gap-3">
