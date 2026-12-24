@@ -106,8 +106,7 @@ import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
-import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
-import { handInFor, seeWorkFile, seeWorkFolder } from "./work/hand-in-for";
+import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
 import {
   answerGivenLesson,
   finishLesson,
@@ -270,7 +269,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeStaffToInvite,
 
   // Given work, the student's own app and who they can ask for.
-  addWorkFile,
   answerPractice,
   askForPerson,
   changeAiSettings,
@@ -281,12 +279,8 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   finishPractice,
   giveWork,
   goToStudent,
-  handIn,
-  handInFor,
-  keepDraft,
   letGoAhead,
   listMyWork,
-  removeWorkFile,
   sayWeTalked,
   seeAiSettings,
   seeAsks,
@@ -299,11 +293,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeTalk,
   seeToCheck,
   seeToGive,
-  seeWorkFile,
-  seeWorkFolder,
   startPractice,
-  takeBackHandIn,
   takeBackWork,
+  ...HAND_IN_CAPABILITIES,
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,
