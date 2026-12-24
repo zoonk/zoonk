@@ -20,7 +20,7 @@ export function Count({ children, count }: { children: string; count: number }) 
   );
 }
 
-/** Two buttons of which one is picked: No until somebody says otherwise. */
+/** Two buttons of which at most one is picked. */
 export function YesNo({
   isYes,
   label,
@@ -28,7 +28,8 @@ export function YesNo({
   onChange,
   yes,
 }: {
-  isYes: boolean;
+  /** Null while nobody said. */
+  isYes: boolean | null;
   label: string;
   no: string;
   onChange: (isYes: boolean) => void;
@@ -36,10 +37,10 @@ export function YesNo({
 }) {
   return (
     <span aria-label={label} className="flex shrink-0 gap-2 self-center" role="group">
-      <Toggle onPressedChange={() => onChange(false)} pressed={!isYes} variant="outline">
+      <Toggle onPressedChange={() => onChange(false)} pressed={isYes === false} variant="outline">
         {no}
       </Toggle>
-      <Toggle onPressedChange={() => onChange(true)} pressed={isYes} variant="outline">
+      <Toggle onPressedChange={() => onChange(true)} pressed={isYes === true} variant="outline">
         {yes}
       </Toggle>
     </span>

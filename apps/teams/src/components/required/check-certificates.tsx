@@ -3,10 +3,13 @@
 import { useChange } from "@/components/use-change";
 import { answerCertificateAction } from "@/lib/actions/proof-actions";
 import { type listSentCertificates } from "@zoonk/core/teams/proof/sent-certificates";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { FileIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
@@ -14,6 +17,37 @@ import { CertificateFields, type Said, isComplete, toKept } from "./certificate-
 
 type Sent = z.output<typeof listSentCertificates.output>[number];
 type Training = { id: string; title: string };
+
+/** The photo, which opens whole. What has no picture to show, a PDF or one that didn't load, is its name and the way in. */
+function SentPhoto({ photo, title }: { photo: string; title: string }) {
+  const t = useExtracted();
+
+  return (
+    <a
+      className="border-border bg-muted flex h-64 items-center justify-center overflow-hidden rounded-xl border text-sm"
+      href={photo}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <object
+        aria-label={t({
+          description: "Describes the photo of a certificate for people who can't see it.",
+          message: "Photo of the certificate",
+        })}
+        className="pointer-events-none block size-full object-contain"
+        data={photo}
+      >
+        <span className="flex size-full flex-col items-center justify-center gap-1.5 px-6 text-center">
+          <FileIcon aria-hidden="true" className="text-muted-foreground size-5" />
+          <span className="font-medium">{title}</span>
+          <span className="soft-link text-muted-foreground">
+            {t({ description: "Opens the file of a certificate.", message: "Open the file" })}
+          </span>
+        </span>
+      </object>
+    </a>
+  );
+}
 
 function SentCertificate({
   company,
@@ -61,84 +95,73 @@ function SentCertificate({
     );
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
-      <a
-        className="border-border bg-muted flex h-64 items-center justify-center overflow-hidden rounded-2xl border text-sm font-medium"
-        href={photo}
-        rel="noreferrer"
-        target="_blank"
-      >
-        {/* A PDF has no picture, so its words show and it opens beside. */}
-        <object
-          aria-label={t({
-            description: "Describes the photo of a certificate for people who can't see it.",
-            message: "Photo of the certificate",
-          })}
-          className="pointer-events-none size-full object-contain"
-          data={photo}
-        >
-          {t({ description: "Opens the photo of a certificate.", message: "Open the photo" })}
-        </object>
-      </a>
-      <div className="flex flex-col gap-5">
-        <h2 className="flex items-center gap-3 font-semibold">
-          <PersonAvatar person={sent.person} />
-          {sent.person.name}
-        </h2>
-        <CertificateFields onChange={setSaid} said={said} today={today} />
-        <Field>
-          <FieldLabel htmlFor={id}>
-            {t({
-              description:
-                "Label over the company's courses, to pick the one a certificate from another school stands for.",
-              message: "It counts for",
-            })}
-          </FieldLabel>
-          <NativeSelect
-            id={id}
-            onChange={(event) => setTrainingId(event.target.value)}
-            value={trainingId}
-          >
-            <NativeSelectOption value="">
+    <>
+      <section className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
+        <SentPhoto photo={photo} title={sent.title} />
+        <div className="flex flex-col gap-5">
+          <h2 className="flex items-center gap-3 font-semibold">
+            <PersonAvatar person={sent.person} />
+            {sent.person.name}
+          </h2>
+          <CertificateFields onChange={setSaid} said={said} today={today} />
+          <Field>
+            <FieldLabel htmlFor={id}>
               {t({
                 description:
-                  "A choice for a certificate that no course of the company answers: it's only kept.",
-                message: "None of our courses, only keep it",
+                  "Label over the company's courses, to pick the one a certificate from another school stands for.",
+                message: "It counts for",
               })}
-            </NativeSelectOption>
-            {trainings.map((training) => (
-              <NativeSelectOption key={training.id} value={training.id}>
-                {training.title}
+            </FieldLabel>
+            <NativeSelect
+              id={id}
+              onChange={(event) => setTrainingId(event.target.value)}
+              value={trainingId}
+            >
+              <NativeSelectOption value="">
+                {t({
+                  description:
+                    "A choice for a certificate that no course of the company answers: it's only kept.",
+                  message: "None of our courses, only keep it",
+                })}
               </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </Field>
-        <div className="flex gap-2">
-          <Button
+              {trainings.map((training) => (
+                <NativeSelectOption key={training.id} value={training.id}>
+                  {training.title}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+        </div>
+      </section>
+      <BottomBar>
+        <BottomBarActions
+          secondary={
+            <Button disabled={pending} onClick={() => answer(false)} size="xl" variant="outline">
+              {t({
+                description:
+                  "[button] Turns down a certificate somebody sent from another school. Its photo is deleted.",
+                message: "It doesn’t count",
+              })}
+            </Button>
+          }
+        >
+          <EnterButton
             busy={pending}
             disabled={!isComplete(said, today)}
             onClick={() => answer(true)}
-            size="lg"
           >
             {t({
               description: "[button] Accepts a certificate somebody sent from another school.",
               message: "It’s good",
             })}
-          </Button>
-          <Button disabled={pending} onClick={() => answer(false)} size="lg" variant="outline">
-            {t({
-              description:
-                "[button] Turns down a certificate somebody sent from another school. Its photo is deleted.",
-              message: "It doesn’t count",
-            })}
-          </Button>
-        </div>
-      </div>
-    </section>
+          </EnterButton>
+        </BottomBarActions>
+      </BottomBar>
+    </>
   );
 }
 
-/** Each certificate people sent, beside its photo. None counts before somebody here says so. */
+/** The certificates people sent, one at a time beside its photo. None counts before somebody here says so. */
 export function CheckCertificates({
   company,
   sent,
@@ -150,17 +173,17 @@ export function CheckCertificates({
   today: string;
   trainings: readonly Training[];
 }) {
+  const [first] = sent;
+
   return (
-    <div className="flex flex-col gap-14">
-      {sent.map((certificate) => (
-        <SentCertificate
-          company={company}
-          key={certificate.id}
-          sent={certificate}
-          today={today}
-          trainings={trainings}
-        />
-      ))}
-    </div>
+    first && (
+      <SentCertificate
+        company={company}
+        key={first.id}
+        sent={first}
+        today={today}
+        trainings={trainings}
+      />
+    )
   );
 }
