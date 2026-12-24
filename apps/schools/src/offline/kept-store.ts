@@ -1,4 +1,4 @@
-/** What this phone keeps for a teacher with no signal: two days at most, and gone when they sign out. */
+/** What this phone keeps for a room with no signal: two days at most. */
 const DATABASE = "zoonk-schools";
 const KEPT = "kept";
 const KEYS = "keys";
@@ -6,7 +6,13 @@ const KEY_ID = "own";
 const KEEP_MS = 172_800_000;
 const IV_BYTES = 12;
 
-type Sealed = { data: ArrayBuffer; iv: Uint8Array<ArrayBuffer>; until: number };
+type Sealed = {
+  data: ArrayBuffer;
+  /** Whether the school doesn't have it yet. The rest is only here to read. */
+  isUnsent: boolean;
+  iv: Uint8Array<ArrayBuffer>;
+  until: number;
+};
 
 function settle<Result>(request: IDBRequest<Result>): Promise<Result> {
   return new Promise((resolve, reject) => {
@@ -28,7 +34,7 @@ function openDatabase(): Promise<IDBDatabase> {
 
     const database = await settle(request);
 
-    // Another tab signing out deletes it, which waits for every tab to let go.
+    // Another tab signing out may delete it, which waits for every tab to let go.
     database.addEventListener("versionchange", () => {
       database.close();
       opening = null;
@@ -81,7 +87,11 @@ async function unseal({ data, iv }: Sealed): Promise<unknown> {
   return value;
 }
 
-export async function keep(name: string, value: unknown): Promise<void> {
+export async function keep({
+  isUnsent = false,
+  name,
+  value,
+}: Partial<Pick<Sealed, "isUnsent">> & { name: string; value: unknown }): Promise<void> {
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
 
   const data = await crypto.subtle.encrypt(
@@ -91,7 +101,8 @@ export async function keep(name: string, value: unknown): Promise<void> {
   );
 
   const store = await openStore(KEPT, "readwrite");
-  await settle(store.put({ data, iv, until: Date.now() + KEEP_MS } satisfies Sealed, name));
+  const until = Date.now() + KEEP_MS;
+  await settle(store.put({ data, isUnsent, iv, until } satisfies Sealed, name));
 }
 
 export async function forget(name: string): Promise<void> {
@@ -128,10 +139,28 @@ export async function readKept(prefix: string): Promise<{ name: string; value: u
   );
 }
 
-/** Deletes the whole database, the key included, so nothing of one person waits for the next. */
-export async function forgetEverything(): Promise<void> {
-  const database = await opening;
-  database?.close();
-  opening = null;
-  await settle(indexedDB.deleteDatabase(DATABASE));
+/**
+ * For signing out. What's only here to read goes, and what the school doesn't have yet stays, sealed, for whoever did
+ * it. With nothing left the whole database goes, the key included.
+ */
+export async function forgetRead(): Promise<void> {
+  const store = await openStore(KEPT, "readwrite");
+
+  const [names, rows] = await Promise.all([
+    settle(store.getAllKeys()),
+    settle<unknown[]>(store.getAll()),
+  ]);
+
+  const read = names.filter((_, index) => {
+    const row = rows[index];
+    return !isSealed(row) || !row.isUnsent || row.until <= Date.now();
+  });
+
+  await Promise.all(read.map((name) => settle(store.delete(name))));
+
+  if (read.length === names.length) {
+    store.transaction.db.close();
+    opening = null;
+    await settle(indexedDB.deleteDatabase(DATABASE));
+  }
 }

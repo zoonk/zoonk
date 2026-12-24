@@ -5,8 +5,7 @@ const disk = vi.hoisted(() => new Map<string, unknown>());
 
 vi.mock("./kept-store", () => ({
   forget: async (name: string) => disk.delete(name),
-  forgetEverything: async () => disk.clear(),
-  keep: async (name: string, value: unknown) => disk.set(name, value),
+  keep: async ({ name, value }: { name: string; value: unknown }) => disk.set(name, value),
   readKept: async () => [...disk].map(([name, value]) => ({ name, value })),
 }));
 

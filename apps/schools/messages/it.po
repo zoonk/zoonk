@@ -2300,9 +2300,9 @@ msgid "Not everything is sent yet"
 msgstr "Non è ancora partito tutto"
 
 #: src/components/app/account-menu.tsx
-msgctxt "84R3sg"
-msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr "Quello che hai fatto con {names} è solo su questo telefono. Se esci, va perso."
+msgctxt "RQp1pn"
+msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
+msgstr "Quello che hai fatto con {names} è solo su questo telefono. Accedi di nuovo qui entro due giorni e verrà inviato."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"

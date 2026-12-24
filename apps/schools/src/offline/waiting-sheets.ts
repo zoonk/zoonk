@@ -38,11 +38,13 @@ function show(next: readonly WaitingSheet[]) {
 export function putSheet(sheet: WaitingSheet): void {
   show([...sheets, sheet]);
 
-  void safeAsync(() => keep(`${PREFIX}${sheet.key}`, sheet)).then(({ error }) => {
-    if (error) {
-      logWarning("A test this phone read is only in this page's memory:", error);
-    }
-  });
+  void safeAsync(() => keep({ isUnsent: true, name: `${PREFIX}${sheet.key}`, value: sheet })).then(
+    ({ error }) => {
+      if (error) {
+        logWarning("A test this phone read is only in this page's memory:", error);
+      }
+    },
+  );
 }
 
 async function drop({ key }: WaitingSheet): Promise<void> {
@@ -141,8 +143,4 @@ export async function sendWaitingSheets(): Promise<WaitingSheet[]> {
 /** The classes whose tests would be lost if this phone forgot everything now. */
 export function listSheetClasses(): string[] {
   return [...new Set(sheets.map(({ className }) => className))];
-}
-
-export function forgetSheets(): void {
-  show([]);
 }

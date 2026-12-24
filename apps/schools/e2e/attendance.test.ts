@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { signInAgain } from "./account";
 import { holdUpCards } from "./hold-up-cards";
 import { signInTeacher } from "./teacher";
 
@@ -43,6 +44,36 @@ test("attendance taken with no signal stays on the phone and reaches the school 
   await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
   await expect(page.getByText("Saved on this phone")).toBeHidden();
   await expect(page.getByText("2 of 3")).toBeVisible();
+});
+
+test("attendance that isn't sent outlives its teacher logging out, and goes once they're back", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, email, schoolId } = await signInTeacher({ baseURL, context });
+  const listMarks = () => asSchool(schoolId, (db) => db.attendanceMark.findMany());
+
+  await page.route("**/api/attendance", (route) => route.abort());
+  await page.goto(`/classes/${classId}/attendance`);
+  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+
+  await expect(page.getByText("Saved on this phone")).toBeVisible();
+
+  await page.goto("/today");
+  await page.getByRole("button", { name: "Grace Lin" }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Log out" }).click();
+
+  await expect(page).not.toHaveURL(/\/today$/u);
+  await expect(listMarks()).resolves.toStrictEqual([]);
+
+  await page.unroute("**/api/attendance");
+  await signInAgain({ baseURL, context, email });
+  await page.goto("/today");
+
+  await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
 });
 
 test("a class holds up its cards, and only whoever has none up is missing", async ({

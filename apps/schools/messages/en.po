@@ -2300,9 +2300,9 @@ msgid "Not everything is sent yet"
 msgstr "Not everything is sent yet"
 
 #: src/components/app/account-menu.tsx
-msgctxt "84R3sg"
-msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr "What you did with {names} is only on this phone. Logging out deletes it."
+msgctxt "RQp1pn"
+msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
+msgstr "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
