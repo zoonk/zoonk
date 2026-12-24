@@ -116,7 +116,7 @@ export function SayMore({
       <div className="flex items-end gap-2">
         <Textarea
           aria-label={placeholder}
-          className="max-h-60 min-h-14 flex-1 rounded-2xl px-4 py-4 text-base"
+          className="max-h-60 min-h-14 flex-1 rounded-2xl px-4 py-3 text-base"
           dir={getTextDirection(language)}
           disabled={isRecording || isHearing}
           lang={language}
