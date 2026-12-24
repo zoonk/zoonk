@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
@@ -83,6 +84,7 @@ fun TalkScreen(
     store: TalksStore,
     deliveryId: UUID,
     schools: List<WhoAmIOutputSchoolsInner>,
+    output: AudioOutput,
     onBack: () -> Unit,
     asked: AskedInTalk? = null,
 ) {
@@ -93,7 +95,7 @@ fun TalkScreen(
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { talk ->
         val unread = talk.messages.filter { !it.isMine && !it.isOpened }.map { UUID.fromString(it.deliveryId) }
         LaunchedEffect(unread) { if (unread.isNotEmpty()) store.read(UUID.fromString(talk.id), unread) }
-        Talk(store, deliveryId, talk, schools.firstOrNull { it.id == talk.schoolId }?.name.orEmpty(), onBack, asked)
+        Talk(store, deliveryId, talk, schools.firstOrNull { it.id == talk.schoolId }?.name.orEmpty(), output, onBack, asked)
     }
 }
 
@@ -103,6 +105,7 @@ private fun Talk(
     deliveryId: UUID,
     talk: SeeThreadOutput,
     schoolName: String,
+    output: AudioOutput,
     onBack: () -> Unit,
     asked: AskedInTalk?,
 ) {
@@ -143,7 +146,9 @@ private fun Talk(
                 PageHeader(title, listOfNotNull(children, talk.className).joinToString(", ").ifEmpty { null })
             }
             if (question != null) item(key = question.id, contentType = "question") { asked.content(question) }
-            items(said, key = { it.id }, contentType = { "said" }) { Said(it, talk.timeZone) }
+            items(said, key = { it.id }, contentType = { "said" }) { one ->
+                Said(one, talk.timeZone) { SaidAloud(output) { store.voice(UUID.fromString(one.deliveryId)) } }
+            }
             item(contentType = "kept") {
                 Text(
                     stringResource(R.string.school_messages_kept),
@@ -159,6 +164,7 @@ private fun Talk(
 private fun Said(
     said: SeeThreadOutputMessagesInner,
     timeZone: String,
+    aloud: @Composable () -> Unit,
 ) {
     var isOriginal by rememberSaveable(said.id) { mutableStateOf(false) }
     val original = said.original
@@ -171,7 +177,8 @@ private fun Said(
         Arrangement.spacedBy(6.dp),
         if (said.isMine) Alignment.End else Alignment.Start,
     ) {
-        SaidBubble(words, shown?.language ?: said.language, isMine = said.isMine)
+        if (words.isNotEmpty()) SaidBubble(words, shown?.language ?: said.language, isMine = said.isMine)
+        if (said.hasVoice) aloud()
         picked?.let { SaidBubble(it, said.language, isMine = !said.isMine) }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),

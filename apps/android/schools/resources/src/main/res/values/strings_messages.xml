@@ -24,4 +24,7 @@
     <string name="school_messages_read">Read</string>
     <!-- A message to a family arrived. -->
     <string name="school_messages_sent">Sent</string>
+    <!-- On a button that plays what a family said aloud. -->
+    <string name="school_messages_voice">Their voice</string>
+    <string name="school_messages_voice_failed">That didn’t play. Try again.</string>
 </resources>

@@ -36,6 +36,12 @@ interface TalksApi {
         words: String,
         key: UUID,
     )
+
+    /** What a family said aloud, for whoever they said it to and for themselves. */
+    suspend fun voice(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+    ): ByteArray
 }
 
 class LiveTalksApi(
@@ -64,6 +70,11 @@ class LiveTalksApi(
     ) {
         api.ask(session) { messages.writeInTalk(WriteInTalkInput(deliveryId, words), key) }
     }
+
+    override suspend fun voice(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+    ): ByteArray = api.ask(session) { account.openMessageFile(deliveryId, "said") }.use { it.bytes() }
 }
 
 class TalksStore(
@@ -94,6 +105,10 @@ class TalksStore(
         words: String,
         key: UUID,
     ): MutationResult<Unit> = cache.mutate(invalidating = setOf(SchoolDomain.Messages)) { api.write(it, deliveryId, words, key) }
+
+    /** Kept nowhere: a child's family says things in it that nobody else should find on this phone. */
+    suspend fun voice(deliveryId: UUID): ByteArray? =
+        (cache.request(shows = null) { api.voice(it, deliveryId) } as? MutationResult.Done)?.value
 
     private companion object {
         /** An answer is often waited for with the phone in hand. */

@@ -59,6 +59,11 @@ private class FakeTalks : TalksApi {
         gate.await()
         failure?.let { throw it }
     }
+
+    override suspend fun voice(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+    ): ByteArray = error("Not asked")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,7 +78,15 @@ class TalkViewModelTest {
 
     private suspend fun TestScope.write(): TalkViewModel {
         val people = FakeSessionApi(mutableMapOf("mara" to who("family", "Mara", "a")))
-        val sessions = SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
+        val sessions =
+            SchoolSessions(
+                people,
+                MemoryPeople(),
+                backgroundScope,
+                onChange = {},
+                onLeft = {},
+                onSignedOut = {},
+            ).apply { restore() }
         sessions.open(NewSession("mara", SessionKind.School))
         return TalkViewModel(TalksStore(api, AppCache(sessions, backgroundScope)), UUID.randomUUID(), SavedStateHandle())
     }
