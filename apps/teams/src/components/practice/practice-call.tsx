@@ -20,10 +20,12 @@ import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { CallGoals, CallGoalsCount, CallGoalsRow } from "./call-goals";
 import { connectCall, leaveCall, sendCallLine } from "./call-requests";
+import { useChatHint } from "./chat-hint";
 import { takeMicrophone } from "./held-call";
 import { startChatAction } from "./practice-actions";
 import { OtherPerson, QuietLine } from "./practice-parts";
-import { usePracticeAction } from "./use-practice-action";
+import { trySituationAction } from "./try-actions";
+import { type PracticeAnswer, usePracticeAction } from "./use-practice-action";
 
 type Problem = Exclude<LiveCallError, "dropped" | "limit" | "plusRequired">;
 
@@ -49,14 +51,26 @@ function toProblem(error: LiveCallError | null): Problem | null {
 function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
   const t = useExtracted();
   const chat = usePracticeAction();
-  const { isHard, situationId, workId } = practice;
+  const { isHard, situationId, tryOf, workId } = practice;
+
+  const open = async (): Promise<PracticeAnswer> => {
+    if (situationId) {
+      return startChatAction({ company, isHard, situationId, workId });
+    }
+
+    const tried = tryOf
+      ? await trySituationAction({ channel: "chat", company, isHard, situationId: tryOf })
+      : null;
+
+    return tried?.status === "ready" ? tried.data : { isFailed: true };
+  };
 
   return (
-    situationId && (
+    (situationId || tryOf) && (
       <Button
         busy={chat.isBusy}
         className="max-lg:flex-1"
-        onClick={() => chat.run(() => startChatAction({ company, isHard, situationId, workId }))}
+        onClick={() => chat.run(open)}
         size="xl"
         variant="outline"
       >
@@ -113,7 +127,18 @@ function CallRun({
   const isAsideShown = useTaskAsideShown();
   const { goals, isHard, language, offer, person, story, title } = practice;
   const name = getFirstName(person.name);
-  const { actions, task } = usePracticeTask({ company, onGoals, runId });
+  const { ask, forget, hint } = useChatHint({ company, name, runId });
+
+  // A hint is for the line they were stuck on.
+  const onHeard = useCallback(
+    (done: boolean[]) => {
+      forget();
+      onGoals(done);
+    },
+    [forget, onGoals],
+  );
+
+  const { actions, task } = usePracticeTask({ company, onGoals: onHeard, runId });
 
   const save = useCallback(
     ({ turns }: CallSummary) => {
@@ -212,9 +237,10 @@ function CallRun({
       ending={ending}
       language={language}
       onEnd={end}
+      onHelp={isHard ? undefined : ask}
       saving={t("One moment…")}
       timedMinutes={CALL_MINUTES}
-      tip={shown?.goals.find((_goal, index) => !goalsDone[index]) ?? null}
+      tip={hint}
       title={title}
     />
   );

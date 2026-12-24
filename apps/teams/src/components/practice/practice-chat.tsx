@@ -8,11 +8,12 @@ import { Button } from "@zoonk/ui/components/button";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { cn } from "@zoonk/ui/lib/utils";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { HintButton, HintLine, useChatHint } from "./chat-hint";
-import { OtherWords } from "./practice-parts";
+import { OtherWords, TALK_BAR_CLASS } from "./practice-parts";
 import { usePracticeChat } from "./use-practice-chat";
 
 const MAX_CHARACTERS = 1000;
@@ -41,7 +42,7 @@ function Composer({
 
   return (
     <form
-      className="flex w-full items-end gap-1"
+      className={cn("flex items-end gap-1", TALK_BAR_CLASS)}
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -148,7 +149,14 @@ export function PracticeChat({
           />
         )
       }
-      footerNote={hint && !isOver && <HintLine hint={hint} />}
+      footerNote={
+        hint &&
+        !isOver && (
+          <div className={TALK_BAR_CLASS}>
+            <HintLine hint={hint} />
+          </div>
+        )
+      }
       headerEnd={
         hasSaid &&
         !isOver && (

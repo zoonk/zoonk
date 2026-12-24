@@ -32,7 +32,8 @@ async function Situation({ params }: Props) {
     notFound();
   }
 
-  const { costs, isTested, page, today } = found.data;
+  const { channels, costs, isTested, page, today } = found.data;
+  const canCall = costs.callsOn && channels.includes("phone");
 
   const canGive = isTested && (mine?.leads || mine?.role === "runs" || mine?.role === "owns");
 
@@ -40,11 +41,16 @@ async function Situation({ params }: Props) {
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/practice"), label: t("Practice") }}
       bar={
-        (canGive || costs.chatsOn) && (
+        (canGive || canCall || costs.chatsOn) && (
           <BottomBar>
             <PracticeButtons>
-              {costs.chatsOn && (
-                <TryButton company={company} person={page.person.name} situationId={situationId} />
+              {(canCall || costs.chatsOn) && (
+                <TryButton
+                  byPhone={canCall}
+                  company={company}
+                  person={page.person.name}
+                  situationId={situationId}
+                />
               )}
               {canGive && (
                 <GiveSituation

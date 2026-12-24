@@ -32,7 +32,7 @@ const showSchema = runSchema.extend({ toId: z.string() });
 const shownSchema = z.object({ company: z.string(), shownId: z.string() });
 const answerSchema = shownSchema.extend({ answer: z.string(), line: z.int() });
 
-type Failed = { isFailed: true };
+type Failed = { isFailed: true; reason?: string };
 const FAILED: Failed = { isFailed: true };
 
 /** Where the browser goes next. An action can't read the page's language, so it never redirects itself. */
@@ -61,7 +61,11 @@ async function start(
     input: { channel, isHard, situationId, workId },
   });
 
-  return started.status === "ready" ? openRun({ company, runId: started.data.runId }) : FAILED;
+  if (started.status === "ready") {
+    return openRun({ company, runId: started.data.runId });
+  }
+
+  return started.status === "refused" ? { ...FAILED, reason: started.reason } : FAILED;
 }
 
 export async function startChatAction(sent: Unchecked<z.infer<typeof startSchema>>) {
