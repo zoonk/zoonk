@@ -56,7 +56,12 @@ export function toNeed(typed: string): string {
   return typed.replaceAll(/\s+/gu, " ").trim().slice(0, MAX_NEED).trim();
 }
 
+/** "to calm angry customers" ends "Our team needs", and as a title it's "Calm angry customers". */
 export function toTitle(words: string): string {
-  const title = words.slice(0, MAX_TITLE).trim();
+  const title = words
+    .replace(/^to\s+/iu, "")
+    .slice(0, MAX_TITLE)
+    .trim();
+
   return title.charAt(0).toUpperCase() + title.slice(1);
 }

@@ -21,13 +21,14 @@ export const seeDayOne = defineTeamsRead({
       /** The last course they started, which is what comes next. */
       course: z.object({ id: uuidSchema(), isReady: z.boolean(), title: z.string() }).nullable(),
       hasLaws: z.boolean(),
-      hasSituations: z.boolean(),
       /** Courses ready to give on what the law asks of them. */
       laws: z.int().nonnegative(),
       /** What their team needs, as they typed it before there was a company. */
       need: z.string().nullable(),
       /** Everybody on the list besides whoever is looking. */
       others: z.object({ names: z.array(z.string()), total: z.int().nonnegative() }),
+      /** The last conversation they made or brought, ready to give. */
+      situation: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
     })
     .nullable(),
   reach: "people",
@@ -38,7 +39,7 @@ export const seeDayOne = defineTeamsRead({
 
     const others = { approvedAt: { not: null }, id: { not: actor.personId }, leftOn: null };
 
-    const [company, opened, courses, lawCourses, situations, names, total] = await Promise.all([
+    const [company, opened, courses, lawCourses, situation, names, total] = await Promise.all([
       db.teamsCompany.findFirstOrThrow(),
       db.teamsHistory.findFirst({ where: { what: "openCompany" } }),
       db.teamsTraining.findMany({
@@ -47,7 +48,10 @@ export const seeDayOne = defineTeamsRead({
         where: { cardId: null, state: { not: "retired" } },
       }),
       db.teamsTraining.count({ where: { cardId: { not: null } } }),
-      db.teamsSituation.count(),
+      db.teamsSituation.findFirst({
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        where: { state: "ready" },
+      }),
       db.teamsPerson.findMany({
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         select: { name: true },
@@ -65,10 +69,10 @@ export const seeDayOne = defineTeamsRead({
         ? { id: course.id, isReady: course.state === "ready", title: course.title }
         : null,
       hasLaws: lawCourses > 0,
-      hasSituations: situations > 0,
       laws: listCompanyLaws(facts).filter(({ card }) => isTaughtHere(card, facts)).length,
       need: openedSchema.safeParse(opened?.after).data?.need ?? null,
       others: { names: names.map(({ name }) => name), total },
+      situation: situation && { id: situation.id, title: situation.title },
     };
   },
   tool: false,

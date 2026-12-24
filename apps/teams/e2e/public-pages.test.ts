@@ -13,6 +13,9 @@ const PAGES = [
   { headline: "Ask the AI you already use.", path: "/your-ai" },
   { headline: "Start free. $5 a person when your team joins.", path: "/pricing" },
   { headline: "You see who finished. Never what they got wrong.", path: "/privacy" },
+  { headline: "Terms for teams", path: "/terms" },
+  { headline: "Train your team from your own AI", path: "/docs" },
+  { headline: "Everything a tool can do", path: "/docs/tools" },
 ];
 
 const SCREENS = [

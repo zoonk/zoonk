@@ -70,7 +70,7 @@ function getCoursePath({
 }
 
 /** The one thing that comes next: the course they started, what they came for, or their people. */
-async function readNow({ course, need, others }: Day): Promise<Now> {
+async function readNow({ course, need, others, situation }: Day): Promise<Now> {
   const t = await getExtracted();
 
   if (course) {
@@ -84,6 +84,23 @@ async function readNow({ course, need, others }: Day): Promise<Now> {
             values: { course: course.title },
           })
         : course.title,
+    };
+  }
+
+  if (situation) {
+    const { id, title } = situation;
+
+    return {
+      action: t("Give it to them"),
+      path:
+        others.total === 0
+          ? getSendPath({ kind: "situation", situationId: id })
+          : `/practice/situation/${id}`,
+      title: t({
+        description: "On a company's first day. {course} is the course they made.",
+        message: "{course} is ready",
+        values: { course: title },
+      }),
     };
   }
 
@@ -109,7 +126,7 @@ async function readNow({ course, need, others }: Day): Promise<Now> {
 type Row = { end?: string; icon: LucideIcon; label: string; path: string };
 
 /** Everything else it can teach. Each one leaves once it's done or on the card. */
-async function readRows({ course, hasLaws, hasSituations, laws, need, others }: Day) {
+async function readRows({ course, hasLaws, laws, need, others, situation }: Day) {
   const t = await getExtracted();
 
   const rows: (Row | false)[] = [
@@ -131,7 +148,7 @@ async function readRows({ course, hasLaws, hasSituations, laws, need, others }: 
         label: t("Mandatory training, ready to give"),
         path: "/required",
       },
-    !hasSituations && {
+    !situation && {
       icon: MessagesSquareIcon,
       label: t("Hard conversations to practice"),
       path: "/practice",
