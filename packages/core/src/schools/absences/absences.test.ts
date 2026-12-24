@@ -576,8 +576,10 @@ describe("an absence nobody explained", () => {
       wait(31 * MINUTE);
       await work();
 
-      await expect(look(texts.sent[0])).resolves.toStrictEqual(ended);
-      await expect(answer(texts.sent[0], "sick")).resolves.toStrictEqual(ended);
+      await expect(look(texts.sent[0])).resolves.toStrictEqual({ status: "notFound" });
+
+      await expect(answer(texts.sent[0], "sick")).resolves.toStrictEqual({ status: "notFound" });
+
       await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "asked" }] });
 
       // And gives away nothing of where else the school writes to her.

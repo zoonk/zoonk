@@ -55,13 +55,7 @@ export function TellFamilies({
 
   const isTold = toldAt !== null || isCopied;
 
-  const send = () =>
-    change(() => tellAboutReadingAction({ schoolId }), {
-      onDone: ({ people }) =>
-        showSuccessToast(
-          t("{count, plural, one {Sent to # adult} other {Sent to # adults}}", { count: people }),
-        ),
-    });
+  const send = () => change(() => tellAboutReadingAction({ schoolId }));
 
   const copy = async () => {
     const { error } = await safeAsync(() => navigator.clipboard.writeText(notice.join("\n\n")));
@@ -101,7 +95,7 @@ export function TellFamilies({
         <DrawerFooter>
           <div className="flex w-full gap-2">
             <Button
-              className="flex-1"
+              className="sm:flex-1"
               icon={<CopyIcon aria-hidden="true" />}
               onClick={() => void copy()}
               size="lg"
