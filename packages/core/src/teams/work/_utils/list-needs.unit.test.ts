@@ -81,10 +81,11 @@ describe("what a course waits for", () => {
     ).toStrictEqual([]);
   });
 
-  it("is nothing more for whoever was taught the company’s own course in a room, but what they sign", () => {
+  it("is nothing more for whoever was taught the company’s own course in a room, but what they do themselves", () => {
     const work = { taughtOn: new Date() };
 
-    expect(needs({ channels: ["chat"], work })).toStrictEqual([]);
+    expect(needs({ work })).toStrictEqual([]);
+    expect(needs({ channels: ["chat"], work })).toStrictEqual(["practice"]);
 
     expect(needs({ training: { mark: 80, policyHash: "how-we-refund" }, work })).toStrictEqual([
       "signature",

@@ -95,12 +95,8 @@ function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNee
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { card, facts, hasEditions, work } = input;
-
-  // Whoever was in the room had the company's own course there. A law's still asks for the lessons that answer it.
-  if (card === null && work.taughtOn) {
-    return listSigningNeeds(input);
-  }
-
+  // Whoever was in the room had the lessons of a company's own course there. A law's still asks for the ones on it.
+  const hadItThere = card === null && Boolean(work.taughtOn);
   const isRead = hasEditions || (card !== null && isTaughtHere(card, facts));
 
   const inPerson = card?.asks.some(
@@ -109,7 +105,7 @@ function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
   return [
     canPractice(input) && !work.practicedOn && "practice",
-    ...(isRead ? listLessonNeeds(input) : []),
+    ...(isRead && !hadItThere ? listLessonNeeds(input) : []),
     (!isRead || inPerson === true) && !work.taughtOn && "inPerson",
     ...listSigningNeeds(input),
   ];
