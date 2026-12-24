@@ -4,10 +4,16 @@ import SwiftUI
 /// beside it, so VoiceOver hears nothing.
 struct Face: View {
   let initials: String
+  let color: Color
+  let fill: Color
   @ScaledMetric private var size: Double
 
-  init(initials: String, size: Double = 32) {
+  init(
+    initials: String, size: Double = 32, color: Color = Color(.foreground), fill: Color = .muted
+  ) {
     self.initials = initials
+    self.color = color
+    self.fill = fill
     _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
@@ -16,9 +22,9 @@ struct Face: View {
       .typeStyle(TypeStyle(size: size * 0.36, relativeTo: .body, weight: .semibold))
       // The circle already grows with the text, so its letters only follow it.
       .dynamicTypeSize(.large)
-      .foregroundStyle(Color(.foreground))
+      .foregroundStyle(color)
       .frame(width: size, height: size)
-      .background(.muted, in: .circle)
+      .background(fill, in: .circle)
       .accessibilityHidden(true)
   }
 

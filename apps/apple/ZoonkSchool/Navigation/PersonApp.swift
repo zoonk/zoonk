@@ -28,6 +28,8 @@ struct PersonApp: View {
       }
     }
     .tabViewStyle(.sidebarAdaptable)
+    .asksWhichIsRight()
+    .saysWhatWasRefused()
     .modifier(SchoolLayer(depth: 0))
     .environment(router)
     #if DEBUG

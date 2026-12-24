@@ -108,9 +108,9 @@ private struct WidthCap: Layout {
 }
 
 private struct AccountMenu: View {
-  @Environment(SchoolSessions.self) private var sessions
-
   let person: PersonHere
+
+  @State private var asksToLeave = false
 
   var body: some View {
     let name = person.who.name ?? ""
@@ -118,7 +118,7 @@ private struct AccountMenu: View {
     Menu {
       Section(name) {
         Button {
-          sessions.signOut(person)
+          asksToLeave = true
         } label: {
           Label {
             Text("Log out", tableName: "Places")
@@ -131,7 +131,9 @@ private struct AccountMenu: View {
       Face(initials: Face.initials(of: name))
     }
     .accessibilityLabel(
-      Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in"))
+      Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
+    )
+    .signsOut(person, isAsked: $asksToLeave)
   }
 }
 

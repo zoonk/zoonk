@@ -24,6 +24,7 @@ final class SchoolDependencies {
   let images: ImageLoader
   let clock: SchoolClock
   let today: TodayStore
+  let teacher: TeacherStores
 
   init(
     client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles,
@@ -37,12 +38,16 @@ final class SchoolDependencies {
     cache = SchoolCache(session: sessions)
     kept = KeptThings(files: files)
     // Each part of the app adds its kind of change here.
-    waitingKinds = []
+    let teacherKinds = TeacherKinds(client: client)
+    waitingKinds = teacherKinds.all
     waiting = WaitingChanges(kinds: waitingKinds, kept: kept, sessions: sessions)
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
     today = TodayStore(client: client, cache: cache)
+    teacher = TeacherStores(
+      client: client, cache: cache, kept: kept, waiting: waiting, today: today,
+      kinds: teacherKinds)
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
     sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
   }
@@ -59,11 +64,19 @@ final class SchoolDependencies {
 
   /// While the app is open: a line that says it's there and carries nothing never says when it's back.
   func sendWhileOpen() async {
+    await teacher.keptDay.restore()
     await waiting.sendAll()
+    await teacher.keptDay.renew()
 
     while (try? await Task.sleep(for: .seconds(20))) != nil {
       if waiting.hasSomethingToSend { waiting.send() }
     }
+  }
+
+  /// The line is back.
+  func reconnect() async {
+    await waiting.sendAll()
+    await teacher.keptDay.renew()
   }
 
   /// The app was just left, and the system stops it in a moment.

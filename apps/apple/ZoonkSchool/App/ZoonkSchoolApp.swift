@@ -65,7 +65,7 @@ private struct SchoolWindow: View {
     .task(id: SendsNow(session: sessions.authenticatedSession, isOpen: scenePhase == .active)) {
       if scenePhase == .active { await dependencies.sendWhileOpen() }
     }
-    .onReconnect { dependencies.waiting.send() }
+    .onReconnect { Task { await dependencies.reconnect() } }
     .task(id: scenePhase) { if scenePhase == .active { await dependencies.clock.run() } }
     .onOpenURL(perform: open)
     .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { $0.webpageURL.map(open) }

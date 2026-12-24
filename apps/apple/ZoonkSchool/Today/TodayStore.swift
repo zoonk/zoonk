@@ -50,4 +50,33 @@ final class TodayStore {
         children: try await children, hasQuestions: try await !questions.isEmpty)
     }
   }
+  /// Writes a class in the diary, and its day asks no more about it.
+  func said(_ how: HowItWent, of meeting: TeacherMeeting) {
+    teacher.update { today in
+      var today = today
+      for index in today.meetings.indices where today.meetings[index] == meeting {
+        today.meetings[index].state = how == .skipped ? .skipped : .taught
+      }
+      return today
+    }
+  }
+
+  /// A class's attendance was just saved, so its day says how many are here with nothing asked again.
+  func settle(_ input: RollToSend, here: Int, of: Int) {
+    teacher.update { today in
+      var today = today
+
+      for index in today.meetings.indices {
+        let meeting = today.meetings[index]
+
+        if meeting.classId == input.classID, meeting.day == input.day,
+          meeting.roll?.slot == input.slot
+        {
+          today.meetings[index].roll?.taken = .init(here: here, of: of)
+        }
+      }
+
+      return today
+    }
+  }
 }

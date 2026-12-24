@@ -20,7 +20,7 @@ struct TodayScreen: View {
     case .adult where worksHere:
       // A teacher's own children come under their day, from whichever school they go to.
       DayPage(store.teacher, beside: person.hasFamily ? [store.family] : []) { day in
-        TeacherDay(today: day)
+        TeacherDay(read: day, isOffline: store.teacher.lastReadFailed)
         if person.hasFamily, let family = store.family.value {
           FamilyDay(day: family, schools: person.schools, isOnly: false)
         }
@@ -83,6 +83,8 @@ private struct DayPage<Value: Equatable & Sendable, Content: View>: View {
 
 /// The one thing Today puts first.
 struct TopCard<Content: View>: View {
+  /// False when it holds more than one thing to press.
+  var isOneElement = true
   @ViewBuilder let content: Content
 
   var body: some View {
@@ -93,7 +95,7 @@ struct TopCard<Content: View>: View {
         .overlay {
           RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border))
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: isOneElement ? .combine : .contain)
         .listBlock()
     }
   }
