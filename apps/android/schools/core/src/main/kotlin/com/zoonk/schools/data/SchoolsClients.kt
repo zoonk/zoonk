@@ -3,6 +3,7 @@ package com.zoonk.schools.data
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.performed
 import com.zoonk.schools.api.SchoolsServices
 import kotlinx.serialization.json.JsonElement
@@ -86,6 +87,14 @@ val NOTHING_SENT: JsonElement = JsonObject(emptyMap())
 
 /** Why the school's side turned it down (`REFUSED`), in the contract's one word. */
 val ApiException.reason: String?
+    get() = ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
+
+/** Whose name a refusal is about, such as who is signed in here. */
+val ApiException.nameInRefusal: String?
+    get() = ((details as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull
+
+/** The same word, of a change that failed. */
+val MutationResult.Failed.refusal: String?
     get() = ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
 
 /** Too many wrong tries for one day. */

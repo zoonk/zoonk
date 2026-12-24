@@ -34,8 +34,8 @@ fun DaysAtSchool(read: SeeStudentDaysOutput) {
     val missed = "${count(R.plurals.school_student_days_away, State.AWAY)}, ${count(R.plurals.school_student_days_late, State.LATE)}"
     val said = "$missed, ${count(R.plurals.school_student_days_here, State.HERE)}"
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            SectionHeader(stringResource(R.string.school_student_days))
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            SectionHeader(stringResource(R.string.school_student_days), Modifier.weight(1f))
             Text(
                 missed,
                 Modifier.semantics { contentDescription = said },

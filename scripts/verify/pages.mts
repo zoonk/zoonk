@@ -106,7 +106,11 @@ const loadPerCore = () => (loadavg()[0] ?? 0) / availableParallelism();
 const BUSY_LOAD_PER_CORE = 3;
 const loadAtStart = loadPerCore();
 const browser = await chromium.launch();
-const pressBrowser = values.press ? await launchPressBrowser() : undefined;
+
+const press = values.press
+  ? { browser: await launchPressBrowser(), seen: new Set<string>() }
+  : undefined;
+
 const actions = readActionNames({ app: values.app, repository: served });
 
 const queries = values.queries ? resolve(values.queries) : undefined;
@@ -170,7 +174,7 @@ try {
               }
             : undefined,
           path,
-          pressIn: pressBrowser,
+          press,
           viewport,
         });
 
@@ -236,7 +240,7 @@ try {
   );
 } finally {
   await browser.close();
-  await pressBrowser?.close();
+  await press?.browser.close();
 }
 
 const production = loads.every((load) => load.production);

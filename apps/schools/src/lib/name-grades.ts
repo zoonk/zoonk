@@ -1,7 +1,7 @@
 type Named = { key: string; name: string };
 
 export function nameGradeRange(first: string, last: string): string {
-  return first === last ? first : `${first} –\u00A0${last}`;
+  return first === last ? first : `${first} –\u2060\u00A0${last}`;
 }
 
 /**

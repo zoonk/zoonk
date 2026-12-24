@@ -11,9 +11,10 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { ArrowUpRightIcon, FileTextIcon } from "lucide-react";
+import { FileTextIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** Every invoice Stripe sent, each opening its own page with the file and, when it's owed, how to pay. */
@@ -55,10 +56,7 @@ export async function CardInvoices({ invoices }: { invoices: SchoolBill["invoice
               target="_blank"
             >
               {row}
-              <ArrowUpRightIcon
-                aria-hidden="true"
-                className="text-muted-foreground size-4 shrink-0 self-center"
-              />
+              <RowOutside />
             </a>
           ) : (
             <ListRow key={id}>

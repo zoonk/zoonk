@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineRule } from "@oxlint/plugins";
 import { __unstable__loadDesignSystem } from "@tailwindcss/node";
+import { openCanonicalClassCache } from "../utils/canonical-class-cache.js";
 
 const CLASS_ATTRIBUTE_NAMES = new Set(["class", "className"]);
 const CLASS_FUNCTION_NAMES = new Set(["clsx", "cn", "cva", "twMerge"]);
@@ -10,6 +11,7 @@ const STYLESHEET_URL = new URL("../../../packages/ui/src/styles/globals.css", im
 const STYLESHEET_PATH = fileURLToPath(STYLESHEET_URL);
 
 const designSystem = await loadDesignSystem();
+const canonicalClassNames = openCanonicalClassCache(dirname(STYLESHEET_PATH));
 
 async function loadDesignSystem() {
   const stylesheet = await readFile(STYLESHEET_PATH, "utf8");
@@ -68,13 +70,14 @@ function getClassTokens({ content, start }) {
 }
 
 function getCanonicalClassName(className) {
-  const [canonicalClassName] = designSystem.canonicalizeCandidates([className]);
-
-  if (!canonicalClassName || canonicalClassName === className) {
-    return null;
+  if (!canonicalClassNames.has(className)) {
+    const [canonicalClassName] = designSystem.canonicalizeCandidates([className]);
+    canonicalClassNames.set(className, canonicalClassName || className);
   }
 
-  return canonicalClassName;
+  const canonicalClassName = canonicalClassNames.get(className);
+
+  return canonicalClassName === className ? null : canonicalClassName;
 }
 
 function getTokenLocation({ sourceCode, token }) {

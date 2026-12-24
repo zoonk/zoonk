@@ -228,6 +228,11 @@ class SchoolSessions(
      */
     fun endEveryone() = here.people.map { it.session }.forEach(::leave)
 
+    /** The same for the one on the screens, before somebody else's session takes its place. */
+    fun endCurrent() {
+        current?.let(::leave)
+    }
+
     private fun leave(session: AuthenticatedSession) {
         tellLeft(session)
         keep(here.without(session))

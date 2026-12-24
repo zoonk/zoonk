@@ -206,12 +206,10 @@ msgid "Reading aloud"
 msgstr "Czytanie na głos"
 
 #. The marks students got.
-#. What a school's results are counted by: the grades teachers gave.
 #. Over all of a student's marks.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/courses/course-shelf.tsx
-#: src/components/results/results-view.tsx
 #: src/components/settings/ai-settings.tsx
 #: src/lib/records/record-words.ts
 msgctxt "bRxa7J"
@@ -2302,7 +2300,7 @@ msgstr "Jeszcze nie wszystko wysłane"
 #: src/components/app/account-menu.tsx
 msgctxt "RQp1pn"
 msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "Zmiany ({names}) są tylko w tym telefonie. Zaloguj się tu ponownie w ciągu dwóch dni, a zostaną wysłane."
+msgstr "Zmiany ({names}) są tylko w tym telefonie. Zaloguj się tu ponownie w ciągu dwóch dni, a zostaną wysłane."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"

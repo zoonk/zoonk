@@ -50,13 +50,14 @@ class ExamTaskTest {
     }
 
     @Test
-    fun anotherTryOnlyOpensTheTaskPreview() {
-        harness.api.stored = examConversation(harness.id, NO_ESTIMATE)
+    fun aTaskOfAnEndedMockContinuesBackToItInsteadOfToThePapersNextTask() {
+        val stored = examConversation(harness.id, NO_ESTIMATE)
+        harness.api.stored = stored.copy(examTask = stored.examTask?.copy(sectionId = MOCK))
         show()
-        compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
+        compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.waitForIdle()
-        assertEquals(0, harness.api.starts.size)
-        assertEquals(0, harness.api.preparations.size)
-        assertEquals("examSpeaking", (harness.opened.single() as AppRoute.Call).kind)
+
+        assertEquals(1, harness.closed)
+        assertEquals(emptyList<AppRoute>(), harness.opened)
     }
 }
