@@ -1144,6 +1144,7 @@
     "./teams/jobs": "./src/teams/jobs.ts",
     "./teams/joining/answer-people": "./src/teams/joining/answer-people.ts",
     "./teams/joining/ask-to-join": "./src/teams/joining/ask-to-join.ts",
+    "./teams/joining/forget-old-lists": "./src/teams/joining/forget-old-lists.ts",
     "./teams/joining/import-people": "./src/teams/joining/import-people.ts",
     "./teams/joining/invitation": "./src/teams/joining/invitation.ts",
     "./teams/joining/join-links": "./src/teams/joining/join-links.ts",
