@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { ready } from "../_test-utils/test-school";
 import { readSchoolReader } from "../access/reader";
 import { runChange } from "../access/run-change";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -239,40 +240,59 @@ describe("classes", () => {
     ).resolves.toStrictEqual({ reason: "bringPeople", status: "refused" });
   });
 
-  it("gives a grade a course nobody wrote yet, owes it once, and takes it back", async () => {
-    const school = await makeOneSchool({ classes: CLASSES });
+  it("gives a course to the classes without it, and takes back that press alone", async () => {
+    const [first, second, third] = ["6A", "6C", "6D"];
+
+    const school = await makeOneSchool({
+      classes: [first, second, third].map((name) => ({
+        grade: "6",
+        name,
+        students: [],
+        subjects: ["math"],
+      })),
+    });
+
     const { schoolId } = school;
     const course = { courseId: null, grade: "6", subject: "science" };
 
-    await changeSchool(giveCourseToGrade, { ...course, schoolId });
-    await changeSchool(giveCourseToGrade, { ...course, schoolId });
-
+    /** Which classes wait for the course, and what's owed for them. */
     const read = () =>
-      school.within(async (db) => ({
-        dues: await db.schoolDue.count({ where: { kind: "writeCourse" } }),
-        subjects: await db.classSubject.findMany({
+      school.within(async (db) => {
+        const subjects = await db.classSubject.findMany({
           select: { classId: true, grades: true },
           where: { subjectKey: "science" },
-        }),
-      }));
+        });
 
-    await expect(read()).resolves.toStrictEqual({
-      dues: 1,
-      subjects: [{ classId: school.classId("6A"), grades: [{ grade: "6", wantsCourse: true }] }],
-    });
+        return {
+          dues: await db.schoolDue.count({ where: { kind: "writeCourse" } }),
+          waiting: subjects
+            .filter(({ grades }) => JSON.stringify(grades).includes("wantsCourse"))
+            .map(({ classId }) => classId)
+            .toSorted(),
+        };
+      });
 
-    await changeSchool(takeCourseFromGrade, { ...course, schoolId });
+    // One already has it, which the grade's press leaves as it is.
+    await ready(changeSchool(giveCourseToClass, { ...course, classId: school.classId(first) }));
+    const given = await ready(changeSchool(giveCourseToGrade, { ...course, schoolId }));
 
-    await expect(read()).resolves.toMatchObject({
-      dues: 0,
-      subjects: [{ grades: [{ grade: "6" }] }],
+    expect(given.classes).toBe(2);
+    await expect(read()).resolves.toMatchObject({ dues: 3 });
+
+    const { giftId } = given;
+    await changeSchool(takeCourseFromGrade, { giftId, schoolId });
+
+    await expect(read()).resolves.toStrictEqual({ dues: 1, waiting: [school.classId(first)] });
+
+    // Pressed again, it has nothing left to take.
+    await expect(changeSchool(takeCourseFromGrade, { giftId, schoolId })).resolves.toMatchObject({
+      data: { classes: 0 },
     });
 
     // A course written for grown readers isn't for a class of eleven-year-olds, whoever asks.
-
     await expect(
       changeSchool(giveCourseToClass, {
-        classId: school.classId("6A"),
+        classId: school.classId(first),
         courseId: null,
         grade: "6",
         subject: null,
@@ -285,18 +305,20 @@ describe("classes", () => {
     const classId = school.classId("6A");
     await changeSchool(changeClass, { classId, gradeKeys: ["6", "7"] });
 
-    const course = { classId, courseId: null, subject: "math" };
-    await changeSchool(giveCourseToClass, { ...course, grade: "6" });
-    await changeSchool(giveCourseToClass, { ...course, grade: "7" });
+    const give = (grade: string) =>
+      ready(changeSchool(giveCourseToClass, { classId, courseId: null, grade, subject: "math" }));
+
+    const sixth = await give("6");
+    const seventh = await give("7");
 
     const owed = () =>
       school.within((db) => db.schoolDue.count({ where: { kind: "writeCourse" } }));
 
-    await changeSchool(takeCourseFromClass, { ...course, grade: "6" });
+    await changeSchool(takeCourseFromClass, { classId, giftId: sixth.giftId });
 
     await expect(owed()).resolves.toBe(1);
 
-    await changeSchool(takeCourseFromClass, { ...course, grade: "7" });
+    await changeSchool(takeCourseFromClass, { classId, giftId: seventh.giftId });
 
     await expect(owed()).resolves.toBe(0);
   });
