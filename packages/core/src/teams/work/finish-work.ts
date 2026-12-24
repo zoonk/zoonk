@@ -64,6 +64,24 @@ async function findVersionToTake(tx: TransactionClient, work: TakenWork): Promis
   return ours.get(cardId)?.version ?? getVersionToday(work);
 }
 
+/** The person before the work, in the order whatever gives to them holds them. */
+async function holdWork(
+  tx: TransactionClient,
+  { organizationId, workId }: Omit<InWork, "now">,
+): Promise<boolean> {
+  const whose = await systemDb(tx, organizationId).teamsWork.findFirst({
+    select: { personId: true },
+    where: { id: workId },
+  });
+
+  if (!whose) {
+    return false;
+  }
+
+  await lockPeople(tx, { organizationId, personIds: [whose.personId] });
+  return lockWork(tx, { organizationId, workId });
+}
+
 export async function startWork(
   tx: TransactionClient,
   {
@@ -76,7 +94,7 @@ export async function startWork(
 ): Promise<boolean> {
   const db = systemDb(tx, organizationId);
 
-  if (!(await lockWork(tx, { organizationId, workId }))) {
+  if (!(await holdWork(tx, { organizationId, workId }))) {
     return false;
   }
 
@@ -144,24 +162,6 @@ async function saveFinished(
   }
 
   return proof?.id ?? null;
-}
-
-/** The person before the work, in the order whatever gives to them holds them. */
-async function holdWork(
-  tx: TransactionClient,
-  { organizationId, workId }: InWork,
-): Promise<boolean> {
-  const whose = await systemDb(tx, organizationId).teamsWork.findFirst({
-    select: { personId: true },
-    where: { id: workId },
-  });
-
-  if (!whose) {
-    return false;
-  }
-
-  await lockPeople(tx, { organizationId, personIds: [whose.personId] });
-  return lockWork(tx, { organizationId, workId });
 }
 
 /**

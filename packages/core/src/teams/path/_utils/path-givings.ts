@@ -5,6 +5,7 @@ import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { latest } from "../../work/_utils/days";
+import { lockPeople } from "../../work/_utils/lock-people";
 import { GIVE_LOT } from "../../work/give-lot";
 import { giveMissing } from "../../work/give-missing";
 import { type PathThing, type SavedRow, isPicked } from "../path-contract";
@@ -171,6 +172,15 @@ export async function findWhoIsInIt(
     inIt: [...new Set(ahead.map(({ personId }) => personId))],
     touched: [...new Set(works.map(({ personId }) => personId))],
   };
+}
+
+/** Everybody at once, after what they're given changes and before what they have of it does. */
+export async function holdWhoIsInIt(
+  tx: TransactionClient,
+  { organizationId, pathId, today }: { organizationId: string; pathId: string; today: Date },
+): Promise<void> {
+  const { touched } = await findWhoIsInIt(systemDb(tx, organizationId), { pathId, today });
+  await lockPeople(tx, { organizationId, personIds: touched });
 }
 
 function toPlace(day: number): number {

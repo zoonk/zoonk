@@ -12,7 +12,10 @@ export async function lockPeople(
     ORDER BY id FOR NO KEY UPDATE`;
 }
 
-/** Held while a work is finished, so two devices that end together finish it once. False when it isn't there. */
+/**
+ * Held while a work is finished, so two devices that end together finish it once. Always after its person, or two
+ * writes that hold one each wait for the other. False when it isn't there.
+ */
 export async function lockWork(
   tx: TransactionClient,
   { organizationId, workId }: { organizationId: string; workId: string },

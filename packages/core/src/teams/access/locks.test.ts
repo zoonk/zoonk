@@ -1,23 +1,35 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { holdLock } from "../../_test-utils/learner-lock";
+import { createCertificateCode } from "../../certificates/_utils/certificate-code";
+import { actWhileDeciding, actWhileHeld } from "../_test-utils/act-while";
+import { get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { changeWorkingHours } from "../messages/change-working-hours";
+import { changePath } from "../path/change-path";
+import { givePath } from "../path/give-path";
+import { makePath } from "../path/make-path";
+import { seePath } from "../path/see-paths";
 import { shareCompany } from "../people/_utils/lock-company";
 import { changeRole } from "../people/change-role";
 import { makeGroup } from "../people/groups";
 import { endStay, openStay } from "../people/stays";
+import { addOutsideProofs } from "../proof/_utils/outside-proof";
+import { correctProof } from "../proof/correct-proof";
 import { openPerson } from "../results/see-person";
 import { getNoticeVersion } from "../settings/notice-version";
 import { markNoticeRead } from "../settings/own-notice";
+import { lockPeople, lockWork } from "../work/_utils/lock-people";
+import { finishWork, startWork } from "../work/finish-work";
 import { type OwnCapability, type TeamsCapability } from "./define-teams-capability";
 import { runOwnCapability } from "./run-own-capability";
 import { runTeamsCapability } from "./run-teams-capability";
-import { type SystemDb } from "./system-db";
+import { type SystemDb, systemDb } from "./system-db";
 
 const AT_ONCE = 100;
 const NOTICE = { language: "en", version: getNoticeVersion(null), words: "What the company sees" };
+
+const task = (words: string, day: number) => ({ at: null, day, kind: "do", who: null, words });
 
 describe("a change on its way while somebody decides who may do what", () => {
   let world: TeamsWorld;
@@ -151,5 +163,169 @@ describe("changes that leave who may do what alone", () => {
     await slow.done;
 
     expect(answers.filter(({ status }) => status !== "ready")).toStrictEqual([]);
+  });
+});
+
+describe("what somebody has, while more is given to them", () => {
+  let world: TeamsWorld;
+
+  beforeAll(async () => {
+    world = await makeTeamsWorld();
+  });
+
+  const holdPerson = (persona: Persona) => (tx: TransactionClient) =>
+    lockPeople(tx, { organizationId: world.organizationId, personIds: [world.people[persona].id] });
+
+  /** Whatever gives to them holds them first, and then what they have. */
+  const whileGiven = <T>(
+    { persona, workId }: { persona: Persona; workId: string },
+    act: () => Promise<T>,
+  ): Promise<T> =>
+    actWhileHeld(act, {
+      beforeCommit: (tx) => lockWork(tx, { organizationId: world.organizationId, workId }),
+      lock: holdPerson(persona),
+    });
+
+  /** Two tasks of a first month, the second one to change. */
+  const startMonth = async (persona: Persona) => {
+    const things = [task("Meet the team", 1), task("Answer a call", 2)];
+
+    const { pathId } = await get(world, {
+      as: "writer",
+      capability: makePath,
+      sent: { from: { kind: "rows", things, title: `First month of ${persona}` } },
+    });
+
+    const to = { day: "2099-01-05", kind: "person", personId: world.people[persona].id };
+    await get(world, { capability: givePath, sent: { pathId, to } });
+
+    const { assignmentId, id: workId } = await world.db.teamsWork.findFirstOrThrow({
+      where: { assignment: { pathId, words: "Answer a call" } },
+    });
+
+    const { rows } = await get(world, { capability: seePath, sent: { pathId } });
+    const [, row] = rows;
+
+    const change = (sent: object) =>
+      get(world, {
+        as: "writer",
+        capability: changePath,
+        sent: { change: { rowId: row?.id, ...sent }, pathId },
+      });
+
+    return {
+      assignmentId,
+      move: () => change({ kind: "row", thing: task("Answer a call", 3) }),
+      takeOut: () => change({ kind: "takeOut" }),
+      workId,
+    };
+  };
+
+  it("is started and finished in one press", async () => {
+    const { organizationId, refunds } = world;
+    const inWork = { now: new Date(), organizationId, workId: refunds.workOf("nina") };
+
+    const press = () =>
+      prisma.$transaction(async (tx) => {
+        await startWork(tx, { ...inWork, language: "en", plannedMinutes: 15 });
+        return finishWork(tx, inWork);
+      });
+
+    await expect(
+      whileGiven({ persona: "nina", workId: inWork.workId }, press),
+    ).resolves.toMatchObject({ status: "open" });
+  });
+
+  it("leaves their list once they took it elsewhere", async () => {
+    const { db, organizationId, people, refunds } = world;
+    const workId = refunds.workOf("noah");
+
+    const proof = {
+      doneOn: new Date(),
+      personId: people.noah.id,
+      taughtBy: null,
+      title: "Refunds after 30 days",
+      trainingId: refunds.trainingId,
+      validUntil: null,
+    };
+
+    const add = () =>
+      prisma.$transaction((tx) =>
+        addOutsideProofs(tx, {
+          confirmedBy: "Maya Torres",
+          importId: null,
+          now: new Date(),
+          organizationId,
+          proofs: [proof],
+          source: "elsewhere",
+        }),
+      );
+
+    await expect(whileGiven({ persona: "noah", workId }, add)).resolves.toBe(1);
+    await expect(db.teamsWork.count({ where: { id: workId } })).resolves.toBe(0);
+  });
+
+  it("has the right day once the one they typed is corrected", async () => {
+    const { db, people, refunds } = world;
+    const workId = refunds.workOf("priya");
+    const wrong = new Date("2026-04-20");
+
+    await db.teamsWork.updateMany({
+      data: { doneOn: wrong, taughtOn: wrong },
+      where: { id: workId },
+    });
+
+    const { id: proofId } = await db.teamsProof.create({
+      data: {
+        code: createCertificateCode(),
+        doneOn: wrong,
+        personId: people.priya.id,
+        personName: "Priya Raman",
+        source: "inPerson",
+        taughtOn: wrong,
+        title: "Refunds after 30 days",
+        trainingId: refunds.trainingId,
+        workId,
+      },
+    });
+
+    const sent = { changes: { taughtOn: "2026-04-02" }, proofId, why: "Typed wrong" };
+
+    await whileGiven({ persona: "priya", workId }, () =>
+      get(world, { capability: correctProof, sent }),
+    );
+
+    await expect(db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject({
+      taughtOn: new Date("2026-04-02"),
+    });
+  });
+
+  it("moves with its day of a first month, and goes once that's taken out", async () => {
+    const { move, takeOut, workId } = await startMonth("marcus");
+    const find = () => world.db.teamsWork.findFirst({ where: { id: workId } });
+
+    await whileGiven({ persona: "marcus", workId }, move);
+
+    await expect(find()).resolves.toMatchObject({ dueOn: new Date("2099-01-07") });
+
+    await whileGiven({ persona: "marcus", workId }, takeOut);
+
+    await expect(find()).resolves.toBeNull();
+  });
+
+  it("moves with its first month while its course is put away", async () => {
+    const { assignmentId, move } = await startMonth("leo");
+
+    // What's given stops first, and then whoever has it is held.
+    const putAway = {
+      beforeCommit: holdPerson("leo"),
+      lock: (tx: TransactionClient) =>
+        systemDb(tx, world.organizationId).teamsAssignment.updateMany({
+          data: { updatedAt: new Date() },
+          where: { id: assignmentId },
+        }),
+    };
+
+    await expect(actWhileHeld(move, putAway)).resolves.toMatchObject({ people: 1 });
   });
 });

@@ -11,7 +11,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { addMonths, earliest, latest } from "../work/_utils/days";
-import { lockProof } from "../work/_utils/lock-people";
+import { lockPeople, lockProof } from "../work/_utils/lock-people";
 import { findLastDay, readOpenWorks } from "../work/_utils/open-works";
 import { getKeepUntil } from "../work/_utils/write-proof";
 import { giveMissing } from "../work/give-missing";
@@ -165,6 +165,8 @@ export const correctProof = defineTeamsChange({
     });
 
     if (day) {
+      await lockPeople(tx, { organizationId, personIds: [proof.personId] });
+
       if (proof.workId) {
         // The next round counts from the work's own day, which was told wrong with it.
         await db.teamsWork.updateMany({

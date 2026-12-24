@@ -13,10 +13,10 @@ import {
 import { makeProposedMedia } from "../../brands/changes/make-proposed-media";
 import { proposeBrandChanges } from "../../brands/changes/propose-brand-changes";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
+import { actWhileDeciding } from "../_test-utils/act-while";
 import { ask, get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { give } from "../giving/give";
 import { stopGiving } from "../giving/stop-giving";
 import { seeHome } from "../results/see-home";

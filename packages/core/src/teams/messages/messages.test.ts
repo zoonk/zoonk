@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { actWhileDeciding } from "../_test-utils/act-while";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
-import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { digestToken } from "../joining/tokens";
 import { oweMessage, oweMessages } from "./owe-message";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";

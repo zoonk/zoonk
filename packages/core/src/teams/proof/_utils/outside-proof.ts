@@ -7,6 +7,7 @@ import { systemDb } from "../../access/system-db";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 import { addDays, addMonths } from "../../work/_utils/days";
+import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
 import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
@@ -92,6 +93,8 @@ export async function addOutsideProofs(
   });
 
   await db.teamsProof.createMany({ data: rows });
+  const personIds = rows.map(({ personId }) => personId);
+  await lockPeople(tx, { organizationId, personIds });
 
   // What nobody opened yet leaves the list of whoever has it for longer than a month.
   const soon = addDays(getCompanyDay(company, now), ROUND_AHEAD_DAYS);
@@ -116,6 +119,6 @@ export async function addOutsideProofs(
     }),
   );
 
-  await giveMissing(tx, { now, organizationId, personIds: rows.map(({ personId }) => personId) });
+  await giveMissing(tx, { now, organizationId, personIds });
   return rows.length;
 }

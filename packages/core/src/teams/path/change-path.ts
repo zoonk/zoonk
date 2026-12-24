@@ -14,6 +14,7 @@ import {
   bringUpToDate,
   findWhoIsInIt,
   giveRows,
+  holdWhoIsInIt,
   moveRow,
   readGivings,
   saveRows,
@@ -77,23 +78,31 @@ function putIn(
   return at === -1 ? [...others, row] : others.toSpliced(at, 0, row);
 }
 
+function listGiven({ given }: SavedRow): string[] {
+  return given.map(({ assignmentId }) => assignmentId);
+}
+
+async function stopRow(
+  db: SystemDb,
+  { now: stoppedAt, row }: { now: Date; row: SavedRow },
+): Promise<void> {
+  await db.teamsAssignment.updateMany({
+    data: { stoppedAt },
+    where: { id: { in: listGiven(row) }, stoppedAt: null },
+  });
+}
+
 /**
  * Only a course or a practice is something to finish once it began: a task without its row would forget who
  * says it's done.
  */
-async function stopRow(
-  db: SystemDb,
-  { now: stoppedAt, row: { given } }: { now: Date; row: SavedRow },
-): Promise<void> {
-  const ids = given.map(({ assignmentId }) => assignmentId);
-
-  await db.teamsAssignment.updateMany({
-    data: { stoppedAt },
-    where: { id: { in: ids }, stoppedAt: null },
-  });
-
+async function dropTasks(db: SystemDb, row: SavedRow): Promise<void> {
   await db.teamsWork.deleteMany({
-    where: { assignmentId: { in: ids }, doneOn: null, kind: { in: ["meeting", "task"] } },
+    where: {
+      assignmentId: { in: listGiven(row) },
+      doneOn: null,
+      kind: { in: ["meeting", "task"] },
+    },
   });
 }
 
@@ -145,9 +154,12 @@ async function changeRow(
 
   if (old && saved?.id === old.id) {
     await updateGiven(db, saved);
+    await holdWhoIsInIt(tx, { organizationId, pathId, today });
     await moveRow(tx, { after: saved, before: old, organizationId, today });
   } else if (old) {
     await stopRow(db, { now, row: old });
+    await holdWhoIsInIt(tx, { organizationId, pathId, today });
+    await dropTasks(db, old);
   }
 
   const { inIt, touched } = await findWhoIsInIt(db, { pathId, today });
