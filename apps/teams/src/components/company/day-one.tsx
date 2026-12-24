@@ -3,6 +3,7 @@ import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type getDayOne } from "@/lib/reads";
+import { getSendPath } from "@/lib/send-paths";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
@@ -57,7 +58,10 @@ async function readNow({ course, need, others }: Day) {
   if (course) {
     return {
       action: course.isReady ? t("Give it to them") : t("Look it over"),
-      path: `/courses/${course.id}`,
+      path:
+        course.isReady && others.total === 0
+          ? getSendPath({ kind: "training", trainingId: course.id })
+          : `/courses/${course.id}`,
       title: course.isReady
         ? t({
             description: "On a company's first day. {course} is the course they made.",

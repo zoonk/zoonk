@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { addReadySituation } from "../../practice/situations";
+import { addReadySituation, openSituation } from "../../practice/situations";
 import { findCompanyId } from "../access/find-company";
 import { changeTeams } from "../access/run-teams-capability";
 import { getTeamsActor } from "../access/teams-actor";
@@ -12,7 +12,8 @@ import { readVisitor } from "./visitor";
 /** Where what they tried is now, for the page that opens it. */
 export type Brought =
   | { kind: "course"; trainingId: string }
-  | { kind: "law"; trainingId: string }
+  /** `isReady`: nothing only the company knows is missing. */
+  | { isReady: boolean; kind: "law"; trainingId: string }
   /** Nothing is there yet: the box opens with their sentence, and says what writing it costs. */
   | { kind: "need"; need: string }
   | { kind: "practice"; situationId: string };
@@ -89,6 +90,8 @@ export async function bringVisit({
     }
 
     const { situationId } = added.data;
+    // On everybody's own Practice page, whoever brought it included.
+    await changeTeams(openSituation, { company, input: { isOpen: true, situationId } });
     const actor = await getTeamsActor({ organizationId });
 
     if (actor.status === "ready") {
@@ -102,7 +105,7 @@ export async function bringVisit({
     const input = { cardIds: [tried.cardId] };
     const added = await changeTeams(setUpLaws, { company, input });
     const [training] = added.status === "ready" ? added.data.trainings : [];
-    return training ? { kind: "law", trainingId: training.id } : box;
+    return training ? { isReady: training.isReady, kind: "law", trainingId: training.id } : box;
   }
 
   if (tried.kind === "library") {

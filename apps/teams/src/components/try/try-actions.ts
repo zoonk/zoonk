@@ -1,6 +1,7 @@
 "use server";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getSendPath } from "@/lib/send-paths";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { getTogetherPath, getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
@@ -81,13 +82,15 @@ export async function checkTriedAnswerAction(input: Unchecked<PreviewAnswer>) {
 function toPath(brought: Brought): string {
   switch (brought.kind) {
     case "course":
-      return `/courses/${brought.trainingId}`;
+      return getSendPath({ kind: "training", trainingId: brought.trainingId });
     case "law":
-      return `/required/${brought.trainingId}`;
+      return brought.isReady
+        ? getSendPath({ kind: "training", trainingId: brought.trainingId })
+        : `/required/${brought.trainingId}`;
     case "need":
       return `/courses/new?${NEED_PARAM}=${encodeURIComponent(brought.need)}`;
     case "practice":
-      return `/practice/situation/${brought.situationId}`;
+      return getSendPath({ kind: "situation", situationId: brought.situationId });
     default:
       return brought satisfies never;
   }

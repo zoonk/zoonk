@@ -58,7 +58,7 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <StepPage
-      bar={<GiveBar need={need} />}
+      bar={<GiveBar isSecond={seen.kind === "practice"} need={need} />}
       mark={<TeamsHome />}
       title={seen.kind === "course" ? seen.title : toTitle(need)}
       wide={seen.kind === "practice"}

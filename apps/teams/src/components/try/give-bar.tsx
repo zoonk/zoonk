@@ -5,8 +5,10 @@ import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -22,7 +24,14 @@ async function findCompany(): Promise<string | null> {
 }
 
 /** Where the account starts, and what it costs said before it. */
-export async function GiveBar({ need }: { need: string }) {
+export async function GiveBar({
+  isSecond = false,
+  need,
+}: {
+  /** Something else on the page comes first, such as answering a customer. */
+  isSecond?: boolean;
+  need: string;
+}) {
   const [t, locale, company, { country }] = await Promise.all([
     getExtracted(),
     getAppLocale(),
@@ -31,6 +40,7 @@ export async function GiveBar({ need }: { need: string }) {
   ]);
 
   const currency = getBillCurrency(country);
+  const href = `${NEW_COMPANY_PATH}?${NEED_PARAM}=${encodeURIComponent(need)}`;
 
   const label = t({
     description:
@@ -55,14 +65,26 @@ export async function GiveBar({ need }: { need: string }) {
       note={t({
         description:
           "Over “Give it to my team”, before somebody makes an account. {price} is a price, such as $5.",
-        message: "Free while it’s only you. With your team, {price} a month for each person.",
+        message:
+          "Free while it’s only you. With your team, {price} a month for each person, plus the AI you use.",
         values: { price: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
       })}
     >
       <BottomBarActions>
-        <EnterLink href={`${NEW_COMPANY_PATH}?${NEED_PARAM}=${encodeURIComponent(need)}`}>
-          {label}
-        </EnterLink>
+        {isSecond ? (
+          <LearnLink
+            className={buttonVariants({
+              className: "w-full lg:w-auto",
+              size: "xl",
+              variant: "outline",
+            })}
+            href={href}
+          >
+            {label}
+          </LearnLink>
+        ) : (
+          <EnterLink href={href}>{label}</EnterLink>
+        )}
       </BottomBarActions>
     </BottomBar>
   );

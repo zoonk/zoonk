@@ -16,7 +16,8 @@
     "i18n": "translate-aligned --prepare i18n:extract",
     "start": "node ../../scripts/dev/run-service.mts teams start:app",
     "start:app": "next start",
-    "typecheck": "node ../../scripts/dev/typegen.mts teams && tsrs --noEmit"
+    "typecheck": "node ../../scripts/dev/typegen.mts teams && tsrs --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@vercel/analytics": "catalog:",
@@ -40,8 +41,12 @@
     "translation-resilience": "catalog:"
   },
   "devDependencies": {
+    "@mdx-js/loader": "catalog:",
+    "@mdx-js/react": "catalog:",
+    "@next/mdx": "catalog:",
     "@sentry/nextjs": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
+    "@types/mdx": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -50,6 +55,7 @@
     "@zoonk/tsconfig": "workspace:*",
     "raw-loader": "catalog:",
     "tsx": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

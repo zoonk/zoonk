@@ -27,7 +27,7 @@ export function TriedPractice({
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <section className="bg-foreground text-background flex flex-col items-center gap-6 rounded-3xl p-6 text-center sm:p-9">
         <PersonAvatar
-          className="[&_span]:bg-background/15 [&_span]:text-background size-20 [&_span]:text-2xl"
+          className="[&_span]:bg-background/15 [&_span]:text-background size-20 [&_span]:text-2xl!"
           person={{ name: person.name }}
           size="default"
         />

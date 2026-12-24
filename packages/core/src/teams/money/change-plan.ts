@@ -85,10 +85,13 @@ async function findPayer(company: string) {
 export async function openCheckout({
   company,
   locale,
+  page,
   words,
 }: {
   company: string;
   locale: string;
+  /** Where they come back to, after the company's address. */
+  page?: string;
   words: string;
 }): Promise<Opened> {
   const payer = await findPayer(company);
@@ -97,7 +100,8 @@ export async function openCheckout({
     return { status: "forbidden" };
   }
 
-  const { returnTo } = await askBilling({ ask: "openTeamsCheckout", ...payer, locale, words });
+  const ask = { ask: "openTeamsCheckout", ...payer, locale, page, words } as const;
+  const { returnTo } = await askBilling(ask);
   return returnTo ? { returnTo, status: "open" } : { status: "refused" };
 }
 

@@ -1,5 +1,5 @@
 import { type LawPath } from "@/lib/laws";
-import { type SitePath } from "@/lib/site-paths";
+import { type OpenPath } from "@/lib/site-paths";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
@@ -16,7 +16,7 @@ export function SiteFooter({
   path,
 }: {
   locales?: readonly SupportedLocale[];
-  path: LawPath | SitePath;
+  path: LawPath | OpenPath;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -42,7 +42,7 @@ export function SiteFooter({
                 message: "Privacy",
               })}
             </a>
-            <a href={`${zoonk}/terms`}>{t("Terms")}</a>
+            <Link href="/terms">{t("Terms")}</Link>
             <SiteLanguages
               label={t({
                 description: "[language-label] Label for choosing the app language.",
