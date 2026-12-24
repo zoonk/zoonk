@@ -1,3 +1,9 @@
+import {
+  ListRow,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
@@ -16,6 +22,22 @@ export function GoalMark({ isDone, label }: { isDone: boolean; label?: string })
     >
       {isDone && <CheckIcon aria-hidden="true" className="size-3 stroke-3" />}
     </span>
+  );
+}
+
+/** One thing a good answer does, before anybody tried. */
+export function GoalRow({ goal }: { goal: string }) {
+  return (
+    <li>
+      <ListRow>
+        <ListRowLeading>
+          <GoalMark isDone={false} />
+        </ListRowLeading>
+        <ListRowContent>
+          <ListRowTitle>{goal}</ListRowTitle>
+        </ListRowContent>
+      </ListRow>
+    </li>
   );
 }
 

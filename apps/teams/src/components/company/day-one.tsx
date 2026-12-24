@@ -71,7 +71,7 @@ async function readNow({ course, need, others }: Day) {
   if (need) {
     return {
       action: t("Get it ready"),
-      path: `/courses?${NEED_PARAM}=${encodeURIComponent(need)}`,
+      path: `/courses/new?${NEED_PARAM}=${encodeURIComponent(need)}`,
       title: t({
         description:
           "On a company's first day. {need} is what they typed, ending the sentence “Our team needs …”, such as “calm angry customers”.",

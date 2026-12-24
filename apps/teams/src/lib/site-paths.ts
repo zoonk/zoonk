@@ -36,5 +36,8 @@ export function getCurrencyPath({ currency, path }: { currency: string; path: st
 /** Where a visitor sees what their team would get, before any account. */
 export const START_PATH = "/start";
 
+/** Reads a sentence sent by a form and opens what it asks for. */
+export const SEE_PATH = "/start/see";
+
 /** What they said their team needs. */
 export const NEED_PARAM = "need";

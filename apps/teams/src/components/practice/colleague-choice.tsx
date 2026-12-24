@@ -17,6 +17,54 @@ import { getFirstName } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 /** Two people, a phone each: one is the other person, and one answers. */
+export function PickSide({
+  exitHref,
+  isBusy = false,
+  onPick,
+  person,
+  title,
+}: {
+  exitHref: string;
+  isBusy?: boolean;
+  onPick: (side: "answer" | "play") => void;
+  person: string;
+  title: string;
+}) {
+  const t = useExtracted();
+  const name = getFirstName(person);
+
+  return (
+    <TaskFrame exitHref={exitHref} headerTitle={title}>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-title text-balance">{t("Who are you?")}</h1>
+        <p className="text-muted-foreground">
+          {t("Your colleague opens the other one on their phone")}
+        </p>
+      </header>
+      <ListGroup>
+        <ListRowButton disabled={isBusy} onClick={() => onPick("answer")}>
+          <ListRowIcon>
+            <MessageCircleIcon />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Me")}</ListRowTitle>
+            <ListRowDescription>{t("You answer {name}", { name })}</ListRowDescription>
+          </ListRowContent>
+        </ListRowButton>
+        <ListRowButton disabled={isBusy} onClick={() => onPick("play")}>
+          <ListRowIcon>
+            <DramaIcon />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{name}</ListRowTitle>
+            <ListRowDescription>{t("You get what {name} hides", { name })}</ListRowDescription>
+          </ListRowContent>
+        </ListRowButton>
+      </ListGroup>
+    </TaskFrame>
+  );
+}
+
 export function ColleagueChoice({
   company,
   person,
@@ -30,41 +78,17 @@ export function ColleagueChoice({
   title: string;
   workId: string | null;
 }) {
-  const t = useExtracted();
   const start = usePracticeAction();
-  const name = getFirstName(person);
-
-  const open = (side: "answer" | "play") =>
-    start.run(() => startColleagueAction({ company, isHard: false, side, situationId, workId }));
 
   return (
-    <TaskFrame exitHref={getCompanyPath(company, `/practice/${situationId}`)} headerTitle={title}>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-title text-balance">{t("Who are you?")}</h1>
-        <p className="text-muted-foreground">
-          {t("Your colleague opens the other one on their phone")}
-        </p>
-      </header>
-      <ListGroup>
-        <ListRowButton disabled={start.isBusy} onClick={() => open("answer")}>
-          <ListRowIcon>
-            <MessageCircleIcon />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{t("Me")}</ListRowTitle>
-            <ListRowDescription>{t("You answer {name}", { name })}</ListRowDescription>
-          </ListRowContent>
-        </ListRowButton>
-        <ListRowButton disabled={start.isBusy} onClick={() => open("play")}>
-          <ListRowIcon>
-            <DramaIcon />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{name}</ListRowTitle>
-            <ListRowDescription>{t("You get what {name} hides", { name })}</ListRowDescription>
-          </ListRowContent>
-        </ListRowButton>
-      </ListGroup>
-    </TaskFrame>
+    <PickSide
+      exitHref={getCompanyPath(company, `/practice/${situationId}`)}
+      isBusy={start.isBusy}
+      onPick={(side) =>
+        start.run(() => startColleagueAction({ company, isHard: false, side, situationId, workId }))
+      }
+      person={person}
+      title={title}
+    />
   );
 }

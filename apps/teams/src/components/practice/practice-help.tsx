@@ -1,6 +1,5 @@
 "use client";
 
-import { getCompanyPath } from "@/lib/company-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
@@ -15,18 +14,18 @@ function toDial(call: string): string {
 
 /** The scene stopped because of something they said about themselves. Nobody is told it did. */
 export function PracticeHelp({
-  company,
+  exitHref,
   help: { emergency, lines },
 }: {
-  company: string;
+  exitHref: string;
   help: NonNullable<SeenPractice["help"]>;
 }) {
   const t = useExtracted();
 
   return (
     <TaskFrame
-      exitHref={getCompanyPath(company, "/practice")}
-      footer={<TaskMainLink href={getCompanyPath(company, "/practice")}>{t("Done")}</TaskMainLink>}
+      exitHref={exitHref}
+      footer={<TaskMainLink href={exitHref}>{t("Done")}</TaskMainLink>}
     >
       <header className="flex flex-col gap-3">
         <h1 className="text-title text-balance">{t("Are you safe right now?")}</h1>

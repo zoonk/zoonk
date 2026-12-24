@@ -228,10 +228,41 @@ describe(sortTeamNeed, () => {
 
     expect(data).toStrictEqual({
       chapters: [],
+      conversation: null,
       language: null,
       law: null,
+      lessons: [],
       title: "Excel",
       way: "own",
+    });
+  });
+
+  it("gives a visitor a conversation that's there, or a course", async () => {
+    const asked = {
+      chapters: [],
+      conversations: ["The sofa arrived torn"],
+      language: "en",
+      laws: [],
+      need: "calm angry customers",
+    };
+
+    const answered = {
+      chapters: [],
+      language: null,
+      law: null,
+      lessons: [],
+      title: "Calm an angry customer",
+      way: "conversation",
+    };
+
+    await answerOnceWith({ ...answered, conversation: 1 });
+
+    await expect(sortTeamNeed(asked)).resolves.toMatchObject({ data: { conversation: 0 } });
+
+    await answerOnceWith({ ...answered, conversation: 4, lessons: ["Let them finish"] });
+
+    await expect(sortTeamNeed(asked)).resolves.toMatchObject({
+      data: { conversation: null, lessons: ["Let them finish"], way: "own" },
     });
   });
 });
