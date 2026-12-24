@@ -29,6 +29,7 @@ import com.zoonk.schools.api.models.SeeStudentDaysInput
 import com.zoonk.schools.api.models.SeeStudentDaysOutput
 import com.zoonk.schools.api.models.SeeTeachersInput
 import com.zoonk.schools.api.models.SeeTeachersOutputInner
+import com.zoonk.schools.api.models.TakeBackAbsenceInput
 import com.zoonk.schools.api.models.WriteToTeacherInput
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -66,6 +67,13 @@ interface FamilyApi {
     suspend fun sayAway(
         session: AuthenticatedSession,
         absence: AnnounceAbsenceInput,
+        key: UUID,
+    )
+
+    /** The child comes after all, on the days said once. */
+    suspend fun takeBackAbsence(
+        session: AuthenticatedSession,
+        absence: TakeBackAbsenceInput,
         key: UUID,
     )
 
@@ -158,6 +166,14 @@ class LiveFamilyApi(
         api.ask(session) { attendance.announceAbsence(absence, key) }
     }
 
+    override suspend fun takeBackAbsence(
+        session: AuthenticatedSession,
+        absence: TakeBackAbsenceInput,
+        key: UUID,
+    ) {
+        api.ask(session) { attendance.takeBackAbsence(absence, key) }
+    }
+
     override suspend fun writeToTeacher(
         session: AuthenticatedSession,
         message: WriteToTeacherInput,
@@ -235,6 +251,11 @@ class FamilyStore(
         absence: AnnounceAbsenceInput,
         key: UUID,
     ) = change(also = setOf(SchoolDomain.Messages)) { api.sayAway(it, absence, key) }
+
+    suspend fun takeBackAbsence(
+        absence: TakeBackAbsenceInput,
+        key: UUID,
+    ) = change(also = setOf(SchoolDomain.Messages)) { api.takeBackAbsence(it, absence, key) }
 
     suspend fun writeToTeacher(
         childId: UUID,

@@ -12,8 +12,9 @@ import com.zoonk.schools.data.refusal
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Why a change wasn't saved: the school's one word for it, or null when nobody answered. */
+/** Which change wasn't saved and why: the school's one word for it, or null when nobody answered. */
 data class ChangeProblem(
+    val change: String,
     val reason: String?,
 )
 
@@ -58,7 +59,7 @@ abstract class ChangeViewModel(
                 }
 
                 is MutationResult.Failed -> {
-                    problem = ChangeProblem(result.refusal)
+                    problem = ChangeProblem(name, result.refusal)
                 }
 
                 MutationResult.Obsolete -> {}

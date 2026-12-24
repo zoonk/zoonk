@@ -29,7 +29,10 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -38,6 +41,7 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.glyphScale
@@ -60,6 +64,7 @@ import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.showDays
 import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
@@ -111,13 +116,16 @@ fun ChildScreen(
                 Face(child.initials, size = 48.dp * glyphScale())
                 StepTitle(child.name, Modifier.weight(1f).pageTitle())
             }
-            OutlinedButton(
-                onClick = {
-                    model.forgetProblem()
-                    isSayingAway = true
-                },
-                leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
-            ) { Text(stringResource(R.string.school_family_away)) }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        model.forgetProblem()
+                        isSayingAway = true
+                    },
+                    leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
+                ) { Text(stringResource(R.string.school_family_away)) }
+                SaidAway(child, model)
+            }
 
             when (val shown = state) {
                 is LoadState.Loaded -> {
@@ -156,6 +164,38 @@ fun ChildScreen(
     if (isSayingAway) SayAwaySheet(model, child.name, child.today.day.toJavaLocalDate(), onClose = { isSayingAway = false })
     val teacher = (state as? LoadState.Loaded)?.value?.teachers?.firstOrNull { it.id == writingTo }
     if (teacher != null) WriteSheet(model, teacher, onClose = { writingTo = null })
+}
+
+/** The days a family said their child won't come, until they pass or the family takes them back. */
+@Composable
+private fun SaidAway(
+    child: ListChildrenOutputInner,
+    model: ChildViewModel,
+) {
+    if (child.saidAway.isEmpty()) return
+    Column(Modifier.bleed(16.dp).dividedRows()) {
+        child.saidAway.forEachIndexed { index, said ->
+            if (index > 0) ListDivider()
+            val days =
+                showDays(said.startsOn.toJavaLocalDate(), said.endsOn.toJavaLocalDate(), child.today.day.toJavaLocalDate(), currentLocale())
+            ListRow(
+                headline = { Text(days) },
+                leading = { DoneMark() },
+                supporting = listRowDescription(stringResource(R.string.school_family_away_known)),
+                trailing =
+                    if (said.canTakeBack) {
+                        {
+                            TextButton(onClick = { model.takeBack(said) }, enabled = model.busy == null, edge = ButtonEdge.End) {
+                                Text(stringResource(R.string.school_family_undo))
+                            }
+                        }
+                    } else {
+                        null
+                    },
+            )
+        }
+    }
+    if (model.problem?.change == ChildViewModel.TAKE_BACK) InlineFailure(stringResource(R.string.school_family_not_sent))
 }
 
 @Composable
