@@ -19,7 +19,7 @@ import { FileTextIcon, FileUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
 import { ListCredits } from "./official-text";
-import { OwnLessonRow } from "./own-lesson-row";
+import { OwnLessonList } from "./own-lesson-list";
 
 function NextRow({ item, track }: NextForClass) {
   return (
@@ -104,13 +104,7 @@ export function LibraryHome({
       {own.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Only at your school")}</PageSectionTitle>
-          <ListGroup as="ul">
-            {own.map((lesson) => (
-              <li key={lesson.id}>
-                <OwnLessonRow lesson={lesson} />
-              </li>
-            ))}
-          </ListGroup>
+          <OwnLessonList lessons={own} />
         </PageSection>
       )}
       <ListCredits items={next.map(({ item }) => item)} />

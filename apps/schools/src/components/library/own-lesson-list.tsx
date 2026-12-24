@@ -6,6 +6,7 @@ import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";
 import { type OwnLibraryLesson } from "@zoonk/core/schools/library/get-library";
 import {
+  ListGroup,
   ListRow,
   ListRowBody,
   ListRowContent,
@@ -43,15 +44,10 @@ function useWhyNot(state: OwnLibraryLesson["state"]): string | null {
 }
 
 /** A lesson only this school has. While it's being written there's nothing to open. */
-export function OwnLessonRow({
-  lesson: { id, state, title, track },
-}: {
-  lesson: OwnLibraryLesson;
-}) {
+function OwnLessonRow({ lesson: { id, state, title, track } }: { lesson: OwnLibraryLesson }) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const why = useWhyNot(state);
-  useLookAgain(state === "writing");
 
   const inside = (
     <>
@@ -96,5 +92,20 @@ export function OwnLessonRow({
         </Button>
       )}
     </ListRow>
+  );
+}
+
+/** Every lesson of the school's own, looked at again while one of them is being written. */
+export function OwnLessonList({ lessons }: { lessons: readonly OwnLibraryLesson[] }) {
+  useLookAgain(lessons.some(({ state }) => state === "writing"));
+
+  return (
+    <ListGroup as="ul">
+      {lessons.map((lesson) => (
+        <li key={lesson.id}>
+          <OwnLessonRow lesson={lesson} />
+        </li>
+      ))}
+    </ListGroup>
   );
 }
