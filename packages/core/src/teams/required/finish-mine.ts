@@ -103,7 +103,7 @@ export const seeWhatsLeft = defineOwnRead({
       db.teamsProof.findFirst({ orderBy: [{ id: "desc" }], where: { workId } }),
       training &&
         getEdition({
-          language: work.language,
+          language: work.language ?? work.person.language,
           organizationId: actor.organizationId,
           trainingId: training.id,
         }),

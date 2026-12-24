@@ -137,6 +137,7 @@ export const bringBackPerson = defineTeamsChange({
       aboutId: personId,
       after: { ...(taken && { role }), there: true },
       before: { there: false },
+      isRepeat: !wasOut,
       output: {
         lost: { leads: lostTeams.toSorted(byName).map(({ name }) => name), role: lostRole },
         personId,

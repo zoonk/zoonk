@@ -41,7 +41,7 @@ export function ProblemWordsList({
             <ListRowLeading>
               <PersonAvatar person={person} />
             </ListRowLeading>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="line-clamp-4 whitespace-pre-line">{written}</ListRowTitle>
               <ListRowDescription>{person.name}</ListRowDescription>
             </ListRowContent>

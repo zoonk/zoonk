@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -41,6 +42,8 @@ const heldSchema = z.object({
 });
 
 export type Held = z.output<typeof heldSchema>;
+
+const takenOutSchema = z.object({ held: heldSchema, role: z.enum(ROLES) });
 
 type Person = { now: Date; organizationId: string; personId: string };
 
@@ -92,7 +95,20 @@ export async function readHeld(
     db.teamsLink.findMany({ select: { id: true }, where: { madeById: personId, stoppedAt: null } }),
   ]);
 
+  const gone = await db.teamsHistory.findMany({
+    where: { createdAt: { gt: new Date(now.getTime() - MS_PER_DAY) }, what: "takeOutPerson" },
+  });
+
   const mine = toCourses(trainings, personId);
+
+  /** Whoever led it and was taken out just before. Back first, they aren't somebody chosen since. */
+  const ledUntilToday = (groupId: string) =>
+    gone.flatMap(({ aboutId, before }) =>
+      aboutId &&
+      takenOutSchema.safeParse(before).data?.held.leads.some((lead) => lead.groupId === groupId)
+        ? [aboutId]
+        : [],
+    );
 
   return {
     finish: async () => {
@@ -115,9 +131,10 @@ export async function readHeld(
         })),
         leads: led.map(({ group, groupId }) => ({
           groupId,
-          others: group.people.flatMap((other) =>
-            other.personId === personId ? [] : [other.personId],
-          ),
+          others: [
+            ...group.people.map((other) => other.personId),
+            ...ledUntilToday(groupId),
+          ].filter((id) => id !== personId),
         })),
         leavesOn: toDay(person?.leavesOn),
         links: links.map(({ id }) => id),
@@ -135,8 +152,6 @@ export async function readHeld(
 
 /** What the history says of somebody's place there. Only the last of them counts. */
 const ABOUT_THEIR_PLACE = ["bringBackPerson", "changeRole", "takeOutPerson"] as const;
-
-const takenOutSchema = z.object({ held: heldSchema, role: z.enum(ROLES) });
 
 export type TakenOut = z.output<typeof takenOutSchema> & {
   /** Taken out the same day, so bringing them back undoes that press. */
