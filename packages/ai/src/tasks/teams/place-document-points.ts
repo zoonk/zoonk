@@ -28,20 +28,14 @@ const schema = z.object({
 /* oxlint-enable sort-keys */
 
 export type PlacedPoint =
-  /** Where it's taught, by its position in `lessons`, and that lesson's own words for it. */
   | { lesson: number; state: "taught"; words: string }
   | { state: "practiced" }
-  /** `why` is what a lesson says instead, when one says something else. */
   | { lesson: number | null; state: "missing"; why: string | null };
 
 export type PlaceDocumentPointsParams = TeamsTaskOptions & {
-  /** What whoever decides reads. */
   language: string;
-  /** With `✓` before a right answer and `✗` before a wrong one. */
   lessons: readonly { text: string; title: string }[];
-  /** The conversation the course has, as whoever practices it can meet it. */
   practice?: string | null;
-  /** The rules, in the documents' own words. */
   rules: readonly string[];
 };
 
@@ -49,10 +43,9 @@ type Placed = z.infer<typeof schema>["rules"][number];
 
 type Course = Pick<PlaceDocumentPointsParams, "lessons" | "practice">;
 
-/** A place that can teach a rule: a lesson, or the practice with no `index`. */
 type Place = { index: number | null; text: string };
 
-/** Every place of the course, the one the model points at first: it sometimes gives a lesson's words and another's number. */
+/** The one the model points at goes first: it sometimes gives a lesson's words and another's number. */
 function listPlaces({ lessons, placed, practice }: Course & { placed: Placed }): Place[] {
   const pointed = placed.lesson === 0 ? null : (placed.lesson ?? 0) - 1;
 
@@ -66,7 +59,6 @@ function listPlaces({ lessons, placed, practice }: Course & { placed: Placed }):
   );
 }
 
-/** The course shows it as what not to do. */
 function isWrongAnswer({ text, words }: { text: string; words: string }): boolean {
   const [start = ""] = words.split("\n");
   return text.split("\n").every((line) => line.startsWith("✗") || !line.includes(start));
@@ -117,7 +109,6 @@ function settle({
     : { lesson: found.index, state: "taught", words: found.words };
 }
 
-/** Reads a course backwards: for each rule of its documents, the lesson that teaches it, or that none does. */
 export async function placeDocumentPoints(params: PlaceDocumentPointsParams) {
   const { language, lessons, practice, rules, ...options } = params;
 

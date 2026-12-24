@@ -43,7 +43,6 @@ const SAID: PracticeSaid[] = [
 async function write(turn: PracticeTurn, text = "No.") {
   vi.mocked(generateText).mockResolvedValueOnce({ ...createGenerateTextResult(null), text });
 
-  // Every secret goes in, as a caller with a whole scene would pass it.
   const { data, systemPrompt, userPrompt } = await writePracticeLine({
     channel: "chat",
     language: "en",

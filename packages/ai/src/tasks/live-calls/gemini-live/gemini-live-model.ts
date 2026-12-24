@@ -4,7 +4,6 @@ export type GeminiLiveVoice = { language: string; voice: string };
 
 const LATIN_AMERICAN_SPANISH = { language: "es-MX", voice: "es-419-assistant-9" };
 
-/** Voices native to a variety, by language and country. */
 const NATIVE_VOICES: Readonly<Partial<Record<string, GeminiLiveVoice>>> = {
   "es-AR": { language: "es-AR", voice: "es-419-assistant-7" },
   "es-ES": { language: "es-ES", voice: "es-es-assistant-4" },
@@ -14,7 +13,6 @@ const NATIVE_VOICES: Readonly<Partial<Record<string, GeminiLiveVoice>>> = {
 
 const MULTILINGUAL_VOICE = "callirrhoe";
 
-/** The countries whose English Google speaks with its own accent. */
 const ENGLISH_ACCENTS = new Set(["AU", "GB", "IN", "NG", "SG", "US"]);
 
 /** Without a language, Google's voices speak every language with an American accent. */

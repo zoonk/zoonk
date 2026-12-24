@@ -11,7 +11,6 @@ export const GPT_REALTIME_MODEL = "openai/gpt-realtime-2.1";
 /** Its transcript comes 0.8 to 1.2 s after the words, at $0.0045 a minute. */
 export const GPT_REALTIME_TRANSCRIPTION = "gpt-transcribe";
 
-/** The two OpenAI recommends. */
 export function getGptRealtimeVoice(speaker: "man" | "woman"): string {
   return speaker === "man" ? "cedar" : "marin";
 }

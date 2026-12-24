@@ -27,11 +27,9 @@ export type CourseQuestion = { choices: string[]; question: string };
 export type AskAboutCourseParams = TeamsTaskOptions & {
   language: string;
   need: string;
-  /** Every rule the documents hold about it. */
   rules: readonly string[];
 };
 
-/** At most two questions only the company can answer, about what its documents leave open. Usually none. */
 export async function askAboutCourse({ language, need, rules, ...options }: AskAboutCourseParams) {
   const { output, ...run } = await runTeamsTask({
     chain: CHAIN,

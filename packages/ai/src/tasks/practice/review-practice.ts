@@ -50,9 +50,7 @@ const ENDINGS = {
 type PracticeReviewEnding = keyof typeof ENDINGS;
 
 export type PracticeReview = {
-  /** The ones about what the person missed, by position in what was sent. */
   lessons: number[];
-  /** The position in `said` of the line that turned it. */
   moment: number;
   note: string | null;
   title: string;
@@ -62,12 +60,10 @@ export type PracticeReview = {
 export type ReviewPracticeParams = {
   analytics?: AiGenerationContext;
   ending: PracticeReviewEnding;
-  /** Which of the page's three goals were done, by our rules. */
   goalsDone: readonly boolean[];
   language: string;
   lessons: readonly string[];
   model?: string;
-  /** Positions in `said` our rules found, at least one. */
   moments: readonly [number, ...number[]];
   reasoning?: Reasoning;
   said: readonly PracticeSaid[];

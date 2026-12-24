@@ -23,7 +23,6 @@ describe(getGeminiLiveStartupInput, () => {
   });
 
   it("keeps only the latest turns that fit, since every reply bills them again", () => {
-    // Each turn is 1,010 bytes with its framing: eight fit 8,192 tokens, nine don't.
     const turns = turnsOf(20, "é".repeat(500));
     const kept = getGeminiLiveStartupInput(turns).map((step) => step.content[0]?.text);
 

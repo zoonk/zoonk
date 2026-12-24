@@ -12,7 +12,6 @@ import { PRACTICE_TRAINEES, type PracticeTrainee } from "./practice-trainees";
 import { type PracticeSaid, formatPracticeTranscript } from "./practice-transcript";
 import { cleanPracticeLine } from "./write-practice-line";
 
-/** Luna already plays the made-up learner in the `live-conversation` eval. Nobody reads its lines. */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
@@ -28,7 +27,6 @@ export type PlayPracticeTraineeParams = {
   useFallback?: boolean;
 };
 
-/** An empty line is what the trainee said: nothing. */
 export async function playPracticeTrainee({
   analytics,
   language,

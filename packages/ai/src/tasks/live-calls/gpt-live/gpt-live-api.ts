@@ -9,13 +9,7 @@ const API_URL = "https://api.openai.com/v1/live/sessions";
 
 const NOT_FOUND = 404;
 
-export type GptLiveAnswer = {
-  body: unknown;
-  /** The session it names is over: OpenAI doesn't know it anymore. */
-  isOver: boolean;
-  ok: boolean;
-  status: number;
-};
+export type GptLiveAnswer = { body: unknown; isOver: boolean; ok: boolean; status: number };
 
 function parseBody(text: string): unknown {
   try {

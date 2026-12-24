@@ -23,7 +23,6 @@ export type OutlineLesson = z.infer<typeof lineSchema>;
 
 export type TranslateCourseOutlineParams = TeamsTaskOptions & {
   description: string;
-  /** The words that company uses and avoids. */
   houseWords?: HouseWords;
   language: string;
   lessons: readonly OutlineLesson[];
@@ -38,7 +37,6 @@ function toLines({ canDo, description, title }: OutlineLesson): OutlineLesson {
   };
 }
 
-/** The same course, lesson for lesson, in one more language. Its screens are then written from the first one's. */
 export async function translateCourseOutline({
   description,
   houseWords,

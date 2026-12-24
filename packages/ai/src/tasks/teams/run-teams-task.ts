@@ -16,8 +16,8 @@ export type TeamsTaskOptions = {
 };
 
 /**
- * One call over what a company wrote for its own people. It never sets `libraryInput`, so no provider that trains
- * on prompts can take it.
+ * It never sets `libraryInput`, so no provider that trains on prompts can take what a company wrote for its
+ * own people.
  */
 export async function runTeamsTask<Answer>({
   chain: [defaultModel, ...fallbackModels],
@@ -27,7 +27,6 @@ export async function runTeamsTask<Answer>({
   systemPrompt,
   task,
 }: {
-  /** The model that does it, then the ones that take over when it can't. */
   chain: readonly [string, ...string[]];
   input: Record<string, string>;
   options: TeamsTaskOptions;

@@ -30,9 +30,8 @@ function readField(answer: unknown, field: string): string {
 }
 
 /**
- * Creates the session without connecting anyone, so nothing is said or billed until
- * `connectGeminiLiveSession`. Callers authorize and fence the reservation. `turns`, the call so far,
- * go as what each side said, never as instructions.
+ * Connects nobody, so nothing is said or billed until `connectGeminiLiveSession`. Callers authorize and fence
+ * the reservation. `turns` go as what each side said, never as instructions.
  */
 export async function createGeminiLiveSession({
   instructions,

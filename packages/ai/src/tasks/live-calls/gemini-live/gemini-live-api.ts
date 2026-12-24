@@ -11,7 +11,6 @@ const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
 const SOCKET_URL = `${API_URL.replace("https:", "wss:")}/live`;
 
-/** Google answered the request with an error of its own. */
 export class GeminiLiveError extends Error {
   readonly statusCode: number;
 
@@ -71,7 +70,6 @@ export function openGeminiLiveSocket(): WebSocket {
 
 type LiveCallSocketEvent = { error: string | null; type: string | null };
 
-/** One message may hold several events. */
 export function readGeminiLiveEvents(data: ArrayBuffer | string): LiveCallSocketEvent[] {
   const text = typeof data === "string" ? data : new TextDecoder().decode(data);
   const message: unknown = JSON.parse(text);

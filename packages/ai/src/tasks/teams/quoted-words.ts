@@ -1,6 +1,5 @@
 const NUMBER = /\d+(?:[.,:]\d+)*/gu;
 
-/** How much of a copy has to be on the page, in one stretch, for that stretch to be what was meant. */
 const NEAR_COPY = 0.8;
 
 /** Below this, one other word is another rule: "Call Leo" isn't "Call Maya". */
@@ -19,7 +18,6 @@ function escapePattern(word: string): string {
   return word.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
 }
 
-/** The page's own words, however its lines break and its quotation marks look. Any other word is another text. */
 export function findExactly({ page, words }: { page: string; words: string }): string | null {
   const parts = words.trim().split(/\s+/u).filter(Boolean);
 
@@ -56,7 +54,6 @@ function countTokens(tokens: readonly { word: string }[]): Map<string, number> {
   return counts;
 }
 
-/** The stretch of the page closest to a copy with a slip in it. A number that changed is never a slip. */
 function findNearCopy({ page, words }: { page: string; words: string }): string | null {
   const copied = toTokens(words);
   const onPage = toTokens(page);
@@ -88,12 +85,11 @@ function findNearCopy({ page, words }: { page: string; words: string }): string 
   return first && last ? page.slice(first.start, last.end) : null;
 }
 
-/** The page's own words that a model copied, even with a slip in a long sentence. Null when it never says them. */
+/** Null when the page never says them, even with a slip in a long sentence. */
 export function findOnPage(copy: { page: string; words: string }): string | null {
   return findExactly(copy) ?? findNearCopy(copy);
 }
 
-/** Every number a rule could turn on, once each, as written: "30", "2,000", "9:30". */
 export function listNumbers(text: string): string[] {
   const rule = PLACES.reduce((rest, place) => rest.replaceAll(place, " "), text);
   return [...new Set([...rule.matchAll(NUMBER)].map(([number]) => number))];
@@ -104,7 +100,6 @@ function toDigits(number: string): string {
   return number.replace(/[.,:]00$/u, "").replaceAll(/\D/gu, "");
 }
 
-/** The numbers of a rule that a lesson never says. A thousands mark may differ from one language to another. */
 export function findUnsaidNumbers({ lesson, rule }: { lesson: string; rule: string }): string[] {
   const said = new Set([...lesson.matchAll(NUMBER)].map(([number]) => toDigits(number)));
   return listNumbers(rule).filter((number) => !said.has(toDigits(number)));

@@ -23,37 +23,25 @@ const schema = z.object({
   way: z.enum(["law", "language", "conversation", "library", "own", "talk"]),
 });
 
-/** For somebody trying it before an account: what they can practice at once, and what a course would teach. */
 const visitorSchema = schema.extend({
   conversation: z.int().nullable(),
   lessons: z.array(aimForCharacters(z.string(), TITLE_LENGTH)),
 });
 
 export type SortedNeed = {
-  /** Positions in `chapters`, in the order they're taken. */
   chapters: number[];
-  /** Its position in `conversations`. Null for a company, whose own page makes one. */
   conversation: number | null;
-  /** The one to learn, when that's what they need. */
   language: SupportedLocale | null;
-  /** Its position in `laws`. */
   law: number | null;
-  /** What a new course would teach, for a visitor. */
   lessons: string[];
   title: string;
-  /**
-   * `talk`: a checklist or a word with the team would do more than a course. Whoever asked can still have one.
-   */
   way: "conversation" | "language" | "law" | "library" | "own" | "talk";
 };
 
 export type SortTeamNeedParams = TeamsTaskOptions & {
-  /** What Zoonk's library has on it, each with its course and its lessons. */
   chapters: readonly { course: string; lessons: readonly string[]; title: string }[];
-  /** The ready ones, for somebody trying it before an account. Left out for a company. */
   conversations?: readonly string[];
   language: string;
-  /** What laws ask of this company, by the names of their trainings. */
   laws: readonly string[];
   need: string;
 };
@@ -75,7 +63,6 @@ function toList(names: readonly string[]): string {
   return names.map((name, index) => `${index + 1}. ${name}`).join("\n");
 }
 
-/** Which of our ways fits what somebody typed. It only suggests: they see it, and the other ways, before anything. */
 export async function sortTeamNeed({
   chapters,
   conversations,

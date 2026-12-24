@@ -13,7 +13,6 @@ export { isGptLiveAvailable } from "./gpt-live-availability";
 /** OpenAI answers a hangup within a second; one for a session that already ended took 6 s. */
 const REQUEST_TIMEOUT_MS = 15_000;
 
-/** What an app on the call may send and hear, on its own data channel. */
 const DATA_CHANNEL = {
   allowed_client_events: [
     "session.close",
@@ -46,9 +45,8 @@ function toError(action: string, { body, status }: GptLiveAnswer) {
 }
 
 /**
- * Starts the session with the app's offer. `greeting` starts it as developer input, so the character
- * can speak first as soon as the app's commentary cue arrives; `turns`, the call so far, come before
- * it only as what each side said, never as instructions.
+ * `greeting` goes as developer input, so the character can speak first as soon as the app's commentary cue
+ * arrives; `turns` go only as what each side said, never as instructions.
  */
 export async function createGptLiveSession({
   greeting,
