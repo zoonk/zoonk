@@ -40,6 +40,14 @@ const toGiveSchema = z.object({
   today: z.iso.date(),
 });
 
+function isFirst({ rules }: { rules: unknown }): boolean {
+  return readTestRules(rules).isFirst;
+}
+
+function isGiven({ givenById }: { givenById: string | null }): boolean {
+  return givenById !== null;
+}
+
 /** What's needed to pick what to give a class in one subject, to whom and by when. */
 export const seeToGive = defineSchoolRead({
   area: "work",
@@ -95,8 +103,6 @@ export const seeToGive = defineSchoolRead({
       where: { classSubjectId, kind: "test" },
     });
 
-    const isFirst = ({ rules: saved }: { rules: unknown }) => readTestRules(saved).isFirst;
-    const isGiven = ({ givenById }: { givenById: string | null }) => givenById !== null;
     const last = tests.find((test) => isGiven(test) && !isFirst(test));
 
     return {

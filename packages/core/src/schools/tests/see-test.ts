@@ -1,6 +1,4 @@
 import "server-only";
-import { type WorkAnswer } from "@zoonk/db";
-import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -13,19 +11,10 @@ import { listAskedItems } from "../work/class-place";
 import { toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
-import { TRUE_FALSE, countChoices } from "../work/question-choices";
-import { readSavedAnswer } from "../work/saved-answer";
 import { readTest } from "./hold-test";
 import { toTallied } from "./tallied-answer";
-import {
-  type TalliedAnswer,
-  findMostMissed,
-  scoreStudent,
-  tallyQuestion,
-  tallySkills,
-  weighFirst,
-} from "./tally-test";
-import { isLeftOver, readClock } from "./test-clock";
+import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import { isLeftOver } from "./test-clock";
 import { TEST_WAYS } from "./test-rules";
 
 const AWAY = ["excused", "unexcused"] as const;
@@ -58,6 +47,16 @@ const questionSchema = z.object({
   text: z.string(),
 });
 
+const levelSchema = z.object({ level: z.enum(["empty", "full", "half"]), personId: z.string() });
+
+const skillSchema = z.object({
+  of: z.int(),
+  right: z.int(),
+  skillId: z.string(),
+  /** What each student who answered brings of it. */
+  students: z.array(levelSchema),
+});
+
 const testSchema = z.object({
   askedItemIds: z.array(z.string()),
   classId: z.string(),
@@ -74,17 +73,7 @@ const testSchema = z.object({
   offersCards: z.boolean(),
   questions: z.array(questionSchema),
   schoolId: z.string(),
-  skills: z.array(
-    z.object({
-      of: z.int(),
-      right: z.int(),
-      skillId: z.string(),
-      /** By student, for the year's first test. */
-      students: z.array(
-        z.object({ level: z.enum(["empty", "full", "half"]), personId: z.string() }),
-      ),
-    }),
-  ),
+  skills: z.array(skillSchema),
   students: z.array(
     z.object({
       enrollmentId: z.string(),
@@ -162,9 +151,14 @@ export const seeTest = defineSchoolRead({
 
     const { questions, versions } = content;
 
-    const answers = students.flatMap(({ enrollmentId }) =>
-      (latest.get(enrollmentId)?.answers ?? []).map((answer) => toTallied(enrollmentId, answer)),
-    );
+    // One still answering can change any of it.
+    const answers = students.flatMap(({ enrollmentId }) => {
+      const work = latest.get(enrollmentId);
+
+      return work && work.state !== "started"
+        ? work.answers.map((answer) => toTallied(enrollmentId, answer))
+        : [];
+    });
 
     const tallies = questions.map((question) => tallyQuestion(question, answers));
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));
@@ -186,10 +180,12 @@ export const seeTest = defineSchoolRead({
       questions: questions.map((question, index) => {
         const { choices = [], of = 0, right = 0 } = tallies[index] ?? {};
 
-        const { context, image, question: text, visual } = showQuestion({
-          choices: choices.map((_, place) => place),
-          question,
-        });
+        const {
+          context,
+          image,
+          question: text,
+          visual,
+        } = showQuestion({ choices: choices.map((_, place) => place), question });
 
         return {
           choices,

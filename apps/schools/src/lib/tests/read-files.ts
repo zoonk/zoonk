@@ -15,7 +15,7 @@ async function* readPdf(file: File): AsyncGenerator<ImageBitmap | null> {
   const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
   const pdf = await task.promise;
 
-  for (let number = 1; number <= pdf.numPages; number++) {
+  for (let number = 1; number <= pdf.numPages; number += 1) {
     // oxlint-disable-next-line no-await-in-loop -- One page in memory at a time: a class's pile is a hundred pages.
     const page = await pdf.getPage(number);
     const { width } = page.getViewport({ scale: 1 });

@@ -2,6 +2,7 @@ import "server-only";
 import { ContentStage, type Item, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
+import { type ParsedItemContent, parseItemContent } from "./item-content";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
 import { lessonBank } from "./question-bank";
@@ -55,6 +56,12 @@ export function readTestSkill(skillId: string) {
     select: { description: true, id: true, language: true, name: true },
     where: { id: skillId, visibility: "public" },
   });
+}
+
+/** A question as the bank has it now, whatever happened to the copies of it. Null for one that's gone. */
+export async function readBankQuestion(itemId: string): Promise<ParsedItemContent | null> {
+  const row = await prisma.item.findUnique({ where: { id: itemId } });
+  return row && parseItemContent(row);
 }
 
 /** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */

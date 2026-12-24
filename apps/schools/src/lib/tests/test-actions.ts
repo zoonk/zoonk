@@ -3,12 +3,7 @@
 import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
-import {
-  type OwnQuestion,
-  type TestChange,
-  changeTest,
-  dropTest,
-} from "@zoonk/core/schools/tests/draft-test";
+import { type TestChange, changeTest, dropTest } from "@zoonk/core/schools/tests/draft-test";
 import { fixKey } from "@zoonk/core/schools/tests/fix-key";
 import { giveMoreTime, giveTest } from "@zoonk/core/schools/tests/give-test";
 import {
@@ -17,6 +12,7 @@ import {
   readTestBank,
   swapTestQuestion,
 } from "@zoonk/core/schools/tests/make-test";
+import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
 import { reportWrongKey } from "@zoonk/core/schools/tests/report-wrong-key";
 import { rereadSheet } from "@zoonk/core/schools/tests/save-sheet";
 import {

@@ -42,11 +42,7 @@ async function listCandidates({
   });
 
   return skillIds.flatMap((skillId) =>
-    pickStage({
-      age,
-      candidates: candidates.filter((item) => item.skillId === skillId),
-      skillId,
-    }),
+    pickStage({ age, candidates: candidates.filter((item) => item.skillId === skillId), skillId }),
   );
 }
 
@@ -76,11 +72,26 @@ async function listTaughtSkills(room: Room): Promise<string[]> {
   const { lessonIds, newLessonIds } = room;
   const taught = newLessonIds.length > 0 ? newLessonIds : lessonIds;
 
-  return listSkillsOf(
-    taught.length > 0
-      ? taught.slice(-RECENT_LESSONS)
-      : (await listCourseLessons(room)).slice(0, NEXT_LESSONS),
-  );
+  if (taught.length > 0) {
+    return listSkillsOf(taught.slice(-RECENT_LESSONS));
+  }
+
+  const course = await listCourseLessons(room);
+  return listSkillsOf(course.slice(0, NEXT_LESSONS));
+}
+
+/** Those of these skills with a question this class can be asked. */
+async function listSkillsInTests({
+  room,
+  skillIds,
+}: {
+  room: Room;
+  skillIds: readonly string[];
+}): Promise<string[]> {
+  const age = getYoungest(room);
+  const candidates = age === null ? [] : await listCandidates({ age, skillIds });
+  const askable = new Set(candidates.map(({ skillId }) => skillId));
+  return skillIds.filter((id) => askable.has(id));
 }
 
 /** What this year's course leans on and doesn't teach, or where it starts when it leans on nothing. */
@@ -92,7 +103,8 @@ async function listFirstSkills(room: Room): Promise<string[]> {
     before.filter(({ skillId }) => skillId === id).map(({ prerequisiteId }) => prerequisiteId),
   );
 
-  return [...new Set([...inOrder, ...own])];
+  const askable = await listSkillsInTests({ room, skillIds: [...new Set(inOrder)] });
+  return askable.length > 0 ? askable : own;
 }
 
 /** A test drafted by rules, ready for its teacher to change. With no question in the bank it starts empty. */

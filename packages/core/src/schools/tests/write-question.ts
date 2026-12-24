@@ -1,5 +1,8 @@
 import "server-only";
-import { type WrittenTestQuestion, writeTestQuestion } from "@zoonk/ai/tasks/schools/write-test-question";
+import {
+  type WrittenTestQuestion,
+  writeTestQuestion,
+} from "@zoonk/ai/tasks/schools/write-test-question";
 import { type ContentStage } from "@zoonk/db/enums";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -15,8 +18,8 @@ import { listQuestionTexts } from "../work/given-rows";
 import { pickReceivers, readClassToGive } from "../work/given-to";
 import { STAGES, isOldEnough } from "../work/old-enough";
 import { toJson } from "../work/to-json";
-import { type OwnQuestion } from "./draft-test";
 import { holdDraftTest } from "./hold-test";
+import { type OwnQuestion } from "./own-question";
 import { MOST_WRITTEN, type TestRules } from "./test-rules";
 
 const OPTIONS = 4;
@@ -109,7 +112,8 @@ function toItem({ options, question }: WrittenTestQuestion) {
     options: options.map(({ isRight, mistake, text }) => ({
       isCorrect: isRight,
       misconception: mistake,
-      reason: "",
+      // The library's checks want one on each answer. In a test nobody reads it.
+      reason: mistake ?? text,
       text: replaceEmDashes(text.trim()),
     })),
     question: replaceEmDashes(question.trim()),

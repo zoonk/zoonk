@@ -26,12 +26,17 @@ import { TestStudents } from "./test-students";
 
 type Step = { href: string; icon?: React.ReactNode; name: string };
 
+/** Until half the class's tests are in, reading them is what's next. After that it's for whoever comes late. */
+function isPileUnread({ students }: Pick<TestPage, "students">): boolean {
+  return students.filter(({ score }) => score).length < students.length / 2;
+}
+
 /** What's left to do with a test, first things first. A bar holds the first two. */
 function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage }): Step[] {
   const t = useExtracted();
   const { classId, classSubjectId, isFirst, mayChange, skills, students, way } = test;
   const waiting = students.filter(({ score }) => score && score.waiting > 0).length;
-  const isMissing = students.some(({ score, wasAway }) => !score && !wasAway);
+  const isUnread = isPileUnread(test);
   const needs = isFirst ? null : findNeeds(skills);
 
   if (!mayChange) {
@@ -39,7 +44,7 @@ function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage
   }
 
   return [
-    ...(way === "paper" && isMissing
+    ...(way === "paper" && isUnread
       ? [
           {
             href: getScanPath(assignmentId),
@@ -51,7 +56,7 @@ function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage
           },
         ]
       : []),
-    ...(way === "cards" && isMissing
+    ...(way === "cards" && isUnread
       ? [
           {
             href: getAskTestPath({ assignmentId, classId }),
@@ -168,6 +173,67 @@ function BySkill({ skills }: Pick<TestPage, "skills">) {
   );
 }
 
+/** What can be done with it at any time, away from what's next. */
+function TestActions({
+  assignmentId,
+  isPrinting,
+  onPrint,
+  test,
+}: {
+  assignmentId: string;
+  isPrinting: boolean;
+  onPrint: () => void;
+  test: TestPage;
+}) {
+  const t = useExtracted();
+  const [isGivingTime, setIsGivingTime] = useState(false);
+  const { mayChange, students, way } = test;
+
+  if (!mayChange) {
+    return null;
+  }
+
+  const isPaper = way === "paper";
+  const isOpen = way === "screens" && students.some(({ state }) => state === "started");
+  const isLate = isPaper && !isPileUnread(test) && students.some(({ score }) => !score);
+
+  return (
+    <>
+      {isOpen && (
+        <Button onClick={() => setIsGivingTime(true)} variant="ghost">
+          <ClockPlusIcon aria-hidden="true" data-icon="inline-start" />
+          {t("More time")}
+        </Button>
+      )}
+      {isLate && (
+        <SchoolLink
+          className={buttonVariants({ variant: "ghost" })}
+          href={getScanPath(assignmentId)}
+        >
+          <ScanLineIcon aria-hidden="true" data-icon="inline-start" />
+          {t({
+            description: "[button] Reads tests that came in later with the phone's camera.",
+            message: "Read more",
+          })}
+        </SchoolLink>
+      )}
+      {isPaper && (
+        <Button busy={isPrinting} onClick={onPrint} variant="ghost">
+          <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+          {t("Print")}
+        </Button>
+      )}
+      {isGivingTime && (
+        <MoreTime
+          assignmentId={assignmentId}
+          onClose={() => setIsGivingTime(false)}
+          students={students}
+        />
+      )}
+    </>
+  );
+}
+
 /** A given test: what's left to read, what the class missed, and what to do about it. */
 export function TestResults({
   assignmentId,
@@ -184,7 +250,6 @@ export function TestResults({
   const locale = useAppLocale();
   const format = useFormatter();
   const steps = useSteps({ assignmentId, test });
-  const [isGivingTime, setIsGivingTime] = useState(false);
 
   const {
     classId,
@@ -202,25 +267,16 @@ export function TestResults({
 
   const share = getShare(test);
   const hasAnswers = share !== null;
-  const hasClock = way === "screens" && students.some(({ state }) => state === "started");
 
   return (
     <PlaceChildPage
       actions={
-        <>
-          {mayChange && hasClock && (
-            <Button onClick={() => setIsGivingTime(true)} variant="ghost">
-              <ClockPlusIcon aria-hidden="true" data-icon="inline-start" />
-              {t("More time")}
-            </Button>
-          )}
-          {mayChange && way === "paper" && (
-            <Button busy={isPrinting} onClick={onPrint} variant="ghost">
-              <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-              {t("Print")}
-            </Button>
-          )}
-        </>
+        <TestActions
+          assignmentId={assignmentId}
+          isPrinting={isPrinting}
+          onPrint={onPrint}
+          test={test}
+        />
       }
       back={{ href: getClassWorkPath(classId), label: className }}
       bar={steps.length > 0 && <StepsBar steps={steps} />}
@@ -264,13 +320,6 @@ export function TestResults({
         mayChange={mayChange}
         students={students}
       />
-      {isGivingTime && (
-        <MoreTime
-          assignmentId={assignmentId}
-          onClose={() => setIsGivingTime(false)}
-          students={students}
-        />
-      )}
     </PlaceChildPage>
   );
 }

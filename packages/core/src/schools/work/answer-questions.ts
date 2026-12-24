@@ -71,9 +71,8 @@ export async function answerQuestions({
     }
 
     const given = answer && readShownAnswer({ answer, choices: asked.choices, question });
-    const graded = gradeQuestion({ answer: given, question });
-    const { picked } = graded;
-    const verdict = shown.picture ? "waiting" : graded.verdict;
+    const { picked, verdict: byCode } = gradeQuestion({ answer: given, question });
+    const verdict = shown.picture ? "waiting" : byCode;
     const words = given && "text" in given ? [given.text] : null;
 
     return {

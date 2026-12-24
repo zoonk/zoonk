@@ -1149,6 +1149,7 @@
     "./schools/tests/get-test": "./src/schools/tests/get-test.ts",
     "./schools/tests/give-test": "./src/schools/tests/give-test.ts",
     "./schools/tests/make-test": "./src/schools/tests/make-test.ts",
+    "./schools/tests/own-question": "./src/schools/tests/own-question.ts",
     "./schools/tests/own-questions": "./src/schools/tests/own-questions.ts",
     "./schools/tests/own-test": "./src/schools/tests/own-test.ts",
     "./schools/tests/report-wrong-key": "./src/schools/tests/report-wrong-key.ts",

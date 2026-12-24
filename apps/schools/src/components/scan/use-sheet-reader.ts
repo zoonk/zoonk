@@ -12,6 +12,7 @@ function openWorker(toRead: SheetsToRead): Worker {
     type: "module",
   });
 
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- A worker has no other origin to name.
   worker.postMessage(toRead);
   return worker;
 }

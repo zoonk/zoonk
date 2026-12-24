@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  readStudentTestAction,
-  rereadSheetAction,
-  swapSheetsAction,
-} from "@/lib/tests/test-actions";
+import { readStudentTestAction, rereadSheetAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { type StudentSheet } from "@zoonk/core/schools/tests/see-student-test";
@@ -14,13 +10,12 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { ArrowLeftRightIcon, CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
-import { FormSheet } from "../app/form-sheet";
+import { useEffect, useState } from "react";
+import { SwapSheet } from "./swap-sheet";
 import { useTestReasons } from "./use-test-reasons";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -37,65 +32,28 @@ function useStudentTest({
 }) {
   const [sheet, setSheet] = useState<StudentSheet | null>(null);
 
-  const read = useCallback(async () => {
-    const { data } = await safeAsync(() => readStudentTestAction({ assignmentId, enrollmentId }));
-    setSheet((now) => data ?? now);
+  useEffect(() => {
+    let isOver = false;
+
+    void safeAsync(() => readStudentTestAction({ assignmentId, enrollmentId })).then(({ data }) => {
+      if (!isOver) {
+        setSheet((now) => data ?? now);
+      }
+    });
+
+    return () => {
+      isOver = true;
+    };
   }, [assignmentId, enrollmentId]);
 
-  useEffect(() => {
-    void read();
-  }, [read]);
-
-  return { read, sheet };
-}
-
-/** Whose sheet it really is: the answers of the two trade places. */
-function SwapSheet({
-  assignmentId,
-  onClose,
-  student,
-  students,
-}: {
-  assignmentId: string;
-  onClose: () => void;
-  student: Student;
-  students: readonly Student[];
-}) {
-  const t = useExtracted();
-  const { change, pending } = useChange(useTestReasons());
-  const [toId, setToId] = useState<string | null>(null);
-
-  return (
-    <FormSheet
-      action={t({ description: "[button] Two students' answers trade places.", message: "Swap" })}
-      busy={pending}
-      canSave={toId !== null}
-      onClose={onClose}
-      onSubmit={() =>
-        toId &&
-        change(() => swapSheetsAction({ assignmentId, fromId: student.enrollmentId, toId }), {
-          onDone: onClose,
-        })
-      }
-      title={t("Who wrote on it?")}
-    >
-      <div aria-label={t("Students")} className="flex flex-wrap gap-2" role="group">
-        {students
-          .filter(({ enrollmentId }) => enrollmentId !== student.enrollmentId)
-          .map(({ enrollmentId, name }) => (
-            <Toggle
-              key={enrollmentId}
-              onPressedChange={() => setToId(enrollmentId)}
-              pressed={enrollmentId === toId}
-              size="lg"
-              variant="outline"
-            >
-              {name.short}
-            </Toggle>
-          ))}
-      </div>
-    </FormSheet>
-  );
+  return {
+    /** Again, once a row was put right. */
+    read: async () => {
+      const { data } = await safeAsync(() => readStudentTestAction({ assignmentId, enrollmentId }));
+      setSheet((now) => data ?? now);
+    },
+    sheet,
+  };
 }
 
 function RowMark({ isRight }: { isRight: boolean | null }) {
@@ -176,6 +134,82 @@ function AnswerRow({
   );
 }
 
+/** Their points and every row, in the order of the paper. */
+function SheetRows({
+  assignmentId,
+  enrollmentId,
+  isFirst,
+  mayChange,
+  onRead,
+  onSwap,
+  sheet,
+}: {
+  assignmentId: string;
+  enrollmentId: string;
+  isFirst: boolean;
+  mayChange: boolean;
+  onRead: () => void;
+  onSwap: () => void;
+  sheet: StudentSheet;
+}) {
+  const t = useExtracted();
+  const { change } = useChange(useTestReasons());
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        {isFirst ? (
+          <span />
+        ) : (
+          <BigQuantity>
+            {t({
+              description: "A student's points in a test, of how many there were.",
+              message: "{got, number} of {of, number}",
+              values: { got: sheet.score.got, of: sheet.score.of },
+            })}
+          </BigQuantity>
+        )}
+        {sheet.isPaper && mayChange && (
+          <Button onClick={onSwap} variant="outline">
+            <ArrowLeftRightIcon aria-hidden="true" data-icon="inline-start" />
+            {t("Someone else’s sheet")}
+          </Button>
+        )}
+      </div>
+      {sheet.wasGoneMinutes > 0 && (
+        <p className="text-muted-foreground text-sm">
+          {t(
+            "Their screen was off for {minutes, plural, one {# minute} other {# minutes}}. The clock waited.",
+            { minutes: sheet.wasGoneMinutes },
+          )}
+        </p>
+      )}
+      <ol className="divide-border/60 flex flex-col divide-y">
+        {sheet.rows.map((row, index) => (
+          <AnswerRow
+            isPaper={sheet.isPaper && mayChange}
+            key={row.questionId}
+            number={index + 1}
+            onPick={(choice) =>
+              change(
+                () =>
+                  rereadSheetAction({
+                    assignmentId,
+                    choice,
+                    enrollmentId,
+                    questionId: row.questionId,
+                  }),
+                { onDone: onRead },
+              )
+            }
+            row={row}
+          />
+        ))}
+      </ol>
+    </>
+  );
+}
+
 /** What one student answered, for whoever has their paper in hand. */
 export function StudentTest({
   assignmentId,
@@ -192,10 +226,8 @@ export function StudentTest({
   student: Student;
   students: readonly Student[];
 }) {
-  const t = useExtracted();
   const { enrollmentId, name } = student;
   const { read, sheet } = useStudentTest({ assignmentId, enrollmentId });
-  const { change } = useChange(useTestReasons());
   const [isSwapping, setIsSwapping] = useState(false);
 
   if (isSwapping) {
@@ -217,57 +249,15 @@ export function StudentTest({
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-4 pt-2">
           {sheet ? (
-            <>
-              <div className="flex items-center justify-between gap-3">
-                {isFirst ? (
-                  <span />
-                ) : (
-                  <BigQuantity>
-                    {t({
-                      description: "A student's points in a test, of how many there were.",
-                      message: "{got, number} of {of, number}",
-                      values: { got: sheet.score.got, of: sheet.score.of },
-                    })}
-                  </BigQuantity>
-                )}
-                {sheet.isPaper && mayChange && (
-                  <Button onClick={() => setIsSwapping(true)} variant="outline">
-                    <ArrowLeftRightIcon aria-hidden="true" data-icon="inline-start" />
-                    {t("Someone else’s sheet")}
-                  </Button>
-                )}
-              </div>
-              {sheet.wasGoneMinutes > 0 && (
-                <p className="text-muted-foreground text-sm">
-                  {t(
-                    "Their screen was off for {minutes, plural, one {# minute} other {# minutes}}. The clock waited.",
-                    { minutes: sheet.wasGoneMinutes },
-                  )}
-                </p>
-              )}
-              <ol className="divide-border/60 flex flex-col divide-y">
-                {sheet.rows.map((row, index) => (
-                  <AnswerRow
-                    isPaper={sheet.isPaper && mayChange}
-                    key={row.questionId}
-                    number={index + 1}
-                    onPick={(choice) =>
-                      change(
-                        () =>
-                          rereadSheetAction({
-                            assignmentId,
-                            choice,
-                            enrollmentId,
-                            questionId: row.questionId,
-                          }),
-                        { onDone: () => void read() },
-                      )
-                    }
-                    row={row}
-                  />
-                ))}
-              </ol>
-            </>
+            <SheetRows
+              assignmentId={assignmentId}
+              enrollmentId={enrollmentId}
+              isFirst={isFirst}
+              mayChange={mayChange}
+              onRead={() => void read()}
+              onSwap={() => setIsSwapping(true)}
+              sheet={sheet}
+            />
           ) : (
             <div aria-hidden="true" className="flex flex-col gap-5 py-2">
               <Skeleton className="h-9 w-28 rounded-md" />

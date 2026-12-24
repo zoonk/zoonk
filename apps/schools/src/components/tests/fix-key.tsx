@@ -3,7 +3,7 @@
 import { fixKeyAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -17,7 +17,7 @@ const NONE = "none";
 export function FixKeySheet({
   assignmentId,
   onClose,
-  question: { choices, id: questionId, language, text },
+  question: { choices, id: questionId, language, support, text },
 }: {
   assignmentId: string;
   onClose: () => void;
@@ -47,10 +47,13 @@ export function FixKeySheet({
       }
       title={t("Which one is right?")}
     >
-      <p className="text-base leading-snug" lang={language}>
-        <ItemLine locale={language} text={text} />
-      </p>
-      <RadioGroup onValueChange={(value) => setRight(String(value))} value={right}>
+      <div className="flex flex-col gap-3" lang={language}>
+        <ItemSupport {...support} locale={language} />
+        <p className="text-base leading-snug font-medium">
+          <ItemLine locale={language} text={text} />
+        </p>
+      </div>
+      <RadioGroup className="pb-4" onValueChange={(value) => setRight(String(value))} value={right}>
         {choices.map((choice, place) => (
           <RadioGroupOption key={choiceText({ place, text: choice.text })}>
             <RadioGroupItem value={String(place)} />

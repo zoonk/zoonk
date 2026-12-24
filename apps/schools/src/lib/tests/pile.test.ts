@@ -1,9 +1,10 @@
 import { type SheetReading } from "@/camera/sheets.worker";
 import { describe, expect, it } from "vitest";
-import { type Look, addFrame, settleStill } from "./pile";
+import { type Look, addFrame, isUntouched, settleStill } from "./pile";
 
 function reading(answers: (number | null | "?")[], over: Partial<SheetReading> = {}): SheetReading {
   return {
+    nameStrip: null,
     outline: [],
     page: 1,
     rows: answers.map((answer, index) => ({
@@ -28,6 +29,11 @@ function hold(frames: readonly SheetReading[]) {
 }
 
 const choicesOf = (settled: ReturnType<typeof hold>) => [...(settled?.read.choices.values() ?? [])];
+
+function untouched(seen: SheetReading) {
+  const settled = settleStill(seen);
+  return settled && isUntouched(settled);
+}
 
 describe("reading a pile of sheets", () => {
   it("never takes one frame's word, and takes two that agree", () => {
@@ -62,5 +68,15 @@ describe("reading a pile of sheets", () => {
     expect(settleStill(reading([0, "?"]))?.doubts).toStrictEqual([
       { bubbles: 0, number: 2, piece: "piece 2" },
     ]);
+  });
+
+  it("knows a sheet nobody touched from one with a single mark, a written word or a doubt", () => {
+    expect(untouched(reading([null, null]))).toBe(true);
+    expect(untouched(reading([null, 1]))).toBe(false);
+    expect(untouched(reading([null, "?"]))).toBe(false);
+
+    expect(
+      untouched(reading([null], { written: [{ number: 2, picture: "data:image/webp" }] })),
+    ).toBe(false);
   });
 });

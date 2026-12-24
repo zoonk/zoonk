@@ -1,3 +1,4 @@
+import { FIRST_BLANK } from "@zoonk/core/schools/tests/test-rules";
 import { type GrayImage, toGray } from "@zoonk/paper-scan/gray-image";
 import { hasInk } from "@zoonk/paper-scan/has-ink";
 import { ROW, type SheetPage } from "@zoonk/paper-scan/layout-sheet";
@@ -18,6 +19,8 @@ export type SheetRow = {
 
 /** One page of one student's sheet, as a frame shows it. */
 export type SheetReading = {
+  /** The top of a sheet printed with no name, where its student wrote one. Null for any other. */
+  nameStrip: string | null;
   /** The page's corners in the frame. */
   outline: Point[];
   page: number;
@@ -39,10 +42,13 @@ export type SheetsReading = {
 export type SheetsToRead = { pages: Record<string, SheetPage[]>; test: number };
 
 const PICTURE_QUALITY = 0.7;
-const OPAQUE = 0xff_00_00_00;
+const OPAQUE = 0xFF_00_00_00;
 const GRAY = 0x01_01_01;
 /** The question's number, left of its bubbles, so a person knows which row they look at. */
 const NUMBER_WIDTH = 10;
+const AROUND = 1.3;
+/** With a little of the rows above and below, as an eye needs. */
+const PIECE_HEIGHT = ROW * AROUND;
 
 let reading: SheetsToRead | null = null;
 let canvas: OffscreenCanvas | null = null;
@@ -96,10 +102,10 @@ async function readFrame(image: GrayImage): Promise<SheetsReading["seen"]> {
         ? await toPicture(
             cutOut({
               box: {
-                height: ROW * 1.3,
+                height: PIECE_HEIGHT,
                 width: last.x - first.x + NUMBER_WIDTH + ROW,
                 x: first.x - NUMBER_WIDTH,
-                y: first.y - (ROW * 1.3) / 2,
+                y: first.y - PIECE_HEIGHT / 2,
               },
               image,
               toPicture: toFrame,
@@ -111,6 +117,10 @@ async function readFrame(image: GrayImage): Promise<SheetsReading["seen"]> {
   });
 
   return {
+    nameStrip:
+      code.student >= FIRST_BLANK
+        ? await toPicture(cutOut({ box: page.header, image, toPicture: toFrame }))
+        : null,
     outline: [
       toFrame(0, 0),
       toFrame(page.width, 0),
@@ -130,7 +140,7 @@ async function readFrame(image: GrayImage): Promise<SheetsReading["seen"]> {
   };
 }
 
-async function answer(frame: ImageBitmap): Promise<void> {
+async function tellPage(frame: ImageBitmap): Promise<void> {
   const { height, width } = frame;
 
   if (canvas?.width !== width || canvas.height !== height) {
@@ -149,7 +159,7 @@ async function answer(frame: ImageBitmap): Promise<void> {
 
 globalThis.addEventListener("message", ({ data }: MessageEvent<ImageBitmap | SheetsToRead>) => {
   if (data instanceof ImageBitmap) {
-    void answer(data);
+    void tellPage(data);
   } else {
     reading = data;
   }

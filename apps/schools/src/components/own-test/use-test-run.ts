@@ -1,6 +1,7 @@
 "use client";
 
 import { changeOwnWork } from "@/lib/work/student-work-requests";
+import { type UnsentAnswer, keepUnsent, readUnsent } from "@/offline/unsent-answers";
 import { type ShownTestQuestion, type TestAnswer } from "@zoonk/core/schools/tests/own-questions";
 import { type OwnTest } from "@zoonk/core/schools/tests/own-test";
 import { BEAT_MS } from "@zoonk/core/schools/tests/test-rules";
@@ -10,13 +11,33 @@ const TRY_AGAIN_MS = 4000;
 /** Long enough that a number half typed isn't an answer. */
 const TYPING_MS = 1200;
 
-type Said = { answer: TestAnswer; durationMs: number; submissionId: string };
 type Beat = { isOver: boolean; leftMs: number | null; next: ShownTestQuestion | null };
 
 export type OpenTest = NonNullable<OwnTest["open"]>;
 
 function toDeadline(leftMs: number | null): number | null {
   return leftMs === null ? null : Date.now() + leftMs;
+}
+
+/** Says the page is still there, at once when it comes back in sight or online, and tries again what didn't get through. */
+function useBeats({ onAgain, onBeat }: { onAgain: () => void; onBeat: () => void }) {
+  const again = useEffectEvent(onAgain);
+  const beat = useEffectEvent(onBeat);
+
+  useEffect(() => {
+    const beating = setInterval(() => beat(), BEAT_MS);
+    const trying = setInterval(() => again(), TRY_AGAIN_MS);
+    const back = () => beat();
+    document.addEventListener("visibilitychange", back);
+    globalThis.addEventListener("online", back);
+
+    return () => {
+      clearInterval(beating);
+      clearInterval(trying);
+      document.removeEventListener("visibilitychange", back);
+      globalThis.removeEventListener("online", back);
+    };
+  }, []);
 }
 
 /**
@@ -36,7 +57,7 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
   );
 
   /** Said and not saved yet, by question. The last thing said is the one that's sent. */
-  const waiting = useRef(new Map<string, Said>());
+  const waiting = useRef(new Map<string, UnsentAnswer>());
   const sending = useRef<Promise<boolean> | null>(null);
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shownAt = useRef(0);
@@ -46,6 +67,7 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
 
     if (beat.isOver) {
       waiting.current.clear();
+      keepUnsent({ unsent: waiting.current, workId });
       setIsUnsent(false);
       setIsOver(true);
     }
@@ -64,6 +86,7 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
 
       if (waiting.current.get(questionId) === said) {
         waiting.current.delete(questionId);
+        keepUnsent({ unsent: waiting.current, workId });
       }
 
       if (saved.status === "ready") {
@@ -72,7 +95,7 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
         if (isFirst) {
           setQuestions(saved.data.next ? [saved.data.next] : []);
         }
-      } else {
+      } else if (saved.status !== "refused" || saved.reason !== "otherQuestion") {
         // The test isn't theirs to answer anymore, such as after the school year closed.
         setIsOver(true);
       }
@@ -99,7 +122,7 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
     return true;
   };
 
-  const beat = useEffectEvent(async () => {
+  const beat = async () => {
     if (isOver || document.visibilityState === "hidden") {
       return;
     }
@@ -109,25 +132,37 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
     if (heard?.status === "ready") {
       hear(heard.data);
     }
+  };
+
+  /** What an earlier page said and couldn't send, unless this one already says something newer. */
+  const takeUp = useEffectEvent(async () => {
+    const left = await readUnsent(workId);
+
+    const older = left.filter(([questionId]) => !waiting.current.has(questionId));
+    older.forEach(([questionId, said]) => waiting.current.set(questionId, said));
+
+    if (older.length > 0) {
+      setAnswers(
+        (now) =>
+          new Map([
+            ...now,
+            ...older.map(([questionId, { answer }]) => [questionId, answer] as const),
+          ]),
+      );
+
+      await send();
+    }
   });
 
-  const again = useEffectEvent(() => isUnsent && void send());
+  useEffect(() => {
+    void takeUp();
+  }, []);
 
   useEffect(() => {
     shownAt.current = performance.now();
-    const beating = setInterval(() => void beat(), BEAT_MS);
-    const trying = setInterval(() => again(), TRY_AGAIN_MS);
-    const back = () => void beat();
-    document.addEventListener("visibilitychange", back);
-    globalThis.addEventListener("online", back);
-
-    return () => {
-      clearInterval(beating);
-      clearInterval(trying);
-      document.removeEventListener("visibilitychange", back);
-      globalThis.removeEventListener("online", back);
-    };
   }, []);
+
+  useBeats({ onAgain: () => isUnsent && void send(), onBeat: () => void beat() });
 
   const flush = (): Promise<boolean> => {
     if (typing.current) {
@@ -179,6 +214,7 @@ export function useTestRun({ isFirst, open }: { isFirst: boolean; open: OpenTest
         submissionId: crypto.randomUUID(),
       });
 
+      keepUnsent({ unsent: waiting.current, workId });
       setAnswers((before) => new Map(before).set(questionId, answer));
 
       if (typing.current) {

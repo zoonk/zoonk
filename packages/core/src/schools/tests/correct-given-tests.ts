@@ -1,10 +1,10 @@
 import "server-only";
-import { type Assignment, prisma } from "@zoonk/db";
+import { type Assignment } from "@zoonk/db";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { parseItemContent } from "../../library/items/item-content";
+import { readBankQuestion } from "../../library/items/practice-bank";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts } from "../access/school-facts";
+import { type SchoolFacts, listSchoolIds } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
@@ -64,7 +64,15 @@ async function correctOne({
   const { timeZone } = school;
 
   await (kind === "test"
-    ? fixTestQuestion({ assignmentId, by: "zoonk", db, now, questionId: question.id, right, timeZone })
+    ? fixTestQuestion({
+        assignmentId,
+        by: "zoonk",
+        db,
+        now,
+        questionId: question.id,
+        right,
+        timeZone,
+      })
     : correctQuestion({ assignmentId, db, question: toRightKey(question, right), timeZone }));
 
   await writeSchoolHistory({
@@ -142,25 +150,19 @@ async function correctInSchool({
  * Doing it twice changes nothing more.
  */
 export async function correctGivenQuestions(itemId: string): Promise<void> {
-  const item = await prisma.item.findUnique({ where: { id: itemId } });
-  const key = item && readKey(parseItemContent(item));
+  const item = await readBankQuestion(itemId);
+  const key = item && readKey(item);
 
   if (!key) {
     return;
   }
 
-  const schools = await prisma.school.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: { kind: { not: "network" } },
-  });
+  const schoolIds = await listSchoolIds();
 
   const now = new Date();
 
-  for (const group of splitEvenly({ items: schools, size: AT_ONCE })) {
+  for (const group of splitEvenly({ items: schoolIds, size: AT_ONCE })) {
     // oxlint-disable-next-line no-await-in-loop -- The next few start when these are done.
-    await Promise.all(
-      group.map(({ id: schoolId }) => correctInSchool({ itemId, key, now, schoolId })),
-    );
+    await Promise.all(group.map((schoolId) => correctInSchool({ itemId, key, now, schoolId })));
   }
 }

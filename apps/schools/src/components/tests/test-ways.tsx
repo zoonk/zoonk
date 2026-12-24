@@ -13,7 +13,9 @@ import { Choices } from "../app/choices";
 import { RadioChoice } from "../app/radio-choice";
 import { useTestReasons } from "./use-test-reasons";
 
-const MINUTES = [20, 30, 45, 60];
+/** A quarter of an hour at a time, up to an hour. */
+const QUARTER = 15;
+const MINUTES = [QUARTER, 30, 3 * QUARTER, 60];
 
 type Rules = Pick<TestPage, "minutes" | "tries" | "versions" | "way">;
 

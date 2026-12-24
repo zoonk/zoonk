@@ -71,6 +71,17 @@ export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<Scho
   return readFacts(rows);
 }
 
+/** Every school there is, for the rare work that's owed to all of them. A network isn't one. */
+export async function listSchoolIds(): Promise<string[]> {
+  const rows = await prisma.school.findMany({
+    orderBy: { id: "asc" },
+    select: { id: true },
+    where: { kind: { not: "network" } },
+  });
+
+  return rows.map(({ id }) => id);
+}
+
 export async function readSchoolFacts(id: string): Promise<SchoolFacts | null> {
   const row = await prisma.school.findUnique({ include, where: { id } });
   const [facts] = await readFacts(row ? [row] : []);

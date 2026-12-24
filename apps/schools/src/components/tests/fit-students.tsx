@@ -33,9 +33,10 @@ function FitSheet({
   const [enrollmentId, setEnrollmentId] = useState(startId);
   const picked = students.find((student) => student.enrollmentId === enrollmentId);
 
-  const [{ isLarge, isShort }, setFit] = useState(picked?.fit ?? { isLarge: true, isShort: true });
+  const [fit, setFit] = useState(picked?.fit ?? { isLarge: true, isShort: true });
+  const { isLarge, isShort } = fit;
 
-  const free = students.filter(({ fit }) => fit === null);
+  const free = students.filter((student) => student.fit === null);
 
   return (
     <FormSheet

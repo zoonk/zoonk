@@ -16,6 +16,7 @@ import { useTimeLeft } from "@zoonk/learn/_utils/use-time-left";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
+import { safeAsync } from "@zoonk/utils/error";
 import { CalendarDaysIcon, CheckIcon, ChevronLeftIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -163,7 +164,9 @@ function RunningTest({ open, test }: { open: OpenTest; test: SeenOwnTest }) {
     }
 
     startMoving(async () => {
-      if (await run.flush()) {
+      const { data: isSaved } = await safeAsync(run.flush);
+
+      if (isSaved) {
         run.startQuestion();
         setAsked((before) => before + 1);
       }
@@ -172,7 +175,9 @@ function RunningTest({ open, test }: { open: OpenTest; test: SeenOwnTest }) {
 
   const handIn = () =>
     startMoving(async () => {
-      if (!(await run.handIn())) {
+      const { data: isIn } = await safeAsync(run.handIn);
+
+      if (!isIn) {
         failed();
       }
     });
@@ -254,7 +259,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: SeenOwn
 
   const start = () =>
     startStarting(async () => {
-      const started = await changeOwnWork("startTest", { assignmentId });
+      const { data: started } = await safeAsync(() => changeOwnWork("startTest", { assignmentId }));
 
       if (started) {
         // Started, or no longer possible: the page read again says which.

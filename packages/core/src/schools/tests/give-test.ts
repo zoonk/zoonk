@@ -35,20 +35,19 @@ function makeVersions({
   questions: TestContent["questions"];
   rules: TestRules;
 }): TestContent["versions"] {
-  const letters = LETTERS.slice(0, versions);
+  const letters: string[] = LETTERS.slice(0, versions);
   const hasShort = Object.values(fit).some(({ isShort }) => isShort);
 
-  return Object.fromEntries([
-    ...letters.map((letter) => [letter, makeVersion({ assignmentId, letter, questions })]),
-    ...(hasShort
-      ? [
-          [
-            SHORT_VERSION,
-            makeVersion({ assignmentId, letter: SHORT_VERSION, questions: pickShort(questions) }),
-          ],
-        ]
-      : []),
-  ]);
+  return Object.fromEntries<TestContent["versions"][string]>(
+    [...letters, ...(hasShort ? [SHORT_VERSION] : [])].map((letter) => [
+      letter,
+      makeVersion({
+        assignmentId,
+        letter,
+        questions: letter === SHORT_VERSION ? pickShort(questions) : questions,
+      }),
+    ]),
+  );
 }
 
 /** A card has four sides, and a room is asked only so many questions at once. */

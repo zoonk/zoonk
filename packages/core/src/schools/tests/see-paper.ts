@@ -38,9 +38,9 @@ const paperSchema = z.object({
   /** The whole questions, by version, for whoever prints. */
   printed: z.record(z.string(), z.array(z.custom<PrintedQuestion>())),
   school: z.object({
-    id: z.string(),
     color: z.string().nullable(),
     crestUrl: z.string().nullable(),
+    id: z.string(),
     name: z.string(),
   }),
   seenBy: z.string(),

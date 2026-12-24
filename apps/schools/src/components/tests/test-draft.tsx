@@ -136,13 +136,17 @@ export function TestDraft({
   const isOnScreens = way === "screens";
   const isReady = questions.length > 0 && (!isOnScreens || isGoodWhen(when, test.today));
 
-  const [language = "en"] = [questions[0]?.language, ...languages].filter(
-    (one) => one !== undefined,
-  );
+  const language = questions[0]?.language ?? languages[0] ?? "en";
 
   const give = () =>
     change(() => giveTestAction({ assignmentId, when: isOnScreens ? toSentWhen(when) : null }), {
-      onDone: () => way === "paper" && onPrint(),
+      onDone: () => {
+        globalThis.scrollTo({ top: 0 });
+
+        if (way === "paper") {
+          onPrint();
+        }
+      },
     });
 
   return (

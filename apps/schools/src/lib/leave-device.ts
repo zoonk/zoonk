@@ -1,6 +1,8 @@
 "use client";
 
+import { forgetEverything } from "@/offline/kept-store";
 import { announceAuthChange } from "@zoonk/learner-web/lib/auth/auth-change";
+import { safeAsync } from "@zoonk/utils/error";
 import { leaveAction } from "./student-actions";
 
 /** What a lesson keeps in the browser until it's sent. The next child's tablet holds none of it. */
@@ -18,6 +20,7 @@ export function clearDevice(): void {
 export async function leaveSchool(next: string): Promise<void> {
   await leaveAction();
   clearDevice();
+  await safeAsync(forgetEverything);
   announceAuthChange();
   location.replace(next);
 }

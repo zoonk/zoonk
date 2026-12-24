@@ -5,6 +5,8 @@ type Row = SheetReading["rows"][number];
 /** One page of a sheet, read. `null` on a row is a blank. */
 export type PageRead = {
   choices: ReadonlyMap<number, number | null>;
+  /** Where its student wrote their name, on a sheet printed with none. */
+  nameStrip: string | null;
   page: number;
   /** What was written, by question. Null for a box left empty. */
   pictures: ReadonlyMap<number, string | null>;
@@ -37,9 +39,10 @@ function saysTheSame(a: SheetReading, b: SheetReading): boolean {
   );
 }
 
-function toPage({ page, rows, sheet, variant, written }: SheetReading): PageRead {
+function toPage({ nameStrip, page, rows, sheet, variant, written }: SheetReading): PageRead {
   return {
     choices: new Map(rows.map(({ answer, number }) => [number, answer])),
+    nameStrip,
     page,
     pictures: new Map(written.map(({ number, picture }) => [number, picture])),
     sheet,
@@ -99,6 +102,28 @@ export function settleStill(reading: SheetReading): ReturnType<typeof settle> {
   return settle([reading]);
 }
 
-export function answerDoubt(read: PageRead, number: number, choice: number | null): PageRead {
+/** Nobody touched it: a spare, the sheet of someone who wasn't there, or a test handed in blank. */
+export function isUntouched({
+  doubts,
+  read,
+}: {
+  doubts: readonly Doubt[];
+  read: PageRead;
+}): boolean {
+  return (
+    doubts.length === 0 &&
+    [...read.choices.values(), ...read.pictures.values()].every((one) => one === null)
+  );
+}
+
+export function answerDoubt({
+  choice,
+  number,
+  read,
+}: {
+  choice: number | null;
+  number: number;
+  read: PageRead;
+}): PageRead {
   return { ...read, choices: new Map(read.choices).set(number, choice) };
 }

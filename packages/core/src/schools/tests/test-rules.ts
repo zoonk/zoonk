@@ -13,8 +13,9 @@ export const MOST_MINUTES = 300;
 export const MOST_WRITTEN = 10;
 /** As many as a room is asked at once. */
 export const MOST_WITH_CARDS = 16;
+const BEAT_SECONDS = 20;
 /** How often a page with a test open says it's there. */
-export const BEAT_MS = 20 * MS_PER_SECOND;
+export const BEAT_MS = BEAT_SECONDS * MS_PER_SECOND;
 
 /** The version with fewer questions. The others are A to D, so it never reads as one of them. */
 export const SHORT_VERSION = "S";

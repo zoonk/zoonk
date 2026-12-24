@@ -1,6 +1,6 @@
 "use client";
 
-import { type OwnQuestion } from "@zoonk/core/schools/tests/draft-test";
+import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";

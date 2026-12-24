@@ -11,7 +11,8 @@ import { Choices } from "../app/choices";
 import { FormSheet } from "../app/form-sheet";
 import { useTestReasons } from "./use-test-reasons";
 
-const MINUTES = [5, 10, 15, 30];
+const STEP = 5;
+const MINUTES = [STEP, 10, 3 * STEP, 30];
 
 /** Longer for everyone still answering, or for one of them. */
 export function MoreTime({
@@ -25,7 +26,7 @@ export function MoreTime({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
-  const [minutes, setMinutes] = useState(MINUTES[0] ?? 0);
+  const [minutes, setMinutes] = useState(STEP);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
 
   return (

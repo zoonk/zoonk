@@ -90,7 +90,7 @@ export function FirstResults({ test }: { test: TestPage }) {
         </section>
       )}
       <PageSection>
-        <PageSectionTitle>{t("Before this year")}</PageSectionTitle>
+        <PageSectionTitle>{t("What they know")}</PageSectionTitle>
         <ul className="divide-border/60 flex flex-col divide-y">
           {skills.map(({ name, skillId, students }) => (
             <li

@@ -1,4 +1,5 @@
 import { type SaveSheet } from "@zoonk/core/schools/tests/save-sheet";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -77,8 +78,9 @@ async function toForm({ input, pictures }: WaitingSheet): Promise<FormData> {
 
   for (const [questionId, address] of Object.entries(pictures)) {
     // oxlint-disable-next-line no-await-in-loop -- They're already in memory.
-    const blob = await (await fetch(address)).blob();
-    form.set(questionId, blob, "answer.webp");
+    const response = await fetch(address);
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    form.set(questionId, await response.blob(), "answer.webp");
   }
 
   return form;
@@ -88,7 +90,7 @@ type Answer = { reason?: string; status: string };
 
 async function sendSheet(sheet: WaitingSheet): Promise<"done" | "refused" | "waiting"> {
   const body = await toForm(sheet);
-  const answer = await postToApp<Answer>({ body, path: "/api/test-sheets" });
+  const answer = await noteAppWrite(postToApp<Answer>({ body, path: "/api/test-sheets" }));
 
   // Somebody else signed in on this phone. It stays for whoever read it.
   if (!answer || answer.status === "signedOut" || answer.reason === "otherPerson") {
@@ -111,17 +113,15 @@ export async function sendWaitingSheets(): Promise<WaitingSheet[]> {
       // oxlint-disable-next-line no-await-in-loop -- A slow line carries one at a time.
       const outcome = await sendSheet(sheet);
 
-      // One that can't get through waits its turn again, and never holds the ones behind it.
-      if (outcome === "waiting") {
-        if (!navigator.onLine) {
-          return refused;
-        }
-
-        continue;
+      if (outcome === "waiting" && !navigator.onLine) {
+        return refused;
       }
 
-      // oxlint-disable-next-line no-await-in-loop -- The same.
-      await drop(sheet);
+      // One that can't get through waits its turn again, and never holds the ones behind it.
+      if (outcome !== "waiting") {
+        // oxlint-disable-next-line no-await-in-loop -- The same.
+        await drop(sheet);
+      }
 
       if (outcome === "refused") {
         refused.push(sheet);

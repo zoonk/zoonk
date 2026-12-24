@@ -1,7 +1,6 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
 import { saveFeedbackMessage } from "../../feedback/_utils/save-feedback-message";
-import { parseItemContent } from "../../library/items/item-content";
+import { readBankQuestion } from "../../library/items/practice-bank";
 
 /**
  * Tells our team that a question of the bank has a wrong key, so it's looked at for everyone who gets it.
@@ -15,15 +14,16 @@ export async function reportWrongKey({
   /** Where the right choice is in the bank's own order. Null when none is. */
   right: number | null;
 }): Promise<void> {
-  const row = await prisma.item.findUnique({ where: { id: itemId } });
-  const item = row && parseItemContent(row);
+  const item = await readBankQuestion(itemId);
 
   if (!item) {
     return;
   }
 
   const choices =
-    item.format === "multipleChoice" ? item.content.options.map(({ text }) => text) : ["True", "False"];
+    item.format === "multipleChoice"
+      ? item.content.options.map(({ text }) => text)
+      : ["True", "False"];
 
   const said = right === null ? null : choices[right];
 

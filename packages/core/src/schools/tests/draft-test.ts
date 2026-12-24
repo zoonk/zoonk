@@ -2,15 +2,15 @@ import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { storedItemSchema } from "../../library/items/item-content";
-import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { readTestSkill } from "../../library/items/practice-bank";
+import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type GivenQuestion } from "../work/assignment-content";
 import { pickReceivers, readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { toJson } from "../work/to-json";
-import { holdDraftTest, newQuestionId, toDraftContent } from "./hold-test";
+import { holdDraftTest, toDraftContent } from "./hold-test";
+import { ownQuestionSchema, toQuestion } from "./own-question";
 import {
   MOST_MINUTES,
   MOST_QUESTIONS,
@@ -21,8 +21,6 @@ import {
 } from "./test-rules";
 
 const MAX_TITLE = 120;
-const MAX_WORDS = 2000;
-const MOST_CHOICES = 5;
 
 const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
@@ -96,78 +94,6 @@ export const draftTest = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-const ownQuestionSchema = z.discriminatedUnion("kind", [
-  z.strictObject({
-    kind: z.literal("choice"),
-    options: z.array(z.string().trim().min(1).max(MAX_WORDS)).min(2).max(MOST_CHOICES),
-    right: z
-      .int()
-      .min(0)
-      .max(MOST_CHOICES - 1),
-    text: z.string().trim().min(1).max(MAX_WORDS),
-  }),
-  z.strictObject({
-    kind: z.literal("written"),
-    /** What a good answer says, for whoever checks it. */
-    sample: z.string().trim().max(MAX_WORDS),
-    text: z.string().trim().min(1).max(MAX_WORDS),
-  }),
-]);
-
-export type OwnQuestion = z.input<typeof ownQuestionSchema>;
-
-/** A question that's only this test's: a teacher wrote it, or a model did and they accepted it. */
-function toQuestion({
-  language,
-  own,
-  skillId,
-}: {
-  language: string;
-  own: z.output<typeof ownQuestionSchema>;
-  skillId: string | null;
-}): GivenQuestion {
-  const shared = { context: null, image: null, visual: null };
-
-  const stored =
-    own.kind === "choice"
-      ? {
-          content: {
-            ...shared,
-            options: own.options.map((text, index) => ({
-              isCorrect: index === own.right,
-              misconception: null,
-              reason: "",
-              text,
-            })),
-            question: own.text,
-            select: 1,
-          },
-          format: "multipleChoice",
-        }
-      : {
-          content: {
-            ...shared,
-            acceptedAnswers: [],
-            keyPoints: [own.sample || own.text],
-            question: own.text,
-            sampleAnswer: own.sample,
-          },
-          format: "typed",
-        };
-
-  return {
-    ...storedItemSchema.parse(stored),
-    citation: null,
-    id: newQuestionId(),
-    itemId: null,
-    language,
-    picture: null,
-    points: 1,
-    set: null,
-    skillId,
-  };
-}
-
 const changeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ itemId: uuidSchema(), kind: z.literal("add") }),
   z.strictObject({ itemId: uuidSchema(), kind: z.literal("swap"), questionId: uuidSchema() }),
@@ -228,8 +154,15 @@ function changeQuestions({
           skillId: skill?.id ?? null,
         }),
       ];
-    default:
+    case "fit":
+    case "minutes":
+    case "title":
+    case "tries":
+    case "versions":
+    case "way":
       return null;
+    default:
+      return change satisfies never;
   }
 }
 
@@ -252,8 +185,14 @@ function changeRules(rules: TestRules, change: Change): TestRules {
       return { ...rules, versions: change.versions };
     case "way":
       return { ...rules, way: change.way };
-    default:
+    case "add":
+    case "drop":
+    case "own":
+    case "swap":
+    case "title":
       return rules;
+    default:
+      return change satisfies never;
   }
 }
 
@@ -263,15 +202,14 @@ export const changeTest = defineSchoolChange({
   input: z.strictObject({ assignmentId: uuidSchema(), change: changeSchema }),
   load: async ({ change }) => ({
     copied:
-      change.kind === "add" || change.kind === "swap" ? await copyBankQuestions([change.itemId]) : [],
+      change.kind === "add" || change.kind === "swap"
+        ? await copyBankQuestions([change.itemId])
+        : [],
     skill: change.kind === "own" && change.skillId ? await readTestSkill(change.skillId) : null,
   }),
   name: "changeTest",
   output: z.object({}),
-  run: async (
-    { db, loaded: { copied, skill }, now, school, target },
-    { assignmentId, change },
-  ) => {
+  run: async ({ db, loaded: { copied, skill }, now, school, target }, { assignmentId, change }) => {
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
