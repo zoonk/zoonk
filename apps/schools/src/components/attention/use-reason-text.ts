@@ -74,15 +74,15 @@ export function useReasonText(languages: string[]) {
               description:
                 "A student is close to missing more than the law allows. {least} is the least attendance, such as 75%.",
               message:
-                "{missed, plural, one {# absence} other {# absences}}. The law asks for {least} attendance",
-              values: { least: formatShare(reason.least), missed: reason.missed },
+                "{count, plural, one {# absence} other {# absences}}. The law asks for {least} attendance",
+              values: { count: reason.missed, least: formatShare(reason.least) },
             })
           : t({
               description:
                 "A student missed more than the law allows. {least} is the least attendance, such as 75%.",
               message:
-                "{missed, plural, one {# absence} other {# absences}}, more than the law allows with {least} attendance",
-              values: { least: formatShare(reason.least), missed: reason.missed },
+                "{count, plural, one {# absence} other {# absences}}, more than the law allows with {least} attendance",
+              values: { count: reason.missed, least: formatShare(reason.least) },
             });
       case "notHandedIn":
         return t({

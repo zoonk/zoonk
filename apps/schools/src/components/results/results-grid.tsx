@@ -7,13 +7,14 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getSquarePath } from "./results-path";
 import { useChangeText, useShareWords } from "./use-change-text";
 
-/** From a third of what there is to all of it. Hardly any group is under that. */
-const FLOOR = 0.35;
-const LIGHTEST = 12;
-const DARKEST = 68;
+/** Hardly any group is under half or over nine in ten, so the shades are for what's between. */
+const FLOOR = 0.5;
+const TOP = 0.9;
+const LIGHTEST = 14;
+const DARKEST = 72;
 
 function toFill(share: number): string {
-  const depth = Math.max(0, (share - FLOOR) / (1 - FLOOR));
+  const depth = Math.min(1, Math.max(0, (share - FLOOR) / (TOP - FLOOR)));
   const color = Math.round(LIGHTEST + depth * (DARKEST - LIGHTEST));
   return `color-mix(in oklab, var(--success) ${color}%, var(--background))`;
 }

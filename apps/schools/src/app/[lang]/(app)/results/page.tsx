@@ -1,5 +1,6 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { ExportResults } from "@/components/results/export-results";
 import { readMeasure, readTerm } from "@/components/results/results-path";
 import { ResultsView } from "@/components/results/results-view";
 import { getCurrentSchool } from "@/lib/current-school";
@@ -48,14 +49,35 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   );
 
   return results ? (
-    <ResultsView
-      canExport={current.areas.exports === "change"}
-      results={results}
-      schoolId={schoolId}
-    />
+    <ResultsView results={results} schoolId={schoolId} />
   ) : (
     <p className="text-muted-foreground text-sm">{t("Nothing to show this term yet")}</p>
   );
+}
+
+/** The same picture as a table, for whoever may take records out. */
+async function Export({ searchParams }: Pick<Props, "searchParams">) {
+  const [search, current] = await Promise.all([searchParams, getCurrentSchool()]);
+
+  if (!current?.areas.results || current.areas.exports !== "change") {
+    return null;
+  }
+
+  const schoolId = current.school.id;
+
+  const answer = await getResults({
+    measure: readMeasure(search),
+    schoolId,
+    termKey: readTerm(search),
+  });
+
+  return answer.status === "ready" && answer.data && answer.data.measures.length > 0 ? (
+    <ExportResults
+      measure={answer.data.measure}
+      schoolId={schoolId}
+      termKey={answer.data.termKey}
+    />
+  ) : null;
 }
 
 function ResultsSkeleton() {
@@ -73,7 +95,14 @@ function ResultsSkeleton() {
 
 export default async function ResultsPage({ searchParams }: Props) {
   return (
-    <SchoolRootPage title={await getTitle()}>
+    <SchoolRootPage
+      action={
+        <Suspense fallback={null}>
+          <Export searchParams={searchParams} />
+        </Suspense>
+      }
+      title={await getTitle()}
+    >
       <Suspense fallback={<ResultsSkeleton />}>
         <School searchParams={searchParams} />
       </Suspense>

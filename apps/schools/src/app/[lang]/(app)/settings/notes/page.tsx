@@ -13,6 +13,7 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
+
   return {
     title: t({
       description: "A school's settings: the few choices of a note a teacher writes with one tap.",

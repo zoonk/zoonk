@@ -26,7 +26,7 @@ function Bar({ name, share, trailing }: { name: string; share: number; trailing:
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
       </ListRowContent>
-      <Meter as="span" className="w-20 shrink-0 sm:w-48">
+      <Meter as="span" className="w-20 shrink-0 self-center sm:w-48">
         <MeterFill as="span" share={share} />
       </Meter>
       <ListRowTrailing className="w-14 justify-end font-mono tabular-nums">

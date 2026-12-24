@@ -13,7 +13,7 @@ import {
 import {
   ListGroup,
   ListRowContent,
-  ListRowIcon,
+  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -72,9 +72,9 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
           <ListGroup>
             {students.map(({ className, initials, name, personId }) => (
               <ListRowLink href={getStudentPath(personId)} key={personId}>
-                <ListRowIcon>
+                <ListRowLeading>
                   <Face initials={initials} />
-                </ListRowIcon>
+                </ListRowLeading>
                 <ListRowContent>
                   <ListRowTitle>{name}</ListRowTitle>
                 </ListRowContent>
