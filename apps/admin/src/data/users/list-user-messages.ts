@@ -1,12 +1,15 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { parseFeedbackMessageContext } from "@/data/feedback/_utils/feedback-message-context";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 const RECENT = 5;
 
 /** What a person wrote to us and asked their buddy, newest first. */
-export const listUserMessages = cacheAdminData(async (userId: string) => {
+export async function listUserMessages(userId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [feedback, questions] = await Promise.all([
     prisma.feedback.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -28,4 +31,4 @@ export const listUserMessages = cacheAdminData(async (userId: string) => {
     })),
     questions,
   };
-});
+}

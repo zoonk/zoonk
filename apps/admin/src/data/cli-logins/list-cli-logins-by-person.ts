@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { CLI_CLIENT_ID } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 
@@ -10,7 +10,10 @@ const MAX_LOGINS = 200;
  * a person's logins together, so they're listed by person. Expired ones stay until the daily purge,
  * at most a day. One ends by itself after 30 days without use.
  */
-export const listCliLoginsByPerson = cacheAdminData(async () => {
+export async function listCliLoginsByPerson() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const logins = await prisma.oauthRefreshToken.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     select: { createdAt: true, user: { select: { email: true, id: true, name: true } } },
@@ -26,4 +29,4 @@ export const listCliLoginsByPerson = cacheAdminData(async () => {
         ]
       : [],
   );
-});
+}

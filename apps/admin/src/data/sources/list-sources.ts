@@ -1,6 +1,6 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryVisibility, type SourceKind, prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { redactSourceTitle } from "./_utils/source-title";
@@ -49,35 +49,36 @@ async function countSourceRows(sourceIds: string[]) {
   });
 }
 
-const cachedListSources = cacheAdminData(
-  async (
-    limit: number,
-    offset: number,
-    kind?: SourceKind,
-    visibility?: LibraryVisibility,
-    search?: string,
-  ) => {
-    const where = buildSourceWhere({ kind, search, visibility });
+async function cachedListSources(
+  limit: number,
+  offset: number,
+  kind?: SourceKind,
+  visibility?: LibraryVisibility,
+  search?: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const [sources, total] = await Promise.all([
-      prisma.source.findMany({
-        omit: { blobUrl: true, extractedText: true, reusePolicy: true, structure: true },
-        orderBy: [{ fetchedAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.source.count({ where }),
-    ]);
+  const where = buildSourceWhere({ kind, search, visibility });
 
-    const counts = await countSourceRows(sources.map((source) => source.id));
+  const [sources, total] = await Promise.all([
+    prisma.source.findMany({
+      omit: { blobUrl: true, extractedText: true, reusePolicy: true, structure: true },
+      orderBy: [{ fetchedAt: "desc" }, { id: "desc" }],
+      skip: offset,
+      take: limit,
+      where,
+    }),
+    prisma.source.count({ where }),
+  ]);
 
-    return {
-      sources: sources.map((source) => redactSourceTitle({ ...source, _count: counts(source.id) })),
-      total,
-    };
-  },
-);
+  const counts = await countSourceRows(sources.map((source) => source.id));
+
+  return {
+    sources: sources.map((source) => redactSourceTitle({ ...source, _count: counts(source.id) })),
+    total,
+  };
+}
 
 export type ListedSource = Awaited<ReturnType<typeof listSources>>["sources"][number];
 

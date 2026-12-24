@@ -1,11 +1,16 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 export const MAX_MEDIA_USAGE_ROWS = 50;
 
-const cachedGetMedia = cacheAdminData(async (mediaAssetId: string) =>
-  prisma.mediaAsset.findUnique({
+export type AdminMediaAsset = NonNullable<Awaited<ReturnType<typeof getMedia>>>;
+
+export async function getMedia(mediaAssetId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
+  return prisma.mediaAsset.findUnique({
     include: {
       _count: { select: { steps: true } },
       owner: { select: { email: true, id: true, name: true } },
@@ -21,11 +26,5 @@ const cachedGetMedia = cacheAdminData(async (mediaAssetId: string) =>
       },
     },
     where: { id: mediaAssetId },
-  }),
-);
-
-export type AdminMediaAsset = NonNullable<Awaited<ReturnType<typeof getMedia>>>;
-
-export async function getMedia(mediaAssetId: string) {
-  return cachedGetMedia(mediaAssetId);
+  });
 }

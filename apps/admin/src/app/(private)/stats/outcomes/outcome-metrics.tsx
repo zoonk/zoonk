@@ -21,8 +21,6 @@ export async function OutcomeMetrics({
   statsPeriod: StatsPeriod;
   view: OutcomesAnalysisView;
 }) {
-  "use cache: private";
-
   if (view.id === "mock-exams") {
     return <MockExamAnalysis statsPeriod={statsPeriod} />;
   }

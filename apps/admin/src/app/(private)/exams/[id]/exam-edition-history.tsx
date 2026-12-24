@@ -3,8 +3,6 @@ import { listChangeNotices } from "@/data/sources/list-change-notices";
 import { ChangeNoticeTable } from "../../sources/change-notice-table";
 
 export async function ExamEditionHistory({ examBlueprintId }: { examBlueprintId: string }) {
-  "use cache: private";
-
   const notices = await listChangeNotices({ id: examBlueprintId, owner: "exam" });
 
   return (

@@ -221,6 +221,33 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'import Link from "next/link";',
+      'import NextLink, { useLinkStatus as status } from "next/link";',
+    ],
+    good: [
+      'import { useLinkStatus } from "next/link";',
+      'import { Link } from "@/components/link";',
+    ],
+    rule: "app-link",
+  },
+  {
+    bad: [
+      "export async function a(id: string) { return prisma.user.findUnique({ where: { id } }); }",
+      'export async function b(id: string) { "use cache: private"; return read(id); }',
+      "export async function c(id: string) { await requireAdminRouteAccess(); return read(id); }",
+      "export async function d(id: string) { return read(id); }",
+    ],
+    good: [
+      'export async function a(id: string) { "use cache: private"; await requireAdminRouteAccess(); return read(id); }',
+      'async function cachedB(id: string) { "use cache: private"; await requireAdminRouteAccess(); return read(id); }',
+      "export async function b({ id }: { id: string }) { return cachedB(id); }",
+      "async function read(id: string) { return prisma.user.findUnique({ where: { id } }); }",
+      "export async function* c() { yield* rows; }",
+    ],
+    rule: "admin-read",
+  },
+  {
+    bad: [
       "export const A = new Audio('/sounds/right.wav');",
       "export const B = new AudioContext();",
       "navigator.vibrate(10);",

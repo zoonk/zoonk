@@ -13,6 +13,7 @@ import {
 } from "@/data/ai/get-generation-failures";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDateTime } from "@/lib/format";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { TableCell } from "@zoonk/ui/components/table";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
@@ -59,10 +60,9 @@ function FailureState({ failure, now }: { failure: GenerationFailure; now: numbe
  * A kind's view keeps its count; a kind with nothing wrong has no view.
  */
 export async function GenerationFailuresSection({ kind }: { kind: string | undefined }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
-  const now = Date.now();
+  const instant = await getRequestInstant();
+  const now = instant.getTime();
   const { counts, latest } = await getGenerationFailures();
   const kinds = counts.filter((row) => row.failed + row.stuck > 0);
   const current = kinds.find((row) => row.workflow === kind);

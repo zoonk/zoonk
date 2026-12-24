@@ -17,8 +17,6 @@ const COLUMNS: AdminTableColumn[] = [
 ];
 
 export async function UserLearnerSkills({ userId }: { userId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const { recent, states, total } = await getUserLearnerSkills(userId);
 

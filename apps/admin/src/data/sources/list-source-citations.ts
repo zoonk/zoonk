@@ -1,10 +1,13 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { prisma } from "@zoonk/db";
 
 export const MAX_SOURCE_CITATION_ROWS = 50;
 
-const cachedListSourceCitations = cacheAdminData(async (sourceId: string) => {
+export async function listSourceCitations(sourceId: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [examBlueprints, items] = await Promise.all([
     prisma.examBlueprint.findMany({
       orderBy: { name: "asc" },
@@ -26,8 +29,4 @@ const cachedListSourceCitations = cacheAdminData(async (sourceId: string) => {
   ]);
 
   return { examBlueprints, items };
-});
-
-export async function listSourceCitations(sourceId: string) {
-  return cachedListSourceCitations(sourceId);
 }

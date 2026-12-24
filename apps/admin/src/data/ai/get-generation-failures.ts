@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { ABANDONED_ANSWER_MS } from "@zoonk/core/lesson-questions/answer-status";
 import { type Sql, prisma, sql } from "@zoonk/db";
 
@@ -159,6 +159,7 @@ type FailureDismissal =
  * The server reads what is still failing, so an attempt that already finished, or a newer one that
  * staff haven't seen, stays.
  */
+// oxlint-disable-next-line zoonk/admin-read -- A write, which its action checks for staff.
 export async function dismissGenerationFailures(dismissal: FailureDismissal): Promise<void> {
   const workflows = "attempt" in dismissal ? [dismissal.attempt.workflow] : dismissal.workflows;
 
@@ -187,7 +188,10 @@ export async function dismissGenerationFailures(dismissal: FailureDismissal): Pr
   );
 }
 
-export const countGenerationFailures = cacheAdminData(async () => {
+export async function countGenerationFailures() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const counts = await countFailures();
 
   return counts
@@ -199,13 +203,16 @@ export const countGenerationFailures = cacheAdminData(async () => {
     .toSorted(
       (a, b) => GENERATION_WORKFLOWS.indexOf(a.workflow) - GENERATION_WORKFLOWS.indexOf(b.workflow),
     );
-});
+}
 
-export const getGenerationFailures = cacheAdminData(async () => {
+export async function getGenerationFailures() {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const [counts, latest] = await Promise.all([countGenerationFailures(), listLatestFailures()]);
 
   return {
     counts,
     latest: latest.toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()),
   };
-});
+}

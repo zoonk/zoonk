@@ -1,3 +1,4 @@
+import { Link } from "@/components/link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   Stat,
@@ -10,7 +11,6 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { type Route } from "next";
-import Link from "next/link";
 import { Sparkline, type SparklinePeriods } from "./sparkline";
 import { StatsTitle } from "./stats-title";
 
@@ -196,7 +196,7 @@ export function StatTile({
     return (
       <Stat
         className={cn(STAT_TILE_ROWS_CLASS, "hover:bg-muted/50 transition-colors")}
-        render={<Link href={href} prefetch />}
+        render={<Link href={href} />}
       >
         {content}
       </Stat>

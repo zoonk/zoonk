@@ -1,8 +1,8 @@
+import { Link } from "@/components/link";
 import { readQueryParam } from "@/lib/query-param";
 import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
 import { TAB_CLASS, TAB_LIST_CLASS } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
-import Link from "next/link";
 
 export type AdminTabOption = {
   /** How many wait in this view. Only for the view that is a to-do list. */
@@ -73,7 +73,6 @@ export function AdminTabs({ label, options }: { label: string; options: AdminTab
                 aria-current={option.isActive ? "page" : undefined}
                 className={TAB_CLASS}
                 href={option.href}
-                prefetch
                 scroll={false}
               >
                 {option.label}

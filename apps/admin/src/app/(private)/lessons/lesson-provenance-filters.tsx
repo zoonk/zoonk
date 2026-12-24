@@ -37,8 +37,6 @@ const PAIR_CLASS = "flex min-h-11 min-w-0 flex-wrap items-center gap-x-6 gap-y-3
  * a model drops the version picked before it.
  */
 export async function LessonProvenanceFilters({ model }: { model?: string }) {
-  "use cache: private";
-
   const options = await listStepProvenanceOptions();
 
   return (

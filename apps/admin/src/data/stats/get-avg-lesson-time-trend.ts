@@ -1,23 +1,30 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { timedLessonSql } from "@/data/stats/_utils/lesson-run";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
-export const getAvgLessonTimeTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
-    const range = getZonedRange({ end, start, timeZone });
+export async function getAvgLessonTimeTrend(
+  start: Date,
+  end: Date,
+  period: HistoryPeriod,
+  timeZone: string,
+) {
+  "use cache: private";
+  await requireAdminRouteAccess();
 
-    const dateBucketSql = getStatsTimestampBucketSql({
-      column: sql`learning_events.ended_at`,
-      period,
-      timeZone,
-    });
+  const range = getZonedRange({ end, start, timeZone });
 
-    const results = await prisma.$queryRaw<{ count: number; date: Date }[]>`
+  const dateBucketSql = getStatsTimestampBucketSql({
+    column: sql`learning_events.ended_at`,
+    period,
+    timeZone,
+  });
+
+  const results = await prisma.$queryRaw<{ count: number; date: Date }[]>`
       SELECT
         ${dateBucketSql} AS date,
         AVG(learning_events.seconds)::float AS count
@@ -32,6 +39,5 @@ export const getAvgLessonTimeTrend = cacheAdminData(
       ORDER BY 1 ASC
     `;
 
-    return results;
-  },
-);
+  return results;
+}
