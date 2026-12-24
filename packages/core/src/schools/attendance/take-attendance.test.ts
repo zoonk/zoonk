@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
+import { getKeptDay } from "../day/get-kept-day";
 import { type Roll, seeRoll } from "./see-roll";
 import { type TakeAttendance, takeAttendance } from "./take-attendance";
 
@@ -231,6 +232,14 @@ describe("taking attendance", () => {
     await take(roll, { [ben]: "unexcused" }, { key: first });
 
     await expect(retake("tardy", [first])).resolves.toMatchObject({ data: { revision: 2 } });
+  });
+
+  it("says whose phone it is on a day with no classes, so what waits there is sent", async () => {
+    vi.setSystemTime(new Date("2026-09-12T15:00:00Z"));
+    const kept = await world.as("homeroom", () => getKeptDay());
+    vi.setSystemTime(MORNING);
+
+    expect(kept).toMatchObject({ personIds: [world.staffId("homeroom")], rolls: [] });
   });
 
   it("never lets a subject's teacher change another class by naming both", async () => {

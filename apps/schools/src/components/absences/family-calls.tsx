@@ -5,8 +5,7 @@ import { callFamilyAction, sayWhoAnsweredAction } from "@/lib/message-actions";
 import { useChange } from "@/lib/use-change";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { Toggle } from "@zoonk/ui/components/toggle";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -21,34 +20,45 @@ export function WhoAnswered({
   const { change, pending } = useChange({ notFound: t("Somebody already closed this one") });
   const adults = [...new Map(phones.map((phone) => [phone.adultId, phone])).values()];
 
+  const nameAnswered = (name: string) =>
+    t({
+      description: "[button] An adult of a missing child answered the school's phone call.",
+      message: "{name} answered",
+      values: { name },
+    });
+
+  const facts = [
+    t({
+      description: "Somebody at school said they're calling a child's family.",
+      message: "{name} is calling",
+      values: { name: calling ?? "" },
+    }),
+    ...adults.filter(({ isReached }) => isReached).map(({ name }) => nameAnswered(name)),
+  ];
+
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="flex items-center gap-2 text-sm">
-        <DoneMark />
-        {t({
-          description: "Somebody at school said they're calling a child's family.",
-          message: "{name} is calling",
-          values: { name: calling ?? "" },
-        })}
-      </p>
-      {adults.map(({ adultId, isReached, name }) => (
-        <Toggle
-          disabled={pending || isReached}
-          key={adultId}
-          onPressedChange={() =>
-            change(() => sayWhoAnsweredAction({ absenceId, adultId, personId }))
-          }
-          pressed={isReached}
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description: "[button] An adult of a missing child answered the school's phone call.",
-            message: "{name} answered",
-            values: { name },
-          })}
-        </Toggle>
-      ))}
+    <div className="flex flex-col items-start gap-3">
+      <ul className="flex flex-col gap-2">
+        {facts.map((fact) => (
+          <li className="flex items-center gap-2 text-sm" key={fact}>
+            <DoneMark />
+            {fact}
+          </li>
+        ))}
+      </ul>
+      {adults
+        .filter(({ isReached }) => !isReached)
+        .map(({ adultId, name }) => (
+          <Button
+            busy={pending}
+            key={adultId}
+            onClick={() => change(() => sayWhoAnsweredAction({ absenceId, adultId, personId }))}
+            size="lg"
+            variant="outline"
+          >
+            {nameAnswered(name)}
+          </Button>
+        ))}
     </div>
   );
 }

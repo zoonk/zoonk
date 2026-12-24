@@ -34,6 +34,7 @@ function getMeaning({ own, seen }: { own: AbsenceCase | null; seen: SeenDay | un
  * says nothing about this one: that's how a child who was here and is gone is found.
  */
 export async function readStarts({
+  classId,
   day,
   db,
   personIds,
@@ -41,6 +42,7 @@ export async function readStarts({
   slot,
   timeZone,
 }: {
+  classId: string;
   day: Date;
   db: SchoolsDb;
   personIds: readonly string[];
@@ -48,7 +50,7 @@ export async function readStarts({
   slot: number;
   timeZone: string;
 }): Promise<(personId: string) => Start> {
-  const seenDays = await readSeenDays({ before: slot, day, db, personIds, timeZone });
+  const seenDays = await readSeenDays({ before: { classId, slot }, day, db, personIds, timeZone });
   const absences = await db.absence.findMany({ where: { day, personId: { in: [...personIds] } } });
   const cases = new Map(absences.map((absence) => [absence.personId, readCase(absence)]));
 

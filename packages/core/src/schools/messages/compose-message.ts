@@ -27,10 +27,13 @@ export type ComposedMessage = {
 function toChoices({
   asks,
   family,
+  isPast,
   options,
 }: {
   asks: MessageAsks | null;
   family: FamilyWords;
+  /** Nobody comes later to a day that's over. */
+  isPast: boolean;
   options: readonly string[];
 }): ComposedMessage["choices"] {
   if (asks?.kind === "choice") {
@@ -38,7 +41,7 @@ function toChoices({
   }
 
   const labels: Partial<Record<string, string>> = {
-    later: family.later,
+    later: isPast ? undefined : family.later,
     no: family.no,
     sick: family.sick,
     signed: family.signed,
@@ -175,7 +178,7 @@ export function composeMessage({
 
   return {
     action: asks && !ONLY_TELLS.has(asks.kind) ? family.answer : family.open,
-    choices: toChoices({ asks, family, options: text.options }),
+    choices: toChoices({ asks, family, isPast: past !== null, options: text.options }),
     language: translated || ours !== null ? language : original.language,
     lines:
       asks?.kind === "report"

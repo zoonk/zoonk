@@ -5,6 +5,7 @@ import { getAnswerFilePath } from "@/lib/school-paths";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
+import { TheirFile } from "../messages/their-file";
 
 type Heard = WaitingAbsence["heard"][number];
 
@@ -23,14 +24,22 @@ function useChoiceNames(): Record<NonNullable<Heard["choice"]>, string> {
 }
 
 /** What the family said, each time with who and when. */
-export function FamilySaid({ heard, timeZone }: { heard: readonly Heard[]; timeZone: string }) {
+export function FamilySaid({
+  heard,
+  mayOpenFiles,
+  timeZone,
+}: {
+  heard: readonly Heard[];
+  mayOpenFiles: boolean;
+  timeZone: string;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const choices = useChoiceNames();
 
   return (
     <ul className="flex flex-col gap-3">
-      {heard.map(({ at, choice, deliveryId, hasVoice, isUnsure, name, step, words }) => (
+      {heard.map(({ at, choice, deliveryId, hasFile, hasVoice, isUnsure, name, step, words }) => (
         <li className="bg-muted/60 flex flex-col gap-1.5 rounded-xl p-4" key={step}>
           {choice && <span className="text-base font-medium">{choices[choice]}</span>}
           {words && <blockquote className="text-base wrap-anywhere">{words}</blockquote>}
@@ -43,6 +52,9 @@ export function FamilySaid({ heard, timeZone }: { heard: readonly Heard[]; timeZ
               preload="none"
               src={getAnswerFilePath(deliveryId, `voice-${step}`)}
             />
+          )}
+          {hasFile && deliveryId && (
+            <TheirFile href={mayOpenFiles ? getAnswerFilePath(deliveryId, `file-${step}`) : null} />
           )}
           <span className="text-muted-foreground text-sm">
             {[

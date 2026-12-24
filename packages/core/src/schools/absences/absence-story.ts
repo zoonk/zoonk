@@ -16,6 +16,8 @@ const storySchema = z.array(
     deliveryId: z.string().optional(),
     /** The marks this answer excused, with the code each had. */
     excused: z.array(z.object({ code: z.string(), markId: z.string() })).optional(),
+    /** The paper that came with it, which is about the child's health. */
+    file: z.string().nullable().optional(),
     /** The class had said they were here, and that was wrong. */
     isCorrection: z.boolean().optional(),
     /** It settles nothing until a person at school reads it. */
@@ -195,6 +197,8 @@ function isStillAsking({ announced, answers, isAlarm, isClosed, isExplained }: S
 
 export type AbsenceCase = {
   isAsking: boolean;
+  /** Somebody wrote where they are or a class had them, whatever the family said since. */
+  isClosed: boolean;
   isExplained: boolean;
   /** Its story was deleted. What it came to stays, and nothing changes it anymore. */
   isForgotten: boolean;
@@ -210,11 +214,12 @@ type Stored = Pick<Absence, "reason" | "state" | "story">;
 export function readCase({ reason, state, story: stored }: Stored): AbsenceCase {
   const story = readStory(stored);
   const so = story.reduce((standing, step) => addStep(standing, step), START);
-  const { isExplained, isSeen, wasAlarm } = so;
+  const { isClosed, isExplained, isSeen, wasAlarm } = so;
   const isForgotten = story.length === 0;
 
   return {
     isAsking: !isForgotten && isStillAsking(so),
+    isClosed,
     isExplained,
     isForgotten,
     isSeen,

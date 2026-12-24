@@ -8,15 +8,18 @@ import { workInSchool } from "../access/work-in-school";
 import { type Roll, seeRoll } from "../attendance/see-roll";
 import { takeAttendance } from "../attendance/take-attendance";
 import { askFamilyCode } from "../families/family-code";
-import { listQuestions } from "../families/list-children";
+import { listChildren, listQuestions } from "../families/list-children";
 import { type Sent, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
+import { seeAnswerFile } from "../messages/answer-files";
 import { answerMessage } from "../messages/answer-message";
 import { readTries } from "../messages/delivery-tries";
+import { signAnswerFile } from "../messages/message-files";
 import { openMessage, stopMessages } from "../messages/open-message";
 import { type SendingChannel } from "../messages/plan-delivery";
 import { receiveEvents } from "../messages/receive-events";
 import { seeMessage } from "../messages/see-message";
+import { seeThread } from "../messages/see-thread";
 import { stopByLink } from "../messages/stop-by-link";
 import { stopContact } from "../people/family";
 import { yearRulesSchema } from "../places/year-schema";
@@ -852,7 +855,14 @@ describe("an absence nobody explained", () => {
 
       const questions = await world.as("mother", () => askSchool(listQuestions, {}));
 
-      expect(questions).toMatchObject({ data: [{ title: "Tuesday: Ava wasn’t at school." }] });
+      expect(questions).toMatchObject({
+        data: [
+          {
+            choices: [{ key: "sick" }, { key: "unknown" }],
+            title: "Tuesday: Ava wasn’t at school.",
+          },
+        ],
+      });
 
       await expect(answer(mail.sent[0], "unknown")).resolves.toMatchObject({
         data: { next: "known" },
@@ -1008,6 +1018,14 @@ describe("an absence nobody explained", () => {
     });
   });
 
+  it("tells a family nothing of a child who didn't have to come, since nobody saw them", async () => {
+    await sayAway("not-expected");
+
+    await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
+      data: [{ today: { at: null, state: "unknown" } }],
+    });
+  });
+
   it("takes back what an answer excused when it changes, and nothing a teacher decided since", async () => {
     await send();
     await answer(mail.sent[0], "sick");
@@ -1104,6 +1122,34 @@ describe("an absence nobody explained", () => {
     expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
   });
 
+  it("opens a doctor's note for the office, and tells the child's own teacher only that it came", async () => {
+    await send();
+    const [message] = mail.sent;
+    const link = message ? linkOf(message) : "";
+    const { deliveryId = "" } = readDeliveryLink(link, new Date()) ?? {};
+    const pathname = `schools/${world.home.schoolId}/messages/${deliveryId}/note.webp`;
+    const file = { pathname, proof: signAnswerFile({ deliveryId, pathname }) };
+
+    await changeByLink(link, answerMessage, { choice: "sick", deliveryId, file, words: null });
+
+    const { absences } = await readAll();
+    const step = readStory(absences[0]?.story).findIndex((one) => one.file);
+
+    const openNote = (who: "homeroom" | "office", at: number | null) =>
+      world.as(who, () => askSchool(seeAnswerFile, { deliveryId, step: at, which: "file" }));
+
+    await expect(openNote("office", null)).resolves.toMatchObject({ data: { pathname } });
+    await expect(openNote("office", step)).resolves.toMatchObject({ data: { pathname } });
+    await expect(openNote("homeroom", null)).resolves.toMatchObject({ data: { pathname: null } });
+    await expect(openNote("homeroom", step)).resolves.toMatchObject({ data: { pathname: null } });
+
+    await expect(
+      world.as("homeroom", () => askSchool(seeThread, { deliveryId })),
+    ).resolves.toMatchObject({
+      data: { messages: [{ answer: { hasFile: true, mayOpenFile: false } }] },
+    });
+  });
+
   it("puts words nobody can place beside the case, and settles nothing by them", async () => {
     await send();
 
@@ -1135,19 +1181,27 @@ describe("an absence nobody explained", () => {
     await sayFound("At home");
 
     await expect(note("Thanks!")).resolves.toBe(false);
+
+    // What's said after it was closed is read, and neither rings nor changes the attendance.
+    await answer(mail.sent[0], null, "She's better now");
+    await answer(mail.sent[0], "unknown");
+
+    await expect(work()).resolves.toMatchObject({ alarmed: [] });
+    await expect(desk()).resolves.toMatchObject([{ state: "toRead" }]);
+    await expect(readAll()).resolves.toMatchObject({ marks: [{ code: "excused" }] });
   });
 
   it("keeps what a case came to when its story was deleted, whatever is saved after", async () => {
     await send();
-    await answer(mail.sent[0], "sick");
+    await answer(mail.sent[0], "unknown");
     await atHome((db) => db.absence.updateMany({ data: { story: [] } }));
     await sayAway(null);
     await sayAway("unexcused");
-    await answer(mail.sent[0], "unknown");
+    await answer(mail.sent[0], "sick");
 
-    await expect(readAll()).resolves.toMatchObject({
-      absences: [{ reason: "sick", state: "explained", story: [] }],
-    });
+    await expect(readAll()).resolves.toMatchObject({ absences: [{ state: "alarm", story: [] }] });
+    await expect(work()).resolves.toMatchObject({ alarmed: [] });
+    await expect(desk()).resolves.toStrictEqual([]);
   });
 
   it("writes one row for each school day a family says ahead, and takes back the days they take back", async () => {

@@ -6,6 +6,7 @@ import { servePrivateFile } from "../../files/serve-private-file";
 import { readStory } from "../absences/absence-story";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
+import { mayOpenSickNotes } from "./may-answer";
 import { readAnswer } from "./message-asks";
 
 const voicesSchema = z.record(z.string(), z.string());
@@ -22,7 +23,7 @@ export const seeAnswerFile = defineSchoolRead({
   name: "seeAnswerFile",
   notOnPhone: "step",
   output: z.object({ pathname: z.string().nullable() }),
-  run: async ({ db }, { deliveryId, step, which }) => {
+  run: async ({ db, may }, { deliveryId, step, which }) => {
     const { answer, message } = await db.messageDelivery.findUniqueOrThrow({
       include: { message: { include: { absence: true } } },
       where: { id: deliveryId },
@@ -33,10 +34,13 @@ export const seeAnswerFile = defineSchoolRead({
       return { pathname: message.fromFamily ? (said ?? null) : null };
     }
 
+    if (which === "file" && message.absenceId !== null && !mayOpenSickNotes(may)) {
+      return { pathname: null };
+    }
+
     if (step !== null) {
       const said = readStory(message.absence?.story ?? []).at(step);
-      const isTheirs = which === "voice" && said?.deliveryId === deliveryId;
-      return { pathname: isTheirs ? (said.voice ?? null) : null };
+      return { pathname: (said?.deliveryId === deliveryId && said[which]) || null };
     }
 
     return { pathname: readAnswer(answer)?.[which] ?? null };
