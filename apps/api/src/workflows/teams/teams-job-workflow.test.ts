@@ -2,19 +2,27 @@ import { randomUUID } from "node:crypto";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
+import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
 import { type TeamsJob, type WritingPayer, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { chargeHold } from "../../../../../packages/core/src/brands/billing/charges";
 import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
-import { readBrief, toBrief } from "../../../../../packages/core/src/teams/trainings/brief";
+import {
+  type Brief,
+  changeBrief,
+  readBrief,
+  toBrief,
+} from "../../../../../packages/core/src/teams/trainings/brief";
 import { createTraining } from "../../../../../packages/core/src/teams/trainings/create-training";
+import { noteCourseChange } from "../../../../../packages/core/src/teams/trainings/note-course-change";
 import { openWork } from "../../../../../packages/core/src/teams/writing/course-work";
 import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -91,8 +99,8 @@ async function askedCourse(kind: "company" | "free") {
   };
 }
 
-async function askedLanguage() {
-  const { organizationId } = await payingTeam();
+async function askedLanguage({ limit }: { limit?: number } = {}) {
+  const { organizationId } = await payingTeam({ limit });
 
   const [first, spanish] = await Promise.all([
     makeCourse({ organizationId }),
@@ -130,7 +138,89 @@ async function askedLanguage() {
       requestId,
     },
     organizationId,
+    trainingId,
   };
+}
+
+function mockOutline(): void {
+  vi.mocked(translateCourseOutline).mockImplementation(
+    async ({ lessons }) =>
+      ({
+        data: {
+          description: "Devuelve el dinero como lo hacemos.",
+          lessons: lessons.map(({ title }) => ({
+            canDo: `es ${title}`,
+            description: `es ${title}`,
+            title: `es ${title}`,
+          })),
+          title: "Reembolsos",
+        },
+      }) as unknown as Awaited<ReturnType<typeof translateCourseOutline>>,
+  );
+}
+
+const TYPED = "Only the driver says yes.";
+
+/** A written course whose one rule somebody typed, and what they typed changed since. */
+async function changedCourse() {
+  const { job, lessonIds, organizationId } = await askedCourse("company");
+  const { courseId } = job;
+
+  await prisma.lesson.updateMany({
+    data: { contentStatus: "completed" },
+    where: { homeChapter: { homeCourseId: courseId } },
+  });
+
+  const { id: trainingId } = await prisma.teamsTraining.findFirstOrThrow({
+    where: { organizationId },
+  });
+
+  const changeBriefTo = async (change: (brief: Brief) => Partial<Brief>) => {
+    await prisma.$transaction((tx) => changeBrief(tx, { change, organizationId, trainingId }));
+  };
+
+  const owe = (what: keyof Brief["owed"]) =>
+    changeBriefTo(({ owed }) => ({ owed: { ...owed, [what]: new Date().toISOString() } }));
+
+  await changeBriefTo(() => ({ words: TYPED }));
+  await owe("reading");
+
+  const readTraining = async () => {
+    const { brief, points } = await prisma.teamsTraining.findUniqueOrThrow({
+      include: { points: true },
+      where: { id: trainingId },
+    });
+
+    const { going, owed } = readBrief(brief);
+    return { going, owed, states: points.map(({ state }) => state) };
+  };
+
+  /** What the write of a correction by hand does as it ends. */
+  const correct = () =>
+    prisma.$transaction((tx) =>
+      noteCourseChange(tx, {
+        byHand: true,
+        changes: [],
+        deciderId: "",
+        now: new Date(),
+        organizationId,
+        units: [{ id: lessonIds[0] ?? "", kind: "lesson" }],
+      }),
+    );
+
+  return { correct, job: { ...job, job: "checkCourse" as const }, owe, readTraining, trainingId };
+}
+
+function mockReading(): void {
+  vi.mocked(readDocumentPoints).mockResolvedValue({
+    data: { points: [{ isAboutNeed: true, page: 0, words: TYPED }] },
+  } as unknown as Awaited<ReturnType<typeof readDocumentPoints>>);
+}
+
+function taught(): Awaited<ReturnType<typeof placeDocumentPoints>> {
+  return { data: { points: [{ lesson: 0, state: "taught", words: TYPED }] } } as unknown as Awaited<
+    ReturnType<typeof placeDocumentPoints>
+  >;
 }
 
 async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: string[] }) {
@@ -276,21 +366,7 @@ describe(teamsJobWorkflow, () => {
 
   it("says a course in another language, a lesson for each of the first one's, on the company's bill", async () => {
     const { job, organizationId } = await askedLanguage();
-
-    vi.mocked(translateCourseOutline).mockImplementation(
-      async ({ lessons }) =>
-        ({
-          data: {
-            description: "Devuelve el dinero como lo hacemos.",
-            lessons: lessons.map(({ title }) => ({
-              canDo: `es ${title}`,
-              description: `es ${title}`,
-              title: `es ${title}`,
-            })),
-            title: "Reembolsos",
-          },
-        }) as unknown as Awaited<ReturnType<typeof translateCourseOutline>>,
-    );
+    mockOutline();
 
     await teamsJobWorkflow(job);
 
@@ -310,6 +386,97 @@ describe(teamsJobWorkflow, () => {
     expect(listWritings().every(({ payer }) => payer.holdId !== null)).toBe(true);
     expect(placeDocumentPoints).not.toHaveBeenCalled();
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+  });
+
+  it("leaves a language to whoever wrote the rest of it while it waited for room", async () => {
+    const { job, organizationId, trainingId } = await askedLanguage({ limit: 1.5 });
+    mockOutline();
+
+    await prisma.teamsPoint.create({
+      data: {
+        key: "rule",
+        organizationId,
+        state: "taught",
+        textHash: "",
+        trainingId,
+        words: TYPED,
+      },
+    });
+
+    vi.mocked(sleep).mockImplementation(async () => {
+      await prisma.lesson.updateMany({
+        data: { contentStatus: "completed" },
+        where: { homeChapter: { homeCourseId: job.courseId } },
+      });
+    });
+
+    await teamsJobWorkflow(job);
+
+    expect(listWritings()).toHaveLength(1);
+    // Whoever wrote the rest looked for lost rules already.
+    expect(placeDocumentPoints).not.toHaveBeenCalled();
+  });
+
+  it("reads a changed document, then looks at its course until nothing changed meanwhile", async () => {
+    const { correct, job, readTraining } = await changedCourse();
+    mockReading();
+
+    vi.mocked(placeDocumentPoints).mockImplementationOnce(async () => {
+      // The model is reading what the lesson said before.
+      await correct();
+      return taught();
+    });
+
+    vi.mocked(placeDocumentPoints).mockResolvedValue(taught());
+
+    await teamsJobWorkflow(job);
+
+    expect(readDocumentPoints).toHaveBeenCalledOnce();
+    expect(placeDocumentPoints).toHaveBeenCalledTimes(2);
+
+    await expect(readTraining()).resolves.toStrictEqual({
+      going: [],
+      owed: { check: null, reading: null },
+      states: ["taught"],
+    });
+  });
+
+  it("keeps no course closed for what no model can read or judge", async () => {
+    const { job, owe, readTraining, trainingId } = await changedCourse();
+    const { organizationId } = job.payer;
+
+    await prisma.teamsPoint.create({
+      data: {
+        key: "rule",
+        organizationId,
+        state: "taught",
+        textHash: "",
+        trainingId,
+        words: TYPED,
+      },
+    });
+
+    vi.mocked(readDocumentPoints).mockRejectedValue(new UnusableOutputError("Refused"));
+    vi.mocked(placeDocumentPoints).mockRejectedValue(new UnusableOutputError("Refused"));
+
+    await teamsJobWorkflow(job);
+
+    // An earlier look saw it taught, and nobody knows whether it still is: a person says.
+    await expect(readTraining()).resolves.toStrictEqual({
+      going: [],
+      owed: { check: null, reading: null },
+      states: ["open"],
+    });
+
+    await owe("check");
+    vi.mocked(placeDocumentPoints).mockRejectedValue(new Error("Both models are down"));
+
+    await expect(teamsJobWorkflow(job)).rejects.toThrow("Both models are down");
+
+    await expect(readTraining()).resolves.toMatchObject({
+      going: [],
+      owed: { check: expect.any(String) },
+    });
   });
 
   it("runs each ask to stop or to finish what's given, and a course that's paid for once", async () => {

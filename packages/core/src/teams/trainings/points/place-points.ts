@@ -8,10 +8,10 @@ import {
   toContentAnalytics,
 } from "../../../library/generation/content-analytics";
 import { systemDb } from "../../access/system-db";
-import { listWaitingLessons } from "../../writing/waiting-lessons";
+import { readWaitedLessonId } from "../../writing/waiting-lessons";
 import { changeBrief, settleOwed } from "../brief";
 import { findTeachableCourse } from "../find-teachable-course";
-import { type LessonText, readLessonTexts } from "./lesson-text";
+import { type LessonText, readNewestLessonTexts } from "./lesson-text";
 import { toPlainWords } from "./plain-words";
 import { type PointCourse } from "./read-points";
 
@@ -52,29 +52,16 @@ type CourseText = {
   practice: Awaited<ReturnType<typeof readPractice>>;
 };
 
-/**
- * Every lesson's screens and the conversation people practice in it. A new version that waits for a yes is
- * read in the place of its lesson, since it's what the yes is about.
- */
+/** Every lesson's screens and the conversation people practice in it. */
 async function readCourseText(course: PointCourse): Promise<CourseText> {
   const { courseId, organizationId } = course;
   const found = await findTeachableCourse(prisma, { courseId, organizationId });
   // A question about a rule doesn't teach it.
   const lessonIds = found?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [];
-  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
-
-  const newer = new Map(
-    waiting.flatMap(({ id, isWritten, lessonId }) => (isWritten ? [[lessonId, id] as const] : [])),
-  );
-
-  const texts = await readLessonTexts(
-    prisma,
-    lessonIds.map((id) => newer.get(id) ?? id),
-  );
 
   return {
     language: found?.language ?? "en",
-    lessons: texts.map((lesson, index) => ({ ...lesson, id: lessonIds[index] ?? lesson.id })),
+    lessons: await readNewestLessonTexts(prisma, { lessonIds, organizationId }),
     practice: await readPractice(course),
   };
 }
@@ -143,18 +130,42 @@ export async function placePoints({
   });
 }
 
-/** Internal workflow bridge, once every rule was looked for. */
+/**
+ * Internal workflow bridge, once every rule was looked for. What no model could judge opens, so a rule an earlier
+ * version taught never counts for this one, and a person says what to do.
+ */
 export async function endCheck({
   organizationId,
   startedAt,
   trainingId,
-}: PointCourse & { startedAt: string }): Promise<void> {
-  await prisma.$transaction((tx) =>
-    changeBrief(tx, {
+  unjudged,
+}: PointCourse & { startedAt: string; unjudged: readonly Point[] }): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await changeBrief(tx, {
       change: ({ owed }) => ({ owed: { ...owed, check: settleOwed(owed.check, startedAt) } }),
       organizationId,
       trainingId,
-    }),
+    });
+
+    await systemDb(tx, organizationId).teamsPoint.updateMany({
+      data: { situationId: null, state: "open", why: null },
+      where: { id: { in: unjudged.map(({ id }) => id) }, settledById: null },
+    });
+  });
+}
+
+/** A rule hangs from the lesson people have, whichever of its versions was changed. */
+async function listTaughtLessons(
+  tx: TransactionClient,
+  { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
+): Promise<string[]> {
+  const changed = await tx.lesson.findMany({
+    select: { id: true, identityKey: true },
+    where: { id: { in: [...lessonIds] } },
+  });
+
+  return changed.map(
+    ({ id, identityKey }) => readWaitedLessonId({ identityKey, organizationId }) ?? id,
   );
 }
 
@@ -164,19 +175,20 @@ export async function endCheck({
  */
 export async function reopenUntaughtPoints(
   tx: TransactionClient,
-  { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
+  { organizationId, ...changed }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
+  const lessonIds = await listTaughtLessons(tx, { ...changed, organizationId });
 
   const taught = await db.teamsPoint.findMany({
-    where: { lessonId: { in: [...lessonIds] }, settledById: null, state: "taught" },
+    where: { lessonId: { in: lessonIds }, settledById: null, state: "taught" },
   });
 
   if (taught.length === 0) {
     return;
   }
 
-  const texts = await readLessonTexts(tx, lessonIds);
+  const texts = await readNewestLessonTexts(tx, { lessonIds, organizationId });
   const byId = new Map(texts.map(({ id, text, title }) => [id, `${title}\n${text}`]));
 
   const untaught = taught.filter(({ lessonId, why }) => {

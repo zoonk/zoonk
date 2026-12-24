@@ -9,25 +9,28 @@ const MAX_ROOM_WAITS = 140;
 
 type Named = Omit<Parameters<typeof holdNamedLessonsStep>[0], "isFirst">;
 
+/** False when nothing of it was left to write once room came: somebody else did, or put the course away. */
 export async function writeNamedLessons({
   beside,
   courseId,
   payer,
   requestId,
-}: Named): Promise<void> {
-  await repeatUntil({
-    done: (waiting: readonly string[]) => waiting.length === 0,
-    run: async (previous) => {
+}: Named): Promise<boolean> {
+  const { isOver } = await repeatUntil({
+    done: ({ waiting }) => waiting.length === 0,
+    run: async (previous?: { isOver: boolean; waiting: string[] }) => {
+      const isFirst = previous === undefined;
+
       const { held, waiting } = await holdNamedLessonsStep({
         beside,
         courseId,
-        isFirst: previous === undefined,
+        isFirst,
         payer,
         requestId,
       });
 
       await writeLessons(held);
-      return waiting;
+      return { isOver: !isFirst && held.length === 0, waiting };
     },
     times: MAX_ROOM_WAITS,
     wait: async () => {
@@ -36,4 +39,6 @@ export async function writeNamedLessons({
       await sleep(ROOM_WAIT);
     },
   });
+
+  return !isOver;
 }

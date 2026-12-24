@@ -623,6 +623,7 @@
         "packages/core/src/teams/joining/invitation.ts",
         "packages/core/src/teams/joining/let-in.ts",
         "packages/core/src/teams/joining/move-people.ts",
+        "packages/core/src/teams/languages/language-pair.ts",
         "packages/core/src/teams/languages/write-language.ts",
         "packages/core/src/teams/lessons/_utils/own-part.ts",
         "packages/core/src/teams/lessons/finish-lesson.ts",

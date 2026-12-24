@@ -63,7 +63,7 @@ function LanguageSteps({
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
   const { change, pending } = useChange();
-  const { id: editionId, isReady, lessons } = edition;
+  const { id: editionId, isReady, lessons, toWrite } = edition;
   const standing = findStanding(edition);
   const update = () => updateLanguageAction(company, { editionId, trainingId });
 
@@ -87,7 +87,9 @@ function LanguageSteps({
               message: "Update it",
             })}
           </Button>
-          <p className="text-muted-foreground text-center text-xs">{toPrice()}</p>
+          {toWrite > 0 && (
+            <p className="text-muted-foreground text-center text-xs">{toPrice(toWrite)}</p>
+          )}
         </div>
       )}
       {standing !== "going" && !isReady && (

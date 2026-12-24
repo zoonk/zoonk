@@ -7,7 +7,7 @@ import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
 import { changeBrief } from "../trainings/brief";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
-import { isAtWork, openWork } from "./course-work";
+import { findLook, isAtWork, openWork } from "./course-work";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
 const MAX_FREE_LESSONS = 12;
@@ -145,7 +145,8 @@ export async function requestWriting(
 
   if (courseId) {
     const { organizationId } = payer;
-    await openWork(tx, { by: requestId, courseId, isTest, organizationId });
+    const kind = isTest ? "test" : "lessons";
+    await openWork(tx, { by: requestId, courseId, kind, organizationId });
   }
 
   await owe(tx, {
@@ -185,10 +186,11 @@ async function askForCourse(
   {
     courseId,
     job,
+    lessons,
     now = new Date(),
     payer,
     userId,
-  }: AskedCourse & { job: "checkCourse" | "writeCourse" | "writeLanguage" },
+  }: AskedCourse & { job: "checkCourse" | "writeCourse" | "writeLanguage"; lessons: number },
 ): CourseAnswer {
   const { organizationId } = payer;
 
@@ -197,13 +199,14 @@ async function askForCourse(
   }
 
   const requestId = randomUUID();
-  const held = await holdCourse(tx, { now, payer, requestId });
+  const held = await holdCourse(tx, { lessons, now, payer, requestId });
 
   if (held.status !== "held") {
     return held;
   }
 
-  await openWork(tx, { by: requestId, courseId, organizationId });
+  const kind = job === "checkCourse" ? "look" : "lessons";
+  await openWork(tx, { by: requestId, courseId, kind, organizationId });
   await owe(tx, { input: { courseId, holdId: held.holdId, job, payer, requestId }, userId });
   return { status: "owed" };
 }
@@ -226,13 +229,14 @@ export async function requestCourseWriting(
     return { status: "freeUsed" };
   }
 
-  return askForCourse(tx, { ...asked, job: "writeCourse" });
+  // Nobody knows how many lessons it has before they're named.
+  return askForCourse(tx, { ...asked, job: "writeCourse", lessons: 1 });
 }
 
-/** Never part of a free course. */
+/** Never part of a free course. `lessons` is how many it writes, and the bill has room for all of them or none is. */
 export async function requestLanguageWriting(
   tx: TransactionClient,
-  asked: AskedCourse,
+  asked: AskedCourse & { lessons: number },
 ): CourseAnswer {
   if (asked.payer.kind === "free") {
     return { status: "freeUsed" };
@@ -243,15 +247,24 @@ export async function requestLanguageWriting(
     : { status: "notFound" };
 }
 
-/** Reads what changed in its documents, and looks for every rule in its lessons again. */
-export async function requestCheck(tx: TransactionClient, asked: AskedCourse): CourseAnswer {
+/**
+ * Reads what changed in its documents, and looks for every rule in its lessons again. Pressed when nobody has to
+ * look, as on a page left open since yesterday, it starts nothing.
+ */
+export async function requestCheck(
+  tx: TransactionClient,
+  { trainingId, ...asked }: AskedCourse & { trainingId: string },
+): CourseAnswer {
   const { courseId, payer } = asked;
+  const { organizationId } = payer;
+
+  if ((await findLook(tx, { courseId, organizationId, trainingId })) === null) {
+    return { status: "owed" };
+  }
 
   if (payer.kind === "free" && (await findFreeCourseId(tx, payer)) !== courseId) {
     return { status: "freeUsed" };
   }
 
-  return (await isOwnCourse(tx, asked))
-    ? askForCourse(tx, { ...asked, job: "checkCourse" })
-    : { status: "notFound" };
+  return askForCourse(tx, { ...asked, job: "checkCourse", lessons: 0 });
 }

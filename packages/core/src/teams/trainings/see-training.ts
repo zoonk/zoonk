@@ -1,7 +1,6 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
@@ -11,44 +10,10 @@ import { readToday } from "../people/_utils/read-today";
 import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { readPlacedCompany } from "../required/law-facts";
-import { listWaitingLessons } from "../writing/waiting-lessons";
-import { type Brief, TEST_WORK, isGoing, readBrief } from "./brief";
-import { findTeachableCourse } from "./find-teachable-course";
-import {
-  namingSchema,
-  policySchema,
-  readPolicy,
-  readTest,
-  situationSchema,
-  testSchema,
-  toNaming,
-  toWriting,
-  writingSchema,
-} from "./training-parts";
+import { readBrief } from "./brief";
+import { editionSchema, readEdition } from "./read-edition";
+import { policySchema, readPolicy, readTest, situationSchema, testSchema } from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
-
-const lessonSchema = z.object({
-  id: uuidSchema(),
-  isRead: z.boolean(),
-  minutes: z.int(),
-  title: z.string(),
-  writing: writingSchema,
-});
-
-const editionSchema = z.object({
-  courseId: uuidSchema(),
-  id: uuidSchema(),
-  isBehind: z.boolean(),
-  isGoing: z.boolean(),
-  isReady: z.boolean(),
-  language: z.string(),
-  lessons: z.array(lessonSchema),
-  naming: namingSchema,
-  untold: z.array(z.string()),
-  waiting: z.int(),
-  /** Of those, the new versions that aren't written. */
-  waitingToWrite: z.int(),
-});
 
 const stateSchema = z.enum(["draft", "ready", "retired"]);
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
@@ -69,63 +34,6 @@ const questionSchema = z.object({
   id: uuidSchema(),
   question: z.string(),
 });
-
-async function readEdition(
-  db: TransactionClient,
-  {
-    brief,
-    chapterIds,
-    courseId,
-    organizationId,
-    readLessonIds,
-  }: {
-    brief: Brief;
-    chapterIds: string[];
-    courseId: string;
-    organizationId: string;
-    readLessonIds: string[];
-  },
-) {
-  const [course, row] = await Promise.all([
-    findTeachableCourse(db, { chapterIds, courseId, organizationId }),
-    db.course.findUnique({ select: { outlineStatus: true }, where: { id: courseId } }),
-  ]);
-
-  const lessons = course?.lessons ?? [];
-
-  const waiting = await listWaitingLessons(db, {
-    lessonIds: lessons.map(({ id }) => id),
-    organizationId,
-  });
-
-  const states = await getLessonGenerationStates(
-    lessons.map(({ id }) => id),
-    db,
-  );
-
-  const read = new Set(readLessonIds);
-  const isOwn = course?.isOwn ?? true;
-  const isWorkedOn = (work: string) => (isOwn ? isGoing(brief, work) : null);
-
-  return {
-    isGoing: isGoing(brief, courseId),
-    isOwn,
-    lessons: lessons.map(({ id, isTest, isWritten, minutes, title }) => ({
-      id,
-      isRead: read.has(id),
-      minutes,
-      title,
-      writing: toWriting({
-        isGoing: isWorkedOn(isTest ? TEST_WORK : courseId),
-        isWritten,
-        state: states.get(id)?.status,
-      }),
-    })),
-    naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),
-    waiting: waiting.length,
-    waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
-  };
-}
 
 export const seeTraining = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -201,8 +109,8 @@ export const seeTraining = defineTeamsRead({
     const [editions, documents, official, asked, untoldPoints, said, { today }] = await Promise.all(
       [
         Promise.all(
-          training.editions.map(async (edition) => ({
-            ...(await readEdition(prisma, { ...edition, brief, organizationId })),
+          training.editions.map(async (edition, place) => ({
+            ...(await readEdition(prisma, { ...edition, brief, isMain: place === 0 })),
             edition,
           })),
         ),
@@ -263,12 +171,13 @@ export const seeTraining = defineTeamsRead({
       editions: editions.map(({ edition, lessons, naming, waiting, ...course }) => ({
         courseId: edition.courseId,
         id: edition.id,
-        isBehind: edition.behindSince !== null,
+        isBehind: course.isBehind,
         isGoing: course.isGoing,
         isReady: edition.readyAt !== null,
         language: edition.language,
         lessons,
         naming,
+        toWrite: course.toWrite,
         untold: (untold[edition.language] ?? []).flatMap((key) => untoldWords.get(key) ?? []),
         waiting,
         waitingToWrite: course.waitingToWrite,

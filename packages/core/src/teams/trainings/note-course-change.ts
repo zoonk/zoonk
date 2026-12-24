@@ -2,7 +2,9 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
 import { systemDb } from "../access/system-db";
-import { changeBrief } from "./brief";
+import { isMainLanguage } from "../writing/course-work";
+import { dropWaitingLessons } from "../writing/waiting-lessons";
+import { changeBrief, dateLessons, isGoing } from "./brief";
 import { lockTraining } from "./lock-training";
 import { reopenUntaughtPoints } from "./points/place-points";
 import { putAway } from "./put-away";
@@ -81,6 +83,69 @@ async function followArchive(tx: TransactionClient, whole: Whole): Promise<void>
   });
 }
 
+function findChangedEditions(
+  tx: TransactionClient,
+  { courseIds, organizationId }: { courseIds: string[]; organizationId: string },
+) {
+  return systemDb(tx, organizationId).teamsEdition.findMany({
+    include: {
+      training: {
+        select: {
+          editions: {
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            select: { courseId: true },
+            take: 1,
+          },
+        },
+      },
+    },
+    where: { courseId: { in: courseIds } },
+  });
+}
+
+type ChangedEdition = Awaited<ReturnType<typeof findChangedEditions>>[number];
+
+/** What somebody corrected in another language is theirs: a newer version on its way would go over it. */
+async function dropTheirVersions(
+  tx: TransactionClient,
+  {
+    editions,
+    lessonIds,
+    organizationId,
+  }: { editions: readonly ChangedEdition[]; lessonIds: string[]; organizationId: string },
+): Promise<void> {
+  const courseIds = editions.flatMap((edition) =>
+    isMainLanguage(edition) ? [] : [edition.courseId],
+  );
+
+  const corrected = await tx.lesson.findMany({
+    select: { id: true },
+    where: { homeChapter: { homeCourseId: { in: courseIds } }, id: { in: lessonIds } },
+  });
+
+  await dropWaitingLessons(tx, { lessonIds: corrected.map(({ id }) => id), organizationId });
+}
+
+/** Whoever is looking at the course now read what it said before, so it's owed another look. */
+async function dateChange(
+  tx: TransactionClient,
+  { edition, lessonIds, now }: { edition: ChangedEdition; lessonIds: readonly string[]; now: Date },
+): Promise<void> {
+  const { courseId, organizationId, trainingId } = edition;
+
+  await changeBrief(tx, {
+    change: (brief) => ({
+      asOf: dateLessons(brief, { at: now, lessonIds }),
+      owed:
+        isMainLanguage(edition) && isGoing(brief, courseId)
+          ? { ...brief.owed, check: now.toISOString() }
+          : brief.owed,
+    }),
+    organizationId,
+    trainingId,
+  });
+}
+
 /**
  * In the write that applies it: whatever an AI changed has to be read again, and the other languages don't
  * say the same until somebody brings them up to date.
@@ -102,36 +167,30 @@ export async function noteCourseChange(
         { homeChapters: { some: { id: { in: idsOf(units, "chapter") } } } },
         { homeChapters: { some: { homeLessons: { some: { id: { in: lessonIds } } } } } },
       ],
+      id: { notIn: listWholeCourses(changes) },
       organizationId,
     },
   });
 
-  const changed = await db.teamsEdition.findMany({
-    where: { courseId: { in: courses.map(({ id }) => id), notIn: listWholeCourses(changes) } },
+  const editions = await findChangedEditions(tx, {
+    courseIds: courses.map(({ id }) => id),
+    organizationId,
   });
 
-  if (changed.length === 0) {
+  if (editions.length === 0) {
     return;
   }
 
-  const editedAt = Object.fromEntries(lessonIds.map((id) => [id, now.toISOString()]));
+  await dropTheirVersions(tx, { editions, lessonIds, organizationId });
 
-  await [...new Set(changed.map(({ trainingId }) => trainingId))].reduce<Promise<unknown>>(
-    async (earlier, trainingId) => {
-      await earlier;
-
-      return changeBrief(tx, {
-        change: (brief) => ({ editedAt: { ...brief.editedAt, ...editedAt } }),
-        organizationId,
-        trainingId,
-      });
-    },
-    Promise.resolve(),
-  );
+  await editions.reduce<Promise<void>>(async (earlier, edition) => {
+    await earlier;
+    await dateChange(tx, { edition, lessonIds, now });
+  }, Promise.resolve());
 
   if (!byHand) {
     await Promise.all(
-      changed.map(({ id, readLessonIds }) =>
+      editions.map(({ id, readLessonIds }) =>
         db.teamsEdition.updateMany({
           data: { readLessonIds: readLessonIds.filter((read) => !lessonIds.includes(read)) },
           where: { id },
@@ -144,8 +203,8 @@ export async function noteCourseChange(
     data: { behindSince: new Date() },
     where: {
       behindSince: null,
-      id: { notIn: changed.map(({ id }) => id) },
-      trainingId: { in: changed.map(({ trainingId }) => trainingId) },
+      id: { notIn: editions.map(({ id }) => id) },
+      trainingId: { in: editions.map(({ trainingId }) => trainingId) },
     },
   });
 }

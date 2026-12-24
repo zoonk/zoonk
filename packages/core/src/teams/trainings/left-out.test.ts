@@ -17,16 +17,17 @@ import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { listOwedCourses, openChangedCourses } from "../documents/changed-document";
 import { linkPickedDocuments } from "../documents/link-picked-documents";
-import { findOwedLook, openWork } from "../writing/course-work";
+import { openWork, takeLook } from "../writing/course-work";
 import { answerCourseQuestion } from "./answer-question";
 import { readBrief, toBrief } from "./brief";
 import { approveTraining, markLessonRead } from "./change-training";
 import { checkCourse } from "./check-course";
 import { giveRulesToLessons } from "./points/give-rules";
-import { listPointsToPlace, placePoints } from "./points/place-points";
+import { endCheck, listPointsToPlace, placePoints } from "./points/place-points";
 import { listPointBatches } from "./points/point-pages";
 import { askQuestions, findPointCourse, readPointBatch, savePoints } from "./points/read-points";
 import { seeTraining } from "./see-training";
+import { writeCourseTest } from "./set-course-test";
 import { settlePoints } from "./settle-points";
 import { startCourse } from "./start-course";
 import { readTeamLessonBrief } from "./team-lesson-brief";
@@ -201,7 +202,7 @@ async function writtenCourse({ hasDocument = true, words = "wait the right days"
     batches.map((batch) => readPointBatch({ ...run, batch, course })),
   );
 
-  await savePoints({ ...listed, course, found: found.flat() });
+  await savePoints({ ...listed, course, found: found.flat(), unread: [] });
   await askQuestions({ ...run, course });
   const lessonIds = await writeLessons(world, requestId);
 
@@ -395,8 +396,8 @@ describe("what a course leaves out of its documents", () => {
     await expect(readWriting()).resolves.toStrictEqual(["written", "failed"]);
   });
 
-  it("stays closed until a changed document was read, however often it changes, for a company that pays", async () => {
-    const { course, courseId, trainingId, world } = await writtenCourse();
+  it("stays closed until a changed document was read, however often it changes", async () => {
+    const { course, trainingId, world } = await writtenCourse();
     const { organizationId } = world;
     const { documentIds } = await readTrainingBrief(world, trainingId);
     const changed = { documentId: documentIds[0] ?? "", sourceIds: [] };
@@ -406,49 +407,91 @@ describe("what a course leaves out of its documents", () => {
       return owed;
     };
 
-    await expect(readOwed()).resolves.toStrictEqual({ check: null, reading: null });
+    const press = async () => {
+      await ask(world, checkCourse, { trainingId });
+
+      return prisma.followUp.count({
+        where: { key: { startsWith: "checkCourse" }, userId: world.people.writer.userId },
+      });
+    };
+
+    // On a page left open since before somebody looked.
+    await expect(press()).resolves.toBe(0);
     await expect(openChangedCourses(changed)).resolves.toStrictEqual([course]);
 
     const listed = await listPointBatches(course);
 
     // It changes again while the pages listed before are read.
     await openChangedCourses(changed);
-    await savePoints({ ...listed, course, found: [] });
+    await savePoints({ ...listed, course, found: [], unread: [] });
 
     await expect(readOwed()).resolves.toMatchObject({ reading: expect.any(String) });
     await expect(listOwedCourses(organizationId)).resolves.toStrictEqual([course]);
+    await expect(press()).resolves.toBe(1);
 
-    // Whoever else works on it is the last to end, and looks for both.
-    await prisma.$transaction((tx) => openWork(tx, { by: "another", courseId, organizationId }));
-
-    await expect(findOwedLook({ ...course, by: "mine" })).resolves.toStrictEqual({
-      check: false,
-      reading: false,
+    await prisma.source.updateMany({
+      data: { extractedText: "Another page, that no model can read." },
+      where: { organizationId, title: "Refund policy.pdf" },
     });
 
-    await expect(findOwedLook({ ...course, by: "another" })).resolves.toStrictEqual({
-      check: true,
-      reading: true,
-    });
+    const { batches, ...read } = await listPointBatches(course);
+    await savePoints({ ...read, course, found: [], unread: batches.flat() });
 
-    await endWork(world.db, course);
-
-    await expect(ask(world, checkCourse, { trainingId })).resolves.toMatchObject({
-      status: "ready",
-    });
-
-    await expect(
-      prisma.followUp.count({
-        where: { key: { startsWith: "checkCourse" }, userId: world.people.writer.userId },
-      }),
-    ).resolves.toBe(1);
+    await expect(readOwed()).resolves.toMatchObject({ reading: null });
+    // Nobody knows that the page stopped saying them.
+    await expect(world.db.teamsPoint.count({ where: { trainingId, words: "" } })).resolves.toBe(0);
 
     await prisma.subscription.updateMany({
       data: { endedAt: new Date(), status: "canceled" },
       where: { referenceId: organizationId },
     });
 
+    // With nobody to pay for it, it waits for somebody's press.
     await expect(openChangedCourses(changed)).resolves.toStrictEqual([]);
+    await expect(readOwed()).resolves.toMatchObject({ reading: expect.any(String) });
+  });
+
+  it("is looked at for everything asked of it by whoever ends last", async () => {
+    const { course, courseId, trainingId, world } = await writtenCourse();
+    const { organizationId } = world;
+    const { documentIds } = await readTrainingBrief(world, trainingId);
+
+    const open = (by: string) =>
+      prisma.$transaction((tx) => openWork(tx, { by, courseId, organizationId }));
+
+    const look = (by: string) => takeLook({ ...course, by });
+
+    // Its test is on its way too, and teaches no rule.
+    await ask(world, writeCourseTest, { trainingId });
+    await open("first");
+    await openChangedCourses({ documentId: documentIds[0] ?? "", sourceIds: [] });
+
+    await expect(look("first")).resolves.toBe("reading");
+
+    // Somebody asks for a change while that one reads.
+    await open("second");
+    await savePoints({ ...(await listPointBatches(course)), course, found: [], unread: [] });
+
+    await expect(look("first")).resolves.toBeNull();
+    await expect(look("second")).resolves.toBe("check");
+
+    const taught = await world.db.teamsPoint.findFirstOrThrow({
+      where: { state: "taught", trainingId },
+    });
+
+    // No model could judge that one, so what an earlier version taught doesn't count.
+    await endCheck({ ...course, startedAt: new Date().toISOString(), unjudged: [taught] });
+
+    await expect(look("second")).resolves.toBeNull();
+
+    const left = await listOpen(world, trainingId);
+
+    expect(left.map(({ id }) => id)).toContain(taught.id);
+
+    await expect(readTrainingBrief(world, trainingId)).resolves.toMatchObject({
+      going: [{ work: "test" }],
+      owed: { check: null, reading: null },
+    });
   });
 
   it("never reads the pay table for a course on refunds, in its rules, its lessons or its help", async () => {

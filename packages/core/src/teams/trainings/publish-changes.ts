@@ -6,7 +6,9 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
+import { findPayer, requestCheck } from "../writing/request-writing";
 import { dropWaitingLessons, listWaitingLessons } from "../writing/waiting-lessons";
+import { changeBrief, dateLessons, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
@@ -88,12 +90,22 @@ export const publishCourseChanges = defineTeamsChange({
       return refuse("unread");
     }
 
+    if (isUnchecked(readBrief(training.brief), edition.courseId)) {
+      return refuse("unchecked");
+    }
+
     if ((await db.teamsPoint.count({ where: { state: "open", trainingId } })) > 0) {
       return refuse("openPoints");
     }
 
     await publishWaitingLessons(tx, { edition, waiting });
     const published = waiting.map(({ lessonId }) => lessonId);
+
+    await changeBrief(tx, {
+      change: (brief) => ({ asOf: dateLessons(brief, { at: now, lessonIds: published }) }),
+      organizationId,
+      trainingId,
+    });
 
     await db.teamsEdition.updateMany({
       data: { behindSince: now },
@@ -132,8 +144,8 @@ export const dropCourseChanges = defineTeamsChange({
   needs: "writes",
   output: z.object({ dropped: z.int() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, tx }, { trainingId }) => {
-    const { waiting } = await findWaiting(tx, { organizationId, trainingId });
+  run: async ({ actor: { organizationId, userId }, db, now, tx }, { trainingId }) => {
+    const { edition, waiting } = await findWaiting(tx, { organizationId, trainingId });
     const lessonIds = waiting.map(({ lessonId }) => lessonId);
     await dropWaitingLessons(tx, { lessonIds, organizationId });
 
@@ -145,6 +157,21 @@ export const dropCourseChanges = defineTeamsChange({
         lessonId: { in: lessonIds },
         trainingId,
       },
+    });
+
+    await changeBrief(tx, {
+      change: ({ owed }) => ({ owed: { ...owed, check: now.toISOString() } }),
+      organizationId,
+      trainingId,
+    });
+
+    // The lesson people have still says most of them. With no room on the bill it stays owed, and the page says so.
+    await requestCheck(tx, {
+      courseId: edition.courseId,
+      now,
+      payer: await findPayer(tx, { now, organizationId, trainingId }),
+      trainingId,
+      userId,
     });
 
     return {

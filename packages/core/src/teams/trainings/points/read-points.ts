@@ -112,11 +112,14 @@ async function savePointsInWrite(
     found,
     startedAt,
     unchanged,
+    unread,
   }: {
     course: PointCourse;
     found: readonly FoundPoint[];
     startedAt: string;
     unchanged: readonly Pick<PointPage, "page" | "sourceId" | "textHash">[];
+    /** Pages that changed and no model could read, so what they said before stays. */
+    unread: readonly Pick<PointPage, "page" | "sourceId">[];
   },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
@@ -138,10 +141,13 @@ async function savePointsInWrite(
   const known = await db.teamsPoint.findMany({ where: { sourceId: { not: null }, trainingId } });
   const same = new Map(unchanged.map((page) => [`${page.sourceId}:${page.textHash}`, page]));
   const onSamePage = known.filter((point) => same.has(`${point.sourceId}:${point.textHash}`));
+  const missed = new Set(unread.map(({ page, sourceId }) => `${sourceId}:${page}`));
 
   const { added, gone, kept, reworded } = reconcilePoints({
     found,
-    known: known.filter((point) => !onSamePage.includes(point)),
+    known: known.filter(
+      (point) => !onSamePage.includes(point) && !missed.has(`${point.sourceId}:${point.page}`),
+    ),
   });
 
   const moved = onSamePage.flatMap(({ id, page, sourceId, textHash }) => {

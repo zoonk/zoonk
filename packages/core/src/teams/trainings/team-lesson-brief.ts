@@ -1,8 +1,8 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
+import { findLanguagePair } from "../languages/language-pair";
 import { readWaitedLessonId } from "../writing/waiting-lessons";
-import { findTeachableCourse } from "./find-teachable-course";
 import { readLessonTexts } from "./points/lesson-text";
 
 type TeamLesson = Pick<Lesson, "id" | "identityKey" | "organizationId" | "ownerId"> & {
@@ -33,6 +33,7 @@ async function listRules({ id, organizationId }: { id: string; organizationId: s
   };
 }
 
+/** The lesson it says again, and the rules it lost the last time it did. */
 async function readFirstLanguage({
   courseId,
   id,
@@ -41,31 +42,33 @@ async function readFirstLanguage({
   courseId: string;
   id: string;
   organizationId: string;
-}): Promise<string | null> {
+}): Promise<{ lost: string[]; text: string } | null> {
   const db = systemDb(prisma, organizationId);
   const edition = await db.teamsEdition.findFirst({ where: { courseId } });
+  const trainingId = edition?.trainingId;
 
-  const first =
-    edition &&
-    (await db.teamsEdition.findFirst({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { trainingId: edition.trainingId },
-    }));
+  const pair = trainingId
+    ? await findLanguagePair(prisma, { courseId, organizationId, trainingId })
+    : null;
 
-  if (!first || first.courseId === courseId) {
+  const place = pair?.other.lessons.findIndex((lesson) => lesson.id === id) ?? -1;
+  const twin = pair?.first.lessons[place];
+
+  if (!pair || !twin) {
     return null;
   }
 
-  const [here, there] = await Promise.all(
-    [courseId, first.courseId].map((asked) =>
-      findTeachableCourse(prisma, { courseId: asked, organizationId }),
-    ),
-  );
+  const [[text], lost] = await Promise.all([
+    readLessonTexts(prisma, [twin.id]),
+    db.teamsPoint.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      where: { key: { in: [...pair.untold] }, lessonId: twin.id, trainingId },
+    }),
+  ]);
 
-  const place = here?.lessons.findIndex((lesson) => lesson.id === id) ?? -1;
-  const twin = there?.lessons[place];
-  const [text] = twin ? await readLessonTexts(prisma, [twin.id]) : [];
-  return text ? `${text.title}\n${text.text}` : null;
+  return text
+    ? { lost: toList(lost.map(({ words }) => words)), text: `${text.title}\n${text.text}` }
+    : null;
 }
 
 /**
@@ -92,10 +95,12 @@ export async function readTeamLessonBrief({
     readFirstLanguage({ courseId, id, organizationId }),
   ]);
 
+  const rules = [...said, ...(twin?.lost ?? [])];
+
   const parts = [
-    said.length > 0 && [RULES, ...said].join("\n"),
+    rules.length > 0 && [RULES, ...rules].join("\n"),
     gone.length > 0 && [GONE, ...gone].join("\n"),
-    twin && [SAME_LESSON, twin].join("\n"),
+    twin && [SAME_LESSON, twin.text].join("\n"),
   ].filter((part) => typeof part === "string");
 
   return parts.length > 0 ? parts.join("\n\n") : null;

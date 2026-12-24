@@ -4,51 +4,64 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type Brief } from "../trainings/brief";
 import { type TeachableLesson } from "../trainings/find-teachable-course";
 
-type Edited = Pick<Brief, "editedAt">;
+type Dated = Pick<Brief, "asOf"> & { lessonIds: readonly string[] };
 
-/** When each was written, or corrected by hand since. */
-export async function readChangedAt(
+async function readWrittenAt(
   db: TransactionClient,
-  { editedAt, lessonIds }: Edited & { lessonIds: readonly string[] },
-): Promise<Map<string, Date>> {
+  lessonIds: readonly string[],
+): Promise<[id: string, writtenAt: Date][]> {
   const steps = await db.step.groupBy({
     _max: { createdAt: true },
     by: ["lessonId"],
     where: { lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
   });
 
+  return steps.flatMap(({ _max: { createdAt }, lessonId }) =>
+    createdAt ? [[lessonId, createdAt]] : [],
+  );
+}
+
+/** When what people read in each last changed: written, corrected by hand or published by a yes. */
+export async function readChangedAt(
+  db: TransactionClient,
+  { asOf, lessonIds }: Dated,
+): Promise<Map<string, Date>> {
+  const written = await readWrittenAt(db, lessonIds);
+
   return new Map(
-    steps.flatMap(({ _max: { createdAt }, lessonId }) => {
-      const edited = new Date(editedAt[lessonId] ?? 0);
-      return createdAt ? [[lessonId, edited > createdAt ? edited : createdAt] as const] : [];
+    written.map(([id, writtenAt]) => {
+      const since = new Date(asOf[id] ?? 0);
+      return [id, since > writtenAt ? since : writtenAt];
     }),
   );
 }
 
-/**
- * Those whose twin in the first language says something newer, and since when. Null when the lessons aren't the
- * same ones anymore, as after one was added.
- */
+/** When whoever wrote each read the lessons it's from: they could change before it was written. */
+export async function readAsOf(
+  db: TransactionClient,
+  { asOf, lessonIds }: Dated,
+): Promise<Map<string, Date>> {
+  const written = await readWrittenAt(db, lessonIds);
+  return new Map(written.map(([id, writtenAt]) => [id, asOf[id] ? new Date(asOf[id]) : writtenAt]));
+}
+
+/** Those whose twin in the first language says something newer, and since when. */
 export async function findStaleLessons(
   db: TransactionClient,
   {
-    editedAt,
+    asOf,
     first,
     other,
-  }: Edited & { first: readonly TeachableLesson[]; other: readonly TeachableLesson[] },
-): Promise<{ id: string; since: Date }[] | null> {
-  if (first.length !== other.length) {
-    return null;
-  }
-
-  const changedAt = await readChangedAt(db, {
-    editedAt,
-    lessonIds: [...first, ...other].map(({ id }) => id),
-  });
+  }: Pick<Brief, "asOf"> & { first: readonly TeachableLesson[]; other: readonly TeachableLesson[] },
+): Promise<{ id: string; since: Date }[]> {
+  const [changedAt, saidAt] = [
+    await readChangedAt(db, { asOf, lessonIds: first.map(({ id }) => id) }),
+    await readAsOf(db, { asOf, lessonIds: other.map(({ id }) => id) }),
+  ];
 
   return other.flatMap(({ id }, place) => {
-    const mine = changedAt.get(id);
     const since = changedAt.get(first[place]?.id ?? "");
-    return mine && since && since > mine ? [{ id, since }] : [];
+    const said = saidAt.get(id);
+    return since && said && since > said ? [{ id, since }] : [];
   });
 }

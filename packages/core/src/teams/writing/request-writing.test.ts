@@ -10,6 +10,7 @@ import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { type WritingPayer } from "../jobs";
 import { addEdition, createTraining } from "../trainings/create-training";
+import { holdNamedLessons } from "./hold-named-lessons";
 import { findPayer, requestCourseWriting, requestWriting } from "./request-writing";
 
 function listOwed(userId: string) {
@@ -302,6 +303,27 @@ describe(requestCourseWriting, () => {
 
     await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
+  });
+
+  it("writes nothing more of a course somebody put away while it waited for room", async () => {
+    const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
+    const { courseId, trainingId } = await makeTraining(organizationId);
+
+    await prisma.teamsTraining.updateMany({
+      data: { state: "retired" },
+      where: { id: trainingId },
+    });
+
+    await expect(
+      holdNamedLessons({
+        courseId,
+        isFirst: false,
+        payer: { kind: "company", organizationId },
+        requestId: user.id,
+      }),
+    ).resolves.toStrictEqual({ held: [], waiting: [] });
+
+    await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("is on the bill of a company with a plan, and leaves its free course alone", async () => {

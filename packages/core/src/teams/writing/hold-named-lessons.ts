@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type HeldLesson, type WritingPayer } from "../jobs";
-import { openWork } from "./course-work";
+import { isPutAway, startLessons } from "./course-work";
 import { type NotHeld, holdLessons } from "./hold-writing";
 
 type Named = {
@@ -18,7 +18,12 @@ async function listUnwritten({
   beside = [],
   courseId,
   isFirst,
-}: Pick<Named, "beside" | "courseId" | "isFirst">): Promise<string[]> {
+  payer: { organizationId },
+}: Omit<Named, "requestId">): Promise<string[]> {
+  if (await isPutAway(prisma, { courseId, organizationId })) {
+    return [];
+  }
+
   const placed = await prisma.chapterLesson.findMany({
     orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
     select: { lessonId: true },
@@ -42,7 +47,7 @@ export async function holdNamedLessons({
   payer,
   requestId,
 }: Named): Promise<{ held: HeldLesson[]; waiting: string[] }> {
-  const lessonIds = await listUnwritten({ beside, courseId, isFirst });
+  const lessonIds = await listUnwritten({ beside, courseId, isFirst, payer });
   const now = new Date();
 
   const asked = await lessonIds.reduce<
@@ -59,10 +64,13 @@ export async function holdNamedLessons({
 
   const held = asked.flatMap(({ answer }) => (answer.status === "held" ? answer.lessons : []));
 
-  // While its run waited for room, nobody was told it would come back.
-  if (!isFirst && held.length > 0) {
+  if (held.length > 0) {
     const { organizationId } = payer;
-    await prisma.$transaction((tx) => openWork(tx, { by: requestId, courseId, organizationId }));
+    const starting = held.map(({ lessonId }) => lessonId);
+
+    await prisma.$transaction((tx) =>
+      startLessons(tx, { by: requestId, courseId, lessonIds: starting, organizationId }),
+    );
   }
 
   return {

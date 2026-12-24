@@ -13,6 +13,7 @@ import { addEdition } from "../trainings/create-training";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { lockTraining } from "../trainings/lock-training";
 import { requestLanguageWriting } from "../writing/request-writing";
+import { readLanguageGap } from "./language-pair";
 
 /** What the course says is translated when it's written, so until then it goes by the first one's name. */
 async function makeEmptyCourse(
@@ -104,6 +105,7 @@ export const addLanguage = defineTeamsChange({
 
     const asked = await requestLanguageWriting(tx, {
       courseId: requestId,
+      lessons: course.lessons.length,
       now,
       payer: { kind: "company", organizationId },
       userId,
@@ -139,8 +141,12 @@ export const updateLanguage = defineTeamsChange({
       return notThere();
     }
 
+    const { courseId } = edition;
+    const { toWrite } = await readLanguageGap(tx, { courseId, organizationId, trainingId });
+
     const asked = await requestLanguageWriting(tx, {
-      courseId: edition.courseId,
+      courseId,
+      lessons: toWrite,
       now,
       payer: { kind: "company", organizationId },
       userId,

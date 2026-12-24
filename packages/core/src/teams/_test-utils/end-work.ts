@@ -7,6 +7,6 @@ import { closeWork } from "../writing/course-work";
 /** What the run of the last ask does as it ends: a look that found nothing new, and its mark taken out. */
 export async function endWork(db: SystemDb, course: PointCourse): Promise<void> {
   const { brief } = await db.teamsTraining.findFirstOrThrow({ where: { id: course.trainingId } });
-  await endCheck({ ...course, startedAt: new Date().toISOString() });
+  await endCheck({ ...course, startedAt: new Date().toISOString(), unjudged: [] });
   await closeWork({ ...course, by: readBrief(brief).going.at(-1)?.by ?? "" });
 }

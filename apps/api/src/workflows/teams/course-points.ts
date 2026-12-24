@@ -4,6 +4,7 @@ import { inWaves } from "@zoonk/utils/waves";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
+import { reportFromWorkflow, settle } from "../_shared/workflow-report";
 import {
   askQuestionsStep,
   countUnreadPicksStep,
@@ -15,19 +16,40 @@ import {
   readPointBatchStep,
   savePointsStep,
 } from "./steps/point-steps";
-import { findOwedLookStep } from "./steps/writing-steps";
+import { takeLookStep } from "./steps/writing-steps";
 
 const READING_POLL = "5s";
 /** A little longer than a document is waited for, so only a bug reaches it. */
 const MAX_READING_POLLS = 150;
 /** About a hundred pages at once. Ten long manuals are ten times that. */
 const BATCHES_AT_ONCE = 40;
+/** More than one means somebody changed something while it was looked at. */
+const MAX_LOOKS = 10;
 
 type PointsInput = { analytics?: ContentAnalytics; course: PointCourse };
+type Reading = Parameters<typeof readPointBatchStep>[0];
 
-export async function readCoursePoints({ analytics, course }: PointsInput): Promise<void> {
+/** Somebody asks again for a new course that couldn't be read. A written one never stays closed for one page. */
+async function readBatch({ isAgain, ...reading }: Reading & { isAgain: boolean }) {
+  try {
+    return { found: await readPointBatchStep(reading), unread: [] };
+  } catch (error) {
+    if (!isAgain || !isUnusableOutput(error)) {
+      throw error;
+    }
+
+    await reportFromWorkflow("No model could read a page a course's document changed", { error });
+    return { found: [], unread: reading.batch.map(({ page, sourceId }) => ({ page, sourceId })) };
+  }
+}
+
+export async function readCoursePoints({
+  analytics,
+  course,
+  isAgain = false,
+}: PointsInput & { isAgain?: boolean }): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
-  const run = { analytics, course, workflowRunId };
+  const run = { analytics, course, isAgain, workflowRunId };
 
   await repeatUntil({
     done: (unread) => unread === 0,
@@ -36,14 +58,16 @@ export async function readCoursePoints({ analytics, course }: PointsInput): Prom
     wait: () => sleep(READING_POLL),
   });
 
-  await linkPickedDocumentsStep(run);
+  await linkPickedDocumentsStep({ analytics, course, workflowRunId });
   const { batches, ...listed } = await listPointBatchesStep(course);
+  const read = await inWaves(batches, BATCHES_AT_ONCE, (batch) => readBatch({ ...run, batch }));
 
-  const found = await inWaves(batches, BATCHES_AT_ONCE, (batch) =>
-    readPointBatchStep({ ...run, batch }),
-  );
-
-  await savePointsStep({ ...listed, course, found: found.flat() });
+  await savePointsStep({
+    ...listed,
+    course,
+    found: read.flatMap(({ found }) => found),
+    unread: read.flatMap(({ unread }) => unread),
+  });
 }
 
 export async function askAboutPoints({ analytics, course }: PointsInput): Promise<void> {
@@ -55,35 +79,53 @@ async function placeCoursePoints({ analytics, course }: PointsInput): Promise<vo
   const { workflowRunId } = getWorkflowMetadata();
   const { lots, startedAt } = await listPointsToPlaceStep(course);
 
-  try {
-    await Promise.all(
-      lots.map((points) => placePointsStep({ analytics, course, points, workflowRunId })),
-    );
-  } catch (error) {
-    // No model can judge it, so somebody settles by hand what wasn't looked for.
-    if (isUnusableOutput(error)) {
-      await endCheckStep({ ...course, startedAt });
+  const placed = await settle(
+    "teamsPoints",
+    lots.map((points) => placePointsStep({ analytics, course, points, workflowRunId })),
+  );
+
+  const failed = placed.flatMap((result, index) => {
+    if (result.status === "fulfilled") {
+      return [];
     }
 
-    throw error;
+    const error: unknown = result.reason;
+    return [{ error, points: lots[index] ?? [] }];
+  });
+
+  const stopped = failed.find(({ error }) => !isUnusableOutput(error));
+
+  if (stopped) {
+    throw stopped.error;
   }
 
-  await endCheckStep({ ...course, startedAt });
+  await endCheckStep({ ...course, startedAt, unjudged: failed.flatMap(({ points }) => points) });
 }
 
-/** What every ask on a course ends with. What fails here is still owed. */
+/**
+ * What every ask on a course ends with. One thing at a time, asking before each what's left: somebody can change a
+ * lesson while a document is read. What fails here is still owed.
+ */
 export async function lookAtCourse({
   analytics,
   by,
   course,
 }: PointsInput & { by: string }): Promise<void> {
-  const { check, reading } = await findOwedLookStep({ ...course, by });
+  await repeatUntil({
+    done: (look) => look === null,
+    run: async () => {
+      const look = await takeLookStep({ ...course, by });
 
-  if (reading) {
-    await readCoursePoints({ analytics, course });
-  }
+      if (look === "reading") {
+        await readCoursePoints({ analytics, course, isAgain: true });
+      }
 
-  if (check || reading) {
-    await placeCoursePoints({ analytics, course });
-  }
+      if (look === "check") {
+        await placeCoursePoints({ analytics, course });
+      }
+
+      return look;
+    },
+    times: MAX_LOOKS,
+  });
 }

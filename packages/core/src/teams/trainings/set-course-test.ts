@@ -5,6 +5,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestWriting } from "../writing/request-writing";
+import { changeBrief, dateLessons } from "./brief";
 import { dropCourseTest, findCourseTest, makeCourseTest, placeCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { finishWhoWaited } from "./finish-who-waited";
@@ -69,6 +70,13 @@ export const writeCourseTest = defineTeamsChange({
     }
 
     const made = await forEachEdition(training.editions, (edition) => makeCourseTest(tx, edition));
+    const lessons = made.flatMap((id) => id ?? []);
+
+    await changeBrief(tx, {
+      change: (brief) => ({ asOf: dateLessons(brief, { at: now, lessonIds: lessons }) }),
+      ...named,
+    });
+
     const isTaken = training.state !== "draft" || (await isGiven(tx, named));
 
     if (!isTaken) {
@@ -79,7 +87,7 @@ export const writeCourseTest = defineTeamsChange({
     const asked = await requestWriting(tx, {
       courseId: first.courseId,
       isTest: true,
-      lessons: made.flatMap((id) => id ?? []),
+      lessons,
       now,
       payer: await findPayer(tx, { ...named, now }),
       userId,

@@ -3248,6 +3248,11 @@
                                   "going"
                                 ]
                               },
+                              "toWrite": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
                               "untold": {
                                 "type": "array",
                                 "items": {
@@ -3274,6 +3279,7 @@
                               "language",
                               "lessons",
                               "naming",
+                              "toWrite",
                               "untold",
                               "waiting",
                               "waitingToWrite"

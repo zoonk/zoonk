@@ -76,20 +76,35 @@ describe("the test at the end of a company's own course", () => {
     const { spanishId, trainingId } = draft;
     const spanish = await db.teamsEdition.findFirstOrThrow({ where: { id: spanishId } });
     const { courseId } = spanish;
+    const course = { courseId, organizationId, trainingId };
 
     await db.teamsEdition.deleteMany({ where: { id: spanishId } });
     await get(world, { capability: writeCourseTest, sent: { trainingId } });
+    const ofFirst = await findCourseTest(prisma, { courseId: draft.courseId, organizationId });
+    await writeQuestions(ofFirst?.id ?? "");
     await db.teamsEdition.create({ data: { courseId, language: "es", trainingId } });
 
     await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toBeNull();
+    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
 
-    await openStaleLessons({ courseId, organizationId, trainingId });
+    const added = await findCourseTest(prisma, { courseId, organizationId });
 
-    await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toMatchObject({
+    expect(added).toMatchObject({
       isPlaced: true,
       isWritten: false,
       title: "Las últimas preguntas",
     });
+
+    // The one people pass today is there, whatever the new language still waits for.
+    const { test } = await get(world, { capability: seeTraining, sent: { trainingId } });
+
+    expect(test).toMatchObject({ id: ofFirst?.id, writing: "written" });
+
+    await writeQuestions(added?.id ?? "");
+    await writeQuestions(ofFirst?.id ?? "");
+
+    // Another question in the first language is no lesson to say again.
+    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
   });
 
   it("waits outside a course people take until somebody read it, and asks only whoever hasn't begun", async () => {

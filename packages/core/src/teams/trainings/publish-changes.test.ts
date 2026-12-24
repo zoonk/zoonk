@@ -16,18 +16,22 @@ import { give } from "../giving/give";
 import { previewGiving } from "../giving/preview-giving";
 import { addLanguage, updateLanguage } from "../languages/add-language";
 import { hasLateLanguage } from "../languages/language-on-its-way";
+import { readLanguageGap } from "../languages/language-pair";
 import {
   findUntold,
   finishLanguage,
   nameLanguage,
   openStaleLessons,
 } from "../languages/write-language";
+import { closeWork, openWork, startLessons } from "../writing/course-work";
 import { listWaitingLessons } from "../writing/waiting-lessons";
+import { readBrief } from "./brief";
 import { markLessonRead } from "./change-training";
 import { findTeachableCourse } from "./find-teachable-course";
 import { noteCourseChange } from "./note-course-change";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
 import { settlePoints } from "./settle-points";
+import { readTeamLessonBrief } from "./team-lesson-brief";
 import { findGivingProblem } from "./whats-left";
 import { addPoints } from "./write-points";
 
@@ -57,6 +61,20 @@ async function readScreens(lessonId: string) {
   });
 
   return JSON.stringify(steps.map(({ content }) => content));
+}
+
+/** What the write of a correction by hand does as it ends. */
+async function correct({ organizationId, people }: TeamsWorld, lessonId: string) {
+  await prisma.$transaction((tx) =>
+    noteCourseChange(tx, {
+      byHand: true,
+      changes: [],
+      deciderId: people.writer.userId ?? "",
+      now: new Date(),
+      organizationId,
+      units: [{ id: lessonId, kind: "lesson" }],
+    }),
+  );
 }
 
 async function takenCourse() {
@@ -110,8 +128,9 @@ describe("a new version of a course people take", () => {
   });
 
   it("reaches nobody until somebody opened it and said yes, and then only whoever took it hears", async () => {
-    const { lessonId, organizationId, pointId, trainingId, waiting, world, writeWaiting } =
-      await takenCourse();
+    const taken = await takenCourse();
+    const { courseId, lessonId, organizationId, pointId, trainingId, waiting, world } = taken;
+    const { writeWaiting } = taken;
 
     const publish = (persona?: Persona) =>
       ask(
@@ -144,6 +163,14 @@ describe("a new version of a course people take", () => {
     );
 
     await expect(publish("writer")).resolves.toMatchObject({ reason: "keeperOnly" });
+
+    const look = { by: "its look", courseId, organizationId };
+    await prisma.$transaction((tx) => openWork(tx, { ...look, kind: "look" }));
+
+    await expect(publish()).resolves.toMatchObject({ reason: "unchecked" });
+
+    await closeWork(look);
+
     await expect(publish()).resolves.toMatchObject({ data: { lessons: 1 } });
     await expect(findGivingProblem(prisma, { organizationId, trainingId })).resolves.toBeNull();
     await expect(readScreens(lessonId)).resolves.toContain("$500");
@@ -166,7 +193,36 @@ describe("a new version of a course people take", () => {
     ]);
   });
 
-  it("goes away when nobody wants it, and what it was for stays open", async () => {
+  it("loses the rule that somebody corrects out of it before the yes", async () => {
+    const { lessonId, pointId, world, writeWaiting } = await takenCourse();
+    const waitingId = await writeWaiting("Above $500, a lead agrees.");
+
+    // As the look at the new version left it: a rule hangs from the lesson people have.
+    await world.db.teamsPoint.updateMany({
+      data: { lessonId, state: "taught", why: "Above $500, a lead agrees." },
+      where: { id: pointId },
+    });
+
+    const readState = async () => {
+      const point = await world.db.teamsPoint.findFirstOrThrow({ where: { id: pointId } });
+      return point.state;
+    };
+
+    await correct(world, waitingId);
+
+    await expect(readState()).resolves.toBe("taught");
+
+    await prisma.step.updateMany({
+      data: { content: { text: "Ask your lead.", title: "Say" } },
+      where: { lessonId: waitingId },
+    });
+
+    await correct(world, waitingId);
+
+    await expect(readState()).resolves.toBe("open");
+  });
+
+  it("goes away when nobody wants it, and the course is looked at again as it was", async () => {
     const { lessonId, trainingId, waiting, world, writeWaiting } = await takenCourse();
     await writeWaiting("Above $500, a lead agrees.");
 
@@ -180,6 +236,16 @@ describe("a new version of a course people take", () => {
     await expect(world.db.teamsPoint.count({ where: { state: "open", trainingId } })).resolves.toBe(
       1,
     );
+
+    const { userId } = world.people.victor;
+
+    await expect(
+      prisma.followUp.count({ where: { key: { startsWith: "checkCourse" }, userId } }),
+    ).resolves.toBe(1);
+
+    const { brief } = await world.db.teamsTraining.findFirstOrThrow({ where: { id: trainingId } });
+
+    expect(readBrief(brief).owed.check).not.toBeNull();
   });
 });
 
@@ -194,9 +260,9 @@ function mockTold(state: "missing" | "taught") {
   );
 }
 
-async function readyCourse() {
+async function readyCourse({ limit }: { limit?: number } = {}) {
   const world = await makeTeamsWorld();
-  await startPaying(world);
+  await startPaying(world, { limit });
   const { draft, organizationId } = world;
   const { trainingId } = draft;
 
@@ -219,27 +285,46 @@ async function addPortuguese({
   trainingId,
   world,
   organizationId,
-}: Awaited<ReturnType<typeof readyCourse>>) {
+}: Pick<Awaited<ReturnType<typeof readyCourse>>, "organizationId" | "trainingId" | "world">) {
   const requestId = randomUUID();
   const sent = { language: "pt", requestId, trainingId };
   const added = await ask(world, addLanguage, sent, "writer");
   const course = { courseId: requestId, organizationId, trainingId };
 
-  const writeAll = async () => {
-    const lessons = await prisma.lesson.findMany({
-      where: { homeChapter: { homeCourseId: requestId } },
-    });
+  /** Its writers begin to read the first language. What they wrote comes with `end`. */
+  const start = async (lessonIds: readonly string[]) => {
+    await prisma.$transaction((tx) =>
+      startLessons(tx, { by: "its run", courseId: requestId, lessonIds, organizationId }),
+    );
 
-    await Promise.all(lessons.map(({ id }) => say(id, "Acima de $2.000, um líder concorda.")));
+    return {
+      end: async (text = "Acima de $2.000, um líder concorda.") => {
+        await Promise.all(lessonIds.map((id) => say(id, text)));
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: { homeChapter: { homeCourseId: requestId } },
-    });
+        await prisma.lesson.updateMany({
+          data: { contentStatus: "completed" },
+          where: { id: { in: [...lessonIds] } },
+        });
+
+        await closeWork({ by: "its run", courseId: requestId, organizationId });
+      },
+    };
   };
 
+  const listLessonIds = async () => {
+    const found = await findTeachableCourse(prisma, { courseId: requestId, organizationId });
+    return found?.lessons.map(({ id }) => id) ?? [];
+  };
+
+  const writeAll = async () => {
+    const writing = await start(await listLessonIds());
+    await writing.end();
+  };
+
+  const readGap = () => readLanguageGap(prisma, course);
+
   const readEdition = () => world.db.teamsEdition.findFirst({ where: { courseId: requestId } });
-  return { added, course, readEdition, sent, writeAll };
+  return { added, course, listLessonIds, readEdition, readGap, sent, start, writeAll };
 }
 
 describe("a course in one more language", () => {
@@ -376,53 +461,110 @@ describe("a course in one more language", () => {
     await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
   });
 
-  it("has only the lessons written again that changed in the first one, by hand too, and each once", async () => {
+  it("has a lesson written again when the first one changed after its writer read it, and once", async () => {
     const ready = await readyCourse();
-    const { lessonId, organizationId, trainingId, world } = ready;
+    const { lessonId, trainingId, world } = ready;
     mockTold("taught");
-    const { added, course, readEdition, writeAll } = await addPortuguese(ready);
+    const portuguese = await addPortuguese(ready);
+    const { added, course, listLessonIds, readEdition, readGap, start } = portuguese;
     await nameLanguage({ ...run, course });
-    await writeAll();
-    await finishLanguage({ course, untold: [] });
-
-    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
-
-    const correct = () =>
-      prisma.$transaction((tx) =>
-        noteCourseChange(tx, {
-          byHand: true,
-          changes: [],
-          deciderId: world.people.writer.userId ?? "",
-          now: new Date(),
-          organizationId,
-          units: [{ id: lessonId, kind: "lesson" }],
-        }),
-      );
-
-    await correct();
-
-    await expect(readEdition()).resolves.toMatchObject({ behindSince: expect.any(Date) });
-
-    await endWork(world.db, course);
-
-    await expect(
-      ask(world, updateLanguage, { editionId: added.data?.editionId, trainingId }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    const [waitingId = ""] = await openStaleLessons(course);
-    await say(waitingId, "Acima de $500, um líder concorda.");
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: waitingId } });
-
-    // Asked again, as when another lesson of the same update failed.
-    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
-
-    // Corrected once more while this one was written.
-    await correct();
+    const writing = await start(await listLessonIds());
+    // Corrected by hand while this one is written from what it said before.
+    await correct(world, lessonId);
+    await writing.end();
     await finishLanguage({ course, untold: [] });
 
     await expect(readEdition()).resolves.toMatchObject({
       behindSince: expect.any(Date),
       readyAt: expect.any(Date),
+    });
+
+    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 1 });
+
+    await expect(
+      ask(world, updateLanguage, { editionId: added.data?.editionId, trainingId }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const again = await start(await openStaleLessons(course));
+    await again.end("Acima de $500, um líder concorda.");
+
+    // Asked again, as when another lesson of the same update failed.
+    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
+
+    await finishLanguage({ course, untold: [] });
+
+    await expect(readEdition()).resolves.toMatchObject({ behindSince: null });
+    await expect(readGap()).resolves.toStrictEqual({ isBehind: false, toWrite: 0 });
+  });
+
+  it("follows a version people get by a yes after it was written, and never goes over a correction", async () => {
+    const taken = await takenCourse();
+    const { pointId, trainingId, world, writeWaiting } = taken;
+    mockTold("taught");
+    const waitingId = await writeWaiting("Above $500, a lead agrees.");
+
+    // It's written from what people still have.
+    const portuguese = await addPortuguese(taken);
+    const { course, listLessonIds, readGap, writeAll } = portuguese;
+    await nameLanguage({ ...run, course });
+    await writeAll();
+    await finishLanguage({ course, untold: [] });
+
+    await expect(readGap()).resolves.toMatchObject({ isBehind: false });
+
+    await ask(world, markLessonRead, { lessonId: waitingId, trainingId });
+    await ask(world, settlePoints, { as: "taught", pointIds: [pointId], trainingId });
+
+    await expect(
+      ask(world, publishCourseChanges, { news: null, trainingId }),
+    ).resolves.toMatchObject({ data: { lessons: 1 } });
+
+    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 1 });
+    await expect(openStaleLessons(course)).resolves.toHaveLength(1);
+
+    // Its new version waits for room on the bill, and somebody corrects the lesson themselves.
+    const lessonIds = await listLessonIds();
+    await Promise.all(lessonIds.map((id) => correct(world, id)));
+
+    await expect(
+      listWaitingLessons(prisma, { lessonIds, organizationId: course.organizationId }),
+    ).resolves.toStrictEqual([]);
+
+    await expect(readGap()).resolves.toStrictEqual({ isBehind: false, toWrite: 0 });
+  });
+
+  it("has the lesson that lost a rule written again, and its writer hears which", async () => {
+    const ready = await readyCourse();
+    mockTold("taught");
+    const { course, readEdition, readGap, writeAll } = await addPortuguese(ready);
+    await nameLanguage({ ...run, course });
+    await writeAll();
+    await finishLanguage({ course, untold: ["big-orders"] });
+
+    await expect(readEdition()).resolves.toMatchObject({
+      behindSince: expect.any(Date),
+      readyAt: null,
+    });
+
+    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 1 });
+
+    const [waitingId] = await openStaleLessons(course);
+
+    const lesson = await prisma.lesson.findUniqueOrThrow({
+      include: { homeChapter: { include: { homeCourse: true } } },
+      where: { id: waitingId },
+    });
+
+    await expect(readTeamLessonBrief(lesson)).resolves.toContain(
+      "Above $2,000, a lead has to agree.",
+    );
+  });
+
+  it("isn't begun when the limit has no room for every lesson of it", async () => {
+    const ready = await readyCourse({ limit: 1.5 });
+
+    await expect(addPortuguese(ready)).resolves.toMatchObject({
+      added: { reason: "limitFull", status: "refused" },
     });
   });
 
@@ -430,7 +572,7 @@ describe("a course in one more language", () => {
     const ready = await readyCourse();
     const { courseId, organizationId } = ready;
     mockTold("taught");
-    const { course, readEdition, writeAll } = await addPortuguese(ready);
+    const { course, readEdition, readGap, writeAll } = await addPortuguese(ready);
     await nameLanguage({ ...run, course });
     await writeAll();
     await finishLanguage({ course, untold: [] });
@@ -440,6 +582,9 @@ describe("a course in one more language", () => {
 
     const { chapterId } = await prisma.courseChapter.findFirstOrThrow({ where: { courseId } });
     await prisma.chapterLesson.create({ data: { chapterId, lessonId: another, position: 9 } });
+
+    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 3 });
+
     await nameLanguage({ ...run, course });
     await nameLanguage({ ...run, course });
 

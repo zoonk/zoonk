@@ -12,7 +12,7 @@ import { findPointCourseStep } from "./steps/point-steps";
 import { closeWorkStep } from "./steps/writing-steps";
 import { writeNamedLessons } from "./write-named-lessons";
 
-/** People keep what they have until all of it is written and says every rule. */
+/** People keep the lessons they have until every one is written and says every rule. */
 export async function writeLanguage(
   job: Extract<TeamsJob, { job: "writeLanguage" }>,
 ): Promise<void> {
@@ -27,9 +27,12 @@ export async function writeLanguage(
 
   try {
     await nameLanguageStep({ analytics, course, workflowRunId });
-    await writeNamedLessons({ ...job, beside: await openStaleLessonsStep(course) });
-    const untold = await findUntoldStep({ analytics, course, workflowRunId });
-    await finishLanguageStep({ course, untold });
+    const beside = await openStaleLessonsStep(course);
+
+    if (await writeNamedLessons({ ...job, beside })) {
+      const untold = await findUntoldStep({ analytics, course, workflowRunId });
+      await finishLanguageStep({ course, untold });
+    }
   } finally {
     if (holdId) {
       await settleHoldStep(holdId);

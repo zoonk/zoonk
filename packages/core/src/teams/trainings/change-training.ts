@@ -8,6 +8,7 @@ import { listGivings } from "../giving/give-what-waited";
 import { isAsked } from "../required/_utils/is-asked";
 import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
+import { changeBrief, dateLessons } from "./brief";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
@@ -131,6 +132,17 @@ export const approveEdition = defineTeamsChange({
     await publishWaitingLessons(tx, { edition, waiting });
 
     const { behindSince, language, readyAt } = edition;
+    const lessonIds = lessons.map(({ id }) => id);
+
+    // Somebody who speaks it read all of it, so it says what the first one says, whatever we thought it lost.
+    await changeBrief(tx, {
+      change: (brief) => ({
+        asOf: dateLessons(brief, { at: now, lessonIds }),
+        untold: { ...brief.untold, [language]: [] },
+      }),
+      organizationId,
+      trainingId,
+    });
 
     await db.teamsEdition.updateMany({
       data: { behindSince: null, readyAt: readyAt ?? now },

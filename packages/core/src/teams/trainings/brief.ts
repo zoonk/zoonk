@@ -19,11 +19,15 @@ export type BriefQuestion = z.infer<typeof questionSchema>;
 const askSchema = z.object({ by: z.string(), since: z.iso.datetime(), work: z.string() });
 
 const briefSchema = z.object({
+  /**
+   * As of when a lesson says what it says, where its screens' own dates don't tell. It was corrected by hand, or
+   * published by a yes. For a test, and in another language, it's when whoever wrote it began to read the lessons
+   * it's from.
+   */
+  asOf: z.record(z.string(), z.iso.datetime()).default({}),
   aside: z.array(z.string()).default([]),
   /** Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
-  /** When somebody last changed a lesson by hand, by the lesson: its screens keep their own dates. */
-  editedAt: z.record(z.string(), z.iso.datetime()).default({}),
   freeLessons: z.int().default(0),
   /** Every ask a run works on. `work` is the course it's for, one for each language, or `TEST_WORK`. */
   going: z.array(askSchema).default([]),
@@ -71,6 +75,14 @@ export function isUnchecked(brief: Brief, courseId: string): boolean {
 /** A look settles what it was owed for before it began. What changed meanwhile is owed another. */
 export function settleOwed(since: string | null, startedAt: string): string | null {
   return since !== null && since > startedAt ? since : null;
+}
+
+/** These lessons say what they say as of `at`. */
+export function dateLessons(
+  { asOf }: Pick<Brief, "asOf">,
+  { at, lessonIds }: { at: Date; lessonIds: readonly string[] },
+): Brief["asOf"] {
+  return { ...asOf, ...Object.fromEntries(lessonIds.map((id) => [id, at.toISOString()])) };
 }
 
 /** Under its training's lock: an answer and the reading of its documents can land together. */

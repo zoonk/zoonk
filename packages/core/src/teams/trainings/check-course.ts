@@ -22,7 +22,7 @@ export const checkCourse = defineTeamsChange({
 
     const payer = await findPayer(tx, { now, organizationId, trainingId });
     const { courseId } = edition;
-    const asked = await requestCheck(tx, { courseId, now, payer, userId });
+    const asked = await requestCheck(tx, { courseId, now, payer, trainingId, userId });
 
     return asked.status === "owed"
       ? { aboutId: trainingId, after: { again: true }, before: null, output: {} }

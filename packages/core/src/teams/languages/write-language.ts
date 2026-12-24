@@ -1,7 +1,7 @@
 import "server-only";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { insertChapters } from "../../content-fixes/handlers/company-outline-rows";
 import {
@@ -11,56 +11,34 @@ import {
 import { systemDb } from "../access/system-db";
 import { readHouseWords } from "../company/house-words";
 import { giveWhatWaited } from "../giving/give-what-waited";
-import { type Brief, changeBrief, readBrief } from "../trainings/brief";
+import { type Brief, changeBrief, dateLessons } from "../trainings/brief";
 import {
   dropCourseTest,
   findCourseTest,
   makeCourseTest,
   placeCourseTest,
 } from "../trainings/course-test";
-import { type TeachableCourse, findTeachableCourse } from "../trainings/find-teachable-course";
+import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { lockTraining } from "../trainings/lock-training";
-import { readLessonTexts } from "../trainings/points/lesson-text";
+import { readNewestLessonTexts } from "../trainings/points/lesson-text";
 import { type PointCourse } from "../trainings/points/read-points";
 import { publishWaitingLessons } from "../trainings/publish-waiting-lessons";
-import { listWaitingLessons, openWaitingLessons } from "../writing/waiting-lessons";
-import { findStaleLessons, readChangedAt } from "./find-stale-lessons";
+import {
+  type WaitingLesson,
+  listWaitingLessons,
+  openWaitingLessons,
+} from "../writing/waiting-lessons";
+import {
+  type LanguagePair,
+  findLanguagePair,
+  lacksTest,
+  listTaught,
+  listToWriteAgain,
+  needsNaming,
+  readLanguageGap,
+} from "./language-pair";
 
 type Run = { analytics?: ContentAnalytics; workflowRunId: string };
-type Pair = Pick<Brief, "editedAt"> & { first: TeachableCourse; other: TeachableCourse };
-
-async function findPair({
-  courseId,
-  organizationId,
-  trainingId,
-}: PointCourse): Promise<Pair | null> {
-  const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
-    include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
-    where: { id: trainingId },
-  });
-
-  const [firstId] = training?.editions.map((edition) => edition.courseId) ?? [];
-
-  if (!firstId || firstId === courseId) {
-    return null;
-  }
-
-  const [first, other] = await Promise.all(
-    [firstId, courseId].map((id) => findTeachableCourse(prisma, { courseId: id, organizationId })),
-  );
-
-  return first && other ? { editedAt: readBrief(training?.brief).editedAt, first, other } : null;
-}
-
-/** Its questions are planned by code in each language, so nobody translates them. */
-function listTaught({ lessons }: TeachableCourse) {
-  return lessons.filter(({ isTest }) => !isTest);
-}
-
-/** One nobody named yet, or whose first language got or lost a lesson since. */
-function needsNaming({ first, other }: Pick<Pair, "first" | "other">): boolean {
-  return listTaught(first).length !== listTaught(other).length;
-}
 
 function toRun({ analytics, workflowRunId }: Run, organizationId: string) {
   return toContentAnalytics({
@@ -78,7 +56,7 @@ export async function nameLanguage({
   course,
   ...run
 }: Run & { course: PointCourse }): Promise<void> {
-  const pair = await findPair(course);
+  const pair = await findLanguagePair(prisma, course);
 
   if (!pair || !needsNaming(pair)) {
     return;
@@ -163,61 +141,28 @@ export async function nameLanguage({
   });
 }
 
-async function addTest(course: PointCourse): Promise<void> {
-  const pair = await findPair(course);
+/**
+ * Internal workflow bridge: a test it doesn't have gets its place, and each lesson that says something older gets room
+ * for its new version.
+ */
+export async function openStaleLessons(course: PointCourse): Promise<string[]> {
+  return prisma.$transaction(async (tx) => {
+    await lockTraining(tx, course);
+    const pair = await findLanguagePair(tx, course);
 
-  if (
-    pair?.first.lessons.some(({ isTest }) => isTest) &&
-    !pair.other.lessons.some(({ isTest }) => isTest)
-  ) {
-    await prisma.$transaction(async (tx) => {
-      await lockTraining(tx, course);
-
+    if (pair && lacksTest(pair)) {
       if (!(await findCourseTest(tx, course))) {
         await makeCourseTest(tx, course);
       }
 
       await placeCourseTest(tx, course);
+    }
+
+    return openWaitingLessons(tx, {
+      lessonIds: pair && !needsNaming(pair) ? await listToWriteAgain(tx, pair) : [],
+      organizationId: course.organizationId,
     });
-  }
-}
-
-async function listStale(course: PointCourse) {
-  const pair = await findPair(course);
-
-  return pair
-    ? findStaleLessons(prisma, {
-        editedAt: pair.editedAt,
-        first: pair.first.lessons,
-        other: pair.other.lessons,
-      })
-    : [];
-}
-
-/** Internal workflow bridge: each stale lesson gets room for its new version, unless that's written already. */
-export async function openStaleLessons(course: PointCourse): Promise<string[]> {
-  await addTest(course);
-  const { organizationId } = course;
-  const stale = (await listStale(course)) ?? [];
-  const lessonIds = stale.map(({ id }) => id);
-  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
-  const written = waiting.filter(({ isWritten }) => isWritten);
-
-  const writtenAt = await readChangedAt(prisma, {
-    editedAt: {},
-    lessonIds: written.map(({ id }) => id),
   });
-
-  const newest = new Map(written.map(({ id, lessonId }) => [lessonId, writtenAt.get(id)]));
-
-  const missing = stale.filter(({ id, since }) => {
-    const at = newest.get(id);
-    return !at || at < since;
-  });
-
-  return prisma.$transaction((tx) =>
-    openWaitingLessons(tx, { lessonIds: missing.map(({ id }) => id), organizationId }),
-  );
 }
 
 /** What was left out in the first language stays out here. */
@@ -229,105 +174,164 @@ async function listTaughtRules({ organizationId, trainingId }: PointCourse) {
   });
 }
 
-/** Internal workflow bridge, one model call: the rules this language doesn't say, though the first one does. */
+/** `isWhole` once every lesson is written, and every new version that waits. */
+async function readVersions(
+  tx: TransactionClient,
+  { organizationId, other: { lessons } }: LanguagePair,
+): Promise<{ isWhole: boolean; waiting: WaitingLesson[] }> {
+  const waiting = await listWaitingLessons(tx, {
+    lessonIds: lessons.map(({ id }) => id),
+    organizationId,
+  });
+
+  const isWhole =
+    lessons.length > 0 && [...lessons, ...waiting].every(({ isWritten }) => isWritten);
+
+  return { isWhole, waiting };
+}
+
+/**
+ * Internal workflow bridge, one model call: the rules this language doesn't say, though the first one does. Nothing
+ * is called lost while a lesson isn't there, and a question about a rule doesn't teach it.
+ */
 export async function findUntold({
   course,
   ...run
 }: Run & { course: PointCourse }): Promise<string[]> {
   const { organizationId } = course;
-  const [pair, rules] = await Promise.all([findPair(course), listTaughtRules(course)]);
+
+  const [pair, rules] = await Promise.all([
+    findLanguagePair(prisma, course),
+    listTaughtRules(course),
+  ]);
 
   if (!pair || rules.length === 0) {
     return [];
   }
 
-  const lessonIds = pair.other.lessons.map(({ id }) => id);
-  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
-  const newer = new Map(waiting.map(({ id, lessonId }) => [lessonId, id]));
+  const { isWhole } = await readVersions(prisma, pair);
+
+  if (!isWhole) {
+    return [];
+  }
 
   const { data } = await placeDocumentPoints({
     analytics: toRun(run, organizationId),
     language: pair.first.language,
-    lessons: await readLessonTexts(
-      prisma,
-      lessonIds.map((id) => newer.get(id) ?? id),
-    ),
+    lessons: await readNewestLessonTexts(prisma, {
+      lessonIds: listTaught(pair.other).map(({ id }) => id),
+      organizationId,
+    }),
     rules: rules.map(({ words }) => words),
   });
 
   return rules.flatMap(({ key }, index) => (data.points[index]?.state === "missing" ? [key] : []));
 }
 
+/** The lessons, or their new versions, that lost one of these rules on the way. */
+async function listLosing(
+  tx: TransactionClient,
+  {
+    pair,
+    trainingId,
+    untold,
+    waiting,
+  }: {
+    pair: LanguagePair;
+    trainingId: string;
+    untold: readonly string[];
+    waiting: readonly WaitingLesson[];
+  },
+): Promise<string[]> {
+  const lost = await systemDb(tx, pair.organizationId).teamsPoint.findMany({
+    select: { lessonId: true },
+    where: { key: { in: [...untold] }, trainingId },
+  });
+
+  const teaching = new Set(lost.map(({ lessonId }) => lessonId));
+  const versionOf = new Map(waiting.map(({ id, lessonId }) => [lessonId, id]));
+  const theirs = listTaught(pair.other);
+
+  return listTaught(pair.first).flatMap(({ id: firstId }, place) => {
+    const id = theirs[place]?.id;
+    return id && teaching.has(firstId) ? [versionOf.get(id) ?? id] : [];
+  });
+}
+
+/** A version that took its lesson's place keeps the day its writer read the first language. */
+function moveDates(
+  { asOf }: Pick<Brief, "asOf">,
+  versions: readonly Pick<WaitingLesson, "id" | "lessonId">[],
+): Brief["asOf"] {
+  const replaced = new Set(versions.flatMap(({ id, lessonId }) => [id, lessonId]));
+  const kept = Object.entries(asOf).filter(([id]) => !replaced.has(id));
+
+  const moved = versions.flatMap(({ id, lessonId }) =>
+    asOf[id] ? [[lessonId, asOf[id]] as const] : [],
+  );
+
+  return Object.fromEntries([...kept, ...moved]);
+}
+
 /**
  * Internal workflow bridge: goes to whoever reads the language when every lesson is written and says every
- * rule. With a rule missing it waits for somebody who speaks it to read it.
+ * rule. A lesson that lost one says nothing yet: somebody who speaks it corrects it, or has it written again.
  */
 export async function finishLanguage({
-  course: { courseId, organizationId, trainingId },
+  course,
   untold,
 }: {
   course: PointCourse;
   untold: readonly string[];
 }): Promise<void> {
-  const course = await findTeachableCourse(prisma, { courseId, organizationId });
-
-  if (!course) {
-    return;
-  }
-
-  const waiting = await listWaitingLessons(prisma, {
-    lessonIds: course.lessons.map(({ id }) => id),
-    organizationId,
-  });
-
-  const isWhole =
-    course.lessons.length > 0 &&
-    course.lessons.every(({ isWritten }) => isWritten) &&
-    waiting.every(({ isWritten }) => isWritten);
+  const { courseId, organizationId, trainingId } = course;
 
   const isReady = await prisma.$transaction(async (tx) => {
-    const db = systemDb(tx, organizationId);
-    const training = await lockTraining(tx, { organizationId, trainingId });
+    const training = await lockTraining(tx, course);
+    const edition = training?.editions.find((one) => one.courseId === courseId);
+    const pair = await findLanguagePair(tx, course);
+
+    if (!edition || !pair) {
+      return false;
+    }
+
+    const { isWhole, waiting } = await readVersions(tx, pair);
+    const losing = await listLosing(tx, { pair, trainingId, untold, waiting });
 
     await changeBrief(tx, {
-      change: (brief) => ({ untold: { ...brief.untold, [course.language]: [...untold] } }),
+      change: (brief) => ({
+        asOf: dateLessons(brief, { at: new Date(0), lessonIds: losing }),
+        untold: { ...brief.untold, [edition.language]: [...untold] },
+      }),
       organizationId,
       trainingId,
     });
 
-    if (!isWhole || untold.length > 0 || training?.state !== "ready") {
-      return false;
+    const isReadyNow = isWhole && untold.length === 0 && training?.state === "ready";
+
+    if (isReadyNow) {
+      await publishWaitingLessons(tx, { edition, waiting });
+
+      await changeBrief(tx, {
+        change: (brief) => ({ asOf: moveDates(brief, waiting) }),
+        organizationId,
+        trainingId,
+      });
     }
 
-    const edition = training.editions.find((one) => one.courseId === courseId);
+    // The first one can change again while this is written.
+    const { isBehind } = await readLanguageGap(tx, course);
+    const now = new Date();
 
-    if (!edition) {
-      return false;
-    }
-
-    await publishWaitingLessons(tx, { edition, waiting });
-
-    await db.teamsEdition.updateMany({
-      data: { behindSince: null, readyAt: new Date() },
+    await systemDb(tx, organizationId).teamsEdition.updateMany({
+      data: { behindSince: isBehind ? now : null, ...(isReadyNow && { readyAt: now }) },
       where: { courseId, trainingId },
     });
 
-    return true;
+    return isReadyNow;
   });
 
-  if (!isReady) {
-    return;
+  if (isReady) {
+    await giveWhatWaited({ organizationId, trainingId });
   }
-
-  const stale = await listStale({ courseId, organizationId, trainingId });
-
-  // The first one changed again while this was written.
-  if (stale === null || stale.length > 0) {
-    await systemDb(prisma, organizationId).teamsEdition.updateMany({
-      data: { behindSince: new Date() },
-      where: { behindSince: null, courseId },
-    });
-  }
-
-  await giveWhatWaited({ organizationId, trainingId });
 }

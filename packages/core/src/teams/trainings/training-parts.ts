@@ -2,7 +2,7 @@ import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { readChangedAt } from "../languages/find-stale-lessons";
+import { readAsOf, readChangedAt } from "../languages/find-stale-lessons";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
@@ -81,7 +81,10 @@ export function toWriting({
 
 type OfEdition = { courseId: string; organizationId: string; readLessonIds: string[] };
 
-/** One language's reads as the course's own, and it's there once it is in every language. */
+/**
+ * One language's reads as the course's own. A new one is there once it is in every language. When people have it, a
+ * language that's still on its way says so in its own row.
+ */
 export async function readTest(
   db: TransactionClient,
   {
@@ -107,20 +110,25 @@ export async function readTest(
   }
 
   const { id, isPlaced, title } = test;
-  const missing = [test, ...translated].find((one) => one && !one.isWritten);
+  const needed = isPlaced ? [test] : [test, ...translated];
+  const missing = needed.find((one) => one && !one.isWritten);
+  const { asOf } = brief;
 
-  const [states, changedAt] = await Promise.all([
+  const [states, changedAt, saidAt] = await Promise.all([
     getLessonGenerationStates(missing ? [missing.id] : [], db),
-    readChangedAt(db, { editedAt: brief.editedAt, lessonIds: [id, ...lessonIds] }),
+    readChangedAt(db, { asOf, lessonIds }),
+    readAsOf(db, { asOf, lessonIds: [id] }),
   ]);
 
-  const askedAt = changedAt.get(id);
+  const askedAt = saidAt.get(id);
 
   return {
     id,
     isOld:
       askedAt !== undefined &&
-      lessonIds.some((lessonId) => (changedAt.get(lessonId) ?? askedAt) > askedAt),
+      lessonIds.some(
+        (lessonId) => lessonId !== id && (changedAt.get(lessonId) ?? askedAt) > askedAt,
+      ),
     isPlaced,
     isRead: first.readLessonIds.includes(id),
     mark: isPlaced ? mark : null,

@@ -16,8 +16,9 @@ function listTrainings(organizationId: string) {
 }
 
 /**
- * Internal workflow bridge: nobody new gets these courses until they're read against the document again. None without
- * a plan to pay for that, and null for a company with a public page, whose lessons are checked another way.
+ * Internal workflow bridge: nobody new gets these courses until they're read against the document again. Without a plan
+ * to pay for that somebody presses for it, so none is read by itself. Null for a company with a public page, whose
+ * lessons are checked another way.
  */
 export async function openChangedCourses({
   documentId,
@@ -34,7 +35,7 @@ export async function openChangedCourses({
     return null;
   }
 
-  const trainings = (await hasLivePlan(organizationId)) ? await listTrainings(organizationId) : [];
+  const trainings = await listTrainings(organizationId);
   const reading = new Date().toISOString();
 
   const changed = trainings.filter(({ brief }) =>
@@ -63,8 +64,10 @@ export async function openChangedCourses({
     });
   });
 
+  const isPaying = await hasLivePlan(organizationId);
+
   return changed.flatMap(({ editions: [first], id: trainingId }) =>
-    first ? [{ courseId: first.courseId, organizationId, trainingId }] : [],
+    first && isPaying ? [{ courseId: first.courseId, organizationId, trainingId }] : [],
   );
 }
 
