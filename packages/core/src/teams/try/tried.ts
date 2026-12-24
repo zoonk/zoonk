@@ -3,7 +3,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export const MAX_NEED = 200;
+const MAX_NEED = 200;
 const MAX_TITLE = 80;
 const MAX_LESSONS = 6;
 const MAX_CHAPTERS = 2;
@@ -11,7 +11,7 @@ const MAX_CHAPTERS = 2;
 const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
 /** What one sentence opens, before any account. */
-export const triedSchema = z.discriminatedUnion("kind", [
+const triedSchema = z.discriminatedUnion("kind", [
   /** A law's course, by its card. */
   z.strictObject({ cardId: z.string(), kind: z.literal("law") }),
   /** One of our ready conversations. */
@@ -35,7 +35,7 @@ export const triedSchema = z.discriminatedUnion("kind", [
 export type Tried = z.infer<typeof triedSchema>;
 
 /** What a visitor typed and what it opened, as their browser keeps it until they have a company. */
-export const visitSchema = z.strictObject({
+const visitSchema = z.strictObject({
   need: z.string().trim().min(1).max(MAX_NEED),
   tried: triedSchema,
 });

@@ -75,7 +75,7 @@
     },
     "apps/teams": {
       "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!"],
-      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+      "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts"]
     },
     "apps/sites": {
       "ignoreBinaries": ["openssl"],

@@ -19,7 +19,7 @@ export async function getGuideMetadata(slug: DocSlug): Promise<Metadata> {
   return {
     alternates: {
       canonical: new URL(getDocPath(slug), TEAMS_URL).toString(),
-      types: { "text/markdown": `/docs/${slug}.md` },
+      types: { "text/markdown": new URL(`/docs/${slug}.md`, TEAMS_URL).toString() },
     },
     description: lead,
     title,
