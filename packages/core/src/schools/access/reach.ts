@@ -206,10 +206,18 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
   ],
   classSubject: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
   // Who asked for someone is read by the people the school named, in a query of their own.
-  concern: (scope) =>
-    scope.area === "care"
-      ? byPerson(scope).map((where) => ({ AND: [where, { why: { notIn: [ASKED, WROTE] } }] }))
-      : [],
+  // In a teacher's own list, only what the team left with them, about a student they still have.
+  concern: (scope) => {
+    if (scope.area !== "care" && scope.area !== "notes") {
+      return [];
+    }
+
+    const own = scope.area === "notes" ? { ownerId: { in: scope.staffIds } } : {};
+
+    return byPerson(scope).map((where) => ({
+      AND: [where, { ...own, why: { notIn: [ASKED, WROTE] } }],
+    }));
+  },
   contact: byPerson,
   // A school's own curriculum. What's official is everyone's, and read from the shared library.
   curriculumFramework: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
