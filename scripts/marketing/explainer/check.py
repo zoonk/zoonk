@@ -24,7 +24,7 @@ def _hear_line(job):
 
 
 def run(video):
-    path = video.out / "video.mp4"
+    path = video.out / f"{video.name}.mp4"
     if not path.exists():
         sys.exit(f"{path} doesn't exist yet. Run the `render` command.")
     need_model()

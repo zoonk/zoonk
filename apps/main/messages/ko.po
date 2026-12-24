@@ -1510,6 +1510,21 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "키보드 단축키"
 
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "이 주소는 사용할 수 없어요. 다른 주소를 사용해 보세요."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "다른 기업이 이 이름을 사용하고 있어요. 다른 이름을 사용해 보세요."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "이 페이지에 주소가 너무 많아요. 주소를 더 받으려면 hello@zoonk.com으로 문의해 주세요."
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
@@ -1578,6 +1593,11 @@ msgid "Your company needs a subscription to publish changes."
 msgstr "변경 사항을 게시하려면 기업에서 구독해야 해요."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "시도 횟수가 너무 많아요. 잠시 후에 다시 시도해 주세요."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
 msgstr "로그아웃되었어요. 로그인하려면 이 페이지를 새로고침하세요."
@@ -1628,6 +1648,47 @@ msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "소유자는 팀, 결제, 도메인을 포함해 모든 항목을 관리할 수 있어요."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5dQiS1"
+msgid "We write it from your website."
+msgstr "웹사이트를 바탕으로 페이지 내용을 만들어요."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Rj3inU"
+msgid "Add {language} to your page?"
+msgstr "페이지에 {language}를 추가할까요?"
+
+#. Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "IV-ZIR"
+msgid "Links to {address} keep working."
+msgstr "{address}로 연결되는 링크는 계속 작동해요."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "YwhH8S"
+msgid "Change your page’s address?"
+msgstr "페이지 주소를 변경할까요?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "TSqaQ9"
+msgid "Next, you’ll add a record where you manage this domain."
+msgstr "다음으로 도메인을 관리하는 곳에 레코드를 추가해요."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
+msgstr "이 도메인을 페이지에 사용할까요?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "이 도메인으로 연결되는 링크는 작동하지 않게 돼요. zoonk.app 주소는 계속 사용할 수 있어요."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "이 도메인 사용을 중지할까요?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
 msgstr "이후 새 학습자가 늘 때마다 청구 금액도 늘어날 수 있어요."
@@ -1642,16 +1703,6 @@ msgstr "레슨에 사용할 수 있는 금액은 {price}예요. 이후 새 레�
 msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "이 한도로는 페이지 요금만 낼 수 있어서, 새 레슨은 각 학습자의 Zoonk 요금제를 사용해요."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "웹사이트를 바탕으로 페이지 내용을 만들어요."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "Rj3inU"
-msgid "Add {language} to your page?"
-msgstr "페이지에 {language}를 추가할까요?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
@@ -1682,26 +1733,6 @@ msgstr "{name}님을 구성원으로 지정할까요?"
 msgctxt "_TFp_e"
 msgid "Make {name} an owner?"
 msgstr "{name}님을 소유자로 지정할까요?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "다음으로 도메인을 관리하는 곳에 레코드를 추가해요."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "이 도메인을 페이지에 사용할까요?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "이 도메인으로 연결되는 링크는 작동하지 않게 돼요. zoonk.app 주소는 계속 사용할 수 있어요."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "이 도메인 사용을 중지할까요?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
@@ -1808,6 +1839,23 @@ msgctxt "l4MXc5"
 msgid "Start your subscription?"
 msgstr "구독을 시작할까요?"
 
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Qs8L-I"
+msgid "This address can’t be used"
+msgstr "이 주소는 사용할 수 없어요"
+
+#. When the address someone picked for their company's page belongs to another company, or is a name people know it by.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Hx5rr1"
+msgid "Someone else goes by this name"
+msgstr "이 이름은 다른 기업에서 사용하고 있어요"
+
+#. A company's page keeps its old web addresses, and this one has as many as a page can.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OMuKRD"
+msgid "This page has too many addresses"
+msgstr "이 페이지에 주소가 너무 많아요"
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
@@ -1833,6 +1881,11 @@ msgstr "페이지가 이미 이 언어로 되어 있어요"
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
 msgstr "먼저 다른 사람을 소유자로 지정해 주세요"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "시도 횟수가 너무 많아요. 잠시 후에 다시 시도해 주세요."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"

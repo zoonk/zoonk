@@ -1,8 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
-import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
+import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
 import { getAcademy } from "../academy/get-academy";
 import { siteUrl } from "../sites/site-url";
 import { toBrandCourse } from "./_utils/brand-course";
@@ -28,7 +28,7 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
         where: { archivedAt: null },
       },
     },
-    where: { kind: "brand", slug: { equals: brandSlug, not: AI_ORG_SLUG } },
+    where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { not: AI_ORG_SLUG } },
   });
 }
 
@@ -62,7 +62,7 @@ export async function getBrandProfile({
   language: string;
 }): Promise<BrandProfile | null> {
   "use cache";
-  cacheTag(COURSE_LIST_CACHE_TAG);
+  cacheTag(COURSE_LIST_CACHE_TAG, companyNameTag(brandSlug));
 
   const brand = await findBrand({ brandSlug, language });
 

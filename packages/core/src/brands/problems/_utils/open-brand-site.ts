@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import { type LearnerSession } from "../../../users/get-session";
 
 export type OpenBrandSite = { languages: string[]; name: string; organizationId: string };
@@ -19,6 +19,7 @@ export async function findOpenBrandSite({
   const organization = await prisma.organization.findFirst({
     select: { brandSite: { select: { languages: true } }, id: true, name: true },
     where: {
+      ...getAddressWhere(brandSlug),
       brandSite: {
         OR: [
           { claimedAt: { not: null } },
@@ -27,7 +28,6 @@ export async function findOpenBrandSite({
         removedAt: null,
         state: "ready",
       },
-      slug: brandSlug,
     },
   });
 

@@ -5,10 +5,9 @@ import { type BrandSite, type Organization, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { siteTag } from "../../cache/tags";
+import { companyNameTag, siteTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { countOnceToday } from "../_utils/daily-count";
-import { siteHostTag } from "../sites/get-site";
 import { checkName, companyAddress, isNameOfDomain, lockNames, reserveName } from "./address";
 import { startPages } from "./start-pages";
 
@@ -113,7 +112,7 @@ async function requestPage({
 
     // A brand we wrote about before keeps its address only when its own website spells it.
     const keepsName =
-      isNameOfDomain({ domain, name: company.name, slug: company.slug }) &&
+      isNameOfDomain({ domain, slug: company.slug }) &&
       (await checkName({ domain, organizationId: company.id, slug: company.slug, tx })) ===
         "available";
 
@@ -140,10 +139,7 @@ async function requestPage({
   }
 
   if (result.status === "accepted" && result.job) {
-    revalidateCourseContent([
-      siteHostTag(`${result.slug}.zoonk.app`),
-      siteTag(result.job.organizationId),
-    ]);
+    revalidateCourseContent([companyNameTag(result.slug), siteTag(result.job.organizationId)]);
   }
 
   return result;

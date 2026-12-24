@@ -13,6 +13,7 @@ import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkAcademyLinesTask } from "./check-academy-lines/task";
+import { checkBrandAddressTask } from "./check-brand-address/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
@@ -171,6 +172,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeFirstStopPracticeTask,
       brandSiteKindTask,
       checkAcademyLinesTask,
+      checkBrandAddressTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,

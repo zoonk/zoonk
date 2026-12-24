@@ -3,7 +3,7 @@
   "skills": [
     {
       "description": "Run a company's Zoonk academy. See what its customers struggle with, write courses and lessons, choose what its page shows first, and suggest changes a person approves. Use when someone asks what their customers struggle with, how many people are learning, or to add, change, reorder, hide or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).",
-      "digest": "sha256:c84a4945d535bac33415336d7dff0d5c6a6fd087b3125809f1d0914a7c681070",
+      "digest": "sha256:301b597c2aad2db9bb80e2f784496c21ea6f0887aac0b0857cdde363e04da139",
       "name": "zoonk-brands",
       "type": "skill-md",
       "url": "/.well-known/agent-skills/zoonk-brands/SKILL.md"

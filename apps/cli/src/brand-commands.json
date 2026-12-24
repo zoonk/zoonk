@@ -465,5 +465,21 @@
     ],
     "path": "/page/languages",
     "summary": "Prepare your page in one more language, for an admin to approve"
+  },
+  {
+    "arguments": [],
+    "command": "page address",
+    "description": "Prepares another address for the company's page: the name before .zoonk.app. The one it has goes on opening the page. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+    "file": false,
+    "method": "POST",
+    "options": [
+      {
+        "about": "The name before .zoonk.app, such as acme for acme.zoonk.app: lowercase letters, numbers and dashes. A name from the company's own website is always fine; no other company's name works",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "path": "/page/address",
+    "summary": "Prepare another address for your page, for an owner to approve"
   }
 ]

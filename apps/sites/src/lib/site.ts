@@ -1,13 +1,17 @@
 import "server-only";
+import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { type LiveSite, getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { siteAddress } from "@zoonk/core/brands/sites/host";
 import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
+import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { type Route } from "next";
+import { cookies, headers } from "next/headers";
+import { redirect as leaveFor, notFound } from "next/navigation";
 import { isDashboardPath } from "./dashboard-path";
 import { PATH_HEADER } from "./path-header";
 
@@ -46,6 +50,23 @@ export async function keepToSiteLanguages(site: LiveSite): Promise<void> {
   const [, first = "", ...rest] = path.split("/");
   const unprefixed = isValidLocale(first.split("?")[0] ?? "") ? `/${rest.join("/")}` : path;
   redirect({ forcePrefix: true, href: unprefixed, locale: main });
+}
+
+/**
+ * An address the page had before opens the same page at the one it has now. Whoever has a session at
+ * the old one, a guest's plan included, goes on there: it belongs to that address alone.
+ */
+export async function keepToAddress(site: LiveSite): Promise<void> {
+  const isOld = !site.custom && siteAddress(site.hostname)?.slug !== site.slug;
+
+  if (!isOld || hasSessionCookie(await cookies())) {
+    return;
+  }
+
+  const request = await headers();
+  const url = siteUrl({ path: request.get(PATH_HEADER) ?? "/", slug: site.slug });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Another host's address isn't a route of this app.
+  leaveFor(url as Route);
 }
 
 /** Nothing yet while a page is being made or when it couldn't be. */

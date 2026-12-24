@@ -17,6 +17,7 @@ export const TASK_WAITS = {
   "call-goodbye": "learner",
   "changing-facts": "soon",
   "check-academy-lines": "learner",
+  "check-brand-address": "learner",
   "check-cited-facts": "learner",
   "check-clip-ending": "soon",
   "check-clip-reading": "soon",

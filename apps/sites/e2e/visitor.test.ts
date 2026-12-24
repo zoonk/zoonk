@@ -158,7 +158,9 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   await page.goBack();
   await page.getByRole("link", { name: "Make it yours" }).click();
 
-  await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
+  await expect(page.getByRole("textbox", { name: "Your page’s address" })).toHaveValue(
+    company.slug,
+  );
 });
 
 test("someone with no account gets one code for their work address, and comes back to a page that takes one press", async ({
@@ -420,6 +422,30 @@ test("a course's printed address opens the company's page once the course is hid
 
   await expect(page.getByRole("heading", { level: 1, name: "Pine Lamps Academy" })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`^${company.url}/?$`, "u"));
+});
+
+test("an address the page had before opens it at its new one, and keeps whoever has a plan there", async ({
+  page,
+  visitSite,
+}) => {
+  const company = await visitedCompany({ name: "Ash Lamps" });
+  const { host, organizationId, product, slug } = company;
+  const old = `${slug}-com`;
+  await prisma.brandPastAddress.create({ data: { organizationId, slug: old } });
+
+  const path = `/products/${product.slug}?from=email`;
+  await page.goto(`https://${old}.zoonk.app${path}`);
+  await page.waitForURL(`https://${host}${path}`);
+
+  await expect(page.getByRole("heading", { name: product.name })).toBeVisible();
+
+  const { cookies } = await createAccount();
+  await visitSite({ cookie: cookies, host: `${old}.zoonk.app` });
+  await page.goto(`https://${old}.zoonk.app${path}`);
+
+  await expect(page.getByRole("heading", { name: product.name })).toBeVisible();
+
+  expect(new URL(page.url()).hostname).toBe(`${old}.zoonk.app`);
 });
 
 test("a plan someone built before signing up is the paying company's, not one of their own", async ({

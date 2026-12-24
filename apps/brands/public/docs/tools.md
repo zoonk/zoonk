@@ -40,5 +40,6 @@ Nothing here changes your page or your bill. A person [approves it first](/docs/
 | Prepare a monthly limit for your bill, for an owner to approve | `prepare_monthly_limit` | `brand limit` | `POST /monthly-limit` |
 | Prepare paying for people who prepare for your jobs, for an owner to approve | `prepare_pay_for_applicants` | `brand openings pay` | `POST /openings/pay` |
 | Prepare your page in one more language, for an admin to approve | `prepare_page_language` | `brand page language` | `POST /page/languages` |
+| Prepare another address for your page, for an owner to approve | `prepare_page_address` | `brand page address` | `POST /page/address` |
 
 What can change: your page's words, products, courses, chapters, lessons and their screens, practice questions, documents, job openings, and your company's name, color and languages. `describe_changes` says how.

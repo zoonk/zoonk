@@ -1,13 +1,14 @@
 import "server-only";
 import { getCourseRouteWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
-import { getCourseCacheTag, getCourseRouteCacheTag, siteTag } from "../cache/tags";
+import { companyNameTag, getCourseCacheTag, getCourseRouteCacheTag, siteTag } from "../cache/tags";
 import { decodeRouteParam } from "../navigation/decode-route-param";
 
 async function getCachedCourse(params: { brandSlug: string; courseSlug: string }) {
   "use cache";
   cacheLife("catalog");
   cacheTag(getCourseRouteCacheTag(params));
+  cacheTag(companyNameTag(params.brandSlug));
 
   const course = await prisma.course.findFirst({
     include: {
