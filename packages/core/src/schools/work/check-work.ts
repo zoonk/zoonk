@@ -10,10 +10,10 @@ import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/close-again";
 import { settleClosedTest } from "../marks/settle-test";
-import { MOST_POINTS } from "../writing/rubric-point";
-import { type DecidedPoint, decidedPointSchema } from "../writing/writing-points";
+import { findPointsProblem } from "../writing/points-problem";
+import { MOST_POINTS, stepsSchema } from "../writing/rubric-point";
+import { decidedPointSchema } from "../writing/writing-points";
 import { toWritingToCheck, writingToCheckSchema } from "../writing/writing-to-check";
-import { type RubricRow } from "./assignment-content";
 import { listQuestionTexts } from "./given-rows";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { holdWork } from "./hold-work";
@@ -47,7 +47,14 @@ const toCheckSchema = z.object({
   ),
   prompt: z.string().nullable(),
   /** What each point a text is read for asks. */
-  rubric: z.array(z.object({ criterion: z.string(), description: z.string(), id: uuidSchema() })),
+  rubric: z.array(
+    z.object({
+      criterion: z.string(),
+      description: z.string(),
+      id: uuidSchema(),
+      steps: stepsSchema,
+    }),
+  ),
   timeZone: z.string(),
 });
 
@@ -254,25 +261,6 @@ async function hasNewerTry(
   return latest?.id !== work.id;
 }
 
-/** Each point is one of the rubric's, once, and shows a passage that's in the text. */
-function areAbout({
-  points,
-  rubric,
-  text,
-}: {
-  points: readonly DecidedPoint[];
-  rubric: readonly RubricRow[];
-  text: string;
-}): boolean {
-  const ids = new Set(points.map(({ id }) => id));
-
-  return (
-    ids.size === points.length &&
-    [...ids].every((id) => rubric.some((row) => row.id === id)) &&
-    points.every(({ span }) => !span || span.end <= text.length)
-  );
-}
-
 function toFields(decision: WorkDecision | null, reply: string | null) {
   return { again: decision?.again ?? null, words: reply };
 }
@@ -306,9 +294,11 @@ export const checkWork = defineSchoolChange({
 
     const task = await readHandInTask(db, assignment.id);
     const said = points.filter(({ level, reason }) => level !== null || reason !== "");
+    const rubric = task?.rubric ?? [];
+    const problem = findPointsProblem({ points: said, rubric, text: readWorkText(work) });
 
-    if (!areAbout({ points: said, rubric: task?.rubric ?? [], text: readWorkText(work) })) {
-      return refuse("notItsRubric");
+    if (problem) {
+      return refuse(problem);
     }
 
     const decision =
