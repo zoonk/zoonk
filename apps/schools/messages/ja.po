@@ -60,13 +60,13 @@ msgstr "質問する"
 #: src/app/[lang]/(app)/asks/page.tsx
 msgctxt "yeR8k0"
 msgid "Who needs you"
-msgstr "相談のある生徒"
+msgstr "話したい生徒"
 
 #: src/app/[lang]/(app)/catch-up/page.tsx
 #: src/components/student-app/top-card.tsx
 msgctxt "3pvEUP"
 msgid "While you were away"
-msgstr "お休みの間に"
+msgstr "休んでいた間に"
 
 #: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
 #: src/components/student-app/own-certificate-row.tsx
@@ -94,7 +94,7 @@ msgstr "科目"
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 msgctxt "35iTHY"
 msgid "Your family"
-msgstr "保護者"
+msgstr "ご家族"
 
 #. A family's page about one child.
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
@@ -103,14 +103,14 @@ msgstr "保護者"
 #: src/app/[lang]/(app)/children/[personId]/report/paper/page.tsx
 msgctxt "WbToum"
 msgid "Your child"
-msgstr "お子さん"
+msgstr "お子さま"
 
 #. The title of a family's page with how their child is doing at school.
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 #: src/components/family/child-report.tsx
 msgctxt "an00lm"
 msgid "How {name} is doing"
-msgstr "{name}さんの学校での様子"
+msgstr "{name}さんの様子"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
@@ -170,7 +170,7 @@ msgstr "全科目"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "iCJbcZ"
 msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr "{count, plural, other {#日分の出席が未確認}}"
+msgstr "{count, plural, other {出席をとっていない日が#日}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -249,7 +249,7 @@ msgstr "生徒はまだいません"
 #: src/components/roles/use-area-names.ts
 msgctxt "F4uo6q"
 msgid "Logging in"
-msgstr "ログイン方法"
+msgstr "ログイン"
 
 #. A page about one class.
 #. The class a student is in.
@@ -341,7 +341,7 @@ msgstr "担当クラス"
 #: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
 msgctxt "RDZVQL"
 msgid "Check"
-msgstr "答え合わせ"
+msgstr "確認"
 
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/help/page.tsx
@@ -361,12 +361,12 @@ msgstr "新しい生徒"
 #: src/components/today/also-waiting.tsx
 msgctxt "lRqMEO"
 msgid "{name} joins {className}"
-msgstr "{name}さんが{className}に加わります"
+msgstr "{name}さんが{className}に入ります"
 
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 msgctxt "uDgO_H"
 msgid "Welcome their family"
-msgstr "保護者を招待する"
+msgstr "保護者にあいさつを送る"
 
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 #: src/app/[lang]/(app)/settings/students/page.tsx
@@ -412,7 +412,7 @@ msgstr "{name}に出す"
 #: src/components/today/late-changes.tsx
 msgctxt "f29Pd3"
 msgid "Quick check"
-msgstr "クイックチェック"
+msgstr "確認問題"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "xjC_4f"
@@ -436,7 +436,7 @@ msgstr "{count, plural, other {#レッスン}}"
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
 msgid "A lesson from your own file"
-msgstr "自分のファイルからレッスン"
+msgstr "自分のファイルから作るレッスン"
 
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/components/room/room-start.tsx
@@ -451,7 +451,7 @@ msgstr "コースを追加"
 #: src/components/training/training-row.tsx
 msgctxt "z2PvmG"
 msgid "Courses for teachers"
-msgstr "教師向けコース"
+msgstr "先生向けのコース"
 
 #: src/app/[lang]/(app)/messages/[deliveryId]/page.tsx
 #: src/app/[lang]/(app)/messages/meetings/page.tsx
@@ -469,7 +469,7 @@ msgstr "メッセージ"
 #: src/components/search/use-page-tasks.ts
 msgctxt "dMaTpi"
 msgid "Meetings"
-msgstr "会議"
+msgstr "面談"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
@@ -481,7 +481,7 @@ msgstr "新しいメッセージ"
 #: src/app/[lang]/(app)/messages/new/page.tsx
 msgctxt "KCy-Aw"
 msgid "Welcome! {name} is in {className} from now on. Write to me here whenever you need to."
-msgstr "ようこそ！{name}さんはこれから{className}クラスです。必要なときは、いつでもここからご連絡ください。"
+msgstr "ようこそ！{name}さんは{className}の仲間になりました。ご用のときは、いつでもここからご連絡ください。"
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -498,7 +498,7 @@ msgstr "メッセージ"
 #: src/app/[lang]/(app)/my-marks/page.tsx
 msgctxt "u1TIFY"
 msgid "My grades"
-msgstr "成績"
+msgstr "自分の成績"
 
 #: src/app/[lang]/(app)/not-found.tsx
 #: src/app/global-not-found.tsx
@@ -511,7 +511,7 @@ msgstr "ページが見つかりません"
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 msgctxt "1mnmBr"
 msgid "Person"
-msgstr "児童・生徒"
+msgstr "個人の記録"
 
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 #: src/app/[lang]/(app)/people/invite/page.tsx
@@ -522,7 +522,7 @@ msgstr "児童・生徒"
 #: src/components/search/search-dialog.tsx
 msgctxt "Tpy00S"
 msgid "People"
-msgstr "利用者"
+msgstr "名簿"
 
 #. [button] Writes a message to one student's family.
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
@@ -535,7 +535,7 @@ msgstr "保護者にメッセージを書く"
 #: src/components/search/use-page-tasks.ts
 msgctxt "zsz6jF"
 msgid "Invite people"
-msgstr "利用者を招待する"
+msgstr "人を招待する"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
 msgctxt "qwNP0a"
@@ -556,7 +556,7 @@ msgstr "{className}の保護者"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "nvaACN"
 msgid "Nobody’s here yet"
-msgstr "利用者はまだいません"
+msgstr "まだだれもいません"
 
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/app/[lang]/(setup)/setup/[schoolId]/people/page.tsx
@@ -565,7 +565,7 @@ msgstr "利用者はまだいません"
 #: src/components/today/first-day.tsx
 msgctxt "oHdI9y"
 msgid "Bring your people"
-msgstr "利用者を招待する"
+msgstr "名簿を取り込む"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -586,7 +586,7 @@ msgstr "利用者を招待する"
 #: src/lib/records/record-words.ts
 msgctxt "uhwf-D"
 msgid "Students"
-msgstr "児童・生徒"
+msgstr "生徒"
 
 #. Families, their phones and addresses.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -615,7 +615,7 @@ msgstr "招待する"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "x-6WBL"
 msgid "Nobody by that name or number"
-msgstr "その名前や番号に該当する人はいません"
+msgstr "その名前や番号の人はいません"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
@@ -674,7 +674,7 @@ msgstr "表示できるものはまだありません"
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
 msgid "Got half or more wrong"
-msgstr "半分以上間違えた"
+msgstr "半分以上間違えた生徒"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "FPnzoA"
@@ -727,7 +727,7 @@ msgstr "生徒のデータ"
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
-msgstr "独自のカリキュラムを使う"
+msgstr "学校独自のカリキュラムを使う"
 
 #. A school's settings: the official curriculum it follows and how it marks.
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
@@ -750,13 +750,13 @@ msgstr "各科目のカリキュラム"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "qM-d8F"
 msgid "Who did what"
-msgstr "誰が何をしたか"
+msgstr "操作の記録"
 
 #. Roles, sign-ins, settings and downloads.
 #: src/app/[lang]/(app)/settings/history/page.tsx
 msgctxt "qxg3uo"
 msgid "Access"
-msgstr "アクセス"
+msgstr "アクセス権"
 
 #. A section about a student's health.
 #: src/app/[lang]/(app)/settings/history/page.tsx
@@ -782,7 +782,7 @@ msgstr "まだありません"
 #: src/app/[lang]/(app)/settings/history/page.tsx
 msgctxt "0AmuRl"
 msgid "Earlier"
-msgstr "過去の履歴"
+msgstr "以前"
 
 #: src/app/[lang]/(app)/settings/messages/page.tsx
 #: src/components/data/how-long.tsx
@@ -791,7 +791,7 @@ msgstr "過去の履歴"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "P9M8Ln"
 msgid "Messages to families"
-msgstr "保護者への連絡"
+msgstr "保護者へのメッセージ"
 
 #. A school's settings: the few choices of a note a teacher writes with one tap.
 #: src/app/[lang]/(app)/settings/notes/page.tsx
@@ -807,7 +807,7 @@ msgstr "クイックメモ"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "J8y4uJ"
 msgid "Who sees what"
-msgstr "アクセス権限"
+msgstr "だれが何を見られるか"
 
 #: src/app/[lang]/(app)/settings/roles/[role]/page.tsx
 #: src/components/family/family-details.tsx
@@ -849,12 +849,12 @@ msgstr "来年度"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "oC-gQ2"
 msgid "School year"
-msgstr "学校年度"
+msgstr "年度"
 
 #: src/app/[lang]/(app)/settings/year/page.tsx
 msgctxt "DWaHct"
 msgid "School years"
-msgstr "学校年度"
+msgstr "年度"
 
 #. A school subject, such as math.
 #. Over a column of school subjects.
@@ -889,7 +889,7 @@ msgstr "証明書"
 #: src/components/search/use-own-pages.ts
 msgctxt "xI7xvP"
 msgid "Need to talk?"
-msgstr "誰かに話したい？"
+msgstr "だれかに話したい？"
 
 #. [school-test] A test a teacher gives a class.
 #: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
@@ -901,23 +901,23 @@ msgstr "テスト"
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "lkua9n"
 msgid "Families waiting"
-msgstr "待っている保護者"
+msgstr "返事を待っている保護者"
 
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "du3ExD"
 msgid "No family is waiting"
-msgstr "待っている保護者はいません"
+msgstr "返事を待っている保護者はいません"
 
 #: src/app/[lang]/(app)/today/late/page.tsx
 msgctxt "BmfT1Y"
 msgid "Sent after they left"
-msgstr "下校後に送信"
+msgstr "担当が終わったあとに届いた記録"
 
 #: src/app/[lang]/(app)/today/not-taken/page.tsx
 #: src/components/today/use-waiting-lines.ts
 msgctxt "2P1alp"
 msgid "Attendance not taken"
-msgstr "出席がまだ取られていません"
+msgstr "出席がまだのクラス"
 
 #. A teacher's classes of one week.
 #: src/app/[lang]/(app)/today/page.tsx
@@ -977,7 +977,7 @@ msgstr "カードを使う"
 #: src/app/[lang]/(enter)/m/page.tsx
 msgctxt "Qe6eYh"
 msgid "A message from your school"
-msgstr "学校からのお知らせ"
+msgstr "学校からのメッセージ"
 
 #: src/app/[lang]/(enter)/student/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -994,13 +994,13 @@ msgstr "学校名を教えてください"
 #: src/app/[lang]/(setup)/setup/[schoolId]/agreement/page.tsx
 msgctxt "T1SoNm"
 msgid "Your students’ records"
-msgstr "児童・生徒の記録"
+msgstr "生徒の記録"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/agreement/page.tsx
 #: src/components/setup/agreement-step.tsx
 msgctxt "mREtsc"
 msgid "Who answers for your students’ records?"
-msgstr "児童・生徒の記録について、誰が回答しますか？"
+msgstr "生徒の記録の責任者はどなたですか？"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/page.tsx
 msgctxt "Wqhshs"
@@ -1011,7 +1011,7 @@ msgstr "学校のしくみ"
 #: src/components/setup/confirm-school.tsx
 msgctxt "z4OoBN"
 msgid "Here’s how your school works"
-msgstr "学校のしくみをご紹介します"
+msgstr "この学校のしくみです"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/people/[importId]/page.tsx
 #: src/components/setup/people-found.tsx
@@ -1023,37 +1023,37 @@ msgstr "名簿を読み取りました"
 #: src/app/[lang]/(site)/codes/[place]/[code]/page.tsx
 msgctxt "tvw3ze"
 msgid "{code}: lesson plan, activity and worksheet"
-msgstr "{code}：授業計画、アクティビティ、ワークシート"
+msgstr "{code}：授業計画、活動、ワークシート"
 
 #. The page for families in search results.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "RIkTFr"
 msgid "Families get messages, absences and reports from school with no app and no password, in the language they read, for all their children on one page."
-msgstr "保護者はアプリもパスワードも使わず、学校からのお知らせや欠席、通知表を、読みやすい言語で、すべての子ども分まとめて確認できます。"
+msgstr "保護者は、アプリもパスワードもなしで、学校からのメッセージ、欠席、通知表を受け取れます。読みやすい言語で、お子さま全員分が1ページにまとまります。"
 
 #. The title of the page for families, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "LqSocJ"
 msgid "School messages and reports for families"
-msgstr "保護者向けのお知らせと通知表"
+msgstr "保護者に届く学校のメッセージと通知表"
 
 #. A family is told when their child didn't arrive at school. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "XSZVGS"
 msgid "Not at school? <em>Families know in minutes.</em>"
-msgstr "学校に来ていない？<em>保護者にすぐお知らせ</em>"
+msgstr "学校に来ていない？<em>数分で保護者に届きます。</em>"
 
 #. Under “Not at school? Families know in minutes.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "2u5-BY"
 msgid "The message says which child, and one tap tells the teacher what happened."
-msgstr "どの子どもかがメッセージでわかり、保護者はワンタップで先生に事情を伝えられます。"
+msgstr "どの子どものことかがメッセージでわかり、ワンタップで先生に事情を伝えられます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "EurBaz"
 msgid "What happened, with three answers to tap."
-msgstr "何があったか、3つの選択肢から回答"
+msgstr "何があったかを、3つの答えから選ぶ画面。"
 
 #. A child's school report can be read or listened to. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -1065,7 +1065,7 @@ msgstr "<em>耳で聞ける通知表</em>"
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "eT5MxO"
 msgid "What each teacher wrote, in the language they read, with the official report card one tap away."
-msgstr "先生一人ひとりの所見を、読みやすい言語で。正式な通知表もワンタップで確認できます。"
+msgstr "先生それぞれの言葉を、読みやすい言語で。正式な通知表もワンタップで開けます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -1078,13 +1078,13 @@ msgstr "スペイン語で書かれた子どもの通知表"
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "fifx9c"
 msgid "Pick a time. <em>Meet the teacher.</em>"
-msgstr "時間を選ぶ。<em>先生と話す</em>"
+msgstr "時間を選んで、<em>先生と話す。</em>"
 
 #. Under “Pick a time. Meet the teacher.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "5y58gL"
 msgid "The teacher offers times, and each family chooses the one that fits their day."
-msgstr "先生が候補の時間を提示し、保護者は都合のいい時間を選べます。"
+msgstr "先生が時間の候補を出し、保護者が都合のよい時間を選びます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -1096,19 +1096,19 @@ msgstr "先生と話す時間を選ぶ保護者"
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "nWvll2"
 msgid "A family opens it from a message, with no app and no password, even with children in different schools."
-msgstr "保護者はメッセージからページを開けます。アプリもパスワードも不要で、子どもが別々の学校に通っていても確認できます。"
+msgstr "保護者は、届いたメッセージから開くだけ。アプリもパスワードもいりません。お子さまが別々の学校に通っていても大丈夫です。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "ldn7GD"
 msgid "A parent’s page with two children in two schools."
-msgstr "2つの学校に通う2人の子どもが表示された保護者のページ"
+msgstr "2つの学校に通う2人の子どもが並ぶ、保護者のページ。"
 
 #. A parent's page has every child on it, even when they go to different schools. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "VqZNF1"
 msgid "All their children. <em>One page.</em>"
-msgstr "子ども全員をまとめて。<em>ひとつのページに</em>"
+msgstr "お子さま全員が、<em>1つのページに。</em>"
 
 #. The schools' features page in search results.
 #: src/app/[lang]/(site)/features/page.tsx
@@ -1132,45 +1132,45 @@ msgstr "同じ学校。<em>画面は一人ひとりに。</em>"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "2FXPWq"
 msgid "See which families to call, which classes haven’t taken attendance and which grade needs help. Bring your student list from any file and keep your own rules."
-msgstr "連絡が必要な保護者、出席をとっていないクラス、支援が必要な学年を確認できます。どんな形式の名簿も取り込み、学校独自のルールを設定できます。"
+msgstr "連絡が必要な家庭、出席がまだのクラス、手助けが必要な学年がわかります。生徒の名簿はどんなファイルからでも取り込め、学校のルールもそのまま使えます。"
 
 #. The title of the page for principals, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "B299NY"
 msgid "Attendance, results and reports for principals"
-msgstr "校長向けの出席状況、成績、通知表"
+msgstr "校長のための出席、成績、通知表"
 
 #. A principal types a question about the school and gets the answer from its records. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "GskM1p"
 msgid "Ask in your words. <em>Get the number.</em>"
-msgstr "自分の言葉で質問。<em>答えがわかる</em>"
+msgstr "自分の言葉で聞く。<em>数字で答えが出る。</em>"
 
 #. Under “Ask in your words. Get the number.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "54TRUz"
 msgid "The answer comes from your school’s records, never from a guess, and you can take the table with you."
-msgstr "回答は学校の記録にもとづくので、予想で答えることはありません。表を持ち出すこともできます。"
+msgstr "答えは学校の記録から出します。推測はしません。表はダウンロードもできます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JYXuI2"
 msgid "A question about grades, answered with a chart."
-msgstr "成績についての質問に、グラフで回答"
+msgstr "成績についての質問と、グラフの答え。"
 
 #. A school gives us its list of students in any file. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "1u3IXK"
 msgid "Bring any list. <em>We’ll read it.</em>"
-msgstr "どんな名簿でも。<em>読み取ります</em>"
+msgstr "どんな名簿でも。<em>読み取ります。</em>"
 
 #. Under “Bring any list. We’ll read it.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xrHXJx"
 msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
-msgstr "表計算シートやPDF、貼り付けた名前にも対応。確認が必要なところだけお尋ねし、取り消しもできます。"
+msgstr "表計算ファイルでも、PDFでも、貼り付けた名前でもかまいません。迷ったところだけお聞きします。あとから取り消しもできます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1178,19 +1178,19 @@ msgstr "表計算シートやPDF、貼り付けた名前にも対応。確認が
 #: src/components/site/home-school-ideas.tsx
 msgctxt "w1DWJs"
 msgid "A list that was read: 412 students, and two questions."
-msgstr "読み取り済みの名簿：児童・生徒412人、確認事項2件"
+msgstr "読み取った名簿。生徒412人と、確認の質問が2つ。"
 
 #. A school's grades, terms and marks follow its country, and it can change them. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "f2mwE7"
 msgid "Your rules. <em>Already filled in.</em>"
-msgstr "学校のルール。<em>最初から設定済み</em>"
+msgstr "学校のルールは<em>もう入っています。</em>"
 
 #. Under “Your rules. Already filled in.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "U7kLnx"
 msgid "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school."
-msgstr "学年、成績の付け方、学期は、その国の一般的な設定から始められます。学校と違うところは自由に変更できます。"
+msgstr "学年、成績の付け方、学期は、その国の一般的な形で始まります。学校と違うところだけ変えてください。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1202,13 +1202,13 @@ msgstr "学校の所在地、カリキュラム、学年、成績の付け方、
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "9ZjW0_"
 msgid "You decide <em>what AI does.</em>"
-msgstr "AIに<em>何をさせるか決められます</em>"
+msgstr "AIにさせることは<em>学校が決めます。</em>"
 
 #. Under “You decide what AI does.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Nq5_ix"
 msgid "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child."
-msgstr "有効にするまでは、児童・生徒には使えません。学年ごとに設定できます。最終成績を付けたり、子どもにレッテルを貼ったりすることはありません。"
+msgstr "学校が学年ごとにオンにするまで、生徒はAIを使えません。AIが最終成績を付けたり、子どもにレッテルを貼ったりすることはありません。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1216,158 +1216,158 @@ msgstr "有効にするまでは、児童・生徒には使えません。学年
 #: src/components/site/home-school-ideas.tsx
 msgctxt "EuYuD0"
 msgid "What AI may and may never do in the school."
-msgstr "学校でAIにできること、できないこと"
+msgstr "学校でAIがしてよいこと、絶対にしないこと。"
 
 #. Under “See who needs you before the bell.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JJtrAF"
 msgid "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you."
-msgstr "連絡が取れていない子ども、出席をとっていないクラス、対応が必要なことを確認できます。"
+msgstr "連絡のつかない子ども、出席がまだのクラス、対応を待っていることがわかります。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "2fw-pq"
 msgid "A principal’s morning: a family to call, then what’s waiting."
-msgstr "校長の朝：連絡が必要な保護者と、対応が必要なこと"
+msgstr "校長の朝の画面。電話が必要な家庭が先に、待っていることがそのあとに並びます。"
 
 #. What a principal sees in the morning, before classes start. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "始業前に<em>必要な対応を確認</em>"
+msgstr "始業のチャイムの前に、<em>すべきことがわかる。</em>"
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "tD07Ej"
 msgid "Today’s lesson, homework and tests on one page. Students learn by trying things, get told why after each answer, and can ask an adult at school to talk."
-msgstr "今日のレッスン、宿題、テストをひとつのページで確認できます。問題に取り組み、答えごとに理由を知り、学校の大人に相談できます。"
+msgstr "今日のレッスン、宿題、テストが1ページに。やってみて学び、答えるたびに理由がわかり、学校の大人に話を聞いてもらうこともできます。"
 
 #. The title of the page for students, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "-LdMHd"
 msgid "Lessons and homework for students"
-msgstr "児童・生徒向けのレッスンと宿題"
+msgstr "生徒のためのレッスンと宿題"
 
 #. Students learn by moving and working things out, not by reading first. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pcgh3g"
 msgid "Try it. <em>Then it makes sense.</em>"
-msgstr "やってみよう。<em>そうすればわかる</em>"
+msgstr "やってみると、<em>わかる。</em>"
 
 #. Under “Try it. Then it makes sense.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "7Nvx5-"
 msgid "Lessons give them something to move, draw or work out, and say why after each answer."
-msgstr "レッスンでは、動かしたり、描いたり、考えたりしながら学べます。答えのあとには理由もわかります。"
+msgstr "レッスンでは、動かしたり、描いたり、考えたりします。答えるたびに理由もわかります。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F7ENR6"
 msgid "A lesson where a student mixes paint until two greens match."
-msgstr "2色の緑が同じになるまで絵の具を混ぜるレッスン"
+msgstr "2つの緑が同じになるまで絵の具を混ぜるレッスン。"
 
 #. Children sign in without an email address or a password to remember. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "A1nE2O"
 msgid "No email. <em>No password.</em>"
-msgstr "メールアドレス不要。<em>パスワードも不要</em>"
+msgstr "メールアドレスも、<em>パスワードもいりません。</em>"
 
 #. Under “No email. No password.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "V4o3hS"
 msgid "They log in with a printed card, or with their number and their pictures."
-msgstr "印刷したカード、または自分の番号と絵を使ってログインできます。"
+msgstr "印刷したカード、または番号と自分の絵でログインします。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pj6Dkz"
 msgid "A child logging in by picking their pictures."
-msgstr "自分の絵を選んでログインする子ども"
+msgstr "自分の絵を選んでログインする画面。"
 
 #. A class works toward one shared goal each week, with nobody ranked. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "WXZd8F"
 msgid "One goal. <em>The whole class.</em>"
-msgstr "ひとつの目標。<em>クラスみんなで</em>"
+msgstr "目標は1つ。<em>クラスみんなで。</em>"
 
 #. Under “One goal. The whole class.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F9SKQ2"
 msgid "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what."
-msgstr "正解するたびに、みんなで目標に近づきます。順位はつかず、誰が何をしたかも表示されません。"
+msgstr "だれかが正解するたびに、みんなが目標に近づきます。順位はなく、だれが何をしたかは見えません。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "ziU1M-"
 msgid "A student’s work done for the day, and the class close to its goal."
-msgstr "その日の課題を終えた児童・生徒と、目標に近づいたクラス"
+msgstr "今日の分を終えた生徒と、目標まであと少しのクラス。"
 
 #. A student can ask for an adult at school from any page. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "bYbjtN"
 msgid "Something wrong? <em>Someone listens.</em>"
-msgstr "困ったことがある？<em>誰かが話を聞きます</em>"
+msgstr "困ったことがあったら、<em>聞いてくれる人がいる。</em>"
 
 #. Under “Something wrong? Someone listens.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "0Tgdl7"
 msgid "From any page, a student can ask for an adult at school to come and find them, without saying why."
-msgstr "どのページからでも、理由を言わずに学校の大人を呼んで、迎えに来てもらえます。"
+msgstr "どのページからでも、理由を言わずに、学校の大人に会いに来てもらえます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "KPJixq"
 msgid "A page where a student asks an adult at school to find them."
-msgstr "学校の大人に迎えに来てもらうよう頼む生徒のページ。"
+msgstr "学校の大人に来てもらうよう頼む、生徒のページ。"
 
 #. Under “Open it. Know what’s next.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "E-SXEI"
 msgid "The class’s lesson comes first, then what’s due and when the tests are."
-msgstr "まずクラスの授業があり、そのあとに提出する課題やテストの日程がわかります。"
+msgstr "クラスのレッスンがいちばん上に、そのあとに提出するものとテストの日が並びます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "5FXgah"
 msgid "A student’s day: a math lesson, homework and a test."
-msgstr "生徒の一日：数学の授業、宿題、テスト。"
+msgstr "生徒の1日。算数のレッスン、宿題、テスト。"
 
 #. A student opens the app and sees the class's lesson, then what's due. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "Z8HW-2"
 msgid "Open it. <em>Know what’s next.</em>"
-msgstr "アプリを開く。<em>次にすることがわかる。</em>"
+msgstr "開けば、<em>次にすることがわかる。</em>"
 
 #. The page for teachers in search results.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "0v2nOy"
 msgid "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps and grade paper tests with your phone."
-msgstr "カリキュラムコードを入力すると、授業計画、活動、ワークシート、簡単な確認テストを作成できます。出席はすばやく記録し、紙のテストはスマホで採点できます。"
+msgstr "カリキュラムのコードを入力すると、授業計画、活動、ワークシート、確認問題がそろいます。出席は数回のタップで、紙のテストの採点はスマホで。"
 
 #. The title of the page for teachers, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MnOkIB"
 msgid "Lesson plans, attendance and grading for teachers"
-msgstr "先生向けの授業計画・出席・採点"
+msgstr "先生のための授業計画、出席、採点"
 
 #. The whole class answers a question by holding up printed cards. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "dbZ8WO"
 msgid "Everyone answers. <em>On paper.</em>"
-msgstr "全員が答える。<em>紙で。</em>"
+msgstr "全員が答える。<em>紙のカードで。</em>"
 
 #. Under “Everyone answers. On paper.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f7k-PD"
 msgid "Print one card for each student. Your phone reads the whole class at once, and no picture is kept."
-msgstr "生徒一人につき回答カードを1枚印刷します。スマホでクラス全員の回答を一度に読み取り、画像は保存しません。"
+msgstr "生徒1人に1枚、カードを印刷します。スマホがクラス全員分を一度に読み取り、写真は残りません。"
 
 #. Under “Everyone answers. On paper.”, where a class answers on a sheet
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MuyEbR"
 msgid "Print one short sheet for each student. Your phone reads the whole pile, and no picture of a page is kept."
-msgstr "生徒一人につき短い解答用紙を1枚印刷します。スマホで用紙をまとめて読み取り、ページの画像は保存しません。"
+msgstr "生徒1人に1枚、短い解答用紙を印刷します。スマホがまとめて読み取り、用紙の写真は残りません。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1375,7 +1375,7 @@ msgstr "生徒一人につき短い解答用紙を1枚印刷します。スマ�
 #: src/components/site/home-ideas.tsx
 msgctxt "7shJhE"
 msgid "A phone reading the paper cards a class holds up."
-msgstr "クラスが掲げた回答カードをスマホで読み取る様子。"
+msgstr "クラスが掲げた紙のカードを、スマホで読み取る様子。"
 
 #. Attendance starts with everyone as here, so a teacher taps only the ones who are missing. Keep the number. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1387,32 +1387,32 @@ msgstr "生徒24人。<em>タップは2回。</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "AfMxye"
 msgid "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal."
-msgstr "全員を出席として記録し、欠席の生徒だけを選びます。または、生徒が回答カードを掲げると、スマホが出席者を記録します。通信がなくても使えます。"
+msgstr "最初は全員が出席なので、いない生徒だけをタップします。カードを掲げてもらえば、スマホが出席を付けます。電波がなくても使えます。"
 
 #. Under “24 students. Two taps.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "ALmQlO"
 msgid "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later."
-msgstr "全員を出席として記録し、欠席の生徒だけを選びます。通信がないときはスマホに保存し、あとで自動送信します。"
+msgstr "最初は全員が出席なので、いない生徒だけをタップします。電波がないときはスマホに保存し、あとで自動で送ります。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
 msgctxt "56l5Q_"
 msgid "Taking attendance by tapping who is missing."
-msgstr "欠席の生徒を選んで出席を記録する様子。"
+msgstr "いない生徒をタップして出席をとる様子。"
 
 #. A phone reads a pile of paper tests, and the teacher sees what the class didn't learn. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "gYKbHs"
 msgid "Point at the pile. <em>See what to teach again.</em>"
-msgstr "用紙の山を読み取る。<em>もう一度教える内容がわかる。</em>"
+msgstr "答案の束にかざすだけ。<em>教え直すところがわかる。</em>"
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "eMYaCl"
 msgid "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
-msgstr "教えた内容からテストを作成します。スマホが解答用紙を1枚ずつ読み取り、印がはっきりしないときだけ止まります。"
+msgstr "教えた内容からテストを作れます。スマホが用紙を1枚ずつ読み取り、印がはっきりしないときだけ止まります。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1428,43 +1428,43 @@ msgstr "紙のテストを読み取るスマホ。"
 #: src/components/site/paper-check.tsx
 msgctxt "B_fwLh"
 msgid "The test’s results, with the question to teach again first."
-msgstr "テストの結果。もう一度教える問題が最初に表示されています。"
+msgstr "テストの結果。もう一度教える問題が最初に出ます。"
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "oco6-k"
 msgid "Something to write. <em>Ready to give.</em>"
-msgstr "書く課題。<em>すぐに出せる。</em>"
+msgstr "書く課題も、<em>すぐに出せる。</em>"
 
 #. Under “Something to write. Ready to give.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f-NMlY"
 msgid "What to ask, what to read first and a sheet to print, for your grade."
-msgstr "学年に合った、問いかける内容、最初に読む文章、印刷用のプリント。"
+msgstr "学年に合ったテーマ、先に読む文章、印刷するプリントがそろいます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "4rmwsK"
 msgid "A writing task with a short text to read before it."
-msgstr "短い文章を読んでから取り組むライティング課題。"
+msgstr "先に短い文章を読んでから書く課題。"
 
 #. Under “Your plan is ready. So is the worksheet.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "8xsk-c"
 msgid "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it."
-msgstr "カリキュラムコードかトピックを入力すると、クラス全体の授業を分単位で計画できます。どの部分も変更できます。"
+msgstr "カリキュラムのコードかトピックを入力してください。授業の流れが分単位でそろい、どこでも変えられます。"
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "tnTGlS"
 msgid "A class planned minute by minute, ready to print."
-msgstr "分単位で計画され、印刷できる授業。"
+msgstr "分単位で計画され、すぐに印刷できる授業。"
 
 #. A teacher's class comes with its plan and its worksheet already made. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr "授業計画はできています。<em>ワークシートもできています。</em>"
+msgstr "授業計画ができました。<em>ワークシートも。</em>"
 
 #. The schools' site in search results: what it is and what a school gets.
 #: src/app/[lang]/(site)/page.tsx
@@ -1579,7 +1579,7 @@ msgstr "利用をやめたら、データはどうなりますか？"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QFNf8s"
 msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
-msgstr "学校向けZoonkが生徒とデータを守る方法：広告なし、データの販売なし、生徒の課題でAIを学習させない、学校が有効にするまでAIはオフ。"
+msgstr "学校向けZoonkが生徒とデータを守る方法。広告もデータの販売もなく、生徒の課題をAIの学習に使わず、学校がオンにするまでAIはオフです。"
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1590,52 +1590,52 @@ msgstr "生徒の安全とデータ"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "5_dI1Q"
 msgid "No ads. Nothing sold."
-msgstr "広告なし。データの販売なし。"
+msgstr "広告なし。販売なし。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "tXFKoz"
 msgid "Not to students, not to families, not even without names."
-msgstr "生徒にも保護者にも、名前を外した場合でも共有しません。"
+msgstr "生徒にも、保護者にも。名前を外したデータでも同じです。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "iW-0B0"
 msgid "Never used to train AI."
-msgstr "AIの学習には一切使いません。"
+msgstr "AIの学習には使いません。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "g4IhZ2"
 msgid "What a student writes, says or gets wrong never teaches a model."
-msgstr "生徒が書いたこと、話したこと、間違えたことが、モデルの学習に使われることはありません。"
+msgstr "生徒が書いたこと、話したこと、間違えたことを、AIの学習に使うことはありません。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "07pSiJ"
 msgid "AI is off to start."
-msgstr "AIは最初はオフです。"
+msgstr "AIは、最初はオフです。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "LWSoOw"
 msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
-msgstr "学校が学年ごとに有効にするまで、生徒の情報を読み取ったり、質問に答えたりする機能はありません。保護者は子どもの利用に同意しないこともできます。"
+msgstr "学校が学年ごとにオンにするまで、AIが生徒の書いたものを読んだり、生徒に答えたりすることはありません。保護者が断ることもできます。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
 msgid "A person decides."
-msgstr "最後は人が判断します。"
+msgstr "決めるのは人です。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0ivysu"
 msgid "No computer gives a final grade or puts a label on a child."
-msgstr "コンピューターが最終成績を決めたり、子どもにレッテルを貼ったりすることはありません。"
+msgstr "コンピューターが最終成績を付けたり、子どもにレッテルを貼ったりすることはありません。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "kmXRlo"
 msgid "No faces. No tracking."
-msgstr "顔認識なし。追跡なし。"
+msgstr "顔認識も、追跡もなし。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "aQUqe2"
 msgid "We don’t recognize faces, read emotions or follow where anyone is."
-msgstr "顔を認識したり、感情を読み取ったり、居場所を追跡したりしません。"
+msgstr "顔を見分けることも、感情を読み取ることも、居場所を追うこともしません。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "fIQB2_"
@@ -1645,13 +1645,13 @@ msgstr "すべて記録に残ります。"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xeOLGM"
 msgid "Your school sees who opened or changed a student’s record. Nobody can edit that list."
-msgstr "学校は、生徒の記録を開いた人や変更した人を確認できます。その一覧は誰も編集できません。"
+msgstr "生徒の記録をだれが開き、だれが変えたかを、学校が確認できます。この一覧はだれも書き換えられません。"
 
 #. Answers “Does a child need an email or a phone?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-ZjGNh"
 msgid "No. Children log in with a class code, a printed card or pictures, and a whole class can work from one phone and paper."
-msgstr "いいえ。子どもはクラスコード、印刷したカード、または画像でログインできます。クラス全員で1台のスマホと紙を使って学べます。"
+msgstr "いいえ。クラスのコード、印刷したカード、絵のどれかでログインします。スマホ1台と紙だけで、クラス全員が使うこともできます。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"
@@ -1662,18 +1662,18 @@ msgstr "子どもにメールアドレスやスマホは必要ですか？"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rmrCGe"
 msgid "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once."
-msgstr "学校から役割を与えられた人だけが、その役割に必要な範囲で閲覧できます。先生が見られるのは担当クラスだけです。退職などで学校を離れると、アクセス権はすぐに終了します。"
+msgstr "学校が役割を与えた人だけが、その役割に必要な部分だけを見られます。先生が見られるのは担当クラスだけです。学校を離れた人は、すぐに見られなくなります。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "w7bqky"
 msgid "Who can see a student’s records?"
-msgstr "生徒の記録を見られるのは誰ですか？"
+msgstr "生徒の記録はだれが見られますか？"
 
 #. Answers “What if a message to a family is forwarded?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QTFDYX"
 msgid "The link shows that one message. Anything else about the child asks for a code sent to that adult’s own phone or email. If the school says an adult may no longer see a child, their links stop working at once."
-msgstr "リンクから見られるのは、そのメッセージだけです。子どもに関するほかの情報を見るには、その大人自身のスマホかメールアドレスに届くコードが必要です。学校がその大人の閲覧を許可しないと決めた場合、リンクはすぐに使えなくなります。"
+msgstr "リンクで見られるのは、そのメッセージだけです。子どもについてほかのことを見るには、保護者本人のスマホかメールに届くコードが必要です。学校が「もう見られない」と決めた人のリンクは、すぐに使えなくなります。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "gn9fJf"
@@ -1684,30 +1684,30 @@ msgstr "保護者へのメッセージが転送されたらどうなりますか
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-Ka_IQ"
 msgid "Only to translate them, to write down what a family said out loud, or to read a message to them. Names are taken out of everything written first, and your school can turn it off."
-msgstr "AIは、メッセージの翻訳、保護者が口頭で伝えた内容の記録、または保護者へのメッセージの読み上げにだけ使われます。書かれた内容からは、処理の前に名前をすべて取り除きます。学校はAIをオフにできます。"
+msgstr "メッセージを翻訳するとき、保護者が声で伝えた内容を文字にするとき、メッセージを読み上げるときだけです。書かれた文章からは、先に名前をすべて外します。学校はこの機能をオフにできます。"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "F8ADxi"
 msgid "Does AI read our messages to families?"
-msgstr "AIは保護者へのメッセージを読みますか？"
+msgstr "保護者へのメッセージをAIが読みますか？"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "YXabE2"
 msgid "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
-msgstr "クラスの情報は保存しません。紙の回答は先生のスマホで読み取ります。テストで文章を入力する場合は、生徒が書いた内容だけを課題として保存します。生徒が自分のページを撮影した写真も保存されます。"
+msgstr "クラスの写真は残りません。紙の答えは先生のスマホの中で読み取ります。文章で答えるテストでは、生徒が書いた部分だけを課題として残します。生徒が自分のページを撮った写真も残ります。"
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WUATFR"
 msgid "What does the camera keep?"
-msgstr "カメラで撮ったものは保存されますか？"
+msgstr "カメラで撮ったものは何が残りますか？"
 
 #. Answers “Do you keep recordings of children?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "KyQFg1"
 msgid "Never of a child reading aloud. When your school turns it on, the sound is used for a few seconds to follow the words, and then it’s gone. What stays is how fast they read and which words were hard."
-msgstr "子どもが音読する録音は保存しません。学校が機能を有効にすると、音声は数秒間、単語を追うために使われ、その後消去されます。残るのは読む速さと、難しかった単語です。"
+msgstr "子どもの音読は録音として残しません。学校がオンにした場合、声は言葉を追うために数秒だけ使い、すぐに消します。残るのは、読む速さと、難しかった言葉だけです。"
 
 #. A parent asks what happens to their child's voice when they read aloud.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2300,7 +2300,7 @@ msgstr "{names}で記録した内容は、このスマホにしかありませ�
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
 msgid "Stay"
-msgstr "模試を続ける"
+msgstr "このまま続ける"
 
 #: src/components/app/account-menu.tsx
 #: src/components/enter/adult-here.tsx
@@ -2874,7 +2874,7 @@ msgstr "どちらが正しいですか？"
 #: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr "自分で作成"
+msgstr "自分"
 
 #: src/components/attendance/which-is-right.tsx
 #: src/components/people/same-person.tsx
@@ -3110,7 +3110,7 @@ msgstr "保護者にメッセージを書く"
 #: src/components/search/use-class-tasks.ts
 msgctxt "fz0z4c"
 msgid "Plan"
-msgstr "学習計画"
+msgstr "授業計画"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -3970,12 +3970,12 @@ msgstr "自分の絵をタップしてね"
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
-msgstr "その連絡先にはまだコードを送れません。学校の事務室に登録を頼んでください。"
+msgstr "その連絡先には、まだコードをお送りできません。学校の事務室に登録をご依頼ください。"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "2aEc2Z"
 msgid "Write an email address, or a phone with its area code."
-msgstr "メールアドレスか、市外局番からの電話番号を書いてください。"
+msgstr "メールアドレスか、市外局番からの電話番号をご記入ください。"
 
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
@@ -3997,17 +3997,17 @@ msgstr "メールアドレスまたは電話番号"
 #: src/components/family/family-details.tsx
 msgctxt "DQJLC1"
 msgid "The office still has to answer what you asked before."
-msgstr "前の依頼に、事務室がまだ返事をしていません。"
+msgstr "前のご依頼に、事務室がまだお返事していません。"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "q2S8L9"
 msgid "Ask the office"
-msgstr "事務室に頼む"
+msgstr "事務室に依頼する"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "Tqrht9"
 msgid "Someone else who can pick them up"
-msgstr "お迎えに来られるほかの人"
+msgstr "お迎えに来られるほかの方"
 
 #: src/components/family/add-to-family.tsx
 #: src/components/people/add-people.tsx
@@ -4029,13 +4029,13 @@ msgstr "姓"
 #: src/components/people/person-family.tsx
 msgctxt "Tr0KFH"
 msgid "Who they are to the child"
-msgstr "お子さんとの関係"
+msgstr "お子さまとのご関係"
 
 #. What a family's no to AI changes for their child at school.
 #: src/components/family/ai-choice.tsx
 msgctxt "9Zj_d_"
 msgid "{name} does the same work, without AI’s help. It counts the same."
-msgstr "{name}さんは、同じ課題にAIの助けなしで取り組みます。成績での扱いは同じです。"
+msgstr "{name}さんは、AIの助けなしで同じ課題に取り組みます。成績での扱いは変わりません。"
 
 #: src/components/family/ai-choice.tsx
 msgctxt "euuENI"
@@ -4050,18 +4050,18 @@ msgstr "オフにすると："
 #: src/components/family/ai-choice.tsx
 msgctxt "4KIPom"
 msgid "Off for now, because another adult in the family said no."
-msgstr "ご家族のほかの方が同意していないため、今はオフです。"
+msgstr "ご家族のほかの方が同意されていないため、今はオフです。"
 
 #. A switch on a family's page. On, the school's AI may help this child.
 #: src/components/family/ai-choice.tsx
 msgctxt "h8y9tJ"
 msgid "AI may help {name}"
-msgstr "AIが{name}さんを手助けする"
+msgstr "AIが{name}さんを手助けすることに同意する"
 
 #: src/components/family/child-report.tsx
 msgctxt "WM8AFe"
 msgid "At home"
-msgstr "家庭で"
+msgstr "ご家庭で"
 
 #: src/components/family/child-report.tsx
 #: src/components/marks/my-marks.tsx
@@ -4116,7 +4116,7 @@ msgstr "そのコードはもう使えません。"
 #: src/components/family/family-code.tsx
 msgctxt "G93uVB"
 msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "このリンクはもう使えません。学校に聞いてください。"
+msgstr "このリンクはもう開けません。学校にお問い合わせください。"
 
 #: src/components/family/family-code.tsx
 msgctxt "jbUdVP"
@@ -4126,13 +4126,13 @@ msgstr "確認コード"
 #: src/components/family/family-code.tsx
 msgctxt "5vuFcA"
 msgid "See all your children in one place"
-msgstr "お子さん全員を1か所で見る"
+msgstr "お子さま全員を1か所で見る"
 
 #. A family's page, when no school asks them anything.
 #: src/components/family/family-day.tsx
 msgctxt "yn8pUN"
 msgid "Nothing to do today"
-msgstr "今日することはありません"
+msgstr "今日していただくことはありません"
 
 #: src/components/family/family-details.tsx
 msgctxt "AoJX8H"
@@ -4155,12 +4155,12 @@ msgstr "{name}を取り除く"
 #: src/components/family/family-details.tsx
 msgctxt "m0BalH"
 msgid "Add another way to reach you first."
-msgstr "先に別の連絡先を追加してください。"
+msgstr "先に、別の連絡先を追加してください。"
 
 #: src/components/family/family-details.tsx
 msgctxt "YUjaN2"
 msgid "Try again in a minute. We’re telling this one about the new one first."
-msgstr "1分後にもう一度お試しください。先に、新しい連絡先のことをこちらにお知らせしています。"
+msgstr "1分ほどたってから、もう一度お試しください。新しい連絡先が加わったことを、先にこちらへお知らせしています。"
 
 #: src/components/family/family-details.tsx
 msgctxt "1Sy3HJ"
@@ -4175,7 +4175,7 @@ msgstr "メールアドレスか電話番号を追加"
 #: src/components/family/family-details.tsx
 msgctxt "RzlRNL"
 msgid "The language we write to you in"
-msgstr "メッセージの言語"
+msgstr "メッセージをお送りする言語"
 
 #. [item-status] What someone just changed was saved.
 #: src/components/family/family-details.tsx
@@ -4193,7 +4193,7 @@ msgstr "保存済み"
 #: src/components/family/family-details.tsx
 msgctxt "_MShY6"
 msgid "Who can pick them up"
-msgstr "お迎えに来られる人"
+msgstr "お迎えに来られる方"
 
 #: src/components/family/family-details.tsx
 msgctxt "wDcNcK"
@@ -4208,7 +4208,7 @@ msgstr "事務室の確認待ち"
 #: src/components/family/family-details.tsx
 msgctxt "kmLhXB"
 msgid "Ask to remove {name}"
-msgstr "{name}さんを外すよう頼む"
+msgstr "{name}さんを外すよう依頼する"
 
 #: src/components/family/family-details.tsx
 #: src/components/family/what-we-know.tsx
@@ -4264,7 +4264,7 @@ msgstr "別の時間"
 #: src/components/family/meeting-times.tsx
 msgctxt "ZIushG"
 msgid "Can’t go"
-msgstr "行けなくなった"
+msgstr "行けなくなりました"
 
 #. [button] Takes the picked time for a meeting.
 #: src/components/family/meeting-times.tsx
@@ -4275,18 +4275,18 @@ msgstr "予約する"
 #: src/components/family/meeting-times.tsx
 msgctxt "N2tZas"
 msgid "Someone just took that time. Pick another."
-msgstr "その時間は、ほかの人が今予約しました。別の時間を選んでください。"
+msgstr "その時間は、ほかの方が今予約されました。別の時間をお選びください。"
 
 #. Every time a teacher offered for a meeting is taken.
 #: src/components/family/meeting-times.tsx
 msgctxt "Im4sjN"
 msgid "No times are left. Write to the teacher."
-msgstr "空いている時間がありません。先生にメッセージを書いてください。"
+msgstr "空いている時間がありません。先生にメッセージをお送りください。"
 
 #: src/components/family/meetings-together.tsx
 msgctxt "Cia9Xb"
 msgid "Someone just took one of those times. Look again."
-msgstr "ほかの人が今、その1つを予約しました。もう一度ご確認ください。"
+msgstr "ほかの方が今、その1つを予約されました。もう一度ご確認ください。"
 
 #: src/components/family/meetings-together.tsx
 msgctxt "A1zTHm"
@@ -4349,7 +4349,7 @@ msgstr "聞く"
 #: src/components/family/read-aloud-button.tsx
 msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
-msgstr "このスマホでは読み上げできません"
+msgstr "このスマホでは読み上げができません"
 
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
@@ -4372,7 +4372,7 @@ msgstr "声で答える"
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
-msgstr "この日のことで学校からメッセージが届いています。そちらに返事をしてください。"
+msgstr "この日のことで、学校からメッセージが届いています。そちらにお返事ください。"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
@@ -4383,7 +4383,7 @@ msgstr "その日は学校がお休みです。"
 #: src/components/family/tell-absence.tsx
 msgctxt "yS5T5w"
 msgid "Won’t be at school"
-msgstr "学校を休む"
+msgstr "学校を休みます"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "GBlpYx"
@@ -4443,13 +4443,13 @@ msgstr "くわしく伝える"
 #: src/components/family/what-we-know.tsx
 msgctxt "nZft8K"
 msgid "What everyone with your child knows"
-msgstr "お子さんについて先生方が知っていること"
+msgstr "お子さまについて先生方が知っていること"
 
 #. To a parent, under what the school tells teachers about their child, such as an allergy.
 #: src/components/family/what-we-know.tsx
 msgctxt "psIetl"
 msgid "Something is wrong or missing"
-msgstr "違うところ、足りないところがある"
+msgstr "違うところや足りないところがある"
 
 #: src/components/family/what-we-know.tsx
 msgctxt "zmfIll"
@@ -4464,7 +4464,7 @@ msgstr "事務室に伝える"
 #: src/components/family/what-we-know.tsx
 msgctxt "zpjMCI"
 msgid "What should everyone know?"
-msgstr "学校のみんなに知っておいてほしいこと"
+msgstr "学校に知っておいてほしいこと"
 
 #: src/components/family/write-to-teacher.tsx
 msgctxt "WA3teo"
@@ -5975,7 +5975,7 @@ msgstr "月"
 #: src/components/keys/key-picture.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "星型"
+msgstr "星"
 
 #: src/components/keys/key-picture.tsx
 msgctxt "1Aday2"
@@ -6260,7 +6260,7 @@ msgstr "{count, plural, =1 {レッスンを作成する} other {#レッスンを
 #: src/components/year/add-days.tsx
 msgctxt "nsF93G"
 msgid "Who it’s for"
-msgstr "こんな方におすすめ"
+msgstr "対象"
 
 #: src/components/library/written-with.tsx
 msgctxt "6qxAPo"
@@ -6663,7 +6663,7 @@ msgstr "プリンターの印刷面"
 #: src/components/marks/report-facts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "説得力がある"
+msgstr "よくできる"
 
 #. A skill a student is still learning.
 #: src/components/marks/report-facts.tsx
@@ -6681,7 +6681,7 @@ msgstr "取り組んだこと"
 #: src/components/setup/confirm-school.tsx
 msgctxt "pWjhwg"
 msgid "Looks right"
-msgstr "この内容で進む"
+msgstr "この内容でOK"
 
 #. AI writes a first draft of every student's comment.
 #: src/components/marks/reports-screen.tsx
@@ -7006,7 +7006,7 @@ msgstr "保護者に求める返事"
 #: src/components/messages/talk.tsx
 msgctxt "filwqD"
 msgid "Read"
-msgstr "読み込み済み"
+msgstr "既読"
 
 #. Families a message couldn't get to, so the school calls or writes on paper.
 #: src/components/messages/sent-message.tsx
@@ -7030,7 +7030,7 @@ msgstr "ファイルを送信"
 #: src/components/plan/step-list.tsx
 msgctxt "bW7B87"
 msgid "New"
-msgstr "新規"
+msgstr "新しい"
 
 #. A message to a family reached nobody.
 #: src/components/messages/talk.tsx
@@ -7457,7 +7457,7 @@ msgstr "{date}から"
 #: src/components/people/person-classes.tsx
 msgctxt "gVzoS7"
 msgid "since {date}"
-msgstr "{date}以降"
+msgstr "{date}から"
 
 #. Records that a student is leaving the school, with their last day.
 #: src/components/people/person-classes.tsx
@@ -8343,7 +8343,7 @@ msgstr "「{word}」を聞く"
 #: src/components/reading/reading-result.tsx
 msgctxt "Q47TXB"
 msgid "Read it again"
-msgstr "もう一度読み取る"
+msgstr "もう一度読む"
 
 #. A child finished reading a text aloud.
 #: src/components/reading/reading-result.tsx
@@ -8413,7 +8413,7 @@ msgstr "時期"
 #: src/components/results/square-readout.tsx
 msgctxt "Mi_UKs"
 msgid "{share} before"
-msgstr "変更前は{share}"
+msgstr "前は{share}"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -9650,7 +9650,7 @@ msgstr "カードと請求書"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "{email}に送信"
+msgstr "送信先：{email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9670,7 +9670,7 @@ msgstr "緑"
 #: src/components/settings/color-field.tsx
 msgctxt "5Tw3Ta"
 msgid "Yellow"
-msgstr "黄帯"
+msgstr "黄色"
 
 #: src/components/settings/color-field.tsx
 msgctxt "n3m1xt"
@@ -9680,7 +9680,7 @@ msgstr "オレンジ"
 #: src/components/settings/color-field.tsx
 msgctxt "D-ZFS_"
 msgid "Red"
-msgstr "赤帯"
+msgstr "赤"
 
 #: src/components/settings/color-field.tsx
 msgctxt "KIm2E5"
@@ -9690,12 +9690,12 @@ msgstr "ピンク"
 #: src/components/settings/color-field.tsx
 msgctxt "tihmF3"
 msgid "Purple"
-msgstr "紫帯"
+msgstr "紫"
 
 #: src/components/settings/color-field.tsx
 msgctxt "Yp7v0H"
 msgid "Gray"
-msgstr "グレー帯"
+msgstr "グレー"
 
 #: src/components/settings/color-field.tsx
 msgctxt "_dMpyu"
@@ -9717,7 +9717,7 @@ msgstr "期限切れ"
 #: src/components/settings/contract-payments.tsx
 msgctxt "nC-1Um"
 msgid "Up next"
-msgstr "次の学習"
+msgstr "次回"
 
 #: src/components/settings/contract-payments.tsx
 msgctxt "60gRDz"
@@ -10533,7 +10533,7 @@ msgstr "メールを送れませんでした。「名簿」の「招待する」
 #: src/components/setup/send-agreement.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
-msgstr "{name}さんに送りました"
+msgstr "送信先：{name}"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "1cBSJp"
@@ -11864,7 +11864,7 @@ msgstr "学校に確認しています。終わるまでは、名前（姓なし
 #: src/components/today/how-it-went.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "試験はどうでしたか？"
+msgstr "どうでしたか？"
 
 #: src/components/today/how-it-went.tsx
 msgctxt "GJmoEC"
@@ -12498,7 +12498,7 @@ msgstr "観点を変更する"
 #: src/components/writing/rubric-fields.tsx
 msgctxt "JVsiOv"
 msgid "Add a point"
-msgstr "ポイントを追加"
+msgstr "観点を追加"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx
@@ -12707,7 +12707,7 @@ msgstr "{year}はもうあります。"
 #: src/components/year/next-year.tsx
 msgctxt "kdN-vC"
 msgid "Make {year}"
-msgstr "{year}に変更"
+msgstr "{year}を作る"
 
 #: src/components/year/no-year.tsx
 msgctxt "6q4llg"
@@ -13019,7 +13019,7 @@ msgstr "1年の成績の変化"
 #: src/lib/records/record-words.ts
 msgctxt "xmtnm9"
 msgid "Start here"
-msgstr "ここで始める"
+msgstr "はじめに読む"
 
 #. The name of a folder with every table, to open in a spreadsheet or another system.
 #: src/lib/records/record-words.ts

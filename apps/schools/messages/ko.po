@@ -12,7 +12,7 @@ msgstr ""
 #: src/components/search/use-page-tasks.ts
 msgctxt "N2hxSk"
 msgid "Not here"
-msgstr "오늘 결석"
+msgstr "결석"
 
 #. The day's page, where the app opens.
 #: src/app/[lang]/(app)/absences/page.tsx
@@ -60,13 +60,13 @@ msgstr "물어보기"
 #: src/app/[lang]/(app)/asks/page.tsx
 msgctxt "yeR8k0"
 msgid "Who needs you"
-msgstr "도움이 필요한 학생"
+msgstr "찾고 있는 학생"
 
 #: src/app/[lang]/(app)/catch-up/page.tsx
 #: src/components/student-app/top-card.tsx
 msgctxt "3pvEUP"
 msgid "While you were away"
-msgstr "자리를 비운 동안"
+msgstr "학교에 못 온 동안"
 
 #: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
 #: src/components/student-app/own-certificate-row.tsx
@@ -94,7 +94,7 @@ msgstr "과목"
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 msgctxt "35iTHY"
 msgid "Your family"
-msgstr "가정"
+msgstr "우리 가족"
 
 #. A family's page about one child.
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
@@ -110,7 +110,7 @@ msgstr "자녀"
 #: src/components/family/child-report.tsx
 msgctxt "an00lm"
 msgid "How {name} is doing"
-msgstr "{name}의 학교생활"
+msgstr "{name} 학생의 학교생활"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
@@ -176,7 +176,7 @@ msgstr "{count, plural, other {출석을 기록하지 않은 날 #일}}"
 #: src/components/marks/no-papers.tsx
 msgctxt "9ZgaME"
 msgid "Nothing to print yet"
-msgstr "아직 출력할 내용이 없어요"
+msgstr "아직 인쇄할 내용이 없어요"
 
 #. The page that sets up one class.
 #: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
@@ -361,7 +361,7 @@ msgstr "새 학생"
 #: src/components/today/also-waiting.tsx
 msgctxt "lRqMEO"
 msgid "{name} joins {className}"
-msgstr "{name}님이 {className}에 합류했어요"
+msgstr "{name} 학생이 {className}에 들어와요"
 
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 msgctxt "uDgO_H"
@@ -412,7 +412,7 @@ msgstr "{name}에게 내기"
 #: src/components/today/late-changes.tsx
 msgctxt "f29Pd3"
 msgid "Quick check"
-msgstr "간단 확인 문제"
+msgstr "확인 문제"
 
 #: src/app/[lang]/(app)/library/courses/page.tsx
 msgctxt "xjC_4f"
@@ -436,7 +436,7 @@ msgstr "{count, plural, other {레슨 #개}}"
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
 msgid "A lesson from your own file"
-msgstr "내 파일로 만든 레슨"
+msgstr "내 파일로 만드는 레슨"
 
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/components/room/room-start.tsx
@@ -451,7 +451,7 @@ msgstr "코스 추가"
 #: src/components/training/training-row.tsx
 msgctxt "z2PvmG"
 msgid "Courses for teachers"
-msgstr "교사용 코스"
+msgstr "선생님을 위한 코스"
 
 #: src/app/[lang]/(app)/messages/[deliveryId]/page.tsx
 #: src/app/[lang]/(app)/messages/meetings/page.tsx
@@ -469,7 +469,7 @@ msgstr "메시지"
 #: src/components/search/use-page-tasks.ts
 msgctxt "dMaTpi"
 msgid "Meetings"
-msgstr "회의"
+msgstr "상담"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
@@ -481,7 +481,7 @@ msgstr "새 메시지"
 #: src/app/[lang]/(app)/messages/new/page.tsx
 msgctxt "KCy-Aw"
 msgid "Welcome! {name} is in {className} from now on. Write to me here whenever you need to."
-msgstr "환영해요! 앞으로 {name}님은 {className} 반에서 공부해요. 필요할 때 언제든 여기로 연락해 주세요."
+msgstr "환영합니다! {name} 학생은 이제 {className}에서 함께합니다. 필요하실 때 언제든 여기로 연락해 주세요."
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -511,7 +511,7 @@ msgstr "페이지를 찾을 수 없어요"
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 msgctxt "1mnmBr"
 msgid "Person"
-msgstr "학생 정보"
+msgstr "개인 기록"
 
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 #: src/app/[lang]/(app)/people/invite/page.tsx
@@ -522,7 +522,7 @@ msgstr "학생 정보"
 #: src/components/search/search-dialog.tsx
 msgctxt "Tpy00S"
 msgid "People"
-msgstr "이용자"
+msgstr "구성원"
 
 #. [button] Writes a message to one student's family.
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
@@ -535,7 +535,7 @@ msgstr "가정에 메시지 쓰기"
 #: src/components/search/use-page-tasks.ts
 msgctxt "zsz6jF"
 msgid "Invite people"
-msgstr "이용자 초대"
+msgstr "구성원 초대"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
 msgctxt "qwNP0a"
@@ -551,7 +551,7 @@ msgstr "교직원"
 #: src/app/[lang]/(app)/people/invite/page.tsx
 msgctxt "qlBQIV"
 msgid "Families of {className}"
-msgstr "{className} 가정"
+msgstr "{className}의 가정"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "nvaACN"
@@ -565,7 +565,7 @@ msgstr "아직 아무도 없어요"
 #: src/components/today/first-day.tsx
 msgctxt "oHdI9y"
 msgid "Bring your people"
-msgstr "이용자 초대하기"
+msgstr "구성원 명단 가져오기"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -600,7 +600,7 @@ msgstr "가정"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "ubYml-"
 msgid "To talk about"
-msgstr "이번 주 논의 대상"
+msgstr "논의할 학생"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
@@ -615,7 +615,7 @@ msgstr "초대"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "x-6WBL"
 msgid "Nobody by that name or number"
-msgstr "이름이나 번호로 찾을 수 있는 사람이 없어요"
+msgstr "그런 이름이나 번호인 사람이 없어요"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
@@ -641,7 +641,7 @@ msgstr "다음"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "이번 주 논의할 학생"
+msgstr "이번 주에 논의할 학생"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -663,7 +663,7 @@ msgstr "아직 계획된 내용이 없어요"
 #: src/components/roles/use-area-names.ts
 msgctxt "yaMHMB"
 msgid "Results"
-msgstr "결과"
+msgstr "성적"
 
 #: src/app/[lang]/(app)/results/page.tsx
 #: src/components/results/results-view.tsx
@@ -727,7 +727,7 @@ msgstr "학생 데이터"
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
-msgstr "학교 교육과정 직접 등록하기"
+msgstr "우리 학교 교육과정 가져오기"
 
 #. A school's settings: the official curriculum it follows and how it marks.
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
@@ -737,7 +737,7 @@ msgstr "학교 교육과정 직접 등록하기"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "MAbdL9"
 msgid "Curriculum and grading"
-msgstr "교육과정 및 성적 처리"
+msgstr "교육과정과 성적"
 
 #: src/app/[lang]/(app)/settings/grading/curriculum/page.tsx
 msgctxt "uNVpgV"
@@ -750,13 +750,13 @@ msgstr "과목별 교육과정"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "qM-d8F"
 msgid "Who did what"
-msgstr "누가 무엇을 했는지"
+msgstr "활동 기록"
 
 #. Roles, sign-ins, settings and downloads.
 #: src/app/[lang]/(app)/settings/history/page.tsx
 msgctxt "qxg3uo"
 msgid "Access"
-msgstr "접근"
+msgstr "접근 권한"
 
 #. A section about a student's health.
 #: src/app/[lang]/(app)/settings/history/page.tsx
@@ -823,7 +823,7 @@ msgstr "사람 추가"
 #: src/components/setup/start-forms.tsx
 msgctxt "IEptVK"
 msgid "Your school"
-msgstr "내 학교"
+msgstr "우리 학교"
 
 #: src/app/[lang]/(app)/settings/talk/page.tsx
 #: src/components/history/use-history-words.ts
@@ -889,7 +889,7 @@ msgstr "인증서"
 #: src/components/search/use-own-pages.ts
 msgctxt "xI7xvP"
 msgid "Need to talk?"
-msgstr "이야기할 사람이 필요하신가요?"
+msgstr "이야기하고 싶나요?"
 
 #. [school-test] A test a teacher gives a class.
 #: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
@@ -901,23 +901,23 @@ msgstr "시험"
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "lkua9n"
 msgid "Families waiting"
-msgstr "대기 중인 가정"
+msgstr "답을 기다리는 가정"
 
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "du3ExD"
 msgid "No family is waiting"
-msgstr "기다리는 가정이 없어요"
+msgstr "답을 기다리는 가정이 없어요"
 
 #: src/app/[lang]/(app)/today/late/page.tsx
 msgctxt "BmfT1Y"
 msgid "Sent after they left"
-msgstr "하교 후 접수됨"
+msgstr "담당이 끝난 뒤에 온 기록"
 
 #: src/app/[lang]/(app)/today/not-taken/page.tsx
 #: src/components/today/use-waiting-lines.ts
 msgctxt "2P1alp"
 msgid "Attendance not taken"
-msgstr "출석을 부르지 않음"
+msgstr "출석을 아직 안 부른 반"
 
 #. A teacher's classes of one week.
 #: src/app/[lang]/(app)/today/page.tsx
@@ -925,7 +925,7 @@ msgstr "출석을 부르지 않음"
 #: src/components/search/use-page-tasks.ts
 msgctxt "sd2ieZ"
 msgid "Week"
-msgstr "주"
+msgstr "주간"
 
 #: src/app/[lang]/(app)/today/page.tsx
 msgctxt "oR2d_u"
@@ -949,7 +949,7 @@ msgstr "코드가 있어요"
 #: src/app/[lang]/(app)/week/page.tsx
 msgctxt "g6-IGw"
 msgid "Weeks"
-msgstr "주"
+msgstr "주간"
 
 #: src/app/[lang]/(app)/week/page.tsx
 msgctxt "D4Gam5"
@@ -971,7 +971,7 @@ msgstr "예정된 수업 없음"
 #: src/components/enter/enter-rows.tsx
 msgctxt "5LO7Tf"
 msgid "Use my card"
-msgstr "내 카드 사용하기"
+msgstr "내 카드 쓰기"
 
 #. The title of the page a school's message opens. It says nothing of the child.
 #: src/app/[lang]/(enter)/m/page.tsx
@@ -1011,104 +1011,104 @@ msgstr "학교 운영 방식"
 #: src/components/setup/confirm-school.tsx
 msgctxt "z4OoBN"
 msgid "Here’s how your school works"
-msgstr "학교 운영 방식은 이렇습니다"
+msgstr "우리 학교는 이렇게 운영돼요"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/people/[importId]/page.tsx
 #: src/components/setup/people-found.tsx
 msgctxt "zoEnvh"
 msgid "We read your list"
-msgstr "명단을 확인했어요"
+msgstr "명단을 읽었어요"
 
 #. The title, in search results, of the page of one curriculum code. {code} is the code, such as EF06MA07.
 #: src/app/[lang]/(site)/codes/[place]/[code]/page.tsx
 msgctxt "tvw3ze"
 msgid "{code}: lesson plan, activity and worksheet"
-msgstr "{code}: 수업 계획안, 활동 및 학습지"
+msgstr "{code}: 수업 계획안, 활동, 학습지"
 
 #. The page for families in search results.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "RIkTFr"
 msgid "Families get messages, absences and reports from school with no app and no password, in the language they read, for all their children on one page."
-msgstr "가정에서는 앱이나 비밀번호 없이, 읽을 수 있는 언어로 자녀 모두의 학교 알림, 결석 정보와 보고서를 한 페이지에서 확인할 수 있어요."
+msgstr "가정에서는 앱이나 비밀번호 없이 학교 메시지, 결석, 성적표를 받아요. 읽을 수 있는 언어로, 자녀 모두의 소식을 한 페이지에서 봐요."
 
 #. The title of the page for families, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "LqSocJ"
 msgid "School messages and reports for families"
-msgstr "가정을 위한 학교 알림과 보고서"
+msgstr "가정에서 받는 학교 메시지와 성적표"
 
 #. A family is told when their child didn't arrive at school. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "XSZVGS"
 msgid "Not at school? <em>Families know in minutes.</em>"
-msgstr "학교에 오지 않았나요? <em>가정에 몇 분 안에 알려요.</em>"
+msgstr "학교에 안 왔나요? <em>몇 분 안에 가정에 알려요.</em>"
 
 #. Under “Not at school? Families know in minutes.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "2u5-BY"
 msgid "The message says which child, and one tap tells the teacher what happened."
-msgstr "알림에 자녀 이름이 표시되고, 한 번 선택하면 선생님에게 상황을 알릴 수 있어요."
+msgstr "메시지에 어느 자녀인지 나오고, 한 번 누르면 무슨 일인지 선생님께 전해져요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "EurBaz"
 msgid "What happened, with three answers to tap."
-msgstr "무슨 일이 있었는지 세 가지 답변 중에서 선택할 수 있어요."
+msgstr "무슨 일이 있었는지, 누를 수 있는 답 세 가지."
 
 #. A child's school report can be read or listened to. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "AR8sxJ"
 msgid "A report <em>they can hear.</em>"
-msgstr "<em>귀로 들을 수 있는 보고서.</em>"
+msgstr "<em>귀로 듣는</em> 성적표."
 
 #. Under “A report they can hear.”, about families
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "eT5MxO"
 msgid "What each teacher wrote, in the language they read, with the official report card one tap away."
-msgstr "각 선생님이 작성한 내용을 읽을 수 있는 언어로 확인하고, 공식 성적표도 한 번 선택해 열어 볼 수 있어요."
+msgstr "선생님마다 쓴 내용을 읽을 수 있는 언어로 보고, 공식 성적표도 한 번 눌러 열어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xWFedb"
 msgid "A child’s report in Spanish."
-msgstr "스페인어로 된 학생 보고서."
+msgstr "스페인어로 된 학생의 성적표."
 
 #. A family picks one of the times a teacher offers to talk. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "fifx9c"
 msgid "Pick a time. <em>Meet the teacher.</em>"
-msgstr "시간을 선택하세요. <em>선생님을 만나세요.</em>"
+msgstr "시간을 고르고 <em>선생님을 만나요.</em>"
 
 #. Under “Pick a time. Meet the teacher.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "5y58gL"
 msgid "The teacher offers times, and each family chooses the one that fits their day."
-msgstr "선생님이 시간을 제안하면 가정에서 일정에 맞는 시간을 선택해요."
+msgstr "선생님이 시간을 제안하면 가정에서 편한 시간을 골라요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "_Tw7uX"
 msgid "A family choosing a time to talk with a teacher."
-msgstr "선생님과 이야기할 시간을 고르는 가정."
+msgstr "선생님과 이야기할 시간을 고르는 모습."
 
 #. Under “All their children. One page.”, about families
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "nWvll2"
 msgid "A family opens it from a message, with no app and no password, even with children in different schools."
-msgstr "가정에서는 알림의 링크를 열기만 하면 돼요. 앱이나 비밀번호 없이, 자녀들이 서로 다른 학교에 다녀도 한곳에서 확인할 수 있어요."
+msgstr "받은 메시지에서 바로 열어요. 앱도 비밀번호도 필요 없고, 자녀가 서로 다른 학교에 다녀도 돼요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "ldn7GD"
 msgid "A parent’s page with two children in two schools."
-msgstr "자녀 두 명이 서로 다른 학교에 다니는 보호자의 페이지."
+msgstr "서로 다른 학교에 다니는 두 자녀가 나오는 보호자 페이지."
 
 #. A parent's page has every child on it, even when they go to different schools. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "VqZNF1"
 msgid "All their children. <em>One page.</em>"
-msgstr "자녀 모두. <em>한 페이지에서.</em>"
+msgstr "자녀 모두를 <em>한 페이지에서.</em>"
 
 #. The schools' features page in search results.
 #: src/app/[lang]/(site)/features/page.tsx
@@ -1132,45 +1132,45 @@ msgstr "같은 학교. <em>화면은 저마다 알맞게.</em>"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "2FXPWq"
 msgid "See which families to call, which classes haven’t taken attendance and which grade needs help. Bring your student list from any file and keep your own rules."
-msgstr "연락할 가정, 출석을 아직 부르지 않은 반, 도움이 필요한 학년을 확인하세요. 어떤 파일에서든 학생 명단을 가져오고 학교 규칙을 그대로 적용할 수 있어요."
+msgstr "연락할 가정, 출석을 아직 안 부른 반, 도움이 필요한 학년이 보여요. 어떤 파일에서든 학생 명단을 가져오고, 학교 규칙은 그대로 쓰세요."
 
 #. The title of the page for principals, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "B299NY"
 msgid "Attendance, results and reports for principals"
-msgstr "교장을 위한 출석, 성적 및 보고서"
+msgstr "교장 선생님을 위한 출석, 성적, 성적표"
 
 #. A principal types a question about the school and gets the answer from its records. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "GskM1p"
 msgid "Ask in your words. <em>Get the number.</em>"
-msgstr "원하는 말로 질문하세요. <em>숫자로 답을 확인하세요.</em>"
+msgstr "편한 말로 물어보면 <em>숫자로 답해요.</em>"
 
 #. Under “Ask in your words. Get the number.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "54TRUz"
 msgid "The answer comes from your school’s records, never from a guess, and you can take the table with you."
-msgstr "답은 학교 기록에서 가져와요. 예상으로 답하지 않으며, 표를 가져갈 수도 있어요."
+msgstr "답은 학교 기록에서 나와요. 짐작으로 답하지 않고, 표는 내려받을 수도 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JYXuI2"
 msgid "A question about grades, answered with a chart."
-msgstr "성적에 관한 질문과 차트로 확인하는 답변."
+msgstr "성적에 대한 질문과 그래프로 나온 답."
 
 #. A school gives us its list of students in any file. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "1u3IXK"
 msgid "Bring any list. <em>We’ll read it.</em>"
-msgstr "명단을 가져오세요. <em>읽어 드릴게요.</em>"
+msgstr "어떤 명단이든 <em>읽어 드려요.</em>"
 
 #. Under “Bring any list. We’ll read it.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xrHXJx"
 msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
-msgstr "스프레드시트나 PDF를 올리거나 이름을 붙여 넣으세요. 확인이 필요한 부분만 여쭤보고, 변경은 되돌릴 수 있어요."
+msgstr "스프레드시트, PDF, 붙여 넣은 이름 모두 돼요. 헷갈리는 부분만 여쭤보고, 나중에 취소할 수도 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1178,37 +1178,37 @@ msgstr "스프레드시트나 PDF를 올리거나 이름을 붙여 넣으세요.
 #: src/components/site/home-school-ideas.tsx
 msgctxt "w1DWJs"
 msgid "A list that was read: 412 students, and two questions."
-msgstr "확인한 명단: 학생 412명과 질문 두 개."
+msgstr "읽은 명단: 학생 412명과 질문 두 개."
 
 #. A school's grades, terms and marks follow its country, and it can change them. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "f2mwE7"
 msgid "Your rules. <em>Already filled in.</em>"
-msgstr "학교 규칙. <em>미리 채워져 있어요.</em>"
+msgstr "우리 학교 규칙, <em>이미 채워져 있어요.</em>"
 
 #. Under “Your rules. Already filled in.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "U7kLnx"
 msgid "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school."
-msgstr "학년, 성적 산정 방식과 학기는 해당 국가의 기준에 맞춰 설정돼요. 학교와 다른 항목은 바꾸세요."
+msgstr "학년, 성적 매기는 방식, 학기는 그 나라의 기준으로 시작해요. 우리 학교와 다른 줄만 바꾸세요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "_IG4QR"
 msgid "A school’s place, curriculum, grade levels, grading and terms, each open to change."
-msgstr "학교 위치, 교육과정, 학년, 성적 산정 방식과 학기. 모두 바꿀 수 있어요."
+msgstr "학교 위치, 교육과정, 학년, 성적 매기는 방식, 학기. 모두 바꿀 수 있어요."
 
 #. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "9ZjW0_"
 msgid "You decide <em>what AI does.</em>"
-msgstr "AI가 할 일을 <em>학교가 정해요.</em>"
+msgstr "AI가 할 일은 <em>학교가 정해요.</em>"
 
 #. Under “You decide what AI does.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Nq5_ix"
 msgid "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child."
-msgstr "학년별로 사용 설정하기 전까지 학생에게는 AI가 꺼져 있어요. 최종 성적을 매기거나 학생을 분류하지 않아요."
+msgstr "학교가 학년별로 켜기 전까지 학생에게는 꺼져 있어요. AI는 최종 성적을 매기지도, 아이에게 꼬리표를 붙이지도 않아요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1216,32 +1216,32 @@ msgstr "학년별로 사용 설정하기 전까지 학생에게는 AI가 꺼져 
 #: src/components/site/home-school-ideas.tsx
 msgctxt "EuYuD0"
 msgid "What AI may and may never do in the school."
-msgstr "학교에서 AI가 할 수 있는 일과 할 수 없는 일."
+msgstr "학교에서 AI가 해도 되는 일과 절대 하지 않는 일."
 
 #. Under “See who needs you before the bell.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JJtrAF"
 msgid "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you."
-msgstr "종이 울리기 전, 연락이 닿지 않은 학생과 출석을 아직 부르지 않은 반, 그리고 기다리고 있는 일을 확인하세요."
+msgstr "아무도 소식을 모르는 학생, 출석을 아직 안 부른 반, 나를 기다리는 일이 보여요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "2fw-pq"
 msgid "A principal’s morning: a family to call, then what’s waiting."
-msgstr "교장의 아침: 연락할 가정, 그리고 기다리고 있는 일."
+msgstr "교장 선생님의 아침: 전화할 가정, 그다음 기다리는 일."
 
 #. What a principal sees in the morning, before classes start. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "필요한 사람을 확인하세요 <em>종이 울리기 전에.</em>"
+msgstr "종이 울리기 전에 <em>챙길 일이 보여요.</em>"
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "tD07Ej"
 msgid "Today’s lesson, homework and tests on one page. Students learn by trying things, get told why after each answer, and can ask an adult at school to talk."
-msgstr "오늘의 레슨, 숙제와 시험을 한 페이지에서 확인하세요. 학생들은 직접 해 보며 배우고, 답을 낼 때마다 이유를 듣고, 학교 어른에게 상담을 요청할 수 있어요."
+msgstr "오늘의 레슨, 숙제, 시험이 한 페이지에 있어요. 직접 해 보며 배우고, 답할 때마다 이유를 듣고, 학교 어른에게 이야기하고 싶다고 말할 수 있어요."
 
 #. The title of the page for students, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1253,121 +1253,121 @@ msgstr "학생을 위한 레슨과 숙제"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pcgh3g"
 msgid "Try it. <em>Then it makes sense.</em>"
-msgstr "직접 해 보세요. <em>그러면 이해돼요.</em>"
+msgstr "직접 해 보면 <em>이해돼요.</em>"
 
 #. Under “Try it. Then it makes sense.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "7Nvx5-"
 msgid "Lessons give them something to move, draw or work out, and say why after each answer."
-msgstr "레슨에서 직접 옮기고, 그리고, 풀어 볼 수 있어요. 답을 낼 때마다 이유도 알려 줘요."
+msgstr "레슨에서는 움직이고, 그리고, 풀어 봐요. 답할 때마다 이유를 알려 줘요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F7ENR6"
 msgid "A lesson where a student mixes paint until two greens match."
-msgstr "학생이 물감을 섞어 같은 초록색 두 가지를 만드는 레슨."
+msgstr "두 초록색이 같아질 때까지 물감을 섞는 레슨."
 
 #. Children sign in without an email address or a password to remember. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "A1nE2O"
 msgid "No email. <em>No password.</em>"
-msgstr "이메일 없이. <em>비밀번호 없이.</em>"
+msgstr "이메일도, <em>비밀번호도 필요 없어요.</em>"
 
 #. Under “No email. No password.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "V4o3hS"
 msgid "They log in with a printed card, or with their number and their pictures."
-msgstr "인쇄된 카드로 로그인하거나, 번호와 그림을 골라 로그인해요."
+msgstr "인쇄한 카드로, 또는 번호와 자기 그림으로 로그인해요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pj6Dkz"
 msgid "A child logging in by picking their pictures."
-msgstr "그림을 골라 로그인하는 어린이."
+msgstr "자기 그림을 골라 로그인하는 모습."
 
 #. A class works toward one shared goal each week, with nobody ranked. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "WXZd8F"
 msgid "One goal. <em>The whole class.</em>"
-msgstr "목표 하나. <em>반 전체가 함께.</em>"
+msgstr "목표는 하나. <em>반 전체가 함께.</em>"
 
 #. Under “One goal. The whole class.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F9SKQ2"
 msgid "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what."
-msgstr "정답을 맞힐 때마다 모두가 목표에 가까워져요. 순위는 없고, 누가 무엇을 했는지도 아무도 볼 수 없어요."
+msgstr "누가 맞힐 때마다 모두가 목표에 가까워져요. 순위도 없고, 누가 무엇을 했는지 아무도 볼 수 없어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "ziU1M-"
 msgid "A student’s work done for the day, and the class close to its goal."
-msgstr "하루 학습을 마친 학생과 목표에 가까워진 반."
+msgstr "오늘 할 일을 마친 학생과 목표에 가까워진 반."
 
 #. A student can ask for an adult at school from any page. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "bYbjtN"
 msgid "Something wrong? <em>Someone listens.</em>"
-msgstr "문제가 있나요? <em>누군가 귀 기울여요.</em>"
+msgstr "힘든 일이 있나요? <em>들어 줄 사람이 있어요.</em>"
 
 #. Under “Something wrong? Someone listens.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "0Tgdl7"
 msgid "From any page, a student can ask for an adult at school to come and find them, without saying why."
-msgstr "학생은 어느 페이지에서든 이유를 말하지 않고 학교 어른에게 와서 찾아 달라고 요청할 수 있어요."
+msgstr "어느 페이지에서든 이유를 말하지 않고 학교 어른에게 와 달라고 할 수 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "KPJixq"
 msgid "A page where a student asks an adult at school to find them."
-msgstr "학생이 학교 어른에게 찾아와 달라고 요청하는 페이지"
+msgstr "학생이 학교 어른에게 와 달라고 하는 페이지."
 
 #. Under “Open it. Know what’s next.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "E-SXEI"
 msgid "The class’s lesson comes first, then what’s due and when the tests are."
-msgstr "반 수업이 먼저 나오고, 그다음 제출할 과제와 시험 일정이 나와요."
+msgstr "반에서 하는 레슨이 먼저 나오고, 그다음에 낼 것과 시험 날짜가 나와요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "5FXgah"
 msgid "A student’s day: a math lesson, homework and a test."
-msgstr "학생의 하루: 수학 수업, 숙제, 시험"
+msgstr "학생의 하루: 수학 레슨, 숙제, 시험."
 
 #. A student opens the app and sees the class's lesson, then what's due. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "Z8HW-2"
 msgid "Open it. <em>Know what’s next.</em>"
-msgstr "열어 보세요. <em>다음이 뭔지 알아보세요.</em>"
+msgstr "열면 <em>다음에 할 일이 보여요.</em>"
 
 #. The page for teachers in search results.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "0v2nOy"
 msgid "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps and grade paper tests with your phone."
-msgstr "교육과정 코드를 입력하면 수업 계획안, 활동, 학습지와 간단한 확인 문제를 만들 수 있어요. 몇 번만 눌러 출석을 부르고 휴대전화로 종이 시험을 채점하세요."
+msgstr "교육과정 코드를 입력하면 수업 계획안, 활동, 학습지, 확인 문제가 나와요. 몇 번만 눌러 출석을 부르고, 종이 시험은 휴대전화로 채점하세요."
 
 #. The title of the page for teachers, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MnOkIB"
 msgid "Lesson plans, attendance and grading for teachers"
-msgstr "교사를 위한 수업 계획안, 출석, 채점"
+msgstr "선생님을 위한 수업 계획안, 출석, 채점"
 
 #. The whole class answers a question by holding up printed cards. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "dbZ8WO"
 msgid "Everyone answers. <em>On paper.</em>"
-msgstr "모두 답해요. <em>종이에 써서요.</em>"
+msgstr "모두가 답해요. <em>종이로.</em>"
 
 #. Under “Everyone answers. On paper.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f7k-PD"
 msgid "Print one card for each student. Your phone reads the whole class at once, and no picture is kept."
-msgstr "학생마다 카드 한 장씩 인쇄하세요. 휴대전화가 반 전체의 답을 한 번에 읽고, 사진은 저장하지 않아요."
+msgstr "학생마다 카드를 한 장씩 인쇄하세요. 휴대전화가 반 전체를 한 번에 읽고, 사진은 남기지 않아요."
 
 #. Under “Everyone answers. On paper.”, where a class answers on a sheet
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MuyEbR"
 msgid "Print one short sheet for each student. Your phone reads the whole pile, and no picture of a page is kept."
-msgstr "학생마다 짧은 학습지 한 장씩 인쇄하세요. 휴대전화가 쌓인 학습지를 한 번에 읽고, 페이지 사진은 저장하지 않아요."
+msgstr "학생마다 짧은 답안지를 한 장씩 인쇄하세요. 휴대전화가 모두 읽고, 답안지 사진은 남기지 않아요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1375,44 +1375,44 @@ msgstr "학생마다 짧은 학습지 한 장씩 인쇄하세요. 휴대전화�
 #: src/components/site/home-ideas.tsx
 msgctxt "7shJhE"
 msgid "A phone reading the paper cards a class holds up."
-msgstr "반에서 들어 올린 종이 카드 답을 읽는 휴대전화"
+msgstr "반 학생들이 든 종이 카드를 휴대전화로 읽는 모습."
 
 #. Attendance starts with everyone as here, so a teacher taps only the ones who are missing. Keep the number. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "SmVk14"
 msgid "24 students. <em>Two taps.</em>"
-msgstr "학생 24명. <em>두 번만 누르세요.</em>"
+msgstr "학생 24명. <em>두 번만 누르면 끝.</em>"
 
 #. Under “24 students. Two taps.”, where each student also has a paper card to hold up
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "AfMxye"
 msgid "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal."
-msgstr "처음에는 모두 출석으로 표시되므로 결석한 학생만 선택하면 돼요. 또는 학생들이 카드를 들어 올리면 휴대전화가 출석한 학생을 표시해요. 인터넷 연결 없이도 쓸 수 있어요."
+msgstr "처음에는 모두 출석이라 없는 학생만 누르면 돼요. 학생들이 카드를 들면 휴대전화가 출석을 표시하기도 해요. 인터넷이 없어도 돼요."
 
 #. Under “24 students. Two taps.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "ALmQlO"
 msgid "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later."
-msgstr "처음에는 모두 출석으로 표시되므로 결석한 학생만 선택하면 돼요. 인터넷 연결이 없어도 휴대전화에 저장되고 나중에 자동으로 전송돼요."
+msgstr "처음에는 모두 출석이라 없는 학생만 누르면 돼요. 인터넷이 없으면 휴대전화에 저장했다가 나중에 저절로 보내요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
 msgctxt "56l5Q_"
 msgid "Taking attendance by tapping who is missing."
-msgstr "결석한 학생을 선택해 출석 부르기"
+msgstr "없는 학생을 눌러 출석을 부르는 모습."
 
 #. A phone reads a pile of paper tests, and the teacher sees what the class didn't learn. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "gYKbHs"
 msgid "Point at the pile. <em>See what to teach again.</em>"
-msgstr "종이 더미를 비추세요. <em>다시 가르칠 내용을 확인하세요.</em>"
+msgstr "쌓인 답안지를 비추면 <em>다시 가르칠 내용이 보여요.</em>"
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "eMYaCl"
 msgid "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
-msgstr "가르친 내용으로 시험을 만드세요. 휴대전화가 각 학습지를 읽고, 표시가 분명하지 않을 때만 멈춰요."
+msgstr "가르친 내용으로 시험을 만드세요. 휴대전화가 답안지를 한 장씩 읽고, 표시가 분명하지 않을 때만 멈춰요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1420,7 +1420,7 @@ msgstr "가르친 내용으로 시험을 만드세요. 휴대전화가 각 학�
 #: src/components/site/paper-check.tsx
 msgctxt "1TvXPR"
 msgid "A phone reading a paper test."
-msgstr "종이 시험을 읽는 휴대전화"
+msgstr "종이 시험을 읽는 휴대전화."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1428,43 +1428,43 @@ msgstr "종이 시험을 읽는 휴대전화"
 #: src/components/site/paper-check.tsx
 msgctxt "B_fwLh"
 msgid "The test’s results, with the question to teach again first."
-msgstr "시험 결과와 먼저 다시 가르칠 문제"
+msgstr "시험 결과. 다시 가르칠 문제가 먼저 나와요."
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "oco6-k"
 msgid "Something to write. <em>Ready to give.</em>"
-msgstr "쓸거리 찾기. <em>바로 나눠 줄 수 있어요.</em>"
+msgstr "글쓰기 과제도 <em>바로 낼 수 있어요.</em>"
 
 #. Under “Something to write. Ready to give.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f-NMlY"
 msgid "What to ask, what to read first and a sheet to print, for your grade."
-msgstr "무엇을 물어볼지, 무엇을 먼저 읽을지, 인쇄할 학습지까지 학년에 맞춰 준비해요."
+msgstr "학년에 맞는 글감, 먼저 읽을 글, 인쇄할 종이까지 준비돼요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "4rmwsK"
 msgid "A writing task with a short text to read before it."
-msgstr "먼저 짧은 글을 읽고 하는 쓰기 과제"
+msgstr "짧은 글을 먼저 읽고 쓰는 과제."
 
 #. Under “Your plan is ready. So is the worksheet.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "8xsk-c"
 msgid "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it."
-msgstr "교육과정 코드나 주제를 입력하세요. 반 전체 수업을 분 단위로 계획하고 원하는 부분을 바꿀 수 있어요."
+msgstr "교육과정 코드나 주제를 입력하세요. 분 단위로 짠 수업 전체가 나오고, 어디든 바꿀 수 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "tnTGlS"
 msgid "A class planned minute by minute, ready to print."
-msgstr "분 단위로 계획해 바로 인쇄할 수 있는 수업"
+msgstr "분 단위로 계획해 바로 인쇄할 수 있는 수업."
 
 #. A teacher's class comes with its plan and its worksheet already made. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr "수업 계획안이 준비됐어요. <em>학습지도 준비됐어요.</em>"
+msgstr "수업 계획안이 준비됐어요. <em>학습지도요.</em>"
 
 #. The schools' site in search results: what it is and what a school gets.
 #: src/app/[lang]/(site)/page.tsx
@@ -1579,33 +1579,33 @@ msgstr "그만 쓰면 우리 데이터는 어떻게 되나요?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QFNf8s"
 msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
-msgstr "학교용 Zoonk가 학생과 학생 데이터를 보호하는 방법: 광고 없음, 판매 없음, 학생 과제로 AI 학습 안 함, 학교가 켜기 전까지 AI 꺼짐."
+msgstr "학교용 Zoonk가 학생과 데이터를 보호하는 방법: 광고도 판매도 없고, 학생 과제로 AI를 학습시키지 않으며, 학교가 켜기 전까지 AI는 꺼져 있어요."
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "32qA1E"
 msgid "Student safety and data"
-msgstr "학생 안전과 데이터"
+msgstr "학생의 안전과 데이터"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "5_dI1Q"
 msgid "No ads. Nothing sold."
-msgstr "광고 없음. 판매 없음."
+msgstr "광고도, 판매도 없어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "tXFKoz"
 msgid "Not to students, not to families, not even without names."
-msgstr "학생에게도, 가정에도 팔지 않아요. 이름을 지워도 팔지 않아요."
+msgstr "학생에게도, 가정에도요. 이름을 지운 데이터도 마찬가지예요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "iW-0B0"
 msgid "Never used to train AI."
-msgstr "AI 학습에 절대 사용하지 않아요."
+msgstr "AI 학습에 쓰지 않아요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "g4IhZ2"
 msgid "What a student writes, says or gets wrong never teaches a model."
-msgstr "학생이 쓰거나 말하거나 틀린 내용은 AI 모델을 학습시키는 데 절대 쓰이지 않아요."
+msgstr "학생이 쓰고 말하고 틀린 내용은 절대 AI를 가르치는 데 쓰지 않아요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "07pSiJ"
@@ -1615,7 +1615,7 @@ msgstr "처음에는 AI가 꺼져 있어요."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "LWSoOw"
 msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
-msgstr "학교가 학년별로 AI를 켜기 전까지는 학생의 내용을 읽거나 답하지 않아요. 가정에서는 자녀의 AI 사용에 동의하지 않을 수 있어요."
+msgstr "학교가 학년별로 켜기 전까지 AI는 학생의 글을 읽지도, 학생에게 답하지도 않아요. 가정에서 자녀에 대해 거절할 수도 있어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -1625,44 +1625,44 @@ msgstr "결정은 사람이 내려요."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0ivysu"
 msgid "No computer gives a final grade or puts a label on a child."
-msgstr "컴퓨터가 최종 성적을 매기거나 아이에게 꼬리표를 붙이지 않아요."
+msgstr "컴퓨터가 최종 성적을 매기거나 아이에게 꼬리표를 붙이는 일은 없어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "kmXRlo"
 msgid "No faces. No tracking."
-msgstr "얼굴 인식 없음. 추적 없음."
+msgstr "얼굴 인식도, 추적도 없어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "aQUqe2"
 msgid "We don’t recognize faces, read emotions or follow where anyone is."
-msgstr "얼굴을 인식하거나 감정을 읽거나 누구의 위치를 추적하지 않아요."
+msgstr "얼굴을 알아보지도, 감정을 읽지도, 누가 어디 있는지 따라다니지도 않아요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "fIQB2_"
 msgid "Everything on record."
-msgstr "모든 기록을 확인할 수 있어요."
+msgstr "모두 기록에 남아요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xeOLGM"
 msgid "Your school sees who opened or changed a student’s record. Nobody can edit that list."
-msgstr "학교에서는 누가 학생 기록을 열거나 변경했는지 확인할 수 있어요. 누구도 이 목록을 수정할 수 없어요."
+msgstr "누가 학생 기록을 열거나 바꿨는지 학교가 볼 수 있어요. 이 목록은 아무도 고칠 수 없어요."
 
 #. Answers “Does a child need an email or a phone?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-ZjGNh"
 msgid "No. Children log in with a class code, a printed card or pictures, and a whole class can work from one phone and paper."
-msgstr "아니요. 아이들은 반 코드, 인쇄된 카드 또는 그림으로 로그인할 수 있고, 반 전체가 휴대전화 한 대와 종이로 함께 공부할 수 있어요."
+msgstr "아니요. 반 코드, 인쇄한 카드, 그림으로 로그인해요. 휴대전화 한 대와 종이만으로 반 전체가 쓸 수도 있어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"
 msgid "Does a child need an email or a phone?"
-msgstr "이메일이나 휴대전화가 있어야 하나요?"
+msgstr "아이에게 이메일이나 휴대전화가 있어야 하나요?"
 
 #. Answers “Who can see a student's records?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rmrCGe"
 msgid "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once."
-msgstr "학교에서 역할을 부여한 사람만, 그 역할에 필요한 부분만 볼 수 있어요. 교사는 자신이 맡은 반만 볼 수 있어요. 누군가 학교를 떠나면 접근 권한은 즉시 끝나요."
+msgstr "학교가 역할을 준 사람만, 그 역할에 필요한 부분만 봐요. 선생님은 맡은 반만 볼 수 있어요. 학교를 떠나면 바로 볼 수 없게 돼요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "w7bqky"
@@ -1673,18 +1673,18 @@ msgstr "학생 기록은 누가 볼 수 있나요?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QTFDYX"
 msgid "The link shows that one message. Anything else about the child asks for a code sent to that adult’s own phone or email. If the school says an adult may no longer see a child, their links stop working at once."
-msgstr "링크로는 해당 메시지 하나만 볼 수 있어요. 아이에 관한 다른 내용을 보려면 해당 어른의 휴대전화나 이메일로 전송된 코드를 입력해야 해요. 학교에서 어른이 더 이상 아이를 볼 수 없다고 하면 그 어른의 링크는 즉시 작동하지 않아요."
+msgstr "링크로는 그 메시지 하나만 볼 수 있어요. 아이에 대한 다른 내용을 보려면 그 보호자의 휴대전화나 이메일로 보낸 코드가 필요해요. 학교가 더는 볼 수 없다고 정하면 그 보호자의 링크는 바로 끊겨요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "gn9fJf"
 msgid "What if a message to a family is forwarded?"
-msgstr "가정에 보낸 메시지가 다른 사람에게 전달되면 어떻게 되나요?"
+msgstr "가정에 보낸 메시지를 다른 사람에게 전달하면 어떻게 되나요?"
 
 #. Answers “Does AI read our messages to families?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-Ka_IQ"
 msgid "Only to translate them, to write down what a family said out loud, or to read a message to them. Names are taken out of everything written first, and your school can turn it off."
-msgstr "메시지 번역, 가정에서 말한 내용을 받아 적기, 또는 메시지를 읽어 주는 데만 사용해요. 작성된 내용은 먼저 모두 이름을 삭제하고, 학교에서 AI를 끌 수 있어요."
+msgstr "메시지를 번역하거나, 가정에서 말로 한 내용을 받아 적거나, 메시지를 읽어 줄 때만이에요. 글에서는 먼저 이름을 모두 지우고, 학교가 이 기능을 끌 수 있어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "F8ADxi"
@@ -1695,19 +1695,19 @@ msgstr "AI가 가정에 보내는 메시지를 읽나요?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "YXabE2"
 msgid "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
-msgstr "반 전체의 내용은 저장하지 않아요. 종이에 쓴 답은 교사의 휴대전화에서 읽어요. 시험에서 글쓰기를 요구하면 학생이 쓴 내용만 과제로 저장돼요. 학생이 자기 학습지 사진을 찍은 경우에도 마찬가지예요."
+msgstr "반 모습은 전혀 남기지 않아요. 종이 답은 선생님의 휴대전화에서 읽어요. 글로 답하는 시험이면 학생이 쓴 부분만 과제로 남겨요. 학생이 자기 종이를 찍은 사진도 남아요."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WUATFR"
 msgid "What does the camera keep?"
-msgstr "카메라에는 무엇이 저장되나요?"
+msgstr "카메라로 찍은 것은 무엇이 남나요?"
 
 #. Answers “Do you keep recordings of children?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "KyQFg1"
 msgid "Never of a child reading aloud. When your school turns it on, the sound is used for a few seconds to follow the words, and then it’s gone. What stays is how fast they read and which words were hard."
-msgstr "아이가 소리 내어 읽는 녹음은 절대 저장하지 않아요. 학교에서 기능을 켜면 몇 초 동안 소리를 사용해 읽는 단어를 확인한 다음 바로 삭제해요. 읽는 속도와 어려워한 단어만 남아요."
+msgstr "아이가 소리 내어 읽는 목소리는 절대 남기지 않아요. 학교가 이 기능을 켜면 낱말을 따라가려고 몇 초만 쓰고 지워요. 남는 것은 읽는 빠르기와 어려워한 낱말뿐이에요."
 
 #. A parent asks what happens to their child's voice when they read aloud.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2255,7 +2255,7 @@ msgstr "네"
 #: src/components/people/health-note-sheet.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr "다른 이유가 있어요"
+msgstr "기타"
 
 #. Why a child won't be at school.
 #: src/components/absences/family-said.tsx
@@ -2300,7 +2300,7 @@ msgstr "{names}에서 한 일은 이 휴대전화에만 있어요. 로그아웃�
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
 msgid "Stay"
-msgstr "계속 풀기"
+msgstr "계속하기"
 
 #: src/components/app/account-menu.tsx
 #: src/components/enter/adult-here.tsx
@@ -2874,7 +2874,7 @@ msgstr "어느 쪽이 맞나요?"
 #: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr "직접 작성"
+msgstr "나"
 
 #: src/components/attendance/which-is-right.tsx
 #: src/components/people/same-person.tsx
@@ -3970,7 +3970,7 @@ msgstr "내 그림을 누르세요"
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
-msgstr "그 연락처로는 아직 코드를 보낼 수 없어요. 학교 행정실에 등록해 달라고 하세요."
+msgstr "그 연락처로는 아직 코드를 보내 드릴 수 없습니다. 학교 행정실에 등록을 요청해 주세요."
 
 #: src/components/family/add-to-family.tsx
 msgctxt "2aEc2Z"
@@ -3997,7 +3997,7 @@ msgstr "이메일 또는 전화번호"
 #: src/components/family/family-details.tsx
 msgctxt "DQJLC1"
 msgid "The office still has to answer what you asked before."
-msgstr "전에 요청하신 내용에 행정실이 아직 답하지 않았어요."
+msgstr "먼저 요청하신 내용에 행정실이 아직 답하지 않았습니다."
 
 #: src/components/family/add-to-family.tsx
 msgctxt "q2S8L9"
@@ -4007,7 +4007,7 @@ msgstr "행정실에 요청하기"
 #: src/components/family/add-to-family.tsx
 msgctxt "Tqrht9"
 msgid "Someone else who can pick them up"
-msgstr "데리러 올 수 있는 다른 사람"
+msgstr "아이를 데리러 올 수 있는 다른 분"
 
 #: src/components/family/add-to-family.tsx
 #: src/components/people/add-people.tsx
@@ -4035,12 +4035,12 @@ msgstr "자녀와의 관계"
 #: src/components/family/ai-choice.tsx
 msgctxt "9Zj_d_"
 msgid "{name} does the same work, without AI’s help. It counts the same."
-msgstr "{name} 학생은 AI의 도움 없이 같은 과제를 해요. 평가도 똑같아요."
+msgstr "{name} 학생은 AI의 도움 없이 같은 과제를 합니다. 평가도 똑같습니다."
 
 #: src/components/family/ai-choice.tsx
 msgctxt "euuENI"
 msgid "The school’s messages about {name} are no longer translated for you."
-msgstr "{name} 학생에 대한 학교 메시지를 더 이상 번역해 드리지 않아요."
+msgstr "{name} 학생에 대한 학교 메시지를 더 이상 번역해 드리지 않습니다."
 
 #: src/components/family/ai-choice.tsx
 msgctxt "jx_8jD"
@@ -4050,13 +4050,13 @@ msgstr "끄면:"
 #: src/components/family/ai-choice.tsx
 msgctxt "4KIPom"
 msgid "Off for now, because another adult in the family said no."
-msgstr "가족 중 다른 분이 동의하지 않아서 지금은 꺼져 있어요."
+msgstr "가족 중 다른 분이 동의하지 않으셔서 지금은 꺼져 있습니다."
 
 #. A switch on a family's page. On, the school's AI may help this child.
 #: src/components/family/ai-choice.tsx
 msgctxt "h8y9tJ"
 msgid "AI may help {name}"
-msgstr "AI가 {name} 학생을 도와도 돼요"
+msgstr "AI가 {name} 학생을 돕는 데 동의합니다"
 
 #: src/components/family/child-report.tsx
 msgctxt "WM8AFe"
@@ -4083,7 +4083,7 @@ msgstr "{points}/{all}"
 #: src/components/family/child-section.tsx
 msgctxt "grwA_N"
 msgid "Not at school"
-msgstr "학교에 없어요"
+msgstr "학교에 없습니다"
 
 #. How a meeting happens.
 #: src/components/family/child-section.tsx
@@ -4095,28 +4095,28 @@ msgstr "학교에서"
 #: src/components/family/child-section.tsx
 msgctxt "oEKLp0"
 msgid "Came in late"
-msgstr "늦게 왔어요"
+msgstr "늦게 왔습니다"
 
 #: src/components/family/child-section.tsx
 msgctxt "Il4UhF"
 msgid "No classes today"
-msgstr "오늘은 수업이 없어요"
+msgstr "오늘은 수업이 없습니다"
 
 #: src/components/family/child-section.tsx
 msgctxt "P6s7B_"
 msgid "We don’t know yet"
-msgstr "아직 몰라요"
+msgstr "아직 알 수 없습니다"
 
 #: src/components/family/family-code.tsx
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "jXVVEG"
 msgid "That code no longer works."
-msgstr "이제 쓸 수 없는 코드예요."
+msgstr "이제 쓸 수 없는 코드입니다."
 
 #: src/components/family/family-code.tsx
 msgctxt "G93uVB"
 msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "이제 열리지 않는 링크예요. 학교에 문의하세요."
+msgstr "이제 열리지 않는 링크입니다. 학교에 문의해 주세요."
 
 #: src/components/family/family-code.tsx
 msgctxt "jbUdVP"
@@ -4132,12 +4132,12 @@ msgstr "자녀 모두를 한곳에서 보기"
 #: src/components/family/family-day.tsx
 msgctxt "yn8pUN"
 msgid "Nothing to do today"
-msgstr "오늘은 할 일이 없어요"
+msgstr "오늘은 하실 일이 없습니다"
 
 #: src/components/family/family-details.tsx
 msgctxt "AoJX8H"
 msgid "Messages don’t arrive here"
-msgstr "여기로는 메시지가 가지 않아요"
+msgstr "여기로는 메시지가 가지 않습니다"
 
 #: src/components/family/family-details.tsx
 #: src/components/grading/curriculum-choices.tsx
@@ -4155,12 +4155,12 @@ msgstr "{name} 제거"
 #: src/components/family/family-details.tsx
 msgctxt "m0BalH"
 msgid "Add another way to reach you first."
-msgstr "먼저 다른 연락처를 추가하세요."
+msgstr "먼저 다른 연락처를 추가해 주세요."
 
 #: src/components/family/family-details.tsx
 msgctxt "YUjaN2"
 msgid "Try again in a minute. We’re telling this one about the new one first."
-msgstr "1분 후에 다시 시도해 보세요. 새 연락처가 생겼다고 이 연락처에 먼저 알리고 있어요."
+msgstr "1분 후에 다시 시도해 주세요. 새 연락처가 생겼다는 것을 이 연락처에 먼저 알려 드리고 있습니다."
 
 #: src/components/family/family-details.tsx
 msgctxt "1Sy3HJ"
@@ -4175,7 +4175,7 @@ msgstr "이메일이나 전화번호 추가"
 #: src/components/family/family-details.tsx
 msgctxt "RzlRNL"
 msgid "The language we write to you in"
-msgstr "메시지를 받는 언어"
+msgstr "메시지를 받으실 언어"
 
 #. [item-status] What someone just changed was saved.
 #: src/components/family/family-details.tsx
@@ -4193,17 +4193,17 @@ msgstr "저장됨"
 #: src/components/family/family-details.tsx
 msgctxt "_MShY6"
 msgid "Who can pick them up"
-msgstr "데리러 올 수 있는 사람"
+msgstr "데리러 올 수 있는 분"
 
 #: src/components/family/family-details.tsx
 msgctxt "wDcNcK"
 msgid "Can’t pick them up"
-msgstr "데리러 올 수 없어요"
+msgstr "데리러 올 수 없습니다"
 
 #: src/components/family/family-details.tsx
 msgctxt "TcULnY"
 msgid "The office hasn’t said yet"
-msgstr "행정실이 아직 답하지 않았어요"
+msgstr "행정실이 아직 답하지 않았습니다"
 
 #: src/components/family/family-details.tsx
 msgctxt "kmLhXB"
@@ -4235,12 +4235,12 @@ msgstr "돌아가기"
 #: src/components/family/linked-message.tsx
 msgctxt "4WgpaC"
 msgid "This message isn’t here anymore"
-msgstr "이 메시지는 이제 없어요"
+msgstr "이 메시지는 이제 없습니다"
 
 #: src/components/family/linked-message.tsx
 msgctxt "3c2muN"
 msgid "That didn’t work"
-msgstr "잘 안됐어요"
+msgstr "잘되지 않았습니다"
 
 #. How a meeting happens.
 #: src/components/family/meeting-times.tsx
@@ -4264,7 +4264,7 @@ msgstr "다른 시간"
 #: src/components/family/meeting-times.tsx
 msgctxt "ZIushG"
 msgid "Can’t go"
-msgstr "못 가요"
+msgstr "못 갑니다"
 
 #. [button] Takes the picked time for a meeting.
 #: src/components/family/meeting-times.tsx
@@ -4275,18 +4275,18 @@ msgstr "예약하기"
 #: src/components/family/meeting-times.tsx
 msgctxt "N2tZas"
 msgid "Someone just took that time. Pick another."
-msgstr "방금 다른 분이 그 시간을 예약했어요. 다른 시간을 고르세요."
+msgstr "방금 다른 분이 그 시간을 예약하셨습니다. 다른 시간을 골라 주세요."
 
 #. Every time a teacher offered for a meeting is taken.
 #: src/components/family/meeting-times.tsx
 msgctxt "Im4sjN"
 msgid "No times are left. Write to the teacher."
-msgstr "남은 시간이 없어요. 선생님께 메시지를 써 주세요."
+msgstr "남은 시간이 없습니다. 선생님께 메시지를 써 주세요."
 
 #: src/components/family/meetings-together.tsx
 msgctxt "Cia9Xb"
 msgid "Someone just took one of those times. Look again."
-msgstr "방금 다른 분이 그중 한 시간을 예약했어요. 다시 확인하세요."
+msgstr "방금 다른 분이 그중 한 시간을 예약하셨습니다. 다시 확인해 주세요."
 
 #: src/components/family/meetings-together.tsx
 msgctxt "A1zTHm"
@@ -4317,7 +4317,7 @@ msgstr "보냄"
 #: src/components/work/use-work-files.ts
 msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
-msgstr "파일을 보내지 못했어요. 다시 시도해 보세요."
+msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
 
 #: src/components/family/message-view.tsx
 msgctxt "uypbSr"
@@ -4349,14 +4349,14 @@ msgstr "듣기"
 #: src/components/family/read-aloud-button.tsx
 msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
-msgstr "이 휴대전화에서는 소리 내어 읽을 수 없어요"
+msgstr "이 휴대전화에서는 소리 내어 읽어 드릴 수 없습니다"
 
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
 msgctxt "Kpi_mH"
 msgid "The microphone is off for this page"
-msgstr "이 페이지에서 마이크가 꺼져 있어요"
+msgstr "이 페이지에서 마이크가 꺼져 있습니다"
 
 #: src/components/family/say-more.tsx
 #: src/components/work/add-work-file.tsx
@@ -4372,18 +4372,18 @@ msgstr "음성으로 답하기"
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
-msgstr "학교에서 이날에 대해 물었어요. 그 메시지에 답해 주세요."
+msgstr "학교에서 이날에 대해 여쭤봤습니다. 그 메시지에 답해 주세요."
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
 msgid "There’s no school on those days."
-msgstr "그날은 학교가 쉬어요."
+msgstr "그날은 학교가 쉽니다."
 
 #. [button] A family says ahead that their child will be away from school.
 #: src/components/family/tell-absence.tsx
 msgctxt "yS5T5w"
 msgid "Won’t be at school"
-msgstr "학교에 못 가요"
+msgstr "학교에 못 갑니다"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "GBlpYx"
@@ -4393,7 +4393,7 @@ msgstr "학교에 알리기"
 #: src/components/family/tell-absence.tsx
 msgctxt "DnYDk5"
 msgid "The school knows"
-msgstr "학교에 전달됐어요"
+msgstr "학교에 전달되었습니다"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -4449,7 +4449,7 @@ msgstr "선생님들이 자녀에 대해 아는 내용"
 #: src/components/family/what-we-know.tsx
 msgctxt "psIetl"
 msgid "Something is wrong or missing"
-msgstr "틀리거나 빠진 내용이 있어요"
+msgstr "틀리거나 빠진 내용이 있습니다"
 
 #: src/components/family/what-we-know.tsx
 msgctxt "zmfIll"
@@ -5975,7 +5975,7 @@ msgstr "달"
 #: src/components/keys/key-picture.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "별 모양"
+msgstr "별"
 
 #: src/components/keys/key-picture.tsx
 msgctxt "1Aday2"
@@ -6260,7 +6260,7 @@ msgstr "{count, plural, =1 {레슨 만들기} other {레슨 #개 만들기}}"
 #: src/components/year/add-days.tsx
 msgctxt "nsF93G"
 msgid "Who it’s for"
-msgstr "이런 분을 위한 코스예요"
+msgstr "대상"
 
 #: src/components/library/written-with.tsx
 msgctxt "6qxAPo"
@@ -6663,7 +6663,7 @@ msgstr "프린터 인쇄 방식"
 #: src/components/marks/report-facts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "설득력 있음"
+msgstr "잘해요"
 
 #. A skill a student is still learning.
 #: src/components/marks/report-facts.tsx
@@ -6934,7 +6934,7 @@ msgstr "쓰기"
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
 msgid "Answer {number, number}"
-msgstr "답변 {number, number}"
+msgstr "답 {number, number}"
 
 #: src/components/messages/new-message.tsx
 #: src/components/tests/own-question-form.tsx
@@ -7030,7 +7030,7 @@ msgstr "파일을 보냄"
 #: src/components/plan/step-list.tsx
 msgctxt "bW7B87"
 msgid "New"
-msgstr "신규"
+msgstr "새로 옴"
 
 #. A message to a family reached nobody.
 #: src/components/messages/talk.tsx
@@ -8413,7 +8413,7 @@ msgstr "시기"
 #: src/components/results/square-readout.tsx
 msgctxt "Mi_UKs"
 msgid "{share} before"
-msgstr "변경 전 {share}"
+msgstr "이전 {share}"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -9499,7 +9499,7 @@ msgstr "꺼짐"
 #: src/components/settings/ai-settings.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "켜기"
+msgstr "켜짐"
 
 #. AI helps a student only while a teacher has the class open.
 #: src/components/settings/ai-settings.tsx
@@ -9650,7 +9650,7 @@ msgstr "카드 및 청구서"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr "{email}(으)로 보냄"
+msgstr "받는 사람: {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9670,7 +9670,7 @@ msgstr "초록색"
 #: src/components/settings/color-field.tsx
 msgctxt "5Tw3Ta"
 msgid "Yellow"
-msgstr "노란띠"
+msgstr "노란색"
 
 #: src/components/settings/color-field.tsx
 msgctxt "n3m1xt"
@@ -9680,7 +9680,7 @@ msgstr "주황색"
 #: src/components/settings/color-field.tsx
 msgctxt "D-ZFS_"
 msgid "Red"
-msgstr "빨간띠"
+msgstr "빨간색"
 
 #: src/components/settings/color-field.tsx
 msgctxt "KIm2E5"
@@ -9690,12 +9690,12 @@ msgstr "분홍색"
 #: src/components/settings/color-field.tsx
 msgctxt "tihmF3"
 msgid "Purple"
-msgstr "보라띠"
+msgstr "보라색"
 
 #: src/components/settings/color-field.tsx
 msgctxt "Yp7v0H"
 msgid "Gray"
-msgstr "회색띠"
+msgstr "회색"
 
 #: src/components/settings/color-field.tsx
 msgctxt "_dMpyu"
@@ -10533,7 +10533,7 @@ msgstr "이메일을 보내지 못했어요. ‘구성원’의 ‘초대’에�
 #: src/components/setup/send-agreement.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
-msgstr "{name}님에게 보냈어요"
+msgstr "받는 사람: {name}"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "1cBSJp"
@@ -11864,7 +11864,7 @@ msgstr "학교에 확인하고 있어요. 그때까지는 성을 뺀 이름만 �
 #: src/components/today/how-it-went.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "시험은 어땠어요?"
+msgstr "어땠어요?"
 
 #: src/components/today/how-it-went.tsx
 msgctxt "GJmoEC"
@@ -12333,7 +12333,7 @@ msgstr "사진"
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "aA8bDw"
 msgid "Text"
-msgstr "지문"
+msgstr "글"
 
 #. [noun] A recording a student hands in.
 #: src/components/work/own-work-fields.tsx
@@ -12707,7 +12707,7 @@ msgstr "{year}: 이미 있어요."
 #: src/components/year/next-year.tsx
 msgctxt "kdN-vC"
 msgid "Make {year}"
-msgstr "{year}(으)로 변경"
+msgstr "{year} 만들기"
 
 #: src/components/year/no-year.tsx
 msgctxt "6q4llg"
@@ -13019,7 +13019,7 @@ msgstr "한 해 동안"
 #: src/lib/records/record-words.ts
 msgctxt "xmtnm9"
 msgid "Start here"
-msgstr "여기서 시작하기"
+msgstr "여기부터 보세요"
 
 #. The name of a folder with every table, to open in a spreadsheet or another system.
 #: src/lib/records/record-words.ts

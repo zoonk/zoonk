@@ -2498,7 +2498,7 @@ msgstr "우리 동네를 150단어로"
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.xI7xvP"
 msgid "Need to talk?"
-msgstr "이야기하고 싶은가요?"
+msgstr "이야기하고 싶나요?"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.nZsKcI"
