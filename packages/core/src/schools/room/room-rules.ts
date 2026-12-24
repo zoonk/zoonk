@@ -2,7 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 /** `Assignment.rules` of a check the whole room answered. */
-export const roomRulesSchema = z.object({
+const roomRulesSchema = z.object({
   /** How many hands went up for each choice, by question. Nobody's name is on a hand. */
   hands: z.record(z.string(), z.array(z.int().min(0))).default({}),
   /** The tables of a race, by enrollment. */

@@ -49,8 +49,6 @@ const roomViewSchema = z.object({
   teams: z.array(z.array(z.string())),
 });
 
-export type RoomView = z.output<typeof roomViewSchema>;
-
 const MOST_LOOKED_BACK = 12;
 
 async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }) {

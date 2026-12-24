@@ -1,8 +1,6 @@
 /** The four sides of a card, in the order its letters go. */
 export const CARD_LETTERS = ["A", "B", "C", "D"] as const;
 
-export type CardLetter = (typeof CARD_LETTERS)[number];
-
 /** The most a check asks: a few minutes of a class. */
 export const CHECK_LENGTH = 5;
 export const RACE_LENGTH = 8;
