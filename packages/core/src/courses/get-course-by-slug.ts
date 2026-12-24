@@ -13,7 +13,6 @@ async function getCachedCourse(params: { brandSlug: string; courseSlug: string }
   const course = await prisma.course.findFirst({
     include: {
       categories: true,
-      listedAs: { select: { description: true, isPublished: true } },
       organization: { include: { brandSite: { select: { removedAt: true } } } },
     },
     where: { ...getCourseRouteWhere(params), visibility: "public" },
@@ -21,11 +20,6 @@ async function getCachedCourse(params: { brandSlug: string; courseSlug: string }
 
   if (course) {
     cacheTag(getCourseCacheTag(course.id));
-  }
-
-  // This course leaves search engines once people can find the one it's listed as.
-  if (course?.listedAsId) {
-    cacheTag(getCourseCacheTag(course.listedAsId));
   }
 
   // Taking a company's page down takes its courses out of search engines.

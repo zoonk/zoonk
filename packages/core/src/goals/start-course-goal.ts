@@ -49,6 +49,8 @@ function findStartableCourse({ courseId, userId }: { courseId: string; userId: s
     where: {
       OR: [
         { isPublished: true, visibility: "public" },
+        // Others are listed as it, so it can start before anyone outlined it.
+        { listsCourses: { some: {} }, visibility: "public" },
         { userId, visibility: "private" },
       ],
       id: courseId,
@@ -101,6 +103,36 @@ async function resolveStart({
 
   const course = decision.kind === "edition" ? decision.edition : source;
   return { course: { ...course, instrument: source.instrument }, decision };
+}
+
+/**
+ * Old links still open a course the catalog lists as another, such as an exam's on a language, but
+ * starting there starts the listed one. Whoever already studies the opened course keeps it.
+ */
+async function toListedStart({
+  courseId,
+  input,
+  organizationId,
+  userId,
+}: {
+  courseId: string;
+  input: CoursePathStartInput;
+  organizationId: string | null;
+  userId: string;
+}): Promise<{ courseId: string; input: CoursePathStartInput }> {
+  const opened = isUuid(courseId)
+    ? await prisma.course.findUnique({ select: { listedAsId: true }, where: { id: courseId } })
+    : null;
+
+  if (!opened?.listedAsId) {
+    return { courseId, input };
+  }
+
+  const goals = await getCourseGoalIds(prisma, { organizationId, userId });
+
+  return goals.has(courseId)
+    ? { courseId, input }
+    : { courseId: opened.listedAsId, input: { ...input, chapterId: undefined } };
 }
 
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
@@ -238,10 +270,7 @@ async function setDefaultExamDate({
  * Guests can start one. It counts against the goal limits, and the learner's goal already on the
  * course comes back instead of a second one.
  */
-async function startCourse({
-  courseId,
-  input,
-}: {
+async function startCourse(asked: {
   courseId: string;
   input: CoursePathStartInput;
 }): Promise<CoursePathStartResult> {
@@ -252,6 +281,13 @@ async function startCourse({
   }
 
   const userId = session.user.id;
+
+  const { courseId, input } = await toListedStart({
+    ...asked,
+    organizationId: session.site?.organizationId ?? null,
+    userId,
+  });
+
   const start = await resolveStart({ courseId, language: input.language, userId });
 
   if (!start) {

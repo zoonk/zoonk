@@ -289,21 +289,4 @@ describe(searchCourses, () => {
       [],
     );
   });
-
-  it("keeps finding a course listed as one nobody can find yet", async () => {
-    const title = `alias${randomUUID().slice(0, 8)}`;
-    const waiting = await courseFixture({ isPublished: false, organizationId: brandOrg.id });
-
-    const course = await courseFixture({
-      isPublished: true,
-      listedAsId: waiting.id,
-      normalizedTitle: title,
-      organizationId: brandOrg.id,
-      title,
-    });
-
-    const found = await searchCourses({ language: "en", query: title });
-
-    expect(found.map(({ id }) => id)).toStrictEqual([course.id]);
-  });
 });

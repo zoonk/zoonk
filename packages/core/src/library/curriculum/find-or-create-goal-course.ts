@@ -19,10 +19,19 @@ type CourseScope = Pick<
 > &
   Partial<Pick<CurriculumScope, "generalGoal">>;
 
-function toCourseRequest({ scope, title }: { scope: CourseScope; title: string }) {
+function toCourseRequest({
+  format,
+  scope,
+  title,
+}: {
+  format: CourseFormat;
+  scope: CourseScope;
+  title: string;
+}) {
   return {
     audience: scope.audience ?? null,
     country: getContentCountryScope(scope),
+    format,
     goal: scope.generalGoal,
     kind: "course" as const,
     language: scope.language,
@@ -35,16 +44,18 @@ function toCourseRequest({ scope, title }: { scope: CourseScope; title: string }
 /** Search terms and the identity decision run in separate durable steps. */
 export async function writeGoalCourseSearchTerms({
   analytics,
+  format,
   scope,
   serviceTier,
   title,
 }: {
   analytics?: CurriculumAnalytics;
+  format: CourseFormat;
   scope: CourseScope;
   serviceTier?: ServiceTier;
   title: string;
 }): Promise<string[]> {
-  const search = getCourseIdentitySearch(toCourseRequest({ scope, title }));
+  const search = getCourseIdentitySearch(toCourseRequest({ format, scope, title }));
 
   if (scope.ownerId || (await search.findExact())) {
     return [];
@@ -87,7 +98,7 @@ async function createCourse({
   return prisma.$transaction(async (tx) => {
     await lockCourseHome({ homeId, transaction: tx });
 
-    const existing = await findCourseByTitle({ ...scope, title }, tx);
+    const existing = await findCourseByTitle({ ...scope, format, title }, tx);
 
     if (existing) {
       return { course: existing, created: false };
@@ -158,7 +169,7 @@ export async function findOrCreateGoalCourse({
 }): Promise<{ course: Course; created: boolean }> {
   const resolution = await resolveLibraryIdentity({
     analytics,
-    request: toCourseRequest({ scope, title }),
+    request: toCourseRequest({ format, scope, title }),
     searchTerms,
   });
 

@@ -2,6 +2,7 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type CurriculumScope,
   type GraphCourseScope,
+  getGoalCourseFormat,
   getGoalCourseTitle,
   getGraphCourseScope,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
@@ -55,7 +56,13 @@ export async function findGoalCourses({
         return [key, existing] as const;
       }
 
-      const input = { analytics: context, scope: courseScope, title };
+      const format = getGoalCourseFormat({
+        kind: goal.kind,
+        ownerId: scope.ownerId,
+        wholeExam: Boolean(examCourseStart && courses.length === 1),
+      });
+
+      const input = { analytics: context, format, scope: courseScope, title };
 
       const productCourseId = product
         ? await findGoalProductCourseStep({ product, provenance, scope: courseScope, title })
@@ -67,14 +74,7 @@ export async function findGoalCourses({
 
       const searchTerms = await writeGoalCourseSearchTermsStep({ ...input, serviceTier });
 
-      const id = await findGoalCourseStep({
-        ...input,
-        kind: goal.kind,
-        product,
-        provenance,
-        searchTerms,
-        wholeExam: Boolean(examCourseStart && courses.length === 1),
-      });
+      const id = await findGoalCourseStep({ ...input, product, provenance, searchTerms });
 
       return [key, id] as const;
     }),

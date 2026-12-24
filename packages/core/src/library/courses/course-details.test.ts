@@ -130,7 +130,7 @@ describe(writeCourseDetails, () => {
     expect(stored.detailsRunId).toBeNull();
   });
 
-  it("lists an exam's course on a foreign language as the language's own course, made once if nobody started it", async () => {
+  it("lists an exam's courses on a foreign language as the language's own course, made once if nobody started it", async () => {
     const organization = await aiOrganizationFixture();
     // A pair of its own, so the courses other tests save never show up here.
     const language = "eu";
@@ -143,12 +143,15 @@ describe(writeCourseDetails, () => {
 
     const courses = await Promise.all([
       outlinedCourse({ language, organizationId: organization.id }),
-      outlinedCourse({ language, organizationId: organization.id }),
+      outlinedCourse({ language, organizationId: organization.id, targetLanguage }),
     ]);
 
     await Promise.all(courses.map((course) => writeCourseDetails({ courseId: course.id })));
 
-    const [own, ...copies] = await prisma.course.findMany({ where: { language, targetLanguage } });
+    const [own, ...copies] = await prisma.course.findMany({
+      where: { format: "language", language, targetLanguage },
+    });
+
     const stored = await Promise.all(courses.map((course) => readCourse(course.id)));
 
     expect(copies).toStrictEqual([]);
@@ -189,7 +192,7 @@ describe(writeCourseDetails, () => {
     expect(stored.map((course) => course.listedAsId)).toStrictEqual([null, null]);
   });
 
-  it("lists a language exam under both exams and languages without a model", async () => {
+  it("lists a whole language exam under exams alone, without a model", async () => {
     const course = await outlinedCourse({
       description: "IELTS, part by part",
       format: "exam",
@@ -203,7 +206,7 @@ describe(writeCourseDetails, () => {
     const stored = await readCourse(course.id);
 
     expect(generateCourseDetails).not.toHaveBeenCalled();
-    expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams", "languages"]);
+    expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams"]);
   });
 
   it("leaves a course with everything its page needs untouched", async () => {

@@ -491,6 +491,36 @@ describe(startCoursePath, () => {
     await expect(findCoursePathStart(french.id)).resolves.toBeNull();
   });
 
+  it("starts the listed course from an old link to an exam's course on a language, before anyone outlined it", async () => {
+    const [listed, user] = await Promise.all([
+      publicCourse({
+        format: "language",
+        isPublished: false,
+        language: "pt",
+        targetLanguage: "fr",
+        title: "Francês",
+      }),
+      userFixture(),
+    ]);
+
+    const school = await publicCourse({
+      language: "pt",
+      listedAsId: listed.id,
+      title: "Língua Francesa",
+    });
+
+    mockSession(user.id);
+
+    const request = { courseId: school.id, input: { chapterId: randomUUID() } };
+
+    await expect(startCoursePath(request)).resolves.toMatchObject({
+      goal: { kind: "language", primaryCourseId: listed.id, targetLanguage: "fr" },
+      status: "created",
+    });
+
+    await expect(startCoursePath(request)).resolves.toMatchObject({ status: "existing" });
+  });
+
   it("starts a language course as a language goal", async () => {
     const [{ course }, user] = await Promise.all([
       outlinedCourse({ language: "pt", targetLanguage: "en", title: "Inglês" }),

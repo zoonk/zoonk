@@ -53,7 +53,7 @@ type RawCourseDetails = z.infer<typeof schema>;
 export type CourseDetails = {
   categories: (typeof SUBJECT_CATEGORIES)[number][];
   description: string;
-  /** The foreign language a school-subject course teaches; null for every other course. */
+  /** The foreign language the course teaches, whole or in part; null for every other course. */
   foreignLanguage: string | null;
   landingPage: { audience: string[]; outcomes: string[]; valueProposition: string };
 };

@@ -31,7 +31,7 @@ describe("audience-scoped reuse", () => {
       throw new Error("Expected a searchable title");
     }
 
-    const courseRequest = { kind: "course" as const, title };
+    const courseRequest = { format: "core" as const, kind: "course" as const, title };
     const skillRequest = { description: title, kind: "skill" as const, name: title };
 
     const [course, skill] = await Promise.all([
@@ -221,9 +221,9 @@ describe("audience-scoped reuse", () => {
     const scope = { ...general, audience: null };
     const key = buildSkillIdentityKey({ name: title, targetLanguage: null });
 
-    expect(getCourseIdentitySearch({ ...scope, kind: "course", title }).identityKey).toBe(
-      "clinical epidemiology",
-    );
+    expect(
+      getCourseIdentitySearch({ ...scope, format: "core", kind: "course", title }).identityKey,
+    ).toBe("clinical epidemiology");
 
     expect(
       getSkillIdentitySearch({ ...scope, description: title, kind: "skill", name: title })

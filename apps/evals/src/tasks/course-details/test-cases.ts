@@ -1293,12 +1293,12 @@ export const TEST_CASES: TestCase<CourseDetailsExpected, OptionalCountry<CourseD
   },
   {
     expectations: `
-      - MUST be in US English; the course teaches reading Arabic script, one part of the language, not Arabic as a whole
+      - MUST be in US English; the course teaches reading Arabic script, one part of the language
       - Never promises fluency, a certificate, an exam score or a job
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { categories: ["languages"], foreignLanguage: null },
+    expected: { categories: ["languages"], foreignLanguage: "ar" },
     id: "en-arabic-reading",
     userInput: {
       chapters: [

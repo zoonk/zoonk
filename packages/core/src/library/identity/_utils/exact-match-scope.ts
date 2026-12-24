@@ -33,3 +33,20 @@ export function toSharedRowsSql({
     ? sql`(${row}.visibility = 'public' OR ${row}.owner_id IS NULL)`
     : sql`${row}.visibility = 'public'`;
 }
+
+/**
+ * A language's own course takes nothing written for another course on that language, such as an
+ * exam's: its drills would reach people learning to speak. Exams may use the language's lessons.
+ */
+export function toLanguageCourseSql({
+  courseId,
+  homeCourseId,
+}: {
+  courseId: string | null;
+  homeCourseId: Sql;
+}): Sql {
+  return sql`(
+    NOT EXISTS (SELECT 1 FROM courses asking WHERE asking.id = ${courseId}::uuid AND asking.format = 'language')
+    OR NOT EXISTS (SELECT 1 FROM courses home WHERE home.id = ${homeCourseId} AND home.format <> 'language')
+  )`;
+}

@@ -43,11 +43,13 @@ function findMissingDetails(course: DetailsCourse) {
 
 type MissingDetails = ReturnType<typeof findMissingDetails>;
 
+/** A whole exam's course is only ever prep for it, so it's never among the languages. */
 function getFormatCategories(course: DetailsCourse): CourseCategory[] {
-  return [
-    ...(course.format === "exam" ? ["exams" as const] : []),
-    ...(course.targetLanguage ? ["languages" as const] : []),
-  ];
+  if (course.format === "exam") {
+    return ["exams"];
+  }
+
+  return course.targetLanguage ? ["languages"] : [];
 }
 
 function needsModel({ course, missing }: { course: DetailsCourse; missing: MissingDetails }) {
@@ -79,8 +81,8 @@ function toDetailsProvenanceData(provenance: LibraryProvenance) {
 }
 
 /**
- * An exam's subject course on a foreign language teaches it as schools do, with no speaking, so
- * people browsing find the language's own course instead. A course on a whole exam stays listed.
+ * The catalog lists one course per language, its own: any other on it, such as an exam's writing or
+ * grammar, is prep people learning the language didn't ask for. A whole exam's course stays listed.
  */
 async function findListedAs({
   course,
@@ -89,10 +91,10 @@ async function findListedAs({
   course: DetailsCourse;
   generated: GeneratedDetails | null;
 }): Promise<string | null> {
-  const targetLanguage = generated?.data.foreignLanguage;
-  const isSubject = course.format === "core" && !course.targetLanguage;
+  const targetLanguage = course.targetLanguage ?? generated?.data.foreignLanguage;
+  const isLibrary = course.organization?.slug === AI_ORG_SLUG;
 
-  if (!targetLanguage || !isSubject || course.organization?.slug !== AI_ORG_SLUG) {
+  if (!generated || !targetLanguage || !isLibrary || course.format === "exam") {
     return null;
   }
 
@@ -102,7 +104,7 @@ async function findListedAs({
     targetLanguage,
   });
 
-  return id;
+  return id === course.id ? null : id;
 }
 
 type GeneratedDetails = { data: CourseDetails; provenance: LibraryProvenance };
