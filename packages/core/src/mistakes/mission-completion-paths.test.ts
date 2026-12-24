@@ -1,7 +1,7 @@
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { auth } from "@zoonk/auth";
 import { prisma } from "@zoonk/db";
-import { executeTestDdl } from "@zoonk/db/test-ddl";
+import { executeTestDdl } from "@zoonk/db/test-database";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";

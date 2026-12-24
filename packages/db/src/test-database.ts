@@ -6,10 +6,11 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isProcessRunning } from "@zoonk/utils/process";
 import { Client } from "pg";
-import { giveToAppRole } from "./app-role";
+import { giveDatabaseToAppRole } from "./app-role";
 import {
   TEST_RUN_DATABASE_MARKER,
   getTestEnvironment,
+  getTestOwnerUrl,
   getTestRunEnvironment,
 } from "./test-environment";
 
@@ -341,7 +342,7 @@ export async function setupAppTestDatabase(seed?: SeededTemplate): Promise<() =>
   try {
     await assertMigrationMatch({ template, url: copyUrl });
 
-    await withClient({ run: (client) => giveToAppRole(client, copyUrl), url: copyUrl });
+    await giveDatabaseToAppRole({ test: true, url: copyUrl });
 
     return teardown;
   } catch (error) {
@@ -352,4 +353,13 @@ export async function setupAppTestDatabase(seed?: SeededTemplate): Promise<() =>
 
 export default function setupTestDatabase(): Promise<() => Promise<void>> {
   return setupAppTestDatabase();
+}
+
+/** Only for installing test faults and checking that deletion reached every table, including ones the apps cannot open. */
+export function withTestDatabaseOwner<T>(run: (client: Client) => Promise<T>): Promise<T> {
+  return withClient({ run, url: getTestOwnerUrl() });
+}
+
+export async function executeTestDdl(sql: string): Promise<void> {
+  await withTestDatabaseOwner((client) => client.query(sql));
 }

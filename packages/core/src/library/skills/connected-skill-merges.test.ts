@@ -1,5 +1,5 @@
 import { prisma, sql } from "@zoonk/db";
-import { executeTestDdl } from "@zoonk/db/test-ddl";
+import { executeTestDdl } from "@zoonk/db/test-database";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";

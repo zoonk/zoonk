@@ -112,10 +112,6 @@ async function grantAccess({ client, owner, test }: { client: Client; owner: URL
   }
 }
 
-export function giveToAppRole(client: Client, url: string): Promise<void> {
-  return grantAccess({ client, owner: new URL(url), test: true });
-}
-
 export async function giveDatabaseToAppRole({
   url,
   test,

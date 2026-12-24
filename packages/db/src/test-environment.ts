@@ -118,3 +118,18 @@ export function getAppRunEnvironment(): TestEnvironment {
     TEST_OWNER_DATABASE_URL: environment.DATABASE_URL_UNPOOLED,
   };
 }
+
+export function getTestOwnerUrl(): string {
+  const url = new URL(process.env.TEST_OWNER_DATABASE_URL ?? "");
+  const app = new URL(process.env.DATABASE_URL ?? "");
+
+  if (
+    url.host !== app.host ||
+    url.pathname !== app.pathname ||
+    !url.pathname.includes(TEST_RUN_DATABASE_MARKER)
+  ) {
+    throw new Error("Owner access requires this suite's disposable database");
+  }
+
+  return url.href;
+}

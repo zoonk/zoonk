@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { executeTestDdl } from "@zoonk/db/test-ddl";
+import { executeTestDdl } from "@zoonk/db/test-database";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
