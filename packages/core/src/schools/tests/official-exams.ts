@@ -186,8 +186,18 @@ async function draftListed(
 }
 
 /** The official exams a class of this age sits in this subject, with the questions each would have now. */
-async function readDrafts({ age, room }: { age: number; room: ExamRoom }): Promise<ExamDraft[]> {
-  const { exams, stages } = findPlace({ code: room.place });
+async function readDrafts({
+  age,
+  examKey,
+  room,
+}: {
+  age: number;
+  /** One of them alone. */
+  examKey?: string;
+  room: ExamRoom;
+}): Promise<ExamDraft[]> {
+  const { exams: all, stages } = findPlace({ code: room.place });
+  const exams = all.filter(({ key }) => examKey === undefined || key === examKey);
 
   const drafts = await Promise.all(
     exams.flatMap((exam) => {
@@ -208,9 +218,16 @@ async function readDrafts({ age, room }: { age: number; room: ExamRoom }): Promi
 }
 
 /** For making the test: from the bank as it is now, with what the class wasn't asked first. */
-export async function draftExams(room: Room): Promise<ExamDraft[]> {
+export async function draftExam({
+  examKey,
+  room,
+}: {
+  examKey: string;
+  room: Room;
+}): Promise<ExamDraft | null> {
   const age = getYoungestStudent(room);
-  return age === null ? [] : readDrafts({ age, room });
+  const [draft = null] = age === null ? [] : await readDrafts({ age, examKey, room });
+  return draft;
 }
 
 /**

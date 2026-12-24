@@ -18,7 +18,7 @@ import { seeToGive } from "../work/see-to-give";
 import { toJson } from "../work/to-json";
 import { changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
-import { draftExams } from "./official-exams";
+import { draftExam } from "./official-exams";
 import { pickFirstTest, pickSwap, pickTest } from "./pick-test";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -132,8 +132,7 @@ export async function makeTestDraft({
   }
 
   if (examKey !== undefined) {
-    const exams = await draftExams(room);
-    const exam = exams.find(({ key }) => key === examKey);
+    const exam = await draftExam({ examKey, room });
 
     if (!exam) {
       return { reason: "noQuestions", status: "refused" };
