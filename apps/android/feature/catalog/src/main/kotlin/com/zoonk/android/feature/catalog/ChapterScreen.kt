@@ -77,6 +77,7 @@ fun ChapterScreen(
         shown,
         place?.chapter?.title,
         report,
+        shareUrl = place?.let { state.value?.course?.shareUrl(it.chapter.slug) },
         alsoShown = listOf(chapter),
     ) { value, layout ->
         placeOf(
