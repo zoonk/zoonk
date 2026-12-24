@@ -9,6 +9,7 @@ import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type AuthLoginError } from "@zoonk/utils/origin";
+import { PDF_RENDER_FILES } from "@zoonk/utils/pdf-render-files";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withWorkflow } from "workflow/next";
@@ -162,11 +163,7 @@ const nextConfig: NextConfig = {
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
-      "../../packages/core/node_modules/pdfjs-dist/package.json",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/@napi-rs/canvas",
-      "../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/**",
-      "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
+      ...PDF_RENDER_FILES,
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
