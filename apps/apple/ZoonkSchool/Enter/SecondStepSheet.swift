@@ -36,12 +36,12 @@ private struct SecondStepSheet: View {
   let api: SecondStepAPI
 
   @State private var code = ""
-  @State private var sending = VisitRequest<Result<String, CodeProblem>>()
-  @State private var checking = VisitRequest<CodeProblem>()
+  @State private var sending = VisitRequest<Result<String, EnterProblem>>()
+  @State private var checking = VisitRequest<EnterProblem>()
 
   private var sentTo: String? { try? sending.outcome?.get() }
 
-  private var problem: CodeProblem? {
+  private var problem: EnterProblem? {
     if case .failure(let problem) = sending.outcome { problem } else { checking.outcome }
   }
 
@@ -97,7 +97,7 @@ private struct SecondStepSheet: View {
       do {
         return .success(try await api.send(session))
       } catch {
-        return .failure(CodeProblem(error))
+        return .failure(EnterProblem(error))
       }
     }
   }
@@ -108,7 +108,7 @@ private struct SecondStepSheet: View {
         try await api.prove(typed, session)
         return nil
       } catch {
-        return CodeProblem(error)
+        return EnterProblem(error)
       }
     } then: { problem in
       // Empty boxes, so the next try starts by typing.

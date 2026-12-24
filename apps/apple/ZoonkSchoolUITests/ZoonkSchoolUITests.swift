@@ -26,6 +26,77 @@ struct ZoonkSchoolUITests {
     }
   }
 
+  @Test func aChildGetsInWithTheirClassesCodeAndPictures() throws {
+    try start(as: "nobody", with: answers(of: "student"))
+    defer { app.terminate() }
+    try #require(app.buttons["I’m a student"].waitForExistence(timeout: 30))
+    look("enter-1-email")
+    app.buttons["I’m a student"].tap()
+
+    let code = app.textFields["Your class’s code"]
+    try #require(code.waitForExistence(timeout: 10))
+    code.typeText("k7m-2qp")
+    try #require(app.buttons["7"].waitForExistence(timeout: 10))
+    look("enter-2-numbers")
+    app.buttons["7"].tap()
+
+    for picture in ["Sun", "Cat", "Boat", "Sun"] { app.buttons[picture].tap() }
+    try verdict("Not those. Try again.")
+    look("enter-3-pictures")
+
+    for picture in ["Sun", "Cat", "Boat", "Moon"] { app.buttons[picture].tap() }
+    try #require(app.staticTexts["Whose device is this?"].waitForExistence(timeout: 10))
+    look("enter-4-device")
+    try press("The school’s, You’re logged out tonight")
+
+    #expect(app.tabBars.buttons["Subjects"].waitForExistence(timeout: 10))
+    look("today-student")
+  }
+
+  @Test func aFamilyGetsInWithTheAddressTheirSchoolHas() throws {
+    try start(as: "nobody", with: answers(of: "family"))
+    defer { app.terminate() }
+    try press("I’m a parent or guardian")
+
+    let address = app.textFields["Which email does the school have for you?"]
+    try #require(address.waitForExistence(timeout: 10))
+    address.typeText("Rosa")
+    try press("Send me a code")
+    try verdict("Write an email address.")
+    address.typeText("@example.com")
+    try press("Send me a code")
+
+    let code = app.textFields["Your code"]
+    try #require(code.waitForExistence(timeout: 10))
+    look("enter-5-family-code")
+    code.typeText("123456")
+    #expect(app.staticTexts["Ava"].waitForExistence(timeout: 10))
+    look("today-family")
+  }
+
+  @Test func anAdultGetsInAndLogsOutForWhoeverIsNext() throws {
+    try start(as: "nobody", with: answers(of: "teacher"))
+    defer { app.terminate() }
+    let email = app.textFields["Email"]
+    try #require(email.waitForExistence(timeout: 30))
+    email.tap()
+    email.typeText("grace@example.com")
+    try press("Continue")
+
+    let code = app.textFields["Code from the email"]
+    try #require(code.waitForExistence(timeout: 10))
+    code.typeText("111111")
+    try verdict("That code isn’t right. Try again.")
+    code.typeText("123456")
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
+    look("today-teacher")
+
+    try press("Your account, Grace Lin")
+    try press("Log out")
+    #expect(app.textFields["Email"].waitForExistence(timeout: 10))
+    #expect(!app.tabBars.firstMatch.exists)
+  }
+
   @Test func theSecondStepAsksOverWhateverIsOpen() throws {
     try start(
       as: "teacher",
@@ -61,10 +132,13 @@ struct ZoonkSchoolUITests {
 
     let offline: [String: Any] = ["operation": "whoAmI", "status": 0]
     app.launchEnvironment["ZOONK_STORED_PERSON"] = try json([
-      "door": "account", "answers": [offline],
+      "door": "account",
+      "answers": [offline, ["operation": "listToday", "status": 0]],
     ])
     app.launch()
     #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    #expect(app.staticTexts["This page didn’t load"].waitForExistence(timeout: 10))
+    look("no-signal")
     app.terminate()
 
     let ended: [String: Any] = [
@@ -74,7 +148,7 @@ struct ZoonkSchoolUITests {
     app.launch()
     defer { app.terminate() }
     #expect(app.tabBars.firstMatch.waitForNonExistence(timeout: 10))
-    #expect(app.staticTexts["Zoonk"].waitForExistence(timeout: 10))
+    #expect(app.textFields["Email"].waitForExistence(timeout: 10))
   }
 
   @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
@@ -121,12 +195,21 @@ struct ZoonkSchoolUITests {
     look("5-end")
   }
 
-  /// Opens the app as somebody from this folder. `answers` come before theirs.
-  private func start(as person: String, with answers: [[String: Any]] = []) throws {
+  /// What the API answers somebody from this folder.
+  private func answers(of person: String) throws -> [[String: Any]] {
+    try #require(try stored(person)["answers"] as? [[String: Any]])
+  }
+
+  private func stored(_ person: String) throws -> [String: Any] {
     let file = try #require(
       Bundle(for: BundleToken.self).url(forResource: person, withExtension: "json"))
-    var stored = try #require(
+    return try #require(
       JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+  }
+
+  /// Opens the app as somebody from this folder. `answers` come before theirs.
+  private func start(as person: String, with answers: [[String: Any]] = []) throws {
+    var stored = try stored(person)
     let theirs = try #require(stored["answers"] as? [[String: Any]])
     stored["answers"] = answers + theirs
     app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(stored)
