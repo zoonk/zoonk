@@ -3794,7 +3794,7 @@ msgstr "Wem gehört dieses Gerät?"
 #: src/components/enter/device-step.tsx
 msgctxt "snC7V6"
 msgid "Mine"
-msgstr "Meins"
+msgstr "Mir"
 
 #: src/components/enter/device-step.tsx
 msgctxt "hODR4O"
@@ -3869,7 +3869,7 @@ msgstr "{child} · {relation}"
 #: src/components/enter/join-school.tsx
 msgctxt "hjVRJF"
 msgid "This invitation ended. Ask your school for a new one."
-msgstr "Diese Einladung ist abgelaufen. Bitte die Schule um eine neue bitten."
+msgstr "Diese Einladung ist abgelaufen. Die Schule kann eine neue schicken."
 
 #: src/components/enter/join-school.tsx
 msgctxt "iIyUgR"
@@ -4270,7 +4270,7 @@ msgstr "Absagen"
 #: src/components/family/meeting-times.tsx
 msgctxt "uqCzFr"
 msgid "Book it"
-msgstr "Termin nehmen"
+msgstr "Termin buchen"
 
 #: src/components/family/meeting-times.tsx
 msgctxt "N2tZas"
@@ -4297,7 +4297,7 @@ msgstr "Gespräche am {day}"
 #: src/components/family/meetings-together.tsx
 msgctxt "BVdq6H"
 msgid "Book them all"
-msgstr "Alle Termine nehmen"
+msgstr "Alle buchen"
 
 #: src/components/family/message-view.tsx
 msgctxt "lJ_bVe"
@@ -8759,7 +8759,7 @@ msgstr "Frage ansehen"
 #: src/components/room/room-cards-screen.tsx
 msgctxt "4etghu"
 msgid "Tap a student"
-msgstr "Antwort eintippen"
+msgstr "Einzeln eintragen"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "dwXxfI"
@@ -9186,7 +9186,7 @@ msgstr "Noten, Note, Zensuren, Testergebnisse, Ergebnis, Punkte, Zeugnis, Durchs
 #: src/components/search/use-own-pages.ts
 msgctxt "y3LJuk"
 msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "Hilfe, hilf, helfen, reden, sprechen, jemand, Lehrer, Lehrerin, Lehrkraft, Vertrauenslehrer, Schulsozialarbeit, Sozialarbeiterin, Beratung, traurig, Angst, ängstlich, verletzt, wehgetan, weh, allein, alleine, einsam, keine Freunde, Mobbing, mobben, gemobbt, ärgern, geärgert, gehänselt, auslachen, ausgelacht, geschlagen, schlägt, haut, schubst, getreten, bedroht, beleidigt, gemein, weinen, weine, geweint, Problem, Geheimnis, sterben, tot, umbringen, ritzen, Gewalt, unsicher"
+msgstr "Hilfe, hilf, helfen, reden, sprechen, jemand, Lehrer, Lehrerin, Lehrkraft, Vertrauenslehrer, Schulsozialarbeit, Sozialarbeiterin, Beratung, traurig, Angst, ängstlich, verletzt, wehgetan, weh, allein, alleine, einsam, keine Freunde, Mobbing, mobben, gemobbt, ärgern, geärgert, gehänselt, auslachen, ausgelacht, geschlagen, schlägt, haut, schubst, getreten, bedroht, beleidigt, gemein, weinen, weine, geweint, Problem, Geheimnis, sterben, tot, umbringen, ritzen, Gewalt, unsicher, Selbstmord, Suizid, weglaufen"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -10028,7 +10028,7 @@ msgstr "Ältere geben den Code auf ihrer Karte ein."
 #: src/components/settings/tell-families.tsx
 msgctxt "X456Ju"
 msgid "No family gets messages here yet. Copy it and send it your way."
-msgstr "Hier bekommt noch keine Familie Nachrichten. Kopieren Sie den Text und schicken Sie ihn auf Ihrem Weg."
+msgstr "Hier bekommt noch keine Familie Nachrichten. Kopieren Sie den Text und schicken Sie ihn wie gewohnt."
 
 #: src/components/settings/tell-families.tsx
 msgctxt "ZbdGsL"
@@ -10105,12 +10105,12 @@ msgstr "Wir fragen bei Ihrer Schule nach"
 #: src/components/setup/agreement-step.tsx
 msgctxt "AXcEQe"
 msgid "You can add families, birth dates and student logins."
-msgstr "Jetzt gehen auch Familien, Geburtsdaten und Zugänge für die Kinder."
+msgstr "Sie können jetzt Familien, Geburtsdaten und Zugänge für die Kinder hinzufügen."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "HA9dLP"
 msgid "Until then, add first names and classes. Families, birth dates and student logins open once it’s done."
-msgstr "Bis dahin gehen Vornamen und Klassen. Familien, Geburtsdaten und Zugänge für die Kinder kommen danach."
+msgstr "Bis dahin können Sie Vornamen und Klassen hinzufügen. Familien, Geburtsdaten und Zugänge für die Kinder kommen danach."
 
 #. Goes on without agreeing yet. It's asked again later.
 #: src/components/setup/agreement-step.tsx
@@ -10166,7 +10166,7 @@ msgstr "Nie verkauft, nie für Werbung, nie zum Trainieren von KI"
 #: src/components/setup/agreement-words.tsx
 msgctxt "eoCdzy"
 msgid "Not even without names. This doesn’t change after you leave."
-msgstr "Auch nicht ohne Namen. Das bleibt so, wenn Sie gehen."
+msgstr "Auch nicht ohne Namen. Das gilt auch noch, wenn Sie gehen."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "eSeOL7"
@@ -10196,7 +10196,7 @@ msgstr "Wie wir sie schützen"
 #: src/components/setup/agreement-words.tsx
 msgctxt "jYCVWC"
 msgid "Each school’s records are kept apart, and scrambled on their way and where they’re stored. If something goes wrong with yours, we tell you as soon as we know, with what happened and what we’re doing."
-msgstr "Die Daten jeder Schule liegen getrennt und sind unterwegs und am Speicherort verschlüsselt. Wenn mit Ihren etwas passiert, sagen wir es Ihnen, sobald wir es wissen: was passiert ist und was wir tun."
+msgstr "Die Daten jeder Schule liegen getrennt und sind unterwegs und am Speicherort verschlüsselt. Wenn mit Ihren Daten etwas passiert, sagen wir es Ihnen, sobald wir es wissen: was passiert ist und was wir tun."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "ZsNtUO"
@@ -10277,7 +10277,7 @@ msgstr "Ihre Liste wird gelesen…"
 #: src/components/setup/bring-people.tsx
 msgctxt "KYtLt-"
 msgid "Drop any list"
-msgstr "Irgendeine Liste hier ablegen"
+msgstr "Beliebige Liste hier ablegen"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "Ahm0HD"
@@ -10785,7 +10785,7 @@ msgstr "Zuerst das Kind, von dem niemand etwas gehört hat. Dann, was auf Sie wa
 #: src/components/site/home-school-ideas.tsx
 msgctxt "5gnzaH"
 msgid "Their data <em>stays theirs.</em>"
-msgstr "Ihre Daten <em>bleiben bei der Schule.</em>"
+msgstr "Schülerdaten <em>gehören der Schule.</em>"
 
 #. Under “Their data stays theirs.”
 #: src/components/site/home-school-ideas.tsx
@@ -11838,7 +11838,7 @@ msgstr "Liste mitbringen"
 #: src/components/today/first-day.tsx
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
-msgstr "Ihre Schule ist bestätigt. Jetzt geht die ganze Liste."
+msgstr "Ihre Schule ist bestätigt. Bringen Sie jetzt die ganze Liste mit."
 
 #. Opens the agreement on how a school's student records are kept.
 #: src/components/today/first-day.tsx
@@ -11907,7 +11907,7 @@ msgstr "Verspätet: {names}"
 #: src/components/today/late-changes.tsx
 msgctxt "aAzVRb"
 msgid "This can’t be kept anymore. You can throw it away."
-msgstr "Das geht nicht mehr zu behalten. Sie können es verwerfen."
+msgstr "Das lässt sich nicht mehr behalten. Sie können es verwerfen."
 
 #: src/components/today/late-changes.tsx
 msgctxt "OivlEi"
@@ -12223,7 +12223,7 @@ msgstr "Bis"
 #: src/components/work/give-choices.tsx
 msgctxt "cwmQSC"
 msgid "Any day"
-msgstr "Irgendwann"
+msgstr "Ohne Termin"
 
 #: src/components/work/give-choices.tsx
 msgctxt "Q0XHAs"

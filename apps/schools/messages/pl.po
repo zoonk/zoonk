@@ -2109,7 +2109,7 @@ msgstr "Jeśli nikt nie znajdzie dziecka"
 #: src/components/absences/absence-list.tsx
 msgctxt "oJyCsU"
 msgid "Why wasn’t {name} here?"
-msgstr "{name}: jaki był powód nieobecności?"
+msgstr "{name}: dlaczego nieobecność?"
 
 #: src/components/absences/absence-list.tsx
 msgctxt "n3GPtw"
@@ -2925,7 +2925,7 @@ msgstr "Imię i nazwisko ucznia"
 #: src/components/attention/add-sheet.tsx
 msgctxt "c-h-I-"
 msgid "What did you see?"
-msgstr "Co udało się zauważyć?"
+msgstr "Co zwróciło twoją uwagę?"
 
 #. Picks which steps the school took go in a letter about a student's absences.
 #: src/components/attention/notice-sheet.tsx
@@ -3323,7 +3323,7 @@ msgstr "A o 9:00, B o 10:15"
 #: src/components/classes/hours-field.tsx
 msgctxt "z1Dkva"
 msgid "Mon and Wed at 9:00"
-msgstr "pon. i śr. o 9:00"
+msgstr "Pon. i śr. o 9:00"
 
 #: src/components/classes/hours-field.tsx
 msgctxt "vBGRG1"
@@ -3722,7 +3722,7 @@ msgstr "Zostań na koncie"
 #: src/components/enter/adult-here.tsx
 msgctxt "Jdgu4J"
 msgid "Log {name} out so a student can log in?"
-msgstr "Wylogować {name}, aby mógł zalogować się uczeń?"
+msgstr "Wylogować konto {name}, aby mógł zalogować się uczeń?"
 
 #: src/components/enter/ask-teacher.tsx
 msgctxt "_fmJZt"
@@ -3965,7 +3965,7 @@ msgstr "Powiedz na głos, co jest na każdym obrazku"
 #: src/components/enter/picture-step.tsx
 msgctxt "QYXWXe"
 msgid "Tap your pictures"
-msgstr "Stuknij swoje obrazki"
+msgstr "Stuknij w swoje obrazki"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
@@ -7302,7 +7302,7 @@ msgstr "Telefon lub e-mail"
 #: src/components/people/contact-rows.tsx
 msgctxt "pKCjKp"
 msgid "They read"
-msgstr "Czyta w języku"
+msgstr "Język czytania"
 
 #: src/components/people/contact-rows.tsx
 msgctxt "YQZi8P"
@@ -7479,12 +7479,12 @@ msgstr "Data urodzenia"
 #: src/components/people/person-facts.tsx
 msgctxt "QYZJqe"
 msgid "Born"
-msgstr "Urodziny"
+msgstr "Data urodzenia"
 
 #: src/components/people/person-facts.tsx
 msgctxt "At0c9R"
 msgid "Speaks"
-msgstr "Mówi po"
+msgstr "Język"
 
 #. Opens someone's name and details to change them.
 #: src/components/people/person-facts.tsx
@@ -8617,7 +8617,7 @@ msgstr "Własni uczniowie"
 #: src/components/roles/use-role-problems.ts
 msgctxt "WF0Gvc"
 msgid "Someone still has this role. Take it from them first."
-msgstr "Ktoś ma jeszcze tę rolę. Najpierw mu ją odbierz."
+msgstr "Ktoś ma jeszcze tę rolę. Najpierw odbierz ją tej osobie."
 
 #: src/components/roles/use-role-problems.ts
 msgctxt "JSBgvy"
@@ -9096,13 +9096,13 @@ msgstr "Napisz notatkę"
 #: src/components/search/use-class-words.ts
 msgctxt "p3raDD"
 msgid "ask class, quick question, poll, answer cards, raise cards, live quiz"
-msgstr "zapytaj klasę, pytanie klasy, szybkie pytanie, odpytywanie, ankieta, głosowanie, kartoniki, karty odpowiedzi, podnieść karty, quiz, kahoot"
+msgstr "zapytaj klasę, pytanie klasy, szybkie pytanie, odpytywanie, ankieta, głosowanie, kartoniki, karty odpowiedzi, podnieść karty, quiz, kahoot, glosowanie"
 
 #. [search-words] What people at a school type to find the page where a class's attendance is taken or corrected. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "HsTSRy"
 msgid "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance"
-msgstr "obecność, obecnosc, sprawdź obecność, sprawdzić obecność, lista obecności, frekwencja, nieobecność, nieobecny, nieobecna, spóźnienie, spóźniony, spóźniona, usprawiedliwienie, usprawiedliwić, zwolnienie, popraw obecność, dziennik"
+msgstr "obecność, sprawdź obecność, sprawdzić obecność, lista obecności, frekwencja, nieobecność, nieobecny, nieobecna, spóźnienie, spóźniony, spóźniona, usprawiedliwienie, usprawiedliwić, zwolnienie, popraw obecność, dziennik"
 
 #. [search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -9120,31 +9120,31 @@ msgstr "dziennik, dziennik lekcyjny, drukuj dziennik, wydrukuj dziennik, lista o
 #: src/components/search/use-class-words.ts
 msgctxt "osyNB6"
 msgid "give homework, assign, assignment, make test, new test, exam, mock exam, practice test, quiz, practice, exercises, essay, writing, read aloud"
-msgstr "praca domowa, zadanie domowe, zadaj, zadać, zadanie, daj zadanie, zrób sprawdzian, nowy sprawdzian, sprawdzian, kartkówka, klasówka, praca klasowa, test, egzamin próbny, próbny, quiz, ćwiczenia, wypracowanie, rozprawka, pisanie, czytanie głos"
+msgstr "praca domowa, zadanie domowe, zadaj, zadać, zadanie, daj zadanie, zrób sprawdzian, nowy sprawdzian, sprawdzian, kartkówka, klasówka, praca klasowa, test, egzamin próbny, próbny, quiz, ćwiczenia, wypracowanie, rozprawka, pisanie, czytanie głos, glos"
 
 #. [search-words] What people at a school type to find the page with a class's grades. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “marks” for grades, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "p5KYkl"
 msgid "grades, marks, enter grades, enter marks, change grade, wrong grade, average, close term, gradebook, points, recovery"
-msgstr "oceny, ocena, stopnie, wystaw ocenę, wystawić oceny, wpisz ocenę, wpisać oceny, zmień ocenę, zła ocena, średnia, zamknij okres, zamknąć semestr, klasyfikacja, dziennik, punkty, poprawka, poprawkowy"
+msgstr "oceny, ocena, stopnie, wystaw ocenę, wystawić oceny, wpisz ocenę, wpisać oceny, zmień ocenę, zła ocena, średnia, zamknij okres, zamknąć semestr, klasyfikacja, dziennik, punkty, poprawka, poprawkowy, zla"
 
 #. [search-words] What people at a school type to find how a class's students get in: a paper card with a code, pictures only the child knows, or a code on the board. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “sign in” for logging in, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "X9mhce"
 msgid "lost card, new card, print cards, login card, forgot password, forgot pictures, class code, log in, sign in, get in, locked out, student access"
-msgstr "zgubiona karta, zgubił kartę, zgubiła kartę, nowa karta, drukuj karty, wydrukuj karty, karta logowania, zapomniane hasło, zapomniał hasła, zapomniała hasła, zapomniane obrazki, kod klasy, zaloguj, logowanie, login, wejść, zablokowany, zablokowane konto, dostęp ucznia"
+msgstr "zgubiona karta, zgubił kartę, zgubiła kartę, nowa karta, drukuj karty, wydrukuj karty, karta logowania, zapomniane hasło, zapomniał hasła, zapomniała hasła, zapomniane obrazki, kod klasy, zaloguj, logowanie, login, wejść, zablokowany, zablokowane konto, dostęp ucznia, zgubil, zgubila, haslo, zapomnial, hasla, zapomniala"
 
 #. [search-words] What people at a school type to find the page that writes a message to families. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "bcKGPw"
 msgid "message, write families, tell parents, send message, notify, announcement, notice, mother, father, mom, dad, family, call home, permission"
-msgstr "wiadomość, wiadomosc, napisz rodziny, napisz rodzice, napisać rodziców, powiadom rodziców, wyślij wiadomość, powiadomienie, ogłoszenie, komunikat, informacja rodziców, mama, tata, matka, ojciec, rodzina, zadzwoń dom, zgoda, zgoda rodziców"
+msgstr "wiadomość, napisz rodziny, napisz rodzice, napisać rodziców, powiadom rodziców, wyślij wiadomość, powiadomienie, ogłoszenie, komunikat, informacja rodziców, mama, tata, matka, ojciec, rodzina, zadzwoń dom, zgoda, zgoda rodziców, ogloszenie"
 
 #. [search-words] What people at a school type to find where a teacher writes something down about a student. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "6bd7o0"
 msgid "note, write down, behavior, behaviour, incident, fight, praise, occurrence"
-msgstr "notatka, uwaga, wpisz uwagę, wpisać uwagę, zapisz, zachowanie, incydent, zdarzenie, bójka, kłótnia, pochwała, nagana, upomnienie"
+msgstr "notatka, uwaga, wpisz uwagę, wpisać uwagę, zapisz, zachowanie, incydent, zdarzenie, bójka, kłótnia, pochwała, nagana, upomnienie, klotnia, pochwala"
 
 #. [search-words] What people at a school type to find the page that prints a class's report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -9156,13 +9156,13 @@ msgstr "świadectwo, świadectwa, drukuj świadectwa, wydrukuj świadectwa, ocen
 #: src/components/search/use-class-words.ts
 msgctxt "rqqlAF"
 msgid "lesson plan, class plan, plan class, next class, already taught, covered topics, syllabus"
-msgstr "scenariusz, scenariusz lekcji, konspekt, konspekt lekcji, zaplanuj, zaplanować, zaplanuj lekcję, zaplanuj zajęcia, przygotować lekcję, następna lekcja, przerobiony materiał, zrealizowane tematy, rozkład materiału, tematy"
+msgstr "scenariusz, scenariusz lekcji, konspekt, konspekt lekcji, zaplanuj, zaplanować, zaplanuj lekcję, zaplanuj zajęcia, przygotować lekcję, następna lekcja, przerobiony materiał, zrealizowane tematy, rozkład materiału, tematy, material, rozklad, materialu"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "I2nHK7"
 msgid "class teacher, change teacher, add subject, remove subject, timetable, schedule, hours, rename class, delete class"
-msgstr "wychowawca, wychowawczyni, wychowawstwo, zmień nauczyciela, zmienić nauczyciela, dodaj przedmiot, usuń przedmiot, plan lekcji, rozkład zajęć, godziny, zmień nazwę klasy, usuń klasę"
+msgstr "wychowawca, wychowawczyni, wychowawstwo, zmień nauczyciela, zmienić nauczyciela, dodaj przedmiot, usuń przedmiot, plan lekcji, rozkład zajęć, godziny, zmień nazwę klasy, usuń klasę, rozklad"
 
 #. [search-words] The small words around what a teacher wants to teach, as in “plan a lesson about fractions for 7B on Tuesday”. Not shown: list this language's own words for “a”, “the”, “about”, “for”, “with”, “in” and “on” in all their forms, with commas between them.
 #: src/components/search/use-class-words.ts
@@ -9180,19 +9180,19 @@ msgstr "praca domowa, zadanie domowe, zadania, oddane, oddane prace, sprawdź pr
 #: src/components/search/use-own-pages.ts
 msgctxt "V72G7-"
 msgid "grades, marks, test results, scores, how did I do"
-msgstr "oceny, ocena, stopnie, wyniki sprawdzianu, wynik, punkty, średnia, świadectwo, jak poszło, co dostałem, co dostałam"
+msgstr "oceny, ocena, stopnie, wyniki sprawdzianu, wynik, punkty, średnia, świadectwo, jak poszło, co dostałem, co dostałam, poszlo, dostalem, dostalam"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
 msgctxt "y3LJuk"
 msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "pomoc, pomocy, pomóż, porozmawiać, pogadać, rozmowa, ktoś, nauczyciel, nauczycielka, pani, pedagog, psycholog, smutno, smutny, smutna, smutek, boję, strach, przestraszony, przestraszona, boli, krzywda, skrzywdził, sam, sama, samotny, samotna, dokucza, dokuczają, dręczy, prześladuje, znęca, wyzywa, wyśmiewa, śmieją, bije, uderzył, uderzyła, bicie, popycha, kopie, grozi, przemoc, hejt, płaczę, płakać, problem, sekret, tajemnica, umrzeć, śmierć, zabić, tnę, żyć, niebezpiecznie"
+msgstr "pomoc, pomocy, pomóż, porozmawiać, pogadać, rozmowa, ktoś, nauczyciel, nauczycielka, pani, pedagog, psycholog, smutno, smutny, smutna, smutek, boję, strach, przestraszony, przestraszona, boli, krzywda, skrzywdził, sam, sama, samotny, samotna, dokucza, dokuczają, dręczy, prześladuje, znęca, wyzywa, wyśmiewa, śmieją, bije, uderzył, uderzyła, bicie, popycha, kopie, grozi, przemoc, hejt, płaczę, płakać, problem, sekret, tajemnica, umrzeć, śmierć, zabić, tnę, żyć, niebezpiecznie, samobójstwo, ciąć, skrzywdzil, uderzyl, uderzyla, placze, plakac"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "9iy9Aa"
 msgid "week, my week, schedule, timetable, tomorrow"
-msgstr "tydzień, mój tydzień, plan lekcji, plan tygodnia, rozkład, jutro"
+msgstr "tydzień, mój tydzień, plan lekcji, plan tygodnia, rozkład, jutro, rozklad"
 
 #. [search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9210,7 +9210,7 @@ msgstr "kurs, kursy, dodaj kurs, programowanie, informatyka, kurs angielskiego, 
 #: src/components/search/use-page-tasks.ts
 msgctxt "PGWtDB"
 msgid "upload file, my own material, slides, document, handout"
-msgstr "dodaj plik, prześlij plik, wgraj plik, własne materiały, slajdy, prezentacja, PowerPoint, dokument, PDF, materiały, karta pracy"
+msgstr "dodaj plik, prześlij plik, wgraj plik, własne materiały, slajdy, prezentacja, PowerPoint, dokument, PDF, materiały, karta pracy, wlasne, materialy"
 
 #. [search-words] What teachers type to find courses they take for themselves, with a certificate that says their hours. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9240,7 +9240,7 @@ msgstr "Napisz do wszystkich rodzin"
 #: src/components/search/use-page-tasks.ts
 msgctxt "37JGLf"
 msgid "all families, whole school, everyone, announcement, notice, no school tomorrow"
-msgstr "wszystkie rodziny, wszyscy rodzice, cała szkoła, wszyscy, ogłoszenie, komunikat, zawiadomienie, jutro wolne, odwołane zajęcia, dzień wolny"
+msgstr "wszystkie rodziny, wszyscy rodzice, cała szkoła, wszyscy, ogłoszenie, komunikat, zawiadomienie, jutro wolne, odwołane zajęcia, dzień wolny, cala, szkola, ogloszenie, odwolane"
 
 #. [search-words] What people in a school's office type to bring a whole list of students from a file. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -9258,19 +9258,19 @@ msgstr "zaproś, zaprosić, zaproszenie, nowy nauczyciel, nowa nauczycielka, dod
 #: src/components/search/use-page-tasks.ts
 msgctxt "JjS_CT"
 msgid "weekly meeting, worried, at risk, struggling students, follow up, dropout"
-msgstr "cotygodniowe spotkanie, zespół wychowawczy, niepokój, zagrożony, zagrożeni uczniowie, uczniowie trudności, słabi uczniowie, wagary, porzucenie szkoły, obserwacja"
+msgstr "cotygodniowe spotkanie, zespół wychowawczy, niepokój, zagrożony, zagrożeni uczniowie, uczniowie trudności, słabi uczniowie, wagary, porzucenie szkoły, obserwacja, zespol, slabi, szkoly"
 
 #. [search-words] What people in a school's office type to make a class. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "D1O1Et"
 msgid "new class, add class, create class, open class"
-msgstr "nowa klasa, dodaj klasę, utwórz klasę, założyć klasę, otwórz klasę"
+msgstr "nowa klasa, dodaj klasę, utwórz klasę, założyć klasę, otwórz klasę, zalozyc"
 
 #. [search-words] What people at a school type to find its plan with us and what it pays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "zh3ZsD"
 msgid "billing, invoice, pay, price, contract, subscription, cancel, trial, credit card"
-msgstr "rozliczenia, faktura, faktury, zapłacić, płatność, cena, koszt, umowa, subskrypcja, pakiet, anulować, rezygnacja, okres próbny, wypróbować, karta kredytowa, karta płatnicza"
+msgstr "rozliczenia, faktura, faktury, zapłacić, płatność, cena, koszt, umowa, subskrypcja, pakiet, anulować, rezygnacja, okres próbny, wypróbować, karta kredytowa, karta płatnicza, zaplacic, platnosc, platnicza"
 
 #. [search-words] What people at a school type to find the page where they ask about its numbers. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -9282,37 +9282,37 @@ msgstr "zadaj pytanie, zapytaj, ile, ilu, liczby, statystyka, porównaj, porówn
 #: src/components/search/use-page-words.ts
 msgctxt "zwap-M"
 msgid "classes, groups, homeroom, sections"
-msgstr "klasy, oddziały, grupy, lista klas"
+msgstr "klasy, oddziały, grupy, lista klas, oddzialy"
 
 #. [search-words] What people at a school type to write to the people who make the app. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "wC7VUV"
 msgid "help, support, contact, problem, not working, bug, suggestion"
-msgstr "pomoc, wsparcie, kontakt, problem, awaria, błąd, zepsute, zgłoś błąd, sugestia, propozycja"
+msgstr "pomoc, wsparcie, kontakt, problem, awaria, błąd, zepsute, zgłoś błąd, sugestia, propozycja, blad, zglos"
 
 #. [search-words] What teachers type to find the library of official topics, each with a lesson, an activity, a worksheet and a quick check. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "5Fa8lv"
 msgid "library, lessons, activities, worksheets, curriculum, standards, topics, skills, materials, print worksheet"
-msgstr "biblioteka, lekcje, aktywności, karty pracy, karta pracy, podstawa programowa, program nauczania, wymagania, tematy, umiejętności, materiały, pomoce dydaktyczne, drukuj kartę pracy"
+msgstr "biblioteka, lekcje, aktywności, karty pracy, karta pracy, podstawa programowa, program nauczania, wymagania, tematy, umiejętności, materiały, pomoce dydaktyczne, drukuj kartę pracy, materialy"
 
 #. [search-words] What people at a school type to find what they and families wrote each other. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "8Gxfpa"
 msgid "messages, inbox, conversations, replies, families wrote, answer parent"
-msgstr "wiadomości, skrzynka, skrzynka odbiorcza, rozmowy, odpowiedzi, rodzina napisała, rodzice napisali, odpisz rodzic, odpowiedz rodzicom"
+msgstr "wiadomości, skrzynka, skrzynka odbiorcza, rozmowy, odpowiedzi, rodzina napisała, rodzice napisali, odpisz rodzic, odpowiedz rodzicom, napisala"
 
 #. [search-words] What people in a school's office type to find the page with everybody's records, where they add a student, move one to another class or change a phone. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "jf2Xfg"
 msgid "people, students, staff, teachers, new student, add student, enroll, enrollment, transfer student, move class, left school, phone number, address, birthday, custody, guardian, official number"
-msgstr "osoby, uczniowie, uczeń, uczennica, pracownicy, nauczyciele, nowy uczeń, nowa uczennica, dodaj ucznia, zapisać, zapisy, rekrutacja, przenieść ucznia, zmiana klasy, odejście, przeprowadzka, numer telefonu, adres, urodziny, data urodzenia, opieka, władza rodzicielska, opiekun, PESEL, numer legitymacji"
+msgstr "osoby, uczniowie, uczeń, uczennica, pracownicy, nauczyciele, nowy uczeń, nowa uczennica, dodaj ucznia, zapisać, zapisy, rekrutacja, przenieść ucznia, zmiana klasy, odejście, przeprowadzka, numer telefonu, adres, urodziny, data urodzenia, opieka, władza rodzicielska, opiekun, PESEL, numer legitymacji, wladza"
 
 #. [search-words] What principals type to find how the whole school is doing. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "dIDt_H"
 msgid "results, performance, school average, statistics, charts, reports, compare grades, marks"
-msgstr "wyniki, osiągnięcia, średnia szkoły, statystyka, statystyki, wykresy, raporty, porównaj oceny, porównaj klasy, oceny"
+msgstr "wyniki, osiągnięcia, średnia szkoły, statystyka, statystyki, wykresy, raporty, porównaj oceny, porównaj klasy, oceny, szkoly"
 
 #. [search-words] What people at a school type to find its settings. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -9324,7 +9324,7 @@ msgstr "ustawienia, opcje, konfiguracja, skonfiguruj, preferencje"
 #: src/components/search/use-page-words.ts
 msgctxt "Iuf4tB"
 msgid "artificial intelligence, chatbot, turn off intelligence, robot, automatic"
-msgstr "AI, sztuczna inteligencja, chatbot, ChatGPT, wyłącz AI, wyłącz inteligencję, robot, automatyczne"
+msgstr "AI, sztuczna inteligencja, chatbot, ChatGPT, wyłącz AI, wyłącz inteligencję, robot, automatyczne, wylacz"
 
 #. [search-words] What people at a school type to find where students' records are, take them out or delete them. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -9342,7 +9342,7 @@ msgstr "podstawa programowa, program nauczania, wymagania, promocja, próg zalic
 #: src/components/search/use-page-words.ts
 msgctxt "x5UC1G"
 msgid "history, log, audit, who changed, who saw, changed grade, changed mark, deleted"
-msgstr "historia, dziennik zmian, rejestr, audyt, kto zmienił, kto widział, zmieniona ocena, usunięte"
+msgstr "historia, dziennik zmian, rejestr, audyt, kto zmienił, kto widział, zmieniona ocena, usunięte, zmienil, widzial"
 
 #. [search-words] What principals type to find when families get messages from the school. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -9366,25 +9366,25 @@ msgstr "uprawnienia, dostęp, role, kto widzi, dostęp koordynacja, pozwól nauc
 #: src/components/search/use-page-words.ts
 msgctxt "VKsx4l"
 msgid "school name, logo, crest, color, school details"
-msgstr "nazwa szkoły, logo, herb, kolor, dane szkoły"
+msgstr "nazwa szkoły, logo, herb, kolor, dane szkoły, szkoly"
 
 #. [search-words] What principals type to choose how each grade's students log in: with a card, pictures or a password. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "NKMY24"
 msgid "choose cards, choose pictures, login settings, sign in settings, password settings"
-msgstr "wybór kart, wybór obrazków, ustawienia logowania, sposób logowania, ustawienia hasła"
+msgstr "wybór kart, wybór obrazków, ustawienia logowania, sposób logowania, ustawienia hasła, hasla"
 
 #. [search-words] What principals type to choose the people a student can ask to talk to. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "ZtyXHC"
 msgid "counselor, trusted adult, help students, student support"
-msgstr "pedagog, psycholog, rzecznik praw ucznia, zaufany dorosły, pomoc uczniom, wsparcie uczniów"
+msgstr "pedagog, psycholog, rzecznik praw ucznia, zaufany dorosły, pomoc uczniom, wsparcie uczniów, dorosly"
 
 #. [search-words] What principals type to turn parts of the app on and off. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "nf3JXe"
 msgid "turn off, turn on, features, tools, hide"
-msgstr "wyłącz, włącz, wyłączyć, włączyć, funkcje, narzędzia, ukryj"
+msgstr "wyłącz, włącz, wyłączyć, włączyć, funkcje, narzędzia, ukryj, wylacz, wlacz, wylaczyc, wlaczyc"
 
 #. [search-words] What people in a school's office type to find the school year's dates, terms and holidays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
@@ -9396,7 +9396,7 @@ msgstr "rok szkolny, kalendarz, ferie, wakacje, święto, dzień wolny, dni woln
 #: src/components/search/use-page-words.ts
 msgctxt "3JryV4"
 msgid "today, home, start, day"
-msgstr "dziś, dzisiaj, start, strona główna, początek, dzień"
+msgstr "dziś, dzisiaj, start, strona główna, początek, dzień, glowna"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "5UeJRL"
@@ -10221,7 +10221,7 @@ msgstr "Szkoła ma prawo przechowywać te dane, mówi rodzinom to, czego wymaga 
 #: src/components/setup/bring-people.tsx
 msgctxt "CBgAOx"
 msgid "We didn’t find any names. Check that one column says “Name” at the top."
-msgstr "Nie ma tu żadnych nazwisk. Sprawdź, czy jedna z kolumn ma na górze „Nazwisko”."
+msgstr "Nie ma tu żadnych nazwisk. Sprawdź, czy jedna z kolumn ma na górze „Imię i nazwisko”."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "XEb6e2"
@@ -10251,7 +10251,7 @@ msgstr "Nie udało się. Spróbuj ponownie."
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
-msgstr "Nazwiska, każde w osobnym wierszu"
+msgstr "Imiona, każde w osobnym wierszu"
 
 #. An example of names typed one on each line. Keep the line breaks.
 #: src/components/setup/bring-people.tsx
@@ -10262,7 +10262,7 @@ msgstr "Ania\nBartek\nCelina"
 #: src/components/setup/bring-people.tsx
 msgctxt "J-TQQI"
 msgid "Use these names"
-msgstr "Użyj tych nazwisk"
+msgstr "Użyj tych imion"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
@@ -11179,7 +11179,7 @@ msgstr "Kto siedzi obok?"
 #: src/components/student/student-days.tsx
 msgctxt "IOrHLC"
 msgid "Days at school"
-msgstr "Frekwencja ucznia"
+msgstr "Dni w szkole"
 
 #. A student's days this term.
 #: src/components/student/student-days.tsx
@@ -12223,7 +12223,7 @@ msgstr "Do"
 #: src/components/work/give-choices.tsx
 msgctxt "cwmQSC"
 msgid "Any day"
-msgstr "Kiedykolwiek"
+msgstr "Bez terminu"
 
 #: src/components/work/give-choices.tsx
 msgctxt "Q0XHAs"
