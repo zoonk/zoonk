@@ -64,9 +64,9 @@ export async function reportContent(sent: Unchecked<ContentReport>): Promise<boo
   }
 
   await saveFeedbackMessage({
-    context: { platform: "web", screen: item.code ?? "library", url: `/library/${itemId}` },
+    context: { platform: "web", screen: "schoolLibrary", url: `/library/${itemId}` },
     email: session.user.email,
-    message: answer.data.message,
+    message: `${item.code ?? item.title}: ${answer.data.message}`,
     userId: null,
   });
 

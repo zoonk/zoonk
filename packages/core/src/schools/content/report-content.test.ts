@@ -43,7 +43,7 @@ describe("saying what's wrong with what we wrote", () => {
     ).resolves.toBe(true);
 
     await expect(readReports()).resolves.toStrictEqual([
-      { message: "Step 3 is wrong, … found it." },
+      { message: "Item 1: Step 3 is wrong, … found it." },
     ]);
   });
 
