@@ -8,6 +8,7 @@ import {
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { findOrCreateProductCourse } from "../../library/products/product-course";
@@ -305,6 +306,17 @@ describe("writing a company's academy", () => {
 
     await expect(listOwedAcademies()).resolves.not.toContain(organizationId);
     await expect(listOwedAcademies(tomorrow)).resolves.toContain(organizationId);
+
+    await prisma.academyWrite.updateMany({
+      data: { createdAt: new Date(Date.now() - 86_400_000) },
+      where: { product: { organizationId } },
+    });
+
+    await takeAcademyWork({ organizationId, runId: randomUUID(), wants: "main" });
+    const { writing } = await getAcademy({ language: "en", organizationId });
+
+    // An open page watches for the courses from when they were taken up, not first owed.
+    expect(Date.now() - Date.parse(writing.startedAt ?? "")).toBeLessThan(MS_PER_MINUTE);
 
     await prisma.brandSite.update({ data: { removedAt: new Date() }, where: { organizationId } });
 
