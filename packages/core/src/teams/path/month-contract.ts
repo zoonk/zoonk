@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export const whoShownSchema = z.object({
+const whoShownSchema = z.object({
   as: z.enum(["buddy", "lead", "person"]),
   id: uuidSchema(),
   name: z.string(),

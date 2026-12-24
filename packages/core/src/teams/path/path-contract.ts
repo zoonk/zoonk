@@ -19,8 +19,6 @@ const whoSchema = z.discriminatedUnion("kind", [
 /** An AI that isn't told who works there can't name anybody. */
 const roleSchema = z.discriminatedUnion("kind", [buddySchema, leadSchema]);
 
-export type PathWho = z.output<typeof whoSchema>;
-
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
 const whenShape = {

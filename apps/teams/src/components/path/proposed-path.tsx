@@ -1,4 +1,5 @@
 import { type SeenProposal } from "@/components/approve/proposal";
+import { NowTitle } from "@/components/given/now-card";
 import { PATH_PARTS, partOfDay } from "@zoonk/core/teams/path/path-parts";
 import {
   ListGroup,
@@ -26,7 +27,7 @@ export function ProposedPath({
 
   return (
     <>
-      <h2 className="text-title text-balance">{title}</h2>
+      <NowTitle>{title}</NowTitle>
       {PATH_PARTS.filter((part) => byPart.has(part)).map((part) => (
         <PageSection key={part}>
           <PageSectionTitle>{nameOf[part]}</PageSectionTitle>
