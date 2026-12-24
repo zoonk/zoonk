@@ -15,6 +15,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { PageShown } from "../components/learner/learner-seed-provider";
 import {
   retryGoalRebuildAction,
   setGoalAudienceAction,
@@ -238,6 +239,8 @@ async function JourneyContent() {
   const certificates = await loadCertificates({ finished: plan.state === "finished", goal });
 
   return (
+    <>
+    <PageShown />
     <JourneyClient
       alphabet={
         alphabet && {
@@ -265,6 +268,7 @@ async function JourneyContent() {
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
       syllabus={subjects}
     />
+    </>
   );
 }
 

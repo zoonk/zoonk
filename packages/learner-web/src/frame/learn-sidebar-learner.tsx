@@ -11,11 +11,10 @@ import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/side
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { Suspense } from "react";
 import { LearnerAvatar, PendingAccountAvatar } from "../components/account/user-avatar";
 import { UserDropdownMenu } from "../components/account/user-dropdown-menu";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { useFrameLearner } from "../components/learner/learner-seed-provider";
+import { FramePart, useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
 import { useBeltLabel } from "../lib/belt-label";
@@ -149,9 +148,9 @@ export function LearnerSections() {
   }
 
   return (
-    <Suspense fallback={<PendingSections />}>
+    <FramePart fallback={<PendingSections />}>
       <FrameStudySection />
-    </Suspense>
+    </FramePart>
   );
 }
 
@@ -274,8 +273,8 @@ function FrameAccount({ visitor }: { visitor: React.ReactNode }) {
 
 export function SidebarAccount({ visitor }: { visitor: React.ReactNode }) {
   return (
-    <Suspense fallback={<PendingSidebarAccount visitor={visitor} />}>
+    <FramePart fallback={<PendingSidebarAccount visitor={visitor} />}>
       <FrameAccount visitor={visitor} />
-    </Suspense>
+    </FramePart>
   );
 }
