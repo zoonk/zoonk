@@ -1,14 +1,43 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { everyCompanyDb, systemDb } from "../teams/access/system-db";
+import { type SystemDb, everyCompanyDb, systemDb } from "../teams/access/system-db";
 import { eraseRuns } from "./_utils/erase-runs";
+import { runResultSchema } from "./practice-run";
 
 const DAYS_KEPT = 30;
 
+/** A review always has a title until it's forgotten. */
+const HAS_REVIEW = { result: { gt: "", path: ["review", "title"] } };
+
+/** A review quotes the talk. What it says about the lessons they need is the course's, and stays. */
+async function forgetReviews(db: SystemDb, before: Date): Promise<number> {
+  const runs = await db.practiceRun.findMany({
+    where: { ...HAS_REVIEW, createdAt: { lt: before } },
+  });
+
+  await Promise.all(
+    runs.map(async ({ id, result: saved }) => {
+      const { review, ...result } = runResultSchema.parse(saved);
+
+      await db.practiceRun.updateMany({
+        data: {
+          result: {
+            ...result,
+            review: review && { ...review, note: null, title: "", tryThis: "" },
+          },
+        },
+        where: { id },
+      });
+    }),
+  );
+
+  return runs.length;
+}
+
 /**
- * What was said goes after 30 days: every line, somebody's own situations whole, and the copies they showed. How
- * one ended stays with the person until they delete it.
+ * What was said goes after 30 days: every line, what a review says of them, somebody's own situations whole, and
+ * the copies they showed. How one ended stays with the person until they delete it.
  */
 export async function forgetOldPractice({ now }: { now: Date }): Promise<number> {
   const before = new Date(now.getTime() - DAYS_KEPT * MS_PER_DAY);
@@ -26,7 +55,7 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
     everywhere.practiceRun.findMany({
       distinct: ["organizationId"],
       select: ofCompany,
-      where: oldOwn,
+      where: { OR: [oldOwn, { ...old, ...HAS_REVIEW }] },
     }),
     everywhere.teamsShownPractice.findMany({
       distinct: ["organizationId"],
@@ -44,12 +73,14 @@ export async function forgetOldPractice({ now }: { now: Date }): Promise<number>
       const own = await db.practiceRun.findMany({ where: oldOwn });
       const erased = await eraseRuns(db, own);
 
+      const reviewed = await forgetReviews(db, before);
+
       const gone = await Promise.all([
         db.practiceLine.deleteMany({ where: old }),
         db.teamsShownPractice.deleteMany({ where: { until: { lt: now } } }),
       ]);
 
-      return gone.reduce((total, { count }) => total + count, erased);
+      return gone.reduce((total, { count }) => total + count, erased + reviewed);
     }),
   );
 
