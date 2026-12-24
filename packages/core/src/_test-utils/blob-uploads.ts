@@ -78,26 +78,10 @@ export function keepPrivateBlobsInMemory(
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
 
-  vi.mocked(head).mockImplementation(async (pathname) => {
-    const blob = blobs.get(pathname);
-
-    if (!blob) {
-      throw new Error("The requested blob does not exist");
-    }
-
-    return {
-      ...storedAt({ pathname, url: pathname }),
-      cacheControl: "",
-      contentType: blob.contentType,
-      size: blob.bytes.byteLength,
-      uploadedAt: new Date(),
-    };
-  });
-
   return blobs;
 }
 
-/** The same, for what also lists and deletes files. */
+/** The same, for what also looks for, lists and deletes files. */
 export function keepBlobStoreInMemory() {
   const blobs = keepPrivateBlobsInMemory();
 
@@ -114,6 +98,22 @@ export function keepBlobStoreInMemory() {
       })),
     hasMore: false,
   }));
+
+  vi.mocked(head).mockImplementation(async (pathname) => {
+    const blob = blobs.get(pathname);
+
+    if (!blob) {
+      throw new Error("The requested blob does not exist");
+    }
+
+    return {
+      ...storedAt({ pathname, url: pathname }),
+      cacheControl: "",
+      contentType: blob.contentType,
+      size: blob.bytes.byteLength,
+      uploadedAt: new Date(),
+    };
+  });
 
   vi.mocked(del).mockImplementation(async (paths) => {
     for (const path of [paths].flat()) {
