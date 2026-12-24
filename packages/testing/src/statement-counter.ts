@@ -81,7 +81,10 @@ function countSQL(text: string): StatementCounts {
     }
   }
 
-  const nonempty = statements.filter((statement) => statement.length > 0);
+  // A transaction's time limit travels in the same trip as its BEGIN.
+  const nonempty = statements.filter(
+    (statement) => statement.length > 0 && !statement.includes("TRANSACTION_TIMEOUT"),
+  );
 
   return {
     statements: nonempty.length,

@@ -109,7 +109,7 @@ function checkGoals({ connectionId, conversationId }: PracticeCall, turns: Conve
   return checkLanguageConversationObjectives({ conversationId, input: { connectionId, turns } });
 }
 
-const CONVERSATION_UPDATE = /UPDATE "public"\."language_conversations"/u;
+const CONVERSATION_UPDATE = /^update "language_conversations"/u;
 const SPEAKING_LEVEL_LOCK = /FROM "language_skill_levels"[\s\S]+FOR UPDATE/u;
 
 /** Holds the call's row, so checks that read it wait at their claim in the order they were sent. */

@@ -8,28 +8,41 @@ export type PlanItemRow = Pick<
 
 export type GoalPlanSource = { graph: unknown; items: PlanItemRow[]; settings: unknown };
 
+const SOURCE = {
+  columns: { graph: true, settings: true },
+  with: {
+    items: {
+      columns: {
+        chapterId: true,
+        id: true,
+        kind: true,
+        lessonId: true,
+        skillId: true,
+        status: true,
+        titleSnapshot: true,
+      },
+      orderBy: { position: "asc" },
+    },
+  },
+} as const;
+
 export function loadSavedGoalPlanSource(
   goalId: string,
   tx: TransactionClient = db,
 ): Promise<GoalPlanSource | null> {
-  return tx.query.plans
-    .findFirst({
-      columns: { graph: true, settings: true },
-      where: { goalId },
-      with: {
-        items: {
-          columns: {
-            chapterId: true,
-            id: true,
-            kind: true,
-            lessonId: true,
-            skillId: true,
-            status: true,
-            titleSnapshot: true,
-          },
-          orderBy: { position: "asc" },
-        },
-      },
-    })
-    .then((row) => row ?? null);
+  return tx.query.plans.findFirst({ ...SOURCE, where: { goalId } }).then((row) => row ?? null);
+}
+
+/** Several goals' plans in one read, in the goals' order. */
+export async function loadSavedGoalPlanSources(
+  goalIds: readonly string[],
+): Promise<GoalPlanSource[]> {
+  const plans = await db.query.plans.findMany({
+    ...SOURCE,
+    columns: { ...SOURCE.columns, goalId: true },
+    where: { goalId: { in: [...goalIds] } },
+  });
+
+  const byGoal = new Map(plans.map((plan) => [plan.goalId, plan]));
+  return goalIds.flatMap((goalId) => byGoal.get(goalId) ?? []);
 }

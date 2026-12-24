@@ -146,7 +146,7 @@ describe("a picture an AI tool asks for", () => {
     await signInAs(other.owner);
 
     // Matches the attacker's own company and everyone else's.
-    const filter = { not: randomUUID() } as unknown as string;
+    const filter = { ne: randomUUID() } as unknown as string;
 
     await Promise.all(
       [world.organizationId, filter].map((organizationId) =>

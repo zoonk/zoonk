@@ -17,12 +17,14 @@ export async function confirmCardGoals(input: PathGoalCreateInput) {
     ),
   );
 
-  await db
-    .insert(tables.onboardingDrafts)
-    .values(
-      [...draftIds].map((id) => ({ id, language: "en", prompt: "", timeZone: "UTC", userId })),
-    )
-    .onConflictDoNothing();
+  if (draftIds.size > 0) {
+    await db
+      .insert(tables.onboardingDrafts)
+      .values(
+        [...draftIds].map((id) => ({ id, language: "en", prompt: "", timeZone: "UTC", userId })),
+      )
+      .onConflictDoNothing();
+  }
 
   return createPathOnboardingGoals(input);
 }
