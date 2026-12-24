@@ -11,6 +11,7 @@ import { useState } from "react";
 import { type z } from "zod";
 import { GoalMark, OtherPerson } from "./practice-parts";
 import { openSituationAction, saveSituationAction } from "./situation-actions";
+import { SituationTest } from "./situation-test";
 import { usePracticeAction } from "./use-practice-action";
 
 type Situation = z.output<typeof seeSituationPage.output>;
@@ -173,6 +174,13 @@ export function SituationEditor({ company, situation }: { company: string; situa
             </span>
           ))}
         </section>
+        <SituationTest
+          company={company}
+          isTested={isTested}
+          key={JSON.stringify(page)}
+          situationId={situationId}
+          test={situation.test}
+        />
         <section className="flex flex-col">
           <SwitchSettingRow
             checked={!channels.includes("phone")}
@@ -190,9 +198,6 @@ export function SituationEditor({ company, situation }: { company: string; situa
           />
           <SwitchSettingRow
             checked={isOpen}
-            description={
-              isTested || isOpen ? undefined : t("It has to be tested again after a change")
-            }
             disabled={save.isBusy || (!isTested && !isOpen)}
             label={t("Anybody can practice it")}
             onCheckedChange={(next) =>

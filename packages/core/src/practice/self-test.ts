@@ -1,8 +1,8 @@
+import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
 import {
   PRACTICE_TRAINEES,
   type PracticeTrainee,
-} from "@zoonk/ai/tasks/practice/play-practice-trainee";
-import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
+} from "@zoonk/ai/tasks/practice/practice-trainees";
 import { type PracticeSaid } from "@zoonk/ai/tasks/practice/practice-transcript";
 import { z } from "zod";
 import { type PlayedPractice } from "./play-practice";

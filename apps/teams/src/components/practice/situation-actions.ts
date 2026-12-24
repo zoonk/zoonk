@@ -6,6 +6,7 @@ import {
   openSituation,
   saveSituationPage,
 } from "@zoonk/core/practice/situations";
+import { askSituationTest } from "@zoonk/core/practice/test-situation";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { refresh } from "next/cache";
@@ -14,6 +15,7 @@ import { z } from "zod";
 const FAILED = { isFailed: true } as const;
 const readySchema = z.object({ company: z.string(), readyId: z.string() });
 const saveSchema = saveSituationPage.input.extend({ company: z.string() });
+const testSchema = askSituationTest.input.extend({ company: z.string() });
 const openSchema = openSituation.input.extend({ company: z.string() });
 
 export async function addReadyAction(sent: Unchecked<z.infer<typeof readySchema>>) {
@@ -60,4 +62,17 @@ export async function openSituationAction(sent: Unchecked<z.infer<typeof openSch
   const opened = await changeTeams(openSituation, { company, input: { isOpen, situationId } });
   refresh();
   return opened.status === "ready" ? null : FAILED;
+}
+
+/** Starts its twenty chats. The page reads itself again until they're in. */
+export async function testSituationAction(sent: Unchecked<z.infer<typeof testSchema>>) {
+  const parsed = testSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return FAILED;
+  }
+
+  const { company, situationId } = parsed.data;
+  const asked = await changeTeams(askSituationTest, { company, input: { situationId } });
+  return asked.status === "ready" ? null : FAILED;
 }

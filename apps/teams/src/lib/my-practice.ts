@@ -2,6 +2,7 @@ import "server-only";
 import { listMyPractices, seeSituation } from "@zoonk/core/practice/list-practices";
 import { seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { seePractice } from "@zoonk/core/practice/see-practice";
+import { seeTeamPractice } from "@zoonk/core/practice/see-team";
 import { listMyShown, seeWhoToShow } from "@zoonk/core/practice/show-practice";
 import { listShownToMe, seeShownPractice } from "@zoonk/core/practice/shown-to-me";
 import { listSituations, seeSituationPage } from "@zoonk/core/practice/situations";
@@ -68,4 +69,9 @@ export async function getSituationPage({
 }) {
   "use cache: private";
   return askTeams(seeSituationPage, { company, input: { situationId } });
+}
+
+export async function getTeamPractice(company: string) {
+  "use cache: private";
+  return askTeams(seeTeamPractice, { company, input: {} });
 }

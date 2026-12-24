@@ -4,6 +4,7 @@ import { CompanySituations } from "@/components/practice/company-situations";
 import { DueDay } from "@/components/practice/due-day";
 import { OwnBox } from "@/components/practice/own-box";
 import { GoalMark } from "@/components/practice/practice-parts";
+import { TeamPractice } from "@/components/practice/team-practice";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
@@ -219,6 +220,7 @@ async function Practices({ params }: Pick<Props, "params">) {
           </ListGroup>
         </PageSection>
       )}
+      {company.leads && !runsCompany && <TeamPractice company={company.address} />}
       <OwnRuns company={company.address} mine={mine} />
       <Shown company={company.address} />
       {company.role !== "learns" && <CompanySituations company={company.address} />}

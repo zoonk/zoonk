@@ -8,6 +8,7 @@ import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./play-practice-trainee.prompt.md";
 import { type PracticeScene } from "./practice-page";
+import { PRACTICE_TRAINEES, type PracticeTrainee } from "./practice-trainees";
 import { type PracticeSaid, formatPracticeTranscript } from "./practice-transcript";
 import { cleanPracticeLine } from "./write-practice-line";
 
@@ -15,9 +16,6 @@ import { cleanPracticeLine } from "./write-practice-line";
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
-
-export const PRACTICE_TRAINEES = ["good", "lazy", "rude"] as const;
-export type PracticeTrainee = (typeof PRACTICE_TRAINEES)[number];
 
 export type PlayPracticeTraineeParams = {
   analytics?: AiGenerationContext;
