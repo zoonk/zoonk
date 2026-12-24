@@ -1,11 +1,12 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS, type TeamsModel } from "@zoonk/db/teams-models";
+import { type CountsTeam, openTeamCount } from "./count-team";
 import { type TeamsReads, type TeamsWrites, openTable, toDelegateName } from "./door-table";
 
 const MODELS: readonly TeamsModel[] = [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS];
 
-export type SystemDb = {
+export type SystemDb = CountsTeam & {
   [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> & TeamsWrites<Model>;
 };
 
@@ -20,7 +21,10 @@ export function systemDb(tx: TransactionClient, organizationId: string): SystemD
   ]);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One table for each model, with what its type names.
-  return Object.fromEntries(tables) as SystemDb;
+  return {
+    ...Object.fromEntries(tables),
+    ...openTeamCount(tx, organizationId),
+  } as SystemDb;
 }
 
 type EveryCompanyDb = { [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> };

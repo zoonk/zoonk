@@ -5,7 +5,9 @@ import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { readCoverage } from "../../required/_utils/coverage";
+import { listTickers } from "../../required/_utils/duties";
 import { getCompanyDay, toIsoDay } from "../../required/_utils/today";
+import { readCompanyPart } from "../../required/company-part";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
 const daySchema = z.iso.date();
@@ -27,8 +29,12 @@ const missingSchema = z.object({
   name: z.string(),
 });
 
+/** Something the law asks of the company itself that somebody there ticked, by the line of its card. */
+const tickedSchema = z.object({ by: z.string().nullable(), id: z.string(), on: daySchema });
+
 const trainingSchema = z.object({
   cardId: z.string().nullable(),
+  duties: z.array(tickedSchema),
   id: uuidSchema(),
   law: z.object({ name: z.string(), url: z.string() }).nullable(),
   /** First in the file: who still has to, and who's away or excused, until when and why. */
@@ -93,6 +99,12 @@ export async function readFile(
     }),
   ]);
 
+  const parts = new Map(trainings.map((training) => [training.id, readCompanyPart(training)]));
+
+  const tickers = await db.names.findMany({
+    where: { id: { in: [...parts.values()].flatMap((part) => listTickers(part)) } },
+  });
+
   const texts = await db.teamsText.findMany({
     orderBy: [{ title: "asc" }, { hash: "asc" }],
     where: {
@@ -108,6 +120,11 @@ export async function readFile(
     to,
     trainings: trainings.map(({ cardId, id, title }) => ({
       cardId,
+      duties: Object.entries(parts.get(id)?.ticks ?? {}).map(([askId, { byId, on }]) => ({
+        by: tickers.find((person) => person.id === byId)?.name ?? null,
+        id: askId,
+        on,
+      })),
       id,
       law: toLaw(cardId ? findLawCard(cardId) : null),
       missing: coverage(id).missing.map(({ excused, name: missing }) => ({

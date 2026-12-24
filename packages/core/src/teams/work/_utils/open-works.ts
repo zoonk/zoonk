@@ -4,7 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findPlaces } from "../../path/_utils/find-who";
-import { toPersonFacts } from "../../required/law-facts";
+import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { latest } from "./days";
 import { type FinishedWork, listNeeds } from "./list-needs";
@@ -38,7 +38,7 @@ export async function readOpenWorks(
   });
 
   const [company, parts, proofs, places] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
+    readPlacedCompany(db),
     db.teamsOwnPart.findMany({
       orderBy: { position: "asc" },
       where: { workId: { in: works.map(({ id }) => id) } },

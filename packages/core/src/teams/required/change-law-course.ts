@@ -14,7 +14,7 @@ import { hashText } from "../trainings/points/point-pages";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
-import { toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 
 /** Our course on this law in each language the company reads, its main one first, or in every one there is. */
 async function listOurCourses(
@@ -103,7 +103,7 @@ export const changeLawCourse = defineTeamsChange({
       return { aboutId: trainingId, after: null, before: null, output: { trainingId } };
     }
 
-    const company = await db.teamsCompany.findFirstOrThrow();
+    const company = await readPlacedCompany(db);
     const { languages } = company;
     const facts = toRequirementFacts(company);
     const courseIds = await listOurCourses(tx, { cardId: training.cardId, languages });

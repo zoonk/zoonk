@@ -12,7 +12,7 @@ import { type WorkFacts } from "../work/work-facts";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { getLawDates } from "./law-dates";
-import { toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 
 const MAX_ROOM = 200;
 const MAX_PLACE = 120;
@@ -43,7 +43,7 @@ async function openRound({ db, giverId, personIds, training }: Room): Promise<vo
     return;
   }
 
-  const company = await db.teamsCompany.findFirstOrThrow();
+  const company = await readPlacedCompany(db);
   const card = training.cardId ? findLawCard(training.cardId) : null;
 
   const assignment = await db.teamsAssignment.create({

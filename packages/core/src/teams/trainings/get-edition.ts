@@ -1,9 +1,13 @@
 import "server-only";
-import { type TeamsCompany, type TeamsEdition, type TransactionClient, prisma } from "@zoonk/db";
+import { type TeamsEdition, type TransactionClient, prisma } from "@zoonk/db";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { toRequirementFacts } from "../required/law-facts";
+import {
+  type PlacedCompany,
+  readPlacedCompany,
+  toRequirementFacts,
+} from "../required/law-facts";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { type TeachableCourse, findTeachableCourses } from "./find-teachable-course";
 
@@ -69,7 +73,7 @@ async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<s
 }
 
 /** Where a law sets more hours than our lessons fill, taking them would count for nothing. */
-function isOursEnough(cardId: string, company: TeamsCompany): boolean {
+function isOursEnough(cardId: string, company: PlacedCompany): boolean {
   const card = findLawCard(cardId);
   return card !== null && isTaughtHere(card, toRequirementFacts(company));
 }
@@ -77,7 +81,7 @@ function isOursEnough(cardId: string, company: TeamsCompany): boolean {
 /** Who holds each training's editions. A law's course that the company took as it is has none, and ours answer. */
 async function findHolders(
   tx: TransactionClient,
-  { company, trainingIds }: { company: TeamsCompany; trainingIds: string[] },
+  { company, trainingIds }: { company: Awaited<ReturnType<typeof readPlacedCompany>>; trainingIds: string[] },
 ): Promise<Map<string, Holder>> {
   const { organizationId } = company;
   const db = systemDb(tx, organizationId);
@@ -123,7 +127,7 @@ export async function getEditions(
 
   const trainingIds = [...new Set(asked.map(({ trainingId }) => trainingId))];
 
-  const company = await systemDb(tx, organizationId).teamsCompany.findFirstOrThrow();
+  const company = await readPlacedCompany(systemDb(tx, organizationId));
   const holders = await findHolders(tx, { company, trainingIds });
 
   const picked = asked.map(({ language, trainingId }) => {

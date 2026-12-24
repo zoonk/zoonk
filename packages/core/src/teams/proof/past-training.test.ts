@@ -61,7 +61,7 @@ describe("last year's training", () => {
     const listId = await start(world);
     const plan = await get(world, { capability: readPastTraining, sent: { listId } });
 
-    expect(plan).toMatchObject({ doubts: [], isAdded: false, people: 3, strangers: 1 });
+    expect(plan).toMatchObject({ doubts: [], isAdded: false, strangers: ["Paula Nobody"] });
 
     const keyOf = (title: string) => plan.kinds.find((kind) => kind.title === title)?.key ?? "";
 

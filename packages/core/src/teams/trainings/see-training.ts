@@ -23,6 +23,7 @@ import {
   writingSchema,
 } from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
+import { readPlacedCompany } from "../required/law-facts";
 
 const lessonSchema = z.object({
   id: uuidSchema(),
@@ -173,7 +174,7 @@ export const seeTraining = defineTeamsRead({
     const { organizationId, seesNames } = actor;
 
     const [company, training, left, points] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsTraining.findFirst({
         include: {
           editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },

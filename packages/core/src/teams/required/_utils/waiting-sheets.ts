@@ -4,7 +4,7 @@ import { isSignedOnPaper } from "../../../requirements/certificate-fields";
 import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
 import { listWorkNeeds, readOpenWorks } from "../../work/_utils/open-works";
-import { toRequirementFacts } from "../law-facts";
+import { readPlacedCompany, toRequirementFacts } from "../law-facts";
 
 /** More than this at once is a company that prints them in lots. */
 const MOST = 200;
@@ -25,7 +25,7 @@ export async function listWaitingSheets(
   const db = systemDb(tx, organizationId);
 
   const [company, training] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
+    readPlacedCompany(db),
     db.teamsTraining.findFirst({ select: { cardId: true }, where: { id: trainingId } }),
   ]);
 

@@ -6,6 +6,8 @@ import {
   KINDS_OF_WORK,
   type KindOfWork,
 } from "../../requirements/requirement-contract";
+import { type CountsTeam } from "../access/count-team";
+import { type TeamsReads } from "../access/door-table";
 
 const MAX_RISK_GRADE = 4;
 
@@ -22,10 +24,31 @@ const lawFactsSchema = z.object({
 
 export type LawFacts = z.output<typeof lawFactsSchema>;
 
+/** How many work there, for a law that starts at a size. Null: nobody said, and only whoever opened it is in. */
+type WithHeadcount = { headcount: number | null };
+
 export type PlacedCompany = Pick<
   TeamsCompany,
-  "city" | "country" | "lawFacts" | "region" | "size" | "work"
->;
+  "city" | "country" | "lawFacts" | "region" | "work"
+> &
+  WithHeadcount;
+
+/** What the company typed, until more people than that are on its list. With nothing typed, whoever is on it. */
+export function toHeadcount({ size, team }: { size: number | null; team: number }): number | null {
+  if (size !== null) {
+    return Math.max(size, team);
+  }
+
+  return team > 1 ? team : null;
+}
+
+/** A company with its headcount, which is all a law's card needs of it. */
+export async function readPlacedCompany(
+  db: CountsTeam & { teamsCompany: TeamsReads<"TeamsCompany"> },
+): Promise<TeamsCompany & WithHeadcount> {
+  const [company, team] = await Promise.all([db.teamsCompany.findFirstOrThrow(), db.countTeam()]);
+  return { ...company, headcount: toHeadcount({ size: company.size, team }) };
+}
 
 export function readLawFacts({ lawFacts }: Pick<TeamsCompany, "lawFacts">): LawFacts {
   return lawFactsSchema.parse(lawFacts);
@@ -55,13 +78,13 @@ function toCity(typed: string): string {
 
 /** What a company said of itself, as a law's card asks it. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
-  const { city, country, region, size } = company;
+  const { city, country, headcount, region } = company;
   const { company: facts, people, riskGrade, saidWork } = readLawFacts(company);
   const work = company.work.filter((kind) => isKindOfWork(kind));
 
   return {
     company: facts,
-    people: { ...people, ...(size !== null && { company: size }) },
+    people: { ...people, ...(headcount !== null && { company: headcount }) },
     place: { country, ...(city && { city: toCity(city) }), ...(region && { region }) },
     riskGrade,
     ...((work.length > 0 || saidWork) && { work }),

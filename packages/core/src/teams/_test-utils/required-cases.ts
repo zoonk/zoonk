@@ -118,5 +118,13 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   stopInspectorLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.
   tellLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  tickDuty: {
+    can: RUN,
+    input: ({ forklifts }) => ({
+      askId: "certification",
+      isDone: true,
+      trainingId: forklifts.trainingId,
+    }),
+  },
   undoPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
 };

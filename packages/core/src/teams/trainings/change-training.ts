@@ -13,6 +13,7 @@ import { lockTraining } from "./lock-training";
 import { publishWaitingLessons } from "./publish-waiting-lessons";
 import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
+import { readPlacedCompany } from "../required/law-facts";
 
 const MAX_TITLE = 80;
 /** After half a year whoever keeps a course is asked if it's still true. */
@@ -276,7 +277,7 @@ export const retireTraining = defineTeamsChange({
       return { aboutId: trainingId, after: null, before, output };
     }
 
-    if (isAsked(await db.teamsCompany.findFirstOrThrow(), training)) {
+    if (isAsked(await readPlacedCompany(db), training)) {
       return refuse("required");
     }
 
