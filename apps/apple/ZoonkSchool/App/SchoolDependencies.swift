@@ -3,6 +3,11 @@ import SwiftUI
 
 typealias SchoolCache = SessionCache<SchoolSessions>
 
+/// A kind of change that waits, with what's said of one the school turned down.
+protocol SchoolWaitingKind: WaitingKind {
+  func refusedWords(_ label: String) -> LocalizedStringResource
+}
+
 /// Everything that lives as long as the app, wired once.
 @MainActor
 @Observable
@@ -11,21 +16,50 @@ final class SchoolDependencies {
   let cache: SchoolCache
   let client: SchoolsClient
   let secondStep: SecondStep
+  /// What this device holds for a room with no signal.
+  let kept: KeptThings
+  let waiting: WaitingChanges
+  let waitingKinds: [any SchoolWaitingKind]
 
-  init(client: SchoolsClient, people: any PeopleHereStoring) {
+  init(client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles) {
     let sessions = SchoolSessions(api: LiveSchoolSessionAPI(client: client), store: people)
     self.client = client
     self.sessions = sessions
     secondStep = client.secondStep
     cache = SchoolCache(session: sessions)
+    kept = KeptThings(files: files)
+    // Each part of the app adds its kind of change here.
+    waitingKinds = []
+    waiting = WaitingChanges(kinds: waitingKinds, kept: kept, sessions: sessions)
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
     sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
   }
 
   static func live() -> SchoolDependencies {
     let secondStep = SecondStep()
-    return SchoolDependencies(
-      client: .live(baseURL: apiBaseURL, secondStep: secondStep), people: KeychainPeople())
+    let dependencies = SchoolDependencies(
+      client: .live(baseURL: apiBaseURL, secondStep: secondStep), people: KeychainPeople(),
+      files: SealedFolder.live)
+    let wake = SignalWake(asking: apiBaseURL)
+    dependencies.waiting.whenWaiting = wake.follow
+    return dependencies
+  }
+
+  /// While the app is open: a line that says it's there and carries nothing never says when it's back.
+  func sendWhileOpen() async {
+    await waiting.sendAll()
+
+    while (try? await Task.sleep(for: .seconds(20))) != nil {
+      if waiting.hasSomethingToSend { waiting.send() }
+    }
+  }
+
+  /// The app was just left, and the system stops it in a moment.
+  func finishSending() async {
+    guard waiting.hasSomethingToSend else { return }
+    let time = UIApplication.shared.beginBackgroundTask()
+    await waiting.sendAll()
+    UIApplication.shared.endBackgroundTask(time)
   }
 
   private static var apiBaseURL: URL {

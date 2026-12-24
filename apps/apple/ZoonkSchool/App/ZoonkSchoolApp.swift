@@ -19,7 +19,11 @@ struct ZoonkSchoolApp: App {
       SchoolWindow()
         .environment(dependencies)
         .environment(dependencies.sessions)
+        .environment(dependencies.waiting)
         .zoonkStyles()
+    }
+    .backgroundTask(.urlSession(SignalWake.identifier)) {
+      await dependencies.waiting.sendAll()
     }
   }
 }
@@ -43,7 +47,21 @@ private struct SchoolWindow: View {
     }
     .onChange(of: sessions.authenticatedSession) { dependencies.cache.followSession() }
     .onChange(of: scenePhase, initial: true) {
-      if scenePhase == .active { Task { await sessions.askAgain() } }
+      switch scenePhase {
+      case .active: Task { await sessions.askAgain() }
+      case .background: Task { await dependencies.finishSending() }
+      default: break
+      }
     }
+    .task(id: SendsNow(session: sessions.authenticatedSession, isOpen: scenePhase == .active)) {
+      if scenePhase == .active { await dependencies.sendWhileOpen() }
+    }
+    .onReconnect { dependencies.waiting.send() }
   }
+}
+
+/// Somebody signed in or the app came back: what waits goes at once.
+private struct SendsNow: Equatable {
+  let session: AuthenticatedSession?
+  let isOpen: Bool
 }

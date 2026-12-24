@@ -24,6 +24,10 @@ public struct PersonHere: Codable, Hashable, Identifiable, Sendable {
   public var session: AuthenticatedSession {
     AuthenticatedSession(bearerToken: token, door: door)
   }
+
+  /// Whose what this device keeps is, the same each time they sign in: an adult's account, or a
+  /// child's or a family's one person at one school.
+  public var ownerID: String { who.accountID ?? who.schools.first?.personID ?? "" }
 }
 
 /// Everybody signed in on this device. An adult's one account opens every school they work at, and
