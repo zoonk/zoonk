@@ -12,26 +12,20 @@ struct DaysAtSchool: View {
 
   var body: some View {
     if !read.days.isEmpty {
-      let away = count(.away)
-      let late = count(.late)
+      let away = String(
+        localized: "\(count(.away)) away", table: "School", comment: "A student's days this term.")
+      let late = String(
+        localized: "\(count(.late)) late", table: "School", comment: "A student's days this term.")
+      let here = String(
+        localized: "\(count(.here)) here", table: "School", comment: "A student's days this term.")
 
       Section {
         DayCells(days: read.days)
           .listBlock()
       } header: {
         SectionTitle(Text("Days at school", tableName: "School")) {
-          Text(
-            "\(away) away, \(late) late", tableName: "School",
-            comment: "A student's days this term."
-          )
-          .accessibilityLabel(
-            Text(
-              verbatim: [
-                String(
-                  localized: "\(away) away, \(late) late", table: "School",
-                  comment: "A student's days this term."),
-                String(localized: "\(count(.here)) here", table: "School"),
-              ].joined(separator: ", ")))
+          Text(verbatim: [away, late].joined(separator: ", "))
+            .accessibilityLabel(Text(verbatim: [away, late, here].joined(separator: ", ")))
         }
       }
     }

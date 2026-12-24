@@ -88,7 +88,7 @@ private struct ChildScreen: View {
           EmptyView()
         }
 
-        sayAway.listBlock()
+        sayAway.followsBlock().listBlock()
       }
 
       if !child.saidAway.isEmpty {

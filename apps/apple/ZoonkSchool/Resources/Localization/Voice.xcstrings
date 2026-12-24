@@ -47,7 +47,8 @@
     "We couldn’t take this answer back. Wait a moment and try “%@” again." : {
       "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label."
     },
-    "We may have missed the start. Say it again." : {}
+    "We may have missed the start. Say it again." : {},
+    "Your microphone is off" : {}
   },
   "version" : "1.0"
 }

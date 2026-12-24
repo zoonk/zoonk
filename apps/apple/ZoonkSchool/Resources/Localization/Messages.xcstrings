@@ -1,6 +1,48 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld in %@" : {
+      "comment" : "A message went to the families of some students of one class, such as 7B.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld in %2$@"
+          }
+        }
+      }
+    },
+    "All of %@" : {
+      "comment" : "A message went to every family of one class, such as 7B."
+    },
+    "Didn’t arrive" : {
+      "comment" : "A message to a family reached nobody."
+    },
+    "New" : {
+      "comment" : "A message nobody read yet."
+    },
+    "No messages yet" : {},
+    "Nobody in this family gets messages now. The office can change that." : {},
+    "On its way" : {},
+    "Read" : {
+      "comment" : "A family opened a message."
+    },
+    "Send" : {},
+    "Sent" : {
+      "comment" : "A message to a family arrived."
+    },
+    "That didn’t get through. Try again." : {},
+    "That didn’t play. Try again." : {},
+    "The school keeps these messages." : {
+      "comment" : "Under where a family and a teacher write to each other."
+    },
+    "Their voice" : {
+      "comment" : "On a button that plays what a family said aloud."
+    },
+    "Whole school" : {
+      "comment" : "A message went to every family of the school."
+    },
+    "Write to %@" : {}
   },
   "version" : "1.0"
 }

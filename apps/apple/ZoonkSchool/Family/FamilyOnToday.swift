@@ -7,6 +7,7 @@ struct QuestionCard: View {
   private static let mostHere = 3
 
   @Environment(SchoolRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
 
   let question: FamilyQuestion
   @State private var flow: AnswerFlow
@@ -28,7 +29,8 @@ struct QuestionCard: View {
         if !question.words.isEmpty {
           Text(verbatim: question.words)
             .typeStyle(.reading)
-            .lineLimit(4)
+            // Larger text would cut the very words the answers are about.
+            .lineLimit(isStacked ? nil : 4)
             .writtenIn(question.language)
         }
       }

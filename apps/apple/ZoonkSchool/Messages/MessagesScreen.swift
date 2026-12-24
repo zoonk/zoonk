@@ -53,6 +53,8 @@ struct MessagesScreen: View {
 }
 
 private struct TalkRow: View {
+  @Environment(\.stacksContent) private var isStacked
+
   let talk: ListedTalk
   let school: SchoolHere?
   let isSeveral: Bool
@@ -65,7 +67,7 @@ private struct TalkRow: View {
         title
           .typeStyle(.rowTitle)
           .foregroundStyle(Color(.foreground))
-          .lineLimit(2)
+          .lineLimit(isStacked ? nil : 2)
 
         Text(verbatim: talk.words)
           .typeStyle(.note)

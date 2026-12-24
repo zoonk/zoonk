@@ -17,11 +17,13 @@ struct FamilyDay: View {
         ForEach(day.asked, id: \.deliveryId) {
           QuestionCard(question: $0, messages: dependencies.familyMessages)
             .listRowSeparator(.hidden)
+            .followsBlock()
             .listBlock()
         }
         ForEach(day.together, id: \.first?.schoolId) {
           MeetingsTogetherCard(meetings: $0, messages: dependencies.familyMessages)
             .listRowSeparator(.hidden)
+            .followsBlock()
             .listBlock()
         }
       }

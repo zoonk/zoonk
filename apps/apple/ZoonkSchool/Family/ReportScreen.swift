@@ -71,6 +71,7 @@ private struct ReportRows: View {
           ForEach(subjects, id: \.id) { subject in
             SubjectReport(report: report, subject: subject, said: report.said(of: subject))
               .listRowSeparator(.hidden)
+              .followsBlock()
               .listBlock()
           }
         } header: {
