@@ -1,10 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { findWebsiteOf, isOwnWebsite } from "./own-websites";
 
-const MAIN = { id: "main", isMain: true, url: "https://halden.example/" };
-const SHOP = { id: "shop", isMain: false, url: "https://shop.halden.example" };
-const FRENCH = { id: "french", isMain: false, url: "https://shop.halden.example/fr" };
-const OTHER = { id: "other", isMain: false, url: "https://wrenbikes.example" };
+const MAIN = { id: "main", isMain: true, name: "halden.example", url: "https://halden.example/" };
+
+const SHOP = {
+  id: "shop",
+  isMain: false,
+  name: "shop.halden.example",
+  url: "https://shop.halden.example",
+};
+
+const FRENCH = {
+  id: "french",
+  isMain: false,
+  name: "shop.halden.example/fr",
+  url: "https://shop.halden.example/fr",
+};
+
+const OTHER = {
+  id: "other",
+  isMain: false,
+  name: "wrenbikes.example",
+  url: "https://wrenbikes.example",
+};
 
 function find(url: string) {
   const websites = [MAIN, SHOP, FRENCH, OTHER];

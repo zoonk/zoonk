@@ -5,11 +5,13 @@ import { FreshHome } from "@/components/dashboard/fresh-home";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishers } from "@/components/dashboard/weekly-finishers";
+import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
+import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { getRequestTeamSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -35,8 +37,12 @@ async function HomeContent() {
   const { company, person } = dashboard;
 
   if (!topProblem && weeks.every((week) => week.people === 0)) {
-    const [language = "en"] = company.languages;
-    const page = await getSitePage({ language, organizationId: company.id });
+    const locale = await getAppLocale();
+
+    const [{ page, shelves }, title] = await Promise.all([
+      getBrandPage().then(readyOrMissing),
+      getAcademyName({ company: company.name, locale }),
+    ]);
 
     return (
       <FreshHome
@@ -45,9 +51,11 @@ async function HomeContent() {
         color={company.color}
         example={page?.example ?? ""}
         isOwner={person.role === "owner"}
+        line={page?.line ?? null}
         logo={company.logo}
         name={company.name}
-        question={page?.question ?? company.name}
+        shelves={shelves}
+        title={title}
       />
     );
   }

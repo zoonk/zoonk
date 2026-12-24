@@ -20,8 +20,8 @@ async function releaseFixture(productId: string, { name, days }: { days: number;
 }
 
 describe("what a company's site shows", () => {
-  it("names what people learn to do with a product, and only what's out already", async () => {
-    const { organization, problem, product } = await brandSiteFixture();
+  it("shows only the news of a product that's out already", async () => {
+    const { organization, product } = await brandSiteFixture();
     const organizationId = organization.id;
 
     await Promise.all([
@@ -30,12 +30,8 @@ describe("what a company's site shows", () => {
     ]);
 
     await expect(
-      getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),
-    ).resolves.toMatchObject({
-      name: product.name,
-      releases: [{ name: "Spring" }],
-      uses: [{ id: problem.id, lessons: 2, title: problem.title }],
-    });
+      getSiteProduct({ organizationId, productSlug: product.slug }),
+    ).resolves.toMatchObject({ name: product.name, releases: [{ name: "Spring" }] });
 
     await expect(listSiteNews({ organizationId })).resolves.toMatchObject([{ name: "Spring" }]);
   });
@@ -51,9 +47,7 @@ describe("what a company's site shows", () => {
     await expect(listSiteProducts({ language: "en", organizationId })).resolves.toStrictEqual([]);
     await expect(listSiteNews({ organizationId })).resolves.toStrictEqual([]);
 
-    await expect(
-      getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),
-    ).resolves.toBeNull();
+    await expect(getSiteProduct({ organizationId, productSlug: product.slug })).resolves.toBeNull();
   });
 
   it("lists a large catalog whole, in the page's order, so its newest product is never lost", async () => {
@@ -120,6 +114,7 @@ describe("what a company's site shows", () => {
     );
 
     await expect(search("fjord")).resolves.toStrictEqual({
+      courses: [],
       lessons: [],
       problems: [],
       products: [],

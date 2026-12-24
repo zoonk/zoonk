@@ -1,29 +1,28 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { getBrandEditor } from "../_utils/brand-actor";
+import { getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer } from "../changes/publish-answer";
-import { publishEdits } from "../changes/publish-edits";
+import { publishSeenEdits } from "../changes/publish-edits";
 
-const fieldsSchema = z.strictObject({
-  color: z.string().nullable().optional(),
-  example: z.string().optional(),
-  explorer: z.json().optional(),
-  name: z.string().optional(),
-  question: z.string().optional(),
-});
+/** The page's own fields, and the name of each group of courses by the group's id. */
+const fieldsSchema = z.partialRecord(
+  z.union([z.enum(["color", "example", "line", "name"]), uuidSchema()]),
+  z.string().nullable(),
+);
 
 /** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
 const editSchema = z.strictObject({ language: z.string(), set: fieldsSchema, was: fieldsSchema });
 
-/** What a person changed on their company's page, and what each of those fields said before. */
-type BrandPageEdit = z.infer<typeof editSchema>;
+type Fields = z.infer<typeof fieldsSchema>;
 
-type Fields = BrandPageEdit["set"];
+/** What a field of the form is in the row it belongs to. */
+type FormField = { id: string; key: string; model: string; name: string };
 
-function pick(fields: Fields, names: readonly (keyof Fields)[]) {
+function pick(values: Fields, row: readonly FormField[]): Fields {
   return Object.fromEntries(
-    names.flatMap((name) => (fields[name] === undefined ? [] : [[name, fields[name]]])),
+    row.flatMap(({ key, name }) => (values[name] === undefined ? [] : [[key, values[name]]])),
   );
 }
 
@@ -37,10 +36,10 @@ export async function publishBrandPage({
   edit: unknown;
   organizationId?: string;
 }): Promise<PublishAnswer> {
-  const editor = await getBrandEditor({ organizationId, role: "member" });
+  const actor = await getBrandActor({ organizationId, role: "member" });
 
-  if (editor.status !== "ready") {
-    return editor;
+  if (actor.status !== "ready") {
+    return actor;
   }
 
   const parsed = editSchema.safeParse(edit);
@@ -50,7 +49,7 @@ export async function publishBrandPage({
   }
 
   const { language, set, was } = parsed.data;
-  const id = editor.organizationId;
+  const id = actor.organizationId;
 
   const [site, page] = await Promise.all([
     prisma.brandSite.findUniqueOrThrow({ select: { id: true }, where: { organizationId: id } }),
@@ -60,17 +59,42 @@ export async function publishBrandPage({
     }),
   ]);
 
-  const rows = [
-    { fields: ["name"] as const, id, model: "Organization" },
-    { fields: ["color"] as const, id: site.id, model: "BrandSite" },
-    ...(page
-      ? [{ fields: ["example", "explorer", "question"] as const, id: page.id, model: "BrandPage" }]
-      : []),
-  ];
+  const toField = (name: string): FormField => {
+    switch (name) {
+      case "name":
+        return { id, key: name, model: "Organization", name };
+      case "color":
+        return { id: site.id, key: name, model: "BrandSite", name };
+      case "example":
+      case "line":
+        return { id: page?.id ?? id, key: name, model: "BrandPage", name };
+      default:
+        return { id: name, key: language, model: "AcademyShelf", name };
+    }
+  };
 
-  const edits = rows
-    .map(({ fields, ...row }) => ({ ...row, set: pick(set, fields), was: pick(was, fields) }))
-    .filter((row) => Object.keys(row.set).length > 0);
+  const fields = Object.keys(set).map((name) => toField(name));
 
-  return publishEdits({ edits, organizationId });
+  const edits = Map.groupBy(fields, (field) => field.id)
+    .values()
+    .toArray()
+    .flatMap((row) => {
+      const [first] = row;
+
+      return first
+        ? [{ id: first.id, model: first.model, set: pick(set, row), was: pick(was, row) }]
+        : [];
+    });
+
+  const { answer, kept } = await publishSeenEdits({ edits, organizationId });
+
+  return "batchId" in answer && kept.length > 0
+    ? {
+        ...answer,
+        kept: kept.flatMap(
+          (stays) =>
+            fields.find(({ id: row, key }) => row === stays.id && key === stays.field)?.name ?? [],
+        ),
+      }
+    : answer;
 }

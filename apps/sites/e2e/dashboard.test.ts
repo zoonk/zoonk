@@ -17,7 +17,7 @@ const recordRoutes = dashboardRoutes.filter((route) => /\[(?!tool)/u.test(route)
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
 
 /** One of everything a company's team opens, all of it with the same words in its name. */
-async function nameRecords({ answer, organization, problem }: Company, words: string) {
+async function nameRecords({ answer, organization, problem, product }: Company, words: string) {
   const organizationId = organization.id;
   const courseId = answer.course.id;
   const [first] = answer.lessons;
@@ -28,7 +28,7 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
 
   const learner = await userFixture({ name: words });
 
-  const [document, opening, fix] = await Promise.all([
+  const [document, opening, fix, shelf] = await Promise.all([
     prisma.brandDocument.create({
       data: {
         organizationId,
@@ -62,6 +62,9 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
         unitId: courseId,
       },
     }),
+    prisma.academyShelf.create({
+      data: { organizationId, position: 0, titles: { create: { language: "en", title: words } } },
+    }),
     prisma.course.update({ data: { title: words }, where: { id: courseId } }),
     prisma.lesson.update({ data: { title: words }, where: { id: first.lesson.id } }),
     prisma.brandProblem.update({ data: { title: words }, where: { id: problem.id } }),
@@ -70,6 +73,28 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
     }),
     subscribeCompany(organizationId),
   ]);
+
+  await prisma.course.create({
+    data: {
+      academyCourse: {
+        create: {
+          kind: "idea",
+          language: "en",
+          line: words,
+          plan: [{ does: null, title: words }],
+          position: 0,
+          productId: product.id,
+          shelfId: shelf.id,
+        },
+      },
+      language: "en",
+      normalizedTitle: words,
+      organizationId,
+      outlineStatus: "pending",
+      slug: "on-the-page",
+      title: words,
+    },
+  });
 
   await goalFixture({
     brandOpeningId: opening.id,

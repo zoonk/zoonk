@@ -29,6 +29,7 @@ if (process.env.NODE_ENV !== "production") {
 
 /** @public */
 export type {
+  AcademyCourseKind,
   AnswerExplanation,
   Attempt,
   BrandBillNoticeKind,

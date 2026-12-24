@@ -2,6 +2,7 @@ import { type Sql, prisma, sql } from "@zoonk/db";
 import { problemRoots } from "./merged-problems";
 
 export type AskedProblem = {
+  /** A course on the page has its lessons listed, written or not. */
   hasLesson: boolean;
   id: string;
   /** Its lessons are being named now. */
@@ -35,12 +36,15 @@ export function askedProblems(organizationId: string, since?: Date): Sql {
         SELECT 1 FROM course_chapters placed
         JOIN chapter_lessons taught ON taught.chapter_id = placed.chapter_id
         WHERE placed.course_id = part.course_id
-      )) AS "hasLesson",
-      COALESCE(bool_or(answer.outline_status IN ('pending', 'running')), false) AS "isWriting"
+      ) OR listed.course_id IS NOT NULL) AS "hasLesson",
+      COALESCE(bool_or(
+        answer.outline_status IN ('pending', 'running') AND listed.course_id IS NULL
+      ), false) AS "isWriting"
     FROM (${problemRoots(organizationId)}) root
     JOIN brand_problems problem ON problem.id = root.root_id
     JOIN brand_problems part ON part.id = root.id
     LEFT JOIN courses answer ON answer.id = part.course_id
+    LEFT JOIN academy_courses listed ON listed.course_id = part.course_id
     LEFT JOIN (
       SELECT root.root_id, count(DISTINCT asked.user_id)::int AS people
       FROM (

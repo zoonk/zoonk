@@ -1,12 +1,9 @@
 import "server-only";
-import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { getAddressWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteHostTag, siteTag } from "../../cache/tags";
-import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
-import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { isPrivateSite } from "./private-site";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
@@ -174,9 +171,6 @@ export async function getRequestTeamSite() {
   return forTeam(address ? await readSite(address.hostname) : null, request);
 }
 
-/** The page's own suggestions, then what the team added last. A product's page has them all. */
-const MAX_STARTERS = 8;
-
 export async function getSitePage({
   organizationId,
   language,
@@ -189,7 +183,7 @@ export async function getSitePage({
   cacheTag(siteTag(organizationId));
 
   const page = await prisma.brandPage.findUnique({
-    select: { createdAt: true, example: true, explorer: true, productLines: true, question: true },
+    select: { createdAt: true, example: true, line: true, productLines: true },
     where: {
       organization: {
         brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
@@ -202,23 +196,7 @@ export async function getSitePage({
     return null;
   }
 
-  const { createdAt, explorer, ...words } = page;
-  const written = brandExplorerSchema.safeParse(explorer);
-  const piece = written.success ? buildExplorerActivity(written.data) : null;
+  const { createdAt, ...words } = page;
 
-  const starters = await prisma.brandProblem.findMany({
-    orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { publishedAt: "desc" }],
-    select: { id: true, title: true },
-    take: MAX_STARTERS,
-    where: { ...PUBLIC_PROBLEM, language, organizationId },
-  });
-
-  return {
-    ...words,
-    /** The thing to play with, or null for a page without one. */
-    piece:
-      written.success && piece?.ok ? { activity: piece.content, title: written.data.title } : null,
-    starters,
-    writtenAt: createdAt.toISOString(),
-  };
+  return { ...words, writtenAt: createdAt.toISOString() };
 }

@@ -26,26 +26,6 @@ const TEAM = [
   },
 ] as const;
 
-/** Levels and words only, as a page's writer returns them: core draws the piece. */
-const EXPLORER = {
-  bars: [
-    { label: "Money in your account", levels: [90, 55, 20] },
-    { label: "Time spent chasing", levels: [10, 45, 85] },
-  ],
-  control: {
-    label: "You send the invoice",
-    stops: ["The same day", "A week later", "At month end"],
-  },
-  says: [
-    "Your customer remembers the job and pays.",
-    "It lands among other bills and waits its turn.",
-    "Your customer has moved on, so you chase it.",
-  ],
-  start: 1,
-  subject: "What happens next",
-  title: "See what waiting does to an invoice",
-};
-
 function companyId(row: string): string {
   return seedId(`company:${SLUG}:${row}`);
 }
@@ -179,7 +159,6 @@ async function writePage({
 
   const page = {
     example: "get paid by my customers on time",
-    explorer: EXPLORER,
     productLines: [{ line: "Sends the invoice and reminds your customer for you.", productId }],
     question: "What’s keeping you from getting paid?",
     ...SEED_PROVENANCE,

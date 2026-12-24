@@ -9,16 +9,16 @@ export function getProductLines(page: Pick<BrandPage, "productLines"> | null | u
 }
 
 /**
- * What the company offers in one sentence: its page's line about its main product. A product that
- * left the page keeps its line there, so only one of `products` counts.
+ * What the company offers in one sentence. A page without one yet says it of its main product. One
+ * that left the page keeps its line there, so only one of `products` counts.
  */
 export function getPageLine(
-  page: Pick<BrandPage, "productLines"> | undefined,
+  page: Pick<BrandPage, "line" | "productLines"> | undefined,
   products: readonly { id: string }[],
 ): string | null {
   const main = getProductLines(page).find(({ productId }) =>
     products.some((product) => product.id === productId),
   );
 
-  return main?.line ?? null;
+  return page?.line ?? main?.line ?? null;
 }

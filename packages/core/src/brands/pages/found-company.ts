@@ -1,15 +1,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type BrandDescription, describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
-import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
-import { holdsPassage, keepProductClaims } from "./brand-page-claims";
-import { type PageRun, sourceKey } from "./generation";
+import { holdsPassage } from "./brand-page-claims";
+import { type PageRun, type PageToPublish, sourceKey } from "./generation";
 import { type BrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
 
@@ -33,38 +31,14 @@ export async function describeCompany({
     : { ...data, name: site.siteName ?? site.domain };
 }
 
-/** What the company sells, each shown by a passage of its website. */
-export async function findCompanyProducts({ language, runId, site }: Reading) {
-  const { data, provenance } = await findOnBrandSite({
-    analytics: { traceId: runId },
-    domain: site.domain,
-    known: [],
-    languages: [language],
-    pages: site.pages,
-  });
-
-  const products = keepProductClaims({ pages: site.pages, products: data.products });
-
-  return {
-    products: products.map(({ customersKnow, lines, name }) => ({
-      customersKnow,
-      line: lines[language] ?? "",
-      name,
-      uses: [],
-    })),
-    provenance: toProvenanceData(provenance),
-  };
-}
-
-type Found = Reading &
-  Awaited<ReturnType<typeof findCompanyProducts>> & { company: BrandDescription; kind: string };
+type Found = PageToPublish & { company: BrandDescription };
 
 /**
  * Keeps what we understood of a company from its website, for whoever typed it to check. Nothing is
  * written for its customers yet: that waits until someone shows the company is theirs.
  */
 export async function saveFoundCompany(input: Found): Promise<boolean> {
-  const { company, kind, language, organizationId, products, provenance, runId, site } = input;
+  const { company, kind, language, organizationId, runId, site } = input;
 
   const saved = await prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
@@ -96,17 +70,7 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
 
     const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
 
-    await saveProducts(
-      tx,
-      {
-        organizationId,
-        page: { customersKnow: "", products },
-        provenance,
-        site,
-        translation: false,
-      },
-      { sourceId: source.id, websiteDocumentId: website.id },
-    );
+    await saveProducts(tx, input, { sourceId: source.id, websiteDocumentId: website.id });
 
     await tx.organization.update({
       data: { description: company.line, name: company.name, website: site.url },

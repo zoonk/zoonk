@@ -91,6 +91,7 @@ describe("reading a company's document", () => {
 
     vi.mocked(findOnBrandSite).mockResolvedValue(
       taskResult({
+        company: null,
         customersGet: "They rent a bike, and can add cover.",
         products: [
           {

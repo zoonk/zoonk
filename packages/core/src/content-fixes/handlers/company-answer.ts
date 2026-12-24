@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { placeCourse } from "../../brands/academy/place-course";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 
 type NewCourse = {
@@ -31,8 +32,8 @@ export async function answerProblem(
 }
 
 /**
- * Puts a course on the company's page, where people start one by picking what they want to do: it
- * answers the problem it was written for, or one in its own words.
+ * Puts a course on the company's page, last in its first group, and gives it to whoever brings what
+ * it solves: the problem it was written for, or one in its own words.
  */
 export async function offerCourse(
   tx: TransactionClient,
@@ -79,4 +80,6 @@ export async function offerCourse(
       skipDuplicates: true,
     });
   }
+
+  await placeCourse(tx, { ...course, productId: productId ?? null });
 }

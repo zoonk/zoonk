@@ -14,14 +14,14 @@ export type ReviewNames = {
   beside: ReadonlyMap<string, string>;
   /** The pictures drawn for this change, by the key its screens ask for them with. */
   drawn?: ReadonlyMap<string, ReviewPicture>;
+  /** What a course says under its title on the company's page. */
+  lines: ReadonlyMap<string, string>;
   /** The lesson a practice question is about, by the question's id. */
   lessons: ReadonlyMap<string, string>;
   /** What a practice question asks, for a change that only names it. */
   questions: ReadonlyMap<string, unknown>;
   pictures: ReadonlyMap<string, ReviewPicture>;
   screens: ReadonlyMap<string, { mediaAssetId: string | null; position: number }>;
-  /** What a problem says beside its title, which goes public with it. */
-  summaries: ReadonlyMap<string, string>;
   titles: ReadonlyMap<string, string>;
 };
 
@@ -68,13 +68,21 @@ export async function loadReviewNames({
     sources,
     skills,
   ] = await Promise.all([
-    prisma.course.findMany({ select: { id: true, title: true }, where: own }),
+    prisma.course.findMany({
+      select: {
+        academyCourse: { select: { line: true } },
+        description: true,
+        id: true,
+        title: true,
+      },
+      where: own,
+    }),
     prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
     prisma.lesson.findMany({ select: { id: true, title: true }, where: own }),
     prisma.product.findMany({ select: { id: true, name: true }, where: own }),
     prisma.brandDocument.findMany({ select: { id: true, title: true }, where: own }),
     prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.brandProblem.findMany({ select: { id: true, summary: true, title: true }, where: own }),
+    prisma.brandProblem.findMany({ select: { id: true, title: true }, where: own }),
     prisma.step.findMany({
       select: {
         answerExplanations: { select: { id: true }, where },
@@ -155,13 +163,16 @@ export async function loadReviewNames({
     lessons: new Map(
       items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
     ),
+    lines: new Map(
+      courses.flatMap(({ academyCourse, description, id }) => {
+        const line = academyCourse?.line ?? description;
+        return line ? [[id, line]] : [];
+      }),
+    ),
     pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
     questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(
       steps.map(({ id, mediaAssetId, position }) => [id, { mediaAssetId, position }]),
-    ),
-    summaries: new Map(
-      problems.flatMap(({ id, summary, title }) => (summary === title ? [] : [[id, summary]])),
     ),
     titles: new Map([
       // What a lesson teaches is told under that lesson.

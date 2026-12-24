@@ -111,6 +111,7 @@ const NOTHING = () => ({});
 const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   check_changes: renameCourse,
   describe_changes: NOTHING,
+  get_academy: NOTHING,
   get_bill: NOTHING,
   get_changes: ({ batchId }) => ({ batchId }),
   get_chapter_map: ({ otherChapterId }) => ({ chapterId: otherChapterId }),

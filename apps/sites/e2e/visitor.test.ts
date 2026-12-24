@@ -8,7 +8,7 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
-import { subscribeCompany, visitedCompany } from "./visited-company";
+import { addCourse, subscribeCompany, visitedCompany } from "./visited-company";
 
 const RUN_TIMEOUT_MS = 30_000;
 
@@ -18,7 +18,9 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
   const company = await visitedCompany({ name: "Halden Lamps" });
   await page.goto(company.url);
 
-  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: `${company.name} Academy` }),
+  ).toBeVisible();
 
   // The connection drops just as the reading is done: the answer still comes, with nothing to press.
   await page.route("**/v1/brand-requests/*", (route) => route.abort(), { times: 1 });
@@ -44,7 +46,10 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
   // They look around the company's page before deciding, which has nothing of theirs to open yet.
   await page.getByRole("link", { name: company.name }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: `${company.name} Academy` }),
+  ).toBeVisible();
+
   await expect(page.getByRole("link", { name: "Today" })).toHaveCount(0);
 
   await page.goBack();
@@ -138,9 +143,19 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 
   await page.goto(`${company.url}/open/${company.previewKey}`);
 
-  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: `${company.name} Academy` }),
+  ).toBeVisible();
+
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
 
+  const course = await addCourse(company);
+  await page.goto(`${company.url}/courses/${course.slug}`);
+
+  await expect(page.getByRole("heading", { level: 1, name: course.title })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
+
+  await page.goBack();
   await page.getByRole("link", { name: "Make it yours" }).click();
 
   await expect(page.getByRole("heading", { name: "Where should we save it?" })).toBeVisible();
@@ -339,7 +354,8 @@ test("a claimed page is found at the company's own address, in the languages it 
   const company = await visitedCompany({ name: "Oak Lamps", site: { languages: ["en", "pt"] } });
   const hostname = `learn-${randomUUID()}.example`;
 
-  await Promise.all([
+  const [course] = await Promise.all([
+    addCourse(company),
     subscribeCompany(company.organizationId),
     prisma.brandDomain.create({
       data: {
@@ -366,10 +382,17 @@ test("a claimed page is found at the company's own address, in the languages it 
   await expect(page.locator('link[hreflang="fr"]')).toHaveCount(0);
 
   const sitemap = await request.get(`${baseURL}/sitemap.xml`, { headers: { host: company.host } });
+  const listed = await sitemap.text();
 
-  expect(await sitemap.text()).toContain(
-    `<loc>https://${hostname}/pt/products/${company.product.slug}</loc>`,
-  );
+  expect(listed).toContain(`<loc>https://${hostname}/courses/${course.slug}</loc>`);
+
+  expect(listed).toContain(`<loc>https://${hostname}/pt/products/${company.product.slug}</loc>`);
+
+  const card = await request.get(`${baseURL}/en/share-card?course=${course.slug}`, {
+    headers: { host: company.host },
+  });
+
+  expect(card.headers()["content-type"]).toBe("image/png");
 
   // A language it doesn't offer opens the same page in its main one.
   await page.goto(`${company.url}/fr/products/${company.product.slug}`);
@@ -400,6 +423,62 @@ test("an address the page had before opens it at its new one, and keeps whoever 
   await expect(page.getByRole("heading", { name: product.name })).toBeVisible();
 
   expect(new URL(page.url()).hostname).toBe(`${old}.zoonk.app`);
+});
+
+test("a visitor starts a course from its page and lands on their day", async ({ page }) => {
+  const company = await visitedCompany({ name: "Alder Lamps" });
+  const course = await addCourse(company);
+  await page.goto(`${company.url}/courses/${course.slug}`);
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.waitForURL("**/today");
+
+  await expect(
+    prisma.goal.count({ where: { organizationId: company.organizationId, title: course.title } }),
+  ).resolves.toBe(1);
+});
+
+test("someone logged in who hasn't accepted what a company sees is asked to, instead of failing", async ({
+  page,
+  visitSite,
+}) => {
+  const company = await visitedCompany({ name: "Rowan Lamps" });
+
+  const [course, { cookies, userId }] = await Promise.all([
+    addCourse(company),
+    createAccount(),
+    subscribeCompany(company.organizationId),
+  ]);
+
+  // Its own team, who open its page before anyone else.
+  await prisma.member.create({
+    data: { organizationId: company.organizationId, role: "owner", userId },
+  });
+
+  const path = `/courses/${course.slug}`;
+  await page.goto(`${await visitSite({ cookie: cookies, host: company.host })}${path}`);
+
+  // This suite has no zoonk.com, where the notice is.
+  const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/login");
+  await page.getByRole("button", { name: "Start" }).click();
+  const request = await asked;
+
+  expect(new URL(request.url()).searchParams.get("next")).toBe(path);
+
+  await expect(
+    prisma.goal.count({ where: { organizationId: company.organizationId } }),
+  ).resolves.toBe(0);
+});
+
+test("a course's printed address opens the company's page once the course is hidden", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Pine Lamps" });
+  const course = await addCourse(company, { hiddenAt: new Date() });
+
+  await page.goto(`${company.url}/courses/${course.slug}`);
+
+  await expect(page.getByRole("heading", { level: 1, name: "Pine Lamps Academy" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`^${company.url}/?$`, "u"));
 });
 
 test("a plan someone built before signing up is the paying company's, not one of their own", async ({

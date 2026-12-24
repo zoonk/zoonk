@@ -147,11 +147,25 @@ const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
   "takeFindings",
 ]);
 
+/** What a company's page says, shows and is made of. A lesson's content isn't among them. */
+const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["model"]>([
+  "AcademyCourse",
+  "AcademyShelf",
+  "BrandPage",
+  "BrandSite",
+  "Organization",
+  "Product",
+]);
+
 /**
- * Connecting the company's websites, and what they bring to its page, comes before any plan. While it
- * sets up its academy, so does everything else it wants read.
+ * A company puts its page right before any plan, and connects the websites it's made from. While it
+ * sets up its academy, so is everything else it wants read.
  */
 function isFree(change: StoredChange, inSetup: boolean): boolean {
+  if (FREE_MODELS.has(change.model)) {
+    return true;
+  }
+
   if (change.model !== "BrandDocument") {
     return false;
   }

@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.brands
 
 import com.zoonk.android.data.ApiClients
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
@@ -12,6 +13,7 @@ import com.zoonk.android.feature.catalog.toUuid
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.outcome
+import com.zoonk.api.models.AcademyCoursePlanInput
 import com.zoonk.api.models.BrandPlanInput
 import com.zoonk.api.models.BrandRequest
 import com.zoonk.api.models.BrandRequestInput
@@ -48,6 +50,13 @@ interface BrandRequestsApi {
         job: BrandJob,
         input: OpeningPlanInput,
     )
+
+    suspend fun startCourse(
+        session: AuthenticatedSession,
+        brandSlug: String,
+        courseId: UUID,
+        input: AcademyCoursePlanInput,
+    )
 }
 
 /** What came of starting a plan with a company. */
@@ -57,6 +66,9 @@ enum class CompanyPlanStart {
 
     /** The company sees who learns with it, and the learner hasn't accepted that yet. */
     ConsentNeeded,
+
+    /** The company took the course off its page meanwhile. */
+    CourseGone,
 
     /** The company closed the job meanwhile. */
     JobClosed,
@@ -118,7 +130,23 @@ class BrandRequestsStore(
         return plan { api.prepare(it, job, input) }
     }
 
-    private suspend fun plan(write: suspend (AuthenticatedSession) -> Unit): WriteOutcome<CompanyPlanStart> =
+    /** Starts one of the courses on a company's page, or opens the plan the learner has on it. */
+    suspend fun startCourse(
+        brandSlug: String,
+        courseId: UUID,
+        agreed: Boolean,
+        language: String,
+    ): WriteOutcome<CompanyPlanStart> {
+        startAsGuest()?.let { return it }
+        val input = AcademyCoursePlanInput(language = language, agreed = true.takeIf { agreed }, timeZone = TimeZone.getDefault().id)
+        return plan(notFound = CompanyPlanStart.CourseGone) { api.startCourse(it, brandSlug, courseId, input) }
+    }
+
+    /** [notFound] is what a missing answer means, when it means something. */
+    private suspend fun plan(
+        notFound: CompanyPlanStart? = null,
+        write: suspend (AuthenticatedSession) -> Unit,
+    ): WriteOutcome<CompanyPlanStart> =
         cache.outcome(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance, DataDomain.FollowedBrands)) { session ->
             try {
                 write(session)
@@ -128,7 +156,7 @@ class BrandRequestsStore(
                     "CONSENT_NEEDED" -> CompanyPlanStart.ConsentNeeded
                     "OPENING_CLOSED" -> CompanyPlanStart.JobClosed
                     "PLUS_REQUIRED" -> CompanyPlanStart.SubscriptionNeeded
-                    else -> throw e
+                    else -> notFound?.takeIf { e.error == ApiError.NotFound } ?: throw e
                 }
             }
         }
@@ -169,5 +197,14 @@ class LiveBrandRequestsApi(
         input: OpeningPlanInput,
     ) {
         perform { api.clients(session).brands.createBrandOpeningGoal(job.brandSlug, job.slug, input) }
+    }
+
+    override suspend fun startCourse(
+        session: AuthenticatedSession,
+        brandSlug: String,
+        courseId: UUID,
+        input: AcademyCoursePlanInput,
+    ) {
+        perform { api.clients(session).brands.createBrandCourseGoal(brandSlug, courseId, input) }
     }
 }

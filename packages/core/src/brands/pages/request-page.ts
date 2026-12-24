@@ -13,10 +13,10 @@ import { startPages } from "./start-pages";
 
 const KEY_BYTES = 32;
 /**
- * Pages people ask for in a day, about $40 of writing. Their own ceiling, so someone typing websites
+ * Pages people ask for in a day, about $40 of writing with their courses and pictures. Their own ceiling, so someone typing websites
  * all day never uses up what guests on zoonk.com learn with.
  */
-const MAX_DAILY_PAGES = 1000;
+const MAX_DAILY_PAGES = 125;
 const MAX_BATCH = 50;
 export type PageJob = { organizationId: string; language: string };
 type Admission =

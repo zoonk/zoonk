@@ -8,6 +8,7 @@ export function useChangeKindWords(): Record<NonNullable<BrandChangeRow["kind"]>
   return {
     archived: t({ description: "Taken away from learners.", message: "Deleted" }),
     created: t({ description: "Something new was made.", message: "Added" }),
+    hidden: t({ description: "Taken off a company's page.", message: "Hidden" }),
     highlight: t({
       description: "A screen frames or underlines other words of its text.",
       message: "Frame or underline",
@@ -27,6 +28,7 @@ export function useChangeKindWords(): Record<NonNullable<BrandChangeRow["kind"]>
       message: "How a screen looks",
     }),
     separated: t({ description: "Two problems no longer count as one.", message: "Separated" }),
+    shown: t({ description: "Put on a company's page.", message: "On your page" }),
     source: t({
       description: "A screen of a lesson says it comes from another document.",
       message: "Where it’s from",
