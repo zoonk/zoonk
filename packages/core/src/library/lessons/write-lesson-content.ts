@@ -1,7 +1,8 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type CallReuse, type ServedSpeed, type ServiceTier } from "@zoonk/ai/provider-options";
-import { isPlannedActivity } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { type PartVerdict } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
+import { type LessonSpec, isPlannedActivity } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { logWarning } from "@zoonk/utils/logger";
@@ -52,6 +53,7 @@ type LessonContentOutcome =
 
 export type LessonDraftState = {
   cite: boolean;
+  fixes?: number;
   gate: LessonGate;
   inputs: LessonWritingInputs;
   unchanged: LessonGateProblem[] | null;
@@ -171,7 +173,29 @@ export async function fixLessonContent({
     );
   });
 
-  return { ...draft, unchanged, version };
+  // The next review of a school's lesson confirms this fix instead of starting over.
+  const gate = draft.gate.context.stage ? { ...draft.gate, earlier: first.blocking } : draft.gate;
+
+  return { ...draft, fixes: (draft.fixes ?? 0) + 1, gate, unchanged, version };
+}
+
+/**
+ * A school's lesson is reviewed before anyone sees it, for more than its facts, so a second fix is
+ * cheaper and better than throwing away a draft with one sentence left to settle.
+ */
+const SCHOOL_LESSON_FIXES = 2;
+
+/** A school's published lesson keeps the review that says which parts of the curriculum it teaches. */
+function withVerdicts({
+  spec,
+  verdicts,
+}: {
+  spec: LessonSpec;
+  verdicts?: PartVerdict[];
+}): LessonSpec {
+  return spec.curriculum && verdicts
+    ? { ...spec, curriculum: { ...spec.curriculum, verdicts } }
+    : spec;
 }
 
 /** Internal workflow bridge; one review call for a playable practice, including a repaired draft. */
@@ -213,7 +237,7 @@ export async function checkLessonContent({
   }
 
   if (checked.blocking.length > 0) {
-    if (!unchanged) {
+    if (!unchanged || (inputs.stage && (draft.fixes ?? 0) < SCHOOL_LESSON_FIXES)) {
       return { draft, first: checked, lessonId, status: "needsFix" };
     }
 
@@ -229,7 +253,10 @@ export async function checkLessonContent({
     return { problems: checked.blocking, status: "heldBack" };
   }
 
-  const spec = playedSpec({ converted: checked.screens, spec: result.spec, version: written });
+  const spec = withVerdicts({
+    spec: playedSpec({ converted: checked.screens, spec: result.spec, version: written }),
+    verdicts: result.reviewed.verdicts ?? checked.verdicts,
+  });
 
   const screens = toScreensToSave({
     citations: [],

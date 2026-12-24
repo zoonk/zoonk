@@ -11,7 +11,7 @@ type DiagramLabel = LessonDiagram["labels"][number];
 type Box = { height: number; width: number; x: number; y: number };
 type PlacedLabel = DiagramLabel & { box: Box; fontSize: number; lineBoxes: Box[] };
 
-const FONT = "Geist";
+export const PICTURE_FONT = "Geist";
 const FONT_WEIGHTS = { bold: 600, regular: 400 } as const;
 const COLORS = { dark: "#334155", white: "#ffffff" } as const;
 const PILL_BORDER = "#e2e8f0";
@@ -34,7 +34,7 @@ const PLAIN_NUMBER = /^[-−+]?\d+(?:[.,]\d+)?$/u;
 
 const ESCAPES: Record<string, string> = { '"': "&quot;", "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 
-function escapeText(text: string): string {
+export function escapeText(text: string): string {
   return text.replaceAll(/["&<>]/gu, (char) => ESCAPES[char] ?? char);
 }
 
@@ -115,7 +115,7 @@ async function measureWidth({
   const { width } = await sharp({
     text: {
       dpi: 72,
-      font: `${FONT} ${String(size)}`,
+      font: `${PICTURE_FONT} ${String(size)}`,
       rgba: true,
       text: `<span font_weight="${String(FONT_WEIGHTS[weight])}">${escapeText(text)}</span>`,
     },
@@ -246,7 +246,7 @@ function drawLabel({ language, label }: { label: PlacedLabel; language: string }
     )
     .join("");
 
-  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(fontSize)}" font-weight="${String(FONT_WEIGHTS[weight])}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
+  return `${pill}<text xml:lang="${language}" font-family="${PICTURE_FONT}" font-size="${String(fontSize)}" font-weight="${String(FONT_WEIGHTS[weight])}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
 }
 
 /**

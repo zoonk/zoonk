@@ -2,7 +2,7 @@ import "server-only";
 import { type ImageSceneParams } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
-import { prisma } from "@zoonk/db";
+import { type ContentStage, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildImageReuseKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -23,8 +23,12 @@ export type LibraryImageRequest = PrivateTo & {
   screenText?: string | null;
   context?: string | null;
   language: string;
+  /** The age of the readers, and of the people drawn for them. */
+  stage?: ContentStage | null;
   category: string | null;
   textAllowed: boolean;
+  /** What the lesson's pictures share, each with its one look. */
+  things?: ImageSceneParams["things"];
   numberedParts?: readonly string[] | null;
   analytics?: ImageAnalytics;
 };
@@ -42,8 +46,10 @@ export async function prepareLibraryImage({
   request,
   redraw,
   screenText,
+  stage,
   teamId,
   textAllowed,
+  things,
 }: LibraryImageRequest) {
   const readerId = getPrivateReaderId({ ownerId, teamId });
 
@@ -59,7 +65,9 @@ export async function prepareLibraryImage({
     numberedParts,
     request,
     screenText,
+    stage,
     textAllowed,
+    things,
   });
 
   if (scene.kind === "standardSymbol") {
@@ -82,6 +90,7 @@ export async function prepareLibraryImage({
         canvas,
         language: labelLanguage,
         prompt: redraw ? JSON.stringify([redraw, prompt]) : prompt,
+        stage,
       }),
       ownerId: readerId,
     }),

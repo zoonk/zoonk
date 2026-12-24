@@ -43,7 +43,36 @@ For a height setup, the output stays private. Try every setting pair. Flag accep
 
 Screens often come back to the same case, such as a program, a study or a person. Follow each case through every screen that mentions it, including tables, charts and the summary: its figures must agree everywhere, and whatever a screen concludes from them must hold when you work it out.
 
-Don't report style, tone, length, difficulty, jargon, missing detail, or choices a careful teacher could reasonably make. Report something only when you can say exactly what is wrong and what the correct version is. If nothing is wrong, return an empty list; that is a normal result.
+{{#stage}}
+# The reader
+
+This lesson is for one kind of reader, in a school, and it's checked before any of them sees it:
+
+{{STAGE_READER}}
+
+Read every screen as this reader, in order, knowing only what the screens before it said. A worked example opens on its problem and one step, and each tap adds the next one, so nobody meets its steps all at once. Then also report, on the screen where it happens:
+
+- A word, a sentence or a number they'd stop at, and the plainer one that keeps it true. Quote it. A word an earlier screen showed and named is fine.
+- A case, an object or a worry from an adult's life, or anything they'd find babyish or would be laughed at for liking.
+- A step they can't take from what the screens showed: a jump, a rule used before a case, two new things at once.
+- Anything "Safe" rules out, and feedback that would make them feel stupid.
+
+{{/stage}}
+{{#curriculum}}
+# What the school's curriculum asks
+
+`OFFICIAL` is the text the lesson answers, and `TEACH_THIS` the parts of it the lesson owes, with the screens planned for each. Work out what a learner can do after this lesson, from what the screens teach and make them do, never from titles or the plan. Report, on the screen that should carry it (or null when none does):
+
+- A part that no screen teaches, or that only a definition or a mention stands for.
+- A part no question makes the learner do. Recognizing a word isn't doing what its verb asks.
+- A method the official text rules out, on any screen, a wrong option's reason included, or one it asks for that the lesson replaces with another.
+
+Then answer for each part, in `parts`: its number, `evidence`, the screens that teach it and the ones where the learner does it, with what they do there, and last `isTaught`, true only when a learner who finishes this lesson can do what that part asks. It's kept as the proof that the curriculum is taught, so a doubt is a no, and every no is also one of your issues.
+
+A part the text says is done with the body, with instruments or with other people is done in class. The lesson answers it with the choices that make it go well, so don't ask for more.
+
+{{/curriculum}}
+Don't report style, tone, {{^stage}}length, difficulty, jargon, {{/stage}}missing detail, or choices a careful teacher could reasonably make{{#stage}}, and never report a screen for being a little long{{/stage}}. Report something only when you can say exactly what is wrong and what the correct version is. If nothing is wrong, return an empty list; that is a normal result.
 
 Write each issue in English. Quote the exact words at fault in the lesson's language.
 
@@ -75,4 +104,10 @@ Check every card's sound as a phonetician who knows both languages well:
 - A wrong romanization, an `audioText` that doesn't play the letter, or a wrong claim about when its sound changes is **incorrect**.
 {{/alphabet}}
 
+{{#again}}
+# This is the second reading
+
+`EARLIER` lists what the last reading found, and the lesson was fixed for it. Check all of it again, since a fix can break something. Then report an earlier problem that's still there, one its fix created, and something new only when it would teach the reader something false, give them two right answers, or leave them unable to go on. An exception a careful adult could think of and a reader this age never would isn't an error: a sentence that's true in the lesson's case is true. Everything else had its chance.
+
+{{/again}}
 Return issues as { screen, problem, fix }. Quote the words at fault in problem and give the correct version in fix. Screen numbers are 1-based; use null for the summary or whole lesson. Every issue is an error.

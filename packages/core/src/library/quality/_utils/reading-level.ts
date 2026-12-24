@@ -2,6 +2,7 @@ import {
   PRACTICE_PROMPT_CHARACTERS,
   countScreenCharacters,
 } from "@zoonk/ai/tasks/_utils/screen-length";
+import { type ContentStage } from "@zoonk/db/enums";
 import { replaceMath } from "@zoonk/utils/math-spans";
 import { getFirstSentence } from "@zoonk/utils/string";
 
@@ -27,6 +28,9 @@ const MAX_SENTENCE_WORDS: Readonly<Record<string, number>> = {
 
 const DEFAULT_MAX_WORDS = 30;
 
+/** A younger reader loses a sentence sooner, in every language alike. */
+const STAGE_SHARE: Readonly<Record<ContentStage, number>> = { children: 0.6, youngTeens: 0.75 };
+
 const MAX_SENTENCE_CHARACTERS: Readonly<Record<string, number>> = { ja: 80, zh: 60 };
 
 const SENTENCE_END = /(?<=[.!?…。！？])\s*/u;
@@ -48,27 +52,41 @@ function baseLanguage(language: string): string {
   return language.split("-")[0]?.toLowerCase() ?? language;
 }
 
-function isLong({ language, sentence }: { language: string; sentence: string }): boolean {
+type Reading = { language: string; stage?: ContentStage | null };
+
+function isLong({ language, sentence, stage }: Reading & { sentence: string }): boolean {
   const unquoted = sentence.replaceAll(QUOTED, "x");
   const characters = MAX_SENTENCE_CHARACTERS[language];
+  const share = stage ? STAGE_SHARE[stage] : 1;
 
   return characters === undefined
-    ? countWords(unquoted) > (MAX_SENTENCE_WORDS[language] ?? DEFAULT_MAX_WORDS)
-    : countCharacters(unquoted) > characters;
+    ? countWords(unquoted) > (MAX_SENTENCE_WORDS[language] ?? DEFAULT_MAX_WORDS) * share
+    : countCharacters(unquoted) > characters * share;
 }
 
-export function findLongSentences({
-  language,
-  text,
-}: {
-  language: string;
-  text: string;
-}): string[] {
+export function findLongSentences({ language, stage, text }: Reading & { text: string }): string[] {
   const base = baseLanguage(language);
 
   return replaceMath(text, () => "x")
     .split(SENTENCE_END)
-    .filter((sentence) => isLong({ language: base, sentence }));
+    .filter((sentence) => isLong({ language: base, sentence, stage }));
+}
+
+/** A choice or a card is compared with the others beside it, so it's shorter than a sentence. */
+const MAX_CHOICE_WORDS: Readonly<Record<ContentStage, number>> = { children: 12, youngTeens: 18 };
+const CHARACTERS_PER_WORD = 2.5;
+
+/** The most words a choice, a card or a label has at this age, when it has more. */
+export function findChoiceLimit({ language, stage, text }: Reading & { text: string }) {
+  if (!stage) {
+    return null;
+  }
+
+  const limit = MAX_CHOICE_WORDS[stage];
+  const isUnspaced = MAX_SENTENCE_CHARACTERS[baseLanguage(language)] !== undefined;
+  const words = isUnspaced ? countCharacters(text) / CHARACTERS_PER_WORD : countWords(text);
+
+  return words > limit ? limit : null;
 }
 
 export function practicePromptProblem(text: string, language: string): string | null {

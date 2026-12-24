@@ -1,4 +1,6 @@
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { type LessonCurriculum, type PlannedCurriculum } from "../_utils/lesson-curriculum";
+import { toIconNeed } from "../icons/icon-need";
 import {
   type LessonScreen,
   type LessonScreenKind,
@@ -32,7 +34,35 @@ export type RawLessonSpec = {
   skills: LessonSpecSkill[];
   title: string;
   opensOn?: number;
+  /** Parts and screens are numbered from 1. */
+  coverage?: PlannedCurriculum["coverage"];
+  things?: PlannedCurriculum["things"];
 };
+
+function toIndexes(numbers: readonly number[]): number[] {
+  return [...new Set(numbers)].map((number) => number - 1);
+}
+
+function toPlannedCurriculum({
+  coverage = [],
+  curriculum,
+  things = [],
+}: Partial<Pick<PlannedCurriculum, "coverage" | "things">> & {
+  curriculum: LessonCurriculum;
+}): PlannedCurriculum {
+  return {
+    ...curriculum,
+    coverage: coverage.map(({ part, practicedOn, taughtOn }) => ({
+      part: part - 1,
+      practicedOn: toIndexes(practicedOn),
+      taughtOn: toIndexes(taughtOn),
+    })),
+    things: things.flatMap(({ look, name }) => {
+      const need = toIconNeed({ description: look, name: look, searchWords: look.split(" ") });
+      return need ? [{ look: need.name, name: toPlainLine(name) }] : [];
+    }),
+  };
+}
 
 function cleanSkill(skill: LessonSpecSkill): LessonSpecSkill {
   const name = toPlainLine(skill.name);
@@ -222,10 +252,11 @@ function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonSc
 }
 
 export function normalizeLessonSpec({
+  curriculum,
   exploreIds,
   raw,
   templateIds,
-}: TemplateSets & { raw: RawLessonSpec }): LessonSpec {
+}: TemplateSets & { curriculum?: LessonCurriculum; raw: RawLessonSpec }): LessonSpec {
   const skills = raw.skills.map((skill) => cleanSkill(skill));
 
   const normalized = raw.screens.map((screen) =>
@@ -283,6 +314,9 @@ export function normalizeLessonSpec({
 
   return {
     ...(practiceLosses.length > 0 && { practiceLosses }),
+    ...(curriculum && {
+      curriculum: toPlannedCurriculum({ coverage: raw.coverage, curriculum, things: raw.things }),
+    }),
     canDo: toPlainLine(raw.canDo),
     description: toPlainLine(raw.description),
     estimatedMinutes: estimateLessonMinutes(screens.map((screen) => screen.kind)),

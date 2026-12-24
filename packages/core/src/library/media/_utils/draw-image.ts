@@ -1,14 +1,16 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageBoard, type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonImageParams, generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { isNearSolidImage } from "../../../images/image-quality";
 import { type LibraryProvenance } from "../../_utils/library-rows";
+import { readIconFiles } from "../../icons/icon-pictures";
 import { DiagramFlawError } from "./diagram-shapes";
+import { renderBoard } from "./render-board";
 import { renderDiagram } from "./render-diagram";
 
 type ImageAnalytics = LessonImageParams["analytics"];
@@ -17,6 +19,9 @@ export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance };
 
 type ImageReview = { usable: boolean; problems: string[] };
 
+/** Our own code draws it, so no model or prompt is behind it. */
+const BOARD_MODEL = "zoonk/board";
+const BOARD_VERSION = "board-v1";
 const BLANK_FRAME = "the image was a blank frame";
 
 async function isBlank(image: Uint8Array): Promise<boolean> {
@@ -70,7 +75,33 @@ export async function reviewImage({
 
 type DrawImageInput = Omit<LessonImageParams, "model" | "quality"> & { alt?: string | null };
 
+/** Nothing is generated: the same board always gives the same picture. */
+async function drawBoard({
+  accent,
+  board,
+}: {
+  accent: string;
+  board: ImageBoard;
+}): Promise<DrawnImage> {
+  const looks = new Set(board.rows.flat().flatMap(({ thing }) => thing ?? []));
+  const icons = await readIconFiles([...looks]);
+
+  return {
+    image: await renderBoard({ accent, board, icons }),
+    provenance: {
+      generatedAt: new Date(),
+      model: BOARD_MODEL,
+      promptVersion: BOARD_VERSION,
+      runId: BOARD_MODEL,
+    },
+  };
+}
+
 async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage> {
+  if (input.scene.board) {
+    return drawBoard({ accent: input.palette.accent, board: input.scene.board });
+  }
+
   if (input.scene.kind !== "diagram") {
     const { data, provenance } = await generateLessonImage(input);
     return { image: data.image.uint8Array, provenance };

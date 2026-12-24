@@ -22,6 +22,7 @@
     "openapi:generate": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/openapi.ts",
     "persona": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/persona.ts",
     "remove-test-learners": "tsx --env-file-if-exists=.env scripts/remove-test-learners.ts",
+    "school:unit": "node scripts/school-unit/run.mts",
     "start": "node ../../scripts/dev/run-service.mts api start:app",
     "start:app": "next start",
     "test": "vitest run",

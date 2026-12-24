@@ -64,10 +64,11 @@ export const LESSON_IN_USE_SQL = sql`(l.organization_id IS NULL OR EXISTS (
     WHERE placed.lesson_id = l.id AND course.archived_at IS NULL
   ))`;
 
-/** A company's or the library's lessons that aren't one learner's own. */
+/** A company's or the library's lessons that aren't one learner's own or written for a stage. */
 export function sharedLessonsOf({ organizationId, teamOnly }: ContentOwner) {
   return {
     organizationId,
+    stage: null,
     ...(teamOnly
       ? { OR: [{ visibility: "public" as const }, { ownerId: null }] }
       : { visibility: "public" as const }),

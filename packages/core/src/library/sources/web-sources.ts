@@ -6,7 +6,8 @@ import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { toRegistrableDomain } from "../products/registrable-domain";
 import { documentStructure } from "./_utils/page-readings";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
-import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
+import { fetchReadableDocument } from "./_utils/refused-sources";
+import { type FetchedDocument, PermanentDocumentError } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, parseDocument } from "./parse-document";
 import { keepPublicFileCopy } from "./public-file-copy";
@@ -65,7 +66,7 @@ export async function parseFetchedWebDocument(document: FetchedDocument, topic?:
 }
 
 export async function fetchAndParse(url: string, topic?: SourceTopic) {
-  return parseFetchedWebDocument(await fetchDocument(url), topic);
+  return parseFetchedWebDocument(await fetchReadableDocument({ topic, url }), topic);
 }
 
 export function toDownload(fetched: Awaited<ReturnType<typeof fetchAndParse>>) {

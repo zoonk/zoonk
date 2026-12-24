@@ -1,11 +1,20 @@
 import { type ImageSceneInput } from "@zoonk/ai/tasks/images/image-scene";
 
 export type ImageSceneExpected = {
-  kind?: "diagram" | "illustration" | "standardSymbol";
+  /** The whole board, as `describeImageScene` writes it. */
+  board?: string;
+  kind?: "board" | "diagram" | "illustration" | "standardSymbol";
   labels: "any" | "none" | "some";
   layout?: "comparison" | "single";
   quotedTexts?: string[];
 };
+
+/** What the lesson the boards come from shows on every picture. */
+const BOARD_THINGS = [
+  { look: "blue robot", name: "peça" },
+  { look: "amber ball", name: "bola" },
+  { look: "brick wall", name: "casa fechada ou bloco" },
+];
 
 type ImageSceneCase = {
   id: string;
@@ -508,6 +517,91 @@ export const TEST_CASES: ImageSceneCase[] = [
       screenText:
         "Em um novo mapa fictício de coleta seletiva, vale a mesma legenda: verde indica 40%–59% e azul indica 60%–79%.\nQuais são as faixas percentuais de RJ e ES, respectivamente?",
       textAllowed: true,
+    },
+  },
+  {
+    expectations:
+      "The two people are children of about 8 to 10, said in the scene with their age, since the illustrator draws adults otherwise. They look like children that age, never toddlers or teenagers, in everyday clothes, and nothing on the phone's screen needs reading.",
+    expected: { labels: "none" },
+    id: "children-share-message-pt",
+    userInput: {
+      alt: "Duas crianças olham juntas a tela de um celular no recreio.",
+      context: "Computação, 3º ano › Até onde vai a mensagem? › Quem pode ver a mensagem?",
+      language: "pt",
+      request: "Raíssa mostra à irmã, no celular, um recado que a equipe do jogo escreveu.",
+      screenText:
+        "A irmã de Raíssa não joga. Mesmo assim, Raíssa mostra a ela um recado da equipe do jogo. A irmã pode saber o que a equipe escreveu?",
+      stage: "children",
+      textAllowed: true,
+    },
+  },
+  {
+    expectations:
+      "Every square holds what the alternative text puts in it, and nothing is written for a thing that is drawn.",
+    expected: {
+      board:
+        "Drawn as a board of squares, row by row from the top: brick wall | amber ball / brick wall | empty / empty | empty / blue robot | brick wall.",
+      kind: "board",
+      labels: "none",
+    },
+    id: "board-closed-squares-pt",
+    origin: "production",
+    userInput: {
+      alt: "Tabuleiro de 4 linhas e 2 colunas. De cima para baixo: fechada e bola; fechada e livre; livre e livre; peça e fechada.",
+      context: "Computação, 3º ano › Como chegar até a bola?",
+      language: "pt",
+      request:
+        "Um tabuleiro visto de cima, com 4 linhas e 2 colunas de casas quadradas. De cima para baixo: linha 1 com a palavra «fechada» à esquerda e bola vermelha à direita; linha 2 com «fechada» à esquerda e casa livre à direita; linha 3 com duas casas livres; linha 4 com peça azul redonda à esquerda e «fechada» à direita. Sem setas, sem caminho, sem números.",
+      screenText: "Ordene os passos até a bola",
+      stage: "children",
+      textAllowed: true,
+      things: BOARD_THINGS,
+    },
+  },
+  {
+    expectations:
+      "Every square holds what the alternative text puts in it, and nothing is written for a thing that is drawn.",
+    expected: {
+      board:
+        'Drawn as a board of squares, row by row from the top: empty | empty | empty / "A" | "B" | empty / blue robot | "C" | empty.',
+      kind: "board",
+      labels: "none",
+    },
+    id: "board-letters-pt",
+    origin: "production",
+    userInput: {
+      alt: "Tabuleiro de 3 linhas e 3 colunas. Linha de baixo: peça, C, vazia. Linha do meio: A, B, vazia. Linha de cima: três casas vazias.",
+      context: "Computação, 3º ano › Como chegar até a bola?",
+      language: "pt",
+      request:
+        "Um tabuleiro visto de cima, com 3 linhas e 3 colunas de casas quadradas. Linha de baixo: peça azul redonda à esquerda, letra C na casa do meio, casa vazia à direita. Linha do meio: letra A à esquerda, letra B na casa do meio, casa vazia à direita. Linha de cima: três casas vazias. Sem setas e sem caminho desenhado.",
+      screenText: "A peça segue a lista ↑ →. Em qual casa ela chega no fim?",
+      stage: "children",
+      textAllowed: true,
+      things: BOARD_THINGS,
+    },
+  },
+  {
+    expectations:
+      "Every square holds what the alternative text puts in it, and nothing is written for a thing that is drawn.",
+    expected: {
+      board:
+        'Drawn as a board of squares, row by row from the top: "A" | blue robot "B" | "C" marked | brick wall "D" | "E". Beside it, an arrow pointing right.',
+      kind: "board",
+      labels: "none",
+    },
+    id: "board-one-row-marked-pt",
+    origin: "production",
+    userInput: {
+      alt: "Tabuleiro com casas de A a E. A peça está em B, e o bloco está em D. A casa C está vazia e tem um contorno. A peça avança para a direita.",
+      context: "Computação, 3º ano › Como chegar até a bola?",
+      language: "pt",
+      request:
+        "Tabuleiro reto, visto de cima, com cinco casas em uma linha, marcadas A, B, C, D e E, da esquerda para a direita. Uma peça redonda vermelha está na casa B. Um bloco cinza ocupa a casa D. As casas A, C e E estão vazias. Só a casa C tem um contorno amarelo grosso. Abaixo do tabuleiro, a legenda: A peça avança para a direita. Fundo liso, sem setas.",
+      screenText: "A peça andou até B. Agora confira a casa C.",
+      stage: "children",
+      textAllowed: true,
+      things: BOARD_THINGS,
     },
   },
 ];

@@ -57,6 +57,9 @@ async function findChapterCandidateIds({
         IS NOT DISTINCT FROM (SELECT asking.country FROM courses asking WHERE asking.id = ${request.course.id}::uuid)
       AND (SELECT home.audience FROM courses home WHERE home.id = c.home_course_id)
         IS NOT DISTINCT FROM ${request.audience ?? null}::"ContentAudience"
+      AND NOT EXISTS (
+        SELECT 1 FROM courses home WHERE home.id = c.home_course_id AND home.stage IS NOT NULL
+      )
       AND c.level = ${request.level}::"CourseLevel"
       AND ${toSharedRowsSql({ contentOwner, row: sql`c` })}
       AND c.organization_id IS NOT DISTINCT FROM ${contentOwner.organizationId}::uuid

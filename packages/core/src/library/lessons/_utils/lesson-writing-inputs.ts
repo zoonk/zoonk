@@ -3,7 +3,7 @@ import {
   type LessonSpecSkill,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import "server-only";
-import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
+import { type ContentStage, type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseReadersKnow } from "../../../brands/problems/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
@@ -15,7 +15,7 @@ import {
 import { getLessonAudience, getLessonCountry } from "../../content-country";
 import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
-import { companyBank } from "../../items/question-bank";
+import { lessonBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
 import { toPrivateTo } from "../../private-to";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
@@ -50,6 +50,7 @@ export type LessonWritingInputs = {
   ownerId: string | null;
   sources: MaterialPage[];
   shortAnswers: boolean;
+  stage: ContentStage | null;
   team?: string;
 };
 
@@ -123,7 +124,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
     loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
     loadUsedSituations({
-      bank: companyBank(getContentOwner(lesson)),
+      bank: lessonBank({ owner: getContentOwner(lesson), stage: lesson.stage }),
       includeMockReserve: true,
       lessonId: lesson.id,
       publicOnly: true,
@@ -162,6 +163,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       }),
       sources,
       spec,
+      stage: lesson.stage,
       team: getTeamName({ course, lesson }),
       usedSituations: [...new Set([...usedSituations.values()].flat())].slice(
         0,
@@ -206,6 +208,7 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
+    stage: inputs.stage,
     team: inputs.team,
     thematicMaps: inputs.spec.screens.some(
       (screen) => screen.visualKind === "map" || screen.activityTemplate === "mapExplorer",

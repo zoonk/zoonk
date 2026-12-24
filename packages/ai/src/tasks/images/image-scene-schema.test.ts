@@ -73,4 +73,31 @@ describe(describeImageScene, () => {
 
     expect(describeImageScene(scene)).toMatch(/No text\.$/u);
   });
+
+  it("draws a thing the same way however the plan names it, and keeps every square in its place", () => {
+    const square = { isMarked: false, text: null, thing: null };
+
+    const scene = normalizeImageScene(
+      {
+        ...discountScene,
+        board: {
+          arrow: null,
+          rows: [
+            [{ ...square, thing: "parede" }, square, { ...square, thing: "blue robot" }],
+            [square],
+          ],
+        },
+        kind: "board",
+      },
+      [
+        { look: "brick wall", name: "parede" },
+        { look: "blue robot", name: "robô" },
+      ],
+    );
+
+    expect(scene.board?.rows).toStrictEqual([
+      [{ ...square, thing: "brick wall" }, square, { ...square, thing: "blue robot" }],
+      [square, square, square],
+    ]);
+  });
 });

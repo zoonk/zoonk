@@ -1,0 +1,104 @@
+{
+  "title": "Retas que nunca se encontram",
+  "goal": "Com régua e esquadro, traçar retas paralelas e perpendiculares e construir quadriláteros com elas.",
+  "bring": [
+    "16 réguas de 30 cm, uma por dupla",
+    "16 esquadros, um por dupla. Se faltar, dobre uma folha ao meio duas vezes: um canto dela serve de canto reto",
+    "48 folhas brancas: 32 para a atividade e 16 para a prática",
+    "32 cartões A, B, C, D, ou uma folha dobrada em quatro por aluno",
+    "Lápis dos alunos e giz"
+  ],
+  "steps": [
+    {
+      "kind": "start",
+      "title": "Vão se encontrar?",
+      "minutes": 4,
+      "do": "Deixe as duas retas no quadro antes da aula. Faça a pergunta, conte os cartões A e B e anote os totais sem dar a resposta.",
+      "say": "Se estas retas continuarem para os dois lados, elas se encontram um dia?",
+      "board": "Duas retas de 60 cm, uma acima da outra. Espaço de 20 cm na ponta esquerda e 18 cm na direita. Não escreva as medidas.\nA: nunca se encontram\nB: um dia se encontram",
+      "watch": "Todos com um cartão no alto. Muitos A é o normal: o par engana."
+    },
+    {
+      "kind": "activity",
+      "title": "No olho e no esquadro",
+      "minutes": 23,
+      "do": "Forme duplas e entregue uma folha por aluno, uma régua e um esquadro por dupla. Conduza a atividade abaixo, um passo por vez.",
+      "say": null,
+      "board": "Régua deitada. Esquadro em pé sobre ela, com o canto reto no 5. Seta do 5 até o 9.",
+      "watch": "4 cm perto das duas pontas: conseguiu. Medidas diferentes: o esquadro girou ou a régua andou."
+    },
+    {
+      "kind": "discuss",
+      "title": "O que o espaço mostra",
+      "minutes": 6,
+      "do": "Mostre um par feito no olho com medidas diferentes e um feito no esquadro. Depois da resposta, escreva as frases e peça que apontem um exemplo de cada na folha.",
+      "say": "O que precisa acontecer com o espaço entre duas retas para elas nunca se encontrarem?",
+      "board": "Retas paralelas nunca se encontram: o espaço entre elas é sempre igual.\nRetas perpendiculares se cruzam formando cantos retos.",
+      "watch": "Dedo nas duas retas em pé: paralelas. Dedo no canto com a base: perpendiculares."
+    },
+    {
+      "kind": "practice",
+      "title": "Um retângulo inclinado",
+      "minutes": 9,
+      "do": "Entregue uma folha por dupla. Um traça a base e um lado; o outro traça os dois lados que faltam.",
+      "say": "A base está inclinada. Como fazer os quatro cantos ficarem retos?",
+      "board": "1. Trace uma base inclinada de 6 cm.\n2. Em cada ponta, trace um lado de 4 cm perpendicular à base.\n3. Ligue as pontas e teste os quatro cantos.",
+      "watch": "O último lado mede 6 cm e o esquadro encaixa nos quatro cantos: conseguiu."
+    },
+    {
+      "kind": "check",
+      "title": "Cartões e resposta final",
+      "minutes": 8,
+      "do": "Leia as 5 questões, uma por vez; todos levantam o cartão ao seu sinal. Depois, dois alunos medem o espaço nas pontas do par do início e a turma vota de novo.",
+      "say": "E agora: elas se encontram? De que lado, e como as medidas mostram isso?",
+      "board": "Ponta esquerda: 20 cm\nPonta direita: 18 cm\nElas se encontram à direita, fora do quadro.",
+      "watch": "Cartão B e braço apontando para a direita: usou as medidas."
+    }
+  ],
+  "activity": {
+    "title": "Deslizar sem girar",
+    "groups": "16 duplas. Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
+    "prepare": "Trace o par de retas do início. Se faltar esquadro, dobre as folhas.",
+    "steps": [
+      "Cada um traça com a régua duas retas de 10 cm, a uns 6 cm uma da outra. A posição é no olho, tentando que nunca se encontrem.",
+      "A dupla mede o espaço perto das duas pontas. Uma borda do canto reto fica sobre uma reta, e a régua segue a outra borda até a segunda reta. Anotam.",
+      "No verso, deitam a régua perto da parte de baixo. Apoiam nela uma borda do canto reto, com o canto no 5, e traçam 10 cm pela borda em pé.",
+      "Antes de deslizar até o 9, cada um prevê: em cima, o espaço será maior, menor ou igual a 4 cm? Deslizam, traçam e medem embaixo e em cima.",
+      "Traçam a base pela régua, do 5 ao 9. Comparam as medidas dos dois lados da folha.",
+      "Um marca 6 cm de altura nas duas retas. O outro marca 6 cm em uma e 3 cm na outra. Cada um liga suas marcas e fecha um quadrilátero, a figura de quatro lados.",
+      "Preveem em qual figura os quatro cantos são retos. Testam com o esquadro."
+    ],
+    "question": "O que o esquadro não pode fazer enquanto desliza? O que muda se ele fizer?",
+    "answer": "Não pode girar. Se girar, o espaço fica maior de um lado e menor do outro, e as retas acabam se encontrando.",
+    "trouble": "A régua escorrega junto com o esquadro. Peça para segurar com a mão aberta, longe do esquadro, e refazer só a segunda reta.",
+    "safety": null
+  },
+  "mistakes": [
+    {
+      "seen": "\"São paralelas, porque não se tocam\", sobre um par com 6 cm em uma ponta e 5 cm na outra.",
+      "ask": "O espaço foi de 6 para 5. O que acontece com ele se as retas continuarem?",
+      "noticed": "O espaço diminui até acabar, e elas se encontram."
+    },
+    {
+      "seen": "Na base inclinada, traça o lado em pé, seguindo a borda da folha.",
+      "ask": "Apoie o esquadro na base. A outra borda cai em cima do lado que você traçou?",
+      "noticed": "Não cai. O lado segue a base, não a folha."
+    }
+  ],
+  "behind": "Na folha da dupla, trace você a base e marque um X em cada ponta, onde vai o canto do esquadro.",
+  "ahead": "Um quadrilátero pode ter exatamente três cantos retos? Tente traçar. Resposta: não. Com três cantos retos, o quarto também fica reto.",
+  "rooms": {
+    "projector": [
+      {
+        "step": 5,
+        "change": "Depois que os alunos medirem, projete o mesmo par de retas prolongado para a direita. A turma vê o encontro, a 5,4 m da ponta direita no tamanho real."
+      }
+    ],
+    "tablets": [
+      {
+        "step": 4,
+        "change": "A dupla que terminar e testar o retângulo faz a lição \"Como traçar quatro lados?\", que traz também uma figura com um lado inclinado."
+      }
+    ]
+  }
+}

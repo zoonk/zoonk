@@ -7,7 +7,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { getScreenCharacterTarget } from "../_utils/screen-length";
+import { fillCharacterTargets } from "../_utils/screen-length";
 import { type PublishedLessonScreen } from "../lesson-spec/lesson-activity-plan";
 import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
@@ -50,7 +50,7 @@ export type WriteLessonActivitiesParams = LessonWritingContext & {
 };
 
 function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
-  const rules = selectPromptVariants({
+  const selected = selectPromptVariants({
     template: rulesTemplate,
     variants: {
       ...getNoviceVariants(params),
@@ -68,9 +68,16 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
+      stage: Boolean(params.stage),
       writesTemplate: false,
     },
-  }).replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)));
+  });
+
+  const rules = fillCharacterTargets({
+    language: params.language,
+    stage: params.stage,
+    template: selected,
+  });
 
   return `${rules}\n\n${activitiesOutput.outputRules}`;
 }

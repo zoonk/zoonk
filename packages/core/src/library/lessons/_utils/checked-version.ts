@@ -33,6 +33,8 @@ export type GateResult = Awaited<ReturnType<typeof runLessonQualityGate>>;
 export type LessonGate = {
   analytics?: LessonAnalytics;
   context: LessonWritingContext;
+  /** On a school's lesson, what the review before its last fix found. */
+  earlier?: GateResult["blocking"];
   fallbackScreens?: number[];
   serviceTier?: ServiceTier;
   sources: SourceVersion[];

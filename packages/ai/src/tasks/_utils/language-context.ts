@@ -5,8 +5,10 @@ import {
 } from "@zoonk/utils/content-place";
 import { getContentCurrency } from "@zoonk/utils/countries";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
+import { CHILD_LIFE } from "./child-life";
 import { COUNTRY_PACKS, type CountryPack, MUSIC_NAMES, getRegister } from "./country-packs";
 import { getPromptVarietyName } from "./prompt-language";
+import { type ContentStage } from "./stage";
 
 const SAMPLE_NUMBER = 1234.56;
 const SAMPLE_DATE = new Date("2026-09-27T14:30:00Z");
@@ -64,11 +66,14 @@ function formatPackLines({
   country,
   locale,
   pack,
+  stage,
 }: {
   country: string;
   locale: SupportedLocale;
   pack: CountryPack;
+  stage?: ContentStage | null;
 }): string[] {
+  const everydayLife = stage ? CHILD_LIFE[country] : pack.everydayLife;
   const ownWriting = pack.language === locale;
   const formattingLocale = getContentFormattingLocale({ country, language: locale });
   const money = ownWriting ? pack.money : formatMoneyLine({ country, formattingLocale });
@@ -80,9 +85,9 @@ function formatPackLines({
     `- Numbers, dates and units: ${numbers}; ${pack.units}`,
     `- Common first names: ${pack.names}`,
     `- Cities and places: ${pack.places}`,
-    `- Everyday life: ${pack.everydayLife}`,
+    ...(everydayLife ? [`- Everyday life: ${everydayLife}`] : []),
     `- School: ${pack.school}`,
-    `- National exams: ${pack.exams}`,
+    ...(stage ? [] : [`- National exams: ${pack.exams}`]),
   ];
 }
 
@@ -136,8 +141,9 @@ function formatReadersLine(country: string): string {
 export function formatLocalContext({
   register = true,
   shared = true,
+  stage,
   ...place
-}: ContentPlace & { register?: boolean; shared?: boolean }): string {
+}: ContentPlace & { register?: boolean; shared?: boolean; stage?: ContentStage | null }): string {
   const locale = getContentLocale(place.language);
   const settingCountry = resolveContentCountry(place);
 
@@ -148,7 +154,7 @@ export function formatLocalContext({
   const pack = COUNTRY_PACKS[settingCountry];
 
   const lines = pack
-    ? formatPackLines({ country: settingCountry, locale, pack })
+    ? formatPackLines({ country: settingCountry, locale, pack, stage })
     : formatDerivedLines({ country: settingCountry, locale });
 
   const variety = getWritingVariety({ country: place.country, locale });

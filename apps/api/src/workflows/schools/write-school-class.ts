@@ -1,0 +1,176 @@
+import { type ClassInput } from "@zoonk/core/library/official-units/class-context";
+import { type DraftedClass, isPlanFinding } from "@zoonk/core/library/official-units/class-draft";
+import { listClassLooks } from "@zoonk/core/library/official-units/class-texts";
+import {
+  type PlanFinding,
+  type TaughtProof,
+  type TeachingPlan,
+} from "@zoonk/core/library/official-units/school-unit-contract";
+import { swapWords } from "@zoonk/core/library/official-units/swap-words";
+import { getWorkflowMetadata } from "workflow";
+import { repeatUntil } from "../_shared/repeat-until";
+import { drawLooks } from "../icons/draw-looks";
+import { readClassIconsStep, toLookNeedsStep } from "../icons/steps/look-icon-steps";
+import {
+  checkClassStep,
+  readClassAsStudentStep,
+  readClassAsTeacherStep,
+  solveCheckStep,
+  writePlanStep,
+  writeQuestionsStep,
+} from "./steps/school-class-steps";
+
+/** What two rewrites don't clear, a third rarely does. */
+const MAX_REWRITES = 2;
+/** Swapping words costs one more reading, so it gets a few more turns than writing again. */
+const MAX_ROUNDS = 5;
+
+type Round = {
+  draft: DraftedClass;
+  findings: PlanFinding[];
+  fixes: number;
+  proofs: TaughtProof[];
+  rewrites: number;
+};
+
+async function judge(judged: {
+  draft: DraftedClass;
+  earlier?: PlanFinding[];
+  input: ClassInput;
+}): Promise<Pick<Round, "findings" | "proofs">> {
+  const [teacher, ...others] = await Promise.all([
+    readClassAsTeacherStep(judged),
+    checkClassStep(judged),
+    solveCheckStep(judged),
+    judged.earlier ? [] : readClassAsStudentStep(judged),
+  ]);
+
+  return { findings: [...teacher.findings, ...others.flat()], proofs: teacher.proofs };
+}
+
+async function writeFirst(input: ClassInput): Promise<Round> {
+  const written = await writePlanStep({ input });
+  const asked = await writeQuestionsStep({ input, plan: written.plan });
+
+  const draft = {
+    models: [...new Set([written.model, asked.model])],
+    plan: written.plan,
+    questions: asked.questions,
+  };
+
+  return { draft, fixes: 0, rewrites: 0, ...(await judge({ draft, input })) };
+}
+
+const hasStop = (findings: readonly PlanFinding[]) => findings.some(({ stops }) => stops);
+
+/** On the first draft everything found is worth writing again for; after it, only what stops it. */
+function needsRewrite({ fixes, left }: { fixes: number; left: readonly PlanFinding[] }): boolean {
+  return fixes === 0 ? left.length > 0 : hasStop(left);
+}
+
+async function rewrite({
+  draft,
+  findings,
+  input,
+}: {
+  draft: DraftedClass;
+  findings: readonly PlanFinding[];
+  input: ClassInput;
+}): Promise<DraftedClass> {
+  const ofPlan = findings.filter((finding) => isPlanFinding(finding));
+  const ofQuestions = findings.filter((finding) => !isPlanFinding(finding));
+
+  const written =
+    ofPlan.length > 0
+      ? await writePlanStep({ findings: ofPlan, input, previous: draft.plan })
+      : null;
+
+  const plan = written?.plan ?? draft.plan;
+
+  const asked =
+    ofQuestions.length > 0
+      ? await writeQuestionsStep({ findings: ofQuestions, input, plan, previous: draft.questions })
+      : null;
+
+  return {
+    models: [
+      ...new Set([
+        ...draft.models,
+        ...(written ? [written.model] : []),
+        ...(asked ? [asked.model] : []),
+      ]),
+    ],
+    plan,
+    questions: asked?.questions ?? draft.questions,
+  };
+}
+
+async function fix({ input, previous }: { input: ClassInput; previous: Round }): Promise<Round> {
+  const { findings, fixes } = previous;
+  const { draft: swapped, left } = swapWords({ draft: previous.draft, findings });
+  const rewrites = needsRewrite({ fixes, left });
+
+  const draft = rewrites ? await rewrite({ draft: swapped, findings: left, input }) : swapped;
+
+  return {
+    draft,
+    fixes: fixes + 1,
+    rewrites: previous.rewrites + (rewrites ? 1 : 0),
+    ...(await judge({ draft, earlier: findings, input })),
+  };
+}
+
+/** Whether another turn could still help: a class at its last rewrite only takes swapped words. */
+function isDone({ draft, findings, fixes, rewrites }: Round): boolean {
+  if (fixes === 0) {
+    return findings.length === 0;
+  }
+
+  return (
+    !hasStop(findings) ||
+    (rewrites === MAX_REWRITES && hasStop(swapWords({ draft, findings }).left))
+  );
+}
+
+/**
+ * A class nobody would be left standing with. Words a reader gave are put in as they are, and only a
+ * problem in the idea is written again. After the first draft, only what would stop a teacher sends
+ * it back, since readers always find one more thing to like better. One that still can't be given is
+ * kept with its reasons and shown to no one.
+ */
+export async function writeSchoolClass(input: ClassInput): Promise<TeachingPlan> {
+  const { workflowRunId } = getWorkflowMetadata();
+
+  const { draft, findings, fixes, proofs } = await repeatUntil<Round>({
+    done: isDone,
+    run: (previous) => (previous ? fix({ input, previous }) : writeFirst(input)),
+    times: MAX_ROUNDS,
+  });
+
+  const { analytics, language, minutes, stage } = input.unit;
+  const looks = [...new Set(listClassLooks(draft.questions))];
+
+  await drawLooks({
+    analytics: { contentScope: "shared", traceId: workflowRunId, ...analytics },
+    needs: looks.length > 0 ? await toLookNeedsStep(looks) : [],
+    runId: workflowRunId,
+  });
+
+  return {
+    check: draft.questions.check,
+    codes: [input.code],
+    findings,
+    fixes,
+    icons: looks.length > 0 ? await readClassIconsStep(looks) : [],
+    language,
+    minutes,
+    models: draft.models,
+    parts: input.parts,
+    plan: draft.plan,
+    proofs,
+    sources: input.sourceNames,
+    stage,
+    status: hasStop(findings) ? "stopped" : "ready",
+    worksheet: draft.questions.worksheet,
+  };
+}

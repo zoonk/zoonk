@@ -23,7 +23,7 @@ class ApiWorkflowTestBuilder extends BaseBuilder {
   constructor() {
     super({
       ...createBaseBuilderConfig({
-        dirs: ["src"],
+        dirs: ["src", "scripts"],
         externalPackages: ["@zoonk/*"],
         workingDir: import.meta.dirname,
       }),
@@ -44,7 +44,8 @@ class ApiWorkflowTestBuilder extends BaseBuilder {
       externalizeNonSteps: true,
       flowOutfile: join(OUT_DIR, "combined.mjs"),
       format: "esm",
-      inputFiles: inputFiles.filter((file) => file.endsWith(".integration.test.ts")),
+      // The scripts that write or read content for real run a workflow too.
+      inputFiles: inputFiles.filter((file) => /\.(?:integration\.test|reread)\.ts$/u.test(file)),
       stepsOutfile: join(OUT_DIR, "__step_registrations.mjs"),
     });
   }

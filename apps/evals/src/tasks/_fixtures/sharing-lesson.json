@@ -1,0 +1,280 @@
+{
+  "spec": {
+    "canDo": "Reconhecer o que outros podem descobrir pelas mensagens de um jogo",
+    "title": "Quem pode ver a mensagem?",
+    "skills": [
+      {
+        "hard": false,
+        "name": "Reconhecer consequências de compartilhar informações pessoais",
+        "topic": "Compartilhamento de informações pessoais",
+        "example": "Um jogador mostra o recado com a escola de uma colega, e outros descobrem onde ela estuda.",
+        "useCase": "Perceber o que outras pessoas podem descobrir ao ler mensagens de um jogo.",
+        "description": "Reconhecer que mensagens podem revelar informações sobre alguém para pessoas além de quem recebeu primeiro."
+      }
+    ],
+    "screens": [
+      {
+        "kind": "hook",
+        "brief": "No jogo Trilhas de Papel, um desconhecido sabe onde Jussara estuda. Como ele descobriu isso?",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "explanation",
+        "brief": "Mostrar o recado de Jussara para um colega: “Estudo na Escola dos Girassóis.” Explicar: mesmo numa conversa entre dois jogadores, o colega agora sabe onde ela estuda.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "guess",
+        "brief": "Perguntar: “O colega salvou o recado antes de Jussara apagar. O que acontece com o texto salvo?” Oferecer “Continua com o colega” e “Desaparece dos dois celulares”; a primeira é correta, e a segunda explora a ideia de que apagar desfaz todas as cópias.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "explanation",
+        "brief": "Apagar um recado não apaga uma cópia já guardada. O colega ainda tem o nome da escola de Jussara.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "explanation",
+        "brief": "O colega mostrou a cópia para outro jogador; foi assim que ele descobriu a escola. Uma pessoa adulta de confiança ajuda Jussara a lidar com isso.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "check",
+        "brief": "Perguntar: “Uma jogadora mostrou um recado da equipe para a irmã. Quem pode ler esse recado agora?” Oferecer “A irmã também” como correta e “Só a equipe” como tentadora; explicar que mostrar o recado permite outra pessoa conhecê-lo.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "explanation",
+        "brief": "O endereço de uma casa pode revelar onde alguém mora. Ele é um dado pessoal, seja seu ou de um colega.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "check",
+        "brief": "Mostrar o recado inventado de Kauã no jogo: “Moro na Rua do Ipê, número 8.” Perguntar o que os leitores podem descobrir, com “Onde ele mora” como correta e “Só onde fica sua casa no jogo” como tentadora; destacar que ele contou seu endereço real.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "application",
+        "brief": "No jogo, Tainá manda a um amigo: “Minha colega estuda na Escola das Palmeiras”; ele mostra o recado à equipe, e o aprendiz escolhe quem pode descobrir a escola: “Só o amigo” ou “O amigo e a equipe”, sendo a segunda correta. Mostrar a consequência somente após a escolha; no contraste de validação, manter o recado e trocar a ação por “ele não mostra nem repassa o recado”, tornando “Só o amigo” a resposta entre essas mesmas opções.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      },
+      {
+        "kind": "check",
+        "brief": "Perguntar: “Edson apagou seu endereço do jogo, mas outro jogador guardou uma cópia. Esse jogador ainda pode saber onde Edson mora?” Oferecer “Sim, pela cópia” como correta e “Não, ele apagou” como tentadora; explicar que apagar não retira o endereço da cópia guardada.",
+        "skills": [0],
+        "visual": null,
+        "visualKind": "none",
+        "activityTemplate": null
+      }
+    ],
+    "curriculum": {
+      "items": [
+        {
+          "code": "EF03CO09",
+          "text": "Reconhecer o potencial impacto do compartilhamento de informações pessoais ou de seus pares em meio digital.",
+          "examples": "O professor poderá apresentar um caso em que foram utilizados dados roubados de pessoas, solicitando aos alunos que destaquem o que pode ter acontecido para que os dados pudessem ter sido roubados. Poderá ainda, a partir do que foi levantado pelos alunos, criar um painel com imagens dos dispositivos computacionais como tablets, celular, computador, apontando em cada um os impactos de acordo com o que mais se utiliza nesses dispositivos.",
+          "explanation": "A proposta nesta habilidade é que o aluno possa identificar alguns dos principais impactos de compartilhar informações pessoais com colegas ou pessoas em meio digital, como por exemplo endereço, nomes das pessoas da família, onde estuda, onde mora. Essas informações podem ser utilizadas por pessoas de forma mal-intencionadas, quando os alunos trocam informações online por celular, computador ou até mesmo quando estão jogando na internet."
+        }
+      ],
+      "parts": [
+        {
+          "asks": "Reconhecer o potencial impacto do compartilhamento de informações pessoais ou de seus pares em meio digital.",
+          "code": "EF03CO09"
+        }
+      ],
+      "coverage": [{ "part": 0, "taughtOn": [1, 3, 4, 6], "practicedOn": [5, 7, 8, 9] }]
+    },
+    "description": "Mostrar como mensagens de jogos podem revelar informações sobre alguém para outras pessoas.",
+    "estimatedMinutes": 3
+  },
+  "lesson": {
+    "screens": [
+      {
+        "content": {
+          "text": "Jussara joga Trilhas de Papel. Um dia, um jogador diz o nome da escola dela. Mas Jussara não conhece esse jogador. Como ele descobriu?",
+          "variant": "text"
+        },
+        "kind": "hook"
+      },
+      {
+        "content": {
+          "text": "Antes disso, Jussara mandou um recado a um colega do jogo: _Estudo na Escola dos Girassóis._ A conversa era só dos dois. Mesmo assim, o colega agora sabe onde ela estuda.",
+          "title": "O recado conta a escola"
+        },
+        "kind": "explanation"
+      },
+      {
+        "content": {
+          "options": [
+            { "id": "a", "isCorrect": true, "text": "Continua no celular dele" },
+            { "id": "b", "isCorrect": false, "text": "Some do celular dele" }
+          ],
+          "question": "O colega guardou uma cópia do recado. Depois, Jussara apagou o recado no jogo. O que acontece com a cópia?",
+          "reveal": "A cópia continua no celular do colega.",
+          "variant": "guess"
+        },
+        "kind": "hook"
+      },
+      {
+        "content": {
+          "text": "Jussara apagou o recado que estava no jogo. Mas apagar um recado não apaga uma cópia já guardada. Por isso, o colega ainda tem o nome da escola dela.",
+          "title": "Apagar não tira a cópia"
+        },
+        "kind": "explanation"
+      },
+      {
+        "content": {
+          "exampleLineSlot": {
+            "line": "Você conta uma surpresa a um amigo, ele conta ao primo, e agora o primo também sabe."
+          },
+          "text": "O colega mostrou a cópia a outro jogador. Quem lê um recado descobre o que está escrito nele. Foi assim que o desconhecido soube da escola. Jussara contou para a avó, e ela ajudou a resolver.",
+          "title": "A cópia chega a outro jogador"
+        },
+        "kind": "explanation"
+      },
+      {
+        "content": {
+          "basis": null,
+          "context": "A irmã de Raíssa não joga. Mesmo assim, Raíssa mostra a ela um recado da equipe do jogo.",
+          "options": [
+            {
+              "id": "a",
+              "isCorrect": true,
+              "reason": "Raíssa mostrou o recado, então a irmã pode ler. Nem precisa estar no jogo.",
+              "text": "Sim, ela também pode"
+            },
+            {
+              "id": "b",
+              "isCorrect": false,
+              "reason": "A equipe escreveu o recado no jogo. Mas Raíssa mostrou, e agora a irmã também pode ler.",
+              "text": "Não, só a equipe pode"
+            }
+          ],
+          "question": "A irmã pode saber o que a equipe escreveu?"
+        },
+        "kind": "check"
+      },
+      {
+        "content": {
+          "text": "Davi mora na Rua das Mangueiras, 20. Quem lê esse endereço descobre onde ele mora. Uma informação sobre alguém se chama **dado pessoal**. O seu endereço é um, e o de um colega também.",
+          "title": "O endereço mostra a casa"
+        },
+        "kind": "explanation"
+      },
+      {
+        "content": {
+          "basis": null,
+          "context": "Kauã montou uma casa no jogo. Depois, ele escreve para a equipe: _Minha casa fora do jogo fica na Rua do Ipê, número 8._",
+          "options": [
+            {
+              "id": "a",
+              "isCorrect": true,
+              "reason": "Kauã contou onde fica a casa dele fora do jogo. Quem lê o recado descobre onde ele mora.",
+              "text": "Onde ele mora de verdade"
+            },
+            {
+              "id": "b",
+              "isCorrect": false,
+              "reason": "Ele escreveu dentro do jogo, e isso confunde. Mas o recado fala da casa dele fora do jogo.",
+              "text": "Só onde é a casa dele no jogo"
+            }
+          ],
+          "question": "O que a equipe pode descobrir?"
+        },
+        "kind": "check"
+      },
+      {
+        "content": {
+          "basis": null,
+          "context": "Depois da aula, Tainá joga e manda a um amigo: _Minha colega estuda na Escola das Palmeiras._ Ele mostra o recado à equipe.",
+          "options": [
+            {
+              "id": "a",
+              "isCorrect": false,
+              "reason": "Tainá mandou o recado só para o amigo. Mas ele mostrou à equipe, e ela também leu o nome da escola.",
+              "text": "Só o amigo"
+            },
+            {
+              "id": "b",
+              "isCorrect": true,
+              "reason": "O amigo recebeu o recado e a equipe viu depois. Agora todos podem saber onde a colega estuda.",
+              "text": "O amigo e a equipe"
+            }
+          ],
+          "question": "Quem pode descobrir a escola da colega?"
+        },
+        "kind": "check"
+      },
+      {
+        "content": {
+          "basis": null,
+          "context": "Edson mandou o endereço dele no jogo e depois apagou. Outro jogador já tinha guardado uma cópia.",
+          "options": [
+            {
+              "id": "a",
+              "isCorrect": false,
+              "reason": "Edson apagou o recado do jogo. Mas o endereço continua na cópia que o outro jogador guardou.",
+              "text": "Não, Edson apagou"
+            },
+            {
+              "id": "b",
+              "isCorrect": true,
+              "reason": "O endereço continua escrito na cópia. O jogador pode ler de novo quando quiser.",
+              "text": "Sim, pela cópia"
+            }
+          ],
+          "question": "Esse jogador ainda pode saber onde Edson mora?"
+        },
+        "kind": "check"
+      }
+    ],
+    "summary": {
+      "ideas": [
+        {
+          "label": "O que o recado conta",
+          "text": "Um recado com o nome da escola conta ao colega onde alguém estuda."
+        },
+        {
+          "label": "A cópia guardada",
+          "text": "Apagar um recado não apaga uma cópia já guardada."
+        },
+        {
+          "label": "Mostrar a outra pessoa",
+          "text": "Quando alguém mostra um recado, quem lê também descobre o que está escrito nele."
+        },
+        {
+          "label": "Endereço é dado pessoal",
+          "text": "O endereço mostra onde alguém mora e é um dado pessoal, seja seu ou de um colega."
+        }
+      ],
+      "shape": "hub"
+    }
+  }
+}

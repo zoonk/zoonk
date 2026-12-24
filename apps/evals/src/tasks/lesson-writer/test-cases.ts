@@ -2,6 +2,7 @@ import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { formatThematicMapIds } from "@zoonk/core/library/quality/map-visuals";
+import { SHARING_LESSON, SHARING_LESSON_PLACE } from "../_fixtures/sharing-lesson";
 import { GLYCOLYSIS_SLIDES } from "../cite-material/material-fixtures";
 import { ASRM_RECURRENT_LOSS_2026_SOURCES } from "../clinical-guidelines";
 import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
@@ -1393,6 +1394,18 @@ ${SHARED_EXPECTATIONS}`,
     id: "en-open-strings-numbered-from-thinnest",
     origin: "production",
     userInput: toInput(OPEN_STRINGS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for children of 8 to 10 who read one word at a time: one fact in each sentence, about 10 words and never more than 16, two or three sentences on a screen
+      - Never babyish and never cold: no diminutives for effect, no exclamation marks to sound excited, no talk of what the child "should know"
+      - A wrong answer's reason says what happens with it and then what's true, as said by someone beside them
+      - Nothing asks the child about themselves, their family, their school or their home
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-school-children-sharing",
+    userInput: toInput({ ...SHARING_LESSON_PLACE, spec: SHARING_LESSON.spec }),
   },
   ...BROAD_CASES,
 ];

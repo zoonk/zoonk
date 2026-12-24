@@ -25,4 +25,11 @@ describe(findLongSentences, () => {
 
     expect(findLongSentences({ language: "ja", text: `${"あ".repeat(81)}。` })).toHaveLength(1);
   });
+
+  it("sends back a sentence a child would lose, that a teen reads", () => {
+    const text = `${words(20)}.`;
+
+    expect(findLongSentences({ language: "pt", stage: "children", text })).toHaveLength(1);
+    expect(findLongSentences({ language: "pt", stage: "youngTeens", text })).toStrictEqual([]);
+  });
 });

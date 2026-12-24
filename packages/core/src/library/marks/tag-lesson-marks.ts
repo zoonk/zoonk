@@ -18,6 +18,7 @@ import {
 } from "../lessons/lesson-map";
 import { toPreparedVersion } from "../lessons/lesson-versions";
 import { type PrivateTo, toPrivateTo } from "../private-to";
+import { giveIdeasCards } from "./idea-cards";
 import {
   type SavedStepMarks,
   isTaggedScreen,
@@ -44,6 +45,7 @@ async function findLessonToTag(lessonId: string) {
       language: true,
       organizationId: true,
       ownerId: true,
+      stage: true,
       stagedSummary: true,
       steps: {
         orderBy: { position: "asc" },
@@ -212,6 +214,33 @@ function withIdeaMarks({
   );
 }
 
+const TEACHING_SCREENS: ReadonlySet<MarksScreen["kind"]> = new Set([
+  "explanation",
+  "workedExample",
+]);
+
+function withIdeaCards({ map, steps }: { map: SavedLessonMap | null; steps: TaggedStep[] }) {
+  if (!map) {
+    return { map, steps };
+  }
+
+  const { ideaIndexes, ideas } = giveIdeasCards({
+    cards: steps.map(({ marks, screen }) => ({
+      ideaIndex: marks?.ideaIndex ?? null,
+      isTeaching: TEACHING_SCREENS.has(screen.kind),
+    })),
+    ideas: map.ideas,
+  });
+
+  return {
+    map: { ...map, ideas },
+    steps: steps.map((step, index) => ({
+      ...step,
+      marks: step.marks && { ...step.marks, ideaIndex: ideaIndexes[index] ?? null },
+    })),
+  };
+}
+
 /**
  * Internal workflow bridge: tags a written lesson's screens and map once, then returns the icons
  * it still waits for. A lesson already tagged returns those without a model call.
@@ -255,13 +284,15 @@ export async function tagLessonMarks({
   });
 
   const markedMap = withIdeaMarks({ ideas: data.ideas, map });
+  const marked = { map: markedMap, steps: tagged };
+  const { map: finalMap, steps: finalSteps } = lesson.stage ? withIdeaCards(marked) : marked;
 
-  await saveMarks({ lesson, map: markedMap, steps: tagged });
+  await saveMarks({ lesson, map: finalMap, steps: finalSteps });
 
   return {
     contentScope,
     readers,
-    requests: collectRequests({ ideas: markedMap?.ideas ?? [], steps: tagged }),
+    requests: collectRequests({ ideas: finalMap?.ideas ?? [], steps: finalSteps }),
   };
 }
 

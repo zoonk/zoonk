@@ -1,4 +1,5 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
+import { type LessonCurriculum } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type LessonSpecOutcome } from "@zoonk/core/library/curriculum/plan-lesson";
 import { LESSON_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { MAX_LESSON_DRAFTS } from "@zoonk/core/library/generation/held-back-drafts";
@@ -46,6 +47,8 @@ import {
 } from "./steps/write-lesson-spec-step";
 
 export type LessonContentInput = {
+  /** What a school's official curriculum expects of the lesson; its plan keeps it. */
+  curriculum?: LessonCurriculum;
   lessonId: string;
   /** Only for a plan's lesson: cost attribution alone goes in `analytics`. */
   planGoalId?: string;

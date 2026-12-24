@@ -1,0 +1,203 @@
+import {
+  type CheckQuestion,
+  type ClassFigure,
+  type ClassQuestions,
+  type SchoolClass,
+} from "./school-class-schema";
+
+const CHECK_QUESTIONS = 5;
+/** Four sides of a card. */
+const MAX_OPTIONS = 4;
+const MIN_OPTIONS = 2;
+const MAX_STEPS = 5;
+const MIN_STEPS = 4;
+const MISTAKES = 2;
+const MAX_GRID = { columns: 14, rows: 10 };
+const MAX_STRIP_PARTS = 24;
+const MAX_TABLE_COLUMNS = 5;
+/** What one printed page holds, in two columns of small type. */
+const MAX_PLAN_CHARACTERS = 4800;
+/** About 250 words of Portuguese or English. What goes on the board is copied, not read. */
+const MAX_STEP_CHARACTERS = 1500;
+const EM_DASH = "—";
+
+export type ClassProblem = { piece: "activity" | "check" | "plan" | "worksheet"; problem: string };
+
+function countKind(plan: SchoolClass, kind: SchoolClass["steps"][number]["kind"]): number {
+  return plan.steps.filter((step) => step.kind === kind).length;
+}
+
+function getRoomSteps({ rooms }: SchoolClass): number[] {
+  return [...rooms.projector, ...rooms.tablets].map(({ step }) => step);
+}
+
+function countCharacters(value: unknown): number {
+  if (typeof value === "string") {
+    return value.length;
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.values(value).reduce<number>((sum, entry) => sum + countCharacters(entry), 0)
+    : 0;
+}
+
+/** A plan that runs over is still a good class, so it goes back once and never stops one. */
+export function findLongTexts({ rooms: _rooms, ...plan }: SchoolClass): string[] {
+  const page = countCharacters(plan);
+
+  const steps = countCharacters(plan.steps.map(({ do: does, say, watch }) => [does, say, watch]));
+
+  return [
+    page > MAX_PLAN_CHARACTERS &&
+      `The plan has ${page} characters, and one printed page holds ${MAX_PLAN_CHARACTERS}. Take out what the teacher would do right without.`,
+    steps > MAX_STEP_CHARACTERS &&
+      `Every \`do\`, \`say\` and \`watch\` together have ${steps} characters, and a teacher reads ${MAX_STEP_CHARACTERS} in two minutes with the rest. Keep what they couldn't guess.`,
+  ].filter((problem) => problem !== false);
+}
+
+export function findClassProblems({
+  minutes,
+  plan,
+}: {
+  minutes: number;
+  plan: SchoolClass;
+}): ClassProblem[] {
+  const total = plan.steps.reduce((sum, step) => sum + step.minutes, 0);
+  const order = plan.steps.map(({ kind }) => kind);
+
+  const problems = [
+    total !== minutes && `The steps add up to ${total} minutes; the class has ${minutes}.`,
+    (plan.steps.length < MIN_STEPS || plan.steps.length > MAX_STEPS) &&
+      `The class has ${plan.steps.length} steps; it needs ${MIN_STEPS} or ${MAX_STEPS}.`,
+    (["start", "activity", "check"] as const).some((kind) => countKind(plan, kind) !== 1) &&
+      "The class needs exactly one start, one activity and one check.",
+    order[0] !== "start" && "The first step must be the start.",
+    order.at(-1) !== "check" && "The last step must be the quick check.",
+    plan.mistakes.length !== MISTAKES && `The class names ${MISTAKES} mistakes, no more, no less.`,
+    getRoomSteps(plan).some((step) => step < 1 || step > plan.steps.length) &&
+      "A room changes a step the class doesn't have.",
+    JSON.stringify(plan).includes(EM_DASH) && "The text has an em dash.",
+  ].filter((problem) => problem !== false);
+
+  return problems.map((problem) => ({ piece: "plan" as const, problem }));
+}
+
+function findFigureProblems(figure: ClassFigure | null): string[] {
+  if (!figure) {
+    return [];
+  }
+
+  switch (figure.kind) {
+    case "bars":
+      return figure.labels.length === figure.values.length && figure.values.length > 0
+        ? []
+        : ["The bar chart needs one value for each label."];
+    case "grid": {
+      const { columns, lines, marks, rows } = figure;
+
+      const isOutside = ({ column, row }: { column: number; row: number }) =>
+        column < 0 || row < 0 || column > columns || row > rows;
+
+      return [
+        ...(columns > MAX_GRID.columns || rows > MAX_GRID.rows || columns < 1 || rows < 1
+          ? [
+              `The grid is ${columns} by ${rows}; it can be ${MAX_GRID.columns} by ${MAX_GRID.rows}.`,
+            ]
+          : []),
+        ...(lines.some(({ from, to }) => isOutside(from) || isOutside(to))
+          ? ["A line leaves the grid."]
+          : []),
+        ...(marks.some(({ look, text }) => !look && !text) ? ["A mark has nothing in it."] : []),
+        ...(marks.some((mark) => isOutside(mark) || mark.column >= columns || mark.row >= rows)
+          ? ["A mark is outside the grid's squares, which count from 0."]
+          : []),
+      ];
+    }
+    case "strips":
+      return figure.strips.some(
+        ({ parts, shaded }) => parts < 1 || parts > MAX_STRIP_PARTS || shaded < 0 || shaded > parts,
+      )
+        ? ["A strip shades more parts than it has, or can't be cut that way."]
+        : [];
+    case "table":
+      return figure.headers.length <= MAX_TABLE_COLUMNS &&
+        figure.rows.every((row) => row.length === figure.headers.length)
+        ? []
+        : ["Every row of the table needs one cell for each header, at most 5."];
+    default:
+      return figure satisfies never;
+  }
+}
+
+function findQuestionProblems({ figure, options }: CheckQuestion): string[] {
+  const right = options.filter(({ isCorrect }) => isCorrect).length;
+  const texts = new Set(options.map(({ text }) => text.trim().toLowerCase()));
+
+  return [
+    ...findFigureProblems(figure),
+    ...(right === 1 ? [] : [`It has ${right} right answers; it needs 1.`]),
+    ...(options.length >= MIN_OPTIONS && options.length <= MAX_OPTIONS
+      ? []
+      : ["A card has four sides, so it needs 2 to 4 answers."]),
+    ...(texts.size === options.length ? [] : ["Two answers are the same."]),
+  ];
+}
+
+function hasOneLetter({ check }: ClassQuestions): boolean {
+  const letters = check.map(({ options }) => options.findIndex(({ isCorrect }) => isCorrect));
+  return check.length > 1 && new Set(letters).size === 1;
+}
+
+/** The parts of the official text no question or exercise practices. */
+function findUnaskedParts({
+  partCount,
+  questions,
+}: {
+  partCount: number;
+  questions: ClassQuestions;
+}): number[] {
+  const asked = new Set(
+    [...questions.check, ...questions.worksheet.exercises].flatMap(({ parts }) => parts),
+  );
+
+  return Array.from({ length: partCount }, (_, index) => index + 1).filter(
+    (part) => !asked.has(part),
+  );
+}
+
+export function findQuestionsProblems({
+  partCount,
+  questions,
+}: {
+  partCount: number;
+  questions: ClassQuestions;
+}): ClassProblem[] {
+  const unasked = findUnaskedParts({ partCount, questions });
+
+  const check = [
+    questions.check.length !== CHECK_QUESTIONS &&
+      `The quick check has ${questions.check.length} questions; it needs ${CHECK_QUESTIONS}.`,
+    hasOneLetter(questions) && "The right answer is always the same letter.",
+    ...questions.check.flatMap((question, index) =>
+      findQuestionProblems(question).map((problem) => `Question ${index + 1}: ${problem}`),
+    ),
+  ].filter((problem) => problem !== false);
+
+  const worksheet = [
+    unasked.length > 0 && `No question or exercise practices part ${unasked.join(", ")}.`,
+    JSON.stringify(questions).includes(EM_DASH) && "The text has an em dash.",
+    ...questions.worksheet.exercises.flatMap(({ figure, items }, index) =>
+      [
+        ...findFigureProblems(figure),
+        ...(items.some(({ options }) => options.length === 1)
+          ? ["An item has a single answer to tick; it needs two or more, or none."]
+          : []),
+      ].map((problem) => `Exercise ${index + 1}: ${problem}`),
+    ),
+  ].filter((problem) => problem !== false);
+
+  return [
+    ...check.map((problem) => ({ piece: "check" as const, problem })),
+    ...worksheet.map((problem) => ({ piece: "worksheet" as const, problem })),
+  ];
+}

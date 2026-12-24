@@ -75,7 +75,7 @@ export async function loadUsedSituations({
   }
 
   const audience = getItemAudienceFilter({ bank, examBlueprintId, field, inSets: true });
-  const reserve = { ...getPublicItemFilter(), mockOnly: true, retiredAt: null };
+  const reserve = { ...getPublicItemFilter(), mockOnly: true, retiredAt: null, stage: bank.stage };
 
   const items = await prisma.item.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],

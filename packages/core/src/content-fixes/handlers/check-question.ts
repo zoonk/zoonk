@@ -47,7 +47,7 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
   }
 
   const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { language: true, organizationId: true, ownerId: true, visibility: true },
+    select: { language: true, organizationId: true, ownerId: true, stage: true, visibility: true },
     where: { id: step.lessonId },
   });
 
@@ -61,6 +61,7 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
     contentOwner: getContentOwner(lesson),
     language: lesson.language,
     screen: { provenance: step, question, skillId: step.skillId },
+    stage: lesson.stage,
   });
 
   if (itemId !== previous.id) {

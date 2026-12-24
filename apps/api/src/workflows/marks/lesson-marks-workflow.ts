@@ -1,14 +1,11 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { type IconClaim } from "@zoonk/core/library/icons/lesson-icon-library";
 import { type PickedIcon } from "@zoonk/core/library/marks/lesson-icons";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { waitForRunToken } from "../_shared/run-token";
-import { reportFromWorkflow } from "../_shared/workflow-report";
+import { drawIcon } from "../icons/draw-icon";
 import {
   claimLessonIconsStep,
-  drawLessonIconStep,
-  failLessonIconStep,
   linkLessonIconsStep,
   pickLessonIconsStep,
   tagLessonMarksStep,
@@ -17,34 +14,6 @@ import {
 export type LessonMarksInput = { analytics?: ContentAnalytics; lessonId: string; wait?: CallWait };
 
 export type LessonMarksResult = { drawn: number; failed: number; icons: number };
-
-type IconContext = {
-  contentScope: "personal" | "shared";
-  distinctId?: string;
-  goalId?: string;
-  traceId: string;
-};
-
-async function drawIcon({
-  analytics,
-  claim: { iconId, need },
-}: {
-  analytics: IconContext;
-  claim: IconClaim;
-}): Promise<{ iconId: string | null; name: string }> {
-  try {
-    await drawLessonIconStep({ analytics, iconId, need });
-    return { iconId, name: need.name };
-  } catch (error) {
-    // A failed name is never drawn again, so the lesson keeps the mark without its icon.
-    await Promise.all([
-      failLessonIconStep(iconId),
-      reportFromWorkflow("Drawing a lesson icon failed", { error }),
-    ]);
-
-    return { iconId: null, name: need.name };
-  }
-}
 
 async function pickIcons({
   lessonId,

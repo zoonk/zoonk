@@ -239,7 +239,13 @@ export const questionCreate = createHandler({
   unit: (id) => ({ id, kind: "item" }),
   write: async (tx, { id, row }, { fixId, now, writer }) => {
     const lesson = await tx.lesson.findUniqueOrThrow({
-      select: { language: true, organizationId: true, ownerId: true, visibility: true },
+      select: {
+        language: true,
+        organizationId: true,
+        ownerId: true,
+        stage: true,
+        visibility: true,
+      },
       where: { id: row.lessonId },
     });
 
@@ -250,6 +256,7 @@ export const questionCreate = createHandler({
           language: lesson.language,
           question: row.question,
           skillId: row.skillId,
+          stage: lesson.stage,
         }),
         generatedAt: now,
         id,
