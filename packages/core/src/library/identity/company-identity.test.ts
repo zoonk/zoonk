@@ -121,6 +121,32 @@ describe("identity between companies and the library", () => {
     }
   });
 
+  it("never gives a team's course the lesson of another of its courses", async () => {
+    const title = `Refunds ${uniqueWord()}`;
+    const { id: organizationId } = await brandFixture();
+
+    const [asking, other, skill] = await Promise.all([
+      identityCourse(organizationId),
+      identityCourse(organizationId),
+      skillFixture(),
+    ]);
+
+    const row = { organizationId, title, visibility: "private" as const };
+    const chapter = await libraryChapterFixture({ ...row, homeCourseId: other.id });
+    const lesson = await libraryLessonFixture({ ...row, homeChapterId: chapter.id });
+    await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
+
+    await expect(
+      searchedIds({
+        ...base,
+        course: { ...asking, contentOwner: { organizationId, teamOnly: true } },
+        kind: "lesson",
+        skills: [{ id: skill.id, name: skill.name }],
+        title,
+      }),
+    ).resolves.toStrictEqual([]);
+  });
+
   it("finds nothing a company took out, alone or with its course", async () => {
     const title = `Late payments ${uniqueWord()}`;
     const [asking] = await sameNamedCourses();
