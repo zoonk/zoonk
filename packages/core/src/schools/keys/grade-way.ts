@@ -2,7 +2,7 @@ import { findPlace } from "../places/find-place";
 import { type Grade } from "../places/place-schema";
 import { type SchoolSettings } from "../schools/school-settings";
 
-/** After their number in the class, a child taps three pictures. An older one types their card's code. */
+/** After their number in the class, a child taps their pictures. An older one types their card's code. */
 export type SignInWay = "card" | "pictures";
 
 /** Children younger than this get pictures, until the school says otherwise. */

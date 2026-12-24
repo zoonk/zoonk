@@ -1,7 +1,7 @@
 import "server-only";
 import { type SchoolReach as SchoolReachKind } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
-import { openOn } from "./school-day";
+import { letsInOn, openOn } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
 import { type SchoolCaller } from "./who";
 
@@ -216,22 +216,39 @@ export function letsStudentsIn(
   return school.keepsRecords && Boolean(first && second) && !hasLeft(school);
 }
 
-/** A student is in only while an enrollment is open. */
+/**
+ * A student is in only while an enrollment is open, and as long as the key that let them in would do it
+ * again: one for a class they left, or a year that's closed, may be in anybody's hands.
+ */
 async function listStudentGrants({
+  caller,
   db,
   now,
-  personIds,
   schools,
-}: Input & { personIds: string[] }): Promise<Grant[]> {
+}: Input & { caller: SchoolCaller }): Promise<Grant[]> {
   const ready = schools.filter((school) => letsStudentsIn(school));
 
-  if (ready.length === 0) {
+  const withKey = caller.places.flatMap(({ keyId, personId }) =>
+    keyId ? [{ keyId, personId }] : [],
+  );
+
+  if (ready.length === 0 || withKey.length === 0) {
     return [];
   }
 
   const enrollments = await db.enrollment.findMany({
     select: { classId: true, id: true, personId: true, schoolId: true },
-    where: { AND: openOn({ now, schools: ready }), personId: { in: personIds } },
+    where: {
+      AND: openOn({ now, schools: ready }),
+      OR: withKey.map(({ keyId, personId }) => ({
+        person: {
+          enrollments: {
+            some: { ...letsInOn({ now, schools: ready }), keys: { some: { id: keyId } } },
+          },
+        },
+        personId,
+      })),
+    },
   });
 
   return [...new Set(enrollments.map(({ personId }) => personId))].flatMap((personId): Grant[] => {
@@ -257,8 +274,7 @@ export async function listGrants(input: Input & { caller: SchoolCaller }): Promi
   const { caller, schools } = input;
 
   if (caller.kind === "student") {
-    const personIds = caller.places.map(({ personId }) => personId);
-    return listStudentGrants({ ...input, personIds });
+    return listStudentGrants(input);
   }
 
   const { guardians, roles } = await readRows(input);

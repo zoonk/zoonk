@@ -121,7 +121,7 @@ export async function startStudentSession({
   const id = randomUUID();
 
   const started = await workInSchool(schoolId, async ({ db, school }) => {
-    const caller = { kind: "student" as const, places: [{ personId, schoolId }] };
+    const caller = { kind: "student" as const, places: [{ keyId, personId, schoolId }] };
     const grants = await listGrants({ caller, db, now, schools: [school] });
 
     if (grants.length === 0) {

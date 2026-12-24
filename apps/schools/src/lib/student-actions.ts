@@ -46,7 +46,10 @@ async function enter(signIn: StudentSignIn): Promise<EnterStatus> {
 }
 
 const numberSchema = z.strictObject({
-  classCode: z.string().max(MAX_CODE).transform(readTypedCode),
+  classCode: z
+    .string()
+    .max(MAX_CODE)
+    .transform((typed) => readTypedCode(typed)),
   given: z.string().max(MAX_GIVEN),
   isSharedDevice: z.boolean().nullable(),
   number: z.int().positive(),

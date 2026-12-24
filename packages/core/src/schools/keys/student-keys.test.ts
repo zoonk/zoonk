@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +11,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { YEAR_ENDED } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
+import { moveStudent } from "../people/enrollments";
 import { getMySchools } from "../schools/my-schools";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import {
@@ -20,11 +22,14 @@ import {
   openStudentPictures,
   seeClassKeys,
 } from "./class-keys";
-import { CODE_LETTERS, readTypedCode, showCode } from "./key-code";
+import { CODE_LETTERS, INVITATION_LENGTH, readTypedCode, showCode } from "./key-code";
 import { KEY_PICTURES } from "./key-pictures";
 import { findSignInClass, signInWithCard, signInWithNumber } from "./sign-in-student";
 
 const WRONG_TRIES = 5;
+/** What a class may get wrong in a day before its code stops, and before its teacher hears of it. */
+const CLASS_TRIES = 60;
+const MANY_TRIES = 20;
 const AVA = 1;
 const BEN = 2;
 /** Riverside's grades 6 and 7 are 11 and 12 years old, so 6A taps pictures and 7B types. */
@@ -193,7 +198,10 @@ describe("how a student gets in", () => {
 
     const seen = await world.as("mathTeacher", () => askSchool(listLockedOut, {}));
 
-    expect(ready(seen)).toMatchObject([{ className: "6A", name: "Ben Ito" }]);
+    expect(ready(seen)).toMatchObject({
+      guessedAt: [],
+      students: [{ className: "6A", name: "Ben Ito" }],
+    });
 
     const keys = await world.as("mathTeacher", () =>
       askSchool(seeClassKeys, { classId: world.home.classId }),
@@ -218,35 +226,136 @@ describe("how a student gets in", () => {
 
     const after = await world.as("mathTeacher", () => askSchool(listLockedOut, {}));
 
-    expect(ready(after)).toStrictEqual([]);
+    expect(ready(after)).toStrictEqual({ guessedAt: [], students: [] });
   });
 
-  it("stops a class's code after a day's wrong tries, whoever gets in between them", async () => {
-    const { classId, enrollmentId } = world.home;
+  it("counts a day's wrong tries whoever gets in between them, and starts again the next day", async () => {
+    const { enrollmentId, schoolId } = world.home;
+    const code = await openCode(world.home.classId);
+    const pictures = await openPictures(enrollmentId, true);
+    signOutOfSchool();
+
+    const wrong = () => tap(code, AVA, others(pictures));
+    const right = () => tap(code, AVA, pictures.join(" "));
+
+    await wrong();
+    await wrong();
+
+    await expect(right()).resolves.toMatchObject({ status: "ready" });
+
+    // As if both were yesterday's.
+    await workInSchool(schoolId, ({ db }) =>
+      db.schoolKey.updateMany({
+        data: { triedOn: new Date(Date.now() - 2 * MS_PER_DAY) },
+        where: { enrollmentId, kind: "pictures", stoppedAt: null },
+      }),
+    );
+
+    for (let turn = 1; turn < WRONG_TRIES; turn += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, as somebody guesses.
+      await expect(wrong()).resolves.toStrictEqual({ status: "wrong" });
+      // oxlint-disable-next-line no-await-in-loop -- The child gets in between their guesses.
+      await expect(right()).resolves.toMatchObject({ status: "ready" });
+    }
+
+    await expect(wrong()).resolves.toStrictEqual({ status: "stopped" });
+    await expect(right()).resolves.toStrictEqual({ status: "stopped" });
+  });
+
+  it("tells the teacher a class is being guessed at, then stops its code", async () => {
+    const { classId, enrollmentId, schoolId } = world.home;
     const code = await openCode(classId, true);
     const pictures = await openPictures(enrollmentId, true);
     signOutOfSchool();
 
-    const where = { classId, kind: "classCode" as const, stoppedAt: null };
-    const key = await prisma.schoolKey.findFirstOrThrow({ where });
+    const guessAfter = async (tries: number) => {
+      await workInSchool(schoolId, ({ db }) =>
+        db.schoolKey.updateMany({
+          data: { wrongTries: tries - 1 },
+          where: { classId, kind: "classCode", stoppedAt: null },
+        }),
+      );
 
-    await prisma.verification.createMany({
-      data: Array.from({ length: 58 }, () => ({
-        expiresAt: new Date(Date.now() + 60_000),
-        identifier: `school-class-tries:${key.id}`,
-        value: "wrong",
-      })),
-    });
+      await tap(code, AVA, others(pictures));
+    };
 
+    const seeGuessed = async () => {
+      const seen = await world.as("mathTeacher", () => askSchool(listLockedOut, {}));
+      signOutOfSchool();
+      return ready(seen).guessedAt;
+    };
+
+    // The first of today, which is what dates the count.
     await tap(code, AVA, others(pictures));
-    await tap(code, AVA, pictures.join(" "));
 
+    await expect(seeGuessed()).resolves.toStrictEqual([]);
+
+    await guessAfter(MANY_TRIES);
+
+    await expect(seeGuessed()).resolves.toStrictEqual([{ classId, className: "6A" }]);
     await expect(findSignInClass(code)).resolves.not.toBeNull();
 
-    await tap(code, AVA, others(pictures));
+    await guessAfter(CLASS_TRIES);
 
     await expect(findSignInClass(code)).resolves.toBeNull();
+    await expect(seeGuessed()).resolves.toStrictEqual([{ classId, className: "6A" }]);
+
     await expect(openCode(classId)).resolves.not.toBe(code);
+    await expect(seeGuessed()).resolves.toStrictEqual([]);
+  });
+
+  it("with nothing of the class they left, nor what it had opened", async () => {
+    const LIA = ["Lia", "Fontes"] as const;
+
+    const school = await makeOneSchool({
+      classes: [
+        { grade: "6", name: "6A", students: [LIA], subjects: ["math"] },
+        { grade: "6", name: "6B", students: [["Theo", "Reis"]], subjects: ["math"] },
+      ],
+      staff: [{ name: ["Nadia", "Yoon"], role: "counselor" }],
+    });
+
+    const { schoolId, signIn } = school;
+
+    const printCard = async (enrollmentId: string) =>
+      ready(await changeSchool(openStudentCard, { enrollmentId, isLost: false })).card.link;
+
+    const enter = (link: string) => signInWithCard({ isSharedDevice: true, link });
+
+    const old = await printCard(school.enrollmentId(LIA));
+    signOutOfSchool();
+    const { session } = await enter(old);
+
+    const asLia = () =>
+      vi
+        .mocked(headers)
+        .mockResolvedValue(
+          new Headers({ [SCHOOL_SESSION_HEADER]: session.status === "ready" ? session.token : "" }),
+        );
+
+    asLia();
+
+    await expect(getMySchools()).resolves.toMatchObject({ current: { id: schoolId } });
+
+    await signIn();
+
+    const { enrollmentId } = ready(
+      await changeSchool(moveStudent, {
+        classId: school.classId("6B"),
+        from: getIsoDay({ now: new Date(), timeZone: "America/Chicago" }),
+        personId: school.personId(LIA),
+      }),
+    );
+
+    const next = await printCard(enrollmentId);
+    signOutOfSchool();
+
+    await expect(enter(old)).resolves.toMatchObject({ session: { status: "notFound" } });
+    await expect(enter(next)).resolves.toMatchObject({ session: { status: "ready" } });
+
+    asLia();
+
+    await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
   });
 
   it("not at all in a practice space, nor before two people are named to answer", async () => {
@@ -371,10 +480,11 @@ describe("what opened a class whose year is over", () => {
   });
 
   it("stops the day it's closed, for a child who has another card in their new class", async () => {
-    const { enter, personId, within, yearId } = await endYear(today);
+    const { enter, personId, schoolId, within, yearId } = await endYear(today);
+    const token = await signInWithSchoolSession({ personId: personId(LIA), schoolId });
 
     await within(async (db) => {
-      const { rules, schoolId } = await db.schoolYear.findUniqueOrThrow({ where: { id: yearId } });
+      const { rules } = await db.schoolYear.findUniqueOrThrow({ where: { id: yearId } });
 
       const next = await db.schoolYear.create({
         data: {
@@ -407,6 +517,11 @@ describe("what opened a class whose year is over", () => {
     signOutOfSchool();
 
     await expect(enter()).resolves.toStrictEqual(["notFound", "notFound"]);
+
+    // Nor does whoever was already in with it stay.
+    vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
+
+    await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
   });
 });
 
@@ -481,6 +596,8 @@ describe("a code as people type it", () => {
     expect(readTypedCode(" k7m-2qp ")).toBe("K7M2QP");
     expect(readTypedCode("SZ8")).toBe("52B");
     expect(readTypedCode("K7M2QPK7M2QP")).toBe("K7M2QP");
+    expect(readTypedCode("k7m2-qpk7m2", INVITATION_LENGTH)).toBe("K7M2QPK7");
+    expect(showCode("K7M2QPK7")).toBe("K7M2-QPK7");
     expect(CODE_LETTERS).not.toMatch(/[01AEILOU8SZ]/u);
   });
 });
