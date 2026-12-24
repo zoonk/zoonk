@@ -136,13 +136,28 @@ describe("a letter that goes home in a child's bag", () => {
     });
   });
 
-  it("joins a teacher's own record once their phone proved it's them, and nobody else's", async () => {
+  it("joins a teacher's own record once a code reached its phone, and nobody else's at that phone", async () => {
     const phone = "+15125550162";
     const personId = await addAdult(phone);
     const [letter] = await print(personId);
     const link = letter?.link ?? "";
 
     await signInToSchool(world.accounts.mathTeacher);
+
+    await expect(seeInvitation({ link })).resolves.toStrictEqual({ status: "otherPerson" });
+    await expect(joinSchool({ link })).resolves.toMatchObject({ status: "codeNeeded" });
+
+    await expect(joinSchool({ link }, codeIn(phone))).resolves.toStrictEqual({
+      status: "otherPerson",
+    });
+
+    // The school has the same name on both.
+    await atHome((db) =>
+      db.schoolPerson.update({
+        data: { familyName: "Duarte", givenName: "Marina" },
+        where: { id: personId },
+      }),
+    );
 
     await expect(seeInvitation({ link })).resolves.toMatchObject({ status: "ready" });
     await expect(joinSchool({ link })).resolves.toMatchObject({ status: "codeNeeded" });

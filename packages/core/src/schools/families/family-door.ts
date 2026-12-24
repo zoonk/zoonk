@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { getMyAccount } from "../access/my-account";
 import { findSchoolsWithAddress, listSchoolPlaces } from "../access/school-facts";
 import { digestSecret } from "../access/seal";
-import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
+import { type CodeFor, returnCode, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { type ListContact } from "../imports/list-contract";
 import { readEmails, readPhones } from "../imports/read-contacts";
@@ -199,6 +199,10 @@ export async function passFamilyDoor({
       schoolId,
     })),
   });
+
+  if (opened.status === "otherPerson") {
+    await returnCode(codeFor({ address: right.address, attemptId }), code);
+  }
 
   // Only a guess at an address nobody has comes here, and it hears what any other late code does.
   return opened.status === "notFound" ? { status: "gone" } : opened;

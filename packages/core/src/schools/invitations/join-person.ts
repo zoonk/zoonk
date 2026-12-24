@@ -8,6 +8,7 @@ import { type SchoolCaller, getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
 import { toFullName } from "../keys/key-students";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { liveRole } from "../roles/role-rules";
 import { joinRecords } from "./join-records";
 
@@ -22,10 +23,11 @@ export async function getAdult(): Promise<Adult | null> {
   return caller?.kind === "adult" ? caller : null;
 }
 
-/**
- * Whether the school wrote this account's own address on the invited record. Paper and links get into other
- * hands, and whoever is already in the school under another record would take this person's children with them.
- */
+/** What two records of one person have the same, however each was typed. */
+const toNameKey = ({ familyName, givenName }: { familyName: string | null; givenName: string }) =>
+  toSchoolSearch(givenName, familyName);
+
+/** Whether the school wrote this account's own address on the invited record. Paper and links get into other hands. */
 export async function isWrittenAsThem({
   db,
   personId,
@@ -42,6 +44,33 @@ export async function isWrittenAsThem({
   const address = session.user.email.toLowerCase();
   const where = { address, channel: "email" as const, personId, stoppedAt: null };
   return (await db.contact.count({ where })) > 0;
+}
+
+/**
+ * Whether somebody who's already in the school is this person too. It takes both the same name and a proof: this
+ * account's own address on the record, or a right code. Two parents share an address, and the one it happened to
+ * can't take it back, so records with different names are the office's to join.
+ */
+export async function isSamePerson({
+  db,
+  isProven,
+  ownId,
+  personId,
+}: {
+  db: SchoolsDb;
+  /** A code sent to the person's own phone or address came back right. */
+  isProven: boolean;
+  /** Who they are here already. */
+  ownId: string;
+  personId: string;
+}): Promise<boolean> {
+  const people = await db.schoolPerson.findMany({
+    select: NAMES,
+    where: { id: { in: [ownId, personId] } },
+  });
+
+  const [own, other] = people.map((one) => toNameKey(one));
+  return Boolean(own) && own === other && (isProven || (await isWrittenAsThem({ db, personId })));
 }
 
 function toPersonTarget({ personId, schoolId }: Invited): FoundTarget {
@@ -88,7 +117,7 @@ export async function joinPerson({
   const isSomeoneElse = login.personId !== personId;
 
   // Nothing was saved yet: their login was there before.
-  if (isSomeoneElse && !isProven && !(await isWrittenAsThem({ db, personId }))) {
+  if (isSomeoneElse && !(await isSamePerson({ db, isProven, ownId: login.personId, personId }))) {
     return "otherPerson";
   }
 
@@ -138,25 +167,69 @@ export function clearJoined(schoolId: string): void {
   ]);
 }
 
-/**
- * Someone with an account who proved a family's phone or address is theirs: their children join what they
- * already have here, with nobody logging out of anything.
- */
-export async function joinProvenPerson({ personId, schoolId }: Invited): Promise<boolean> {
-  const adult = await getAdult();
+export type JoinedFamily =
+  /** Who the account is at that school already. */
+  { name: string; status: "otherPerson" } | { status: "joined" | "notFound" };
 
-  const joined =
-    adult &&
-    (await workInSchool(schoolId, async ({ db }) => {
+/**
+ * Someone with an account who proved a family's phone or address is theirs: their children join what they already
+ * have here, with nobody logging out of anything. Two parents who share it are still two people, so an account
+ * becomes one of them: who it is there already, or else the one with its own name, or the first.
+ */
+export async function joinProvenPerson({
+  personIds,
+  schoolId,
+}: {
+  /** Everyone at that phone or address. */
+  personIds: readonly string[];
+  schoolId: string;
+}): Promise<JoinedFamily> {
+  const [adult, session] = await Promise.all([getAdult(), getSession()]);
+
+  if (!adult) {
+    return { status: "notFound" };
+  }
+
+  const joined = await workInSchool(schoolId, async ({ db }): Promise<JoinedFamily> => {
+    const login = await db.schoolLogin.findUnique({
+      include: { person: { select: NAMES } },
+      where: { userSchool: { schoolId, userId: adult.userId } },
+    });
+
+    if (login && personIds.includes(login.personId)) {
+      return { status: "joined" };
+    }
+
+    const people = await db.schoolPerson.findMany({
+      select: { ...NAMES, id: true },
+      where: { id: { in: [...personIds] } },
+    });
+
+    const accountName = toSchoolSearch(session?.user.name ?? "");
+    const named = people.filter((one) => toNameKey(one) === accountName).map(({ id }) => id);
+
+    for (const personId of login ? personIds : [...named, ...personIds].slice(0, 1)) {
+      // A phone proves whose family it is. A job here comes only with an invitation made for it.
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       const roles = await db.schoolRole.count({ where: { ...liveRole(new Date()), personId } });
 
-      // A phone proves whose family it is. A job here comes only with an invitation made for it.
-      return roles === 0 && joinPerson({ adult, db, isProven: true, personId, schoolId });
-    }));
+      if (
+        roles === 0 &&
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        (await joinPerson({ adult, db, isProven: true, personId, schoolId })) === "ready"
+      ) {
+        return { status: "joined" };
+      }
+    }
 
-  if (joined === "ready") {
+    return login
+      ? { name: toFullName(login.person), status: "otherPerson" }
+      : { status: "notFound" };
+  });
+
+  if (joined?.status === "joined") {
     clearJoined(schoolId);
   }
 
-  return joined === "ready";
+  return joined ?? { status: "notFound" };
 }

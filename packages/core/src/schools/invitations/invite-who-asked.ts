@@ -12,8 +12,11 @@ const MAX_NAME = 120;
 
 export const inviteWhoAskedInput = z.strictObject({
   as: z.union([
-    /** Somebody the school lists already, who keeps the job they have there. */
-    z.strictObject({ personId: uuidSchema() }),
+    /**
+     * Somebody the school lists already, who keeps the job they have there. An account's name is whatever its owner
+     * typed, so for one with only the same name `email` is where the school knows it reaches them.
+     */
+    z.strictObject({ email: z.email().nullable(), personId: uuidSchema() }),
     z.strictObject({ classId: uuidSchema().nullable(), role: z.string() }),
   ]),
   askId: uuidSchema(),
@@ -28,8 +31,8 @@ function splitName(name: string) {
 }
 
 /**
- * Takes in whoever asked and emails their invitation, to the address that was on the screen and nowhere
- * else. When the email fails, they wait among the staff to invite.
+ * Takes in whoever asked and emails their invitation, to the address that was on the screen. Whom the school lists
+ * by that name gets theirs where the school knows them, and never where the account is. When the email fails, they wait among the staff to invite.
  */
 export async function inviteWhoAsked({
   as,
@@ -45,10 +48,12 @@ export async function inviteWhoAsked({
     return { reason: "answered", status: "refused" };
   }
 
-  const listed = "personId" in as ? as.personId : null;
-  const isListed = [ask.known, ...ask.alike].some((one) => one?.personId === listed);
+  const listed = "personId" in as ? as : null;
+  const isKnown = listed === null || ask.known?.personId === listed.personId;
+  const isAlike = ask.alike.some(({ personId }) => personId === listed?.personId);
+  const email = isKnown ? ask.email : isAlike && listed?.email;
 
-  if (ask.email !== seen.email || ask.name !== seen.name || (listed && !isListed)) {
+  if (ask.email !== seen.email || ask.name !== seen.name || !email) {
     return { reason: "changed", status: "refused" };
   }
 
@@ -67,10 +72,10 @@ export async function inviteWhoAsked({
     return taken;
   }
 
-  const personId = "personId" in taken.data ? taken.data.personId : listed;
+  const personId = "personId" in taken.data ? taken.data.personId : listed?.personId;
 
   const mailed = await emailInvitations({
-    people: personId ? [{ email: ask.email, personId }] : [],
+    people: personId ? [{ email, personId }] : [],
     school: school.name,
     schoolId,
   });

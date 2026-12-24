@@ -160,6 +160,8 @@ export const listTrainingHours = defineSchoolList({
   run: async ({ now, reach, schools }, { schoolId }) => {
     const asked = schools.find(({ id }) => id === schoolId);
     const isTown = asked?.kind === "network";
+    // A town's office reads its schools' hours, whichever of them it asks about.
+    const isFromTown = isTown || schools.some(({ id }) => id === asked?.parentId);
 
     // Only the schools whose results are this person's to see have anybody here.
     const reached = await reach.schoolPerson.findMany({
@@ -179,7 +181,7 @@ export const listTrainingHours = defineSchoolList({
 
     const bySchool = Map.groupBy(lessons, (lesson) => lesson.schoolId);
 
-    const given = isTown
+    const given = isFromTown
       ? []
       : await reach.certificate.findMany({
           orderBy: { completedOn: "desc" },
