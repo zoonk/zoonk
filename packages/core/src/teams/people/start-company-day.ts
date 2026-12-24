@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { hasLivePlan } from "../has-live-plan";
 import { GIVE_LOT, giveMissing } from "../work/give-missing";
 import { comeBack } from "./away";
 import { forgetWhoLeft } from "./forget-who-left";
@@ -10,12 +9,14 @@ import { endStay, openWaitingStays } from "./stays";
 
 type CompanyDay = { now: Date; organizationId: string };
 
-/** Every company that's open, for the daily run to go through. */
+/**
+ * Every company, for the daily run to go through. In a closed one nobody comes in and nothing is given, and
+ * last days still end and what people did there still goes.
+ */
 export async function listTeamsCompanies(): Promise<string[]> {
   const companies = await everyCompanyDb(prisma).teamsCompany.findMany({
     orderBy: { organizationId: "asc" },
     select: { organizationId: true },
-    where: { closedAt: null },
   });
 
   return companies.map(({ organizationId }) => organizationId);
@@ -56,7 +57,7 @@ export async function movePeopleToday(day: CompanyDay): Promise<boolean> {
 
 /**
  * What a new day gives people, such as next year's round, one lot of them at a time. Returns who to go on after,
- * or null once everybody has theirs. A company with no live plan is given nothing new, but for somebody alone.
+ * or null once everybody has theirs.
  */
 export async function giveToday({
   after,
@@ -71,12 +72,6 @@ export async function giveToday({
     take: GIVE_LOT,
     where: { leftOn: null, stays: { some: { toDay: null } }, ...(after && { id: { gt: after } }) },
   });
-
-  const isAlone = after === null && people.length === 1;
-
-  if (people.length === 0 || (!isAlone && !(await hasLivePlan(organizationId, { now })))) {
-    return null;
-  }
 
   await prisma.$transaction((tx) =>
     giveMissing(tx, { now, organizationId, personIds: people.map(({ id }) => id) }),

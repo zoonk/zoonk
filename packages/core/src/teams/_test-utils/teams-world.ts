@@ -109,6 +109,16 @@ export async function makeTeamsWorld() {
   const company = await makeCompany();
   const { db } = company;
 
+  await prisma.subscription.create({
+    data: {
+      periodStart: FIRST_DAY,
+      plan: "teams",
+      provider: "zoonk",
+      referenceId: company.organizationId,
+      status: "active",
+    },
+  });
+
   const groups = await db.teamsGroup.createManyAndReturn({
     data: [{ name: "Support" }, { name: "Warehouse" }],
   });

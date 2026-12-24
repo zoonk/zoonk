@@ -10,10 +10,10 @@ import { lockCompany } from "./_utils/lock-company";
 type OnePerson = { now: Date; organizationId: string; personId: string };
 
 /**
- * `needsPlan`: they're the second and no plan is live, so they wait and the page asks for one. `notYet`: nobody
+ * `closed`: its owner closed the company, so nobody new comes in. `needsPlan`: they're the second and no plan is live, so they wait and the page asks for one. `notYet`: nobody
  * said yes to them, or their first day is ahead. `taken`: somebody there now has their account, email or number.
  */
-export type OpenedStay = "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
+export type OpenedStay = "closed" | "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
 
 async function isTaken(
   db: SystemDb,
@@ -66,6 +66,10 @@ async function letIn(
 
   if (!person.approvedAt || (person.firstDay && person.firstDay > today)) {
     return "notYet";
+  }
+
+  if (await db.teamsCompany.count({ where: { closedAt: { not: null } } })) {
+    return "closed";
   }
 
   if (person.leftOn && (await isTaken(db, person))) {

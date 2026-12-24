@@ -49,7 +49,8 @@ model TeamsOwnPart {
   doneAt         DateTime?        @map("done_at")
   /// The exact words they were shown, for the proof.
   textHash       String?          @map("text_hash")
-  /// Whether the course helped, on its last part. The company sees a step for five people or more.
+  /// "Did this help?", on the last part of a course. Null: they didn't say. The company sees a share of five
+  /// people or more, made on Mondays, and what they may add in words is a note they send.
   helped         Boolean?
   createdAt      DateTime         @default(now()) @map("created_at")
   updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")

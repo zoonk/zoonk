@@ -119,7 +119,7 @@ enum TeamsTopicsKind {
   hardPractice @map("hard_practice")
   /// One of three steps for each subject.
   knows
-  /// Whether a course helped, in the same three steps.
+  /// The share of a course's people it helped, as far as it stays the same whoever is taken out.
   helped
 }
 

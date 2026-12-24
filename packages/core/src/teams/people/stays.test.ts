@@ -99,7 +99,6 @@ describe("somebody who comes and goes", () => {
 
   beforeEach(async () => {
     world = await makeTeamsWorld();
-    await pay(world.organizationId);
   });
 
   const run = (capability: TeamsCapability, sent: object, persona: Persona = "maya") =>

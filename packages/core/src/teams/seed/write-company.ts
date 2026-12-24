@@ -8,7 +8,7 @@ import {
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { openStay } from "../people/stays";
-import { addDays } from "../work/_utils/days";
+import { addDays, addMonths } from "../work/_utils/days";
 import { finishWork, startWork } from "../work/finish-work";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
@@ -353,9 +353,14 @@ export async function writeCompany(
   const writer = new CompanyWriter({ now, organizationId });
   await writer.db.teamsCompany.create({ data: company });
 
-  const { id } = await prisma.subscription.create({
+  // A card's month, or the year a contract was agreed for, from the day of the first of them.
+  const started = writer.day(Math.max(...people.map(({ firstDay }) => firstDay)));
+  const [year, month] = [now.getUTCFullYear(), now.getUTCMonth()];
+
+  await prisma.subscription.create({
     data: {
-      periodStart: writer.day(Math.max(...people.map(({ firstDay }) => firstDay))),
+      periodEnd: pays === "card" ? new Date(Date.UTC(year, month + 1, 1)) : addMonths(started, 12),
+      periodStart: pays === "card" ? new Date(Date.UTC(year, month, 1)) : started,
       plan: "teams",
       provider: pays === "card" ? "stripe" : "zoonk",
       referenceId: organizationId,
@@ -364,15 +369,5 @@ export async function writeCompany(
   });
 
   await writer.addPeople(people, groups);
-
-  // It started before the first of them, and is in this month now.
-  await prisma.subscription.update({
-    data: {
-      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
-      periodStart: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-    },
-    where: { id },
-  });
-
   return writer;
 }

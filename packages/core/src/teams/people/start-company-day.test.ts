@@ -12,16 +12,6 @@ describe("a new day at a company", () => {
 
   beforeEach(async () => {
     world = await makeTeamsWorld();
-
-    await prisma.subscription.create({
-      data: {
-        periodStart: new Date("2026-03-01"),
-        plan: "teams",
-        provider: "zoonk",
-        referenceId: world.organizationId,
-        status: "active",
-      },
-    });
   });
 
   const day = () => ({ now: NOW, organizationId: world.organizationId });
@@ -124,11 +114,42 @@ describe("a new day at a company", () => {
     await expect(rounds()).resolves.toMatchObject([{ dueOn: new Date("2027-04-20") }]);
   });
 
-  it("isn't for a company its owner closed", async () => {
-    await expect(listTeamsCompanies()).resolves.toContain(world.organizationId);
+  it("still ends last days and forgets who left once the owner closed it, and lets nobody new in", async () => {
+    const { db, lifting, organizationId, people } = world;
 
-    await world.db.teamsCompany.updateMany({ data: { closedAt: NOW }, where: {} });
+    await Promise.all([
+      db.teamsCompany.updateMany({ data: { closedAt: NOW }, where: {} }),
+      db.teamsPerson.updateMany({
+        data: { leavesOn: new Date("2027-04-09") },
+        where: { id: people.noah.id },
+      }),
+      db.teamsPerson.updateMany({
+        data: { approvedAt: TODAY, firstDay: TODAY },
+        where: { id: people.waiting.id },
+      }),
+      db.teamsAssignment.create({
+        data: { forEveryone: true, kind: "training", trainingId: lifting.trainingId },
+      }),
+      db.practiceRun.create({ data: { channel: "chat", page: {}, userId: people.former.userId } }),
+    ]);
 
-    await expect(listTeamsCompanies()).resolves.not.toContain(world.organizationId);
+    const before = await db.teamsWork.count();
+
+    await expect(listTeamsCompanies()).resolves.toContain(organizationId);
+    await expect(movePeopleToday(day())).resolves.toBe(false);
+    await expect(giveToday({ ...day(), after: null })).resolves.toBeNull();
+
+    const [noah, waiting, runs, works] = await Promise.all([
+      find("noah"),
+      find("waiting"),
+      db.practiceRun.count(),
+      db.teamsWork.count(),
+    ]);
+
+    expect(noah.leftOn).toStrictEqual(new Date("2027-04-09"));
+    expect(waiting.stays).toStrictEqual([]);
+    expect(runs).toBe(0);
+    // His own unopened work left with him, and nobody was given another.
+    expect(works).toBe(before - 1);
   });
 });

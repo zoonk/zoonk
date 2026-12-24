@@ -58,6 +58,7 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   const parts = await db.teamsOwnPart.createManyAndReturn({
     data: Array.from({ length: LESSONS }, (_, position) => ({
       doneAt: DONE,
+      helped: position === LESSONS - 1 ? !isAwful : null,
       isCheck: position === LESSONS - 1,
       language: "en",
       lessonId: randomUUID(),
