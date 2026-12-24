@@ -2,7 +2,7 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { CompanySituations } from "@/components/practice/company-situations";
 import { DueDay } from "@/components/practice/due-day";
-import { OwnBox } from "@/components/practice/own-box";
+import { MakeBox, OwnBox } from "@/components/practice/own-box";
 import { GoalMark } from "@/components/practice/practice-parts";
 import { TeamPractice } from "@/components/practice/team-practice";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -190,7 +190,8 @@ async function Practices({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      {canChat && <OwnBox company={company.address} />}
+      {canChat && runsCompany && <MakeBox company={company.address} />}
+      {canChat && !runsCompany && <OwnBox company={company.address} />}
       {given.length === 0 && open.length === 0 && company.role === "learns" && (
         <EmptyPlace icon={MessagesSquareIcon} title={t("Nothing to practice yet")} />
       )}

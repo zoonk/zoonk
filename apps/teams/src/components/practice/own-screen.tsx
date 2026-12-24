@@ -10,6 +10,7 @@ import { useId, useState } from "react";
 import { startOwnAction } from "./own-actions";
 import { QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
+import { useStopText } from "./use-stop-text";
 
 const MAX_CHARACTERS = 1000;
 const REACTIONS = ["quiet", "hurt", "angry", "expectsIt"] as const;
@@ -22,17 +23,6 @@ function useReactionLabel() {
     ({ angry: t("Angry"), expectsIt: t("They expect it"), hurt: t("Hurt"), quiet: t("Quiet") })[
       reaction
     ];
-}
-
-function useStopText() {
-  const t = useExtracted();
-
-  const byLaw = t(
-    "This one needs words checked for your country, so we don’t make it up. Talk to whoever handles it at your company first.",
-  );
-
-  return (stop: string): string =>
-    stop === "unclear" ? t("Say who you’re talking to and what about") : byLaw;
 }
 
 /** Something real, coming up. Two questions, and it's theirs alone. */

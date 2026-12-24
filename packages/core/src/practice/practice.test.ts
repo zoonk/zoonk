@@ -10,6 +10,7 @@ import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { settleHoldInWrite } from "../brands/billing/holds";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
@@ -28,6 +29,8 @@ import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
 import { saveSituationPage } from "./situations";
 import { startPractice } from "./start-practice";
+import { writeTeamTopics } from "./team-topics";
+import { askSituationTest } from "./test-situation";
 
 // The two models: what they'd say of a line and of an end. Everything else is real.
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
@@ -429,6 +432,78 @@ describe("a practice", () => {
     });
 
     await expect(start(work.id)).resolves.toStrictEqual(refused);
+  });
+
+  it("holds for a whole test, once while it plays, and again after one that failed", async () => {
+    const tested = await makeTeamsWorld();
+    await startPaying(tested);
+    const { situationId } = tested.practice;
+    const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday." };
+
+    await tested.db.teamsSituation.updateMany({
+      data: { page, state: "draft" },
+      where: { id: situationId },
+    });
+
+    const ask = () =>
+      tested.as("writer", () =>
+        runTeamsCapability({
+          capability: askSituationTest,
+          company: tested.address,
+          sent: { situationId },
+        }),
+      );
+
+    const holds = () =>
+      prisma.brandHold.findMany({
+        orderBy: { createdAt: "asc" },
+        where: { organizationId: tested.organizationId },
+      });
+
+    await Promise.all([ask(), ask()]);
+    const [first, ...others] = await holds();
+    await prisma.$transaction((tx) => settleHoldInWrite(tx, first?.id ?? ""));
+    await ask();
+    const after = await holds();
+
+    expect(others).toHaveLength(0);
+    expect(first?.heldMicros).toBeGreaterThanOrEqual(800_000);
+    expect(after).toHaveLength(2);
+    expect(after[1]?.settledAt).toBeNull();
+  });
+
+  it("says what's hard for a team of five on a Monday, and nothing of four", async () => {
+    const team = await makeTeamsWorld();
+    const monday = new Date("2026-12-28T09:00:00Z");
+
+    const topics = () => team.db.teamsTopics.findMany();
+    const members = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
+
+    await team.db.practiceRun.updateMany({
+      data: { endedAt: new Date("2026-12-23") },
+      where: { endedAt: null },
+    });
+
+    await writeTeamTopics({ now: new Date("2026-12-29T09:00:00Z") });
+    const onTuesday = await topics();
+
+    await writeTeamTopics({ now: monday });
+    await writeTeamTopics({ now: monday });
+    const written = await topics();
+
+    await team.db.teamsTopics.deleteMany({ where: {} });
+
+    await team.db.practiceRun.deleteMany({
+      where: { userId: { in: members.slice(0, 2).map((name) => team.people[name].userId) } },
+    });
+
+    await writeTeamTopics({ now: monday });
+
+    expect(onTuesday).toHaveLength(0);
+    expect(written).toHaveLength(1);
+    expect(JSON.stringify(written[0]?.topics)).toContain("Agree on a day");
+    expect(JSON.stringify(written)).not.toContain(team.people.nina.userId);
+    await expect(topics()).resolves.toHaveLength(0);
   });
 
   it("takes an edited situation away from people until it's tested", async () => {

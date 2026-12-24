@@ -44,7 +44,12 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  claimSituation: { can: WRITE, input: () => ({ requestId: randomUUID() }) },
   declinePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
+  keepSituation: {
+    can: WRITE,
+    input: () => ({ holdId: randomUUID(), language: "en", page: null }),
+  },
   listGroups: { can: LEAD, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPeople: {

@@ -1,5 +1,6 @@
 import { savePracticeAnswer } from "../practice/answer-line";
 import { claimPracticeLine } from "../practice/claim-line";
+import { claimSituation, keepSituation } from "../practice/company-situation";
 import { deletePractice } from "../practice/delete-practice";
 import { dropPracticeLine } from "../practice/drop-line";
 import { endPractice } from "../practice/end-practice";
@@ -61,6 +62,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   applyPeopleList,
   approvePeople,
   askSituationTest,
+  claimSituation,
+  keepSituation,
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,

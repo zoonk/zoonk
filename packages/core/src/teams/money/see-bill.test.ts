@@ -40,7 +40,6 @@ async function use(organizationId: string, uses: Partial<Record<BrandChargeWork,
       organizationId,
       periodId,
       sourceKey: randomUUID(),
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `uses`.
       work: work as BrandChargeWork,
     })),
   });

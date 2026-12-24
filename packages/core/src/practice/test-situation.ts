@@ -3,6 +3,7 @@ import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { toWorkKey } from "../brands/billing/_utils/bill-amounts";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { systemDb } from "../teams/access/system-db";
@@ -39,11 +40,23 @@ export const askSituationTest = defineTeamsChange({
 
     const hash = hashPage(page);
 
+    const asked = `${situationId}:${hash}`;
+
+    // One that ended with no result gets a hold of its own, so it's never paid from one given back. Two presses at
+    // once count the same tries, so they share one.
+    const tries = await tx.brandHold.count({
+      where: {
+        organizationId,
+        settledAt: { not: null },
+        workKey: { startsWith: toWorkKey("practice", `chatTest:${asked}:`) },
+      },
+    });
+
     const held = await holdForCompany(tx, {
-      id: `${situationId}:${hash}`,
+      id: `${asked}:${tries}`,
       now,
       organizationId,
-      what: "chat",
+      what: "chatTest",
     });
 
     if (held.status !== "held") {

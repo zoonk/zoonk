@@ -63,12 +63,19 @@ import {
   recalibrateItemDifficultiesStep,
   sweepHandoversStep,
   updateInstrumentCoursesStep,
+  writeTeamTopicsStep,
 } from "./steps/sweep-steps";
 import { type SweepCounts } from "./sweep-counts";
 
 export type DailySweepsResult =
   | { runId: string; status: "alreadyRan" }
   | (SweepCounts & { status: "swept" });
+
+/** Monday reads the last 30 days first, or the words it needs would be gone. */
+async function forgetPracticeAfterTopics(): Promise<number> {
+  await writeTeamTopicsStep();
+  return forgetOldPracticeStep();
+}
 
 async function checkFreshness(): Promise<number> {
   const targets = await listDueFreshnessTargetsStep();
@@ -268,7 +275,7 @@ async function sweep(): Promise<SweepCounts> {
     ),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),
-    practice: forgetOldPracticeStep(),
+    practice: forgetPracticeAfterTopics(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
     sentenceOrders: writeOwedSentenceOrders(),
