@@ -1,18 +1,23 @@
-import { getCompanyInk } from "@/lib/company-ink";
 import { getCompanySite, toCompany } from "@/lib/site";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
+import { getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
   getOpenGraphText,
   getOpenGraphWordBreak,
 } from "@zoonk/learner-web/lib/open-graph/word-break";
 import { toInitials } from "@zoonk/ui/components/company-mark";
+import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 
 const SIZE = { height: 630, width: 1200 };
 const INK = "#111113";
 const MUTED = "#6b6b70";
+
+const PADDING = 80;
+/** What the mark above and the address below leave, with room around it. */
+const TITLE = { height: 312, largest: 84, lineHeight: 1.1, width: SIZE.width - PADDING * 2 };
 
 const EDGE = "1px solid rgba(0, 0, 0, 0.1)";
 const MARK = { borderRadius: 16, height: 72, width: 72 };
@@ -63,6 +68,8 @@ export async function GET(
     readLogo(logo),
   ]);
 
+  const title = page?.question ?? name;
+
   return new ImageResponse(
     <div
       style={{
@@ -72,7 +79,7 @@ export async function GET(
         flexDirection: "column",
         height: "100%",
         justifyContent: "space-between",
-        padding: 80,
+        padding: PADDING,
         width: "100%",
       }}
     >
@@ -84,13 +91,13 @@ export async function GET(
         style={{
           display: "flex",
           flexWrap: "wrap",
-          fontSize: 84,
-          letterSpacing: -3,
-          lineHeight: 1.1,
+          fontSize: getOpenGraphTextSize({ ...TITLE, language, texts: [title] }),
+          letterSpacing: "-0.036em",
+          lineHeight: TITLE.lineHeight,
           wordBreak: getOpenGraphWordBreak(language),
         }}
       >
-        {getOpenGraphText({ language, text: page?.question ?? name })}
+        {getOpenGraphText({ language, text: title })}
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 32 }}>{site.canonicalHost}</div>
     </div>,
