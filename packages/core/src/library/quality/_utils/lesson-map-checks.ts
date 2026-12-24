@@ -1,5 +1,8 @@
 import { getLessonMapIdeaKey } from "@zoonk/ai/tasks/lesson-writer/lesson-map";
-import { type LessonMap, type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import {
+  type LessonMap,
+  type WrittenLesson,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { findBareLatex } from "@zoonk/utils/bare-latex";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { parseInlineMarkupRanges } from "@zoonk/utils/inline-markup";

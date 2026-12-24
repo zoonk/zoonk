@@ -41,7 +41,10 @@ type Answer = Awaited<ReturnType<NonNullable<LanguageModelMiddleware["wrapGenera
 /** An answer already on disk was paid for once, so playing it again counts nothing. */
 function withoutCost(answer: Answer): Answer {
   const { gateway, ...others } = answer.providerMetadata ?? {};
-  return { ...answer, providerMetadata: { ...others, gateway: { ...gateway, cost: "0", marketCost: "0" } } };
+  return {
+    ...answer,
+    providerMetadata: { ...others, gateway: { ...gateway, cost: "0", marketCost: "0" } },
+  };
 }
 
 function toText(prompt: Prompt["prompt"]): string {
