@@ -16,7 +16,9 @@ import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links"
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
 import { setAiLimit, switchUse } from "./money/change-ai";
+import { askOwnerToPay, recordPlanChange } from "./money/change-plan";
 import { seeAi, seeBill } from "./money/see-bill";
+import { seeOffer } from "./money/see-offer";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -32,6 +34,7 @@ import { seeMyWork } from "./work/see-my-work";
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   applyPeopleList,
   approvePeople,
+  askOwnerToPay,
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
@@ -46,13 +49,15 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   makeJoinLink,
   readCompanySettings,
   readPeopleList,
+  recordPlanChange,
   renameGroup,
   seeAi,
   seeBill,
+  seeOffer,
   setAiLimit,
-  switchUse,
   startPeopleList,
   stopJoinLink,
+  switchUse,
   takeOutPerson,
   undoPeopleList,
 ];

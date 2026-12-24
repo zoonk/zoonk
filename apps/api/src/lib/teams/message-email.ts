@@ -74,6 +74,9 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "asked":
       return MESSAGE_WRITERS.asked(message);
 
+    case "askedToPay":
+      return MESSAGE_WRITERS.askedToPay(message);
+
     case "bill":
       return MESSAGE_WRITERS.bill(message);
 

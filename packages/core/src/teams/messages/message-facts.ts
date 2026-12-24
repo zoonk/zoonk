@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
+import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
 import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
 
@@ -14,6 +15,8 @@ import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-fact
  * Never anything the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
+  /** To an owner: somebody who runs it wants to bring the team in, and says how many and how much. */
+  askedToPay: { from: string | null };
   /** To an owner, about the company's bill. */
   bill: TeamsBillFacts;
   /** Somebody said yes to them. */
@@ -59,7 +62,10 @@ type Readers = {
 
 const INVITE_DAYS = 14;
 
-async function readName(db: SystemDb, id: string | null): Promise<string | null> {
+async function readName(
+  db: Pick<PeopleDb, "teamsPerson">,
+  id: string | null,
+): Promise<string | null> {
   const person = id ? await db.teamsPerson.findFirst({ where: { id, leftOn: null } }) : null;
   return person?.name ?? null;
 }
@@ -105,6 +111,14 @@ export const MESSAGE_READERS: Readers = {
       return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
     },
     to: "leads",
+  },
+
+  askedToPay: {
+    read: async ({ db, message, now }) =>
+      (await hasLivePlan(message.organizationId, { now }))
+        ? null
+        : { from: await readName(db, message.about) },
+    to: "owns",
   },
 
   bill: {

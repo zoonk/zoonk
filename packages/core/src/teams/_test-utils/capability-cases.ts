@@ -19,6 +19,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   applyPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   // Somebody already said yes to her, which whoever may answer hears.
   approvePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
+  askOwnerToPay: { can: RUN, input: () => ({ words: "Could you add a card?" }) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   changeCompanySettings: { can: RUN, input: () => ({ size: 148 }) },
   changeGroupPeople: {
@@ -49,6 +50,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
+  recordPlanChange: { can: ["victor"], input: () => ({ change: "canceled" }) },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
@@ -56,14 +58,15 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
+  seeOffer: { can: RUN, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
-  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
   },
   // One already stopped, which whoever may stop it hears.
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
+  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
