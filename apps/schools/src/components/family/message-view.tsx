@@ -32,6 +32,9 @@ import { ReadAloudButton } from "./read-aloud-button";
 import { ReportLines } from "./report-lines";
 import { type Said, SayMore } from "./say-more";
 
+/** What only says that something is there to read. */
+const OPENS_THEIR_PAGE = new Set<SeenMessage["kind"]>(["report", "year"]);
+
 /** Kinds that take words back. What only tells something, or books a time, has its own way to answer. */
 const TAKES_WORDS = new Set<SeenMessage["kind"]>([
   "absence",
@@ -164,25 +167,8 @@ function SendPaper({
   );
 }
 
-/** What each teacher wrote. Someone who proved who they are opens the rest. */
-function TheirReport({ isLinked, message }: { isLinked: boolean; message: SeenMessage }) {
-  const t = useExtracted();
-  const { lines, reportOf, writtenIn } = message;
-
-  return (
-    <>
-      <ReportLines lines={lines.map((line) => ({ ...line, language: writtenIn }))} />
-      {reportOf && !isLinked && (
-        <EnterLink className="self-start" href={getReportPath(reportOf)} size="lg">
-          {t({ description: "[button] Opens a child's whole report.", message: "See it all" })}
-        </EnterLink>
-      )}
-    </>
-  );
-}
-
-/** The year is on the child's page alone, past the code for whoever came by a link. */
-function TheirYear({ message, onOpen }: { message: SeenMessage; onOpen?: () => void }) {
+/** All of it is on the child's own page, past the code for whoever came by a link. */
+function OpenTheirPage({ message, onOpen }: { message: SeenMessage; onOpen?: () => void }) {
   const { language, ours, reportOf } = message;
 
   const label = (
@@ -283,8 +269,10 @@ export function MessageView({
           ]}
         />
       </div>
-      {kind === "report" && <TheirReport isLinked={Boolean(address.link)} message={message} />}
-      {kind === "year" && <TheirYear message={message} onOpen={onOpen} />}
+      {message.lines.length > 0 && (
+        <ReportLines lines={message.lines.map((line) => ({ ...line, language: writtenIn }))} />
+      )}
+      {OPENS_THEIR_PAGE.has(kind) && <OpenTheirPage message={message} onOpen={onOpen} />}
       <OriginalWords message={message} />
       {(isAnswered || state === "alarm") && (
         <AfterAnswer isCalling={state === "alarm"} message={message} />
