@@ -10,9 +10,10 @@ import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
 import { type GivenQuestion } from "../work/assignment-content";
 import { listAskedItems } from "../work/class-place";
-import { toSchoolDay } from "../work/given-rows";
+import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
+import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
 import { listBlanks, toTallied } from "./tallied-answer";
 import {
@@ -23,7 +24,6 @@ import {
   tallySkills,
   weighFirst,
 } from "./tally-test";
-import { isLeftOver } from "./test-clock";
 import { TEST_WAYS, type TestRules } from "./test-rules";
 
 const AWAY = ["excused", "unexcused"] as const;
@@ -96,7 +96,7 @@ const testSchema = z.object({
       personId: z.string(),
       /** Null before anything of theirs is here. */
       score: z.object({ got: z.number(), of: z.number(), waiting: z.int() }).nullable(),
-      state: z.enum(["done", "notYet", "started"]),
+      state: z.enum(WORK_STATES),
       variant: z.string().nullable(),
       wasAway: z.boolean(),
       workId: z.string().nullable(),
@@ -170,20 +170,27 @@ export const seeTest = defineSchoolRead({
     const students = await listExpectedStudents({ classId, day, db, expected: null, school });
 
     const works = await db.work.findMany({
-      include: { answers: { where: { round: 1 } } },
-      orderBy: { try: "asc" },
+      include: { ...WAITING_ANSWERS, answers: { where: { round: 1 } } },
       where: { assignmentId },
     });
 
-    // The latest try is the one that counts, and one whose time ran out with nobody there is done.
-    const latest = new Map(
-      works.map((work) => [
-        work.enrollmentId,
-        isLeftOver({ closesAt: row.dueAt, now, work })
-          ? { ...work, state: "finished" as const }
-          : work,
-      ]),
+    const triesOf = Map.groupBy(works, (work) => work.enrollmentId);
+
+    /** Each student's latest try, which is the one that counts, and where they are with it. */
+    const standings = new Map(
+      students.map(({ enrollmentId }) => {
+        const tries = triesOf.get(enrollmentId) ?? [];
+        const state = findWorkState({ asked: row, now, tries });
+        const isOver = state === "done" || state === "toCheck";
+        return [enrollmentId, { isOver, state, work: findLatestTry(tries) }];
+      }),
     );
+
+    // One still answering can change any of it.
+    const findEnded = (enrollmentId: string) => {
+      const { isOver = false, work = null } = standings.get(enrollmentId) ?? {};
+      return isOver ? work : null;
+    };
 
     const givenOn = row.opensAt ?? row.createdAt;
 
@@ -198,14 +205,10 @@ export const seeTest = defineSchoolRead({
 
     const { questions, versions } = content;
 
-    // One still answering can change any of it.
-    const answers = students.flatMap(({ enrollmentId }) => {
-      const work = latest.get(enrollmentId);
-
-      return work && work.state !== "started"
-        ? work.answers.map((answer) => toTallied(enrollmentId, answer))
-        : [];
-    });
+    const answers = students.flatMap(
+      ({ enrollmentId }) =>
+        findEnded(enrollmentId)?.answers.map((answer) => toTallied(enrollmentId, answer)) ?? [],
+    );
 
     // The year's first test asks each student only some of it on a screen.
     const all = rules.isFirst
@@ -213,7 +216,7 @@ export const seeTest = defineSchoolRead({
       : [
           ...answers,
           ...students.flatMap(({ enrollmentId }) =>
-            listBlanks({ answers, versions, work: latest.get(enrollmentId) }),
+            listBlanks({ answers, versions, work: findEnded(enrollmentId) }),
           ),
         ];
 
@@ -278,7 +281,7 @@ export const seeTest = defineSchoolRead({
         };
       }),
       students: students.map(({ enrollmentId, name, personId }) => {
-        const work = latest.get(enrollmentId);
+        const { isOver = false, state = "notYet", work = null } = standings.get(enrollmentId) ?? {};
         const sheet = rules.sheets.find((one) => one.enrollmentId === enrollmentId);
         const variant = work?.variant ?? sheet?.variant ?? null;
 
@@ -288,14 +291,14 @@ export const seeTest = defineSchoolRead({
           name,
           personId,
           score:
-            work && work.state !== "started"
+            isOver
               ? scoreStudent({
                   answers: answers.filter((one) => one.enrollmentId === enrollmentId),
                   asked: (versions[variant ?? "A"] ?? []).map(({ questionId }) => questionId),
                   questions,
                 })
               : null,
-          state: getState(work),
+          state,
           variant,
           wasAway: !work && isAway.has(enrollmentId),
           workId: work?.id ?? null,
@@ -312,11 +315,3 @@ export const seeTest = defineSchoolRead({
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
-
-function getState(work: { state: string } | undefined): "done" | "notYet" | "started" {
-  if (!work) {
-    return "notYet";
-  }
-
-  return work.state === "started" ? "started" : "done";
-}

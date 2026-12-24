@@ -1,23 +1,27 @@
 import "server-only";
-import { type Work } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { findOpenTry } from "../work/open-try";
 import { findStudentInClass } from "../work/student-in-class";
-import { type ReadTest, readTest } from "./hold-test";
+import { findLatestTry } from "../work/work-decision";
+import { readTest } from "./hold-test";
+import { findOwnTestState } from "./own-state";
 import { type ShownTestQuestion, listLevels, showOpen } from "./own-questions";
 import { countFirst } from "./pick-test";
-import { isLeftOver, moveClock, readClock } from "./test-clock";
+import { isTryOver, moveClock, readClock } from "./test-clock";
 
 const STUDENT = ["student"] as const;
 
 const testToTakeSchema = z.object({
+  /** They ended a try before, and have another one. */
+  isAgain: z.boolean(),
   /** The year's first: each question follows from the last answer, so there's no going back. */
   isFirst: z.boolean(),
   isLarge: z.boolean(),
   minutes: z.int().nullable(),
+  /** The moment by the server's clock, which tells what was said first from what was said last. */
+  now: z.iso.datetime(),
   /** Theirs, once they start. */
   open: z
     .object({
@@ -65,35 +69,6 @@ export function toVariant(sheet: { variant: string } | null): string {
   return sheet?.variant ?? "A";
 }
 
-export function getState({
-  now,
-  test: {
-    row: { dueAt, opensAt },
-    rules: { tries },
-  },
-  works,
-}: {
-  now: Date;
-  test: ReadTest;
-  works: readonly Work[];
-}): TestToTake["state"] {
-  const { latest, next } = findOpenTry(works);
-
-  if (latest && !isLeftOver({ closesAt: dueAt, now, work: latest })) {
-    return "open";
-  }
-
-  if (next > tries || (latest && works.length >= tries)) {
-    return "done";
-  }
-
-  if (opensAt && now < opensAt) {
-    return "early";
-  }
-
-  return dueAt && now > dueAt ? "closed" : "open";
-}
-
 /** A test on a screen as its student sees it. It starts nothing, and says nothing about right or wrong. */
 export const seeTestToTake = defineSchoolRead({
   area: "learning",
@@ -116,34 +91,31 @@ export const seeTestToTake = defineSchoolRead({
     const { sheet, student, test } = own;
 
     const works = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
-    const state = getState({ now, test, works });
-    const { latest } = findOpenTry(works);
+    const { row, rules } = test;
+    const state = findOwnTestState({ now, rules, test: row, works });
+    const closesAt = row.dueAt;
+    const latest = findLatestTry(works);
+    const going = latest && !isTryOver({ closesAt, now, work: latest }) ? latest : null;
     const variant = toVariant(sheet);
     const asked = test.content.versions[variant] ?? [];
-
-    const answers =
-      state === "open" && latest
-        ? await db.workAnswer.findMany({ where: { workId: latest.id } })
-        : [];
-
-    const clock = latest && moveClock({ clock: readClock(latest), closesAt: test.row.dueAt, now });
+    const answers = going ? await db.workAnswer.findMany({ where: { workId: going.id } }) : [];
+    const endsAt = going && moveClock({ clock: readClock(going), closesAt, now }).endsAt;
 
     return {
-      isFirst: test.rules.isFirst,
+      isAgain: latest !== null && going === null,
+      isFirst: rules.isFirst,
       isLarge: sheet?.isLarge ?? false,
-      minutes: test.rules.minutes,
-      open:
-        state === "open" && latest
-          ? {
-              leftMs: clock?.endsAt ? Math.max(0, clock.endsAt.getTime() - now.getTime()) : null,
-              questions: showOpen({ answers, test, variant }),
-              workId: latest.id,
-            }
-          : null,
-      questions: test.rules.isFirst ? countFirst(listLevels(test)) : asked.length,
-      seesResults: test.row.resultsAt !== null && test.row.resultsAt <= now,
+      minutes: rules.minutes,
+      now: now.toISOString(),
+      open: going && {
+        leftMs: endsAt && Math.max(0, endsAt.getTime() - now.getTime()),
+        questions: showOpen({ answers, test, variant }),
+        workId: going.id,
+      },
+      questions: rules.isFirst ? countFirst(listLevels(test)) : asked.length,
+      seesResults: row.resultsAt !== null && row.resultsAt <= now,
       state,
-      title: test.row.title ?? "",
+      title: row.title ?? "",
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),

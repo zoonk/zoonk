@@ -16,7 +16,7 @@ import { toJson } from "../work/to-json";
 import { oweTries } from "./count-try";
 import { type TestContent, holdDraftTest } from "./hold-test";
 import { pickShort } from "./pick-test";
-import { MOST_WITH_CARDS, SHORT_VERSION, type TestRules, dealSheets } from "./test-rules";
+import { MOST_WITH_CARDS, SHORT_VERSION, type TestRules, dealSheets, picksItself } from "./test-rules";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const DAY_STARTS = "00:00";
@@ -120,7 +120,14 @@ export const giveTest = defineSchoolChange({
     }
 
     const inClass = new Set(enrollmentIds);
-    const fit = Object.fromEntries(Object.entries(rules.fit).filter(([id]) => inClass.has(id)));
+    const mayBeShort = !picksItself(rules);
+
+    const fit = Object.fromEntries(
+      Object.entries(rules.fit)
+        .filter(([id]) => inClass.has(id))
+        .map(([id, { isLarge, isShort }]) => [id, { isLarge, isShort: isShort && mayBeShort }]),
+    );
+
     const versions = makeVersions({ assignmentId, questions, rules: { ...rules, fit } });
     const sheets = dealSheets({ enrollmentIds, fit, versions: Object.keys(versions) });
     const { timeZone } = school;
@@ -172,9 +179,9 @@ export const giveMoreTime = defineSchoolChange({
       return refuse("whyNeeded");
     }
 
-    // It counts from now for someone whose time already ran out. Whoever handed it in is done, unless the
-    // teacher names them.
-    // Their page is as good as seen now, or the time since would be given back on top.
+    // Only their latest try, and from now for someone whose time already ran out. Whoever handed it in is done,
+    // unless the teacher names them. Their page is as good as seen now, or the time since would be given back
+    // on top.
     const works = await db.$queryRaw<{ endsAt: Date; id: string }[]>`
       UPDATE works SET state = 'started', finished_at = NULL,
         ends_at = GREATEST(ends_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int),
@@ -184,12 +191,18 @@ export const giveMoreTime = defineSchoolChange({
       WHERE assignment_id = ${assignmentId}::uuid AND ends_at IS NOT NULL
         AND (enrollment_id = ${enrollmentId}::uuid OR (${enrollmentId}::uuid IS NULL
           AND (state = 'started' OR finished_at >= ends_at)))
+        AND NOT EXISTS (SELECT 1 FROM works later WHERE later.assignment_id = works.assignment_id
+          AND later.enrollment_id = works.enrollment_id AND later.try > works.try)
       RETURNING id, ends_at AS "endsAt"`;
 
-    await db.$executeRaw`
-      UPDATE assignments SET due_at = GREATEST(due_at,
-        (SELECT max(ends_at) FROM works WHERE assignment_id = ${assignmentId}::uuid))
-      WHERE id = ${assignmentId}::uuid AND due_at IS NOT NULL`;
+    // One student's time is theirs alone. Everyone's moves when it closes, as far as they all got.
+    if (enrollmentId === null) {
+      await db.$executeRaw`
+        UPDATE assignments SET due_at = GREATEST(due_at, LEAST(
+          (SELECT max(ends_at) FROM works WHERE assignment_id = ${assignmentId}::uuid),
+          GREATEST(due_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int)))
+        WHERE id = ${assignmentId}::uuid AND due_at IS NOT NULL`;
+    }
 
     if (isClosed) {
       await oweTries(db, works);

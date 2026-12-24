@@ -12,7 +12,13 @@ import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
 import { readSubjectGrades } from "./class-course";
-import { getStudentWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
+import {
+  WORK_STATES,
+  WORK_STATE_FIELDS,
+  findWorkState,
+  listQuestionTexts,
+  toSchoolDay,
+} from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { findLatestTry } from "./work-decision";
 
@@ -22,14 +28,6 @@ const MOST_STUCK = 3;
 const FEWEST_STUCK = 2;
 
 const AWAY = ["excused", "unexcused"] as const;
-
-const triesWithWaiting = {
-  _count: { select: { answers: { where: { verdict: "waiting" as const } } } },
-  decision: true,
-  enrollmentId: true,
-  state: true,
-  try: true,
-};
 
 const givenSchema = z.object({
   classSubjectId: z.string(),
@@ -95,7 +93,7 @@ export const seeClassWork = defineSchoolRead({
     const inClass = new Set(students.map(({ enrollmentId }) => enrollmentId));
 
     const rows = await db.assignment.findMany({
-      include: { works: { select: triesWithWaiting } },
+      include: { works: { select: { ...WORK_STATE_FIELDS, enrollmentId: true } } },
       omit: { content: true },
       orderBy: { createdAt: "desc" },
       take: MOST_WORK,
@@ -126,7 +124,11 @@ export const seeClassWork = defineSchoolRead({
         const present = receivers.filter((id) => inClass.has(id));
 
         const states = present.map((id) =>
-          getStudentWorkState(row.works.filter(({ enrollmentId }) => enrollmentId === id)),
+          findWorkState({
+            asked: row,
+            now,
+            tries: row.works.filter(({ enrollmentId }) => enrollmentId === id),
+          }),
         );
 
         return {
@@ -175,7 +177,7 @@ const oneSchema = givenSchema.extend({
       name: shownNameSchema,
       personId: z.string(),
       right: z.int(),
-      state: z.enum(["again", "done", "notYet", "started", "toCheck"]),
+      state: z.enum(WORK_STATES),
       /** They weren't here the day it was given, and haven't done it. */
       wasAway: z.boolean(),
       /** Their latest try. */
@@ -199,8 +201,9 @@ export const seeAssignment = defineSchoolRead({
         classSubject: { include: { schoolClass: { include: { year: true } } } },
         works: {
           select: {
-            ...triesWithWaiting,
+            ...WORK_STATE_FIELDS,
             answers: { select: { questionKey: true, verdict: true }, where: { round: 1 } },
+            enrollmentId: true,
             id: true,
             personId: true,
           },
@@ -285,7 +288,7 @@ export const seeAssignment = defineSchoolRead({
         .map(({ enrollmentId, name, personId }) => {
           const tries = works.filter((work) => work.enrollmentId === enrollmentId);
           const latest = findLatestTry(tries);
-          const state = getStudentWorkState(tries);
+          const state = findWorkState({ asked: row, now, tries });
 
           const count = (verdict: string) =>
             latest?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;

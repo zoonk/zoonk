@@ -10,8 +10,9 @@ import { getQuestionPoints, gradeQuestion } from "../work/grade-question";
 import { getWorkFileName, getWorkFolder } from "../work/hand-in-task";
 import { readShownAnswer } from "../work/question-answer";
 import { rereadAnswer } from "../work/record-answers";
-import { type ReadTest, holdTest } from "./hold-test";
-import { MOST_QUESTIONS } from "./test-rules";
+import { endTry } from "./end-try";
+import { holdTest } from "./hold-test";
+import { MOST_QUESTIONS, type TestSheet } from "./test-rules";
 
 const MOST_CHOICES = 6;
 
@@ -38,9 +39,9 @@ const saveSheetInput = z.strictObject({
   at: z.iso.datetime(),
   /** Who read it, as their phone was told when it opened. */
   by: uuidSchema(),
-  /** Whose it is: the name printed on it, or the one the teacher gave a sheet that has none. */
+  /** Whose it is, for one nobody read yet: the name printed on it, or the one the teacher gave it. */
   enrollmentId: uuidSchema(),
-  /** What its printed code says. */
+  /** What its printed code says, which is what tells one paper from another. */
   sheet: z.int().min(1),
   /** Only where it moves a mark in a term that's closed. */
   why: whySchema.optional(),
@@ -48,25 +49,32 @@ const saveSheetInput = z.strictObject({
 
 export type SaveSheet = z.input<typeof saveSheetInput>;
 
-function findSheet({ rules }: ReadTest, number: number) {
-  return rules.sheets.find((sheet) => sheet.number === number) ?? refuse("otherTest");
-}
-
+/**
+ * The work a sheet is. A sheet is one student's for good: once it was read it's of whoever has it by now,
+ * whoever the phone thought it was. The test is held, so two phones take turns.
+ */
 async function openSheetWork({
   assignmentId,
   classId,
   db,
   enrollmentId,
   now,
-  variant,
+  sheet: { number, variant },
 }: {
   assignmentId: string;
   classId: string;
   db: SchoolsDb;
   enrollmentId: string;
   now: Date;
-  variant: string;
+  sheet: Pick<TestSheet, "number" | "variant">;
 }) {
+  const bySheet = { assignmentSheet: { assignmentId, sheet: number } };
+  const read = await db.work.findUnique({ where: bySheet });
+
+  if (read) {
+    return read;
+  }
+
   const student = await db.enrollment.findFirst({
     select: { personId: true },
     where: { classId, id: enrollmentId },
@@ -76,29 +84,21 @@ async function openSheetWork({
     return refuse("notInClass");
   }
 
-  const place = { assignmentId, enrollmentId, try: 1 };
+  const { personId } = student;
 
   await db.work.createMany({
-    data: {
-      ...place,
-      classId,
-      finishedAt: now,
-      personId: student.personId,
-      state: "finished",
-      variant,
-    },
+    data: { assignmentId, classId, enrollmentId, personId, sheet: number, startedAt: now, variant },
     skipDuplicates: true,
   });
 
-  const work = await db.work.findUniqueOrThrow({ where: { assignmentEnrollmentTry: place } });
-
-  // Someone's second sheet, in another version: its letters would mean other choices.
-  return work.variant === variant ? work : refuse("otherVersion");
+  // They already wrote on another one.
+  return (await db.work.findUnique({ where: bySheet })) ?? refuse("otherSheet");
 }
 
 /**
- * One sheet a phone read. The same one again changes nothing: the first answer to each question stands, and a
- * person who sees it was read wrong says so with `rereadSheet`.
+ * One page a phone read. The same one again changes nothing: the first answer to each question stands, and a
+ * person who sees it was read wrong says so with `rereadSheet`. The test is in once every row of its sheet is,
+ * the blank ones too, so a page that never came is missing and never a zero.
  */
 export const saveSheet = defineSchoolChange({
   alsoChanges: ["learning", "marks", "results"],
@@ -122,7 +122,7 @@ export const saveSheet = defineSchoolChange({
     }
 
     const test = await holdTest(db, assignmentId);
-    const { variant } = findSheet(test, number);
+    const sheet = test.rules.sheets.find((one) => one.number === number) ?? refuse("otherTest");
 
     const work = await openSheetWork({
       assignmentId,
@@ -130,7 +130,7 @@ export const saveSheet = defineSchoolChange({
       db,
       enrollmentId,
       now,
-      variant,
+      sheet,
     });
 
     const readAt = new Date(at);
@@ -157,22 +157,33 @@ export const saveSheet = defineSchoolChange({
 
     if (files.length > 0) {
       await db.work.update({
-        data: { fileUrls: { push: files }, state: "handedIn" },
+        data: { fileUrls: { push: files } },
         where: { id: work.id },
       });
+    }
+
+    const rowsIn = await db.workAnswer.count({ where: { workId: work.id } });
+
+    if (rowsIn === test.content.versions[sheet.variant]?.length) {
+      await endTry({ db, finishedAt: now, workId: work.id });
     }
 
     const settled = await settleClosedTest({
       assignmentId,
       db,
-      enrollmentIds: [enrollmentId],
+      enrollmentIds: [work.enrollmentId],
       now,
       school,
       who: { mayChangeClosed: may("see", "results"), why },
     });
 
     return {
-      after: { answers: fresh.length, enrollmentId, sheet: number, ...settled },
+      after: {
+        answers: fresh.length,
+        enrollmentId: work.enrollmentId,
+        sheet: number,
+        ...settled,
+      },
       before: why ? {} : null,
       output: {
         isNew: fresh.length > 0,

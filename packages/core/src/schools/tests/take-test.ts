@@ -6,16 +6,19 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { answerQuestions } from "../work/answer-questions";
 import { holdWork } from "../work/hold-work";
-import { findOpenTry, openTry } from "../work/open-try";
+import { openTry } from "../work/open-try";
 import { toJson } from "../work/to-json";
+import { findLatestTry } from "../work/work-decision";
 import { hurryTry } from "./count-try";
+import { endTry } from "./end-try";
 import { readTest } from "./hold-test";
 import { type ShownTestQuestion, findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
-import { findOwnTest, getState, toVariant } from "./own-test";
+import { findOwnTestState } from "./own-state";
+import { findOwnTest, toVariant } from "./own-test";
 import {
   type TestClock,
-  isLeftOver,
   isTimeUp,
+  isTryOver,
   moveClock,
   readClock,
   startClock,
@@ -57,22 +60,23 @@ export const startTest = defineSchoolChange({
     }
 
     const works = await db.work.findMany({ where: { assignmentId, enrollmentId: student.id } });
-    const state = getState({ now, test, works });
+    const { row, rules } = test;
+    const state = findOwnTestState({ now, rules, test: row, works });
 
     if (state !== "open") {
       return refuse(state);
     }
 
     // A try whose time ran out with nobody there is over before another one starts.
-    const { latest } = findOpenTry(works);
+    const latest = findLatestTry(works);
 
-    if (latest && isLeftOver({ closesAt: test.row.dueAt, now, work: latest })) {
+    if (latest && isTryOver({ closesAt: row.dueAt, now, work: latest })) {
       await endWork({ db, finishedAt: latest.endsAt ?? now, workId: latest.id });
     }
 
     const variant = toVariant(sheet);
     const workId = await openTry({ assignmentId, db, now, student, variant });
-    const clock = startClock({ closesAt: test.row.dueAt, minutes: test.rules.minutes, now });
+    const clock = startClock({ closesAt: row.dueAt, minutes: rules.minutes, now });
 
     // Only the one that starts it sets the clock.
     await db.work.updateMany({
@@ -99,7 +103,7 @@ async function holdRunning({ db, now, workId }: { db: SchoolsDb; now: Date; work
   return { assignment, clock, isOver, work };
 }
 
-/** Ends a try: what waits for the teacher goes to them, and a test all read by code is finished. */
+/** Ends a try, and has it counted now where the term is closed. */
 async function endWork({
   db,
   finishedAt,
@@ -109,30 +113,40 @@ async function endWork({
   finishedAt: Date;
   workId: string;
 }): Promise<void> {
-  const waiting = await db.workAnswer.count({ where: { verdict: "waiting", workId } });
+  await endTry({ db, finishedAt, workId });
+  await hurryTry(db, { now: finishedAt, workId });
+}
 
-  await db.work.updateMany({
-    data: { finishedAt, state: waiting > 0 ? "handedIn" : "finished" },
-    where: { id: workId, state: "started" },
+/** Whether what's here for this question was said then or later: the same answer again, or one it replaced. */
+async function hasSaidSince(
+  db: SchoolsDb,
+  { questionId, saidAt, workId }: { questionId: string; saidAt: Date; workId: string },
+): Promise<boolean> {
+  const later = await db.workAnswer.count({
+    where: { answeredAt: { gte: saidAt }, questionKey: questionId, workId },
   });
 
-  await hurryTry(db, { now: finishedAt, workId });
+  return later > 0;
 }
 
 const beatSchema = z.object({
   isOver: z.boolean(),
   leftMs: z.number().nullable(),
+  now: z.iso.datetime(),
   /** What the year's first test asks after this answer. Null when that was the last, and for any other. */
   next: z.custom<ShownTestQuestion>().nullable(),
 });
 
-const OVER = { isOver: true, leftMs: 0, next: null };
+function toOver(now: Date) {
+  return { isOver: true, leftMs: 0, next: null, now: now.toISOString() };
+}
 
 function toBeat({ endsAt }: TestClock, now: Date) {
   return {
     isOver: false,
     leftMs: endsAt ? Math.max(0, endsAt.getTime() - now.getTime()) : null,
     next: null,
+    now: now.toISOString(),
   };
 }
 
@@ -149,7 +163,7 @@ export const beatTest = defineSchoolChange({
 
     if (isOver) {
       await endWork({ db, finishedAt: work.endsAt ?? now, workId });
-      return { after: {}, before: null, output: OVER };
+      return { after: {}, before: null, output: toOver(now) };
     }
 
     await db.work.update({ data: toSaved(clock), where: { id: workId } });
@@ -159,8 +173,8 @@ export const beatTest = defineSchoolChange({
 });
 
 /**
- * One answer, which can change until it's handed in: each time is a round of its own and the last one counts.
- * Nothing says whether it's right. One that comes after the time and a minute's grace ends the test with what
+ * One answer, which can change until it's handed in, and the last one said counts, whichever arrives last: at or
+ * before the moment of the one that's here, it changes nothing. Nothing says whether it's right. One that comes after the time and a minute's grace ends the test with what
  * was saved.
  */
 export const answerTest = defineSchoolChange({
@@ -168,6 +182,8 @@ export const answerTest = defineSchoolChange({
   audiences: STUDENT,
   input: z.strictObject({
     answer: testAnswerSchema,
+    /** When they said it, by the server's clock as their page last heard it. */
+    at: z.iso.datetime(),
     durationMs: z.int().min(0),
     questionId: uuidSchema(),
     submissionId: uuidSchema(),
@@ -176,14 +192,15 @@ export const answerTest = defineSchoolChange({
   isOwnWork: true,
   name: "answerTest",
   output: beatSchema,
-  run: async ({ db, now, school }, { answer, durationMs, questionId, submissionId, workId }) => {
+  run: async ({ db, now, school }, { answer, at, durationMs, questionId, submissionId, workId }) => {
     const { assignment, clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
       await endWork({ db, finishedAt: work.endsAt ?? now, workId });
-      return { after: {}, before: null, output: OVER };
+      return { after: {}, before: null, output: toOver(now) };
     }
 
+    const saidAt = new Date(Math.min(new Date(at).getTime(), now.getTime()));
     const test = await readTest(db, assignment.id);
 
     if (!test) {
@@ -197,18 +214,17 @@ export const answerTest = defineSchoolChange({
       if (!isAgain && findNextFirst(said, test) !== questionId) {
         return refuse("otherQuestion");
       }
+    } else if (await hasSaidSince(db, { questionId, saidAt, workId })) {
+      return { after: {}, before: null, output: toBeat(clock, now) };
     } else {
-      // The one before goes, unless this is it, sent again by a slow line.
-      await db.workAnswer.deleteMany({
-        where: { questionKey: questionId, submissionId: { not: submissionId }, workId },
-      });
+      await db.workAnswer.deleteMany({ where: { questionKey: questionId, workId } });
     }
 
     const [recorded] = await answerQuestions({
       answers: [
         {
           answer,
-          answeredAt: now,
+          answeredAt: saidAt,
           durationMs: Math.min(durationMs, LONGEST_ANSWER_MS),
           questionId,
           submissionId,

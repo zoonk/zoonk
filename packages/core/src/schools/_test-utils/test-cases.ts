@@ -83,6 +83,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeCardTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  seePile: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeStudentTest: {
     ...SEES,
     input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),
