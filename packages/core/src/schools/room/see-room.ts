@@ -10,6 +10,7 @@ import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
 import { findClassCourse } from "../work/class-course";
 import { listAskedItems, listClassLessons } from "../work/class-place";
 import { readClassToGive } from "../work/given-to";
@@ -84,7 +85,7 @@ export const seeRoom = defineSchoolRead({
       where: { classId },
     });
 
-    const own = subjects.filter(({ id }) => isTheirs(id));
+    const own = orderSubjects(subjects, given.rules).filter(({ id }) => isTheirs(id));
 
     // Its questions come from a course, so a subject that follows one goes first.
     const following = own.filter(({ grades }) =>

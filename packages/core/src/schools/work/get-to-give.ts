@@ -34,6 +34,8 @@ type GiveRoom = Omit<
 
 /** Null for whoever may not give work here, or a year that's over. */
 export type GiveMenu = GiveRoom & {
+  /** Lessons, practice and questions about earlier years all come from one. */
+  hasCourse: boolean;
   lessons: { id: string; minutes: number; title: string }[];
   skills: { id: string; name: string }[];
 };
@@ -127,6 +129,7 @@ export async function getGiveMenu({
   return {
     data: {
       ...toRoom(room),
+      hasCourse: room.courses.length > 0,
       lessons: [
         ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
         ...lessons,

@@ -66,6 +66,9 @@ export function getFamiliesWaitingPath(schoolId: string) {
   return `/today/families?school=${schoolId}` as const;
 }
 
+/** The courses there are for each grade a school teaches. */
+export const COURSES_PATH = "/library/courses";
+
 /** How a class's students sign in. */
 export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;

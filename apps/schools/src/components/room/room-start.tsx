@@ -3,7 +3,7 @@
 import { RadioChoice } from "@/components/app/radio-choice";
 import { SchoolLink } from "@/components/app/school-link";
 import { type RoomRun, type RoomSet, splitTeams, startRun } from "@/lib/room/room-run";
-import { getAskPath, getClassPath, getShowLessonPath } from "@/lib/school-paths";
+import { COURSES_PATH, getAskPath, getClassPath, getShowLessonPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { CHECK_LENGTH, MOST_TEAMS } from "@zoonk/core/schools/room/room-answers";
@@ -102,9 +102,16 @@ function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   return (
     <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={room.className}>
       <StartHeader isKept={isKept} room={room} />
-      <p className="text-muted-foreground m-auto max-w-72 text-center text-base text-balance">
-        {t("Pick a course for this class first. Its questions show up here.")}
-      </p>
+      <div className="m-auto flex max-w-72 flex-col items-center gap-5 text-center">
+        <p className="text-muted-foreground text-base text-balance">
+          {t("Pick a course for this class first. Its questions show up here.")}
+        </p>
+        {!isKept && (
+          <SchoolLink className={buttonVariants({ size: "lg" })} href={COURSES_PATH}>
+            {t("Add a course")}
+          </SchoolLink>
+        )}
+      </div>
       <LessonsToShow room={room} />
     </TaskFrame>
   );
