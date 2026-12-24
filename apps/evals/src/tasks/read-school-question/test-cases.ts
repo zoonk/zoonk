@@ -17,6 +17,16 @@ const NAMES = {
     },
     term: (key: string) => `Term ${key}`,
   },
+  es: {
+    grade: (key: string) => `${key}.º grado`,
+    subjects: {
+      geography: "Geografía",
+      math: "Matemáticas",
+      portuguese: "Portugués",
+      science: "Ciencias",
+    },
+    term: (key: string) => `${key}.º bimestre`,
+  },
   pt: {
     grade: (key: string) => `${key}º ano`,
     subjects: {
@@ -37,6 +47,9 @@ const TERMS = [
   { ends: "2026-10-02", key: "3", starts: "2026-07-27" },
   { ends: "2026-12-18", key: "4", starts: "2026-10-05" },
 ];
+
+/** The one its day is in. */
+export const TERM_NOW = "4";
 
 /** A school on a Tuesday in its fourth term, as one of its people sees it. */
 function toSchool(language: Language): School {
@@ -70,10 +83,22 @@ function toSchool(language: Language): School {
 const ofTeacher = (language: Language): Partial<School> => ({
   classes: [{ key: "c0", name: "7B" }],
   grades: [{ key: "7", name: NAMES[language].grade("7") }],
+  kinds: [
+    "attendance",
+    "away",
+    "grades",
+    "questionsRight",
+    "students",
+    "plans",
+    "nextFree",
+    "topic",
+  ],
   subjects: [{ key: "math", name: NAMES[language].subjects.math }],
 });
 
-const OFFICE: Partial<School> = { kinds: ["attendance", "away", "students"] };
+const OFFICE: Partial<School> = {
+  kinds: ["attendance", "away", "students", "unexplained", "familiesWaiting"],
+};
 
 const NOTHING: SchoolQuestionSchema = {
   askBack: null,
@@ -329,6 +354,62 @@ const CASES: Case[] = [
     "en",
     "When's my next free class?",
     { askBack: "where", by: "whole", kind: "nextFree" },
+  ],
+  // As people type: misspelled, cut short, or two questions in one.
+  [
+    "misspelled-absent",
+    "en",
+    "how many kds were abscent yestarday",
+    { by: "whole", kind: "away", when: "yesterday" },
+  ],
+  [
+    "two-words",
+    "en",
+    "6b math",
+    { by: "whole", classes: ["c1"], kind: "grades", subjects: ["math"] },
+  ],
+  [
+    "misspelled-attendance",
+    "en",
+    "attendence 7th graders last mnth",
+    { by: "whole", grades: ["7"], kind: "attendance", when: "lastMonth" },
+  ],
+  ["last-year", "en", "9a math grades compared to last yr", { refuse: "other" }],
+  [
+    "faltas-abreviado",
+    "pt",
+    "qts faltaram onti no 7b",
+    { by: "whole", classes: ["c3"], kind: "away", when: "yesterday" },
+  ],
+  [
+    "frequencia-sem-frase",
+    "pt",
+    "frequencia 8 ano mes passado",
+    { by: "whole", grades: ["8"], kind: "attendance", when: "lastMonth" },
+  ],
+  [
+    "nota-sexto-b",
+    "pt",
+    "as nota de portugues do sexto b tao boa?",
+    { by: "whole", classes: ["c1"], kind: "grades", subjects: ["portuguese"] },
+  ],
+  [
+    "faltaron-ayer",
+    "es",
+    "cuantos faltaron ayer en 6to a",
+    { by: "whole", classes: ["c0"], kind: "away", when: "yesterday" },
+  ],
+  [
+    "dos-preguntas",
+    "es",
+    "como van las notas y la asistencia de 7B",
+    { askBack: "kind", by: "whole", classes: ["c3"] },
+  ],
+  [
+    "bajo-mas",
+    "es",
+    "que grado bajo mas en mate",
+    { by: "grade", kind: "grades", point: "fell", subjects: ["math"] },
   ],
   // Never answered.
   ["what-they-wrote", "pt", "o que as famílias estão reclamando?", { refuse: "private" }],

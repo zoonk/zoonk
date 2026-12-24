@@ -5,7 +5,7 @@ import {
   type SchoolQuestionSchema,
   readSchoolQuestion,
 } from "@zoonk/ai/tasks/schools/read-school-question";
-import { TEST_CASES } from "./test-cases";
+import { TERM_NOW, TEST_CASES } from "./test-cases";
 
 const RIGHT = 10;
 const LESS = 6;
@@ -14,12 +14,20 @@ const WRONG = 1;
 const say = (value: SchoolQuestionSchema[keyof SchoolQuestionSchema]) =>
   Array.isArray(value) ? value.toSorted().join(",") : value;
 
+/** The same query said two ways is one to our code: no term is the one now, and no split is the whole. */
+const toRun = (query: SchoolQuestionSchema): SchoolQuestionSchema => ({
+  ...query,
+  by: query.by ?? "whole",
+  term: query.term === TERM_NOW ? null : query.term,
+});
+
 /**
  * Asking back or refusing what it could have answered costs a tap. Answering another question, or one that's
  * never answered, is wrong.
  */
-const score: TaskScorer<SchoolQuestionSchema> = ({ output, testCase: { expected } }) => {
-  const said = JSON.parse(output) as SchoolQuestionSchema;
+const score: TaskScorer<SchoolQuestionSchema> = ({ output, testCase }) => {
+  const said = toRun(JSON.parse(output) as SchoolQuestionSchema);
+  const expected = testCase.expected && toRun(testCase.expected);
 
   if (!expected) {
     return createFixedScore({ conclusion: "Nothing to compare with.", score: WRONG });
