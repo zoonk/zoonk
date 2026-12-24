@@ -25,7 +25,9 @@ export const readNotice = defineTeamsRead({
   needs: "runs",
   output: z.object({
     line: z.string().nullable(),
+    /** Whoever came in. Somebody invited reads it when they do. */
     people: z.int().nonnegative(),
+    /** Whoever asks has it open, so they're one of them: the rest is who gets an email. */
     read: z.int().nonnegative(),
     /** How many get an email when it's sent. */
     unread: z.int().nonnegative(),
@@ -35,13 +37,12 @@ export const readNotice = defineTeamsRead({
     const { noticeLine } = await db.teamsCompany.findFirstOrThrow();
     const version = getNoticeVersion(noticeLine);
 
-    const [people, read, unread] = await Promise.all([
-      db.teamsPerson.count({ where: HERE }),
-      db.teamsPerson.count({ where: { ...HERE, noticeHash: version } }),
+    const [people, unread] = await Promise.all([
+      db.teamsPerson.count({ where: { ...HERE, userId: { not: null } } }),
       db.teamsPerson.count({ where: toSend({ personId, version }) }),
     ]);
 
-    return { line: noticeLine, people, read, unread };
+    return { line: noticeLine, people, read: people - unread, unread };
   },
   tool: false,
 });

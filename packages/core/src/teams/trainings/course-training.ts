@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { systemDb } from "../access/system-db";
 import { isAsked } from "../required/_utils/is-asked";
+import { readPlacedCompany } from "../required/law-facts";
 import { addEdition, createTraining } from "./create-training";
 
 function isTeams(scope: FixScope) {
@@ -54,7 +55,7 @@ export async function findArchiveProblem(
     return null;
   }
 
-  if (isAsked(await teams.teamsCompany.findFirstOrThrow(), training)) {
+  if (isAsked(await readPlacedCompany(teams), training)) {
     return "A law asks the company for this course, so it stays. If that law isn't about the company, somebody who runs it changes its answers in Required.";
   }
 

@@ -1,4 +1,3 @@
-import { Faces } from "@/components/app/faces";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type ShownProof, getProofFilePath } from "@/lib/shown-proof";
 import { type InspectorFile } from "@zoonk/core/teams/proof/inspector";
@@ -23,11 +22,9 @@ import { useExtracted } from "next-intl";
 import { FileRecords } from "./file-records";
 import { InspectorLinks, ShareProof } from "./inspector-links";
 import { LawIcon } from "./law-icon";
-import { useWhatRecordsShow } from "./proof-document";
+import { DoneDuties } from "./proof-document";
 import { ProofFilters } from "./proof-filters";
 import { useMissingGroups } from "./whats-left";
-
-const FACES = 4;
 
 type Links = React.ComponentProps<typeof InspectorLinks>["links"];
 
@@ -39,7 +36,7 @@ function MissingRow({
   training: InspectorFile["trainings"][number];
 }) {
   const { left, nothingYet } = useMissingGroups(missing);
-  const people = nothingYet.map(({ name }, index) => ({ id: `${index}-${name}`, name }));
+  const t = useExtracted();
 
   return (
     <ListRowLink href={getRequirementPath(company, id)}>
@@ -53,7 +50,8 @@ function MissingRow({
         ))}
       </ListRowContent>
       <ListRowTrailing className="shrink-0">
-        <Faces more={people.length - FACES} people={people.slice(0, FACES)} />
+        {nothingYet.length > 0 &&
+          t("{count, plural, one {# person} other {# people}}", { count: nothingYet.length })}
       </ListRowTrailing>
     </ListRowLink>
   );
@@ -104,24 +102,23 @@ export function InspectorView({
   trainings: readonly { id: string; title: string }[];
 }) {
   const t = useExtracted();
-  const shows = useWhatRecordsShow();
-  const withRecords = file.trainings.filter(({ records }) => records.length > 0);
+
+  const kept = file.trainings.filter(
+    ({ duties, records }) => duties.length > 0 || records.length > 0,
+  );
 
   return (
     <>
       <ProofFilters company={company} shown={shown} today={today} trainings={trainings} />
       <MissingRows company={company} trainings={file.trainings} />
       <PageSection className="gap-6">
-        <div className="flex flex-col gap-1">
-          <PageSectionTitle>
-            {t({
-              description: "Over the records of training that go in a file for an inspector.",
-              message: "In the file",
-            })}
-          </PageSectionTitle>
-          <p className="text-muted-foreground max-w-prose text-sm">{shows}</p>
-        </div>
-        {withRecords.length === 0 && (
+        <PageSectionTitle>
+          {t({
+            description: "Over the records of training that go in a file for an inspector.",
+            message: "In the file",
+          })}
+        </PageSectionTitle>
+        {kept.length === 0 && (
           <p className="text-muted-foreground text-sm">
             {t({
               description: "In proof of training, under one nobody took in the years asked for.",
@@ -129,7 +126,7 @@ export function InspectorView({
             })}
           </p>
         )}
-        {withRecords.map(({ id, records, title }) => (
+        {kept.map(({ cardId, duties, id, records, title }) => (
           <PageSection key={id}>
             <PageSectionHeader>
               <PageSectionTitle>{title}</PageSectionTitle>
@@ -137,6 +134,7 @@ export function InspectorView({
                 {t("{count, plural, one {# record} other {# records}}", { count: records.length })}
               </PageSectionDetail>
             </PageSectionHeader>
+            <DoneDuties cardId={cardId} duties={duties} />
             <FileRecords company={company} records={records} title={title} today={today} />
           </PageSection>
         ))}

@@ -120,6 +120,15 @@ export const euAiAtWork: Requirement = {
       by: "company",
       from: [LITERACY, MINIMUM_CONTENT],
       id: "fit",
+      todo: {
+        de: "Schulen, was zu euren Leuten und eurer KI passt",
+        en: "Teach what fits your people and your AI",
+        es: "Enseñar lo que encaja con tu gente y tu IA",
+        fr: "Former selon vos équipes et votre IA",
+        it: "Formare in base alle persone e alla vostra IA",
+        pl: "Dopasować szkolenie do ludzi i do waszej AI",
+        pt: "Ensinar o que combina com sua equipe e sua IA",
+      },
       words: {
         de: "Eine Schulung, die zu dem passt, was die Leute schon wissen, und zu der KI, die sie nutzen",
         en: "Training that fits what people already know and the AI they use",

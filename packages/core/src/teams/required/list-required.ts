@@ -8,7 +8,7 @@ import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { listCardChanges } from "./law-changes";
 import { type LawDates, getLawDates } from "./law-dates";
-import { toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 
 const daySchema = z.iso.date();
 
@@ -86,7 +86,7 @@ export const listRequired = defineTeamsRead({
   reach: "people",
   run: async ({ db, now }) => {
     const [company, trainings] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsTraining.findMany({
         include: {
           assignments: {

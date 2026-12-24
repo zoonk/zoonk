@@ -3,9 +3,8 @@ import { PrintBar } from "@/components/required/print-bar";
 import { ProofDocument } from "@/components/required/proof-document";
 import { getMyPlace } from "@/lib/my-company";
 import { getInspectorFile } from "@/lib/required-reads";
+import { getInspectorTitle } from "@/lib/required-words";
 import { getProofPath, readShown } from "@/lib/shown-proof";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -24,8 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Proof({ params, searchParams }: Props) {
-  const [t, { address }, query] = await Promise.all([
-    getExtracted(),
+  const [{ address }, query] = await Promise.all([
     getMyPlace({ params, place: "required" }),
     searchParams,
   ]);
@@ -35,18 +33,8 @@ async function Proof({ params, searchParams }: Props) {
 
   return (
     <Paper
-      bar={
-        <PrintBar
-          back={
-            <LearnLink
-              className={buttonVariants({ size: "xl", variant: "outline" })}
-              href={getProofPath(address, shown)}
-            >
-              {t("Back")}
-            </LearnLink>
-          }
-        />
-      }
+      back={{ href: getProofPath(address, shown), label: await getInspectorTitle() }}
+      bar={<PrintBar />}
     >
       <ProofDocument file={file} />
     </Paper>

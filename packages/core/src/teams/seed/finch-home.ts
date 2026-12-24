@@ -50,7 +50,6 @@ const FINCH_HOME: SeededCompany = {
     { email: at("paula"), firstDay: 260, group: "Shops", name: "Paula Reyes", place: "Albany" },
   ],
   region: "NY",
-  size: 12,
   timeZone: "America/New_York",
   work: ["selfServiceStore"],
 };

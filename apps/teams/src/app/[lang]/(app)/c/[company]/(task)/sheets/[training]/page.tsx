@@ -3,8 +3,7 @@ import { PrintBar } from "@/components/required/print-bar";
 import { SheetsToSign } from "@/components/required/sheet-to-sign";
 import { getRequirementPath } from "@/lib/required-paths";
 import { getSheets } from "@/lib/required-reads";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { PageTitle } from "@zoonk/ui/components/page-top";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -30,28 +29,19 @@ async function Sheets({ params }: Pick<Props, "params">) {
 
   return (
     <Paper
-      bar={
-        <PrintBar
-          back={
-            <LearnLink
-              className={buttonVariants({ size: "xl", variant: "outline" })}
-              href={getRequirementPath(company, training)}
-            >
-              {t("Back")}
-            </LearnLink>
-          }
-        />
-      }
+      back={{ href: getRequirementPath(company, training), label: sheets.title }}
+      bar={<PrintBar />}
     >
-      <h1 className="sr-only">{title}</h1>
-      <p className="text-muted-foreground max-w-prose pb-8 text-sm print:hidden">
-        {t({
-          description:
-            "Over certificates to print. The signed paper is the document the law wants.",
-          message:
-            "Print these and have both people sign each one. Then add a photo of it, and keep the paper: it’s the document an inspector asks for.",
-        })}
-      </p>
+      <div className="flex flex-col gap-2 pb-8 print:hidden">
+        <PageTitle>{title}</PageTitle>
+        <p className="text-muted-foreground max-w-prose text-sm">
+          {t({
+            description:
+              "Over certificates to print. The signed paper is the document the law wants.",
+            message: "Have both people sign each one, add a photo of it, and keep the paper.",
+          })}
+        </p>
+      </div>
       <SheetsToSign {...sheets} />
     </Paper>
   );

@@ -10,6 +10,7 @@ type PastKind = {
   /** The day the first of them runs out and the day the last does. Null when no line says. */
   from: string | null;
   key: string;
+  /** Everybody it's about, whoever may be somebody else included. */
   people: number;
   /** What we think it is. */
   suggestedId: string | null;
@@ -24,10 +25,10 @@ export type PastPlan = {
   doubts: PastDoubt[];
   found: { key: string; line: PastLine; personId: string }[];
   kinds: PastKind[];
-  /** Lines about nobody who's on the company's list. */
-  strangers: number;
-  /** Lines with no day we could read, which prove nothing. */
-  withoutDay: number;
+  /** The names on lines about nobody who's on the company's list. */
+  strangers: string[];
+  /** The names on lines with no day we could read, which prove nothing. */
+  withoutDay: string[];
 };
 
 const WHOLE_LIST = "list";
@@ -108,6 +109,10 @@ function toDoubtId(line: PastLine, person: PastPerson): string {
   return `${normalizeHeader(line.name)}:${person.id}`;
 }
 
+function namesOf(lines: readonly PastLine[]): string[] {
+  return [...new Set(lines.map(({ name }) => name))];
+}
+
 /** Where each line goes, and only what somebody has to answer. `answers` are the doubts they settled. */
 export function planPast({
   answers = {},
@@ -138,7 +143,16 @@ export function planPast({
     return settled ? [{ key: toKey(line), line, personId: settled.id }] : [];
   });
 
-  const kinds = [...Map.groupBy(found, ({ key }) => key)].map(([key, some]): PastKind => {
+  const waiting = matches.flatMap(({ doubt, line }) =>
+    doubt && doubts.has(toDoubtId(line, doubt))
+      ? [{ key: toKey(line), line, personId: doubt.id }]
+      : [],
+  );
+
+  // One that only a doubt has is asked about too, or a yes to it would add nothing.
+  const listed = Map.groupBy([...found, ...waiting], ({ key }) => key);
+
+  const kinds = [...listed].map(([key, some]): PastKind => {
     const ends = some.flatMap(({ line }) => line.validUntil ?? []).toSorted();
     const title = some[0]?.line.training ?? null;
 
@@ -152,15 +166,13 @@ export function planPast({
     };
   });
 
-  const waiting = matches.filter(
-    ({ doubt, line }) => doubt && doubts.has(toDoubtId(line, doubt)),
-  ).length;
+  const placed = new Set([...found, ...waiting].map(({ line }) => line));
 
   return {
     doubts: [...doubts.values()],
     found,
     kinds: kinds.toSorted((a, b) => b.people - a.people || a.key.localeCompare(b.key)),
-    strangers: matches.length - found.length - waiting,
-    withoutDay: lines.length - dated.length,
+    strangers: namesOf(dated.filter((line) => !placed.has(line))),
+    withoutDay: namesOf(lines.filter(({ doneOn }) => doneOn === null)),
   };
 }

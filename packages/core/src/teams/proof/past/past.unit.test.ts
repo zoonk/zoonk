@@ -114,9 +114,16 @@ describe(planPast, () => {
       { id: "dan cho:dan", listed: "Dan Cho", person: { id: "dan", name: "Daniel Cho" } },
     ]);
 
-    expect(plan).toMatchObject({ strangers: 2, withoutDay: 1 });
+    expect(plan).toMatchObject({
+      strangers: ["Marcus Lee", "Paula Reyes"],
+      withoutDay: ["Grace Osei"],
+    });
 
-    expect(plan.kinds).toMatchObject([{ people: 3, suggestedId: "respect" }]);
+    // What only Dan has is there to place before anybody says who he is.
+    expect(plan.kinds).toMatchObject([
+      { people: 3, suggestedId: "respect" },
+      { people: 1, suggestedId: null, title: "Forklift license" },
+    ]);
 
     const settled = planPast({
       answers: { "dan cho:dan": true },

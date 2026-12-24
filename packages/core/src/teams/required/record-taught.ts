@@ -14,7 +14,7 @@ import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
 import { getLawDates } from "./law-dates";
-import { toRequirementFacts } from "./law-facts";
+import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 
 const MAX_ROOM = 200;
 const MAX_PLACE = 120;
@@ -45,7 +45,7 @@ async function openRound({ db, giverId, personIds, training }: Room): Promise<vo
     return;
   }
 
-  const company = await db.teamsCompany.findFirstOrThrow();
+  const company = await readPlacedCompany(db);
   const card = training.cardId ? findLawCard(training.cardId) : null;
 
   const assignment = await db.teamsAssignment.create({
@@ -124,7 +124,7 @@ export const recordTaught = defineTeamsChange({
     const taughtOn = new Date(day);
 
     const [company, here, training] = await Promise.all([
-      db.teamsCompany.findFirstOrThrow(),
+      readPlacedCompany(db),
       db.teamsPerson.count({ where: { id: { in: ids }, leftOn: null } }),
       db.teamsTraining.findFirst({
         include: { editions: { select: { id: true } } },

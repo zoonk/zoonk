@@ -28,16 +28,9 @@ export function BringPast({ company }: { company: string }) {
 
   return (
     <>
-      <p className="text-muted-foreground max-w-prose text-sm">
-        {t({
-          description: "Over a place to drop a list of trainings people took before.",
-          message:
-            "Send any list with names, courses and dates. What’s still good counts, and the next time falls on the right day.",
-        })}
-      </p>
       <DropList onSend={send} reading={pending} />
       <PasteList
-        label={t({ description: "Over a field to paste a list into.", message: "Or paste it" })}
+        label={t({ description: "Over a field to paste a list into.", message: "Paste your list" })}
         onSend={send}
         pending={pending}
         placeholder={"Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"}

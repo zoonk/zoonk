@@ -42,30 +42,24 @@ export function AddCity({ company }: { company: string }) {
   );
 }
 
-/** What a company does about a training we have no course for, there or anywhere. */
+/** What a company does about a training whose law sets more hours than our course fills. */
 export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  if (taught !== "elsewhere" && taught !== "inPerson") {
+  if (taught !== "elsewhere") {
     return null;
   }
 
   return (
     <p className="text-muted-foreground max-w-prose text-sm">
-      {taught === "inPerson"
-        ? t({
-            description: "On the page of a training that a person has to teach.",
-            message:
-              "A person has to teach this one. Record who taught it and when, and we’ll keep the dates.",
-          })
-        : t({
-            description:
-              "On the page of a training whose law sets more hours than our course has. {hours} is one or more whole sentences, such as “At least 2 hours each time, inside working hours.”",
-            message:
-              "{hours} We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates.",
-            values: { hours: readWords(card.time.words, locale) },
-          })}
+      {t({
+        description:
+          "On the page of a training whose law sets more hours than our course has. {hours} is one or more whole sentences, such as “At least 2 hours each time, inside working hours.”",
+        message:
+          "{hours} We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates.",
+        values: { hours: readWords(card.time.words, locale) },
+      })}
     </p>
   );
 }

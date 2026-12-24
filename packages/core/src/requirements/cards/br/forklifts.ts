@@ -49,6 +49,7 @@ export const brForklifts: InPersonRequirement = {
       by: "company",
       from: [source("11.1.6 e 11.1.6.1"), machines("12.16.10")],
       id: "badge",
+      todo: { en: "Give each driver a badge", pt: "Dar um cartão a cada operador" },
       words: {
         en: "A badge with name, job and photo, renewed every year after a health exam",
         pt: "Um cartão com nome, função e foto, renovado todo ano depois de um exame médico",

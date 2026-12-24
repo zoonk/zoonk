@@ -95,6 +95,7 @@ export const HISTORY_KINDS = [
   "takeOutDocument",
   "takeOutPerson",
   "tellLawChange",
+  "tickDuty",
   "undoPastTraining",
   "undoPeopleList",
   "updateLanguage",

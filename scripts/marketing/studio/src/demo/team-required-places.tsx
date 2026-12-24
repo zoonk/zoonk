@@ -6,7 +6,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import {
   ArmchairIcon,
   CrossIcon,
@@ -25,6 +25,9 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { FINCH_HOME, MAYA, PageHead, Row, TeamPage } from "./team-frame";
+
+/** The day the next of them have it by. */
+const DAY = "2027-03-31";
 
 type Ready = { card: string; icon: LucideIcon };
 type Trained = Ready & { all: number; done: number };
@@ -64,8 +67,7 @@ function RequiredPlace({
 }) {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
-  const all = laws.reduce((sum, law) => sum + law.all, 0);
-  const done = laws.reduce((sum, law) => sum + law.done, 0);
+  const people = Math.max(...laws.map(({ all, done }) => all - done));
 
   return (
     <TeamPage company={company} current="more" person={{ ...MAYA, name: person }}>
@@ -81,21 +83,19 @@ function RequiredPlace({
           {t("Add")}
         </Button>
       </div>
-      <div className="flex flex-col gap-4">
-        <span className="flex items-baseline gap-2.5">
-          <BigQuantity>{`${Math.floor((done / all) * 100)}%`}</BigQuantity>
-          <span className="text-muted-foreground">
-            {t({
-              description:
-                "After a percentage: how much of the training listed under it a company's people took. Never say it's how much of a law is met.",
-              message: "of the training below",
-            })}
-          </span>
+      <span className="flex items-baseline gap-2.5">
+        <BigQuantity>
+          {t("{count, plural, one {# person} other {# people}}", { count: people })}
+        </BigQuantity>
+        <span className="text-muted-foreground">
+          {t({
+            description:
+              "After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.",
+            message: "by {day}",
+            values: { day: formatIsoDate({ isoDate: DAY, locale, role: "sentence", today: DAY }) },
+          })}
         </span>
-        <Meter className="h-2">
-          <MeterFill className="bg-success" share={done / all} />
-        </Meter>
-      </div>
+      </span>
       <ListGroup>
         {laws.map((law) => {
           const card = findLawCard(law.card);

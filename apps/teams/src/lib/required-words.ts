@@ -11,12 +11,24 @@ export async function getRequiredTitle(): Promise<string> {
   });
 }
 
-/** What's written and waits for a company to pick it. */
+/** What a company hands over when somebody asks for proof. */
+export async function getInspectorTitle(): Promise<string> {
+  const t = await getExtracted();
+
+  return t({
+    description:
+      "Row that opens what a company hands to a government inspector who asks for proof of training.",
+    message: "Proof for an inspector",
+  });
+}
+
+/** Every mandatory training a company can put on its list. */
 export async function getLibraryTitle(): Promise<string> {
   const t = await getExtracted();
 
   return t({
-    description: "Title over mandatory courses that are written and nobody was given yet.",
-    message: "Ready to give",
+    description:
+      "Title of the page where a company picks mandatory training for its list, opened by “Add”.",
+    message: "Add training",
   });
 }

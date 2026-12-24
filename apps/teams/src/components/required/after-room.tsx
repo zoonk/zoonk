@@ -2,10 +2,10 @@
 
 import { Faces } from "@/components/app/faces";
 import { type recordTaught } from "@zoonk/core/teams/required/record-taught";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -99,18 +99,17 @@ export function AfterRoom({
                   <PrintSheets company={company} trainingId={trainingId} />
                 </div>
               ) : (
-                <Reminder
-                  company={company}
-                  thing={{
-                    dueOn: null,
-                    id: trainingId,
-                    kind: "training",
-                    minutes: null,
-                    people: still,
-                    title,
-                  }}
-                  today={today}
-                />
+                <div className="flex items-center justify-between gap-4">
+                  <Faces more={still.length - FACES} people={still.slice(0, FACES)} />
+                  <Reminder
+                    company={company}
+                    dueOn={null}
+                    id={trainingId}
+                    people={still}
+                    title={title}
+                    today={today}
+                  />
+                </div>
               )}
             </PageSection>
           );
