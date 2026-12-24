@@ -91,7 +91,7 @@ async function academyFixture() {
 
 describe("a company's academy", () => {
   it("shows each kind of customer their courses, then how to use what they have", async () => {
-    const { add, name, show } = await academyFixture();
+    const { add, name, place, show } = await academyFixture();
 
     await add({
       howTo: [
@@ -118,6 +118,17 @@ describe("a company's academy", () => {
         { courses: ["Rent out bikes"], guides: [], title: "Shops" },
       ],
     });
+
+    const { courses } = await getAcademy(place);
+
+    expect(courses.map(({ title }) => title)).toStrictEqual([
+      "Arrive dry",
+      "Climb the hill",
+      "First ride",
+      "Long ride",
+      "Group ride",
+      "Rent out bikes",
+    ]);
   });
 
   it("puts a few first courses together instead of in a list of one", async () => {

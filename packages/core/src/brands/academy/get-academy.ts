@@ -145,6 +145,10 @@ export async function getAcademy({
   const guides = groupByProduct(onPage.filter(({ kind }) => kind === "howTo"));
   const own = guides.filter((guide) => guide.courses.length >= OWN_LIST_COURSES);
 
+  const firstCourses = guides
+    .filter((guide) => !own.includes(guide))
+    .flatMap((guide) => guide.courses);
+
   const shelves = rows
     .map(({ id, titles }) => ({
       courses: onPage.filter(({ kind, shelfId }) => kind === "idea" && shelfId === id),
@@ -156,8 +160,14 @@ export async function getAcademy({
 
   return {
     /** All of them in the page's order, for a place that groups them another way. */
-    courses: onPage,
-    firstCourses: guides.filter((guide) => !own.includes(guide)).flatMap((guide) => guide.courses),
+    courses: [
+      ...shelves.flatMap((shelf) => [
+        ...shelf.courses,
+        ...shelf.guides.flatMap((guide) => guide.courses),
+      ]),
+      ...firstCourses,
+    ],
+    firstCourses,
     shelves,
     writing,
   };
