@@ -33,6 +33,7 @@ export const TASK_WAITS = {
   "course-icon": "soon",
   "course-outline": "learner",
   "coverage-check": "learner",
+  "describe-brand": "learner",
   "draw-figure": "learner",
   "exam-identity-decision": "learner",
   "exam-speaking-card": "learner",

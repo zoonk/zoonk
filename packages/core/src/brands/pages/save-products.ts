@@ -3,9 +3,14 @@ import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type Save } from "./generation";
 
+type ProductsToSave = Pick<Save, "organizationId" | "provenance" | "translation"> & {
+  page: Pick<Save["page"], "customersKnow" | "products">;
+  site: Pick<Save["site"], "url">;
+};
+
 export async function saveProducts(
   tx: TransactionClient,
-  input: Save,
+  input: ProductsToSave,
   { sourceId, websiteDocumentId }: { sourceId: string; websiteDocumentId: string },
 ) {
   const { organizationId, site, provenance, page, translation } = input;

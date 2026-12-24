@@ -9,7 +9,10 @@ import {
   beginPageStep,
   checkPieceStep,
   closePageStep,
+  describeCompanyStep,
+  findCompanyProductsStep,
   publishWordsStep,
+  saveFoundCompanyStep,
   searchPageStep,
   writePageStep,
   writePieceStep,
@@ -71,7 +74,41 @@ async function writeWords(input: Reading, translation: boolean, searched: boolea
   return pageId ? { pageId, reading } : null;
 }
 
-/** The page's id once its words are up; null when it closed without any. */
+/**
+ * Understands the company and stops, for whoever typed its website to check. A site that names
+ * nothing it sells is looked up once. Nobody pays for the page yet, so there's no hold.
+ */
+async function findCompany(input: Reading, searched: boolean): Promise<void> {
+  const { holdId, ...reading } = input;
+  const assessment = await deliverCourseContent(assessPageStep(input));
+
+  if (!assessment) {
+    return;
+  }
+
+  const found = { ...reading, ...assessment };
+
+  const [company, offered] = await Promise.all([
+    describeCompanyStep(found),
+    findCompanyProductsStep(found),
+  ]);
+
+  if (offered.products.length === 0 && !searched) {
+    const { domain, pages } = input.site;
+    const more = await searchPageStep({ domain, holdId, runId: input.runId });
+
+    if (more) {
+      const site = { ...input.site, pages: [pages, more.pages].join("\n") };
+      return findCompany({ ...input, site }, true);
+    }
+  }
+
+  if (await deliverCourseContent(saveFoundCompanyStep({ ...found, ...offered, company }))) {
+    await deliverCourseContent(saveBrandLogoStep(input.organizationId));
+  }
+}
+
+/** The page's id once its words are up; null when it closed without any, or stops at the company. */
 async function makePage({ holdId, ...run }: PageJob & { holdId: string | null; runId: string }) {
   const start = await deliverCourseContent(beginPageStep(run));
 
@@ -84,6 +121,11 @@ async function makePage({ holdId, ...run }: PageJob & { holdId: string | null; r
 
   if (!site) {
     await deliverCourseContent(closePageStep({ ...run, state: "unreadable" }));
+    return null;
+  }
+
+  if (start.stopsAtCompany) {
+    await findCompany({ ...run, holdId, site }, !start.site);
     return null;
   }
 

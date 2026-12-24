@@ -1,5 +1,10 @@
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import {
+  describeCompany,
+  findCompanyProducts,
+  saveFoundCompany,
+} from "@zoonk/core/brands/pages/found-company";
+import {
   assessPage,
   beginPage,
   checkPiece,
@@ -29,6 +34,18 @@ export async function checkPieceStep({ holdId, ...input }: Held<Parameters<typeo
 export async function closePageStep(input: Parameters<typeof closePage>[0]) {
   "use step";
   return collectCourseContentTags(() => closePage(input));
+}
+export async function describeCompanyStep(input: Parameters<typeof describeCompany>[0]) {
+  "use step";
+  return describeCompany(input);
+}
+export async function findCompanyProductsStep(input: Parameters<typeof findCompanyProducts>[0]) {
+  "use step";
+  return findCompanyProducts(input);
+}
+export async function saveFoundCompanyStep(input: Parameters<typeof saveFoundCompany>[0]) {
+  "use step";
+  return collectCourseContentTags(() => saveFoundCompany(input));
 }
 export async function publishWordsStep(input: Parameters<typeof publishWords>[0]) {
   "use step";

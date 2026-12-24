@@ -136,6 +136,7 @@
     "./brands/pages/draw-brand-piece": "./src/brands/pages/draw-brand-piece.ts",
     "./brands/pages/explorer-activity": "./src/brands/pages/explorer-activity.ts",
     "./brands/pages/first-open": "./src/brands/pages/first-open.ts",
+    "./brands/pages/found-company": "./src/brands/pages/found-company.ts",
     "./brands/pages/generation": "./src/brands/pages/generation.ts",
     "./brands/pages/get-brand-languages": "./src/brands/pages/get-brand-languages.ts",
     "./brands/pages/get-brand-page": "./src/brands/pages/get-brand-page.ts",

@@ -62,6 +62,7 @@ export async function beginPage(run: PageRun) {
       domain,
       language,
       site: { domain, pages: source.extractedText, siteName: null, url: source.url },
+      stopsAtCompany: false,
       translation: true,
     };
   }
@@ -79,6 +80,9 @@ export async function beginPage(run: PageRun) {
     return null;
   }
 
+  // Its team adds what else it has before anything is written. A page made ahead has no team yet.
+  const stopsAtCompany = row.prospectedAt === null;
+
   // What the company's team told us stands in for a site we couldn't read.
   const described = row.claimedAt
     ? await prisma.source.findFirst({ where: { identityKey: sourceKey(organizationId) } })
@@ -89,6 +93,7 @@ export async function beginPage(run: PageRun) {
       domain,
       language,
       site: { domain, pages: described.extractedText, siteName: null, url: `https://${domain}/` },
+      stopsAtCompany,
       translation: false,
     };
   }
@@ -100,7 +105,13 @@ export async function beginPage(run: PageRun) {
     return null;
   }
 
-  return { domain, language, site: read.status === "read" ? read.site : null, translation: false };
+  return {
+    domain,
+    language,
+    site: read.status === "read" ? read.site : null,
+    stopsAtCompany,
+    translation: false,
+  };
 }
 
 /** Only a judged site keeps its kind: without one, the next ask reads the site again. */

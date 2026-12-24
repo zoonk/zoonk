@@ -3,6 +3,8 @@ import { POST as requestPage } from "@/app/internal/brand-pages/route";
 import { POST as startPages } from "@/app/internal/brand-pages/start/route";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { judgeBrandExplorer } from "@zoonk/ai/tasks/brands/check-brand-explorer";
+import { describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
+import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { searchBrandSite } from "@zoonk/ai/tasks/brands/search-brand-site";
 import { writeBrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { writeBrandPage } from "@zoonk/ai/tasks/brands/write-brand-page";
@@ -25,6 +27,16 @@ vi.mock("@zoonk/ai/tasks/brands/brand-site-kind", async (original) => ({
 vi.mock("@zoonk/ai/tasks/brands/check-brand-explorer", async (original) => ({
   ...(await original<object>()),
   judgeBrandExplorer: vi.fn(),
+}));
+
+vi.mock("@zoonk/ai/tasks/brands/describe-brand", async (original) => ({
+  ...(await original<object>()),
+  describeBrand: vi.fn(),
+}));
+
+vi.mock("@zoonk/ai/tasks/brands/find-on-brand-site", async (original) => ({
+  ...(await original<object>()),
+  findOnBrandSite: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/brands/search-brand-site", async (original) => ({
@@ -63,6 +75,27 @@ const WORDS = {
     },
   ],
   question: "What do you want to make with clay?",
+};
+
+const COMPANY = { line: "Kilns for potters who fire at home.", name: "Fernwood Kilns" };
+
+const OFFERED = {
+  customersGet: "A kiln they own.",
+  products: [
+    {
+      customersKnow: "",
+      lines: { en: "A small kiln for a home studio." },
+      name: "Ember",
+      quote: "Ember kiln for home potters",
+    },
+    // Its website never says so, which is all that keeps an invented product out.
+    {
+      customersKnow: "",
+      lines: { en: "A glaze that never runs." },
+      name: "Nightfall",
+      quote: "Nightfall glaze for every clay",
+    },
+  ],
 };
 
 const PIECE = {
@@ -125,6 +158,28 @@ async function readSite(domain: string) {
   return { ...organization.brandSite, name: organization.name };
 }
 
+/** A page staff ask for before the company does, which is written whole. */
+async function makeAhead(domain: string) {
+  const organization = await prisma.organization.create({
+    data: {
+      brandSite: {
+        create: { languages: ["en"], previewKey: randomUUID(), prospectedAt: new Date() },
+      },
+      domain,
+      kind: "brand",
+      name: domain,
+      slug: `kiln-${randomUUID()}`,
+      website: `https://${domain}`,
+    },
+  });
+
+  await startPages(
+    post("/internal/brand-pages/start", FOLLOW_UP_SECRET_HEADER, {
+      jobs: [{ language: "en", organizationId: organization.id }],
+    }),
+  );
+}
+
 /** The page once its run ended: a run's id is on the page from its first step. */
 async function finished(domain: string, previousRunId: string | null = null) {
   await vi.waitFor(
@@ -148,13 +203,15 @@ async function finished(domain: string, previousRunId: string | null = null) {
   return { failure, ...(await readSite(domain)) };
 }
 
-describe("Making a company's page from its website", () => {
+describe("Reading a company's website", () => {
   beforeEach(() => {
     vi.stubEnv("BRAND_PAGES_SECRET", "secret");
     vi.stubEnv("APP_FOLLOW_UP_SECRET", "secret");
     siteAnswers();
     vi.mocked(judgeBrandSite).mockReset().mockResolvedValue(judged("business"));
     vi.mocked(judgeBrandExplorer).mockReset().mockResolvedValue("fits");
+    vi.mocked(describeBrand).mockReset().mockResolvedValue(taskResult(COMPANY));
+    vi.mocked(findOnBrandSite).mockReset().mockResolvedValue(taskResult(OFFERED));
 
     vi.mocked(searchBrandSite)
       .mockReset()
@@ -164,10 +221,8 @@ describe("Making a company's page from its website", () => {
     vi.mocked(writeBrandPage).mockReset().mockResolvedValue(taskResult(WORDS));
   });
 
-  it("writes the page once however often it's asked for, and one whose piece breaks is still ready", async () => {
+  it("stops once it knows the company, and writes nothing for its customers", async () => {
     const domain = `kiln${randomUUID()}.com`;
-    vi.mocked(judgeBrandExplorer).mockRejectedValue(new Error("Judge unavailable"));
-
     const answers = await Promise.all([ask(domain), ask(`https://www.${domain}/shop`)]);
     const [first, second] = await Promise.all(answers.map((answer) => answer.json()));
 
@@ -176,14 +231,34 @@ describe("Making a company's page from its website", () => {
     const { failure, organizationId, ...site } = await finished(domain);
 
     expect(failure).toBeNull();
-    expect(site).toMatchObject({ name: WORDS.name, state: "ready" });
-    expect(writeBrandPage).toHaveBeenCalledOnce();
+    expect(site).toMatchObject({ claimedAt: null, name: COMPANY.name, state: "found" });
+    expect(describeBrand).toHaveBeenCalledOnce();
+    expect(writeBrandPage).not.toHaveBeenCalled();
 
-    await expect(getSitePage({ language: "en", organizationId })).resolves.toMatchObject({
-      piece: null,
-      question: WORDS.question,
-      starters: [{ title: WORDS.problems[0] }],
+    await expect(
+      prisma.organization.findUniqueOrThrow({
+        select: { brandPages: true, description: true, products: { select: { name: true } } },
+        where: { id: organizationId },
+      }),
+    ).resolves.toStrictEqual({
+      brandPages: [],
+      description: COMPANY.line,
+      products: [{ name: "Ember" }],
     });
+  });
+
+  it("names the company as its website does when the name isn't on it", async () => {
+    const domain = `kiln${randomUUID()}.com`;
+
+    vi.mocked(describeBrand).mockResolvedValue(taskResult({ ...COMPANY, name: "Harbor Clay" }));
+
+    siteAnswers(
+      `<title>Kilns</title><meta property="og:site_name" content="Fernwood Kilns"><p>${SITE_TEXT}</p>`,
+    );
+
+    await ask(domain);
+
+    await expect(finished(domain)).resolves.toMatchObject({ name: "Fernwood Kilns" });
   });
 
   it("reads a site that refuses us through search, and one nobody can read can be asked for again", async () => {
@@ -201,7 +276,7 @@ describe("Making a company's page from its website", () => {
 
     await Promise.all([ask(blocked), ask(down)]);
 
-    await expect(finished(blocked)).resolves.toMatchObject({ state: "ready" });
+    await expect(finished(blocked)).resolves.toMatchObject({ state: "found" });
 
     const unread = await finished(down);
 
@@ -212,12 +287,12 @@ describe("Making a company's page from its website", () => {
 
     expect(again.status).toBe(200);
 
-    await expect(finished(down, unread.runId)).resolves.toMatchObject({ state: "ready" });
+    await expect(finished(down, unread.runId)).resolves.toMatchObject({ state: "found" });
   });
 
-  it("never leaves a page reading when its writing fails, and the next ask writes it", async () => {
+  it("never leaves a website reading when a call fails, and the next ask reads it", async () => {
     const domain = `kiln${randomUUID()}.com`;
-    vi.mocked(writeBrandPage).mockRejectedValue(new Error("Writer unavailable"));
+    vi.mocked(findOnBrandSite).mockRejectedValue(new Error("Finder unavailable"));
     await ask(domain);
 
     const broken = await finished(domain);
@@ -225,13 +300,13 @@ describe("Making a company's page from its website", () => {
     expect(broken.failure).not.toBeNull();
     expect(broken.state).toBe("unreadable");
 
-    vi.mocked(writeBrandPage).mockResolvedValue(taskResult(WORDS));
+    vi.mocked(findOnBrandSite).mockResolvedValue(taskResult(OFFERED));
     await ask(domain);
 
-    await expect(finished(domain, broken.runId)).resolves.toMatchObject({ state: "ready" });
+    await expect(finished(domain, broken.runId)).resolves.toMatchObject({ state: "found" });
   });
 
-  it("waits for proof on a personal site, and writes it when its claim's lost start is sent again", async () => {
+  it("waits for proof on a personal site, and reads it when its claim's lost start is sent again", async () => {
     const domain = `kiln${randomUUID()}.com`;
     vi.mocked(judgeBrandSite).mockResolvedValue(judged("person"));
     await ask(domain);
@@ -239,7 +314,7 @@ describe("Making a company's page from its website", () => {
     const waiting = await finished(domain);
 
     expect(waiting.state).toBe("needsProof");
-    expect(writeBrandPage).not.toHaveBeenCalled();
+    expect(describeBrand).not.toHaveBeenCalled();
 
     const { organizationId } = waiting;
 
@@ -257,8 +332,26 @@ describe("Making a company's page from its website", () => {
 
     await Promise.all([send(FOLLOW_UP_SECRET_HEADER), send(FOLLOW_UP_SECRET_HEADER)]);
 
-    await expect(finished(domain, waiting.runId)).resolves.toMatchObject({ state: "ready" });
+    await expect(finished(domain, waiting.runId)).resolves.toMatchObject({ state: "found" });
 
-    expect(writeBrandPage).toHaveBeenCalledOnce();
+    expect(describeBrand).toHaveBeenCalledOnce();
+  });
+
+  it("writes a page made ahead of its company, still ready when its piece breaks", async () => {
+    const domain = `kiln${randomUUID()}.com`;
+    vi.mocked(judgeBrandExplorer).mockRejectedValue(new Error("Judge unavailable"));
+    await makeAhead(domain);
+
+    const { failure, organizationId, ...site } = await finished(domain);
+
+    expect(failure).toBeNull();
+    expect(site).toMatchObject({ name: WORDS.name, state: "ready" });
+    expect(describeBrand).not.toHaveBeenCalled();
+
+    await expect(getSitePage({ language: "en", organizationId })).resolves.toMatchObject({
+      piece: null,
+      question: WORDS.question,
+      starters: [{ title: WORDS.problems[0] }],
+    });
   });
 });
