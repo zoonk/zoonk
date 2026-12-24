@@ -54,12 +54,13 @@ async function saveMaterial(body: StartMaterialInput) {
 function StartProviders({
   allowance,
   children,
+  coveredBy,
   learner,
   refresh,
 }: React.ComponentProps<typeof AllowanceProvider> & { learner: LearnerSummaryState }) {
   return (
     <JobStepProvider value={drawJob}>
-      <AllowanceProvider allowance={allowance} refresh={refresh}>
+      <AllowanceProvider allowance={allowance} coveredBy={coveredBy} refresh={refresh}>
         <HeldGoalsProvider value={readHeldGoals(learner)}>{children}</HeldGoalsProvider>
       </AllowanceProvider>
     </JobStepProvider>
@@ -70,6 +71,7 @@ export function StartClient({
   allowance,
   canAttach,
   confirmation = null,
+  coveredBy,
   defaultGoal,
   embedded = false,
   entryNotice,
@@ -86,6 +88,8 @@ export function StartClient({
   allowance: Allowance | null;
   canAttach: boolean;
   confirmation?: { draft: OnboardingDraftView; goalIds: string[] } | null;
+  /** The company that pays for what they learn alone. */
+  coveredBy?: string | null;
   defaultGoal: string;
   embedded?: boolean;
   entryNotice?: React.ReactNode;
@@ -120,7 +124,12 @@ export function StartClient({
 
   const flow = (
     <ReadyLessons firstPage={readyLessons} origin={embedded ? "/today" : "/start"}>
-      <StartProviders allowance={allowance} learner={learner} refresh={navigation.refreshPages}>
+      <StartProviders
+        allowance={allowance}
+        coveredBy={coveredBy}
+        learner={learner}
+        refresh={navigation.refreshPages}
+      >
         <GenerationFollowerProvider follower={WorkflowRunFollower}>
           <div className="contents" ref={page}>
             <StartFlow
