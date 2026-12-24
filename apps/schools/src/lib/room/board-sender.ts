@@ -13,8 +13,11 @@ import {
 /** A count goes up card by card, and once a second is as often as a board asks. */
 const REST_MS = 1000;
 const TRY_AGAIN_MS = 2000;
-/** One the line lost never holds back the next: the board drops an older one that arrives late. */
-const GIVE_UP_MS = 5000;
+/**
+ * One the line lost never holds back the next: the board drops an older one that arrives late. A question
+ * takes five seconds on the slowest line a school has, so this waits for more than that.
+ */
+const GIVE_UP_MS = 12_000;
 
 /** A screen of a lesson. */
 type ScreenWish = { at: number; lessonId: string; version: number };
