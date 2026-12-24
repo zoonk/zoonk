@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
 import { findPlace } from "../places/find-place";
@@ -164,10 +164,11 @@ export const seeTest = defineSchoolRead({
     const { year, ...schoolClass } = row.classSubject.schoolClass;
     const given = await readClassToGive({ classId, db, now, school });
 
-    const day =
-      year.state === "closed" ? year.endsOn : getSchoolDay({ now, timeZone: school.timeZone });
-
-    const students = await listExpectedStudents({ classId, day, db, expected: null, school });
+    const students = await listClassmates({
+      db,
+      school,
+      where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
+    });
 
     const works = await db.work.findMany({
       include: { answers: { where: { round: 1 } } },

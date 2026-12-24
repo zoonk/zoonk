@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { listExpectedStudents, pickClassDay } from "../attendance/expected-students";
+import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
@@ -91,12 +91,10 @@ export const seeClass = defineSchoolRead({
 
     const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });
 
-    const students = await listExpectedStudents({
-      classId,
-      day: pickClassDay({ now, timeZone: school.timeZone, year: row.year }),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassNow({ classId, now, timeZone: school.timeZone, year: row.year }),
     });
 
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });

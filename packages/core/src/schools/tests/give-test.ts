@@ -3,8 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { listExpectedStudents } from "../attendance/expected-students";
-import { toDate } from "../day/day-date";
+import { type SchoolFacts } from "../access/school-facts";
+import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { toInstant } from "../day/school-time";
 import { whySchema } from "../marks/close-again";
 import { isInClosedTerm } from "../marks/settle-test";
@@ -60,23 +60,17 @@ function isForCards(questions: TestContent["questions"]): boolean {
 
 async function listWhoGets({
   classId,
-  day,
   db,
+  now,
   school,
 }: {
   classId: string;
-  day: string;
   db: SchoolsDb;
-  school: Parameters<typeof listExpectedStudents>[0]["school"];
+  now: Date;
+  school: SchoolFacts;
 }) {
-  const students = await listExpectedStudents({
-    classId,
-    day: toDate(day),
-    db,
-    expected: null,
-    school,
-  });
-
+  const where = await readInClassNow({ classId, db, now, school });
+  const students = await listClassmates({ db, school, where });
   return students.map(({ enrollmentId }) => enrollmentId);
 }
 
@@ -113,7 +107,7 @@ export const giveTest = defineSchoolChange({
       return refuse("notForCards");
     }
 
-    const enrollmentIds = await listWhoGets({ classId, day: today, db, school });
+    const enrollmentIds = await listWhoGets({ classId, db, now, school });
 
     if (enrollmentIds.length === 0) {
       return refuse("nobody");

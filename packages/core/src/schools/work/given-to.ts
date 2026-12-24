@@ -2,7 +2,7 @@ import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { inClassOn, pickClassDay } from "../attendance/expected-students";
+import { inClassNow } from "../attendance/expected-students";
 import { toDay } from "../day/day-date";
 import { yearRulesSchema } from "../places/year-schema";
 
@@ -32,7 +32,7 @@ export async function readClassToGive({
   return {
     ageOf: (gradeKey: string) => ages.get(gradeKey) ?? null,
     enrollments: await db.enrollment.findMany({
-      where: inClassOn({ classId, day: pickClassDay({ now, timeZone: school.timeZone, year }) }),
+      where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
     }),
     /** The ones this class has students of. */
     grades: grades.filter(({ key }) => schoolClass.gradeKeys.includes(key)),

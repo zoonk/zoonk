@@ -3,8 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { isToolForGrades } from "../ai/may-use-ai";
-import { listExpectedStudents } from "../attendance/expected-students";
-import { toDate } from "../day/day-date";
+import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { listOwnLessonIds } from "../library/own-lessons";
 import { buildCalendar } from "../places/calendar";
@@ -85,12 +84,10 @@ export const seeToGive = defineSchoolRead({
       where: { id: classSubjectId },
     });
 
-    const students = await listExpectedStudents({
-      classId,
-      day: toDate(today),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: await readInClassNow({ classId, db, now, school }),
     });
 
     const courses = [];

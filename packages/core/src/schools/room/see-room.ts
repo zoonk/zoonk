@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { inClassOn, listClassmates } from "../attendance/expected-students";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
@@ -104,7 +104,7 @@ export const seeRoom = defineSchoolRead({
     const { ageOf, rules, schoolClass, today } = given;
     const day = toDate(today);
     const classSubjectId = subject.id;
-    const students = await listExpectedStudents({ classId, day, db, expected: null, school });
+    const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });
     const away = await listAway({ classId, day, db });
     const courses = [];
 

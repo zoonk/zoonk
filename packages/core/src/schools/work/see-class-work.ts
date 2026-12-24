@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents, pickClassDay } from "../attendance/expected-students";
+import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
@@ -84,12 +84,10 @@ export const seeClassWork = defineSchoolRead({
     const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
     const own = orderSubjects(subjects, rules).filter(({ id }) => isTheirs(id));
 
-    const students = await listExpectedStudents({
-      classId,
-      day: pickClassDay({ now, timeZone: school.timeZone, year }),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
     });
 
     const inClass = new Set(students.map(({ enrollmentId }) => enrollmentId));
@@ -210,12 +208,10 @@ export const seeAssignment = defineSchoolRead({
     const rules = yearRulesSchema.parse(year.rules);
     const givenDay = getSchoolDay({ now: row.createdAt, timeZone: school.timeZone });
 
-    const inClass = await listExpectedStudents({
-      classId: row.classId,
-      day: pickClassDay({ now, timeZone: school.timeZone, year }),
+    const inClass = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassNow({ classId: row.classId, now, timeZone: school.timeZone, year }),
     });
 
     const receivers = new Set(row.enrollmentIds);

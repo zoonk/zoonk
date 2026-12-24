@@ -2,8 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { countChoices } from "../work/question-choices";
 import { showQuestion } from "../work/show-question";
@@ -104,12 +103,10 @@ export const seeTestPaper = defineSchoolRead({
 
     const { content, row, rules } = test;
 
-    const students = await listExpectedStudents({
-      classId: target.classId,
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: await readInClassNow({ classId: target.classId, db, now, school }),
     });
 
     const works = await db.work.findMany({

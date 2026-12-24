@@ -2,6 +2,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getFullName } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
 import { listHelpers } from "../safety/helpers";
@@ -26,7 +27,7 @@ const firstDaySchema = z.object({
   needsHours: z.boolean(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
-  /** Nobody but the person who opened the school has ever logged in to it. */
+  /** Nobody but the person who opened the school works here yet, and nobody was invited. */
   needsTeam: z.boolean(),
   students: z.number(),
 });
@@ -39,6 +40,19 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
   const gone = about.school.settings.helpers.find((id) => !here.has(id));
   const person = gone ? await about.db.schoolPerson.findUnique({ where: { id: gone } }) : null;
   return person && getFullName(person);
+}
+
+/** Somebody besides whoever opened it logged in, or was invited to. */
+async function hasTeam({ db, now }: { db: SchoolsDb; now: Date }): Promise<boolean> {
+  const people = await db.schoolPerson.count({
+    where: { logins: { some: {} }, roles: { some: heldOn(now) } },
+  });
+
+  const invited = await db.schoolKey.count({
+    where: { endsAt: { gt: now }, kind: "invitation", stoppedAt: null, usedAt: null },
+  });
+
+  return people > 1 || invited > 0;
 }
 
 /** What's still to do before a school runs by itself, each gone once it's done. */
@@ -83,11 +97,7 @@ export const seeFirstDay = defineSchoolRead({
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
-      needsTeam:
-        isNew &&
-        (await db.schoolPerson.count({
-          where: { logins: { some: {} }, roles: { some: heldOn(now) } },
-        })) < 2,
+      needsTeam: isNew && !(await hasTeam({ db, now })),
       students: await db.enrollment.count({ where: { endsOn: null } }),
     };
   },

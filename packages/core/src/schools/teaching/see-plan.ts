@@ -7,7 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
-import { inClassOn, readClassDay } from "../attendance/expected-students";
+import { readInClassNow } from "../attendance/expected-students";
 import { roomSchema } from "../classes/class-shape";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
@@ -112,10 +112,7 @@ async function readPlanClass({
     room: roomSchema.parse(room).has ?? [],
     school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
     students: await db.enrollment.count({
-      where: inClassOn({
-        classId: subject.classId,
-        day: await readClassDay({ classId: subject.classId, db, now, school }),
-      }),
+      where: await readInClassNow({ classId: subject.classId, db, now, school }),
     }),
     subjectKey: subject.subjectKey,
     subjectName: rules.subjects.find((one) => one.key === subject.subjectKey)?.name ?? {

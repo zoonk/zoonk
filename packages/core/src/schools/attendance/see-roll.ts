@@ -11,7 +11,7 @@ import { getFullName } from "../day/shown-name";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
 import { findCode, toMeaning } from "./attendance-codes";
-import { listExpectedStudents } from "./expected-students";
+import { inClassOn, listClassmates } from "./expected-students";
 import { type RollSlot, getTaken, listRollSlots } from "./roll-slots";
 
 const meaningSchema = z.enum(["excused", "late", "notExpected", "present", "unexcused"]);
@@ -136,12 +136,11 @@ export const seeRoll = defineSchoolRead({
         where: { classDaySlot: { classId, day: date, slot: slot.slot } },
       }));
 
-    const students = await listExpectedStudents({
-      classId,
-      day: date,
+    const students = await listClassmates({
       db,
-      expected: roll?.expected ?? null,
       school,
+      // Whoever was expected when it was taken, or, before that, who's in the class that day.
+      where: roll ? { classId, id: { in: roll.expected } } : inClassOn({ classId, day: date }),
     });
 
     const personIds = students.map(({ personId }) => personId);

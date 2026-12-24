@@ -5,8 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/close-again";
 import { settleClosedTest } from "../marks/settle-test";
@@ -87,7 +86,7 @@ export const seeToCheck = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
   name: "seeToCheck",
   output: toCheckSchema,
-  run: async ({ db, now, school, target }, { assignmentId, personId }) => {
+  run: async ({ db, school, target }, { assignmentId, personId }) => {
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
     const task = await readHandInTask(db, assignmentId);
 
@@ -108,12 +107,13 @@ export const seeToCheck = defineSchoolRead({
       (tries) => (task ? (findLatestTry(tries) ?? []) : tries),
     );
 
-    const students = await listExpectedStudents({
-      classId: target.classId ?? "",
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
+    const students = await listClassmates({
       db,
-      expected: works.map(({ enrollmentId }) => enrollmentId),
       school,
+      where: {
+        classId: target.classId ?? "",
+        id: { in: works.map(({ enrollmentId }) => enrollmentId) },
+      },
     });
 
     const inOrder = students.flatMap(({ enrollmentId, name }) =>
