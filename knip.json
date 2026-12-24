@@ -101,7 +101,10 @@
     "packages/brand-prices": { "entry": [".eloqnt/config.ts"] },
     "packages/core": {
       "entry": [
+        "scripts/build-bncc.ts!",
         "scripts/build-sandbox-bases.ts!",
+        "scripts/clean-restored-backup.ts!",
+        "scripts/load-official-schools.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts"
       ],
