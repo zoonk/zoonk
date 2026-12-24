@@ -13,6 +13,7 @@ Somebody at a company typed what their people need to learn. You pick the way th
 {{#laws}}
 - `law`: `NEED` is what one of `LAWS` teaches. Its number goes in `law`. A need on the same topic that asks for something else, such as the company's own procedure, isn't it.
 {{/laws}}
+- `language`: to speak, read or write another language, such as English with customers. Its code, such as `en`, goes in `language`.
 - `conversation`: the hard part is what to say to somebody and how, while they answer: a customer who's upset, a discount asked for, bad news, feedback. When there's first something to know, such as a new rule or a new product, it's `own`.
 {{#chapters}}
 - `library`: a subject that's the same at any company, and one or two of `CHAPTERS` teach just that. Their numbers go in `chapters`, in the order to take them. The right subject at the wrong depth isn't a match, and neither is a chapter that only mentions it.
@@ -22,4 +23,4 @@ Somebody at a company typed what their people need to learn. You pick the way th
 
 `title`: what the course would be called, in {{LEARNER_LANGUAGE}}, at most 6 words, by what people can do after it: "Give a refund after 30 days", written in {{LEARNER_LANGUAGE}}. No name of the company, no "How to", no "Training" or "Course", no final period, no em dash and no Markdown.
 
-Leave `law` null and `chapters` empty when `way` is another one.
+Leave `language` and `law` null and `chapters` empty when `way` is another one.

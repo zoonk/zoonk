@@ -1,5 +1,6 @@
 import "server-only";
 import { aimForCharacters } from "@zoonk/utils/character-target";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { z } from "zod";
 import { fillPromptLanguages } from "../_utils/prompt-language";
@@ -15,21 +16,24 @@ const TITLE_LENGTH = 40;
 
 const schema = z.object({
   chapters: z.array(z.int()),
+  language: z.enum(SUPPORTED_LOCALES).nullable(),
   law: z.int().nullable(),
   title: aimForCharacters(z.string(), TITLE_LENGTH),
-  way: z.enum(["law", "conversation", "library", "own", "talk"]),
+  way: z.enum(["law", "language", "conversation", "library", "own", "talk"]),
 });
 
 export type SortedNeed = {
   /** Positions in `chapters`, in the order they're taken. */
   chapters: number[];
+  /** The one to learn, when that's what they need. */
+  language: SupportedLocale | null;
   /** Its position in `laws`. */
   law: number | null;
   title: string;
   /**
    * `talk`: a checklist or a word with the team would do more than a course. Whoever asked can still have one.
    */
-  way: "conversation" | "law" | "library" | "own" | "talk";
+  way: "conversation" | "language" | "law" | "library" | "own" | "talk";
 };
 
 export type SortTeamNeedParams = TeamsTaskOptions & {
@@ -84,11 +88,18 @@ export async function sortTeamNeed({
 
   const law = output.law !== null && laws[output.law - 1] !== undefined ? output.law - 1 : null;
 
-  const isPossible =
-    (output.way !== "law" || law !== null) && (output.way !== "library" || picked.length > 0);
+  const isPossible = {
+    conversation: true,
+    language: output.language !== null,
+    law: law !== null,
+    library: picked.length > 0,
+    own: true,
+    talk: true,
+  }[output.way];
 
   const data: SortedNeed = {
     chapters: picked,
+    language: output.language,
     law,
     title: toPlainLine(output.title) || need,
     way: isPossible ? output.way : "own",

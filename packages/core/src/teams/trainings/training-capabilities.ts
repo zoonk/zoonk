@@ -11,6 +11,7 @@ import { listTrainings } from "./list-trainings";
 import { seeTraining } from "./see-training";
 import { addPoints, settlePoints } from "./settle-points";
 import { startBlankCourse, startCourse } from "./start-course";
+import { takeLibraryCourse } from "./take-library-course";
 
 /** What whoever writes the company's courses can do with them. */
 export const TRAINING_CAPABILITIES = [
@@ -27,4 +28,5 @@ export const TRAINING_CAPABILITIES = [
   settlePoints,
   startBlankCourse,
   startCourse,
+  takeLibraryCourse,
 ] as const;

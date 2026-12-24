@@ -3,7 +3,6 @@ import {
   type EarlierLesson,
   loadApprovedRewrites,
   openLessonRewrite,
-  openWrittenLesson,
   restoreEarlierLesson,
 } from "@zoonk/core/brands/changes/approved-rewrites";
 import {
@@ -21,13 +20,6 @@ export async function openLessonRewriteStep(
 ): Promise<CourseContentWrite<EarlierLesson | null>> {
   "use step";
   return collectCourseContentTags(() => openLessonRewrite(input));
-}
-
-export async function openWrittenLessonStep(
-  input: Pick<Parameters<typeof openWrittenLesson>[0], "lessonId" | "run">,
-): Promise<CourseContentWrite<EarlierLesson | null>> {
-  "use step";
-  return collectCourseContentTags(() => openWrittenLesson(input));
 }
 
 export async function restoreEarlierLessonStep(

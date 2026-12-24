@@ -5,6 +5,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestWriting } from "../writing/request-writing";
+import { openWaitingLessons } from "../writing/waiting-lessons";
 import { findTeachableCourse } from "./find-teachable-course";
 import { findClosestLesson } from "./points/closest-lesson";
 
@@ -72,6 +73,9 @@ export const settlePoints = defineTeamsChange({
   tool: false,
 });
 
+/** One a lesson teaches already isn't added again. */
+const MISSING = new Set<TeamsPoint["state"]>(["companyPart", "leftOut", "open"]);
+
 type LessonForPoint = { lessonId: string; pointIds: string[] };
 
 /** Each rule goes to the lesson closest to it, so no two lessons are written again for one rule. */
@@ -106,8 +110,8 @@ async function placeInLessons(
 }
 
 /**
- * Has the lessons closest to some missing rules written again with them in. The press showed about what it costs,
- * and each lesson keeps the screens it has until the new ones are there.
+ * Has the lessons closest to some missing rules written again with them in. The press showed about what it costs.
+ * What comes back is read again before anybody's yes, and people who take the course keep what they have until then.
  */
 export const addPoints = defineTeamsChange({
   input: z.strictObject({ pointIds: pointIdsSchema, trainingId: uuidSchema() }),
@@ -118,13 +122,14 @@ export const addPoints = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { pointIds, trainingId }) => {
     const { organizationId, userId } = actor;
     const points = await findPoints(db, { pointIds, trainingId });
+    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
 
     const edition = await db.teamsEdition.findFirst({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       where: { trainingId },
     });
 
-    if (!edition || points.some(({ words }) => words === "")) {
+    if (!edition || points.some(({ state, words }) => !MISSING.has(state) || words === "")) {
       return notThere();
     }
 
@@ -140,10 +145,14 @@ export const addPoints = defineTeamsChange({
       ),
     );
 
+    const lessonIds = lessons.map(({ lessonId }) => lessonId);
+    // Nobody took a draft, so it's written over. What people take waits for a yes.
+    const isTaken = training?.state === "ready";
+
     const asked = await requestWriting(tx, {
-      again: true,
+      again: !isTaken,
       courseId,
-      lessons: lessons.map(({ lessonId }) => lessonId),
+      lessons: isTaken ? await openWaitingLessons(tx, { lessonIds, organizationId }) : lessonIds,
       now,
       payer: await findPayer(tx, { now, organizationId, trainingId }),
       userId,

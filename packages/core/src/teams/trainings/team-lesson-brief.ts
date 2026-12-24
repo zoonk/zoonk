@@ -1,10 +1,11 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
+import { readWaitedLessonId } from "../writing/waiting-lessons";
 import { findTeachableCourse } from "./find-teachable-course";
 import { readLessonTexts } from "./points/lesson-text";
 
-type TeamLesson = Pick<Lesson, "id" | "organizationId" | "ownerId"> & {
+type TeamLesson = Pick<Lesson, "id" | "identityKey" | "organizationId" | "ownerId"> & {
   homeChapter: { homeCourse: { id: string } | null } | null;
 };
 
@@ -65,7 +66,8 @@ async function readFirstLanguage({
  */
 export async function readTeamLessonBrief({
   homeChapter,
-  id,
+  id: writtenId,
+  identityKey,
   organizationId,
   ownerId,
 }: TeamLesson): Promise<string | null> {
@@ -74,6 +76,8 @@ export async function readTeamLessonBrief({
   if (!organizationId || ownerId || !courseId) {
     return null;
   }
+
+  const id = readWaitedLessonId({ identityKey, organizationId }) ?? writtenId;
 
   const [rules, twin] = await Promise.all([
     listRules({ id, organizationId }),

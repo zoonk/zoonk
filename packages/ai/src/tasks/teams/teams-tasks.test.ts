@@ -127,7 +127,13 @@ describe(askAboutCourse, () => {
 
 describe(sortTeamNeed, () => {
   it("never picks what isn't there", async () => {
-    await answerOnceWith({ chapters: [7, 0], law: null, title: "Excel", way: "library" });
+    await answerOnceWith({
+      chapters: [7, 0],
+      language: null,
+      law: null,
+      title: "Excel",
+      way: "library",
+    });
 
     const { data } = await sortTeamNeed({
       chapters: [{ course: "Excel", lessons: ["Sum a column"], title: "First sums" }],
@@ -136,6 +142,12 @@ describe(sortTeamNeed, () => {
       need: "use Excel",
     });
 
-    expect(data).toStrictEqual({ chapters: [], law: null, title: "Excel", way: "own" });
+    expect(data).toStrictEqual({
+      chapters: [],
+      language: null,
+      law: null,
+      title: "Excel",
+      way: "own",
+    });
   });
 });

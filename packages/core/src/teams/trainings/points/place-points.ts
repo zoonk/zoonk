@@ -8,6 +8,7 @@ import {
   toContentAnalytics,
 } from "../../../library/generation/content-analytics";
 import { systemDb } from "../../access/system-db";
+import { listWaitingLessons } from "../../writing/waiting-lessons";
 import { findTeachableCourse } from "../find-teachable-course";
 import { type LessonText, readLessonTexts } from "./lesson-text";
 import { type PointCourse } from "./read-points";
@@ -53,14 +54,28 @@ export type CourseText = {
   practice: Awaited<ReturnType<typeof readPractice>>;
 };
 
-/** A course's own words, whole: every lesson's screens and the conversation people practice in it. */
+/**
+ * A course's own words, whole: every lesson's screens and the conversation people practice in it. A new version that
+ * waits for a yes is read in the place of its lesson, since it's what the yes is about.
+ */
 export async function readCourseText(course: PointCourse): Promise<CourseText> {
   const { courseId, organizationId } = course;
   const found = await findTeachableCourse(prisma, { courseId, organizationId });
+  const lessonIds = found?.lessons.map(({ id }) => id) ?? [];
+  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
+
+  const newer = new Map(
+    waiting.flatMap(({ id, isWritten, lessonId }) => (isWritten ? [[lessonId, id] as const] : [])),
+  );
+
+  const texts = await readLessonTexts(
+    prisma,
+    lessonIds.map((id) => newer.get(id) ?? id),
+  );
 
   return {
     language: found?.language ?? "en",
-    lessons: await readLessonTexts(prisma, found?.lessons.map(({ id }) => id) ?? []),
+    lessons: texts.map((lesson, index) => ({ ...lesson, id: lessonIds[index] ?? lesson.id })),
     practice: await readPractice(course),
   };
 }

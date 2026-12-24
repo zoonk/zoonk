@@ -9,6 +9,8 @@ import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
+const FREE_REWRITES = 2;
+
 type Asked = {
   now?: Date;
   payer: WritingPayer;
@@ -60,6 +62,19 @@ async function areTheirs(
   return found === lessonIds.length;
 }
 
+/** A lesson of the free course can be written over twice, to add what it left out. After that it takes a plan. */
+async function mayRewriteFree(
+  tx: TransactionClient,
+  lessonIds: readonly string[],
+): Promise<boolean> {
+  const { _max } = await tx.step.aggregate({
+    _max: { version: true },
+    where: { lessonId: { in: [...lessonIds] } },
+  });
+
+  return (_max.version ?? 0) <= FREE_REWRITES;
+}
+
 /**
  * Has lessons written, in the write that asks for them. Its payer is the caller's to name: it's never worked
  * out from who owns a lesson or who opens it. Every lesson is held for or none is, and one that's written or
@@ -101,6 +116,10 @@ export async function requestWriting(
     return { lessonIds, status: "owed" };
   }
 
+  if (again && payer.kind === "free" && !(await mayRewriteFree(tx, lessonIds))) {
+    return { status: "freeUsed" };
+  }
+
   const requestId = randomUUID();
   const held = await holdLessons(tx, { lessonIds, now, payer, requestId });
 
@@ -116,6 +135,7 @@ export async function requestWriting(
   return { lessonIds, status: "owed" };
 }
 
+/** The payer's own, with its lessons still to name: one that has them is never named again. */
 async function isOwnCourse(
   tx: TransactionClient,
   { courseId, payer }: { courseId: string; payer: WritingPayer },
@@ -124,7 +144,13 @@ async function isOwnCourse(
     payer.kind === "zoonk" ? { slug: ZOONK_TEAMS_SLUG } : { id: payer.organizationId };
 
   const count = await tx.course.count({
-    where: { archivedAt: null, id: courseId, organization, userId: null },
+    where: {
+      OR: [{ outlineStatus: null }, { outlineStatus: { not: "completed" } }],
+      archivedAt: null,
+      id: courseId,
+      organization,
+      userId: null,
+    },
   });
 
   return count > 0;
