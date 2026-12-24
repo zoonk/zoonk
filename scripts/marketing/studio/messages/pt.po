@@ -2264,104 +2264,104 @@ msgstr "Faça o pedido com mais delicadeza"
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "Hoje"
 
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.ILUiV0"
 msgid "Ask about your school"
-msgstr ""
+msgstr "Perguntar sobre a escola"
 
 #. A principal typed this question about the school's numbers.
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.rUUGFi"
 msgid "which grade fell in math?"
-msgstr ""
+msgstr "que ano caiu em matemática?"
 
 #: src/demo/school-camera.tsx
 msgctxt "schoolDemo.31JG70"
 msgid "Which one is the same as 6/8?"
-msgstr ""
+msgstr "Qual é igual a 6/8?"
 
 #: src/demo/school-contract.tsx
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "Configurações"
 
 #: src/demo/school-contract.tsx
 msgctxt "schoolDemo.qvC6yP"
 msgid "Plan and billing"
-msgstr ""
+msgstr "Plano e cobrança"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.MRCTCm"
 msgid "Tables of equal ratios"
-msgstr ""
+msgstr "Tabelas de razões iguais"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.1WHtY_"
 msgid "Prices and speeds"
-msgstr ""
+msgstr "Preços e velocidades"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
-msgstr ""
+msgstr "Porcentagem de um número"
 
 #. What a school asks a family. Sara is their child.
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
-msgstr ""
+msgstr "A Sara pode ir ao museu na sexta?"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
-msgstr ""
+msgstr "Prova de razões"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.4JfkmJ"
 msgid "Ten questions on ratios"
-msgstr ""
+msgstr "Dez questões de razões"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.BCokWE"
 msgid "My street, drawn"
-msgstr ""
+msgstr "Minha rua em desenho"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.DutNx0"
 msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr ""
+msgstr "Coloque amarelo até cada copo de azul ter {amount} copos de amarelo."
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.tp8Uro"
 msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr ""
+msgstr "2 copos de azul levam 3 de amarelo, então 8 levam 12. Os dois crescem o mesmo número de vezes."
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.mgpWC_"
 msgid "Yellow for each cup of blue"
-msgstr ""
+msgstr "Amarelo para cada copo de azul"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.8B-neQ"
 msgid "Cups of yellow"
-msgstr ""
+msgstr "Copos de amarelo"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.sm45YH"
 msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr ""
+msgstr "Uma mistura pequena tem 2 copos de azul e 3 de amarelo. A sua tem 8 copos de azul. Quanto amarelo deixa o verde igual?"
 
 #: src/demo/school-lesson-story.ts
 #: src/demo/school-library.tsx
@@ -2369,173 +2369,173 @@ msgstr ""
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Rkuz4_"
 msgid "Paint that matches"
-msgstr ""
+msgstr "A tinta que combina"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.08hm0Z"
 msgid "Move the slider to add yellow."
-msgstr ""
+msgstr "Mova o controle para colocar amarelo."
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.qzCy9_"
 msgid "8 is four times 2."
-msgstr ""
+msgstr "8 é quatro vezes 2."
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.bv6fnw"
 msgid "Fractions of the same size"
-msgstr ""
+msgstr "Frações do mesmo tamanho"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.-yksJM"
 msgid "Fractions and decimals on a line"
-msgstr ""
+msgstr "Frações e decimais na reta"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.-_UN91"
 msgid "A fraction of an amount"
-msgstr ""
+msgstr "A fração de uma quantidade"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.dZwniV"
 msgid "Add and subtract fractions"
-msgstr ""
+msgstr "Somar e subtrair frações"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.6YrjM5"
 msgid "Change one unit into another"
-msgstr ""
+msgstr "Trocar uma unidade por outra"
 
 #: src/demo/school-library.tsx
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
-msgstr ""
+msgstr "Biblioteca"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"
 msgid "Same slice, another name"
-msgstr ""
+msgstr "O mesmo pedaço com outro nome"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.L4bzMh"
 msgid "Mix it by hand"
-msgstr ""
+msgstr "Misture com as mãos"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.NpUsoB"
 msgid "Two mixes on the board. Which one is greener?"
-msgstr ""
+msgstr "Duas misturas no quadro. Qual é mais verde?"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.e1mIx5"
 msgid "Which green is this?"
-msgstr ""
+msgstr "Que verde é este?"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.os1Y7O"
 msgid "In pairs, build three mixes that make the same green."
-msgstr ""
+msgstr "Em duplas, montem três misturas que dão o mesmo verde."
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.Uw2mSB"
 msgid "Put every pair’s mixes in one table and find the rule."
-msgstr ""
+msgstr "Juntem as misturas de todas as duplas em uma tabela e descubram a regra."
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.EURfe-"
 msgid "One table for all"
-msgstr ""
+msgstr "Uma tabela para todos"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.l4eJSB"
 msgid "Five questions, alone."
-msgstr ""
+msgstr "Cinco questões, cada um por si."
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.CNK-tx"
 msgid "What stayed"
-msgstr ""
+msgstr "O que ficou"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.Odwee7"
 msgid "Which mixes match?"
-msgstr ""
+msgstr "Quais misturas combinam?"
 
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.MBqMTN"
 msgid "Your official curriculum"
-msgstr ""
+msgstr "Seu currículo oficial"
 
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
-msgstr ""
+msgstr "Inteligência artificial"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.sLZgkv"
 msgid "for schools"
-msgstr ""
+msgstr "para escolas"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.jKnpKV"
 msgid "Teach every class. <em>Know every student.</em>"
-msgstr ""
+msgstr "Ensine todas as turmas. <em>Conheça cada aluno.</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"
 msgid "A plant in the dark"
-msgstr ""
+msgstr "Uma planta no escuro"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.wcTWRH"
 msgid "My street, in 150 words"
-msgstr ""
+msgstr "Minha rua em 150 palavras"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.xI7xvP"
 msgid "Need to talk?"
-msgstr ""
+msgstr "Precisa conversar?"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.nZsKcI"
 msgid "Room 12"
-msgstr ""
+msgstr "Sala 12"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.w2QYQi"
 msgid "18 of 24 students walk to school. What percent is that?"
-msgstr ""
+msgstr "18 dos 24 alunos vão a pé para a escola. Que porcentagem é essa?"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.2KSXxU"
 msgid "Give work"
-msgstr ""
+msgstr "Passar tarefa"
 
 #. [button] Starts giving a class something to write.
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.PR2IV_"
 msgid "Give it to {name}"
-msgstr ""
+msgstr "Passar para a turma {name}"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.Im3Sir"
 msgid "One long recess or two?"
-msgstr ""
+msgstr "Um recreio longo ou dois curtos?"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.nYV8FK"
 msgid "Your school may have one long recess or two short ones. Write to the principal: say which one you’d choose and why."
-msgstr ""
+msgstr "Sua escola pode ter um recreio longo ou dois curtos. Escreva para a direção: diga qual você escolheria e por quê."
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.iuaBDC"
 msgid "Room 12 had one recess after lunch, long enough to finish a game. By two o’clock, half the room was looking at the door."
-msgstr ""
+msgstr "A turma da sala 12 teve um recreio só, depois do almoço, longo o bastante para terminar um jogo. Às duas horas, metade da sala já olhava para a porta."
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.tjb6fJ"
 msgid "What two classes tried"
-msgstr ""
+msgstr "O que duas turmas testaram"

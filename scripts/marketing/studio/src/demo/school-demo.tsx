@@ -10,7 +10,7 @@ import { ClassPlan, CodeUs, LibraryTyped } from "./school-library";
 import { PrincipalToday } from "./school-principal";
 import { AiSettings, ListRead, OwnRules } from "./school-setup";
 import { SchoolShareCard } from "./school-share-card";
-import { NeedToTalk, PicturePassword, StudentToday } from "./school-student";
+import { ClassGoal, NeedToTalk, PicturePassword, StudentToday } from "./school-student";
 import { OfficialExams, TestResults } from "./school-tests";
 import { SomethingToWrite } from "./school-writing";
 
@@ -27,6 +27,7 @@ export const SCHOOL_SCREENS: Readonly<Record<string, ComponentType>> = {
   "school-diary": ClassRecord,
   "school-exams": OfficialExams,
   "school-family": FamilyToday,
+  "school-goal": ClassGoal,
   "school-library": LibraryTyped,
   "school-list": ListRead,
   "school-meeting": MeetingTimes,

@@ -17,6 +17,7 @@ export const PIECES = {
   diary: "school-diary",
   exams: "school-exams",
   family: "school-family",
+  goal: "school-goal",
   lesson: "school-lesson",
   library: "school-library",
   list: "school-list",

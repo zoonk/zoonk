@@ -3,11 +3,11 @@
 import { type SchoolMenu, useSchoolPlaces } from "@/components/app/school-navigation";
 import { SchoolProviders } from "@/components/app/school-providers";
 import { canSearch } from "@/lib/can-open";
+import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { PlaceIdentity } from "@zoonk/learn/shell/place-identity";
 import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceRootPage } from "@zoonk/learn/shell/place-page";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { type ReactNode } from "react";
 import { Crest, SCHOOLS, type SchoolId } from "./school-frame";
@@ -65,12 +65,12 @@ export function SchoolRoot({
   school = "riverbend",
   ...page
 }: Omit<React.ComponentProps<typeof PlaceRootPage>, "account" | "identity"> & {
-  person: string;
+  person: Pick<React.ComponentProps<typeof PlaceBarAccount>["person"], "buddy" | "name">;
   school?: SchoolId;
 }) {
   return (
     <PlaceRootPage
-      account={<PersonAvatar person={{ name: person }} size="default" />}
+      account={<PlaceBarAccount onLogout={() => null} person={{ email: null, ...person }} />}
       identity={
         <PlaceIdentity href="#" mark={<Crest school={school} />} name={SCHOOLS[school].name} />
       }

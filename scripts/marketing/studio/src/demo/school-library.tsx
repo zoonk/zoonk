@@ -58,7 +58,7 @@ export function LibraryTyped() {
 
   return (
     <SchoolApp at="/library">
-      <SchoolRoot person={TEACHER} title={t("Library")}>
+      <SchoolRoot person={{ name: TEACHER }} title={t("Library")}>
         <div className="flex flex-col gap-6">
           <InputGroup className="bg-card h-14 rounded-2xl">
             <InputGroupAddon>

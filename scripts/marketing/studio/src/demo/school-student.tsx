@@ -11,6 +11,8 @@ import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_NAME, TODAY, toId, useSchoolPlace } from "./school-data";
 
 const STUDENT = "Ava Brooks";
+const BUDDY = { kind: "noodle", name: null } as const;
+const ME = { buddy: BUDDY, personId: toId(1) };
 const NUMBER = 7;
 
 /** Pictures a child remembers. The grid is the app's, and nothing shows what they've tapped. */
@@ -58,7 +60,7 @@ export function StudentToday() {
 
   return (
     <SchoolApp at="/today" who="student">
-      <SchoolRoot person={STUDENT} title={t("Today")}>
+      <SchoolRoot person={{ buddy: BUDDY, name: STUDENT }} title={t("Today")}>
         <StudentDay
           day={{
             catchUp: null,
@@ -106,7 +108,39 @@ export function StudentToday() {
               title: t("Paint that matches"),
             }),
           }}
+          goal={null}
           languages={[language]}
+          me={ME}
+          today={TODAY}
+        />
+      </SchoolRoot>
+    </SchoolApp>
+  );
+}
+
+const SO_FAR = 0.7;
+
+/** Everything done, and how far the class is with what it does together this week. */
+export function ClassGoal() {
+  const t = useExtracted("schoolDemo");
+  const { language } = useSchoolPlace();
+
+  return (
+    <SchoolApp at="/today" who="student">
+      <SchoolRoot person={{ buddy: BUDDY, name: STUDENT }} title={t("Today")}>
+        <StudentDay
+          day={{
+            catchUp: null,
+            due: [],
+            isInClass: false,
+            next: [],
+            replies: [],
+            tests: [],
+            top: null,
+          }}
+          goal={{ share: SO_FAR }}
+          languages={[language]}
+          me={ME}
           today={TODAY}
         />
       </SchoolRoot>

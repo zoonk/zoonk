@@ -94,7 +94,7 @@ export async function FamilyToday() {
 
   return (
     <SchoolApp at="/today" who="family">
-      <SchoolRoot person={PARENT} title={t("Today")}>
+      <SchoolRoot person={{ name: PARENT }} title={t("Today")}>
         <div className="flex flex-col gap-10">
           <QuestionCard
             question={{
