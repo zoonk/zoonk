@@ -313,7 +313,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
           startsCourse: record.courseStart !== undefined,
         }));
 
-      await insertGoalWithPlan(transaction, {
+      await insertGoalRecords(transaction, {
         ...record,
         card: found.card,
         draft: found.draft,
@@ -336,6 +336,8 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
       }
 
       keepMissions();
+      // A refused goal starts no run, which a rollback couldn't call back.
+      await oweGoalPreparation(transaction, { goalId: id, userId });
 
       if (record.select) {
         const activeGoalId = isExplanation
