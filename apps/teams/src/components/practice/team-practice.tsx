@@ -43,7 +43,7 @@ async function PracticedList({
                 </Meter>
                 {t("{done} of {given}", { done: String(done), given: String(given) })}
               </ListRowTrailing>
-              <GiveSituation company={company} situation={{ id, title }} today={today} />
+              <GiveSituation company={company} situation={{ id, title }} size="sm" today={today} />
             </ListRow>
           ))}
         </ListGroup>

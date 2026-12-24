@@ -13,7 +13,7 @@ export function GiveSituation({
   company: string;
   situation: { id: string; title: string };
   today: Date;
-  variant?: React.ComponentProps<typeof Give>["variant"];
+  size?: React.ComponentProps<typeof Give>["size"];
 }) {
   const t = useExtracted();
 
