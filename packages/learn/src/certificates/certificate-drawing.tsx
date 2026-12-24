@@ -58,7 +58,7 @@ function CertificateDrawing({
         </span>
 
         {name ? (
-          <span className="mt-[2cqw] max-w-full truncate text-[7.5cqw] leading-[1.15] font-semibold tracking-[-0.03em]">
+          <span className="mt-[2cqw] line-clamp-2 max-w-full text-[7.5cqw] leading-[1.15] font-semibold tracking-[-0.03em] text-balance">
             {name}
           </span>
         ) : (
