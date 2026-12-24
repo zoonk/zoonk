@@ -140,8 +140,46 @@
 /* Questions, on worksheets and tests. */
 [data-kind="worksheet"],
 [data-kind="test-paper"],
-[data-kind="answer-key"] {
+[data-kind="answer-key"],
+[data-kind="test-key"] {
   font-size: 12pt;
+}
+
+[data-slot="test"][data-large] {
+  font-size: 18pt;
+
+  [data-slot="questions"] > li {
+    grid-template-columns: 13mm 1fr;
+  }
+}
+
+[data-slot="print-drawing"] {
+  margin-top: 3mm;
+  break-inside: avoid;
+}
+
+[data-slot="key-versions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10mm 16mm;
+
+  h2 {
+    margin-bottom: 3mm;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 9mm 1fr;
+    padding-block: 0.7mm;
+  }
+
+  b {
+    font-weight: 400;
+  }
+
+  span {
+    font-weight: 600;
+  }
 }
 
 [data-slot="questions"] {
@@ -410,6 +448,26 @@
   height: 32mm;
 }
 
+/* What a camera reads: black, or a gray fainter than a pencil. */
+[data-slot="print-document"] {
+  [data-ink="black"] {
+    fill: black;
+  }
+
+  [data-ink="gray"] {
+    fill: #8a8a8a;
+  }
+
+  [data-ink][stroke-width] {
+    fill: none;
+    stroke: black;
+  }
+
+  [data-ink="gray"][stroke-width] {
+    stroke: #8a8a8a;
+  }
+}
+
 /* Cards a class holds up: one a page, with its name under the cut. */
 [data-kind="answer-cards"] {
   [data-slot="hidden-title"] {
@@ -435,14 +493,6 @@
   svg {
     display: block;
     font-family: var(--print-font);
-  }
-
-  [data-ink="black"] {
-    fill: black;
-  }
-
-  [data-ink="gray"] {
-    fill: #8a8a8a;
   }
 
   [data-slot="cut"] {
