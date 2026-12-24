@@ -1,6 +1,7 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
 import { headers } from "next/headers";
 import { readBearerToken } from "../auth/bearer-token";
 import { getMemberSession, getSession } from "../users/get-session";
@@ -118,6 +119,11 @@ export async function getCompanyCaller({
   organizationId?: string;
   toolScope?: BrandScope;
 }): Promise<CompanyCaller | CompanyRefusal> {
+  // An untyped caller could send a filter instead of an id, which would match somebody else's company.
+  if (organizationId !== undefined && !isUuid(organizationId)) {
+    return { status: "notFound" };
+  }
+
   const tool = toolScope ? await getToolCaller(toolScope, organizationId) : null;
   return tool ?? getPersonCaller(organizationId);
 }

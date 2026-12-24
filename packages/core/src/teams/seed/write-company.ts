@@ -355,6 +355,7 @@ export async function writeCompany(
 
   const { id } = await prisma.subscription.create({
     data: {
+      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
       periodStart: writer.day(Math.max(...people.map(({ firstDay }) => firstDay))),
       plan: "teams",
       provider: pays === "card" ? "stripe" : "zoonk",
@@ -367,10 +368,7 @@ export async function writeCompany(
 
   // It started before the first of them, and is in this month now.
   await prisma.subscription.update({
-    data: {
-      periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
-      periodStart: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-    },
+    data: { periodStart: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) },
     where: { id },
   });
 
