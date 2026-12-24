@@ -127,11 +127,7 @@ import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
 import { WRITING_CAPABILITIES } from "./writing-capabilities";
-import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
-import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
-import { makeNextYear, seeNextYear } from "./years/next-year";
-import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./years/open-and-close";
-import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
+import { YEAR_CAPABILITIES } from "./years/year-capabilities";
 
 /**
  * Everything a person can see or change in a school. The permission test runs over it, so one that isn't
@@ -180,7 +176,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seePerson,
   seeSchoolLook,
 
-  // The year, its classes and how the school works.
+  // Its classes and how the school works.
   addClassSubject,
   addStudentsToClass,
   changeClass,
@@ -210,20 +206,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeGrading,
   previewGrading,
   seeGrading,
-  addSchoolDays,
-  removeSchoolDays,
-  setHolidayDate,
-  setDayLength,
-  setSchoolCycle,
-  setYearDates,
-  splitYear,
-  makeNextYear,
-  seeNextYear,
-  closeSchoolYear,
-  dropDraftYear,
-  openSchoolYear,
-  listSchoolYears,
-  seeSchoolYear,
   seeSchoolStart,
   splitPeople,
   startImport,
@@ -311,4 +293,5 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...TRAINING_CAPABILITIES,
   ...WRITING_CAPABILITIES,
   ...LEADER_CAPABILITIES,
+  ...YEAR_CAPABILITIES,
 ];
