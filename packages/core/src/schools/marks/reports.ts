@@ -1,0 +1,270 @@
+import "server-only";
+import { type TermResult } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { isAiToolOn } from "../ai/ai-tools";
+import { mayTeacherUseAi } from "../ai/may-use-ai";
+import { shownNameSchema } from "../day/see-class";
+import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { findTerm, holdSubject, saveResult } from "./hold-subject";
+import { readMarkBook } from "./read-mark-book";
+import { readReportFacts, reportFactSchema, saysWhatAbout } from "./report-facts";
+import { findCurrentTerm } from "./term-days";
+
+const MAX_COMMENT = 1500;
+const ofTerm = z.strictObject({ classSubjectId: uuidSchema(), termKey: z.string() });
+
+export const REPORT_STATES = ["done", "draft", "empty", "writing"] as const;
+
+const reportSchema = z.object({
+  enrollmentId: z.string(),
+  facts: z.array(reportFactSchema),
+  gradeKey: z.string(),
+  name: shownNameSchema,
+  personId: z.string(),
+  /** A draft nobody read yet isn't on any report. */
+  state: z.enum(REPORT_STATES),
+  text: z.string(),
+});
+
+const reportsSchema = z.object({
+  /** The school lets a teacher ask AI for a first draft. */
+  canDraft: z.boolean(),
+  classId: z.string(),
+  className: z.string(),
+  classSubjectId: z.string(),
+  languages: z.array(z.string()),
+  mayWrite: z.boolean(),
+  scales: z.record(z.string(), scaleSchema),
+  students: z.array(reportSchema),
+  subjectKey: z.string(),
+  subjectName: localizedSchema,
+  termKey: z.string(),
+  termName: localizedSchema,
+});
+
+function isSeen(row: Pick<TermResult, "studentSeesAt"> | null, now: Date): boolean {
+  return Boolean(row?.studentSeesAt && row.studentSeesAt <= now);
+}
+
+/** Rows whose draft was asked for and isn't written yet. */
+async function readWriting(db: SchoolsDb, rowIds: readonly string[]): Promise<Set<string>> {
+  const dues = await db.schoolDue.findMany({
+    select: { rowId: true },
+    where: { kind: "draftComment", rowId: { in: [...rowIds] } },
+  });
+
+  return new Set(dues.map(({ rowId }) => rowId));
+}
+
+function toState({
+  comment,
+  draft,
+  isWriting,
+}: {
+  comment: string | null;
+  draft: string | null;
+  isWriting: boolean;
+}): (typeof REPORT_STATES)[number] {
+  if (isWriting) {
+    return "writing";
+  }
+
+  if (draft) {
+    return "draft";
+  }
+
+  return comment ? "done" : "empty";
+}
+
+/** What a teacher writes about each student for a term's report, with what the term's record says beside it. */
+export const seeReports = defineSchoolRead({
+  area: "marks",
+  /** The term being finished, when none is named. */
+  input: ofTerm.extend({ termKey: z.string().nullable() }),
+  name: "seeReports",
+  output: reportsSchema,
+  run: async ({ db, may, now, school, target }, { classSubjectId, termKey }) => {
+    const book = await readMarkBook({
+      classId: target.classId ?? "",
+      classSubjectIds: [classSubjectId],
+      db,
+      now,
+      school,
+    });
+
+    const { rules, today, year } = book;
+    const [subject = { key: "", name: {} }] = book.subjects;
+
+    const term =
+      rules.terms.find(({ key }) => key === termKey) ??
+      findCurrentTerm({ terms: rules.terms, today });
+
+    const place = { subjectKey: subject.key, termKey: term?.key ?? "" };
+
+    const students = book.students
+      .map((student) => ({ ...student, term: book.termOf(student.personId, place) }))
+      .filter((student) => student.term.isOurs && student.term.where === "here");
+
+    const facts = term
+      ? await readReportFacts({
+          book,
+          classSubjectId,
+          db,
+          personIds: students.map(({ personId }) => personId),
+          subjectKey: subject.key,
+          term,
+        })
+      : new Map<string, never[]>();
+
+    const writing = await readWriting(
+      db,
+      students.flatMap((student) => student.term.resultId ?? []),
+    );
+
+    const mayWrite = year.state !== "closed" && may("change", "marks");
+
+    return {
+      canDraft: mayWrite && school.keepsRecords && isAiToolOn(school.settings, "comments"),
+      classId: book.classId,
+      className: book.className,
+      classSubjectId,
+      languages: rules.languages,
+      mayWrite,
+      scales: Object.fromEntries(
+        students.flatMap(({ gradeKey, scale }) => (scale ? [[gradeKey, scale]] : [])),
+      ),
+      students: students.map(({ enrollmentId, gradeKey, name, personId, term: own }) => ({
+        enrollmentId,
+        facts: facts.get(personId) ?? [],
+        gradeKey,
+        name,
+        personId,
+        state: toState({ ...own, isWriting: writing.has(own.resultId ?? "") }),
+        text: own.draft ?? own.comment ?? "",
+      })),
+      subjectKey: subject.key,
+      subjectName: subject.name,
+      termKey: term?.key ?? "",
+      termName: term?.name ?? {},
+    };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+/**
+ * The teacher's own words for one student's report, written by them or read and kept. Once the student has
+ * them, changing them takes someone above the teacher, and a closed term's words are never taken out.
+ */
+export const saveComment = defineSchoolChange({
+  alsoChanges: ["results"],
+  area: "marks",
+  input: ofTerm.extend({ enrollmentId: uuidSchema(), text: z.string().trim().max(MAX_COMMENT) }),
+  name: "saveComment",
+  output: z.object({}),
+  run: async (
+    { db, may, now, school, target },
+    { classSubjectId, enrollmentId, termKey, text },
+  ) => {
+    const { classId } = target;
+    const { book, subjectKey } = await holdSubject({ classId, classSubjectId, db, now, school });
+    findTerm(book, termKey);
+
+    const student =
+      book.students.find((one) => one.enrollmentId === enrollmentId) ?? refuse("notFound");
+
+    const saved = book.savedOf({ enrollmentId, subjectKey, termKey });
+
+    if (isSeen(saved, now) && !may("see", "results")) {
+      return refuse("alreadySeen");
+    }
+
+    if (saved?.closedAt && saved.comment && !text) {
+      return refuse("termClosed");
+    }
+
+    const rowId = await saveResult(db, {
+      classId: book.classId,
+      data: { comment: text || null, commentDraft: text ? null : (saved?.commentDraft ?? null) },
+      place: { classSubjectId, enrollmentId, termKey },
+    });
+
+    // Their own words are here, so a draft still on its way has nothing to do.
+    await finishSchoolWork(db, { kind: "draftComment", rowId });
+
+    return {
+      after: { comment: text, student: student.name.full },
+      before: { comment: saved?.comment ?? "", student: student.name.full },
+      output: {},
+    };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+/**
+ * Asks AI for a first draft, for one student or for everyone who has none. The gate is asked for each: a
+ * family's no leaves that student for the teacher to write. The writing itself is owed, never done here.
+ */
+export const draftComments = defineSchoolChange({
+  area: "marks",
+  input: ofTerm.extend({
+    /** One student's again, whatever it says now. Null for everyone still without words. */
+    enrollmentId: uuidSchema().nullable(),
+  }),
+  name: "draftComments",
+  output: z.object({ asked: z.int() }),
+  run: async ({ db, now, school, target }, { classSubjectId, enrollmentId, termKey }) => {
+    const { classId } = target;
+    const { book, subjectKey } = await holdSubject({ classId, classSubjectId, db, now, school });
+    const term = findTerm(book, termKey);
+
+    const wanted = book.students.filter(({ enrollmentId: id, hasLeft, personId }) => {
+      const { comment, draft, isOurs, studentSeesAt, where } = book.termOf(personId, {
+        subjectKey,
+        termKey,
+      });
+
+      const isNext = enrollmentId ? id === enrollmentId : !hasLeft && !comment && !draft;
+      return isNext && isOurs && where === "here" && studentSeesAt === null;
+    });
+
+    const facts = await readReportFacts({
+      book,
+      classSubjectId,
+      db,
+      personIds: wanted.map(({ personId }) => personId),
+      subjectKey,
+      term,
+    });
+
+    const asked: string[] = [];
+
+    for (const student of wanted) {
+      const gate = { db, enrollmentId: student.enrollmentId, school, tool: "comments" } as const;
+
+      // With nothing of their own in the record, a comment would fit anyone, so none is asked for.
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      if (saysWhatAbout(facts.get(student.personId) ?? []) && (await mayTeacherUseAi(gate))) {
+        // oxlint-disable-next-line no-await-in-loop -- See above.
+        const rowId = await saveResult(db, {
+          classId: book.classId,
+          // Words the teacher kept stay on the report until they keep others.
+          data: {},
+          place: { classSubjectId, enrollmentId: student.enrollmentId, termKey },
+        });
+
+        // oxlint-disable-next-line no-await-in-loop -- See above.
+        await oweSchoolWork(db, { dueAt: now, kind: "draftComment", rowId });
+        asked.push(student.name.full);
+      }
+    }
+
+    return asked.length === 0
+      ? refuse("nothingToDraft")
+      : { after: { students: asked.length }, before: null, output: { asked: asked.length } };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});

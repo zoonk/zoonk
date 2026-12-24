@@ -1,7 +1,7 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyOwnTest } from "@/components/own-test/lazy-own-test";
-import { getOwnTestPath } from "@/lib/school-paths";
-import { getOwnTest } from "@zoonk/core/schools/tests/get-test";
+import { getTestToTakePath } from "@/lib/school-paths";
+import { getTestToTake } from "@zoonk/core/schools/tests/get-test";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -22,10 +22,10 @@ async function Test({ params }: Props) {
     return <LessonNotFound />;
   }
 
-  const answer = await getOwnTest(assignmentId);
+  const answer = await getTestToTake(assignmentId);
 
   if (answer.status === "signedOut") {
-    return <LessonSignIn next={getOwnTestPath(assignmentId)} />;
+    return <LessonSignIn next={getTestToTakePath(assignmentId)} />;
   }
 
   return answer.status === "ready" && answer.data ? (

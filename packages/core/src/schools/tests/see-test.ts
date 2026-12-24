@@ -12,6 +12,7 @@ import { toSchoolDay } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { readTest } from "./hold-test";
+import { sharingSchema, showSharing } from "./share-test";
 import { toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
 import { isLeftOver } from "./test-clock";
@@ -68,11 +69,14 @@ const testSchema = z.object({
   isGiven: z.boolean(),
   languages: z.array(z.string()),
   mayChange: z.boolean(),
+  mayShare: z.boolean(),
   minutes: z.int().nullable(),
   missedId: z.string().nullable(),
   offersCards: z.boolean(),
   questions: z.array(questionSchema),
   schoolId: z.string(),
+  /** When students and then families see what they got. Null until its teacher shares it. */
+  shown: sharingSchema.extend({ isOut: z.boolean() }).nullable(),
   skills: z.array(skillSchema),
   students: z.array(
     z.object({
@@ -88,6 +92,7 @@ const testSchema = z.object({
       workId: z.string().nullable(),
     }),
   ),
+  timeZone: z.string(),
   title: z.string(),
   today: z.iso.date(),
   tries: z.int(),
@@ -173,6 +178,7 @@ export const seeTest = defineSchoolRead({
       isGiven,
       languages: given.rules.languages,
       mayChange: may("change", "work") && year.state === "open",
+      mayShare: may("change", "marks") && !rules.isFirst,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
       offersCards:
@@ -202,6 +208,7 @@ export const seeTest = defineSchoolRead({
         };
       }),
       schoolId: school.id,
+      shown: row.resultsAt && { ...showSharing(row.resultsAt), isOut: row.resultsAt <= now },
       skills: tallySkills({ questions, tallies }).map(({ skillId, ...skill }) => {
         const ids = new Set(questions.flatMap((one) => (one.skillId === skillId ? [one.id] : [])));
 
@@ -241,6 +248,7 @@ export const seeTest = defineSchoolRead({
           workId: work?.id ?? null,
         };
       }),
+      timeZone: school.timeZone,
       title: row.title ?? "",
       today: given.today,
       tries: rules.tries,

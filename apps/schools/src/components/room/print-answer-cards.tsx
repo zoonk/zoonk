@@ -5,7 +5,6 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CARD_COUNT, drawCard } from "@zoonk/paper-scan/draw-card";
 import { AnswerCards } from "@zoonk/print/documents/answer-cards";
 import { getPaper } from "@zoonk/print/paper";
-import { PrintArea } from "@zoonk/print/print-area";
 import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
@@ -58,18 +57,15 @@ export function PrintAnswerCards({
         })}
       </Button>
       {isPrinting && (
-        <>
-          <PrintArea>
-            <AnswerCards
-              cards={cards}
-              id="answer-cards"
-              lang={language}
-              paper={getPaper(place)}
-              title={title}
-            />
-          </PrintArea>
-          <PrintNow onDone={() => setIsPrinting(false)} />
-        </>
+        <PrintNow onDone={() => setIsPrinting(false)}>
+          <AnswerCards
+            cards={cards}
+            id="answer-cards"
+            lang={language}
+            paper={getPaper(place)}
+            title={title}
+          />
+        </PrintNow>
       )}
     </>
   );

@@ -52,6 +52,10 @@ const termChoiceSchema = z.strictObject({
   count: z.int().min(1).max(12),
   key,
   name: localizedSchema.describe("Whole name of one term, with {n} for its number"),
+  names: z
+    .array(localizedSchema)
+    .optional()
+    .describe("Each term's own name, in order, where a number isn't what people say"),
   weights: z.array(z.number().positive()).optional(),
   words: placeWordsSchema.optional(),
 });
@@ -207,7 +211,9 @@ const holidaySchema = z.strictObject({
 
 export const reportCardSchema = z.strictObject({
   every: z.enum(["term", "year"]),
-  shows: z.array(z.enum(["absences", "attendance", "bands", "comment", "pass-mark", "terms"])),
+  shows: z.array(
+    z.enum(["absences", "attendance", "bands", "comment", "meeting", "pass-mark", "terms"]),
+  ),
   source: sourceSchema.optional(),
 });
 

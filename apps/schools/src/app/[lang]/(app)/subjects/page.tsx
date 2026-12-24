@@ -4,7 +4,10 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSubjectPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
+import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMySubjects } from "@zoonk/core/schools/student/get-my-subjects";
 import {
   ListGroup,
@@ -15,7 +18,9 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -67,11 +72,36 @@ async function Subjects() {
   );
 }
 
+/** One tap away, once a teacher shared something. */
+async function MarksLink() {
+  const [language, me] = await Promise.all([getAppLocale(), getMyName()]);
+
+  const [marks, words] = me?.isStudent
+    ? await Promise.all([
+        getSharedMarks({ personId: me.personId }),
+        getSchoolWords({ language, schoolId: me.schoolId }),
+      ])
+    : [];
+
+  return marks?.status === "ready" && marks.data && words ? (
+    <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/my-marks">
+      {words.myMarks}
+    </LearnLink>
+  ) : null;
+}
+
 export default async function SubjectsPage() {
   const t = await getExtracted();
 
   return (
-    <SchoolRootPage title={t("Subjects")}>
+    <SchoolRootPage
+      action={
+        <Suspense fallback={null}>
+          <MarksLink />
+        </Suspense>
+      }
+      title={t("Subjects")}
+    >
       <Suspense fallback={<ListSkeleton />}>
         <Subjects />
       </Suspense>

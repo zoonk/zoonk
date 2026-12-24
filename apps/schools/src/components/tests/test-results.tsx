@@ -2,114 +2,24 @@
 
 import { SchoolLink } from "@/components/app/school-link";
 import { showComingDay } from "@/lib/school-clock";
-import { getAskTestPath, getCheckPath, getClassWorkPath, getScanPath } from "@/lib/school-paths";
-import { getTeachAgainPath } from "@/lib/tests/teach-again";
+import { getClassWorkPath, getScanPath } from "@/lib/school-paths";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { ClockPlusIcon, PrinterIcon, ScanLineIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
-import { findNeeds } from "./find-needs";
 import { FirstResults } from "./first-results";
 import { MoreTime } from "./more-time";
 import { QuestionTally } from "./question-tally";
 import { TestQuestions } from "./test-questions";
+import { TestSteps, isPileUnread } from "./test-steps";
 import { TestStudents } from "./test-students";
-
-type Step = { href: string; icon?: React.ReactNode; name: string };
-
-/** Until half the class's tests are in, reading them is what's next. After that it's for whoever comes late. */
-function isPileUnread({ students }: Pick<TestPage, "students">): boolean {
-  return students.filter(({ score }) => score).length < students.length / 2;
-}
-
-/** What's left to do with a test, first things first. A bar holds the first two. */
-function useSteps({ assignmentId, test }: { assignmentId: string; test: TestPage }): Step[] {
-  const t = useExtracted();
-  const { classId, classSubjectId, isFirst, mayChange, skills, students, way } = test;
-  const waiting = students.filter(({ score }) => score && score.waiting > 0).length;
-  const isUnread = isPileUnread(test);
-  const needs = isFirst ? null : findNeeds(skills);
-
-  if (!mayChange) {
-    return [];
-  }
-
-  return [
-    ...(way === "paper" && isUnread
-      ? [
-          {
-            href: getScanPath(assignmentId),
-            icon: <ScanLineIcon aria-hidden="true" data-icon="inline-start" />,
-            name: t({
-              description: "[button] Reads a pile of paper tests with the phone's camera.",
-              message: "Read the tests",
-            }),
-          },
-        ]
-      : []),
-    ...(way === "cards" && isUnread
-      ? [
-          {
-            href: getAskTestPath({ assignmentId, classId }),
-            icon: <ScanLineIcon aria-hidden="true" data-icon="inline-start" />,
-            name: t("Ask with cards"),
-          },
-        ]
-      : []),
-    ...(waiting > 0
-      ? [
-          {
-            href: getCheckPath(assignmentId),
-            name: t("{count, plural, one {Check #} other {Check #}}", { count: waiting }),
-          },
-        ]
-      : []),
-    ...(needs
-      ? [
-          {
-            href: getTeachAgainPath({ classId, classSubjectId, ...needs }),
-            name: t("Teach it again"),
-          },
-        ]
-      : []),
-  ].slice(0, 2);
-}
-
-function StepsBar({ steps: [main, second] }: { steps: Step[] }) {
-  return (
-    main && (
-      <BottomBar>
-        <BottomBarActions
-          secondary={
-            second && (
-              <SchoolLink
-                className={buttonVariants({ size: "xl", variant: "outline" })}
-                href={second.href}
-              >
-                {second.icon}
-                {second.name}
-              </SchoolLink>
-            )
-          }
-        >
-          <EnterLink href={main.href} link={SchoolLink}>
-            {main.icon}
-            {main.name}
-          </EnterLink>
-        </BottomBarActions>
-      </BottomBar>
-    )
-  );
-}
 
 /** The class's part of all the points, once somebody has some. */
 function getShare({ students }: TestPage): { count: number; share: number } | null {
@@ -249,7 +159,6 @@ export function TestResults({
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatter();
-  const steps = useSteps({ assignmentId, test });
 
   const {
     classId,
@@ -279,7 +188,7 @@ export function TestResults({
         />
       }
       back={{ href: getClassWorkPath(classId), label: className }}
-      bar={steps.length > 0 && <StepsBar steps={steps} />}
+      bar={<TestSteps assignmentId={assignmentId} test={test} />}
       className="gap-10"
       readout={
         share &&

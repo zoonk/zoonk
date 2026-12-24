@@ -13,7 +13,7 @@ import { isLeftOver, moveClock, readClock } from "./test-clock";
 
 const STUDENT = ["student"] as const;
 
-const ownTestSchema = z.object({
+const testToTakeSchema = z.object({
   /** The year's first: each question follows from the last answer, so there's no going back. */
   isFirst: z.boolean(),
   isLarge: z.boolean(),
@@ -28,11 +28,13 @@ const ownTestSchema = z.object({
     })
     .nullable(),
   questions: z.int(),
+  /** Its teacher shared what everyone got. */
+  seesResults: z.boolean(),
   state: z.enum(["closed", "done", "early", "open"]),
   title: z.string(),
 });
 
-export type OwnTest = z.output<typeof ownTestSchema>;
+export type TestToTake = z.output<typeof testToTakeSchema>;
 
 /** The test as it was given to this student: nothing for a draft, one on paper, or somebody else's. */
 export async function findOwnTest({
@@ -74,7 +76,7 @@ export function getState({
   now: Date;
   test: ReadTest;
   works: readonly Work[];
-}): OwnTest["state"] {
+}): TestToTake["state"] {
   const { latest, next } = findOpenTry(works);
 
   if (latest && !isLeftOver({ closesAt: dueAt, now, work: latest })) {
@@ -93,12 +95,12 @@ export function getState({
 }
 
 /** A test on a screen as its student sees it. It starts nothing, and says nothing about right or wrong. */
-export const seeOwnTest = defineSchoolRead({
+export const seeTestToTake = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ assignmentId: uuidSchema() }),
-  name: "seeOwnTest",
-  output: ownTestSchema.nullable(),
+  name: "seeTestToTake",
+  output: testToTakeSchema.nullable(),
   run: async ({ actor, db, now, target }, { assignmentId }) => {
     const own = await findOwnTest({
       assignmentId,
@@ -139,6 +141,7 @@ export const seeOwnTest = defineSchoolRead({
             }
           : null,
       questions: test.rules.isFirst ? countFirst(listLevels(test)) : asked.length,
+      seesResults: test.row.resultsAt !== null && test.row.resultsAt <= now,
       state,
       title: test.row.title ?? "",
     };

@@ -170,6 +170,14 @@ const nextConfig: NextConfig = {
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
+    // Report cards are printed by a browser of our own, with its fonts and the paper's styles.
+    "/internal/school-papers": [
+      "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
+      "../../packages/core/src/images/fonts/**/*",
+      "../../packages/print/fonts/**/*",
+      "../../packages/print/src/print.css",
+      "../../packages/ui/src/styles/math.css",
+    ],
   },
   partialPrefetching: true,
   reactCompiler: true,

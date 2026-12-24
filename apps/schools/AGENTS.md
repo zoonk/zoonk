@@ -58,5 +58,6 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
 - **A student's change goes to a route** (`api/student-work`), so a page left open on a tablet through a release can still save.
+- **A paper is drawn once,** by `@zoonk/print`: the page shows it in a `PrintArea` and `/api/papers` makes a class's file from the same facts. Nothing keeps the file. What marks, terms and report cards are called comes from `getSchoolWords`, since each country has its own words.
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core. Nothing here passes it to the API yet: what does goes through this app's proxy, by a short list, as `apps/sites` does.
 - **Tests:** `pnpm e2e:schools`. They sign in to the database as production does, never as a superuser. `makeSchool` writes one invented school for a test.

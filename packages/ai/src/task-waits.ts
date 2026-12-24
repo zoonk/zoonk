@@ -167,6 +167,8 @@ export const TASK_WAITS = {
   "write-item-set": "soon",
   "write-listening-set": "soon",
   "write-opening-path": "learner",
+  /** A teacher asked for a class's drafts and reads the first while the others are written. */
+  "write-report-comment": "soon",
   "write-school-class": "later",
   "write-team-path": "learner",
   "write-test-question": "learner",

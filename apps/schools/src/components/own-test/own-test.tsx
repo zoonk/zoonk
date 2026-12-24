@@ -1,8 +1,9 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
+import { getOwnTestPath } from "@/lib/school-paths";
 import { changeOwnWork } from "@/lib/work/student-work-requests";
-import { type OwnTest as SeenOwnTest } from "@zoonk/core/schools/tests/own-test";
+import { type TestToTake } from "@zoonk/core/schools/tests/own-test";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
@@ -25,7 +26,14 @@ import { TestQuestion } from "./test-question";
 import { type OpenTest, useTestRun } from "./use-test-run";
 
 /** What stands where the questions would be: before its time, after it, or once it's handed in. */
-function TestStop({ state }: { state: Exclude<SeenOwnTest["state"], "open"> }) {
+function TestStop({
+  resultsHref,
+  state,
+}: {
+  /** Once their teacher shared what everyone got. */
+  resultsHref: string | null;
+  state: Exclude<TestToTake["state"], "open">;
+}) {
   const t = useExtracted();
 
   const { icon, title } = {
@@ -42,8 +50,8 @@ function TestStop({ state }: { state: Exclude<SeenOwnTest["state"], "open"> }) {
       exitHref="/today"
       footer={
         <TaskActions>
-          <EnterLink href="/today" link={SchoolLink}>
-            <TaskActionLabel>{t("Today")}</TaskActionLabel>
+          <EnterLink href={resultsHref ?? "/today"} link={SchoolLink}>
+            <TaskActionLabel>{resultsHref ? t("See how it went") : t("Today")}</TaskActionLabel>
           </EnterLink>
         </TaskActions>
       }
@@ -128,7 +136,7 @@ function toSegments({ answered, current }: { answered: readonly boolean[]; curre
   });
 }
 
-function RunningTest({ open, test }: { open: OpenTest; test: SeenOwnTest }) {
+function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
   const t = useExtracted();
   const failed = useChangeSaveFailed();
   const { isFirst, isLarge } = test;
@@ -147,7 +155,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: SeenOwnTest }) {
   const isLastLook = !question;
 
   if (run.isOver) {
-    return <TestStop state="done" />;
+    return <TestStop resultsHref={null} state="done" />;
   }
 
   const move = (to: number) => {
@@ -250,7 +258,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: SeenOwnTest }) {
   );
 }
 
-function StartTest({ assignmentId, test }: { assignmentId: string; test: SeenOwnTest }) {
+function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToTake }) {
   const t = useExtracted();
   const router = useRouter();
   const failed = useChangeSaveFailed();
@@ -302,11 +310,16 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: SeenOwn
 }
 
 /** A student's test on their own screen. */
-export function OwnTest({ assignmentId, test }: { assignmentId: string; test: SeenOwnTest }) {
-  const { open, state } = test;
+export function OwnTest({ assignmentId, test }: { assignmentId: string; test: TestToTake }) {
+  const { open, seesResults, state } = test;
 
   if (state !== "open") {
-    return <TestStop state={state} />;
+    return (
+      <TestStop
+        resultsHref={state === "done" && seesResults ? getOwnTestPath(assignmentId) : null}
+        state={state}
+      />
+    );
   }
 
   return open ? (

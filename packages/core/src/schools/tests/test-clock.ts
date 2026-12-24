@@ -89,6 +89,11 @@ export function isLeftOver({
   );
 }
 
+/** Whether a try counts: it was handed in, or its time ran out. */
+export function isTryOver(tried: Parameters<typeof isLeftOver>[0]): boolean {
+  return tried.work.state !== "started" || isLeftOver(tried);
+}
+
 function earliest(a: Date | null, b: Date | null): Date | null {
   return a && b ? new Date(Math.min(a.getTime(), b.getTime())) : (a ?? b);
 }

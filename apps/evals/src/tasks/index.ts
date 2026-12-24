@@ -155,6 +155,7 @@ import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
+import { writeReportCommentTask } from "./write-report-comment/task";
 import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
 import { writeTestQuestionTask } from "./write-test-question/task";
@@ -192,6 +193,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       studentDangerTask,
+      writeReportCommentTask,
       writeBrandExplorerTask,
       writeBrandPageTask,
       writeBrandCultureTask,

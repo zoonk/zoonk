@@ -3,7 +3,7 @@
 import { changeOwnWork } from "@/lib/work/student-work-requests";
 import { type UnsentAnswer, keepUnsent, readUnsent } from "@/offline/unsent-answers";
 import { type ShownTestQuestion, type TestAnswer } from "@zoonk/core/schools/tests/own-questions";
-import { type OwnTest } from "@zoonk/core/schools/tests/own-test";
+import { type TestToTake } from "@zoonk/core/schools/tests/own-test";
 import { BEAT_MS } from "@zoonk/core/schools/tests/test-rules";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -13,7 +13,7 @@ const TYPING_MS = 1200;
 
 type Beat = { isOver: boolean; leftMs: number | null; next: ShownTestQuestion | null };
 
-export type OpenTest = NonNullable<OwnTest["open"]>;
+export type OpenTest = NonNullable<TestToTake["open"]>;
 
 function toDeadline(leftMs: number | null): number | null {
   return leftMs === null ? null : Date.now() + leftMs;

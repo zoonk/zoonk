@@ -83,13 +83,14 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeCardTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
-  seeOwnTest: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeStudentTest: {
     ...SEES,
     input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),
   },
   seeTest: { ...SEES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeTestPaper: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  seeTestToTake: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  shareTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   startTest: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   swapSheets: {
     ...MAKES,
@@ -99,4 +100,5 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
       toId: randomUUID(),
     }),
   },
+  takeBackTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
 };

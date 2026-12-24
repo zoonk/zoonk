@@ -103,6 +103,32 @@ export function gradeQuestion({
   };
 }
 
+/** How an answer and the right one read, in the question's own words. `why` is the key's reason. */
+export function readAnswerPair({
+  answer,
+  question,
+}: {
+  answer: QuestionAnswer | null;
+  question: GivenQuestion;
+}): { right: string | null; steps: string[]; why: string | null; yours: string | null } {
+  const yours = answer && "text" in answer ? answer.text : null;
+
+  if (question.format === "typed") {
+    return { right: question.content.acceptedAnswers[0] ?? null, steps: [], why: null, yours };
+  }
+
+  const graded = gradeByCode(question, answer ?? { dontKnow: true });
+
+  return "correctAnswer" in graded.snapshot
+    ? {
+        right: graded.snapshot.correctAnswer ?? null,
+        steps: "workedSteps" in graded ? graded.workedSteps : [],
+        why: ("explanation" in graded ? graded.explanation : graded.snapshot.explanation) ?? null,
+        yours: graded.snapshot.answer ?? null,
+      }
+    : { right: null, steps: [], why: null, yours };
+}
+
 /** Null while the teacher hasn't said. */
 export function getQuestionPoints({
   question,

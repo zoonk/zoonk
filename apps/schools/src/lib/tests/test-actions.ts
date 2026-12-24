@@ -21,6 +21,7 @@ import {
   seeTestPaper,
 } from "@zoonk/core/schools/tests/see-paper";
 import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see-student-test";
+import { shareTest, takeBackTest } from "@zoonk/core/schools/tests/share-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";
 import { writeQuestionForTest } from "@zoonk/core/schools/tests/write-question";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -149,4 +150,16 @@ export async function readTestPaperAction(
 
   const answer = await askSchoolNow(seeTestPaper, { assignmentId });
   return answer.status === "ready" ? answer.data : null;
+}
+
+export async function shareTestAction(
+  input: Unchecked<z.input<typeof shareTest.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(shareTest, input);
+}
+
+export async function takeBackTestAction(
+  input: Unchecked<z.input<typeof takeBackTest.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(takeBackTest, input);
 }

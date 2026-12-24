@@ -1,0 +1,93 @@
+import "server-only";
+import { refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
+import { type Sharing, getFamilyTime, planSharing } from "./plan-sharing";
+
+/** One test's answers, or a subject's closed term. */
+type Shared = { assignmentId: string } | { classSubjectId: string; termKey: string };
+
+async function readShownAt(db: SchoolsDb, shared: Shared): Promise<Date | null> {
+  if ("assignmentId" in shared) {
+    const { resultsAt } = await db.assignment.findUniqueOrThrow({
+      select: { resultsAt: true },
+      where: { id: shared.assignmentId },
+    });
+
+    return resultsAt;
+  }
+
+  const first = await db.termResult.findFirst({
+    orderBy: { studentSeesAt: "asc" },
+    select: { studentSeesAt: true },
+    where: { ...shared, studentSeesAt: { not: null } },
+  });
+
+  return first?.studentSeesAt ?? null;
+}
+
+async function writeShownAt(
+  db: SchoolsDb,
+  { shared, sharing }: { shared: Shared; sharing: Sharing | null },
+): Promise<void> {
+  if ("assignmentId" in shared) {
+    await db.assignment.update({
+      data: { resultsAt: sharing?.studentSeesAt ?? null },
+      where: { id: shared.assignmentId },
+    });
+
+    return;
+  }
+
+  await db.termResult.updateMany({
+    data: {
+      familySeesAt: sharing?.familySeesAt ?? null,
+      studentSeesAt: sharing?.studentSeesAt ?? null,
+    },
+    where: { ...shared, closedAt: { not: null } },
+  });
+}
+
+/**
+ * The one way results leave a teacher's hands: at the school's calm hour, the student first and the family
+ * two hours later. Nothing is sent here: every page reads the time. Pressing twice keeps the first hour.
+ */
+export async function shareResults({
+  db,
+  now,
+  school,
+  shared,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  school: Pick<SchoolFacts, "settings" | "timeZone">;
+  shared: Shared;
+}): Promise<Sharing> {
+  const earlier = await readShownAt(db, shared);
+
+  const sharing = earlier
+    ? { familySeesAt: getFamilyTime(earlier), studentSeesAt: earlier }
+    : planSharing({ now, school });
+
+  await writeShownAt(db, { shared, sharing });
+  return sharing;
+}
+
+/** Until the first student may have seen it. After that it can only be put right. */
+export async function takeBackResults({
+  db,
+  now,
+  shared,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  shared: Shared;
+}): Promise<void> {
+  const shownAt = await readShownAt(db, shared);
+
+  if (shownAt && shownAt <= now) {
+    refuse("alreadySeen");
+  }
+
+  await writeShownAt(db, { shared, sharing: null });
+}

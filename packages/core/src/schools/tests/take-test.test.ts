@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANA, BO, DEE, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { giveMoreTime } from "./give-test";
-import { seeOwnTest } from "./own-test";
+import { seeTestToTake } from "./own-test";
 import { seeStudentTest } from "./see-student-test";
 import { answerTest, beatTest, handInTest, startTest } from "./take-test";
 
@@ -22,7 +22,7 @@ function giveOnScreens(school: TestSchool, minutes: number | null = 30) {
   ]);
 }
 
-const see = (assignmentId: string) => ready(askSchool(seeOwnTest, { assignmentId }));
+const see = (assignmentId: string) => ready(askSchool(seeTestToTake, { assignmentId }));
 
 function answer(workId: string, questionId: string, submissionId: string = randomUUID()) {
   return changeSchool(answerTest, {
@@ -164,7 +164,7 @@ describe("a test on a screen", () => {
     expect(answers).toBe(1);
 
     await expect(
-      school.asStudent(DEE, () => askSchool(seeOwnTest, { assignmentId })),
+      school.asStudent(DEE, () => askSchool(seeTestToTake, { assignmentId })),
     ).resolves.not.toMatchObject({ data: { title: "Things that roll" } });
   });
 });
@@ -190,7 +190,7 @@ describe("the year's first test", () => {
 
     await school.asStudent(ANA, async () => {
       const { workId } = await ready(changeSchool(startTest, { assignmentId }));
-      const { open, questions } = await ready(askSchool(seeOwnTest, { assignmentId }));
+      const { open, questions } = await ready(askSchool(seeTestToTake, { assignmentId }));
 
       expect(questions).toBe(2);
       expect(open?.questions).toHaveLength(1);

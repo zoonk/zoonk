@@ -1,0 +1,82 @@
+"use client";
+
+import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
+import { type GradeStudent } from "./sheet-view";
+
+/** Names that stay at the start while the columns go by under them. */
+const STICKY = "bg-background sticky inset-s-0 z-10 pe-3 text-start";
+const HEAD = "text-muted-foreground px-2 text-end text-xs font-medium whitespace-nowrap";
+
+export function MarksHead(props: React.ComponentProps<"th">) {
+  return <th className={HEAD} scope="col" {...props} />;
+}
+
+function NameCell({ student: { hasLeft, name } }: { student: GradeStudent }) {
+  const t = useExtracted();
+
+  return (
+    <th
+      className={cn(STICKY, "h-11 max-w-40 truncate font-medium sm:max-w-64")}
+      scope="row"
+      title={name.full}
+    >
+      {name.full}
+      {hasLeft && (
+        <span className="sr-only">
+          {t({ description: "A student who left the class.", message: "Left" })}
+        </span>
+      )}
+    </th>
+  );
+}
+
+/** A class down the side and its marks across. Whoever left stays, in gray. */
+export function MarksTable({
+  children,
+  head,
+  label,
+  picker,
+  ref,
+  students,
+}: {
+  /** One student's cells, after their name. */
+  children: (student: GradeStudent) => React.ReactNode;
+  head: React.ReactNode;
+  label: string;
+  /** Which term is shown, over the names. */
+  picker: React.ReactNode;
+  ref?: React.Ref<HTMLDivElement>;
+  students: readonly GradeStudent[];
+}) {
+  return (
+    <div
+      aria-label={label}
+      className="-mx-(--page-gutter) overflow-x-auto px-(--page-gutter)"
+      ref={ref}
+      role="group"
+    >
+      <table className="w-full border-separate border-spacing-0 text-sm tabular-nums">
+        <thead>
+          <tr className="*:border-b">
+            <th className={cn(STICKY, "h-11 font-normal")} scope="col">
+              {picker}
+            </th>
+            {head}
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((student) => (
+            <tr
+              className={cn("*:border-b", student.hasLeft && "text-muted-foreground")}
+              key={student.enrollmentId}
+            >
+              <NameCell student={student} />
+              {children(student)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

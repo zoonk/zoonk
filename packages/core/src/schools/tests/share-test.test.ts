@@ -1,0 +1,128 @@
+import { randomUUID } from "node:crypto";
+import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { addMarkColumn } from "../marks/columns";
+import { seeGrades } from "../marks/see-grades";
+import { seeOwnTest } from "../marks/see-own-test";
+import { giveTest } from "./give-test";
+import { seeTestToTake } from "./own-test";
+import { shareTest, takeBackTest } from "./share-test";
+import { answerTest, handInTest, startTest } from "./take-test";
+
+const TEST_DAY = "2026-09-15";
+
+describe("sharing what a test gave", () => {
+  let school: TestSchool;
+
+  beforeEach(async () => {
+    forbidAi();
+    school = await makeTestSchool();
+    // Only the clock moves: what the database waits for goes on.
+    vi.useFakeTimers({ now: new Date(`${TEST_DAY}T15:00:00Z`), toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Answers the first question, and hands it in or closes the lid for good. */
+  const take = ({ assignmentId, handsIn }: { assignmentId: string; handsIn: boolean }) =>
+    school.asStudent(handsIn ? BO : ANA, async () => {
+      const { workId } = await ready(changeSchool(startTest, { assignmentId }));
+      const { open } = await ready(askSchool(seeTestToTake, { assignmentId }));
+
+      await ready(
+        changeSchool(answerTest, {
+          answer: { selectedIndex: 0 },
+          durationMs: 5000,
+          questionId: open?.questions[0]?.questionId ?? "",
+          submissionId: randomUUID(),
+          workId,
+        }),
+      );
+
+      return handsIn && ready(changeSchool(handInTest, { workId }));
+    });
+
+  it("gives a student at the calm hour what the teacher's page and the marks say, closed lid or not", async () => {
+    const assignmentId = await school.draft([{ kind: "way", way: "screens" }]);
+
+    await ready(
+      changeSchool(giveTest, { assignmentId, when: { day: TEST_DAY, ends: null, starts: null } }),
+    );
+
+    await take({ assignmentId, handsIn: false });
+    await take({ assignmentId, handsIn: true });
+    vi.setSystemTime(new Date("2026-09-16T15:00:00Z"));
+
+    const [left, handedIn] = [
+      await school.scoreOf(assignmentId, ANA),
+      await school.scoreOf(assignmentId, BO),
+    ];
+
+    expect(left).toMatchObject({ of: 3, waiting: 0 });
+
+    const classSubjectId = school.subjectId("6A", "math");
+
+    const { columnId } = await ready(
+      changeSchool(addMarkColumn, {
+        classSubjectId,
+        source: { assignmentId, is: "work" },
+        termKey: "1",
+        title: "Things that roll",
+        weight: 1,
+      }),
+    );
+
+    const { students } = await ready(askSchool(seeGrades, { classSubjectId }));
+
+    const markOf = (name: typeof ANA) =>
+      students.find(({ enrollmentId }) => enrollmentId === school.enrollmentId(name))?.cells[
+        columnId
+      ]?.from;
+
+    expect(markOf(ANA)).toStrictEqual({ outOf: 3, points: left?.got });
+    expect(markOf(BO)).toStrictEqual({ outOf: 3, points: handedIn?.got });
+
+    const see = (name: typeof ANA) =>
+      school.asStudent(name, () => askSchool(seeOwnTest, { assignmentId }));
+
+    const { studentSeesAt } = await ready(changeSchool(shareTest, { assignmentId }));
+
+    await expect(see(ANA)).resolves.toMatchObject({ data: null });
+
+    vi.setSystemTime(new Date(studentSeesAt));
+
+    await expect(see(ANA)).resolves.toMatchObject({ data: { outOf: 3, points: left?.got } });
+    await expect(see(BO)).resolves.toMatchObject({ data: { outOf: 3, points: handedIn?.got } });
+
+    await expect(changeSchool(takeBackTest, { assignmentId })).resolves.toMatchObject({
+      reason: "alreadySeen",
+    });
+  });
+
+  it("never makes a mark or a result of the year's first test", async () => {
+    const assignmentId = await school.give([], true);
+    const classSubjectId = school.subjectId("6A", "math");
+
+    await expect(changeSchool(shareTest, { assignmentId })).resolves.toMatchObject({
+      reason: "notShared",
+    });
+
+    await expect(
+      changeSchool(addMarkColumn, {
+        classSubjectId,
+        source: { assignmentId, is: "work" },
+        termKey: "1",
+        title: "What they know",
+        weight: 1,
+      }),
+    ).resolves.toMatchObject({ reason: "notFound" });
+
+    const { couldCount } = await ready(askSchool(seeGrades, { classSubjectId }));
+
+    expect(couldCount).toStrictEqual([]);
+  });
+});

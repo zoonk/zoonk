@@ -2,7 +2,7 @@ import "server-only";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type OwnTest, seeOwnTest } from "./own-test";
+import { type TestToTake, seeTestToTake } from "./own-test";
 import { type TestOnPaper, seeTestPaper } from "./see-paper";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -44,8 +44,10 @@ export async function getTestPaper(
   return askSchool(seeTestPaper, { assignmentId });
 }
 
-export async function getOwnTest(assignmentId: string): Promise<SchoolAnswer<OwnTest | null>> {
+export async function getTestToTake(
+  assignmentId: string,
+): Promise<SchoolAnswer<TestToTake | null>> {
   "use cache: private";
 
-  return askSchool(seeOwnTest, { assignmentId });
+  return askSchool(seeTestToTake, { assignmentId });
 }

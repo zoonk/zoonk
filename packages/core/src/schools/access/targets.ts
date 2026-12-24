@@ -10,6 +10,8 @@ export type SchoolTarget =
   | { enrollment: string }
   | { person: string }
   | { school: string }
+  /** Every subject of a class at once, which only whoever has the whole class or school reaches. */
+  | { wholeClass: string }
   | { work: string }
   | { year: string };
 
@@ -110,6 +112,11 @@ const FINDERS: Record<
 
     return row && { ...NOTHING, ...row, personId: row.id };
   },
+  wholeClass: async (db, id) => {
+    const found = await FINDERS.class(db, id);
+    // No subject has a class's id, so nobody who's there for one subject reaches it.
+    return found && { ...found, classSubjectId: found.id };
+  },
   work: async (db, id) => {
     const row = await db.work.findUnique({
       select: {
@@ -182,6 +189,10 @@ export async function findTarget({
 
   if ("person" in target) {
     return FINDERS.person(db, target.person);
+  }
+
+  if ("wholeClass" in target) {
+    return FINDERS.wholeClass(db, target.wholeClass);
   }
 
   return "work" in target ? FINDERS.work(db, target.work) : FINDERS.year(db, target.year);

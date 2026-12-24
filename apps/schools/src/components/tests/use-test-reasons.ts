@@ -9,6 +9,7 @@ export function useTestReasons(): Partial<Record<string, string>> {
 
   return {
     aiOff: t("Your school turned this off"),
+    alreadySeen: t("Students can already see it."),
     dayPassed: t("That day has passed. Pick another."),
     enoughWritten: t("That’s all the new questions for this test. Write your own or pick one."),
     given: t("This test was given already, so its questions stay as they are"),
