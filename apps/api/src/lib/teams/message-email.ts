@@ -77,6 +77,9 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "invite":
       return MESSAGE_WRITERS.invite(message);
 
+    case "notice":
+      return MESSAGE_WRITERS.notice(message);
+
     default:
       return message satisfies never;
   }

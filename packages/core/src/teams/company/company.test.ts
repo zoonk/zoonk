@@ -58,6 +58,7 @@ describe("opening a company", () => {
       {
         address: first?.status === "opened" ? first.address : "",
         color: "#1f6f54",
+        hasReadNotice: false,
         leads: false,
         logo: null,
         name: company.name,

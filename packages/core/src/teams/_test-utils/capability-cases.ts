@@ -26,12 +26,15 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
+  changeNoticeLine: { can: RUN, input: () => ({ line: "Ask us anything." }) },
   changeRole: {
     can: RUN,
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
   declinePeople: { can: LEAD, input: ({ people }) => ({ personIds: [people.nina.id] }) },
+  // Already in, which whoever may invite hears.
+  inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   listGroups: { can: LEAD, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPeople: {
@@ -40,6 +43,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
   },
   listPeopleLists: { can: RUN, input: () => ({}) },
+  listRolePeople: { can: RUN, input: () => ({ role: "leads" }) },
+  listRoles: { can: RUN, input: () => ({}) },
   listWaitingPeople: { can: LEAD, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
   makeJoinLink: {
@@ -48,12 +53,15 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ groupId }) => ({ groupId: groupId("Support"), maxPeople: 5 }),
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
+  readHistory: { can: RUN, input: () => ({}) },
+  readNotice: { can: RUN, input: () => ({}) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  sendNotice: { can: RUN, input: () => ({}) },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
@@ -86,6 +94,10 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   dropPracticeLine: aboutRun(() => ({ position: 1 })),
   endPractice: aboutRun(),
   goBackInPractice: aboutRun(() => ({ position: 1 })),
+  markNoticeRead: {
+    input: () => ({ language: "en", words: "We see what you finish." }),
+    isAboutTheirs: false,
+  },
   readPracticeForModel: aboutRun(),
   savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
   savePracticeReview: aboutRun(() => ({
@@ -97,6 +109,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
+  seeNotice: { input: () => ({}), isAboutTheirs: false },
   seePractice: aboutRun(),
   settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
   startPractice: {

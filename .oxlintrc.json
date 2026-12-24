@@ -584,6 +584,7 @@
         "packages/core/src/teams/messages/owe-message.ts",
         "packages/core/src/teams/messages/send-messages.ts",
         "packages/core/src/teams/money/_utils/teams-bill-settings.ts",
+        "packages/core/src/teams/settings/own-notice.ts",
         "packages/core/src/teams/people/_utils/hand-over.ts",
         "packages/core/src/teams/people/_utils/lock-company.ts",
         "packages/core/src/teams/people/away.ts",
