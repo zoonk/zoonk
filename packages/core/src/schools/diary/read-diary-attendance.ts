@@ -53,7 +53,7 @@ export async function readRolls({
   }));
 }
 
-export type DiaryRoll = Awaited<ReturnType<typeof readRolls>>[number];
+type DiaryRoll = Awaited<ReturnType<typeof readRolls>>[number];
 
 function wasInClass({ stays }: DiaryStudent, day: string): boolean {
   const date = toDate(day);

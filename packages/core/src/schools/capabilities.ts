@@ -34,7 +34,6 @@ import { sayHowItWent } from "./day/say-how-it-went";
 import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
-import { seeDiary, seeDiaryToPrint } from "./diary/see-diary";
 import { FAMILY_CAPABILITIES } from "./families/family-capabilities";
 import {
   answerImport,
@@ -170,8 +169,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeClassChoices,
   seeContacts,
   seeCustody,
-  seeDiary,
-  seeDiaryToPrint,
   seeFirstDay,
   seeGivenLesson,
   seeGivenWork,
