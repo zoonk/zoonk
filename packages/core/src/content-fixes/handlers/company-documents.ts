@@ -91,7 +91,7 @@ export const documentArchive = archiveHandlers({
   table: sql`brand_documents`,
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { archived, id, state: { productIds } }, { deciderId, now }) => {
-    const { organizationId, url } = await tx.brandDocument.update({
+    const { organizationId, origin, state, url } = await tx.brandDocument.update({
       data: { archivedAt: archived ? now : null },
       where: { id },
     });
@@ -106,8 +106,11 @@ export const documentArchive = archiveHandlers({
       });
     }
 
-    // An address may have changed while nobody read it. A file is as it was.
-    if (!archived && url) {
+    // An address may have changed while nobody read it. A file is as it was, unless it was taken out
+    // before it was ever read.
+    const isUnread = origin !== "upload" || state === "owed" || state === "reading";
+
+    if (!archived && url && isUnread) {
       await oweReading({ deciderId, documentId: id, tx });
     }
   },

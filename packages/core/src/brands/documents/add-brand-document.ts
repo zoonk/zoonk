@@ -12,7 +12,7 @@ import {
   MAX_SOURCE_UPLOAD_BYTES,
   SOURCE_UPLOAD_CONTENT_TYPES,
 } from "../../library/sources/source-limits";
-import { keepUploadedBlob } from "../../library/sources/upload-blob";
+import { deleteUploadedBlob, keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { getSourceEditor, hasSetupRoom, isInSetup } from "../_utils/setup";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
@@ -48,11 +48,15 @@ export async function createDocumentUpload({
 }: {
   fileName: string;
   organizationId?: string;
-}): Promise<EditorRefusal | { status: "ready"; upload: DocumentUpload }> {
+}): Promise<EditorRefusal | SetupFull | { status: "ready"; upload: DocumentUpload }> {
   const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
     return actor;
+  }
+
+  if (actor.inSetup && !(await hasSetupRoom(actor.organizationId))) {
+    return { status: "setupFull" };
   }
 
   const pathname = getSourceUploadPathname({ fileName, userId: actor.organizationId });
@@ -111,6 +115,25 @@ async function lockWaitingFile(
   return document?.replacementUrl ?? null;
 }
 
+/** Deletes a file that was kept and then refused, unless a document of the company's is that file. */
+async function dropRefusedFile({
+  organizationId,
+  pathname,
+}: {
+  organizationId: string;
+  pathname: string;
+}): Promise<void> {
+  const used = await prisma.brandDocument.count({
+    where: { OR: [{ replacementUrl: pathname }, { url: pathname }], organizationId },
+  });
+
+  const { error } = used > 0 ? {} : await safeAsync(() => deleteUploadedBlob(pathname));
+
+  if (error) {
+    reportFailure("A company's private file stayed after it was refused", { error });
+  }
+}
+
 /**
  * Adds a file, or a newer one that takes the place of `documentId`'s once it's read whole. It's read
  * in the background, and who it's for can't change afterwards, since its lessons were written for
@@ -138,8 +161,9 @@ export async function addDocumentFile({
 
   const { documentId: replaced, fileName, pathname, use } = parsed.data;
 
-  // A newer file would be read past what setting up includes.
-  if (inSetup && replaced) {
+  // A newer file would be read past what setting up includes. Refused before it's kept, so it goes
+  // by itself in a day.
+  if (inSetup && (replaced || !(await hasSetupRoom(organizationId)))) {
     return { status: "setupFull" };
   }
 
@@ -199,7 +223,9 @@ export async function addDocumentFile({
     return { documentId: created.id, passedOver: waiting };
   });
 
+  // Another file took the last place meanwhile.
   if (!added) {
+    await dropRefusedFile({ organizationId, pathname });
     return { status: "setupFull" };
   }
 

@@ -36,8 +36,8 @@ export type DocumentToRead = {
 
 /**
  * Internal workflow bridge: the run holds the document's token, so it's the only one reading it.
- * Null when the company took the document out, or its academy is live without a plan and it isn't a
- * website.
+ * Null when the company took the document out, its file was read already, or its academy is live
+ * without a plan and it isn't a website.
  */
 export async function startDocumentReading({
   documentId,
@@ -53,7 +53,13 @@ export async function startDocumentReading({
       organization: { select: { domain: true } },
       sources: { select: { source: { select: { url: true } } } },
     },
-    where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
+    where: {
+      // Two asks for one file read it once: reading a scan costs, and the file is as it was.
+      OR: [{ origin: { not: "upload" } }, { state: { in: ["owed", "reading"] } }],
+      archivedAt: null,
+      id: documentId,
+      organization: { brandSite: { removedAt: null } },
+    },
   });
 
   const subscription =
