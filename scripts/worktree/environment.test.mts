@@ -158,12 +158,11 @@ function linkedWorktree(): string {
 describe(opensDatabase, () => {
   it("checks the Prisma commands that open the database, wherever options sit", () => {
     for (const argv of [
+      ["db", "migrate"],
+      ["--config", "prisma.config.ts", "db", "sign"],
+      ["contract", "infer"],
       ["migrate", "deploy"],
-      ["migrate", "reset", "--force"],
-      ["--config", "prisma.config.ts", "migrate", "deploy"],
-      ["db", "seed"],
       ["studio"],
-      ["migrate", "diff", "--from-config-datasource", "--to-schema", "src/prisma"],
     ]) {
       expect(opensDatabase(argv)).toBe(true);
     }
@@ -171,13 +170,11 @@ describe(opensDatabase, () => {
 
   it("leaves commands that read no database alone", () => {
     for (const argv of [
-      ["generate"],
-      ["validate"],
-      ["format"],
+      ["contract", "emit"],
+      ["migration", "plan", "--name", "db"],
       ["--version"],
-      ["migrate", "--help"],
-      ["migrate", "deploy", "-h"],
-      ["migrate", "diff", "--from-empty", "--to-schema", "src/prisma"],
+      ["db", "--help"],
+      ["db", "migrate", "-h"],
     ]) {
       expect(opensDatabase(argv)).toBe(false);
     }

@@ -73,10 +73,10 @@ export const SECURITY_RULES: Rule[] = [
   {
     files: CODE,
     // `eval` and `new Function` fail lint (`no-eval`, `no-new-func`).
-    line: /\$(?:query|execute)RawUnsafe\(|Prisma\.raw\(/u,
+    line: /\bnew Sql\(|\braw\.sql\(/u,
     name: "Code or SQL built from strings",
     question:
-      "Can any part come from a request? Use parameters (`$queryRaw` tagged templates), never concatenation.",
+      "Can any part come from a request? Use parameters (`sql` tagged templates, `sqlName` for a name that varies), never concatenation.",
     role: "security",
   },
   {

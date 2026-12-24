@@ -287,7 +287,7 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("asks for a migration with a schema change", () => {
-    const result = plan([file("packages/db/src/prisma/models/goals.prisma", ["  focus String"])]);
+    const result = plan([file("packages/db/src/contract/goals.prisma", ["  focus String"])]);
 
     assert.ok(result.questions.some((question) => question.id === "migration"));
   });

@@ -5,7 +5,14 @@ import {
 } from "../../../packages/core/src/entitlements/limits.ts";
 /* oxlint-disable no-console -- The runner reads the seeded route from stdout. */
 import { PROFILE_QUESTIONS } from "../../../packages/core/src/profile/questions/profile-question-rules.ts";
-import { type Goal, type Plan, prisma } from "../../../packages/db/src/index.ts";
+import {
+  type Goal,
+  type Plan,
+  and,
+  countRows,
+  found,
+  prisma,
+} from "../../../packages/db/src/index.ts";
 import { goalFixture, planFixture } from "../../../packages/testing/src/fixtures/goals.ts";
 import {
   RENTING_SCENARIO,
@@ -35,12 +42,11 @@ async function seed(state: string, email: string) {
     throw new Error("Expected a fresh local persona");
   }
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  const user = await prisma.orm.public.User.where({ email }).firstOrThrow();
 
-  const goal = await prisma.goal.findFirstOrThrow({
-    include: { plan: true },
-    where: { userId: user.id },
-  });
+  const goal = await prisma.orm.public.Goal.where({ userId: user.id })
+    .include("plan")
+    .firstOrThrow();
 
   const userId = user.id;
 
@@ -65,28 +71,32 @@ async function seedUnderstood({ userId }: SeedContext) {
 }
 
 async function seedPaused({ userId }: SeedContext) {
-  await prisma.goal.updateMany({ data: { status: "paused" }, where: { userId } });
+  await prisma.orm.public.Goal.where({ userId }).updateAndCount({ status: "paused" });
   return "/today";
 }
 
 async function seedFailedPlan({ goal }: SeedContext) {
-  await prisma.plan.update({
-    data: { buildFailedAt: new Date(), graph: {} },
-    where: { goalId: goal.id },
-  });
+  await found(
+    prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+      buildFailedAt: new Date(),
+      graph: {},
+    }),
+  );
 
-  await prisma.planItem.deleteMany({ where: { plan: { goalId: goal.id } } });
+  await prisma.orm.public.PlanItem.where((row) =>
+    row.plan.some((plan) => plan.goalId.eq(goal.id)),
+  ).deleteAndCount();
+
   const details = isJsonObject(goal.details) ? goal.details : {};
   const answered = Array.isArray(details.answered) ? details.answered : [];
 
-  await prisma.goal.update({
-    data: {
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
       details: { ...details, answered: [...new Set([...answered, ...PROFILE_QUESTIONS])] },
       generationRunId: crypto.randomUUID(),
       planRevealedAt: null,
-    },
-    where: { id: goal.id },
-  });
+    }),
+  );
 
   return `/start/${goal.id}`;
 }
@@ -106,7 +116,7 @@ async function seedGoalLimit({ goal, userId }: SeedContext) {
     graph: isJsonObject(goal.plan?.graph) ? goal.plan.graph : {},
   });
 
-  const count = await prisma.goal.count({ where: { status: "active", userId } });
+  const count = await countRows(prisma.orm.public.Goal.where({ status: "active", userId }));
 
   await Promise.all(
     Array.from(
@@ -137,58 +147,60 @@ async function seedUploads({ userId }: SeedContext) {
 async function seedUnit({ state, userId }: SeedContext) {
   const language = await languageGoalFixture({ userId });
 
-  await prisma.userLearningProfile.update({
-    data: { activeGoalId: language.goal.id },
-    where: { userId },
-  });
+  await found(
+    prisma.orm.public.UserLearningProfile.where({ userId }).updateAll({
+      activeGoalId: language.goal.id,
+    }),
+  );
 
   if (state === "unit") {
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { chapterId: language.arriving.id, planId: language.plan.id },
-    });
+    await prisma.orm.public.PlanItem.where({
+      chapterId: language.arriving.id,
+      planId: language.plan.id,
+    }).updateAndCount({ completedAt: new Date(), status: "done" });
 
     return `/content/units/${language.arriving.id}`;
   }
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      chapterId: language.renting.id,
-      goalId: language.goal.id,
-      kind: "practice",
-      language: language.goal.language,
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    },
+  const conversation = await prisma.orm.public.LanguageConversation.create({
+    chapterId: language.renting.id,
+    goalId: language.goal.id,
+    kind: "practice",
+    language: language.goal.language,
+    level: "A2",
+    minutes: 2,
+    scenario: RENTING_SCENARIO,
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId,
   });
 
   return `/conversation/${conversation.id}`;
 }
 
 async function seedChallenge({ goal, localDate, now, state, userId }: SeedContext) {
-  const boss = await prisma.planItem.findFirstOrThrow({
-    orderBy: { position: "asc" },
-    where: { kind: "boss", plan: { goalId: goal.id } },
-  });
+  const boss = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("boss"),
+      row.plan.some((plan) => plan.goalId.eq(goal.id)),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .firstOrThrow();
 
   if (state === "lost") {
-    const [session] = await Promise.all([
-      prisma.studySession.upsert({
-        create: { goalId: goal.id, localDate, userId },
-        update: {},
-        where: { userGoalDate: { goalId: goal.id, localDate, userId } },
-      }),
-      prisma.planItem.updateMany({
-        data: { completedAt: now, status: "done" },
-        where: { planId: boss.planId, position: { lt: boss.position }, status: "todo" },
-      }),
+    const day = { goalId: goal.id, localDate, userId };
+
+    await Promise.all([
+      prisma.orm.public.StudySession.createAndCount([day], { onConflict: "skip" }),
+      prisma.orm.public.PlanItem.where({ planId: boss.planId, status: "todo" })
+        .where((item) => item.position.lt(boss.position))
+        .updateAndCount({ completedAt: now, status: "done" }),
     ]);
 
-    await prisma.planItem.update({ data: { status: "skipped" }, where: { id: boss.id } });
+    const session = await prisma.orm.public.StudySession.where(day).firstOrThrow();
+
+    await found(prisma.orm.public.PlanItem.where({ id: boss.id }).updateAll({ status: "skipped" }));
 
     const block = await studySessionBlockFixture({
       completedAt: now,
@@ -222,11 +234,14 @@ async function seedChallenge({ goal, localDate, now, state, userId }: SeedContex
 }
 
 async function seedMistakes({ goal, userId }: SeedContext) {
-  const planItem = await prisma.planItem.findFirstOrThrow({
-    where: { plan: { goalId: goal.id }, skillId: { not: null } },
-  });
+  const planItem = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      row.skillId.isNotNull(),
+    ),
+  ).firstOrThrow();
 
-  const skill = await prisma.skill.findUniqueOrThrow({ where: { id: planItem.skillId ?? "" } });
+  const skill = await prisma.orm.public.Skill.where({ id: planItem.skillId ?? "" }).firstOrThrow();
   const item = await itemFixture({ skillId: skill.id });
   await mistakeFixture({ itemId: item.id, skillId: skill.id, userId });
   return "/mistakes";
@@ -254,5 +269,5 @@ const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
 try {
   console.log(JSON.stringify({ path: await seed(process.argv[2] ?? "", process.argv[3] ?? "") }));
 } finally {
-  await prisma.$disconnect();
+  await prisma.close();
 }

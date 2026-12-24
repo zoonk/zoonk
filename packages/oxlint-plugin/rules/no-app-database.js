@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 
 const DATABASE = "@zoonk/db";
-const CLIENT_EXPORTS = new Set(["prisma", "sql"]);
+const CLIENT_EXPORTS = new Set(["executeSql", "prisma", "queryRows", "Sql", "sql", "sqlName"]);
 
 function moduleName(node) {
   return node.type === "Identifier" ? node.name : node.value;

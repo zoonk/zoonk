@@ -31,6 +31,7 @@
     ],
     "eslint/max-params": "off",
     "eslint/max-statements": ["error", { "ignoreTopLevelFunctions": true, "max": 30 }],
+    "eslint/new-cap": ["error", { "capIsNewExceptionPattern": "^[A-Z][A-Z0-9_]+$" }],
     "eslint/no-inline-comments": "off",
     "eslint/no-restricted-imports": [
       "error",
@@ -199,6 +200,7 @@
     "zoonk/no-instant-opt-out": "error",
     "zoonk/no-network-idle": "error",
     "zoonk/no-t-function-as-argument": "error",
+    "zoonk/no-racy-row-write": "error",
     "zoonk/no-uncaught-transition-await": "error",
     "zoonk/no-wordmark": "error",
     "zoonk/no-page-top-spacing": "error",
@@ -557,6 +559,10 @@
       "files": ["*.test.ts", "*.test.tsx", "**/_test-utils/**", "apps/main/src/data/sitemaps/**"],
       "rules": { "zoonk/no-app-database": "off" }
     },
+    {
+      "files": ["packages/db/src/column-types/**"],
+      "rules": { "eslint/class-methods-use-this": "off", "eslint/max-classes-per-file": "off" }
+    },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
@@ -717,6 +723,7 @@
     "dist",
     "build",
     "**/generated/**",
+    "packages/db/src/migrations",
     "**/messages/*.po",
     ".turbo",
     "pnpm-lock.yaml",

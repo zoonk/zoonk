@@ -359,11 +359,15 @@ describe("questioning a diff", () => {
   });
 
   it("asks whether a migration is safe on production data", () => {
-    const migration = file("packages/db/src/prisma/migrations/1_x/migration.sql", [
-      'ALTER TABLE "goal" ADD COLUMN "focus" TEXT NOT NULL;',
-      'CREATE INDEX "goal_focus_idx" ON "goal"("focus");',
-      'ALTER TABLE "goal" ADD COLUMN "note" TEXT;',
-    ]);
+    const migration = file(
+      "packages/db/src/migrations/app/1_x/ops.json",
+      [
+        'ALTER TABLE "goal" ADD COLUMN "focus" text NOT NULL',
+        'CREATE INDEX "goal_focus_idx" ON "goal" ("focus")',
+        'ALTER TABLE "goal" ADD COLUMN "note" text',
+        `ALTER TABLE "goal" ADD COLUMN "state" text DEFAULT ('new') NOT NULL`,
+      ].map((statement) => `"sql": ${JSON.stringify(statement)},`),
+    );
 
     assert.deepEqual(names([migration]), ["Migration 1,2"]);
   });
@@ -405,16 +409,20 @@ describe("questioning suppressions", () => {
 });
 
 describe("questioning server cost", () => {
-  it("asks whether Prisma's distinct reads rows that grow with a learner's history", () => {
-    const read = file("packages/core/src/sessions/_utils/answers.ts", [
-      'distinct: ["itemId"],',
-      '    distinct: "skillId",',
-      "const distinct = new Set(options);",
-      "return distinct.size >= MIN_OPTIONS;",
-    ]);
+  it("asks about a list read, a transaction and SQL built from text", () => {
+    const lines = [
+      "const goals = await prisma.orm.public.Goal.where({ userId }).all();",
+      "await Promise.all([first(), second()]);",
+      "return prisma.transaction(async (tx) => save(tx));",
+      "await executeSql(new Sql([text], []), tx);",
+      "await executeSql(sql`DELETE FROM goals`, tx);",
+    ];
 
-    assert.deepEqual(names([read]), ["In-memory distinct 1,2"]);
-    assert.deepEqual(names([file("apps/admin/src/x.ts", ['distinct: ["itemId"],'])]), []);
+    assert.deepEqual(names([file("packages/core/src/goals/save.ts", lines)]), [
+      "Code or SQL built from strings 4",
+      "List read 1",
+      "Transaction 3",
+    ]);
   });
 
   it("asks how many model calls a workflow step repeats on a retry", () => {

@@ -1,27 +1,9 @@
 import { defineRule } from "@oxlint/plugins";
-
-const READS = new Set([
-  "aggregate",
-  "count",
-  "findFirst",
-  "findFirstOrThrow",
-  "findMany",
-  "findUnique",
-  "findUniqueOrThrow",
-  "groupBy",
-]);
+import { chainedCalls, isWrite, queriedModel } from "./_query-chain.js";
 
 const VISIBILITY = new Set(["openVisibleMistakeWhere", "visibleMistakeWhere"]);
 const RELATION_FILTERS = new Set(["every", "none", "some"]);
 const SKIPPED_KEYS = new Set(["loc", "parent", "range"]);
-
-function keyName(property) {
-  if (property.type !== "Property" || property.computed) {
-    return null;
-  }
-
-  return property.key.type === "Identifier" ? property.key.name : property.key.value;
-}
 
 function mentionsVisibility(node) {
   if (!node || typeof node !== "object") {
@@ -41,41 +23,32 @@ function mentionsVisibility(node) {
   );
 }
 
-function isVisibilitySpread(property) {
-  return (
-    property.type === "SpreadElement" &&
-    property.argument.type === "Identifier" &&
-    VISIBILITY.has(property.argument.name)
-  );
+/** `fields.mistakes.some(...)` on a plain list is not a query: a query's row comes from its filter. */
+function isRowOfAFilter(name, node) {
+  let scope = node.parent;
+
+  while (scope) {
+    if (
+      /Function/u.test(scope.type) &&
+      scope.params.some((param) => param.type === "Identifier" && param.name === name)
+    ) {
+      return scope.parent?.type !== "Property";
+    }
+
+    scope = scope.parent;
+  }
+
+  return false;
 }
 
-function isMistakeRelationFilter(property) {
-  return (
-    keyName(property) === "mistakes" &&
-    property.value.type === "ObjectExpression" &&
-    property.value.properties.some((child) => RELATION_FILTERS.has(keyName(child)))
-  );
-}
-
-function readsVisibleRows(args) {
-  const [query] = args;
-
-  const where =
-    query?.type === "ObjectExpression"
-      ? query.properties.find((property) => keyName(property) === "where")
-      : null;
-
-  return Boolean(where && mentionsVisibility(where.value));
-}
-
-function isMistakeRead(callee) {
+function isMistakeRelationFilter({ callee }) {
   return (
     callee.type === "MemberExpression" &&
-    !callee.computed &&
-    READS.has(callee.property.name) &&
+    RELATION_FILTERS.has(callee.property.name) &&
     callee.object.type === "MemberExpression" &&
-    !callee.object.computed &&
-    callee.object.property.name === "mistake"
+    callee.object.property.name === "mistakes" &&
+    callee.object.object.type === "Identifier" &&
+    isRowOfAFilter(callee.object.object.name, callee)
   );
 }
 
@@ -83,23 +56,27 @@ export default defineRule({
   createOnce(context) {
     return {
       CallExpression(node) {
-        if (isMistakeRead(node.callee) && !readsVisibleRows(node.arguments)) {
+        if (
+          isMistakeRelationFilter(node) &&
+          !node.arguments.some((argument) => mentionsVisibility(argument))
+        ) {
           context.report({ messageId: "hidden", node: node.callee });
         }
       },
 
-      ObjectExpression(node) {
-        const hasSpread = node.properties.some((property) => isVisibilitySpread(property));
-        const overwrite = node.properties.find((property) => keyName(property) === "OR");
-
-        if (hasSpread && overwrite) {
-          context.report({ messageId: "overwritten", node: overwrite });
+      MemberExpression(node) {
+        if (queriedModel(node) !== "Mistake") {
+          return;
         }
-      },
 
-      Property(node) {
-        if (isMistakeRelationFilter(node) && !mentionsVisibility(node.value)) {
-          context.report({ messageId: "hidden", node: node.key });
+        const calls = chainedCalls(node);
+
+        const isVisible = calls.some(
+          ({ args, name }) => name === "where" && args.some((filter) => mentionsVisibility(filter)),
+        );
+
+        if (!isVisible && !isWrite(calls)) {
+          context.report({ messageId: "hidden", node });
         }
       },
     };
@@ -109,10 +86,8 @@ export default defineRule({
       description: "Every read of a learner's mistakes leaves out an unfinished mock's misses.",
     },
     messages: {
-      overwritten:
-        "This OR and the visibility rule's own OR replace each other, whichever comes last. Put both in an AND: { AND: [visibleMistakeWhere, { OR: [...] }] }.",
       hidden:
-        "Put visibleMistakeWhere (or openVisibleMistakeWhere) in this read's own where object: a mock's misses stay out of every list, count and AI context until it finishes, since an unfinished mock's questions go back to the pool. Raw SQL isn't checked, so it adds the same condition by hand. A read that must see every row, such as a content repair, disables this line and says why.",
+        "Give this read `.where(visibleMistakeWhere)` (or openVisibleMistakeWhere): a mock's misses stay out of every list, count and AI context until it finishes, since an unfinished mock's questions go back to the pool. Raw SQL isn't checked, so it adds the same condition by hand. A read that must see every row, such as a content repair, disables this line and says why.",
     },
     schema: [],
     type: "problem",

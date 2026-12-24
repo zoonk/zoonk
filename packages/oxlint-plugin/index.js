@@ -24,6 +24,7 @@ import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
+import noRacyRowWrite from "./rules/no-racy-row-write.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
@@ -73,6 +74,7 @@ export default eslintCompatPlugin({
     "no-instant-opt-out": noInstantOptOut,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
+    "no-racy-row-write": noRacyRowWrite,
     "no-silent-catch": noSilentCatch,
     "no-official-exam-text": noOfficialExamText,
     "no-object-params-in-cache": noObjectParamsInCache,

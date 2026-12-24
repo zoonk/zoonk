@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { chainedCalls, isWrite, queriedModel } from "./_query-chain.js";
 
 const RAW_READERS = new Set([
   "examEditionSchema",
@@ -61,6 +62,7 @@ const OFFICIAL_FILES = [
   "exams/essays/start-writing.ts",
   "exams/essays/writing-supply.ts",
   "exams/listening/listening-exam.ts",
+  "exams/listening/listening-skills.ts",
   "exams/mocks/_utils/owned-mock.ts",
   "exams/mocks/mock-writing-skills.ts",
   "exams/statutes/statute-drill-targets.ts",
@@ -86,65 +88,51 @@ const OFFICIAL_FILES = [
   "view-models/onboarding/_utils/worded-exam.ts",
 ];
 
-function propertyNamed(object, name) {
-  return object?.type === "ObjectExpression"
-    ? object.properties.find((property) => property.key?.name === name)?.value
-    : undefined;
-}
+const COUNTS = new Set(["aggregate", "count"]);
 
-/** A `select` that names a text column, or a whole row (`true`, an `include`, no `select`). */
-function readsText(pick) {
-  if (pick?.type === "Literal") {
-    return pick.value === true;
-  }
-
-  if (pick?.type !== "ObjectExpression") {
+/** Rows read whole, or a `select` that names a text column. */
+function readsText(calls) {
+  if (isWrite(calls) || calls.some(({ name }) => COUNTS.has(name))) {
     return false;
   }
 
-  const select = propertyNamed(pick, "select");
+  const selects = calls.filter(({ name }) => name === "select");
 
   return (
-    !select ||
-    (select.type === "ObjectExpression" &&
-      select.properties.some(
-        (property) =>
-          TEXT_COLUMNS.has(property.key?.name) &&
-          !(property.value?.type === "Literal" && property.value.value === false),
-      ))
+    selects.length === 0 ||
+    selects.some(({ args }) => args.some((column) => TEXT_COLUMNS.has(column.value)))
   );
 }
 
-/** Follows `include` and `select` through relations to the exam's own row. */
-function readsBlueprintThrough(query) {
-  return ["include", "select"].some((key) => {
-    const picks = propertyNamed(query, key);
-
-    return (
-      picks?.type === "ObjectExpression" &&
-      picks.properties.some((property) =>
-        property.key?.name === "examBlueprint"
-          ? readsText(property.value)
-          : readsBlueprintThrough(property.value),
-      )
-    );
-  });
+/** `countRows(query)` reads a number. */
+function isCounted(calls, node) {
+  const { parent } = calls.at(-1)?.node ?? node;
+  return parent?.type === "CallExpression" && parent.callee.name === "countRows";
 }
 
-function readsOfficialText(node) {
-  const { callee } = node;
-  const [query] = node.arguments;
-
-  if (callee.type !== "MemberExpression" || query?.type !== "ObjectExpression") {
+/** `include("examBlueprint")` reads the whole row, and `include("examBlueprint", (exam) => ...)` what its callback picks. */
+function includesText({ arguments: [relation, shape], callee }) {
+  if (
+    callee.type !== "MemberExpression" ||
+    callee.property.name !== "include" ||
+    relation?.value !== "examBlueprint"
+  ) {
     return false;
   }
 
-  const onBlueprint =
-    callee.object.type === "MemberExpression" &&
-    callee.object.property.name === "examBlueprint" &&
-    callee.property.name?.startsWith("find");
+  if (!shape) {
+    return true;
+  }
 
-  return onBlueprint ? readsText(query) : readsBlueprintThrough(query);
+  const calls = [];
+  let link = shape.type === "ArrowFunctionExpression" ? shape.body : null;
+
+  while (link?.type === "CallExpression" && link.callee.type === "MemberExpression") {
+    calls.push({ args: link.arguments, name: link.callee.property.name });
+    link = link.callee.object;
+  }
+
+  return link?.type === "Identifier" && link.name === shape.params[0]?.name && readsText(calls);
 }
 
 export default defineRule({
@@ -161,8 +149,8 @@ export default defineRule({
       },
 
       CallExpression(node) {
-        if (!official && readsOfficialText(node)) {
-          context.report({ messageId: "learner", node });
+        if (!official && includesText(node)) {
+          context.report({ messageId: "learner", node: node.callee.property });
         }
       },
 
@@ -175,6 +163,18 @@ export default defineRule({
           if (specifier.importKind !== "type" && RAW_READERS.has(specifier.imported?.name)) {
             context.report({ messageId: "learner", node: specifier });
           }
+        }
+      },
+
+      MemberExpression(node) {
+        if (official || queriedModel(node) !== "ExamBlueprint") {
+          return;
+        }
+
+        const calls = chainedCalls(node);
+
+        if (readsText(calls) && !isCounted(calls, node)) {
+          context.report({ messageId: "learner", node });
         }
       },
     };

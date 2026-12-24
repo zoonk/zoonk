@@ -8,7 +8,7 @@
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
-  "ignoreDependencies": ["@prisma/client", "next", "tsx"],
+  "ignoreDependencies": ["next", "tsx"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {
@@ -18,6 +18,7 @@
         "scripts/ai/spend-report.mts!",
         "scripts/agents/guard-delegation.mts",
         "scripts/agents/guard-pr-push.mts",
+        "scripts/check/contract-migration.mts",
         "scripts/deploy/trim-build-cache.mts",
         "scripts/marketing/film/cutouts/cutout.mts",
         "scripts/marketing/film/films/*/{film,screens}.mts",
@@ -105,7 +106,9 @@
     "packages/db": {
       "entry": [
         "prisma.config.ts!",
-        "src/prisma/generate-metadata.mts!",
+        "prisma7.config.ts!",
+        "src/{deploy-migrations,plan-migration,reset-database}.mts!",
+        "src/column-types/write-*.mts!",
         "src/prisma/seed-library.ts",
         "src/prisma/sync-content.ts!"
       ],
@@ -114,7 +117,7 @@
         "!src/prisma/seed{,-library}.ts!",
         "!src/test-{database,environment}.ts!"
       ],
-      "ignore": ["src/prisma/seed/**"],
+      "ignore": ["src/migrations/**", "src/prisma/seed/**"],
       "prisma": false
     },
     "packages/learn": {

@@ -45,6 +45,7 @@
     "dist",
     "build",
     "**/generated/**",
+    "packages/db/src/migrations",
     "apps/apple/ZoonkCore/Sources/ZoonkCore/Activities/map-regions.json",
     "apps/apple/ZoonkCore/Sources/ZoonkWire/code-languages.json",
     "apps/api/contract/openapi.json",

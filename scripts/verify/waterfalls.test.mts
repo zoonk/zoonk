@@ -47,8 +47,8 @@ describe("finding waterfalls", () => {
   it("leaves a transaction's statements, which run one at a time on its connection", () => {
     const source = [
       "export async function save(tx: Transaction) {",
-      "  const plan = await tx.plan.findUnique({ where: { id: PLAN_ID } });",
-      "  const items = await tx.planItem.findMany({ where: { planId: PLAN_ID } });",
+      "  const plan = await tx.orm.public.Plan.where({ id: PLAN_ID }).first();",
+      "  const items = await tx.orm.public.PlanItem.where({ planId: PLAN_ID }).all();",
       "  return { items, plan };",
       "}",
     ].join("\n");

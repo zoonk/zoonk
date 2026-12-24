@@ -23,19 +23,7 @@ export type CheckoutDatabase = {
   url: URL;
 };
 
-function prisma({
-  args,
-  env = process.env,
-  worktree,
-}: {
-  args: string[];
-  env?: NodeJS.ProcessEnv;
-  worktree: string;
-}): Promise<string> {
-  const directory = join(worktree, "packages/db");
-  const cli = createRequire(join(directory, "package.json")).resolve("prisma/build/index.js");
-  return run({ args: [cli, ...args], command: process.execPath, cwd: directory, env });
-}
+const DEPLOY = "src/deploy-migrations.mts";
 
 function runDatabaseScript({
   env,
@@ -130,7 +118,7 @@ export async function updateDevelopmentDatabase(worktree: string): Promise<void>
 
   await withDatabaseLock({
     action: async () => {
-      await prisma({ args: ["migrate", "deploy"], env: urlEnvironment({ url }), worktree });
+      await runDatabaseScript({ env: urlEnvironment({ url }), script: DEPLOY, worktree });
       await updateLibrary({ url, worktree });
     },
     source: url,
@@ -320,7 +308,7 @@ export function migrateDatabase({
   database: CheckoutDatabase;
   worktree: string;
 }): Promise<string> {
-  return prisma({ args: ["migrate", "deploy"], env: urlEnvironment(database), worktree });
+  return runDatabaseScript({ env: urlEnvironment(database), script: DEPLOY, worktree });
 }
 
 /** Tests need only the regular seed; a new development database also gets core's Library courses and personas. */
@@ -336,7 +324,8 @@ export async function seedDatabase({
   if (database.mode !== "dev") {
     await runDatabaseScript({ env, script: "src/prisma/seed.ts", worktree });
   } else if (database.seed) {
-    await prisma({ args: ["db", "seed"], env, worktree });
+    await runDatabaseScript({ env, script: "src/prisma/seed.ts", worktree });
+    await run({ args: ["--filter", "@zoonk/core", "seed"], command: "pnpm", cwd: worktree, env });
   } else {
     // A copy starts without the Library hash, so this rewrites and analyzes it.
     await updateLibrary({ url: database.url, worktree });
