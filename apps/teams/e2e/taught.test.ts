@@ -84,7 +84,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await page.getByRole("button", { name: "Add people" }).click();
   await page.getByRole("dialog").getByRole("button", { name: group }).click();
-  await page.getByRole("button", { name: worker }).click();
+  await page.getByRole("checkbox", { name: worker }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   await expect(page.getByRole("heading", { name: "1 person still has to sign" })).toBeVisible();

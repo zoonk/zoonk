@@ -124,7 +124,9 @@ test("an owner answers a customer first, then has it in their group chat and see
   expect(back).toMatch(/^\/new\?need=to\W+calm\W+angry\W+customers$/u);
 
   await signInNewPerson({ baseURL, context, name: "Paula Nunes" });
-  await page.goto(back);
+
+  // The login isn't served here, so the browser may still be landing on its own error page.
+  await expect(async () => page.goto(back)).toPass();
 
   const company = `Ipe ${uniqueTag()}`;
   await page.getByRole("button", { name: "We don’t have one" }).click();
