@@ -19,20 +19,12 @@ function getDayBefore({ now, timeZone = "UTC" }: Pick<Counting, "now" | "timeZon
   return toDay(new Date(getDateInTimeZone({ date: now, timeZone }).getTime() - days * MS_PER_DAY));
 }
 
-/**
- * Only what people do with the company: a goal of theirs on zoonk.com is never counted, and neither
- * is a teammate's on what customers learn.
- */
+/** Only what people do with the company: a goal of theirs on zoonk.com is never counted. */
 function companyEvents({ organizationId, weeks, ...clock }: Counting & { weeks: number }) {
   return sql`
     FROM goals goal
     JOIN learning_events event ON event.user_id = goal.user_id AND event.goal_id = goal.id
-    LEFT JOIN courses studied ON studied.id = goal.primary_course_id
     WHERE goal.organization_id = ${organizationId}::uuid
-      AND (
-        (studied.user_id IS NULL AND studied.visibility = 'private')
-        OR ${isCustomerSql({ organizationId, userId: sql`goal.user_id` })}
-      )
       AND event.local_date > ${getDayBefore(clock, weeks * DAYS_PER_WEEK)}::date
   `;
 }
@@ -69,11 +61,37 @@ export async function countWeeklyFinishers({
   });
 }
 
-/** Everyone who studied with the company in the last seven days, finished or not. */
+/**
+ * Whether anyone else finished a lesson with the company in those weeks: someone trying their own
+ * academy doesn't read as people coming to it.
+ */
+export async function hasOtherFinishers({
+  userId,
+  ...counting
+}: Counting & { userId: string }): Promise<boolean> {
+  const rows = await prisma.$queryRaw<unknown[]>`
+    SELECT 1
+    ${companyEvents({ ...counting, weeks: WEEKS })}
+      AND event.kind = 'lesson'
+      AND event.ended_at IS NOT NULL
+      AND event.user_id <> ${userId}::uuid
+    LIMIT 1
+  `;
+
+  return rows.length > 0;
+}
+
+/**
+ * Every customer who studied with the company in the last seven days, finished or not. What it could
+ * subscribe to see is never its own team.
+ */
 export async function countRecentLearners(counting: Counting): Promise<number> {
+  const { organizationId } = counting;
+
   const [row] = await prisma.$queryRaw<{ people: number }[]>`
     SELECT count(DISTINCT event.user_id)::int AS people
     ${companyEvents({ ...counting, weeks: 1 })}
+      AND ${isCustomerSql({ organizationId, userId: sql`event.user_id` })}
   `;
 
   return row?.people ?? 0;

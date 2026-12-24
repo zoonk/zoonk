@@ -41,10 +41,8 @@ async function HomeContent() {
     return redirect({ href: SETUP_PATH, locale });
   }
 
-  const { cards, subscribed, topProblem, weeks } = home;
+  const { cards, isNew, subscribed, topProblem, weeks } = home;
   const { company, person } = dashboard;
-  // What a company told us its customers ask, while it set its academy up, isn't anyone coming yet.
-  const isNew = !topProblem?.people && weeks.every((week) => week.people === 0);
 
   const place = { language: getMainLanguage(site), organizationId: company.id };
 

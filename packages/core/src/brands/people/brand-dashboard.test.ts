@@ -184,28 +184,32 @@ describe("what a company reads about its learners", () => {
     });
   });
 
-  it("never counts its own team, trying what customers get, as people who came", async () => {
-    const company = await companyFixture();
+  it("stays new while only its owner tries it, and never sells them their own team", async () => {
+    const company = await companyFixture({ subscribed: false });
     const organizationId = company.organization.id;
     const waiting = await unansweredProblem(organizationId, "Export my invoices");
     await prisma.brandProblem.update({ data: { ticketCount: 0 }, where: { id: waiting.id } });
 
-    const [customer, teammate] = await Promise.all([
-      askerFixture({ company, words: "Nobody pays me" }),
-      askerFixture({ company, problemId: waiting.id, words: "Testing this" }),
-    ]);
+    const trying = await askerFixture({ company, problemId: waiting.id, words: "Testing this" });
 
-    await Promise.all([
-      prisma.member.create({ data: { organizationId, role: "admin", userId: teammate.user.id } }),
-      finish({ goal: customer.goal }),
-      finish({ goal: teammate.goal }),
-    ]);
+    await prisma.member.create({ data: { organizationId, role: "owner", userId: trying.user.id } });
 
-    await signInAs(company.owner);
-    const home = await getBrandHome({ organizationId });
+    await finish({ goal: trying.goal });
+    await signInAs(trying.user);
 
-    expect(home).toMatchObject({ topProblem: null });
-    expect("weeks" in home && home.weeks.at(-1)?.people).toBe(1);
+    await expect(getBrandHome({ organizationId })).resolves.toMatchObject({
+      isNew: true,
+      topProblem: null,
+    });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({ recentLearners: 0 });
+
+    const { goal } = await askerFixture({ company, words: "Nobody pays me" });
+    await finish({ goal });
+
+    await expect(getBrandHome({ organizationId })).resolves.toMatchObject({ isNew: false });
+
+    await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({ recentLearners: 1 });
   });
 
   it("offers each person what the company doesn't do yet, until they put it away", async () => {
