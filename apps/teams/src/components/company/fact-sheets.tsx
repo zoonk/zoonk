@@ -2,13 +2,13 @@
 
 import { getRegionName, listRegions } from "@/lib/regions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
+import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CountryPicker } from "@zoonk/learn/country/country-picker";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -182,20 +182,19 @@ function Picks<Value extends string>({
   values: readonly Value[];
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <ChoiceChips>
       {values.map((value) => (
-        <Toggle
+        <ChoiceChip
           key={value}
           onPressedChange={(isOn) =>
             onChange(isOn ? [...picked, value] : picked.filter((other) => other !== value))
           }
           pressed={picked.includes(value)}
-          variant="outline"
         >
           {labels[value]}
-        </Toggle>
+        </ChoiceChip>
       ))}
-    </div>
+    </ChoiceChips>
   );
 }
 

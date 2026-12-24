@@ -1,6 +1,5 @@
 "use client";
 
-import { PracticeButtons } from "@/components/practice/practice-buttons";
 import { PracticeChat } from "@/components/practice/practice-chat";
 import { PracticeHelp } from "@/components/practice/practice-help";
 import { PracticeResult } from "@/components/practice/practice-result";
@@ -8,6 +7,7 @@ import { usePracticeAction } from "@/components/practice/use-practice-action";
 import { NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { NEED_PARAM, START_PATH } from "@/lib/site-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
@@ -87,13 +87,11 @@ export function VisitorPractice({
     <TaskFrame
       exitHref={START_PATH}
       footer={
-        <PracticeButtons>
+        <TaskActions>
           {moment !== undefined && (
             <Button
               busy={back.isBusy}
-              className="max-lg:flex-1"
               onClick={() => back.run(() => goBackTryAction({ position: moment, readyId, runId }))}
-              size="xl"
               variant="outline"
             >
               {t("Go back to it")}
@@ -110,7 +108,7 @@ export function VisitorPractice({
               })}
             </TaskMainLink>
           )}
-        </PracticeButtons>
+        </TaskActions>
       }
       headerTitle={practice.title}
     >

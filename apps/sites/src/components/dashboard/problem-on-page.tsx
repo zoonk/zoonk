@@ -28,7 +28,7 @@ export function ProblemOnPageBar({ onPage, problemId }: { onPage: boolean; probl
     <BottomBar>
       <BottomBarActions>
         {onPage ? (
-          <Button busy={publishing} onClick={change} size="lg" variant="outline">
+          <Button busy={publishing} onClick={change} variant="outline">
             {t("Take off your page")}
           </Button>
         ) : (

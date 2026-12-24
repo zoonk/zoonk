@@ -10,8 +10,8 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
   ListRowLink,
+  ListRowNumber,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -36,11 +36,7 @@ type Line = {
 function LawLine({ line: { detail, href, number, title }, note }: { line: Line; note?: string }) {
   const inside = (
     <>
-      {number !== null && (
-        <ListRowLeading className="text-muted-foreground font-mono text-xs">
-          {number}
-        </ListRowLeading>
-      )}
+      {number !== null && <ListRowNumber>{number}</ListRowNumber>}
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {detail && <ListRowDescription>{detail}</ListRowDescription>}

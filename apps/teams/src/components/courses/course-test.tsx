@@ -220,9 +220,10 @@ export function CourseTest({
                 description: "[button] Opens what it takes to pass a course's test.",
                 message: "Change the test",
               })}
+              edge="end"
               icon={<SettingsIcon aria-hidden="true" />}
               onClick={() => setIsOpen(true)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           }

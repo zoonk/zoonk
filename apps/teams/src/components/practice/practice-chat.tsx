@@ -170,7 +170,7 @@ export function PracticeChat({
       headerEnd={
         hasSaid &&
         !isOver && (
-          <Button busy={isEnding} onClick={onEnd} size="sm" variant="ghost">
+          <Button busy={isEnding} edge="end" onClick={onEnd} size="sm" variant="ghost">
             {t({ description: "[button] Ends a practice by chat.", message: "End" })}
           </Button>
         )

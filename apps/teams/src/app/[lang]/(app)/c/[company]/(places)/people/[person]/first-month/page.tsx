@@ -51,11 +51,10 @@ async function SeenMonth({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       actions={<LedPersonMenu company={address} person={{ id, isAway, name }} />}
       back={await getPeopleBack(mine)}
-      className="gap-9"
       subtitle={isAway && <AwayUntil awayUntil={awayUntil} today={today} />}
       title={
-        <span className="flex items-center gap-4">
-          <PersonAvatar className="size-11" person={{ name }} size="default" />
+        <span className="flex items-center gap-3">
+          <PersonAvatar className="size-7" person={{ name }} />
           {t({
             description: "Title of a new person's page, for whoever leads them. {name} is them.",
             message: "{name}’s first month",

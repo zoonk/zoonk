@@ -43,7 +43,6 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
         </>
       }
       back={await getPeopleBack(mine)}
-      className="gap-10"
       title={name}
     >
       <Group company={address} runs={hasSettings(mine)} writes={role !== "learns"} {...seen.data} />

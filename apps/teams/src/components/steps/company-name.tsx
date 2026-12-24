@@ -6,8 +6,8 @@ export function CompanyName({
   logo,
   name,
 }: {
-  color?: string | null;
-  logo?: string | null;
+  color: string | null;
+  logo: string | null;
   name: string;
 }) {
   return (

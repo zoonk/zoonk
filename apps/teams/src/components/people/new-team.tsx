@@ -23,9 +23,9 @@ export function NewTeam({
   return (
     <>
       <Button
-        className="self-start"
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setOpen(true)}
+        size="sm"
         variant="outline"
       >
         {t("New team")}

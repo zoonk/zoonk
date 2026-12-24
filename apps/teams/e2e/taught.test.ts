@@ -37,7 +37,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
   await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
 
-  await page.getByRole("button", { name: worker }).click();
+  await page.getByRole("checkbox", { name: worker }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();

@@ -1,14 +1,14 @@
 import {
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
-  ListRowLeading,
   ListRowLink,
+  ListRowNumber,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { useExtracted } from "next-intl";
 
 export type LessonRow = {
@@ -18,13 +18,22 @@ export type LessonRow = {
   title: string;
 };
 
-function Row({ lesson: { href, minutes, title }, place }: { lesson: LessonRow; place: number }) {
+function Row({
+  hasLinks,
+  lesson: { href, minutes, title },
+  place,
+}: {
+  /** Others in the list open. */
+  hasLinks: boolean;
+  lesson: LessonRow;
+  place: number;
+}) {
   const t = useExtracted();
   const long = t("{minutes} min", { minutes: String(minutes) });
 
   const inside = (
     <>
-      <ListRowLeading className="text-muted-foreground font-mono text-xs">{place}</ListRowLeading>
+      <ListRowNumber>{place}</ListRowNumber>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
@@ -32,21 +41,15 @@ function Row({ lesson: { href, minutes, title }, place }: { lesson: LessonRow; p
   );
 
   return href ? (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          {long}
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={href}
-    >
+    <ListRowLink href={href}>
       {inside}
+      <ListRowTrailing>{long}</ListRowTrailing>
     </ListRowLink>
   ) : (
     <ListRow className="items-center">
       {inside}
       <ListRowTrailing>{long}</ListRowTrailing>
+      {hasLinks && <ListRowChevronSpace />}
     </ListRow>
   );
 }
@@ -63,7 +66,11 @@ export function LessonRows({ lessons }: { lessons: readonly LessonRow[] }) {
           {lessons.map((lesson, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- Two lessons can have one name, and the list never moves.
             <li key={index}>
-              <Row lesson={lesson} place={index + 1} />
+              <Row
+                hasLinks={lessons.some(({ href }) => href !== null)}
+                lesson={lesson}
+                place={index + 1}
+              />
             </li>
           ))}
         </ListGroup>

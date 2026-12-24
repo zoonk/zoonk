@@ -33,7 +33,6 @@ async function Change({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getRequirementPath(address, training), label: change.title }}
-      className="gap-9"
       subtitle={<ChangeMeans cardId={change.cardId} changes={change.changes} />}
       title={<ChangeTitle {...change} />}
     >

@@ -136,7 +136,7 @@ function SentCertificate({
       <BottomBar>
         <BottomBarActions
           secondary={
-            <Button disabled={pending} onClick={() => answer(false)} size="xl" variant="outline">
+            <Button disabled={pending} onClick={() => answer(false)} variant="outline">
               {t({
                 description:
                   "[button] Turns down a certificate somebody sent from another school. Its photo is deleted.",

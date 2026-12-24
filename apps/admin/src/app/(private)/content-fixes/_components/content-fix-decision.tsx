@@ -211,13 +211,9 @@ export function ReviewBarSkeleton({ batch = false }: { batch?: boolean }) {
   return (
     <BottomBar aria-hidden="true">
       <BottomBarActions>
-        {batch ? null : (
-          <ButtonSkeleton size="xl" variant="outline">
-            Reject
-          </ButtonSkeleton>
-        )}
+        {batch ? null : <ButtonSkeleton variant="outline">Reject</ButtonSkeleton>}
         {/* The approve control itself, busy until the page knows which words it shows. */}
-        <EnterButton busy className="max-lg:grow" size="xl" tabIndex={-1} type="button">
+        <EnterButton busy className="max-lg:grow" tabIndex={-1} type="button">
           <ApproveWords approveLabel={approveLabel} shown={approveLabel} />
         </EnterButton>
       </BottomBarActions>

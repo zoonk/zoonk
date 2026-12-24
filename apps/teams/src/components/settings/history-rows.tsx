@@ -23,7 +23,7 @@ export function HistoryRows({ rows }: { rows: Row[] }) {
       {rows.map(({ at, id, what, who }) => (
         <ListRow key={id}>
           <ListRowLeading>
-            <PersonAvatar person={{ name: who }} size="default" />
+            <PersonAvatar person={{ name: who }} />
           </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{what}</ListRowTitle>

@@ -41,9 +41,14 @@ export function useHelpIdentity(): TutorIdentity {
   const t = useExtracted();
 
   return {
-    avatar: <MessageCircleQuestionIcon className="size-6 stroke-[1.75]" />,
+    // The places that draw a face give it their own box, so the glyph sits in one and stays beside its words.
+    avatar: (
+      <span className="flex items-center justify-center">
+        <MessageCircleQuestionIcon className="size-4" />
+      </span>
+    ),
     buddy: null,
-    figure: <MessageCircleQuestionIcon className="size-10 stroke-[1.5]" />,
+    figure: <MessageCircleQuestionIcon className="size-6" />,
     isHelp: true,
     name: t({
       description: "Name of the help inside a lesson, on its button and its panel.",

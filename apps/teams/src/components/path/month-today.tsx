@@ -63,14 +63,14 @@ function RowWords({ item }: { item: ShownMonthItem }) {
     <>
       {item.kind === "meet" && item.who ? (
         <ListRowLeading>
-          <PersonAvatar person={item.who} size="default" />
+          <PersonAvatar person={item.who} />
         </ListRowLeading>
       ) : (
         <ListRowIcon>
           <MonthIcon {...item} />
         </ListRowIcon>
       )}
-      <ListRowContent className={words ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{item.title}</ListRowTitle>
         {words && <ListRowDescription>{words}</ListRowDescription>}
       </ListRowContent>

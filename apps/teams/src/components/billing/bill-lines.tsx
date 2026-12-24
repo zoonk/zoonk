@@ -1,5 +1,6 @@
 "use client";
 
+import { GivenMenuSpace } from "@/components/given/given-menu";
 import { type Bill, type BillMonth } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import {
@@ -90,16 +91,18 @@ function PastBill({ month, page }: { month: BillMonth; page?: string }) {
       <ListRowTrailing className="text-foreground min-w-16 justify-end">
         {money(month.totalCents)}
       </ListRowTrailing>
-      {page && (
+      {page ? (
         <a
           aria-label={t("Open the bill of {dates}", { dates: name })}
-          className={buttonVariants({ size: "icon", variant: "ghost" })}
+          className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
           href={page}
           rel="noreferrer"
           target="_blank"
         >
           <DownloadIcon aria-hidden="true" />
         </a>
+      ) : (
+        <GivenMenuSpace />
       )}
     </ListRow>
   );

@@ -3,6 +3,7 @@
 import { useCompany } from "@/components/app/company-context";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { GiveMonthSheet } from "@/components/path/give-month";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -33,8 +34,8 @@ function GiveSheet({
   busy = false,
   children,
   disabled = false,
+  isMain = false,
   size,
-  variant = "outline",
   ...given
 }: Given & {
   /** What it gives is still being made. */
@@ -42,25 +43,38 @@ function GiveSheet({
   /** The button's words, in place of "Give". */
   children?: React.ReactNode;
   disabled?: boolean;
+  /** The page's main action, in its bottom bar. */
+  isMain?: boolean;
   size?: React.ComponentProps<typeof Button>["size"];
-  variant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const t = useExtracted();
   const { press, sheet } = useGive(given);
 
+  const words =
+    children ??
+    t({
+      description: "[button] Gives a course or something else to do to people at work.",
+      message: "Give",
+    });
+
   return (
     <>
-      <Button busy={busy} disabled={disabled} onClick={press} size={size} variant={variant}>
-        {children ?? (
-          <>
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] Gives a course or something else to do to people at work.",
-              message: "Give",
-            })}
-          </>
-        )}
-      </Button>
+      {isMain ? (
+        <EnterButton busy={busy} disabled={disabled} onClick={press}>
+          {words}
+        </EnterButton>
+      ) : (
+        <Button
+          busy={busy}
+          disabled={disabled}
+          icon={children ? undefined : <PlusIcon aria-hidden="true" />}
+          onClick={press}
+          size={size}
+          variant="outline"
+        >
+          {words}
+        </Button>
+      )}
       {sheet}
     </>
   );

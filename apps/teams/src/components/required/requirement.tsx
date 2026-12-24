@@ -134,15 +134,7 @@ function NextStep({ company, required }: Shown) {
   }
 
   if (!isGiven) {
-    return (
-      <Give
-        company={company}
-        from={getGiveFrom(required)}
-        size="xl"
-        today={today}
-        variant="default"
-      />
-    );
+    return <Give company={company} from={getGiveFrom(required)} isMain today={today} />;
   }
 
   return (

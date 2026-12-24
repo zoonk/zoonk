@@ -15,6 +15,7 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowIcon,
+  ListRowNumber,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -37,9 +38,7 @@ function Lessons({ lessons }: Pick<Chapter, "lessons">) {
       {lessons.map(({ id, minutes, title }, index) => (
         <li key={id}>
           <ListRow className="items-center">
-            <span className="text-muted-foreground w-5 shrink-0 text-sm tabular-nums">
-              {index + 1}
-            </span>
+            <ListRowNumber>{index + 1}</ListRowNumber>
             <ListRowContent>
               <ListRowTitle>{title}</ListRowTitle>
             </ListRowContent>
@@ -135,8 +134,8 @@ export function ChapterChoice({
               company={company}
               disabled={isBlocked}
               from={{ take }}
+              isMain
               today={today}
-              variant="default"
             />
           ) : (
             <EnterButton

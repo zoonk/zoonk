@@ -3,9 +3,9 @@
 import { useChange } from "@/components/use-change";
 import { tellLawChangeAction } from "@/lib/actions/required-actions";
 import { getRequirementPath } from "@/lib/required-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** Gives what's new to whoever took the course before. */
@@ -39,7 +39,6 @@ export function TellChange({
               },
             })
           }
-          size="xl"
         >
           {t({
             description: "[button] Tells people who took a course what a law changed in it.",

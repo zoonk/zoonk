@@ -1,6 +1,7 @@
 "use client";
 
 import { Faces } from "@/components/app/faces";
+import { CHOICE_CHIP_CLASS } from "@zoonk/learn/_components/choice-chips";
 import { Input } from "@zoonk/ui/components/input";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -35,8 +36,8 @@ function WhoRow({
   return (
     <label
       className={cn(
-        "border-input has-focus-visible:ring-ring/50 relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors has-focus-visible:ring-[3px]",
-        checked && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
+        CHOICE_CHIP_CLASS,
+        "w-full cursor-pointer justify-start gap-3 px-3",
         disabled && "cursor-default opacity-50",
       )}
     >

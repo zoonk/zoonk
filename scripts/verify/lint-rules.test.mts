@@ -520,6 +520,30 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export const A = <BottomBarActions><EnterButton size="lg">Save</EnterButton></BottomBarActions>;',
+      'export const B = <BottomBarActions secondary={<Button size="xl" variant="outline">Back</Button>}><Main /></BottomBarActions>;',
+      'export const C = <TaskActions><Link className={buttonVariants({ size: "xl", variant: "outline" })} href="/x">x</Link></TaskActions>;',
+      'export const D = <BottomBarActions><Link className={buttonVariants()} href="/x">Start</Link></BottomBarActions>;',
+    ],
+    good: [
+      'export const A = <BottomBarActions secondary={<Button variant="outline">Back</Button>}><EnterButton>Save</EnterButton></BottomBarActions>;',
+      'export const B = <TaskActions><Button size="icon-lg" variant="outline"><XIcon /></Button></TaskActions>;',
+      'export const C = <DrawerFooter><EnterButton size="lg">Save</EnterButton></DrawerFooter>;',
+    ],
+    rule: "bar-decides-size",
+  },
+  {
+    bad: [
+      'export const A = <ListRowLink end={<ListRowTrailing>4 min<RowChevron /></ListRowTrailing>} href="/x">x</ListRowLink>;',
+    ],
+    good: [
+      'export const A = <ListRowLink href="/x">x<ListRowTrailing>4 min</ListRowTrailing></ListRowLink>;',
+      'export const B = <a href="/x"><ListRowTrailing>4 min</ListRowTrailing><RowChevron /></a>;',
+    ],
+    rule: "row-draws-chevron",
+  },
+  {
+    bad: [
       'export const A = <OnboardingActions><Button variant="outline">See plan</Button><Main /></OnboardingActions>;',
       'export const B = <TaskActions><Link className={buttonVariants({ variant: "outline" })} href="/plan">x</Link></TaskActions>;',
       'export const C = <Column bar={<Row><Button variant="secondary">Later</Button></Row>} />;',

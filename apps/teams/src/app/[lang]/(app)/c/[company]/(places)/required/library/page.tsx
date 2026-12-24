@@ -41,11 +41,7 @@ async function LibraryFrame({ params, searchParams }: Props) {
   ]);
 
   return (
-    <PlaceChildPage
-      back={{ href: getRequiredPath(company), label: required }}
-      className="gap-8"
-      title={title}
-    >
+    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
       <Suspense fallback={<RowsSkeleton />}>
         <Library params={params} searchParams={searchParams} />
       </Suspense>

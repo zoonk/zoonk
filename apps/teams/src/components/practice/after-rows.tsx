@@ -12,7 +12,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { BookOpenIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -30,17 +29,7 @@ export function LessonRow({
   const t = useExtracted();
 
   return (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          <span className="font-mono text-xs">
-            {t("{minutes} min", { minutes: String(minutes) })}
-          </span>
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={getLessonPath({ company, givenId, lessonId })}
-    >
+    <ListRowLink href={getLessonPath({ company, givenId, lessonId })}>
       <ListRowIcon>
         <BookOpenIcon aria-hidden="true" />
       </ListRowIcon>
@@ -54,6 +43,11 @@ export function LessonRow({
           })}
         </ListRowDescription>
       </ListRowContent>
+      <ListRowTrailing>
+        <span className="font-mono text-xs">
+          {t("{minutes} min", { minutes: String(minutes) })}
+        </span>
+      </ListRowTrailing>
     </ListRowLink>
   );
 }

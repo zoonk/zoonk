@@ -15,11 +15,9 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { cn } from "@zoonk/ui/lib/utils";
-import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { LawIcon } from "./law-icon";
@@ -29,30 +27,6 @@ import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
 type Law = List["laws"][number];
-
-function PlaceChip({
-  children,
-  href,
-  isCurrent,
-}: {
-  children: React.ReactNode;
-  href: string;
-  isCurrent: boolean;
-}) {
-  return (
-    <LearnLink
-      aria-current={isCurrent ? "page" : undefined}
-      className={cn(
-        "border-input flex h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium",
-        isCurrent && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
-      )}
-      href={href}
-      scroll={false}
-    >
-      {children}
-    </LearnLink>
-  );
-}
 
 /** How long a course is, or why there's none to open yet. */
 function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
@@ -264,24 +238,25 @@ export function LawLibrary({
   const path = getRequiredPath(company, "/library");
 
   return (
-    <>
-      <nav aria-label={t("Places")} className="flex flex-wrap gap-2">
-        <PlaceChip href={path} isCurrent={shown === "here"}>
-          <MapPinIcon aria-hidden="true" className="text-muted-foreground size-4" />
+    <PageTabsGroup>
+      <PageTabs label={t("Places")}>
+        <PageTab current={shown === "here"} href={path}>
           {name}
-        </PlaceChip>
-        <PlaceChip href={`${path}?place=all`} isCurrent={shown === "all"}>
+        </PageTab>
+        <PageTab current={shown === "all"} href={`${path}?place=all`}>
           {t({
             description: "Shows mandatory trainings of every country, not only the company's own.",
             message: "All places",
           })}
-        </PlaceChip>
-      </nav>
-      {shown === "here" ? (
-        <HereLaws company={company} laws={laws} name={name} question={question} />
-      ) : (
-        <AllLaws company={company} laws={laws} />
-      )}
-    </>
+        </PageTab>
+      </PageTabs>
+      <div className="flex flex-col gap-7">
+        {shown === "here" ? (
+          <HereLaws company={company} laws={laws} name={name} question={question} />
+        ) : (
+          <AllLaws company={company} laws={laws} />
+        )}
+      </div>
+    </PageTabsGroup>
   );
 }

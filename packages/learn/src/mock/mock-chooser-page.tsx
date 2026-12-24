@@ -4,7 +4,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterButton, EnterLink } from "../_components/enter-button";
 import { useGateTitle } from "../_components/gate-title";
 import { Page } from "../_components/page";
@@ -136,21 +135,11 @@ function ChooserMainAction({
   const routes = useLearnRoutes();
 
   if (preparing) {
-    return (
-      <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
-        {t("Keep studying")}
-      </EnterLink>
-    );
+    return <EnterLink href={routes.today}>{t("Keep studying")}</EnterLink>;
   }
 
   return (
-    <EnterButton
-      busy={busy}
-      className={DETAIL_PRIMARY_CLASS}
-      disabled={disabled}
-      onClick={onStart}
-      size="lg"
-    >
+    <EnterButton busy={busy} disabled={disabled} onClick={onStart}>
       {t({
         description: "[start-button] Button that starts a learning activity.",
         message: "Start",

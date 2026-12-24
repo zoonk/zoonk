@@ -34,19 +34,14 @@ export function PickedBar({
       <BottomBarActions
         secondary={
           <>
-            <Button disabled={isEmpty} onClick={() => setOpen("write")} size="lg" variant="outline">
+            <Button disabled={isEmpty} onClick={() => setOpen("write")} variant="outline">
               {t({
                 description: "[button] Opens a message to the people somebody picked.",
                 message: "Write",
               })}
             </Button>
             {teams && (
-              <Button
-                disabled={isEmpty}
-                onClick={() => setOpen("teams")}
-                size="lg"
-                variant="outline"
-              >
+              <Button disabled={isEmpty} onClick={() => setOpen("teams")} variant="outline">
                 {t({
                   description: "[button] Opens the teams to put the people somebody picked in.",
                   message: "Teams",
@@ -60,10 +55,9 @@ export function PickedBar({
           company={company}
           disabled={isEmpty}
           from={{ people: picked }}
+          isMain
           onGiven={stop}
-          size="lg"
           today={new Date(today)}
-          variant="default"
         >
           {isEmpty
             ? t({

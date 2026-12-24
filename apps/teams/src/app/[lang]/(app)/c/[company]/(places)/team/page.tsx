@@ -37,7 +37,6 @@ export default async function TeamPage({ params }: Props) {
 
   return (
     <CompanyRootPage
-      className="gap-10"
       title={t({ description: "The page of the team somebody leads.", message: "My team" })}
     >
       <Suspense fallback={null}>

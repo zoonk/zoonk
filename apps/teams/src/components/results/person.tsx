@@ -11,6 +11,7 @@ import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
@@ -171,10 +172,13 @@ export function PersonFacts({
 function CertificateRow({
   certificate: { code, hasFile, id, title, validUntil },
   company,
+  hasLinks,
   today,
 }: {
   certificate: SeenPerson["certificates"][number];
   company: string;
+  /** Others in the list open. */
+  hasLinks: boolean;
   today: Date;
 }) {
   const t = useExtracted();
@@ -215,7 +219,10 @@ function CertificateRow({
       <RowChevron />
     </a>
   ) : (
-    <ListRow>{row}</ListRow>
+    <ListRow>
+      {row}
+      {hasLinks && <ListRowChevronSpace />}
+    </ListRow>
   );
 }
 
@@ -293,6 +300,7 @@ export function Person({
               <CertificateRow
                 certificate={certificate}
                 company={company}
+                hasLinks={certificates.some(({ code, hasFile }) => code || hasFile)}
                 key={certificate.id}
                 today={today}
               />

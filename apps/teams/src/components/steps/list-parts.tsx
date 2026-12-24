@@ -1,7 +1,7 @@
 "use client";
 
+import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { useFormatter } from "next-intl";
 
 /** A number nobody has to think about, such as no teams, isn't there. */
@@ -35,14 +35,18 @@ export function YesNo({
   onChange: (isYes: boolean) => void;
   yes: string;
 }) {
+  const said = isYes ? "yes" : "no";
+
   return (
-    <span aria-label={label} className="flex shrink-0 gap-2 self-center" role="group">
-      <Toggle onPressedChange={() => onChange(false)} pressed={isYes === false} variant="outline">
-        {no}
-      </Toggle>
-      <Toggle onPressedChange={() => onChange(true)} pressed={isYes === true} variant="outline">
-        {yes}
-      </Toggle>
-    </span>
+    <RadioChips
+      className="shrink-0 self-center"
+      label={label}
+      onPick={(picked) => onChange(picked === "yes")}
+      options={[
+        { label: no, value: "no" },
+        { label: yes, value: "yes" },
+      ]}
+      value={isYes === null ? null : said}
+    />
   );
 }

@@ -62,7 +62,7 @@ async function WhoFrame({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/settings"), label: t("Settings") }}
-      className="gap-10"
+      measure="column"
       title={title}
     >
       <Suspense fallback={<RowsSkeleton />}>

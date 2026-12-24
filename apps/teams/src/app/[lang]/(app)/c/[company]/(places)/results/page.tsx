@@ -59,7 +59,6 @@ export default async function ResultsPage({ params }: Props) {
           <Export params={params} />
         </Suspense>
       }
-      className="gap-10"
       title={t("Results")}
     >
       <Suspense fallback={<RowsSkeleton />}>
