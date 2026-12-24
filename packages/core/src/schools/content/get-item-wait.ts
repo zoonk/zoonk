@@ -42,6 +42,27 @@ async function readRoom({ now, schoolId }: { now: Date; schoolId: string }): Pro
     : { isFull: true, opensAt: opens.includes(null) ? null : (opens[0] ?? null) };
 }
 
+/** Whether lessons of this item aren't there yet, while another one can be used. */
+export async function hasLessonsToCome({
+  age,
+  itemId,
+  language,
+}: {
+  age: number | null;
+  itemId: string;
+  language: string;
+}): Promise<boolean> {
+  const stage = age === null ? null : pickStage(age);
+
+  if (stage === undefined) {
+    return false;
+  }
+
+  const state = await readContentState({ itemIds: [itemId], language, stage });
+  const lessons = state.get(itemId)?.lessons;
+  return lessons === "writing" || lessons === "stopped";
+}
+
 export async function getItemWait({
   age,
   isAsked,

@@ -14,6 +14,7 @@ import { planScopeSkills, storeScopeSkills } from "../curriculum/resolve-lesson-
 import { type LibraryIdentityResolution } from "../identity/resolve-library-identity";
 import { createHomeChapterLessons } from "../lessons/create-library-lesson";
 import { placeChapterLessons } from "../lessons/place-chapter-lessons";
+import { type CoursePlace } from "./place-course";
 import {
   type PlannedUnit,
   type SchoolUnitInput,
@@ -35,14 +36,17 @@ function getCourseTitle({ grade, subject }: SchoolUnitInput): string {
 }
 
 /**
- * The course of one subject and grade. It stays unpublished: schools reach its lessons through the
- * curriculum, and nobody browses it.
+ * The course of one curriculum's subject and grade, whose place is its identity: two states may name a grade
+ * alike and ask other things of it. It stays unpublished, so schools reach its lessons through the curriculum
+ * and nobody browses it.
  */
 async function ensureCourse({
   input,
+  place: { curriculumId, gradeKey, subjectKey },
   unit,
 }: {
   input: SchoolUnitInput;
+  place: CoursePlace;
   unit: PlannedUnit;
 }): Promise<Course> {
   const { category, country, language, stage } = input;
@@ -53,11 +57,12 @@ async function ensureCourse({
   });
 
   const identity = {
-    country: getContentCountryScope({ country, language }),
+    curriculumId,
+    gradeKey,
     language,
-    normalizedTitle: normalizeString(title),
     organizationId: organization.id,
     stage,
+    subjectKey,
   };
 
   return prisma.$transaction(async (tx) => {
@@ -73,7 +78,9 @@ async function ensureCourse({
         ...identity,
         ...toProvenanceData(toProvenance(unit)),
         categories: { create: [{ category }] },
+        country: getContentCountryScope({ country, language }),
         isPublished: false,
+        normalizedTitle: normalizeString(title),
         slug: await getAvailableCourseSlug(tx, {
           home: { organizationId: organization.id },
           language,
@@ -158,14 +165,16 @@ function pickSkillIds({
  */
 export async function saveSchoolUnit({
   input,
+  place,
   skills,
   unit,
 }: {
   input: SchoolUnitInput;
+  place: CoursePlace;
   skills: UnitSkills;
   unit: PlannedUnit;
 }): Promise<{ courseId: string; lessons: UnitLesson[] }> {
-  const course = await ensureCourse({ input, unit });
+  const course = await ensureCourse({ input, place, unit });
   const provenance = toProvenance(unit);
   const { language, stage } = input;
 
