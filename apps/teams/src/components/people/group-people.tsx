@@ -85,7 +85,7 @@ export function GroupPeople({
         )}
         {found !== null && found.length > 0 && (
           <PeopleChecks
-            label={t("People")}
+            label={t({ id: "coworkers", message: "People" })}
             onChange={(ids) =>
               setChanged((before) => {
                 const next = new Map(before);

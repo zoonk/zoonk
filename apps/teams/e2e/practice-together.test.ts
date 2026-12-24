@@ -65,7 +65,7 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
   await expect(other.getByText("Don’t show Lena")).toBeVisible();
 
   // The first phone moves on by itself.
-  await expect(page.getByText("Omar is Diane")).toBeVisible();
+  await expect(page.getByText("Omar plays Diane")).toBeVisible();
   await expect(page.getByText("You say it only if they ask")).toBeHidden();
 
   await other.getByRole("button", { name: "Hang up" }).click();

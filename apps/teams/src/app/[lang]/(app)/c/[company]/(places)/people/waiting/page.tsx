@@ -38,7 +38,10 @@ async function Waiting({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       back={
         isRunning
-          ? { href: getCompanyPath(address, "/people"), label: t("People") }
+          ? {
+              href: getCompanyPath(address, "/people"),
+              label: t({ id: "coworkers", message: "People" }),
+            }
           : { href: getCompanyPath(address), label: t("Today") }
       }
       title={t({

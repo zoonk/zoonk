@@ -133,6 +133,7 @@ msgctxt "JQ7FYn"
 msgid "Read it"
 msgstr "읽어 보기"
 
+#. [coworkers] The page of everybody who works at a company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/first-month/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
@@ -147,9 +148,9 @@ msgstr "읽어 보기"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
-msgctxt "Tpy00S"
+msgctxt "coworkers"
 msgid "People"
-msgstr "이용자"
+msgstr "구성원"
 
 #. [completion-status] Where somebody is in something they were given: they finished it.
 #. [completion-status] Indicates that a learning item, task, or preparation step is finished.
@@ -379,7 +380,7 @@ msgstr "{name}님의 첫 달"
 #: src/components/people/person-picker.tsx
 msgctxt "EVRpNe"
 msgid "Nobody by that name"
-msgstr "해당 이름의 이용자가 없어요"
+msgstr "해당 이름의 구성원이 없어요"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
 msgctxt "AX3juQ"
@@ -1351,12 +1352,12 @@ msgstr "상황을 악화시키는 것"
 #: src/components/practice/situation-editor.tsx
 msgctxt "Uwyi8U"
 msgid "What your people can offer"
-msgstr "이용자가 제안할 수 있는 것"
+msgstr "구성원이 제안할 수 있는 것"
 
 #: src/components/approve/proposal.tsx
 msgctxt "IVG59G"
 msgid "What your people practice"
-msgstr "이용자가 연습하는 것"
+msgstr "구성원이 연습하는 것"
 
 #. When a course is for. {day} is a date, such as Jan 8, or a weekday.
 #. After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.
@@ -1481,12 +1482,6 @@ msgstr "1인당 {price}, 일할 계산"
 msgctxt "pvMUZm"
 msgid "New lessons and practice"
 msgstr "새 레슨과 연습"
-
-#. The first and last day of a company's month, on a list of its bills.
-#: src/components/billing/bill-lines.tsx
-msgctxt "gr16Jf"
-msgid "{from} – {to}"
-msgstr "{from} ~ {to}"
 
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
@@ -1780,7 +1775,7 @@ msgstr "이 기업이 맞나요?"
 #: src/components/company/day-one.tsx
 msgctxt "SM6DEn"
 msgid "Give it to them"
-msgstr "이용자에게 제공하기"
+msgstr "구성원에게 제공하기"
 
 #: src/components/company/day-one.tsx
 msgctxt "RGU0-z"
@@ -1811,7 +1806,7 @@ msgstr "우리 팀에 필요한 것: {need}"
 #: src/components/required/who-was-there.tsx
 msgctxt "Y8lhVt"
 msgid "Add people"
-msgstr "이용자 추가"
+msgstr "구성원 추가"
 
 #: src/components/company/day-one.tsx
 msgctxt "rCeydQ"
@@ -1932,7 +1927,7 @@ msgstr "도시"
 #: src/components/company/fact-sheets.tsx
 msgctxt "3kgVpi"
 msgid "Languages your people read"
-msgstr "이용자가 읽을 수 있는 언어"
+msgstr "구성원이 읽을 수 있는 언어"
 
 #: src/components/company/fact-sheets.tsx
 msgctxt "tPnT2y"
@@ -3129,7 +3124,7 @@ msgstr "모두 삭제"
 #: src/components/data/closing.tsx
 msgctxt "XEpaSV"
 msgid "Courses, people and every proof of training go for good, your people’s certificates too. If a law asks you to keep proof, download it first."
-msgstr "코스, 이용자, 모든 교육 이수 증빙이 영구적으로 삭제되고, 이용자의 인증서도 함께 사라져요. 법에 따라 증빙을 보관해야 한다면 먼저 다운로드하세요."
+msgstr "코스, 구성원, 모든 교육 이수 증빙이 영구적으로 삭제되고, 구성원의 인증서도 함께 사라져요. 법에 따라 증빙을 보관해야 한다면 먼저 다운로드하세요."
 
 #: src/components/data/closing.tsx
 msgctxt "xkryQg"
@@ -3160,7 +3155,7 @@ msgstr "모든 레슨의 전체 내용"
 #: src/components/data/data-rows.tsx
 msgctxt "uL_7iJ"
 msgid "People and what they finished"
-msgstr "이용자와 완료한 학습"
+msgstr "구성원과 완료한 학습"
 
 #: src/components/data/data-rows.tsx
 #: src/components/data/proof-files.tsx
@@ -3206,13 +3201,13 @@ msgstr "보관하지 않음"
 #: src/components/data/proof-files.tsx
 msgctxt "sTsxhJ"
 msgid "A page for each person"
-msgstr "이용자별 페이지"
+msgstr "구성원별 페이지"
 
 #. Under a company's proof of training: the two kinds of file it downloads as.
 #: src/components/data/proof-files.tsx
 msgctxt "PTotAi"
 msgid "A page for each person, or a spreadsheet"
-msgstr "이용자별 페이지 또는 스프레드시트"
+msgstr "구성원별 페이지 또는 스프레드시트"
 
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
@@ -3791,15 +3786,15 @@ msgstr "괴롭힘 예방, 개인정보 보호, 피싱 등 브라질, 미국, 유
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
-msgctxt "a44bb8"
-msgid "What the law asks a company in New York, and what most companies add."
-msgstr "뉴욕의 기업에 법이 요구하는 교육과 대부분의 기업이 추가하는 교육."
+msgctxt "KgtPPu"
+msgid "What the law asks a company, and what most companies add."
+msgstr "법에서 기업에 요구하는 교육과 대부분의 기업이 추가하는 교육."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "Gwyzyu"
-msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr "뉴욕주 법이 요구하는 교육을 받은 인원과 기업이 아직 해야 할 일."
+msgctxt "NNx84_"
+msgid "How many people took a training the law asks for, and what the company still has to do."
+msgstr "법정 의무 교육을 받은 인원과 기업이 아직 해야 할 일."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -4879,7 +4874,7 @@ msgstr "이름이 해당 AI를 만든 업체에 전달돼요."
 #: src/components/own-ai/own-ai-settings.tsx
 msgctxt "DmptWi"
 msgid "It can see people’s names"
-msgstr "이용자 이름 보기 허용"
+msgstr "구성원 이름 보기 허용"
 
 #. Title over words somebody pastes into their own AI. {tool} is its name, such as Claude.
 #: src/components/own-ai/paste-this.tsx
@@ -4939,7 +4934,7 @@ msgstr "코스를 몇 개 듣든 요금은 1인당 월 {person}로 같아요. �
 #: src/components/pages/courses-page.tsx
 msgctxt "gTuGgG"
 msgid "A month’s bill: the people, and the new lessons and practice."
-msgstr "한 달 청구서: 이용자 요금, 그리고 새 레슨과 연습 요금."
+msgstr "한 달 청구서: 구성원 요금, 그리고 새 레슨과 연습 요금."
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/courses-page.tsx
@@ -5366,7 +5361,7 @@ msgstr "목소리나 말투도 분석하나요?"
 #: src/components/pages/privacy-page.tsx
 msgctxt "lw_MnW"
 msgid "No. Your documents, your courses and what your people write or say never train an AI, ours or anyone else’s."
-msgstr "아니요. 문서와 코스, 이용자가 쓰거나 말한 내용은 Zoonk의 AI든 다른 곳의 AI든 학습에 절대 사용되지 않아요."
+msgstr "아니요. 문서와 코스, 구성원이 쓰거나 말한 내용은 Zoonk의 AI든 다른 곳의 AI든 학습에 절대 사용되지 않아요."
 
 #. A company asking whether AI models learn from what it puts here.
 #: src/components/pages/privacy-page.tsx
@@ -5402,7 +5397,7 @@ msgstr "누군가 퇴사하면 어떻게 되나요?"
 #: src/components/pages/privacy-page.tsx
 msgctxt "8NRtJU"
 msgid "Zoonk shows this same page to every person before their first course, in their language."
-msgstr "Zoonk는 모든 이용자에게 첫 코스를 시작하기 전에 이 페이지를 각자의 언어로 똑같이 보여 줘요."
+msgstr "Zoonk는 모든 구성원에게 첫 코스를 시작하기 전에 이 페이지를 각자의 언어로 똑같이 보여 줘요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/privacy-page.tsx
@@ -6125,14 +6120,14 @@ msgstr "팀에 들어오면 {team}에 제공되는 혜택을 똑같이 받아요
 #: src/components/people/group-people.tsx
 msgctxt "-hA7v6"
 msgid "People in {team}"
-msgstr "{team} 팀 이용자"
+msgstr "{team} 팀 구성원"
 
 #: src/components/people/group-people.tsx
 #: src/components/people/people-search.tsx
 #: src/components/people/person-picker.tsx
 msgctxt "0qphDz"
 msgid "Search people"
-msgstr "이용자 검색"
+msgstr "구성원 검색"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
@@ -6187,7 +6182,7 @@ msgstr "퇴사"
 #: src/components/people/people-found.tsx
 msgctxt "g1979I"
 msgid "Not on this list"
-msgstr "이 명단에 없는 이용자"
+msgstr "이 명단에 없는 구성원"
 
 #. Opens the people a company has who aren't on its new list, to say who left. Everybody stays unless somebody says so.
 #: src/components/people/people-found.tsx
@@ -6226,7 +6221,7 @@ msgstr "월 {price} 추가"
 #: src/components/people/people-found.tsx
 msgctxt "iPNknn"
 msgid "Back to people"
-msgstr "이용자 목록으로 돌아가기"
+msgstr "구성원 목록으로 돌아가기"
 
 #: src/components/people/people-found.tsx
 msgctxt "V5XKLX"
@@ -6728,9 +6723,9 @@ msgstr "요구한 사람도 없는데 <em>먼저 해 준 할인.</em>"
 
 #. Under “The discount nobody asked for.”
 #: src/components/practice-ideas.tsx
-msgctxt "Np6waR"
-msgid "Helen didn’t say no. The price fell $3,000 anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
-msgstr "헬렌은 거절하지 않았어요. 그런데도 가격은 3,000달러 내려갔어요. 연습이 끝나면 그 순간과 시도해 볼 것 한 가지를 보고, 원하면 그에 관한 짧은 레슨도 들을 수 있어요."
+msgctxt "9Hb4wR"
+msgid "Helen didn’t say no. The price fell anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
+msgstr "헬렌은 거절한 적이 없어요. 그런데도 가격은 내려갔죠. 연습이 끝나면 바로 그 순간과 다음에 시도해 볼 만한 것 한 가지를 보여 주고, 원하면 관련된 짧은 레슨도 들을 수 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -6932,16 +6927,16 @@ msgstr "{name}님과 함께"
 
 #. Over a practice two colleagues do together, before the other one joined. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/colleague-parts.tsx
-msgctxt "Q6iFQQ"
-msgid "Your colleague is {name}"
+msgctxt "5rc7qW"
+msgid "Your colleague plays {name}"
 msgstr "동료가 {name} 역할을 맡아요"
 
-#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.
+#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar plays Diane”.
 #: src/components/practice/colleague-parts.tsx
 #: src/components/practice/join-screens.tsx
-msgctxt "EOOVsF"
-msgid "{colleague} is {name}"
-msgstr "{colleague}의 값은 {name}"
+msgctxt "Vo8kBD"
+msgid "{colleague} plays {name}"
+msgstr "{colleague}님이 {name} 역할을 맡아요"
 
 #. Title over three things a practice should have, which two colleagues mark after it.
 #: src/components/practice/colleague-parts.tsx
@@ -7441,7 +7436,7 @@ msgstr "누구나 연습 가능"
 #: src/components/practice/situation-fields.tsx
 msgctxt "yolkVo"
 msgid "People still have: {words}"
-msgstr "이용자에게 아직 보이는 내용: {words}"
+msgstr "구성원에게 아직 보이는 내용: {words}"
 
 #: src/components/practice/situation-screen.tsx
 msgctxt "dCb7CD"
@@ -7498,12 +7493,12 @@ msgstr "무례하거나 성의 없이 응대해도 성공해요. 마지노선을
 #: src/components/practice/situation-test.tsx
 msgctxt "cRkPco"
 msgid "Somebody good can’t win. Check that what your people can offer fits the limit."
-msgstr "잘 응대해도 성공할 수 없어요. 이용자가 제안할 수 있는 조건이 마지노선에 맞는지 확인해 주세요."
+msgstr "잘 응대해도 성공할 수 없어요. 구성원이 제안할 수 있는 조건이 마지노선에 맞는지 확인해 주세요."
 
 #: src/components/practice/situation-test.tsx
 msgctxt "P_b3LW"
 msgid "People don’t have your changes yet"
-msgstr "변경 사항이 아직 이용자에게 적용되지 않았어요"
+msgstr "변경 사항이 아직 구성원에게 적용되지 않았어요"
 
 #. Beside a course the company set up and gave to nobody.
 #: src/components/practice/situation-test.tsx
@@ -7515,7 +7510,7 @@ msgstr "아직 배정 안 됨"
 #: src/components/practice/situation-test.tsx
 msgctxt "t2LyAU"
 msgid "They practice the page from before until this one passes its test."
-msgstr "이 페이지가 테스트를 통과할 때까지 이용자는 이전 페이지로 연습해요."
+msgstr "이 페이지가 테스트를 통과할 때까지 구성원은 이전 페이지로 연습해요."
 
 #: src/components/practice/situation-test.tsx
 msgctxt "V5BThr"
@@ -8675,7 +8670,7 @@ msgstr "입력할 내용"
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
 msgid "What people see from you"
-msgstr "이용자에게 표시되는 내용"
+msgstr "구성원에게 표시되는 내용"
 
 #. Under something a company may say or leave out.
 #: src/components/required/part-rows.tsx
@@ -9385,7 +9380,7 @@ msgstr "{name}님의 페이지 열기"
 #: src/components/results/home.tsx
 msgctxt "fkBJv_"
 msgid "Open People"
-msgstr "이용자 페이지 열기"
+msgstr "구성원 페이지 열기"
 
 #. Somebody new at a company. {name} is that person and {day} a weekday, such as Monday.
 #: src/components/results/home.tsx
@@ -9605,7 +9600,7 @@ msgstr "{count, plural, other {필수 교육 이수 필요}}"
 #: src/components/results/results.tsx
 msgctxt "7WY2GB"
 msgid "Learned in the last 30 days"
-msgstr "최근 30일간 학습한 이용자"
+msgstr "최근 30일간 학습한 구성원"
 
 #. Beside how much training with a date people finished lately, which is paid work.
 #: src/components/results/results.tsx
@@ -10317,12 +10312,12 @@ msgstr "로고를 삭제했어요"
 #: src/lib/history/company-words.ts
 msgctxt "history.uCvpmJ"
 msgid "changed what people are told"
-msgstr "이용자 안내 내용을 변경했어요"
+msgstr "구성원 안내 내용을 변경했어요"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.oAYTVD"
 msgid "changed who can learn anything they want"
-msgstr "원하는 것을 자유롭게 배울 수 있는 이용자를 변경했어요"
+msgstr "원하는 것을 자유롭게 배울 수 있는 구성원을 변경했어요"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.MgWij8"
@@ -10347,7 +10342,7 @@ msgstr "기업 이메일을 통해 {name}님을 소유자로 지정했어요"
 #: src/lib/history/company-words.ts
 msgctxt "history.jOp1u5"
 msgid "sent what people are told to {count} people"
-msgstr "이용자 안내 내용을 {count}명에게 보냈어요"
+msgstr "구성원 안내 내용을 {count}명에게 보냈어요"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"

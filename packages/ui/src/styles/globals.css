@@ -662,6 +662,11 @@
     word-break: keep-all;
     overflow-wrap: break-word;
   }
+
+  /* A Japanese title breaks between phrases, never inside a word. */
+  :is(h1, h2, h3):lang(ja) {
+    word-break: auto-phrase;
+  }
 }
 
 @keyframes breathe {

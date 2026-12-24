@@ -2295,7 +2295,7 @@ msgstr "Ricomincia"
 #: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.JXdbo8"
 msgid "Done"
-msgstr "Fatto"
+msgstr "Fine"
 
 #: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.6aJ7I1"
@@ -2643,7 +2643,7 @@ msgstr "Il tuo primo mese"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "A seguire"
+msgstr "Prossimi passi"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2967,11 +2967,6 @@ msgid "What the law asks in {place}"
 msgstr "Cosa richiede la legge: {place}"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "Stato di New York"
-
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"
 msgid "Most companies add these"
 msgstr "La maggior parte delle aziende aggiunge questi"
@@ -3078,7 +3073,7 @@ msgstr "Sentirsi chiedere di nuovo il numero d’ordine"
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.KV-O0y"
 msgid "Practice"
-msgstr "Pratica"
+msgstr "Esercizi"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.jgL8u5"

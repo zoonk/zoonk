@@ -133,6 +133,7 @@ msgctxt "JQ7FYn"
 msgid "Read it"
 msgstr "Oku"
 
+#. [coworkers] The page of everybody who works at a company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/first-month/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
@@ -147,7 +148,7 @@ msgstr "Oku"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
-msgctxt "Tpy00S"
+msgctxt "coworkers"
 msgid "People"
 msgstr "Kişiler"
 
@@ -1481,12 +1482,6 @@ msgstr "Kişi başı {price}, gün hesabıyla"
 msgctxt "pvMUZm"
 msgid "New lessons and practice"
 msgstr "Yeni dersler ve alıştırmalar"
-
-#. The first and last day of a company's month, on a list of its bills.
-#: src/components/billing/bill-lines.tsx
-msgctxt "gr16Jf"
-msgid "{from} – {to}"
-msgstr "{from} – {to}"
 
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
@@ -3791,15 +3786,15 @@ msgstr "Brezilya, Amerika Birleşik Devletleri, Avrupa ve Birleşik Krallık iç
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
-msgctxt "a44bb8"
-msgid "What the law asks a company in New York, and what most companies add."
-msgstr "Yasanın New York’taki bir şirketten istedikleri ve çoğu şirketin bunlara ekledikleri."
+msgctxt "KgtPPu"
+msgid "What the law asks a company, and what most companies add."
+msgstr "Yasaların bir şirketten istedikleri ve çoğu şirketin bunlara ekledikleri."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "Gwyzyu"
-msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr "New York yasasının zorunlu tuttuğu bir eğitimi kaç kişinin aldığı ve şirketin daha neler yapması gerektiği."
+msgctxt "NNx84_"
+msgid "How many people took a training the law asks for, and what the company still has to do."
+msgstr "Yasal olarak zorunlu bir eğitimi kaç kişinin aldığı ve şirketin daha neler yapması gerektiği."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -6728,9 +6723,9 @@ msgstr "Kimsenin istemediği <em>o indirim.</em>"
 
 #. Under “The discount nobody asked for.”
 #: src/components/practice-ideas.tsx
-msgctxt "Np6waR"
-msgid "Helen didn’t say no. The price fell $3,000 anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
-msgstr "Helen hayır demedi. Fiyat yine de 3.000 $ düştü. Sonunda o anı, deneyebilecekleri bir şeyi ve isterlerse bununla ilgili kısa bir dersi görürler."
+msgctxt "9Hb4wR"
+msgid "Helen didn’t say no. The price fell anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
+msgstr "Helen hayır demedi. Fiyat yine de düştü. Sonunda çalışanların o anı, deneyebilecekleri bir şeyi ve isterlerse bununla ilgili kısa bir dersi görür."
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -6932,16 +6927,16 @@ msgstr "{name} ile"
 
 #. Over a practice two colleagues do together, before the other one joined. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/colleague-parts.tsx
-msgctxt "Q6iFQQ"
-msgid "Your colleague is {name}"
+msgctxt "5rc7qW"
+msgid "Your colleague plays {name}"
 msgstr "İş arkadaşın {name} rolünde"
 
-#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.
+#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar plays Diane”.
 #: src/components/practice/colleague-parts.tsx
 #: src/components/practice/join-screens.tsx
-msgctxt "EOOVsF"
-msgid "{colleague} is {name}"
-msgstr "{colleague} değişkeninin değeri {name}"
+msgctxt "Vo8kBD"
+msgid "{colleague} plays {name}"
+msgstr "{colleague}, {name} rolünde"
 
 #. Title over three things a practice should have, which two colleagues mark after it.
 #: src/components/practice/colleague-parts.tsx

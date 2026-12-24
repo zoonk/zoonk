@@ -2643,7 +2643,7 @@ msgstr "나의 첫 달"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "다음"
+msgstr "다음 단계"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2817,7 +2817,7 @@ msgstr "대화"
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.oUWADl"
 msgid "No"
-msgstr "거절"
+msgstr "아니요"
 
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.WCaf5C"
@@ -2967,11 +2967,6 @@ msgid "What the law asks in {place}"
 msgstr "{place}에서 법으로 요구하는 교육"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "뉴욕주"
-
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"
 msgid "Most companies add these"
 msgstr "대부분의 기업이 추가하는 교육"
@@ -3038,7 +3033,7 @@ msgstr "오늘 아침에 받은 소파의 모서리가 찢어져 있었어요."
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.Uwyi8U"
 msgid "What your people can offer"
-msgstr "이용자가 제안할 수 있는 것"
+msgstr "구성원이 제안할 수 있는 것"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.jrowZd"

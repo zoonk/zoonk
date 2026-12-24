@@ -73,7 +73,7 @@ export function RequiredIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "What the law asks a company in New York, and what most companies add.",
+              message: "What the law asks a company, and what most companies add.",
             })}
             at={[0, 70, 330, -5]}
             cut={690}
@@ -84,7 +84,7 @@ export function RequiredIdea() {
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message:
-                "How many people took a training New York’s law asks for, and what the company still has to do.",
+                "How many people took a training the law asks for, and what the company still has to do.",
             })}
             at={[280, 200, 330, 4]}
             layer={3}

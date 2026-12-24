@@ -16,7 +16,7 @@ type Props = PageProps<"/[lang]/c/[company]/courses/[training]/people">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("People") };
+  return { title: t({ id: "coworkers", message: "People" }) };
 }
 
 async function Names({ params, searchParams }: Props) {
@@ -65,11 +65,11 @@ async function Names({ params, searchParams }: Props) {
               description: "Title over who read what changed in a course.",
               message: "Who knows what changed",
             })
-          : t("People")
+          : t({ id: "coworkers", message: "People" })
       }
     >
       <PageTabsGroup>
-        <PageTabs label={t("People")}>
+        <PageTabs label={t({ id: "coworkers", message: "People" })}>
           <PageTab current={!state} href={getProgressPath({ about, company, trainingId })}>
             {t({ description: "A tab: everybody who has a course.", message: "Everyone" })}
           </PageTab>

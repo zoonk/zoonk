@@ -26,7 +26,7 @@ export function PickFrom({
       </div>
       {isPicking ? (
         <PeopleChecks
-          label={t("People")}
+          label={t({ id: "coworkers", message: "People" })}
           onChange={(ids) => setShown(people, ids)}
           people={people}
           value={picked.map(({ id }) => id)}

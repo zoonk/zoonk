@@ -2643,7 +2643,7 @@ msgstr "最初の1か月"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "次の予定"
+msgstr "次にすること"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2817,7 +2817,7 @@ msgstr "会話"
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.oUWADl"
 msgid "No"
-msgstr "却下"
+msgstr "いいえ"
 
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.WCaf5C"
@@ -2965,11 +2965,6 @@ msgstr "{count, plural, other {#レッスン}}"
 msgctxt "teamDemo.AitrJM"
 msgid "What the law asks in {place}"
 msgstr "{place}の法律で求められる研修"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "ニューヨーク州"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"

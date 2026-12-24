@@ -27,7 +27,15 @@ export function useDashboardPages(): FramePlace[] {
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
     { href: "/dashboard/docs", icon: FileTextIcon, label: t("Documents"), tab: false },
-    { href: "/dashboard/people", icon: UsersIcon, label: t("People"), tab: true },
+    {
+      href: "/dashboard/people",
+      icon: UsersIcon,
+      label: t({
+        description: "[brand-learners] The page of everybody who learns on a brand's page.",
+        message: "People",
+      }),
+      tab: true,
+    },
     { href: "/dashboard/jobs", icon: BriefcaseIcon, label: t("Jobs"), tab: false },
   ];
 }

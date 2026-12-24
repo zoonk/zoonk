@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             message: "{name}’s first month",
             values: { name: getFirstName(seen.data.name) },
           })
-        : t("People"),
+        : t({ id: "coworkers", message: "People" }),
   };
 }
 

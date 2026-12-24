@@ -3,6 +3,7 @@ import { GivenIcon } from "@/components/given/given-icon";
 import { GivenMenuSpace } from "@/components/given/given-menu";
 import { useGivenTitle } from "@/components/given/given-title";
 import { TheirGivenMenu } from "@/components/given/their-given-menu";
+import { QuietLine } from "@/components/practice/practice-parts";
 import { getFirstName } from "@/lib/first-name";
 import { getGroupPath, getShownPath } from "@/lib/lead-paths";
 import { getCertificatePath, getProofPhotoPath } from "@/lib/required-paths";
@@ -309,15 +310,14 @@ export function Person({
           </ListGroup>
         </PageSection>
       )}
-      <p className="text-muted-foreground flex items-center gap-3 text-sm">
-        <EyeOffIcon aria-hidden="true" className="size-4 shrink-0" />
+      <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
         {t({
           description:
             "At the end of a person's page, for whoever leads them. {name} is that person's first name.",
           message: "Only {name} sees the wrong answers and the other practices",
           values: { name: firstName },
         })}
-      </p>
+      </QuietLine>
     </>
   );
 }

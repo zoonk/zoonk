@@ -2967,11 +2967,6 @@ msgid "What the law asks in {place}"
 msgstr "What the law asks in {place}"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "New York"
-
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"
 msgid "Most companies add these"
 msgstr "Most companies add these"

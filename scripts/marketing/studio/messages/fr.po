@@ -2543,7 +2543,7 @@ msgstr "Le noter sur la commande"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.I5NMJ8"
 msgid "More"
-msgstr "Plus d’options"
+msgstr "Autres options"
 
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.wD48JX"
@@ -2643,7 +2643,7 @@ msgstr "Ton premier mois"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "Ensuite"
+msgstr "Prochaines étapes"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2965,11 +2965,6 @@ msgstr "{count, plural, one {# leçon} other {# leçons}}"
 msgctxt "teamDemo.AitrJM"
 msgid "What the law asks in {place}"
 msgstr "Ce que demande la loi : {place}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "État de New York"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"

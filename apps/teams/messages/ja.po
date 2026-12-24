@@ -133,6 +133,7 @@ msgctxt "JQ7FYn"
 msgid "Read it"
 msgstr "読む"
 
+#. [coworkers] The page of everybody who works at a company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/first-month/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
@@ -147,9 +148,9 @@ msgstr "読む"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
-msgctxt "Tpy00S"
+msgctxt "coworkers"
 msgid "People"
-msgstr "利用者"
+msgstr "メンバー"
 
 #. [completion-status] Where somebody is in something they were given: they finished it.
 #. [completion-status] Indicates that a learning item, task, or preparation step is finished.
@@ -379,12 +380,12 @@ msgstr "{name}さんの最初の1か月"
 #: src/components/people/person-picker.tsx
 msgctxt "EVRpNe"
 msgid "Nobody by that name"
-msgstr "その名前の利用者はいません"
+msgstr "その名前のメンバーはいません"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr "まだ利用者がいません"
+msgstr "まだメンバーがいません"
 
 #. Tab: the teams people of a company are in.
 #. A button. Opens the teams to put the people somebody picked in.
@@ -1482,12 +1483,6 @@ msgctxt "pvMUZm"
 msgid "New lessons and practice"
 msgstr "新しいレッスンと練習"
 
-#. The first and last day of a company's month, on a list of its bills.
-#: src/components/billing/bill-lines.tsx
-msgctxt "gr16Jf"
-msgid "{from} – {to}"
-msgstr "{from}〜{to}"
-
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
 msgctxt "BBMO5a"
@@ -1686,7 +1681,7 @@ msgstr "無料（必修コースも含む）"
 #: src/components/billing/start-paying.tsx
 msgctxt "HtnIbo"
 msgid "{price} for each person, each month, by the day. What our AI does for your team, such as new lessons and practice, is added at the end of the month."
-msgstr "利用者1人あたり月額{price}で、日割りで計算します。新しいレッスンや練習の作成など、チームのためのAIの利用分は月末に加算されます。"
+msgstr "メンバー1人あたり月額{price}で、日割りで計算します。新しいレッスンや練習の作成など、チームのためのAIの利用分は月末に加算されます。"
 
 #: src/components/billing/start-paying.tsx
 msgctxt "oLpiKz"
@@ -1811,7 +1806,7 @@ msgstr "チームに必要なこと：{need}"
 #: src/components/required/who-was-there.tsx
 msgctxt "Y8lhVt"
 msgid "Add people"
-msgstr "利用者を追加する"
+msgstr "メンバーを追加する"
 
 #: src/components/company/day-one.tsx
 msgctxt "rCeydQ"
@@ -1932,7 +1927,7 @@ msgstr "市区町村"
 #: src/components/company/fact-sheets.tsx
 msgctxt "3kgVpi"
 msgid "Languages your people read"
-msgstr "利用者が読める言語"
+msgstr "メンバーが読める言語"
 
 #: src/components/company/fact-sheets.tsx
 msgctxt "tPnT2y"
@@ -2330,7 +2325,7 @@ msgstr "コースの内容は文書と一致しています。"
 #: src/components/courses/course-changes.tsx
 msgctxt "AIYG6w"
 msgid "Whoever took it gets this, not the whole course"
-msgstr "受講済みの利用者に届くのは、コース全体ではなくこの内容だけです"
+msgstr "受講済みのメンバーに届くのは、コース全体ではなくこの内容だけです"
 
 #. Minutes of a training, on a certificate.
 #: src/components/courses/course-draft.tsx
@@ -2743,7 +2738,7 @@ msgstr "{count, plural, other {#レッスンを読む}}"
 #: src/components/courses/finish-draft.tsx
 msgctxt "Sg15Yh"
 msgid "Before people get it"
-msgstr "利用者に届ける前に"
+msgstr "メンバーに届ける前に"
 
 #. A button. Goes on with a course that doesn't say everything its documents do.
 #: src/components/courses/finish-draft.tsx
@@ -3129,7 +3124,7 @@ msgstr "すべて削除する"
 #: src/components/data/closing.tsx
 msgctxt "XEpaSV"
 msgid "Courses, people and every proof of training go for good, your people’s certificates too. If a law asks you to keep proof, download it first."
-msgstr "コース、利用者、すべての受講証明が完全に削除されます。利用者の証明書も削除されます。法律で受講証明の保管が義務付けられている場合は、先にダウンロードしてください。"
+msgstr "コース、メンバー、すべての受講証明が完全に削除されます。メンバーの証明書も削除されます。法律で受講証明の保管が義務付けられている場合は、先にダウンロードしてください。"
 
 #: src/components/data/closing.tsx
 msgctxt "xkryQg"
@@ -3160,7 +3155,7 @@ msgstr "全レッスンの全文"
 #: src/components/data/data-rows.tsx
 msgctxt "uL_7iJ"
 msgid "People and what they finished"
-msgstr "利用者と完了した内容"
+msgstr "メンバーと完了した内容"
 
 #: src/components/data/data-rows.tsx
 #: src/components/data/proof-files.tsx
@@ -3206,20 +3201,20 @@ msgstr "保存しません"
 #: src/components/data/proof-files.tsx
 msgctxt "sTsxhJ"
 msgid "A page for each person"
-msgstr "利用者ごとのページ"
+msgstr "メンバーごとのページ"
 
 #. Under a company's proof of training: the two kinds of file it downloads as.
 #: src/components/data/proof-files.tsx
 msgctxt "PTotAi"
 msgid "A page for each person, or a spreadsheet"
-msgstr "利用者ごとのページ、またはスプレッドシート"
+msgstr "メンバーごとのページ、またはスプレッドシート"
 
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
 msgctxt "HpfXzr"
 msgid "Give it to whoever joins"
-msgstr "今後加わる利用者に割り当てる"
+msgstr "今後加わるメンバーに割り当てる"
 
 #. A button. Opens who gets a course, a conversation to practice or a language.
 #. Gives a course to people or teams at work. The next step asks who.
@@ -3264,13 +3259,13 @@ msgstr "{count, plural, =1 {毎月} other {#か月ごと}}"
 #: src/components/give/give-form.tsx
 msgctxt "SnyxfG"
 msgid "And whoever joins {name}"
-msgstr "今後{name}に加わる利用者にも"
+msgstr "今後{name}に加わるメンバーにも"
 
 #. A switch: people who join later get it too.
 #: src/components/give/give-form.tsx
 msgctxt "ez_1ZX"
 msgid "And whoever joins later"
-msgstr "今後加わる利用者にも"
+msgstr "今後加わるメンバーにも"
 
 #. A switch: each person is asked to show whoever leads them one practice, which they pick.
 #: src/components/give/give-form.tsx
@@ -3791,15 +3786,15 @@ msgstr "ハラスメント、プライバシー、フィッシングなど、ブ
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
-msgctxt "a44bb8"
-msgid "What the law asks a company in New York, and what most companies add."
-msgstr "ニューヨークの企業に法律で義務付けられていることと、多くの企業が追加していること。"
+msgctxt "KgtPPu"
+msgid "What the law asks a company, and what most companies add."
+msgstr "法律で企業に義務付けられていることと、多くの企業が追加で取り入れていること。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "Gwyzyu"
-msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr "ニューヨークの法律で義務付けられた研修を受けた人数と、企業がまだ対応する必要のあること。"
+msgctxt "NNx84_"
+msgid "How many people took a training the law asks for, and what the company still has to do."
+msgstr "法律で義務付けられた研修を受けた人数と、企業がこれから対応すべきこと。"
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -4915,7 +4910,7 @@ msgstr "自社のコースと同じように、期日を決めて経理部にExc
 #: src/components/pages/courses-page.tsx
 msgctxt "PuMS_M"
 msgid "What a company gave one person, and by when."
-msgstr "企業が1人の利用者に割り当てたコースと、その期日。"
+msgstr "企業が1人のメンバーに割り当てたコースと、その期日。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/courses-page.tsx
@@ -4939,7 +4934,7 @@ msgstr "何コース受けても、1人あたり月額{person}です。すでに
 #: src/components/pages/courses-page.tsx
 msgctxt "gTuGgG"
 msgid "A month’s bill: the people, and the new lessons and practice."
-msgstr "1か月分の請求書。利用者の人数分の料金と、新しいレッスンや練習の料金。"
+msgstr "1か月分の請求書。メンバーの人数分の料金と、新しいレッスンや練習の料金。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/courses-page.tsx
@@ -6119,20 +6114,20 @@ msgstr "同じ名前のチームがすでにあります。"
 #: src/components/people/group-people.tsx
 msgctxt "zozkZ2"
 msgid "Whoever comes in gets what {team} gets. Whoever leaves keeps only what they started."
-msgstr "追加された利用者は、{team}と同じ内容を利用できます。外れた利用者には、すでに始めたものだけが残ります。"
+msgstr "追加されたメンバーは、{team}と同じ内容を利用できます。外れたメンバーには、すでに始めたものだけが残ります。"
 
 #. Title of a list of the people of a team. {team} is its name.
 #: src/components/people/group-people.tsx
 msgctxt "-hA7v6"
 msgid "People in {team}"
-msgstr "{team}の利用者"
+msgstr "{team}のメンバー"
 
 #: src/components/people/group-people.tsx
 #: src/components/people/people-search.tsx
 #: src/components/people/person-picker.tsx
 msgctxt "0qphDz"
 msgid "Search people"
-msgstr "利用者を検索"
+msgstr "メンバーを検索"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
@@ -6187,13 +6182,13 @@ msgstr "退職済み"
 #: src/components/people/people-found.tsx
 msgctxt "g1979I"
 msgid "Not on this list"
-msgstr "このリストにない利用者"
+msgstr "このリストにないメンバー"
 
 #. Opens the people a company has who aren't on its new list, to say who left. Everybody stays unless somebody says so.
 #: src/components/people/people-found.tsx
 msgctxt "CGEWIz"
 msgid "{count, plural, one {# person. Did they leave?} other {# people. Did any leave?}}"
-msgstr "{count, plural, other {#人。退職した利用者はいますか？}}"
+msgstr "{count, plural, other {#人。退職したメンバーはいますか？}}"
 
 #: src/components/people/people-found.tsx
 msgctxt "itM5Mr"
@@ -6226,7 +6221,7 @@ msgstr "月々{price}の追加"
 #: src/components/people/people-found.tsx
 msgctxt "iPNknn"
 msgid "Back to people"
-msgstr "利用者一覧に戻る"
+msgstr "メンバー一覧に戻る"
 
 #: src/components/people/people-found.tsx
 msgctxt "V5XKLX"
@@ -6247,7 +6242,7 @@ msgstr "{count, plural, other {同じチームですか？}}"
 #: src/components/required/past-found.tsx
 msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
-msgstr "{count, plural, other {同じ利用者ですか？}}"
+msgstr "{count, plural, other {同じメンバーですか？}}"
 
 #. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/people-found.tsx
@@ -6728,9 +6723,9 @@ msgstr "<em>誰も頼んでいない</em>値引き。"
 
 #. Under “The discount nobody asked for.”
 #: src/components/practice-ideas.tsx
-msgctxt "Np6waR"
-msgid "Helen didn’t say no. The price fell $3,000 anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
-msgstr "ヘレンさんは断っていません。それでも価格は3,000ドル下がりました。最後に、その瞬間と次に試したいことを1つ確認できます。希望すれば、それについての短いレッスンも受けられます。"
+msgctxt "9Hb4wR"
+msgid "Helen didn’t say no. The price fell anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
+msgstr "ヘレンさんは断っていません。それでも価格は下がりました。練習の最後には、その場面と、次に試したいことが1つ示されます。希望すれば、それについての短いレッスンも受けられます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -6932,16 +6927,16 @@ msgstr "{name}さんと一緒に"
 
 #. Over a practice two colleagues do together, before the other one joined. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/colleague-parts.tsx
-msgctxt "Q6iFQQ"
-msgid "Your colleague is {name}"
+msgctxt "5rc7qW"
+msgid "Your colleague plays {name}"
 msgstr "同僚が{name}さんを演じます"
 
-#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.
+#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar plays Diane”.
 #: src/components/practice/colleague-parts.tsx
 #: src/components/practice/join-screens.tsx
-msgctxt "EOOVsF"
-msgid "{colleague} is {name}"
-msgstr "{colleague}の値は{name}です"
+msgctxt "Vo8kBD"
+msgid "{colleague} plays {name}"
+msgstr "{colleague}さんが{name}さんを演じます"
 
 #. Title over three things a practice should have, which two colleagues mark after it.
 #: src/components/practice/colleague-parts.tsx
@@ -7503,7 +7498,7 @@ msgstr "上手な人でも、うまくいきません。チームが提示でき
 #: src/components/practice/situation-test.tsx
 msgctxt "P_b3LW"
 msgid "People don’t have your changes yet"
-msgstr "変更はまだ利用者に反映されていません"
+msgstr "変更はまだメンバーに反映されていません"
 
 #. Beside a course the company set up and gave to nobody.
 #: src/components/practice/situation-test.tsx
@@ -7515,7 +7510,7 @@ msgstr "まだ割り当てなし"
 #: src/components/practice/situation-test.tsx
 msgctxt "t2LyAU"
 msgid "They practice the page from before until this one passes its test."
-msgstr "このページがテストに合格するまで、利用者は変更前のページで練習します。"
+msgstr "このページがテストに合格するまで、メンバーは変更前のページで練習します。"
 
 #: src/components/practice/situation-test.tsx
 msgctxt "V5BThr"
@@ -9635,7 +9630,7 @@ msgstr "{tool}がコースを提案しています"
 #: src/components/results/suggested-words.ts
 msgctxt "Cbh4Te"
 msgid "{tool} suggests what to give people"
-msgstr "{tool}が利用者に取り組んでもらう内容を提案しています"
+msgstr "{tool}がメンバーに取り組んでもらう内容を提案しています"
 
 #. {tool} is an AI, such as Claude, that changed lessons for somebody to approve.
 #: src/components/results/suggested-words.ts
@@ -10317,12 +10312,12 @@ msgstr "ロゴを削除しました"
 #: src/lib/history/company-words.ts
 msgctxt "history.uCvpmJ"
 msgid "changed what people are told"
-msgstr "利用者への案内内容を変更しました"
+msgstr "メンバーへの案内内容を変更しました"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.oAYTVD"
 msgid "changed who can learn anything they want"
-msgstr "好きなことを自由に学べる利用者を変更しました"
+msgstr "好きなことを自由に学べるメンバーを変更しました"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.MgWij8"
@@ -10347,7 +10342,7 @@ msgstr "企業のメールアドレスを通じて、{name}さんをオーナー
 #: src/lib/history/company-words.ts
 msgctxt "history.jOp1u5"
 msgid "sent what people are told to {count} people"
-msgstr "利用者{count}人に案内を送信しました"
+msgstr "メンバー{count}人に案内を送信しました"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
@@ -10780,7 +10775,7 @@ msgstr "{title}を削除しました"
 #: src/lib/history/people-words.ts
 msgctxt "history.LM4uPO"
 msgid "gave {title} to whoever joins"
-msgstr "新しく参加する利用者に{title}を割り当てるようにしました"
+msgstr "新しく参加するメンバーに{title}を割り当てるようにしました"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.6Qn-3o"

@@ -59,7 +59,7 @@ export function PersonRows({ company, people }: { company: string; people: Perso
   if (isPicking) {
     return (
       <PeopleChecks
-        label={t("People")}
+        label={t({ id: "coworkers", message: "People" })}
         onChange={(ids) => setShown(people, ids)}
         people={people.map((person) => ({ ...person, description: toTeams(person) }))}
         value={picked.map(({ id }) => id)}

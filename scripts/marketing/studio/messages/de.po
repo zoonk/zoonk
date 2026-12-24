@@ -2967,11 +2967,6 @@ msgid "What the law asks in {place}"
 msgstr "Gesetzlich verlangt: {place}"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "New York"
-
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"
 msgid "Most companies add these"
 msgstr "Die meisten Unternehmen ergänzen diese"
@@ -3078,7 +3073,7 @@ msgstr "Noch einmal nach der Bestellnummer gefragt zu werden"
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.KV-O0y"
 msgid "Practice"
-msgstr "Üben"
+msgstr "Übung"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.jgL8u5"

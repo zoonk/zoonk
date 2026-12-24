@@ -48,7 +48,11 @@ export function usePlaceNames(): Record<PlaceId, string> {
 
   return {
     courses: t("Courses"),
-    people: t("People"),
+    people: t({
+      description: "[coworkers] The page of everybody who works at a company.",
+      id: "coworkers",
+      message: "People",
+    }),
     practice: t({
       description: "[noun] The page of calls and chats somebody practices before the real ones.",
       message: "Practice",

@@ -2643,7 +2643,7 @@ msgstr "Seu primeiro mês"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "A seguir"
+msgstr "Próximos passos"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2959,17 +2959,12 @@ msgstr "Obrigatórios"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# aula} many {# de aulas} other {# aulas}}"
+msgstr "{count, plural, one {# aula} other {# aulas}}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.AitrJM"
 msgid "What the law asks in {place}"
-msgstr "O que a lei exige em {place}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "Nova York"
+msgstr "O que a lei exige: {place}"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"

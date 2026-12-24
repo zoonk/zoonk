@@ -33,7 +33,7 @@ const FEW = 12;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("People") };
+  return { title: t({ id: "coworkers", message: "People" }) };
 }
 
 function toText(value: string[] | string | undefined): string | undefined {
@@ -132,7 +132,7 @@ export default async function PeoplePage({ params, searchParams }: Props) {
           <Add params={params} searchParams={searchParams} />
         </Suspense>
       }
-      title={t("People")}
+      title={t({ id: "coworkers", message: "People" })}
     >
       <Suspense fallback={<ListRowsSkeleton />}>
         <People params={params} searchParams={searchParams} />

@@ -2,6 +2,7 @@
 
 import { useCompany } from "@/components/app/company-context";
 import { TeamsLink } from "@/components/app/teams-link";
+import { QuietLine } from "@/components/practice/practice-parts";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLessonPath, getPracticePath } from "@/lib/learn-paths";
 import { getOwnCoursePath, toOwnZoonk } from "@/lib/own-zoonk";
@@ -103,13 +104,12 @@ function Missed({ missed }: Pick<FinishedLesson, "missed">) {
           </li>
         ))}
       </ListGroup>
-      <p className="text-muted-foreground flex items-center gap-2 text-sm">
-        <EyeOffIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
         {t({
           description: "Under the questions somebody missed in a test at work.",
           message: "Only you see these",
         })}
-      </p>
+      </QuietLine>
     </section>
   ) : null;
 }

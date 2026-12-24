@@ -82,7 +82,7 @@ export default async function TeamsPage({ params }: Props) {
           <Add params={params} />
         </Suspense>
       }
-      title={t("People")}
+      title={t({ id: "coworkers", message: "People" })}
     >
       <Suspense fallback={<ListRowsSkeleton />}>
         <Teams params={params} />

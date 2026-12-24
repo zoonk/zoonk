@@ -18,7 +18,7 @@ export function PeopleTabs({
   const t = useExtracted();
 
   return (
-    <PageTabs label={t("People")}>
+    <PageTabs label={t({ id: "coworkers", message: "People" })}>
       <PageTab
         count={people}
         current={current === "people"}

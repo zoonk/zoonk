@@ -54,7 +54,7 @@ export function SalesIdea() {
       lead={t({
         description: "Under “The discount nobody asked for.”",
         message:
-          "Helen didn’t say no. The price fell $3,000 anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one.",
+          "Helen didn’t say no. The price fell anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one.",
       })}
       scene={
         <Scene height={860} phone={620}>

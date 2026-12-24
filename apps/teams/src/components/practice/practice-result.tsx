@@ -172,7 +172,7 @@ export function PracticeResult({
     <>
       <header>
         <h1 className="text-title text-balance">{heading}</h1>
-        <PageSubtitle>
+        <PageSubtitle className="flex-nowrap">
           <EyeOffIcon aria-hidden="true" className="size-4 shrink-0" />
           {note}
         </PageSubtitle>

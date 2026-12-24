@@ -2543,7 +2543,7 @@ msgstr "Siparişe not düş"
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.I5NMJ8"
 msgid "More"
-msgstr "Daha fazla"
+msgstr "Diğer"
 
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.wD48JX"
@@ -2643,7 +2643,7 @@ msgstr "İlk ayın"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "Sırada"
+msgstr "Sıradaki adımlar"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2965,11 +2965,6 @@ msgstr "{count, plural, other {# ders}}"
 msgctxt "teamDemo.AitrJM"
 msgid "What the law asks in {place}"
 msgstr "Yasanın istedikleri: {place}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "New York"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"

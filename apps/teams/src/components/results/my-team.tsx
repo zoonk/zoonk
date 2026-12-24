@@ -90,7 +90,7 @@ function TeamTable({ company, more, people, things }: InCompany & SeenTeam) {
         <thead>
           <tr className="border-border border-b">
             <th scope="col">
-              <span className="sr-only">{t("People")}</span>
+              <span className="sr-only">{t({ id: "coworkers", message: "People" })}</span>
             </th>
             {things.map((thing) => (
               <th className={`${HEAD_CLASS} w-18 sm:w-36`} key={thing.id} scope="col">

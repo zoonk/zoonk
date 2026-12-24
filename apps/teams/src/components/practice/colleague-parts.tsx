@@ -143,7 +143,7 @@ export function AnswererPart({
           : t({
               description:
                 "Over a practice two colleagues do together, before the other one joined. {name} is the invented person somebody practices with, such as Diane.",
-              message: "Your colleague is {name}",
+              message: "Your colleague plays {name}",
               values: { name },
             })
       }
@@ -153,8 +153,8 @@ export function AnswererPart({
           <Eyebrow>
             {t({
               description:
-                "A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.",
-              message: "{colleague} is {name}",
+                "A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar plays Diane”.",
+              message: "{colleague} plays {name}",
               values: { colleague, name },
             })}
           </Eyebrow>

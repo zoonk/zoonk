@@ -18,10 +18,11 @@ import {
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { formatTimeOfDay, formatWeekdayName } from "@zoonk/utils/date-format";
+import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { Hour } from "./hour";
 import { MonthBars } from "./month-bars";
 import { MonthIcon } from "./month-icon";
 import { RoundTick } from "./round-tick";
@@ -39,18 +40,6 @@ type Row = {
 /** Whoever checks it says it's done, so there's nothing to press. */
 function isTicked({ kind, who }: ShownMonthItem): boolean {
   return kind === "meet" || (kind === "do" && who === null);
-}
-
-/** The hour of something for today. What's left from another day has none anymore. */
-function Hour({ item: { at, dueOn }, today }: { item: ShownMonthItem; today: Date }) {
-  const locale = useAppLocale();
-  const isToday = Number(dueOn) === Number(today);
-
-  return (
-    <span className="text-muted-foreground w-16 shrink-0 self-center font-mono text-xs tabular-nums">
-      {at && isToday && <time dateTime={at}>{formatTimeOfDay({ locale, time: at })}</time>}
-    </span>
-  );
 }
 
 function RowWords({ item }: { item: ShownMonthItem }) {
@@ -163,7 +152,9 @@ export function MonthToday({
   const first = items.find((item) => !item.doneOn && (isTicked(item) || openOf(item)));
   const next = first && openOf(first) ? first : undefined;
 
-  const hasHours = items.some(({ at, dueOn }) => at && Number(dueOn) === Number(today));
+  /** What's left from another day has no hour anymore. */
+  const hourOf = ({ at, dueOn }: ShownMonthItem) => (Number(dueOn) === Number(today) ? at : null);
+  const hasHours = items.some((item) => hourOf(item));
 
   return (
     <>
@@ -192,7 +183,7 @@ export function MonthToday({
                 isCurrent={item === next}
                 item={item}
                 key={item.workId}
-                lead={hasHours && <Hour item={item} today={today} />}
+                lead={hasHours && <Hour at={hourOf(item)} />}
                 open={openOf(item)}
               />
             ))}

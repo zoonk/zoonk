@@ -45,7 +45,7 @@ export function JoinColleague({
         <h1 className="text-title text-balance">
           {invite.side === "play"
             ? t("You’re {name}", { name: person })
-            : t("{colleague} is {name}", { colleague: by, name: person })}
+            : t("{colleague} plays {name}", { colleague: by, name: person })}
         </h1>
         <PageSubtitle>{invite.title}</PageSubtitle>
       </header>

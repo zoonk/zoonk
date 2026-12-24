@@ -2265,7 +2265,7 @@ msgstr "Ustawienia"
 #: src/demo/team-billing.tsx
 msgctxt "teamDemo.bNyQ8N"
 msgid "Plan and bills"
-msgstr "Pakiet i rachunki"
+msgstr "Pakiet i rachunki"
 
 #: src/demo/team-billing.tsx
 msgctxt "teamDemo.xokkbK"
@@ -2275,12 +2275,12 @@ msgstr "Rachunki"
 #: src/demo/team-billing.tsx
 msgctxt "teamDemo.jW2zfy"
 msgid "Card and billing details"
-msgstr "Karta i dane rozliczeniowe"
+msgstr "Karta i dane rozliczeniowe"
 
 #: src/demo/team-billing.tsx
 msgctxt "teamDemo.xcdnrF"
 msgid "Cancel the plan"
-msgstr "Zrezygnuj z pakietu"
+msgstr "Zrezygnuj z pakietu"
 
 #: src/demo/team-call-ends.tsx
 msgctxt "teamDemo.FrHv7x"
@@ -2507,7 +2507,7 @@ msgstr "Coś innego"
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.veYVJB"
 msgid "Ask a colleague"
-msgstr "Zapytaj kogoś z zespołu"
+msgstr "Zapytaj kogoś z zespołu"
 
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.tMLAEp"
@@ -2548,7 +2548,7 @@ msgstr "Więcej"
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.wD48JX"
 msgid "Ask for a change"
-msgstr "Poproś o zmianę"
+msgstr "Poproś o zmianę"
 
 #: src/demo/team-course-making.tsx
 #: src/demo/team-situations.tsx
@@ -2643,7 +2643,7 @@ msgstr "Twój pierwszy miesiąc"
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.9-Ddtu"
 msgid "Next"
-msgstr "Co dalej"
+msgstr "Kolejne kroki"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.FUA_nA"
@@ -2755,7 +2755,7 @@ msgstr "Ustal następny krok"
 #: src/demo/team-lesson.tsx
 msgctxt "teamDemo.16LB-r"
 msgid "Excel for everyday work"
-msgstr "Excel w codziennej pracy"
+msgstr "Excel w codziennej pracy"
 
 #: src/demo/team-lesson.tsx
 msgctxt "teamDemo.3XObsT"
@@ -2941,7 +2941,7 @@ msgstr "Pierwsza pomoc"
 #: src/demo/team-person.tsx
 msgctxt "teamDemo.vqVP4g"
 msgid "Only {name} sees the wrong answers and the other practices"
-msgstr "Tylko {name} widzi błędne odpowiedzi i pozostałe ćwiczenia"
+msgstr "Tylko {name} widzi błędne odpowiedzi i pozostałe ćwiczenia"
 
 #: src/demo/team-required-places.tsx
 msgctxt "teamDemo.2_2yg-"
@@ -2965,11 +2965,6 @@ msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}}"
 msgctxt "teamDemo.AitrJM"
 msgid "What the law asks in {place}"
 msgstr "Czego wymaga prawo: {place}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.SqASnd"
-msgid "New York"
-msgstr "Stan Nowy Jork"
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.84xnPG"
@@ -3023,7 +3018,7 @@ msgstr "dla zespołów"
 #: src/demo/team-share-card.tsx
 msgctxt "teamDemo.1zzjMF"
 msgid "Train your team <em>on anything.</em>"
-msgstr "Szkol swój zespół <em>z dowolnego tematu.</em>"
+msgstr "Szkol swój zespół <em>z dowolnego tematu.</em>"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.Xup5P8"
@@ -3098,7 +3093,7 @@ msgstr "Jaka rozmowa cię czeka?"
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.dXiMYx"
 msgid "Tomorrow I have to tell Rafa he didn’t get the job. He can lead the Albany project instead."
-msgstr "Jutro muszę powiedzieć Rafałowi, że nie dostał tego stanowiska. Może za to poprowadzić projekt w Gdańsku."
+msgstr "Jutro muszę powiedzieć Rafałowi, że nie dostał tego stanowiska. Może za to poprowadzić projekt w Gdańsku."
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.cz4Vhv"
@@ -3108,7 +3103,7 @@ msgstr "Widzisz to tylko ty"
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.sjtArf"
 msgid "With {name}"
-msgstr "Ćwiczy z tobą {name}"
+msgstr "Ćwiczy z tobą {name}"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.GlSYsg"

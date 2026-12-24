@@ -10,7 +10,7 @@ export async function getPeopleBack({
   const t = await getExtracted();
 
   return role === "runs" || role === "owns"
-    ? { href: getCompanyPath(address, "/people"), label: t("People") }
+    ? { href: getCompanyPath(address, "/people"), label: t({ id: "coworkers", message: "People" }) }
     : {
         href: getCompanyPath(address, "/team"),
         label: t({ description: "The page of the team somebody leads.", message: "My team" }),

@@ -133,6 +133,7 @@ msgctxt "JQ7FYn"
 msgid "Read it"
 msgstr "Lire"
 
+#. [coworkers] The page of everybody who works at a company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/first-month/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
@@ -147,7 +148,7 @@ msgstr "Lire"
 #: src/components/people/person-rows.tsx
 #: src/components/people/pick-from.tsx
 #: src/components/results/my-team.tsx
-msgctxt "Tpy00S"
+msgctxt "coworkers"
 msgid "People"
 msgstr "Personnes"
 
@@ -1481,12 +1482,6 @@ msgstr "{price} par personne, au prorata des jours"
 msgctxt "pvMUZm"
 msgid "New lessons and practice"
 msgstr "Nouvelles leçons et nouveaux entraînements"
-
-#. The first and last day of a company's month, on a list of its bills.
-#: src/components/billing/bill-lines.tsx
-msgctxt "gr16Jf"
-msgid "{from} – {to}"
-msgstr "{from} – {to}"
 
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
@@ -3791,15 +3786,15 @@ msgstr "Harcèlement, vie privée, hameçonnage et plus encore, pour le Brésil,
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
-msgctxt "a44bb8"
-msgid "What the law asks a company in New York, and what most companies add."
-msgstr "Ce que la loi exige d’une entreprise à New York, et ce que la plupart des entreprises ajoutent."
+msgctxt "KgtPPu"
+msgid "What the law asks a company, and what most companies add."
+msgstr "Ce que la loi demande à une entreprise, et ce que la plupart des entreprises ajoutent."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "Gwyzyu"
-msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr "Le nombre de personnes ayant suivi une formation exigée par la loi de New York, et ce que l’entreprise doit encore faire."
+msgctxt "NNx84_"
+msgid "How many people took a training the law asks for, and what the company still has to do."
+msgstr "Le nombre de personnes ayant suivi une formation exigée par la loi, et ce qu’il reste à faire à l’entreprise."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -6728,9 +6723,9 @@ msgstr "La remise que <em>personne n’a demandée.</em>"
 
 #. Under “The discount nobody asked for.”
 #: src/components/practice-ideas.tsx
-msgctxt "Np6waR"
-msgid "Helen didn’t say no. The price fell $3,000 anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
-msgstr "Helen n’a pas dit non. Le prix a quand même baissé de 3 000 $. À la fin, chacun voit ce moment, une chose à essayer et une courte leçon sur le sujet, pour ceux qui le souhaitent."
+msgctxt "9Hb4wR"
+msgid "Helen didn’t say no. The price fell anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
+msgstr "Helen n’a pas dit non. Le prix a baissé quand même. À la fin, chaque personne revoit ce moment, avec une chose à essayer et une courte leçon sur le sujet, si elle le souhaite."
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -6932,16 +6927,16 @@ msgstr "Avec {name}"
 
 #. Over a practice two colleagues do together, before the other one joined. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/colleague-parts.tsx
-msgctxt "Q6iFQQ"
-msgid "Your colleague is {name}"
+msgctxt "5rc7qW"
+msgid "Your colleague plays {name}"
 msgstr "Ton collègue joue {name}"
 
-#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar is Diane”.
+#. A colleague plays the invented person. {colleague} is the colleague and {name} the invented person, as in “Omar plays Diane”.
 #: src/components/practice/colleague-parts.tsx
 #: src/components/practice/join-screens.tsx
-msgctxt "EOOVsF"
-msgid "{colleague} is {name}"
-msgstr "{colleague} vaut {name}"
+msgctxt "Vo8kBD"
+msgid "{colleague} plays {name}"
+msgstr "{colleague} joue {name}"
 
 #. Title over three things a practice should have, which two colleagues mark after it.
 #: src/components/practice/colleague-parts.tsx
