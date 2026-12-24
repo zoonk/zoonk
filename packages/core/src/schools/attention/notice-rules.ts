@@ -9,6 +9,7 @@ const WEEKDAYS_AWAY = 6;
 /** Away most of the last month, whatever the day. */
 const DAYS_SEEN = 20;
 const DAYS_AWAY = 8;
+export const FEWEST_DAYS_AWAY = Math.min(WEEKDAYS_AWAY, DAYS_AWAY);
 /**
  * A fall of a fifth of the whole scale, over two terms, in two subjects, with one of them now under the line to
  * pass. Any less and the week a term closes brings a hundred names, which is a list nobody uses.

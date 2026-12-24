@@ -16,6 +16,7 @@ import {
 import { hasClasses } from "../places/cycle";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import {
+  FEWEST_DAYS_AWAY,
   type Rule,
   type Seen,
   type SeenDay,
@@ -46,14 +47,23 @@ async function readDays(db: SchoolsDb, { ids, today }: { ids: string[]; today: s
   const from = toDate(addIsoDays({ day: today, days: -DAYS_BACK }));
 
   const rows = await db.$queryRaw<{ away: boolean[]; days: string[]; personId: string }[]>`
-    WITH days AS (
+    WITH candidates AS (
+      SELECT enrollment.person_id
+      FROM attendance_marks mark
+        JOIN attendance_rolls roll ON roll.id = mark.roll_id
+        JOIN enrollments enrollment ON enrollment.id = mark.enrollment_id
+      WHERE roll.day >= ${from}::date AND enrollment.person_id = ANY(${ids}::uuid[])
+        AND mark.meaning IN ('excused', 'unexcused')
+      GROUP BY enrollment.person_id
+      HAVING count(DISTINCT roll.day) >= ${FEWEST_DAYS_AWAY}
+    ), days AS (
       SELECT enrollment.person_id, roll.day,
         bool_and(mark.meaning IS NOT NULL AND mark.meaning IN ('excused', 'unexcused')) AS is_away
       FROM attendance_rolls roll
         CROSS JOIN LATERAL unnest(roll.expected) AS due(id)
         JOIN enrollments enrollment ON enrollment.id = due.id
         LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
-      WHERE roll.day >= ${from}::date AND enrollment.person_id = ANY(${ids}::uuid[])
+      WHERE roll.day >= ${from}::date AND enrollment.person_id IN (SELECT person_id FROM candidates)
         AND mark.meaning IS DISTINCT FROM 'notExpected'
       GROUP BY enrollment.person_id, roll.day
     )
