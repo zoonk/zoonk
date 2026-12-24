@@ -150,7 +150,6 @@ export const UNITED_STATES: PlaceFile = {
     { by: "subject", kind: "marks" },
   ],
   privacy: {
-    consentUnder: 13,
     source: {
       at: "16 CFR 312.2",
       readOn: READ_ON,
