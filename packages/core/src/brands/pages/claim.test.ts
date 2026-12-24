@@ -238,7 +238,7 @@ describe("Page claims", () => {
       status: "claimed",
     });
 
-    await prisma.brandDocument.create({
+    const { id } = await prisma.brandDocument.create({
       data: {
         organizationId: page.organizationId,
         origin: "site",
@@ -252,6 +252,11 @@ describe("Page claims", () => {
     await expect(ownersOf(page.organizationId)).resolves.toStrictEqual([
       { role: "owner", userId: owner.id },
     ]);
+
+    // Its words would otherwise end up in the owner's lessons.
+    await expect(prisma.brandDocument.findUnique({ where: { id } })).resolves.toMatchObject({
+      archivedAt: expect.any(Date),
+    });
   });
 
   it("gives a page only an address its proven website spells, and staff any other", async () => {
