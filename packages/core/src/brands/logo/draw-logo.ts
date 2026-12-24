@@ -1,6 +1,7 @@
 import sharp, { type Sharp } from "sharp";
 import { optimizeImage } from "../../images/optimize-image";
 import { openIco } from "./read-ico";
+import { readPlainSvg } from "./read-plain-svg";
 
 /** Twice what the largest mark on a page draws. */
 const EDGE = 512;
@@ -8,15 +9,6 @@ const EDGE = 512;
 const MOST_PIXELS = 50_000_000;
 /** The density an SVG's own size is written for, and the most sharp takes. */
 const DENSITY = { max: 100_000, own: 72 };
-const MAX_SVG_BYTES = 500_000;
-/** Neither compressed nor in another encoding, so what we check is what the renderer reads. */
-const PLAIN_XML = /^\s*<(?!\?xml[^>]*encoding\s*=\s*["'](?!utf-8["']))/iu;
-/**
- * Stacked filters hold the renderer for minutes, and nothing stops it once it starts. The rest are
- * ways to bring one in unseen: a picture or a style sheet inside it, an entity or an escape.
- */
-const SVG_FILTER = /filter|image|stylesheet|@import|<!entity|&#|\\|\0/iu;
-
 const SAMPLE_EDGE = 64;
 const CHANNELS = 4;
 const VISIBLE = 128;
@@ -53,11 +45,6 @@ function isAtLeast({ blue, green, red }: Pixel, level: number): boolean {
   return Math.min(red, green, blue) >= level;
 }
 
-function isCostlySvg(file: Uint8Array): boolean {
-  const text = new TextDecoder().decode(file);
-  return file.length > MAX_SVG_BYTES || !PLAIN_XML.test(text) || SVG_FILTER.test(text);
-}
-
 async function open(file: Uint8Array, limitInputPixels: number) {
   const picture = await openIco(file);
 
@@ -72,12 +59,8 @@ async function open(file: Uint8Array, limitInputPixels: number) {
     return { isVector: false, picture: sharp(picture, limits).autoOrient() };
   }
 
-  if (isCostlySvg(picture)) {
-    throw new Error("An SVG that could take too long to draw");
-  }
-
   const density = Math.min((DENSITY.own * EDGE) / Math.max(height, width), DENSITY.max);
-  return { isVector: true, picture: sharp(picture, { ...limits, density }) };
+  return { isVector: true, picture: sharp(readPlainSvg(picture), { ...limits, density }) };
 }
 
 /** The drawing without the empty space around it: see-through or white, never a color of its own. */

@@ -59,6 +59,8 @@ async function colorAt(image: Buffer, { x, y }: { x: number; y: number }) {
 const CORNER = { x: 0, y: 0 };
 const MIDDLE = { x: 0.5, y: 0.5 };
 
+const FILTER = `<filter id="f"><feGaussianBlur stdDeviation="500"/></filter><rect filter="url(#f)"/>`;
+
 describe(drawLogo, () => {
   it.each(["png", "bitmap"])("opens an .ico that holds a %s", async (kind) => {
     const { image } = await drawLogo(
@@ -103,13 +105,16 @@ describe(drawLogo, () => {
     );
   });
 
-  it("refuses an SVG with filters, which can hold the server for minutes", async () => {
-    const filter = `<filter id="f"><feGaussianBlur stdDeviation="500"/></filter><rect filter="url(#f)"/>`;
-
-    const nested = `<image href="data:image/svg+xml;base64,${svg(filter).toString("base64")}"/>`;
-
-    await expect(drawLogo(svg(filter))).rejects.toThrow("too long");
-    await expect(drawLogo(gzipSync(svg(filter)))).rejects.toThrow("too long");
-    await expect(drawLogo(svg(nested))).rejects.toThrow("too long");
+  it.each([
+    ["a filter", svg(FILTER)],
+    ["a filter in a compressed file", gzipSync(svg(FILTER))],
+    ["a drawing inside it", svg(`<image href="data:image/svg+xml;base64,PHN2Zy8+"/>`)],
+    ["a style split in two", svg("<style>rect{fil<![CDATA[ter]]>:blur(500px)}</style><rect/>")],
+    [
+      "another file",
+      svg(`<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="file:///etc/hosts"/>`),
+    ],
+  ])("refuses an SVG with %s, which could hold the server for minutes", async (_, file) => {
+    await expect(drawLogo(file)).rejects.toThrow("plain shapes");
   });
 });
