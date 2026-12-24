@@ -43,29 +43,32 @@ describe("having lessons signed", () => {
   });
 
   it("is asked for once, and then stays on for everything they're given", async () => {
-    const { personId } = world.home;
+    const { classSubjectId, personId } = world.home;
 
     const switchTo = (isOn: boolean) =>
-      world.as("student", () => changeSchool(switchSigning, { isOn, personId }));
+      world.as("student", () => changeSchool(switchSigning, { classSubjectId, isOn, personId }));
 
     const first = await givePractice();
 
     await expect(see(first)).resolves.toMatchObject({
-      data: { signed: { signing: { isOn: false, name: "Libras", personId } } },
+      data: { signed: { signing: { isMath: false, isOn: false, name: "Libras", personId } } },
     });
 
-    await expect(switchTo(true)).resolves.toMatchObject({ status: "ready" });
+    await expect(switchTo(true)).resolves.toMatchObject({
+      data: { isMath: true },
+      status: "ready",
+    });
 
     const second = await givePractice();
 
     await expect(see(second)).resolves.toMatchObject({
-      data: { signed: { signing: { isOn: true } } },
+      data: { signed: { signing: { isMath: true, isOn: true } } },
     });
 
     await switchTo(false);
 
     await expect(see(second)).resolves.toMatchObject({
-      data: { signed: { signing: { isOn: false } } },
+      data: { signed: { signing: { isMath: false, isOn: false } } },
     });
   });
 });
