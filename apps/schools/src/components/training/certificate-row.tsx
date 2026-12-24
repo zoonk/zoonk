@@ -11,7 +11,8 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
-import { ArrowUpRightIcon, AwardIcon } from "lucide-react";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
+import { AwardIcon } from "lucide-react";
 
 /** Opens where anyone checks it, which is where it's printed too. */
 export function CertificateRow({
@@ -44,10 +45,7 @@ export function CertificateRow({
         </ListRowContent>
         <ListRowTrailing>{formatDuration(minutes)}</ListRowTrailing>
       </ListRowBody>
-      <ArrowUpRightIcon
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0 self-center"
-      />
+      <RowOutside />
     </a>
   );
 }

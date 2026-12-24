@@ -12,8 +12,9 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { ArrowUpRightIcon, BuildingIcon, MapPinIcon, UserIcon } from "lucide-react";
+import { BuildingIcon, MapPinIcon, UserIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Holds } from "./holds";
 import { HowLong } from "./how-long";
@@ -73,10 +74,7 @@ export async function DataView({ schoolId }: { schoolId: string }) {
             <ListRowContent>
               <ListRowTitle>{t("Companies that help us run it")}</ListRowTitle>
             </ListRowContent>
-            <ArrowUpRightIcon
-              aria-hidden="true"
-              className="text-muted-foreground size-4 shrink-0 self-center"
-            />
+            <RowOutside />
           </a>
         </ListGroup>
       </PageSection>
