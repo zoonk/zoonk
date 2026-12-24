@@ -28,7 +28,6 @@ const EVERY_LABELS: Partial<Record<number, string>> = {
   6: "Twice a year",
 };
 
-/** What the people a contract is for are called: students, or people at a company. */
 export type PeopleWords = { many: string; one: string };
 
 function labelOf(labels: Partial<Record<string, string>>, code: string): string {
@@ -52,7 +51,6 @@ export function payEveryLabel(months: number | null): string {
   return months === null ? "All at once" : (EVERY_LABELS[months] ?? `Every ${months} months`);
 }
 
-/** "a year", or how many months when it isn't one: what the price pays for is never a guess. */
 export function periodWords({ endsOn, startsOn }: { endsOn: string; startsOn: string }): string {
   const days = daysBetweenIsoDays({ from: startsOn, to: endsOn }) + 1;
   const months = Math.max(1, Math.round(days / DAYS_A_MONTH));

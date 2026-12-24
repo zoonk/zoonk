@@ -7,7 +7,6 @@ import { PaperclipIcon } from "lucide-react";
 import { useTransition } from "react";
 import { attachInvoiceAction } from "./_actions/attach-invoice";
 
-/** The invoice they can download, or a way to add it. */
 export function InvoiceCell({
   fileName,
   href,

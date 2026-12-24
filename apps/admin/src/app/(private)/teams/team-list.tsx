@@ -43,7 +43,6 @@ const VIEW_LABELS: Record<TeamsView, string> = {
 
 type SearchParams = PageProps<"/teams">["searchParams"];
 
-/** What waits for us, unless somebody is looking for one by name. */
 function readView(params: Awaited<SearchParams>): TeamsView {
   return (
     readEnumQueryParam({ allowed: TEAMS_VIEWS, value: params.view }) ??

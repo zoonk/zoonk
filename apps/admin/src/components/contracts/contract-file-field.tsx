@@ -13,7 +13,7 @@ export type AttachedFile = { fileName: string; fileUrl: string };
 
 const ACCEPTED = "application/pdf,image/jpeg,image/png";
 
-/** The signed contract, sent as soon as it's picked, so giving the plan doesn't wait for it. */
+/** Sent as soon as it's picked, so giving the plan doesn't wait for it. */
 export function ContractFileField({
   file,
   id,

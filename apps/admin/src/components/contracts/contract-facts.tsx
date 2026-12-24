@@ -90,7 +90,7 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
   );
 }
 
-/** Who to call about it, and what we should remember. Only our team sees either. */
+/** Only our team sees either. */
 export function ContractContact({
   contractId,
   facts,

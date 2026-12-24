@@ -8,7 +8,6 @@ import { LabeledField } from "./labeled-field";
 
 export type Place = { id: string; name: string };
 
-/** What the places a contract covers are called: schools for a network. */
 export type PlaceWords = { many: string; one: string; title: string };
 
 /** All of them, so one that joins later is in too, or the ones picked. */

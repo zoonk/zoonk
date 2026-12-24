@@ -19,10 +19,6 @@ import { type RunningPlan, findClash } from "./running-plan";
 
 const NOT_AN_AMOUNT = "Write the price as 108,000 or 108,000.50.";
 
-/**
- * What was agreed by phone or on paper. The page says what differs from one product to another: its plans,
- * what the people are called, the places a contract can cover, and the action that knows whose it is.
- */
 export function ContractForm({
   action,
   draft,

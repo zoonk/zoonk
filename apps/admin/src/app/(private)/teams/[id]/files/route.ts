@@ -4,7 +4,6 @@ import {
   toContractFileResponse,
 } from "@zoonk/core/contracts/contract-file";
 
-/** A signed contract or an invoice, for our team only: `of` is the contract's or the payment's id. */
 export async function GET(request: Request) {
   await requireAdminRouteAccess();
   const id = new URL(request.url).searchParams.get("of") ?? "";

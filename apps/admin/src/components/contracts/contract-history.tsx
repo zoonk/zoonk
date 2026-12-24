@@ -95,14 +95,12 @@ function listContractEntries({
   ];
 }
 
-/** What was agreed and changed, by whom. The plans that ended are here with their terms. */
 export async function ContractHistory({
   contracts,
   names,
   people,
 }: {
   contracts: readonly ShownContract[];
-  /** Our team's, by account. */
   names: Record<string, string>;
   people: PeopleWords;
 }) {

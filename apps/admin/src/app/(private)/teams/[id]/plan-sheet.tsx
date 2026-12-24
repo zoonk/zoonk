@@ -30,7 +30,6 @@ export function PlanButton({ hasPlan, isMain }: { hasPlan: boolean; isMain: bool
   );
 }
 
-/** `startsOpen` comes from a link to the form: after adding the company. */
 export function PlanSheet({
   children,
   draft,

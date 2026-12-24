@@ -21,12 +21,10 @@ const COLUMNS = [
   { align: "right" as const, label: "AI costs us" },
 ];
 
-/** What our AI cost, in their currency, so it can be set beside what they pay. */
 function toOurCost({ aiCostUsd, currency, perDollar }: Month): string {
   return formatMoney(Math.round(aiCostUsd * CENTS * perDollar), currency);
 }
 
-/** The same numbers as the company's own bill, beside what the ledger says its AI cost us. */
 export function MonthMoney({
   ceiling,
   month,
