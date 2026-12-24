@@ -202,12 +202,7 @@ export function toSites({
   product: InspectedPage;
 }): ProductSites {
   return {
-    brand: {
-      domain: brand.domain,
-      evidence: null,
-      iconUrl: brand.home?.tags.iconUrl ?? null,
-      url: brand.url,
-    },
+    brand: { domain: brand.domain, evidence: null, url: brand.url },
     product: {
       domain: product.domain,
       imageUrl: product.tags.imageUrl,
