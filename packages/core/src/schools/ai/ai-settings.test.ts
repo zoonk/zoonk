@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -129,6 +130,16 @@ describe("a school's own say on AI", () => {
 
     await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
 
+    const { classSubjectId, schoolId } = world.home;
+    const openUntil = new Date(Date.now() + MS_PER_HOUR);
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.classSession.create({ data: { classSubjectId, day: new Date(), openUntil } }),
+    );
+
+    await expect(listOpen()).resolves.toStrictEqual([true, true, true]);
+
+    // A teacher being there opens nothing in a grade that's off.
     await setGrade("5");
 
     await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
