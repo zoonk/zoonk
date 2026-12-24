@@ -31,7 +31,7 @@ export function SubscribeInvite({
   const offers = {
     docs: t("Subscribe to teach from your own docs."),
     domain: t("Subscribe to use an address of your own."),
-    edit: t("Subscribe to change your page and its courses."),
+    edit: t("Subscribe to write and change lessons."),
     jobs: t("Subscribe to help people prepare for your jobs."),
     names: t("Subscribe to see names and emails as new learners join."),
     tools: t("Subscribe to work on your page from your own AI."),
