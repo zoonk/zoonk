@@ -31,7 +31,8 @@ type BrandPath = BrandPathOptions & {
   findFlaws: (path: Pick<BrandAnswer, "lessons">) => string[];
   /** Each a page, a posting or a name someone else wrote, quoted as data. */
   input: Record<string, string>;
-  maxLessons: number;
+  /** Left out when a path with more is wrong, not too long. */
+  maxLessons?: number;
   task: keyof typeof TASK_WAITS;
   template: string;
 };

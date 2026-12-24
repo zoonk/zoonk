@@ -24,11 +24,17 @@ public final class BrandsStore {
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let language: String
   @ObservationIgnored private let saves: LearnerSaves
+  @ObservationIgnored private var courses: [CourseKey: Resource<BrandCourse>] = [:]
   @ObservationIgnored private var follows: [Brand.ID: Resource<BrandFollow>] = [:]
   @ObservationIgnored private var jobLists: [String: Resource<[BrandJobSummary]>] = [:]
   @ObservationIgnored private var jobs: [JobKey: Resource<BrandJob>] = [:]
   @ObservationIgnored private var profiles: [String: Resource<BrandProfile>] = [:]
   @ObservationIgnored private var searches: [String: Resource<[Brand]>] = [:]
+
+  private struct CourseKey: Hashable {
+    let brandSlug: String
+    let slug: String
+  }
 
   private struct JobKey: Hashable {
     let brandSlug: String
@@ -109,6 +115,47 @@ public final class BrandsStore {
       try await api.profile(slug: slug, language: language)
     }
     profiles[slug] = resource
+    return resource
+  }
+
+  /// What a course's address opens. A course the profile holds opens at once; an address in another
+  /// language isn't among those, so it's looked up.
+  public func opening(ofCourse slug: String, brandSlug: String) -> BrandCourseOpening {
+    guard let profile = profile(slug: brandSlug).value else { return .company }
+
+    let read = course(slug: slug, brandSlug: brandSlug)
+
+    if let course = profile.ownCourses.first(where: { $0.slug == slug }) ?? read.value {
+      return .course(course, profile.brand)
+    }
+
+    if read.state == .failed(.notFound) { return .company }
+    return read.lastReadFailed ? .failed : .loading
+  }
+
+  /// What a course's screen reads: its own read only once the profile is there without it.
+  public func reads(ofCourse slug: String, brandSlug: String) -> [any CachedResource] {
+    let profile = profile(slug: brandSlug)
+
+    guard let loaded = profile.value, !loaded.ownCourses.contains(where: { $0.slug == slug })
+    else { return [profile] }
+
+    return [profile, course(slug: slug, brandSlug: brandSlug)]
+  }
+
+  private func course(slug: String, brandSlug: String) -> Resource<BrandCourse> {
+    let key = CourseKey(brandSlug: brandSlug, slug: slug)
+
+    if let resource = courses[key] {
+      return resource
+    }
+
+    let resource: Resource<BrandCourse> = cache.resource(
+      audience: .everyone, maxAge: Self.publicMaxAge
+    ) { [api, language] _ in
+      try await api.course(slug: slug, brandSlug: brandSlug, language: language)
+    }
+    courses[key] = resource
     return resource
   }
 

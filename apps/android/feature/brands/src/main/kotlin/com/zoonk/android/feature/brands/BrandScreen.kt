@@ -44,8 +44,8 @@ import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -55,12 +55,16 @@ import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.BrandOpeningSummary
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandProfileCoursesInner
 import kotlinx.coroutines.launch
 
-/** Main's page of one brand: its question over the box that answers it, then its courses and its open jobs. */
+/**
+ * Main's page of one brand: a company's own courses, then its box, or, for a brand Zoonk wrote about, a goal of the
+ * learner's own; then the courses Zoonk wrote about what it makes, and its open jobs.
+ */
 @Composable
 fun BrandScreen(
     slug: String,
@@ -80,7 +84,7 @@ fun BrandScreen(
 }
 
 @Composable
-private fun BrandProfileScreen(
+internal fun BrandProfileScreen(
     brand: BrandProfile,
     app: AppContainer,
     navigator: AppNavigator,
@@ -190,20 +194,52 @@ internal fun BrandPage(
                     Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding()),
                     verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                        NameRow(brand, following, saving, onFollow)
-                        Text(
-                            brand.question ?: stringResource(R.string.brands_question, subject),
-                            Modifier.pageTitle(),
-                            style = MaterialTheme.typography.displaySmall,
-                        )
-                        box(brand.example ?: stringResource(R.string.brands_example, subject))
+                    val ownBox = @Composable { box(brand.example ?: stringResource(R.string.brands_example, subject)) }
+                    if (brand.kind.isByZoonk) {
+                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                            NameRow(brand, following, saving, onFollow)
+                            Text(
+                                stringResource(R.string.brands_question, subject),
+                                Modifier.pageTitle(),
+                                style = MaterialTheme.typography.displaySmall,
+                            )
+                            ownBox()
+                        }
+                    } else {
+                        CompanyTop(brand, following, saving, onFollow)
+                        BrandCourses(brand, navigate)
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            if (brand.ownCourses.isNotEmpty()) PartTitle(stringResource(R.string.brands_something_else))
+                            ownBox()
+                        }
                     }
                     Courses(brand.courses, navigate)
                     Jobs(brand.slug, jobs, navigate)
                 }
             }
         }
+    }
+}
+
+/** Whose page it is and what it offers, with Follow by the name. */
+@Composable
+private fun CompanyTop(
+    brand: BrandProfile,
+    following: Boolean,
+    saving: Boolean,
+    onFollow: () -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompanyMark(brand.mark, size = companyMarkSize(56.dp))
+        FollowButton(brand.name, following, saving, onFollow)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(brand.name, Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
+        brand.line?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead) }
     }
 }
 
@@ -263,7 +299,7 @@ private fun <T> LinkList(
 ) {
     if (items.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(title)
+        PartTitle(title)
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             items.forEachIndexed { index, item ->
                 if (index > 0) ListDivider()

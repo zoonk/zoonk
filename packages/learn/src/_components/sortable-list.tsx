@@ -1,11 +1,12 @@
 "use client";
 
 import { type DraggableAttributes, type DraggableSyntheticListeners } from "@dnd-kit/core";
+import { Button } from "@zoonk/ui/components/button";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GripVertical } from "lucide-react";
-import { useCallback, useRef } from "react";
+import { createContext, use, useCallback, useRef } from "react";
 import { focusWhenLost } from "../_utils/is-focus-lost";
 import { SpokenMath } from "../rich-text/spoken-math";
 
@@ -90,6 +91,46 @@ export function SortableRow({
   );
 }
 
+const RowDragContext = createContext<RowDrag | null>(null);
+
+/** A row with controls of its own, which moves by the `SortableGrip` it holds. */
+function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
+  return (
+    <li
+      className={cn("group/row", drag?.isDragging && "bg-background relative z-10 shadow-md")}
+      data-slides={id}
+      ref={drag?.setNodeRef}
+      style={drag?.style}
+    >
+      <RowDragContext value={drag ?? null}>{children}</RowDragContext>
+    </li>
+  );
+}
+
+/** What a row is dragged by. With a mouse it shows on the row being pointed at. */
+export function SortableGrip({ label }: { label: string }) {
+  const drag = use(RowDragContext);
+
+  return (
+    <Button
+      {...drag?.attributes}
+      {...drag?.listeners}
+      aria-label={label}
+      className="text-muted-foreground shrink-0 cursor-grab touch-none group-hover/row:opacity-100 focus-visible:opacity-100 active:cursor-grabbing pointer-fine:opacity-0"
+      size="icon"
+      variant="ghost"
+    >
+      <GripVertical aria-hidden="true" />
+    </Button>
+  );
+}
+
+/** `cards` are pressed anywhere to move; `rows` are a `ListGroup`'s, each with its own grip. */
+const VARIANTS = {
+  cards: { className: "flex flex-col gap-2", row: SortableRow },
+  rows: { className: undefined, row: GripRow },
+};
+
 export type SortableListProps = {
   disabled?: boolean;
   items: readonly SortableItem[];
@@ -97,6 +138,7 @@ export type SortableListProps = {
   onReorder: (ids: string[]) => void;
   ref?: React.Ref<HTMLOListElement>;
   renderItem: (item: SortableItem, index: number) => React.ReactNode;
+  variant?: keyof typeof VARIANTS;
 };
 
 export function SortableRows({
@@ -105,20 +147,22 @@ export function SortableRows({
   label,
   ref,
   renderItem,
-  row: Row = SortableRow,
-}: Omit<SortableListProps, "onReorder"> & { row?: typeof SortableRow }) {
+  variant = "cards",
+  wrap: Wrap,
+}: Omit<SortableListProps, "onReorder"> & {
+  /** Draws a row that can be dragged, around the variant's own. */
+  wrap?: React.ComponentType<
+    React.ComponentProps<typeof SortableRow> & { row: typeof SortableRow }
+  >;
+}) {
+  const { className, row: Row } = VARIANTS[variant];
+
   return (
-    <ol
-      aria-label={label}
-      className="flex flex-col gap-2"
-      data-slot="activity-sortable-list"
-      ref={ref}
-    >
-      {items.map((item, index) => (
-        <Row disabled={disabled} id={item.id} key={item.id}>
-          {renderItem(item, index)}
-        </Row>
-      ))}
+    <ol aria-label={label} className={className} data-slot="activity-sortable-list" ref={ref}>
+      {items.map((item, index) => {
+        const row = { children: renderItem(item, index), disabled, id: item.id };
+        return Wrap ? <Wrap key={item.id} {...row} row={Row} /> : <Row key={item.id} {...row} />;
+      })}
     </ol>
   );
 }

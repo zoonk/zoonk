@@ -7,6 +7,7 @@ import { createdPart } from "./created-parts";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
+import { archivedProducts, foundLines } from "./review-websites";
 import { changesLine, readScreen } from "./screen-lines";
 
 const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
@@ -24,12 +25,14 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "highlight",
   "language",
   "lesson",
+  "line",
   "name",
   "origin",
   "place",
   "problem",
   "product",
   "question",
+  "shelf",
   "source",
   "status",
   "suggestion",
@@ -102,6 +105,8 @@ function idsOf(value: unknown): string[] {
   });
 }
 
+const LISTS = { setChapters: "chapters", setCourses: "courses", setLessons: "lessons" } as const;
+
 function releaseItem({
   comparison: { release, whatsNew },
   fromReleaseId,
@@ -132,11 +137,6 @@ function pictureItem(
     position: (names.screens.get(change.id)?.position ?? 0) + 1,
     was: null,
   };
-}
-
-/** Everyone reads a problem on the company's page, and only the team one in the dashboard. */
-function toReaders(onPage: unknown): "public" | "team" {
-  return onPage ? "public" : "team";
 }
 
 /** Something that stays as it is, told so it's clear what changes. */
@@ -170,7 +170,32 @@ function besideItem(change: StoredChange, names: ReviewNames): ReviewItem[] {
   ];
 }
 
+/** The new order of a list, by the names in it. */
+function orderItems(
+  change: Extract<StoredChange, { op: keyof typeof LISTS }>,
+  names: ReviewNames,
+): ReviewItem[] {
+  const toNames = (value: unknown) => idsOf(value).map((id) => names.titles.get(id) ?? "");
+
+  return change.fields.map(({ after, before }) => ({
+    after: toNames(after),
+    before: toNames(before),
+    kind: "list",
+    of: LISTS[change.op],
+  }));
+}
+
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
+  if (change.op === "hide" || change.op === "show") {
+    return change.op === "hide"
+      ? [{ change: "hidden", kind: "presence" }]
+      : [{ change: "shown", kind: "presence" }, ...told(names.lines.get(change.id), "line")];
+  }
+
+  if (change.op === "setChapters" || change.op === "setCourses" || change.op === "setLessons") {
+    return orderItems(change, names);
+  }
+
   return [...besideItem(change, names), ...readChange(change, names)];
 }
 
@@ -184,8 +209,12 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ change: "removed", kind: "presence" }, ...fieldItems(change, names)];
     case "putBack":
       return [{ change: "restored", kind: "presence" }, ...fieldItems(change, names)];
+    case "takeFindings":
+      return [{ after: foundLines(change), before: [], kind: "list", of: "products" }];
+    case "leaveFindings":
+      return [{ after: [], before: foundLines(change), kind: "list", of: "products" }];
     case "archive":
-      return [{ change: "archived", kind: "presence" }];
+      return [{ change: "archived", kind: "presence" }, ...archivedProducts(change, names)];
     case "restore":
       return [{ change: "restored", kind: "presence" }, ...answerItems(change)];
     case "forget":
@@ -208,14 +237,6 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ editedByCompany: change.editId !== null, kind: "rewrite", why: change.why }];
     case "moveToRelease":
       return [releaseItem(change)];
-    case "setChapters":
-    case "setLessons":
-      return change.fields.map((field) => ({
-        after: idsOf(field.after).map((id) => names.titles.get(id) ?? ""),
-        before: idsOf(field.before).map((id) => names.titles.get(id) ?? ""),
-        kind: "list" as const,
-        of: change.op === "setChapters" ? ("chapters" as const) : ("lessons" as const),
-      }));
     case "attachPicture":
     case "detachPicture":
       return [pictureItem(change, names)];
@@ -319,14 +340,9 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
     }
 
-    if (field.field === "onPage") {
-      const [before, after] = [toReaders(field.before), toReaders(field.after)];
-      const summary = field.after ? names.summaries.get(change.id) : undefined;
-
-      return [
-        ...(summary ? toFieldItem("description", null, summary) : []),
-        { after, before, kind: "field", part: "audience" },
-      ];
+    // A group's name is kept by language, which isn't what the field says.
+    if (change.model === "AcademyShelf") {
+      return toFieldItem("shelf", field.before, field.after);
     }
 
     // A bare name under a lesson's title would read as the lesson's own.

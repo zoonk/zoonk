@@ -152,6 +152,18 @@
     },
     "Continue to %@" : {
       "comment" : "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
+    },
+    "Get started" : {
+      "comment" : "Over the first courses for people who just got one of a company's products, one card for each."
+    },
+    "How to use %@" : {
+      "comment" : "Over the numbered courses that teach one product to someone who has it. The value is its name, like “Halden Pump”."
+    },
+    "Something else in mind?" : {
+      "comment" : "Under a company's courses, over a box where someone writes what they want to do instead."
+    },
+    "Start" : {
+      "comment" : "[start-button] Starts a course from its page."
     }
   },
   "version" : "1.0"

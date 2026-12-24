@@ -4,7 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PrivatePageBar } from "@zoonk/ui/patterns/company-page/company-page";
 import { getExtracted } from "next-intl/server";
 
-export async function PrivatePageNote() {
+async function PrivatePageNote() {
   const t = await getExtracted();
 
   return (

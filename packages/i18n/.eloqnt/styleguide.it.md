@@ -96,6 +96,7 @@
 - “Noodle”: “Zucca”
 - “Beep”: “Bip”
 - “Otto”: “Otto”
+- “Academy” (what a company's website becomes): “accademia”, never “academy”
 
 ## Formatting preferences
 

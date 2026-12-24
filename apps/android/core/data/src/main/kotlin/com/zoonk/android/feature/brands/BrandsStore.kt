@@ -1,14 +1,17 @@
 package com.zoonk.android.feature.brands
 
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.value
+import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandFollowState
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
@@ -32,6 +35,9 @@ interface BrandsApi {
         slug: String,
         language: String,
     ): BrandProfile
+
+    /** The course at an address on a company's page, in [CourseInLanguage.language] when it's written in it. */
+    suspend fun course(course: CourseInLanguage): BrandCourse
 
     /** The jobs a company takes applications for now. */
     suspend fun jobs(brandSlug: String): List<BrandOpeningSummary>
@@ -84,6 +90,49 @@ interface BrandsApi {
 data class BrandJob(
     val brandSlug: String,
     val slug: String,
+)
+
+/** Every course on the company's page. */
+val BrandProfile.ownCourses: List<BrandCourse>
+    get() = shelves.flatMap { shelf -> shelf.courses + shelf.guides.flatMap { it.courses } } + firstCourses
+
+/** What a course's address opens. */
+sealed interface BrandCourseOpening {
+    /** The company's page: the course left it. */
+    data object Company : BrandCourseOpening
+
+    data class Course(
+        val course: BrandCourse,
+    ) : BrandCourseOpening
+
+    /** It's being looked up, or that failed. */
+    data class Reading(
+        val state: LoadState<BrandCourse>,
+    ) : BrandCourseOpening
+}
+
+fun BrandProfile.holds(courseSlug: String): Boolean = ownCourses.any { it.slug == courseSlug }
+
+/**
+ * A course the profile holds opens at once. An address in another language isn't among those, so [read] looks it up: null
+ * while the profile holds it, since nothing is read then.
+ */
+fun BrandProfile.openingOf(
+    courseSlug: String,
+    read: LoadState<BrandCourse>?,
+): BrandCourseOpening =
+    ownCourses.find { it.slug == courseSlug }?.let { BrandCourseOpening.Course(it) }
+        ?: when (read) {
+            is LoadState.Loaded -> BrandCourseOpening.Course(read.value)
+            LoadState.Failed(ApiError.NotFound) -> BrandCourseOpening.Company
+            else -> BrandCourseOpening.Reading(read ?: LoadState.Loading)
+        }
+
+/** A course by its address on a company's page. */
+data class CourseInLanguage(
+    val brandSlug: String,
+    val slug: String,
+    val language: String,
 )
 
 data class BrandInLanguage(
@@ -146,6 +195,15 @@ class BrandsStore(
 
     val profile: KeyedResources<BrandInLanguage, BrandProfile> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, brand -> api.profile(brand.slug, brand.language) }
+
+    val course: KeyedResources<CourseInLanguage, BrandCourse> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, course -> api.course(course) }
+
+    /** Reads again what may hold a course, once the company took it away. */
+    suspend fun refreshCourse(course: CourseInLanguage) {
+        profile[BrandInLanguage(course.brandSlug, course.language)].refresh()
+        this.course[course].refresh()
+    }
 
     val jobs: KeyedResources<String, List<BrandOpeningSummary>> =
         cache.keyed(Audience.Everyone, isEmpty = { it.isEmpty() }) { _, brandSlug -> api.jobs(brandSlug) }

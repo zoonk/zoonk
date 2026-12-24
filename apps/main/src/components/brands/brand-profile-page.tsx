@@ -1,5 +1,4 @@
 import { CourseArt } from "@/components/catalog-site/course-art";
-import { TwoToneName } from "@/components/catalog-site/two-tone-name";
 import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PublicPage } from "@/components/public/public-page";
 import { StartFreeNote } from "@/components/public/start-free-note";
@@ -8,16 +7,18 @@ import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
 import { type BrandOpeningSummary } from "@zoonk/core/brands/openings/contract";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
+import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
 import { ProfileFollow } from "@zoonk/learner-web/brands/profile-follow";
+import { AcademyPartLinks, listAcademyParts } from "@zoonk/learner-web/company/academy-parts";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
-import { SplitHero } from "@zoonk/ui/components/poster-hero";
+import { CenterHero, SplitHero } from "@zoonk/ui/components/poster-hero";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { Fragment } from "react";
 import { BrandsSiteLink } from "./brands-link";
-import { CompanyScene } from "./company-scene";
 import { CompanyBox } from "./lazy-company-box";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
@@ -170,52 +171,91 @@ async function ZoonkBrandHero({ brand }: { brand: BrandProfile }) {
   );
 }
 
-async function CompanyHero({ brand }: { brand: BrandProfile }) {
+/** The box for what someone wants to do with what the company makes, in their own words. */
+async function CompanyGoal({ brand }: { brand: BrandProfile }) {
   const t = await getExtracted();
 
-  const question =
-    brand.question ??
-    t({
-      description:
-        "The question on a company's page when it has none in this language. {brand} is its name.",
-      message: "What do you want to do with {brand}?",
-      values: { brand: brand.name },
-    });
-
   return (
-    <SplitHero
-      clip
-      scene={<CompanyScene brand={brand} question={question} />}
-      title={
-        <>
-          <NameRow brand={brand} />
-          <TwoToneName keepsJoining={false} name={question} />
-        </>
+    <CompanyBox
+      companySlug={brand.slug}
+      example={
+        brand.example ??
+        t({
+          description:
+            "The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.",
+          message: "get started with {product}",
+          values: { product: brand.name },
+        })
       }
-      tone="violet"
-    >
-      <CompanyBox
-        companySlug={brand.slug}
-        example={
-          brand.example ??
-          t({
-            description:
-              "The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.",
-            message: "get started with {product}",
-            values: { product: brand.name },
-          })
-        }
-        note={
-          <p className="st-note">
-            <StartFreeNote />
-          </p>
-        }
-      />
-    </SplitHero>
+      note={
+        <p className="st-note">
+          <StartFreeNote />
+        </p>
+      }
+    />
   );
 }
 
-/** A company's question and box, or, for a brand nobody claimed, a goal of the visitor's own. */
+/** A company's courses as its own page draws them, then the box. Before it has any, the box leads. */
+async function CompanyPage({ brand }: { brand: BrandProfile }) {
+  const t = await getExtracted();
+
+  const parts = listAcademyParts({
+    academy: brand,
+    color: brand.color,
+    coursesPath: `/b/${brand.slug}/courses`,
+  });
+
+  const hasCourses = parts.length > 0;
+
+  return (
+    <>
+      <CenterHero
+        foot={128}
+        lead={brand.line}
+        size="hero"
+        title={
+          <span className="st-brand-top">
+            <BrandMark brand={brand} className="st-brand-mark" />
+            {brand.name}
+          </span>
+        }
+        tone="violet"
+      >
+        <div className="st-brand-ways">
+          <ProfileFollow brand={brand} className="st-brand-follow" />
+          {hasCourses && <AcademyPartLinks shelves={brand.shelves} />}
+        </div>
+        {!hasCourses && <CompanyGoal brand={brand} />}
+      </CenterHero>
+      {hasCourses && (
+        <>
+          <Field tone="paper">
+            <div className="st-wrap st-room st-academy">
+              {parts.map(({ content, id }) => (
+                <Fragment key={id}>{content}</Fragment>
+              ))}
+            </div>
+          </Field>
+          <Field tone="violet">
+            <div className="st-wrap st-center st-room">
+              <Headline>
+                {t({
+                  description:
+                    "Under a company's courses, over a box where someone writes what they want to do instead.",
+                  message: "Something else in mind?",
+                })}
+              </Headline>
+              <CompanyGoal brand={brand} />
+            </div>
+          </Field>
+        </>
+      )}
+    </>
+  );
+}
+
+/** A company's courses and box, or, for a brand nobody claimed, a goal of the visitor's own. */
 export async function BrandProfilePage({ brand }: { brand: BrandProfile }) {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
   const pathname = `/b/${brand.slug}`;
@@ -231,7 +271,7 @@ export async function BrandProfilePage({ brand }: { brand: BrandProfile }) {
           ]),
         ]}
       />
-      {isCompany ? <CompanyHero brand={brand} /> : <ZoonkBrandHero brand={brand} />}
+      {isCompany ? <CompanyPage brand={brand} /> : <ZoonkBrandHero brand={brand} />}
       {brand.courses.length > 0 && <BrandCourses brand={brand} />}
       {isCompany && <BrandJobs brandSlug={brand.slug} />}
       {brand.url && (

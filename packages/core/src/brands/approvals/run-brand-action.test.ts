@@ -10,7 +10,7 @@ import { runBrandAction } from "./run-brand-action";
 async function companyFixture() {
   const { member, organization, owner } = await brandSiteFixture();
   const organizationId = organization.id;
-  const teammate = await brandMemberFixture({ organizationId, role: "member" });
+  const teammate = await brandMemberFixture({ organizationId, role: "admin" });
   await signInAs(owner);
   return { organizationId, owner, ownerMember: member, teammate };
 }
@@ -26,8 +26,8 @@ function readTeam(organizationId: string) {
 /** One of each that changes something and asks nothing outside our database. */
 function everyChange(memberId: string): BrandActionInput[] {
   return [
-    { input: { memberId, role: "admin" }, kind: "changeMemberRole" },
-    { input: { email: "new@example.test", role: "member" }, kind: "inviteMember" },
+    { input: { memberId, role: "member" }, kind: "lowerMemberRole" },
+    { input: { email: "new@example.test" }, kind: "inviteMember" },
     { input: { memberId }, kind: "removeMember" },
     { input: { allowed: true }, kind: "setToolsSeeTeam" },
     { input: { limitCents: 9900 }, kind: "setMonthlyLimit" },
@@ -85,28 +85,35 @@ describe(runBrandAction, () => {
     expect(asAdmin).toStrictEqual(actions.map(() => ({ status: "forbidden" })));
     expect(asStranger).toStrictEqual(actions.map(() => ({ status: "notFound" })));
 
-    await prisma.member.deleteMany({ where: { organizationId, role: "admin" } });
+    await prisma.member.deleteMany({ where: { organizationId, userId: admin.id } });
 
     await expect(readTeam(organizationId)).resolves.toStrictEqual(before);
   });
 
-  it("only asks for a passkey to make an owner or export people, however it's asked", async () => {
-    const { organizationId, teammate } = await companyFixture();
-    const memberId = teammate.member.id;
+  it("gives nobody a role that can export people without a passkey, however it's asked", async () => {
+    const { organizationId } = await companyFixture();
+    const { member } = await brandMemberFixture({ organizationId, role: "member" });
+    const memberId = member.id;
     const before = await readTeam(organizationId);
 
     const answers = await Promise.all(
       [
+        { input: { memberId }, kind: "makeAdmin" },
         { input: { memberId }, kind: "makeOwner" },
+        { input: { email: "new@example.test" }, kind: "inviteAdmin" },
         { input: { email: "new@example.test" }, kind: "inviteOwner" },
-        { input: { memberId, role: "owner" }, kind: "changeMemberRole" },
-        { input: { email: "new@example.test", role: "owner" }, kind: "inviteMember" },
+        { input: { memberId, role: "admin" }, kind: "lowerMemberRole" },
+        { input: { memberId, role: "owner" }, kind: "lowerMemberRole" },
+        { input: { email: "new@example.test", role: "admin" }, kind: "inviteMember" },
       ].map((action) => runBrandAction({ action, organizationId })),
     );
 
     expect(answers.map(({ status }) => status)).toStrictEqual([
       "approvalNeeded",
       "approvalNeeded",
+      "approvalNeeded",
+      "approvalNeeded",
+      "refused",
       "invalid",
       "invalid",
     ]);
@@ -161,7 +168,7 @@ describe(runBrandAction, () => {
 
     await expect(
       runBrandAction({
-        action: { input: { memberId: other.member.id, role: "admin" }, kind: "changeMemberRole" },
+        action: { input: { memberId: other.member.id, role: "admin" }, kind: "lowerMemberRole" },
         organizationId,
       }),
     ).resolves.toStrictEqual({ status: "done" });

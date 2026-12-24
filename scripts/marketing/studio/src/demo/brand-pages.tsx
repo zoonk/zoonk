@@ -10,6 +10,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle, PageTitle } from "@zoonk/learn/_components/page";
+import { CourseCard } from "@zoonk/learner-web/company/course-card";
 import {
   BugIcon,
   FileTextIcon,
@@ -21,31 +22,47 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
-import { ProblemBox, SiteFrame, StepFrame } from "./brand-frame";
-import { CoffeeCup, RobotReach, TwoCities } from "./brand-pieces";
+import { STAND_INS, type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
+import { AcademyFrame, ProblemBox, SiteFrame, StepFrame } from "./brand-frame";
 
-function CompanyPage({
-  box,
-  children,
+type Course = { line: string; picture: string; title: string };
+
+function toCard({ line, picture, title }: Course) {
+  return { imageUrl: `/marketing/brand-courses/${picture}.webp`, line, title };
+}
+
+/** A company's academy as it opens on a phone, down to where the screen ends. */
+function AcademyPage({
   company,
-  question,
+  courses: [lead, ...others],
+  line,
 }: {
-  box: ReactNode;
-  children?: ReactNode;
   company: StandIn;
-  question: string;
+  courses: [Course, ...Course[]];
+  /** What the company offers. */
+  line: string;
 }) {
+  const t = useExtracted("brandDemo");
+  const { color } = STAND_INS[company];
+
   return (
-    <SiteFrame company={company}>
-      <main className="flex flex-1 flex-col px-4 pt-12">
-        <h1 className="text-center text-[2rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">
-          {question}
-        </h1>
-        <div className="mt-8">{box}</div>
-        {children}
+    <AcademyFrame company={company}>
+      <main className="flex flex-1 flex-col gap-8 px-4">
+        <div className="flex flex-col gap-1.5 text-center">
+          <h1 className="text-title">
+            {t({
+              description: "The title of an example page: the visitor's own academy.",
+              message: "Your Academy",
+            })}
+          </h1>
+          <p className="text-muted-foreground text-base text-balance">{line}</p>
+        </div>
+        <CourseCard color={color} course={toCard(lead)} href="/" size="lead" />
+        {others.map((course) => (
+          <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
+        ))}
       </main>
-    </SiteFrame>
+    </AcademyFrame>
   );
 }
 
@@ -53,13 +70,27 @@ export function RoasteryPage() {
   const t = useExtracted("brandDemo");
 
   return (
-    <CompanyPage
-      box={<ProblemBox example={t("make iced coffee that isn’t watery…")} label={t("I want to")} />}
+    <AcademyPage
       company="roastery"
-      question={t("What do you want your coffee to taste like?")}
-    >
-      <CoffeeCup />
-    </CompanyPage>
+      courses={[
+        {
+          line: t("Brew it stronger. The ice is part of your water."),
+          picture: "iced-coffee",
+          title: t("Iced coffee that isn’t watery"),
+        },
+        {
+          line: t("Sour means it’s under-brewed. Grind finer first."),
+          picture: "sour-coffee",
+          title: t("Why today’s cup tastes sour"),
+        },
+        {
+          line: t("Keep the bag shut and out of the fridge."),
+          picture: "coffee-bag",
+          title: t("Make a bag taste good to the end"),
+        },
+      ]}
+      line={t("Fresh coffee, and how to brew it at home.")}
+    />
   );
 }
 
@@ -67,13 +98,27 @@ export function RobotsPage() {
   const t = useExtracted("brandDemo");
 
   return (
-    <CompanyPage
-      box={<ProblemBox example={t("load a machine overnight…")} label={t("I want to")} />}
+    <AcademyPage
       company="robots"
-      question={t("What do you want to automate?")}
-    >
-      <RobotReach />
-    </CompanyPage>
+      courses={[
+        {
+          line: t("One tray lasts minutes. Count how many a night needs."),
+          picture: "night-shift",
+          title: t("Keep a machine running all night"),
+        },
+        {
+          line: t("Move the base before you buy a longer arm."),
+          picture: "robot-reach",
+          title: t("The arm can’t reach the second box"),
+        },
+        {
+          line: t("Rubber fingers hold with less force than steel ones."),
+          picture: "robot-grip",
+          title: t("Pick up a part without marking it"),
+        },
+      ]}
+      line={t("Robot arms for small factories, and how to put them to work.")}
+    />
   );
 }
 
@@ -81,31 +126,69 @@ export function BookingPage() {
   const t = useExtracted("brandDemo");
 
   return (
-    <CompanyPage
-      box={<ProblemBox example={t("get paid before every call…")} label={t("I want to")} />}
+    <AcademyPage
       company="booking"
-      question={t("What do you want to schedule?")}
-    >
-      <TwoCities />
-    </CompanyPage>
+      courses={[
+        {
+          line: t("Remind them the day before, while they can still move it."),
+          picture: "no-show",
+          title: t("Clients who don’t show up"),
+        },
+        {
+          line: t("Show your hours in their time, not yours."),
+          picture: "two-cities",
+          title: t("Get booked by clients in other cities"),
+        },
+        {
+          line: t("Block the break first, then open the rest of the day."),
+          picture: "lunch",
+          title: t("Stop working through lunch"),
+        },
+      ]}
+      line={t("A booking page for people who work by the hour.")}
+    />
   );
 }
 
+/** The end of a bike shop's academy: its last courses, and the box for anything else. */
 export function BikesPage() {
   const t = useExtracted("brandDemo");
+  const { color } = STAND_INS.bikes;
+
+  const courses = [
+    {
+      line: t("Ease off the pedals for one turn as you shift."),
+      picture: "bike-hill",
+      title: t("Shift before the hill, not on it"),
+    },
+    {
+      line: t("Find what’s in the tire first, or it goes flat again."),
+      picture: "bike-flat",
+      title: t("Fix a flat without a shop"),
+    },
+    {
+      line: t("Clean the rim or the disc before you buy new pads."),
+      picture: "bike-brakes",
+      title: t("Brakes that scream in the rain"),
+    },
+  ];
 
   return (
-    <CompanyPage
-      box={
-        <ProblemBox
-          label={t("I want to")}
-          photo={t({ description: "A photo's file name.", message: "my-chain.jpg" })}
-          typed={t("stop my chain slipping on hills")}
-        />
-      }
-      company="bikes"
-      question={t("What do you want to fix?")}
-    />
+    <SiteFrame company="bikes">
+      <main className="flex flex-1 flex-col gap-6 px-4 pt-2">
+        {courses.map((course) => (
+          <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
+        ))}
+        <section className="flex flex-col gap-5 pt-6">
+          <h2 className="text-section text-center">{t("Something else in mind?")}</h2>
+          <ProblemBox
+            label={t("I want to")}
+            photo={t({ description: "A photo's file name.", message: "my-chain.jpg" })}
+            typed={t("stop my chain slipping on hills")}
+          />
+        </section>
+      </main>
+    </SiteFrame>
   );
 }
 

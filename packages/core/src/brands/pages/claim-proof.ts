@@ -7,9 +7,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { countOnceToday } from "../_utils/daily-count";
-import { findLiveSite } from "../sites/get-site";
+import { findTeamSite } from "../sites/get-site";
 import { requestSiteHost } from "../sites/request";
-import { siteIdentity } from "../sites/site-auth";
+import { siteAccount } from "../sites/site-auth";
 import { lockNames } from "./address";
 import { digest, randomCode } from "./claim-code";
 import { eligibleAddress } from "./company-email";
@@ -20,8 +20,6 @@ export type Claim = {
   email?: string;
   method: BrandClaimProof;
   organizationId: string;
-  /** The name they want before `.zoonk.app`. A page someone already runs keeps its own. */
-  slug: string;
 };
 
 /** How long a mailed code works, and how long what it proved waits for the claim. */
@@ -42,8 +40,9 @@ const PROOFS = new Set<BrandClaimProof>(["dns", "email", "file", "tag"]);
 export const SPENT = "spent";
 
 /**
- * On the company's own site they needn't have agreed to share anything with it to claim it. Nobody
- * signed in there is a `visitor`, once this browser may see the page at all.
+ * On the company's own site they needn't have agreed to share anything with it to claim it, nor be on
+ * its team while it isn't live. Nobody signed in there is a `visitor`, once this browser may see the
+ * page or whoever runs it hasn't gone live.
  */
 async function readAccount(organizationId: string) {
   const request = await headers();
@@ -53,8 +52,8 @@ async function readAccount(organizationId: string) {
     return getSession();
   }
 
-  const account = host ? await siteIdentity({ host, request }) : null;
-  const site = account?.site ?? (host ? await findLiveSite(host, request) : null);
+  const account = host ? await siteAccount({ host, request }) : null;
+  const site = account?.site ?? (host ? await findTeamSite(host, request) : null);
 
   if (!site || site.custom || site.organizationId !== organizationId) {
     return null;
@@ -99,7 +98,7 @@ export async function findClaimable({
   method,
   organizationId,
   userId,
-}: Omit<Claim, "slug"> & { userId: string | null }) {
+}: Claim & { userId: string | null }) {
   const row = await prisma.brandSite.findUnique({
     include: {
       organization: {
@@ -109,7 +108,7 @@ export async function findClaimable({
     where: {
       organizationId,
       removedAt: null,
-      state: { in: ["ready", "needsProof", "unreadable"] },
+      state: { in: ["draft", "found", "needsProof", "ready", "unreadable"] },
     },
   });
 
@@ -135,15 +134,30 @@ export async function findClaimable({
 
   const email = byEmail ? (typed?.trim().toLowerCase() ?? "") : "";
 
-  if (byEmail && (row.state !== "ready" || !eligibleAddress({ domain, email }))) {
+  const isRead = row.state === "found" || row.state === "ready";
+
+  if (byEmail && (!isRead || !eligibleAddress({ domain, email }))) {
     return { status: "address" } as const;
   }
 
   return { domain, email, row, status: "ready" } as const;
 }
 
+/** What a code or token is for. One made for a page never proves a website, nor another person's. */
+export function toProofIdentifier({
+  method,
+  userId,
+  what,
+}: {
+  method: BrandClaimProof;
+  userId: string;
+  what: readonly string[];
+}): string {
+  return `brand-claim:${userId}:${method}:${digest(JSON.stringify(what))}`;
+}
+
 export async function claimContext(input: Claim, claimant: Claimant) {
-  const { method, organizationId, slug } = input;
+  const { method, organizationId } = input;
 
   if (claimant.status !== "account" || !PROOFS.has(method)) {
     return { status: "refused" } as const;
@@ -156,12 +170,11 @@ export async function claimContext(input: Claim, claimant: Claimant) {
     return page;
   }
 
-  const { domain, email, row } = page;
+  const { domain, email } = page;
 
   return {
     ...page,
-    identifier: `brand-claim:${userId}:${method}:${digest(JSON.stringify([organizationId, domain, email]))}`,
-    slug: row.claimedAt ? row.organization.slug : slug,
+    identifier: toProofIdentifier({ method, userId, what: [organizationId, domain, email] }),
     userId,
   } as const;
 }
@@ -169,16 +182,16 @@ export async function claimContext(input: Claim, claimant: Claimant) {
 export type Context = Extract<Awaited<ReturnType<typeof claimContext>>, { status: "ready" }>;
 
 /**
- * Counts a code about to be mailed to this company's domain, under `lockNames`. False once it had too
- * many. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
+ * Counts a code about to be mailed to this domain, under `lockNames`. False once it had too many,
+ * whichever company they're for. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
  */
 export function countMailedCode(
   tx: TransactionClient,
-  { asker, organizationId }: { asker: "account" | "visitor"; organizationId: string },
+  { asker, domain }: { asker: "account" | "visitor"; domain: string },
 ) {
   return countOnceToday(tx, {
     burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
-    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${organizationId}`,
+    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${domain}`,
     limit: MAX_DAILY_CODES,
   });
 }
@@ -187,16 +200,19 @@ export async function mailClaimCode({
   code,
   domain,
   email,
+  proves = "page",
   signsIn,
 }: {
   code: string;
   domain: string;
   email: string;
+  proves?: "page" | "website";
   signsIn: boolean;
 }) {
   await sendBrandClaimCode({
     code,
     domain,
+    proves,
     replyTo: `claim-${randomBytes(REPLY_BYTES).toString("hex")}@zoonk.com`,
     signsIn,
     to: email,
@@ -212,10 +228,10 @@ export async function saveProof({
   context,
   method,
 }: {
-  context: Context;
+  context: Pick<Context, "domain" | "identifier" | "userId">;
   method: BrandClaimProof;
 }) {
-  const { identifier, row, userId } = context;
+  const { domain, identifier, userId } = context;
   const byEmail = method === "email";
   const expiresAt = new Date(Date.now() + (byEmail ? EMAIL_TTL : WEB_TTL));
 
@@ -235,9 +251,7 @@ export async function saveProof({
       return { status: byEmail ? "mailLimited" : "limited" } as const;
     }
 
-    const canMail =
-      !byEmail ||
-      (await countMailedCode(tx, { asker: "account", organizationId: row.organizationId }));
+    const canMail = !byEmail || (await countMailedCode(tx, { asker: "account", domain }));
 
     if (!canMail) {
       return { status: "mailLimited" } as const;
@@ -267,7 +281,7 @@ export async function checkProof({
   method,
   token,
 }: {
-  context: Context;
+  context: Pick<Context, "domain" | "identifier">;
   id: string;
   method: BrandClaimProof;
   token: string;
