@@ -90,9 +90,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
           {[readWords(card.who.people, locale), lawOften(law)].filter(Boolean).join(", ")}
         </ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing className="hidden w-36 shrink-0 sm:flex">
-        {wayTaught(law)}
-      </ListRowTrailing>
+      <ListRowTrailing className="hidden w-36 shrink-0 sm:flex">{wayTaught(law)}</ListRowTrailing>
     </ListRowLinkWithAction>
   );
 }
