@@ -194,7 +194,7 @@ msgstr "Leçon"
 #: src/brands/review-words.ts
 msgctxt "YcUhLa"
 msgid "Line"
-msgstr ""
+msgstr "Ligne"
 
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
@@ -235,7 +235,7 @@ msgstr "Question de ta page"
 #: src/brands/review-words.ts
 msgctxt "TBCSFe"
 msgid "Group of courses"
-msgstr ""
+msgstr "Groupe de cours"
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -425,7 +425,7 @@ msgstr "C’est nouveau."
 #: src/brands/review-words.ts
 msgctxt "ERi5vN"
 msgid "Customers won’t see this on your page."
-msgstr ""
+msgstr "Les clients ne verront pas ça sur ta page."
 
 #: src/brands/review-words.ts
 msgctxt "lVqoyY"
@@ -440,7 +440,7 @@ msgstr "Sera rétabli."
 #: src/brands/review-words.ts
 msgctxt "8ASzHe"
 msgid "Customers will see this on your page."
-msgstr ""
+msgstr "Les clients verront ça sur ta page."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -703,19 +703,19 @@ msgstr "Aujourd’hui"
 #: src/company/academy-parts.tsx
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
-msgstr ""
+msgstr "Comment utiliser {product}"
 
 #. Names the links that jump to each group of courses on a company's page.
 #: src/company/academy-parts.tsx
 msgctxt "TM7OHi"
 msgid "On this page"
-msgstr ""
+msgstr "Sur cette page"
 
 #. Over the first courses for people who just got one of a company's products, one card for each.
 #: src/company/academy-parts.tsx
 msgctxt "_aBLH2"
 msgid "Get started"
-msgstr ""
+msgstr "Pour commencer"
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button to start a lesson once it is ready.

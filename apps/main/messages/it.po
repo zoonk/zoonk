@@ -2461,7 +2461,7 @@ msgstr "Creata da Zoonk, non da {brand}."
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
+msgstr "Hai in mente qualcos’altro?"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx

@@ -51,7 +51,7 @@ msgstr "추가됨"
 #: src/changes/use-change-kind-words.ts
 msgctxt "ThUvIL"
 msgid "Hidden"
-msgstr ""
+msgstr "숨긴 코스"
 
 #. A screen frames or underlines other words of its text.
 #: src/changes/use-change-kind-words.ts
@@ -116,7 +116,7 @@ msgstr "분리됨"
 #: src/changes/use-change-kind-words.ts
 msgctxt "fVnpDM"
 msgid "On your page"
-msgstr ""
+msgstr "내 페이지에서"
 
 #. A screen of a lesson says it comes from another document.
 #. Picks the company's own document a lesson's screen comes from.
@@ -149,7 +149,7 @@ msgstr "새 이미지나 오디오가 필요해요. 준비되면 게시돼요."
 #: src/changes/use-publish.ts
 msgctxt "FjMYyL"
 msgid "This change takes a subscription."
-msgstr ""
+msgstr "이 변경 사항을 적용하려면 구독이 필요해요."
 
 #: src/changes/use-publish.ts
 msgctxt "wdDqLU"

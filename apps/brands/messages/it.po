@@ -15,7 +15,7 @@ msgstr "Zoonk per le aziende"
 #: src/app/[lang]/page.tsx
 msgctxt "r2-YQ5"
 msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
-msgstr ""
+msgstr "Inserisci il sito web della tua azienda e crea un’accademia: corsi sui problemi dei tuoi clienti e su come usare i tuoi prodotti. Guardala prima di pagare."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -224,43 +224,43 @@ msgstr "Riparare <em>una catena che salta</em>"
 #: src/components/home-ideas.tsx
 msgctxt "xKrvxf"
 msgid "Show what your product <em>can do.</em>"
-msgstr ""
+msgstr "Mostra cosa sa fare <em>il tuo prodotto.</em>"
 
 #. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
 msgctxt "9h9tw8"
 msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
-msgstr ""
+msgstr "Corsi sui problemi dei tuoi clienti, in cui il tuo prodotto fa la sua parte. E su come usarlo, passo dopo passo."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "bh0M8B"
 msgid "A booking app’s academy, opening on a course about clients who don’t show up."
-msgstr ""
+msgstr "L’accademia di un’app per prenotare, aperta su un corso dedicato ai clienti che non si presentano."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "81dqiR"
 msgid "A robot maker’s academy, opening on a course about running a machine all night."
-msgstr ""
+msgstr "L’accademia di un produttore di robot, aperta su un corso su come far funzionare una macchina tutta la notte."
 
 #. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
 msgctxt "mf149D"
 msgid "Or they bring <em>their own.</em>"
-msgstr ""
+msgstr "Oppure portano <em>un problema loro.</em>"
 
 #. Under “Or they bring their own.”
 #: src/components/home-ideas.tsx
 msgctxt "-mxSxR"
 msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
-msgstr ""
+msgstr "Inseriscono un problema o allegano una foto. La tua accademia risponde con lezioni che usano i tuoi prodotti."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "PqEqaF"
 msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr ""
+msgstr "Il riquadro in fondo all’accademia di un negozio di biciclette, con una foto allegata."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -355,7 +355,7 @@ msgstr "Il piano per prepararsi, con un colloquio di prova finale."
 #: src/components/making-page.tsx
 msgctxt "websiteBox.bI1QKi"
 msgid "Making your academy"
-msgstr ""
+msgstr "Creazione della tua accademia"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/making-page.tsx
@@ -366,12 +366,12 @@ msgstr "Solo chi ha questo link può vedere questa pagina"
 #: src/components/making-page.tsx
 msgctxt "websiteBox.02JUKM"
 msgid "Your products"
-msgstr ""
+msgstr "I tuoi prodotti"
 
 #: src/components/making-page.tsx
 msgctxt "websiteBox.wNnnFa"
 msgid "Your first courses"
-msgstr ""
+msgstr "I tuoi primi corsi"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx

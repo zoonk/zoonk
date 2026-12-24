@@ -51,7 +51,7 @@ msgstr "Ajouté"
 #: src/changes/use-change-kind-words.ts
 msgctxt "ThUvIL"
 msgid "Hidden"
-msgstr ""
+msgstr "Masqués"
 
 #. A screen frames or underlines other words of its text.
 #: src/changes/use-change-kind-words.ts
@@ -116,7 +116,7 @@ msgstr "Séparé"
 #: src/changes/use-change-kind-words.ts
 msgctxt "fVnpDM"
 msgid "On your page"
-msgstr ""
+msgstr "Sur ta page"
 
 #. A screen of a lesson says it comes from another document.
 #. Picks the company's own document a lesson's screen comes from.
@@ -149,7 +149,7 @@ msgstr "Il faut de nouvelles images ou un nouvel audio. Ce contenu sera publié 
 #: src/changes/use-publish.ts
 msgctxt "FjMYyL"
 msgid "This change takes a subscription."
-msgstr ""
+msgstr "Cette modification nécessite une formule."
 
 #: src/changes/use-publish.ts
 msgctxt "wdDqLU"

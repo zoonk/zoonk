@@ -15,7 +15,7 @@ msgstr "기업용 Zoonk"
 #: src/app/[lang]/page.tsx
 msgctxt "r2-YQ5"
 msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
-msgstr ""
+msgstr "기업 웹사이트를 입력하면 아카데미를 만들 수 있어요. 고객의 문제를 해결하는 코스와 제품 사용법을 알려 주는 코스를 확인하고, 결제 전에 미리 살펴보세요."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -224,43 +224,43 @@ msgstr "<em>헛도는 체인</em> 고치기"
 #: src/components/home-ideas.tsx
 msgctxt "xKrvxf"
 msgid "Show what your product <em>can do.</em>"
-msgstr ""
+msgstr "제품의 가능성을 <em>보여 주세요.</em>"
 
 #. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
 msgctxt "9h9tw8"
 msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
-msgstr ""
+msgstr "고객이 겪는 문제를 제품으로 해결하는 코스와 제품 사용법을 단계별로 알려 주는 코스예요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "bh0M8B"
 msgid "A booking app’s academy, opening on a course about clients who don’t show up."
-msgstr ""
+msgstr "예약 앱 아카데미에서 예약 당일 나타나지 않는 고객에 관한 코스를 열어 둔 모습."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "81dqiR"
 msgid "A robot maker’s academy, opening on a course about running a machine all night."
-msgstr ""
+msgstr "로봇 제조업체 아카데미에서 기계를 밤새 가동하는 방법에 관한 코스를 열어 둔 모습."
 
 #. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
 msgctxt "mf149D"
 msgid "Or they bring <em>their own.</em>"
-msgstr ""
+msgstr "고객이 직접 <em>문제를 가져오기도 해요.</em>"
 
 #. Under “Or they bring their own.”
 #: src/components/home-ideas.tsx
 msgctxt "-mxSxR"
 msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
-msgstr ""
+msgstr "고객이 문제를 입력하거나 사진을 첨부하면, 아카데미에서 제품을 활용하는 레슨을 제공해요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "PqEqaF"
 msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr ""
+msgstr "자전거 가게 아카데미 끝에 사진을 첨부할 수 있는 입력란."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -355,7 +355,7 @@ msgstr "모의 면접으로 마무리되는 준비 계획."
 #: src/components/making-page.tsx
 msgctxt "websiteBox.bI1QKi"
 msgid "Making your academy"
-msgstr ""
+msgstr "아카데미 만드는 중"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/making-page.tsx
@@ -366,12 +366,12 @@ msgstr "이 링크가 있는 사람만 이 페이지를 볼 수 있어요"
 #: src/components/making-page.tsx
 msgctxt "websiteBox.02JUKM"
 msgid "Your products"
-msgstr ""
+msgstr "제품"
 
 #: src/components/making-page.tsx
 msgctxt "websiteBox.wNnnFa"
 msgid "Your first courses"
-msgstr ""
+msgstr "첫 코스"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
