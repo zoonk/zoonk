@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
@@ -23,6 +24,7 @@ const REMIND_DAYS: ReadonlySet<number> = new Set([WEEK_DAYS, TWO_DAYS]);
 
 const LOOK_AHEAD_DAYS = 9;
 const MONDAY = 1;
+const BACK_AT_ONCE = 5;
 
 type OneCompany = { now: Date; organizationId: string };
 
@@ -58,11 +60,16 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
     where: { awayUntil: { lte: today }, leftOn: null },
   });
 
-  await Promise.all(
-    people.map(({ id: personId }) =>
-      prisma.$transaction((tx) => comeBack(tx, { now, organizationId, personId })),
-    ),
-  );
+  // After a week everybody was off, a write for each at once would leave no connection for anything else.
+  await chunk(people, BACK_AT_ONCE).reduce<Promise<unknown>>(async (earlier, some) => {
+    await earlier;
+
+    return Promise.all(
+      some.map(({ id: personId }) =>
+        prisma.$transaction((tx) => comeBack(tx, { now, organizationId, personId })),
+      ),
+    );
+  }, Promise.resolve());
 }
 
 /**
