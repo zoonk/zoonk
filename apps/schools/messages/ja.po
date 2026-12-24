@@ -1241,7 +1241,7 @@ msgstr "校長の朝の画面。電話が必要な家庭が先に、待ってい
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "始業のチャイムの前に、<em>することがわかる。</em>"
+msgstr "待っている人が、<em>始業前にわかる。</em>"
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -4374,7 +4374,7 @@ msgstr "写真かファイルを送る"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "学校に返信する"
+msgstr "学校に返事をする"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -4629,7 +4629,7 @@ msgstr "{mark}以下"
 #: src/components/marks/mark-cell.tsx
 msgctxt "fwHwmL"
 msgid "Doesn’t count"
-msgstr "成績に入れない"
+msgstr "対象外"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "W-AUZb"
@@ -5418,7 +5418,7 @@ msgstr "学校に参加"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "この学校に在籍なし"
+msgstr "学校を離れました"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6549,7 +6549,7 @@ msgstr "提出済み・未採点"
 #: src/components/marks/marks-table.tsx
 msgctxt "g-oMaU"
 msgid "Left the class"
-msgstr "このクラスに在籍なし"
+msgstr "クラスを離れました"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -10919,7 +10919,7 @@ msgstr "最低料金は年{bill}です。"
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "生徒{count}人以上なら、「学校とレッスン」の料金が3分の2になります。"
+msgstr "生徒{count}人以上なら、「学校とレッスン」が約33%引きになります。"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -12004,7 +12004,7 @@ msgstr "出席がまだのクラスはありません"
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, other {人が出席（出席をとった#クラス）}}"
+msgstr "{count, plural, other {出席（出席をとった#クラスの合計）}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"

@@ -4374,7 +4374,7 @@ msgstr "사진이나 파일 보내기"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "학교에 답장하기"
+msgstr "학교에 답하기"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -5418,7 +5418,7 @@ msgstr "학교에 들어옴"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "학교에 없음"
+msgstr "학교를 떠남"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6549,7 +6549,7 @@ msgstr "제출함, 채점 전"
 #: src/components/marks/marks-table.tsx
 msgctxt "g-oMaU"
 msgid "Left the class"
-msgstr "이 반에 없음"
+msgstr "반을 떠남"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -9549,7 +9549,7 @@ msgstr "선생님과 함께"
 #: src/components/settings/ai-settings.tsx
 msgctxt "UIGi-I"
 msgid "Students can use AI"
-msgstr "학생이 AI를 쓸 수 있음"
+msgstr "학생의 AI 사용"
 
 #. A link to the law that limits what AI may do with students of some grades.
 #: src/components/settings/ai-settings.tsx
@@ -12004,7 +12004,7 @@ msgstr "출석이 늦은 반이 없어요"
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, other {명 출석(지금까지 부른 #개 반)}}"
+msgstr "{count, plural, other {출석(지금까지 부른 #개 반)}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
