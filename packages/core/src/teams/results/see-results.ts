@@ -3,8 +3,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { readToday } from "../people/_utils/read-today";
 import { countLearners } from "./_utils/count-learners";
-import { readToday } from "./_utils/read-today";
 import { knowsTopicsSchema, teamStepSchema } from "./_utils/topics-contract";
 
 const MONTH_DAYS = 30;
@@ -34,7 +34,7 @@ export const seeResults = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const today = await readToday(db, now);
+    const { today } = await readToday(db, now);
     const since = new Date(today.getTime() - (MONTH_DAYS - 1) * MS_PER_DAY);
 
     const [required, [learned = 0], paid, latest] = await Promise.all([

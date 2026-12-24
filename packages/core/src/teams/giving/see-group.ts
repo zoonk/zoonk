@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
-import { readToday } from "../results/_utils/read-today";
+import { readToday } from "../people/_utils/read-today";
 
 const FACES = 5;
 
@@ -42,7 +42,7 @@ export const seeGroup = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { groupId }) => {
-    const [group, assignments, paths, today] = await Promise.all([
+    const [group, assignments, paths, { today }] = await Promise.all([
       db.teamsGroup.findFirst({
         include: {
           people: {

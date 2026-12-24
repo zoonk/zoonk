@@ -4,8 +4,8 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { isAwayOn } from "../people/_utils/is-away";
+import { readToday } from "../people/_utils/read-today";
 import { getProofFile } from "../proof/_utils/proof-file";
-import { readToday } from "./_utils/read-today";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -89,7 +89,7 @@ export const seePerson = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { personId }) => {
-    const [person, works, shown, proofs, today] = await Promise.all([
+    const [person, works, shown, proofs, { today }] = await Promise.all([
       db.teamsPerson.findFirst({
         include: { groups: { include: { group: { select: { id: true, name: true } } } } },
         where: { id: personId, leftOn: null },

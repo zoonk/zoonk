@@ -1,6 +1,7 @@
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { z } from "zod";
+import { addDays } from "../work/_utils/days";
 
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const DAYS_IN_WEEK = 7;
@@ -48,10 +49,6 @@ function toInstant({ clock, day, timeZone }: { clock: string; day: Date; timeZon
 
 function isWorkingDay(day: Date, { days }: WorkingHours): boolean {
   return days.includes(day.getUTCDay() || DAYS_IN_WEEK);
-}
-
-function addDays(day: Date, count: number): Date {
-  return new Date(day.getTime() + count * MS_PER_DAY);
 }
 
 const WEEK = Array.from({ length: DAYS_IN_WEEK + 1 }, (_, index) => index);
