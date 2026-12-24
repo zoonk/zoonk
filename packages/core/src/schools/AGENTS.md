@@ -74,6 +74,18 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A new table** goes in its migration between `SET ROLE zoonk_schools_owner;` and `RESET ROLE;`, with `SELECT protect_school_table('its_name');`. Changing one needs the same two lines. Our local server lets you forget them and production doesn't, so a test reads the migrations. Under row security an enum in an index is never used: make it a partial index.
 
+## What schools get, written when it's needed
+
+The library, its classes and its lessons are everyone's, so a unit is written once, when the first class nears it, and every other school finds it there.
+
+- **A school owes, a sweep claims, a run writes.** Planning an item or picking a course leaves a `SchoolDue` in the same transaction (`oweNextUnit`). Each minute [take-content-work.ts](content/take-content-work.ts) turns what's due into claims, the soonest class first, and starts one run for each item. A page, a GET or an app never starts one.
+- **The claim comes before the money** ([claim-writing.ts](../library/official-units/claim-writing.ts)). One `ContentWriting` row for each piece, item, language and age: whoever comes second waits for the first. The payer's forecast is set aside in the same lock, so many schools at once never pass a limit. A limit refuses the next claim and never stops what's begun.
+- **Every paid answer has a name in `saved`** before the run goes on (`KeepAnswer`), so a run that takes over a dead one pays only for what's missing. A new model call in the workflow goes through `keep`.
+- **What nobody needs this week** (`canWait`) has its class written in batches, for about half (`askModel`). Lessons never are: a learner anywhere may open one that's being written, and waits for it.
+- **`getItemWait` is the one answer to "where is it?"**, for every screen: being written, with its lessons as they're done, or why it isn't.
+- **It's put right by a content fix,** never by hand: a short title, a lesson that doesn't teach its item, or words in a class, which become a new version every class hears about. A teacher's report reaches our team without any name (`reportContent`), and `pnpm zoonk staff school-content <itemId>` lists the ids a fix needs.
+- **`library/` knows no school.** What writes official content takes a payer's id and a row to charge, and never reads a school's table.
+
 ## What a family hears
 
 Two mistakes hurt a child here: a message to an adult who may no longer hear about them, and a child nobody looked for.
