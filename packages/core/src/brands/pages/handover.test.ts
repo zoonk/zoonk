@@ -27,6 +27,7 @@ import {
 import { placeHolds } from "../billing/holds";
 import { openBillingPortal } from "../billing/open-billing-portal";
 import { subscribeCompany } from "../billing/subscribe-company";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
@@ -337,14 +338,64 @@ describe("a page given to someone else", () => {
       }),
     ]);
 
+    // One Zoonk wrote stays theirs too once they reworded a lesson of it.
+    const taught = await companyCourseFixture({ organizationId, title: "Their lesson in ours" });
+    const { id: lessonId } = taught.lessons[0]?.lesson ?? { id: "" };
+
+    await prisma.course.update({
+      data: {
+        academyCourse: {
+          create: {
+            kind: "idea",
+            language: "en",
+            line: "Ours.",
+            plan: [],
+            position: 9,
+            productId: product.id,
+            shelfId: ours.shelves.first.id,
+          },
+        },
+        model: "test",
+      },
+      where: { id: taught.course.id },
+    });
+
+    await signInAs(owner);
+
+    await expect(
+      publishBrandChanges({
+        input: {
+          fixes: [
+            { changes: [{ id: lessonId, model: "Lesson", set: { title: "Call us first" } }] },
+            {
+              changes: [
+                { id: ours.shelves.second.id, model: "AcademyShelf", set: { en: "Our friends" } },
+              ],
+            },
+          ],
+        },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    await prisma.brandPage.updateMany({
+      data: { editedAt: new Date(), line: "Call us first." },
+      where: { organizationId },
+    });
+
     const { disputeId, hiddenId } = await givePage(organizationId, winner);
 
     await expect(ownerOf(course)).resolves.toStrictEqual([hiddenId, hiddenId]);
 
     // What the last team wrote speaks for them, not for whoever runs the page now.
-    const { courses } = await getAcademy({ language: "en", organizationId });
+    await expect(
+      prisma.brandPage.findFirstOrThrow({ where: { organizationId } }),
+    ).resolves.toMatchObject({ example: "", line: null });
+
+    const { courses, shelves } = await getAcademy({ language: "en", organizationId });
 
     expect(courses.map(({ title }) => title)).toStrictEqual(["Close the month"]);
+    expect(shelves.map(({ title }) => title)).toStrictEqual([null]);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });

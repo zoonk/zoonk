@@ -10,7 +10,7 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toNameKey } from "../../library/products/product-keys";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { oweAcademy } from "../academy/owe-academy";
-import { clearUntouchedCourses } from "../academy/team-courses";
+import { clearUntouchedCourses, listChanged } from "../academy/team-courses";
 import { getProductLines } from "../directory/_utils/page-line";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
@@ -117,17 +117,13 @@ async function retireOldProducts(
   tx: TransactionClient,
   { found, organizationId }: { found: readonly string[]; organizationId: string },
 ): Promise<void> {
-  const changed = await tx.contentFix.findMany({
-    distinct: ["unitId"],
-    select: { unitId: true },
-    where: { organizationId, status: "applied" },
-  });
+  const changed = await listChanged(tx, organizationId);
 
   await tx.product.updateMany({
     data: { archivedAt: new Date() },
     where: {
       archivedAt: null,
-      id: { notIn: [...found, ...changed.map(({ unitId }) => unitId)] },
+      id: { notIn: [...found, ...changed] },
       organizationId,
       websiteDocument: { isMain: true },
     },

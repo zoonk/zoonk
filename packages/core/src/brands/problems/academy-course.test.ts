@@ -356,6 +356,20 @@ describe("a problem that a course on the page solves", () => {
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
   });
 
+  it("never opens, by the box, a course the company wrote whole and hid", async () => {
+    const { course, requestId } = await solved();
+    await answerInSteps({ id: course.id, kind: "academy" });
+
+    await prisma.course.update({
+      data: { academyCourse: { update: { hiddenAt: new Date() } }, model: "company" },
+      where: { id: course.id },
+    });
+
+    await startBrandPlan({ requestId });
+
+    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+  });
+
   it("starts nothing once the company archives the course", async () => {
     const { course, requestId } = await solved();
 

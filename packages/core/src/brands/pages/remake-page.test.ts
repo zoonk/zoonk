@@ -5,8 +5,10 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
 import { companyAcademy } from "../../_test-utils/company-academy";
 import { getAcademy } from "../academy/get-academy";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { listCompanyProducts } from "../products/list-company-products";
 import { readBrandSite } from "./read-brand-site";
 import { findProductsAgain, readSiteAgain, swapProducts } from "./remake-page";
@@ -49,7 +51,7 @@ function mockSite(domain: string, kind = "business") {
 
 /** A page whose products are the features an older reading took for products, and one of its own. */
 async function oldPage() {
-  const { organization, product } = await brandSiteFixture();
+  const { organization, owner, product } = await brandSiteFixture();
   const organizationId = organization.id;
 
   const website = await prisma.brandDocument.create({
@@ -66,7 +68,7 @@ async function oldPage() {
     companyAcademy({ organizationId, productId: product.id }),
   ]);
 
-  const { hidden, last, lead, other } = academy.courses;
+  const { hidden, last, other } = academy.courses;
 
   await prisma.course.updateMany({
     data: { model: "test" },
@@ -92,7 +94,8 @@ async function oldPage() {
     };
   };
 
-  return { domain: organization.domain ?? "", lead, look, organizationId, own, product, run };
+  const shelfId = academy.shelves.first.id;
+  return { domain: organization.domain ?? "", look, organizationId, own, owner, run, shelfId };
 }
 
 type Run = { organizationId: string; runId: string };
@@ -138,6 +141,28 @@ describe("making a page again", () => {
     await expect(
       prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
     ).resolves.toMatchObject({ state: "ready" });
+  });
+
+  it("keeps a group the company named or put in order, with its courses", async () => {
+    const { domain, look, organizationId, owner, run, shelfId } = await oldPage();
+    mockSite(domain);
+
+    await signInAs(owner);
+
+    await expect(
+      publishBrandChanges({
+        input: {
+          fixes: [{ changes: [{ id: shelfId, model: "AcademyShelf", set: { en: "Our people" } }] }],
+        },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    await swapProducts({ ...run, found: await findAgain(run), language: "en" });
+
+    await expect(look()).resolves.toMatchObject({
+      courses: ["Ask for a deposit", "Raise your price", "Say no kindly"],
+    });
   });
 
   it("changes nothing when the website can't be read", async () => {

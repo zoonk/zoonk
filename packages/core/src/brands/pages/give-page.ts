@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type BrandClaimProof, type BrandDomain, type TransactionClient } from "@zoonk/db";
-import { hideTeamCourses } from "../academy/team-courses";
+import { takeTeamWordsOff } from "../academy/team-courses";
 import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
 import { oweDomain } from "../domains/lifecycle";
@@ -64,7 +64,8 @@ async function hideTeam(
 /**
  * Everything a handover does to the team that had the page. A new thing a team can have goes here.
  *
- * Meant to stay with the page, for whoever runs it next: its public courses and products, documents
+ * Meant to stay with the page, for whoever runs it next: its products, the public courses this team
+ * never changed, documents
  * for customers with their files but no website on another domain, job openings, what people asked for with how many asked, and
  * everyone's plans.
  */
@@ -84,8 +85,8 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await tx.member.deleteMany({ where: { organizationId } });
   await endConnections(tx, { organizationId });
 
-  // What this team wrote on the page speaks for it, so the next one decides whether it shows.
-  await hideTeamCourses(tx, organizationId);
+  // Read before its history moves away with it.
+  await takeTeamWordsOff(tx, organizationId);
 
   await dropTeamWebsites(tx, organizationId);
   const domain = await oweDomain(tx, organizationId);

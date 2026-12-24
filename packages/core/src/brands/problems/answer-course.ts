@@ -21,6 +21,7 @@ import {
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
 import { getPrivateReaderId, isPrivateScope } from "../../library/private-to";
+import { LISTED_COURSE } from "../academy/listed-course";
 import { toWrittenTarget } from "./_utils/academy-target";
 import { type Asked, readAsked } from "./_utils/asked";
 import { ANSWER_LEVEL, getAnswerChapterKey } from "./answer-chapter";
@@ -49,7 +50,12 @@ async function findWholeAnswer(
           include: {
             courseChapters: { orderBy: [{ level: "asc" }, { position: "asc" }], take: 1 },
           },
-          where: { brandProblems: { some: { id: target.id } }, model: COMPANY_WRITER },
+          where: {
+            // One the company took off its page starts nothing new, by whichever way in.
+            OR: [{ academyCourse: null }, { academyCourse: LISTED_COURSE }],
+            brandProblems: { some: { id: target.id } },
+            model: COMPANY_WRITER,
+          },
         })
       : null;
 
