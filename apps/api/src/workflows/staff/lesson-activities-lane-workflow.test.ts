@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { advanceLessonActivity } from "@zoonk/core/staff/lesson-activity-runs";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -15,22 +15,19 @@ vi.mock(import("@zoonk/core/staff/lesson-activity-runs"), async (original) => {
 async function jobFixture(lessonIds: string[]) {
   const proposer = await userFixture({ role: "admin" });
 
-  return prisma.staffJob.create({
-    data: {
-      endedAt: new Date(),
-      items: { create: lessonIds.map((targetId, position) => ({ position, targetId })) },
-      key: randomUUID(),
-      proposerId: proposer.id,
-    },
+  return prisma.orm.public.StaffJob.create({
+    endedAt: new Date(),
+    items: (items) => items.create(lessonIds.map((targetId, position) => ({ position, targetId }))),
+    key: randomUUID(),
+    proposerId: proposer.id,
   });
 }
 
 function itemsOf(jobId: string) {
-  return prisma.staffJobItem.findMany({
-    orderBy: { position: "asc" },
-    select: { reason: true, status: true, targetId: true },
-    where: { jobId },
-  });
+  return prisma.orm.public.StaffJobItem.where({ jobId })
+    .orderBy((row) => row.position.asc())
+    .select("reason", "status", "targetId")
+    .all();
 }
 
 describe(lessonActivitiesLaneWorkflow, () => {
@@ -65,10 +62,12 @@ describe(lessonActivitiesLaneWorkflow, () => {
     const [held, next] = [randomUUID(), randomUUID()];
     const job = await jobFixture([held, next]);
 
-    await prisma.staffJobItem.update({
-      data: { lane: 3, status: "running" },
-      where: { jobId_targetId: { jobId: job.id, targetId: held } },
-    });
+    await found(
+      prisma.orm.public.StaffJobItem.where({ jobId: job.id, targetId: held }).updateAll({
+        lane: 3,
+        status: "running",
+      }),
+    );
 
     await lessonActivitiesLaneWorkflow({ jobId: job.id, lane: 3 });
 

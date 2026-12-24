@@ -1,5 +1,5 @@
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import {
   languageLessonFixture,
   playableLessonFixture,
@@ -82,22 +82,20 @@ describe("GET /v1/library/lessons/{lessonId}", () => {
 
     const transcript = "How much is the hent?";
 
-    const take = await prisma.spokenTake.create({
-      data: {
-        audioSha256: "0".repeat(64),
-        context: { score: 0.5 },
-        id: crypto.randomUUID(),
-        language: "en",
-        lessonId: lesson.id,
-        mediaType: "audio/webm",
-        questionId: spoken.id,
-        surface: "lesson",
-        targetText: sentence.sentence,
-        transcript,
-        userId: learner.id,
-        userLanguage: "pt",
-        words: [],
-      },
+    const take = await prisma.orm.public.SpokenTake.create({
+      audioSha256: "0".repeat(64),
+      context: { score: 0.5 },
+      id: crypto.randomUUID(),
+      language: "en",
+      lessonId: lesson.id,
+      mediaType: "audio/webm",
+      questionId: spoken.id,
+      surface: "lesson",
+      targetText: sentence.sentence,
+      transcript,
+      userId: learner.id,
+      userLanguage: "pt",
+      words: [],
     });
 
     const response = await getLesson(
@@ -119,10 +117,12 @@ describe("GET /v1/library/lessons/{lessonId}", () => {
       status: "ready",
     });
 
-    await expect(prisma.attempt.count({ where: { userId: learner.id } })).resolves.toBe(0);
-
-    await expect(prisma.spokenTake.findUnique({ where: { id: take.id } })).resolves.toStrictEqual(
-      take,
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: learner.id }))).resolves.toBe(
+      0,
     );
+
+    await expect(
+      prisma.orm.public.SpokenTake.where({ id: take.id }).first(),
+    ).resolves.toStrictEqual(take);
   });
 });

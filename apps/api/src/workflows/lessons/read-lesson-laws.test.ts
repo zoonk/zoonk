@@ -295,10 +295,11 @@ describe(readLessonLaws, () => {
 
     const lookup = await readSourceLookup(toLookup(law));
 
-    const links = await prisma.lessonSource.findMany({
-      select: { articles: true, lessonId: true, sourceId: true },
-      where: { lessonId: { in: [first.id, second.id] } },
-    });
+    const links = await prisma.orm.public.LessonSource.where((row) =>
+      row.lessonId.in([first.id, second.id]),
+    )
+      .select("articles", "lessonId", "sourceId")
+      .all();
 
     expect(findOfficialSources).toHaveBeenCalledOnce();
     expect(getStartMock()).toHaveBeenCalledTimes(2);

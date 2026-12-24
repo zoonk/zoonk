@@ -15,7 +15,7 @@ import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph"
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
 import { createGoalPath } from "@zoonk/core/plans/create-goal-plan";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
-import { prisma } from "@zoonk/db";
+import { and, countRows, executeSql, found, prisma, related, sql } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -30,7 +30,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as logger from "@zoonk/utils/logger";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
@@ -71,8 +71,9 @@ async function planWaitingGoal(
     userId: user.id,
   });
 
-  await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+  await prisma.orm.public.Plan.create({
+    goalId: goal.id,
+    settings: { startDate: new Date().toISOString().slice(0, 10) },
   });
 
   await createGoalPath({
@@ -117,15 +118,22 @@ async function markPlanUntil({
     return 0;
   }
 
-  await prisma.$executeRaw`UPDATE plans SET input_version = input_version + 1 WHERE id = ${planId}::uuid`;
+  await executeSql(
+    sql`UPDATE plans SET input_version = input_version + 1 WHERE id = ${planId}::uuid`,
+  );
+
   return 1 + (await markPlanUntil({ planId, signal }));
 }
 
 function lessonItems(goalId: string) {
-  return prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { kind: "lesson", plan: { goalId } },
-  });
+  return prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .all();
 }
 
 function interviewChapter(title: string, skillKeys: string[]) {
@@ -182,13 +190,13 @@ async function writtenBand({
 
       await Promise.all([
         courseChapterFixture({ chapterId: chapter.id, courseId, position }),
-        prisma.chapterLesson.createMany({
-          data: rows.map((lesson, index) => ({
+        prisma.orm.public.ChapterLesson.createAndCount(
+          rows.map((lesson, index) => ({
             chapterId: chapter.id,
             lessonId: lesson.id,
             position: index,
           })),
-        }),
+        ),
       ]);
 
       return { chapter, lessons: rows };
@@ -219,7 +227,7 @@ async function goalWaitingOn({
 }) {
   const [user, skills] = await Promise.all([
     userFixture(),
-    prisma.skill.findMany({ where: { id: { in: skillIds } } }),
+    prisma.orm.public.Skill.where((row) => row.id.in(skillIds)).all(),
   ]);
 
   const goal = await goalFixture({
@@ -231,8 +239,9 @@ async function goalWaitingOn({
     userId: user.id,
   });
 
-  await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+  await prisma.orm.public.Plan.create({
+    goalId: goal.id,
+    settings: { startDate: new Date().toISOString().slice(0, 10) },
   });
 
   await createGoalPath({
@@ -255,7 +264,7 @@ async function goalWaitingOn({
 
 /** The next chapters of every topic the goal's plan holds. */
 async function listGoalExtensions(goalId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ select: { graph: true }, where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("graph").firstOrThrow();
   const skillIds = parsePlanGraph(plan.graph).skills.map((skill) => skill.skillId);
 
   return listSkillExtensions({ goalId, skillIds });
@@ -283,23 +292,21 @@ async function addLesson(chapterId: string) {
 }
 
 async function readBand(courseId: string) {
-  const placements = await prisma.courseChapter.findMany({
-    include: {
-      chapter: {
-        select: {
-          lessons: { orderBy: { position: "asc" }, select: { lessonId: true } },
-          title: true,
-        },
-      },
-    },
-    orderBy: { position: "asc" },
-    where: { courseId },
-  });
+  const placements = await prisma.orm.public.CourseChapter.where({ courseId })
+    .orderBy((row) => row.position.asc())
+    .include("chapter", (chapter) =>
+      chapter
+        .select("title")
+        .include("lessons", (lessons) =>
+          lessons.orderBy((row) => row.position.asc()).select("lessonId"),
+        ),
+    )
+    .all();
 
-  return placements.map(({ chapter }) => ({
-    lessonIds: chapter.lessons.map((lesson) => lesson.lessonId),
-    title: chapter.title,
-  }));
+  return placements.map((placement) => {
+    const chapter = related(placement.chapter);
+    return { lessonIds: chapter.lessons.map((lesson) => lesson.lessonId), title: chapter.title };
+  });
 }
 
 function teachNothing(params: TeachingChaptersParams) {
@@ -431,12 +438,11 @@ describe(courseOutlineWorkflow, () => {
       ]);
 
       const [tags, placements, items] = await Promise.all([
-        prisma.chapterSkill.findMany({ select: { chapterId: true }, where: { skillId: skill.id } }),
-        prisma.courseChapter.findMany({
-          orderBy: { position: "asc" },
-          select: { chapterId: true },
-          where: { courseId: course.id },
-        }),
+        prisma.orm.public.ChapterSkill.where({ skillId: skill.id }).select("chapterId").all(),
+        prisma.orm.public.CourseChapter.where({ courseId: course.id })
+          .orderBy((row) => row.position.asc())
+          .select("chapterId")
+          .all(),
         lessonItems(goal.id),
       ]);
 
@@ -498,8 +504,8 @@ describe(courseOutlineWorkflow, () => {
           ) + 1;
 
         const answer = ({ key, taughtIn = [] }: (typeof params.skills)[number]) => {
-          const found = taughtIn.length === 0 ? first : findNext(taughtIn);
-          const chapter = found > 0 ? found : null;
+          const next = taughtIn.length === 0 ? first : findNext(taughtIn);
+          const chapter = next > 0 ? next : null;
           return { after: chapter ?? taughtIn.at(-1) ?? 0, chapter, key };
         };
 
@@ -682,14 +688,16 @@ describe(courseOutlineWorkflow, () => {
         italianSkill("Hospedar-se em um hotel"),
       ]);
 
+      assert(booking && hostels);
+
       await Promise.all([
-        prisma.chapter.update({
-          data: { tools: [{ essential: true, name: "Aplicativo de reservas" }] },
-          where: { id: booking?.chapter.id },
-        }),
-        prisma.lesson.updateMany({
-          data: { setAsideAt: new Date() },
-          where: { homeChapterId: hostels?.chapter.id },
+        found(
+          prisma.orm.public.Chapter.where({ id: booking.chapter.id }).updateAll({
+            tools: [{ essential: true, name: "Aplicativo de reservas" }],
+          }),
+        ),
+        prisma.orm.public.Lesson.where({ homeChapterId: hostels.chapter.id }).updateAndCount({
+          setAsideAt: new Date(),
         }),
       ]);
 
@@ -750,15 +758,14 @@ describe(courseOutlineWorkflow, () => {
       expect(params?.taughtElsewhere).toContain(stay.name);
 
       const [placements, tags] = await Promise.all([
-        prisma.courseChapter.findMany({
-          include: { chapter: { select: { title: true } } },
-          orderBy: { position: "asc" },
-          where: { courseId: course.id },
-        }),
-        prisma.chapterSkill.findMany({ select: { chapterId: true }, where: { skillId: stay.id } }),
+        prisma.orm.public.CourseChapter.where({ courseId: course.id })
+          .orderBy((row) => row.position.asc())
+          .include("chapter", (chapter) => chapter.select("title"))
+          .all(),
+        prisma.orm.public.ChapterSkill.where({ skillId: stay.id }).select("chapterId").all(),
       ]);
 
-      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
+      expect(placements.map((placement) => related(placement.chapter).title)).toStrictEqual([
         "Reserva e hospedagem",
         "Problemas na hospedagem",
         "Sintomas e pedidos de ajuda",
@@ -822,13 +829,12 @@ describe(courseOutlineWorkflow, () => {
         }),
       ).rejects.toThrow();
 
-      const placements = await prisma.courseChapter.findMany({
-        include: { chapter: { select: { title: true } } },
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      });
+      const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+        .orderBy((row) => row.position.asc())
+        .include("chapter", (chapter) => chapter.select("title"))
+        .all();
 
-      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
+      expect(placements.map((placement) => related(placement.chapter).title)).toStrictEqual([
         "Reserva e hospedagem",
         "Problemas na hospedagem",
         "Sintomas e pedidos de ajuda",
@@ -891,13 +897,12 @@ describe(courseOutlineWorkflow, () => {
         }),
       ).rejects.toThrow();
 
-      const placements = await prisma.courseChapter.findMany({
-        include: { chapter: { select: { title: true } } },
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      });
+      const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+        .orderBy((row) => row.position.asc())
+        .include("chapter", (chapter) => chapter.select("title"))
+        .all();
 
-      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
+      expect(placements.map((placement) => related(placement.chapter).title)).toStrictEqual([
         "Reserva e hospedagem",
         "Serviços da hospedagem",
         "Saída da hospedagem",
@@ -931,10 +936,9 @@ describe(courseOutlineWorkflow, () => {
       expect(vi.mocked(findTeachingChapters).mock.calls[0]?.[0].exam).toBe(true);
       expect(generateCourseOutline).not.toHaveBeenCalled();
 
-      const tags = await prisma.chapterSkill.findMany({
-        select: { chapterId: true },
-        where: { skillId: skill.id },
-      });
+      const tags = await prisma.orm.public.ChapterSkill.where({ skillId: skill.id })
+        .select("chapterId")
+        .all();
 
       expect(tags).toStrictEqual([{ chapterId: ratios?.chapter.id }]);
     });
@@ -1028,23 +1032,23 @@ describe(courseOutlineWorkflow, () => {
 
       await courseOutlineWorkflow(nextTurn);
 
-      const placements = await prisma.courseChapter.findMany({
-        include: { chapter: { select: { id: true, title: true } } },
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      });
+      const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+        .orderBy((row) => row.position.asc())
+        .include("chapter", (chapter) => chapter.select("id", "title"))
+        .all();
 
-      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
+      expect(placements.map((placement) => related(placement.chapter).title)).toStrictEqual([
         "Primeiros contatos",
         written,
       ]);
 
       expect(generateCourseOutline).toHaveBeenCalledOnce();
 
-      const chapter = placements[1]?.chapter.id;
+      const chapterId = placements[1]?.chapter?.id;
+      assert(chapterId);
 
       const [tags, phoneItems, callItems] = await Promise.all([
-        prisma.chapterSkill.findMany({ select: { skillId: true }, where: { chapterId: chapter } }),
+        prisma.orm.public.ChapterSkill.where({ chapterId }).select("skillId").all(),
         lessonItems(phoneGoal.id),
         lessonItems(callGoal.id),
       ]);
@@ -1080,11 +1084,10 @@ describe(courseOutlineWorkflow, () => {
     );
 
     const [storedCourse, placements, items] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-      prisma.courseChapter.findMany({
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
+      prisma.orm.public.CourseChapter.where({ courseId: course.id })
+        .orderBy((row) => row.position.asc())
+        .all(),
       lessonItems(goal.id),
     ]);
 
@@ -1121,7 +1124,7 @@ describe(courseOutlineWorkflow, () => {
       readyBeforeRetry.push(items.length > 0 && items.every((item) => item.lessonId !== null));
     });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: busy.goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: busy.goal.id }).firstOrThrow();
     const warning = vi.spyOn(logger, "logWarning");
     const stop = new AbortController();
     const marking = markPlanUntil({ planId: plan.id, signal: stop.signal });
@@ -1149,7 +1152,7 @@ describe(courseOutlineWorkflow, () => {
     }
 
     const [storedCourse, busyItems, otherItems] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
       lessonItems(busy.goal.id),
       lessonItems(other.id),
     ]);
@@ -1219,7 +1222,7 @@ describe(courseOutlineWorkflow, () => {
       const result = await replay(params);
 
       const [placements, items] = await Promise.all([
-        prisma.courseChapter.count({ where: { courseId: course.id } }),
+        countRows(prisma.orm.public.CourseChapter.where({ courseId: course.id })),
         lessonItems(goal.id),
       ]);
 
@@ -1242,10 +1245,9 @@ describe(courseOutlineWorkflow, () => {
     expect(whileWriting[0]?.plannedLessons).toBeGreaterThan(0);
 
     const [placements, items] = await Promise.all([
-      prisma.courseChapter.findMany({
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      }),
+      prisma.orm.public.CourseChapter.where({ courseId: course.id })
+        .orderBy((row) => row.position.asc())
+        .all(),
       lessonItems(goal.id),
     ]);
 
@@ -1284,10 +1286,9 @@ describe(courseOutlineWorkflow, () => {
       waitedSkillId: bandSkills[0]?.id,
     });
 
-    const placements = await prisma.courseChapter.findMany({
-      orderBy: { position: "asc" },
-      where: { courseId: course.id },
-    });
+    const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(streamCourseOutline).toHaveBeenCalledOnce();
     expect(placements[0]?.chapterId).toBe(existing.id);
@@ -1338,10 +1339,7 @@ describe(courseOutlineWorkflow, () => {
       expect(band.early?.chapterId).not.toBe(first.id);
 
       await expect(
-        prisma.courseChapter.findMany({
-          select: { chapterId: true },
-          where: { courseId: course.id },
-        }),
+        prisma.orm.public.CourseChapter.where({ courseId: course.id }).select("chapterId").all(),
       ).resolves.toStrictEqual([{ chapterId: band.early?.chapterId }]);
     });
   });
@@ -1356,10 +1354,10 @@ describe(courseOutlineWorkflow, () => {
     const skillId = bandSkills[0]?.id ?? "";
     const askedAt = new Date();
     const ask = { askedAt: askedAt.getTime(), goalId: goal.id, skillId };
-    const askRows = () => prisma.skillOutlineAsk.count({ where: { goalId: goal.id } });
+    const askRows = () => countRows(prisma.orm.public.SkillOutlineAsk.where({ goalId: goal.id }));
     const bands = [{ level: "overview" as const, skills: bandSkills }];
 
-    await prisma.skillOutlineAsk.create({ data: { askedAt, goalId: goal.id, skillId } });
+    await prisma.orm.public.SkillOutlineAsk.create({ askedAt, goalId: goal.id, skillId });
 
     vi.mocked(getRun).mockReturnValue({
       exists: Promise.resolve(true),
@@ -1389,7 +1387,9 @@ describe(courseOutlineWorkflow, () => {
 
     await expect(askRows()).resolves.toBe(1);
 
-    await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: course.id } });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ outlineStatus: "completed" }),
+    );
 
     await expect(
       courseOutlineWorkflow({ ask, attempt: 1, bands, courseId: course.id, scope }),
@@ -1397,7 +1397,7 @@ describe(courseOutlineWorkflow, () => {
 
     await expect(askRows()).resolves.toBe(0);
 
-    await prisma.skillOutlineAsk.create({ data: { askedAt, goalId: goal.id, skillId } });
+    await prisma.orm.public.SkillOutlineAsk.create({ askedAt, goalId: goal.id, skillId });
     vi.mocked(generateCourseOutline).mockRejectedValue(new Error("Provider unavailable"));
 
     await expect(
@@ -1425,7 +1425,7 @@ describe(courseOutlineWorkflow, () => {
     ).rejects.toThrow("Provider unavailable");
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ outlineRunId: "test-run-id", outlineStatus: "failed" });
 
     expect(trackServerEvent).toHaveBeenLastCalledWith(
@@ -1492,10 +1492,9 @@ describe(courseOutlineWorkflow, () => {
         position: 0,
       });
 
-      await prisma.course.update({
-        data: { outlineStatus: "completed" },
-        where: { id: course.id },
-      });
+      await found(
+        prisma.orm.public.Course.where({ id: course.id }).updateAll({ outlineStatus: "completed" }),
+      );
     });
 
     await expect(
@@ -1506,10 +1505,12 @@ describe(courseOutlineWorkflow, () => {
       }),
     ).resolves.toMatchObject({ status: "written" });
 
-    const placements = await prisma.courseChapter.findMany({
-      orderBy: { position: "asc" },
-      where: { courseId: course.id, level: "overview" },
-    });
+    const placements = await prisma.orm.public.CourseChapter.where({
+      courseId: course.id,
+      level: "overview",
+    })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(placements[0]?.chapterId).toBe(savedChapter.id);
     expect(placements.length).toBeGreaterThan(1);
@@ -1555,10 +1556,12 @@ describe(courseOutlineWorkflow, () => {
     const chapter = await libraryChapterFixture();
 
     await Promise.all([
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
+      prisma.orm.public.ChapterSkill.create({ chapterId: chapter.id, skillId: skill.id }),
       courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-      prisma.chapterLesson.create({
-        data: { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
+      prisma.orm.public.ChapterLesson.create({
+        chapterId: chapter.id,
+        lessonId: lesson.id,
+        position: 0,
       }),
     ]);
 
@@ -1595,10 +1598,12 @@ describe(courseOutlineWorkflow, () => {
     const chapter = await libraryChapterFixture();
 
     await Promise.all([
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
+      prisma.orm.public.ChapterSkill.create({ chapterId: chapter.id, skillId: skill.id }),
       courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-      prisma.chapterLesson.create({
-        data: { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
+      prisma.orm.public.ChapterLesson.create({
+        chapterId: chapter.id,
+        lessonId: lesson.id,
+        position: 0,
       }),
     ]);
 
@@ -1661,9 +1666,9 @@ describe(courseOutlineWorkflow, () => {
     const { value: saved } = await save();
 
     const [placements, homeLessons, stored] = await Promise.all([
-      prisma.courseChapter.findMany({ where: { courseId: course.id } }),
-      prisma.lesson.findMany({ where: { homeChapterId: saved.chapterId } }),
-      prisma.chapter.findUniqueOrThrow({ where: { id: saved.chapterId } }),
+      prisma.orm.public.CourseChapter.where({ courseId: course.id }).all(),
+      prisma.orm.public.Lesson.where({ homeChapterId: saved.chapterId }).all(),
+      prisma.orm.public.Chapter.where({ id: saved.chapterId }).firstOrThrow(),
     ]);
 
     expect(placements.map((placement) => placement.chapterId)).toStrictEqual([saved.chapterId]);
@@ -1705,14 +1710,14 @@ describe(courseOutlineWorkflow, () => {
     await Promise.all([
       courseChapterFixture({ chapterId: existing.id, courseId: course.id, position: 0 }),
       courseChapterFixture({ chapterId: later.id, courseId: course.id, position: 1 }),
-      prisma.chapterSkill.create({ data: { chapterId: existing.id, skillId: skill.id } }),
-      prisma.chapterLesson.createMany({
-        data: written.map((lesson, position) => ({
+      prisma.orm.public.ChapterSkill.create({ chapterId: existing.id, skillId: skill.id }),
+      prisma.orm.public.ChapterLesson.createAndCount(
+        written.map((lesson, position) => ({
           chapterId: existing.id,
           lessonId: lesson.id,
           position,
         })),
-      }),
+      ),
     ]);
 
     const goal = await goalFixture({
@@ -1724,8 +1729,9 @@ describe(courseOutlineWorkflow, () => {
       userId: user.id,
     });
 
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+    await prisma.orm.public.Plan.create({
+      goalId: goal.id,
+      settings: { startDate: new Date().toISOString().slice(0, 10) },
     });
 
     await createGoalPath({
@@ -1788,14 +1794,13 @@ describe(courseOutlineWorkflow, () => {
       },
     ]);
 
-    const placements = await prisma.courseChapter.findMany({
-      include: { chapter: { select: { title: true } } },
-      orderBy: { position: "asc" },
-      where: { courseId: course.id },
-    });
+    const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+      .orderBy((row) => row.position.asc())
+      .include("chapter", (chapter) => chapter.select("title"))
+      .all();
 
     expect(
-      placements.map((placement) => [placement.position, placement.chapter.title]),
+      placements.map((placement) => [placement.position, related(placement.chapter).title]),
     ).toStrictEqual([
       [0, "Candidaturas e entrevistas"],
       [1, "Entrevistas com perguntas situacionais"],
@@ -1804,9 +1809,9 @@ describe(courseOutlineWorkflow, () => {
 
     const items = await lessonItems(goal.id);
 
-    const lessons = await prisma.lesson.findMany({
-      where: { id: { in: items.flatMap((item) => item.lessonId ?? []) } },
-    });
+    const lessons = await prisma.orm.public.Lesson.where((row) =>
+      row.id.in(items.flatMap((item) => item.lessonId ?? [])),
+    ).all();
 
     const titleOf = (lessonId: string | null) => lessons.find((row) => row.id === lessonId)?.title;
 
@@ -1838,9 +1843,11 @@ describe(courseOutlineWorkflow, () => {
 
     await Promise.all([
       courseChapterFixture({ chapterId: existing.id, courseId: course.id, position: 0 }),
-      prisma.chapterSkill.create({ data: { chapterId: existing.id, skillId: skill.id } }),
-      prisma.chapterLesson.create({
-        data: { chapterId: existing.id, lessonId: written.id, position: 0 },
+      prisma.orm.public.ChapterSkill.create({ chapterId: existing.id, skillId: skill.id }),
+      prisma.orm.public.ChapterLesson.create({
+        chapterId: existing.id,
+        lessonId: written.id,
+        position: 0,
       }),
     ]);
 
@@ -1899,9 +1906,11 @@ describe(courseOutlineWorkflow, () => {
 
     await Promise.all([
       courseChapterFixture({ chapterId: existing.id, courseId: course.id, position: 0 }),
-      prisma.chapterSkill.create({ data: { chapterId: existing.id, skillId: extended.id } }),
-      prisma.chapterLesson.create({
-        data: { chapterId: existing.id, lessonId: written.id, position: 0 },
+      prisma.orm.public.ChapterSkill.create({ chapterId: existing.id, skillId: extended.id }),
+      prisma.orm.public.ChapterLesson.create({
+        chapterId: existing.id,
+        lessonId: written.id,
+        position: 0,
       }),
       lessonSkillFixture({ lessonId: written.id, skillId: extended.id }),
     ]);
@@ -1953,14 +1962,13 @@ describe(courseOutlineWorkflow, () => {
         ]),
     ).toStrictEqual([[[missing.id], [extended.id]]]);
 
-    const placements = await prisma.courseChapter.findMany({
-      include: { chapter: { select: { title: true } } },
-      orderBy: { position: "asc" },
-      where: { courseId: course.id },
-    });
+    const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+      .orderBy((row) => row.position.asc())
+      .include("chapter", (chapter) => chapter.select("title"))
+      .all();
 
     expect(
-      placements.map((placement) => [placement.position, placement.chapter.title]),
+      placements.map((placement) => [placement.position, related(placement.chapter).title]),
     ).toStrictEqual([
       [0, "Candidaturas e entrevistas"],
       [1, "Entrevistas com perguntas situacionais"],
@@ -1973,14 +1981,16 @@ describe(courseOutlineWorkflow, () => {
     const chapter = await libraryChapterFixture();
 
     await Promise.all([
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
+      prisma.orm.public.ChapterSkill.create({ chapterId: chapter.id, skillId: skill.id }),
       courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
     ]);
 
     const lesson = await libraryLessonFixture();
 
-    await prisma.chapterLesson.create({
-      data: { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
+    await prisma.orm.public.ChapterLesson.create({
+      chapterId: chapter.id,
+      lessonId: lesson.id,
+      position: 0,
     });
 
     const cancel = vi.fn(() => {
@@ -2071,8 +2081,10 @@ describe(courseOutlineWorkflow, () => {
 
     await Promise.all([
       courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-      prisma.chapterLesson.create({
-        data: { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
+      prisma.orm.public.ChapterLesson.create({
+        chapterId: chapter.id,
+        lessonId: lesson.id,
+        position: 0,
       }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     ]);

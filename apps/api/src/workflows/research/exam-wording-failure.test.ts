@@ -1,7 +1,7 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { listOwedExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -59,12 +59,13 @@ describe("a refused exam wording", () => {
       }),
     ).rejects.toThrow();
 
-    const failed = await prisma.examBlueprintWords.findUniqueOrThrow({
-      where: { blueprintLanguage: { examBlueprintId: first, language: "en" } },
-    });
+    const failed = await prisma.orm.public.ExamBlueprintWords.where({
+      examBlueprintId: first,
+      language: "en",
+    }).firstOrThrow();
 
-    await prisma.examBlueprintWords.createMany({
-      data: exams
+    await prisma.orm.public.ExamBlueprintWords.createAndCount(
+      exams
         .slice(1, -1)
         .map((examBlueprintId) => ({
           examBlueprintId,
@@ -72,7 +73,7 @@ describe("a refused exam wording", () => {
           wordingFailedAt: failed.wordingFailedAt,
           wordingInput: failed.wordingInput,
         })),
-    });
+    );
 
     const page = await listOwedExamWords(cursor);
 
@@ -140,10 +141,11 @@ describe("a refused exam wording", () => {
           sourceId: source.id,
         });
       } else {
-        await prisma.examBlueprintWords.update({
-          data: { wordingFailedAt: new Date(Date.now() - 86_400_001) },
-          where: { blueprintLanguage: key },
-        });
+        await found(
+          prisma.orm.public.ExamBlueprintWords.where(key).updateAll({
+            wordingFailedAt: new Date(Date.now() - 86_400_001),
+          }),
+        );
       }
 
       await expect(listOwedExamWords(null)).resolves.toContainEqual(key);

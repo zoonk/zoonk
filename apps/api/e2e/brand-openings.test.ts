@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { z } from "zod";
@@ -18,11 +18,14 @@ async function hiringCompany() {
   const organizationId = organization.id;
 
   await Promise.all([
-    prisma.subscription.create({
-      data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "brand",
+      provider: "stripe",
+      referenceId: organizationId,
+      status: "active",
     }),
-    prisma.brandOpening.createMany({
-      data: ["guide", "closed"].map((slug) => ({
+    prisma.orm.public.BrandOpening.createAndCount(
+      ["guide", "closed"].map((slug) => ({
         applyUrl: "https://harbor.example/apply",
         asks: { en: ["Clear writing"] },
         organizationId,
@@ -30,7 +33,7 @@ async function hiringCompany() {
         status: slug === "closed" ? ("closed" as const) : ("open" as const),
         title: "Kayak Guide",
       })),
-    }),
+    ),
   ]);
 
   return {
@@ -71,7 +74,9 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
   expect(unpaid.status()).toBe(402);
   expect(await unpaid.json()).toMatchObject({ error: { code: "PLUS_REQUIRED" } });
 
-  await prisma.brandSite.update({ data: { paysJobPrep: true }, where: { organizationId } });
+  await found(
+    prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ paysJobPrep: true }),
+  );
 
   const unasked = await apiContext.post(`${path}/guide/goals`, { data });
 
@@ -91,7 +96,7 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
 
   expect(again.goalId).toBe(plan.goalId);
 
-  const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+  const profile = await prisma.orm.public.UserLearningProfile.where({ userId: user.id }).first();
 
   expect(profile?.activeGoalId).toBe(plan.goalId);
 

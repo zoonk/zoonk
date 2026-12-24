@@ -81,7 +81,7 @@ async function flaggedDrill() {
   });
 
   assert(notice, "The owed change should get its notice.");
-  const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+  const flags = await prisma.orm.public.ContentReviewFlag.where({ noticeId: notice.id }).all();
   return { flagIds: flags.map((flag) => flag.id), item, law };
 }
 
@@ -136,7 +136,7 @@ describe("flagged content turns", () => {
       style: "cebraspe",
     });
 
-    const updated = await prisma.item.findUniqueOrThrow({ where: { id: item.id } });
+    const updated = await prisma.orm.public.Item.where({ id: item.id }).firstOrThrow();
 
     expect(updated).toMatchObject({
       content: expect.objectContaining({ statement: DRILLS.drills[0]?.statement }),

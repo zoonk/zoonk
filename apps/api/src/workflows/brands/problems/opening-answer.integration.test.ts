@@ -3,10 +3,10 @@ import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { readAnswerCourse } from "@zoonk/core/brands/problems/answer-course";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { taskResult } from "../../_test-utils/recorded-outputs";
 import { startAnswer } from "./start-answer";
@@ -62,36 +62,34 @@ async function companyWithJobs(titles: readonly string[]) {
     visibility: "public",
   });
 
-  await prisma.brandDocument.create({
-    data: {
-      organizationId,
-      origin: "upload",
-      sources: { create: { sourceId: source.id } },
-      title: "How we work",
-      topic: "culture",
-    },
+  await prisma.orm.public.BrandDocument.create({
+    organizationId,
+    origin: "upload",
+    sources: (sources) => sources.create([{ sourceId: source.id }]),
+    title: "How we work",
+    topic: "culture",
   });
 
-  return prisma.brandOpening.createManyAndReturn({
-    data: titles.map((title, index) => ({
+  return prisma.orm.public.BrandOpening.createAll(
+    titles.map((title, index) => ({
       applyUrl: "https://halden.example/apply",
       organizationId,
       slug: `job-${index}`,
       title,
     })),
-  });
+  );
 }
 
 async function listLessons(openingId: string) {
   const course = await readAnswerCourse({ id: openingId, kind: "opening", language: "en" });
+  assert(course);
 
-  const rows = await prisma.chapterLesson.findMany({
-    include: { lesson: true },
-    orderBy: { position: "asc" },
-    where: { chapterId: course?.chapterId },
-  });
+  const rows = await prisma.orm.public.ChapterLesson.where({ chapterId: course.chapterId })
+    .orderBy((row) => row.position.asc())
+    .include("lesson")
+    .all();
 
-  return rows.map(({ lesson, lessonId }) => ({ lessonId, title: lesson.title }));
+  return rows.map(({ lesson, lessonId }) => ({ lessonId, title: related(lesson).title }));
 }
 
 describe("the lessons that prepare for a job", () => {

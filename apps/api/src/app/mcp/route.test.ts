@@ -37,8 +37,10 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await prisma.subscription.create({
-    data: { plan: "company", referenceId: organizationId, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "company",
+    referenceId: organizationId,
+    status: "active",
   });
 
   const { accessToken } = await connectedToolFixture({ organizationId, user: site.owner });
@@ -140,10 +142,11 @@ describe("the MCP server", () => {
     const { requestKey: _requestKey, ...withoutKey } = rename(site.answer.course.id);
     const proposed = await client.callTool({ arguments: withoutKey, name: "propose_changes" });
 
-    const batches = await prisma.contentFix.findMany({
-      select: { batchId: true },
-      where: { organizationId: site.organization.id },
-    });
+    const batches = await prisma.orm.public.ContentFix.where({
+      organizationId: site.organization.id,
+    })
+      .select("batchId")
+      .all();
 
     expect(batches).toHaveLength(1);
 

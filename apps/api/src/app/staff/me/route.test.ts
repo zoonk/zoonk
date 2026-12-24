@@ -1,5 +1,5 @@
 import { auth } from "@zoonk/auth";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as logger from "@zoonk/utils/logger";
@@ -154,8 +154,10 @@ describe("GET /staff/me", () => {
   it("refuses an organization admin who isn't a platform admin", async () => {
     const [organization, brandAdmin] = await Promise.all([organizationFixture(), userFixture()]);
 
-    await prisma.member.create({
-      data: { organizationId: organization.id, role: "admin", userId: brandAdmin.id },
+    await prisma.orm.public.Member.create({
+      organizationId: organization.id,
+      role: "admin",
+      userId: brandAdmin.id,
     });
 
     const { accessToken } = await cliTokenFixture({ user: brandAdmin });
@@ -181,7 +183,7 @@ describe("GET /staff/me", () => {
     const admin = await adminFixture();
     const { accessToken } = await cliTokenFixture({ user: admin });
 
-    await prisma.user.update({ data: change, where: { id: admin.id } });
+    await found(prisma.orm.public.User.where({ id: admin.id }).updateAll(change));
 
     const response = await whoami(`Bearer ${accessToken}`);
 

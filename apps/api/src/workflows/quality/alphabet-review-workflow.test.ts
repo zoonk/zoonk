@@ -11,7 +11,7 @@ import {
   publishAlphabetLesson,
   writeAlphabetLesson,
 } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -105,15 +105,14 @@ async function publishCyrillic() {
 }
 
 function readSteps(lessonId: string) {
-  return prisma.step.findMany({
-    orderBy: [{ version: "asc" }, { position: "asc" }],
-    where: { lessonId },
-  });
+  return prisma.orm.public.Step.where({ lessonId })
+    .orderBy([(row) => row.version.asc(), (row) => row.position.asc()])
+    .all();
 }
 
 async function expectSetAside(lessonId: string) {
   const [lesson, steps] = await Promise.all([
-    prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+    prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
     readSteps(lessonId),
   ]);
 
@@ -171,10 +170,11 @@ describe(alphabetReviewWorkflow, () => {
           }
 
           if (outcome === "lost") {
-            await prisma.lesson.update({
-              data: { contentRunId: randomUUID() },
-              where: { id: input.lessonId },
-            });
+            await found(
+              prisma.orm.public.Lesson.where({ id: input.lessonId }).updateAll({
+                contentRunId: randomUUID(),
+              }),
+            );
           } else {
             await publish(input);
           }
@@ -230,9 +230,8 @@ describe(alphabetReviewWorkflow, () => {
           );
 
           if (outcome === "committed") {
-            await prisma.step.updateMany({
-              data: { retiredAt: new Date() },
-              where: { lessonId, version: 2 },
+            await prisma.orm.public.Step.where({ lessonId, version: 2 }).updateAndCount({
+              retiredAt: new Date(),
             });
 
             throw new Error("Result lost");
@@ -262,7 +261,7 @@ describe(alphabetReviewWorkflow, () => {
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("passed");
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId, phase: "firstReview" } }),
+      prisma.orm.public.LessonQualityDecision.where({ lessonId, phase: "firstReview" }).all(),
     ).resolves.toMatchObject([{ outcome: "passed", reviewerRunId: expect.any(String) }]);
 
     expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
@@ -329,7 +328,7 @@ describe(alphabetReviewWorkflow, () => {
     ]);
 
     const [lesson, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
       readSteps(lessonId),
     ]);
 
@@ -370,14 +369,14 @@ describe(alphabetReviewWorkflow, () => {
       .mockResolvedValue(review([]));
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) => {
-      await prisma.step.update({ data: { content: corrected }, where: { id: card.id } });
+      await found(prisma.orm.public.Step.where({ id: card.id }).updateAll({ content: corrected }));
       return taskResult(lesson, "openai/gpt-6-luna");
     });
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
 
     const [lesson, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
       readSteps(lessonId),
     ]);
 
@@ -409,7 +408,7 @@ describe(alphabetReviewWorkflow, () => {
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     const [lesson, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
       readSteps(lessonId),
     ]);
 

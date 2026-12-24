@@ -67,7 +67,7 @@ function failLookup() {
 }
 
 function row(id: string) {
-  return prisma.lesson.findUniqueOrThrow({ where: { id } });
+  return prisma.orm.public.Lesson.where({ id }).firstOrThrow();
 }
 
 async function signInViewer() {

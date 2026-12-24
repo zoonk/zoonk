@@ -116,10 +116,9 @@ describe("a fixed lesson version", () => {
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "republished" });
 
-    const steps = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id, retiredAt: null },
-    });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id, retiredAt: null })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(steps.every((step) => step.version === 2 && !step.staged)).toBe(true);
     expect(JSON.stringify(steps.map((step) => step.content))).toContain(FIX);

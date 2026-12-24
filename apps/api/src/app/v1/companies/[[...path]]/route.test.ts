@@ -32,8 +32,10 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await prisma.subscription.create({
-    data: { plan: "company", referenceId: organizationId, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "company",
+    referenceId: organizationId,
+    status: "active",
   });
 
   const { accessToken: token } = await connectedToolFixture({ organizationId, user: site.owner });

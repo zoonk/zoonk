@@ -117,16 +117,14 @@ describe("durable skill graph generation", () => {
 
     const otherExam = await examBlueprintFixture();
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: otherExam.id,
-        generatedAt: new Date(),
-        graph: { skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
-        language: otherExam.language,
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: otherExam.id,
+      generatedAt: new Date(),
+      graph: { skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
+      language: otherExam.language,
+      model: "test",
+      promptVersion: "test",
+      runId: randomUUID(),
     });
 
     const { data, ...frame } = taskResult({

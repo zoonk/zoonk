@@ -1,6 +1,6 @@
 import { waitForSleep } from "@workflow/vitest";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -15,8 +15,11 @@ import { rebuildGoalCurriculumWorkflow } from "./rebuild-goal-curriculum-workflo
 vi.mock("@zoonk/ai/tasks/identity/goal-specificity", () => ({ classifyGoalSpecificity: vi.fn() }));
 
 async function owedRebuild(goalId: string, userId: string) {
-  const row = await prisma.followUp.create({
-    data: { input: { goalId }, key: goalId, kind: "rebuildGoalCurriculum", userId },
+  const row = await prisma.orm.public.FollowUp.create({
+    input: { goalId },
+    key: goalId,
+    kind: "rebuildGoalCurriculum",
+    userId,
   });
 
   return { id: row.id, revision: row.revision };
@@ -38,7 +41,10 @@ describe(rebuildGoalCurriculumWorkflow, () => {
 
     await expect(rebuild.returnValue).resolves.toMatchObject({ goalId, status: "missing" });
     await expect(readStreamToEnd(rebuild)).resolves.toContain('"reason":"notFound"');
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId: user.id }))).resolves.toBe(
+      0,
+    );
   });
 
   it("starts from the saved graph while the first run still holds its token", async () => {
@@ -80,10 +86,11 @@ describe(rebuildGoalCurriculumWorkflow, () => {
       const waiting = await waitForSleep(rebuild);
       const skill = await skillFixture();
 
-      await prisma.plan.update({
-        data: { graph: { skills: plannedSkills([skill]) } },
-        where: { id: plan.id },
-      });
+      await found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+          graph: { skills: plannedSkills([skill]) },
+        }),
+      );
 
       await rebuild.wakeUp({ correlationIds: [waiting] });
 

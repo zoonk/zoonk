@@ -113,7 +113,7 @@ describe("picture check durability", () => {
     expect(generateLessonImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      prisma.orm.public.MediaAsset.where({ id: asset.id }).firstOrThrow(),
     ).resolves.toMatchObject({ checkOwedAt: null, scene: replanned, url: storedUrl });
   });
 
@@ -144,7 +144,7 @@ describe("picture check durability", () => {
 
     await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 1, replaced: 0 });
     expect(generateLessonImage).toHaveBeenCalledTimes(4);
-    await expect(prisma.mediaAsset.findUnique({ where: { id: asset.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.MediaAsset.where({ id: asset.id }).first()).resolves.toBeNull();
   });
 
   it.each([
@@ -192,7 +192,10 @@ describe("picture check durability", () => {
 
       await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 1, replaced: 0 });
       expect(del).toHaveBeenCalledExactlyOnceWith(redrawUrl);
-      await expect(prisma.mediaAsset.findUnique({ where: { id: asset.id } })).resolves.toBeNull();
+
+      await expect(
+        prisma.orm.public.MediaAsset.where({ id: asset.id }).first(),
+      ).resolves.toBeNull();
     },
   );
 
@@ -247,7 +250,7 @@ describe("picture check durability", () => {
     expect(sent).toStrictEqual([]);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      prisma.orm.public.MediaAsset.where({ id: asset.id }).firstOrThrow(),
     ).resolves.toMatchObject({ checkFailures: 1, checkOwedAt: expect.any(Date) });
 
     vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
@@ -256,7 +259,7 @@ describe("picture check durability", () => {
     await expect(later.returnValue).resolves.toStrictEqual({ passed: 1, removed: 0, replaced: 0 });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      prisma.orm.public.MediaAsset.where({ id: asset.id }).firstOrThrow(),
     ).resolves.toMatchObject({ checkFailures: 1, checkOwedAt: null });
   });
 

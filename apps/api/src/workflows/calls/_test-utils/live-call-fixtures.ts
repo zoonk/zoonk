@@ -10,7 +10,7 @@ import { onTestFinished, vi } from "vitest";
 
 function cleanupConnections(userId: string) {
   onTestFinished(async () => {
-    await prisma.liveCallConnection.deleteMany({ where: { userId } });
+    await prisma.orm.public.LiveCallConnection.where({ userId }).deleteAndCount();
   });
 }
 
@@ -22,20 +22,18 @@ export async function authenticatedCallFixture() {
     goalFixture({ kind: "language", language: "pt", targetLanguage: "en", userId: user.id }),
   ]);
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      chapterId: chapter.id,
-      goalId: goal.id,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: GEMINI_LIVE_MODEL,
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
+  const conversation = await prisma.orm.public.LanguageConversation.create({
+    chapterId: chapter.id,
+    goalId: goal.id,
+    kind: "practice",
+    language: "pt",
+    level: "A2",
+    liveModel: GEMINI_LIVE_MODEL,
+    minutes: 1,
+    scenario: RENTING_SCENARIO,
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId: user.id,
   });
 
   const signIn = await auth.api.signInEmail({

@@ -4,7 +4,7 @@ import {
   createdLessonQuestionSchema,
   lessonQuestionThreadResponseSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -118,10 +118,12 @@ test.describe("Lesson questions API", () => {
       }),
     ).resolves.toMatchObject({ lessonId: lesson.id, questions: [asRead(created)] });
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "A durable answer", status: "completed" },
-      where: { id: created.id },
-    });
+    await found(
+      prisma.orm.public.LessonQuestion.where({ id: created.id }).updateAll({
+        answer: "A durable answer",
+        status: "completed",
+      }),
+    );
 
     const answer = await api.post(`/v1/questions/${created.id}/answers`);
 
@@ -180,7 +182,9 @@ test.describe("Lesson questions API", () => {
     });
 
     await expect(
-      prisma.lessonQuestionThread.count({ where: { libraryLessonId: lesson.id, userId } }),
+      countRows(
+        prisma.orm.public.LessonQuestionThread.where({ libraryLessonId: lesson.id, userId }),
+      ),
     ).resolves.toBe(0);
 
     const graded = await askQuestion({
@@ -197,7 +201,7 @@ test.describe("Lesson questions API", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: graded.id } }),
+      prisma.orm.public.LessonQuestion.where({ id: graded.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       contextSnapshot: {
         answer: {
@@ -226,7 +230,13 @@ test.describe("Lesson questions API", () => {
       error: { code: "USAGE_LIMIT_REACHED", details: { limit: { resource: "tutorMessage" } } },
     });
 
-    await expect(prisma.lessonQuestion.count({ where: { thread: { userId } } })).resolves.toBe(0);
+    await expect(
+      countRows(
+        prisma.orm.public.LessonQuestion.where((row) =>
+          row.thread.some((thread) => thread.userId.eq(userId)),
+        ),
+      ),
+    ).resolves.toBe(0);
 
     await api.dispose();
   });
@@ -239,21 +249,25 @@ test.describe("Lesson questions API", () => {
 
     const first = await askQuestion({ api, lessonId: lesson.id, question: "First question" });
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "An answer for now", status: "completed" },
-      where: { id: first.id },
-    });
+    await found(
+      prisma.orm.public.LessonQuestion.where({ id: first.id }).updateAll({
+        answer: "An answer for now",
+        status: "completed",
+      }),
+    );
 
     const second = await askQuestion({ api, lessonId: lesson.id, question: "Second question" });
 
     await Promise.all([
-      prisma.lessonQuestion.update({
-        data: { answer: null, status: "pending" },
-        where: { id: first.id },
-      }),
+      found(
+        prisma.orm.public.LessonQuestion.where({ id: first.id }).updateAll({
+          answer: null,
+          status: "pending",
+        }),
+      ),
       usageRecordsFixture({ count: FREE_DAILY_TUTOR_MESSAGES, kind: "tutorMessage", userId }),
       // A question saved before questions were admitted when asked has no claim of its own yet.
-      prisma.usageRecord.deleteMany({ where: { targetId: first.id, userId } }),
+      prisma.orm.public.UsageRecord.where({ targetId: first.id, userId }).deleteAndCount(),
     ]);
 
     const [firstAnswer, secondAnswer] = await Promise.all([
@@ -271,8 +285,8 @@ test.describe("Lesson questions API", () => {
     await expect(secondAnswer.json()).resolves.toMatchObject({ error: { code: "CONFLICT" } });
 
     const [storedFirst, storedSecond] = await Promise.all([
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: first.id } }),
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: second.id } }),
+      prisma.orm.public.LessonQuestion.where({ id: first.id }).firstOrThrow(),
+      prisma.orm.public.LessonQuestion.where({ id: second.id }).firstOrThrow(),
     ]);
 
     expect(storedFirst).toMatchObject({ generationRevision: 1, status: "failed" });

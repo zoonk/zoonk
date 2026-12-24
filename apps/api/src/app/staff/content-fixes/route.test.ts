@@ -63,7 +63,7 @@ describe("POST /staff/content-fixes", () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ title: lesson.title });
   });
 

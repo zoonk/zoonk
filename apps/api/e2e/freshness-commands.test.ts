@@ -16,10 +16,6 @@ test.describe("Freshness commands API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("is for admins only", async () => {
     const [anonymous, { apiContext }, exam] = await Promise.all([
       request.newContext({ baseURL }),
@@ -54,7 +50,7 @@ test.describe("Freshness commands API", () => {
     expect(unsigned.status()).toBe(428);
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: exam.id }).firstOrThrow(),
     ).resolves.toMatchObject({ nextCheckAt });
 
     const [stoppedExam, stoppedSource, checked, unknown] = await Promise.all([
@@ -73,7 +69,7 @@ test.describe("Freshness commands API", () => {
     expect(unknown.status()).toBe(404);
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: exam.id }).firstOrThrow(),
     ).resolves.toMatchObject({ nextCheckAt: null });
 
     await api.dispose();

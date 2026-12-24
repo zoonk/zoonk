@@ -20,7 +20,7 @@ describe(wordExamWorkflow, () => {
     const states: (Date | null | undefined)[] = [];
 
     vi.mocked(translateExamWords).mockImplementation(async ({ lines }) => {
-      const row = await prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } });
+      const row = await prisma.orm.public.ExamBlueprintWords.where(key).first();
       states.push(row?.wordingFailedAt);
       return taskResult({ words: Object.fromEntries(lines.map(({ text }) => [text, text])) });
     });
@@ -30,9 +30,10 @@ describe(wordExamWorkflow, () => {
     await expect(run.returnValue).rejects.toThrow();
     expect(states).toStrictEqual([null, null, null, null]);
 
-    await expect(
-      prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } }),
-    ).resolves.toMatchObject({ wordingFailedAt: expect.any(Date), wordingOwner: null });
+    await expect(prisma.orm.public.ExamBlueprintWords.where(key).first()).resolves.toMatchObject({
+      wordingFailedAt: expect.any(Date),
+      wordingOwner: null,
+    });
 
     await expect(ensureGoalExamWords(key)).rejects.toThrow();
     expect(translateExamWords).toHaveBeenCalledTimes(4);

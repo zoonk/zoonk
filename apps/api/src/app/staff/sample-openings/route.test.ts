@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,10 +84,12 @@ describe("sample openings", () => {
 
     const lessonId = chapters[0]?.lessons[0]?.id ?? "";
 
-    await prisma.lesson.update({
-      data: { contentRunId: "wrun_gone", contentStatus: "running" },
-      where: { id: lessonId },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({
+        contentRunId: "wrun_gone",
+        contentStatus: "running",
+      }),
+    );
 
     vi.mocked(getRun).mockReturnValue({ exists: Promise.resolve(false) } as never);
     await signInRepairStaff();

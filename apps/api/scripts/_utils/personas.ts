@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
+import { activeSubscriptions } from "@zoonk/auth/active-subscription";
 import { type ScenarioState, seedPathPersonaCopy } from "@zoonk/core/seed/seed";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { seedPlus } from "@zoonk/db/prisma/seed";
 import { type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
 import {
@@ -135,18 +135,15 @@ function getCloneShift({
 }
 
 export async function hasPlus(userId: string): Promise<boolean> {
-  const subscription = await prisma.subscription.findFirst(
-    getActiveSubscriptionQuery({ now: new Date(), userId }),
-  );
+  const subscription = await activeSubscriptions(prisma, { now: new Date(), userId }).first();
 
   return subscription !== null;
 }
 
 async function findSource(email: string) {
-  const source = await prisma.user.findUnique({
-    include: { goals: { include: { plan: true }, orderBy: { createdAt: "desc" } } },
-    where: { email: email.toLowerCase() },
-  });
+  const source = await prisma.orm.public.User.where({ email: email.toLowerCase() })
+    .include("goals", (goals) => goals.orderBy((row) => row.createdAt.desc()).include("plan"))
+    .first();
 
   if (!source || source.isAnonymous) {
     throw new Error(`There's no learner with the email ${email} on this database.`);
@@ -186,10 +183,11 @@ export async function clonePersona({ awayDays, day, from, plus, timeZone }: Pers
     await seedPlus(prisma, { now, userId });
   }
 
-  const goal = await prisma.goal.findFirstOrThrow({
-    orderBy: { createdAt: "desc" },
-    where: { plan: { isNot: null }, userId },
-  });
+  const goal = await prisma.orm.public.Goal.where((row) =>
+    and(row.plan.some(), row.userId.eq(userId)),
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .firstOrThrow();
 
   return { email, goalId: goal.id, movedDays: shift.days, userId };
 }

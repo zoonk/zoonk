@@ -9,7 +9,7 @@ import {
   sharedMindMapSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
 import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -48,25 +48,23 @@ const requestedSchema = savedSchema.extend({
 function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
   const key = normalizeString(title);
 
-  return prisma.mindMap.create({
-    data: {
-      generatedAt: new Date(),
-      identityKey: ownerId ? `${ownerId}:${key}` : key,
-      imageCheckedAt: new Date(),
-      imageHeight: 900,
-      imageUrl: `https://blob.test/${randomUUID()}.webp`,
-      imageWidth: 1600,
-      language: "en",
-      normalizedTitle: key,
-      ownerId: ownerId ?? null,
-      scope: `${title}, for school`,
-      slug: ownerId ? null : `${key.replaceAll(" ", "-")}-${uniqueTag(6)}`,
-      status: "completed",
-      structure: STRUCTURE,
-      thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
-      title,
-      visibility: ownerId ? "private" : "public",
-    },
+  return prisma.orm.public.MindMap.create({
+    generatedAt: new Date(),
+    identityKey: ownerId ? `${ownerId}:${key}` : key,
+    imageCheckedAt: new Date(),
+    imageHeight: 900,
+    imageUrl: `https://blob.test/${randomUUID()}.webp`,
+    imageWidth: 1600,
+    language: "en",
+    normalizedTitle: key,
+    ownerId: ownerId ?? null,
+    scope: `${title}, for school`,
+    slug: ownerId ? null : `${key.replaceAll(" ", "-")}-${uniqueTag(6)}`,
+    status: "completed",
+    structure: STRUCTURE,
+    thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
+    title,
+    visibility: ownerId ? "private" : "public",
   });
 }
 
@@ -74,17 +72,15 @@ function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
 async function privateMap(userId: string) {
   const map = await drawnMap({ ownerId: userId, title: `My notes ${uniqueTag(6)}` });
 
-  const row = await prisma.learnerMindMap.create({
-    data: {
-      clientKey: randomUUID(),
-      inputHash: randomUUID(),
-      language: "en",
-      mindMapId: map.id,
-      status: "linked",
-      title: map.title,
-      userId,
-      words: "Map my biology notes",
-    },
+  const row = await prisma.orm.public.LearnerMindMap.create({
+    clientKey: randomUUID(),
+    inputHash: randomUUID(),
+    language: "en",
+    mindMapId: map.id,
+    status: "linked",
+    title: map.title,
+    userId,
+    words: "Map my biology notes",
   });
 
   return { map, row };
@@ -95,10 +91,6 @@ test.describe("Standalone mind maps API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("opens a public map made under the very words typed, once per submit, and lists, opens and deletes it", async () => {
@@ -138,7 +130,7 @@ test.describe("Standalone mind maps API", () => {
     const [listResponse, openResponse, usage] = await Promise.all([
       learner.api.get("/v1/mind-maps"),
       learner.api.get(`/v1/mind-maps/${made.mindMap.id}`),
-      prisma.usageRecord.count({ where: { userId: learner.userId } }),
+      countRows(prisma.orm.public.UsageRecord.where({ userId: learner.userId })),
     ]);
 
     const listed = await readBody({ response: listResponse, schema: ownMindMapsSchema });
@@ -155,7 +147,7 @@ test.describe("Standalone mind maps API", () => {
 
     expect([deleted.status(), afterDelete.status()]).toStrictEqual([NO_CONTENT, NOT_FOUND]);
 
-    await expect(prisma.mindMap.count({ where: { id: map.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.MindMap.where({ id: map.id }))).resolves.toBe(1);
 
     await learner.api.dispose();
   });
@@ -183,7 +175,9 @@ test.describe("Standalone mind maps API", () => {
       },
     });
 
-    await expect(prisma.learnerMindMap.count({ where: { userId: guest.userId } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LearnerMindMap.where({ userId: guest.userId })),
+    ).resolves.toBe(0);
 
     await guest.guestApi.dispose();
   });

@@ -77,20 +77,18 @@ async function lapsedRenewal({ acknowledged = true }: { acknowledged?: boolean }
   const user = await userFixture();
   const lapsedAt = new Date(Date.now() - MS_PER_MINUTE);
 
-  return prisma.subscription.create({
-    data: {
-      billingInterval: "month",
-      periodEnd: lapsedAt,
-      periodStart: new Date(lapsedAt.getTime() - 30 * MS_PER_DAY),
-      plan: "plus",
-      provider: "google",
-      providerAcknowledged: acknowledged,
-      providerSignedAt: lapsedAt,
-      providerSubscriptionId: `purchase-token.${randomUUID()}`,
-      referenceId: user.id,
-      status: "active",
-      userId: user.id,
-    },
+  return prisma.orm.public.Subscription.create({
+    billingInterval: "month",
+    periodEnd: lapsedAt,
+    periodStart: new Date(lapsedAt.getTime() - 30 * MS_PER_DAY),
+    plan: "plus",
+    provider: "google",
+    providerAcknowledged: acknowledged,
+    providerSignedAt: lapsedAt,
+    providerSubscriptionId: `purchase-token.${randomUUID()}`,
+    referenceId: user.id,
+    status: "active",
+    userId: user.id,
   });
 }
 
@@ -109,7 +107,7 @@ async function wakeAndWaitForSuccessor(run: Run<string | null>) {
 }
 
 function findSubscription(id: string) {
-  return prisma.subscription.findUniqueOrThrow({ where: { id } });
+  return prisma.orm.public.Subscription.where({ id }).firstOrThrow();
 }
 
 describe(googlePlayRenewalWorkflow, () => {

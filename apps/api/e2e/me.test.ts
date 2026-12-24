@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -53,17 +53,15 @@ async function createBearerApiContext({
 
   await signupContext.dispose();
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  const user = await prisma.orm.public.User.where({ email }).firstOrThrow();
 
   if (withSubscription) {
-    await prisma.subscription.create({
-      data: {
-        id: randomUUID(),
-        plan: "plus",
-        provider: "zoonk",
-        referenceId: user.id,
-        status: "active",
-      },
+    await prisma.orm.public.Subscription.create({
+      id: randomUUID(),
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
   }
 
@@ -97,10 +95,6 @@ test.describe("Current User API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("refuses reads, updates and deletion without a session", async () => {
@@ -145,9 +139,9 @@ test.describe("Current User API", () => {
       subscription: { plan: "plus", provider: "zoonk", status: "active" },
     });
 
-    await prisma.subscription.updateMany({
-      data: { cancelAt, cancelAtPeriodEnd: true },
-      where: { referenceId: userId },
+    await prisma.orm.public.Subscription.where({ referenceId: userId }).updateAndCount({
+      cancelAt,
+      cancelAtPeriodEnd: true,
     });
 
     const scheduled = await apiContext.get("/v1/me");
@@ -170,7 +164,7 @@ test.describe("Current User API", () => {
 
     await Promise.all([
       appleAccountFixture({ userId }),
-      prisma.user.update({ data: { username: takenUsername }, where: { id: taken.id } }),
+      found(prisma.orm.public.User.where({ id: taken.id }).updateAll({ username: takenUsername })),
     ]);
 
     const [conflict, ...invalid] = await Promise.all([
@@ -190,10 +184,9 @@ test.describe("Current User API", () => {
       ),
     ]);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
-      name,
-      username,
-    });
+    await expect(
+      prisma.orm.public.User.where({ id: userId }).firstOrThrow(),
+    ).resolves.toMatchObject({ name, username });
 
     const nextName = `Updated Me User ${uniqueId}`;
     const nextUsername = `updated_me_${uniqueId}`;
@@ -215,7 +208,7 @@ test.describe("Current User API", () => {
 
     expect(updateBody.account.deletion.hasAppleAccount).toBe(true);
 
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const user = await prisma.orm.public.User.where({ id: userId }).firstOrThrow();
 
     expect(user.name).toBe(nextName);
     expect(user.username).toBe(nextUsername);
@@ -291,22 +284,22 @@ test.describe("Current User API", () => {
       ),
     );
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toMatchObject({
-      name: `E2E User ${uniqueId}`,
-    });
+    await expect(
+      prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ name: `E2E User ${uniqueId}` });
 
     const updated = await apiContext.patch("/v1/me", { data: { name: "Same-origin Cookie User" } });
 
     expect(updated.status()).toBe(200);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toMatchObject({
-      name: "Same-origin Cookie User",
-    });
+    await expect(
+      prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ name: "Same-origin Cookie User" });
 
     const deleted = await apiContext.delete("/v1/me", { data: {} });
 
     expect(deleted.status()).toBe(200);
-    await expect(prisma.user.findUnique({ where: { id: user.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: user.id }).first()).resolves.toBeNull();
 
     await Promise.all([
       apiContext.dispose(),
@@ -331,18 +324,19 @@ test.describe("Current User API", () => {
     });
 
     await Promise.all([
-      prisma.session.update({
-        data: { createdAt: new Date(Date.now() - 2 * 86_400_000) },
-        where: { token },
-      }),
-      prisma.user.update({ data: { emailVerified: true }, where: { id: userId } }),
+      found(
+        prisma.orm.public.Session.where({ token }).updateAll({
+          createdAt: new Date(Date.now() - 2 * 86_400_000),
+        }),
+      ),
+      found(prisma.orm.public.User.where({ id: userId }).updateAll({ emailVerified: true })),
     ]);
 
     const stale = await apiContext.delete("/v1/me", { data: {} });
 
     await expectApiError({ code: "FORBIDDEN", response: stale, status: 403 });
 
-    await expect(prisma.user.findUnique({ where: { id: userId } })).resolves.not.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: userId }).first()).resolves.not.toBeNull();
 
     const otpResponse = await apiContext.post("/v1/email-sign-in-codes", { data: { email } });
 
@@ -362,9 +356,9 @@ test.describe("Current User API", () => {
     await expect(response.json()).resolves.toEqual({ appleAuthorizationRevoked: null });
 
     const [user, course, sessionCount] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId } }),
-      prisma.course.findUnique({ where: { id: personalizedCourse.id } }),
-      prisma.session.count({ where: { userId } }),
+      prisma.orm.public.User.where({ id: userId }).first(),
+      prisma.orm.public.Course.where({ id: personalizedCourse.id }).first(),
+      countRows(prisma.orm.public.Session.where({ userId })),
     ]);
 
     expect(user).toBeNull();
@@ -417,9 +411,9 @@ test.describe("Current User API", () => {
 
     expect(otpResponse.ok()).toBe(true);
 
-    await expect(prisma.verification.count({ where: { identifier: otpIdentifier } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      countRows(prisma.orm.public.Verification.where({ identifier: otpIdentifier })),
+    ).resolves.toBe(1);
 
     const response = await apiContext.delete("/v1/me", { data: {} });
 
@@ -438,16 +432,16 @@ test.describe("Current User API", () => {
       deletedGoal,
       preservedGoal,
     ] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId } }),
-      prisma.account.count({ where: { userId } }),
-      prisma.session.count({ where: { token, userId } }),
-      prisma.userProgress.count({ where: { userId } }),
-      prisma.subscription.count({ where: { referenceId: userId } }),
-      prisma.verification.count({ where: { identifier: otpIdentifier } }),
-      prisma.course.findUnique({ where: { id: personalizedCourse.id } }),
-      prisma.course.findUnique({ where: { id: sharedCourse.id } }),
-      prisma.goal.findUnique({ where: { id: ownGoal.id } }),
-      prisma.goal.findUnique({ where: { id: otherGoal.id } }),
+      prisma.orm.public.User.where({ id: userId }).first(),
+      countRows(prisma.orm.public.Account.where({ userId })),
+      countRows(prisma.orm.public.Session.where({ token, userId })),
+      countRows(prisma.orm.public.UserProgress.where({ userId })),
+      countRows(prisma.orm.public.Subscription.where({ referenceId: userId })),
+      countRows(prisma.orm.public.Verification.where({ identifier: otpIdentifier })),
+      prisma.orm.public.Course.where({ id: personalizedCourse.id }).first(),
+      prisma.orm.public.Course.where({ id: sharedCourse.id }).first(),
+      prisma.orm.public.Goal.where({ id: ownGoal.id }).first(),
+      prisma.orm.public.Goal.where({ id: otherGoal.id }).first(),
     ]);
 
     expect(user).toBeNull();

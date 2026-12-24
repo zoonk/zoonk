@@ -5,14 +5,14 @@ import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
@@ -72,18 +72,18 @@ function runStatuses(initial: Record<string, string>): Record<string, string> {
 }
 
 async function linkPicture(stepId?: string) {
+  assert(stepId);
   const asset = await mediaAssetFixture();
-  await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: stepId } });
+  await found(prisma.orm.public.Step.where({ id: stepId }).updateAll({ mediaAssetId: asset.id }));
 }
 
 const rejectedCheck = { data: { ...passedCheck.data, passed: false, problems: ["wrong object"] } };
 
 function lessonPictures(lessonId: string) {
-  return prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: { mediaAssetId: true },
-    where: { lessonId },
-  });
+  return prisma.orm.public.Step.where({ lessonId })
+    .orderBy((row) => row.position.asc())
+    .select("mediaAssetId")
+    .all();
 }
 
 describe(lessonImagesWorkflow, () => {
@@ -133,11 +133,10 @@ describe(lessonImagesWorkflow, () => {
       reused: 0,
     });
 
-    const steps = await prisma.step.findMany({
-      include: { mediaAsset: true },
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id },
-    });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .orderBy((row) => row.position.asc())
+      .include("mediaAsset")
+      .all();
 
     expect(checkLessonImage).toHaveBeenCalledTimes(3);
 
@@ -191,7 +190,7 @@ describe(lessonImagesWorkflow, () => {
     const linkedAtEachCheck: (string | null)[] = [];
 
     vi.mocked(checkLessonImage).mockImplementation(async () => {
-      const row = await prisma.step.findUniqueOrThrow({ where: { id: step.id } });
+      const row = await prisma.orm.public.Step.where({ id: step.id }).firstOrThrow();
       linkedAtEachCheck.push(row.mediaAssetId);
       return (linkedAtEachCheck.length === 1 ? rejectedCheck : passedCheck) as never;
     });
@@ -204,10 +203,9 @@ describe(lessonImagesWorkflow, () => {
 
     const redraw = await vi.mocked(uploadImage).mock.results[1]?.value;
 
-    const shown = await prisma.step.findUniqueOrThrow({
-      include: { mediaAsset: true },
-      where: { id: step.id },
-    });
+    const shown = await prisma.orm.public.Step.where({ id: step.id })
+      .include("mediaAsset")
+      .firstOrThrow();
 
     expect(linkedAtEachCheck).toStrictEqual([null, null]);
     expect(shown.mediaAsset?.url).toBe(redraw?.data);
@@ -243,7 +241,9 @@ describe(lessonImagesWorkflow, () => {
 
     await lessonImagesWorkflow({ lessonId: lesson.id });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({
       mediaAssetId: null,
       pictureAvailableAt: null,
       pictureRemovedAt: expect.any(Date),
@@ -296,6 +296,8 @@ describe(lessonImagesWorkflow, () => {
       prompts: [`atlas ${randomUUID()}`, `sextant ${randomUUID()}`],
     });
 
+    assert(left);
+
     const statuses = runStatuses({ "drawing-run": "running" });
     mockHookConflict({ returnValue: Promise.resolve(null), runId: "drawing-run" });
 
@@ -314,9 +316,9 @@ describe(lessonImagesWorkflow, () => {
     expect(sleep).toHaveBeenCalledOnce();
     expect(generateLessonImage).toHaveBeenCalledOnce();
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: left?.id } })).resolves.toMatchObject(
-      { mediaAssetId: expect.any(String) },
-    );
+    await expect(
+      prisma.orm.public.Step.where({ id: left.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ mediaAssetId: expect.any(String) });
   });
 
   it("takes its turn after another waiting run that took the token first, drawing nothing it drew", async () => {
@@ -380,10 +382,11 @@ describe(lessonImagesWorkflow, () => {
       reused: 1,
     });
 
-    const steps = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { id: { in: [reusedStep.id, drawnStep.id] } },
-    });
+    const steps = await prisma.orm.public.Step.where((row) =>
+      row.id.in([reusedStep.id, drawnStep.id]),
+    )
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(steps[0]?.mediaAssetId).toBe(existing.id);
     expect(steps[1]?.mediaAssetId).toStrictEqual(expect.any(String));
@@ -413,11 +416,13 @@ describe(lessonImagesWorkflow, () => {
       failed: 3,
     });
 
-    await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StepOptionPicture.where({ stepId: step.id })),
+    ).resolves.toBe(0);
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      pictureRemovedAt: expect.any(Date),
-    });
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ pictureRemovedAt: expect.any(Date) });
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
       failed: 0,
@@ -425,10 +430,12 @@ describe(lessonImagesWorkflow, () => {
       reused: 0,
     });
 
-    await prisma.step.update({
-      data: { pictureRedraws: 1, pictureRemovedAt: null },
-      where: { id: step.id },
-    });
+    await found(
+      prisma.orm.public.Step.where({ id: step.id }).updateAll({
+        pictureRedraws: 1,
+        pictureRemovedAt: null,
+      }),
+    );
 
     vi.mocked(readPictureChoices).mockResolvedValueOnce({
       data: {
@@ -447,7 +454,9 @@ describe(lessonImagesWorkflow, () => {
       reused: 0,
     });
 
-    await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(3);
+    await expect(
+      countRows(prisma.orm.public.StepOptionPicture.where({ stepId: step.id })),
+    ).resolves.toBe(3);
   });
 
   it("draws a picture for each option of a question whose options are pictures, and checks each", async () => {
@@ -468,7 +477,10 @@ describe(lessonImagesWorkflow, () => {
       expect(Object.keys(input).toSorted()).toStrictEqual(["analytics", "images", "question"]);
       expect(input.question).toBe(content.question);
       expect(input.images).toHaveLength(3);
-      await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+      await expect(
+        countRows(prisma.orm.public.StepOptionPicture.where({ stepId: step.id })),
+      ).resolves.toBe(0);
 
       return {
         data: {
@@ -486,10 +498,9 @@ describe(lessonImagesWorkflow, () => {
       reused: 0,
     });
 
-    const pictures = await prisma.stepOptionPicture.findMany({
-      orderBy: { optionId: "asc" },
-      where: { stepId: step.id },
-    });
+    const pictures = await prisma.orm.public.StepOptionPicture.where({ stepId: step.id })
+      .orderBy((row) => row.optionId.asc())
+      .all();
 
     expect(pictures.map((picture) => picture.optionId)).toStrictEqual([
       "baroque",
@@ -500,7 +511,7 @@ describe(lessonImagesWorkflow, () => {
     expect(new Set(pictures.map((picture) => picture.mediaAssetId)).size).toBe(3);
     expect(checkLessonImage).toHaveBeenCalledTimes(3);
 
-    await expect(prisma.step.findUnique({ where: { id: step.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Step.where({ id: step.id }).first()).resolves.toMatchObject({
       mediaAssetId: null,
     });
 

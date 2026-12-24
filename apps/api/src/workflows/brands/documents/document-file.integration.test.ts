@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { listDocumentsOwingChecks } from "@zoonk/core/brands/documents/changed-pages";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
@@ -82,10 +82,9 @@ async function read(documentId: string, ask: { skipUnread?: boolean } = {}) {
 
   await getRun(runId).returnValue;
 
-  const { sources, ...document } = await prisma.brandDocument.findUniqueOrThrow({
-    include: { sources: { include: { source: true } } },
-    where: { id: documentId },
-  });
+  const { sources, ...document } = await prisma.orm.public.BrandDocument.where({ id: documentId })
+    .include("sources", (sourcesRow) => sourcesRow.include("source"))
+    .firstOrThrow();
 
   return { document, text: sources[0]?.source.extractedText ?? null };
 }
@@ -93,22 +92,30 @@ async function read(documentId: string, ask: { skipUnread?: boolean } = {}) {
 async function sendFile(url: string) {
   const { answer, organization } = await brandSiteFixture();
 
-  await prisma.subscription.create({
-    data: { plan: "brand", referenceId: organization.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "brand",
+    referenceId: organization.id,
+    status: "active",
   });
 
-  const { id } = await prisma.brandDocument.create({
-    data: { organizationId: organization.id, origin: "upload", title: "handbook.txt", url },
+  const { id } = await prisma.orm.public.BrandDocument.create({
+    organizationId: organization.id,
+    origin: "upload",
+    title: "handbook.txt",
+    url,
   });
 
   return { id, lessonId: answer.lessons[0]?.lesson.id ?? "" };
 }
 
 async function replaceFile({ documentId, url }: { documentId: string; url: string }) {
-  await prisma.brandDocument.update({
-    data: { replacementTitle: "handbook-new.pdf", replacementUrl: url, state: "owed" },
-    where: { id: documentId },
-  });
+  await found(
+    prisma.orm.public.BrandDocument.where({ id: documentId }).updateAll({
+      replacementTitle: "handbook-new.pdf",
+      replacementUrl: url,
+      state: "owed",
+    }),
+  );
 }
 
 /** A handbook read whole, then a newer one with a scanned page. */
@@ -191,10 +198,13 @@ describe("a newer file sent in the place of a company's handbook", () => {
     const newest = await textFile("Approve every refund yourself.");
 
     vi.mocked(transcribeMaterial).mockImplementation(async () => {
-      await prisma.brandDocument.update({
-        data: { replacementUrl: newest, runId: null, state: "owed" },
-        where: { id: documentId },
-      });
+      await found(
+        prisma.orm.public.BrandDocument.where({ id: documentId }).updateAll({
+          replacementUrl: newest,
+          runId: null,
+          state: "owed",
+        }),
+      );
 
       throw new FatalError("The page couldn't be read");
     });
@@ -230,12 +240,16 @@ describe("what a company's file teaches", () => {
     await read(documentId);
 
     const [source, step] = await Promise.all([
-      prisma.source.findFirstOrThrow({ where: { brandDocuments: { some: { documentId } } } }),
-      prisma.step.findFirstOrThrow({ where: { lessonId, retiredAt: null, staged: false } }),
+      prisma.orm.public.Source.where((row) =>
+        row.brandDocuments.some((brandDocument) => brandDocument.documentId.eq(documentId)),
+      ).firstOrThrow(),
+      prisma.orm.public.Step.where({ lessonId, retiredAt: null, staged: false }).firstOrThrow(),
     ]);
 
-    await prisma.stepSource.create({
-      data: { contentHash: source.contentHash, sourceId: source.id, stepId: step.id },
+    await prisma.orm.public.StepSource.create({
+      contentHash: source.contentHash,
+      sourceId: source.id,
+      stepId: step.id,
     });
 
     const newer = await textFile("Approve refunds over 900 with a manager.");
@@ -255,7 +269,7 @@ describe("what a company's file teaches", () => {
     await run.returnValue;
 
     await expect(
-      prisma.contentFix.findMany({ where: { status: "proposed", unitId: lessonId } }),
+      prisma.orm.public.ContentFix.where({ status: "proposed", unitId: lessonId }).all(),
     ).resolves.toHaveLength(1);
 
     await expect(listDocumentsOwingChecks()).resolves.not.toContain(documentId);

@@ -16,18 +16,18 @@ const WORDS = "Count the links on the old chain, then set the new one beside it.
 async function addressOf(audience: BrandDocumentAudience) {
   const { organization } = await brandSiteFixture();
 
-  await prisma.subscription.create({
-    data: { plan: "brand", referenceId: organization.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "brand",
+    referenceId: organization.id,
+    status: "active",
   });
 
-  return prisma.brandDocument.create({
-    data: {
-      audience,
-      organizationId: organization.id,
-      origin: "site",
-      title: "halden.example/help",
-      url: "https://halden.example/help",
-    },
+  return prisma.orm.public.BrandDocument.create({
+    audience,
+    organizationId: organization.id,
+    origin: "site",
+    title: "halden.example/help",
+    url: "https://halden.example/help",
   });
 }
 
@@ -35,10 +35,9 @@ async function read(documentId: string) {
   const runId = await startDocumentReading({ id: documentId, input: { documentId }, revision: 0 });
   await getRun(runId).returnValue;
 
-  return prisma.brandDocument.findUniqueOrThrow({
-    include: { _count: { select: { sources: true } } },
-    where: { id: documentId },
-  });
+  return prisma.orm.public.BrandDocument.where({ id: documentId })
+    .include("sources", (sources) => sources.count())
+    .firstOrThrow();
 }
 
 describe("reading a company's document", () => {
@@ -54,9 +53,9 @@ describe("reading a company's document", () => {
     const { id } = await addressOf("public");
 
     await expect(read(id)).resolves.toMatchObject({
-      _count: { sources: 1 },
       problem: null,
       runId: null,
+      sources: 1,
       state: "ready",
     });
   });

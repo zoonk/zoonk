@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -88,8 +88,11 @@ async function createGoalAtBoss(
 async function createLanguageBoss(userId: string) {
   const [fixture] = await Promise.all([
     languageGoalFixture({ userId }),
-    prisma.subscription.create({
-      data: { id: randomUUID(), plan: "plus", referenceId: userId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      id: randomUUID(),
+      plan: "plus",
+      referenceId: userId,
+      status: "active",
     }),
   ]);
 
@@ -99,10 +102,6 @@ async function createLanguageBoss(userId: string) {
 
 test.describe("Checkpoints API", () => {
   const baseURL = process.env.E2E_BASE_URL ?? "";
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
 
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
@@ -128,9 +127,13 @@ test.describe("Checkpoints API", () => {
 
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 4 });
 
-    const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
-    });
+    const boss = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("boss"),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+        row.stage.eq(1),
+      ),
+    ).firstOrThrow();
 
     const path = `/v1/challenges/${boss.id}`;
 
@@ -151,7 +154,9 @@ test.describe("Checkpoints API", () => {
       status: "ready",
     });
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
 
     const started = await readBody({
       response: await api.post(`${path}/starts`, { data: { timeZone: "UTC" } }),
@@ -228,9 +233,13 @@ test.describe("Checkpoints API", () => {
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 1 });
 
     // Once the path is saved, the lesson after the fight gets a stage and a fight of its own.
-    const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
-    });
+    const boss = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("boss"),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+        row.stage.eq(1),
+      ),
+    ).firstOrThrow();
 
     const path = `/v1/challenges/${boss.id}`;
 
@@ -262,9 +271,11 @@ test.describe("Checkpoints API", () => {
     expect(run).toStrictEqual({ generationId: expect.any(String), status: "generating" });
     expect(writing.headers().location).toBe(`/v1/generations/${run.generationId}`);
 
-    const skills = await prisma.lessonSkill.findMany({
-      where: { lesson: { planItems: { some: { plan: { goalId: goal.id } } } } },
-    });
+    const skills = await prisma.orm.public.LessonSkill.where((row) =>
+      row.lesson.some((lesson) =>
+        lesson.planItems.some((planItem) => planItem.plan.some((plan) => plan.goalId.eq(goal.id))),
+      ),
+    ).all();
 
     await Promise.all(
       skills.flatMap((skill) => addQuestions({ count: 4, skillId: skill.skillId })),
@@ -285,7 +296,7 @@ test.describe("Checkpoints API", () => {
     expect(started).toMatchObject({ blockId: expect.any(String) });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: started.blockId } }),
+      prisma.orm.public.StudySessionBlock.where({ id: started.blockId }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active" });
   });
 
@@ -319,9 +330,8 @@ test.describe("Checkpoints API", () => {
       state: "todo",
     });
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: userId },
+    await prisma.orm.public.Subscription.where({ referenceId: userId }).updateAndCount({
+      status: "canceled",
     });
 
     const [refused, generation] = await Promise.all([
@@ -336,7 +346,7 @@ test.describe("Checkpoints API", () => {
       }),
     );
 
-    await expect(prisma.studySession.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.StudySession.where({ userId }))).resolves.toBe(0);
 
     const locked = await readBody({
       response: await api.get(`${path}?timeZone=UTC`),
@@ -358,9 +368,12 @@ test.describe("Checkpoints API", () => {
       state: "todo",
     });
 
-    await expect(prisma.languageConversation.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.LanguageConversation.where({ userId }))).resolves.toBe(
+      0,
+    );
+
+    await expect(countRows(prisma.orm.public.AiCall.where({ userId }))).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId }))).resolves.toBe(0);
 
     await api.dispose();
   });
@@ -393,9 +406,8 @@ test.describe("Checkpoints API", () => {
 
     expect(before).toMatchObject({ kind: "practice", locked: false });
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: userId },
+    await prisma.orm.public.Subscription.where({ referenceId: userId }).updateAndCount({
+      status: "canceled",
     });
 
     const after = await readBody({
@@ -419,10 +431,12 @@ test.describe("Checkpoints API", () => {
       readBody({ response: callStart, schema: languageConversationCreatedSchema, status: 201 }),
     ).resolves.toMatchObject({ conversationId: call.conversationId });
 
-    await prisma.languageConversation.update({
-      data: { spokenSeconds: 0, status: "completed" },
-      where: { id: call.conversationId },
-    });
+    await found(
+      prisma.orm.public.LanguageConversation.where({ id: call.conversationId }).updateAll({
+        spokenSeconds: 0,
+        status: "completed",
+      }),
+    );
 
     const completed = await readBody({
       response: await api.get(`/v1/language-conversations/${call.conversationId}`),
@@ -431,7 +445,7 @@ test.describe("Checkpoints API", () => {
 
     expect(completed).toMatchObject({ locked: false, status: "completed" });
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: boss.id } });
+    await found(prisma.orm.public.PlanItem.where({ id: boss.id }).updateAll({ status: "done" }));
 
     const done = await readBody({
       response: await api.get(`/v1/challenges/${boss.id}?timeZone=UTC`),
@@ -440,8 +454,8 @@ test.describe("Checkpoints API", () => {
 
     expect(done).toMatchObject({ locked: false, status: "done" });
 
-    await expect(prisma.aiCall.count({ where: { userId } })).resolves.toBe(0);
-    await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.AiCall.where({ userId }))).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId }))).resolves.toBe(0);
 
     await api.dispose();
   });

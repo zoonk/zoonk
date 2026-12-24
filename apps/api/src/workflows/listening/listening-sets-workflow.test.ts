@@ -3,7 +3,7 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { type ListeningSet } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { listeningContentSchema } from "@zoonk/core/library/listening/listening-content";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningExamFixture } from "@zoonk/testing/fixtures/listening";
@@ -98,9 +98,10 @@ describe(listeningSetsWorkflow, () => {
       expect(params.providerOptions?.gateway).toStrictEqual({ disallowPromptTraining: true });
     }
 
-    const sets = await prisma.itemSet.findMany({
-      where: { examBlueprintId: exam.blueprint.id, kind: "audio" },
-    });
+    const sets = await prisma.orm.public.ItemSet.where({
+      examBlueprintId: exam.blueprint.id,
+      kind: "audio",
+    }).all();
 
     expect(sets).toHaveLength(2);
     expect(sets.every((set) => set.mediaAssetId !== null)).toBe(true);
@@ -138,7 +139,7 @@ describe(listeningSetsWorkflow, () => {
     expect(generateSpeech).not.toHaveBeenCalled();
 
     await expect(
-      prisma.itemSet.count({ where: { examBlueprintId: exam.blueprint.id } }),
+      countRows(prisma.orm.public.ItemSet.where({ examBlueprintId: exam.blueprint.id })),
     ).resolves.toBe(0);
   });
 
@@ -172,11 +173,10 @@ describe(listeningSetsWorkflow, () => {
 
     await listeningSetsWorkflow({ goalId: goal.id, wait: "later" });
 
-    const [heard] = await prisma.itemSet.findMany({
-      include: { items: true },
-      orderBy: { createdAt: "asc" },
-      where: { examBlueprintId: exam.blueprint.id },
-    });
+    const [heard] = await prisma.orm.public.ItemSet.where({ examBlueprintId: exam.blueprint.id })
+      .orderBy((row) => row.createdAt.asc())
+      .include("items")
+      .all();
 
     await attemptFixture({ itemId: heard?.items[0]?.id, userId: goal.userId });
 

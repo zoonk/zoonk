@@ -1,5 +1,5 @@
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -42,10 +42,8 @@ test.describe("Native session API", () => {
   test.afterAll(async () => {
     await Promise.all([
       ...TEST_EMAILS.map((email) => cleanupVerifications(email)),
-      prisma.user.deleteMany({ where: { email: { in: TEST_EMAILS } } }),
+      prisma.orm.public.User.where((row) => row.email.in(TEST_EMAILS)).deleteAndCount(),
     ]);
-
-    await prisma.$disconnect();
   });
 
   test("creates, authorizes, and deletes a bearer session", async () => {
@@ -64,7 +62,7 @@ test.describe("Native session API", () => {
       throw new Error("Email code exchange did not return a bearer token");
     }
 
-    const session = await prisma.session.findUniqueOrThrow({ where: { token } });
+    const session = await prisma.orm.public.Session.where({ token }).firstOrThrow();
 
     const bearerContext = await request.newContext({
       baseURL,
@@ -82,19 +80,18 @@ test.describe("Native session API", () => {
     // The app's reads keep its session going: a read a day or more after the last renewal renews it.
     const usedAt = new Date(Date.now() - 3 * MS_PER_DAY);
 
-    await prisma.session.update({
-      data: {
+    await found(
+      prisma.orm.public.Session.where({ token }).updateAll({
         expiresAt: new Date(usedAt.getTime() + SESSION_DAYS * MS_PER_DAY),
         updatedAt: usedAt,
-      },
-      where: { token },
-    });
+      }),
+    );
 
     const read = await bearerContext.get("/v1/me");
 
     expect(read.status()).toBe(200);
 
-    const renewed = await prisma.session.findUniqueOrThrow({ where: { token } });
+    const renewed = await prisma.orm.public.Session.where({ token }).firstOrThrow();
 
     expect(renewed.updatedAt.getTime()).toBeGreaterThan(usedAt.getTime());
 
@@ -106,7 +103,7 @@ test.describe("Native session API", () => {
 
     expect(signOutResponse.status()).toBe(204);
     expect(signOutResponse.headers()["set-cookie"]).toBeUndefined();
-    await expect(prisma.session.findUnique({ where: { token } })).resolves.toBeNull();
+    await expect(prisma.orm.public.Session.where({ token }).first()).resolves.toBeNull();
 
     const retryBearerContext = await request.newContext({
       baseURL,
@@ -148,7 +145,7 @@ test.describe("Native session API", () => {
 
   test("returns a stable error when the account is disabled", async () => {
     const user = await userFixture({ email: BANNED_EMAIL });
-    await prisma.user.update({ data: { banned: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ banned: true }));
     const code = await requestEmailCode({ baseURL, email: BANNED_EMAIL });
     const apiContext = await request.newContext({ baseURL });
 

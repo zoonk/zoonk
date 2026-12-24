@@ -115,10 +115,7 @@ describe("blueprint extraction durability", () => {
     await expect(run.returnValue).resolves.toMatchObject({ status: "read" });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({
-        select: { edition: true },
-        where: { id: blueprint.id },
-      }),
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).select("edition").firstOrThrow(),
     ).resolves.toMatchObject({
       edition: { check: { checkedAt: expect.any(String), problems: expect.any(Array) } },
     });

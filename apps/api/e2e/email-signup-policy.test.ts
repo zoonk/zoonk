@@ -14,7 +14,7 @@ function createEmail(domain: string) {
 test.afterEach(async () => {
   await Promise.all([
     ...testEmails.map((email) => cleanupVerifications(email)),
-    prisma.user.deleteMany({ where: { email: { in: testEmails } } }),
+    prisma.orm.public.User.where((row) => row.email.in(testEmails)).deleteAndCount(),
   ]);
 
   testEmails.length = 0;
@@ -33,7 +33,7 @@ test("returns a stable API error before creating an OTP for a new disposable acc
   });
 
   await expect(
-    prisma.verification.findFirst({ where: { identifier: `sign-in-otp-${email}` } }),
+    prisma.orm.public.Verification.where({ identifier: `sign-in-otp-${email}` }).first(),
   ).resolves.toBeNull();
 });
 
@@ -41,12 +41,10 @@ test("rejects a valid previously issued code for a new disposable account", asyn
   const email = createEmail("yopmail.com");
   const code = "123456";
 
-  await prisma.verification.create({
-    data: {
-      expiresAt: new Date(Date.now() + 60_000),
-      identifier: `sign-in-otp-${email}`,
-      value: `${code}:0`,
-    },
+  await prisma.orm.public.Verification.create({
+    expiresAt: new Date(Date.now() + 60_000),
+    identifier: `sign-in-otp-${email}`,
+    value: `${code}:0`,
   });
 
   const response = await request.post("/v1/sessions/email-code", { data: { code, email } });
@@ -57,5 +55,5 @@ test("rejects a valid previously issued code for a new disposable account", asyn
     error: { code: "DISPOSABLE_EMAIL_NOT_ALLOWED" },
   });
 
-  await expect(prisma.user.findUnique({ where: { email } })).resolves.toBeNull();
+  await expect(prisma.orm.public.User.where({ email }).first()).resolves.toBeNull();
 });

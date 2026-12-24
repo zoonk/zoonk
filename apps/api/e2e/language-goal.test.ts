@@ -8,7 +8,7 @@ import {
 import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { getAlphabetIdentityKey } from "@zoonk/core/library/language/alphabet/alphabet-identity";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -57,7 +57,8 @@ async function ensureLevelTestBank() {
     voicing: true,
   };
 
-  await prisma.languageLevelTest.upsert({
+  await prisma.orm.public.LanguageLevelTest.upsert({
+    conflictOn: ["language", "targetLanguage"],
     create: {
       audioOwedAt: new Date(),
       content,
@@ -68,7 +69,6 @@ async function ensureLevelTestBank() {
       targetLanguage: "en",
     },
     update: { audioFailures: 0, audioOwedAt: new Date(), content },
-    where: { languagePair: { language: "pt", targetLanguage: "en" } },
   });
 }
 
@@ -77,10 +77,6 @@ test.describe("Language goal API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {
@@ -110,7 +106,7 @@ test.describe("Language goal API", () => {
       goalFixture({ userId: user.id }),
     ]);
 
-    await prisma.goal.update({ data: { targetLanguage: "ru" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ targetLanguage: "ru" }));
 
     const alphabetOf = async (): Promise<unknown> => {
       const units = await apiContext.get(`/v1/goals/${goal.id}/language-units`);
@@ -156,14 +152,18 @@ test.describe("Language goal API", () => {
     const [freeGoal, plusGoal] = await Promise.all([
       languageGoalFixture({ userId: free.user.id }),
       languageGoalFixture({ userId: plus.user.id }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: plus.user.id, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: plus.user.id,
+        status: "active",
       }),
     ]);
 
-    await prisma.goal.updateMany({
-      data: { details: { level: "A2", reason: "Vou fazer o Cambridge B2 First em novembro" } },
-      where: { id: { in: [freeGoal.goal.id, plusGoal.goal.id] } },
+    await prisma.orm.public.Goal.where((row) =>
+      row.id.in([freeGoal.goal.id, plusGoal.goal.id]),
+    ).updateAndCount({
+      details: { level: "A2", reason: "Vou fazer o Cambridge B2 First em novembro" },
     });
 
     const progress = await free.apiContext.get(`/v1/goals/${freeGoal.goal.id}/language-progress`);
@@ -191,34 +191,32 @@ test.describe("Language goal API", () => {
     expect(refused.status()).toBe(402);
     expect(await refused.json()).toMatchObject({ error: { code: "PLUS_REQUIRED" } });
 
-    const waiting = await prisma.languageConversation.create({
-      data: {
-        goalId: plusGoal.goal.id,
-        kind: "examSpeaking",
-        language: "pt",
-        level: "B2",
-        minutes: 2,
-        scenario: {
-          ...RENTING_SCENARIO,
-          examTask: {
-            card: {
-              instructions: ["Answer the examiner's questions about yourself."],
-              photos: [],
-              prompts: [],
-              summary: "Responda às perguntas da examinadora sobre você.",
-              table: null,
-              text: null,
-            },
-            exam: "cambridge",
-            level: "B2",
-            task: "p1",
+    const waiting = await prisma.orm.public.LanguageConversation.create({
+      goalId: plusGoal.goal.id,
+      kind: "examSpeaking",
+      language: "pt",
+      level: "B2",
+      minutes: 2,
+      scenario: {
+        ...RENTING_SCENARIO,
+        examTask: {
+          card: {
+            instructions: ["Answer the examiner's questions about yourself."],
+            photos: [],
+            prompts: [],
+            summary: "Responda às perguntas da examinadora sobre você.",
+            table: null,
+            text: null,
           },
-          objectives: [{ description: "Answer the examiner's questions", label: "Part 1" }],
+          exam: "cambridge",
+          level: "B2",
+          task: "p1",
         },
-        targetLanguage: "en",
-        titleSnapshot: "Part 1: Interview",
-        userId: plus.user.id,
+        objectives: [{ description: "Answer the examiner's questions", label: "Part 1" }],
       },
+      targetLanguage: "en",
+      titleSnapshot: "Part 1: Interview",
+      userId: plus.user.id,
     });
 
     const [started, missing] = await Promise.all([
@@ -383,10 +381,11 @@ test.describe("Language goal API", () => {
 
     const oldCall = await start();
 
-    await prisma.languageConversation.update({
-      data: { createdAt: new Date(Date.now() - MS_PER_DAY) },
-      where: { id: oldCall },
-    });
+    await found(
+      prisma.orm.public.LanguageConversation.where({ id: oldCall }).updateAll({
+        createdAt: new Date(Date.now() - MS_PER_DAY),
+      }),
+    );
 
     const reopened = await apiContext.post(`/v1/language-conversations/${oldCall}/calls`);
 
@@ -409,7 +408,7 @@ test.describe("Language goal API", () => {
     const setup = languageConversationSetupSchema.parse(await whole.json());
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      prisma.orm.public.LiveCallConnection.where({ id: setup.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ heldSeconds: FREE_CALL_SECONDS });
 
     const replacing = await apiContext.post(`/v1/language-conversations/${nextCall}/calls`);
@@ -417,7 +416,7 @@ test.describe("Language goal API", () => {
     expect(replacing.status()).toBe(201);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      prisma.orm.public.LiveCallConnection.where({ id: setup.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ costMicros: 0, state: "ended" });
 
     await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 90, userId: user.id });
@@ -446,8 +445,12 @@ test.describe("Language goal API", () => {
 
     const { goal, lessons, plan } = await languageGoalFixture({ userId: user.id });
 
-    const previousListening = await prisma.languageSkillLevel.create({
-      data: { language: "en", score: 2, skill: "listening", startScore: 2, userId: user.id },
+    const previousListening = await prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      score: 2,
+      skill: "listening",
+      startScore: 2,
+      userId: user.id,
     });
 
     const path = `/v1/goals/${goal.id}/language-level-test`;
@@ -520,7 +523,7 @@ test.describe("Language goal API", () => {
     });
 
     expect(
-      await prisma.languageSkillLevel.findUniqueOrThrow({ where: { id: previousListening.id } }),
+      await prisma.orm.public.LanguageSkillLevel.where({ id: previousListening.id }).firstOrThrow(),
     ).toStrictEqual(previousListening);
 
     const retake = await apiContext.post(`${path}/attempts`, { data: { length: "quick" } });
@@ -586,21 +589,19 @@ test.describe("Language goal API", () => {
       wholeCourseReady: true,
     };
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: {
           levelTest: {
             attempt: { attemptId: open.attemptId, length: "wholeCourse", result: legacyResult },
             lastResult: legacyResult,
           },
         },
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { kind: "lesson", planId: plan.id },
+    await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id }).updateAndCount({
+      status: "done",
     });
 
     const returning = await apiContext.get(path);
@@ -665,7 +666,7 @@ test.describe("Language goal API", () => {
     const letters = Array.from({ length: 5 }, () => String.fromCodePoint(97 + randomInt(26)));
     const language = `${letters.slice(0, 3).join("")}-${letters.slice(3).join("").toUpperCase()}`;
     const pair = { language, targetLanguage: "en" };
-    await prisma.goal.update({ data: pair, where: { id: newPair.id } });
+    await found(prisma.orm.public.Goal.where({ id: newPair.id }).updateAll(pair));
 
     const path = `/v1/goals/${newPair.id}/language-level-test`;
     const shown = await apiContext.get(path);
@@ -679,7 +680,7 @@ test.describe("Language goal API", () => {
       total: 12,
     });
 
-    await expect(prisma.languageLevelTest.count({ where: pair })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.LanguageLevelTest.where(pair))).resolves.toBe(0);
 
     const [started, ready, ...refused] = await Promise.all([
       apiContext.post(`${path}/generations`),
@@ -717,18 +718,16 @@ test.describe("Language goal API", () => {
 
     const contrast = [{ example: "since 2020", label: "since + quando começou" }];
 
-    const pattern = await prisma.mistakePattern.create({
-      data: {
-        content: { contrast, drill: [], rule: "Since marca o começo." },
-        kind: "pattern",
-        language: "en",
-        mistakeIds: [mistake.id],
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-        title: "since e for",
-        userId: user.id,
-      },
+    const pattern = await prisma.orm.public.MistakePattern.create({
+      content: { contrast, drill: [], rule: "Since marca o começo." },
+      kind: "pattern",
+      language: "en",
+      mistakeIds: [mistake.id],
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
+      title: "since e for",
+      userId: user.id,
     });
 
     const [notebook, offered] = await Promise.all([

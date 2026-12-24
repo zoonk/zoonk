@@ -1,5 +1,5 @@
 import { mockOptionsResponseSchema } from "@/lib/openapi/schemas/mocks";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -68,8 +68,11 @@ describe("the written mock API", () => {
       status: 402,
     });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     const waiting = await startMock(request(goal.id), context(goal.id));
@@ -106,18 +109,21 @@ describe("the written mock API", () => {
           timezone: "UTC",
           userId: user.id,
         }),
-        prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+        prisma.orm.public.Subscription.create({
+          plan: "plus",
+          provider: "zoonk",
+          referenceId: user.id,
+          status: "active",
         }),
-        prisma.writingAdmission.createMany({
-          data: Array.from({ length: 6 }, () => ({
+        prisma.orm.public.WritingAdmission.createAndCount(
+          Array.from({ length: 6 }, () => ({
             extra: true,
             id: crypto.randomUUID(),
             itemIds: [],
             localDate: SESSION_TODAY,
             userId: user.id,
           })),
-        }),
+        ),
       ]);
 
       mockSession(user.id);
@@ -132,11 +138,13 @@ describe("the written mock API", () => {
         status: "limitReached",
       });
 
-      await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+      await expect(prisma.orm.public.Goal.where({ id: goal.id }).first()).resolves.toMatchObject({
         requestedMock: null,
       });
 
-      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+      await expect(countRows(prisma.orm.public.MockExam.where({ goalId: goal.id }))).resolves.toBe(
+        0,
+      );
     },
   );
 
@@ -163,8 +171,11 @@ describe("the written mock API", () => {
 
     const [goal] = await Promise.all([
       goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       }),
     ]);
 
@@ -191,7 +202,7 @@ describe("the written mock API", () => {
       error: { code: "EXAM_CHOICE_REQUIRED", details: { choiceGroups: ["Specialty"] } },
     });
 
-    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Goal.where({ id: goal.id }).first()).resolves.toMatchObject({
       requestedMock: null,
     });
   });

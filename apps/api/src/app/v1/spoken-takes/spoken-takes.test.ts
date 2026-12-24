@@ -22,21 +22,19 @@ async function heldTake() {
   const learner = await userFixture();
   const id = crypto.randomUUID();
 
-  await prisma.spokenTake.create({
-    data: {
-      audioSha256: createHash("sha256").update(ONE_SECOND_RECORDING).digest("hex"),
-      context: {},
-      id,
-      language: "en",
-      mediaType: "audio/webm",
-      questionId: crypto.randomUUID(),
-      surface: "lesson",
-      targetText: "How much is the rent?",
-      transcript: "How much is the hent?",
-      userId: learner.id,
-      userLanguage: "pt",
-      words: [],
-    },
+  await prisma.orm.public.SpokenTake.create({
+    audioSha256: createHash("sha256").update(ONE_SECOND_RECORDING).digest("hex"),
+    context: {},
+    id,
+    language: "en",
+    mediaType: "audio/webm",
+    questionId: crypto.randomUUID(),
+    surface: "lesson",
+    targetText: "How much is the rent?",
+    transcript: "How much is the hent?",
+    userId: learner.id,
+    userLanguage: "pt",
+    words: [],
   });
 
   mockSession(learner.id);

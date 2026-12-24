@@ -15,7 +15,7 @@ import {
 } from "@zoonk/core/library/curriculum/reusable-curriculum";
 import { findExplanationGoFurther } from "@zoonk/core/library/explanations/save-explanation";
 import { registerServerSinks } from "@zoonk/core/server-sinks";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
@@ -195,23 +195,22 @@ async function prepareForExam({
   const [plan, changeNotice, cutoff, pastQuestion] = await Promise.all([
     planFixture({ goalId: goal.id }),
     sourceChangeNoticeFixture({ examBlueprintId: blueprint.id, sourceId: notice.id }),
-    prisma.targetCutoff.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        model: "test/model",
-        promptVersion: "v1",
-        runId: randomUUID(),
-        score: 712.4,
-        status: "found",
-        targetKey: "medicina ufmg",
-        year: 2026,
-      },
+    prisma.orm.public.TargetCutoff.create({
+      examBlueprintId: blueprint.id,
+      model: "test/model",
+      promptVersion: "v1",
+      runId: randomUUID(),
+      score: 712.4,
+      status: "found",
+      targetKey: "medicina ufmg",
+      year: 2026,
     }),
     itemFixture({ examBlueprintId: blueprint.id, skillId, sourceId: notice.id }),
   ]);
 
-  const reviewFlag = await prisma.contentReviewFlag.create({
-    data: { lessonId, noticeId: changeNotice.id },
+  const reviewFlag = await prisma.orm.public.ContentReviewFlag.create({
+    lessonId,
+    noticeId: changeNotice.id,
   });
 
   const inputs = await loadGoalCurriculumInputs(goal.id);
@@ -292,7 +291,7 @@ async function learnerWithSharedContent() {
   const created = await userFixture();
 
   // Signing in with an emailed code verifies the address, so its newsletter row is theirs to delete.
-  await prisma.user.update({ data: { emailVerified: true }, where: { id: created.id } });
+  await found(prisma.orm.public.User.where({ id: created.id }).updateAll({ emailVerified: true }));
   const learner = { ...created, emailVerified: true };
   const userId = learner.id;
 
@@ -332,37 +331,33 @@ async function learnerWithSharedContent() {
     [
       itemFixture({ mediaAssetId: picture.id, skillId: skill.id }),
       answerExplanationFixture({ stepId: step.id }),
-      prisma.stepOptionPicture.create({
-        data: { mediaAssetId: picture.id, optionId: "a", stepId: step.id },
+      prisma.orm.public.StepOptionPicture.create({
+        mediaAssetId: picture.id,
+        optionId: "a",
+        stepId: step.id,
       }),
-      prisma.tutorSharedAnswer.create({
-        data: {
-          answer: "Because the index is a basket.",
-          model: "test/model",
-          promptVersion: "v1",
-          question: "Explain it more simply",
-          runId: randomUUID(),
-          stepId: step.id,
-          suggestion: "simpler",
-        },
+      prisma.orm.public.TutorSharedAnswer.create({
+        answer: "Because the index is a basket.",
+        model: "test/model",
+        promptVersion: "v1",
+        question: "Explain it more simply",
+        runId: randomUUID(),
+        stepId: step.id,
+        suggestion: "simpler",
       }),
-      prisma.chapterMindMap.create({
-        data: {
-          chapterId: chapter.id,
-          imageUrl: "https://public.blob.vercel-storage.com/library/mind-maps/map.webp",
-          language: "en",
-          status: "completed",
-        },
+      prisma.orm.public.ChapterMindMap.create({
+        chapterId: chapter.id,
+        imageUrl: "https://public.blob.vercel-storage.com/library/mind-maps/map.webp",
+        language: "en",
+        status: "completed",
       }),
-      prisma.conversationScenario.create({
-        data: {
-          chapterId: chapter.id,
-          content: { character: "A shop owner" },
-          level: "A2",
-          model: "test/model",
-          promptVersion: "v1",
-          runId: randomUUID(),
-        },
+      prisma.orm.public.ConversationScenario.create({
+        chapterId: chapter.id,
+        content: { character: "A shop owner" },
+        level: "A2",
+        model: "test/model",
+        promptVersion: "v1",
+        runId: randomUUID(),
       }),
       skillPrerequisiteFixture({ prerequisiteId: prerequisite.id, skillId: skill.id }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
@@ -403,20 +398,19 @@ async function learnerWithSharedContent() {
 
   const session = await studySessionFixture({ goalId: exam.goal.id, userId });
 
-  const thread = await prisma.lessonQuestionThread.create({
-    data: { libraryLessonId: lesson.id, userId },
+  const thread = await prisma.orm.public.LessonQuestionThread.create({
+    libraryLessonId: lesson.id,
+    userId,
   });
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {},
-      examBlueprintId: exam.blueprint.id,
-      finishedAt: MOCK_FINISHED_AT,
-      goalId: exam.goal.id,
-      sectionStartedAt: MOCK_FINISHED_AT,
-      status: "finished",
-      userId,
-    },
+  const mock = await prisma.orm.public.MockExam.create({
+    conditions: {},
+    examBlueprintId: exam.blueprint.id,
+    finishedAt: MOCK_FINISHED_AT,
+    goalId: exam.goal.id,
+    sectionStartedAt: MOCK_FINISHED_AT,
+    status: "finished",
+    userId,
   });
 
   const aiCallRunId = randomUUID();
@@ -434,8 +428,10 @@ async function learnerWithSharedContent() {
     }),
     feedbackFixture({ email: learner.email, message: FEEDBACK, userId }),
     feedbackFixture({ email: learner.email.toUpperCase(), message: FEEDBACK }),
-    prisma.newsletterSubscriber.create({
-      data: { email: learner.email.toLowerCase(), locale: "en", source: "blog" },
+    prisma.orm.public.NewsletterSubscriber.create({
+      email: learner.email.toLowerCase(),
+      locale: "en",
+      source: "blog",
     }),
     attemptFixture({
       answeredAt: new Date("2026-09-01T10:00:00Z"),
@@ -474,61 +470,56 @@ async function learnerWithSharedContent() {
     }),
     learnerSourceFixture({ origin: "upload", sourceId: publicUpload.id, userId }),
     learnerSourceFixture({ origin: "upload", sourceId: privateUpload.id, userId }),
-    prisma.stepExampleLine.create({
-      data: {
-        contextKey: "facts-1",
-        model: "test/model",
-        promptVersion: "v1",
-        runId: randomUUID(),
-        stepId: step.id,
-        text: "Like the basket of fruit you buy every week.",
-        userId,
-      },
+    prisma.orm.public.StepExampleLine.create({
+      contextKey: "facts-1",
+      model: "test/model",
+      promptVersion: "v1",
+      runId: randomUUID(),
+      stepId: step.id,
+      text: "Like the basket of fruit you buy every week.",
+      userId,
     }),
-    prisma.lessonQuestion.create({
-      data: {
-        answer: "Because the index is a basket.",
-        contextKind: "step",
-        contextSnapshot: {},
-        libraryStepId: step.id,
-        question: "Explain it more simply",
-        requestFingerprint: "fingerprint",
-        requestId: randomUUID(),
-        sharedAnswerId: sharedAnswer.id,
-        status: "completed",
-        suggestion: "simpler",
-        threadId: thread.id,
-      },
+    prisma.orm.public.LessonQuestion.create({
+      answer: "Because the index is a basket.",
+      contextKind: "step",
+      contextSnapshot: {},
+      libraryStepId: step.id,
+      question: "Explain it more simply",
+      requestFingerprint: "fingerprint",
+      requestId: randomUUID(),
+      sharedAnswerId: sharedAnswer.id,
+      status: "completed",
+      suggestion: "simpler",
+      threadId: thread.id,
     }),
-    prisma.examResult.create({
-      data: {
-        estimateHigh: 700,
-        estimateLow: 640,
-        examBlueprintId: exam.blueprint.id,
-        examName: "Test Exam",
-        goalId: exam.goal.id,
-        reportedAt: RESULT_REPORTED_AT,
-        scale: "irt",
-        score: 690,
-        userId,
-      },
+    prisma.orm.public.ExamResult.create({
+      estimateHigh: 700,
+      estimateLow: 640,
+      examBlueprintId: exam.blueprint.id,
+      examName: "Test Exam",
+      goalId: exam.goal.id,
+      reportedAt: RESULT_REPORTED_AT,
+      scale: "irt",
+      score: 690,
+      userId,
     }),
-    prisma.pronunciationReview.create({
-      data: { language: "es", userId, userLanguage: "en", wordId: word.id },
+    prisma.orm.public.PronunciationReview.create({
+      language: "es",
+      userId,
+      userLanguage: "en",
+      wordId: word.id,
     }),
-    prisma.aiCall.create({
-      data: {
-        contentScope: "shared",
-        goalId: exam.goal.id,
-        latencyMs: 300,
-        model: "openai/gpt-6-sol",
-        promptVersion: "v1",
-        provider: "openai",
-        requestedModel: "openai/gpt-6-sol",
-        runId: aiCallRunId,
-        task: "course-outline",
-        userId,
-      },
+    prisma.orm.public.AiCall.create({
+      contentScope: "shared",
+      goalId: exam.goal.id,
+      latencyMs: 300,
+      model: "openai/gpt-6-sol",
+      promptVersion: "v1",
+      provider: "openai",
+      requestedModel: "openai/gpt-6-sol",
+      runId: aiCallRunId,
+      task: "course-outline",
+      userId,
     }),
   ]);
 
@@ -593,33 +584,29 @@ async function learnerWithKeptRecords() {
     itemFixture({ examBlueprintId: blueprint.id, skillId: skill.id }),
   ]);
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {},
-      examBlueprintId: blueprint.id,
-      finishedAt: MOCK_FINISHED_AT,
-      goalId: goal.id,
-      sectionStartedAt: MOCK_FINISHED_AT,
-      status: "finished",
-      userId,
-    },
+  const mock = await prisma.orm.public.MockExam.create({
+    conditions: {},
+    examBlueprintId: blueprint.id,
+    finishedAt: MOCK_FINISHED_AT,
+    goalId: goal.id,
+    sectionStartedAt: MOCK_FINISHED_AT,
+    status: "finished",
+    userId,
   });
 
   const [feedback] = await Promise.all([
     feedbackFixture({ email: learner.email, message: FEEDBACK, userId }),
     attemptFixture({ answeredAt: MOCK_FINISHED_AT, itemId: item.id, mockExamId: mock.id, userId }),
-    prisma.examResult.create({
-      data: {
-        estimateHigh: 700,
-        estimateLow: 640,
-        examBlueprintId: blueprint.id,
-        examName: "Test Exam",
-        goalId: goal.id,
-        reportedAt: RESULT_REPORTED_AT,
-        scale: "irt",
-        score: 690,
-        userId,
-      },
+    prisma.orm.public.ExamResult.create({
+      estimateHigh: 700,
+      estimateLow: 640,
+      examBlueprintId: blueprint.id,
+      examName: "Test Exam",
+      goalId: goal.id,
+      reportedAt: RESULT_REPORTED_AT,
+      scale: "irt",
+      score: 690,
+      userId,
     }),
   ]);
 
@@ -656,58 +643,76 @@ async function expectSharedContentKept({ aiCallRunId, shared }: Built) {
 
   await expect(
     Promise.all([
-      prisma.course.count({ where: { id: { in: [catalog.course.id, quick.course.id] } } }),
-      prisma.chapter.count({ where: { id: shared.chapter.id } }),
-      prisma.lesson.count({
-        where: { id: { in: [shared.lesson.id, law.lesson.id, quick.lessonId] } },
-      }),
-      prisma.courseChapter.count({ where: { chapterId: shared.chapter.id } }),
-      prisma.chapterLesson.count({ where: { chapterId: shared.chapter.id } }),
-      prisma.skill.count({
-        where: { id: { in: [shared.skill.id, shared.prerequisite.id, quick.skill.id] } },
-      }),
-      prisma.skillPrerequisite.count({ where: { skillId: shared.skill.id } }),
-      prisma.lessonSkill.count({ where: { lessonId: shared.lesson.id } }),
-      prisma.chapterSkill.count({ where: { chapterId: shared.chapter.id } }),
-      prisma.step.count({ where: { lessonId: { in: [shared.lesson.id, law.lesson.id] } } }),
-      prisma.stepOptionPicture.count({ where: { stepId: shared.step.id } }),
-      prisma.tutorSharedAnswer.count({ where: { id: shared.sharedAnswer.id } }),
-      prisma.answerExplanation.count({
-        where: { id: { in: [shared.itemExplanation.id, shared.stepExplanation.id] } },
-      }),
-      prisma.item.count({ where: { id: { in: [shared.item.id, exam.pastQuestion.id] } } }),
-      prisma.mediaAsset.count({ where: { id: { in: [shared.picture.id, shared.audio.id] } } }),
-      prisma.chapterMindMap.count({ where: { id: shared.mindMap.id } }),
-      prisma.conversationScenario.count({ where: { id: shared.scenario.id } }),
-      prisma.word.count({ where: { id: shared.word.id } }),
-      prisma.source.count({
-        where: { id: { in: [exam.notice.id, law.law.id, shared.publicUpload.id] } },
-      }),
-      prisma.examBlueprint.count({ where: { id: exam.blueprint.id } }),
-      prisma.sourceChangeNotice.count({ where: { id: exam.changeNotice.id } }),
-      prisma.contentReviewFlag.count({ where: { id: exam.reviewFlag.id } }),
-      prisma.targetCutoff.count({ where: { id: exam.cutoff.id } }),
-      prisma.examSkillGraph.count({ where: { examBlueprintId: exam.blueprint.id } }),
-      prisma.examCourseWeights.count({ where: { examBlueprintId: exam.blueprint.id } }),
+      countRows(
+        prisma.orm.public.Course.where((row) => row.id.in([catalog.course.id, quick.course.id])),
+      ),
+      countRows(prisma.orm.public.Chapter.where({ id: shared.chapter.id })),
+      countRows(
+        prisma.orm.public.Lesson.where((row) =>
+          row.id.in([shared.lesson.id, law.lesson.id, quick.lessonId]),
+        ),
+      ),
+      countRows(prisma.orm.public.CourseChapter.where({ chapterId: shared.chapter.id })),
+      countRows(prisma.orm.public.ChapterLesson.where({ chapterId: shared.chapter.id })),
+      countRows(
+        prisma.orm.public.Skill.where((row) =>
+          row.id.in([shared.skill.id, shared.prerequisite.id, quick.skill.id]),
+        ),
+      ),
+      countRows(prisma.orm.public.SkillPrerequisite.where({ skillId: shared.skill.id })),
+      countRows(prisma.orm.public.LessonSkill.where({ lessonId: shared.lesson.id })),
+      countRows(prisma.orm.public.ChapterSkill.where({ chapterId: shared.chapter.id })),
+      countRows(
+        prisma.orm.public.Step.where((row) => row.lessonId.in([shared.lesson.id, law.lesson.id])),
+      ),
+      countRows(prisma.orm.public.StepOptionPicture.where({ stepId: shared.step.id })),
+      countRows(prisma.orm.public.TutorSharedAnswer.where({ id: shared.sharedAnswer.id })),
+      countRows(
+        prisma.orm.public.AnswerExplanation.where((row) =>
+          row.id.in([shared.itemExplanation.id, shared.stepExplanation.id]),
+        ),
+      ),
+      countRows(
+        prisma.orm.public.Item.where((row) => row.id.in([shared.item.id, exam.pastQuestion.id])),
+      ),
+      countRows(
+        prisma.orm.public.MediaAsset.where((row) =>
+          row.id.in([shared.picture.id, shared.audio.id]),
+        ),
+      ),
+      countRows(prisma.orm.public.ChapterMindMap.where({ id: shared.mindMap.id })),
+      countRows(prisma.orm.public.ConversationScenario.where({ id: shared.scenario.id })),
+      countRows(prisma.orm.public.Word.where({ id: shared.word.id })),
+      countRows(
+        prisma.orm.public.Source.where((row) =>
+          row.id.in([exam.notice.id, law.law.id, shared.publicUpload.id]),
+        ),
+      ),
+      countRows(prisma.orm.public.ExamBlueprint.where({ id: exam.blueprint.id })),
+      countRows(prisma.orm.public.SourceChangeNotice.where({ id: exam.changeNotice.id })),
+      countRows(prisma.orm.public.ContentReviewFlag.where({ id: exam.reviewFlag.id })),
+      countRows(prisma.orm.public.TargetCutoff.where({ id: exam.cutoff.id })),
+      countRows(prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: exam.blueprint.id })),
+      countRows(prisma.orm.public.ExamCourseWeights.where({ examBlueprintId: exam.blueprint.id })),
     ]),
   ).resolves.toStrictEqual([
     2, 1, 3, 1, 2, 3, 1, 1, 1, 2, 1, 1, 2, 2, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1,
   ]);
 
   await expect(
-    prisma.step.findUniqueOrThrow({ where: { id: shared.step.id } }),
+    prisma.orm.public.Step.where({ id: shared.step.id }).firstOrThrow(),
   ).resolves.toMatchObject({ mediaAssetId: shared.picture.id, skillId: shared.skill.id });
 
   await expect(
-    prisma.item.findUniqueOrThrow({ where: { id: exam.pastQuestion.id } }),
+    prisma.orm.public.Item.where({ id: exam.pastQuestion.id }).firstOrThrow(),
   ).resolves.toMatchObject({ examBlueprintId: exam.blueprint.id, sourceId: exam.notice.id });
 
   await expect(
-    prisma.evaluationRun.count({ where: { inputHash: shared.evaluationRunHash } }),
+    countRows(prisma.orm.public.EvaluationRun.where({ inputHash: shared.evaluationRunHash })),
   ).resolves.toBe(1);
 
   await expect(
-    prisma.aiCall.findFirstOrThrow({ where: { runId: aiCallRunId } }),
+    prisma.orm.public.AiCall.where({ runId: aiCallRunId }).firstOrThrow(),
   ).resolves.toMatchObject({ goalId: null, userId: null });
 }
 
@@ -754,46 +759,58 @@ async function expectReusableByAnotherLearner({ shared }: Built) {
 async function expectPersonalDataGone({ learner, personal }: Built) {
   await expect(
     Promise.all([
-      prisma.user.count({ where: { id: learner.id } }),
-      prisma.goal.count({ where: { userId: learner.id } }),
-      prisma.plan.count({ where: { goalId: { in: personal.goalIds } } }),
-      prisma.attempt.count({ where: { id: personal.attemptId } }),
-      prisma.mistake.count({ where: { userId: learner.id } }),
-      prisma.learnerSkill.count({ where: { userId: learner.id } }),
-      prisma.studySession.count({ where: { userId: learner.id } }),
-      prisma.stepExampleLine.count({ where: { userId: learner.id } }),
-      prisma.lessonQuestionThread.count({ where: { id: personal.threadId } }),
-      prisma.memoryFact.count({ where: { userId: learner.id } }),
-      prisma.mockExam.count({ where: { id: personal.mockId } }),
-      prisma.examResult.count({ where: { userId: learner.id } }),
-      prisma.learnerSource.count({ where: { userId: learner.id } }),
-      prisma.pronunciationReview.count({ where: { userId: learner.id } }),
-      prisma.course.count({ where: { id: personal.privateCourseId } }),
-      prisma.chapter.count({ where: { id: { in: personal.privateChapterIds } } }),
-      prisma.lesson.count({ where: { id: { in: personal.privateLessonIds } } }),
-      prisma.skill.count({ where: { id: personal.privateSkillId } }),
-      prisma.item.count({ where: { skillId: personal.privateSkillId } }),
-      prisma.mediaAsset.count({ where: { id: personal.privatePicture.id } }),
-      prisma.source.count({ where: { id: personal.privateUpload.id } }),
-      prisma.examBlueprint.count({ where: { id: personal.privateBlueprintId } }),
-      prisma.evaluationRun.count({ where: { inputHash: personal.evaluationRunHash } }),
-      prisma.goalUnderstanding.count({ where: { userId: learner.id } }),
-      prisma.newsletterSubscriber.count({ where: { email: learner.email.toLowerCase() } }),
+      countRows(prisma.orm.public.User.where({ id: learner.id })),
+      countRows(prisma.orm.public.Goal.where({ userId: learner.id })),
+      countRows(prisma.orm.public.Plan.where((row) => row.goalId.in(personal.goalIds))),
+      countRows(prisma.orm.public.Attempt.where({ id: personal.attemptId })),
+      countRows(prisma.orm.public.Mistake.where({ userId: learner.id })),
+      countRows(prisma.orm.public.LearnerSkill.where({ userId: learner.id })),
+      countRows(prisma.orm.public.StudySession.where({ userId: learner.id })),
+      countRows(prisma.orm.public.StepExampleLine.where({ userId: learner.id })),
+      countRows(prisma.orm.public.LessonQuestionThread.where({ id: personal.threadId })),
+      countRows(prisma.orm.public.MemoryFact.where({ userId: learner.id })),
+      countRows(prisma.orm.public.MockExam.where({ id: personal.mockId })),
+      countRows(prisma.orm.public.ExamResult.where({ userId: learner.id })),
+      countRows(prisma.orm.public.LearnerSource.where({ userId: learner.id })),
+      countRows(prisma.orm.public.PronunciationReview.where({ userId: learner.id })),
+      countRows(prisma.orm.public.Course.where({ id: personal.privateCourseId })),
+      countRows(prisma.orm.public.Chapter.where((row) => row.id.in(personal.privateChapterIds))),
+      countRows(prisma.orm.public.Lesson.where((row) => row.id.in(personal.privateLessonIds))),
+      countRows(prisma.orm.public.Skill.where({ id: personal.privateSkillId })),
+      countRows(prisma.orm.public.Item.where({ skillId: personal.privateSkillId })),
+      countRows(prisma.orm.public.MediaAsset.where({ id: personal.privatePicture.id })),
+      countRows(prisma.orm.public.Source.where({ id: personal.privateUpload.id })),
+      countRows(prisma.orm.public.ExamBlueprint.where({ id: personal.privateBlueprintId })),
+      countRows(prisma.orm.public.EvaluationRun.where({ inputHash: personal.evaluationRunHash })),
+      countRows(prisma.orm.public.GoalUnderstanding.where({ userId: learner.id })),
+      countRows(
+        prisma.orm.public.NewsletterSubscriber.where({ email: learner.email.toLowerCase() }),
+      ),
     ]),
   ).resolves.toStrictEqual(Array.from({ length: 25 }, () => 0));
 }
 
 async function expectAnonymousRecordsKept({ feedbackIds, learner, personal, shared }: Built) {
   const { blueprint, goal, pastQuestion } = shared.exam;
-  const omit = { id: true } as const;
 
   const [firstAnswers, mockAnswers, results] = await Promise.all([
-    prisma.anonymousFirstAnswer.findMany({
-      omit,
-      where: { itemId: { in: [shared.item.id, pastQuestion.id] } },
-    }),
-    prisma.anonymousMockAnswer.findMany({ where: { examBlueprintId: blueprint.id } }),
-    prisma.anonymousExamResult.findMany({ omit, where: { examBlueprintId: blueprint.id } }),
+    prisma.orm.public.AnonymousFirstAnswer.where((answer) =>
+      answer.itemId.in([shared.item.id, pastQuestion.id]),
+    )
+      .select("isCorrect", "itemId")
+      .all(),
+    prisma.orm.public.AnonymousMockAnswer.where({ examBlueprintId: blueprint.id }).all(),
+    prisma.orm.public.AnonymousExamResult.where({ examBlueprintId: blueprint.id })
+      .select(
+        "estimateHigh",
+        "estimateLow",
+        "examBlueprintId",
+        "maxScore",
+        "reportedOn",
+        "scale",
+        "score",
+      )
+      .all(),
   ]);
 
   expect(
@@ -843,10 +860,9 @@ async function expectAnonymousRecordsKept({ feedbackIds, learner, personal, shar
   expect(mockAnswers[0]?.id.charAt(14)).toBe("4");
 
   await expect(
-    prisma.feedback.findMany({
-      select: { email: true, message: true, userId: true },
-      where: { id: { in: feedbackIds } },
-    }),
+    prisma.orm.public.Feedback.where((row) => row.id.in(feedbackIds))
+      .select("email", "message", "userId")
+      .all(),
   ).resolves.toStrictEqual([
     { email: null, message: FEEDBACK, userId: null },
     { email: null, message: FEEDBACK, userId: null },
@@ -897,11 +913,11 @@ describe("deleting a learner", () => {
 
     await expect(
       Promise.all([
-        prisma.user.count({ where: { id: learner.id } }),
-        prisma.anonymousFirstAnswer.count({ where: { itemId } }),
-        prisma.anonymousMockAnswer.count({ where: { examBlueprintId: blueprintId } }),
-        prisma.anonymousExamResult.count({ where: { examBlueprintId: blueprintId } }),
-        prisma.feedback.count({ where: { email: null, id: feedbackId, userId: null } }),
+        countRows(prisma.orm.public.User.where({ id: learner.id })),
+        countRows(prisma.orm.public.AnonymousFirstAnswer.where({ itemId })),
+        countRows(prisma.orm.public.AnonymousMockAnswer.where({ examBlueprintId: blueprintId })),
+        countRows(prisma.orm.public.AnonymousExamResult.where({ examBlueprintId: blueprintId })),
+        countRows(prisma.orm.public.Feedback.where({ email: null, id: feedbackId, userId: null })),
       ]),
     ).resolves.toStrictEqual([0, 1, 1, 1, 1]);
   });

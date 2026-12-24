@@ -45,7 +45,7 @@ async function createChoiceGoal(userId: string) {
 }
 
 async function loadPicks(goalId: string): Promise<unknown> {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
   return isJsonObject(plan.settings) ? (plan.settings.examChoices ?? []) : null;
 }
 
@@ -54,10 +54,6 @@ test.describe("Exam choices API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {

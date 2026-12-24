@@ -1,8 +1,8 @@
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { staffRequest } from "../../_test-utils/requests";
 import { sendStaffAuthorization } from "../../_test-utils/staff-authorization";
@@ -52,7 +52,8 @@ describe("POST /staff/content-fixes/withdraw", () => {
       error: { code: "NOT_PROPOSER", message: expect.stringContaining("reject it in Admin") },
     });
 
-    const [fix] = await prisma.contentFix.findMany({ where: { batchId } });
+    const [fix] = await prisma.orm.public.ContentFix.where({ batchId }).all();
+    assert(fix);
     sendStaffAuthorization(proposer);
 
     const withdrawn = await withdraw({ batchId });
@@ -61,12 +62,14 @@ describe("POST /staff/content-fixes/withdraw", () => {
 
     await expect(withdrawn.json()).resolves.toStrictEqual({
       batchId,
-      fixes: [{ id: fix?.id, status: "withdrawn" }],
+      fixes: [{ id: fix.id, status: "withdrawn" }],
       withdrawn: 1,
     });
 
-    await prisma.contentFix.update({ data: { status: "applied" }, where: { id: fix?.id } });
+    await found(
+      prisma.orm.public.ContentFix.where({ id: fix.id }).updateAll({ status: "applied" }),
+    );
 
-    await expect(withdraw({ fixId: fix?.id })).resolves.toHaveProperty("status", 409);
+    await expect(withdraw({ fixId: fix.id })).resolves.toHaveProperty("status", 409);
   });
 });

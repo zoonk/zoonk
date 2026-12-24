@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
@@ -124,7 +124,7 @@ describe("staff route authorization", () => {
 
     expect([200, 404]).toContain(before.status);
 
-    await prisma.user.update({ data: { role: "user" }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ role: "user" }));
     const after = await call();
 
     expect(after.status).toBe(403);

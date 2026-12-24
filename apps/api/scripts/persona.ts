@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { finishSeededLessonWriting } from "@zoonk/core/seed/finish-seeded-lesson-writing";
 import { SCENARIO_STATES } from "@zoonk/core/seed/seed";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logInfo, reportFailure } from "@zoonk/utils/logger";
@@ -166,17 +166,15 @@ async function describePersona({
   goalId,
   opening,
 }: Pick<Awaited<ReturnType<typeof createPersona>>, "email" | "goalId" | "opening">) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    include: { user: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).include("user").firstOrThrow();
 
   const [plus, lastStudy] = await Promise.all([
     hasPlus(goal.userId),
-    prisma.learningEvent.findFirst({
-      orderBy: { endedAt: "desc" },
-      where: { endedAt: { not: null }, userId: goal.userId },
-    }),
+    prisma.orm.public.LearningEvent.where((row) =>
+      and(row.endedAt.isNotNull(), row.userId.eq(goal.userId)),
+    )
+      .orderBy((row) => row.endedAt.desc())
+      .first(),
   ]);
 
   const timeZone = goal.timezone ?? "UTC";
@@ -273,5 +271,5 @@ try {
   reportFailure("Persona copy failed", { details: error instanceof Error ? error.message : error });
   process.exitCode = 1;
 } finally {
-  await prisma.$disconnect();
+  await prisma.close();
 }

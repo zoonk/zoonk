@@ -10,7 +10,7 @@ import {
   publishAlphabetLesson,
   writeAlphabetLesson,
 } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
@@ -146,10 +146,10 @@ describe(alphabetReviewWorkflow, () => {
       );
     }, WAIT);
 
-    await expect(prisma.followUp.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId }))).resolves.toBe(0);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
@@ -194,10 +194,13 @@ describe(alphabetReviewWorkflow, () => {
         .toSorted(),
     ).toStrictEqual(["ко", "хо", "хо"]);
 
-    const cards = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "alphabet", lessonId, retiredAt: null },
-    });
+    const cards = await prisma.orm.public.Step.where({
+      kind: "alphabet",
+      lessonId,
+      retiredAt: null,
+    })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(cards.map((card) => card.content)).toMatchObject([
       { audioUrl: "https://blob.test/ва", symbol: "в" },

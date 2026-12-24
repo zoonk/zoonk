@@ -36,9 +36,10 @@ describe(wordExamWorkflow, () => {
     await Promise.all([first.returnValue, second.returnValue]);
 
     await expect(
-      prisma.examBlueprintWords.findUnique({
-        where: { blueprintLanguage: { examBlueprintId: exam.id, language: "en" } },
-      }),
+      prisma.orm.public.ExamBlueprintWords.where({
+        examBlueprintId: exam.id,
+        language: "en",
+      }).first(),
     ).resolves.toMatchObject({ words: EGE_WORDS });
 
     expect(translateExamWords).toHaveBeenCalledOnce();

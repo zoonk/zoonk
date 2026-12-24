@@ -7,7 +7,7 @@ import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { understandGoalWords } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import {
@@ -105,7 +105,7 @@ describe(startUploadReading, () => {
       await getRun(runId).returnValue;
 
       await expect(
-        prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+        prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         extractedText: "Biology notes\fScanned drawing\fCell division",
         readState: "read",
@@ -113,7 +113,9 @@ describe(startUploadReading, () => {
       });
 
       await expect(
-        prisma.followUp.count({ where: { kind: "checkUploadVisibility", userId: user.id } }),
+        countRows(
+          prisma.orm.public.FollowUp.where({ kind: "checkUploadVisibility", userId: user.id }),
+        ),
       ).resolves.toBe(0);
     } finally {
       vi.unstubAllEnvs();
@@ -166,7 +168,7 @@ describe(goalUnderstandingWorkflow, () => {
     expect(findExamDate).toHaveBeenCalledTimes(4);
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       status: "understood",
       understanding: {
@@ -177,7 +179,7 @@ describe(goalUnderstandingWorkflow, () => {
 
   it("understands a guest's goal when they make an account while it's read", async () => {
     const [guest, account] = await Promise.all([userFixture(), userFixture()]);
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
     vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
     vi.mocked(understandGoal).mockImplementation(async () => {
@@ -196,7 +198,7 @@ describe(goalUnderstandingWorkflow, () => {
     await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "understood", userId: account.id });
   });
 
@@ -259,13 +261,13 @@ describe(goalUnderstandingWorkflow, () => {
     expect(findExamDate).not.toHaveBeenCalled();
 
     await expect(
-      prisma.goalUnderstanding.findMany({ select: { result: true }, where: { userId: user.id } }),
+      prisma.orm.public.GoalUnderstanding.where({ userId: user.id }).select("result").all(),
     ).resolves.toStrictEqual([
       { result: { choices: [], question: "Which subject?", route: "unclear" } },
     ]);
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       status: "understood",
       understanding: { goals: [{ draft: { title: "Pass the cell cycle test" }, examDates: [] }] },
@@ -319,7 +321,7 @@ describe(goalUnderstandingWorkflow, () => {
       );
 
       await expect(
-        prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+        prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
       ).resolves.toMatchObject({ materialIntent: intent, status: "understood" });
     },
   );
@@ -415,7 +417,7 @@ describe(goalUnderstandingWorkflow, () => {
       expect(overview?.includes(text ?? "") ?? null).toBe(wordless ? null : true);
 
       await expect(
-        prisma.source.findUniqueOrThrow({ where: { id: photo.id } }),
+        prisma.orm.public.Source.where({ id: photo.id }).firstOrThrow(),
       ).resolves.toMatchObject({ readState });
 
       vi.unstubAllEnvs();
@@ -480,12 +482,15 @@ describe(goalUnderstandingWorkflow, () => {
 
     await learnerSourceFixture({ sourceId: shared.id, userId: user.id });
 
-    await prisma.$transaction([
-      prisma.sourceRedirect.create({
-        data: { fromId: upload.id, toId: shared.id, userId: user.id },
-      }),
-      prisma.source.delete({ where: { id: upload.id } }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await tx.orm.public.SourceRedirect.create({
+        fromId: upload.id,
+        toId: shared.id,
+        userId: user.id,
+      });
+
+      await found(tx.orm.public.Source.where({ id: upload.id }).deleteAll());
+    });
 
     await understandGoalWords({
       clarifications: [{ answer: "Cell biology", choices: [], question: "Which subject?" }],
@@ -598,7 +603,7 @@ describe(goalUnderstandingWorkflow, () => {
     expect(findExamDate).not.toHaveBeenCalled();
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       status: "understood",
       understanding: {

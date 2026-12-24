@@ -52,7 +52,7 @@ export async function createAuthenticatedApiContext({
   await assertAuthResponseOk({ action: "sign up", response: signupResponse });
   await signupContext.dispose();
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { email: credentials.email } });
+  const user = await prisma.orm.public.User.where({ email: credentials.email }).firstOrThrow();
 
   const apiContext = await request.newContext({
     baseURL,

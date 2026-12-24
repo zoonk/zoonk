@@ -3,7 +3,7 @@ import { request } from "@playwright/test";
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { skippedStopSchema, startedStopSchema } from "@zoonk/core/stops/stop-action-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import {
   goalFixture,
@@ -41,10 +41,6 @@ test.describe("Study sessions API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication for every session resource", async () => {
@@ -90,7 +86,9 @@ test.describe("Study sessions API", () => {
       status: "study",
     });
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
 
     const open = async () =>
       readBody({
@@ -110,7 +108,11 @@ test.describe("Study sessions API", () => {
     expect(starts[0]).toStrictEqual(starts[1]);
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+      countRows(
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          row.session.some((session) => session.goalId.eq(goal.id)),
+        ),
+      ),
     ).resolves.toBe(1);
 
     await api.dispose();
@@ -244,7 +246,10 @@ test.describe("Study sessions API", () => {
     });
 
     expect(feedback).toMatchObject({ explanation: null, isCorrect: true, savedToNotebook: false });
-    expect(await prisma.wordMeaningReview.count({ where: { userId } })).toBe(pairs.length);
+
+    expect(await countRows(prisma.orm.public.WordMeaningReview.where({ userId }))).toBe(
+      pairs.length,
+    );
 
     await api.dispose();
   });
@@ -323,19 +328,23 @@ test.describe("Study sessions API", () => {
     await submit([miss]);
 
     await expect(
-      prisma.attempt.findMany({ where: { itemId: item.id, userId } }),
+      prisma.orm.public.Attempt.where({ itemId: item.id, userId }).all(),
     ).resolves.toMatchObject([
       { answer: { matches: question.key, misses: [miss] }, isCorrect: false },
     ]);
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { itemId: item.id, userId } });
+    const mistake = await prisma.orm.public.Mistake.where({
+      itemId: item.id,
+      userId,
+    }).firstOrThrow();
 
     expect(mistake.snapshot).toMatchObject({ answer: "Mars → Satellite" });
 
-    await prisma.mistake.update({
-      data: { missedAt: new Date(Date.now() - MS_PER_DAY) },
-      where: { id: mistake.id },
-    });
+    await found(
+      prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({
+        missedAt: new Date(Date.now() - MS_PER_DAY),
+      }),
+    );
 
     const notebook = await readBody({
       response: await api.get("/v1/me/mistake-practice?includeAllFormats=true&timeZone=UTC"),
@@ -359,8 +368,10 @@ test.describe("Study sessions API", () => {
   test("reads milestones and hides another learner's acknowledgment", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "study-milestones" });
 
-    const milestone = await prisma.milestone.create({
-      data: { key: "star", kind: "glasses", userId },
+    const milestone = await prisma.orm.public.Milestone.create({
+      key: "star",
+      kind: "glasses",
+      userId,
     });
 
     const listed = await readBody({
@@ -398,8 +409,10 @@ test.describe("Study sessions API", () => {
 
     const stranger = await userFixture();
 
-    const strangerMilestone = await prisma.milestone.create({
-      data: { key: "badge", kind: "badge", userId: stranger.id },
+    const strangerMilestone = await prisma.orm.public.Milestone.create({
+      key: "badge",
+      kind: "badge",
+      userId: stranger.id,
     });
 
     const hidden = await api.post(`/v1/me/milestones/${strangerMilestone.id}/views`);

@@ -72,11 +72,10 @@ describe(redrawRemovedPicturesWorkflow, () => {
     expect(generateLessonImage).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.step.findMany({
-        orderBy: { position: "asc" },
-        select: { mediaAssetId: true, pictureRedraws: true, pictureRemovedAt: true },
-        where: { lessonId: lesson.id },
-      }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id })
+        .orderBy((row) => row.position.asc())
+        .select("mediaAssetId", "pictureRedraws", "pictureRemovedAt")
+        .all(),
     ).resolves.toStrictEqual([
       { mediaAssetId: expect.any(String), pictureRedraws: 1, pictureRemovedAt: null },
       { mediaAssetId: null, pictureRedraws: 0, pictureRemovedAt: unlisted.pictureRemovedAt },
@@ -95,10 +94,9 @@ describe(redrawRemovedPicturesWorkflow, () => {
     });
 
     await expect(
-      prisma.step.findUniqueOrThrow({
-        select: { mediaAssetId: true, pictureRedraws: true, pictureRemovedAt: true },
-        where: { id: step.id },
-      }),
+      prisma.orm.public.Step.where({ id: step.id })
+        .select("mediaAssetId", "pictureRedraws", "pictureRemovedAt")
+        .firstOrThrow(),
     ).resolves.toStrictEqual({
       mediaAssetId: null,
       pictureRedraws: 1,

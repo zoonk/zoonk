@@ -67,7 +67,7 @@ describe("law change durability", () => {
     await expect(next.returnValue).resolves.toMatchObject({ status: "checked" });
 
     await expect(
-      prisma.sourceChangeNotice.findMany({ where: { sourceId: law.id } }),
+      prisma.orm.public.SourceChangeNotice.where({ sourceId: law.id }).all(),
     ).resolves.toMatchObject([
       { message: "A lei mudou: a alíquota agora é de 17%.", previousHash: law.contentHash },
     ]);
@@ -112,10 +112,10 @@ describe("law change durability", () => {
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "checked" });
 
-    const unreadable = await prisma.source.findUniqueOrThrow({ where: { id: page.id } });
+    const unreadable = await prisma.orm.public.Source.where({ id: page.id }).firstOrThrow();
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      prisma.orm.public.Product.where({ id: product.id }).firstOrThrow(),
     ).resolves.toMatchObject({ unreadableReleasesHash: unreadable.contentHash });
 
     expect(readProductPages).toHaveBeenCalledTimes(4);

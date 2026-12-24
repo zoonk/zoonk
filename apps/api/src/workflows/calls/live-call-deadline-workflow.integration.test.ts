@@ -22,28 +22,24 @@ async function liveConnection() {
   const startedAt = new Date();
   const providerSessionId = `live_${crypto.randomUUID()}`;
 
-  const connection = await prisma.liveCallConnection.create({
-    data: {
-      conversationId: crypto.randomUUID(),
-      costMicros: 72_500,
-      deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
-      heldSeconds: HELD_SECONDS,
-      liveModel: GEMINI_LIVE_MODEL,
-      providerSessionId,
-      startedAt,
-      state: "live",
-      userId: user.id,
-    },
+  const connection = await prisma.orm.public.LiveCallConnection.create({
+    conversationId: crypto.randomUUID(),
+    costMicros: 72_500,
+    deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
+    heldSeconds: HELD_SECONDS,
+    liveModel: GEMINI_LIVE_MODEL,
+    providerSessionId,
+    startedAt,
+    state: "live",
+    userId: user.id,
   });
 
-  await prisma.usageRecord.create({
-    data: {
-      costMicros: connection.costMicros,
-      kind: "conversation",
-      seconds: HELD_SECONDS,
-      targetId: connection.id,
-      userId: user.id,
-    },
+  await prisma.orm.public.UsageRecord.create({
+    costMicros: connection.costMicros,
+    kind: "conversation",
+    seconds: HELD_SECONDS,
+    targetId: connection.id,
+    userId: user.id,
   });
 
   return connection;
@@ -71,11 +67,11 @@ describe(liveCallDeadlineWorkflow, () => {
     expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+      prisma.orm.public.LiveCallConnection.where({ id: connection.id }).firstOrThrow(),
     ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
 
     await expect(
-      prisma.usageRecord.findFirstOrThrow({ where: { targetId: connection.id } }),
+      prisma.orm.public.UsageRecord.where({ targetId: connection.id }).firstOrThrow(),
     ).resolves.toMatchObject({ seconds: expect.any(Number) });
   });
 
@@ -92,14 +88,14 @@ describe(liveCallDeadlineWorkflow, () => {
     await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+      prisma.orm.public.LiveCallConnection.where({ id: connection.id }).firstOrThrow(),
     ).resolves.toMatchObject({ state: "live" });
 
     await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
     await run.returnValue;
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+      prisma.orm.public.LiveCallConnection.where({ id: connection.id }).firstOrThrow(),
     ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
   });
 });

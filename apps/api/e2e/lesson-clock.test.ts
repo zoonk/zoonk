@@ -59,7 +59,7 @@ test.describe("lesson visibility clock", () => {
     expect(malformed.status()).toBe(400);
 
     await readBody({ response: await api.post(path, { data }), schema: lessonClockResultSchema });
-    const paused = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const paused = await prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow();
     const payload = paused.payload as { timing: { activeAt: string | null; elapsedMs: number } };
 
     expect(payload.timing.activeAt).toBeNull();
@@ -86,9 +86,9 @@ test.describe("lesson visibility clock", () => {
 
     await expect(pausedAgain.json()).resolves.toStrictEqual({ status: "updated" });
 
-    const finalPause = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: block.id },
-    });
+    const finalPause = await prisma.orm.public.StudySessionBlock.where({
+      id: block.id,
+    }).firstOrThrow();
 
     const finalPayload = finalPause.payload as { timing: { elapsedMs: number } };
 
@@ -99,7 +99,9 @@ test.describe("lesson visibility clock", () => {
       schema: libraryLessonCompletionSchema,
     });
 
-    const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const completed = await prisma.orm.public.StudySessionBlock.where({
+      id: block.id,
+    }).firstOrThrow();
 
     const completedPayload = completed.payload as {
       timing: { activeAt: string | null; recordedMs: number };

@@ -8,7 +8,7 @@ import { writeBrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer"
 import { writeBrandPage } from "@zoonk/ai/tasks/brands/write-brand-page";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { BRAND_PAGES_SECRET_HEADER } from "@zoonk/utils/shared-secret";
 import { Response as PageResponse, fetch as fetchPage } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,10 +113,9 @@ function ask(domain: string) {
 }
 
 async function readSite(domain: string) {
-  const organization = await prisma.organization.findUniqueOrThrow({
-    include: { brandSite: true },
-    where: { domain },
-  });
+  const organization = await prisma.orm.public.Organization.where({ domain })
+    .include("brandSite")
+    .firstOrThrow();
 
   if (!organization.brandSite) {
     throw new Error("No page was made");
@@ -243,10 +242,12 @@ describe("Making a company's page from its website", () => {
 
     const { organizationId } = waiting;
 
-    await prisma.brandSite.update({
-      data: { claimedAt: new Date(), state: "reading" },
-      where: { organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({
+        claimedAt: new Date(),
+        state: "reading",
+      }),
+    );
 
     const jobs = [{ language: "en", organizationId }];
 

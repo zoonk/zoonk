@@ -206,7 +206,7 @@ async function storedExam({ extraction = reading("Discipline"), notice = NOTICE 
 }
 
 async function readStored(id: string) {
-  const row = await prisma.examBlueprint.findUniqueOrThrow({ where: { id } });
+  const row = await prisma.orm.public.ExamBlueprint.where({ id }).firstOrThrow();
 
   return {
     edition: examEditionSchema.parse(row.edition),

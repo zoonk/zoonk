@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -41,29 +41,25 @@ async function owedLessonFixture({ attempts = 0 }: { attempts?: number } = {}) {
 
   const owedAt = new Date(Date.now() - MS_PER_DAY);
 
-  await prisma.lesson.update({
-    data: { sentenceOrdersAttempts: attempts, updatedAt: owedAt },
-    where: { id: lesson.id },
-  });
+  await found(
+    prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+      sentenceOrdersAttempts: attempts,
+      updatedAt: owedAt,
+    }),
+  );
 
-  await prisma.lessonSentence.updateMany({
-    data: { ordersOwedAt: owedAt },
-    where: { lessonId: lesson.id },
+  await prisma.orm.public.LessonSentence.where({ lessonId: lesson.id }).updateAndCount({
+    ordersOwedAt: owedAt,
   });
 
   return { lessonId: lesson.id, owedAt, sentenceId: sentence.id };
 }
 
 function readOrders({ lessonId, sentenceId }: { lessonId: string; sentenceId: string }) {
-  return prisma.lessonSentence.findUniqueOrThrow({
-    select: {
-      lesson: { select: { sentenceOrdersAttempts: true, updatedAt: true } },
-      ordersOwedAt: true,
-      otherSentenceOrders: true,
-      otherTranslationOrders: true,
-    },
-    where: { lessonId_sentenceId: { lessonId, sentenceId } },
-  });
+  return prisma.orm.public.LessonSentence.where({ lessonId, sentenceId })
+    .select("ordersOwedAt", "otherSentenceOrders", "otherTranslationOrders")
+    .include("lesson", (lesson) => lesson.select("sentenceOrdersAttempts", "updatedAt"))
+    .firstOrThrow();
 }
 
 function writeOrdersOf(lessonId: string) {
@@ -73,12 +69,16 @@ function writeOrdersOf(lessonId: string) {
 async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんでした") {
   const owed = await owedLessonFixture();
 
-  await prisma.sentence.update({
-    data: { sentence, targetLanguage: "ja" },
-    where: { id: owed.sentenceId },
-  });
+  await found(
+    prisma.orm.public.Sentence.where({ id: owed.sentenceId }).updateAll({
+      sentence,
+      targetLanguage: "ja",
+    }),
+  );
 
-  await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
+  await found(
+    prisma.orm.public.Lesson.where({ id: owed.lessonId }).updateAll({ targetLanguage: "ja" }),
+  );
 
   return owed;
 }
@@ -118,10 +118,9 @@ function voicedClip() {
 }
 
 function readTileWords(words = ["食べませんでした", "ご飯"]) {
-  return prisma.word.findMany({
-    select: { audioUrl: true, updatedAt: true, word: true },
-    where: { targetLanguage: "ja", word: { in: words } },
-  });
+  return prisma.orm.public.Word.where((row) => and(row.targetLanguage.eq("ja"), row.word.in(words)))
+    .select("audioUrl", "updatedAt", "word")
+    .all();
 }
 
 describe(sentenceOrdersWorkflow, () => {
@@ -140,7 +139,7 @@ describe(sentenceOrdersWorkflow, () => {
       otherTranslationOrders: ["O aluguel é quanto?"],
     });
 
-    expect(stored.lesson.updatedAt.getTime()).toBeGreaterThan(owed.owedAt.getTime());
+    expect(stored.lesson?.updatedAt.getTime()).toBeGreaterThan(owed.owedAt.getTime());
 
     expect(generateLanguageSentenceOrders).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -187,9 +186,8 @@ describe(sentenceOrdersWorkflow, () => {
     mockGenerated(RENT_CANDIDATES);
 
     vi.mocked(checkSentenceOrders).mockImplementation(async () => {
-      await prisma.lessonSentence.updateMany({
-        data: { translation: "Qual é o valor do aluguel?" },
-        where: { lessonId: owed.lessonId },
+      await prisma.orm.public.LessonSentence.where({ lessonId: owed.lessonId }).updateAndCount({
+        translation: "Qual é o valor do aluguel?",
       });
 
       return taskResult({ sentences: RENT_REVIEW });
@@ -267,10 +265,9 @@ describe(sentenceOrdersWorkflow, () => {
       ]),
     );
 
-    const { updatedAt } = await prisma.lesson.findUniqueOrThrow({
-      select: { updatedAt: true },
-      where: { id: owed.lessonId },
-    });
+    const { updatedAt } = await prisma.orm.public.Lesson.where({ id: owed.lessonId })
+      .select("updatedAt")
+      .firstOrThrow();
 
     const lastVoiced = Math.max(...tiles.map((tile) => tile.updatedAt.getTime()));
 

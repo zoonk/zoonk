@@ -71,7 +71,7 @@ test("a call is its learner's alone: it reserves, takes one offer and ends howev
     await expect(statusOf(stranger.api.post(endPath))).resolves.toBe(404);
 
     const connection = () =>
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } });
+      prisma.orm.public.LiveCallConnection.where({ id: setup.connectionId }).firstOrThrow();
 
     await expect(connection()).resolves.toMatchObject({ state: "live" });
 

@@ -1,7 +1,7 @@
 import { writeGoalConnections } from "@zoonk/ai/tasks/curriculum/goal-connections";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
 import { listGoalsOwingConnections } from "@zoonk/core/plans/plan-goal-connections";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -35,7 +35,7 @@ async function owedPlan({ breadth = "bounded" }: { breadth?: "bounded" | "field"
 }
 
 async function readPlan(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   const graph = plan.graph as { skills: { goalConnection?: string }[] };
 
   return {
@@ -130,10 +130,9 @@ describe(goalConnectionsWorkflow, () => {
   it("does nothing for a plan already marked", async () => {
     const { goal, plan } = await owedPlan();
 
-    await prisma.plan.update({
-      data: { connectionsCheckedAt: new Date() },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ connectionsCheckedAt: new Date() }),
+    );
 
     await expect(goalConnectionsWorkflow({ goalId: goal.id })).resolves.toBe(0);
     expect(writeGoalConnections).not.toHaveBeenCalled();

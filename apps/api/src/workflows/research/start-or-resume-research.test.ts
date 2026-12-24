@@ -89,7 +89,7 @@ describe(startOrResumeResearch, () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ select: { researchRunId: true }, where: { id: goal.id } }),
+      prisma.orm.public.Goal.where({ id: goal.id }).select("researchRunId").firstOrThrow(),
     ).resolves.toStrictEqual({ researchRunId: "new-run" });
   });
 });

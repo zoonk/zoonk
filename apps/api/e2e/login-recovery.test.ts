@@ -36,7 +36,7 @@ test("central login keeps its form on an error and rejects a revoked cached sess
     await page.getByRole("link", { name: "Try again" }).click();
     await goesOn;
 
-    await prisma.session.deleteMany({ where: { userId: user.id } });
+    await prisma.orm.public.Session.where({ userId: user.id }).deleteAndCount();
     await page.goto("/auth/login");
 
     await expect(page.getByLabel("Email")).toBeVisible();

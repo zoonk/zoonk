@@ -122,7 +122,7 @@ describe(findGoalCourses, () => {
       findGoalCourses(input),
     ]);
 
-    const courses = await prisma.course.findMany({ where: { productId: product.id } });
+    const courses = await prisma.orm.public.Course.where({ productId: product.id }).all();
 
     expect(courses).toHaveLength(1);
     expect(first).toStrictEqual({ status: "fulfilled", value: { main: courses[0]?.id } });

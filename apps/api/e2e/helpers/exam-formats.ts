@@ -113,8 +113,11 @@ export async function createFormatsExamGoal(userId: string) {
       },
     }),
     skillFixture({ name: `Paper 1 ${randomUUID()}` }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: userId,
+      status: "active",
     }),
   ]);
 

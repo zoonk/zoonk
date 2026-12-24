@@ -1,5 +1,5 @@
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { z } from "zod";
 import {
   passkeyFixture,
@@ -43,7 +43,7 @@ export async function createBearerStaff({ baseURL, prefix }: { baseURL: string; 
 
   const [key] = await Promise.all([
     passkeyFixture(user.id),
-    prisma.user.update({ data: { role: "admin" }, where: { id: user.id } }),
+    found(prisma.orm.public.User.where({ id: user.id }).updateAll({ role: "admin" })),
     apiContext.dispose(),
   ]);
 
@@ -78,7 +78,9 @@ export async function createGuest(baseURL: string) {
 
   const [guestApi, user] = await Promise.all([
     createBearerContext({ baseURL, token }),
-    prisma.user.findFirstOrThrow({ where: { sessions: { some: { token } } } }),
+    prisma.orm.public.User.where((row) =>
+      row.sessions.some((session) => session.token.eq(token)),
+    ).firstOrThrow(),
   ]);
 
   return { guestApi, token, userId: user.id };

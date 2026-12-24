@@ -57,8 +57,11 @@ async function createListeningExamGoal(userId: string) {
     }),
     skillFixture({ name: `Note details heard ${unique}` }),
     skillFixture({ name: `Read for gist ${unique}` }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: userId,
+      status: "active",
     }),
   ]);
 
@@ -133,10 +136,6 @@ test.describe("Mock listening API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {

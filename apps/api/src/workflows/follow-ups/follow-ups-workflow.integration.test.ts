@@ -5,7 +5,7 @@ import { findMistakePattern } from "@zoonk/ai/tasks/language/mistake-pattern";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -66,13 +66,11 @@ async function owedCause() {
   const user = await userFixture();
   const mistake = await mistakeFixture({ cause: null, userId: user.id });
 
-  await prisma.followUp.create({
-    data: {
-      input: { cause: CAUSE, mistakeId: mistake.id },
-      key: mistake.id,
-      kind: "classifyMistakeCause",
-      userId: user.id,
-    },
+  await prisma.orm.public.FollowUp.create({
+    input: { cause: CAUSE, mistakeId: mistake.id },
+    key: mistake.id,
+    kind: "classifyMistakeCause",
+    userId: user.id,
   });
 
   return { mistakeId: mistake.id, userId: user.id };
@@ -114,8 +112,11 @@ async function addMistakes({
 }
 
 function owePatternCheck(userId: string) {
-  return prisma.followUp.create({
-    data: { input: { language: "en" }, key: "en", kind: "findMistakePattern", userId },
+  return prisma.orm.public.FollowUp.create({
+    input: { language: "en" },
+    key: "en",
+    kind: "findMistakePattern",
+    userId,
   });
 }
 
@@ -144,11 +145,13 @@ function startsBackgroundTask(
 }
 
 function readCause(mistakeId: string) {
-  return prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } }).then((row) => row.cause);
+  return prisma.orm.public.Mistake.where({ id: mistakeId })
+    .firstOrThrow()
+    .then((row) => row.cause);
 }
 
 function countOwed(userId: string) {
-  return prisma.followUp.count({ where: { userId } });
+  return countRows(prisma.orm.public.FollowUp.where({ userId }));
 }
 
 function startFollowUps(userId: string) {
@@ -177,29 +180,27 @@ async function owedReplenishment() {
   );
 
   await Promise.all([
-    prisma.goal.update({
-      data: { ...pair, details: { levelTest: { usedConfirmations: ["existing-reading-0"] } } },
-      where: { id: goal.id },
-    }),
-    prisma.languageLevelTest.create({
-      data: {
+    found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         ...pair,
-        content: {
-          confirmations,
-          questions: [{ ...confirmations[0], answerIndex: 0, options: ["a", "b", "c", "d"] }],
-        },
-        model: "fixture",
-        promptVersion: "fixture",
-        runId: "fixture",
+        details: { levelTest: { usedConfirmations: ["existing-reading-0"] } },
+      }),
+    ),
+    prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content: {
+        confirmations,
+        questions: [{ ...confirmations[0], answerIndex: 0, options: ["a", "b", "c", "d"] }],
       },
+      model: "fixture",
+      promptVersion: "fixture",
+      runId: "fixture",
     }),
-    prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id, level, pair },
-        key: `${goal.id}:${level}`,
-        kind: "replenishLevelTestChecks",
-        userId: user.id,
-      },
+    prisma.orm.public.FollowUp.create({
+      input: { goalId: goal.id, level, pair },
+      key: `${goal.id}:${level}`,
+      kind: "replenishLevelTestChecks",
+      userId: user.id,
     }),
   ]);
 
@@ -244,7 +245,7 @@ describe(followUpsWorkflow, () => {
 
     await vi.waitFor(async () => {
       await expect(
-        prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } }),
+        prisma.orm.public.LanguageLevelTest.where(pair).firstOrThrow(),
       ).resolves.toMatchObject({
         content: {
           confirmations: expect.arrayContaining([
@@ -275,13 +276,11 @@ describe(followUpsWorkflow, () => {
       new FatalError("No model answered"),
     );
 
-    await prisma.followUp.create({
-      data: {
-        input: { factId: fact.id, statement: fact.statement },
-        key: `${fact.id}:wording`,
-        kind: "checkFactSensitivity",
-        userId: user.id,
-      },
+    await prisma.orm.public.FollowUp.create({
+      input: { factId: fact.id, statement: fact.statement },
+      key: `${fact.id}:wording`,
+      kind: "checkFactSensitivity",
+      userId: user.id,
     });
 
     await runFollowUps(user.id);
@@ -290,7 +289,7 @@ describe(followUpsWorkflow, () => {
 
     await vi.waitFor(async () => {
       await expect(
-        prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+        prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
       ).resolves.toMatchObject({ sensitive: true });
     }, WAIT);
   });
@@ -299,13 +298,11 @@ describe(followUpsWorkflow, () => {
     const { mistakeId, userId } = await owedCause();
     const fact = await memoryFactFixture({ statement: "Has diabetes", userId });
 
-    await prisma.followUp.create({
-      data: {
-        input: { factId: fact.id, statement: fact.statement },
-        key: `${fact.id}:wording`,
-        kind: "checkFactSensitivity",
-        userId,
-      },
+    await prisma.orm.public.FollowUp.create({
+      input: { factId: fact.id, statement: fact.statement },
+      key: `${fact.id}:wording`,
+      kind: "checkFactSensitivity",
+      userId,
     });
 
     await runFollowUps(userId);
@@ -316,7 +313,7 @@ describe(followUpsWorkflow, () => {
       await expect(readCause(mistakeId)).resolves.toBe("trap");
 
       await expect(
-        prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+        prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
       ).resolves.toMatchObject({ sensitive: true });
     }, WAIT);
   });
@@ -355,46 +352,42 @@ describe(followUpsWorkflow, () => {
     const reading = { essays: [], itemIds: [], minutes: 30, name: "Lectura", questions: 0 };
     const speaking = { ...reading, kind: "speaking", minutes: 20, name: "Expresión oral" };
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            { ...reading, routing: null },
-            { ...speaking, routing: null },
-          ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 0,
-        },
-        goalId: goal.id,
-        sectionStartedAt: new Date(),
-        startedAt: new Date(),
-        userId: user.id,
+    const mock = await prisma.orm.public.MockExam.create({
+      conditions: {
+        day: null,
+        examQuestions: null,
+        fullLength: true,
+        partialCredit: "allOrNothing",
+        purpose: "practice",
+        reused: 0,
+        scoring: "raw",
+        sections: [
+          { ...reading, routing: null },
+          { ...speaking, routing: null },
+        ],
+        shape: null,
+        startTime: null,
+        timeZone: null,
+        timedOutSections: [],
+        wrongPenalty: 0,
       },
+      goalId: goal.id,
+      sectionStartedAt: new Date(),
+      startedAt: new Date(),
+      userId: user.id,
     });
 
-    await prisma.followUp.create({
-      data: {
-        input: { mockId: mock.id },
-        key: mock.id,
-        kind: "writeSpeakingPaper",
-        userId: user.id,
-      },
+    await prisma.orm.public.FollowUp.create({
+      input: { mockId: mock.id },
+      key: mock.id,
+      kind: "writeSpeakingPaper",
+      userId: user.id,
     });
 
     await runFollowUps(user.id);
 
     await vi.waitFor(async () => {
-      const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+      const sitting = await prisma.orm.public.MockExam.where({ id: mock.id }).firstOrThrow();
       const [, paper] = mockConditionsSchema.parse(sitting.conditions).sections;
 
       expect(paper?.speakingSectionId).toStrictEqual(expect.any(String));
@@ -436,13 +429,11 @@ describe(followUpsWorkflow, () => {
       status: "completed",
     });
 
-    await prisma.followUp.create({
-      data: {
-        input: { blockId: block.id, sessionId: session.id, timeZone: "UTC" },
-        key: block.id,
-        kind: "settleSessionDay",
-        userId: user.id,
-      },
+    await prisma.orm.public.FollowUp.create({
+      input: { blockId: block.id, sessionId: session.id, timeZone: "UTC" },
+      key: block.id,
+      kind: "settleSessionDay",
+      userId: user.id,
     });
 
     await Promise.all([runFollowUps(user.id), runFollowUps(user.id)]);
@@ -450,7 +441,7 @@ describe(followUpsWorkflow, () => {
     await expect(countOwed(user.id)).resolves.toBe(0);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ payload: { story: { beats: expect.any(Array) } } });
   });
 
@@ -472,8 +463,13 @@ describe(followUpsWorkflow, () => {
 
     // A run gives up its token once it ends its rows, and a start decided after that rightly starts
     // a new run, so the row stays locked until every ask is answered.
-    const runIds = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM follow_ups WHERE user_id = ${userId}::uuid FOR UPDATE`;
+    const runIds = await prisma.transaction(async (tx) => {
+      await queryRows(
+        sql`SELECT id FROM follow_ups WHERE user_id = ${userId}::uuid FOR UPDATE`,
+        {},
+        tx,
+      );
+
       return Promise.all([startFollowUps(userId), startFollowUps(userId)]);
     });
 
@@ -495,8 +491,8 @@ describe(followUpsWorkflow, () => {
 
     // The learner's next write owes the same work again and asks for a run, as `oweFollowUps` does.
     vi.mocked(classifyMistakeCause).mockImplementationOnce(async () => {
-      await prisma.followUp.createMany({
-        data: [
+      await prisma.orm.public.FollowUp.createAndCount(
+        [
           {
             input: { cause: CAUSE, mistakeId },
             key: mistakeId,
@@ -510,13 +506,12 @@ describe(followUpsWorkflow, () => {
             userId,
           },
         ],
-        skipDuplicates: true,
-      });
+        { onConflict: "skip" },
+      );
 
-      await prisma.followUp.updateMany({
-        data: { revision: { increment: 1 } },
-        where: { key: mistakeId, userId },
-      });
+      await prisma.orm.public.FollowUp.where({ key: mistakeId, userId }).updateAndCount(
+        (current, { fns }) => ({ revision: fns.add(current.revision, 1) }),
+      );
 
       await startFollowUps(userId);
       return classified();

@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import * as levelTestAudio from "@zoonk/core/language/level-test/prepare-level-test-audio";
-import { prisma } from "@zoonk/db";
+import { likePattern, prisma } from "@zoonk/db";
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFiles } from "../_test-utils/stored-files";
@@ -37,22 +37,20 @@ async function bankOwingAudio(levels: string[] = ["B1"]) {
     passage: `${passage} ${question.level}`,
   }));
 
-  await prisma.languageLevelTest.create({
-    data: {
-      ...pair,
-      audioOwedAt: new Date(),
-      content: { questions, speaking: [] },
-      model: "test",
-      promptVersion: "test",
-      runId: crypto.randomUUID(),
-    },
+  await prisma.orm.public.LanguageLevelTest.create({
+    ...pair,
+    audioOwedAt: new Date(),
+    content: { questions, speaking: [] },
+    model: "test",
+    promptVersion: "test",
+    runId: crypto.randomUUID(),
   });
 
   return { pair, passage };
 }
 
 function findBank(pair: { language: string; targetLanguage: string }) {
-  return prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+  return prisma.orm.public.LanguageLevelTest.where(pair).firstOrThrow();
 }
 
 describe(levelTestAudioWorkflow, () => {
@@ -76,9 +74,9 @@ describe(levelTestAudioWorkflow, () => {
     await levelTestAudioWorkflow({ pair });
 
     await expect(
-      prisma.mediaAsset.findUnique({
-        where: { reuseKey: getSpeechClipKey({ language: "zh", text: `${passage} B1` }) },
-      }),
+      prisma.orm.public.MediaAsset.where({
+        reuseKey: getSpeechClipKey({ language: "zh", text: `${passage} B1` }),
+      }).first(),
     ).resolves.toMatchObject({ kind: "audio", ownerId: null });
 
     await expect(findBank(pair)).resolves.toMatchObject({ audioFailures: 0, audioOwedAt: null });
@@ -131,10 +129,11 @@ describe(levelTestAudioWorkflow, () => {
 
     await levelTestAudioWorkflow({ pair });
 
-    const clips = await prisma.mediaAsset.findMany({
-      select: { prompt: true },
-      where: { prompt: { startsWith: passage } },
-    });
+    const clips = await prisma.orm.public.MediaAsset.where((row) =>
+      row.prompt.like(likePattern.startsWith(passage)),
+    )
+      .select("prompt")
+      .all();
 
     expect(clips.map((clip) => clip.prompt)).toStrictEqual([`${passage} A1`]);
 

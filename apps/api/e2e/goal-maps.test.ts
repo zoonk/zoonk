@@ -3,7 +3,7 @@ import { replacementGoalResponseSchema } from "@/lib/openapi/schemas/goals";
 import { request } from "@playwright/test";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
 import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
-import { type PlanItemStatus, prisma } from "@zoonk/db";
+import { type PlanItemStatus, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -86,10 +86,6 @@ test.describe("Goal maps API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -134,7 +130,9 @@ test.describe("Goal maps API", () => {
       userId: user.id,
     });
 
-    await prisma.plan.update({ data: { inputsKey: "stages:chapter" }, where: { goalId: goal.id } });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({ inputsKey: "stages:chapter" }),
+    );
 
     const detail = await readBody({
       response: await apiContext.get(`/v1/goals/${goal.id}/chapters/${chapter.id}`),
@@ -188,7 +186,9 @@ test.describe("Goal maps API", () => {
       goal: { id: body.goal.id },
     });
 
-    await prisma.goal.update({ data: { generationRunId: null }, where: { id: body.goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: body.goal.id }).updateAll({ generationRunId: null }),
+    );
 
     const recovered = await apiContext.post(`/v1/goals/${goal.id}/next-level`);
     const { generations } = replacementGoalResponseSchema.parse(await recovered.json());
@@ -196,10 +196,10 @@ test.describe("Goal maps API", () => {
     expect(generations).toHaveLength(1);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: body.goal.id } }),
+      prisma.orm.public.Goal.where({ id: body.goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ generationRunId: generations[0]?.generationId });
 
-    const finished = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const finished = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(finished.status).toBe("completed");
 

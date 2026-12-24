@@ -12,7 +12,7 @@ import {
   toSourceLookupKey,
 } from "@zoonk/core/library/sources/source-lookup-identity";
 import { recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
-import { prisma } from "@zoonk/db";
+import { countRows, likePattern, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
@@ -62,7 +62,7 @@ function findAndServe(documents: FoundSourceDocument[]) {
 }
 
 function findLookup(source: SourceToLookUp) {
-  return prisma.sourceLookup.findUnique({ where: { lookupKey: toSourceLookupKey(source) } });
+  return prisma.orm.public.SourceLookup.where(toSourceLookupKey(source)).first();
 }
 
 /** A lesson that reads the guideline's stored edition, checked over 30 days ago. */
@@ -83,12 +83,14 @@ async function sharedLessonGuideline(guideline: SourceToLookUp) {
   await recordSourceLookup({ source: guideline, sourceId: old.id });
 
   await Promise.all([
-    prisma.sourceLookup.updateMany({
-      data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
-      where: { sourceId: old.id },
+    prisma.orm.public.SourceLookup.where({ sourceId: old.id }).updateAndCount({
+      checkedAt: new Date(Date.now() - 31 * 86_400_000),
     }),
-    prisma.lessonSource.create({
-      data: { articles: [], lessonId: lesson.id, searchTerms: [], sourceId: old.id },
+    prisma.orm.public.LessonSource.create({
+      articles: [],
+      lessonId: lesson.id,
+      searchTerms: [],
+      sourceId: old.id,
     }),
   ]);
 
@@ -137,7 +139,7 @@ describe(lookUpSource, () => {
 
     const [lookup, link] = await Promise.all([
       findLookup(shared),
-      prisma.lessonSource.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.LessonSource.where({ lessonId: lesson.id }).firstOrThrow(),
     ]);
 
     expect(link.sourceId).toBe(old.id);
@@ -165,7 +167,11 @@ describe(lookUpSource, () => {
 
     const [lookup, stored] = await Promise.all([
       findLookup(own),
-      prisma.source.count({ where: { url: { startsWith: "https://guideline-copies.example/" } } }),
+      countRows(
+        prisma.orm.public.Source.where((row) =>
+          row.url.like(likePattern.startsWith("https://guideline-copies.example/")),
+        ),
+      ),
     ]);
 
     expect(lookup).toBeNull();
@@ -182,7 +188,7 @@ describe(lookUpSource, () => {
 
     const [lookup, source] = await Promise.all([
       findLookup(shared),
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId ?? "" } }),
+      prisma.orm.public.Source.where({ id: sourceId ?? "" }).firstOrThrow(),
     ]);
 
     expect(source.url).toBe(address);
@@ -224,8 +230,8 @@ describe(lookUpSource, () => {
 
     const [lookup, source, stored] = await Promise.all([
       findLookup(own),
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId ?? "" } }),
-      prisma.source.count({ where: { url: copy } }),
+      prisma.orm.public.Source.where({ id: sourceId ?? "" }).firstOrThrow(),
+      countRows(prisma.orm.public.Source.where({ url: copy })),
     ]);
 
     expect(source.url).toBe(official);

@@ -51,10 +51,6 @@ async function expectApiError({
 }
 
 test.describe("Apple subscription API", () => {
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("persists an authenticated App Store purchase and exposes it through /me", async ({
     baseURL,
   }) => {
@@ -87,14 +83,10 @@ test.describe("Apple subscription API", () => {
     });
 
     await expect(
-      prisma.subscription.findUnique({
-        where: {
-          provider_providerSubscriptionId: {
-            provider: "apple",
-            providerSubscriptionId: transaction.originalTransactionId,
-          },
-        },
-      }),
+      prisma.orm.public.Subscription.where({
+        provider: "apple",
+        providerSubscriptionId: transaction.originalTransactionId,
+      }).first(),
     ).resolves.toMatchObject({
       billingInterval: "month",
       providerEnvironment: "xcode",
@@ -135,9 +127,10 @@ test.describe("Apple subscription API", () => {
     await expectApiError({ code: "APPLE_ACCOUNT_MISMATCH", response, status: 409 });
 
     await expect(
-      prisma.subscription.findFirst({
-        where: { provider: "apple", providerSubscriptionId: transaction.originalTransactionId },
-      }),
+      prisma.orm.public.Subscription.where({
+        provider: "apple",
+        providerSubscriptionId: transaction.originalTransactionId,
+      }).first(),
     ).resolves.toBeNull();
 
     await authenticated.apiContext.dispose();
@@ -171,14 +164,10 @@ test.describe("Apple subscription API", () => {
     });
 
     await expect(
-      prisma.subscription.findUnique({
-        where: {
-          provider_providerSubscriptionId: {
-            provider: "apple",
-            providerSubscriptionId: transaction.originalTransactionId,
-          },
-        },
-      }),
+      prisma.orm.public.Subscription.where({
+        provider: "apple",
+        providerSubscriptionId: transaction.originalTransactionId,
+      }).first(),
     ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "canceled" });
 
     await authenticated.apiContext.dispose();

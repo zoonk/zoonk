@@ -7,7 +7,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -80,8 +80,9 @@ async function explainGoal(question: string) {
     userId: user.id,
   });
 
-  await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+  await prisma.orm.public.Plan.create({
+    goalId: goal.id,
+    settings: { startDate: new Date().toISOString().slice(0, 10) },
   });
 
   return { goal, user };
@@ -142,11 +143,10 @@ describe(explainQuestionWorkflow, () => {
     );
 
     const [lesson, stored] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({
-        include: { skills: { include: { skill: true } } },
-        where: { id: result.lessonId ?? "" },
-      }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      prisma.orm.public.Lesson.where({ id: result.lessonId ?? "" })
+        .include("skills", (skills) => skills.include("skill"))
+        .firstOrThrow(),
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
     ]);
 
     expect(lesson).toMatchObject({ ownerId: user.id, visibility: "private" });
@@ -171,14 +171,13 @@ describe(explainQuestionWorkflow, () => {
     expect(result.status).toBe("ready");
 
     const [stored, lesson] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({
-        include: { plan: { include: { items: true } }, primaryCourse: true },
-        where: { id: goal.id },
-      }),
-      prisma.lesson.findUniqueOrThrow({
-        include: { skills: { include: { skill: true } } },
-        where: { id: result.lessonId ?? "" },
-      }),
+      prisma.orm.public.Goal.where({ id: goal.id })
+        .include("plan", (plan) => plan.include("items"))
+        .include("primaryCourse")
+        .firstOrThrow(),
+      prisma.orm.public.Lesson.where({ id: result.lessonId ?? "" })
+        .include("skills", (skills) => skills.include("skill"))
+        .firstOrThrow(),
     ]);
 
     expect(lesson).toMatchObject({
@@ -296,11 +295,18 @@ describe(explainQuestionWorkflow, () => {
       ]);
 
       await expect(
-        prisma.planItem.count({ where: { lessonId: { not: null }, plan: { goalId: goal.id } } }),
+        countRows(
+          prisma.orm.public.PlanItem.where((row) =>
+            and(
+              row.lessonId.isNotNull(),
+              row.plan.some((plan) => plan.goalId.eq(goal.id)),
+            ),
+          ),
+        ),
       ).resolves.toBe(1);
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({ primaryCourseId: null });
     } finally {
       releaseCourse.resolve(null);
@@ -310,7 +316,7 @@ describe(explainQuestionWorkflow, () => {
     await expect(workflow).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ include: { primaryCourse: true }, where: { id: goal.id } }),
+      prisma.orm.public.Goal.where({ id: goal.id }).include("primaryCourse").firstOrThrow(),
     ).resolves.toMatchObject({ primaryCourse: { title: courseTitle } });
   });
 
@@ -336,29 +342,29 @@ describe(explainQuestionWorkflow, () => {
 
     expect(generateQuickExplanation).toHaveBeenCalledOnce();
 
-    const taught = await prisma.lessonSkill.findFirstOrThrow({
-      where: { lessonId: written.lessonId ?? "" },
-    });
+    const taught = await prisma.orm.public.LessonSkill.where({
+      lessonId: written.lessonId ?? "",
+    }).firstOrThrow();
 
     await expect(
-      prisma.lesson.count({ where: { skills: { some: { skillId: taught.skillId } } } }),
+      countRows(
+        prisma.orm.public.Lesson.where((row) =>
+          row.skills.some((skill) => skill.skillId.eq(taught.skillId)),
+        ),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({
-        include: { primaryCourse: true },
-        where: { id: second.goal.id },
-      }),
+      prisma.orm.public.Goal.where({ id: second.goal.id }).include("primaryCourse").firstOrThrow(),
     ).resolves.toMatchObject({
       details: { relatedQuestions: ["What is an index fund?", "Why do stocks fall?"] },
       primaryCourse: { title: courseTitle },
     });
 
     await expect(
-      prisma.plan.findMany({
-        select: { setupTasks: true },
-        where: { goalId: { in: [first.goal.id, second.goal.id] } },
-      }),
+      prisma.orm.public.Plan.where((row) => row.goalId.in([first.goal.id, second.goal.id]))
+        .select("setupTasks")
+        .all(),
     ).resolves.toStrictEqual([{ setupTasks: [] }, { setupTasks: [] }]);
   });
 
@@ -372,7 +378,10 @@ describe(explainQuestionWorkflow, () => {
       explainGoal(question),
     ]);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.user.id } });
+    await found(
+      prisma.orm.public.User.where({ id: guest.user.id }).updateAll({ isAnonymous: true }),
+    );
+
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
@@ -385,23 +394,22 @@ describe(explainQuestionWorkflow, () => {
       status: "reused",
     });
 
-    const course = await prisma.course.findFirstOrThrow({ where: { title: courseTitle } });
+    const course = await prisma.orm.public.Course.where({ title: courseTitle }).firstOrThrow();
 
     expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
       expect.objectContaining({ courseId: course.id }),
     ]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: written.lessonId ?? "" } }),
+      prisma.orm.public.Lesson.where({ id: written.lessonId ?? "" }).firstOrThrow(),
     ).resolves.toMatchObject({ goFurtherCourseId: course.id });
 
     await explainQuestionWorkflow({ goalId: later.goal.id });
 
     await expect(
-      prisma.goal.findMany({
-        select: { primaryCourseId: true },
-        where: { id: { in: [learner.goal.id, later.goal.id] } },
-      }),
+      prisma.orm.public.Goal.where((row) => row.id.in([learner.goal.id, later.goal.id]))
+        .select("primaryCourseId")
+        .all(),
     ).resolves.toStrictEqual([{ primaryCourseId: course.id }, { primaryCourseId: course.id }]);
   });
 
@@ -440,7 +448,7 @@ describe(explainQuestionWorkflow, () => {
     const result = await explainQuestionWorkflow({ goalId: goal.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: result.lessonId ?? "" } }),
+      prisma.orm.public.Lesson.where({ id: result.lessonId ?? "" }).firstOrThrow(),
     ).resolves.toMatchObject({ ownerId: user.id, visibility: "private" });
 
     expect(generateSearchTerms).not.toHaveBeenCalledWith(
@@ -461,7 +469,7 @@ describe(explainQuestionWorkflow, () => {
     );
 
     const account = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     mockGenerality(false);
 
     vi.mocked(generateQuickExplanation).mockImplementation(async () => {
@@ -472,7 +480,7 @@ describe(explainQuestionWorkflow, () => {
     const result = await explainQuestionWorkflow({ goalId: goal.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: result.lessonId ?? "" } }),
+      prisma.orm.public.Lesson.where({ id: result.lessonId ?? "" }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed", ownerId: account.id });
   });
 
@@ -519,7 +527,7 @@ describe(explainQuestionWorkflow, () => {
     const { goal, user } = await explainGoal(question);
     const written = explanation(`Leaves ${crypto.randomUUID().slice(0, 8)}`);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
@@ -548,9 +556,9 @@ describe(explainQuestionWorkflow, () => {
 
     expect(start).not.toHaveBeenCalledWith(courseOutlineWorkflow, expect.anything());
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ primaryCourseId: null });
   });
 
   it("draws no pictures for a guest's own answer", async () => {
@@ -560,7 +568,7 @@ describe(explainQuestionWorkflow, () => {
 
     const written = explanation(`Shares ${crypto.randomUUID().slice(0, 8)}`);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     mockGenerality(false);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
@@ -599,7 +607,11 @@ describe(explainQuestionWorkflow, () => {
 
     expect(generateQuickExplanation).toHaveBeenCalledTimes(2);
 
-    await expect(prisma.planItem.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(0);
+    await expect(
+      countRows(
+        prisma.orm.public.PlanItem.where((row) => row.plan.some((plan) => plan.goalId.eq(goal.id))),
+      ),
+    ).resolves.toBe(0);
 
     expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -622,10 +634,15 @@ describe(explainQuestionWorkflow, () => {
     );
 
     expect(generateQuickExplanation).not.toHaveBeenCalled();
-    await expect(prisma.planItem.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(0);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: goal.id } }),
+      countRows(
+        prisma.orm.public.PlanItem.where((row) => row.plan.some((plan) => plan.goalId.eq(goal.id))),
+      ),
+    ).resolves.toBe(0);
+
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).select("details").firstOrThrow(),
     ).resolves.toMatchObject({ details: { declined: true } });
 
     expect(getStreamedEvents()).toContainEqual(

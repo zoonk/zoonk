@@ -48,7 +48,7 @@ test("profile answers persist privately, enforce consent and memory settings, an
     "futsal",
   );
 
-  const facts = await prisma.memoryFact.findMany({ where: { userId: user.id } });
+  const facts = await prisma.orm.public.MemoryFact.where({ userId: user.id }).all();
 
   expect(facts).toMatchObject([{ sensitive: false, statement: "Joga futebol" }]);
 
@@ -96,7 +96,7 @@ test("profile answers persist privately, enforce consent and memory settings, an
 
   expect(skippedAll.status()).toBe(200);
 
-  const plan = await prisma.plan.findUnique({ where: { goalId: goal.id } });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).first();
 
   expect(plan).toBeNull();
 

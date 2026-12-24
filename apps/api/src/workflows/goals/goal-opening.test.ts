@@ -17,7 +17,7 @@ import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { goalOpeningSkillSchema } from "@zoonk/core/library/curriculum/opening-graph";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -118,8 +118,9 @@ async function newGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
     ...attrs,
   });
 
-  await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+  await prisma.orm.public.Plan.create({
+    goalId: goal.id,
+    settings: { startDate: new Date().toISOString().slice(0, 10) },
   });
 
   return { goal, user };
@@ -159,7 +160,7 @@ function failPublishing(step: string) {
 }
 
 async function readSkillIds(goalId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
   return parsePlanGraph(plan.graph).skills.map(({ skillId }) => skillId);
 }
 
@@ -238,7 +239,7 @@ describe("a learn goal's opening", () => {
     async ({ during, isPrivate }) => {
       const { goal, user } = await newGoal({ planRevealedAt: null });
       const account = await userFixture();
-      await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+      await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
 
       const makeAccount = () =>
         linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
@@ -266,7 +267,7 @@ describe("a learn goal's opening", () => {
       await goalContentWorkflow({ goalId: goal.id });
 
       const [saved, skillIds] = await Promise.all([
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
         readSkillIds(goal.id),
       ]);
 
@@ -297,9 +298,9 @@ describe("a learn goal's opening", () => {
       expect(task).toHaveBeenCalledWith(expect.objectContaining({ practitioner: true }));
     }
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audience: "practitioner",
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audience: "practitioner" });
   });
 
   it("builds a practitioner goal from practitioner courses and keeps an outside course general", async () => {
@@ -343,19 +344,20 @@ describe("a learn goal's opening", () => {
     vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
     await goalContentWorkflow({ goalId: goal.id });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     const start = goalOpeningSkillSchema.parse(saved.openingSkill);
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
     const planSkillIds = parsePlanGraph(plan.graph).skills.map((skill) => skill.skillId);
 
     const [courses, openingSkill, planSkills, outsideCourse] = await Promise.all([
-      prisma.course.findMany({
-        select: { audience: true },
-        where: { id: { in: [saved.primaryCourseId ?? "", start.course.id] } },
-      }),
-      prisma.skill.findUniqueOrThrow({ where: { id: start.skill.id } }),
-      prisma.skill.findMany({ where: { id: { in: planSkillIds } } }),
-      prisma.course.findFirstOrThrow({ where: { title: outside.title } }),
+      prisma.orm.public.Course.where((row) =>
+        row.id.in([saved.primaryCourseId ?? "", start.course.id]),
+      )
+        .select("audience")
+        .all(),
+      prisma.orm.public.Skill.where({ id: start.skill.id }).firstOrThrow(),
+      prisma.orm.public.Skill.where((row) => row.id.in(planSkillIds)).all(),
+      prisma.orm.public.Course.where({ title: outside.title }).firstOrThrow(),
     ]);
 
     expect(saved.audience).toBe("practitioner");
@@ -384,8 +386,8 @@ describe("a learn goal's opening", () => {
       vi.mocked(generateWholeSkillGraph).mockClear();
 
       const [earlier, oldPlan] = await Promise.all([
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+        prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
         usageRecordsFixture({
           costMicros: getDailySpendBudgetMicros("free"),
           count: 1,
@@ -394,18 +396,17 @@ describe("a learn goal's opening", () => {
         }),
       ]);
 
-      await prisma.goal.update({
-        data: reason === "audience" ? { audienceChoice: "practitioner" } : { contentCountry: "BR" },
-        where: { id: goal.id },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll(
+          reason === "audience" ? { audienceChoice: "practitioner" } : { contentCountry: "BR" },
+        ),
+      );
 
-      const followUp = await prisma.followUp.create({
-        data: {
-          input: { ...(reason === "audience" && { audience: "practitioner" }), goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        },
+      const followUp = await prisma.orm.public.FollowUp.create({
+        input: { ...(reason === "audience" && { audience: "practitioner" }), goalId: goal.id },
+        key: goal.id,
+        kind: "rebuildGoalCurriculum",
+        userId: user.id,
       });
 
       await rebuildGoalCurriculumWorkflow({ followUp, goalId: goal.id });
@@ -414,18 +415,18 @@ describe("a learn goal's opening", () => {
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         audience: earlier.audience,
         openingLessonId: earlier.openingLessonId,
       });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({ buildFailedAt: null, graph: oldPlan.graph });
 
       await expect(
-        prisma.followUp.findUniqueOrThrow({ where: { id: followUp.id } }),
+        prisma.orm.public.FollowUp.where({ id: followUp.id }).firstOrThrow(),
       ).resolves.toMatchObject({ failedAt: expect.any(Date) });
     },
   );
@@ -434,10 +435,9 @@ describe("a learn goal's opening", () => {
     const { goal, user } = await newGoal({ planRevealedAt: new Date() });
     await goalContentWorkflow({ goalId: goal.id });
 
-    const previous = await prisma.goal.findUniqueOrThrow({
-      include: { primaryCourse: true },
-      where: { id: goal.id },
-    });
+    const previous = await prisma.orm.public.Goal.where({ id: goal.id })
+      .include("primaryCourse")
+      .firstOrThrow();
 
     const oldCourse = previous.primaryCourse;
     const oldOpening = goalOpeningSkillSchema.parse(previous.openingSkill);
@@ -459,13 +459,11 @@ describe("a learn goal's opening", () => {
     ]);
 
     const [followUp] = await Promise.all([
-      prisma.followUp.create({
-        data: {
-          input: { audience: "practitioner", goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        },
+      prisma.orm.public.FollowUp.create({
+        input: { audience: "practitioner", goalId: goal.id },
+        key: goal.id,
+        kind: "rebuildGoalCurriculum",
+        userId: user.id,
       }),
       chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
@@ -474,7 +472,9 @@ describe("a learn goal's opening", () => {
         courseId: course.id,
         level: oldOpening.skill.level,
       }),
-      prisma.goal.update({ data: { audienceChoice: "practitioner" }, where: { id: goal.id } }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ audienceChoice: "practitioner" }),
+      ),
     ]);
 
     vi.mocked(generateGoalOpening).mockClear();
@@ -483,10 +483,11 @@ describe("a learn goal's opening", () => {
       const [request] = args as [{ lessonId: string; wait?: string }];
 
       if (workflow === lessonContentWorkflow && request.wait === "learner") {
-        await prisma.lesson.update({
-          data: { contentStatus: "completed" },
-          where: { id: request.lessonId },
-        });
+        await found(
+          prisma.orm.public.Lesson.where({ id: request.lessonId }).updateAll({
+            contentStatus: "completed",
+          }),
+        );
       }
 
       return { returnValue: Promise.resolve({ status: "ready" }), runId: "started-run" } as never;
@@ -496,7 +497,9 @@ describe("a learn goal's opening", () => {
 
     expect(generateGoalOpening).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({
       audience: "practitioner",
       openingLessonId: lesson.id,
       primaryCourseId: course.id,
@@ -509,14 +512,15 @@ describe("a learn goal's opening", () => {
     await goalContentWorkflow({ goalId: goal.id });
 
     const [earlier, oldPlan] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ]);
 
-    await prisma.lesson.update({
-      data: { contentStatus: "completed" },
-      where: { id: earlier.openingLessonId ?? "" },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: earlier.openingLessonId ?? "" }).updateAll({
+        contentStatus: "completed",
+      }),
+    );
 
     await memoryFactFixture({
       category: "background",
@@ -527,9 +531,11 @@ describe("a learn goal's opening", () => {
     vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
     await judgeGoalAudience({ goalId: goal.id });
 
-    const followUp = await prisma.followUp.findFirstOrThrow({
-      where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: user.id },
-    });
+    const followUp = await prisma.orm.public.FollowUp.where({
+      key: goal.id,
+      kind: "rebuildGoalCurriculum",
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(followUp.input).toMatchObject({ audience: "practitioner" });
 
@@ -567,7 +573,7 @@ describe("a learn goal's opening", () => {
 
     try {
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         audience: null,
         openingLessonId: earlier.openingLessonId,
@@ -575,35 +581,39 @@ describe("a learn goal's opening", () => {
       });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({ graph: oldPlan.graph });
     } finally {
-      await prisma.lesson.update({
-        data: { contentStatus: "completed" },
-        where: { id: replacementId },
-      });
+      await found(
+        prisma.orm.public.Lesson.where({ id: replacementId }).updateAll({
+          contentStatus: "completed",
+        }),
+      );
 
       playable.resolve({ status: "ready" });
       await rebuilt;
     }
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audience: "practitioner",
-      openingLessonId: replacementId,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audience: "practitioner", openingLessonId: replacementId });
   });
 
   it("keeps a first lesson the learner already opened when a late verdict rebuilds their plan", async () => {
     const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
     await goalContentWorkflow({ goalId: goal.id });
 
-    const { openingLessonId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const { openingLessonId } = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     const lessonId = openingLessonId ?? "";
 
     await Promise.all([
-      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } }),
+      found(
+        prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({ contentStatus: "completed" }),
+      ),
       // As the start that opens lesson 1 for the goal writes it.
-      prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingStartedAt: new Date() }),
+      ),
       memoryFactFixture({
         category: "background",
         statement: "Works as a family doctor",
@@ -614,9 +624,11 @@ describe("a learn goal's opening", () => {
     vi.mocked(judgePractitionerAudience).mockResolvedValue(taskResult({ practitioner: true }));
     await judgeGoalAudience({ goalId: goal.id });
 
-    const followUp = await prisma.followUp.findFirstOrThrow({
-      where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: user.id },
-    });
+    const followUp = await prisma.orm.public.FollowUp.where({
+      key: goal.id,
+      kind: "rebuildGoalCurriculum",
+      userId: user.id,
+    }).firstOrThrow();
 
     vi.mocked(generateGoalOpening).mockClear();
 
@@ -635,30 +647,34 @@ describe("a learn goal's opening", () => {
 
     expect(generateGoalOpening).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audience: "practitioner",
-      openingLessonId: lessonId,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audience: "practitioner", openingLessonId: lessonId });
 
     await expect(
-      prisma.planItem.findFirst({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", plan: { goalId: goal.id } },
-      }),
+      prisma.orm.public.PlanItem.where((row) =>
+        and(
+          row.kind.eq("lesson"),
+          row.plan.some((plan) => plan.goalId.eq(goal.id)),
+        ),
+      )
+        .orderBy((row) => row.position.asc())
+        .first(),
     ).resolves.toMatchObject({ lessonId });
   });
 
   it("keeps the saved opening as FIRST_SKILL when an answer rebuilds the curriculum", async () => {
     const { goal } = await newGoal();
     await goalContentWorkflow({ goalId: goal.id });
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     const firstSkill = vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].firstSkill;
     const starts = openingLessonStarts().length;
 
-    await prisma.goal.update({
-      data: { details: { answered: ["purpose", "level"], level: "basic", purpose: "deep" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { answered: ["purpose", "level"], level: "basic", purpose: "deep" },
+      }),
+    );
 
     await goalContentWorkflow({ goalId: goal.id, rebuild: true });
 
@@ -667,7 +683,9 @@ describe("a learn goal's opening", () => {
       purpose: "deep",
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({
       openingLessonId: saved.openingLessonId,
       openingSkill: saved.openingSkill,
     });
@@ -683,7 +701,7 @@ describe("a learn goal's opening", () => {
     // The graph is the slower call, so the first lesson is saved by the time it's written.
     vi.mocked(generateWholeSkillGraph).mockImplementation(async () => {
       await vi.waitFor(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
         expect(saved.openingLessonId).not.toBeNull();
       });
@@ -693,8 +711,11 @@ describe("a learn goal's opening", () => {
 
     await goalContentWorkflow({ goalId: goal.id });
 
-    const { openingLessonId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    const lesson = await prisma.lesson.findUniqueOrThrow({ where: { id: openingLessonId ?? "" } });
+    const { openingLessonId } = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
+
+    const lesson = await prisma.orm.public.Lesson.where({
+      id: openingLessonId ?? "",
+    }).firstOrThrow();
 
     expect(lesson.title).toBe(opening.chapter.lessons[0]?.title);
 
@@ -708,13 +729,17 @@ describe("a learn goal's opening", () => {
     ]);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "lessonStart", targetId: lesson.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "lessonStart", targetId: lesson.id })),
     ).resolves.toBe(1);
 
-    const first = await prisma.planItem.findFirst({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", plan: { goalId: goal.id } },
-    });
+    const first = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("lesson"),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      ),
+    )
+      .orderBy((row) => row.position.asc())
+      .first();
 
     expect(first?.lessonId).toBe(lesson.id);
 
@@ -726,10 +751,14 @@ describe("a learn goal's opening", () => {
     });
 
     // The graph writes the first skill again under its key, and the plan keeps the saved one.
-    await expect(prisma.skill.count({ where: { name: opening.skill.name } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.Skill.where({ name: opening.skill.name })),
+    ).resolves.toBe(1);
 
     await expect(
-      prisma.course.findFirstOrThrow({ where: { title: opening.graph.courses[0]?.title } }),
+      prisma.orm.public.Course.where({
+        title: opening.graph.courses[0]?.title ?? "",
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ outlineStatus: "completed" });
 
     expect(progress).toHaveBeenCalledWith(
@@ -832,8 +861,8 @@ describe("a learn goal's opening", () => {
         { timeout: 5000 },
       );
     } finally {
-      await prisma.goal.update({
-        data: {
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
           details: {
             answered: [
               "purpose",
@@ -849,24 +878,28 @@ describe("a learn goal's opening", () => {
             placementDeclined: true,
             purpose: "overview",
           },
-        },
-        where: { id: goal.id },
-      });
+        }),
+      );
 
       release();
       await run;
       await Promise.all(outlines);
     }
 
-    const chapterCount = await prisma.courseChapter.count({
-      where: { course: { title: opening.graph.courses[0]?.title } },
-    });
+    const chapterCount = await countRows(
+      prisma.orm.public.CourseChapter.where((row) =>
+        row.course.some((course) => course.title.eq(opening.graph.courses[0]?.title ?? "")),
+      ),
+    );
 
     expect(chapterCount).toBeGreaterThan(1);
 
-    const items = await prisma.planItem.findMany({
-      where: { kind: "lesson", plan: { goalId: goal.id } },
-    });
+    const items = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("lesson"),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      ),
+    ).all();
 
     expect(items.filter(({ lessonId }) => lessonId !== null).length).toBeGreaterThan(
       opening.chapter.lessons.length,
@@ -951,9 +984,9 @@ describe("a learn goal's opening", () => {
       name: skill.name,
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: picked.id,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ openingLessonId: picked.id });
   });
 
   it("replaces an opening an earlier run picked for another country", async () => {
@@ -992,7 +1025,7 @@ describe("a learn goal's opening", () => {
       scope: { country: "DE", ownerId: null },
     });
 
-    await prisma.goal.update({ data: { contentCountry: "PT" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ contentCountry: "PT" }));
 
     await goalContentWorkflow({ goalId: goal.id });
 
@@ -1002,7 +1035,7 @@ describe("a learn goal's opening", () => {
       name: opening.skill.name,
     });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(saved.openingLessonId).not.toBe(picked.id);
 
@@ -1017,9 +1050,9 @@ describe("a learn goal's opening", () => {
 
     await goalContentWorkflow({ goalId: goal.id });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ openingLessonId: null });
 
     expect(openingLessonStarts()).toStrictEqual([]);
     expect(getStreamedEvents().some(({ step }) => step === "writeFirstLesson")).toBe(false);
@@ -1032,7 +1065,7 @@ describe("a learn goal's opening", () => {
     );
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ buildFailedAt: null });
   });
 
@@ -1219,7 +1252,7 @@ describe("a learn goal's opening", () => {
     });
 
     await expect(
-      prisma.chapterSkill.count({ where: { chapterId: chapter.id, skillId: skill.id } }),
+      countRows(prisma.orm.public.ChapterSkill.where({ chapterId: chapter.id, skillId: skill.id })),
     ).resolves.toBe(1);
 
     expect(saved.value).toBeNull();
@@ -1238,9 +1271,9 @@ describe("a learn goal's opening", () => {
     expect(sleep).not.toHaveBeenCalledWith("15s");
     expect(openingLessonStarts()).toHaveLength(0);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ openingLessonId: null });
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].firstSkill).toBeNull();
   });
@@ -1275,11 +1308,15 @@ describe("a learn goal's opening", () => {
     const [skillIds, sharedSkillIds, goal, first] = await Promise.all([
       readSkillIds(beginner.goal.id),
       readSkillIds(advanced.goal.id),
-      prisma.goal.findUniqueOrThrow({ where: { id: beginner.goal.id } }),
-      prisma.planItem.findFirst({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", plan: { goalId: beginner.goal.id } },
-      }),
+      prisma.orm.public.Goal.where({ id: beginner.goal.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where((row) =>
+        and(
+          row.kind.eq("lesson"),
+          row.plan.some((plan) => plan.goalId.eq(beginner.goal.id)),
+        ),
+      )
+        .orderBy((row) => row.position.asc())
+        .first(),
     ]);
 
     // Only the advanced learner's band has no chapter in the Library to start in.
@@ -1338,9 +1375,9 @@ describe("a learn goal's opening", () => {
       }),
     );
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     const [firstTitle] = opening.chapter.lessons.map((lesson) => lesson.title);
-    const lesson = await prisma.lesson.findFirstOrThrow({ where: { title: firstTitle } });
+    const lesson = await prisma.orm.public.Lesson.where({ title: firstTitle ?? "" }).firstOrThrow();
     const [firstSkillId] = await readSkillIds(goal.id);
 
     expect(saved.openingLessonId).toBe(lesson.id);
@@ -1399,12 +1436,11 @@ describe("a learn goal's opening", () => {
     mockLanguageGraph();
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
-      await prisma.goal.update({
-        data: {
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
           details: { answered: ["level"], level: "advanced", onboardingId: crypto.randomUUID() },
-        },
-        where: { id: goal.id },
-      });
+        }),
+      );
     });
 
     await goalContentWorkflow({ goalId: goal.id });
@@ -1445,13 +1481,15 @@ describe("a learn goal's opening", () => {
     const request = openingSteps.requestOpeningLessonStep;
 
     vi.spyOn(openingSteps, "requestOpeningLessonStep").mockImplementation(async (input) => {
-      const skill = await prisma.skill.findFirstOrThrow({ where: { name: opening.skill.name } });
+      const skill = await prisma.orm.public.Skill.where({
+        name: opening.skill.name,
+      }).firstOrThrow();
 
-      await prisma.plan.create({
-        data: {
-          goalId: otherGoal.id,
-          items: {
-            create: {
+      await prisma.orm.public.Plan.create({
+        goalId: otherGoal.id,
+        items: (items) =>
+          items.create([
+            {
               kind: "lesson",
               position: 0,
               skillId: skill.id,
@@ -1459,8 +1497,7 @@ describe("a learn goal's opening", () => {
               status: "todo",
               titleSnapshot: skill.name,
             },
-          },
-        },
+          ]),
       });
 
       return request(input);

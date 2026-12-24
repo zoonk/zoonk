@@ -128,31 +128,26 @@ describe(levelTestBankWorkflow, () => {
   it("waits for another writer's questions instead of writing them twice", async () => {
     const pair = freshPair();
 
-    await prisma.languageLevelTest.create({
-      data: {
-        ...pair,
-        content: {},
-        generatedAt: new Date(),
-        model: "",
-        promptVersion: "",
-        runId: "other",
-      },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content: {},
+      generatedAt: new Date(),
+      model: "",
+      promptVersion: "",
+      runId: "other",
     });
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
       const levels = TEST_LEVELS.map((level) => writtenLevel({ level, passage: "Other" }));
 
-      await prisma.languageLevelTest.updateMany({
-        data: {
-          content: {
-            questions: levels
-              .flatMap(({ data }) => data.questions)
-              .map((question, index) => ({ ...question, id: `q${index}` })),
-            speaking: [],
-          },
-          model: "anthropic/claude-fable-5.2",
+      await prisma.orm.public.LanguageLevelTest.where(pair).updateAndCount({
+        content: {
+          questions: levels
+            .flatMap(({ data }) => data.questions)
+            .map((question, index) => ({ ...question, id: `q${index}` })),
+          speaking: [],
         },
-        where: pair,
+        model: "anthropic/claude-fable-5.2",
       });
     });
 
@@ -165,15 +160,13 @@ describe(levelTestBankWorkflow, () => {
   it("fails, on its stream and as a run, when another writer never finishes the questions", async () => {
     const pair = freshPair();
 
-    await prisma.languageLevelTest.create({
-      data: {
-        ...pair,
-        content: {},
-        generatedAt: new Date(),
-        model: "",
-        promptVersion: "",
-        runId: "other",
-      },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content: {},
+      generatedAt: new Date(),
+      model: "",
+      promptVersion: "",
+      runId: "other",
     });
 
     await expect(levelTestBankWorkflow({ pair })).rejects.toThrow(StreamedRunFailureError);
@@ -194,7 +187,7 @@ describe(levelTestBankWorkflow, () => {
       step: "workflowError",
     });
 
-    const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+    const row = await prisma.orm.public.LanguageLevelTest.where(pair).firstOrThrow();
 
     expect(row.generatedAt.getTime()).toBe(0);
   });

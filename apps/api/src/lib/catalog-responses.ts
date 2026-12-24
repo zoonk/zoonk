@@ -15,7 +15,11 @@ type CatalogChapter = NonNullable<Awaited<ReturnType<typeof getCatalogChapter>>>
 type CourseChapter = NonNullable<Awaited<ReturnType<typeof listCatalogCourseChapters>>>[number];
 type ChapterLessons = NonNullable<Awaited<ReturnType<typeof listCatalogChapterLessons>>>;
 type CourseResource = NonNullable<Awaited<ReturnType<typeof getCourseDetail>>>;
-type CourseSummary = Awaited<ReturnType<typeof listCourses>>[number];
+
+type CourseSummary = Omit<Awaited<ReturnType<typeof listCourses>>[number], "language"> & {
+  language: string;
+};
+
 type PublicLesson = NonNullable<Awaited<ReturnType<typeof getPublicLibraryLesson>>>;
 
 type ChapterFields = CatalogChapter["chapter"] | CourseChapter["chapter"];

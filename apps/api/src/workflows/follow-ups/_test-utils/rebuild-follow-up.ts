@@ -1,7 +1,7 @@
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture, courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -45,8 +45,14 @@ export async function savedGoal() {
 
   const { chapter, lesson, skill } = band;
   await chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id });
-  await prisma.chapter.update({ data: { outlineStatus: "completed" }, where: { id: chapter.id } });
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+
+  await found(
+    prisma.orm.public.Chapter.where({ id: chapter.id }).updateAll({ outlineStatus: "completed" }),
+  );
+
+  await found(
+    prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ contentStatus: "completed" }),
+  );
 
   const opening = {
     course: { countrySpecific: false, id: course.id, key: "course", title: course.title },
@@ -116,9 +122,10 @@ export async function savedGoal() {
 export async function editLevel(goalId: string) {
   await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
 
-  const row = await prisma.followUp.findFirstOrThrow({
-    where: { key: goalId, kind: "rebuildGoalCurriculum" },
-  });
+  const row = await prisma.orm.public.FollowUp.where({
+    key: goalId,
+    kind: "rebuildGoalCurriculum",
+  }).firstOrThrow();
 
   return { id: row.id, revision: row.revision };
 }
@@ -135,12 +142,12 @@ const HTTP_ACCEPTED = 202;
 
 export async function goalRun(goalId: string) {
   await vi.waitFor(async () => {
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(goal.generationRunId).not.toBeNull();
   }, WAIT);
 
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
   if (!goal.generationRunId) {
     throw new Error("Expected goal.generationRunId");

@@ -190,7 +190,7 @@ describe(lessonCheckWorkflow, () => {
     expect(checkLessonQuality).toHaveBeenCalledOnce();
     expect(start).not.toHaveBeenCalled();
 
-    const steps = await prisma.step.findMany({ where: { lessonId: lesson.id } });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id }).all();
 
     expect(steps.every((step) => step.version === input.plan.version && !step.staged)).toBe(true);
   });
@@ -224,10 +224,9 @@ describe(lessonCheckWorkflow, () => {
     expect(seen).toStrictEqual([false, false, false, false]);
     await expect(learnersGetTheFix(lesson.id)).resolves.toBe(true);
 
-    const current = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id, retiredAt: null },
-    });
+    const current = await prisma.orm.public.Step.where({ lessonId: lesson.id, retiredAt: null })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(current.every((step) => step.version === 2)).toBe(true);
 
@@ -305,9 +304,10 @@ describe(lessonCheckWorkflow, () => {
 
     await settlePublishedDraft(await checkPublishedLessonStep({ ...context, plan }));
 
-    const { createdAt } = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, staged: true },
-    });
+    const { createdAt } = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      staged: true,
+    }).firstOrThrow();
 
     const savedAt = createdAt.getTime();
     vi.setSystemTime(savedAt + 4 * 60_000);
@@ -373,9 +373,9 @@ describe(lessonCheckWorkflow, () => {
     expect(drafts.every((params) => params.serviceTier === "flex")).toBe(true);
 
     const [stored, planItem, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
-      prisma.step.findMany({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where({ id: item.id }).first(),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).all(),
     ]);
 
     expect(stored).toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });

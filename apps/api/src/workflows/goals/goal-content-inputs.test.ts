@@ -75,11 +75,11 @@ describe(waitForGraphInputs, () => {
 
     expect(sleep).toHaveBeenCalledTimes(9);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     await saveAnswerInputs({ goal: saved, input: { level: "advanced", question: "level" } });
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" },
-    ]);
+    await expect(
+      prisma.orm.public.FollowUp.where({ userId: user.id }).all(),
+    ).resolves.toMatchObject([{ input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" }]);
   });
 });

@@ -8,7 +8,7 @@ import {
   goalMindMapsSchema,
   savedMindMapStateSchema,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -82,10 +82,6 @@ test.describe("Mind maps API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication and hides other learners' goals", async () => {
@@ -213,10 +209,9 @@ test.describe("Mind maps API", () => {
       }),
     ).resolves.toMatchObject({ status: "drawing" });
 
-    const claimed = await prisma.usageRecord.findMany({
-      select: { kind: true, targetId: true },
-      where: { userId: user.id },
-    });
+    const claimed = await prisma.orm.public.UsageRecord.where({ userId: user.id })
+      .select("kind", "targetId")
+      .all();
 
     expect(claimed.toSorted((a, b) => a.targetId.localeCompare(b.targetId))).toStrictEqual(
       [
@@ -252,7 +247,9 @@ test.describe("Mind maps API", () => {
     const { current, finished, finishedLesson, goal } = await createGoal(user.id);
     const lessonMap = { ideas: [{ text: "A cell has parts." }] };
 
-    await prisma.lesson.update({ data: { summary: lessonMap }, where: { id: finishedLesson.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: finishedLesson.id }).updateAll({ summary: lessonMap }),
+    );
 
     await expect(
       readBody({
@@ -285,10 +282,12 @@ test.describe("Mind maps API", () => {
       unstarted: [{ chapterId: current.id, reason: "needsLessons" }],
     });
 
-    await prisma.chapterMindMap.update({
-      data: { status: "completed", structure: STRUCTURE },
-      where: { chapterId: finished.id },
-    });
+    await found(
+      prisma.orm.public.ChapterMindMap.where({ chapterId: finished.id }).updateAll({
+        status: "completed",
+        structure: STRUCTURE,
+      }),
+    );
 
     const saving = { kind: "chapter", saved: true, targetId: finished.id };
 
@@ -328,14 +327,14 @@ test.describe("Mind maps API", () => {
 
     const { finished, goal } = await createGoal(user.id);
 
-    await prisma.usageRecord.createMany({
-      data: [1, 2, 3].map(() => ({
+    await prisma.orm.public.UsageRecord.createAndCount(
+      [1, 2, 3].map(() => ({
         generated: true,
         kind: "mindMap" as const,
         targetId: randomUUID(),
         userId: user.id,
       })),
-    });
+    );
 
     const refused = await apiContext.post(
       `/v1/goals/${goal.id}/chapters/${finished.id}/mind-map/generations`,
@@ -350,9 +349,9 @@ test.describe("Mind maps API", () => {
       },
     });
 
-    await expect(prisma.chapterMindMap.count({ where: { chapterId: finished.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.ChapterMindMap.where({ chapterId: finished.id })),
+    ).resolves.toBe(0);
 
     await apiContext.dispose();
   });

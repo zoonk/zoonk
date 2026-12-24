@@ -34,17 +34,15 @@ const NOTHING_TO_REMEMBER = {
 async function settledCall() {
   const user = await userFixture();
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
+  const conversation = await prisma.orm.public.LanguageConversation.create({
+    kind: "practice",
+    language: "pt",
+    level: "A2",
+    minutes: 2,
+    scenario: RENTING_SCENARIO,
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId: user.id,
   });
 
   return {
@@ -71,14 +69,14 @@ describe(callMemoryWorkflow, () => {
       userId,
     });
 
-    await prisma.memoryFact.createMany({
-      data: Array.from({ length: 8 }, (_, index) => ({
+    await prisma.orm.public.MemoryFact.createAndCount(
+      Array.from({ length: 8 }, (_, index) => ({
         category: "context" as const,
         origin: "said" as const,
         statement: `Plays sport ${index}`,
         userId,
       })),
-    });
+    );
 
     const statement = "Moving to Toronto";
 
@@ -115,7 +113,7 @@ describe(callMemoryWorkflow, () => {
     const replay = await start(callMemoryWorkflow, [call]);
     await replay.returnValue;
 
-    const active = await prisma.memoryFact.findMany({ where: { status: "active", userId } });
+    const active = await prisma.orm.public.MemoryFact.where({ status: "active", userId }).all();
 
     expect(
       active.filter((fact) => [home.statement, statement].includes(fact.statement)),

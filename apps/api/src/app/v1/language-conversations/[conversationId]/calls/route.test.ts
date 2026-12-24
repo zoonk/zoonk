@@ -118,7 +118,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connected?.sessionId);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      prisma.orm.public.LiveCallConnection.where({ id: setup.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ endReason: "learner", state: "ended" });
   });
 
@@ -134,7 +134,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     await expect(response.json()).resolves.toMatchObject({ error: { code: "CALL_RETRYABLE" } });
 
     await expect(
-      prisma.liveCallConnection.findFirstOrThrow({ where: { conversationId } }),
+      prisma.orm.public.LiveCallConnection.where({ conversationId }).firstOrThrow(),
     ).resolves.toMatchObject({ costMicros: 0, endReason: "failed", state: "ended" });
 
     expect(createGeminiLiveSession).not.toHaveBeenCalled();
@@ -194,7 +194,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      prisma.orm.public.LiveCallConnection.where({ id: setup.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ state: "live" });
   });
 
@@ -224,7 +224,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     ).resolves.toBe(400);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      prisma.orm.public.LiveCallConnection.where({ id: setup.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ startedAt: null, state: "reserved" });
 
     expect(createGeminiLiveSession).not.toHaveBeenCalled();

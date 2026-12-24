@@ -18,10 +18,10 @@ import {
 
 type TestLearner = Awaited<ReturnType<typeof findTestLearners>>[number];
 
-function describeLearner({ _count, email, isAnonymous }: TestLearner): string {
-  const kind = isAnonymous ? "guest" : "account";
+function describeLearner(learner: TestLearner): string {
+  const kind = learner.isAnonymous ? "guest" : "account";
 
-  return `  ${email} (${kind}): goals ${_count.goals}, private courses ${_count.ownedCourses}, private lessons ${_count.ownedLessons}`;
+  return `  ${learner.email} (${kind}): goals ${learner.goals}, private courses ${learner.ownedCourses}, private lessons ${learner.ownedLessons}`;
 }
 
 async function describePlan(learners: TestLearner[]) {
@@ -117,5 +117,5 @@ try {
   reportFailure("Removing test learners failed", { error });
   process.exitCode = 1;
 } finally {
-  await prisma.$disconnect();
+  await prisma.close();
 }

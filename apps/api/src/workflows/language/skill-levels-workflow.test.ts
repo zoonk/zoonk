@@ -23,19 +23,17 @@ function mockLevels({ skipped = [] }: { skipped?: string[] } = {}) {
 }
 
 function readSkills(ids: readonly string[]) {
-  return prisma.skill.findMany({
-    orderBy: { id: "asc" },
-    select: { cefrAttempts: true, cefrLevel: true, id: true },
-    where: { id: { in: [...ids] } },
-  });
+  return prisma.orm.public.Skill.where((row) => row.id.in([...ids]))
+    .orderBy((row) => row.id.asc())
+    .select("cefrAttempts", "cefrLevel", "id")
+    .all();
 }
 
 function readTags(ids: readonly string[]) {
-  return prisma.skill.findMany({
-    orderBy: { id: "asc" },
-    select: { cefrAttempts: true, cefrLevel: true, id: true, mainMode: true },
-    where: { id: { in: [...ids] } },
-  });
+  return prisma.orm.public.Skill.where((row) => row.id.in([...ids]))
+    .orderBy((row) => row.id.asc())
+    .select("cefrAttempts", "cefrLevel", "id", "mainMode")
+    .all();
 }
 
 function sentSkillIds(): string[][] {

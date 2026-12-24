@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
@@ -48,7 +48,7 @@ describe("PUT /v1/me/reading-scripts/{language}", () => {
     await expect(first.json()).resolves.toStrictEqual({ language: "sr", readingScript: "Latn" });
     await expect(again.json()).resolves.toStrictEqual({ language: "sr", readingScript: "Latn" });
 
-    const rows = prisma.learnerLanguage.count({ where: { userId: user.id } });
+    const rows = countRows(prisma.orm.public.LearnerLanguage.where({ userId: user.id }));
 
     await expect(rows).resolves.toBe(1);
   });

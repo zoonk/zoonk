@@ -22,7 +22,7 @@ test.describe("Onboarding missions API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "onboarding-missions" });
 
     await goalFixture({ planRevealedAt: null, userId });
-    await prisma.onboardingMissions.create({ data: { done: ["goal"], userId } });
+    await prisma.orm.public.OnboardingMissions.create({ done: ["goal"], userId });
 
     const unsigned = await Promise.all([
       anonymous.get("/v1/onboarding-missions"),

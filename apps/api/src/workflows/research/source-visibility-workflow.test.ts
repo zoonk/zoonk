@@ -105,7 +105,7 @@ describe(sourceVisibilityWorkflow, () => {
     ]);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       ownerId: null,
       title: NOTICE_TITLE,
@@ -125,7 +125,7 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toStrictEqual({ status: "private" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     ).resolves.toMatchObject({ ownerId: user.id, visibility: "private" });
   });
 
@@ -161,7 +161,7 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toStrictEqual({ merged: false, sourceId: source.id, status: "shared" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     ).resolves.toMatchObject({ url: NOTICE_URL, visibility: "public" });
   });
 
@@ -176,7 +176,7 @@ describe(sourceVisibilityWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     ).resolves.toMatchObject({ visibility: "private" });
   });
 
@@ -207,7 +207,7 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toStrictEqual({ status: "private" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     ).resolves.toMatchObject({ ownerId: user.id, visibility: "private" });
   });
 

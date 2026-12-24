@@ -5,7 +5,7 @@ import {
   pathOnboardingDraftViewSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -19,10 +19,6 @@ test.describe("Goal understandings API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires a session", async () => {
@@ -71,7 +67,9 @@ test.describe("Goal understandings API", () => {
     expect(released.status()).toBe(204);
 
     await expect(
-      prisma.goal.count({ where: { id: { in: goalIds }, status: "archived" } }),
+      countRows(
+        prisma.orm.public.Goal.where((row) => and(row.id.in(goalIds), row.status.eq("archived"))),
+      ),
     ).resolves.toBe(2);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
@@ -214,7 +212,9 @@ test.describe("Goal understandings API", () => {
 
     expect(again).toMatchObject({ generationId: draft.generationId, id: draft.id });
 
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId })),
+    ).resolves.toBe(1);
 
     await api.dispose();
   });
@@ -245,7 +245,9 @@ test.describe("Goal understandings API", () => {
     expect(drafts[0]?.generationId).not.toBe(stalled.runId);
     expect(drafts[1]?.generationId).toBe(drafts[0]?.generationId);
 
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId })),
+    ).resolves.toBe(1);
 
     await api.dispose();
   });
@@ -300,7 +302,7 @@ test.describe("Goal understandings API", () => {
       error: { code: "MATERIAL_UNAVAILABLE", details: { sourceIds: [theirs.id] } },
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId }))).resolves.toBe(0);
 
     const response = await api.post("/v1/goal-understandings", {
       data: {
@@ -411,7 +413,7 @@ test.describe("Goal understandings API", () => {
     expect(started.generationId).not.toBe(failed.runId);
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: failed.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: failed.id }).firstOrThrow(),
     ).resolves.toMatchObject({ runId: started.generationId });
 
     await api.dispose();

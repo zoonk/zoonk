@@ -1,7 +1,7 @@
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { startAnytimeMock } from "@zoonk/core/exams/mocks/start-anytime-mock";
 import { followUpSchema } from "@zoonk/core/follow-ups/follow-up-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scheduledMockSetup } from "../../../../../packages/core/src/exams/mocks/_test-utils/scheduled-mock";
@@ -18,9 +18,11 @@ vi.mock("./steps/exam-format-items-step", () => ({ prepareSkillExamFormatItems: 
 vi.mock("./steps/item-set-step", () => ({ pickMockSetTargetsStep: async () => [] }));
 
 async function writeRequestedPaper(goalId: string, userId: string) {
-  const ask = await prisma.followUp.findFirstOrThrow({
-    where: { key: goalId, kind: "prepareMockSupply", userId },
-  });
+  const ask = await prisma.orm.public.FollowUp.where({
+    key: goalId,
+    kind: "prepareMockSupply",
+    userId,
+  }).firstOrThrow();
 
   const work = followUpSchema.parse(ask);
 
@@ -70,12 +72,11 @@ describe("mock supply", () => {
     const input = { shape: { area: null, day: null, kind: "full" } } as const;
     const start = () => startAnytimeMock({ goalId, input });
     const where = { examBlueprintId, mockOnly: true };
-    const items = await prisma.item.findMany({ where });
+    const items = await prisma.orm.public.Item.where(where).all();
 
-    await prisma.item.updateMany({
-      data: { retiredAt: SESSION_NOW },
-      where: { ...where, id: { notIn: items.slice(0, 11).map((item) => item.id) } },
-    });
+    await prisma.orm.public.Item.where(where)
+      .where((row) => row.id.notIn(items.slice(0, 11).map((item) => item.id)))
+      .updateAndCount({ retiredAt: SESSION_NOW });
 
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "ready" });
     await expect(start()).resolves.toMatchObject({ status: "preparing" });
@@ -95,17 +96,19 @@ describe("mock supply", () => {
       status: "ready",
     });
 
-    await expect(prisma.mockItemUse.count({ where: { userId: user.id } })).resolves.toBe(18);
+    await expect(countRows(prisma.orm.public.MockItemUse.where({ userId: user.id }))).resolves.toBe(
+      18,
+    );
   });
 
   it("prepares unseen questions for a planned sitting even when practice admits repeats", async () => {
     const { blockId, goal, user } = await scheduledMockSetup();
     const goalId = goal.id;
     const where = { examBlueprintId: goal.examBlueprintId, mockOnly: true };
-    const items = await prisma.item.findMany({ where });
+    const items = await prisma.orm.public.Item.where(where).all();
 
-    const past = await prisma.mockExam.createManyAndReturn({
-      data: Array.from({ length: 10 }, () => ({
+    const past = await prisma.orm.public.MockExam.createAll(
+      Array.from({ length: 10 }, () => ({
         conditions: { purpose: "practice" },
         goalId,
         sectionStartedAt: SESSION_NOW,
@@ -113,17 +116,17 @@ describe("mock supply", () => {
         status: "finished" as const,
         userId: user.id,
       })),
-    });
+    );
 
-    await prisma.mockItemUse.createMany({
-      data: items.map(({ id }) => ({
+    await prisma.orm.public.MockItemUse.createAndCount(
+      items.map(({ id }) => ({
         itemId: id,
         mockExamId: past[0]!.id,
         section: 0,
         spentAt: SESSION_NOW,
         userId: user.id,
       })),
-    });
+    );
 
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "preparing" });
 

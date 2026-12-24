@@ -75,9 +75,9 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
 
     await expect(failed.returnValue).resolves.toStrictEqual({ status: "prepared", voiced: 0 });
 
-    await expect(prisma.itemSet.findUniqueOrThrow({ where: { id: setId } })).resolves.toMatchObject(
-      { mediaAssetId: null },
-    );
+    await expect(
+      prisma.orm.public.ItemSet.where({ id: setId }).firstOrThrow(),
+    ).resolves.toMatchObject({ mediaAssetId: null });
 
     const calls = vi.mocked(generateSpeech).mock.calls.map(([input]) => input);
 
@@ -115,7 +115,7 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
     );
 
     await expect(
-      prisma.itemSet.findUniqueOrThrow({ include: { mediaAsset: true }, where: { id: setId } }),
+      prisma.orm.public.ItemSet.where({ id: setId }).include("mediaAsset").firstOrThrow(),
     ).resolves.toMatchObject({ mediaAsset: { durationMs: 2200, mimeType: "audio/mpeg" } });
   });
 
@@ -149,7 +149,9 @@ describe("listening recording recovery", { timeout: 60_000 }, () => {
 
     expect(generateSpeech).toHaveBeenCalledTimes(content.script.turns.length);
 
-    const sets = await prisma.itemSet.findMany({ where: { id: { in: [one.setId, two.setId] } } });
+    const sets = await prisma.orm.public.ItemSet.where((row) =>
+      row.id.in([one.setId, two.setId]),
+    ).all();
 
     expect(sets.map(({ mediaAssetId }) => mediaAssetId)).toStrictEqual([
       expect.any(String),

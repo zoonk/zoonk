@@ -15,7 +15,7 @@ async function openFlag() {
     sourceChangeNoticeFixture({ sourceId: source.id }),
   ]);
 
-  return prisma.contentReviewFlag.create({ data: { itemId: item.id, noticeId: notice.id } });
+  return prisma.orm.public.ContentReviewFlag.create({ itemId: item.id, noticeId: notice.id });
 }
 
 test.describe("Review flag rewrites API", () => {
@@ -23,10 +23,6 @@ test.describe("Review flag rewrites API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("is for admins only", async () => {

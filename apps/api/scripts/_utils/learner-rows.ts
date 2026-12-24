@@ -1,5 +1,5 @@
-import { prisma, sql } from "@zoonk/db";
-import { type JsonObject } from "@zoonk/utils/json";
+import { type Sql, queryRows, sql, sqlName } from "@zoonk/db";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 
 export const USERS_TABLE = "users";
 
@@ -28,10 +28,6 @@ export type LearnerTable = {
   selfReferences: string[];
 };
 
-export function quoteName(name: string): string {
-  return `"${name.replaceAll('"', '""')}"`;
-}
-
 function isLearning(table: string): boolean {
   return (
     !NOT_LEARNING.has(table) && !NOT_LEARNING_PREFIXES.some((prefix) => table.startsWith(prefix))
@@ -39,21 +35,31 @@ function isLearning(table: string): boolean {
 }
 
 async function readForeignKeys(): Promise<ForeignKey[]> {
-  const keys = await prisma.$queryRaw<(ForeignKey & { columns: number; referenced: string })[]>(sql`
-    SELECT
-      child.relname AS child,
-      parent.relname AS parent,
-      child_column.attname AS "column",
-      parent_column.attname AS referenced,
-      key.confdeltype = 'c' AS cascades,
-      cardinality(key.conkey) AS columns
-    FROM pg_constraint key
-    JOIN pg_class child ON child.oid = key.conrelid
-    JOIN pg_class parent ON parent.oid = key.confrelid
-    JOIN pg_attribute child_column ON child_column.attrelid = key.conrelid AND child_column.attnum = key.conkey[1]
-    JOIN pg_attribute parent_column ON parent_column.attrelid = key.confrelid AND parent_column.attnum = key.confkey[1]
-    WHERE key.contype = 'f' AND key.connamespace = current_schema()::regnamespace
-  `);
+  const keys = await queryRows(
+    sql`
+      SELECT
+        child.relname AS child,
+        parent.relname AS parent,
+        child_column.attname AS "column",
+        parent_column.attname AS referenced,
+        key.confdeltype = 'c' AS cascades,
+        cardinality(key.conkey) AS columns
+      FROM pg_constraint key
+      JOIN pg_class child ON child.oid = key.conrelid
+      JOIN pg_class parent ON parent.oid = key.confrelid
+      JOIN pg_attribute child_column ON child_column.attrelid = key.conrelid AND child_column.attnum = key.conkey[1]
+      JOIN pg_attribute parent_column ON parent_column.attrelid = key.confrelid AND parent_column.attnum = key.confkey[1]
+      WHERE key.contype = 'f' AND key.connamespace = current_schema()::regnamespace
+    `,
+    {
+      cascades: "pg/bool@1",
+      child: "pg/text@1",
+      column: "pg/text@1",
+      columns: "pg/int4@1",
+      parent: "pg/text@1",
+      referenced: "pg/text@1",
+    },
+  );
 
   // Copies remap ids, so every reference a copied table holds has to be one column pointing at an `id`.
   const unsupported = keys.find(
@@ -70,12 +76,15 @@ async function readForeignKeys(): Promise<ForeignKey[]> {
 }
 
 async function readColumns(): Promise<Map<string, LearnerColumn[]>> {
-  const columns = await prisma.$queryRaw<(LearnerColumn & { table: string })[]>(sql`
-    SELECT table_name AS "table", column_name AS name, data_type AS type
-    FROM information_schema.columns
-    WHERE table_schema = current_schema()
-    ORDER BY table_name, ordinal_position
-  `);
+  const columns = await queryRows(
+    sql`
+      SELECT table_name AS "table", column_name AS name, data_type AS type
+      FROM information_schema.columns
+      WHERE table_schema = current_schema()
+      ORDER BY table_name, ordinal_position
+    `,
+    { name: "pg/text@1", table: "pg/text@1", type: "pg/text@1" },
+  );
 
   return Map.groupBy(columns, (column) => column.table);
 }
@@ -109,6 +118,10 @@ function orderParentsFirst(keys: ForeignKey[], tables: ReadonlySet<string>): str
   return [...ready.toSorted(), ...orderParentsFirst(keys, rest)];
 }
 
+function matchAny(conditions: Sql[]): Sql {
+  return conditions.reduce((either, condition) => sql`${either} OR ${condition}`);
+}
+
 async function readRows({
   filters,
   table,
@@ -116,22 +129,20 @@ async function readRows({
   filters: { column: string; ids: string[] }[];
   table: string;
 }): Promise<LearnerRow[]> {
-  const used = filters.filter((filter) => filter.ids.length > 0);
+  const conditions = filters
+    .filter((filter) => filter.ids.length > 0)
+    .map((filter) => sql`${sqlName(filter.column)} = ANY(${filter.ids}::uuid[])`);
 
-  if (used.length === 0) {
+  if (conditions.length === 0) {
     return [];
   }
 
-  const conditions = used.map(
-    (filter, index) => `${quoteName(filter.column)} = ANY($${index + 1}::uuid[])`,
+  const rows = await queryRows(
+    sql`SELECT to_jsonb(learner_row) AS row FROM ${sqlName(table)} learner_row WHERE ${matchAny(conditions)}`,
+    { row: "pg/jsonb@1" },
   );
 
-  const rows = await prisma.$queryRawUnsafe<{ row: LearnerRow }[]>(
-    `SELECT to_jsonb(learner_row) AS row FROM ${quoteName(table)} learner_row WHERE ${conditions.join(" OR ")}`,
-    ...used.map((filter) => filter.ids),
-  );
-
-  return rows.map(({ row }) => row);
+  return rows.flatMap(({ row }) => (isJsonObject(row) ? [row] : []));
 }
 
 export function listIds(rows: LearnerRow[]): string[] {

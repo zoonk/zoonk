@@ -43,6 +43,7 @@ import { searchProductPages } from "@zoonk/core/library/products/search-product-
 import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web-sources";
+import { listOf } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 
@@ -145,7 +146,7 @@ async function toKnownProduct({
       releases: product.releases,
     }),
     product: {
-      aliases: product.aliases,
+      aliases: listOf(product.aliases),
       description: product.description,
       docsSourceId: product.docsSourceId,
       id: product.id,

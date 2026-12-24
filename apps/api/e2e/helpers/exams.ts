@@ -58,8 +58,11 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     }),
     skillFixture({ name: "Statutes" }),
     libraryLessonFixture({ title: "Statutes" }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: userId,
+      status: "active",
     }),
   ]);
 
@@ -134,8 +137,11 @@ export async function createBreakExamGoal(
       },
     }),
     Promise.all(areas.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: userId,
+      status: "active",
     }),
   ]);
 

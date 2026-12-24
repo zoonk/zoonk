@@ -28,23 +28,29 @@ async function changedPage() {
       unnoticedChangedAt: new Date(),
       unnoticedChanges: "- Refunds take 30 days.\n+ Refunds take 20 days.",
     }),
-    prisma.brandDocument.create({
-      data: { organizationId, origin: "site", state: "ready", title: "Help" },
+    prisma.orm.public.BrandDocument.create({
+      organizationId,
+      origin: "site",
+      state: "ready",
+      title: "Help",
     }),
   ]);
 
-  const steps = await prisma.step.findMany({
-    distinct: ["lessonId"],
-    where: { lessonId: { in: lessons.map(({ lesson }) => lesson.id) } },
+  const steps = await prisma.orm.public.Step.where((step) =>
+    step.lessonId.in(lessons.map(({ lesson }) => lesson.id)),
+  )
+    .orderBy((step) => step.lessonId.asc())
+    .distinctOn("lessonId")
+    .all();
+
+  await prisma.orm.public.BrandDocumentSource.create({
+    documentId: document.id,
+    sourceId: source.id,
   });
 
-  await prisma.brandDocumentSource.create({
-    data: { documentId: document.id, sourceId: source.id },
-  });
-
-  await prisma.stepSource.createMany({
-    data: steps.map((step) => ({ contentHash: "older", sourceId: source.id, stepId: step.id })),
-  });
+  await prisma.orm.public.StepSource.createAndCount(
+    steps.map((step) => ({ contentHash: "older", sourceId: source.id, stepId: step.id })),
+  );
 
   return { documentId: document.id, sourceId: source.id };
 }
@@ -74,7 +80,7 @@ describe("a changed page many lessons were written from", () => {
     expect(load.most).toBeLessThanOrEqual(5);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId } }),
+      prisma.orm.public.Source.where({ id: sourceId }).firstOrThrow(),
     ).resolves.toMatchObject({ unnoticedChangedAt: null });
   });
 });

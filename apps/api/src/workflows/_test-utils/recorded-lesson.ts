@@ -28,9 +28,9 @@ export async function recordedLessonFixture(attrs?: Parameters<typeof libraryLes
     visibility: lesson.visibility,
   });
 
-  await prisma.lessonSkill.createMany({
-    data: skills.map((skill) => ({ lessonId: lesson.id, skillId: skill.id })),
-  });
+  await prisma.orm.public.LessonSkill.createAndCount(
+    skills.map((skill) => ({ lessonId: lesson.id, skillId: skill.id })),
+  );
 
   return lesson;
 }

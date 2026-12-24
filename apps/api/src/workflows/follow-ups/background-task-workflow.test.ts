@@ -12,7 +12,7 @@ import {
   readContentFixMedia,
 } from "@zoonk/core/content-fixes/media-schema";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { countRows, likePattern, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
@@ -49,36 +49,34 @@ async function owedWordFix(needs: ContentFixMediaNeed[] = [wordClip]) {
 
   const word = await wordFixture({ organizationId: organization.id, targetLanguage: "en" });
 
-  const fix = await prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes: [
-        {
-          clip: {
-            after: null,
-            before: {
-              audioGeneratedAt: null,
-              audioModel: null,
-              audioPromptVersion: null,
-              audioRunId: null,
-              audioUrl: null,
-            },
+  const fix = await prisma.orm.public.ContentFix.create({
+    batchId: randomUUID(),
+    changes: [
+      {
+        clip: {
+          after: null,
+          before: {
+            audioGeneratedAt: null,
+            audioModel: null,
+            audioPromptVersion: null,
+            audioRunId: null,
+            audioUrl: null,
           },
-          fields: [{ after: "rental", before: word.word, field: "word" }],
-          id: word.id,
-          model: "Word",
-          op: "set",
         },
-      ],
-      effects: [],
-      media: needs.map((need) => ({ need, result: null })),
-      mediaOwedAt: new Date(),
-      proposerClientId: "test",
-      proposerId: proposer.id,
-      reason: "Test fix",
-      unit: "word",
-      unitId: word.id,
-    },
+        fields: [{ after: "rental", before: word.word, field: "word" }],
+        id: word.id,
+        model: "Word",
+        op: "set",
+      },
+    ],
+    effects: [],
+    media: needs.map((need) => ({ need, result: null })),
+    mediaOwedAt: new Date(),
+    proposerClientId: "test",
+    proposerId: proposer.id,
+    reason: "Test fix",
+    unit: "word",
+    unitId: word.id,
   });
 
   return { fix, proposer };
@@ -159,7 +157,7 @@ describe("preparing media for a proposed content fix", () => {
     );
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       media: [
         {
@@ -186,7 +184,7 @@ describe("preparing media for a proposed content fix", () => {
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
   });
 
@@ -206,7 +204,7 @@ describe("preparing media for a proposed content fix", () => {
     expect(checkLessonImage).toHaveBeenCalledOnce();
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
-    const stored = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
+    const stored = await prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow();
     const media = readContentFixMedia(stored.media);
 
     expect(stored.mediaOwedAt).toBeNull();
@@ -223,7 +221,7 @@ describe("preparing media for a proposed content fix", () => {
     }
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: result.mediaAssetId } }),
+      prisma.orm.public.MediaAsset.where({ id: result.mediaAssetId }).firstOrThrow(),
     ).resolves.toMatchObject({ checkOwedAt: null, url: result.url });
   });
 
@@ -244,7 +242,7 @@ describe("preparing media for a proposed content fix", () => {
     expect(generateLessonImage).toHaveBeenLastCalledWith(expect.objectContaining(drawnFrom));
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({ media: [{ result: { kind: "picture" } }], mediaOwedAt: null });
   });
 
@@ -257,14 +255,18 @@ describe("preparing media for a proposed content fix", () => {
     expect(checkLessonImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       media: [{ need: picture, problems: ["wrong object"], result: "failed" }],
       mediaOwedAt: expect.any(Date),
     });
 
     await expect(
-      prisma.mediaAsset.count({ where: { reuseKey: { startsWith: `image:fix:${fix.id}:` } } }),
+      countRows(
+        prisma.orm.public.MediaAsset.where((row) =>
+          row.reuseKey.like(likePattern.startsWith(`image:fix:${fix.id}:`)),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -295,7 +297,7 @@ describe("preparing media for a proposed content fix", () => {
     await mediaTask({ fixId: marked.fix.id, userId: marked.proposer.id });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: marked.fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: marked.fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       media: [{ result: { kind: "marks", screens: [{ example, underline: null }] } }],
       mediaOwedAt: null,
@@ -306,7 +308,7 @@ describe("preparing media for a proposed content fix", () => {
     await mediaTask({ fixId: failed.fix.id, userId: failed.proposer.id });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: failed.fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: failed.fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       media: [{ result: { kind: "marks", screens: [] } }],
       mediaOwedAt: null,

@@ -64,13 +64,11 @@ describe(prepareSkillExamFormatItems, () => {
 
     await Promise.all([
       lessonSkillFixture({ lessonId: lesson.id, skillId: pick.skill.id }),
-      prisma.lessonSource.create({
-        data: {
-          articles: [],
-          lessonId: lesson.id,
-          searchTerms: ["recurrent pregnancy loss definition"],
-          sourceId: guideline.id,
-        },
+      prisma.orm.public.LessonSource.create({
+        articles: [],
+        lessonId: lesson.id,
+        searchTerms: ["recurrent pregnancy loss definition"],
+        sourceId: guideline.id,
       }),
     ]);
 
@@ -82,7 +80,7 @@ describe(prepareSkillExamFormatItems, () => {
 
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
-    const stored = await prisma.item.findMany({ where: { skillId: pick.skill.id } });
+    const stored = await prisma.orm.public.Item.where({ skillId: pick.skill.id }).all();
 
     expect(stored.length).toBeGreaterThan(0);
     expect(stored.every((item) => item.sourceId === guideline.id)).toBe(true);
@@ -107,9 +105,9 @@ describe(prepareSkillExamFormatItems, () => {
       ),
     );
 
-    const skills = await prisma.skill.findMany({
-      where: { id: { in: [numeric.skill.id, severalPicks.skill.id] } },
-    });
+    const skills = await prisma.orm.public.Skill.where((row) =>
+      row.id.in([numeric.skill.id, severalPicks.skill.id]),
+    ).all();
 
     expect(skills.find((skill) => skill.id === numeric.skill.id)?.isQuantitative).toBe(false);
     expect(skills.find((skill) => skill.id === severalPicks.skill.id)?.isQuantitative).toBeNull();
@@ -189,10 +187,7 @@ describe(prepareSkillExamFormatItems, () => {
     expect(written).toBe(1);
 
     await expect(
-      prisma.item.findMany({
-        select: { content: true, mockOnly: true },
-        where: { skillId: mock.id },
-      }),
+      prisma.orm.public.Item.where({ skillId: mock.id }).select("content", "mockOnly").all(),
     ).resolves.toStrictEqual([
       { content: expect.objectContaining({ statement: statements[2] }), mockOnly: true },
     ]);
@@ -243,11 +238,10 @@ describe(prepareSkillExamFormatItems, () => {
     expect(checkRecallOverlap).not.toHaveBeenCalled();
 
     await expect(
-      prisma.item.findMany({
-        orderBy: { id: "asc" },
-        select: { content: true, mockOnly: true },
-        where: { skillId: pick.skill.id },
-      }),
+      prisma.orm.public.Item.where({ skillId: pick.skill.id })
+        .orderBy((row) => row.id.asc())
+        .select("content", "mockOnly")
+        .all(),
     ).resolves.toStrictEqual([
       { content: expect.objectContaining({ acceptedAnswers: ["chloride"] }), mockOnly: true },
       { content: expect.objectContaining({ acceptedAnswers: ["sodium"] }), mockOnly: true },
@@ -334,10 +328,9 @@ describe(prepareSkillExamFormatItems, () => {
 
     expect(written).toBe(3);
 
-    const stored = await prisma.item.findMany({
-      select: { content: true },
-      where: { skillId: pick.skill.id },
-    });
+    const stored = await prisma.orm.public.Item.where({ skillId: pick.skill.id })
+      .select("content")
+      .all();
 
     expect(stored.map(({ content }) => content)).toStrictEqual(
       expect.arrayContaining([

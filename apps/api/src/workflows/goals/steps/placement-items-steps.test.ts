@@ -88,10 +88,9 @@ describe(storePlacementBatchStep, () => {
     });
 
     await expect(
-      prisma.item.findMany({
-        select: { content: true, sourceId: true },
-        where: { format: "multipleChoice", skillId: questionSkill.id },
-      }),
+      prisma.orm.public.Item.where({ format: "multipleChoice", skillId: questionSkill.id })
+        .select("content", "sourceId")
+        .all(),
     ).resolves.toStrictEqual([
       {
         content: expect.objectContaining({

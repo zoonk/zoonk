@@ -4,15 +4,14 @@ import { writeFile } from "node:fs/promises";
 import { type get as getBlob } from "@vercel/blob";
 import { type toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
-import { type ExamBlueprint, type Source, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type NewRow, type Source, newSource, prisma } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { readNoticeAgainWorkflow } from "../../src/workflows/freshness/read-notice-again-workflow";
 import { compareGraphs, copyGraphs, readProductionGraphs } from "./graph-copy";
 import { compareReading } from "./reading-changes";
-
-type BlueprintWords = Awaited<ReturnType<typeof prisma.examBlueprintWords.findFirstOrThrow>>;
+import { storedRow } from "./stored-row";
 
 const spend = vi.hoisted(() => ({ usd: 0 }));
 
@@ -122,7 +121,7 @@ function staff<Result>({ args, schema }: { args: string[]; schema: z.ZodType<Res
 function readProduction() {
   const { record: blueprint } = staff({
     args: ["staff", "get", "ExamBlueprint", examBlueprintId],
-    schema: z.object({ record: z.custom<ExamBlueprint | null>() }),
+    schema: z.object({ record: storedRow<ExamBlueprint>().nullable() }),
   });
 
   if (blueprint?.visibility !== "public" || blueprint.ownerId) {
@@ -139,7 +138,7 @@ function readProduction() {
     (id) =>
       staff({
         args: ["staff", "get", "Source", id],
-        schema: z.object({ record: z.custom<Source>() }),
+        schema: z.object({ record: storedRow<Source>() }),
       }).record,
   );
 
@@ -157,7 +156,7 @@ function readProduction() {
       "--limit",
       String(WORDS_ROWS),
     ],
-    schema: z.object({ records: z.array(z.custom<BlueprintWords>()) }),
+    schema: z.object({ records: z.array(storedRow<NewRow<"ExamBlueprintWords">>()) }),
   });
 
   return {
@@ -173,19 +172,19 @@ type Production = ReturnType<typeof readProduction>;
 
 /** A re-read can refresh its sources, so each one starts from production's copies too. */
 async function copySources(production: Production) {
-  await prisma.examBlueprint.deleteMany({ where: { id: production.blueprint.id } });
-  await prisma.source.deleteMany({ where: { id: { in: production.sources.map(({ id }) => id) } } });
+  await prisma.orm.public.ExamBlueprint.where({ id: production.blueprint.id }).deleteAndCount();
 
-  await prisma.source.createMany({
+  await prisma.orm.public.Source.where((row) =>
+    row.id.in(production.sources.map(({ id }) => id)),
+  ).deleteAndCount();
+
+  await prisma.orm.public.Source.createAndCount(
     // The database computes whether a source has readable text.
-    data: production.sources.map(({ hasReadableText: _computed, ...source }) => ({
-      ...source,
-      replacedById: null,
-      reusePolicy: source.reusePolicy ?? undefined,
-      structure: source.structure ?? undefined,
-    })),
-    skipDuplicates: true,
-  });
+    production.sources.map(({ hasReadableText: _computed, ...source }) =>
+      newSource({ ...source, replacedById: null }),
+    ),
+    { onConflict: "skip" },
+  );
 }
 
 /** Each re-read starts from what production stores, as one there would. */
@@ -193,18 +192,14 @@ async function resetBlueprint(production: Production) {
   const { blueprint, words } = production;
   await copySources(production);
 
-  await prisma.examBlueprint.create({
-    data: {
-      ...blueprint,
-      edition: blueprint.edition ?? undefined,
-      structure: blueprint.structure ?? {},
-      topicFrequency: blueprint.topicFrequency ?? undefined,
-    },
+  await prisma.orm.public.ExamBlueprint.create({
+    ...blueprint,
+    structure: blueprint.structure ?? {},
   });
 
-  await prisma.examBlueprintWords.createMany({
-    data: words.map((row) => ({ ...row, words: row.words ?? {} })),
-  });
+  await prisma.orm.public.ExamBlueprintWords.createAndCount(
+    words.map((row) => ({ ...row, words: row.words ?? {} })),
+  );
 
   await copyGraphs(production.graphs);
 }
@@ -215,7 +210,7 @@ async function readAgain(production: Production) {
   const before = spend.usd;
   const run = await start(readNoticeAgainWorkflow, [{ examBlueprintId }]);
   const { status } = await run.returnValue;
-  const saved = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
+  const saved = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId }).firstOrThrow();
   const content = readBlueprintContent(saved);
 
   return {

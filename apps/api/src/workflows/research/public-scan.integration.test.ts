@@ -145,7 +145,7 @@ describe("a scanned timetable", () => {
 
     vi.setSystemTime(new Date("2026-01-01"));
     await recordExamDaysStep({ examBlueprintId: blueprint.id, finding, sourceId });
-    const saved = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const saved = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(saved.edition).toMatchObject({
       dates: [{ citation: { passage, sourceId }, date: "2026-06-04" }],

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import {
@@ -18,29 +18,27 @@ async function approved({ limit }: { limit?: number } = {}) {
   const lessonId = answer.lessons[0]?.lesson.id ?? "";
   const batchId = randomUUID();
 
-  await prisma.contentFix.create({
-    data: {
-      batchId,
-      changes: [
-        {
-          editId: null,
-          id: lessonId,
-          model: "Lesson",
-          op: "rewrite",
-          source: { id: randomUUID(), kind: "document", version: "v2" },
-          why: null,
-        },
-      ],
-      decidedAt: new Date(),
-      effects: [],
-      media: [],
-      organizationId,
-      proposerClientId: "zoonk-updates",
-      reason: "Your help center changed.",
-      status: "applied",
-      unit: "lesson",
-      unitId: lessonId,
-    },
+  await prisma.orm.public.ContentFix.create({
+    batchId,
+    changes: [
+      {
+        editId: null,
+        id: lessonId,
+        model: "Lesson",
+        op: "rewrite",
+        source: { id: randomUUID(), kind: "document", version: "v2" },
+        why: null,
+      },
+    ],
+    decidedAt: new Date(),
+    effects: [],
+    media: [],
+    organizationId,
+    proposerClientId: "zoonk-updates",
+    reason: "Your help center changed.",
+    status: "applied",
+    unit: "lesson",
+    unitId: lessonId,
   });
 
   return { batchId, lessonId, organizationId };
@@ -53,10 +51,11 @@ function listWritings() {
 }
 
 function setLimit(organizationId: string, dollars: number) {
-  return prisma.brandSite.update({
-    data: { monthlyLimitMicros: BigInt(dollars * 1_000_000) },
-    where: { organizationId },
-  });
+  return found(
+    prisma.orm.public.BrandSite.where({ organizationId }).updateAll({
+      monthlyLimitMicros: BigInt(dollars * 1_000_000),
+    }),
+  );
 }
 
 describe(approvedRewritesWorkflow, () => {
@@ -75,7 +74,7 @@ describe(approvedRewritesWorkflow, () => {
 
     await approvedRewritesWorkflow({ batchId });
 
-    const hold = await prisma.brandHold.findFirstOrThrow({ where: { organizationId } });
+    const hold = await prisma.orm.public.BrandHold.where({ organizationId }).firstOrThrow();
 
     expect(listWritings()).toMatchObject([{ lessonId, upkeepHoldId: hold.id }]);
     expect(hold.settledAt).not.toBeNull();
@@ -83,7 +82,7 @@ describe(approvedRewritesWorkflow, () => {
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
@@ -93,10 +92,7 @@ describe(approvedRewritesWorkflow, () => {
 
     vi.mocked(sleep as (duration: string) => Promise<void>).mockImplementation(async () => {
       whileWaiting.push(
-        await prisma.lesson.findUnique({
-          select: { contentStatus: true },
-          where: { id: lessonId },
-        }),
+        await prisma.orm.public.Lesson.where({ id: lessonId }).select("contentStatus").first(),
         listWritings().length,
       );
 
@@ -112,9 +108,9 @@ describe(approvedRewritesWorkflow, () => {
   it("never writes once the company canceled, and leaves the lesson as it was", async () => {
     const { batchId, lessonId, organizationId } = await approved({ limit: 49 });
 
-    await prisma.subscription.updateMany({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { referenceId: organizationId },
+    await prisma.orm.public.Subscription.where({ referenceId: organizationId }).updateAndCount({
+      endedAt: new Date(),
+      status: "canceled",
     });
 
     await approvedRewritesWorkflow({ batchId });
@@ -122,13 +118,13 @@ describe(approvedRewritesWorkflow, () => {
     expect(listWritings()).toStrictEqual([]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
   it("writes nothing for a batch nobody approved", async () => {
     const { batchId } = await approved();
-    await prisma.contentFix.updateMany({ data: { status: "proposed" }, where: { batchId } });
+    await prisma.orm.public.ContentFix.where({ batchId }).updateAndCount({ status: "proposed" });
 
     await approvedRewritesWorkflow({ batchId });
 

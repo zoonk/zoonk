@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
 import { codeOf } from "@zoonk/core/brands/pages/claim-code";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -11,15 +11,13 @@ async function askedCode() {
   const domain = `oak-${randomUUID()}.com`;
   const { organization } = await brandSiteFixture({ name: "Oak Lamps", site: { claimedAt: null } });
   const organizationId = organization.id;
-  await prisma.organization.update({ data: { domain }, where: { id: organizationId } });
+  await found(prisma.orm.public.Organization.where({ id: organizationId }).updateAll({ domain }));
   const email = `claire@${domain}`;
 
-  const { id } = await prisma.verification.create({
-    data: {
-      expiresAt: new Date(Date.now() + 10 * MS_PER_MINUTE),
-      identifier: `brand-claim-visitor:${organizationId}:${email}`,
-      value: randomUUID(),
-    },
+  const { id } = await prisma.orm.public.Verification.create({
+    expiresAt: new Date(Date.now() + 10 * MS_PER_MINUTE),
+    identifier: `brand-claim-visitor:${organizationId}:${email}`,
+    value: randomUUID(),
   });
 
   const site = `https://${organization.slug}.zoonk.app`;
@@ -30,7 +28,7 @@ async function askedCode() {
     claimUrl: `${site}${claim}`,
     email,
     /** The code in the last email. */
-    mailed: async () => codeOf(await prisma.verification.findUniqueOrThrow({ where: { id } })),
+    mailed: async () => codeOf(await prisma.orm.public.Verification.where({ id }).firstOrThrow()),
     organizationId,
     path: `/auth/en/claim?${new URLSearchParams({ code: id, redirectTo: callback }).toString()}`,
     site,
@@ -65,18 +63,20 @@ test.describe("Entering the code for a company's page", () => {
 
     expect(new URL(page.url()).searchParams.get("token")).toBeTruthy();
 
-    const { id: sessionId } = await prisma.session.findFirstOrThrow({ where: { user: { email } } });
+    const { id: sessionId } = await prisma.orm.public.Session.where((row) =>
+      row.user.some((user) => user.email.eq(email)),
+    ).firstOrThrow();
 
     await expect(
-      prisma.verification.findFirst({
-        where: { identifier: `brand-claim-proven:${sessionId}:${organizationId}` },
-      }),
+      prisma.orm.public.Verification.where({
+        identifier: `brand-claim-proven:${sessionId}:${organizationId}`,
+      }).first(),
     ).resolves.toMatchObject({ value: email });
 
     // Nothing is taken until they press on the company's page.
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { claimedAt: null },
-    );
+    await expect(
+      prisma.orm.public.BrandSite.where({ organizationId }).first(),
+    ).resolves.toMatchObject({ claimedAt: null });
   });
 
   test("a wrong code is gone after one try, and a new one signs in", async ({ page }) => {

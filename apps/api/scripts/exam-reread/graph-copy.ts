@@ -2,12 +2,12 @@ import { loadExamGraphReconcile } from "@zoonk/core/library/curriculum/exam-grap
 import { listMissingNoticeSubjects } from "@zoonk/core/library/curriculum/notice-graph-sections";
 import { buildPlanSkillGraph } from "@zoonk/core/library/curriculum/plan-skill-graph";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
-import { type Course, type Skill, prisma } from "@zoonk/db";
+import { type Course, type NewRow, type Skill, found, prisma } from "@zoonk/db";
 import { z } from "zod";
+import { storedRow } from "./stored-row";
 
 type Staff = <Result>(input: { args: string[]; schema: z.ZodType<Result> }) => Result;
 type Prerequisite = { prerequisiteId: string; skillId: string };
-type ExamSkillGraph = Awaited<ReturnType<typeof prisma.examSkillGraph.findFirstOrThrow>>;
 
 const PAGE = 100;
 const PREREQUISITE_PAGE = 10;
@@ -16,7 +16,7 @@ const PREREQUISITE_PAGE = 10;
 function listAll<Row>({ staff, where }: { staff: Staff; where: string[] }): Row[] {
   const { hasMore, records } = staff({
     args: [...where, "--limit", String(PAGE)],
-    schema: z.object({ hasMore: z.boolean(), records: z.array(z.custom<Row>()) }),
+    schema: z.object({ hasMore: z.boolean(), records: z.array(storedRow<Row>()) }),
   });
 
   if (hasMore) {
@@ -58,7 +58,7 @@ export function readProductionGraphs({
   examBlueprintId: string;
   staff: Staff;
 }) {
-  const graphs = listAll<ExamSkillGraph>({
+  const graphs = listAll<NewRow<"ExamSkillGraph">>({
     staff,
     where: ["staff", "list", "ExamSkillGraph", "--where", `examBlueprintId eq ${examBlueprintId}`],
   });
@@ -116,35 +116,36 @@ export type ProductionGraphs = ReturnType<typeof readProductionGraphs>;
 
 /** Run after the blueprint is created: its graphs reference it. */
 export async function copyGraphs({ courses, graphs, prerequisites, skills }: ProductionGraphs) {
-  await prisma.course.createMany({
-    data: courses.map((course) => ({
+  await prisma.orm.public.Course.createAndCount(
+    courses.map((course) => ({
       ...course,
       familyId: null,
-      landingPage: course.landingPage ?? undefined,
       organizationId: null,
       productId: null,
       productReleaseId: null,
       userId: null,
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
-  await prisma.skill.createMany({
-    data: skills.map((skill) => ({ ...skill, mergedIntoId: null, ownerId: null })),
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.Skill.createAndCount(
+    skills.map((skill) => ({ ...skill, mergedIntoId: null, ownerId: null })),
+    { onConflict: "skip" },
+  );
 
   await Promise.all(
     skills.flatMap(({ id, mergedIntoId }) =>
-      mergedIntoId ? [prisma.skill.update({ data: { mergedIntoId }, where: { id } })] : [],
+      mergedIntoId
+        ? [found(prisma.orm.public.Skill.where({ id }).updateAll({ mergedIntoId }))]
+        : [],
     ),
   );
 
-  await prisma.skillPrerequisite.createMany({ data: prerequisites, skipDuplicates: true });
+  await prisma.orm.public.SkillPrerequisite.createAndCount(prerequisites, { onConflict: "skip" });
 
-  await prisma.examSkillGraph.createMany({
-    data: graphs.map((row) => ({ ...row, graph: row.graph ?? {}, primaryCourseId: null })),
-  });
+  await prisma.orm.public.ExamSkillGraph.createAndCount(
+    graphs.map((row) => ({ ...row, graph: row.graph ?? {}, primaryCourseId: null })),
+  );
 }
 
 const PROVENANCE = { generatedAt: "", model: "", promptVersion: "", runId: "" };
@@ -172,7 +173,7 @@ export async function compareGraphs({
   examBlueprintId: string;
   graphs: ProductionGraphs["graphs"];
 }): Promise<string[]> {
-  const saved = await prisma.examSkillGraph.findMany({ where: { examBlueprintId } });
+  const saved = await prisma.orm.public.ExamSkillGraph.where({ examBlueprintId }).all();
 
   const lines = await Promise.all(
     saved.map(async ({ graph, language }) => {

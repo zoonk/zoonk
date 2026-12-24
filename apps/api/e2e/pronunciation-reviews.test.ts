@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -36,8 +36,11 @@ async function learnerWithReviews(userId: string) {
     wordFixture({ organizationId: organization.id, targetLanguage: "en" }),
   ]);
 
-  await prisma.wordPronunciation.create({
-    data: { pronunciation: "RÉNT", tip: "O r é suave.", userLanguage: "pt", wordId: due.id },
+  await prisma.orm.public.WordPronunciation.create({
+    pronunciation: "RÉNT",
+    tip: "O r é suave.",
+    userLanguage: "pt",
+    wordId: due.id,
   });
 
   const [review] = await Promise.all([
@@ -57,10 +60,6 @@ test.describe("Pronunciation reviews API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {
@@ -196,10 +195,9 @@ test.describe("Pronunciation reviews API", () => {
     });
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { brainPower: true },
-        where: { lessonKind: "pronunciationReview", userId: user.id },
-      }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "pronunciationReview", userId: user.id })
+        .select("brainPower")
+        .all(),
     ).resolves.toStrictEqual([{ brainPower: 2 }]);
 
     expect(await again.json()).toStrictEqual({
@@ -210,7 +208,12 @@ test.describe("Pronunciation reviews API", () => {
     expect(empty.status()).toBe(422);
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "pronunciationReview", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({
+          lessonKind: "pronunciationReview",
+          userId: user.id,
+        }),
+      ),
     ).resolves.toBe(1);
 
     await apiContext.dispose();

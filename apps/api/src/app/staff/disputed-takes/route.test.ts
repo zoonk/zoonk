@@ -25,27 +25,25 @@ async function labeledTake({
   const id = crypto.randomUUID();
   const at = new Date(Date.now() - daysAgo * MS_PER_DAY);
 
-  return prisma.spokenTake.create({
-    data: {
-      audioSha256: "0".repeat(64),
-      context: {},
-      disputedAt: at,
-      flaggedWords: label === "notUnderstandable" ? ["rent?"] : [],
-      id,
-      label,
-      labeledAt: label ? at : null,
-      language: "en",
-      mediaType: "audio/webm",
-      questionId: crypto.randomUUID(),
-      recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${id}.webm`,
-      sharedAt: at,
-      surface: "lesson",
-      targetText: SENTENCE,
-      transcript: "How much is the hent?",
-      userId: learner.id,
-      userLanguage: "pt",
-      words: [],
-    },
+  return prisma.orm.public.SpokenTake.create({
+    audioSha256: "0".repeat(64),
+    context: {},
+    disputedAt: at,
+    flaggedWords: label === "notUnderstandable" ? ["rent?"] : [],
+    id,
+    label,
+    labeledAt: label ? at : null,
+    language: "en",
+    mediaType: "audio/webm",
+    questionId: crypto.randomUUID(),
+    recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${id}.webm`,
+    sharedAt: at,
+    surface: "lesson",
+    targetText: SENTENCE,
+    transcript: "How much is the hent?",
+    userId: learner.id,
+    userLanguage: "pt",
+    words: [],
   });
 }
 

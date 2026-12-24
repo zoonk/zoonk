@@ -19,7 +19,7 @@ import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-p
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, jsonAt, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
@@ -186,7 +186,9 @@ async function goalWithSkills({
 }
 
 function countItems({ format, skillIds }: { format: GeneratedItem["format"]; skillIds: string[] }) {
-  return prisma.item.count({ where: { format, skillId: { in: skillIds } } });
+  return countRows(
+    prisma.orm.public.Item.where((row) => and(row.format.eq(format), row.skillId.in(skillIds))),
+  );
 }
 
 function calledSkillCounts() {
@@ -238,12 +240,15 @@ describe(preparePlanPlacement, () => {
 
     const idsByKey = Object.fromEntries(skillIds.map((id, index) => [keys[index]!, id]));
 
-    await prisma.plan.update({
-      data: { graph: toGoalPlanGraph({ courseIdsByKey: {}, graph, idsByKey }) },
-      where: { goalId: goal.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+        graph: toGoalPlanGraph({ courseIdsByKey: {}, graph, idsByKey }),
+      }),
+    );
 
-    await prisma.goal.update({ data: { details: { level: "basic" } }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details: { level: "basic" } }),
+    );
 
     await preparePlanPlacement({ context, goalId: goal.id, waitsForNotice: false });
 
@@ -254,7 +259,7 @@ describe(preparePlanPlacement, () => {
     vi.mocked(generatePlacementItems).mockImplementation(async (params) => writtenFor(params));
     await placementItemsWorkflow(input as Parameters<typeof placementItemsWorkflow>[0]);
 
-    const picked = await prisma.item.findMany({ where: { skillId: { in: skillIds } } });
+    const picked = await prisma.orm.public.Item.where((row) => row.skillId.in(skillIds)).all();
 
     expect(
       [...new Set(picked.map((item) => item.skillId))].toSorted((a, b) => a!.localeCompare(b!)),
@@ -325,9 +330,9 @@ describe(placementItemsWorkflow, () => {
       placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),
     ).resolves.toMatchObject({ failed: 0, written: 1 });
 
-    const item = await prisma.item.findFirstOrThrow({
-      where: { format: "multipleChoice", mediaAssetId: { not: null }, skillId: { in: skillIds } },
-    });
+    const item = await prisma.orm.public.Item.where((row) =>
+      and(row.format.eq("multipleChoice"), row.mediaAssetId.isNotNull(), row.skillId.in(skillIds)),
+    ).firstOrThrow();
 
     expect(item.mediaAssetId).toStrictEqual(expect.any(String));
     expect(checkLessonImage).not.toHaveBeenCalled();
@@ -382,9 +387,9 @@ describe(placementItemsWorkflow, () => {
       }),
     );
 
-    const item = await prisma.item.findFirstOrThrow({
-      where: { format: "multipleChoice", skillId: { in: skillIds } },
-    });
+    const item = await prisma.orm.public.Item.where((row) =>
+      and(row.format.eq("multipleChoice"), row.skillId.in(skillIds)),
+    ).firstOrThrow();
 
     expect(item.content).toMatchObject({ visual: { kind: "chart", title: chart.title } });
   });
@@ -419,7 +424,9 @@ describe(placementItemsWorkflow, () => {
     ).resolves.toStrictEqual({ failed: 0, status: "written", written: 1 });
 
     await expect(
-      prisma.item.findMany({ select: { content: true }, where: { skillId: { in: skillIds } } }),
+      prisma.orm.public.Item.where((row) => row.skillId.in(skillIds))
+        .select("content")
+        .all(),
     ).resolves.toStrictEqual([
       { content: expect.objectContaining({ question: QUICK_ITEMS.multipleChoice.question }) },
     ]);
@@ -435,7 +442,11 @@ describe(placementItemsWorkflow, () => {
     });
 
     const banks = await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
-    await prisma.item.deleteMany({ where: { id: { in: banks.map((bank) => bank[2]!.item.id) } } });
+
+    await prisma.orm.public.Item.where((row) =>
+      row.id.in(banks.map((bank) => bank[2]!.item.id)),
+    ).deleteAndCount();
+
     mockSession(user.id);
 
     const open = () => startPlacementSitting({ goalId: goal.id, input: { length: "quick" } });
@@ -536,13 +547,15 @@ describe(placementItemsWorkflow, () => {
     ).resolves.toStrictEqual([14, 7, 7, 0]);
 
     await expect(
-      prisma.item.count({
-        where: { content: { equals: "all", path: ["select"] }, skillId: { in: skillIds } },
-      }),
+      countRows(
+        prisma.orm.public.Item.where((row, tools) =>
+          and(jsonAt(tools, row.content, ["select"]).eq("all"), row.skillId.in(skillIds)),
+        ),
+      ),
     ).resolves.toBe(7);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ placementPreparedAt: expect.any(Date) });
 
     expect(trackServerEvent).not.toHaveBeenCalled();
@@ -564,13 +577,11 @@ describe(placementItemsWorkflow, () => {
 
     await Promise.all([
       lessonSkillFixture({ lessonId: lesson.id, skillId }),
-      prisma.lessonSource.create({
-        data: {
-          articles: [],
-          lessonId: lesson.id,
-          searchTerms: ["recurrent pregnancy loss definition"],
-          sourceId: guideline.id,
-        },
+      prisma.orm.public.LessonSource.create({
+        articles: [],
+        lessonId: lesson.id,
+        searchTerms: ["recurrent pregnancy loss definition"],
+        sourceId: guideline.id,
       }),
     ]);
 
@@ -586,7 +597,7 @@ describe(placementItemsWorkflow, () => {
 
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
-    const stored = await prisma.item.findMany({ where: { skillId } });
+    const stored = await prisma.orm.public.Item.where({ skillId }).all();
 
     expect(stored.length).toBeGreaterThan(0);
 
@@ -624,18 +635,24 @@ describe(placementItemsWorkflow, () => {
     await placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds });
 
     await expect(
-      prisma.item.findMany({ select: { format: true }, where: { skillId: { in: skillIds } } }),
+      prisma.orm.public.Item.where((row) => row.skillId.in(skillIds))
+        .select("format")
+        .all(),
     ).resolves.toStrictEqual(
       expect.arrayContaining([{ format: "multipleChoice" }, { format: "order" }]),
     );
 
-    await expect(prisma.item.count({ where: { skillId: { in: skillIds } } })).resolves.toBe(2);
+    await expect(
+      countRows(prisma.orm.public.Item.where((row) => row.skillId.in(skillIds))),
+    ).resolves.toBe(2);
   });
 
   it("writes no placement questions for a learner who skipped placement, and still writes a test-out's", async () => {
     const { goal, skillIds } = await goalWithSkills({ count: 3 });
 
-    await prisma.goal.update({ data: { details: { level: "none" } }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details: { level: "none" } }),
+    );
 
     await expect(
       placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),
@@ -644,7 +661,7 @@ describe(placementItemsWorkflow, () => {
     expect(generatePlacementItems).not.toHaveBeenCalled();
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ placementPreparedAt: expect.any(Date) });
 
     await preparePlacementItems({
@@ -660,10 +677,11 @@ describe(placementItemsWorkflow, () => {
   it("writes no placement questions for a learner who chose where to start in the catalog", async () => {
     const { goal, skillIds } = await goalWithSkills({ count: 2 });
 
-    await prisma.goal.update({
-      data: { details: { courseStart: { chapterId: randomUUID() }, level: "basic" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { courseStart: { chapterId: randomUUID() }, level: "basic" },
+      }),
+    );
 
     await expect(
       placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),
@@ -676,21 +694,21 @@ describe(placementItemsWorkflow, () => {
     const { blueprint, goal, listeningSkills, reading } = await listeningGoalFixture();
     const listeningIds = listeningSkills.map((skill) => skill.id);
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: { noticeFormats: MULTIPLE_CHOICE_STRUCTURE.formats },
         examBlueprintId: null,
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     vi.mocked(sleep)
       .mockResolvedValueOnce()
       .mockImplementationOnce(async () => {
-        await prisma.goal.update({
-          data: { examBlueprintId: blueprint.id },
-          where: { id: goal.id },
-        });
+        await found(
+          prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+            examBlueprintId: blueprint.id,
+          }),
+        );
       });
 
     await placementItemsWorkflow({
@@ -703,7 +721,7 @@ describe(placementItemsWorkflow, () => {
     await expect(
       Promise.all([
         countItems({ format: "multipleChoice", skillIds: [reading.id] }),
-        prisma.item.count({ where: { skillId: { in: listeningIds } } }),
+        countRows(prisma.orm.public.Item.where((row) => row.skillId.in(listeningIds))),
       ]),
     ).resolves.toStrictEqual([2, 0]);
   });
@@ -715,7 +733,10 @@ describe(placementItemsWorkflow, () => {
     vi.mocked(sleep).mockImplementationOnce(async () => {
       expect(generatePlacementItems).not.toHaveBeenCalled();
 
-      await prisma.goal.update({ data: { details: { level: "none" } }, where: { id: goal.id } });
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details: { level: "none" } }),
+      );
+
       mockHookConflict(null);
     });
 
@@ -759,10 +780,11 @@ describe(placementItemsWorkflow, () => {
   it("keeps an exam's placement questions general, written once whatever its notice says", async () => {
     const { goal, skillIds } = await goalWithSkills({ count: 2, kind: "exam" });
 
-    await prisma.goal.update({
-      data: { details: { noticeFormats: CEBRASPE_STRUCTURE.formats } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { noticeFormats: CEBRASPE_STRUCTURE.formats },
+      }),
+    );
 
     await expect(
       placementItemsWorkflow({
@@ -789,7 +811,10 @@ describe(placementItemsWorkflow, () => {
       structure: CEBRASPE_STRUCTURE,
     });
 
-    await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ examBlueprintId: blueprint.id }),
+    );
+
     vi.mocked(generatePlacementItems).mockClear();
 
     await expect(
@@ -799,7 +824,11 @@ describe(placementItemsWorkflow, () => {
     expect(generatePlacementItems).not.toHaveBeenCalled();
 
     await expect(
-      prisma.item.count({ where: { examBlueprintId: { not: null }, skillId: { in: skillIds } } }),
+      countRows(
+        prisma.orm.public.Item.where((row) =>
+          and(row.examBlueprintId.isNotNull(), row.skillId.in(skillIds)),
+        ),
+      ),
     ).resolves.toBe(0);
 
     await expect(countItems({ format: "trueFalse", skillIds })).resolves.toBe(0);
@@ -814,7 +843,10 @@ describe(placementItemsWorkflow, () => {
       structure: MULTIPLE_CHOICE_STRUCTURE,
     });
 
-    await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ examBlueprintId: blueprint.id }),
+    );
+
     vi.mocked(generatePlacementItems).mockClear();
 
     await expect(

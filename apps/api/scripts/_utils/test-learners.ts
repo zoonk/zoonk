@@ -1,6 +1,6 @@
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
 import { findUnheldMockItems } from "@zoonk/core/seed/unheld-mock-items";
-import { prisma } from "@zoonk/db";
+import { all, countRows, found, likePattern, not, prisma } from "@zoonk/db";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "@zoonk/db/local-database";
 import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
 import { getEnvironment } from "@zoonk/utils/environment";
@@ -30,18 +30,21 @@ export function getTestLearnerRefusal(): string | null {
 }
 
 export function findTestLearners() {
-  return prisma.user.findMany({
-    include: { _count: { select: { goals: true, ownedCourses: true, ownedLessons: true } } },
-    orderBy: { createdAt: "asc" },
-    where: {
-      NOT: { email: { startsWith: ONBOARDED_PREFIX } },
-      email: { notIn: [...listSeedEmails(), OWNER_EMAIL] },
-    },
-  });
+  return prisma.orm.public.User.where((user) =>
+    not(user.email.like(likePattern.startsWith(ONBOARDED_PREFIX))),
+  )
+    .where((user) => user.email.notIn([...listSeedEmails(), OWNER_EMAIL]))
+    .include("goals", (goals) => goals.count())
+    .include("ownedCourses", (courses) => courses.count())
+    .include("ownedLessons", (lessons) => lessons.count())
+    .orderBy((user) => user.createdAt.asc())
+    .all();
 }
 
 export function countOnboardedLearners() {
-  return prisma.user.count({ where: { email: { startsWith: ONBOARDED_PREFIX } } });
+  return countRows(
+    prisma.orm.public.User.where((row) => row.email.like(likePattern.startsWith(ONBOARDED_PREFIX))),
+  );
 }
 
 /** Core's `deleteCurrentUser` can't be called here: it needs the learner's own fresh session. */
@@ -52,16 +55,16 @@ export async function removeTestLearner(learner: {
   name: string;
 }) {
   await deleteUserDependenciesBeforeAuthDelete(learner);
-  await prisma.user.delete({ where: { id: learner.id } });
+  await found(prisma.orm.public.User.where({ id: learner.id }).deleteAll());
 }
 
 export async function countSharedLibrary() {
   const where = { visibility: "public" } as const;
 
   const [courses, lessons, skills] = await Promise.all([
-    prisma.course.count({ where }),
-    prisma.lesson.count({ where }),
-    prisma.skill.count({ where }),
+    countRows(prisma.orm.public.Course.where(where)),
+    countRows(prisma.orm.public.Lesson.where(where)),
+    countRows(prisma.orm.public.Skill.where(where)),
   ]);
 
   return { courses, lessons, skills };
@@ -72,9 +75,9 @@ export async function countTestLeftovers() {
   const mockItems = await findUnheldMockItems();
 
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
-    prisma.guestSpendDay.count(),
-    prisma.accountDeletion.count(),
-    prisma.item.count({ where: mockItems }),
+    countRows(prisma.orm.public.GuestSpendDay),
+    countRows(prisma.orm.public.AccountDeletion),
+    countRows(prisma.orm.public.Item.where(mockItems)),
   ]);
 
   return { accountDeletions, guestSpendDays, mockQuestions };
@@ -84,14 +87,10 @@ export async function clearTestLeftovers() {
   const mockItems = await findUnheldMockItems();
 
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
-    prisma.guestSpendDay.deleteMany(),
-    prisma.accountDeletion.deleteMany(),
-    prisma.item.deleteMany({ where: mockItems }),
+    prisma.orm.public.GuestSpendDay.where(all()).deleteAndCount(),
+    prisma.orm.public.AccountDeletion.where(all()).deleteAndCount(),
+    prisma.orm.public.Item.where(mockItems).deleteAndCount(),
   ]);
 
-  return {
-    accountDeletions: accountDeletions.count,
-    guestSpendDays: guestSpendDays.count,
-    mockQuestions: mockQuestions.count,
-  };
+  return { accountDeletions, guestSpendDays, mockQuestions };
 }

@@ -5,5 +5,5 @@ import { clearLeftOpenLiveCalls, resetGuestSpend } from "@zoonk/testing/fixtures
 export default async function globalSetup(): Promise<void> {
   await Promise.all([resetGuestSpend(), clearLeftOpenLiveCalls()]);
 
-  await prisma.$disconnect();
+  await prisma.close();
 }

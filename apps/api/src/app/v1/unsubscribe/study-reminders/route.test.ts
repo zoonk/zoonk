@@ -9,8 +9,11 @@ import { GET as openPage, POST as unsubscribe } from "./route";
 async function subscribedLearner() {
   const user = await userFixture();
 
-  await prisma.studyReminder.create({
-    data: { emailOn: true, locale: "en", time: "19:00", userId: user.id },
+  await prisma.orm.public.StudyReminder.create({
+    emailOn: true,
+    locale: "en",
+    time: "19:00",
+    userId: user.id,
   });
 
   return { token: signStudyReminderUnsubscribeToken(user.id), user };
@@ -30,7 +33,7 @@ function oneClick(token: string) {
 }
 
 async function emailOn(userId: string) {
-  const reminder = await prisma.studyReminder.findUniqueOrThrow({ where: { userId } });
+  const reminder = await prisma.orm.public.StudyReminder.where({ userId }).firstOrThrow();
   return reminder.emailOn;
 }
 

@@ -56,10 +56,9 @@ async function guestOf(extra: Record<string, string>) {
   const response = await createGuest(createGuestRequest(phoneHeaders(extra)));
   const { token } = await response.json();
 
-  const session = await prisma.session.findUniqueOrThrow({
-    include: { user: { select: { analyticsDisabled: true } } },
-    where: { token },
-  });
+  const session = await prisma.orm.public.Session.where({ token })
+    .include("user", (user) => user.select("analyticsDisabled"))
+    .firstOrThrow();
 
   return session.user;
 }

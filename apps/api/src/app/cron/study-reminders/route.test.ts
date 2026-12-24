@@ -22,8 +22,11 @@ describe("POST /cron/study-reminders", () => {
 
     const user = await userFixture();
 
-    await prisma.studyReminder.create({
-      data: { emailOn: true, locale: "en", time: "19:00", userId: user.id },
+    await prisma.orm.public.StudyReminder.create({
+      emailOn: true,
+      locale: "en",
+      time: "19:00",
+      userId: user.id,
     });
 
     vi.mocked(start).mockResolvedValue({ runId: "wrun_reminder" } as Awaited<

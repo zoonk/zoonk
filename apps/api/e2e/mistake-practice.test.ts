@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -99,10 +99,6 @@ test.describe("Mistake practice API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication to finish a run", async () => {
     const api = await request.newContext({ baseURL });
 
@@ -124,7 +120,9 @@ test.describe("Mistake practice API", () => {
     const { goal, mistake } = await createMistakeGoal({ cause: "trap", userId });
 
     const [today, study] = await Promise.all([
-      prisma.mistake.update({ data: { missedAt: new Date() }, where: { id: mistake.id } }),
+      found(
+        prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({ missedAt: new Date() }),
+      ),
       studySessionFixture({ goalId: goal.id, userId }),
     ]);
 
@@ -184,7 +182,7 @@ test.describe("Mistake practice API", () => {
       });
 
       await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+        prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
       ).resolves.toMatchObject({ status: "active" });
 
       const input = {
@@ -254,7 +252,7 @@ test.describe("Mistake practice API", () => {
       });
 
       await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+        prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
       ).resolves.toMatchObject({ status: "completed" });
     } finally {
       await Promise.all([api.dispose(), stranger.api.dispose()]);
@@ -317,10 +315,10 @@ test.describe("Mistake practice API", () => {
       });
 
       await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+        prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
       ).resolves.toMatchObject({ status: "completed" });
 
-      await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(0);
+      await expect(countRows(prisma.orm.public.Attempt.where({ userId }))).resolves.toBe(0);
     } finally {
       await api.dispose();
     }
@@ -330,8 +328,10 @@ test.describe("Mistake practice API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "mock-mistake-practice" });
     const { mistake } = await createMistakeGoal({ cause: "gap", userId });
 
-    const mock = await prisma.mockExam.create({
-      data: { conditions: {}, sectionStartedAt: new Date(), userId },
+    const mock = await prisma.orm.public.MockExam.create({
+      conditions: {},
+      sectionStartedAt: new Date(),
+      userId,
     });
 
     const attempt = await attemptFixture({
@@ -343,20 +343,24 @@ test.describe("Mistake practice API", () => {
     });
 
     try {
-      await prisma.mistake.update({
-        data: { attemptId: attempt.id, missedAt: new Date() },
-        where: { id: mistake.id },
-      });
+      await found(
+        prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({
+          attemptId: attempt.id,
+          missedAt: new Date(),
+        }),
+      );
 
       const path = `/v1/me/mistake-practice?mockId=${mock.id}`;
       const unfinished = await api.get(path);
 
       expect(unfinished.status()).toBe(404);
 
-      await prisma.mockExam.update({
-        data: { finishedAt: new Date(), status: "finished" },
-        where: { id: mock.id },
-      });
+      await found(
+        prisma.orm.public.MockExam.where({ id: mock.id }).updateAll({
+          finishedAt: new Date(),
+          status: "finished",
+        }),
+      );
 
       const scoped = await readBody({
         response: await api.get(path),
@@ -372,7 +376,10 @@ test.describe("Mistake practice API", () => {
   test("replays an original lesson question and fixes only that notebook entry", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "exact-lesson-mistake" });
     const { goal, lesson } = await createMistakeGoal({ cause: "gap", userId });
-    const skill = await prisma.lessonSkill.findFirstOrThrow({ where: { lessonId: lesson!.id } });
+
+    const skill = await prisma.orm.public.LessonSkill.where({
+      lessonId: lesson!.id,
+    }).firstOrThrow();
 
     const content = {
       basis: null,
@@ -459,7 +466,7 @@ test.describe("Mistake practice API", () => {
       lessonResult: { checked: true, isCorrect: true },
     });
 
-    await expect(prisma.mistake.findUnique({ where: { id: other.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Mistake.where({ id: other.id }).first()).resolves.toMatchObject({
       status: "open",
     });
 
@@ -561,7 +568,7 @@ test.describe("Mistake practice API", () => {
     expect(again).toStrictEqual(counted);
 
     await expect(
-      prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId } }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId }).all(),
     ).resolves.toMatchObject([{ goalId: goal.id, kind: "questions" }]);
 
     const stolen = await stranger.api.post("/v1/me/mistake-practice/completions", {

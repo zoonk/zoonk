@@ -19,14 +19,12 @@ async function storeUncheckedBank(passage: string) {
     })),
   );
 
-  await prisma.languageLevelTest.create({
-    data: {
-      ...pair,
-      content: { questions, speaking: [] },
-      model: "test",
-      promptVersion: "test",
-      runId: crypto.randomUUID(),
-    },
+  await prisma.orm.public.LanguageLevelTest.create({
+    ...pair,
+    content: { questions, speaking: [] },
+    model: "test",
+    promptVersion: "test",
+    runId: crypto.randomUUID(),
   });
 
   return { pair, questions };
@@ -53,7 +51,7 @@ describe(levelTestBankCheckWorkflow, () => {
         .mock.calls.map(([input]) => [input.questions.length, input.serviceTier]),
     ).toStrictEqual(LEVEL_TEST_LEVELS.map(() => [4, "flex"]));
 
-    const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+    const row = await prisma.orm.public.LanguageLevelTest.where(pair).firstOrThrow();
 
     expect(row.checkedAt).toStrictEqual(expect.any(Date));
 

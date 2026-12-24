@@ -59,7 +59,7 @@ describe(silentAudioWorkflow, () => {
 
     await expect(silentAudioWorkflow({ items })).resolves.toBe(1);
 
-    const rows = await prisma.word.findMany({ where: { id: { in: [...ids] } } });
+    const rows = await prisma.orm.public.Word.where((row) => row.id.in([...ids])).all();
 
     expect(rows.find((row) => row.id === failing.id)).toMatchObject({
       audioFailures: 1,
@@ -86,10 +86,9 @@ describe(silentAudioWorkflow, () => {
 
     await expect(silentAudioWorkflow({ items })).resolves.toBe(0);
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioFailures: 0,
-      audioUrl: null,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: word.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioFailures: 0, audioUrl: null });
   });
 
   it("leaves a word another run is voicing to that run, paying nothing for it", async () => {
@@ -114,9 +113,8 @@ describe(silentAudioWorkflow, () => {
     expect(voiceClipWithModel).not.toHaveBeenCalled();
     expect(sleep).not.toHaveBeenCalled();
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioFailures: 0,
-      audioUrl: null,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: word.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioFailures: 0, audioUrl: null });
   });
 });

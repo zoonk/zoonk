@@ -1,6 +1,6 @@
 import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { compareReleaseLessons } from "@zoonk/ai/tasks/products/compare-release-lessons";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -93,7 +93,7 @@ describe("course release durability", () => {
     expect(compareReleaseLessons).toHaveBeenCalledTimes(ATTEMPTS);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       productReleaseId: first?.id,
       uncomparableNotesHash: page.contentHash,
@@ -112,7 +112,7 @@ describe("course release durability", () => {
     expect(compareReleaseLessons).toHaveBeenCalledTimes(ATTEMPTS);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       productReleaseId: first?.id,
       uncomparableNotesHash: null,
@@ -163,10 +163,12 @@ describe("course release durability", () => {
       expect(compareReleaseLessons).toHaveBeenCalledOnce();
       expect(generateCourseOutline).toHaveBeenCalledTimes(ATTEMPTS);
 
-      await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(0);
+      await expect(
+        countRows(prisma.orm.public.CourseChapter.where({ courseId: course.id })),
+      ).resolves.toBe(0);
 
       await expect(
-        prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+        prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
       ).resolves.toMatchObject({ productReleaseId: second?.id });
     },
   );

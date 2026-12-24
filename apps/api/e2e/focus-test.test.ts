@@ -1,5 +1,5 @@
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -75,7 +75,7 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
     1, 1,
   ]);
 
-  await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(1);
+  await expect(countRows(prisma.orm.public.Attempt.where({ userId }))).resolves.toBe(1);
 
   const resumed = await readBody({
     response: await api.get(path),
@@ -129,7 +129,7 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
 
   expect(empty.status()).toBe(400);
   expect(basics.status()).toBe(422);
-  await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+  await expect(countRows(prisma.orm.public.UsageRecord.where({ userId }))).resolves.toBe(0);
 
   await api.dispose();
 });

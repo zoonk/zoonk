@@ -1,6 +1,6 @@
 import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -13,8 +13,11 @@ import { backgroundTaskWorkflow } from "./background-task-workflow";
 async function owedTools(userId: string) {
   const input = { language: "pt" } as const;
 
-  const row = await prisma.followUp.create({
-    data: { input, key: "profile", kind: "suggestProfileTools", userId },
+  const row = await prisma.orm.public.FollowUp.create({
+    input,
+    key: "profile",
+    kind: "suggestProfileTools",
+    userId,
   });
 
   return { ...row, input, kind: "suggestProfileTools" as const };
@@ -58,12 +61,14 @@ describe("the profile tools workflow", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).first(),
     ).resolves.toMatchObject({ suggestedTools: ["Tasy", "Whitebook"] });
 
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId })),
+    ).resolves.toBe(1);
 
-    await expect(prisma.followUp.findUnique({ where: { id: task.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.FollowUp.where({ id: task.id }).first()).resolves.toBeNull();
   });
 
   it("discards an older result when the learner changes an answer during generation", async () => {
@@ -75,17 +80,17 @@ describe("the profile tools workflow", () => {
     ]);
 
     model.mockImplementation(async () => {
-      await prisma.followUp.update({ data: { revision: 1 }, where: { id: task.id } });
+      await found(prisma.orm.public.FollowUp.where({ id: task.id }).updateAll({ revision: 1 }));
       return { data: { tools: ["Old suggestion"] } };
     });
 
     await backgroundTaskWorkflow(task);
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).first(),
     ).resolves.toMatchObject({ suggestedTools: ["Google Drive"] });
 
-    await expect(prisma.followUp.findUnique({ where: { id: task.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.FollowUp.where({ id: task.id }).first()).resolves.toMatchObject({
       revision: 1,
     });
   });
@@ -109,10 +114,10 @@ describe("the profile tools workflow", () => {
     expect(model).not.toHaveBeenCalled();
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).first(),
     ).resolves.toMatchObject({ suggestedTools: ["Google Drive"] });
 
-    await expect(prisma.followUp.findUnique({ where: { id: task.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.FollowUp.where({ id: task.id }).first()).resolves.toBeNull();
   });
 
   it("clears pending work without calling the model when memory is off", async () => {
@@ -126,7 +131,7 @@ describe("the profile tools workflow", () => {
     await backgroundTaskWorkflow(task);
 
     expect(model).not.toHaveBeenCalled();
-    await expect(prisma.followUp.findUnique({ where: { id: task.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.FollowUp.where({ id: task.id }).first()).resolves.toBeNull();
   });
 
   it("keeps the previous suggestions and records an exhausted generation failure", async () => {
@@ -144,10 +149,10 @@ describe("the profile tools workflow", () => {
     expect(model).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).first(),
     ).resolves.toMatchObject({ suggestedTools: ["Google Drive"] });
 
-    await expect(prisma.followUp.findUnique({ where: { id: task.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.FollowUp.where({ id: task.id }).first()).resolves.toMatchObject({
       failedAt: expect.any(Date),
     });
   });

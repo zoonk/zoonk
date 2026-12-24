@@ -41,7 +41,7 @@ describe("durable Main cache notification", () => {
         return realFetch(input, init);
       }
 
-      const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+      const stored = await prisma.orm.public.Course.where({ id: course.id }).firstOrThrow();
       deliveries.push(stored.updatedAt);
 
       if (deliveries.length === 1) {
@@ -61,7 +61,7 @@ describe("durable Main cache notification", () => {
     expect(deliveries[1]).toStrictEqual(deliveries[0]);
 
     await expect(
-      prisma.courseCategory.findMany({ where: { courseId: course.id } }),
+      prisma.orm.public.CourseCategory.where({ courseId: course.id }).all(),
     ).resolves.toHaveLength(1);
   });
 });

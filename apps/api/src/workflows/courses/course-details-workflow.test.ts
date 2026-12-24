@@ -1,7 +1,7 @@
 import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
 import { generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -34,7 +34,7 @@ async function outlinedCourse(attrs?: Parameters<typeof courseFixture>[0]) {
     courseChapterFixture({ chapterId: chapter.id, courseId: course.id, level: "overview" }),
     attrs?.description
       ? null
-      : prisma.course.update({ data: { description: null }, where: { id: course.id } }),
+      : found(prisma.orm.public.Course.where({ id: course.id }).updateAll({ description: null })),
   ]);
 
   return { chapter, course };
@@ -69,7 +69,7 @@ describe(courseDetailsWorkflow, () => {
       iconUrl: ICON_URL,
     });
 
-    const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+    const stored = await prisma.orm.public.Course.where({ id: course.id }).firstOrThrow();
 
     expect(stored).toMatchObject({
       description: details.description,
@@ -79,7 +79,7 @@ describe(courseDetailsWorkflow, () => {
       landingPage: details.landingPage,
     });
 
-    const categories = await prisma.courseCategory.findMany({ where: { courseId: course.id } });
+    const categories = await prisma.orm.public.CourseCategory.where({ courseId: course.id }).all();
 
     expect(categories.map((item) => item.category).toSorted()).toStrictEqual(["health", "science"]);
 
@@ -132,7 +132,7 @@ describe(courseDetailsWorkflow, () => {
     });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ description: details.description, imageUrl: null });
   });
 
@@ -168,7 +168,7 @@ describe(courseIconWorkflow, () => {
     await expect(courseIconWorkflow({ courseId: course.id })).resolves.toBe(ICON_URL);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ imageUrl: ICON_URL });
 
     const other = await courseFixture({ outlineStatus: "running", title: "Virology" });

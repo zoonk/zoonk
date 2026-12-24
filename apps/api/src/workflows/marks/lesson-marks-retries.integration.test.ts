@@ -74,8 +74,8 @@ describe("lesson marks durability", () => {
     ).toStrictEqual([first, second, second].toSorted());
 
     const [step, icons] = await Promise.all([
-      prisma.step.findFirstOrThrow({ select: { marks: true }, where: { lessonId: lesson.id } }),
-      prisma.lessonIcon.findMany({ where: { name: { in: [first, second] } } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).select("marks").firstOrThrow(),
+      prisma.orm.public.LessonIcon.where((row) => row.name.in([first, second])).all(),
     ]);
 
     expect(icons.map((icon) => icon.status)).toStrictEqual(["completed", "completed"]);

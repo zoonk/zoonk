@@ -1,5 +1,5 @@
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -90,7 +90,7 @@ describe(challengeQuestionsWorkflow, () => {
       }),
     );
 
-    await expect(prisma.item.count({ where: { skillId: empty.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Item.where({ skillId: empty.id }))).resolves.toBe(2);
 
     expect(streamedSteps()).toStrictEqual([
       "writeChallengeQuestions:started",

@@ -1,6 +1,6 @@
 import { goalContentWorkflow } from "@/workflows/goals/goal-content-workflow";
 import { rebuildGoalCurriculumWorkflow } from "@/workflows/goals/rebuild-goal-curriculum-workflow";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -40,7 +40,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
 
     expect(response.status).toBe(202);
     expect(vi.mocked(start).mock.calls[0]?.[0]).toBe(goalContentWorkflow);
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("retries a failed rebuild whose graph was never saved", async () => {
@@ -55,14 +55,12 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     await planFixture({ buildFailedAt: new Date(), goalId: goal.id });
     mockSession(user.id);
 
-    await prisma.followUp.create({
-      data: {
-        failedAt: new Date(),
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      },
+    await prisma.orm.public.FollowUp.create({
+      failedAt: new Date(),
+      input: { goalId: goal.id },
+      key: goal.id,
+      kind: "rebuildGoalCurriculum",
+      userId: user.id,
     });
 
     const response = await startRequest(goal.id);
@@ -77,7 +75,10 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     mockSession(user.id);
 
     vi.mocked(start).mockImplementationOnce(async () => {
-      await prisma.goal.update({ data: { generationRunId: "wrun_newer" }, where: { id: goal.id } });
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ generationRunId: "wrun_newer" }),
+      );
+
       return { runId: "wrun_delayed" } as Awaited<ReturnType<typeof start>>;
     });
 
@@ -85,7 +86,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
 
     expect(response.status).toBe(202);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(saved.generationRunId).toBe("wrun_newer");
   });
@@ -96,17 +97,15 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     await planFixture({ goalId: goal.id });
     mockSession(user.id);
 
-    const owed = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      },
+    const owed = await prisma.orm.public.FollowUp.create({
+      input: { goalId: goal.id },
+      key: goal.id,
+      kind: "rebuildGoalCurriculum",
+      userId: user.id,
     });
 
     vi.mocked(start).mockImplementationOnce(async () => {
-      await prisma.followUp.delete({ where: { id: owed.id } });
+      await found(prisma.orm.public.FollowUp.where({ id: owed.id }).deleteAll());
       return { runId: "wrun_late" } as Awaited<ReturnType<typeof start>>;
     });
 
@@ -115,7 +114,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     expect(response.status).toBe(202);
     expect(vi.mocked(start).mock.calls[0]?.[0]).toBe(rebuildGoalCurriculumWorkflow);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(saved.generationRunId).toBe("wrun_owner");
   });
@@ -137,7 +136,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
 
       expect(response.status).toBe(202);
 
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
       expect(saved.buildFailedAt).toStrictEqual(failedAt);
     },
@@ -160,7 +159,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     expect(response.status).toBe(202);
     await expect(response.json()).resolves.toMatchObject({ generationId: `wrun_${goal.id}` });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(saved.generationRunId).toBe(`wrun_${goal.id}`);
   });

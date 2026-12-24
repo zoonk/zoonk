@@ -108,7 +108,7 @@ describe("lesson content redrafts", () => {
     expect(writeSteps()).toStrictEqual(["started", "started", "completed"]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed", heldBackDrafts: [], setAsideAt: null });
   });
 
@@ -127,8 +127,8 @@ describe("lesson content redrafts", () => {
     ]);
 
     const [stored, planItem] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where({ id: item.id }).first(),
     ]);
 
     expect(stored.contentStatus).toBe("failed");
@@ -153,8 +153,8 @@ describe("lesson content redrafts", () => {
     expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     const [stored, planItem] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where({ id: item.id }).first(),
     ]);
 
     expect(stored.setAsideAt).toBeInstanceOf(Date);
@@ -189,7 +189,7 @@ describe("lesson content redrafts", () => {
     ).rejects.toThrow("Provider failed");
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });
   });
 
@@ -208,7 +208,7 @@ describe("lesson content redrafts", () => {
     expect(writeLessonDraft).not.toHaveBeenCalled();
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "failed", heldBackDrafts: expect.any(Array) });
   });
 });

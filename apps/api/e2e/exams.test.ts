@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { examResultResponseSchema, examViewResponseSchema } from "../src/lib/openapi/schemas/exams";
@@ -38,10 +38,6 @@ test.describe("Exams API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
     const id = randomUUID();
@@ -70,54 +66,52 @@ test.describe("Exams API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "mock-irt-scale" });
     const range = { high: 680, low: 610, score: 645 };
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: 3,
-          fullLength: false,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "irt",
-          sections: [],
-          shape: null,
-          startTime: null,
-          timeZone: "UTC",
-          timedOutSections: [],
-          wrongPenalty: 0,
-        },
-        finishedAt: new Date(),
-        result: {
-          areas: [
-            {
-              correct: 2,
-              name: "Mathematics",
-              score: range,
-              secondsPerQuestion: 60,
-              targetSecondsPerQuestion: null,
-              total: 3,
-            },
-          ],
-          blank: 0,
-          calibration: null,
-          coherence: null,
-          correct: 2,
-          irt: { ...range, se: 0.2, theta: 1.45 },
-          minutesUsed: 3,
-          net: null,
-          plannedMinutes: 6,
-          preparation: null,
-          previous: null,
-          scoring: "irt",
-          topics: [],
-          total: 3,
-          unansweredAtTimeout: 0,
-        },
-        sectionStartedAt: new Date(),
-        status: "finished",
-        userId,
+    const mock = await prisma.orm.public.MockExam.create({
+      conditions: {
+        day: null,
+        examQuestions: 3,
+        fullLength: false,
+        partialCredit: "allOrNothing",
+        purpose: "practice",
+        reused: 0,
+        scoring: "irt",
+        sections: [],
+        shape: null,
+        startTime: null,
+        timeZone: "UTC",
+        timedOutSections: [],
+        wrongPenalty: 0,
       },
+      finishedAt: new Date(),
+      result: {
+        areas: [
+          {
+            correct: 2,
+            name: "Mathematics",
+            score: range,
+            secondsPerQuestion: 60,
+            targetSecondsPerQuestion: null,
+            total: 3,
+          },
+        ],
+        blank: 0,
+        calibration: null,
+        coherence: null,
+        correct: 2,
+        irt: { ...range, se: 0.2, theta: 1.45 },
+        minutesUsed: 3,
+        net: null,
+        plannedMinutes: 6,
+        preparation: null,
+        previous: null,
+        scoring: "irt",
+        topics: [],
+        total: 3,
+        unansweredAtTimeout: 0,
+      },
+      sectionStartedAt: new Date(),
+      status: "finished",
+      userId,
     });
 
     try {
@@ -220,14 +214,16 @@ test.describe("Exams API", () => {
     expect(await early.json()).toMatchObject({ error: { code: "EXAM_NOT_TAKEN_YET" } });
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: { edition: examEdition(isoDayFromToday(-1)) },
-        where: { id: blueprintId },
-      }),
-      prisma.goal.update({
-        data: { createdAt: new Date(Date.now() - EXAM_IN_DAYS * MS_PER_DAY) },
-        where: { id: goal.id },
-      }),
+      found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprintId }).updateAll({
+          edition: examEdition(isoDayFromToday(-1)),
+        }),
+      ),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          createdAt: new Date(Date.now() - EXAM_IN_DAYS * MS_PER_DAY),
+        }),
+      ),
     ]);
 
     const reported = await readBody({
@@ -565,7 +561,7 @@ test.describe("Exams API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "anytime-mock-free" });
     const { goal } = await createExamGoal(userId);
 
-    await prisma.subscription.deleteMany({ where: { referenceId: userId } });
+    await prisma.orm.public.Subscription.where({ referenceId: userId }).deleteAndCount();
 
     const shape = { area: null, day: null, kind: "full" } as const;
 

@@ -3,7 +3,7 @@ import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-word
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
@@ -13,7 +13,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { startOwedExamWords } from "../sweeps/exam-wording-sweep-workflow";
@@ -112,12 +112,10 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
   const id = (name: string) => byName.get(name)!.id;
 
   if (edges) {
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: id("Use vectors and trigonometry"), skillId: id("Describe motion") },
-        { prerequisiteId: id("Work with graphs and units"), skillId: id("Describe motion") },
-      ],
-    });
+    await prisma.orm.public.SkillPrerequisite.createAndCount([
+      { prerequisiteId: id("Use vectors and trigonometry"), skillId: id("Describe motion") },
+      { prerequisiteId: id("Work with graphs and units"), skillId: id("Describe motion") },
+    ]);
   }
 
   const plan = await planFixture({
@@ -224,12 +222,12 @@ describe("placing pre-existing exam plans after their first wording", () => {
     );
 
     const [clean, dirty] = plans;
+    assert(clean && dirty);
 
     const owed = () =>
-      prisma.followUp.findMany({
-        select: { key: true, revision: true },
-        where: { kind: "placeExamSkills", userId: user.id },
-      });
+      prisma.orm.public.FollowUp.where({ kind: "placeExamSkills", userId: user.id })
+        .select("key", "revision")
+        .all();
 
     vi.mocked(checkCoverage).mockImplementation(async ({ skills: unplaced }) =>
       taskResult({
@@ -246,7 +244,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
     await startOwedExamWords();
     await startOwedExamWords();
 
-    await expect(owed()).resolves.toStrictEqual([{ key: dirty?.id, revision: 0 }]);
+    await expect(owed()).resolves.toStrictEqual([{ key: dirty.id, revision: 0 }]);
 
     await followUpsWorkflow({ userId: user.id });
     await startOwedExamWords();
@@ -254,16 +252,16 @@ describe("placing pre-existing exam plans after their first wording", () => {
     await expect(owed()).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: dirty?.id } }),
+      prisma.orm.public.Plan.where({ id: dirty.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       graph: { skills: [{ area: "Mechanics", name: "Experimental Methods" }] },
       // The Undo of the change before keeps the leftover group, so the repair retires it.
-      version: (dirty?.version ?? 0) + 1,
+      version: dirty.version + 1,
     });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: clean?.id } }),
-    ).resolves.toMatchObject({ version: clean?.version });
+      prisma.orm.public.Plan.where({ id: clean.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ version: clean.version });
 
     expect(checkCoverage).toHaveBeenCalledOnce();
     expect(translateExamWords).not.toHaveBeenCalled();
@@ -293,27 +291,37 @@ describe("placing pre-existing exam plans after their first wording", () => {
     await ensureGoalExamWords({ examBlueprintId: exam.id, language: "en" });
 
     await expect(
-      prisma.followUp.count({
-        where: { key: plan.id, kind: "placeExamSkills", userId: goal.userId },
-      }),
+      countRows(
+        prisma.orm.public.FollowUp.where({
+          key: plan.id,
+          kind: "placeExamSkills",
+          userId: goal.userId,
+        }),
+      ),
     ).resolves.toBe(1);
 
     await followUpsWorkflow({ userId: goal.userId });
 
     await expect(
-      prisma.followUp.count({
-        where: { key: plan.id, kind: "placeExamSkills", userId: goal.userId },
-      }),
+      countRows(
+        prisma.orm.public.FollowUp.where({
+          key: plan.id,
+          kind: "placeExamSkills",
+          userId: goal.userId,
+        }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.planItem.count({
-        where: {
-          planId: plan.id,
-          skill: { name: "Estimate measurement uncertainty" },
-          status: "todo",
-        },
-      }),
+      countRows(
+        prisma.orm.public.PlanItem.where((row) =>
+          and(
+            row.planId.eq(plan.id),
+            row.skill.some((skill) => skill.name.eq("Estimate measurement uncertainty")),
+            row.status.eq("todo"),
+          ),
+        ),
+      ),
     ).resolves.toBe(0);
 
     const after = await readPlan(goal.id);

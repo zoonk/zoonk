@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { executeSql, prisma, queryRows, sql, sqlName } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { isJsonObject, mapJsonStrings } from "@zoonk/utils/json";
 import {
@@ -7,7 +7,6 @@ import {
   type LearnerTable,
   USERS_TABLE,
   listIds,
-  quoteName,
 } from "./learner-rows";
 
 const UUID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
@@ -216,9 +215,12 @@ function copyTable({
 async function mapIds(learner: LearnerTable[]): Promise<Map<string, string>> {
   const oldIds = learner.flatMap((table) => listIds(table.rows)).toSorted();
 
-  const fresh = await prisma.$queryRaw<{ id: string }[]>(sql`
+  const fresh = await queryRows(
+    sql`
     SELECT uuidv7()::text AS id FROM generate_series(1, ${oldIds.length}::int) ORDER BY 1
-  `);
+  `,
+    { id: "pg/text@1" },
+  );
 
   return new Map(fresh.flatMap(({ id }, index) => (oldIds[index] ? [[oldIds[index], id]] : [])));
 }
@@ -250,13 +252,15 @@ export async function writeLearnerCopy({
     toInserts({ name: table.name, rows: copyTable({ account, copy, table }) }),
   );
 
-  await prisma.$transaction(
+  await prisma.transaction(
     async (tx) => {
       for (const { name, rows } of inserts) {
+        const table = sqlName(name);
+
         // oxlint-disable-next-line no-await-in-loop -- rows go in after the rows they reference
-        await tx.$executeRawUnsafe(
-          `INSERT INTO ${quoteName(name)} SELECT * FROM json_populate_recordset(NULL::${quoteName(name)}, $1::json)`,
-          JSON.stringify(rows),
+        await executeSql(
+          sql`INSERT INTO ${table} SELECT * FROM json_populate_recordset(NULL::${table}, ${JSON.stringify(rows)}::json)`,
+          tx,
         );
       }
     },

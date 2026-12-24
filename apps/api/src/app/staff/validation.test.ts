@@ -76,8 +76,10 @@ describe("staff request validation", () => {
   it("coerces CLI string values and string membership arrays before querying", async () => {
     await signInStaff();
 
-    const row = await prisma.rateLimit.create({
-      data: { count: 7, key: randomUUID(), lastRequest: 99n },
+    const row = await prisma.orm.public.RateLimit.create({
+      count: 7,
+      key: randomUUID(),
+      lastRequest: 99n,
     });
 
     const response = await countRecords(

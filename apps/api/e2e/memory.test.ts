@@ -21,10 +21,6 @@ test.describe("Memory API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication for every memory resource", async () => {
     const api = await request.newContext({ baseURL });
     const id = randomUUID();
@@ -79,7 +75,7 @@ test.describe("Memory API", () => {
 
     expect([readFact.status(), oldCorrection.status()]).toStrictEqual([405, 405]);
 
-    const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
+    const untouched = await prisma.orm.public.MemoryFact.where({ id: football.id }).firstOrThrow();
 
     expect(untouched.statement).toBe(football.statement);
 

@@ -29,8 +29,11 @@ const FOLLOWED_IN = "de";
 async function subscribedCompany(name: string) {
   const { organization } = await brandSiteFixture({ name });
 
-  await prisma.subscription.create({
-    data: { plan: "brand", provider: "stripe", referenceId: organization.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "brand",
+    provider: "stripe",
+    referenceId: organization.id,
+    status: "active",
   });
 
   return organization;
@@ -101,10 +104,10 @@ test("a first follow of a company waits for a yes, and unfollowing takes it back
     schema: brandFollowSchema,
   });
 
-  await prisma.brandPerson.updateMany({
-    data: { followedAt: new Date("2026-01-01") },
-    where: { organizationId: company.id, userId: user.id },
-  });
+  await prisma.orm.public.BrandPerson.where({
+    organizationId: company.id,
+    userId: user.id,
+  }).updateAndCount({ followedAt: new Date("2026-01-01") });
 
   const course = await courseFixture({
     isPublished: true,
@@ -129,9 +132,10 @@ test("a first follow of a company waits for a yes, and unfollowing takes it back
 
   await readBody({ response: await apiContext.delete(path), schema: brandFollowSchema });
 
-  const person = await prisma.brandPerson.findUniqueOrThrow({
-    where: { organizationUser: { organizationId: company.id, userId: user.id } },
-  });
+  const person = await prisma.orm.public.BrandPerson.where({
+    organizationId: company.id,
+    userId: user.id,
+  }).firstOrThrow();
 
   expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null, followedAt: null });
 

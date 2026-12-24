@@ -17,22 +17,20 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     const { goal, renting } = await languageGoalFixture({ userId: learner.userId });
 
     const [call, day] = await Promise.all([
-      prisma.languageConversation.create({
-        data: {
-          chapterId: renting.id,
-          endedAt: new Date(),
-          goalId: goal.id,
-          kind: "practice",
-          language: "en",
-          level: "A2",
-          minutes: 2,
-          scenario: RENTING_SCENARIO,
-          spokenSeconds: 30,
-          status: "completed",
-          targetLanguage: "en",
-          titleSnapshot: "A renting call",
-          userId: learner.userId,
-        },
+      prisma.orm.public.LanguageConversation.create({
+        chapterId: renting.id,
+        endedAt: new Date(),
+        goalId: goal.id,
+        kind: "practice",
+        language: "en",
+        level: "A2",
+        minutes: 2,
+        scenario: RENTING_SCENARIO,
+        spokenSeconds: 30,
+        status: "completed",
+        targetLanguage: "en",
+        titleSnapshot: "A renting call",
+        userId: learner.userId,
       }),
       studySessionFixture({
         goalId: goal.id,
@@ -45,16 +43,14 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     ]);
 
     const [connection] = await Promise.all([
-      prisma.liveCallConnection.create({
-        data: {
-          conversationId: call.id,
-          costMicros: 0,
-          deadlineAt: new Date(),
-          endedAt: new Date(),
-          heldSeconds: 0,
-          state: "ended",
-          userId: learner.userId,
-        },
+      prisma.orm.public.LiveCallConnection.create({
+        conversationId: call.id,
+        costMicros: 0,
+        deadlineAt: new Date(),
+        endedAt: new Date(),
+        heldSeconds: 0,
+        state: "ended",
+        userId: learner.userId,
       }),
       learningEventFixture({
         brainPower: 0,
@@ -92,11 +88,11 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
     expect(replay).toStrictEqual(first);
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
+      prisma.orm.public.StudySession.where({ id: day.id }).firstOrThrow(),
     ).resolves.toMatchObject({ missions: { picks: [{ done: 1, kind: "call", total: 1 }] } });
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: learner.userId } }),
+      prisma.orm.public.UserProgress.where({ userId: learner.userId }).firstOrThrow(),
     ).resolves.toMatchObject({ totalBrainPower: 0n });
   } finally {
     await learner.api.dispose();

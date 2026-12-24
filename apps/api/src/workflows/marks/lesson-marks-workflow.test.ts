@@ -62,12 +62,11 @@ async function markedLesson() {
 
 async function linkedIcons(lessonId: string) {
   const [steps, lesson] = await Promise.all([
-    prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { marks: true },
-      where: { lessonId },
-    }),
-    prisma.lesson.findUniqueOrThrow({ select: { summary: true }, where: { id: lessonId } }),
+    prisma.orm.public.Step.where({ lessonId })
+      .orderBy((row) => row.position.asc())
+      .select("marks")
+      .all(),
+    prisma.orm.public.Lesson.where({ id: lessonId }).select("summary").firstOrThrow(),
   ]);
 
   return {
@@ -109,7 +108,10 @@ describe(lessonMarksWorkflow, () => {
         .toSorted(),
     ).toStrictEqual([cloud, nucleus].toSorted());
 
-    const icons = await prisma.lessonIcon.findMany({ where: { name: { in: [cloud, nucleus] } } });
+    const icons = await prisma.orm.public.LessonIcon.where((row) =>
+      row.name.in([cloud, nucleus]),
+    ).all();
+
     const idOf = (name: string) => icons.find((icon) => icon.name === name)?.id;
 
     expect(icons.every((icon) => icon.status === "completed" && icon.url && icon.smallUrl)).toBe(
@@ -148,7 +150,7 @@ describe(lessonMarksWorkflow, () => {
     });
 
     await expect(
-      prisma.lessonIcon.findUniqueOrThrow({ where: { name: nucleus } }),
+      prisma.orm.public.LessonIcon.where({ name: nucleus }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "failed" });
 
     await expect(linkedIcons(lesson.id)).resolves.toMatchObject({
@@ -193,7 +195,10 @@ describe(lessonMarksWorkflow, () => {
         .toSorted(),
     ).toStrictEqual([cloud, nucleus].toSorted());
 
-    const icons = await prisma.lessonIcon.findMany({ where: { name: { in: [cloud, nucleus] } } });
+    const icons = await prisma.orm.public.LessonIcon.where((row) =>
+      row.name.in([cloud, nucleus]),
+    ).all();
+
     const idOf = (name: string) => icons.find((icon) => icon.name === name)?.id;
 
     expect(icons.map((icon) => icon.status)).toStrictEqual(["completed", "completed"]);

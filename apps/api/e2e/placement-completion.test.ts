@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
@@ -145,46 +145,41 @@ test("language placement keeps the level result while the next test-out is prepa
     const ahead = items.slice(2);
 
     await Promise.all([
-      prisma.goal.update({
-        data: {
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
           ...pair,
           details: {
             level: "B1",
             levelTest: { attempt: { attemptId, length: "quick", start: 2 } },
           },
+        }),
+      ),
+      prisma.orm.public.LanguageLevelTest.create({
+        ...pair,
+        content: {
+          confirmations: [],
+          questions: [
+            {
+              answerIndex: 0,
+              id: "reading-1",
+              level: "B1",
+              options: ["a", "b", "c", "d"],
+              passage: "The library opens late today.",
+              question: "What does the sign say?",
+              skill: "reading",
+            },
+          ],
         },
-        where: { id: goal.id },
+        model: "fixture",
+        promptVersion: "fixture",
+        runId: "fixture",
       }),
-      prisma.languageLevelTest.create({
-        data: {
-          ...pair,
-          content: {
-            confirmations: [],
-            questions: [
-              {
-                answerIndex: 0,
-                id: "reading-1",
-                level: "B1",
-                options: ["a", "b", "c", "d"],
-                passage: "The library opens late today.",
-                question: "What does the sign say?",
-                skill: "reading",
-              },
-            ],
-          },
-          model: "fixture",
-          promptVersion: "fixture",
-          runId: "fixture",
-        },
-      }),
-      prisma.skill.updateMany({
-        data: { cefrLevel: "B2" },
-        where: { id: { in: skills.slice(2).map(({ id }) => id) } },
-      }),
-      prisma.planItem.updateMany({
-        data: { chapterId: null, lessonId: null, lessons: 1 },
-        where: { id: { in: ahead.map(({ id }) => id) } },
-      }),
+      prisma.orm.public.Skill.where((row) =>
+        row.id.in(skills.slice(2).map(({ id }) => id)),
+      ).updateAndCount({ cefrLevel: "B2" }),
+      prisma.orm.public.PlanItem.where((row) =>
+        row.id.in(ahead.map(({ id }) => id)),
+      ).updateAndCount({ chapterId: null, lessonId: null, lessons: 1 }),
     ]);
 
     const goalPath = `/v1/goals/${goal.id}`;

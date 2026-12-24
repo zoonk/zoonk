@@ -6,7 +6,7 @@ import {
   type ReleaseComparison,
   compareReleaseLessons,
 } from "@zoonk/ai/tasks/products/compare-release-lessons";
-import { type Course, prisma } from "@zoonk/db";
+import { type Course, countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -25,7 +25,7 @@ import {
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NoObjectGeneratedError } from "ai";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
@@ -148,19 +148,26 @@ describe(courseReleaseWorkflow, () => {
     expect(generateSearchTerms).not.toHaveBeenCalled();
     expect(decideLibraryIdentity).not.toHaveBeenCalled();
 
-    const lessons = await prisma.chapterLesson.findMany({
-      select: { lesson: { select: { skills: { select: { skill: true } } } } },
-      where: { chapter: { courses: { some: { courseId: course.id } } } },
-    });
+    const taught = await prisma.orm.public.LessonSkill.where((entry) =>
+      entry.lesson.some((lesson) =>
+        lesson.chapters.some((placement) =>
+          placement.chapter.some((chapter) => chapter.courses.some({ courseId: course.id })),
+        ),
+      ),
+    )
+      .include("skill")
+      .all();
 
-    expect(lessons.flatMap(({ lesson }) => lesson.skills.map(({ skill }) => skill.name))).toContain(
-      WHATS_NEW.skills[0]?.name,
-    );
+    expect(taught.map(({ skill }) => skill.name)).toContain(WHATS_NEW.skills[0]?.name);
   });
 
   it("compares the lessons of a course that taught no release, with no What's new chapter", async () => {
     const { course, releases } = await productCourse();
-    await prisma.course.update({ data: { productReleaseId: null }, where: { id: course.id } });
+
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ productReleaseId: null }),
+    );
+
     await follow(course.id);
     await homedLessons(course, 1);
     compareWith({ changed: [{ change: "Moved.", lesson: 1 }], whatsNew: WHATS_NEW });
@@ -174,13 +181,17 @@ describe(courseReleaseWorkflow, () => {
     expect(generateCourseOutline).not.toHaveBeenCalled();
 
     await expect(
-      prisma.contentReviewFlag.count({
-        where: { lesson: { homeChapter: { homeCourseId: course.id } } },
-      }),
+      countRows(
+        prisma.orm.public.ContentReviewFlag.where((contentReviewFlag) =>
+          contentReviewFlag.lesson.some((lesson) =>
+            lesson.homeChapter.some((homeChapter) => homeChapter.homeCourseId.eq(course.id)),
+          ),
+        ),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ productReleaseId: releases[2]?.id });
   });
 
@@ -190,18 +201,26 @@ describe(courseReleaseWorkflow, () => {
     await follow(course.id);
 
     const [lesson] = await homedLessons(course, 1);
+    assert(lesson);
 
     await Promise.all([
-      prisma.brandSite.create({
-        data: { claimedAt: new Date(), organizationId, previewKey: randomUUID(), state: "ready" },
+      prisma.orm.public.BrandSite.create({
+        claimedAt: new Date(),
+        organizationId,
+        previewKey: randomUUID(),
+        state: "ready",
       }),
-      prisma.subscription.create({
-        data: { plan: "company", referenceId: organizationId, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "company",
+        referenceId: organizationId,
+        status: "active",
       }),
-      prisma.lesson.update({ data: { organizationId }, where: { id: lesson?.id } }),
+      found(prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ organizationId })),
     ]);
 
-    const chapter = await prisma.chapter.findFirstOrThrow({ where: { homeCourseId: course.id } });
+    const chapter = await prisma.orm.public.Chapter.where({
+      homeCourseId: course.id,
+    }).firstOrThrow();
 
     await Promise.all([
       courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
@@ -216,15 +235,14 @@ describe(courseReleaseWorkflow, () => {
     expect(compareReleaseLessons).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ productReleaseId: releases[0]?.id });
 
     await expect(
-      prisma.contentFix.findMany({
-        orderBy: { id: "asc" },
-        select: { status: true, unit: true },
-        where: { organizationId },
-      }),
+      prisma.orm.public.ContentFix.where({ organizationId })
+        .orderBy((row) => row.id.asc())
+        .select("status", "unit")
+        .all(),
     ).resolves.toStrictEqual([
       { status: "proposed", unit: "course" },
       { status: "proposed", unit: "lesson" },
@@ -247,7 +265,7 @@ describe(courseReleaseWorkflow, () => {
     ]);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ productReleaseId: releases[2]?.id });
   });
 
@@ -274,15 +292,14 @@ describe(courseReleaseWorkflow, () => {
 
     expect(rewrites).toStrictEqual([10, 1]);
 
-    const chapters = await prisma.courseChapter.findMany({
-      include: { chapter: true },
-      where: { courseId: course.id },
-    });
+    const chapters = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+      .include("chapter")
+      .all();
 
     expect(chapters.map((placement) => placement.chapter.title)).toStrictEqual([WHATS_NEW.title]);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ productReleaseId: releases[1]?.id });
   });
 
@@ -310,10 +327,12 @@ describe(courseReleaseWorkflow, () => {
       expect(compareReleaseLessons).toHaveBeenCalledTimes(2);
       expect(generateCourseOutline).toHaveBeenCalledOnce();
 
-      await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(0);
+      await expect(
+        countRows(prisma.orm.public.CourseChapter.where({ courseId: course.id })),
+      ).resolves.toBe(0);
 
       await expect(
-        prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+        prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
       ).resolves.toMatchObject({ productReleaseId: releases[2]?.id });
     },
   );
@@ -329,7 +348,7 @@ describe(courseReleaseWorkflow, () => {
     );
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ productReleaseId: releases[0]?.id });
   });
 
@@ -340,10 +359,11 @@ describe(courseReleaseWorkflow, () => {
     compareWith({ changed: [], whatsNew: WHATS_NEW }, UNCHANGED);
     await courseReleaseWorkflow({ courseId: course.id });
 
-    await prisma.course.update({
-      data: { productReleaseId: releases[0]?.id ?? null },
-      where: { id: course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({
+        productReleaseId: releases[0]?.id ?? null,
+      }),
+    );
 
     compareWith(
       {
@@ -361,7 +381,9 @@ describe(courseReleaseWorkflow, () => {
 
     expect(generateCourseOutline).toHaveBeenCalledOnce();
 
-    await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.CourseChapter.where({ courseId: course.id })),
+    ).resolves.toBe(1);
   });
 
   it("leaves a pinned or unfollowed course alone, without comparing", async () => {
@@ -391,10 +413,12 @@ describe(courseReleaseWorkflow, () => {
     vi.mocked(compareReleaseLessons).mockRejectedValueOnce(REFUSAL);
     await courseReleaseWorkflow({ courseId: course.id });
 
-    await prisma.source.update({
-      data: { contentHash: randomUUID(), extractedText: "Version 2 moves export to a menu." },
-      where: { id: page.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: page.id }).updateAll({
+        contentHash: randomUUID(),
+        extractedText: "Version 2 moves export to a menu.",
+      }),
+    );
 
     compareWith(UNCHANGED, UNCHANGED);
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -62,15 +62,17 @@ describe(findTestLearners, () => {
 
     const [learner, guest] = await Promise.all([
       userFixture(),
-      prisma.user.create({
-        data: { email: `guest-${randomUUID()}@example.test`, isAnonymous: true, name: "Guest" },
+      prisma.orm.public.User.create({
+        email: `guest-${randomUUID()}@example.test`,
+        isAnonymous: true,
+        name: "Guest",
       }),
       // The persona tests seed the same accounts at the same time, so one statement inserts only
       // the missing ones and waits for their writes instead of failing on them.
-      prisma.user.createMany({
-        data: keptEmails.map((email) => ({ email, name: "Kept" })),
-        skipDuplicates: true,
-      }),
+      prisma.orm.public.User.createAndCount(
+        keptEmails.map((email) => ({ email, name: "Kept" })),
+        { onConflict: "skip" },
+      ),
     ]);
 
     const learners = await findTestLearners();
@@ -91,8 +93,10 @@ describe(removeTestLearner, () => {
       goalFixture({ userId: learner.id }),
       usageRecordsFixture({ count: 2, userId: learner.id }),
       // No foreign key ties billing to the user, so only the account deletion's cleanup removes it.
-      prisma.subscription.create({
-        data: { plan: "plus", referenceId: learner.id, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        referenceId: learner.id,
+        status: "active",
       }),
     ]);
 
@@ -106,16 +110,16 @@ describe(removeTestLearner, () => {
 
     const [removed, kept] = await Promise.all([
       Promise.all([
-        prisma.user.count({ where: { id: learner.id } }),
-        prisma.goal.count({ where: { userId: learner.id } }),
-        prisma.usageRecord.count({ where: { userId: learner.id } }),
-        prisma.subscription.count({ where: { referenceId: learner.id } }),
-        prisma.course.count({ where: { id: own.course.id } }),
-        prisma.lesson.count({ where: { id: { in: ownLessonIds } } }),
+        countRows(prisma.orm.public.User.where({ id: learner.id })),
+        countRows(prisma.orm.public.Goal.where({ userId: learner.id })),
+        countRows(prisma.orm.public.UsageRecord.where({ userId: learner.id })),
+        countRows(prisma.orm.public.Subscription.where({ referenceId: learner.id })),
+        countRows(prisma.orm.public.Course.where({ id: own.course.id })),
+        countRows(prisma.orm.public.Lesson.where((row) => row.id.in(ownLessonIds))),
       ]),
       Promise.all([
-        prisma.course.count({ where: { id: shared.course.id } }),
-        prisma.lesson.count({ where: { id: { in: sharedLessonIds } } }),
+        countRows(prisma.orm.public.Course.where({ id: shared.course.id })),
+        countRows(prisma.orm.public.Lesson.where((row) => row.id.in(sharedLessonIds))),
       ]),
     ]);
 

@@ -98,7 +98,7 @@ describe("lesson draft durability", () => {
     await expect(run.returnValue).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentRunId: run.runId, contentStatus: "completed" });
 
     expect(writeLessonDraft).toHaveBeenCalledOnce();
@@ -269,7 +269,7 @@ describe("a learner's start beside a plan's", () => {
     expect(writeLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentRunId: learner, contentStatus: "completed" });
   }, 60_000);
 });

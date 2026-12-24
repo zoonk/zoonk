@@ -10,7 +10,7 @@ import {
   hangUpGptLiveSession,
   recordGptLiveUsage,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,24 +90,27 @@ function hangUp(conversationId: string, connectionId: string) {
 async function liveCall(conversationId: string) {
   const { json } = await connect(conversationId);
   await offer(conversationId, json.connectionId);
-  return prisma.liveCallConnection.findUniqueOrThrow({ where: { id: json.connectionId } });
+  return prisma.orm.public.LiveCallConnection.where({ id: json.connectionId }).firstOrThrow();
 }
 
 async function anotherConversation(conversationId: string) {
-  const { id: _id, ...first } = await prisma.languageConversation.findUniqueOrThrow({
-    where: { id: conversationId },
-  });
+  const { id: _id, ...first } = await prisma.orm.public.LanguageConversation.where({
+    id: conversationId,
+  }).firstOrThrow();
 
-  return prisma.languageConversation.create({
-    data: { ...first, feedback: undefined, scenario: first.scenario ?? {}, startedAt: null },
+  return prisma.orm.public.LanguageConversation.create({
+    ...first,
+    feedback: undefined,
+    scenario: first.scenario ?? {},
+    startedAt: null,
   });
 }
 
 /** A reservation a newer client made. */
 async function openGeminiCall(conversationId: string) {
-  const { userId } = await prisma.languageConversation.findUniqueOrThrow({
-    where: { id: conversationId },
-  });
+  const { userId } = await prisma.orm.public.LanguageConversation.where({
+    id: conversationId,
+  }).firstOrThrow();
 
   return {
     conversationId,
@@ -206,13 +209,12 @@ describe("the calls of the v2.13.0 store apps", () => {
     const { id } = await anotherConversation(conversationId);
 
     // It has been on for two minutes, past its one minute of talk time.
-    await prisma.liveCallConnection.update({
-      data: {
+    await found(
+      prisma.orm.public.LiveCallConnection.where({ id: first.id }).updateAll({
         createdAt: new Date(Date.now() - 120_000),
         startedAt: new Date(Date.now() - 120_000),
-      },
-      where: { id: first.id },
-    });
+      }),
+    );
 
     await expect(connect(id)).resolves.toMatchObject({
       json: {
@@ -231,11 +233,11 @@ describe("the calls of the v2.13.0 store apps", () => {
     await expect(connect(id, { takeover: true })).resolves.toMatchObject({ status: 201 });
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: first.id } }),
+      prisma.orm.public.LiveCallConnection.where({ id: first.id }).firstOrThrow(),
     ).resolves.toMatchObject({ endReason: "takeover", state: "ended" });
 
     // Nothing but the hangup says the first call was in use, and its learner pays for that time.
-    const usage = await prisma.usageRecord.findFirstOrThrow({ where: { targetId: first.id } });
+    const usage = await prisma.orm.public.UsageRecord.where({ targetId: first.id }).firstOrThrow();
 
     expect(usage.seconds).toBe(60);
     // Two minutes at GPT-Live's price, and the call's checks.
@@ -246,13 +248,11 @@ describe("the calls of the v2.13.0 store apps", () => {
     const { conversationId } = await authenticatedCallFixture();
     const { id } = await anotherConversation(conversationId);
 
-    await prisma.liveCallConnection.create({
-      data: {
-        ...(await openGeminiCall(conversationId)),
-        providerSessionId: `v1_${randomUUID()}`,
-        startedAt: new Date(),
-        state: "live",
-      },
+    await prisma.orm.public.LiveCallConnection.create({
+      ...(await openGeminiCall(conversationId)),
+      providerSessionId: `v1_${randomUUID()}`,
+      startedAt: new Date(),
+      state: "live",
     });
 
     vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
@@ -266,17 +266,20 @@ describe("the calls of the v2.13.0 store apps", () => {
   it("neither answers nor confirms the end of a call reserved for Gemini Live", async () => {
     const { conversationId } = await authenticatedCallFixture();
 
-    const { id } = await prisma.liveCallConnection.create({
-      data: await openGeminiCall(conversationId),
-    });
+    const { id } = await prisma.orm.public.LiveCallConnection.create(
+      await openGeminiCall(conversationId),
+    );
 
     await expect(offer(conversationId, id)).resolves.toMatchObject({ status: 404 });
     expect(createGptLiveSession).not.toHaveBeenCalled();
 
-    await prisma.liveCallConnection.update({
-      data: { providerSessionId: `v1_${randomUUID()}`, startedAt: new Date(), state: "live" },
-      where: { id },
-    });
+    await found(
+      prisma.orm.public.LiveCallConnection.where({ id }).updateAll({
+        providerSessionId: `v1_${randomUUID()}`,
+        startedAt: new Date(),
+        state: "live",
+      }),
+    );
 
     vi.mocked(closeGeminiLiveSession).mockResolvedValue("held");
 
@@ -301,7 +304,7 @@ describe("the calls of the v2.13.0 store apps", () => {
     expect(hangUpGptLiveSession).toHaveBeenCalledExactlyOnceWith("late");
 
     await expect(
-      prisma.usageRecord.findFirstOrThrow({ where: { targetId: json.connectionId } }),
+      prisma.orm.public.UsageRecord.where({ targetId: json.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ costMicros: 0, seconds: 0 });
 
     expect(recordGptLiveUsage).toHaveBeenCalledOnce();
@@ -315,7 +318,7 @@ describe("the calls of the v2.13.0 store apps", () => {
     await expect(hangUp(conversationId, id)).resolves.toMatchObject({ status: 200 });
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id } }),
+      prisma.orm.public.LiveCallConnection.where({ id }).firstOrThrow(),
     ).resolves.toMatchObject({ state: "ended" });
   });
 });

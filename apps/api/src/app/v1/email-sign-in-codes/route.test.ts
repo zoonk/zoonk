@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { list } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,19 +58,18 @@ const BASE_URL = "http://localhost:9002";
 async function emailOnlyLearner() {
   const token = randomUUID();
 
-  const user = await prisma.user.create({
-    data: {
-      email: `email-deletion-api-${randomUUID()}@example.test`,
-      emailVerified: true,
-      name: "Email-only Learner",
-      sessions: {
-        create: {
+  const user = await prisma.orm.public.User.create({
+    email: `email-deletion-api-${randomUUID()}@example.test`,
+    emailVerified: true,
+    name: "Email-only Learner",
+    sessions: (sessions) =>
+      sessions.create([
+        {
           createdAt: new Date(Date.now() - 2 * 86_400_000),
           expiresAt: new Date(Date.now() + 86_400_000),
           token,
         },
-      },
-    },
+      ]),
   });
 
   return { ...user, token };
@@ -150,8 +149,8 @@ describe("native account deletion through the production email-code API", () => 
       error: { code: "ACCOUNT_DELETION_INVALID_OTP" },
     });
 
-    await expect(prisma.user.findUnique({ where: { id: user.id } })).resolves.not.toBeNull();
-    await expect(prisma.session.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(prisma.orm.public.User.where({ id: user.id }).first()).resolves.not.toBeNull();
+    await expect(countRows(prisma.orm.public.Session.where({ userId: user.id }))).resolves.toBe(1);
 
     const deleted = await deleteAccount({
       body: { emailCredentials: { email: user.email, otp } },
@@ -160,11 +159,11 @@ describe("native account deletion through the production email-code API", () => 
 
     expect(deleted.status).toBe(200);
     await expect(deleted.json()).resolves.toStrictEqual({ appleAuthorizationRevoked: null });
-    await expect(prisma.user.findUnique({ where: { id: user.id } })).resolves.toBeNull();
-    await expect(prisma.session.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(prisma.orm.public.User.where({ id: user.id }).first()).resolves.toBeNull();
+    await expect(countRows(prisma.orm.public.Session.where({ userId: user.id }))).resolves.toBe(0);
 
     await expect(
-      prisma.verification.count({ where: { identifier: `sign-in-otp-${user.email}` } }),
+      countRows(prisma.orm.public.Verification.where({ identifier: `sign-in-otp-${user.email}` })),
     ).resolves.toBe(0);
   });
 
@@ -224,10 +223,10 @@ describe("native account deletion through the production email-code API", () => 
       error: { code: "ACCOUNT_DELETION_EMAIL_MISMATCH" },
     });
 
-    await expect(prisma.user.count({ where: { id: { in: [user.id, other.id] } } })).resolves.toBe(
-      2,
-    );
+    await expect(
+      countRows(prisma.orm.public.User.where((row) => row.id.in([user.id, other.id]))),
+    ).resolves.toBe(2);
 
-    await expect(prisma.session.count({ where: { userId: other.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Session.where({ userId: other.id }))).resolves.toBe(1);
   });
 });

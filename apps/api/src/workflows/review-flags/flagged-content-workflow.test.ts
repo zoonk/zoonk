@@ -3,7 +3,7 @@ import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { replaceSourceEdition } from "@zoonk/core/library/sources/replace-source-edition";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, itemSetFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -72,7 +72,7 @@ async function flagLawChange(sourceId: string): Promise<string[]> {
   });
 
   assert(notice, "The owed change should get its notice.");
-  const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+  const flags = await prisma.orm.public.ContentReviewFlag.where({ noticeId: notice.id }).all();
   return flags.map((flag) => flag.id);
 }
 
@@ -167,9 +167,9 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const [pulled, rewritten, drillFlag] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: drill.id } }),
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: drill.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
+      prisma.orm.public.Item.where({ id: drill.id }).firstOrThrow(),
+      prisma.orm.public.ContentReviewFlag.where({ itemId: drill.id }).firstOrThrow(),
     ]);
 
     expect(pulled.contentStatus).toBe("failed");
@@ -195,8 +195,9 @@ describe(flaggedContentWorkflow, () => {
 
         const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
 
-        const flag = await prisma.contentReviewFlag.create({
-          data: { lessonId: lesson.id, noticeId: notice.id },
+        const flag = await prisma.orm.public.ContentReviewFlag.create({
+          lessonId: lesson.id,
+          noticeId: notice.id,
         });
 
         return { flagId: flag.id, lessonId: lesson.id };
@@ -204,12 +205,13 @@ describe(flaggedContentWorkflow, () => {
     );
 
     const [rewritten, waiting] = flagged.map(({ lessonId }) => lessonId);
+    assert(rewritten && waiting);
 
     await expect(
       flaggedContentWorkflow({ flagIds: flagged.map(({ flagId }) => flagId) }),
     ).resolves.toMatchObject({ lessonsPulled: [rewritten] });
 
-    const hold = await prisma.brandHold.findFirstOrThrow({ where: { lessonId: rewritten } });
+    const hold = await prisma.orm.public.BrandHold.where({ lessonId: rewritten }).firstOrThrow();
 
     expect(start).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
@@ -217,7 +219,7 @@ describe(flaggedContentWorkflow, () => {
       expect.anything(),
     );
 
-    await expect(prisma.lesson.findUnique({ where: { id: waiting } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Lesson.where({ id: waiting }).first()).resolves.toMatchObject({
       contentStatus: "completed",
     });
   });
@@ -247,6 +249,7 @@ describe(flaggedContentWorkflow, () => {
       ),
     );
 
+    assert(rewritten && failed);
     const flagIds = await flagLawChange(law.id);
 
     vi.mocked(generateStatuteDrills).mockImplementation(async ({ articles }) => {
@@ -264,15 +267,15 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const [rewrittenFlag, failedFlag, failedDrill] = await Promise.all([
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: rewritten?.id } }),
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: failed?.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: failed?.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ itemId: rewritten.id }).firstOrThrow(),
+      prisma.orm.public.ContentReviewFlag.where({ itemId: failed.id }).firstOrThrow(),
+      prisma.orm.public.Item.where({ id: failed.id }).firstOrThrow(),
     ]);
 
     expect(rewrittenFlag.status).toBe("rewritten");
 
     expect(failedFlag).toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
-    expect(failedDrill.content).toStrictEqual(failed?.content);
+    expect(failedDrill.content).toStrictEqual(failed.content);
     expect(start).not.toHaveBeenCalled();
   });
 
@@ -312,7 +315,7 @@ describe(flaggedContentWorkflow, () => {
     expect(generateStatuteDrills).not.toHaveBeenCalled();
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: drill.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ itemId: drill.id }).firstOrThrow(),
     ).resolves.toMatchObject({ rewriteFailedAt: null, status: "open" });
   });
 
@@ -341,7 +344,10 @@ describe(flaggedContentWorkflow, () => {
     );
 
     const { noticeId } = await replaceGuideline({ next, old });
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    const flags = await prisma.orm.public.ContentReviewFlag.where({
+      noticeId: noticeId ?? "",
+    }).all();
 
     vi.mocked(writeItemSet).mockResolvedValueOnce(
       taskResult({
@@ -407,17 +413,21 @@ describe(flaggedContentWorkflow, () => {
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
     const [retired, written] = await Promise.all([
-      prisma.item.findMany({ where: { id: { in: flagged.map((item) => item.id) } } }),
-      prisma.item.findMany({ where: { setId: { not: set.id }, sourceId: next.id } }),
+      prisma.orm.public.Item.where((row) => row.id.in(flagged.map((item) => item.id))).all(),
+      prisma.orm.public.Item.where((row) =>
+        and(row.setId.neq(set.id), row.sourceId.eq(next.id)),
+      ).all(),
     ]);
 
     expect(retired.every((item) => item.retiredAt !== null)).toBe(true);
     expect(written.length).toBeGreaterThan(0);
 
     await expect(
-      prisma.contentReviewFlag.count({
-        where: { id: { in: flags.map((flag) => flag.id) }, status: "open" },
-      }),
+      countRows(
+        prisma.orm.public.ContentReviewFlag.where((row) =>
+          and(row.id.in(flags.map((flag) => flag.id)), row.status.eq("open")),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -439,7 +449,10 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const { noticeId } = await replaceGuideline({ next, old });
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    const flags = await prisma.orm.public.ContentReviewFlag.where({
+      noticeId: noticeId ?? "",
+    }).all();
 
     await expect(
       flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
@@ -449,7 +462,7 @@ describe(flaggedContentWorkflow, () => {
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: item.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ itemId: item.id }).firstOrThrow(),
     ).resolves.toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
   });
 
@@ -467,18 +480,21 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const { noticeId } = await replaceGuideline({ next, old });
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    const flags = await prisma.orm.public.ContentReviewFlag.where({
+      noticeId: noticeId ?? "",
+    }).all();
 
     await expect(
       flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
     ).resolves.toMatchObject({ itemsRewritten: 1 });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      retiredAt: expect.any(Date),
-    });
+    await expect(
+      prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: item.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ itemId: item.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "rewritten" });
   });
 });

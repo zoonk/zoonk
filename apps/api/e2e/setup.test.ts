@@ -4,7 +4,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { translatePage } from "@zoonk/e2e/page-translation";
-import { cleanupVerifications, disconnectDb } from "./helpers/db";
+import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
@@ -36,10 +36,6 @@ async function signInToSetup({
 }
 
 test.describe("Profile Setup Flow", () => {
-  test.afterAll(async () => {
-    await disconnectDb();
-  });
-
   test("a name typed and sent before the page loaded is saved with a free username when another learner took the email's one meanwhile", async ({
     page,
   }) => {
@@ -51,8 +47,11 @@ test.describe("Profile Setup Flow", () => {
     const loadScripts = await holdScripts(page);
     await page.reload({ waitUntil: "domcontentloaded" });
 
-    await prisma.user.create({
-      data: { email: `other-${email}`, emailVerified: true, name: "Other", username: prefix },
+    await prisma.orm.public.User.create({
+      email: `other-${email}`,
+      emailVerified: true,
+      name: "Other",
+      username: prefix,
     });
 
     const handoff = page.waitForRequest((req) => {
@@ -69,7 +68,7 @@ test.describe("Profile Setup Flow", () => {
     await loadScripts();
     await handoff;
 
-    const saved = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const saved = await prisma.orm.public.User.where({ email }).firstOrThrow();
 
     expect(saved.name).toBe("Early Learner");
     expect(saved.username).toMatch(new RegExp(`^${prefix}_\\d+$`, "u"));
@@ -85,18 +84,18 @@ test.describe("Profile Setup Flow", () => {
     const callback = `/auth/callback?redirectTo=${encodeURIComponent(REDIRECT_URL)}`;
     const unnamed = { name: "Named Learner", username: null };
 
-    await prisma.user.create({ data: { email, emailVerified: true, name: "Named Learner" } });
+    await prisma.orm.public.User.create({ email, emailVerified: true, name: "Named Learner" });
 
     await signInToSetup({ email, page });
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject(
+    await expect(prisma.orm.public.User.where({ email }).firstOrThrow()).resolves.toMatchObject(
       unnamed,
     );
 
     await page.goto(callback);
     await page.waitForURL(/\/auth\/en\/setup/u);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject(
+    await expect(prisma.orm.public.User.where({ email }).firstOrThrow()).resolves.toMatchObject(
       unnamed,
     );
 
@@ -118,7 +117,7 @@ test.describe("Profile Setup Flow", () => {
     await submit.click();
     await handoff;
 
-    const saved = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const saved = await prisma.orm.public.User.where({ email }).firstOrThrow();
 
     expect(saved).toMatchObject({ name: "Named Learner", username: prefix });
 
@@ -129,7 +128,9 @@ test.describe("Profile Setup Flow", () => {
     expect(`${location.origin}${location.pathname}`).toBe(REDIRECT_URL);
     expect(location.searchParams.get("token")).toBeTruthy();
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toStrictEqual(saved);
+    await expect(prisma.orm.public.User.where({ email }).firstOrThrow()).resolves.toStrictEqual(
+      saved,
+    );
 
     await cleanupVerifications(email);
   });

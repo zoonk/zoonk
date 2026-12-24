@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -24,10 +24,10 @@ async function hiringCompany({ limit }: { limit?: number } = {}) {
   const domain = `halden-${randomUUID()}.com`;
   const jobsUrl = `https://${domain}/careers`;
 
-  await prisma.organization.update({
-    data: { brandSite: { update: { jobsUrl } }, domain },
-    where: { id: organizationId },
-  });
+  await Promise.all([
+    found(prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ jobsUrl })),
+    found(prisma.orm.public.Organization.where({ id: organizationId }).updateAll({ domain })),
+  ]);
 
   const pages = new Map([
     [jobsUrl, `<body><a href="${jobsUrl}/mechanic">Mechanic</a></body>`],
@@ -45,7 +45,7 @@ async function hiringCompany({ limit }: { limit?: number } = {}) {
 }
 
 function listOpenings(organizationId: string) {
-  return prisma.brandOpening.findMany({ where: { organizationId } });
+  return prisma.orm.public.BrandOpening.where({ organizationId }).all();
 }
 
 describe(openingsWorkflow, () => {
@@ -80,7 +80,7 @@ describe(openingsWorkflow, () => {
       { asks: { en: ["Repair brakes"] }, title: "Mechanic" },
     ]);
 
-    const placed = await prisma.brandHold.findMany({ where: { organizationId } });
+    const placed = await prisma.orm.public.BrandHold.where({ organizationId }).all();
 
     expect(holds).toStrictEqual(placed.map((hold) => hold.id));
     expect(placed).toHaveLength(1);
@@ -94,10 +94,9 @@ describe(openingsWorkflow, () => {
     expect(holds).toStrictEqual([]);
     await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
 
-    await prisma.brandSite.update({
-      data: { monthlyLimitMicros: null },
-      where: { organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ monthlyLimitMicros: null }),
+    );
 
     await openingsWorkflow(organizationId);
 

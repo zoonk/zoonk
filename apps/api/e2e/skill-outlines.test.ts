@@ -56,10 +56,6 @@ test.describe("Far topics' lesson plans API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = outlinePath({ goalId: randomUUID(), skillId: randomUUID() });
@@ -119,10 +115,7 @@ test.describe("Far topics' lesson plans API", () => {
     expect(again.status()).toBe(ACCEPTED);
 
     await expect(
-      prisma.usageRecord.findMany({
-        select: { kind: true, targetId: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.UsageRecord.where({ userId: user.id }).select("kind", "targetId").all(),
     ).resolves.toStrictEqual([{ kind: "outline", targetId: first.skill.id }]);
 
     await apiContext.dispose();

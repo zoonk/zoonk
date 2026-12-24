@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -56,18 +56,15 @@ function listStudyDays(persona: LoadedPersona, timeZone: string) {
 }
 
 async function loadPersona(userId: string) {
-  return prisma.user.findUniqueOrThrow({
-    include: {
-      attempts: true,
-      goals: { include: { plan: { include: { items: true } } } },
-      learnerSkills: true,
-      learningEvents: true,
-      mistakes: true,
-      progress: true,
-      studySessions: true,
-    },
-    where: { id: userId },
-  });
+  return prisma.orm.public.User.where({ id: userId })
+    .include("attempts")
+    .include("goals", (goals) => goals.include("plan", (plan) => plan.include("items")))
+    .include("learnerSkills")
+    .include("learningEvents")
+    .include("mistakes")
+    .include("progress")
+    .include("studySessions")
+    .firstOrThrow();
 }
 
 function getGoal(persona: Awaited<ReturnType<typeof loadPersona>>) {
@@ -97,27 +94,33 @@ async function createSource() {
     visibility: "private",
   });
 
-  const item = await prisma.planItem.findFirstOrThrow({
-    orderBy: { position: "asc" },
-    where: { kind: "lesson", plan: { goal: { userId } } },
-  });
+  const item = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.plan.some((plan) => plan.goal.some((goal) => goal.userId.eq(userId))),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .firstOrThrow();
 
-  await prisma.planItem.update({ data: { lessonId: lesson.id }, where: { id: item.id } });
+  await found(prisma.orm.public.PlanItem.where({ id: item.id }).updateAll({ lessonId: lesson.id }));
 
   return { email, key, lesson, userId };
 }
 
 async function loadPlan(userId: string) {
-  const goal = await prisma.goal.findFirstOrThrow({
-    include: { plan: { include: { changes: true, items: { orderBy: { position: "asc" } } } } },
-    where: { userId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ userId })
+    .include("plan", (plan) =>
+      plan
+        .include("changes")
+        .include("items", (items) => items.orderBy((row) => row.position.asc())),
+    )
+    .firstOrThrow();
 
-  const sessions = await prisma.studySession.findMany({
-    include: { blocks: { orderBy: { position: "asc" } } },
-    orderBy: { localDate: "asc" },
-    where: { userId },
-  });
+  const sessions = await prisma.orm.public.StudySession.where({ userId })
+    .orderBy((row) => row.localDate.asc())
+    .include("blocks", (blocks) => blocks.orderBy((row) => row.position.asc()))
+    .all();
 
   if (!goal.plan) {
     throw new Error(`${userId} has no plan`);
@@ -191,7 +194,7 @@ describe("persona command", () => {
       expect(stop).toMatchObject({ kind: "lesson", lessonId: opening?.id, status: "todo" });
 
       await expect(
-        prisma.lesson.findUnique({ where: { id: opening?.id ?? "" } }),
+        prisma.orm.public.Lesson.where({ id: opening?.id ?? "" }).first(),
       ).resolves.toMatchObject({ contentStatus: "pending", ownerId: userId });
     });
 
@@ -265,8 +268,8 @@ describe("persona command", () => {
       const { email, userId } = await createPersona({ name: "ana", state: "mock-in-progress" });
 
       const [uses, admissions] = await Promise.all([
-        prisma.mockItemUse.count({ where: { userId } }),
-        prisma.writingAdmission.findMany({ select: { itemIds: true }, where: { userId } }),
+        countRows(prisma.orm.public.MockItemUse.where({ userId })),
+        prisma.orm.public.WritingAdmission.where({ userId }).select("itemIds").all(),
       ]);
 
       const held = uses + admissions.flatMap(({ itemIds }) => itemIds).length;
@@ -288,9 +291,9 @@ describe("persona command", () => {
       const [original, copy, ownLesson, sourceLesson, accounts] = await Promise.all([
         loadPlan(source.userId),
         loadPlan(clone.userId),
-        prisma.lesson.findFirstOrThrow({ where: { ownerId: clone.userId } }),
-        prisma.lesson.findUniqueOrThrow({ where: { id: source.lesson.id } }),
-        prisma.account.count({ where: { userId: clone.userId } }),
+        prisma.orm.public.Lesson.where({ ownerId: clone.userId }).firstOrThrow(),
+        prisma.orm.public.Lesson.where({ id: source.lesson.id }).firstOrThrow(),
+        countRows(prisma.orm.public.Account.where({ userId: clone.userId })),
       ]);
 
       expect(clone.movedDays).toBe(0);
@@ -347,17 +350,18 @@ describe("persona command", () => {
       const { plan } = await loadPlan(source.userId);
       const settings = isJsonObject(plan.settings) ? plan.settings : {};
 
-      await prisma.plan.update({
-        data: { settings: { ...settings, weekdayMinutes: [0, 15, 15, 15, 15, 15, 15] } },
-        where: { id: plan.id },
-      });
+      await found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+          settings: { ...settings, weekdayMinutes: [0, 15, 15, 15, 15, 15, 15] },
+        }),
+      );
 
       const clone = await clonePersona({ awayDays: 3, from: source.email });
 
       const [original, copy, progress] = await Promise.all([
         loadPlan(source.userId),
         loadPlan(clone.userId),
-        prisma.dailyProgress.findMany({ where: { userId: clone.userId } }),
+        prisma.orm.public.DailyProgress.where({ userId: clone.userId }).all(),
       ]);
 
       const lessonIds = new Map([[source.lesson.id, expect.any(String)]]);
@@ -399,16 +403,14 @@ describe("persona command", () => {
 
       await Promise.all([
         seedPlus(prisma, { now: new Date(), userId: plusSource.userId }),
-        prisma.subscription.create({
-          data: {
-            periodEnd: new Date(Date.now() - MS_PER_DAY),
-            plan: "plus",
-            provider: "apple",
-            providerSubscriptionId: randomUUID(),
-            referenceId: lapsedSource.userId,
-            status: "active",
-            userId: lapsedSource.userId,
-          },
+        prisma.orm.public.Subscription.create({
+          periodEnd: new Date(Date.now() - MS_PER_DAY),
+          plan: "plus",
+          provider: "apple",
+          providerSubscriptionId: randomUUID(),
+          referenceId: lapsedSource.userId,
+          status: "active",
+          userId: lapsedSource.userId,
         }),
       ]);
 
@@ -420,7 +422,7 @@ describe("persona command", () => {
 
       const counts = await Promise.all(
         [plus, lapsed, free].map(({ userId }) =>
-          prisma.subscription.count({ where: { referenceId: userId } }),
+          countRows(prisma.orm.public.Subscription.where({ referenceId: userId })),
         ),
       );
 
@@ -436,8 +438,10 @@ describe("persona command", () => {
       ]);
 
       const [plusCount, freeCount, original, copy] = await Promise.all([
-        prisma.subscription.count({ where: { referenceId: plus.userId, status: "active" } }),
-        prisma.subscription.count({ where: { referenceId: free.userId } }),
+        countRows(
+          prisma.orm.public.Subscription.where({ referenceId: plus.userId, status: "active" }),
+        ),
+        countRows(prisma.orm.public.Subscription.where({ referenceId: free.userId })),
         loadPlan(source.userId),
         loadPlan(plus.userId),
       ]);
@@ -465,8 +469,8 @@ describe("persona command", () => {
 
       const [after, sourceLesson, cloneRows] = await Promise.all([
         loadPlan(source.userId),
-        prisma.lesson.findUnique({ where: { id: source.lesson.id } }),
-        prisma.goal.count({ where: { userId: clone.userId } }),
+        prisma.orm.public.Lesson.where({ id: source.lesson.id }).first(),
+        countRows(prisma.orm.public.Goal.where({ userId: clone.userId })),
       ]);
 
       expect(after).toStrictEqual(before);

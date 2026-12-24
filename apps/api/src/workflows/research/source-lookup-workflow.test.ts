@@ -127,7 +127,10 @@ describe(sourceLookupWorkflow, () => {
     await sourceLookupWorkflow({ source: law });
 
     const lookup = await readSourceLookup(law);
-    const source = await prisma.source.findUniqueOrThrow({ where: { id: lookup?.sourceId ?? "" } });
+
+    const source = await prisma.orm.public.Source.where({
+      id: lookup?.sourceId ?? "",
+    }).firstOrThrow();
 
     expect(source).toMatchObject({
       extractedText: LAW_TEXT,
@@ -161,7 +164,10 @@ describe(sourceLookupWorkflow, () => {
     await sourceLookupWorkflow({ source: law });
 
     const lookup = await readSourceLookup(law);
-    const source = await prisma.source.findUniqueOrThrow({ where: { id: lookup?.sourceId ?? "" } });
+
+    const source = await prisma.orm.public.Source.where({
+      id: lookup?.sourceId ?? "",
+    }).firstOrThrow();
 
     expect(source.url).toBe(official.url);
   });
@@ -241,17 +247,14 @@ describe(sourceLookupWorkflow, () => {
     await recordSourceLookup({ source: guideline, sourceId: old.id });
 
     await Promise.all([
-      prisma.sourceLookup.updateMany({
-        data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
-        where: { sourceId: old.id },
+      prisma.orm.public.SourceLookup.where({ sourceId: old.id }).updateAndCount({
+        checkedAt: new Date(Date.now() - 31 * 86_400_000),
       }),
-      prisma.lessonSource.create({
-        data: {
-          articles: [],
-          lessonId: lesson.id,
-          searchTerms: [...guideline.searchTerms],
-          sourceId: old.id,
-        },
+      prisma.orm.public.LessonSource.create({
+        articles: [],
+        lessonId: lesson.id,
+        searchTerms: [...guideline.searchTerms],
+        sourceId: old.id,
       }),
     ]);
 
@@ -280,8 +283,8 @@ describe(sourceLookupWorkflow, () => {
     const lookup = await readSourceLookup(guideline);
 
     const [replaced, link] = await Promise.all([
-      prisma.source.findUniqueOrThrow({ where: { id: old.id } }),
-      prisma.lessonSource.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.Source.where({ id: old.id }).firstOrThrow(),
+      prisma.orm.public.LessonSource.where({ lessonId: lesson.id }).firstOrThrow(),
     ]);
 
     expect(lookup?.sourceId).not.toBe(old.id);
@@ -305,9 +308,8 @@ describe(sourceLookupWorkflow, () => {
 
     await recordSourceLookup({ source: guideline, sourceId: old.id });
 
-    await prisma.sourceLookup.updateMany({
-      data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
-      where: { sourceId: old.id },
+    await prisma.orm.public.SourceLookup.where({ sourceId: old.id }).updateAndCount({
+      checkedAt: new Date(Date.now() - 31 * 86_400_000),
     });
 
     findAddresses([]);

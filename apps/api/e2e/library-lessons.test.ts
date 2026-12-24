@@ -5,7 +5,7 @@ import {
   libraryLessonCompletionSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -295,10 +295,12 @@ test.describe("Library lessons API", () => {
 
       expect(completion.story?.beats).toContainEqual(expect.objectContaining({ kind: "done" }));
 
-      expect(await prisma.attempt.count({ where: { userId } })).toBe(0);
-      expect(await prisma.mistake.count({ where: { userId } })).toBe(0);
+      expect(await countRows(prisma.orm.public.Attempt.where({ userId }))).toBe(0);
+      expect(await countRows(prisma.orm.public.Mistake.where({ userId }))).toBe(0);
 
-      expect(await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } })).toMatchObject({
+      expect(
+        await prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow(),
+      ).toMatchObject({
         contentIds: { lessonId: lesson.id, skippedWritingStepIds },
         endedAt: expect.any(Date),
       });
@@ -418,7 +420,7 @@ test.describe("Library lessons API", () => {
 
     expect(replay).toMatchObject({ answers: [], replay: true });
 
-    const day = await prisma.dailyProgress.findFirstOrThrow({ where: { userId } });
+    const day = await prisma.orm.public.DailyProgress.where({ userId }).firstOrThrow();
 
     expect(day.lessonsCompleted).toBe(1);
 
@@ -501,7 +503,7 @@ test.describe("Library lessons API", () => {
     expect(checked.status()).toBe(200);
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId: stepId(steps, "check"), userId } }),
+      prisma.orm.public.Attempt.where({ stepId: stepId(steps, "check"), userId }).firstOrThrow(),
     ).resolves.toMatchObject({ studySessionId: session.id });
 
     await api.dispose();
@@ -526,7 +528,9 @@ test.describe("Library lessons API", () => {
       },
     });
 
-    await expect(prisma.lessonQuestionThread.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.LessonQuestionThread.where({ userId }))).resolves.toBe(
+      0,
+    );
 
     await guestApi.dispose();
   });

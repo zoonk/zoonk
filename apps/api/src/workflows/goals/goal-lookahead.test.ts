@@ -1,6 +1,6 @@
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
@@ -27,12 +27,11 @@ async function guestAfterLessonOne({ written }: { written: boolean }) {
   const [first, next] = [pick(lessons, 0), pick(lessons, 1)];
 
   await Promise.all([
-    prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } }),
-    prisma.goal.update({ data: { openingLessonId: first.id }, where: { id: goal.id } }),
-    prisma.lesson.updateMany({
-      data: { contentStatus: "pending" },
-      where: { id: { in: written ? [next.id] : [first.id, next.id] } },
-    }),
+    found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true })),
+    found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingLessonId: first.id })),
+    prisma.orm.public.Lesson.where((row) =>
+      row.id.in(written ? [next.id] : [first.id, next.id]),
+    ).updateAndCount({ contentStatus: "pending" }),
   ]);
 
   // Lesson 1 written for this guest used their one new lesson.
@@ -40,19 +39,23 @@ async function guestAfterLessonOne({ written }: { written: boolean }) {
     ? null
     : await requestLessonGenerationFor({ lessonId: first.id, userId: user.id });
 
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first.id } });
+  await found(
+    prisma.orm.public.Lesson.where({ id: first.id }).updateAll({ contentStatus: "completed" }),
+  );
 
   // Playing lesson 1 counts its start and checks its plan item off.
   await Promise.all([
-    prisma.usageRecord.upsert({
+    prisma.orm.public.UsageRecord.upsert({
+      conflictOn: ["userId", "kind", "targetId"],
       create: { countedAt: new Date(), kind: "lessonStart", targetId: first.id, userId: user.id },
       update: { countedAt: new Date() },
-      where: { userUsageTarget: { kind: "lessonStart", targetId: first.id, userId: user.id } },
     }),
-    prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { lessonId: first.id, plan: { goalId: goal.id } },
-    }),
+    prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.lessonId.eq(first.id),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      ),
+    ).updateAndCount({ completedAt: new Date(), status: "done" }),
   ]);
 
   const inputs = { goal, isGuest: true } as unknown as GoalCurriculumInputs;
@@ -89,7 +92,7 @@ describe("a goal's own lesson launches for a guest", () => {
       expect(startedLessons()).not.toContain(input.next.id);
 
       await expect(
-        prisma.usageRecord.count({ where: { generated: true, userId: input.user.id } }),
+        countRows(prisma.orm.public.UsageRecord.where({ generated: true, userId: input.user.id })),
       ).resolves.toBe(1);
     },
   );
@@ -104,10 +107,9 @@ describe("a goal's own lesson launches for a guest", () => {
       expect(startedLessons()).toContain(input.next.id);
 
       await expect(
-        prisma.usageRecord.findMany({
-          select: { targetId: true },
-          where: { generated: true, userId: input.user.id },
-        }),
+        prisma.orm.public.UsageRecord.where({ generated: true, userId: input.user.id })
+          .select("targetId")
+          .all(),
       ).resolves.toStrictEqual([{ targetId: input.next.id }]);
     },
   );
@@ -119,9 +121,8 @@ describe("a goal's own lesson launches for a guest", () => {
       const account = await userFixture();
 
       // What the link leaves the run with: the goal is the account's, the run still says guest.
-      await prisma.goal.updateMany({
-        data: { userId: account.id },
-        where: { userId: input.user.id },
+      await prisma.orm.public.Goal.where({ userId: input.user.id }).updateAndCount({
+        userId: account.id,
       });
 
       await launches[launch](input);

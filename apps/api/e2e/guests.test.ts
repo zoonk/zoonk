@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { createGuest } from "./helpers/bearer";
@@ -37,9 +37,17 @@ test.describe("Guests API", () => {
       data: { buddy: { kind: "otto", name: "Octo" } },
     });
 
-    const guest = await prisma.userLearningProfile.findFirstOrThrow({
-      where: { buddyKind: "otto", user: { isAnonymous: true, sessions: { some: { token } } } },
-    });
+    const guest = await prisma.orm.public.UserLearningProfile.where((row) =>
+      and(
+        row.buddyKind.eq("otto"),
+        row.user.some((user) =>
+          and(
+            user.isAnonymous.eq(true),
+            user.sessions.some((session) => session.token.eq(token)),
+          ),
+        ),
+      ),
+    ).firstOrThrow();
 
     const email = `e2e-guest-${uniqueTag()}@zoonk.test`;
 
@@ -51,10 +59,12 @@ test.describe("Guests API", () => {
     expect(signUp.ok()).toBe(true);
 
     await expect(
-      prisma.userLearningProfile.findFirst({ where: { user: { email } } }),
+      prisma.orm.public.UserLearningProfile.where((row) =>
+        row.user.some((user) => user.email.eq(email)),
+      ).first(),
     ).resolves.toMatchObject({ buddyKind: "otto", buddyName: "Octo" });
 
-    await expect(prisma.user.findUnique({ where: { id: guest.userId } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guest.userId }).first()).resolves.toBeNull();
 
     await guestApi.dispose();
   });

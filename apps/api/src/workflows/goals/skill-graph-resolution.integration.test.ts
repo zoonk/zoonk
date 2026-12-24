@@ -123,29 +123,27 @@ describe("skill graph retries and course resolution", () => {
       skillFixture({ name: `Classificar receitas públicas ${title}` }),
     ]);
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: otherBlueprint.id,
-        generatedAt: new Date(),
-        graph: {
-          skills: [
-            {
-              area: title,
-              courseIds: [listed.id],
-              lessons: 4,
-              name: taught.name,
-              round: 0,
-              skillId: taught.id,
-              topics: [],
-              weight: 1,
-            },
-          ],
-        },
-        language: otherBlueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: otherBlueprint.id,
+      generatedAt: new Date(),
+      graph: {
+        skills: [
+          {
+            area: title,
+            courseIds: [listed.id],
+            lessons: 4,
+            name: taught.name,
+            round: 0,
+            skillId: taught.id,
+            topics: [],
+            weight: 1,
+          },
+        ],
       },
+      language: otherBlueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: randomUUID(),
     });
 
     vi.mocked(generateSkillGraphFrame).mockImplementation(async (params) => {
@@ -259,10 +257,9 @@ describe("skill graph retries and course resolution", () => {
     const run = await start(skillGraphTestWorkflow, [goal.id, false, true]);
     const built = await run.returnValue;
 
-    const created = await prisma.course.findMany({
-      select: { id: true },
-      where: { title: `Mathematics ${word}` },
-    });
+    const created = await prisma.orm.public.Course.where({ title: `Mathematics ${word}` })
+      .select("id")
+      .all();
 
     expect({
       courseIdsByKey: built.courseIdsByKey,
