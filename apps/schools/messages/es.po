@@ -1959,7 +1959,7 @@ msgstr "Pantalla"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Preguntar a todos"
+msgstr "Preguntar"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -4332,7 +4332,7 @@ msgstr "Enviar una foto o un archivo"
 #: src/components/family/question-card.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
-msgstr "Escribe tu respuesta"
+msgstr "Escribir la respuesta"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -6270,7 +6270,7 @@ msgstr "Escrito con IA y revisado por otras dos IA. Léelo antes de usarlo."
 #: src/components/marks/calm-time.tsx
 msgctxt "dpPCOw"
 msgid "Students see them at"
-msgstr "Los estudiantes las ven a las"
+msgstr "Los estudiantes los ven a las"
 
 #: src/components/marks/calm-time.tsx
 msgctxt "MyVHeF"
@@ -6401,12 +6401,12 @@ msgstr "Siguiente"
 #: src/components/marks/grades-bar.tsx
 msgctxt "c8MGgs"
 msgid "Ask {names} for it"
-msgstr "Pedírsela a {names}"
+msgstr "Pedir la entrega a {names}"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "uE-BGU"
 msgid "{count, plural, one {Ask # student for it} other {Ask # students for it}}"
-msgstr "{count, plural, one {Pedírsela a # estudiante} other {Pedírsela a # estudiantes}}"
+msgstr "{count, plural, one {Pedir la entrega a # estudiante} other {Pedir la entrega a # estudiantes}}"
 
 #: src/components/marks/grades-bar.tsx
 #: src/components/marks/year-bar.tsx
@@ -7262,7 +7262,7 @@ msgstr "{name} ya está en el grupo"
 #: src/components/people/add-people.tsx
 msgctxt "Y8lhVt"
 msgid "Add people"
-msgstr "Agregar personas"
+msgstr "Agregar gente"
 
 #: src/components/people/add-people.tsx
 msgctxt "PJLXUR"

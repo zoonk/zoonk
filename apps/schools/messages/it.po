@@ -195,7 +195,7 @@ msgstr "Impostazioni classe"
 #: src/components/work/give-work.tsx
 msgctxt "2KSXxU"
 msgid "Give work"
-msgstr "Assegna un compito"
+msgstr "Assegna compiti"
 
 #. [noun] A text a child reads out loud.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
@@ -3755,7 +3755,7 @@ msgstr "Stai entrando"
 #: src/components/enter/card-sign-in.tsx
 msgctxt "etwBQX"
 msgid "Show me your card"
-msgstr "Fammi vedere la tua tessera"
+msgstr "Mostrami la tessera"
 
 #: src/components/enter/card-sign-in.tsx
 msgctxt "xlnSKC"
@@ -4332,7 +4332,7 @@ msgstr "Invia una foto o un file"
 #: src/components/family/question-card.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
-msgstr "Scrivi la tua risposta"
+msgstr "Scrivi la risposta"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -6401,12 +6401,12 @@ msgstr "Avanti"
 #: src/components/marks/grades-bar.tsx
 msgctxt "c8MGgs"
 msgid "Ask {names} for it"
-msgstr "Chiedilo a {names}"
+msgstr "Chiedi la consegna a {names}"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "uE-BGU"
 msgid "{count, plural, one {Ask # student for it} other {Ask # students for it}}"
-msgstr "{count, plural, one {Chiedilo a # studente} other {Chiedilo a # studenti}}"
+msgstr "{count, plural, one {Chiedi la consegna a # studente} other {Chiedi la consegna a # studenti}}"
 
 #: src/components/marks/grades-bar.tsx
 #: src/components/marks/year-bar.tsx
