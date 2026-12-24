@@ -26,6 +26,38 @@ export const NYC_HARASSMENT_FAQ: OfficialText = {
   url: "https://www.nyc.gov/site/cchr/law/sexual-harassment-training-faqs.page",
 };
 
+export const NY_MODEL_POLICY: OfficialText = {
+  id: "ny-model-policy",
+  name: "New York State’s model policy on harassment",
+  readOn: "2026-12-24",
+  title: "Sexual Harassment Prevention Model Policy and Training",
+  url: "https://www.ny.gov/combating-sexual-harassment-workplace/sexual-harassment-prevention-model-policy-and-training",
+};
+
+export const NY_REPORT: OfficialText = {
+  id: "ny-report",
+  name: "Reporting to New York State",
+  readOn: "2026-12-24",
+  title: "New York State Division of Human Rights: Report Discrimination",
+  url: "https://dhr.ny.gov/report",
+};
+
+export const NYC_COMPLAINTS: OfficialText = {
+  id: "nyc-complaints",
+  name: "Reporting to New York City",
+  readOn: "2026-12-24",
+  title: "NYC Commission on Human Rights: Complaint Process",
+  url: "https://www.nyc.gov/site/cchr/enforcement/complaint-process.page",
+};
+
+export const EEOC_TIME_LIMITS: OfficialText = {
+  id: "eeoc-time-limits",
+  name: "The EEOC’s time limits",
+  readOn: "2026-12-24",
+  title: "U.S. Equal Employment Opportunity Commission: Time Limits For Filing A Charge",
+  url: "https://www.eeoc.gov/time-limits-filing-charge",
+};
+
 export const NY_LABOR_27_E: OfficialText = {
   id: "ny-labor-27-e",
   name: "Labor Law 27-e",

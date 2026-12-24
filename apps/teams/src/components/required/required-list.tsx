@@ -27,6 +27,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { Covered, CoveredBar } from "./covered";
 import { LawIcon } from "./law-icon";
+import { useNoCourseLabel } from "./no-course";
 import { useEvery, useLawFrom, useLawOften } from "./use-rule-words";
 
 type Seen = z.output<typeof listRequired.output>;
@@ -88,6 +89,7 @@ function GivenCovered({
 function useWhoseRule() {
   const t = useExtracted();
   const from = useLawFrom();
+  const noCourse = useNoCourseLabel();
 
   return ({
     card,
@@ -104,11 +106,8 @@ function useWhoseRule() {
       });
     }
 
-    if (taught === "inPerson") {
-      return t({
-        description: "Beside a training that a person has to teach, never a screen.",
-        message: "Taught in person",
-      });
+    if (taught !== "here") {
+      return noCourse(taught);
     }
 
     if (!isOrdered) {

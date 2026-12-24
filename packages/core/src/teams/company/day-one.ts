@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { listCompanyLaws } from "../../requirements/company-laws";
-import { hasLessons } from "../../requirements/requirements";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { toRequirementFacts } from "../required/law-facts";
 
@@ -58,6 +58,7 @@ export const seeDayOne = defineTeamsRead({
     ]);
 
     const [course] = courses;
+    const facts = toRequirementFacts(company);
 
     return {
       course: course
@@ -65,8 +66,7 @@ export const seeDayOne = defineTeamsRead({
         : null,
       hasLaws: lawCourses > 0,
       hasSituations: situations > 0,
-      laws: listCompanyLaws(toRequirementFacts(company)).filter(({ card }) => hasLessons(card))
-        .length,
+      laws: listCompanyLaws(facts).filter(({ card }) => isTaughtHere(card, facts)).length,
       need: openedSchema.safeParse(opened?.after).data?.need ?? null,
       others: { names: names.map(({ name }) => name), total },
     };

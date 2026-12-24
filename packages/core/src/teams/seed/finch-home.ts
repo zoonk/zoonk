@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { type PathThing } from "../path/path-contract";
 import { endStay } from "../people/stays";
 import { seedFinchCourses } from "./finch-courses";
 import { type SeededCompany, writeCompany } from "./write-company";
@@ -54,6 +55,39 @@ const FINCH_HOME: SeededCompany = {
   work: ["selfServiceStore"],
 };
 
+/** What whoever joins Support gets, day by day. */
+function listSupportMonth({
+  answeringId,
+  refundsId,
+  ruthId,
+  sofaId,
+}: Record<"answeringId" | "refundsId" | "ruthId" | "sofaId", string>): PathThing[] {
+  const lead = { kind: "lead" } as const;
+  const buddy = { kind: "buddy" } as const;
+
+  return [
+    { at: null, day: 0, kind: "meet", who: lead, words: "Say hello" },
+    {
+      at: null,
+      day: 0,
+      kind: "do",
+      who: { kind: "person", personId: ruthId },
+      words: "Laptop, headset, badge",
+    },
+    { at: "09:30", day: 1, kind: "do", who: null, words: "Get your headset from Ruth" },
+    { at: "10:00", day: 1, kind: "learn", trainingId: answeringId },
+    { at: "11:00", day: 1, kind: "meet", who: buddy, words: "Coffee together" },
+    { at: "14:00", day: 1, kind: "do", who: buddy, words: "Listen to three calls" },
+    { at: null, day: 3, kind: "do", who: null, words: "Read ten chats from last week" },
+    { at: "16:00", day: 5, kind: "meet", who: lead, words: "Talk about the week" },
+    { at: null, day: 7, kind: "meet", who: buddy, words: "What’s still confusing?" },
+    { at: null, day: 10, kind: "learn", trainingId: refundsId },
+    { at: null, day: 13, kind: "practice", situationId: sofaId },
+    { at: null, day: 19, kind: "meet", who: lead, words: "Talk about the month" },
+    { at: null, day: 20, kind: "say", who: lead, words: "Ready for calls?" },
+  ];
+}
+
 export async function seedFinchHome(now: Date): Promise<void> {
   const finch = await writeCompany(FINCH_HOME, { now });
 
@@ -102,6 +136,20 @@ export async function seedFinchHome(now: Date): Promise<void> {
   await finch.take({ ago: 200, assignmentId: lifted, by: "Carla Mendes", course: lifting });
   await finch.bringUpToDate();
 
+  await finch.giveMonth({
+    ago: 30,
+    by: "Leo Martins",
+    group: "Support",
+    things: listSupportMonth({
+      answeringId: answering.trainingId,
+      refundsId: refunds.trainingId,
+      ruthId: finch.person("Ruth Adler").id,
+      sofaId: sofa.id,
+    }),
+    title: "A new person’s first month",
+    to: { ago: 8, name: "Noah Fischer" },
+  });
+
   const answered = await finch.give({
     ago: 90,
     by: "Leo Martins",
@@ -118,14 +166,6 @@ export async function seedFinchHome(now: Date): Promise<void> {
     },
     Promise.resolve(),
   );
-
-  await finch.take({
-    ago: 2,
-    assignmentId: answered,
-    by: "Noah Fischer",
-    course: answering,
-    lessons: 1,
-  });
 
   const refunded = await finch.give({
     ago: 6,
@@ -177,25 +217,23 @@ export async function seedFinchHome(now: Date): Promise<void> {
     where: { id: finch.person("Noah Fischer").id },
   });
 
-  const headset = await finch.give({
-    ago: 8,
-    by: "Leo Martins",
-    dueInDays: 0,
-    kind: "task",
-    to: "Noah Fischer",
-    words: "Get your headset from Ruth",
-  });
+  const leo = finch.person("Leo Martins").id;
+  const nina = finch.person("Nina Park").id;
 
-  await finch.end({ ago: 8, assignmentId: headset, by: "Noah Fischer", facts: { ticked: true } });
-
-  await finch.give({
-    ago: 8,
-    by: "Leo Martins",
-    dueInDays: 1,
-    kind: "meeting",
-    to: "Noah Fischer",
-    words: "Coffee with Nina",
-  });
+  await [
+    { ago: 9, facts: { confirmedById: leo }, words: "Say hello" },
+    {
+      ago: 9,
+      facts: { confirmedById: finch.person("Ruth Adler").id },
+      words: "Laptop, headset, badge",
+    },
+    { ago: 8, facts: { ticked: true as const }, words: "Get your headset from Ruth" },
+    { ago: 8, facts: { confirmedById: nina }, words: "Coffee together" },
+    { ago: 7, facts: { confirmedById: nina }, words: "Listen to three calls" },
+  ].reduce<Promise<void>>(async (earlier, done) => {
+    await earlier;
+    await finch.endOfMonth({ ...done, by: "Noah Fischer" });
+  }, Promise.resolve());
 
   await db.teamsNote.create({
     data: {

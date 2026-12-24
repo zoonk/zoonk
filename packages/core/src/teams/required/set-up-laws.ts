@@ -2,13 +2,15 @@ import { type TeamsTraining } from "@zoonk/db";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
-import { findLawCard, hasLessons, lawCards } from "../../requirements/requirements";
+import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { keepText } from "../work/texts";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
+import { toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 
 const MAX_POLICY = 60_000;
@@ -89,7 +91,9 @@ export const setUpLaws = defineTeamsChange({
       findOurTrainings(tx),
     ]);
 
-    if (known.some((card) => hasLessons(card) && !ours.has(card.id))) {
+    const facts = toRequirementFacts(company);
+
+    if (known.some((card) => isTaughtHere(card, facts) && !ours.has(card.id))) {
       return refuse("notWritten");
     }
 

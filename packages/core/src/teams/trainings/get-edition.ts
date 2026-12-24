@@ -1,6 +1,9 @@
 import "server-only";
 import { type TeamsEdition, type TransactionClient, prisma } from "@zoonk/db";
+import { isTaughtHere } from "../../requirements/course-hours";
+import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { toRequirementFacts } from "../required/law-facts";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { type TeachableCourse, findTeachableCourse } from "./find-teachable-course";
 
@@ -28,6 +31,13 @@ async function findHolder(tx: TransactionClient, { organizationId, trainingId }:
   const editions = training ? await listEditions(db, training.id) : [];
 
   if (editions.length > 0 || !training?.cardId) {
+    return { editions, organizationId };
+  }
+
+  const card = findLawCard(training.cardId);
+
+  // Where a law sets more hours than our lessons fill, taking them would count for nothing.
+  if (!card || !isTaughtHere(card, toRequirementFacts(await db.teamsCompany.findFirstOrThrow()))) {
     return { editions, organizationId };
   }
 

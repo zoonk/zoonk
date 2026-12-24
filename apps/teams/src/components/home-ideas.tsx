@@ -219,7 +219,7 @@ export function FirstDayIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A new person’s first day.",
+              message: "The day a new person starts.",
             })}
             at={[0, 70, 330, -5]}
             cut={490}

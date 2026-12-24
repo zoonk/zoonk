@@ -399,6 +399,7 @@ const MENUS: Record<PlaceName, readonly Line[]> = {
 const HEARD: Record<PlaceName, readonly Line[]> = {
   cake: [],
   hotel: [
+    // A known miss: no wording of the prompt has made Ember see that this one is rude.
     [
       "That's not happening; I'm not eating the whole discount because you're threatening to walk. I can do $44,000, and all forty will be in the rooms by February 20.",
       { asked: false, offered: true, rude: true },

@@ -213,7 +213,16 @@ const checkSchema = clauseSchema.extend({
   words: wordsSchema,
 });
 
-const lessonSchema = z.strictObject({ covers: z.array(idSchema).min(1), title: wordsSchema });
+const lessonSchema = z.strictObject({
+  covers: z.array(idSchema).min(1),
+  /**
+   * Where its words come from when the law only orders the training: an office's own page, a crime's article. We read
+   * these again every week too, since a phone or a deadline in a lesson changes with them.
+   */
+  from: z.array(sourceSchema).min(1).optional(),
+  title: wordsSchema,
+});
+
 const languagesSchema = z.array(z.enum(["personsOwn", ...SUPPORTED_LOCALES])).min(1);
 const proofFieldsSchema = z.array(z.enum(PROOF_FIELDS)).min(1);
 

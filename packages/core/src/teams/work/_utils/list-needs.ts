@@ -7,8 +7,8 @@ import {
 } from "@zoonk/db";
 import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
 import { isSignedOnPaper } from "../../../requirements/certificate-fields";
+import { isTaughtHere } from "../../../requirements/course-hours";
 import { type LawCard } from "../../../requirements/requirement-contract";
-import { hasLessons } from "../../../requirements/requirements";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 
 const SECONDS_PER_MINUTE = 60;
@@ -95,7 +95,7 @@ function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNee
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { card, facts, hasEditions, work } = input;
-  const isRead = hasEditions || (card !== null && hasLessons(card));
+  const isRead = hasEditions || (card !== null && isTaughtHere(card, facts));
 
   const inPerson = card?.asks.some(
     (line) => line.by === "person" && (!line.for || holdsFor(line.for, facts)),

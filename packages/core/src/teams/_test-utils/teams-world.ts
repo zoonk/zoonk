@@ -7,6 +7,7 @@ import { NOTHING_MADE } from "../joining/_utils/list-contract";
 import { writtenCourse } from "./course-of";
 import { makeDraft } from "./draft-training";
 import { makeOwnThings } from "./own-things";
+import { makeFirstMonth } from "./path-world";
 import { makePractices } from "./practice-world";
 import { addRequired } from "./required-world";
 import { signedInAs } from "./sign-in";
@@ -250,6 +251,7 @@ export async function makeTeamsWorld({
   });
 
   const draft = await makeDraft(company);
+  const month = await makeFirstMonth({ db, isEmpty: !hasOwnThings, people });
 
   return {
     ...company,
@@ -263,6 +265,7 @@ export async function makeTeamsWorld({
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
     groupId,
     lifting,
+    ...month,
     people,
     ...practices,
     /** Given to Support, with three lessons. The last is a check. */

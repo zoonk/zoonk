@@ -1,14 +1,14 @@
 "use client";
 
-import { leaveAccount } from "@zoonk/learner-web/lib/logout";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { leaveAccount } from "../lib/logout";
 
-/** Logs this account out and goes straight to logging in with the other one. */
-export function UseAnotherAccount({ loginHref }: { loginHref: string }) {
+/** Logs this account out and goes where the other one starts, such as the login. */
+export function UseAnotherAccount({ nextHref }: { nextHref: string }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
 
@@ -24,7 +24,7 @@ export function UseAnotherAccount({ loginHref }: { loginHref: string }) {
             return;
           }
 
-          globalThis.location.assign(loginHref);
+          globalThis.location.assign(nextHref);
         })
       }
       size="lg"

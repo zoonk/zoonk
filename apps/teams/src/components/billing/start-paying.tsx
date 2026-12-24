@@ -59,7 +59,7 @@ export function OfferLines({ company, offer, people }: Paying) {
         </span>
       </div>
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold">{t("Plus the AI you use")}</h3>
+        <h3 className="text-sm font-semibold">{t("The AI you use")}</h3>
         <ListGroup>
           <ListRow className="items-center">
             <ListRowIcon>
