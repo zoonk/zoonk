@@ -47,8 +47,6 @@ function Doubts({
   onAnswer: (id: string, isSame: boolean) => void;
   title: string;
 }) {
-  const t = useExtracted();
-
   if (doubts.length === 0) {
     return null;
   }
@@ -66,15 +64,7 @@ function Doubts({
             <YesNo
               isYes={answers[id] ?? false}
               label={`${first}, ${second}`}
-              no={t({
-                description: "[pass-option] Answers a question with yes or no.",
-                message: "No",
-              })}
               onChange={(isSame) => onAnswer(id, isSame)}
-              yes={t({
-                description: "[pass-option] Answers a question with yes or no.",
-                message: "Yes",
-              })}
             />
           </ListRow>
         ))}

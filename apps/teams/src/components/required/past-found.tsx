@@ -293,15 +293,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
                 <YesNo
                   isYes={answers[doubt] ?? null}
                   label={`${person.name}, ${listed}`}
-                  no={t({
-                    description: "[pass-option] Answers a question with yes or no.",
-                    message: "No",
-                  })}
                   onChange={(isSame) => setAnswers({ ...answers, [doubt]: isSame })}
-                  yes={t({
-                    description: "[pass-option] Answers a question with yes or no.",
-                    message: "Yes",
-                  })}
                 />
               </ListRow>
             ))}
