@@ -34,7 +34,7 @@
       try await activate("Revisão", in: window)
       try await activate("Continuar", in: window)
       try await waitForTestCondition("Brain Power didn't show: \(spoken(in: window))") {
-        self.spoken(in: window).contains("Brain Power")
+        self.spoken(in: window).contains("Poder Mental")
       }
       try await write("result", window)
       try await activate("Continuar", in: window)
