@@ -95,7 +95,8 @@ export async function checkHolder({
   const known = await findHolder(invited);
 
   if (!known) {
-    return { status: "notNeeded" };
+    // Made with a code, and what it went to stopped since it was opened.
+    return { status: invited.holderId ? "codeGone" : "notNeeded" };
   }
 
   const { contact } = known;

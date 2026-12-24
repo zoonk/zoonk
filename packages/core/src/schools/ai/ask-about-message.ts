@@ -25,7 +25,7 @@ export async function mayAiReadMessage({
     return false;
   }
 
-  for (const personId of aboutId ? [aboutId] : childIds) {
+  for (const personId of new Set([...(aboutId ? [aboutId] : []), ...childIds])) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
     if (await familySaidNo(db, personId)) {
       return false;

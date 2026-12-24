@@ -35,11 +35,18 @@ async function listMissing({
     where: { id: messageId },
   });
 
-  if (!message || !(await mayAiReadMessage({ aboutId: message.aboutId, db, school }))) {
+  if (!message) {
     return [];
   }
 
-  const languages = message.deliveries.map(({ person }) =>
+  const { aboutId, deliveries, fromFamily } = message;
+  const childIds = fromFamily ? deliveries.flatMap((delivery) => delivery.childIds) : [];
+
+  if (!(await mayAiReadMessage({ aboutId, childIds, db, school }))) {
+    return [];
+  }
+
+  const languages = deliveries.map(({ person }) =>
     pickLanguage({ contacts: person.contacts, person, school }),
   );
 
