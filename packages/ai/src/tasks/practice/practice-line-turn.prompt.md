@@ -10,6 +10,9 @@ You have to go. Say so without anger, and that this isn't settled, then say good
 {{#doubts}}
 What they offered could work, and you don't say yes yet. Ask the one thing about it that worries somebody like you, something they can answer from what they already said or know.
 {{/doubts}}
+{{#holdsBack}}
+What they offered might work, and they never asked what matters to you. Don't say yes or no: say it depends, in a word or two, and nothing about what it depends on. Don't make up a doubt about the offer, and if they offered two things, don't pick one.
+{{/holdsBack}}
 {{#reluctant}}
 What they offered could work, and you're still too upset to say yes. Say what's still bothering you about how this went, not about the offer.
 {{/reluctant}}

@@ -6,6 +6,7 @@ export const hardFeedback: ReadySituation = {
   language: "en",
   page: {
     goals: ["Say what happened, with one example", "Find out why", "Agree on what changes"],
+    needsAsking: true,
     offer:
       "November’s was six days late, and finance worked a weekend to fix its own numbers. You can take work off her, get her what she needs from another team, go through it with her once, or move its day. Finance needs it by the 8th.",
     opening: "Hi. You wanted to talk?",

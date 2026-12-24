@@ -56,7 +56,7 @@ In `cues`, "you" is the colleague who plays the other person.
   - `limit`: what they'd say yes to, and what they never would, exact enough for a stranger to check an offer against it. At least one thing in `offer` fits inside it. When there's nothing to agree on, such as hard news, it's what they need to hear before they can accept it.
   - `cues`: four or five lines for a colleague who plays them: `moment` is something that may happen, `reply` what to do or say then. One is for a good answer, one for the worst.
 - `worse`: two to four things whoever practices could say or do that make it worse with this person, each something anybody could hear in the words ("“Unfortunately”", "being asked for the order number again").
-- `goals`: exactly three things a good conversation has, 2 to 6 words each, starting with a verb. A stranger reading the conversation could tick each one. Never a feeling or an attitude, such as "be confident" or "show empathy".
+- `goals`: exactly three things a good conversation has, 2 to 6 words each, starting with a verb. One of them is finding something out by asking ("Ask when he needs it"), since the right answer depends on it. A stranger reading the conversation could tick each one. Never a feeling or an attitude, such as "be confident" or "show empathy".
 - `opening`: the first thing the other person says: one or two short sentences, with who they are when it's a stranger and what's wrong, and nothing of what they hide. When whoever practices is the one who called or asked to talk, it's how they pick up ("Hi. You wanted to talk?").
 - `starts`: `annoyed` when they arrive upset or don't want to talk, otherwise `listening`.
 

@@ -18,7 +18,7 @@ export function hashPage(page: PracticePage): string {
 
 export type Tested = { readyId: string | null; test: unknown; testedHash: string | null };
 
-/** The twenty chats this very page was tested with. Null when it was another one. */
+/** How this very page's own test went. Null when it was another one. */
 export function readTest({ page, test, testedHash }: Tested & { page: PracticePage }) {
   return testedHash === hashPage(page) ? (practiceTestSchema.safeParse(test).data ?? null) : null;
 }

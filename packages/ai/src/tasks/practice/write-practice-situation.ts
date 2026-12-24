@@ -9,7 +9,7 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type PracticePage, practicePageSchema } from "./practice-page";
+import { type PracticePage, writtenPracticePageSchema } from "./practice-page";
 import promptTemplate from "./write-practice-situation.prompt.md";
 
 /**
@@ -25,7 +25,7 @@ const PRACTICE_STOPS = ["harassment", "layoff", "debt", "health", "unclear"] as 
 export type PracticeStop = (typeof PRACTICE_STOPS)[number];
 
 const schema = z.object({
-  page: practicePageSchema.nullable(),
+  page: writtenPracticePageSchema.nullable(),
   stop: z.enum(PRACTICE_STOPS).nullable(),
 });
 
@@ -45,10 +45,11 @@ export type WritePracticeSituationParams = {
   useFallback?: boolean;
 };
 
-function cleanPage(page: PracticePage): PracticePage {
+function cleanPage(page: z.infer<typeof writtenPracticePageSchema>): PracticePage {
   return {
     ...page,
     goals: page.goals.map((goal) => toPlainLine(goal)),
+    needsAsking: true,
     offer: toPlainLine(page.offer),
     opening: toPlainLine(page.opening),
     person: {

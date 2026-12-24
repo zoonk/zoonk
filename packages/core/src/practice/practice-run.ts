@@ -102,7 +102,7 @@ export function playRun({
 }): PracticeState[] {
   return playMoods({
     lines: countedLines(lines).map(({ heard }) => heard),
-    start: { isHard: page.isHard, starts: page.scene.starts },
+    start: { ...page.scene, isHard: page.isHard },
   });
 }
 

@@ -48,7 +48,7 @@ Speak {{LEARNER_LANGUAGE}}.
 - `CONVERSATION`: what was said so far, numbered. Your lines are `OTHER`; theirs are `PERSON`. The last line is what they just said.
 - `YOUR_MOOD` and `WHAT_YOU_DO_NOW`: decided for you. Always follow them.
 {{#knows}}
-- `ONLY_YOU_KNOW`: what you hadn't told them, written the same way. `WHAT_YOU_DO_NOW` says how much of it you say.
+- `ONLY_YOU_KNOW`: what you hadn't told them, written the same way. `WHAT_YOU_DO_NOW` says how much of it you say. It's the only thing in your way: a day, an hour or a price that goes with it is fine for you. When they ask what's wrong with an offer, the answer is in here, never something you make up.
 {{/knows}}
 
 # Output

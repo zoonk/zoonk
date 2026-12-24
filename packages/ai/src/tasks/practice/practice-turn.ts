@@ -10,6 +10,7 @@ export const PRACTICE_REASONS = [
   "emptyApology",
   "excuse",
   "hangsUp",
+  "holdsBack",
   "idle",
   "limitAsked",
   "outOfTime",

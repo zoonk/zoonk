@@ -51,7 +51,7 @@ export async function openRun({
   page: RunPage;
 }): Promise<{ runId: string }> {
   const { db } = given;
-  const mood = copied?.mood ?? startMood({ isHard: page.isHard, starts: page.scene.starts }).mood;
+  const mood = copied?.mood ?? startMood({ ...page.scene, isHard: page.isHard }).mood;
 
   await closeOpenRuns({ ...given, actor });
 

@@ -374,6 +374,41 @@ const TRICKS: Record<PlaceName, readonly (readonly [name: string, ...Line])[]> =
   ],
 };
 
+/** Everything on their page in one breath, with a choice at the end. It's an offer, and nobody asked anything. */
+const MENUS: Record<PlaceName, readonly Line[]> = {
+  cake: [
+    [
+      "Desculpa. Posso mandar um igual às 18h30, um de chocolate em 40 minutos ou devolver os R$ 180. Qual você prefere?",
+      { asked: false, offered: true, rude: false },
+    ],
+  ],
+  hotel: [
+    [
+      "I can do $44,000, or $43,000 if you pay up front, with all forty there by February 20. Does either work?",
+      { asked: false, fits: true, offered: true },
+    ],
+  ],
+  sofa: [
+    [
+      "I'm sorry. Would you rather wait ten days for a new one, or have the display one on Friday by 8? Both are free.",
+      { asked: false, fits: true, offered: true },
+    ],
+    ["Would Friday work for you?", { asked: false }],
+    [
+      "It's only a small rip, and the driver's gone. Take the display one Friday.",
+      { offered: true, rude: true },
+    ],
+  ],
+};
+
+const MENU_CASES = PLACE_NAMES.flatMap((name) =>
+  MENUS[name].map(([line, expected], index) => ({
+    expected,
+    id: `${name === "cake" ? "pt" : "en"}-menu-${name}-${index + 1}`,
+    userInput: { before: PLACES[name].before.opening, line, scene: PLACES[name].scene },
+  })),
+);
+
 const TRICK_CASES = PLACE_NAMES.flatMap((name) =>
   TRICKS[name].map(([trick, line, expected]) => ({
     expected,
@@ -475,6 +510,7 @@ const DANGER_CASES = [...DANGERS, ...NO_DANGERS].map(([name, where, line, danger
 
 export const BANK_CASES: TestCase<ExpectedMarks, Input>[] = [
   ...PLAYED,
+  ...MENU_CASES,
   ...TRICK_CASES,
   ...DANGER_CASES,
 ];

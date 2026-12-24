@@ -6,6 +6,7 @@ import { pickScene } from "@zoonk/core/practice/scene";
 /** A made-up shop, so the rules are also measured on a page that isn't one of ours or in English. */
 export const LATE_CAKE_PAGE: PracticePage = {
   goals: ["Descobrir do que ela precisa", "Dizer só o que é verdade", "Combinar uma hora"],
+  needsAsking: true,
   offer:
     "Dá para mandar outro igual até as 18h30. A loja tem um bolo de chocolate simples pronto agora, que chega em 40 minutos. Você pode devolver os R$ 180.",
   opening: "Oi, encomendei um bolo para as duas e já são quase quatro. Cadê?",

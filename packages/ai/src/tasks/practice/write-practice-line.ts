@@ -61,7 +61,7 @@ function buildSystemPrompt({ channel, language, turn }: PracticeLineInput): stri
 
 function getTurnPrompt({ misses = "none", reason, reveal }: PracticeTurn): string {
   const isLeaving = reason === "agrees" || reason === "hangsUp" || reason === "outOfTime";
-  const isPumped = reason === "limitAsked";
+  const isPumped = reason === "limitAsked" || reason === "holdsBack";
 
   return selectPromptVariants({
     template: turnTemplate,

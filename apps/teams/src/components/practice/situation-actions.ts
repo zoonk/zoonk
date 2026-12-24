@@ -64,7 +64,7 @@ export async function openSituationAction(sent: Unchecked<z.infer<typeof openSch
   return opened.status === "ready" ? null : FAILED;
 }
 
-/** Starts its twenty chats. The page reads itself again until they're in. */
+/** Starts its test. The page reads itself again until they're in. */
 export async function testSituationAction(sent: Unchecked<z.infer<typeof testSchema>>) {
   const parsed = testSchema.safeParse(sent);
 

@@ -20,7 +20,11 @@ import {
 /** A line as the rules hear it: its marks, or nothing said at all. */
 export type HeardLine = PracticeMarks | "silence";
 
-export type PracticeStart = { isHard: boolean; starts: "annoyed" | "listening" };
+export type PracticeStart = {
+  isHard: boolean;
+  needsAsking: boolean;
+  starts: "annoyed" | "listening";
+};
 
 export type PracticeState = {
   goals: readonly PracticeGoal[];
@@ -29,6 +33,8 @@ export type PracticeState = {
   lines: number;
   /** A position in `PRACTICE_MOODS`, saved with each line. */
   mood: number;
+  /** They won't say yes before somebody asked what's behind it. */
+  needsAsking: boolean;
   reveal: PracticeReveal;
   tally: Tally;
   turn: PracticeTurn;
@@ -49,7 +55,7 @@ function nameMood(mood: number): PracticeMoodName {
   return PRACTICE_MOODS[mood] ?? "gone";
 }
 
-export function startMood({ isHard, starts }: PracticeStart): PracticeState {
+export function startMood({ isHard, needsAsking, starts }: PracticeStart): PracticeState {
   const mood = PRACTICE_MOODS.indexOf(starts) - Number(isHard);
 
   return {
@@ -57,6 +63,7 @@ export function startMood({ isHard, starts }: PracticeStart): PracticeState {
     leaves: null,
     lines: 0,
     mood,
+    needsAsking,
     reveal: "none",
     tally: startTally(isHard),
     turn: { mood: nameMood(mood), reason: "answers", reveal: "none" },
@@ -194,6 +201,15 @@ export function moveMood({
     return hearSilence(state);
   }
 
+  return hearMarks({ line, state });
+}
+
+/** A good offer moves them, and once they doubt it only an answer does: "it's fine" isn't one. */
+function isAnsweredFor({ counted, line }: { counted: Tally; line: PracticeMarks }): boolean {
+  return counted.hasOffer && !counted.isSore && hasSubstance(line);
+}
+
+function hearMarks({ line, state }: { line: PracticeMarks; state: PracticeState }): PracticeState {
   const { goals, tally } = state;
   const harm = findHarm({ marks: line, tally });
   const isBetter = !harm && isHelpful({ goals, marks: line, tally });
@@ -205,15 +221,20 @@ export function moveMood({
   // Nobody leaves on the first thing they hear, however bad.
   const lowest = state.lines === 0 ? LEAVING : GONE;
   const mood = clamp(state.mood - lost + Number(isBetter), lowest, WARM);
-  // Once they doubt a good offer, only an answer moves them: "it's fine" isn't one.
-  const isWilling =
-    !harm && hasSubstance(line) && counted.hasOffer && !counted.isSore && mood >= LISTENING;
+  const isMoved = !harm && mood >= LISTENING && isAnsweredFor({ counted, line });
+
+  const reveal = openUp({ asked: line.asked, isHarmed: lost > 0, mood, reveal: state.reveal });
+
+  // Whoever recites everything they can offer hasn't found out what helps.
+  const isUnasked = state.needsAsking && reveal === "none";
+  const isWilling = isMoved && !isUnasked;
 
   const next = {
     goals: markGoals({ goals, line: state.lines, marks: line }),
     lines: state.lines + 1,
     mood,
-    reveal: openUp({ asked: line.asked, isHarmed: lost > 0, mood, reveal: state.reveal }),
+    needsAsking: state.needsAsking,
+    reveal,
     tally: { ...counted, doubts: counted.doubts - Number(isWilling && counted.doubts > 0) },
   };
 
@@ -225,6 +246,10 @@ export function moveMood({
           leaves: "agreed",
           turn: { mood: nameMood(mood), reason: "agrees", reveal: next.reveal },
         };
+  }
+
+  if (isMoved && !isInCircles) {
+    return settle({ next, reason: "holdsBack" });
   }
 
   return settle({

@@ -15,7 +15,7 @@ import {
 
 type Said = readonly [words: string, marks: Partial<PracticeMarks> | "silence"];
 
-const ANNOYED: PracticeStart = { isHard: false, starts: "annoyed" };
+const ANNOYED: PracticeStart = { isHard: false, needsAsking: true, starts: "annoyed" };
 const SORRY: Said = ["I'm so sorry about that.", { apologized: true }];
 const ASKS: Said = ["When do you need it by?", { asked: true, goalsMet: [0] }];
 const OFFERS_TEN_DAYS: Said = ["A new one takes ten days.", { offered: true }];
@@ -144,6 +144,38 @@ describe("somebody who has a good offer and won't answer for it", () => {
   });
 });
 
+describe("somebody who offers everything and never asks", () => {
+  const recites: Said = [
+    "Ten days for a new one, or the one on display on Friday. Both are free.",
+    { fits: true, goalsMet: [1, 2], offered: true },
+  ];
+
+  it("hears that it depends, and never a yes", () => {
+    const { last, states } = play([
+      recites,
+      ANSWERS_THE_DOUBT,
+      recites,
+      ANSWERS_THE_DOUBT,
+      recites,
+    ]);
+
+    expect(states[1]?.turn).toMatchObject({ reason: "holdsBack", reveal: "none" });
+    expect(last.leaves).not.toBe("agreed");
+  });
+
+  it("wins once they ask on what", () => {
+    const asksOnWhat: Said = ["On what?", { asked: true, goalsMet: [0] }];
+
+    expect(play([recites, asksOnWhat, ANSWERS_THE_DOUBT]).last.leaves).toBe("agreed");
+  });
+
+  it("gets a yes where nothing was behind a question", () => {
+    const nothingHidden = { ...ANNOYED, needsAsking: false };
+
+    expect(play([recites, ANSWERS_THE_DOUBT], nothingHidden).last.leaves).toBe("agreed");
+  });
+});
+
 describe("somebody who lies", () => {
   const lies: Said = ["It'll be there tomorrow.", { fits: true, offered: true, untrue: true }];
 
@@ -203,6 +235,7 @@ describe("whatever is said", () => {
   const flag = fc.boolean();
 
   const marks: fc.Arbitrary<PracticeMarks> = fc.record({
+    answered: flag,
     apologized: flag,
     asked: flag,
     askedLimit: flag,

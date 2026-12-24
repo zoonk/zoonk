@@ -54,7 +54,7 @@ function playOne({
   );
 
   const said = new Set<unknown>();
-  let state = startMood({ isHard, starts: "annoyed" });
+  let state = startMood({ isHard, needsAsking: true, starts: "annoyed" });
 
   while (!state.leaves) {
     const kind = pick(mouth, roll);
