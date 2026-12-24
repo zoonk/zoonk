@@ -1122,6 +1122,7 @@
     "./schools/library/get-library": "./src/schools/library/get-library.ts",
     "./schools/library/lesson-pictures": "./src/schools/library/lesson-pictures.ts",
     "./schools/library/library-contract": "./src/schools/library/library-contract.ts",
+    "./schools/library/own-lessons": "./src/schools/library/own-lessons.ts",
     "./schools/library/plan-content": "./src/schools/library/plan-content.ts",
     "./schools/library/shared-items": "./src/schools/library/shared-items.ts",
     "./schools/library/store-unit": "./src/schools/library/store-unit.ts",

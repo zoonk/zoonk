@@ -1,5 +1,4 @@
 import "server-only";
-import { type ContentPiece } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -7,6 +6,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import {
   type ContentPayment,
+  type ItemPiece,
   type WantedItem,
   type WritingKey,
 } from "../../library/official-units/claim-writing";
@@ -27,10 +27,11 @@ import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
 import { findUnits } from "./find-units";
 import { type HomeTranslation, listHomeTranslations } from "./home-idea";
+import { wishForOwnLesson } from "./own-lesson-work";
 import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
 import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./read-asked";
 
-const KINDS = ["writeItem", "writeCourse"] as const;
+const KINDS = ["writeItem", "writeCourse", "writeOwnLesson"] as const;
 const MOST_TAKEN = 200;
 const LOOK_AGAIN_MS = 600_000;
 /** Needed later than this, a unit may wait for the cheaper price. */
@@ -69,11 +70,11 @@ function pickMissing({
   track: { gradeKey, language, minutes, stage, subjectKey },
 }: {
   itemIds: readonly string[];
-  pieces: readonly ContentPiece[];
+  pieces: readonly ItemPiece[];
   state: ReadonlyMap<string, ItemState>;
   track: AskedTrack;
 }): { isBeingWritten: boolean; items: WantedItem[] } {
-  const stateOf = (itemId: string, piece: ContentPiece) => state.get(itemId)?.[piece] ?? "none";
+  const stateOf = (itemId: string, piece: ItemPiece) => state.get(itemId)?.[piece] ?? "none";
 
   return {
     isBeingWritten: itemIds.some((id) => pieces.some((piece) => stateOf(id, piece) === "writing")),
@@ -91,7 +92,7 @@ function getWait({ isBeingWritten, wishes }: { isBeingWritten: boolean; wishes: 
   return isBeingWritten || wishes > 0 ? "turn" : "nothing";
 }
 
-type Payer = { payment: ContentPayment | null; pieces: ContentPiece[] };
+type Payer = { payment: ContentPayment | null; pieces: ItemPiece[] };
 
 /**
  * What's written is everyone's, so the item says what subject it's of. A class of another subject may plan it
@@ -180,7 +181,7 @@ async function wishForTrack({
 }: {
   now: Date;
   payment: ContentPayment;
-  pieces: readonly ContentPiece[];
+  pieces: readonly ItemPiece[];
   track: AskedTrack;
 }): Promise<{ isBeingWritten: boolean; wishes: Wish[] }> {
   const items = await listGradeItems(track);
@@ -268,6 +269,19 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
   };
 }
 
+/** One lesson from a teacher's own file. */
+async function answerOwnLesson({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
+  return { courses: [], home: [], work, ...(await wishForOwnLesson({ now, work })) };
+}
+
+function answerWork({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
+  if (work.kind === "writeOwnLesson") {
+    return answerOwnLesson({ now, work });
+  }
+
+  return (work.kind === "writeItem" ? answerItem : answerCourse)({ now, work });
+}
+
 const WAIT_MS = { money: MS_PER_DAY, turn: LOOK_AGAIN_MS } as const;
 
 /** Finishes what a school no longer waits for, and says when to look at the rest again. */
@@ -318,7 +332,7 @@ export async function claimOwedContent({
 
   for (const work of owed) {
     // oxlint-disable-next-line no-await-in-loop -- Each one opens its school, on a connection everybody shares.
-    answers.push(await (work.kind === "writeItem" ? answerItem : answerCourse)({ now, work }));
+    answers.push(await answerWork({ now, work }));
   }
 
   const { full, runs } = await claimWishes({ wishes: answers.flatMap(({ wishes }) => wishes) });

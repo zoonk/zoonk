@@ -5,6 +5,7 @@ import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getItemWait, hasLessonsToCome } from "../content/get-item-wait";
+import { listOwnLessonStates } from "../content/own-lesson-work";
 import { defineSchoolTask } from "../phone/define-school-task";
 import {
   type Teaching,
@@ -44,7 +45,8 @@ export type NextForClass = z.output<typeof nextForClassSchema>;
 /** A lesson from a teacher's file, with a class of theirs that could have it. */
 const ownLibraryLessonSchema = z.object({
   id: z.string(),
-  isWritten: z.boolean(),
+  /** `stopped`: it failed, and they can ask again. `noneLeft`: the school's plan has nothing left for new ones. */
+  state: z.enum(["noneLeft", "ready", "stopped", "writing"]),
   title: z.string(),
   track: trackSchema.nullable(),
 });
@@ -59,12 +61,11 @@ async function readOwnLessons({
 }): Promise<OwnLibraryLesson[]> {
   const answer = await askSchool(listOwnLessons, { schoolId });
   const lessons = answer.status === "ready" ? answer.data.lessons : [];
-  const written = await listWrittenLessons(lessons.map(({ id }) => id));
-  const ready = new Set(written.map(({ id }) => id));
+  const states = await listOwnLessonStates({ lessons, schoolId });
 
   return lessons.map(({ gradeKey, id, subjectKey, title }) => ({
     id,
-    isWritten: ready.has(id),
+    state: states.get(id) ?? "stopped",
     title,
     track:
       tracks.find((track) => track.subjectKey === subjectKey && track.gradeKey === gradeKey) ??
@@ -77,7 +78,9 @@ function listClassesToWriteFor({
   schools,
   tracks,
 }: Pick<Teaching, "schools" | "tracks">): TeachingTrack[] {
-  return schools[0]?.asksAi ? tracks.filter(({ age }) => age !== null && canWriteFor(age)) : [];
+  return schools[0]?.writesFromFiles
+    ? tracks.filter(({ age }) => age !== null && canWriteFor(age))
+    : [];
 }
 
 export async function getFileClasses({ schoolId }: { schoolId: string }) {

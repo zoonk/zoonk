@@ -163,7 +163,7 @@ describe("a lesson from a teacher's own file", () => {
     expect(material.map(({ text }) => text).join("\n")).toContain("cuts the bank there");
 
     await expect(getLibraryHome({ schoolId: school.schoolId })).resolves.toMatchObject({
-      data: { own: [{ id: lessonId, isWritten: false }] },
+      data: { own: [{ id: lessonId, state: "writing" }] },
     });
   });
 

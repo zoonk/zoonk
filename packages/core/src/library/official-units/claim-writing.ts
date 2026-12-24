@@ -8,8 +8,11 @@ import {
 } from "@zoonk/db";
 import { sumOf } from "@zoonk/utils/number";
 
+/** What's written of an official item, which is everyone's. */
+export type ItemPiece = Exclude<ContentPiece, "ownLesson">;
+
 /** Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. */
-const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lessons: 1.65 };
+const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lessons: 1.65, ownLesson: 1 };
 
 /** The most that may be spent on some of what's written, and which. Dollars. */
 export type ContentLimit = {
@@ -58,6 +61,8 @@ export type WritingKey = { itemId: string; language: string; stage: ContentStage
 /** One item to write, with the pieces nobody has. */
 export type WantedItem = WritingKey & {
   gradeKey: string;
+  /** Somebody asked again for what had stopped. */
+  isAgain?: boolean;
   minutes: number;
   pieces: ContentPiece[];
   subjectKey: string;
@@ -151,30 +156,43 @@ export async function claimWriting({
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`content:${lock}`}, 0))::text`;
 
     const taken = await tx.contentWriting.findMany({
-      select: { itemId: true, language: true, piece: true, stage: true },
+      select: {
+        costUsd: true,
+        id: true,
+        itemId: true,
+        language: true,
+        piece: true,
+        stage: true,
+        state: true,
+      },
       where: { itemId: { in: items.map(({ itemId }) => itemId) } },
     });
 
-    const free = items.flatMap(({ pieces, ...item }) =>
-      pieces
-        .filter(
-          (piece) =>
-            !taken.some(
-              (one) =>
-                one.itemId === item.itemId &&
-                one.language === item.language &&
-                one.piece === piece &&
-                one.stage === item.stage,
-            ),
-        )
-        .map((piece) => ({ ...item, piece })),
+    const wanted = items.flatMap(({ isAgain, pieces, ...item }) =>
+      pieces.map((piece) => ({
+        before: taken.find(
+          (one) =>
+            one.itemId === item.itemId &&
+            one.language === item.language &&
+            one.piece === piece &&
+            one.stage === item.stage,
+        ),
+        isAgain,
+        row: { ...item, piece },
+      })),
     );
 
-    if (free.length === 0) {
+    const free = wanted.flatMap(({ before, row }) => (before ? [] : [row]));
+
+    const stopped = wanted.flatMap(({ before, isAgain }) =>
+      before && before.state !== "writing" && isAgain ? [before] : [],
+    );
+
+    if (free.length + stopped.length === 0) {
       return { status: "taken" };
     }
 
-    const forecast = sumOf(free.map(({ piece }) => FORECAST_USD[piece]));
+    const forecast = sumOf([...free, ...stopped].map(({ piece }) => FORECAST_USD[piece]));
 
     const full = await findFullLimits({ db: tx, forecast, limits });
 
@@ -196,7 +214,23 @@ export async function claimWriting({
       skipDuplicates: true,
     });
 
-    const runs = new Map(claimed.map((key) => [key.itemId, key]));
+    for (const { costUsd, id, piece } of stopped) {
+      // What the tries before it cost still counts, and `endWriting` adds this one to them.
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await tx.contentWriting.update({
+        data: {
+          costUsd: null,
+          endedAt: null,
+          forecastUsd: (costUsd ?? 0) + FORECAST_USD[piece],
+          state: "writing",
+          tries: 0,
+        },
+        where: { id },
+      });
+    }
+
+    const reopened = stopped.map(({ itemId, language, stage }) => ({ itemId, language, stage }));
+    const runs = new Map([...claimed, ...reopened].map((key) => [key.itemId, key]));
     return runs.size === 0 ? { status: "taken" } : { runs: [...runs.values()], status: "claimed" };
   });
 }

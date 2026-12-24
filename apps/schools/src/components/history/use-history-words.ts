@@ -42,6 +42,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addStudentsToClass: t("Students added"),
     answerNewerPlan: plan,
     answerPlan: t("Lesson plan read"),
+    askOwnLessonAgain: t("Lessons from a file"),
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),

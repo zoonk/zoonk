@@ -139,7 +139,8 @@ describe("content schools need", () => {
     ]);
 
     const framework = await prisma.contentWriting.findFirstOrThrow({ where: { itemId: unit[0] } });
-    const { place } = (await beginWriting(framework)) ?? {};
+    const begun = await beginWriting(framework);
+    const place = begun?.kind === "item" ? begun.place : null;
 
     const course = await courseFixture({ ...place, stage: "youngTeens" });
 

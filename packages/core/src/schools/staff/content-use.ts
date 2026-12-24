@@ -17,10 +17,18 @@ import { getPlanLimit } from "../content/content-limits";
 import { nameCourse } from "../content/name-course";
 import { isSchoolPlanName } from "../plans/school-plan";
 
-type Row = Pick<
-  ContentWriting,
-  "costUsd" | "forecastUsd" | "gradeKey" | "itemId" | "language" | "piece" | "subjectKey"
->;
+/** What the table shows of one. What a run saved for itself can be a whole class. */
+const ROW = {
+  costUsd: true,
+  forecastUsd: true,
+  gradeKey: true,
+  itemId: true,
+  language: true,
+  piece: true,
+  subjectKey: true,
+} as const;
+
+type Row = Pick<ContentWriting, keyof typeof ROW>;
 
 /** What one grade of one subject had written on a plan, in dollars. */
 export type ContentCourse = {
@@ -46,8 +54,13 @@ function toCourses(
   rows: readonly Row[],
   places: ReadonlyMap<string, string | null>,
 ): ContentCourse[] {
-  const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, subjectKey }) =>
-    [places.get(itemId) ?? "", gradeKey, subjectKey, language].join(":"),
+  const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, piece, subjectKey }) =>
+    [
+      piece === "ownLesson" ? "own" : (places.get(itemId) ?? ""),
+      gradeKey,
+      subjectKey,
+      language,
+    ].join(":"),
   );
 
   const sumPiece = (own: readonly Row[], piece: Row["piece"]) =>
@@ -76,8 +89,8 @@ function toCourses(
         classesUsd: sumPiece(own, "classPlan"),
         items: new Set(own.map(({ itemId }) => itemId)).size,
         key,
-        lessonsUsd: sumPiece(own, "lessons"),
-        name: `${subject}, ${grade}`,
+        lessonsUsd: sumPiece(own, "lessons") + sumPiece(own, "ownLesson"),
+        name: `${subject}, ${grade}${first.piece === "ownLesson" ? ", from teachers' files" : ""}`,
       },
     ];
   });
@@ -120,7 +133,11 @@ export async function getContentUse(id: string) {
   });
 
   const [rows, spentUsd] = await Promise.all([
-    prisma.contentWriting.findMany({ orderBy: { createdAt: "asc" }, where: { subscriptionId } }),
+    prisma.contentWriting.findMany({
+      orderBy: { createdAt: "asc" },
+      select: ROW,
+      where: { subscriptionId },
+    }),
     readSpent(limit),
   ]);
 

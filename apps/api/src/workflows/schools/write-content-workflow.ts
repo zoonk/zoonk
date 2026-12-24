@@ -6,7 +6,7 @@ import {
   type UnitSkills,
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
-import { type WritingRun } from "@zoonk/core/schools/content/writing-run";
+import { type OwnLessonRun, type WritingRun } from "@zoonk/core/schools/content/writing-run";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
@@ -14,7 +14,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { joinRun } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
-import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
 import { type KeepAnswer } from "./keep-answer";
 import { linkUnitSources } from "./link-unit-sources";
@@ -93,6 +93,19 @@ async function hasItsPictures({
   return !(await hasUnpicturedQuestionStep(lessonId));
 }
 
+/** Whether it can be opened, with its pictures. */
+async function isLessonWritten(input: LessonContentInput): Promise<boolean> {
+  const { analytics, lessonId } = input;
+
+  if ((await readLessonStatusStep(lessonId)) !== "ready") {
+    await joinRun(await start(lessonContentWorkflow, [{ ...input, wait: "later" }]));
+  }
+
+  return (
+    (await readLessonStatusStep(lessonId)) === "ready" && hasItsPictures({ analytics, lessonId })
+  );
+}
+
 async function writeLesson({
   analytics,
   lesson,
@@ -102,16 +115,8 @@ async function writeLesson({
 }): Promise<WrittenLesson> {
   const { curriculum, lessonId } = lesson;
 
-  if ((await readLessonStatusStep(lessonId)) !== "ready") {
-    await joinRun(
-      await start(lessonContentWorkflow, [{ analytics, curriculum, lessonId, wait: "later" }]),
-    );
-  }
-
-  const status = await readLessonStatusStep(lessonId);
-
-  return status === "ready" && (await hasItsPictures({ analytics, lessonId }))
-    ? { ...lesson, proofs: await loadLessonProofsStep(lessonId), status }
+  return (await isLessonWritten({ analytics, curriculum, lessonId }))
+    ? { ...lesson, proofs: await loadLessonProofsStep(lessonId), status: "ready" }
     : { ...lesson, proofs: [], status: "stopped" };
 }
 
@@ -222,6 +227,18 @@ async function writePieces(run: Run): Promise<void> {
   }
 }
 
+/** From its file alone, for its school alone. One set aside before was asked for again by its teacher. */
+async function writeOwnLesson({ analytics, lessonId, writingId }: OwnLessonRun): Promise<void> {
+  const isWritten = await isLessonWritten({ analytics, lessonId, releaseSetAside: true });
+  await endWritingStep({ ids: [writingId], state: isWritten ? "written" : "stopped" });
+
+  if (!isWritten) {
+    await reportFromWorkflow("A lesson from a teacher's file was held back", {
+      tags: { "writing.id": writingId },
+    });
+  }
+}
+
 const TOUCH_EVERY = "10m";
 /** Nine days, longer than every batch of a class one after the other. */
 const MAX_TOUCHES = 1296;
@@ -244,8 +261,8 @@ async function touchUntil({ ids, work }: { ids: string[]; work: Promise<void> })
 }
 
 /**
- * Writes what a school asked for of one official item: its lessons, its class, or both. Everything it pays for
- * is kept on its rows, so a run that takes over goes on from there.
+ * Writes what a school asked for: the lessons of an official item, its class, or both, or one lesson from a
+ * teacher's own file. Everything it pays for is kept on its rows, so a run that takes over goes on from there.
  */
 export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   "use workflow";
@@ -253,6 +270,11 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   const begun = await beginWritingStep(key);
 
   if (!begun) {
+    return;
+  }
+
+  if (begun.kind === "ownLesson") {
+    await touchUntil({ ids: [begun.writingId], work: writeOwnLesson(begun) });
     return;
   }
 

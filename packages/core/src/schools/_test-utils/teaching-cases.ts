@@ -31,6 +31,11 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "Lovely start",
     }),
   },
+  askOwnLessonAgain: {
+    can: PLANS,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId, ownLessonId }) => ({ classSubjectId, lessonId: ownLessonId }),
+  },
   changeClassPlan: {
     ...onPlan,
     input: ({ sessionId }) => ({

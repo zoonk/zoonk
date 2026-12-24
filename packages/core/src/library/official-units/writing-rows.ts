@@ -135,7 +135,7 @@ export function listClaimed({
   stage,
 }: Omit<WritingKey, "itemId"> & { itemIds: readonly string[] }) {
   return prisma.contentWriting.findMany({
-    select: { itemId: true, piece: true, state: true },
+    select: { endedAt: true, itemId: true, piece: true, state: true },
     where: { itemId: { in: [...itemIds] }, language, stage },
   });
 }

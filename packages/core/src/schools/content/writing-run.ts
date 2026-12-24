@@ -1,7 +1,8 @@
 import "server-only";
-import { type ContentPiece, type ContentStage } from "@zoonk/db";
+import { type ContentStage } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
-import { type WritingKey } from "../../library/official-units/claim-writing";
+import { type ContentAnalytics } from "../../library/generation/content-analytics";
+import { type ItemPiece, type WritingKey } from "../../library/official-units/claim-writing";
 import { type CoursePlace } from "../../library/official-units/place-course";
 import { type SchoolUnitInput } from "../../library/official-units/school-unit-contract";
 import { takeWriting } from "../../library/official-units/writing-rows";
@@ -9,6 +10,15 @@ import { readSharedLibrary } from "../access/shared-library";
 import { nameCourse } from "./name-course";
 import { toCategory } from "./subject-category";
 
+/** A lesson from a teacher's own file, which the ordinary lesson writer writes from the file alone. */
+export type OwnLessonRun = {
+  analytics: ContentAnalytics;
+  kind: "ownLesson";
+  lessonId: string;
+  writingId: string;
+};
+
+/** What's written of an official item, for everyone. */
 export type WritingRun = {
   /** Whether what's written goes out at the cheaper price, hours later. */
   canWait: boolean;
@@ -18,6 +28,7 @@ export type WritingRun = {
   code: string;
   input: SchoolUnitInput;
   itemId: string;
+  kind: "item";
   lessonsId: string | null;
   /** The course its lessons go in. */
   place: CoursePlace;
@@ -77,7 +88,7 @@ function toInput({
  * Internal workflow bridge. What's left to write of an item, with everything an earlier run has of it. Null
  * when nothing is left, or when it failed so many times that a person has to look.
  */
-export async function beginWriting(key: WritingKey): Promise<WritingRun | null> {
+export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | WritingRun | null> {
   const rows = await takeWriting(key);
   const open = (rows ?? []).filter(({ state }) => state === "writing");
   const [first] = open;
@@ -86,9 +97,18 @@ export async function beginWriting(key: WritingKey): Promise<WritingRun | null> 
     return null;
   }
 
+  if (first.piece === "ownLesson") {
+    return {
+      analytics: { schoolId: first.organizationId ?? undefined, writingId: first.id },
+      kind: "ownLesson",
+      lessonId: key.itemId,
+      writingId: first.id,
+    };
+  }
+
   const item = await readItem(key.itemId);
 
-  const idOf = (piece: ContentPiece) => open.find((row) => row.piece === piece)?.id ?? null;
+  const idOf = (piece: ItemPiece) => open.find((row) => row.piece === piece)?.id ?? null;
 
   return {
     canWait: open.every((row) => row.canWait),
@@ -96,6 +116,7 @@ export async function beginWriting(key: WritingKey): Promise<WritingRun | null> 
     code: item.code ?? String(item.position),
     input: toInput({ id: first.id, item, language: key.language, row: first }),
     itemId: key.itemId,
+    kind: "item",
     lessonsId: idOf("lessons"),
     place: {
       curriculumId: item.framework.id,
