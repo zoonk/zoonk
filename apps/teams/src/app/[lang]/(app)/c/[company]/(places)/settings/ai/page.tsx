@@ -1,0 +1,64 @@
+import { AiLines } from "@/components/billing/ai-lines";
+import { MonthTotal } from "@/components/billing/month-total";
+import { getAi } from "@/lib/billing";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getMyPlace } from "@/lib/my-company";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/c/[company]/settings/ai">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("Artificial intelligence") };
+}
+
+async function AiCost({ params }: Pick<Props, "params">) {
+  const [{ company }, { role }, ai] = await Promise.all([
+    params,
+    getMyPlace({ params, place: "settings" }),
+    getAi(params),
+  ]);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <MonthTotal cents={ai.aiCents} currency={ai.currency} startsAt={ai.monthStartsAt} />
+      <AiLines ai={ai} company={company} isOwner={role === "owns"} />
+    </div>
+  );
+}
+
+async function Back({ children, params }: { children: React.ReactNode } & Pick<Props, "params">) {
+  const [t, { company }] = await Promise.all([getExtracted(), params]);
+
+  return (
+    <PlaceChildPage
+      back={{ href: getCompanyPath(company, "/settings"), label: t("Settings") }}
+      title={t("Artificial intelligence")}
+    >
+      {children}
+    </PlaceChildPage>
+  );
+}
+
+export default function AiPage({ params }: Pick<Props, "params">) {
+  return (
+    <Suspense fallback={null}>
+      <Back params={params}>
+        <Suspense
+          fallback={
+            <div className="flex flex-col gap-8">
+              <Skeleton className="h-14 w-40" />
+              <Skeleton className="h-72 w-full" />
+            </div>
+          }
+        >
+          <AiCost params={params} />
+        </Suspense>
+      </Back>
+    </Suspense>
+  );
+}

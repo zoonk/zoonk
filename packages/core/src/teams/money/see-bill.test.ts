@@ -6,6 +6,7 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { finishWithoutPractice } from "../work/finish-without-practice";
+import { countMonthPeople } from "./_utils/charge-people";
 import { setAiLimit, switchUse } from "./change-ai";
 import { seeAi, seeBill } from "./see-bill";
 
@@ -82,6 +83,35 @@ describe("what a company pays", () => {
 
     await expect(run({ as: "victor", capability: seeBill, world })).resolves.toMatchObject({
       data: { month: { ai: { cents: 5, kinds: null } } },
+    });
+  });
+
+  it("adds only the AI that goes past what a contract has inside its price", async () => {
+    const world = await payingWorld();
+    await use(world.organizationId, { newLesson: 1_000_000n });
+
+    const period = await prisma.brandPeriod.findFirstOrThrow({
+      where: { organizationId: world.organizationId },
+    });
+
+    await prisma.organizationContract.create({
+      data: {
+        aiInside: true,
+        aiInsideUpTo: 300n,
+        currency: "BRL",
+        organizationId: world.organizationId,
+        price: 1900n,
+        priceUnit: "personMonth",
+        product: "teams",
+        state: "agreed",
+        subscriptionId: period.subscriptionId,
+      },
+    });
+
+    const { cents } = await countMonthPeople(prisma, { period });
+
+    await expect(run({ as: "victor", capability: seeBill, world })).resolves.toMatchObject({
+      data: { month: { ai: { cents: 500 }, totalCents: cents + 200 } },
     });
   });
 
