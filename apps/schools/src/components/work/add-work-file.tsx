@@ -120,7 +120,7 @@ export function AddWorkFile({
             <span className="max-w-full truncate px-3 text-sm">{file.name}</span>
           )}
           <Button
-            className="relative shadow"
+            className="bg-background absolute bottom-3 shadow"
             onClick={() => {
               discard(id);
               onPick([file]);
