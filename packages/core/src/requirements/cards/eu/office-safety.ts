@@ -2,7 +2,14 @@
 import { type Requirement } from "../../requirement-contract";
 import { GERMANY_PREVENTION, GERMANY_PREVENTION_GUIDE, GERMANY_WORKPLACES } from "../de/texts";
 import { SPAIN_SAFETY } from "../es/texts";
-import { EU_112, ITALY_SAFETY, POLAND_SAFETY, SAFETY_DIRECTIVE, SCREEN_DIRECTIVE } from "./texts";
+import {
+  EU_112,
+  ITALY_SAFETY,
+  POLAND_SAFETY,
+  POLAND_SCREENS,
+  SAFETY_DIRECTIVE,
+  SCREEN_DIRECTIVE,
+} from "./texts";
 import { UNION_LANGUAGES } from "./words";
 
 const safety = (article: string) => ({ article, text: SAFETY_DIRECTIVE.id });
@@ -10,6 +17,7 @@ const screens = (article: string) => ({ article, text: SCREEN_DIRECTIVE.id });
 
 const TRAINING = safety("art. 12(1)");
 const GERMANY = { places: [{ country: "DE" }] };
+const POLAND = { places: [{ country: "PL" }] };
 
 export const euOfficeSafety: Requirement = {
   asks: [
@@ -38,7 +46,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Régler son siège, son bureau, son écran et la lumière",
         it: "Regolare sedia, scrivania, schermo e luce",
         pl: "Ustawienie krzesła, biurka, ekranu i światła",
-        pt: "Ajustar a cadeira, a mesa, a tela e a luz",
+        pt: "Ajustar a cadeira, a secretária, o ecrã e a luz",
       },
     },
     {
@@ -52,7 +60,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Des pauses loin de l’écran, et le droit à un examen de la vue",
         it: "Pause dallo schermo, e il diritto a un controllo della vista",
         pl: "Przerwy od ekranu i prawo do badania wzroku",
-        pt: "Pausas da tela, e o direito a um exame de vista",
+        pt: "Pausas no trabalho ao ecrã, e o direito a um exame à vista",
       },
     },
     {
@@ -66,7 +74,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Que faire en cas d’incendie ou d’accident, et qui aide",
         it: "Che cosa fare in caso di incendio o infortunio, e chi aiuta",
         pl: "Co robić w razie pożaru lub wypadku i kto wtedy pomaga",
-        pt: "O que fazer em um incêndio ou acidente, e quem ajuda",
+        pt: "O que fazer num incêndio ou acidente, e quem ajuda",
       },
     },
     {
@@ -80,7 +88,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Partir en cas de danger grave, sans sanction, et signaler tout de suite les dangers",
         it: "Andare via se c’è un pericolo grave, senza conseguenze, e segnalare subito i pericoli",
         pl: "Odejść, gdy jest poważne zagrożenie, bez kary, i od razu zgłaszać niebezpieczeństwa",
-        pt: "Sair quando há perigo grave, sem punição, e avisar logo sobre os perigos",
+        pt: "Sair quando há perigo grave, sem castigo, e avisar logo dos perigos",
       },
     },
     {
@@ -95,7 +103,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Le responsable direct, ou une autre personne qui peut donner des instructions",
         it: "Il responsabile diretto, o un’altra persona che può dare istruzioni",
         pl: "Bezpośredni przełożony lub inna osoba, która może wydawać polecenia",
-        pt: "A liderança direta, ou outra pessoa que possa dar instruções",
+        pt: "A chefia direta, ou outra pessoa que possa dar instruções",
       },
       words: {
         de: "Deutschland: Fragen beantworten und prüfen, ob alles verstanden wurde. Nur etwas zum Durchlesen zu geben reicht nicht",
@@ -104,7 +112,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Allemagne : répondre aux questions et vérifier que tout est compris. Donner un contenu à étudier seul ne suffit pas",
         it: "Germania: rispondere alle domande e verificare che sia tutto chiaro. Dare solo qualcosa da studiare non basta",
         pl: "Niemcy: odpowiedzieć na pytania i sprawdzić, czy wszystko jest jasne. Samo przekazanie materiałów do nauki nie wystarcza",
-        pt: "Alemanha: responder perguntas e conferir se todo mundo entendeu. Só entregar algo para estudar sozinho não basta",
+        pt: "Alemanha: responder a perguntas e verificar se todas as pessoas perceberam. Não chega entregar algo para estudar por conta própria",
       },
     },
     {
@@ -133,7 +141,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       by: "person",
-      for: { places: [{ country: "PL" }] },
+      for: POLAND,
       from: [{ article: "§ 9 ust. 1 i § 10", text: POLAND_SAFETY.id }],
       id: "poland-general",
       who: {
@@ -143,7 +151,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Le responsable de la sécurité, l’employeur s’il tient ce rôle, ou un salarié désigné avec un certificat valable",
         it: "Chi si occupa di sicurezza, il datore di lavoro se svolge quel ruolo, o una persona incaricata con un attestato valido",
         pl: "Pracownik służby BHP, pracodawca, który pełni to zadanie, albo wyznaczona osoba z aktualnym zaświadczeniem",
-        pt: "A pessoa encarregada da segurança, o empregador quando cumpre essa função, ou alguém indicado com certificado válido",
+        pt: "A pessoa responsável pela segurança, o empregador quando cumpre essa função, ou alguém designado com certificado válido",
       },
       words: {
         de: "Polen: die allgemeine Einweisung, bevor jemand mit der Arbeit anfängt",
@@ -152,7 +160,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Pologne : l’instruction générale de sécurité avant de commencer à travailler",
         it: "Polonia: l’istruzione generale sulla sicurezza prima di iniziare a lavorare",
         pl: "Polska: instruktaż ogólny przed dopuszczeniem do pracy",
-        pt: "Polônia: a instrução geral de segurança antes de começar a trabalhar",
+        pt: "Polónia: a instrução geral de segurança antes de começar a trabalhar",
       },
     },
     {
@@ -167,7 +175,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Italie : le cours prévu par le pays, avec une durée, des sujets et un contrôle final fixés. Ce cours ne le remplace pas",
         it: "Italia: il corso previsto dal Paese, con durata, argomenti e verifica finale stabiliti. Questo corso non lo sostituisce",
         pl: "Włochy: kurs wymagany w tym kraju, z ustaloną liczbą godzin, tematami i sprawdzianem. Ten kurs go nie zastępuje",
-        pt: "Itália: o curso próprio do país, com horas e temas definidos e um teste final. Este curso não substitui o de lá",
+        pt: "Itália: o curso próprio do país, com horas e temas definidos e um teste final. Este curso não o substitui",
       },
     },
     {
@@ -181,7 +189,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Une évaluation des risques, postes avec écran compris",
         it: "Una valutazione dei rischi, comprese le postazioni con schermo",
         pl: "Ocena ryzyka, także na stanowiskach z ekranem",
-        pt: "Uma avaliação dos riscos, inclusive dos postos com tela",
+        pt: "Uma avaliação dos riscos, incluindo os postos com ecrã",
       },
     },
     {
@@ -195,7 +203,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Des personnes désignées et formées pour les premiers secours, l’incendie et l’évacuation",
         it: "Persone incaricate e formate per primo soccorso, incendi ed evacuazione",
         pl: "Osoby wyznaczone i przeszkolone do pierwszej pomocy, gaszenia pożaru i ewakuacji",
-        pt: "Pessoas indicadas e treinadas para primeiros socorros, incêndio e evacuação",
+        pt: "Pessoas designadas e com formação em primeiros socorros, incêndio e evacuação",
       },
     },
     {
@@ -209,7 +217,7 @@ export const euOfficeSafety: Requirement = {
         fr: "La formation pendant le temps de travail, sans frais pour le salarié",
         it: "La formazione in orario di lavoro, senza costi per chi lavora",
         pl: "Szkolenie w godzinach pracy, bez kosztów dla pracownika",
-        pt: "O treinamento no horário de trabalho, sem custo para quem trabalha",
+        pt: "A formação no horário de trabalho, sem custos para quem trabalha",
       },
     },
     {
@@ -224,7 +232,22 @@ export const euOfficeSafety: Requirement = {
         fr: "Allemagne : une trace de chaque instruction",
         it: "Germania: una registrazione di ogni istruzione",
         pl: "Niemcy: dokumentacja każdego instruktażu",
-        pt: "Alemanha: um registro de cada instrução",
+        pt: "Alemanha: um registo de cada instrução",
+      },
+    },
+    {
+      by: "company",
+      for: POLAND,
+      from: [{ article: "§ 7", text: POLAND_SCREENS.id }],
+      id: "poland-screen-breaks",
+      words: {
+        de: "Polen: nach jeder Stunde am Bildschirm mindestens 5 Minuten Pause oder eine andere Arbeit",
+        en: "Poland: after each hour at the screen, a break of at least 5 minutes or a change of work",
+        es: "Polonia: después de cada hora ante la pantalla, una pausa de al menos 5 minutos o un cambio de tarea",
+        fr: "Pologne : après chaque heure devant l’écran, une pause d’au moins 5 minutes ou un changement de tâche",
+        it: "Polonia: dopo ogni ora davanti allo schermo, una pausa di almeno 5 minuti o un cambio di attività",
+        pl: "Polska: po każdej godzinie przy ekranie co najmniej 5 minut przerwy albo zmiana zajęcia",
+        pt: "Polónia: depois de cada hora ao ecrã, uma pausa de pelo menos 5 minutos ou uma mudança de tarefa",
       },
     },
   ],
@@ -242,7 +265,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Ce qui peut arriver au bureau",
         it: "Che cosa può succedere in ufficio",
         pl: "Co może się stać w biurze",
-        pt: "O que pode acontecer em um escritório",
+        pt: "O que pode acontecer num escritório",
       },
     },
     {
@@ -326,7 +349,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Les sorties, les points de rassemblement et qui aide en cas d’incendie ou d’accident",
         it: "Uscite, punti di raccolta e chi aiuta in caso di incendio o infortunio",
         pl: "Wyjścia, miejsca zbiórki i osoby pomagające w razie pożaru lub wypadku",
-        pt: "Saídas, pontos de encontro e quem ajuda em um incêndio ou acidente",
+        pt: "Saídas, pontos de encontro e quem ajuda num incêndio ou acidente",
       },
     },
     {
@@ -338,7 +361,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Qui prévenir en cas de danger",
         it: "Chi avvisare di un pericolo",
         pl: "Komu zgłosić zagrożenie",
-        pt: "Quem avisar sobre um perigo",
+        pt: "Quem se deve avisar de um perigo",
       },
     },
   ],
@@ -363,7 +386,7 @@ export const euOfficeSafety: Requirement = {
       fr: "En partie. La directive européenne n’impose pas de format, mais demande des instructions sur le poste de chacun. Certains pays veulent qu’une personne assure une partie.",
       it: "In parte. La direttiva europea non fissa un formato, ma chiede istruzioni sul posto di lavoro di ognuno. Alcuni Paesi vogliono che una parte la faccia una persona.",
       pl: "Częściowo. Dyrektywa UE nie narzuca formy, ale wymaga wskazówek o stanowisku danej osoby. W niektórych krajach część musi przeprowadzić człowiek.",
-      pt: "Em parte. A diretiva europeia não define um formato, mas pede instruções sobre o posto de cada pessoa. Alguns países querem que uma pessoa faça uma parte.",
+      pt: "Em parte. A diretiva europeia não define um formato, mas pede instruções sobre o posto de cada pessoa. Alguns países querem que uma parte seja dada por uma pessoa.",
     },
   },
   places: [{ country: "EU" }],
@@ -377,7 +400,7 @@ export const euOfficeSafety: Requirement = {
       fr: "La directive européenne ne cite aucun document. Certains pays, si : l’Allemagne veut une trace de chaque instruction.",
       it: "La direttiva europea non indica un documento. Alcuni Paesi sì: la Germania vuole una registrazione di ogni istruzione.",
       pl: "Dyrektywa UE nie wymienia dokumentu. Niektóre kraje tak: Niemcy wymagają dokumentacji każdego instruktażu.",
-      pt: "A diretiva europeia não cita um documento. Alguns países citam: a Alemanha quer um registro de cada instrução.",
+      pt: "A diretiva europeia não refere um documento. Alguns países referem: a Alemanha quer um registo de cada instrução.",
     },
   },
   subject: "safetyBasics",
@@ -390,6 +413,7 @@ export const euOfficeSafety: Requirement = {
     SPAIN_SAFETY,
     ITALY_SAFETY,
     POLAND_SAFETY,
+    POLAND_SCREENS,
     EU_112,
   ],
   time: {
@@ -438,7 +462,7 @@ export const euOfficeSafety: Requirement = {
           fr: "Quand il y a de nouveaux équipements, une nouvelle technologie ou un poste très modifié",
           it: "Quando ci sono nuove attrezzature, nuove tecnologie o una postazione molto diversa",
           pl: "Gdy pojawia się nowy sprzęt, nowa technologia lub stanowisko mocno się zmienia",
-          pt: "Quando há equipamento ou tecnologia nova, ou o posto muda muito",
+          pt: "Quando há equipamento novo, tecnologia nova ou o posto muda muito",
         },
       },
     ],
@@ -462,7 +486,7 @@ export const euOfficeSafety: Requirement = {
       fr: "Toutes les personnes qui travaillent dans un bureau",
       it: "Tutte le persone che lavorano in ufficio",
       pl: "Wszyscy, którzy pracują w biurze",
-      pt: "Todas as pessoas que trabalham em escritório",
+      pt: "Todas as pessoas que trabalham num escritório",
     },
     words: {
       de: "Jede Firma, egal wie groß. Das Gesetz jedes Landes setzt die EU-Richtlinie um und kann mehr verlangen: Stunden, wer schult oder einen Nachweis.",
@@ -471,7 +495,7 @@ export const euOfficeSafety: Requirement = {
       fr: "Toute entreprise, quelle que soit sa taille. La loi de chaque pays applique la directive européenne et peut demander plus : une durée, un formateur précis ou un certificat.",
       it: "Ogni azienda, di qualsiasi dimensione. La legge di ogni Paese applica la direttiva europea e può chiedere di più: ore, chi insegna o un attestato.",
       pl: "Każda firma, bez względu na wielkość. Prawo każdego kraju wdraża dyrektywę UE i może wymagać więcej: liczby godzin, określonego prowadzącego lub zaświadczenia.",
-      pt: "Toda empresa, de qualquer tamanho. A lei de cada país aplica a diretiva europeia e pode pedir mais: horas, quem ensina ou um certificado.",
+      pt: "Todas as empresas, de qualquer dimensão. A lei de cada país aplica a diretiva europeia e pode pedir mais: horas, quem ensina ou um certificado.",
     },
   },
 };

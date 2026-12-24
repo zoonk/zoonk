@@ -1,4 +1,5 @@
 import { latest } from "../../work/_utils/days";
+import { type PathThing } from "../path-contract";
 import { type WorkingDays, addWorkingDays, countWorkingDays, toDate } from "./month-days";
 
 /** What tells when a row of a first month is for each person. */
@@ -11,7 +12,7 @@ export type MonthRow = {
 };
 
 /** A row somebody has already, and the day it's for now. */
-export type HeldRow = Pick<MonthRow, "day" | "pathId" | "rowId">;
+export type HeldRow = Pick<MonthRow, "day" | "pathId" | "rowId"> & { kind: PathThing["kind"] };
 
 export type NewPerson = {
   /** When they came back after being away, and since when they were. */
@@ -84,25 +85,33 @@ export function findMonthStart(
   return start && back && start >= back.awayFrom ? latest(start, back.on) : start;
 }
 
-/** How far their month is from where it would be: later by the days they were away. */
+/**
+ * How far their month is from where it would be on this day: later by the days they were away. Being away moves
+ * every row from a day on, so one that's further than the rest of them was moved by itself and says nothing. Nor
+ * does a question somebody put off.
+ */
 function findDelay(
   held: readonly { dueOn: Date | null; row: HeldRow | null }[],
-  { days, pathId, start }: { days: WorkingDays; pathId: string; start: Date },
+  { day, days, pathId, start }: { day: number; days: WorkingDays; pathId: string; start: Date },
 ): number {
-  const [last] = held
-    .flatMap(({ dueOn, row }) => (dueOn && row?.pathId === pathId ? [{ dueOn, row }] : []))
-    .toSorted((a, b) => b.row.day - a.row.day);
-
-  if (!last) {
-    return 0;
-  }
-
-  const planned = toDate(last.row.day, { days, start });
-
-  return (
-    countWorkingDays({ days, from: planned, to: last.dueOn }) -
-    countWorkingDays({ days, from: last.dueOn, to: planned })
+  const rows = held.flatMap(({ dueOn, row }) =>
+    dueOn && row?.pathId === pathId && row.kind !== "say" ? [{ day: row.day, dueOn }] : [],
   );
+
+  const last = Math.max(...rows.map((row) => row.day));
+
+  const delays = rows
+    .filter((row) => row.day >= Math.min(day, last))
+    .map((row) => {
+      const planned = toDate(row.day, { days, start });
+
+      return (
+        countWorkingDays({ days, from: planned, to: row.dueOn }) -
+        countWorkingDays({ days, from: row.dueOn, to: planned })
+      );
+    });
+
+  return delays.length > 0 ? Math.min(...delays) : 0;
 }
 
 /**
@@ -127,7 +136,7 @@ export function findRowDay(
     return null;
   }
 
-  const delay = findDelay(held, { days, pathId, start });
+  const delay = findDelay(held, { day, days, pathId, start });
   const due = addWorkingDays(toDate(day, { days, start }), delay, days);
   const isOver = latest(due, start) < today;
   return isOver ? null : latest(due, today);

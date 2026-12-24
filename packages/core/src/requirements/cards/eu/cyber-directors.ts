@@ -1,12 +1,13 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
 import { GERMANY_CYBERSECURITY } from "../de/texts";
-import { NIS_2 } from "./texts";
+import { NIS_2, POLAND_CYBERSECURITY } from "./texts";
 import { UNION_LANGUAGES } from "./words";
 
 const source = (article: string) => ({ article, text: NIS_2.id });
 
 const TRAINING = source("art. 20(2)");
+const POLAND = { places: [{ country: "PL" }] };
 
 export const euCyberDirectors: Requirement = {
   asks: [
@@ -21,7 +22,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Ce que les dirigeants doivent faire eux-mêmes : approuver les mesures de sécurité et les surveiller",
         it: "Che cosa deve fare la direzione in prima persona: approvare le misure di sicurezza e vigilare",
         pl: "Co zarząd musi zrobić sam: zatwierdzić środki bezpieczeństwa i nadzorować je",
-        pt: "O que a direção precisa fazer pessoalmente: aprovar as medidas de segurança e acompanhar cada uma",
+        pt: "O que a direção tem de fazer pessoalmente: aprovar as medidas de segurança e supervisioná-las",
       },
     },
     {
@@ -35,7 +36,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Repérer les risques, et leurs effets sur les services de l’entreprise",
         it: "Riconoscere i rischi, e che effetto avrebbero sui servizi dell’azienda",
         pl: "Rozpoznawać ryzyka i ich wpływ na usługi firmy",
-        pt: "Reconhecer riscos, e o que eles fariam com os serviços da empresa",
+        pt: "Reconhecer riscos, e o que fariam aos serviços da empresa",
       },
     },
     {
@@ -91,7 +92,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Ce dont les dirigeants répondent, et les amendes que risque l’entreprise",
         it: "Di che cosa risponde la direzione, e quali sanzioni rischia l’azienda",
         pl: "Za co odpowiada zarząd i jakie kary grożą firmie",
-        pt: "Pelo que a direção responde, e que multas a empresa pode receber",
+        pt: "Aquilo por que responde a direção, e que coimas a empresa pode receber",
       },
     },
     {
@@ -119,7 +120,22 @@ export const euCyberDirectors: Requirement = {
         fr: "Une formation à la cybersécurité pour l’équipe aussi",
         it: "Formazione sulla cibersicurezza anche per il team",
         pl: "Szkolenia z cyberbezpieczeństwa także dla zespołu",
-        pt: "Treinamento em cibersegurança também para a equipe",
+        pt: "Formação em cibersegurança também para a equipa",
+      },
+    },
+    {
+      by: "company",
+      for: POLAND,
+      from: [{ article: "art. 8e ust. 3", text: POLAND_CYBERSECURITY.id }],
+      id: "poland-record",
+      words: {
+        de: "Polen: ein Nachweis über die Schulung",
+        en: "Poland: a record of the training",
+        es: "Polonia: un registro de la formación",
+        fr: "Pologne : une trace de la formation",
+        it: "Polonia: una registrazione della formazione",
+        pl: "Polska: dokumentacja udziału w szkoleniu",
+        pt: "Polónia: um registo da formação",
       },
     },
   ],
@@ -137,7 +153,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Ce que tu ne peux pas déléguer",
         it: "Quello che non puoi delegare",
         pl: "Czego nie możesz zlecić innym",
-        pt: "O que você não pode delegar",
+        pt: "O que não pode delegar",
       },
     },
     {
@@ -149,7 +165,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Qu’est-ce qui nous bloquerait ?",
         it: "Che cosa ci fermerebbe?",
         pl: "Co by nas zatrzymało?",
-        pt: "O que faria a gente parar?",
+        pt: "O que nos faria parar?",
       },
     },
     {
@@ -161,7 +177,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Que demander à l’informatique ?",
         it: "Le domande da fare al tuo team IT",
         pl: "Pytania do twojego działu IT",
-        pt: "Perguntas para a sua equipe de TI",
+        pt: "Perguntas à sua equipa informática",
       },
     },
     {
@@ -197,7 +213,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Ce dont tu réponds",
         it: "Di che cosa rispondi",
         pl: "Za co odpowiadasz",
-        pt: "Pelo que você responde",
+        pt: "Aquilo por que responde",
       },
     },
   ],
@@ -220,7 +236,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Qui est responsable de la cybersécurité",
         it: "Chi si occupa della cibersicurezza",
         pl: "Kto odpowiada za cyberbezpieczeństwo",
-        pt: "Quem cuida da cibersegurança",
+        pt: "Quem trata da cibersegurança",
       },
     },
     {
@@ -244,7 +260,7 @@ export const euCyberDirectors: Requirement = {
         fr: "Ce que vous faites en cas d’attaque, et l’autorité à prévenir",
         it: "Che cosa si fa in caso di attacco, e a quale autorità si segnala",
         pl: "Co robicie w razie ataku i do jakiego organu go zgłaszacie",
-        pt: "O que se faz em um ataque, e a que autoridade se comunica",
+        pt: "O que se faz num ataque, e a que autoridade se comunica",
       },
     },
   ],
@@ -267,17 +283,17 @@ export const euCyberDirectors: Requirement = {
     keep: [],
     shows: [],
     words: {
-      de: "Die Richtlinie nennt kein Dokument. Haltet fest, wann es war, was dran war und wer dabei war.",
-      en: "The directive names no document. Keep the date, what was taught and who took it.",
-      es: "La directiva no nombra un documento. Conviene guardar la fecha, lo que se enseñó y quién participó.",
-      fr: "La directive ne cite aucun document. Gardez la date, le contenu et le nom des participants.",
-      it: "La direttiva non indica un documento. Conservate la data, gli argomenti e chi ha partecipato.",
-      pl: "Dyrektywa nie wymienia dokumentu. Warto zapisać datę, temat i listę osób.",
-      pt: "A diretiva não cita um documento. Guarde a data, o que foi ensinado e quem participou.",
+      de: "Die Richtlinie nennt kein Dokument. Manche Länder schon: Polen verlangt einen Nachweis über die Schulung. Haltet fest, wann es war, was dran war und wer dabei war.",
+      en: "The directive names no document. Some countries do: Poland wants a record of the training. Keep the date, what was taught and who took it.",
+      es: "La directiva no nombra un documento. Algunos países sí: Polonia pide un registro de la formación. Conviene guardar la fecha, lo que se enseñó y quién participó.",
+      fr: "La directive ne cite aucun document. Certains pays, si : la Pologne veut une trace de la formation. Gardez la date, le contenu et le nom des participants.",
+      it: "La direttiva non indica un documento. Alcuni Paesi sì: la Polonia vuole una registrazione della formazione. Conservate la data, gli argomenti e chi ha partecipato.",
+      pl: "Dyrektywa nie wymienia dokumentu. Niektóre kraje tak: Polska wymaga udokumentowania udziału w szkoleniu. Warto zapisać datę, temat i listę osób.",
+      pt: "A diretiva não refere um documento. Alguns países pedem-no: a Polónia quer um registo da formação. Guarde a data, o que foi ensinado e quem participou.",
     },
   },
   subject: "cyberDirectors",
-  texts: [NIS_2, GERMANY_CYBERSECURITY],
+  texts: [NIS_2, GERMANY_CYBERSECURITY, POLAND_CYBERSECURITY],
   time: {
     minimum: [],
     words: {
@@ -297,17 +313,23 @@ export const euCyberDirectors: Requirement = {
         from: [{ article: "§ 38 Abs. 3", text: GERMANY_CYBERSECURITY.id }],
         months: "companySets",
       },
+      {
+        for: POLAND,
+        from: [{ article: "art. 8e ust. 1", text: POLAND_CYBERSECURITY.id }],
+        months: 12,
+        windowOpens: "01-01",
+      },
     ],
     first: [],
     onChange: [],
     words: {
-      de: "Die Richtlinie nennt keine Frist. In Deutschland muss die Leitung regelmäßig geschult werden, ohne feste Zahl.",
-      en: "The directive sets no date. In Germany directors have to train regularly, with no number set.",
-      es: "La directiva no fija un plazo. En Alemania la dirección debe formarse con regularidad, sin una cifra fija.",
-      fr: "La directive ne fixe pas de délai. En Allemagne, les dirigeants doivent se former régulièrement, sans chiffre précis.",
-      it: "La direttiva non fissa un termine. In Germania la direzione deve formarsi regolarmente, senza un numero preciso.",
-      pl: "Dyrektywa nie podaje terminu. W Niemczech zarząd musi szkolić się regularnie, bez określonej liczby.",
-      pt: "A diretiva não define um prazo. Na Alemanha a direção precisa fazer treinamentos regulares, sem um número definido.",
+      de: "Die Richtlinie nennt keine Frist. In Deutschland muss die Leitung regelmäßig geschult werden, ohne feste Zahl, in Polen einmal in jedem Kalenderjahr.",
+      en: "The directive sets no date. In Germany directors have to train regularly, with no number set, and in Poland once every calendar year.",
+      es: "La directiva no fija un plazo. En Alemania la dirección debe formarse con regularidad, sin una cifra fija, y en Polonia una vez cada año natural.",
+      fr: "La directive ne fixe pas de délai. En Allemagne, les dirigeants doivent se former régulièrement, sans chiffre précis, et en Pologne une fois par année civile.",
+      it: "La direttiva non fissa un termine. In Germania la direzione deve formarsi regolarmente, senza un numero preciso, e in Polonia una volta ogni anno solare.",
+      pl: "Dyrektywa nie podaje terminu. W Niemczech zarząd musi szkolić się regularnie, bez określonej liczby, a w Polsce raz w roku kalendarzowym.",
+      pt: "A diretiva não define um prazo. Na Alemanha, a direção tem de fazer formação regularmente, sem um número definido, e na Polónia uma vez por ano civil.",
     },
   },
   who: {
@@ -334,7 +356,7 @@ export const euCyberDirectors: Requirement = {
       fr: "Surtout des entreprises moyennes et grandes, dans des domaines comme l’énergie, les transports, la santé, l’alimentation, l’industrie ou le numérique. Certains fournisseurs numériques comptent quelle que soit leur taille. La règle s’applique par la loi de chaque pays.",
       it: "Soprattutto aziende medie e grandi in settori come energia, trasporti, salute, alimentari, industria o servizi digitali. Alcuni fornitori digitali contano con qualsiasi dimensione. Si applica con la legge di ogni Paese.",
       pl: "Głównie firmy średnie i większe w branżach takich jak energia, transport, zdrowie, żywność, przemysł czy usługi cyfrowe. Niektórzy dostawcy cyfrowi podlegają jej bez względu na wielkość. Działa przez prawo każdego kraju.",
-      pt: "Em geral empresas médias e grandes em áreas como energia, transporte, saúde, alimentos, indústria ou serviços digitais. Alguns fornecedores digitais contam com qualquer tamanho. Vale por meio da lei de cada país.",
+      pt: "Em geral, empresas médias e grandes em áreas como energia, transportes, saúde, alimentação, indústria ou serviços digitais. Alguns prestadores digitais estão abrangidos, seja qual for a sua dimensão. Aplica-se através da lei de cada país.",
     },
   },
 };

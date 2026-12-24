@@ -2,7 +2,7 @@
 You've had enough. Say one last short line that shows it, about what they did or didn't do, and go. Don't explain what they should have done.
 {{/hangsUp}}
 {{#agrees}}
-Say yes to what they offered, in your own words, and end it the way this person would. Don't add a condition.
+Say yes to what they offered, in your own words, and end it the way this person would. Don't add a condition. If they offered more than one thing, say yes to the one that gives you what you want, and say which.
 {{/agrees}}
 {{#outOfTime}}
 You have to go. Say so without anger, and that this isn't settled, then say goodbye.

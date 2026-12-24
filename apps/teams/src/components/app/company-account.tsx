@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import {
   PlaceBarAccount,
@@ -36,12 +37,28 @@ function WhatTheySeeItem() {
   );
 }
 
+/** A person of ours answers by email. The message goes with the page it was written on, which names the company. */
+function TalkToUsItem() {
+  const t = useExtracted();
+
+  return (
+    <SendFeedbackItem
+      label={t({
+        description: "A link that opens an email to us, for a company with a question.",
+        message: "Talk to us",
+      })}
+      screen="teams-account-menu"
+    />
+  );
+}
+
 export function CompanySideAccount() {
   const me = useMe();
 
   return me ? (
     <PlaceSideAccount onLogout={() => void logout()} person={me}>
       <WhatTheySeeItem />
+      <TalkToUsItem />
     </PlaceSideAccount>
   ) : (
     <PlaceSideAccountSkeleton />
@@ -54,6 +71,7 @@ export function CompanyBarAccount() {
   return me ? (
     <PlaceBarAccount onLogout={() => void logout()} person={me}>
       <WhatTheySeeItem />
+      <TalkToUsItem />
     </PlaceBarAccount>
   ) : (
     <PlaceBarAccountSkeleton />

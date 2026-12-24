@@ -4,7 +4,6 @@ import { tickWorkAction } from "@/components/today/today-actions";
 import { useChange } from "@/components/use-change";
 import { answerForNewPersonAction, answerForWhoTheyLeadAction } from "@/lib/actions/path-actions";
 import { Button } from "@zoonk/ui/components/button";
-import { CircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** Whose press it is: the new person's own, whoever the row asks, or whoever leads them. */
@@ -61,7 +60,10 @@ export function RoundTick({
       size="icon-sm"
       variant="ghost"
     >
-      <CircleIcon aria-hidden="true" className="text-input size-5" strokeWidth={1.8} />
+      <span
+        aria-hidden="true"
+        className="ring-input size-5 -translate-x-0.5 rounded-full ring-[1.5px] forced-color-adjust-none ring-inset"
+      />
     </Button>
   );
 }

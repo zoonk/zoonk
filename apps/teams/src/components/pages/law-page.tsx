@@ -217,7 +217,7 @@ export function LawPage({
           </a>
         </div>
       </SplitHero>
-      <LawQuestions card={card} />
+      <LawQuestions card={card} course={isReady ? findLawCourse(card) : null} />
     </SitePage>
   );
 }
