@@ -22,9 +22,9 @@ async function Taught({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function Page({ params }: Props) {
+export default async function Page({ params }: Props) {
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton title={await getTaughtTitle()} />}>
       <Taught params={params} />
     </Suspense>
   );

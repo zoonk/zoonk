@@ -50,11 +50,14 @@ async function Required({ params }: Pick<Props, "params">) {
   );
 }
 
+/** With the list and never before it: whichever came first would hold back the other. */
 async function Add({ params }: Pick<Props, "params">) {
   const [t, { address }] = await Promise.all([
     getExtracted(),
     getMyPlace({ params, place: "required" }),
   ]);
+
+  await Promise.all([getRequired(address), getLawList(address), getSentCertificates(address)]);
 
   return (
     <LearnLink

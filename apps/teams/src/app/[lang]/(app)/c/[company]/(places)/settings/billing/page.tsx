@@ -1,3 +1,4 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { AiCeiling } from "@/components/billing/ai-ceiling";
 import { MonthLines, PastBills } from "@/components/billing/bill-lines";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
@@ -6,11 +7,9 @@ import { PlanActions } from "@/components/billing/plan-actions";
 import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
 import { getBill, getBillPages, getOffer } from "@/lib/billing";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getClosing } from "@/lib/reads";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
@@ -129,28 +128,18 @@ async function Bill({ params, searchParams }: Props) {
   );
 }
 
-async function Back({ children, params }: { children: React.ReactNode } & Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function BillingPage({ params, searchParams }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/settings"), label: t("Settings") }}
+    <CompanyChildPage
+      back={{ label: t("Settings"), path: "/settings" }}
       measure="column"
+      params={params}
+      pending={<BillSkeleton />}
       title={t("Plan and bills")}
     >
-      {children}
-    </PlaceChildPage>
-  );
-}
-
-export default function BillingPage({ params, searchParams }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <Back params={params}>
-        <Suspense fallback={<BillSkeleton />}>
-          <Bill params={params} searchParams={searchParams} />
-        </Suspense>
-      </Back>
-    </Suspense>
+      <Bill params={params} searchParams={searchParams} />
+    </CompanyChildPage>
   );
 }

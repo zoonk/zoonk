@@ -1,14 +1,11 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { AnswerQuestions } from "@/components/required/answer-questions";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getQuestionsToMe } from "@/lib/required-reads";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/questions">;
 
@@ -41,26 +38,17 @@ async function Questions({ params }: Pick<Props, "params">) {
   );
 }
 
-async function QuestionsFrame({ params }: Props) {
-  const [t, title, { company }] = await Promise.all([getExtracted(), getTitle(), params]);
+export default async function QuestionsPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company), label: t("Today") }}
+    <CompanyChildPage
+      back={{ label: t("Today"), path: "" }}
       measure="column"
-      title={title}
+      params={params}
+      title={await getTitle()}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <Questions params={params} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function QuestionsPage(props: Props) {
-  return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <QuestionsFrame {...props} />
-    </Suspense>
+      <Questions params={params} />
+    </CompanyChildPage>
   );
 }

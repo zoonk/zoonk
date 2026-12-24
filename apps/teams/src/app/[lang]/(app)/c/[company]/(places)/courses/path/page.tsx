@@ -1,12 +1,9 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { Paths } from "@/components/path/paths";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getPaths } from "@/lib/my-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/path">;
 
@@ -32,28 +29,19 @@ async function MyPaths({ params }: Pick<Props, "params">) {
   return <Paths company={company} paths={found.data} />;
 }
 
-async function PathsPage({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function FirstMonthsPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+    <CompanyChildPage
+      back={{ label: t("Courses"), path: "/courses" }}
+      params={params}
       title={t({
         description: "The page of what each new person at a company gets in their first month.",
         message: "New hires",
       })}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <MyPaths params={params} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function FirstMonthsPage({ params }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <PathsPage params={params} />
-    </Suspense>
+      <MyPaths params={params} />
+    </CompanyChildPage>
   );
 }

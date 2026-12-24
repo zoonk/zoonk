@@ -7,7 +7,6 @@ import { getInspectorTitle } from "@/lib/required-words";
 import { getProofPath, readShown } from "@/lib/shown-proof";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/proof">;
 
@@ -22,7 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Proof({ params, searchParams }: Props) {
+/** It waits in its layout's place, with who may open it, so both come at once. */
+export default async function ProofPage({ params, searchParams }: Props) {
   const [{ address }, query] = await Promise.all([
     getMyPlace({ params, place: "required" }),
     searchParams,
@@ -38,13 +38,5 @@ async function Proof({ params, searchParams }: Props) {
     >
       <ProofDocument file={file} />
     </Paper>
-  );
-}
-
-export default function ProofPage(props: Props) {
-  return (
-    <Suspense fallback={null}>
-      <Proof {...props} />
-    </Suspense>
   );
 }

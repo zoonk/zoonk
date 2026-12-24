@@ -3,7 +3,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getPlaces } from "@/lib/places";
 import { getWaitingPeople } from "@/lib/reads";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -53,7 +53,7 @@ async function Waiting({ params }: Pick<Props, "params">) {
 
 export default function WaitingPeoplePage({ params }: Props) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <Waiting params={params} />
     </Suspense>
   );

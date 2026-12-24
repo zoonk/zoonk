@@ -4,8 +4,7 @@ import { OpenPointsWords } from "@/components/courses/open-points-words";
 import { getLessonsToAdd, getPoints, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -65,33 +64,19 @@ async function Points({ params }: Pick<Props, "params">) {
   );
 }
 
-async function PointsOnTheirWay({ params }: Pick<Props, "params">) {
-  const [t, { company, training: trainingId }] = await Promise.all([getExtracted(), params]);
+export default async function LeftOutPage({ params }: Props) {
+  const t = await getExtracted();
 
-  return (
-    <PlaceChildPage
-      back={{
-        href: getDraftPath({ company, trainingId }),
-        label: t({
-          description: "[lesson-course] A company's course of lessons.",
-          id: "lessonCourse",
-          message: "Course",
-        }),
-      }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function LeftOutPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <Suspense fallback={null}>
-          <PointsOnTheirWay params={params} />
-        </Suspense>
+        <PlaceChildPageSkeleton
+          back={t({
+            description: "[lesson-course] A company's course of lessons.",
+            id: "lessonCourse",
+            message: "Course",
+          })}
+        />
       }
     >
       <Points params={params} />

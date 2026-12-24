@@ -7,8 +7,7 @@ import { getLibraryChapter } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
 import { leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -78,23 +77,9 @@ async function Chapter({ params }: Pick<Props, "params">) {
   );
 }
 
-async function ChapterOnItsWay({ params }: Pick<Props, "params">) {
-  return (
-    <PlaceChildPage back={await getBack({ params })} title={<PendingTitle />}>
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
 export default function LibraryChapterPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <ChapterOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <Chapter params={params} />
     </Suspense>
   );

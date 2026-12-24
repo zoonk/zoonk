@@ -6,7 +6,6 @@ import { getSheets } from "@/lib/required-reads";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/sheets/[training]">;
 
@@ -23,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
 }
 
-async function Sheets({ params }: Pick<Props, "params">) {
+export default async function SheetsPage({ params }: Pick<Props, "params">) {
   const [t, title, { company, training }] = await Promise.all([getExtracted(), getTitle(), params]);
   const sheets = await getSheets(company, training);
 
@@ -44,13 +43,5 @@ async function Sheets({ params }: Pick<Props, "params">) {
       </div>
       <SheetsToSign {...sheets} />
     </Paper>
-  );
-}
-
-export default function SheetsPage({ params }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <Sheets params={params} />
-    </Suspense>
   );
 }

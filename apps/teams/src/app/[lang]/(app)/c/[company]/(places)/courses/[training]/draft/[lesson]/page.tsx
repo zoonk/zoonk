@@ -9,8 +9,7 @@ import { getDraftPath } from "@/lib/training-paths";
 import { BeingWritten } from "@zoonk/editor/lesson/being-written";
 import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
 import { TryLesson } from "@zoonk/editor/preview/try-lesson";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -84,33 +83,19 @@ async function Lesson({ params }: Pick<Props, "params">) {
   );
 }
 
-async function LessonOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company, training: trainingId }] = await Promise.all([getExtracted(), params]);
+export default async function LessonPage({ params }: Props) {
+  const t = await getExtracted();
 
-  return (
-    <PlaceChildPage
-      back={{
-        href: getDraftPath({ company, trainingId }),
-        label: t({
-          description: "[lesson-course] A company's course of lessons.",
-          id: "lessonCourse",
-          message: "Course",
-        }),
-      }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function LessonPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <Suspense fallback={null}>
-          <LessonOnItsWay params={params} />
-        </Suspense>
+        <PlaceChildPageSkeleton
+          back={t({
+            description: "[lesson-course] A company's course of lessons.",
+            id: "lessonCourse",
+            message: "Course",
+          })}
+        />
       }
     >
       <Lesson params={params} />

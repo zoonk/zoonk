@@ -48,11 +48,13 @@ async function Document(props: Props) {
   );
 }
 
-export default function DocumentRoute(props: Props) {
+export default async function DocumentRoute(props: Props) {
+  const t = await getExtracted();
+
   return (
     <Suspense
       fallback={
-        <PlaceChildPageSkeleton>
+        <PlaceChildPageSkeleton back={t("Documents")}>
           <RowsSkeleton lead />
         </PlaceChildPageSkeleton>
       }

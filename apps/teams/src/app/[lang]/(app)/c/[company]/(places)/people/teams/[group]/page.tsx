@@ -5,8 +5,7 @@ import { Group } from "@/components/results/group";
 import { getGroup } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { hasSettings } from "@/lib/places";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -50,27 +49,9 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
   );
 }
 
-async function GroupOnItsWay({ params }: Pick<Props, "params">) {
-  const mine = await getMyCompany(params);
-
-  return (
-    mine && (
-      <PlaceChildPage back={await getPeopleBack(mine)} title={<PendingTitle />}>
-        <RowsSkeleton />
-      </PlaceChildPage>
-    )
-  );
-}
-
 export default function GroupPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <GroupOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <SeenGroup params={params} />
     </Suspense>
   );

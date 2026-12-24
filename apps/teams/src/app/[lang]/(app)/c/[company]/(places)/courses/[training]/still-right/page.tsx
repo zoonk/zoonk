@@ -62,9 +62,11 @@ async function StillRight({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function StillRightPage({ params }: Props) {
+export default async function StillRightPage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Today")} />}>
       <StillRight params={params} />
     </Suspense>
   );

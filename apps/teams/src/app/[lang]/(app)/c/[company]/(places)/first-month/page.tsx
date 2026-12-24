@@ -1,12 +1,9 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { MyMonth } from "@/components/path/my-month";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getMyMonth } from "@/lib/my-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/first-month">;
 
@@ -33,29 +30,20 @@ async function Month({ params }: Pick<Props, "params">) {
   return <MyMonth {...mine.data} />;
 }
 
-async function MonthPage({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function MyMonthPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company), label: t("Today") }}
+    <CompanyChildPage
+      back={{ label: t("Today"), path: "" }}
+      params={params}
       title={t({
         description:
           "Row on a new person's Today page. Opens everything in their first month at a company.",
         message: "Your first month",
       })}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <Month params={params} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function MyMonthPage({ params }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <MonthPage params={params} />
-    </Suspense>
+      <Month params={params} />
+    </CompanyChildPage>
   );
 }

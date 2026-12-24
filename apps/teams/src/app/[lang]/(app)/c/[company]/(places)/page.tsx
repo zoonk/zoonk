@@ -25,13 +25,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
+/** All of the page, so its title comes with the rest of it: whichever part came first would hold back the other. */
+async function readDay(params: Props["params"]) {
+  const company = await getMyPlace({ params, place: "today" });
+  const day = hasSettings(company) ? await getDayOne(company.address) : null;
+
+  if (day) {
+    return { company, day, home: null, mine: null };
+  }
+
+  const { address, role } = company;
+  const runs = role === "runs" || role === "owns";
+  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
+  return { company, day, home, mine };
+}
+
 /** Somebody's own first day says welcome. After that, this is Today. */
 async function Title({ params }: Pick<Props, "params">) {
-  const [t, company] = await Promise.all([getExtracted(), getMyPlace({ params, place: "today" })]);
+  const [t, { company, mine }] = await Promise.all([getExtracted(), readDay(params)]);
 
-  const mine = await getToday(company.address);
-
-  return mine.status === "ready" && mine.data.month?.isFirstDay
+  return mine?.status === "ready" && mine.data.month?.isFirstDay
     ? t({
         description: "Title of a new person's page, on their first day at a company.",
         message: "Welcome, {name}",
@@ -45,20 +58,17 @@ async function Title({ params }: Pick<Props, "params">) {
  * everybody's.
  */
 async function Today({ params }: Pick<Props, "params">) {
-  const company = await getMyPlace({ params, place: "today" });
-  const day = hasSettings(company) ? await getDayOne(company.address) : null;
+  const { company, day, home, mine } = await readDay(params);
 
   if (day) {
     return <DayOne company={company} day={day} offer={await getOffer(params)} />;
   }
 
-  const { address, name, role } = company;
-  const runs = role === "runs" || role === "owns";
-  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
-
-  if (mine.status !== "ready" || (home && home.status !== "ready")) {
+  if (mine?.status !== "ready" || (home && home.status !== "ready")) {
     notFound();
   }
+
+  const { address, name } = company;
 
   if (!home) {
     return <MyToday company={address} companyName={name} {...mine.data} />;
@@ -83,16 +93,10 @@ export default async function TodayPage({ params }: Props) {
         </Suspense>
       }
     >
-      <Suspense fallback={null}>
-        <QuestionsRow params={params} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <NewPeopleToMe params={params} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <StillRightRows params={params} />
-      </Suspense>
       <Suspense fallback={<RowsSkeleton />}>
+        <QuestionsRow params={params} />
+        <NewPeopleToMe params={params} />
+        <StillRightRows params={params} />
         <Today params={params} />
       </Suspense>
     </CompanyRootPage>

@@ -1,4 +1,4 @@
-import { PageTopBar } from "@zoonk/ui/components/page-top";
+import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { RowsSkeleton } from "../_components/rows-skeleton";
@@ -96,17 +96,32 @@ export function PendingTitle() {
   return <Skeleton as="span" className="block h-7 w-56 max-w-full rounded-md" />;
 }
 
-/** A `PlaceChildPage` still being read, bar and all, so nothing moves when it comes. */
-export function PlaceChildPageSkeleton({ children }: Partial<PageProps>) {
+/** A `PlaceChildPage` still being read, with the words of it that are known, so nothing moves when it comes. */
+export function PlaceChildPageSkeleton({
+  back,
+  children,
+  title,
+  ...page
+}: Partial<PageProps> & {
+  /** The name of the page it goes back to. */
+  back?: string;
+  title?: React.ReactNode;
+}) {
   return (
     <>
-      <PageTopBar back={<Skeleton className="h-3.5 w-24 rounded-sm" />} />
-      <Page aria-hidden="true">
+      <PageTopBar
+        back={
+          back ? (
+            <BackLink aria-label={back}>{back}</BackLink>
+          ) : (
+            <Skeleton className="h-3.5 w-24 rounded-sm" />
+          )
+        }
+      />
+      <Page {...page}>
         <PageHeader>
           <PageHeaderContent>
-            <PageTitle>
-              <PendingTitle />
-            </PageTitle>
+            <PageTitle>{title ?? <PendingTitle />}</PageTitle>
           </PageHeaderContent>
         </PageHeader>
         {children ?? <RowsSkeleton />}

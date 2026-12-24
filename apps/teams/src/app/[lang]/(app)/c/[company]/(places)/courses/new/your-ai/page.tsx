@@ -1,20 +1,17 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { ConnectOwnAi } from "@/components/own-ai/connect-own-ai";
 import { SuggestSwitch } from "@/components/own-ai/own-ai-settings";
 import { PasteThis } from "@/components/own-ai/paste-this";
 import { RefreshOnReturn } from "@/components/own-ai/refresh-on-return";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getOwnAi } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/new/your-ai">;
 
@@ -69,29 +66,20 @@ async function YourAi({ params }: Pick<Props, "params">) {
   );
 }
 
-async function YourAiPart({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function YourAiPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, NEW_COURSE_PATH), label: t("New course") }}
+    <CompanyChildPage
+      back={{ label: t("New course"), path: NEW_COURSE_PATH }}
+      params={params}
       title={t({
         description:
           "Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.",
         message: "Ask your own AI",
       })}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <YourAi params={params} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function YourAiPage({ params }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <YourAiPart params={params} />
-    </Suspense>
+      <YourAi params={params} />
+    </CompanyChildPage>
   );
 }

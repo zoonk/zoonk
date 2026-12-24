@@ -7,7 +7,7 @@ import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { getDraftPath } from "@/lib/training-paths";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
@@ -99,7 +99,7 @@ async function Situation({ params, searchParams }: Props) {
 
 export default function SituationPage(props: Props) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <Situation {...props} />
     </Suspense>
   );

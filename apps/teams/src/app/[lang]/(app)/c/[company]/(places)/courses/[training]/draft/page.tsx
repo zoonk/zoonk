@@ -12,8 +12,7 @@ import { getDocuments, getPoints, getTraining, getWritingCost } from "@/lib/my-t
 import { hasSettings, leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRequirementPath } from "@/lib/required-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -121,28 +120,11 @@ async function Draft({ params }: Pick<Props, "params">) {
   );
 }
 
-async function DraftOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function DraftPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function DraftPage({ params }: Props) {
-  return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <DraftOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <Draft params={params} />
     </Suspense>
   );

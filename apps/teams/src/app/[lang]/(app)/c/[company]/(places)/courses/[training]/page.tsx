@@ -18,9 +18,8 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -140,10 +139,8 @@ function Going({ company, making, seen }: { company: string; making: Making; see
     <>
       <Progress company={company} {...seen} />
       <News company={company} news={seen.news} trainingId={trainingId} />
-      <Suspense fallback={null}>
-        <WhoStillHasIt company={company} seen={seen} />
-        <SmallTeam company={company} seen={seen} />
-      </Suspense>
+      <WhoStillHasIt company={company} seen={seen} />
+      <SmallTeam company={company} seen={seen} />
       {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects
         action={
@@ -239,28 +236,11 @@ async function Training({ params }: Pick<Props, "params">) {
   );
 }
 
-async function TrainingOnItsWay({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
+export default async function TrainingPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={<PendingTitle />}
-    >
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
-export default function TrainingPage({ params }: Props) {
-  return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <TrainingOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <Training params={params} />
     </Suspense>
   );

@@ -9,8 +9,7 @@ import { getMyCompany } from "@/lib/my-company";
 import { getPath } from "@/lib/my-paths";
 import { getSituations } from "@/lib/my-practice";
 import { getTrainings } from "@/lib/my-trainings";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -98,25 +97,9 @@ async function SeenPath({ params }: Pick<Props, "params">) {
   );
 }
 
-async function PathOnItsWay({ params }: Pick<Props, "params">) {
-  const { company } = await params;
-
-  return (
-    <PlaceChildPage back={await getBack(company)} title={<PendingTitle />}>
-      <RowsSkeleton />
-    </PlaceChildPage>
-  );
-}
-
 export default function PathPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <PathOnItsWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <SeenPath params={params} />
     </Suspense>
   );

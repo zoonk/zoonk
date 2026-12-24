@@ -14,12 +14,7 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import {
-  PendingTitle,
-  PlaceChildPage,
-  PlaceChildPageSkeleton,
-} from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -111,22 +106,16 @@ async function ReadyLawFrame({ params }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getRequiredPath(company, "/library"), label: library }}
-      title={
-        <Suspense fallback={<PendingTitle />}>
-          <Title params={params} />
-        </Suspense>
-      }
+      title={<Title params={params} />}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <ReadyLaw params={params} />
-      </Suspense>
+      <ReadyLaw params={params} />
     </PlaceChildPage>
   );
 }
 
-export default function ReadyLawPage(props: Props) {
+export default async function ReadyLawPage(props: Props) {
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={await getLibraryTitle()} />}>
       <ReadyLawFrame {...props} />
     </Suspense>
   );

@@ -12,8 +12,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { BookOpenIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -109,22 +108,18 @@ async function NotePart({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={
-        <Suspense fallback={<PendingTitle />}>
-          <NoteTitle params={params} />
-        </Suspense>
-      }
+      title={<NoteTitle params={params} />}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <Note params={params} />
-      </Suspense>
+      <Note params={params} />
     </PlaceChildPage>
   );
 }
 
-export default function NotePage({ params }: Props) {
+export default async function NotePage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
       <NotePart params={params} />
     </Suspense>
   );

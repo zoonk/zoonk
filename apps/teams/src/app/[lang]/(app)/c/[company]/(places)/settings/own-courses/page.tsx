@@ -1,17 +1,14 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { WhoForm } from "@/components/library/who-form";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getWhoLearnsAlone } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { formatPrice } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/own-courses">;
 
@@ -56,26 +53,17 @@ async function WhoLearns({ params }: Pick<Props, "params">) {
   );
 }
 
-async function WhoFrame({ params }: Pick<Props, "params">) {
-  const [t, title, { company }] = await Promise.all([getExtracted(), getTitle(), params]);
+export default async function OwnCoursesPage({ params }: Props) {
+  const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/settings"), label: t("Settings") }}
+    <CompanyChildPage
+      back={{ label: t("Settings"), path: "/settings" }}
       measure="column"
-      title={title}
+      params={params}
+      title={await getTitle()}
     >
-      <Suspense fallback={<RowsSkeleton />}>
-        <WhoLearns params={params} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function OwnCoursesPage({ params }: Props) {
-  return (
-    <Suspense fallback={null}>
-      <WhoFrame params={params} />
-    </Suspense>
+      <WhoLearns params={params} />
+    </CompanyChildPage>
   );
 }

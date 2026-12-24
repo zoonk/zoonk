@@ -1,12 +1,9 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { LawLibrary } from "@/components/required/law-library";
 import { getMyPlace } from "@/lib/my-company";
-import { getRequiredPath } from "@/lib/required-paths";
 import { getLawList } from "@/lib/required-reads";
 import { getLibraryTitle, getRequiredTitle } from "@/lib/required-words";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/library">;
 
@@ -33,26 +30,14 @@ async function Library({ params, searchParams }: Props) {
   );
 }
 
-async function LibraryFrame({ params, searchParams }: Props) {
-  const [required, title, { company }] = await Promise.all([
-    getRequiredTitle(),
-    getLibraryTitle(),
-    params,
-  ]);
-
+export default async function LibraryPage({ params, searchParams }: Props) {
   return (
-    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
-      <Suspense fallback={<RowsSkeleton />}>
-        <Library params={params} searchParams={searchParams} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function LibraryPage(props: Props) {
-  return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <LibraryFrame {...props} />
-    </Suspense>
+    <CompanyChildPage
+      back={{ label: await getRequiredTitle(), path: "/required" }}
+      params={params}
+      title={await getLibraryTitle()}
+    >
+      <Library params={params} searchParams={searchParams} />
+    </CompanyChildPage>
   );
 }

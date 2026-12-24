@@ -1,10 +1,7 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { AddToDocuments, Documents } from "@/components/courses/documents";
-import { getCompanyPath } from "@/lib/company-paths";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/documents">;
 
@@ -13,30 +10,27 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Documents") };
 }
 
-async function DocumentsPart({ params }: Pick<Props, "params">) {
-  const [t, { company }] = await Promise.all([getExtracted(), params]);
-
-  return (
-    <PlaceChildPage
-      actions={
-        <Suspense fallback={null}>
-          <AddToDocuments company={company} />
-        </Suspense>
-      }
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      title={t("Documents")}
-    >
-      <Suspense fallback={<RowsSkeleton />}>
-        <Documents company={company} />
-      </Suspense>
-    </PlaceChildPage>
-  );
+async function Listed({ params }: Pick<Props, "params">) {
+  const { company } = await params;
+  return <Documents company={company} />;
 }
 
-export default function DocumentsPage({ params }: Props) {
+async function Add({ params }: Pick<Props, "params">) {
+  const { company } = await params;
+  return <AddToDocuments company={company} />;
+}
+
+export default async function DocumentsPage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={null}>
-      <DocumentsPart params={params} />
-    </Suspense>
+    <CompanyChildPage
+      actions={<Add params={params} />}
+      back={{ label: t("Courses"), path: "/courses" }}
+      params={params}
+      title={t("Documents")}
+    >
+      <Listed params={params} />
+    </CompanyChildPage>
   );
 }

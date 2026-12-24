@@ -34,9 +34,11 @@ async function Sees({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function WhatTheySeePage({ params }: Props) {
+export default async function WhatTheySeePage({ params }: Props) {
+  const t = await getExtracted();
+
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Today")} title={t("Who sees what")} />}>
       <Sees params={params} />
     </Suspense>
   );

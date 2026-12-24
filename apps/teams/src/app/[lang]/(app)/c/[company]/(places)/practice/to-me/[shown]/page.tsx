@@ -3,7 +3,7 @@ import { AnswerShown } from "@/components/practice/answer-shown";
 import { getCompanyPath } from "@/lib/company-paths";
 import { SHOWN_FROM_PARAM, getPersonPath } from "@/lib/lead-paths";
 import { getShownPractice } from "@/lib/my-practice";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -67,24 +67,15 @@ async function Opened(props: Props) {
   const { params } = props;
 
   return (
-    <PlaceChildPage
-      back={await getBack(props)}
-      title={
-        <Suspense fallback={<PendingTitle />}>
-          <Title params={params} />
-        </Suspense>
-      }
-    >
-      <Suspense fallback={null}>
-        <Shown params={params} />
-      </Suspense>
+    <PlaceChildPage back={await getBack(props)} title={<Title params={params} />}>
+      <Shown params={params} />
     </PlaceChildPage>
   );
 }
 
 export default function ShownToMePage(props: Props) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <Opened {...props} />
     </Suspense>
   );

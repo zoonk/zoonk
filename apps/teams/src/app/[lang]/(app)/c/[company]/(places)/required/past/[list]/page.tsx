@@ -1,14 +1,11 @@
+import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { PastFound } from "@/components/required/past-found";
 import { getMyPlace } from "@/lib/my-company";
-import { getRequiredPath } from "@/lib/required-paths";
 import { getPastList } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/past/[list]">;
 
@@ -34,26 +31,14 @@ async function Found({ params }: Pick<Props, "params">) {
   );
 }
 
-async function PastListFrame({ params }: Props) {
-  const [required, title, { company }] = await Promise.all([
-    getRequiredTitle(),
-    getTitle(),
-    params,
-  ]);
-
+export default async function PastListPage({ params }: Props) {
   return (
-    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
-      <Suspense fallback={<RowsSkeleton />}>
-        <Found params={params} />
-      </Suspense>
-    </PlaceChildPage>
-  );
-}
-
-export default function PastListPage(props: Props) {
-  return (
-    <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <PastListFrame {...props} />
-    </Suspense>
+    <CompanyChildPage
+      back={{ label: await getRequiredTitle(), path: "/required" }}
+      params={params}
+      title={await getTitle()}
+    >
+      <Found params={params} />
+    </CompanyChildPage>
   );
 }

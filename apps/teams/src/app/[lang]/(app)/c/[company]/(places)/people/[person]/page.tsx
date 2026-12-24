@@ -9,8 +9,7 @@ import { getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { hasSettings } from "@/lib/places";
 import { getGroups } from "@/lib/reads";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -81,27 +80,9 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
   );
 }
 
-async function PersonOnTheirWay({ params }: Pick<Props, "params">) {
-  const mine = await getMyCompany(params);
-
-  return (
-    mine && (
-      <PlaceChildPage back={await getPeopleBack(mine)} title={<PendingTitle />}>
-        <RowsSkeleton />
-      </PlaceChildPage>
-    )
-  );
-}
-
 export default function PersonPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <Suspense fallback={null}>
-          <PersonOnTheirWay params={params} />
-        </Suspense>
-      }
-    >
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
       <SeenPerson params={params} />
     </Suspense>
   );
