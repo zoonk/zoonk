@@ -47,6 +47,7 @@
     <string name="school_writing_another_way">Tell them another way (%1$d)</string>
     <string name="school_writing_no_adult">No adult gets messages</string>
     <string name="school_writing_families">Families</string>
+    <!-- [families] When a teacher meets students' families, one after another. -->
     <string name="school_meetings">Meetings</string>
     <!-- [button] A teacher says when they can meet. -->
     <string name="school_meetings_offer">Offer times</string>

@@ -4,7 +4,7 @@
     <string name="school_room_ask">Ask everyone</string>
     <string name="school_room_skills">Skills</string>
     <string name="school_room_nothing">Pick a course for this class first. Its questions show up here.</string>
-    <!-- [button] Starts asking a class questions. -->
+    <!-- [start-button] Starts asking a class questions. -->
     <string name="school_room_start">Start</string>
     <!-- Paper cards a class holds up to answer. -->
     <string name="school_room_cards">Cards</string>
@@ -14,7 +14,7 @@
     <string name="school_room_progress">%1$d of %2$d</string>
     <string name="school_room_read_cards">Read the cards</string>
     <string name="school_room_show">Show the answer</string>
-    <!-- [button] Keeps what a class answered to one question of a test, which nobody sees yet. -->
+    <!-- Keeps what a class answered to one question of a test, which nobody sees yet. -->
     <string name="school_room_save">Save the answers</string>
     <string name="school_room_next">Next question</string>
     <!-- [finish-button] Ends the questions. -->
@@ -50,6 +50,6 @@
     <!-- %1$s is a student. -->
     <string name="school_room_move">Move %1$s to the next table</string>
     <string name="school_room_table_got">How many at table %1$d got it?</string>
-    <!-- How far one table got in a race. %2$d is a share, such as 40. -->
-    <string name="school_room_table_place">Table %1$d: %2$d%%</string>
+    <!-- How far one table got in a race. %2$s is a share, such as 40%. -->
+    <string name="school_room_table_place">Table %1$d: %2$s</string>
 </resources>

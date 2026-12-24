@@ -41,6 +41,8 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.RoomToAskStudentsInner
@@ -49,7 +51,6 @@ import com.zoonk.schools.data.MOST_TEAMS
 import com.zoonk.schools.data.RoomRun
 import com.zoonk.schools.data.splitTeams
 import com.zoonk.schools.ui.Face
-import kotlin.math.roundToInt
 import com.zoonk.android.R as ZoonkR
 
 /** One for each table. They're the learner's own friends, so nobody is a color or a number. */
@@ -190,7 +191,7 @@ internal fun RaceTrack(
         val track = maxWidth - height - FLAG - 8.dp
         Column(verticalArrangement = Arrangement.spacedBy(if (isOver) 16.dp else 6.dp)) {
             places.forEachIndexed { table, place ->
-                val said = stringResource(R.string.school_room_table_place, table + 1, (place * 100).roundToInt())
+                val said = stringResource(R.string.school_room_table_place, table + 1, formatPercent(place, currentLocale()))
                 val share by animateFloatAsState((place / end).toFloat(), tween(700), label = "place")
                 Column(Modifier.clearAndSetSemantics { contentDescription = said }) {
                     Row(Modifier.offset(x = track * share), Arrangement.spacedBy(8.dp), Alignment.Bottom) {

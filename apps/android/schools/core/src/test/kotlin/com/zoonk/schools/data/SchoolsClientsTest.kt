@@ -5,6 +5,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
+import com.zoonk.api.ApiJson
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -93,5 +94,29 @@ class SchoolsClientsTest {
         val stopped = assertThrows(ApiException::class.java) { runBlocking { LiveWaysIn(api).familyCode("link") } }
         assertNull(stopped.reason)
         assertEquals(true, stopped.isTooManyTries)
+    }
+
+    @Test
+    fun `each box a student wrote in goes with its question's id, in one request that's the same however often it's sent`() {
+        val (key, id) = "11111111-1111-4111-8111-111111111111" to "22222222-2222-4222-8222-222222222222"
+        val input = """{"answers":[],"assignmentId":"$id","at":"2026-12-24T11:04:00Z","by":"$id","enrollmentId":"$id","sheet":7}"""
+        val sheet = SheetOnPhone(ApiJson.decodeFromString(input), pictures = mapOf("first" to "AQI=", "second" to "AwQ="))
+        answer(200, """{"data":{"isNew":true}}""")
+        runBlocking {
+            SheetKind(api, onSaved = {
+            }).send(AuthenticatedSession("", "token", "a", SessionKind.Account), Waiting(key, "sheet", "", "a", "6A", 0, sheet))
+        }
+        val sent = server.takeRequest()
+        val parts =
+            sent.body
+                ?.utf8()
+                .orEmpty()
+                .lines()
+                .filter { it.startsWith("Content-Disposition") }
+        assertEquals("/v1/schools/sendTestSheet" to key, sent.url.encodedPath to sent.headers["Idempotency-Key"])
+        assertEquals(
+            listOf("name=\"file\"; filename=\"first\"", "name=\"file\"; filename=\"second\"", "name=\"input\""),
+            parts.map { it.substringAfter("form-data; ").trim() },
+        )
     }
 }
