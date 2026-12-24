@@ -42,6 +42,7 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { keepLaws } from "../teams/keep-laws";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
@@ -265,6 +266,7 @@ async function sweep(): Promise<SweepCounts> {
     guests: deleteGuests(),
     instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),
+    laws: keepLaws(),
     lessonClips: voiceOwedLessonClips(),
     levelTestAnswers: checkLevelTestAnswersStep(),
     levelTestAudio: voiceOwedLevelTestAudio(),
