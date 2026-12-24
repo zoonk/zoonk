@@ -75,8 +75,13 @@ async function apply({ actor, proposal }: Found): Promise<Decided> {
       scope: { kind: "company", organizationId, product: "teams", seesTeam: true },
     });
 
-    if (fixes.some(({ status }) => status !== "applied")) {
+    if (fixes.some(({ status }) => status === "stale")) {
       return { reason: "contentChanged", status: "stopped" };
+    }
+
+    // One that failed stays approved, and going on tries it again.
+    if (fixes.some(({ status }) => status === "approved")) {
+      return { reason: "unfinished", status: "stopped" };
     }
   }
 

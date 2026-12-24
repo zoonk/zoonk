@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { endStay } from "../people/stays";
+import { seedFinchCourses } from "./finch-courses";
 import { type SeededCompany, writeCompany } from "./write-company";
 
 const at = (name: string) => `finch-${name}@zoonk.test`;
@@ -84,9 +85,7 @@ export async function seedFinchHome(now: Date): Promise<void> {
 
   const lifting = await finch.addCourse("lifting", { keeper: "Elena Petrova" });
 
-  await db.teamsTraining.create({
-    data: { keeperId: finch.person("Elena Petrova").id, title: "Load a van so nothing moves" },
-  });
+  await seedFinchCourses(finch, { answering });
 
   const lifted = await finch.give({
     ago: 365,

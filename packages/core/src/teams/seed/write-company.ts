@@ -135,7 +135,17 @@ export class CompanyWriter {
   /** A course of the company's own, with its lessons, ready to give. */
   async addCourse(
     course: SeedTeamsCourse,
-    training: { isOpen?: boolean; keeper: string; mark?: number; situationId?: string },
+    {
+      isDraft = false,
+      ...training
+    }: {
+      /** Nobody read it yet, so nobody can be given it. */
+      isDraft?: boolean;
+      isOpen?: boolean;
+      keeper: string;
+      mark?: number;
+      situationId?: string;
+    },
   ): Promise<SeededTeamsCourse & { mark?: number; trainingId: string }> {
     const written = await writeSeedTeamsCourse(prisma, {
       course,
@@ -147,9 +157,9 @@ export class CompanyWriter {
     const { id: trainingId } = await this.db.teamsTraining.create({
       data: {
         ...attrs,
-        askKeeperOn: this.day(-120),
+        askKeeperOn: isDraft ? null : this.day(-120),
         keeperId: this.person(keeper).id,
-        state: "ready",
+        state: isDraft ? "draft" : "ready",
         title: written.title,
       },
     });
@@ -158,8 +168,8 @@ export class CompanyWriter {
       data: {
         courseId: written.courseId,
         language: written.language,
-        readLessonIds: written.lessons.map(({ id }) => id),
-        readyAt: this.at(100),
+        readLessonIds: isDraft ? [] : written.lessons.map(({ id }) => id),
+        readyAt: isDraft ? null : this.at(100),
         trainingId,
       },
     });

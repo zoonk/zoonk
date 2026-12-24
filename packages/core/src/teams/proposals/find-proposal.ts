@@ -10,9 +10,13 @@ type ReadFix = Omit<ContentFix, "changes"> & { changes: StoredChange[] };
 
 /** Something in a proposal somebody opens before saying yes: a lesson, a change or a conversation. */
 type Part = {
+  /** The change it's in. Null for a conversation, which goes beside the lessons. */
+  fixId: string | null;
   id: string;
   /** A lesson with no screens yet, which only we could write. */
   isUnwritten: boolean;
+  /** Which lesson of a new course it is, in order. Null for a change to something that's there. */
+  place: number | null;
   title: string | null;
 };
 
@@ -25,18 +29,20 @@ export type Proposal = Omit<Row, "payload"> & {
 function listFixParts({ changes, id }: ReadFix): Part[] {
   const parts = changes.flatMap((change): Part[] => {
     if (change.op === "create" && change.model === "Course") {
-      return change.row.chapters.flatMap(({ lessons }) =>
-        lessons.map((lesson) => ({
+      return change.row.chapters
+        .flatMap(({ lessons }) => lessons)
+        .map((lesson, place) => ({
+          fixId: id,
           id: lesson.id,
           isUnwritten: !lesson.written,
+          place,
           title: lesson.title,
-        })),
-      );
+        }));
     }
 
     return change.op === "setScreens"
-      ? [{ id: change.id, isUnwritten: false, title: null }]
-      : [{ id, isUnwritten: false, title: null }];
+      ? [{ fixId: id, id: change.id, isUnwritten: false, place: null, title: null }]
+      : [{ fixId: id, id, isUnwritten: false, place: null, title: null }];
   });
 
   return [...new Map(parts.map((part) => [part.id, part])).values()];
@@ -75,7 +81,17 @@ export async function findProposal(
     fixes,
     parts: [
       ...fixes.flatMap((fix) => listFixParts(fix)),
-      ...(situation ? [{ id: row.id, isUnwritten: false, title: situation.page.title }] : []),
+      ...(situation
+        ? [
+            {
+              fixId: null,
+              id: row.id,
+              isUnwritten: false,
+              place: null,
+              title: situation.page.title,
+            },
+          ]
+        : []),
     ],
     payload,
   };

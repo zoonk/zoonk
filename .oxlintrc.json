@@ -607,6 +607,7 @@
         "packages/core/src/teams/notes/send-question.ts",
         "packages/core/src/teams/people/_utils/hand-over.ts",
         "packages/core/src/teams/people/_utils/lock-company.ts",
+        "packages/core/src/teams/people/_utils/present-names.ts",
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/_utils/read-today.ts",
         "packages/core/src/teams/people/end-last-days.ts",

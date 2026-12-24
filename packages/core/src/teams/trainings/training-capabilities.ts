@@ -1,3 +1,4 @@
+import { hideNamesFromAi, letAiPropose, seeOwnAi } from "../ai/own-ai";
 import { seeWorkplace } from "../ai/see-workplace";
 import {
   addDocumentAddress,
@@ -10,6 +11,7 @@ import {
 import { listDocuments } from "../documents/list-documents";
 import { addLanguage, updateLanguage } from "../languages/add-language";
 import { askColleague } from "../notes/ask-colleague";
+import { findColleagues } from "../people/find-colleagues";
 import { makeSentSituation } from "../proposals/make-sent-situation";
 import {
   declineProposal,
@@ -51,6 +53,9 @@ export const TRAINING_CAPABILITIES = [
   changeTraining,
   declineProposal,
   dropCourseChanges,
+  findColleagues,
+  hideNamesFromAi,
+  letAiPropose,
   listDocuments,
   listPoints,
   listProposals,
@@ -63,6 +68,7 @@ export const TRAINING_CAPABILITIES = [
   readDocumentAgain,
   retireTraining,
   seeCourseChanges,
+  seeOwnAi,
   seeProposal,
   seeTraining,
   seeWorkplace,

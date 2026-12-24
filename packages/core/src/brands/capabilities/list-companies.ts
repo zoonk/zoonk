@@ -4,14 +4,26 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isActive, readTool } from "../../companies/company-caller";
+import { listTeamsForTools } from "../../teams/company/my-companies";
 import { brandRoleSchema, readBrandRole } from "../team/roles";
 
 /** @lintignore Knip's production run doesn't see the script that writes the companies' API document from this. */
 export const toolCompaniesSchema = z.object({
   companies: z.array(
-    z.object({ id: uuidSchema(), name: z.string(), slug: z.string(), yourRole: brandRoleSchema }),
+    z.object({
+      id: uuidSchema(),
+      name: z.string(),
+      product: z
+        .enum(["brands", "teams"])
+        .meta({ description: "brands: its public page. teams: the courses of its own people" }),
+      slug: z.string(),
+      yourRole: brandRoleSchema,
+    }),
   ),
 });
+
+/** What each role of a team is called by a tool, which knows three. */
+const TEAMS_ROLES = { learns: "member", owns: "owner", runs: "admin", writes: "member" } as const;
 
 export type ToolCompanies = z.infer<typeof toolCompaniesSchema>;
 
@@ -39,11 +51,23 @@ export async function listToolCompanies(): Promise<
     },
   });
 
+  const teams = await listTeamsForTools({
+    organizationId: tool.organizationId ?? null,
+    userId: tool.userId,
+  });
+
   return {
-    companies: members.flatMap(({ organization, role }) => {
-      const yourRole = readBrandRole(role);
-      return yourRole ? [{ ...organization, yourRole }] : [];
-    }),
+    companies: [
+      ...members.flatMap(({ organization, role }) => {
+        const yourRole = readBrandRole(role);
+        return yourRole ? [{ ...organization, product: "brands" as const, yourRole }] : [];
+      }),
+      ...teams.map(({ role, ...organization }) => ({
+        ...organization,
+        product: "teams" as const,
+        yourRole: TEAMS_ROLES[role],
+      })),
+    ],
     status: "ready",
   };
 }
