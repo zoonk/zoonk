@@ -3,10 +3,11 @@
 import { SchoolLink } from "@/components/app/school-link";
 import { getTestPath } from "@/lib/school-paths";
 import { getWaitingSheets, subscribeToSheets } from "@/offline/waiting-sheets";
-import { type TestOnPaper } from "@zoonk/core/schools/tests/see-paper";
+import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { FileXIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { AskBlank, AskOwner, AskRow } from "./ask-person";
@@ -23,7 +24,7 @@ function NowRead({
   /** The camera is on and nothing else is being read. */
   isWaiting: boolean;
   pile: Pile;
-  students: TestOnPaper["students"];
+  students: TestPile["students"];
 }) {
   const t = useExtracted();
   const { asked, shown, stranger, unread } = pile;
@@ -75,6 +76,26 @@ function NowRead({
   );
 }
 
+/** Whose test isn't whole yet. A page left at the bottom of a bag is found now, or never. */
+function MissingPages({ missing }: { missing: Pile["missing"] }) {
+  const t = useExtracted();
+
+  return (
+    missing.length > 0 && (
+      <ul className="flex max-h-24 flex-col gap-1 overflow-y-auto text-sm">
+        {missing.flatMap(({ name, pages, sheet }) =>
+          pages.map((page) => (
+            <li className="flex items-center gap-2" key={`${sheet}:${page}`}>
+              <FileXIcon aria-hidden="true" className="text-warning-text size-4 shrink-0" />
+              {t("{name}: page {page, number} is missing", { name: name.full, page })}
+            </li>
+          )),
+        )}
+      </ul>
+    )
+  );
+}
+
 /** How much of the pile is read, and the way in for a school's scanner. */
 function PileProgress({
   hasCamera,
@@ -115,7 +136,7 @@ export function ScanPanel({
 }: Omit<React.ComponentProps<typeof PileProgress>, "pile"> & {
   assignmentId: string;
   pile: Pile;
-  students: TestOnPaper["students"];
+  students: TestPile["students"];
 }) {
   const t = useExtracted();
   const waiting = useSyncExternalStore(subscribeToSheets, getWaitingSheets, getWaitingSheets);
@@ -135,6 +156,7 @@ export function ScanPanel({
           pile={pile}
           students={students}
         />
+        {!asked && <MissingPages missing={pile.missing} />}
         {!asked && <PileProgress pile={pile} {...progress} />}
         {waiting.length > 0 && !navigator.onLine && (
           <p className="text-muted-foreground text-sm">

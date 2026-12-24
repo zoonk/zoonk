@@ -3,6 +3,7 @@
 import { openNextLesson } from "@/lib/lesson/student-lesson-requests";
 import {
   getLessonPath,
+  getOwnTestPath,
   getOwnWorkPath,
   getPracticePath,
   getReadPath,
@@ -14,9 +15,18 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 
-function getHref({ hasWords, kind, opens }: DayItem): string | null {
+/** Null for a lesson the class hasn't opened yet, which has no address until a press makes it. */
+export function getItemHref({ hasWords, kind, opens }: DayItem) {
+  if ("resultsOf" in opens) {
+    return getOwnTestPath(opens.resultsOf);
+  }
+
   if (!("assignmentId" in opens)) {
     return null;
+  }
+
+  if (kind === "test") {
+    return getTestToTakePath(opens.assignmentId);
   }
 
   if (hasWords || kind === "file" || kind === "writing") {
@@ -25,10 +35,6 @@ function getHref({ hasWords, kind, opens }: DayItem): string | null {
 
   if (kind === "readAloud") {
     return getReadPath(opens.assignmentId);
-  }
-
-  if (kind === "test") {
-    return getTestToTakePath(opens.assignmentId);
   }
 
   return kind === "practice"
@@ -49,7 +55,7 @@ export function useOpenItem(item: DayItem): {
 
   const open = () =>
     startOpening(async () => {
-      if ("assignmentId" in opens) {
+      if (!("lessonId" in opens)) {
         return;
       }
 
@@ -62,5 +68,5 @@ export function useOpenItem(item: DayItem): {
       }
     });
 
-  return { href: getHref(item), isOpening, open };
+  return { href: getItemHref(item), isOpening, open };
 }

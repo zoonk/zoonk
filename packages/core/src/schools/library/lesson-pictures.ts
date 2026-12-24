@@ -8,13 +8,9 @@ import {
 import { type OwnFile } from "../../files/read-own-file";
 import { servePrivateFile } from "../../files/serve-private-file";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
-import { digestSecret } from "../access/seal";
+import { isSignedPicture, signPicture } from "./picture-proof";
 
 const LESSON_PICTURES_PATH = "/api/lesson-pictures";
-
-function signPicture(pathname: string): string {
-  return digestSecret(`lesson-picture:${pathname}`);
-}
 
 function toPictureAddress(url: string): string {
   const pathname = getPrivateBlobPathname(url);
@@ -38,7 +34,7 @@ export function signLessonPictures(
   return withFileUrls(steps, toPictureAddress) as PlayableLibraryLesson["steps"];
 }
 
-/** One of those pictures, at an address we signed and at no other. */
+/** One of those pictures, at an address we signed and while it lasts. */
 export async function readLessonPicture({
   ifNoneMatch,
   name,
@@ -53,7 +49,7 @@ export async function readLessonPicture({
   const folder = getPrivateImageFolder(schoolId);
   const pathname = `${folder}${name}`;
 
-  return isFileInFolder({ folder, pathname }) && proof === signPicture(pathname)
+  return isFileInFolder({ folder, pathname }) && isSignedPicture({ pathname, proof })
     ? servePrivateFile({ ifNoneMatch, pathname })
     : { status: "notFound" };
 }

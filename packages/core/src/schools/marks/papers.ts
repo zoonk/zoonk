@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
-import { saveResult } from "./hold-subject";
+import { isTermClosed, saveResult } from "./hold-subject";
 import { type SavedYear, readYearEnds, toClosedYear } from "./judge-year";
 import { paperFactsSchema } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
@@ -60,7 +60,7 @@ export const seePapers = defineSchoolRead({
   }),
   run: async ({ db, may, now, school }, { classId }) => {
     const { book, facts } = await readClassPapers({ classId, db, now, school });
-    const { rules, students, subjects, year } = book;
+    const { rules, subjects, year } = book;
     const ends = await readYearEnds({ book, db });
 
     const unseen = new Set(
@@ -75,12 +75,7 @@ export const seePapers = defineSchoolRead({
       classId,
       closedTerms: rules.terms.flatMap(({ key }) =>
         subjects.length > 0 &&
-        subjects.every((subject) =>
-          students.some(
-            ({ enrollmentId }) =>
-              book.savedOf({ enrollmentId, subjectKey: subject.key, termKey: key })?.closedAt,
-          ),
-        )
+        subjects.every((subject) => isTermClosed({ book, subjectKey: subject.key, termKey: key }))
           ? [key]
           : [],
       ),

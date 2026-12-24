@@ -23,6 +23,7 @@ export function hideAddress(address: string): string {
 
 type Known = {
   contact: Contact;
+  deliveryId: string;
   language: string;
   personId: string;
   school: string;
@@ -67,6 +68,7 @@ async function findLinkContact(link: string): Promise<Known | null> {
     return contact
       ? {
           contact,
+          deliveryId,
           language: pickLanguage({ contacts: [contact], person: delivery.person, school }),
           personId: adultId,
           school: school.name,
@@ -76,9 +78,9 @@ async function findLinkContact(link: string): Promise<Known | null> {
   });
 }
 
-const codeFor = ({ contact: { id } }: Pick<Known, "contact">): CodeFor => ({
-  opens: id,
-  owner: id,
+const codeFor = ({ contact, deliveryId }: Pick<Known, "contact" | "deliveryId">): CodeFor => ({
+  opens: deliveryId,
+  owner: contact.id,
   what: "family-code",
 });
 
@@ -145,7 +147,7 @@ export type FamilyCodeAnswer =
   | Extract<StartedSchoolSession, { status: "ready" }>
   /** Someone is signed in here, who says first whether the children go to that account. */
   | { name: string; status: "adultSignedIn" }
-  | { status: "gone" | "joined" | "notFound" | "tooMany" | "wrong" };
+  | { status: "gone" | "joined" | "notFound" | "wrong" };
 
 /** The right code opens the family's page on this device, for the children this contact's person may see. */
 export async function passFamilyCode({

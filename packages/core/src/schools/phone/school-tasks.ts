@@ -1,5 +1,8 @@
 import { proveSecondStep, sendSecondStepCode } from "../access/second-step-tasks";
 import { askWhyWrong } from "../ai/help-with-answer";
+import { findSchoolTopics } from "../ask/find-topics";
+import { openOwnSearch } from "../ask/open-own-search";
+import { openSearch } from "../ask/open-search";
 import { sayContentIsWrong } from "../content/report-content";
 import { openKeptDay } from "../day/get-kept-day";
 import { openReport } from "../families/get-family";
@@ -54,6 +57,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   checkLessonAnswer,
   findClass,
   findPlanForSkill,
+  findSchoolTopics,
   handInForThem,
   hearMyAnswer,
   leaveDevice,
@@ -72,10 +76,12 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   openMyDay,
   openMySubject,
   openMySubjects,
+  openOwnSearch,
   openPlan,
   openPlanDraft,
   openReport,
   openRoom,
+  openSearch,
   openTestBank,
   openTestRoom,
   openToGive,

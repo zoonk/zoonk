@@ -12,7 +12,7 @@ import { useExtracted } from "next-intl";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksHead, MarksTable } from "./marks-table";
-import { type GradeColumn, type GradeStudent, toResult, toSaved } from "./sheet-view";
+import { type GradeColumn, type GradeStudent, getTermScale, toResult, toSaved } from "./sheet-view";
 import { type MarkPlace, type TypedPlace, toMarkKey, type useMarkSaver } from "./use-mark-saver";
 import { usePasteMarks } from "./use-paste-marks";
 
@@ -147,8 +147,7 @@ export function TermTable({
   words: Words;
 }) {
   const { may, scales } = grades;
-  const isClosed = term.closedOn !== null;
-  const mayType = may.changeMarks && !isClosed;
+  const mayChangeColumns = may.changeMarks && !term.hasClosed;
   const isWide = Object.values(scales).some(({ kind }) => kind === "levels");
 
   const toTyped = (student: GradeStudent, columnId: string, typed: TypedMark): TypedPlace => ({
@@ -160,7 +159,7 @@ export function TermTable({
     ),
   });
 
-  const paste = usePasteMarks({ columns, save, scales, students, toTyped });
+  const paste = usePasteMarks({ columns, save, scales, students, termKey: term.key, toTyped });
 
   const move = (from: MarkPlace, to: CellMove) => {
     const [dx, dy] = STEPS[to];
@@ -175,7 +174,8 @@ export function TermTable({
 
   const drawCell = (student: GradeStudent, column: GradeColumn) => {
     const cell = student.cells[column.id];
-    const scale = scales[student.gradeKey] ?? null;
+    const scale = getTermScale({ scales, student, termKey: term.key });
+    const isClosed = student.terms[term.key]?.isClosed ?? false;
     const place = { columnId: column.id, enrollmentId: student.enrollmentId };
     const label = `${student.name.full}, ${column.title}`;
 
@@ -183,7 +183,7 @@ export function TermTable({
       return null;
     }
 
-    if (mayType) {
+    if (may.changeMarks && !isClosed) {
       return (
         <MarkCell
           cell={cell}
@@ -219,10 +219,10 @@ export function TermTable({
               column={column}
               isWide={isWide}
               key={column.id}
-              onOpen={mayType ? () => onOpen({ column, is: "column" }) : null}
+              onOpen={mayChangeColumns ? () => onOpen({ column, is: "column" }) : null}
             />
           ))}
-          {mayType && (
+          {mayChangeColumns && (
             <MarksHead className="w-11 ps-1 text-end font-medium">
               <AddColumn isFirst={columns.length === 0} onOpen={() => onOpen({ is: "add" })} />
             </MarksHead>
@@ -242,18 +242,17 @@ export function TermTable({
               {drawCell(student, column)}
             </td>
           ))}
-          {mayType && <td />}
+          {mayChangeColumns && <td />}
           <td className="text-end whitespace-nowrap">
             <ResultCell
               onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
-              scale={scales[student.gradeKey] ?? null}
+              scale={getTermScale({ scales, student, termKey: term.key })}
               student={student}
               termKey={term.key}
               value={
                 toResult({
                   columns,
-                  isClosed,
-                  scale: scales[student.gradeKey] ?? null,
+                  scale: getTermScale({ scales, student, termKey: term.key }),
                   student,
                   termKey: term.key,
                 }).value

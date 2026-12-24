@@ -27,9 +27,10 @@ export function listBlanks({
 }: {
   answers: readonly TalliedAnswer[];
   versions: Readonly<Record<string, readonly { questionId: string }[]>>;
-  work: Pick<Work, "enrollmentId" | "state" | "variant"> | undefined;
+  /** Null for one still going on. */
+  work: Pick<Work, "enrollmentId" | "variant"> | null;
 }): TalliedAnswer[] {
-  if (!work || work.state === "started") {
+  if (!work) {
     return [];
   }
 

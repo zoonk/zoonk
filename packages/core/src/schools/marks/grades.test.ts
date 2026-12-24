@@ -157,6 +157,9 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
       }),
     );
 
+    // It's settled, so he isn't asked for it anymore, and nobody else ever was.
+    await expect(school.within((db) => db.assignment.count())).resolves.toBe(0);
+
     await ready(close());
 
     const typed = { ...place(columnId, AVA), typed: mark(64), was: mark(54) };

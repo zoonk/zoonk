@@ -11,23 +11,21 @@ const RESEND_MS = 30_000;
 const CODE_DIGITS = 6;
 const CODE_BASE = 10;
 const MOST_WRONG = 5;
-/** For one owner in a day, however many codes are asked for and from wherever. */
-const DAILY = { sends: 10, wrong: 15 } as const;
+/** In a day. A link or a letter in other hands uses up its own share, and leaves its owner the rest. */
+const MOST_SENT = { opens: 5, owner: 10 } as const;
 
 /** Six digits sent to someone, to prove it's them. */
 export type CodeFor = {
-  /** What it opens: this session, this phone. */
+  /** What asked for it and what it opens: this session, this link, this letter. Never another's. */
   opens: string;
-  /** Whose share of the day it counts against. */
+  /** Who gets it, however many ask. */
   owner: string;
   /** What it's for, so a code for one thing never does for another. */
   what: "family-code" | "new-contact" | "school-second-step";
 };
 
-const codeOf = ({ opens, what }: CodeFor) => `${what}-code:${opens}`;
-
-const dailyKeyOf = ({ owner, what }: CodeFor, kind: keyof typeof DAILY) =>
-  `${what}-${kind}:${owner}`;
+/** One a link asked for opens it only while it's still that phone or address the link goes to. */
+const codeOf = ({ opens, owner, what }: CodeFor) => `${what}-code:${opens}:${owner}`;
 
 /** The code's digest and how many wrong ones came, in one row that a try holds until it's counted. */
 function toValue({ digest, wrong }: { digest: string; wrong: number }): string {
@@ -39,13 +37,18 @@ function readValue(value: string): { digest: string; wrong: number } {
   return { digest, wrong: Number(wrong) };
 }
 
-function digestCode({ opens, what }: CodeFor, code: string): string {
-  return digestSecret(`${what}:${opens}:${code}`);
+function digestCode(asked: CodeFor, code: string): string {
+  return digestSecret(`${codeOf(asked)}:${code}`);
 }
 
-/** False, and nothing counted, once this owner has had their share of the day. */
-function countToday(tx: TransactionClient, asked: CodeFor, kind: keyof typeof DAILY) {
-  return countOnceToday(tx, { key: dailyKeyOf(asked, kind), limit: DAILY[kind] });
+/** False once today's are used up. A way in that has had its own takes nothing from its owner's. */
+async function countSent(tx: TransactionClient, asked: CodeFor): Promise<boolean> {
+  const { opens, owner, what } = asked;
+
+  return (
+    (await countOnceToday(tx, { key: `${what}-sent-for:${opens}`, limit: MOST_SENT.opens })) &&
+    (await countOnceToday(tx, { key: `${what}-sent-to:${owner}`, limit: MOST_SENT.owner }))
+  );
 }
 
 /** One at a time for each owner, whoever asks. */
@@ -77,11 +80,7 @@ export async function sendCode(
       return "onItsWay";
     }
 
-    const wrongToday = await tx.verification.count({
-      where: { expiresAt: { gt: new Date(now) }, identifier: dailyKeyOf(asked, "wrong") },
-    });
-
-    if (wrongToday >= DAILY.wrong || !(await countToday(tx, asked, "sends"))) {
+    if (!(await countSent(tx, asked))) {
       return "tooMany";
     }
 
@@ -109,7 +108,7 @@ export async function sendCode(
 export const sixDigitsSchema = z.string().regex(/^\d{6}$/u);
 
 /** `gone`: it ended, was used or was missed too often, so only a new one opens. */
-export type TriedCode = "gone" | "right" | "tooMany" | "wrong";
+export type TriedCode = "gone" | "right" | "wrong";
 
 export function tryCode(asked: CodeFor, code: string): Promise<TriedCode> {
   const identifier = codeOf(asked);
@@ -128,12 +127,6 @@ export function tryCode(asked: CodeFor, code: string): Promise<TriedCode> {
     if (digest === digestCode(asked, code)) {
       await tx.verification.deleteMany({ where: { identifier } });
       return "right";
-    }
-
-    // Spent, the code goes too, or it could be guessed for free from here on.
-    if (!(await countToday(tx, asked, "wrong"))) {
-      await tx.verification.deleteMany({ where: { identifier } });
-      return "tooMany";
     }
 
     await tx.verification.update({

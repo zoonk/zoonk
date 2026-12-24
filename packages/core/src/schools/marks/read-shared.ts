@@ -16,22 +16,33 @@ type Asked = {
   school: SchoolFacts;
 };
 
-/** Tests whose results are out, the newest first. The student's hour comes before the family's. */
+/**
+ * Tests whose results are out, the newest first, in every class they were in this year: whoever moved keeps
+ * what they were shown. The student's hour comes before the family's.
+ */
 async function readTests({ audience, book, db, now, place }: Asked & { book: MarkBook }) {
+  const places = book.placesOf(place.personId);
+
   const asked = await db.assignment.findMany({
+    include: { classSubject: { select: { subjectKey: true } } },
     orderBy: { resultsAt: "desc" },
-    where: { classId: place.classId, kind: "test", resultsAt: { lte: now } },
+    where: {
+      classId: { in: places.map(({ classId }) => classId) },
+      kind: "test",
+      resultsAt: { lte: now },
+    },
   });
 
   const work = await readWorkSays({ asked, db, now });
-  const keys = new Map(book.subjects.map(({ id, key }) => [id, key]));
 
   return asked
     .filter(
       ({ resultsAt }) => resultsAt && (audience === "student" || getFamilyTime(resultsAt) <= now),
     )
     .flatMap((one) => {
-      const says = work.says(place.id, one);
+      const says = places
+        .map(({ id }) => work.says(id, one))
+        .findLast((own) => own?.is === "scored");
 
       return says?.is === "scored"
         ? [
@@ -39,7 +50,7 @@ async function readTests({ audience, book, db, now, place }: Asked & { book: Mar
               assignmentId: one.id,
               outOf: says.outOf,
               points: says.points,
-              subjectKey: keys.get(one.classSubjectId) ?? "",
+              subjectKey: one.classSubject.subjectKey,
               title: one.title ?? "",
             },
           ]
@@ -68,14 +79,16 @@ export async function readShared(asked: Asked) {
           ? [
               {
                 comment: term.comment,
+                gradeKey: term.gradeKey,
                 id: subject.id,
                 key: subject.key,
                 name: subject.name,
-                parts: term.parts.map(({ cell, column }) => ({
-                  assignmentId: column.assignmentId,
+                parts: term.parts.map(({ assignmentId, cell, columnId, title, weight }) => ({
+                  assignmentId,
                   cell,
-                  title: column.title,
-                  weight: column.weight,
+                  id: columnId,
+                  title,
+                  weight,
                 })),
                 value: term.value,
               },

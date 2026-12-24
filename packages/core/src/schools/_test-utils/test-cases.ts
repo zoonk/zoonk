@@ -15,6 +15,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     ...OWN,
     input: ({ given: { workId } }) => ({
       answer: { selectedIndex: 0 },
+      at: "2026-09-08T15:00:00Z",
       durationMs: 4000,
       questionId: randomUUID(),
       submissionId: randomUUID(),
@@ -33,6 +34,10 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
       change: { kind: "way", way: "cards" },
     }),
   },
+  countLateTest: {
+    ...MAKES,
+    input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),
+  },
   draftTest: {
     ...MAKES,
     input: ({ classSubjectId }) => ({
@@ -43,6 +48,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   dropTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  endTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   fixKey: {
     ...MAKES,
     input: ({ given: { assignmentId } }) => ({ assignmentId, questionId: randomUUID(), right: 0 }),
@@ -83,6 +89,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeCardTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  seePile: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeStudentTest: {
     ...SEES,
     input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),

@@ -719,6 +719,8 @@ model Work {
   seconds      Int          @default(0)
   /// Which version of the questions they got.
   variant      String?      @db.VarChar(1)
+  /// The printed sheet it was read from, by the number in its code. It goes wherever the answers go.
+  sheet        Int?
   fileUrls     String[]     @default([]) @map("file_urls")
   /// Sealed.
   words        String?
@@ -742,6 +744,7 @@ model Work {
 
   @@unique([schoolId, assignmentId, id, personId])
   @@unique([assignmentId, enrollmentId, try], name: "assignmentEnrollmentTry")
+  @@unique([assignmentId, sheet], name: "assignmentSheet")
   @@index([enrollmentId, updatedAt])
   @@index([classId], map: "works_handed_in_idx", where: raw("state = 'handedIn'"))
   @@map("works")

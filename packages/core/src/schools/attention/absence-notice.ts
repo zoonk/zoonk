@@ -34,6 +34,10 @@ export const seeAbsenceNotice = defineSchoolRead({
       attendance: z.object({ label: z.string(), value: z.number().nullable() }),
       birthDate: z.iso.date().nullable(),
       className: z.string(),
+      /** What the two numbers are of. A school may have begun taking attendance long after its year did. */
+      counted: z
+        .object({ days: z.int(), from: z.iso.date(), label: localizedSchema, to: z.iso.date() })
+        .nullable(),
       /** What the team did about it, first to last. Whoever prints it picks which of them go. */
       done: z.object({ label: localizedSchema, steps: z.array(z.string()) }),
       grade: localizedSchema.nullable(),
@@ -78,6 +82,16 @@ export const seeAbsenceNotice = defineSchoolRead({
       rules,
     });
 
+    const rolls = await db.attendanceRoll.findMany({
+      distinct: ["day"],
+      orderBy: { day: "asc" },
+      select: { day: true },
+      where: { expected: { hasSome: places.map(({ id }) => id) } },
+    });
+
+    const [first] = rolls;
+    const last = rolls.at(-1);
+
     const own = places.flatMap(({ id }) => counts.get(id)?.all ?? []);
 
     const sum = (key: "excused" | "expected" | "late" | "leftOut" | "unexcused") =>
@@ -116,6 +130,15 @@ export const seeAbsenceNotice = defineSchoolRead({
       },
       birthDate: person.birthDate && toDay(person.birthDate),
       className: schoolClass.name,
+      counted:
+        first && last
+          ? {
+              days: rolls.length,
+              from: toDay(first.day),
+              label: absenceNotice.counted,
+              to: toDay(last.day),
+            }
+          : null,
       done: { label: absenceNotice.done, steps: listStepsTaken(talks) },
       grade:
         rules.stages.flatMap(({ grades }) => grades).find(({ key }) => key === gradeKey)?.name ??

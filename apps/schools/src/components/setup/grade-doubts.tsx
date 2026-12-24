@@ -61,6 +61,27 @@ export function PairDoubt({
   );
 }
 
+/** "Red" beside grades 1 to 5 can be five classes, and it's asked once for every name like it. */
+export function SharedNameDoubt({ name, onAnswer }: Pick<Shared, "onAnswer"> & { name: string }) {
+  const t = useExtracted();
+
+  return (
+    <PageSection>
+      <PageSectionTitle>
+        {t("Is {name} one class, or one in each grade?", { name })}
+      </PageSectionTitle>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => onAnswer("name", { names: "together" })} variant="outline">
+          {t("One class")}
+        </Button>
+        <Button onClick={() => onAnswer("name", { names: "byGrade" })} variant="outline">
+          {t("One in each grade")}
+        </Button>
+      </div>
+    </PageSection>
+  );
+}
+
 function ClassGrades({ doubt, onAnswer, ...shared }: Shared & { doubt: GradeDoubt }) {
   const t = useExtracted();
   const toNames = useGradeNames(shared);

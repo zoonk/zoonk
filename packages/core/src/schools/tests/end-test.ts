@@ -1,0 +1,50 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { endTry } from "./end-try";
+import { holdTest } from "./hold-test";
+import { isTryOver } from "./test-clock";
+
+/**
+ * Ends a test for the class: whoever is in the middle of it hands in what they said so far, a sheet with a
+ * page missing counts as it is, and nobody starts it anymore. A term waits for this before it closes.
+ */
+export const endTest = defineSchoolChange({
+  alsoChanges: ["learning", "marks", "results"],
+  area: "work",
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "endTest",
+  output: z.object({ ended: z.int() }),
+  run: async ({ db, now }, { assignmentId }) => {
+    const {
+      isGiven,
+      row: { dueAt, opensAt, title },
+      rules: { way },
+    } = await holdTest(db, assignmentId);
+
+    if (!isGiven) {
+      return refuse("notGiven");
+    }
+
+    const works = await db.work.findMany({ where: { assignmentId, state: "started" } });
+    const going = works.filter((work) => !isTryOver({ closesAt: dueAt, now, work }));
+
+    for (const { endsAt, id } of works) {
+      const finishedAt = endsAt && endsAt < now ? endsAt : now;
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await endTry({ db, finishedAt, workId: id });
+    }
+
+    // Paper and cards are the teacher's to hand out, so only a screen has a door to close.
+    if (way === "screens" && !(dueAt && dueAt < now)) {
+      await db.assignment.update({
+        data: { dueAt: now, ...(opensAt && opensAt > now && { opensAt: now }) },
+        where: { id: assignmentId },
+      });
+    }
+
+    return { after: { ended: going.length, title }, before: null, output: { ended: going.length } };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});

@@ -1,6 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { PapersScreen } from "@/components/marks/papers-screen";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getPapersPath } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
@@ -20,8 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Report cards") };
 }
 
-async function Papers({ params }: Props) {
-  const [language, { classId }] = await Promise.all([getAppLocale(), params]);
+async function Papers({ params, searchParams }: Props) {
+  const [language, { classId }, query] = await Promise.all([getAppLocale(), params, searchParams]);
+
   const answer = await getPapers({ classId });
 
   if (answer.status === "signedOut") {
@@ -39,7 +41,17 @@ async function Papers({ params }: Props) {
   const allClassIds =
     listed?.status === "ready" ? listed.data.classes.map(({ id }) => id) : [classId];
 
-  return <PapersScreen allClassIds={allClassIds} papers={papers} words={words ?? notFound()} />;
+  const firstPersonId = readId(query.for);
+
+  return (
+    <PapersScreen
+      allClassIds={allClassIds}
+      firstPersonId={firstPersonId}
+      key={firstPersonId}
+      papers={papers}
+      words={words ?? notFound()}
+    />
+  );
 }
 
 export default async function PapersPage(props: Props) {
