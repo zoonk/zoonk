@@ -5,10 +5,10 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useCertificateDate } from "@zoonk/learn/certificates/certificate-labels";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Certificate } from "@zoonk/print/documents/certificate";
-import { getPaper } from "@zoonk/print/paper";
 import { PrintArea } from "@zoonk/print/print-area";
 import { Button } from "@zoonk/ui/components/button";
 import { getCertificateDisplayUrl } from "@zoonk/utils/certificate-links";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 

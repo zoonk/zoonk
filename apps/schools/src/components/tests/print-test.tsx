@@ -13,7 +13,6 @@ import { drawSheet } from "@zoonk/paper-scan/draw-sheet";
 import { AnswerSheet } from "@zoonk/print/documents/answer-sheet";
 import { TestKey } from "@zoonk/print/documents/test-key";
 import { TestPaper } from "@zoonk/print/documents/test-paper";
-import { getPaper } from "@zoonk/print/paper";
 import { PrintNow } from "@zoonk/print/print-now";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -43,10 +42,19 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
   const words = useMathWords();
   const toPrinted = useToPrinted();
 
-  const { className, languages, layouts, minutes, number, place, printed, school, sheets, title } =
-    paper;
+  const {
+    className,
+    languages,
+    layouts,
+    minutes,
+    number,
+    paper: size,
+    printed,
+    school,
+    sheets,
+    title,
+  } = paper;
 
-  const size = getPaper(place);
   const [lang = language] = languages;
   const crest = school.crestUrl ? { crest: school.crestUrl } : {};
   const look = { ...crest, name: school.name };
