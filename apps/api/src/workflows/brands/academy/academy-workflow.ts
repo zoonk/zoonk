@@ -16,6 +16,7 @@ import {
   publishAcademyGroupStep,
   saveTranslatedAcademyStep,
   takeAcademyWorkStep,
+  takeSetupFindingsStep,
   translateAcademyStep,
 } from "./steps";
 
@@ -130,6 +131,15 @@ async function settleWork({
   }
 }
 
+/** Its owners hear once there's something to look over, even when part of it couldn't be written. */
+async function writeMain(run: Run, work: AcademyWork): Promise<void> {
+  try {
+    await settleWork({ run, work, write: writeCourses });
+  } finally {
+    await sendReadyMailStep(run.organizationId);
+  }
+}
+
 /**
  * Writes the courses a company's page is owed, from everything it has shared by now: its main
  * language first, then the others from it. Runs for one company take turns, and one that finds
@@ -147,6 +157,8 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
     times: MAX_MATERIAL_POLLS,
     wait: () => sleep(MATERIAL_POLL),
   });
+
+  await deliverCourseContent(takeSetupFindingsStep(organizationId));
 
   const take = (wants: "main" | "others") =>
     deliverCourseContent(takeAcademyWorkStep({ organizationId, runId, wants }));
@@ -168,8 +180,7 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
 
   try {
     if (main) {
-      await settleWork({ run, work: main, write: writeCourses });
-      await sendReadyMailStep(organizationId);
+      await writeMain(run, main);
     }
 
     const works = main ? await take("others") : others;

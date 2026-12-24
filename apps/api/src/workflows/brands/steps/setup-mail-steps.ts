@@ -21,7 +21,9 @@ export async function sendReadyMailStep(organizationId: string): Promise<void> {
   await sendAll(await claimReadyMail(organizationId));
 }
 
-export async function sendWaitingMailStep(): Promise<void> {
+/** The daily sweep's: a ready mail nobody got goes first, so nobody gets both in a day. */
+export async function sendOwedMailStep(): Promise<void> {
   "use step";
+  await sendAll(await claimReadyMail());
   await sendAll(await claimWaitingMail());
 }

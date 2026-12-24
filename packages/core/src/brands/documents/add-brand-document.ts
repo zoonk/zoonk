@@ -8,6 +8,7 @@ import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lockBrandProducts } from "../../library/products/brand-lock";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
   SOURCE_UPLOAD_CONTENT_TYPES,
@@ -175,6 +176,9 @@ export async function addDocumentFile({
   }
 
   const added = await withTeamLocked(organizationId, async (tx) => {
+    // An address is added under this lock, so a file and one at once never both take the last place.
+    await lockBrandProducts(tx, organizationId);
+
     if (inSetup && !(await hasSetupRoom(organizationId, tx))) {
       return null;
     }

@@ -16,6 +16,7 @@ import { pickSiteLinks } from "../pages/pick-site-links";
 import { listCompanyProducts } from "../products/list-company-products";
 import { type FoundProduct } from "./findings";
 import { isOwnWebsite } from "./own-websites";
+import { listTakenNames } from "./taken-names";
 import { claimWebsiteSearch } from "./website-searches";
 
 const LINKED_PAGES = 4;
@@ -166,13 +167,10 @@ export async function findWebsiteProducts({
   const languages = written.length > 0 ? written : (organization.brandSite?.languages ?? []);
   const [main = "en"] = languages;
 
-  const [pages, products, everyName] = await Promise.all([
+  const [pages, products, taken] = await Promise.all([
     loadPages(documentId, read),
     listCompanyProducts({ language: main, organizationId }),
-    prisma.product.findMany({
-      select: { aliases: true, archivedAt: true, normalizedName: true, websiteDocumentId: true },
-      where: { organizationId },
-    }),
+    listTakenNames(organizationId),
   ]);
 
   if (pages.length === 0 || languages.length === 0) {
@@ -188,13 +186,6 @@ export async function findWebsiteProducts({
     languages,
     pages: text,
   });
-
-  // One that left with its website can come back, from this one or another.
-  const taken = new Set(
-    everyName.flatMap(({ aliases, archivedAt, normalizedName, websiteDocumentId }) =>
-      archivedAt && websiteDocumentId ? aliases : [normalizedName, ...aliases],
-    ),
-  );
 
   const kept = keepProductClaims({ pages: text, products: data.products }).filter(
     ({ name }) => !taken.has(toNameKey(name)),

@@ -7,6 +7,7 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { countOnceToday } from "../_utils/daily-count";
 import { sitePageTags } from "../sites/get-site";
 import { findBrandSubscription } from "../sites/subscription";
+import { LISTED_COURSE } from "./listed-course";
 
 /** Long enough for the run its press started to have begun. */
 const LOST_AFTER = 30 * MS_PER_MINUTE;
@@ -159,7 +160,8 @@ export async function takeAcademyWork({
 
 /**
  * Internal workflow bridge. A page open now stops waiting for more. A product taken off the page
- * before its courses were written is owed them still, for when it comes back.
+ * before its courses were written is owed them still, for when it comes back. Writing that left the
+ * page with nothing to open failed, so asking again writes it.
  */
 export async function endAcademyWork({
   language,
@@ -175,9 +177,13 @@ export async function endAcademyWork({
 }): Promise<void> {
   const mine = { language, runId, status: "running" as const };
 
+  const courses = await prisma.academyCourse.count({
+    where: { AND: [LISTED_COURSE, { course: { organizationId } }] },
+  });
+
   await prisma.$transaction([
     prisma.academyWrite.updateMany({
-      data: { status: productIds ? "completed" : "failed" },
+      data: { status: productIds && courses > 0 ? "completed" : "failed" },
       where: { ...mine, ...(productIds && { productId: { in: [...productIds] } }) },
     }),
     prisma.academyWrite.updateMany({ data: { runId: null, status: "pending" }, where: mine }),

@@ -3,40 +3,10 @@ import { type BrandSite, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toNameKey } from "../../library/products/product-keys";
-import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
-import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { getBrandActor } from "../_utils/brand-actor";
 import { sitePageTags } from "../sites/get-site";
 import { lockTeam } from "../team/lock-team";
-import { readFindings } from "../websites/findings";
-import { listOwnWebsites } from "../websites/own-websites";
 import { oweAcademy } from "./owe-academy";
-
-/** What the company's other websites sell joins its page, as it saw beside its sources. */
-async function takeFindings({ organizationId }: BrandActor): Promise<void> {
-  const { websites } = await listOwnWebsites(organizationId);
-
-  const documents = await prisma.brandDocument.findMany({
-    orderBy: { id: "asc" },
-    select: { findings: true, id: true },
-    where: { id: { in: websites.map(({ id }) => id) } },
-  });
-
-  for (const { findings: stored, id } of documents) {
-    const findings = readFindings(stored);
-
-    if (findings) {
-      const products = findings.products.map(({ key }) => key);
-
-      const change = {
-        id,
-        model: "BrandDocument",
-        takeFindings: { products, revision: findings.revision },
-      };
-      // oxlint-disable-next-line no-await-in-loop -- Two websites can sell one product, which the first one adds.
-      await publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId });
-    }
-  }
-}
 
 /** A company we found nothing to sell for still has itself: its courses are about what it does. */
 async function listProducts(tx: TransactionClient, organizationId: string) {
@@ -102,6 +72,7 @@ async function openAcademy(tx: TransactionClient, site: BrandSite): Promise<void
 
 /**
  * Has a company's academy written from everything it gave us, for its team alone until it goes live.
+ * The run waits for what's still being read, so nobody has to before they press.
  * Once, however often it's pressed: a later press writes again only what couldn't be written.
  */
 export async function buildAcademy({ organizationId: company }: { organizationId?: string } = {}) {
@@ -112,11 +83,6 @@ export async function buildAcademy({ organizationId: company }: { organizationId
   }
 
   const { organizationId, userId } = actor;
-  const before = await prisma.brandSite.findUnique({ where: { organizationId } });
-
-  if (before?.state === "found") {
-    await takeFindings(actor);
-  }
 
   const status = await prisma.$transaction(async (tx) => {
     await lockTeam(tx, organizationId);

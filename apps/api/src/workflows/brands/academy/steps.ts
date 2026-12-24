@@ -12,6 +12,7 @@ import {
   listOwedAcademies,
   takeAcademyWork,
 } from "@zoonk/core/brands/academy/owe-academy";
+import { takeSetupFindings } from "@zoonk/core/brands/academy/take-setup-findings";
 import {
   saveTranslatedAcademy,
   translateAcademy,
@@ -29,6 +30,11 @@ export async function takeAcademyWorkStep(input: Parameters<typeof takeAcademyWo
 export async function isMaterialArrivingStep(organizationId: string): Promise<boolean> {
   "use step";
   return isMaterialArriving(organizationId);
+}
+
+export async function takeSetupFindingsStep(organizationId: string) {
+  "use step";
+  return collectCourseContentTags(() => takeSetupFindings(organizationId));
 }
 
 export async function endAcademyWorkStep(input: Parameters<typeof endAcademyWork>[0]) {

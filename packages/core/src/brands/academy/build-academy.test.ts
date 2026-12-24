@@ -9,6 +9,8 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { claimReadyMail, claimWaitingMail, returnSetupMail } from "../pages/setup-mail";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { buildAcademy } from "./build-academy";
+import { endAcademyWork, takeAcademyWork } from "./owe-academy";
+import { takeSetupFindings } from "./take-setup-findings";
 
 /** A company that proved its website and gathered what its academy is written from. */
 async function gathered() {
@@ -84,40 +86,73 @@ describe(buildAcademy, () => {
     ]);
   });
 
-  it("has courses about what another website of theirs sells too", async () => {
+  it("has courses about everything its websites sell, when two of them sell the same thing", async () => {
     const { organization, organizationId, product } = await gathered();
-    const host = `shop.${organization.domain ?? ""}`;
     const source = await sourceFixture();
+    await buildAcademy({ organizationId });
 
-    await prisma.brandDocument.create({
-      data: {
-        findings: {
-          products: [
-            {
+    const connect = (host: string, names: string[]) =>
+      prisma.brandDocument.create({
+        data: {
+          findings: {
+            products: names.map((name) => ({
               customersKnow: null,
-              key: "Tidewater Cards",
-              lines: { en: "Cards in one line." },
-              name: "Tidewater Cards",
+              key: name,
+              lines: { en: `${name} in one line.` },
+              name,
               sourceId: source.id,
               website: `https://${host}`,
-            },
-          ],
-          revision: randomUUID(),
+            })),
+            revision: randomUUID(),
+          },
+          organizationId,
+          origin: "site",
+          state: "ready",
+          title: host,
+          url: `https://${host}`,
         },
-        organizationId,
-        origin: "site",
-        state: "ready",
-        title: host,
-        url: `https://${host}`,
-      },
+      });
+
+    await connect(`shop.${organization.domain ?? ""}`, ["Tidewater Cards"]);
+    await connect(`store.${organization.domain ?? ""}`, ["Tidewater Cards", "Tidewater Pens"]);
+    await takeSetupFindings(organizationId);
+
+    const listNames = async () => {
+      const writes = await listWrites(organizationId);
+      return writes.map((write) => write.product.name).toSorted();
+    };
+
+    const all = [product.name, "Tidewater Cards", "Tidewater Pens"].toSorted();
+
+    await expect(listNames()).resolves.toStrictEqual(all);
+
+    // Once they have courses, the team picks what else goes on its page.
+    await prisma.academyWrite.updateMany({
+      data: { status: "completed" },
+      where: { product: { organizationId } },
     });
 
-    await buildAcademy({ organizationId });
-    const writes = await listWrites(organizationId);
+    await connect(`blog.${organization.domain ?? ""}`, ["Tidewater Ink"]);
+    await takeSetupFindings(organizationId);
 
-    expect(writes.map((write) => write.product.name).toSorted()).toStrictEqual(
-      [product.name, "Tidewater Cards"].toSorted(),
-    );
+    await expect(listNames()).resolves.toStrictEqual(all);
+  });
+
+  it("can be asked again when nothing it wrote was good enough to show", async () => {
+    const { organizationId, product } = await gathered();
+    await buildAcademy({ organizationId });
+
+    const run = { organizationId, runId: randomUUID() };
+    const [work] = await takeAcademyWork({ ...run, wants: "main" });
+    await endAcademyWork({ ...run, language: "en", productIds: work?.productIds ?? null });
+
+    await expect(listWrites(organizationId)).resolves.toMatchObject([{ status: "failed" }]);
+
+    await buildAcademy({ organizationId });
+
+    await expect(listWrites(organizationId)).resolves.toMatchObject([
+      { productId: product.id, status: "pending" },
+    ]);
   });
 
   it("tries again only what couldn't be written", async () => {
@@ -173,7 +208,10 @@ describe("the emails that bring a company back", () => {
 
     await returnSetupMail({ kind: "ready", organizationId });
 
-    await expect(claimReadyMail(organizationId)).resolves.toHaveLength(1);
+    // The daily sweep looks at every company, so one whose mail bounced hears a day later.
+    const swept = await claimReadyMail();
+
+    expect(swept.filter((owed) => owed.organizationId === organizationId)).toHaveLength(1);
   });
 
   it("reminds them once, a day after they stopped, and never once it's live", async () => {

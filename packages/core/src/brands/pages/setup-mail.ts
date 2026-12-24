@@ -26,40 +26,55 @@ const IN_SETUP = {
 
 const SENT_AT = { ready: "academyMailedAt", waiting: "setupRemindedAt" } as const;
 
-/** Takes the mail before it's sent, so however many runs look, each company gets one of a kind. */
+/**
+ * Takes the mail before it's sent, so however many runs look, each company gets one of a kind. Who
+ * gets it is read first: a run cut off in between leaves it for the next one.
+ */
 async function claimMail({
   kind,
   now,
   where,
 }: Pick<SetupMail, "kind"> & { now: Date; where: BrandSiteWhereInput }): Promise<SetupMail[]> {
+  const unsent = { [SENT_AT[kind]]: null };
+
+  const owed = await prisma.brandSite.findMany({
+    include: {
+      organization: {
+        select: {
+          members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
+          name: true,
+          slug: true,
+        },
+      },
+    },
+    where: { AND: [IN_SETUP, unsent, where] },
+  });
+
   const claimed = await prisma.brandSite.updateManyAndReturn({
     data: { [SENT_AT[kind]]: now },
-    where: { AND: [IN_SETUP, { [SENT_AT[kind]]: null }, where] },
+    select: { id: true },
+    where: { ...unsent, id: { in: owed.map((site) => site.id) } },
   });
 
-  const companies = await prisma.organization.findMany({
-    select: {
-      id: true,
-      members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
-      name: true,
-      slug: true,
-    },
-    where: { id: { in: claimed.map(({ organizationId }) => organizationId) } },
-  });
+  const mine = new Set(claimed.map((site) => site.id));
 
-  return companies.map(({ id, members, name, slug }) => ({
-    company: name,
-    kind,
-    locale:
-      claimed.find(({ organizationId }) => organizationId === id)?.languages[0] ?? DEFAULT_LOCALE,
-    organizationId: id,
-    owners: members.map(({ user }) => user.email),
-    url: siteUrl({ path: SETUP_PATH, slug }),
-  }));
+  return owed
+    .filter((site) => mine.has(site.id))
+    .map(({ languages, organization: { members, name, slug }, organizationId }) => ({
+      company: name,
+      kind,
+      locale: languages[0] ?? DEFAULT_LOCALE,
+      organizationId,
+      owners: members.map(({ user }) => user.email),
+      url: siteUrl({ path: SETUP_PATH, slug }),
+    }));
 }
 
-/** Internal workflow bridge. An academy whose first courses were just written, for its owners. */
-export function claimReadyMail(organizationId: string, now = new Date()): Promise<SetupMail[]> {
+/**
+ * Internal workflow bridge. An academy with courses to look over, for its owners: one that was just
+ * written, or for the daily sweep any whose mail nobody got.
+ */
+export function claimReadyMail(organizationId?: string, now = new Date()): Promise<SetupMail[]> {
   return claimMail({
     kind: "ready",
     now,
