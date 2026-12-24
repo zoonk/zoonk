@@ -614,15 +614,30 @@
 
 /* One page to sign and hang up: the school at the top, whose it is in the middle, and how to check it at the foot. */
 [data-kind="certificate"] {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 296mm;
   border: 0;
-  padding: 24mm 22mm 20mm;
+  padding: 26mm 24mm 24mm;
 
   &[data-paper="letter"] {
     height: 278mm;
+  }
+
+  /* A thick line and a thin one, clear of what an office printer can't reach. */
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 9mm;
+    border: 0.8mm solid black;
+    content: "";
+  }
+
+  &::after {
+    inset: 11mm;
+    border-width: 0.2mm;
   }
 
   header {
