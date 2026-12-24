@@ -99,12 +99,14 @@ function GuidedTurn(props: React.ComponentProps<typeof GuideScreen>) {
 /** A practice's turns, over the work the lesson or the notebook keeps for them. */
 function Guide({
   isBusy,
+  isReviewing = false,
   onFinish,
   saveError,
   silent,
   step,
 }: {
   isBusy: boolean;
+  isReviewing?: boolean;
   onFinish: (work: GuideWork) => void;
   saveError?: React.ReactNode;
   silent: boolean;
@@ -114,7 +116,7 @@ function Guide({
 
   const play = useGuide({
     guide: step.guide,
-    isReviewing: state.phase === "feedback",
+    isReviewing: isReviewing || state.phase === "feedback",
     onFinish,
     onLeaveBack: screen.canGoBack ? actions.goBack : null,
     onWork: (work, waits) =>
@@ -143,12 +145,23 @@ function Guide({
   );
 }
 
+/** The turns before a practice's tool, to read again. */
+function beforeTool(step: GuidedStep): GuidedStep {
+  const turns = step.guide.turns.filter(({ move }) => move.kind !== "tool");
+  return { ...step, guide: { ...step.guide, turns } };
+}
+
 /** A lesson's practice, one turn at a time. */
 export function LessonGuide({ step }: { step: GuidedStep }) {
   const { soundsEnabled } = useLessonPlayerConfig();
+  const { leaveStory } = useLessonPlayer().screen;
   const { finish, isFinishing } = useFinish(step);
 
-  return <Guide isBusy={isFinishing} onFinish={finish} silent={!soundsEnabled} step={step} />;
+  return leaveStory ? (
+    <Guide isBusy={false} isReviewing onFinish={leaveStory} silent step={beforeTool(step)} />
+  ) : (
+    <Guide isBusy={isFinishing} onFinish={finish} silent={!soundsEnabled} step={step} />
+  );
 }
 
 /** A missed practice in the notebook, which asks only its missed turns and then goes on. */

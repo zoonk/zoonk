@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ActivityCanvasSkeleton } from "../activities/_components/activity-canvas";
 import { exerciseDraft } from "../lesson/_utils/lesson-place";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
-import { type GuidedStep, getGuidedStep } from "./guide-work";
+import { type GuidedStep, getGuidedStep, hasGuide } from "./guide-work";
 import { type NotebookGuide } from "./lesson-guide";
 import { lessonGuide } from "./load-lesson-guide";
 
@@ -12,6 +12,10 @@ import { lessonGuide } from "./load-lesson-guide";
 export function useGuidedStep(): GuidedStep | null {
   const { screen, state } = useLessonPlayer();
   const { step } = screen;
+
+  if (screen.leaveStory && hasGuide(step)) {
+    return step;
+  }
 
   return (
     step &&

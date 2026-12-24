@@ -8,6 +8,7 @@ import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { use, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { useSavedSwitch } from "../_utils/use-saved-switch";
 import { useDeferredPractice } from "../activities/speak/use-practice";
+import { useStoryAgain } from "../guide/use-story-again";
 import { type PlayerLinkComponent } from "../player-context";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { skipSteps } from "./_utils/lesson-flow";
@@ -313,7 +314,7 @@ export function LessonPlayerProvider({
     [actions, screen, shown, state],
   );
 
-  const presented = usePracticeReplay({ dispatch, runtime, submitRetry });
+  const presented = usePracticeReplay({ dispatch, runtime: useStoryAgain(runtime), submitRetry });
 
   return (
     <LessonPlayerConfigContext value={config}>

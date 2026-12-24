@@ -101,7 +101,7 @@ export type GuidedStep = Extract<PlayableLibraryStep, { kind: "activity" }> & {
   guide: PracticeGuide;
 };
 
-function hasGuide(step: PlayableLibraryStep | null): step is GuidedStep {
+export function hasGuide(step: PlayableLibraryStep | null): step is GuidedStep {
   return step?.kind === "activity" && step.guide !== undefined;
 }
 

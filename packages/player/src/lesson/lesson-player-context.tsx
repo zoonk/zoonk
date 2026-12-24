@@ -120,7 +120,7 @@ type LessonPlayerConfig = {
   track: TrackEvent;
 };
 
-type LessonPlayerRuntime = {
+export type LessonPlayerRuntime = {
   actions: LessonPlayerActions;
   /** Every attempt in the lesson, which says the screens it can still show (`state` shows the one in view). */
   played: LessonPlayerState;

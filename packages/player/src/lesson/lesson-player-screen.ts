@@ -38,6 +38,7 @@ export type LessonScreen = {
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
+  leaveStory?: () => void;
   notebook?: boolean;
   practicingAgain?: boolean;
   practice: ReturnType<typeof practicePlace>;
@@ -165,11 +166,11 @@ function getPrimaryAction(
 }
 
 function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
-  if (!step || state.run.status === "refused") {
-    return false;
-  }
-
-  return state.phase === "feedback" || (state.phase === "playing" && isReadStep(step));
+  return (
+    step !== null &&
+    state.run.status !== "refused" &&
+    (state.phase === "feedback" || (state.phase === "playing" && isReadStep(step)))
+  );
 }
 
 /** A retry or a quick check starts its screen over, so only a first copy keeps the run's answer. */
