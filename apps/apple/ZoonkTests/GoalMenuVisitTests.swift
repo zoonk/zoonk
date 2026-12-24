@@ -18,6 +18,27 @@ final class GoalMenuVisitTests: XCTestCase {
 
     XCTAssertEqual(menu.router.tasks, [.lesson(lessonId: "l1")])
   }
+
+  /// A learner who browses the courses from Plan and starts one finds its plan there afterwards.
+  func testPlanDropsTheCatalogOpenedBeforeAGoalStarted() async throws {
+    let menu = try await GoalMenu(in: self)
+    menu.router.select(.plan)
+    menu.router.open(.catalog)
+    try await waitForLayout(in: menu.window)
+
+    await menu.api.start(TwoGoals.spanish)
+    await menu.learner.summary.refresh()
+    menu.router.showRoot(of: .today)
+
+    try await waitForTestCondition("Plan kept the catalog over the new goal's plan") {
+      menu.router.path(for: .plan).wrappedValue.isEmpty
+    }
+
+    menu.router.select(.plan)
+    // The tab could still write back the pages it had.
+    try await Task.sleep(for: .milliseconds(500))
+    XCTAssertTrue(menu.router.path(for: .plan).wrappedValue.isEmpty, "The catalog came back")
+  }
 }
 
 @MainActor
@@ -57,6 +78,8 @@ private actor TwoGoals: LearnerSummaryAPIClient {
   private var held: TestContinuation<Void>?
 
   var isAsked: Bool { held != nil }
+
+  func start(_ goalID: String) { active = goalID }
 
   func answerSwitch() { held?.resume(returning: ()) }
 
