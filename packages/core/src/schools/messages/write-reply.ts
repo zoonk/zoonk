@@ -43,9 +43,10 @@ export async function writeReply({
   });
 
   // What the school's own rules sent is answered to the office.
-  const { first, others } = await listAlarmTeam({ db, now, school });
-  const office = (first.length > 0 ? first : others).map(({ id }) => id);
-  const to = message.senderId ? [message.senderId] : office;
+  const { away, first, others } = await listAlarmTeam({ db, now, school });
+  // Where nobody of the office has signed in yet, it waits for when they do.
+  const office = [first, others, away].find((people) => people.length > 0) ?? [];
+  const to = message.senderId ? [message.senderId] : office.map(({ id }) => id);
 
   const language = pickLanguage({ contacts: person.contacts, person, school });
 

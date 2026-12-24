@@ -5,7 +5,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { getFullName } from "../day/shown-name";
 import { getSchoolLanguage, pickLanguage } from "../messages/read-message";
-import { listPersonIds } from "../people/person-ids";
+import { listSamePersonIds } from "../people/person-ids";
 import { toJson } from "../work/to-json";
 import { isAiToolOn } from "./ai-tools";
 import { AI_CONSENT } from "./may-use-ai";
@@ -32,7 +32,7 @@ async function readRecords(db: SchoolsDb, personId: string) {
     orderBy: { answeredAt: "asc" },
     where: {
       answer: false,
-      personId: { in: await listPersonIds(db, personId) },
+      personId: { in: await listSamePersonIds(db, personId) },
       purpose: AI_CONSENT,
       withdrawnAt: null,
     },
@@ -108,7 +108,8 @@ async function changeNo(
     via,
   }: { mayUse: boolean; now: Date; personId: string } & Omit<No, "at">,
 ): Promise<{ after: Word; before: Word }> {
-  await db.$queryRaw`SELECT id FROM school_people WHERE id = ${personId}::uuid FOR UPDATE`;
+  const ids = await listSamePersonIds(db, personId);
+  await db.$queryRaw`SELECT id FROM school_people WHERE id = ANY (${ids}::uuid[]) ORDER BY id FOR UPDATE`;
 
   const records = await readRecords(db, personId);
   const theirs = records.filter(({ noes }) => noes.some((no) => no.adultId === adultId));
@@ -198,7 +199,7 @@ export const seeAiNoes = defineSchoolRead({
     const guardians = await db.guardian.findMany({
       include: { adult: true },
       orderBy: { createdAt: "asc" },
-      where: { childId: { in: await listPersonIds(db, personId) }, maySee: true },
+      where: { childId: { in: await listSamePersonIds(db, personId) }, maySee: true },
     });
 
     return {
@@ -221,7 +222,7 @@ export const recordAiChoice = defineSchoolChange({
   run: async ({ db, now }, { adultId, mayUse, personId }) => {
     const guardian = await db.guardian.findFirst({
       include: { adult: true },
-      where: { adultId, childId: { in: await listPersonIds(db, personId) }, maySee: true },
+      where: { adultId, childId: { in: await listSamePersonIds(db, personId) }, maySee: true },
     });
 
     const noes = await readNoes(db, personId);

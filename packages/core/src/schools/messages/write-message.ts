@@ -5,7 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { oweSchoolWork, oweSchoolWorks } from "../due/school-due";
 import { toJson } from "../work/to-json";
-import { DELIVERY_WORK } from "./deliver-message";
+import { toDeliveryKind } from "./deliver-message";
 import { type MessageAsks, listOptions } from "./message-asks";
 import { pickLanguage } from "./read-message";
 
@@ -149,7 +149,7 @@ export async function writeMessage({
   } else if (!isToStaff) {
     await oweSchoolWorks(db, {
       dueAt,
-      kind: DELIVERY_WORK,
+      kind: toDeliveryKind(message),
       rowIds: deliveries.map(({ id }) => id),
     });
   }

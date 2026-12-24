@@ -320,7 +320,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
     home,
     /** Another class and another child of the same school. */
     homeElsewhere,
-    link: makeDeliveryLink({ deliveryId, now: new Date(), schoolId: home.schoolId }),
+    link: makeDeliveryLink({ deliveryId, now: new Date(), schoolId: home.schoolId, way: 0 }),
     /** The first school's children besides the one everything is about. */
     others: { classmate: toOther(keys.home, BEN), elsewhere: toOther(keys.home, NOAH) },
     practice,

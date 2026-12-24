@@ -34,12 +34,16 @@ export const stopMessages = defineSchoolChange({
   alsoChanges: ["contacts"],
   area: "messages",
   audiences: ["family"],
-  input: onDelivery.extend({ stops: z.boolean().default(true) }),
+  input: onDelivery.extend({
+    stops: z.boolean().default(true),
+    /** Which try the page's own link went out with. Null for whoever is signed in: the last one. */
+    way: z.int().min(0).nullable().default(null),
+  }),
   name: "stopMessages",
   output: z.object({ stopped: z.boolean() }),
-  run: async ({ actor, db, now }, { deliveryId, stops }) => {
+  run: async ({ actor, db, now }, { deliveryId, stops, way }) => {
     const delivery = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
-    const went = readTries(delivery.tries).at(-1);
+    const went = readTries(delivery.tries).at(way ?? -1);
 
     if (!went || delivery.personId !== actor.personId) {
       return refuse("neverSent");

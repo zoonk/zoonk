@@ -72,15 +72,19 @@ One question judges every change here: can one school's child ever show up anywh
 
 Two mistakes hurt a child here: a message to an adult who may no longer hear about them, and a child nobody looked for.
 
-- **Everything a school says to a family is `writeMessage`** ([write-message.ts](messages/write-message.ts)), in the transaction of what needs it said, to whom `listFamilies` names then. Custody is asked again when each copy leaves and when it's opened. A message that says how a child is doing is for adults who may see them (`showsMarks`), and a notice for whoever gets messages.
+- **Everything a school says to a family is `writeMessage`** ([write-message.ts](messages/write-message.ts)), in the transaction of what needs it said, to whom `listFamilies` names then. Custody is asked again when each copy leaves, when it's opened and for each child something is done about (`mustBeTheirs`, [may-answer.ts](messages/may-answer.ts)). A message that says how a child is doing is for adults who may see them (`showsMarks`), and a notice for whoever gets messages.
 - **A try is written before it leaves and never sent again.** One the provider never answered for is looked up, goes another way or waits for the office: a second message about one missing child is worse than one phone call. Everything that sends goes through `deliverMessage`, and `runSchoolWork` in tests does what the workflow does each minute.
 - **A new way to send** is one `Channel` ([channel.ts](messages/channels/channel.ts)), there only when its account's keys are, and tested against what its provider answers. No screen names a way that isn't in `openChannels`.
 - **A family's words are only for whoever they answered.** Neither the principal nor another teacher reads a talk that isn't theirs in the app. The school keeps them all, and says so where they're written (`KeptNote`). An answer to the school's own message goes to the office.
 - **What the school's own rules say** (a child who isn't there, a code, the notice before a device listens to children read) is written ahead in every family's language ([family-words.json](messages/family-words/family-words.json)) and never waits for a model. Anything else is translated by `translateMessage`, which takes every name out first.
+- **A message's link is one try's** ([delivery-link.ts](sessions/delivery-link.ts)): it ends when the phone or address that try went to is stopped or taken out. Once the child left, it's read and not answered. An address other servers write down, such as a mail app's "unsubscribe", gets `makeStopLink`, which opens nothing.
+- **What one adult does isn't another's to see:** a copy, a talk or a meeting is of the adult it went to or who took it, also when both have the same child.
 - **Opened means a person touched the page.** A phone's preview and a mail filter fetch it too.
 - **A family's page changes hands only in the open.** A new phone counts with the code sent to it, the ones they had hear of it (`tellNewContact`, owed with the change), and none of those can be taken out before. Another adult waits for the office ([take-over.test.ts](families/take-over.test.ts)).
-- **A paper that goes home in a bag isn't proof.** `checkHolder` asks for a code wherever we can reach the adult, and what we can't is handed over in person ([may-go-home.ts](invitations/may-go-home.ts)). A family's code never brings a job here.
-- **An alarm ends when somebody writes where the child is,** or the class sees them. A family's tap, a reload or a day later never ends it.
+- **A paper that goes home in a bag isn't proof.** `checkHolder` asks for a code wherever we can reach the adult, one made with a code is over when that phone or address stops, and what we can't is handed over in person ([may-go-home.ts](invitations/may-go-home.ts)). A family's code never brings a job here.
+- **An alarm ends when somebody writes where the child is,** or a class has them in the room: present or late, and no other code. A family's tap, a reload or a day later never ends it. It goes to whoever can sign in, the office first ([raise-alarm.ts](absences/raise-alarm.ts)).
+- **Words without a tap settle nothing.** "She's ill" and "I don't know where she is" look the same to us, so nobody asks the family again and a person at school reads and closes it.
+- **What's about a missing child has its own line** (`sendUrgent`, and `URGENT` in [school-due.ts](due/school-due.ts)), before every other message of every school.
 
 ## A school's plan
 

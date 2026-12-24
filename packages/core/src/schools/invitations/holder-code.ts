@@ -1,5 +1,6 @@
 import "server-only";
 import { type Contact } from "@zoonk/db";
+import { type SchoolsDb } from "../access/in-schools";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { hideAddress, sendFamilyCode } from "../families/family-code";
@@ -7,7 +8,12 @@ import { openChannels } from "../messages/channels/open-channels";
 import { listWaysToReach } from "../messages/plan-delivery";
 import { pickLanguage } from "../messages/read-message";
 
-type Invited = { personId: string; schoolId: string };
+type Invited = {
+  /** Where the code went when the invitation was made, if it needed one. */
+  holderId: string | null;
+  personId: string;
+  schoolId: string;
+};
 
 const codeFor = ({ id }: Pick<Contact, "id">): CodeFor => ({
   opens: id,
@@ -23,8 +29,29 @@ export type HolderAnswer =
   | { status: "proven" }
   | { status: "tooMany" };
 
-/** Where a code for whoever a letter is for would go. Null when it opens no child, or nothing reaches them. */
-export function findHolder({ personId, schoolId }: Invited) {
+/** By person, every way a code can reach them now. */
+export async function listCodeWays(
+  db: SchoolsDb,
+  personIds: readonly string[],
+): Promise<Map<string, Contact[]>> {
+  const contacts = await db.contact.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { personId: { in: [...personIds] } },
+  });
+
+  const people = Map.groupBy(contacts, ({ personId }) => personId);
+  return new Map([...people].map(([id, own]) => [id, listWays(own)]));
+}
+
+function listWays(contacts: readonly Contact[]): Contact[] {
+  return listWaysToReach({ channels: new Set(openChannels().keys()), contacts });
+}
+
+/**
+ * Where a code for whoever a letter is for goes: the phone or address it was made with, and for one that was made
+ * with none, one the school has got since. Null when it opens no child, or nothing reaches them.
+ */
+export function findHolder({ holderId, personId, schoolId }: Invited) {
   return workInSchool(schoolId, async ({ db, school }) => {
     const person = await db.schoolPerson.findUnique({
       include: {
@@ -34,9 +61,9 @@ export function findHolder({ personId, schoolId }: Invited) {
       where: { id: personId },
     });
 
-    const [contact] = person?.children.length
-      ? listWaysToReach({ channels: new Set(openChannels().keys()), contacts: person.contacts })
-      : [];
+    const ways = person ? listWays(person.contacts) : [];
+    const first = person?.children.length ? ways[0] : null;
+    const contact = holderId ? ways.find(({ id }) => id === holderId) : first;
 
     return person && contact
       ? {
@@ -58,14 +85,14 @@ const ANSWERS = {
 /**
  * A letter goes home in a child's bag, and an adult who may not see the child may be the one who opens it. So
  * one that opens a child also asks for a code, sent to the phone or address the school has for whoever it's
- * for. With none we can reach, the letter is all there is, and the office hands the risky ones over itself.
+ * for. With none we can reach, the letter is all there is, and the office hands the risky ones over itself. One
+ * made with a code never opens without it: when that phone or address stops, the letter is over.
  */
 export async function checkHolder({
   code,
-  personId,
-  schoolId,
+  ...invited
 }: Invited & { code: string | null }): Promise<HolderAnswer> {
-  const known = await findHolder({ personId, schoolId });
+  const known = await findHolder(invited);
 
   if (!known) {
     return { status: "notNeeded" };

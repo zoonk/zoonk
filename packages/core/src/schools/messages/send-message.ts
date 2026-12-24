@@ -7,9 +7,10 @@ import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { finishSchoolWork } from "../due/school-due";
 import { toJson } from "../work/to-json";
-import { DELIVERY_WORK } from "./deliver-message";
+import { toDeliveryKind } from "./deliver-message";
 import { readTries } from "./delivery-tries";
 import { readClassmates } from "./find-recipients";
+import { mustBeTheirs } from "./may-answer";
 import { MAX_OPTION, MAX_WORDS, MOST_OPTIONS, type MessageAsks } from "./message-asks";
 import { type MessageAudience } from "./message-audience";
 import { PREPARE_WORK } from "./prepare-message";
@@ -196,7 +197,7 @@ export const takeBackMessage = defineSchoolChange({
     const { messageId } = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
 
     const copies = await db.messageDelivery.findMany({
-      include: { message: { select: { senderId: true, words: true } } },
+      include: { message: { select: { isUrgent: true, senderId: true, words: true } } },
       where: { messageId },
     });
 
@@ -209,9 +210,9 @@ export const takeBackMessage = defineSchoolChange({
       return refuse("alreadyGone");
     }
 
-    for (const { id } of copies) {
+    for (const { id, message } of copies) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await finishSchoolWork(db, { kind: DELIVERY_WORK, rowId: id });
+      await finishSchoolWork(db, { kind: toDeliveryKind(message), rowId: id });
     }
 
     await finishSchoolWork(db, { kind: PREPARE_WORK, rowId: messageId });
@@ -243,6 +244,7 @@ export const writeInTalk = defineSchoolChange({
     }
 
     if (adultId === actor.personId) {
+      await mustBeTheirs({ adultId, childIds, db, now, school });
       await writeReply({ adultId, db, delivery, now, school, voice: null, words });
       return { after: { written: true }, before: null, output: {} };
     }

@@ -178,7 +178,7 @@ function readAddress(text: string, place: string) {
   return found ?? null;
 }
 
-type Asked = { address: string; personId: string; schoolId: string };
+type Asked = { address: string; personId: string };
 
 const codeFor = ({ address, personId }: Asked): CodeFor => ({
   opens: `${personId}:${address}`,
@@ -192,7 +192,6 @@ type NewContactAnswer = SchoolAnswer<unknown> | { status: "cantReach" | "tooMany
 export async function askNewContact({
   address: typed,
   personId,
-  schoolId,
 }: Asked): Promise<NewContactAnswer | { sentTo: string; status: "sent" }> {
   const allowed = await mayChangeSchool(addOwnContact, { address: typed, personId, proof: null });
 
@@ -200,7 +199,8 @@ export async function askNewContact({
     return allowed;
   }
 
-  const known = await workInSchool(schoolId, async ({ school }) => ({
+  // The child's own, as the runner found it. One the page named could be anybody's.
+  const known = await workInSchool(allowed.data.schoolId, async ({ school }) => ({
     contact: readAddress(typed, school.place),
     language: getSchoolLanguage(school),
     school: school.name,
@@ -218,7 +218,7 @@ export async function askNewContact({
     return { status: "cantReach" };
   }
 
-  const isSent = await sendCode(codeFor({ address, personId, schoolId }), (code) =>
+  const isSent = await sendCode(codeFor({ address, personId }), (code) =>
     sendFamilyCode({ code, contact: { address, channel }, language, school }),
   );
 
@@ -230,7 +230,6 @@ export async function passNewContact({
   address: typed,
   code,
   personId,
-  schoolId,
 }: Asked & { code: string }): Promise<
   SchoolAnswer<{ contactId: string }> | { status: "gone" | "tooMany" | "unreadable" | "wrong" }
 > {
@@ -240,7 +239,7 @@ export async function passNewContact({
     return { status: "notFound" };
   }
 
-  const contact = await workInSchool(schoolId, async ({ school }) =>
+  const contact = await workInSchool(allowed.data.schoolId, async ({ school }) =>
     readAddress(typed, school.place),
   );
 
@@ -249,7 +248,7 @@ export async function passNewContact({
   }
 
   const { address } = contact;
-  const tried = await tryCode(codeFor({ address, personId, schoolId }), code);
+  const tried = await tryCode(codeFor({ address, personId }), code);
 
   if (tried !== "right") {
     return { status: tried };

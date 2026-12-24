@@ -1,0 +1,168 @@
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { recordSecondStep } from "../access/second-step";
+import { answerMessage } from "./answer-message";
+import { seeThread } from "./see-thread";
+import { sendMessage, writeInTalk } from "./send-message";
+
+vi.mock("./channels/open-channels", () => ({ openChannels: () => new Map() }));
+
+const ANA = ["Ana", "Reis"] as const;
+const LEO = ["Leo", "Reis"] as const;
+const EVE = ["Eve", "Holt"] as const;
+const ROSA = ["Rosa", "Reis"] as const;
+const OLAF = ["Olaf", "Holt"] as const;
+
+describe("a talk that a message to a whole class opened", { timeout: 60_000 }, () => {
+  let school: Awaited<ReturnType<typeof makeOneSchool>>;
+  let people: { ida: Account; olaf: Account; rosa: Account };
+
+  async function as<T>(person: keyof typeof people, act: () => Promise<T>): Promise<T> {
+    const account = people[person];
+    const sessionId = await addSession(account);
+    await recordSecondStep({ sessionId, userId: account.id });
+    return asSomeone({ account, request: new Headers(), sessionId }, act);
+  }
+
+  const ask = () =>
+    as("ida", () =>
+      changeSchool(sendMessage, {
+        asks: { kind: "yesNo" },
+        classId: school.classId("6A"),
+        personIds: null,
+        words: "Can your child come on the trip?",
+      }),
+    );
+
+  const listCopies = (adult: readonly [string, string]) =>
+    school.within((db) =>
+      db.messageDelivery.findMany({
+        orderBy: { createdAt: "asc" },
+        where: {
+          OR: [
+            { personId: school.personId(adult) },
+            { message: { senderId: school.personId(adult) } },
+          ],
+        },
+      }),
+    );
+
+  const reply = async (person: "olaf" | "rosa", choice: "no" | "yes", words: string) => {
+    const [copy] = await listCopies(person === "olaf" ? OLAF : ROSA);
+
+    return as(person, () =>
+      changeSchool(answerMessage, { choice, deliveryId: copy?.id ?? "", words }),
+    );
+  };
+
+  const see = async (person: keyof typeof people, deliveryId: string) => {
+    const seen = await as(person, () => askSchool(seeThread, { deliveryId }));
+
+    if (seen.status !== "ready") {
+      throw new Error(seen.status);
+    }
+
+    return seen.data;
+  };
+
+  beforeEach(async () => {
+    const [ida, rosa, olaf] = await Promise.all(
+      ["Ida", "Rosa", "Olaf"].map((name) => userFixture({ name })),
+    );
+
+    people = { ida, olaf, rosa } as typeof people;
+
+    school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [ANA, EVE, LEO], subjects: ["math"] }],
+      families: [
+        {
+          children: [ANA, LEO].map((name) => ({ maySee: true, name })),
+          email: people.rosa.email,
+          name: ROSA,
+          relation: "mother",
+        },
+        {
+          children: [{ maySee: true, name: EVE }],
+          email: people.olaf.email,
+          name: OLAF,
+          relation: "father",
+        },
+      ],
+      staff: [
+        {
+          email: people.ida.email,
+          name: ["Ida", "Vance"],
+          place: { inClass: "6A" },
+          role: "teacher",
+        },
+      ],
+    });
+  }, 60_000);
+
+  it("shows a family its own answer alone, whichever of its messages it opens", async () => {
+    await ask();
+    await reply("olaf", "no", "We can't pay for it. Please don't tell Eve.");
+    await reply("rosa", "yes", "Ana will come.");
+
+    const copies = await listCopies(OLAF);
+
+    expect(copies.length).toBeGreaterThan(1);
+
+    const talks = await Promise.all(copies.map(({ id }) => see("olaf", id)));
+
+    for (const talk of talks) {
+      expect(JSON.stringify(talk)).not.toContain("Ana");
+      expect(talk.messages).toMatchObject([{ answer: { choice: "no" } }, { isMine: true }]);
+    }
+
+    // The teacher's side of one family's talk is that family's too.
+    const [, his] = copies;
+
+    expect(JSON.stringify(await see("ida", his?.id ?? ""))).not.toContain("Ana will come.");
+  });
+
+  it("names only the children its reader may still hear about", async () => {
+    await ask();
+    await reply("rosa", "yes", "Both will come.");
+
+    const [copy] = await listCopies(ROSA);
+
+    const names = async () => {
+      const { children } = await see("rosa", copy?.id ?? "");
+      return children.map(({ name }) => name).toSorted();
+    };
+
+    await expect(names()).resolves.toStrictEqual(["Ana", "Leo"]);
+
+    await school.within((db) =>
+      db.guardian.updateMany({
+        data: { getsMessages: false, maySee: false },
+        where: { childId: school.personId(LEO) },
+      }),
+    );
+
+    await expect(names()).resolves.toStrictEqual(["Ana"]);
+  });
+
+  it("takes no more words from a family whose child left", async () => {
+    await ask();
+    const [copy] = await listCopies(OLAF);
+    const deliveryId = copy?.id ?? "";
+
+    await school.within((db) =>
+      db.enrollment.updateMany({
+        data: { endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") },
+        where: { personId: school.personId(EVE) },
+      }),
+    );
+
+    await expect(see("olaf", deliveryId)).resolves.toMatchObject({ canWrite: false });
+
+    await expect(
+      as("olaf", () => changeSchool(writeInTalk, { deliveryId, words: "One more thing" })),
+    ).resolves.toStrictEqual({ reason: "hasLeft", status: "refused" });
+  });
+});

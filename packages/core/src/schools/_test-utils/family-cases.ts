@@ -176,7 +176,11 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SCHOOL_WIDE,
     input: ({ schoolId }) => ({ schoolId, words: "No classes on Monday" }),
   },
-  stopMessages: onOwnCopy,
+  // Turned back on and not off, or whoever comes after has no link left.
+  stopMessages: {
+    ...onOwnCopy,
+    input: (place, world) => ({ ...copyOf(place, world), stops: false }),
+  },
   takeBackMessage: { can: [...WRITES_TO_FAMILIES, "helper"], canElsewhere: [], input: copyOf },
   tellAboutReading: {
     can: SCHOOL_WIDE,

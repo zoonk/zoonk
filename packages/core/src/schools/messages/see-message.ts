@@ -10,6 +10,7 @@ import { getFullName } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 import { readName } from "../places/read-name";
 import { getFamilyWords } from "./family-words/family-words";
+import { isStillHere, listHeard } from "./may-answer";
 import { readAnswer, readAsks, showsMarks } from "./message-asks";
 import { pickLanguage, readMessageFor } from "./read-message";
 
@@ -35,6 +36,8 @@ const seenMessageSchema = z.object({
   /** The reader's. `writtenIn` is what the words are in, when nobody could translate them. */
   language: z.string(),
   lines: z.array(z.object({ subject: z.string(), subjectKey: z.string(), words: z.string() })),
+  /** False once the child left: it can be read, and nothing in it answered. */
+  mayAnswer: z.boolean(),
   /** The sender's own words, when these are a translation. */
   original: z.object({ language: z.string(), words: z.string() }).nullable(),
   /** Our own words around it, in their language, which may be one the app doesn't speak. */
@@ -106,23 +109,12 @@ export const seeMessage = defineSchoolRead({
     });
 
     // The runner checked they may hear about one of them. A copy for two names only that one.
-    const allowed = await db.guardian.findMany({
-      select: { childId: true },
-      where: {
-        OR: [{ maySee: true }, ...(showsMarks(message.asks) ? [] : [{ getsMessages: true }])],
-        adultId: actor.personId,
-        childId: { in: childIds },
-      },
-    });
+    const hasMarks = showsMarks(message.asks);
+    const allowed = await listHeard(db, { adultId: actor.personId, childIds, hasMarks });
 
     const language = pickLanguage({ contacts: person.contacts, person, school });
 
-    const composed = await readMessageFor({
-      childIds: allowed.map(({ childId }) => childId),
-      db,
-      language,
-      message,
-    });
+    const composed = await readMessageFor({ childIds: allowed, db, language, message });
 
     const sender = message.senderId
       ? await db.schoolPerson.findUnique({ where: { id: message.senderId } })
@@ -156,6 +148,7 @@ export const seeMessage = defineSchoolRead({
         subjectKey,
         words,
       })),
+      mayAnswer: await isStillHere({ childIds: allowed, db, now, school }),
       original: isTranslated && written ? { language: message.language, words: written } : null,
       ours: { allChildren, calling, stop, thanks, write, yourChild },
       reportOf: readAsks(message.asks)?.kind === "report" ? message.aboutId : null,

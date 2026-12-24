@@ -43,16 +43,35 @@ async function raiseAlarms(): Promise<void> {
   );
 }
 
-/** Copies go out fifty at a time until none is due, so a whole school's go in one run. */
-async function deliverCopies(): Promise<number> {
-  const copies = await takeDueMessagesStep("copies");
+/** Copies go out fifty at a time until none is due. */
+async function deliverCopies(line: "copies" | "urgent"): Promise<number> {
+  // One school's letter to everyone is many batches, and a child missing at another school waits for none of them.
+  if (line === "copies") {
+    await findMissing();
+  }
+
+  const copies = await takeDueMessagesStep(line);
 
   await settle(
     "deliverSchoolMessage",
     copies.map((copy) => deliverSchoolMessageStep(copy)),
   );
 
-  return copies.length === 0 ? 0 : copies.length + (await deliverCopies());
+  return copies.length === 0 ? 0 : copies.length + (await deliverCopies(line));
+}
+
+/** Everything about a child who isn't at school, in every school, before any other message. */
+async function findMissing(): Promise<number> {
+  await raiseAlarms();
+
+  const absences = await takeDueMessagesStep("absences");
+
+  await settle(
+    "tellSchoolAbsence",
+    absences.map((absence) => tellSchoolAbsenceStep(absence)),
+  );
+
+  return deliverCopies("urgent");
 }
 
 /**
@@ -69,16 +88,8 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
     await sleep(new Date(at));
   }
 
-  await raiseAlarms();
-
-  const absences = await takeDueMessagesStep("absences");
-
-  await settle(
-    "tellSchoolAbsence",
-    absences.map((absence) => tellSchoolAbsenceStep(absence)),
-  );
-
-  const urgent = await deliverCopies();
+  const urgent = await findMissing();
+  const copies = await deliverCopies("copies");
   const contacts = await takeDueMessagesStep("contacts");
 
   await settle(
@@ -100,5 +111,6 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
     messages.map((message) => prepareMessage(message)),
   );
 
-  return { copies: urgent + (messages.length > 0 ? await deliverCopies() : 0) };
+  const prepared = messages.length > 0 ? await deliverCopies("copies") : 0;
+  return { copies: urgent + copies + prepared };
 }

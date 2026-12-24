@@ -86,7 +86,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
   describe("with another phone or email", () => {
     const NEW = "new-one@example.com";
-    const to = () => ({ address: NEW, personId: childId, schoolId });
+    const to = () => ({ address: NEW, personId: childId });
 
     it("changes nothing before the code that only the new one got", async () => {
       await expect(asMother(() => askNewContact(to()))).resolves.toStrictEqual({
@@ -96,6 +96,8 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
       // The code is at the new one alone, and nothing is written by asking.
       expect(mail.sent.map(({ address }) => address)).toStrictEqual([NEW]);
+      // Whose child it is says which school, and nobody's page does.
+      expect(mail.sent).toMatchObject([{ school: "Riverside Middle School" }]);
       await expect(listContacts()).resolves.toMatchObject([{ address: old }]);
 
       const right = codeAt(NEW);

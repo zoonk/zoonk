@@ -100,7 +100,6 @@ export async function bookTogetherAction(sent: Unchecked<z.input<typeof bookToge
 const newContactSchema = z.strictObject({
   address: z.string().trim().min(1).max(MAX_ADDRESS),
   personId: uuidSchema(),
-  schoolId: uuidSchema(),
 });
 
 export async function askNewContactAction(sent: Unchecked<z.input<typeof newContactSchema>>) {

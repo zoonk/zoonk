@@ -16,10 +16,18 @@ import { type SeenMessage } from "./see-message";
 
 const MOST_A_DAY = 3;
 
-/** The same words in the same language are one recording, whoever they were written to. */
-function toPathname({ language, text }: { language: string; text: string }): string {
+/** Under the school's own folder, where the same words in the same language are one recording. */
+function toPathname({
+  language,
+  schoolId,
+  text,
+}: {
+  language: string;
+  schoolId: string;
+  text: string;
+}): string {
   const digest = createHash("sha256").update(`${language}\n${text}`).digest("hex");
-  return `school-voices/${language}/${digest}.mp3`;
+  return `schools/${schoolId}/voices/${language}/${digest}.mp3`;
 }
 
 /** Everything the reader sees, in the order it's on the page, with "your child" where a name was. */
@@ -37,7 +45,7 @@ async function openVoice(pathname: string): Promise<ReadableStream<Uint8Array> |
 
 /**
  * Reads a message aloud for a phone with no voice of its own in that language. Made once for the same words, so
- * the question about a child who isn't there is one recording in each language for every school. Null when the
+ * the question about a child who isn't there is one recording in each language of a school. Null when the
  * school or the family said no to AI, or nobody could voice it.
  */
 export async function voiceMessage(
@@ -51,8 +59,9 @@ export async function voiceMessage(
       where: { id: deliveryId },
     });
 
-    const { aboutId } = row.message;
-    return (await mayAiReadMessage({ aboutId, db, school })) ? listNameWords(db) : null;
+    const { childIds, message: about } = row;
+    const asked = { aboutId: about.aboutId, childIds, db, school };
+    return (await mayAiReadMessage(asked)) ? listNameWords(db) : null;
   });
 
   if (!known) {
@@ -60,7 +69,7 @@ export async function voiceMessage(
   }
 
   const text = toSpoken({ message, names: known });
-  const pathname = toPathname({ language, text });
+  const pathname = toPathname({ language, schoolId, text });
   // One nobody asked for yet isn't there, and the store says so with an error.
   const { data: earlier, error: isMissing } = await safeAsync(() =>
     head(pathname, getPrivateBlobStore()),

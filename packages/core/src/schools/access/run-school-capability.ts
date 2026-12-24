@@ -120,7 +120,7 @@ export async function changeSchool<
 export async function mayChangeSchool<Input extends z.ZodObject>(
   capability: ChangeCapability<SchoolArea, Input>,
   sent: z.input<Input>,
-): Promise<SchoolAnswer<unknown>> {
+): Promise<SchoolAnswer<{ schoolId: string }>> {
   const reader = await readSchoolReader();
   return reader ? checkChange({ capability, reader, sent }) : { status: "signedOut" };
 }

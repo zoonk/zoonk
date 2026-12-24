@@ -264,13 +264,7 @@ export function FamilyDetails({
         personId={personId}
       />
       <WhoPicksUp family={family} onAdd={() => setAdding("adult")} personId={personId} />
-      {adding === "contact" && (
-        <AddContact
-          onClose={() => setAdding(null)}
-          personId={personId}
-          schoolId={family.schoolId}
-        />
-      )}
+      {adding === "contact" && <AddContact onClose={() => setAdding(null)} personId={personId} />}
       {adding === "adult" && <AddAdult onClose={() => setAdding(null)} personId={personId} />}
     </>
   );

@@ -16,6 +16,8 @@ type SchoolDueKind =
   | "raiseAlarm"
   /** One person's copy of a message, to send or to look after until it's opened. */
   | "sendDelivery"
+  /** The same for a child who isn't at school, which no other message may hold up. */
+  | "sendUrgent"
   /** A phone or address a family added, to tell the ones they had. */
   | "tellNewContact"
   /** A term's results a family may see now, to tell them once. */
@@ -26,6 +28,9 @@ type SchoolDueKind =
   | "tellHelpers"
   /** A class's subject took a course nobody has written. */
   | "writeCourse";
+
+/** What a missing child waits on. A worker that dies gives it back sooner than the next minute's look. */
+const URGENT = new Set<SchoolDueKind>(["raiseAlarm", "sendUrgent", "tellAbsence"]);
 
 type Work = { kind: SchoolDueKind; rowId: string };
 
@@ -77,7 +82,8 @@ export async function hasDueSchoolWork({
 
 /**
  * The one way a sweep finds its kind of work, in every school at once. Whoever takes a piece has ten minutes for it,
- * and more each time, before another sweep takes it again. Two sweeps never take the same.
+ * and more each time, before another sweep takes it again. What's urgent has one minute, so it's out again within
+ * two. Two sweeps never take the same.
  */
 export function takeDueSchoolWork({
   kind,
@@ -90,7 +96,8 @@ export function takeDueSchoolWork({
 }): Promise<TakenWork[]> {
   return prisma.$queryRaw<TakenWork[]>`
     UPDATE school_dues SET tries = tries + 1, updated_at = ${now}::timestamp,
-      due_at = ${now}::timestamp + (tries + 1) * INTERVAL '10 minutes'
+      due_at = ${now}::timestamp + CASE WHEN ${URGENT.has(kind)} THEN INTERVAL '1 minute'
+        ELSE (tries + 1) * INTERVAL '10 minutes' END
     WHERE id IN (
       SELECT id FROM school_dues WHERE kind = ${kind} AND due_at <= ${now}::timestamp ORDER BY due_at LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
