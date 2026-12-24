@@ -11,6 +11,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { addMonths, earliest, latest } from "../work/_utils/days";
+import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople, lockProof } from "../work/_utils/lock-people";
 import { findLastDay, readOpenWorks } from "../work/_utils/open-works";
 import { getKeepUntil } from "../work/_utils/write-proof";
@@ -175,7 +176,17 @@ export const correctProof = defineTeamsChange({
         });
       }
 
-      await giveMissing(tx, { now, organizationId, personIds: [proof.personId] });
+      const personIds = [proof.personId];
+
+      if (proof.trainingId) {
+        // The next round may be there already, by the wrong day.
+        await dropUnbegun(systemDb(tx, organizationId), {
+          personIds,
+          trainingId: proof.trainingId,
+        });
+      }
+
+      await giveMissing(tx, { now, organizationId, personIds });
     }
 
     const before = {

@@ -87,7 +87,7 @@ export const listInspectorLinks = defineTeamsRead({
     });
 
     const opened = await db.teamsHistory.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       where: { aboutId: { in: links.map(({ id }) => id) }, what: OPENED },
     });
 

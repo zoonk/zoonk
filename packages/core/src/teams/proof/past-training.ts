@@ -17,6 +17,8 @@ import {
   UNDO_DAYS,
 } from "../joining/_utils/list-contract";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
+import { dropUnbegun } from "../work/_utils/drop-unbegun";
+import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { type PastPlace, planPast } from "./past/plan-past";
@@ -303,26 +305,33 @@ export const undoPastTraining = defineTeamsChange({
     }
 
     const { organizationId } = actor;
+    const system = systemDb(tx, organizationId);
 
     const proofs = await db.teamsProof.findMany({
-      select: { personId: true },
+      select: { personId: true, trainingId: true },
       where: { importId: listId },
     });
 
-    const { count } = await systemDb(tx, organizationId).teamsProof.deleteMany({
-      where: { importId: listId },
-    });
+    const personIds = proofs.map(({ personId }) => personId);
+    const { count } = await system.teamsProof.deleteMany({ where: { importId: listId } });
 
     await db.teamsImport.updateMany({
       data: { rows: DbNull, undoneAt: now },
       where: { id: listId },
     });
 
-    await giveMissing(tx, {
-      now,
-      organizationId,
-      personIds: proofs.map(({ personId }) => personId),
-    });
+    await lockPeople(tx, { organizationId, personIds });
+
+    await Promise.all(
+      [...Map.groupBy(proofs, ({ trainingId }) => trainingId)].map(async ([trainingId, theirs]) => {
+        if (trainingId) {
+          const whose = theirs.map(({ personId }) => personId);
+          await dropUnbegun(system, { personIds: whose, trainingId });
+        }
+      }),
+    );
+
+    await giveMissing(tx, { now, organizationId, personIds });
 
     return {
       aboutId: listId,

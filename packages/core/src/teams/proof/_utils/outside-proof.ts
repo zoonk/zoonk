@@ -7,6 +7,7 @@ import { systemDb } from "../../access/system-db";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 import { addDays, addMonths } from "../../work/_utils/days";
+import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
 import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
@@ -107,15 +108,7 @@ export async function addOutsideProofs(
         )
         .map(({ personId }) => personId);
 
-      return db.teamsWork.deleteMany({
-        where: {
-          doneOn: null,
-          kind: "training",
-          personId: { in: covered },
-          startedOn: null,
-          trainingId: id,
-        },
-      });
+      return dropUnbegun(db, { personIds: covered, trainingId: id });
     }),
   );
 

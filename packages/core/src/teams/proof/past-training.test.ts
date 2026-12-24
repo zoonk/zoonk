@@ -129,13 +129,32 @@ describe("last year's training", () => {
 
     await world.db.teamsImport.updateMany({ data: { appliedAt: NOW }, where: { id: listId } });
 
+    const { id: assignmentId } = await world.db.teamsAssignment.findFirstOrThrow({
+      where: { trainingId },
+    });
+
+    // The license in the file was about to end, so another round came.
+    await world.db.teamsWork.create({
+      data: {
+        assignmentId,
+        dueOn: new Date(`${YEAR + 2}-10-04`),
+        kind: "training",
+        personId: world.people.nina.id,
+        trainingId,
+      },
+    });
+
     await expect(
       get(world, { capability: undoPastTraining, sent: { listId } }),
     ).resolves.toStrictEqual({ removed: 3 });
 
+    // Asked of her like of everybody who never took it: this one has no day.
     await expect(
-      world.db.teamsWork.count({ where: { personId: world.people.nina.id, trainingId } }),
-    ).resolves.toBe(1);
+      world.db.teamsWork.findMany({
+        select: { dueOn: true },
+        where: { personId: world.people.nina.id, trainingId },
+      }),
+    ).resolves.toStrictEqual([{ dueOn: null }]);
   });
 
   it("can’t be put on another company’s training, or added with no day at all", async () => {

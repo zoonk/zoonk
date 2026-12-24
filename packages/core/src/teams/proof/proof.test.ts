@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -172,6 +172,9 @@ describe("a proof", () => {
   });
 
   it("whose day was told wrong is good, and comes around again, from the right one", async () => {
+    vi.useFakeTimers({ now: new Date("2026-06-01T15:00:00.000Z"), toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+
     const { proofOf, trainingId, world } = await makeTrained("carla");
     const { id, validUntil } = await proofOf("carla");
 
@@ -188,11 +191,22 @@ describe("a proof", () => {
       validUntil: new Date("2026-02-10"),
     });
 
-    await expect(
+    const countOpen = () =>
       world.db.teamsWork.count({
         where: { doneOn: null, personId: world.people.carla.id, trainingId },
-      }),
-    ).resolves.toBe(1);
+      });
+
+    await expect(countOpen()).resolves.toBe(1);
+
+    const { id: early } = await proofOf("carla");
+
+    await get(world, {
+      capability: correctProof,
+      sent: { changes: { taughtOn: "2026-05-10" }, proofId: early, why: "It was this May" },
+    });
+
+    // Good for two years again, so nobody asks for it before then.
+    await expect(countOpen()).resolves.toBe(0);
   });
 
   it("of lessons here and a day in a room is right again when that day was typed wrong", async () => {
