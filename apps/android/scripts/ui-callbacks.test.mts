@@ -89,6 +89,7 @@ const REASONS: Record<string, string> = {
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
   "feature/today UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
+  "schools/core ClassesStore.read(operation)": "Private: the store's own read and write.",
   "schools/enter EnterViewModel.ask(onRefused, request)":
     "Private: the view model's own request, and where a refusal takes its own step.",
   "schools/enter EnterViewModel.enter(onRefused, start)": "Private: the view model's own request.",
