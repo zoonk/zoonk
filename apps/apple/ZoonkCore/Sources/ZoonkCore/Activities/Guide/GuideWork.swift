@@ -31,6 +31,12 @@ public struct GuideWork: Codable, Hashable, Sendable {
     shown = answer.turns.filter(\.shown).map(\.id)
   }
 
+  static func onTool(of guide: PracticeGuide) -> GuideWork {
+    var work = GuideWork()
+    work.at = guide.turns.count - 1
+    return work
+  }
+
   public func work(on turn: GuideTurn) -> TurnWork {
     TurnWork(presses: presses[turn.id] ?? [], shown: shown.contains(turn.id))
   }
@@ -41,6 +47,29 @@ public struct GuideWork: Codable, Hashable, Sendable {
         let work = work(on: turn)
         return PlayedTurns.Turn(id: turn.id, presses: work.presses, shown: work.shown)
       })
+  }
+}
+
+extension PracticeDraft {
+  /// Work left by an app from before guides: a tool with a goal opens on it, and a practice asked in
+  /// turns now starts over.
+  func opened(in guide: PracticeGuide) -> PracticeDraft {
+    guard answer != nil || !work.isEmpty, work[GuideWork.draftKey] == nil else { return self }
+    let kept = guide.endsInGoal ? work : [:]
+    let turns = guide.endsInGoal ? GuideWork.onTool(of: guide) : GuideWork()
+    guard let turns = try? JSONEncoder().encode(turns),
+      let draft = PracticeDraft(
+        answer: guide.endsInGoal ? answer : nil, revision: revision, shown: 0,
+        work: kept.merging([GuideWork.draftKey: String(decoding: turns, as: UTF8.self)]) { $1 })
+    else { return self }
+    return draft
+  }
+}
+
+extension LessonStep {
+  /// In the notebook a goal is asked on its own, with the tool it's reached on.
+  public var forNotebook: LessonStep {
+    guide?.endsInGoal == true ? withoutGuide : self
   }
 }
 
@@ -87,7 +116,7 @@ extension PracticeGuide {
   /// played on an earlier one, so they're done and not judged. Nil for a practice that ends in its
   /// own tool's goal, which takes that tool's answer.
   func grade(_ answer: PlayedTurns, explanation: String?) -> LocalGrade? {
-    guard !turns.contains(where: \.isGoal) else { return nil }
+    guard !endsInGoal else { return nil }
     // The first time a turn is named is the one that counts.
     let played = Dictionary(
       answer.turns.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })

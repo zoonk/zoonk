@@ -65,7 +65,7 @@ struct MistakeLessonReplay: Equatable, Decodable {
   let lessonId: String
   let language: String
   let targetLanguage: String?
-  let step: LessonStep
+  var step: LessonStep
 }
 
 typealias MistakeListStatus = Operations.ListCurrentUserMistakes.Input.Query.StatusPayload

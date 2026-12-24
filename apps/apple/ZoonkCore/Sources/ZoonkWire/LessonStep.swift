@@ -52,6 +52,15 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     self.content = content
   }
 
+  public var withoutGuide: LessonStep {
+    guard case .activity(var activity) = content else { return self }
+    activity.guide = nil
+    return LessonStep(
+      id: id, position: position, skillId: skillId, citation: citation, image: image,
+      imagePending: imagePending, picture: picture, optionPictures: optionPictures,
+      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: .activity(activity))
+  }
+
   /// A screen whose kind or content this build can't read, such as a value added to a kind it
   /// knows, keeps its place as one it can't play, so the rest of the response still plays.
   public init(from decoder: any Decoder) throws {

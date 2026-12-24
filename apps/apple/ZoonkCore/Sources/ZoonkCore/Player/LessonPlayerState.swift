@@ -185,7 +185,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// answered without its turns, are the lesson's own screen.
   public var playsTurns: Bool {
     guard let turn, let guide = currentStep?.guide, !guide.turns[turn].isGoal else { return false }
-    return rereading != nil || currentAnswer.map { $0.playedTurns != nil } ?? true
+    return rereading != nil || phase != .feedback || currentAnswer?.playedTurns != nil
   }
 
   /// What the learner did on the turns of the practice in view.
@@ -196,6 +196,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   private func guideWork(_ id: String, _ guide: PracticeGuide) -> GuideWork {
     if let played = answers[id]?.playedTurns { return GuideWork(played, in: guide) }
+    // Its tool's own answer comes after every turn.
+    if phase == .feedback, answers[id] != nil, guide.endsInGoal { return .onTool(of: guide) }
     let kept = drafts[id]?.work[GuideWork.draftKey].flatMap {
       try? JSONDecoder().decode(GuideWork.self, from: Data($0.utf8))
     }
@@ -213,7 +215,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     guard let step = currentStep, step.practice != nil, phase == .playing else { return }
     enteredPractice.insert(step.id)
     stepStartedAt = now
-    if let draft {
+    if let saved = draft {
+      let draft = practicingAgain ? saved : step.guide.map(saved.opened) ?? saved
       drafts[step.id] = draft
       answers[step.id] = draft.answer.map(LessonAnswer.activity)
     }
@@ -355,11 +358,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return false
     }
 
-    if practicingAgain || (turn ?? 0) > 0 && (playsTurns || phase == .playing)
-      || leavesToItsOpening
-    {
-      return true
-    }
+    if practicingAgain || (turn ?? 0) > 0 || leavesToItsOpening { return true }
     return position > 0 && (hasAttempt(at: position - 1) || !isEarlierCopy(position - 1))
   }
 
@@ -519,8 +518,13 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
-  public var correctCount: Int { firstVerdicts.values.filter { $0 }.count }
-  public var answeredCount: Int { firstVerdicts.count }
+  public var correctCount: Int { scored.values.filter { $0 }.count }
+  public var answeredCount: Int { scored.count }
+
+  /// A practice played in turns has no score.
+  private var scored: [String: Bool] {
+    firstVerdicts.filter { answers[$0.key]?.playedTurns == nil }
+  }
 
   public var quickCheckProgress: (current: Int, total: Int)? {
     quickCheck.map { _ in (position + 1, queue.count) }
@@ -696,7 +700,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     notice = nil
     missedTry = nil
-    if let turn, turn > 0, playsTurns || phase == .playing {
+    if let turn, turn > 0 {
       rereading = turn - 1
       return
     }

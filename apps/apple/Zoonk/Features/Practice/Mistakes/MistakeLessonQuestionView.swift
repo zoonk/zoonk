@@ -48,6 +48,8 @@ struct MistakeLessonQuestionView: View {
     failed: @escaping () -> Void, answered: @escaping (MistakePracticeGrade) -> Void,
     disputable: @escaping (SpokenTakeDispute) -> Void, next: @escaping () -> Void
   ) {
+    var replay = replay
+    replay.step = replay.step.forNotebook
     self.replay = replay
     self.entry = entry
     self.segments = segments
@@ -312,10 +314,6 @@ struct MistakeLessonQuestionView: View {
 
   private var actionRow: some View {
     PracticeActionRow {
-      // Back to the turn that told the story.
-      if state.phase == .playing, let turn = state.turn, turn > 0 {
-        StepBackButton(label: Text("Previous screen", tableName: "Player")) { state.goBack() }
-      }
       if grade?.answerId != nil, case .activity(let content) = replay.step.content,
         content.practice != nil
       {
