@@ -57,6 +57,7 @@
     "./_components/page": "./src/_components/page.tsx",
     "./_components/page-tabs": "./src/_components/page-tabs.tsx",
     "./_components/picture-box": "./src/_components/picture-box.ts",
+    "./_components/progress-ring": "./src/_components/progress-ring.tsx",
     "./_components/question-actions": "./src/_components/question-actions.tsx",
     "./_components/question-option": "./src/_components/question-option.tsx",
     "./_components/question-pages": "./src/_components/question-pages.tsx",

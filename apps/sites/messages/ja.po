@@ -3206,6 +3206,12 @@ msgctxt "jCnGlZ"
 msgid "Add {title}"
 msgstr "{title}を追加する"
 
+#. How many courses of a company's academy are written so far.
+#: src/components/setup/writing-progress.tsx
+msgctxt "ebYCdR"
+msgid "{count, plural, one {# course} other {# courses}}"
+msgstr "{count, plural, other {#コース}}"
+
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
 msgctxt "l3_6NX"

@@ -1,15 +1,15 @@
 import { getPageProgress } from "@/lib/page-progress";
-import { getMainLanguage } from "@/lib/site";
+import { getMainLanguage, toCompany } from "@/lib/site";
 import { type AcademyCourse, getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { getExtracted } from "next-intl/server";
 import { FinishLater } from "./finish-later";
 import { SetupScreen } from "./setup-screen";
+import { WritingProgress } from "./writing-progress";
 import { WritingWait } from "./writing-wait";
 
 /** Rows the list starts with, so the first courses land where they were awaited. */
@@ -40,15 +40,9 @@ async function WrittenCourse({ color, course }: { color: string | null; course: 
   );
 }
 
-function CourseRoom({ writing }: { writing: boolean }) {
+function CourseRoom() {
   return (
-    <Row
-      picture={
-        <span className="bg-muted flex size-20 shrink-0 items-center justify-center rounded-xl">
-          {writing && <Spinner aria-hidden="true" className="size-5" />}
-        </span>
-      }
-    >
+    <Row picture={<span className="bg-muted size-20 shrink-0 rounded-xl" />}>
       <Skeleton as="span" className="h-4 w-4/5 rounded-sm" />
       <Skeleton as="span" className="h-3.5 w-2/5 rounded-sm" />
     </Row>
@@ -100,13 +94,20 @@ export async function AcademyWriting({ site }: { site: LiveSite }) {
         message: "Writing your academy",
       })}
     >
+      {writing.isWriting && (
+        <WritingProgress
+          company={toCompany(site)}
+          courses={courses.length}
+          startedAt={writing.startedAt}
+        />
+      )}
       {(courses.length > 0 || rooms > 0) && (
         <ul className="flex flex-col gap-5">
           {courses.map((course) => (
             <WrittenCourse color={site.color} course={course} key={course.id} />
           ))}
           {Array.from({ length: rooms }, (_, index) => (
-            <CourseRoom key={courses.length + index} writing={index === 0} />
+            <CourseRoom key={courses.length + index} />
           ))}
         </ul>
       )}

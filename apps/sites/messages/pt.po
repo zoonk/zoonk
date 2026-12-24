@@ -2925,7 +2925,7 @@ msgstr "Imprimir"
 #: src/components/private-bar.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr "Só você consegue ver isso"
+msgstr "Só você vê isto"
 
 #. The button that shows a company's academy to everyone.
 #: src/components/private-bar.tsx
@@ -3205,6 +3205,12 @@ msgstr "Linkado pelo seu site"
 msgctxt "jCnGlZ"
 msgid "Add {title}"
 msgstr "Adicionar {title}"
+
+#. How many courses of a company's academy are written so far.
+#: src/components/setup/writing-progress.tsx
+msgctxt "ebYCdR"
+msgid "{count, plural, one {# course} other {# courses}}"
+msgstr "{count, plural, =0 {# cursos} one {# curso} other {# cursos}}"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
