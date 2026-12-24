@@ -3064,11 +3064,11 @@ msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
 msgstr "{weekday}: assente {away, number} volte su {of, number}"
 
-#. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
+#. What was seen of a student's marks in one subject, such as 'Math fell from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
-msgctxt "nFCrHZ"
-msgid "{subject} from {from} to {to}"
-msgstr "{subject} da {from} a {to}"
+msgctxt "pT1y4j"
+msgid "{subject} fell from {from} to {to}"
+msgstr "{subject} in calo: da {from} a {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3471,9 +3471,9 @@ msgid "Pick a curriculum for this grade’s subjects, and their courses show up 
 msgstr "Scegli un programma per le materie di questo anno e i corsi appariranno qui."
 
 #: src/components/data/data-view.tsx
-msgctxt "v5hxBf"
-msgid "Yours to take"
-msgstr "I dati sono tuoi"
+msgctxt "_g7YwY"
+msgid "Take your records"
+msgstr "Porta con te i dati"
 
 #: src/components/data/data-view.tsx
 #: src/components/settings/contract-view.tsx
@@ -4761,9 +4761,9 @@ msgid "To pass"
 msgstr "Per passare"
 
 #: src/components/grading/level-fields.tsx
-msgctxt "owbCuA"
-msgid "It doesn’t decide"
-msgstr "Non decide"
+msgctxt "mSv8MB"
+msgid "Doesn’t decide who passes"
+msgstr "Non decide chi è promosso"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -7878,12 +7878,11 @@ msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
 msgstr "{count, plural, other {# in più}}"
 
-#. What to change in a class for some of its students.
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
-msgctxt "BXRAgs"
-msgid "Made to fit"
-msgstr "Adattamenti"
+msgctxt "_fchTF"
+msgid "For some students"
+msgstr "Per alcuni studenti"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/plan/print-class.tsx
@@ -8578,8 +8577,8 @@ msgid "Take away this role from {name}? They’re out of what it opens right awa
 msgstr "Togliere questo ruolo a {name}? Perde subito l’accesso che dà."
 
 #: src/components/roles/role-screen.tsx
-msgctxt "KUXoqK"
-msgid "Put it back as it came"
+msgctxt "MCM7ET"
+msgid "Back to how it was"
 msgstr "Riportalo com’era"
 
 #: src/components/roles/role-screen.tsx
@@ -9217,15 +9216,15 @@ msgstr "compiti, compito, consegnato, consegnati, correggere compiti, correggere
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "V72G7-"
-msgid "grades, marks, test results, scores, how did I do"
-msgstr "voti, voto, mio voto, quanto ho preso, risultato verifica, media, pagella, punti, com’è andata"
+msgctxt "-JC-d3"
+msgid "grades, marks, test results, scores, my results"
+msgstr "voti, voto, mio voto, risultato verifica, media, pagella, punti, miei risultati"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
-msgctxt "y3LJuk"
-msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "aiuto, aiutami, aiutatemi, parlare, raccontare, qualcuno, adulto, maestra, maestro, prof, insegnante, psicologa, psicologo, sportello ascolto, triste, paura, spaventato, spaventata, ferito, ferita, fatto male, solo, sola, senza amici, bullismo, bullo, bulli, prendono in giro, offendono, insulti, cattivo, cattivi, picchia, picchiano, picchiato, botte, minaccia, minacciano, toccato, toccata, abuso, piangere, piango, problema, segreto, pericolo, scappare, odio, morire, uccidermi, ammazzarmi, suicidio, tagliarmi"
+msgctxt "454ixX"
+msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
+msgstr "aiuto, aiutami, aiutatemi, parlare, raccontare, qualcuno, adulto, maestra, maestro, prof, insegnante, psicologa, psicologo, sportello ascolto, triste, paura, spaventato, spaventata, ferito, ferita, fatto male, solo, sola, senza amici, bullismo, bullo, bulli, prendono in giro, offendono, insulti, cattivo, cattivi, picchia, picchiano, picchiato, botte, minaccia, minacciano, toccato, toccata, abuso, piangere, piango, problema, segreto, pericolo, scappare, odio, morire, uccidermi, ammazzarmi, suicidio, tagliarmi, ridono, ride, deridono, nessuno"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -12136,8 +12135,8 @@ msgstr "{taught, number} su {of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx
-msgctxt "hu-Cnr"
-msgid "Keep this week"
+msgctxt "Mqd6A4"
+msgid "Plan this week"
 msgstr "Conferma questa settimana"
 
 #: src/components/work/add-work-file.tsx
