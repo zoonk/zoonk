@@ -37,7 +37,15 @@ async function companyLine(companies: Listed[]) {
       const { method, url } = request;
       sent.push({ body: Buffer.concat(chunks).toString(), method, url });
       response.setHeader("content-type", "application/json");
-      response.end(JSON.stringify(url === "/v1/companies" ? { companies } : { ok: true }));
+      const [path, query] = (url ?? "").split("?product=");
+
+      response.end(
+        JSON.stringify(
+          path === "/v1/companies"
+            ? { companies: companies.filter(({ product }) => product === query) }
+            : { ok: true },
+        ),
+      );
     });
   });
 
@@ -91,7 +99,7 @@ describe("zoonk", () => {
       error: expect.stringContaining("halden-bikes, marlow-coffee"),
     });
 
-    expect(sent.map(({ url }) => url)).toStrictEqual(["/v1/companies"]);
+    expect(sent.map(({ url }) => url)).toStrictEqual(["/v1/companies?product=brands"]);
 
     await run("brand", "changes", "propose", file, "--brand", "marlow-coffee");
 

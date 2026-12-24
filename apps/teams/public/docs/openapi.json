@@ -23,6 +23,19 @@
           }
         ],
         "summary": "Companies",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "product",
+            "schema": {
+              "type": "string",
+              "const": "teams",
+              "description": "Without it, the answer has only companies with a public page"
+            },
+            "required": true,
+            "description": "Without it, the answer has only companies with a public page"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Companies",
