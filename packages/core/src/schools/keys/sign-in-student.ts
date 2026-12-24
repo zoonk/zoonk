@@ -1,5 +1,5 @@
 import "server-only";
-import { hasTriesLeft, takeTry } from "../access/daily-tries";
+import { hasTriesLeft, returnTry, takeTry } from "../access/daily-tries";
 import { letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
@@ -19,6 +19,8 @@ import { listLiveKeys } from "./live-keys";
  * is all that someone who found the code would otherwise need. A child who gets in doesn't start it again.
  */
 const CLASS_TRIES_A_DAY = 60;
+/** Tries still being checked, on top: a whole class can sign in in the same second. */
+const TRIES_AT_ONCE = 40;
 
 export type SignInClass = {
   code: string;
@@ -199,17 +201,25 @@ async function tryKey({
   });
 }
 
-/** Stops a class's code once the day's tries are gone, for its teacher to make another. */
-async function countClassTry({ classId, keyId, schoolId }: FoundClass): Promise<void> {
-  const limited = { key: `school-class-tries:${keyId}`, limit: CLASS_TRIES_A_DAY };
+/** One child's try, counted for the whole class before it's compared. */
+async function tryInClass(tried: Parameters<typeof tryKey>[0]): Promise<Tried | null> {
+  const { classId, keyId, schoolId } = tried.found;
+  const key = `school-class-tries:${keyId}`;
+  const taken = await takeTry({ key, limit: CLASS_TRIES_A_DAY + TRIES_AT_ONCE });
+  const answer = taken ? await tryKey(tried) : ({ status: "stopped" } as const);
 
-  if ((await takeTry(limited)) && (await hasTriesLeft(limited))) {
-    return;
+  if (taken && (answer?.status === "right" || answer?.status === "notFound")) {
+    await returnTry(taken);
+    return answer;
   }
 
-  await workInSchool(schoolId, ({ db }) =>
-    stopForTries({ classId, db, keyId, personId: null, schoolId }),
-  );
+  if (!(await hasTriesLeft({ key, limit: CLASS_TRIES_A_DAY }))) {
+    await workInSchool(schoolId, ({ db }) =>
+      stopForTries({ classId, db, keyId, personId: null, schoolId }),
+    );
+  }
+
+  return answer;
 }
 
 /** `stopped`: only their teacher can let them in now. */
@@ -238,17 +248,13 @@ export async function signInWithNumber({
   number: number;
 }): Promise<StudentSignIn> {
   const found = await findClass(classCode);
-  const tried = found && (await tryKey({ found, given, number }));
+  const tried = found && (await tryInClass({ found, given, number }));
 
   if (!found || !tried) {
     return { status: "notFound" };
   }
 
   if (tried.status !== "right") {
-    if (tried.status !== "notFound") {
-      await countClassTry(found);
-    }
-
     return { status: tried.status };
   }
 

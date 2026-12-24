@@ -37,9 +37,11 @@ export function mustNotGiveMore({
 }): void {
   // A town's office reaches every school in it, and nobody inside the town's own does. So theirs is cut
   // down here or put back as it came, and never goes further.
-  const own = role === TOWN_ROLE ? getRoleAccess({ changes: {}, role }) : getOwnAccess(may);
+  const isPastTown =
+    role === TOWN_ROLE &&
+    givesMoreThanOwn({ after, before, own: getRoleAccess({ changes: {}, role }) });
 
-  if (givesMoreThanOwn({ after, before, own })) {
+  if (isPastTown || givesMoreThanOwn({ after, before, own: getOwnAccess(may) })) {
     refuse("notYours");
   }
 }

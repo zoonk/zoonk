@@ -1,14 +1,14 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { deriveCode, makeKeyLink } from "../keys/derive-key";
 import { toFullName } from "../keys/key-students";
 import { ensureKeys, listLiveKeys, stopKeys } from "../keys/live-keys";
-import { getSchoolRole } from "../roles/role-list";
+import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
 import { type Offers, readOffers } from "./offers";
 
@@ -186,8 +186,14 @@ function mustHaveTheirRoles({
   people: readonly { roles: readonly { role: string }[] }[];
   school: SchoolFacts;
 }): void {
-  people
-    .flatMap(({ roles }) => roles)
+  const roles = people.flatMap((person) => person.roles);
+
+  // Who runs a town's office is our team's to say, so its code is too.
+  if (roles.some(({ role }) => role === TOWN_ROLE)) {
+    refuse("notYours");
+  }
+
+  roles
     .forEach(({ role }) =>
       mustNotGiveMore({ after: getSchoolRole({ role, school }).access, may, role }),
     );

@@ -7,6 +7,7 @@ import { type RoleAccess } from "../access/roles";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
+import { inviteStaff } from "../invitations/invite";
 import { seeClassKeys } from "../keys/class-keys";
 import { getMyAreas } from "../schools/my-schools";
 import { type RoleReach } from "./role-list";
@@ -173,6 +174,25 @@ describe("who sees what in a school", () => {
         schoolId: townId,
         studentId: null,
         who: { personId },
+      }),
+    ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
+
+    // Somebody our team gave it to, who hasn't signed in yet.
+    const office = await workInSchool(townId, ({ db }) =>
+      db.schoolPerson.create({
+        data: {
+          givenName: "Odete",
+          roles: { create: { reach: "network", role: "townOffice" } },
+          searchName: "odete",
+        },
+      }),
+    );
+
+    await expect(
+      changeSchool(inviteStaff, {
+        isNew: false,
+        personIds: [office?.id ?? ""],
+        schoolId: townId,
       }),
     ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
 
