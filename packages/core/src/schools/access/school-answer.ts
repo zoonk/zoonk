@@ -11,3 +11,6 @@ export type SchoolAnswer<Data> =
 export type Outcome = SchoolAnswer<unknown>;
 
 export const NOT_FOUND: Outcome = { status: "notFound" };
+
+/** The same key came before with something else in it. */
+export const ALREADY_SENT: Outcome = { reason: "alreadySent", status: "refused" };

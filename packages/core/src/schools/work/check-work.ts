@@ -4,8 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
@@ -99,12 +98,13 @@ export const seeToCheck = defineSchoolRead({
       },
     );
 
-    const students = await listExpectedStudents({
-      classId: target.classId ?? "",
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
+    const students = await listClassmates({
       db,
-      expected: works.map(({ enrollmentId }) => enrollmentId),
       school,
+      where: {
+        classId: target.classId ?? "",
+        id: { in: works.map(({ enrollmentId }) => enrollmentId) },
+      },
     });
 
     const inOrder = students.flatMap(({ enrollmentId, name }) =>

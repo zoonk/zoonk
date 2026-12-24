@@ -1,5 +1,6 @@
 "use client";
 
+import { useRoleName } from "@/components/people/role-name";
 import { findPeopleAction } from "@/lib/access-actions";
 import {
   ListGroup,
@@ -66,6 +67,7 @@ export function FindPerson({
   schoolId: string;
 }) {
   const t = useExtracted();
+  const nameRole = useRoleName();
   const [query, setQuery] = useState("");
   const found = useFound({ kind, query, schoolId });
   const typed = query.trim();
@@ -88,7 +90,7 @@ export function FindPerson({
             <ListRowContent>
               <ListRowTitle>{person.name}</ListRowTitle>
             </ListRowContent>
-            <ListRowTrailing>{person.about.join(", ")}</ListRowTrailing>
+            <ListRowTrailing>{person.about.map(nameRole).join(", ")}</ListRowTrailing>
           </ListRowButton>
         ))}
         {onNew && typed.length >= SHORTEST && (

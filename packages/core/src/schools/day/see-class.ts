@@ -1,8 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourses } from "../classes/name-courses";
 import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
@@ -28,6 +27,7 @@ const classSchema = z.object({
   /** What this person may also do here, so the page offers only that. */
   may: z.object({
     askRoom: z.boolean(),
+    changeClass: z.boolean(),
     giveWork: z.boolean(),
     plan: z.boolean(),
     seeAttendance: z.boolean(),
@@ -97,12 +97,10 @@ export const seeClass = defineSchoolRead({
 
     const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });
 
-    const students = await listExpectedStudents({
-      classId,
-      day: isClosed ? row.year.endsOn : getSchoolDay({ now, timeZone: school.timeZone }),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassNow({ classId, now, timeZone: school.timeZone, year: row.year }),
     });
 
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
@@ -112,6 +110,7 @@ export const seeClass = defineSchoolRead({
       languages,
       may: {
         askRoom: !isClosed && may("change", "teaching"),
+        changeClass: !isClosed && may("change", "classes"),
         giveWork: !isClosed && may("change", "work"),
         plan: !isClosed && may("change", "teaching"),
         seeAttendance: may("see", "attendance"),

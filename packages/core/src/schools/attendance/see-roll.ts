@@ -10,7 +10,7 @@ import { getFullName } from "../day/shown-name";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
 import { toMeaning } from "./attendance-codes";
-import { inClassOn, listExpectedStudents } from "./expected-students";
+import { inClassOn, listClassmates } from "./expected-students";
 import { type RollSlot, getTaken, listRollSlots } from "./roll-slots";
 import { readStarts } from "./start-codes";
 
@@ -122,21 +122,21 @@ export const seeRoll = defineSchoolRead({
         where: { classDaySlot: { classId, day: date, slot: slot.slot } },
       }));
 
+    const inClass = inClassOn({ classId, day: date });
+
     // Whoever joined today after it was taken is shown too, since only who was shown is counted.
     const joined =
       roll && day === today
-        ? await db.enrollment.findMany({
-            select: { id: true },
-            where: inClassOn({ classId, day: date }),
-          })
+        ? await db.enrollment.findMany({ select: { id: true }, where: inClass })
         : [];
 
-    const students = await listExpectedStudents({
-      classId,
-      day: date,
+    const students = await listClassmates({
       db,
-      expected: roll && [...new Set([...roll.expected, ...joined.map(({ id }) => id)])],
       school,
+      // Whoever was expected when it was taken, or, before that, who's in the class that day.
+      where: roll
+        ? { classId, id: { in: [...new Set([...roll.expected, ...joined.map(({ id }) => id)])] } }
+        : inClass,
     });
 
     const personIds = students.map(({ personId }) => personId);

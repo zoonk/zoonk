@@ -135,8 +135,7 @@ export function RolePeople({
         <GiveRoleSheet
           classes={classes}
           onClose={() => setIsAdding(false)}
-          reach={reach}
-          role={role}
+          roles={[{ name: title, reach, role }]}
           schoolId={schoolId}
           title={title}
         />
