@@ -2,6 +2,7 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type CurriculumScope,
   type GraphCourseScope,
+  getGoalCourseTitle,
   getGraphCourseScope,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
 import {
@@ -45,7 +46,8 @@ export async function findGoalCourses({
 
   const found = await Promise.all(
     courses.map(async (course) => {
-      const { key, title } = course;
+      const { key } = course;
+      const title = getGoalCourseTitle({ kind: goal.kind, scope, title: course.title });
       const courseScope = getGraphCourseScope({ course, scope });
       const existing = resolved[key];
 
