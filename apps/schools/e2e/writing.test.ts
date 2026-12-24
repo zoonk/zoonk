@@ -33,7 +33,7 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await page.goto(`/classes/${classId}/give?make=writing`);
   await page.getByRole("textbox", { name: "Title" }).fill("Two plants");
-  await page.getByRole("button", { name: "Explanation" }).click();
+  await page.getByRole("radio", { name: "Explanation" }).click();
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
 
@@ -108,10 +108,7 @@ test("something to write goes from the library to a student, with what to read f
   // All of it is filled in, and all of it is the teacher's to change.
   await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("One recess or two?");
 
-  await expect(page.getByRole("button", { name: "Opinion" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("radio", { name: "Opinion" })).toBeChecked();
 
   await page.getByRole("textbox", { name: "What to do" }).fill("Write to Ms. Adeyemi.");
   await page.getByRole("button", { name: "Any day" }).click();

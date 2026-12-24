@@ -9,11 +9,13 @@ import {
 import { type Rubrics } from "@zoonk/core/schools/writing/see-rubrics";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
+import { RadioInput } from "@zoonk/ui/components/radio-input";
+import { TAB_CLASS } from "@zoonk/ui/components/tab-class";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { Toggle } from "@zoonk/ui/components/toggle";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Choices } from "../app/choices";
 import { useKindNames } from "./use-kind-names";
 
@@ -115,50 +117,52 @@ export function RubricFields({
   // Ours are words to read until the teacher wants others.
   const [isChanging, setIsChanging] = useState(false);
 
-  const pick = (next: Kind, from: readonly RubricPoint[]) => {
-    setKind(next);
-    setIsChanging(next === "own");
-    onChange([...from]);
-  };
+  const group = useId();
+
+  const choices = [
+    ...ready.map(({ kind: value, points: rubric }) => ({ label: names[value], rubric, value })),
+    {
+      label: t({
+        description: "[button] A teacher's own points to read a text for.",
+        message: "My own",
+      }),
+      rubric: own?.points ?? [EMPTY],
+      value: "own" as const,
+    },
+    {
+      label: t({
+        description: "[button] Reads a text with no list of points.",
+        message: "Nothing set",
+      }),
+      rubric: [],
+      value: "none" as const,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
       <Choices
         label={t({ description: "What a teacher looks at in a text.", message: "Read it for" })}
       >
-        {ready.map((one) => (
-          <Toggle
-            key={one.kind}
-            onPressedChange={() => pick(one.kind, one.points)}
-            pressed={kind === one.kind}
-            size="lg"
-            variant="outline"
+        {choices.map(({ value, label, rubric }) => (
+          <label
+            className={cn(TAB_CLASS, "min-h-control h-auto cursor-pointer py-1 whitespace-normal")}
+            key={value}
           >
-            {names[one.kind]}
-          </Toggle>
+            <RadioInput
+              checked={kind === value}
+              className="sr-only"
+              name={group}
+              onChange={() => {
+                setKind(value);
+                setIsChanging(value === "own");
+                onChange([...rubric]);
+              }}
+              value={value}
+            />
+            {label}
+          </label>
         ))}
-        <Toggle
-          onPressedChange={() => pick("own", own?.points ?? [EMPTY])}
-          pressed={kind === "own"}
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description: "[button] A teacher's own points to read a text for.",
-            message: "My own",
-          })}
-        </Toggle>
-        <Toggle
-          onPressedChange={() => pick("none", [])}
-          pressed={kind === "none"}
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description: "[button] Reads a text with no list of points.",
-            message: "Nothing set",
-          })}
-        </Toggle>
       </Choices>
       {points.length > 0 && !isChanging && (
         <>
