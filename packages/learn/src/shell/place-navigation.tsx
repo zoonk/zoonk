@@ -97,3 +97,8 @@ export function PlaceTabBar({
     </TabBar>
   );
 }
+
+/** A page's main button rests on the bar, so the bar takes its place before its tabs are known. */
+export function PlaceTabBarSkeleton() {
+  return <TabBar aria-hidden="true" />;
+}

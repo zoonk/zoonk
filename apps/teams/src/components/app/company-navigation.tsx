@@ -4,6 +4,7 @@ import {
   PlaceSideLink,
   PlaceSideNavigation,
   PlaceTabBar,
+  PlaceTabBarSkeleton,
 } from "@zoonk/learn/shell/place-navigation";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
@@ -98,7 +99,7 @@ function TabBar() {
 
 export function CompanyTabBar() {
   return (
-    <AfterPage fallback={null}>
+    <AfterPage fallback={<PlaceTabBarSkeleton />}>
       <TabBar />
     </AfterPage>
   );
