@@ -1,6 +1,12 @@
 type Schemas = Record<string, unknown>;
 type Document = { components?: { responses?: unknown; schemas?: Schemas }; paths?: unknown };
 
+/**
+ * What the generator puts after a type's name for how it's answered. No name of ours ends like it: with
+ * `Output`, `ActivityExpected` as answered took the name of our own `ActivityExpectedOutput`.
+ */
+export const ANSWERED = "WhenAnswered";
+
 const REFERENCE = /"#\/components\/schemas\/(?<name>[^"]+)"/gu;
 
 function listNames(value: unknown): string[] {
@@ -34,7 +40,7 @@ function isSame(first: unknown, second: unknown): boolean {
 
 /**
  * The generator writes what we name by hand as if it were sent and answered, so what's only answered comes out
- * twice, and the one in use as `…Output`. This keeps one of what's the same, under its own name.
+ * twice. This keeps one of what's the same, under its own name, and calls the answered one of two `…Output`.
  */
 export function tidyTypes<Made extends Document>(document: Made): Made {
   const schemas = document.components?.schemas ?? {};
@@ -42,10 +48,13 @@ export function tidyTypes<Made extends Document>(document: Made): Made {
 
   const names = new Map(
     [...used].map((name) => {
-      const plain = name.replace(/Output$/u, "");
-      const isTwice = plain !== name && plain in schemas;
-      const isOne = isTwice && (!used.has(plain) || isSame(schemas[plain], schemas[name]));
-      return [name, isOne ? plain : name];
+      if (!name.endsWith(ANSWERED)) {
+        return [name, name];
+      }
+
+      const plain = name.slice(0, -ANSWERED.length);
+      const isOne = !used.has(plain) || isSame(schemas[plain], schemas[name]);
+      return [name, isOne ? plain : `${plain}Output`];
     }),
   );
 
