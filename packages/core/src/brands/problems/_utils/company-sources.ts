@@ -44,7 +44,9 @@ export type CourseReading = CompanyReading & { courseId: string | null };
  * a company's pages goes through here.
  */
 async function whereReadable({ organizationId, uses }: CompanyReading) {
-  const productPages = uses.includes("product") ? await listProductPageIds({ organizationId }) : [];
+  const productPages = uses.includes("product")
+    ? await listProductPageIds({ archivedAt: null, organizationId })
+    : [];
 
   const inDocuments = {
     brandDocuments: {
@@ -144,7 +146,7 @@ export async function loadCompanySources({ courseId, ...reading }: CourseReading
         })
       : [],
     pickedIds.length === 0 && productIds.length > 0
-      ? listProductPageIds({ id: { in: [...productIds] }, organizationId })
+      ? listProductPageIds({ archivedAt: null, id: { in: [...productIds] }, organizationId })
       : [],
   ]);
 

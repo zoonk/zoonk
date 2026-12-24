@@ -3,6 +3,7 @@ import { resolveTxt } from "node:dns/promises";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
@@ -183,6 +184,51 @@ describe("Page claims", () => {
     await expect(prisma.member.findMany({ where: { organizationId } })).resolves.toMatchObject([
       { role: "owner", userId: challenger.id },
     ]);
+  });
+
+  it("takes its domain back from a company that showed only a mailbox there", async () => {
+    const [byMail, byRecord, owner] = await Promise.all([
+      setup("mail"),
+      setup("record"),
+      userFixture(),
+    ]);
+
+    const { organization } = await brandSiteFixture();
+
+    const connect = ({ domain }: { domain: string }) =>
+      prisma.brandDocument.create({
+        data: {
+          organizationId: organization.id,
+          origin: "site",
+          proof: "email",
+          provedAt: new Date(),
+          provedDomain: domain,
+          state: "ready",
+          title: domain,
+          url: `https://${domain}`,
+        },
+      });
+
+    const [mailed, recorded] = await Promise.all([connect(byMail), connect(byRecord)]);
+
+    await expect(finishBrandClaim(await startEmail(byMail, owner))).resolves.toMatchObject({
+      status: "claimed",
+    });
+
+    await expect(proveWebsite(byRecord, owner)).resolves.toMatchObject({ status: "claimed" });
+
+    await expect(
+      prisma.brandDocument.findMany({
+        orderBy: { createdAt: "asc" },
+        select: { id: true, provedDomain: true },
+        where: { id: { in: [mailed.id, recorded.id] } },
+      }),
+    ).resolves.toStrictEqual(
+      expect.arrayContaining([
+        { id: mailed.id, provedDomain: byMail.domain },
+        { id: recorded.id, provedDomain: null },
+      ]),
+    );
   });
 
   it("gives a page only an address its proven website spells, and staff any other", async () => {

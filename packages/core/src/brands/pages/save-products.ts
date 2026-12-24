@@ -3,7 +3,11 @@ import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type Save } from "./generation";
 
-export async function saveProducts(tx: TransactionClient, input: Save, sourceId: string) {
+export async function saveProducts(
+  tx: TransactionClient,
+  input: Save,
+  { sourceId, websiteDocumentId }: { sourceId: string; websiteDocumentId: string },
+) {
   const { organizationId, site, provenance, page, translation } = input;
   const products = await tx.product.findMany({ where: { organizationId } });
   const byName = new Map(products.map((row) => [row.normalizedName, row.id]));
@@ -27,6 +31,7 @@ export async function saveProducts(tx: TransactionClient, input: Save, sourceId:
         organizationId,
         slug,
         website: site.url,
+        websiteDocumentId,
         websiteSourceId: sourceId,
       };
     });

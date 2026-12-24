@@ -6,6 +6,7 @@ import { endConnections } from "../connections/_utils/end-connections";
 import { oweDomain } from "../domains/lifecycle";
 import { lockTeam } from "../team/lock-team";
 import { deleteTeamContent, moveTeamContent } from "../team/team-content";
+import { dropTeamProofs } from "../websites/drop-proofs";
 
 /** Whoever ran the page before, what they lost with it, and where the rest is kept. */
 export type FormerTeam = {
@@ -82,6 +83,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await tx.member.deleteMany({ where: { organizationId } });
   await endConnections(tx, { organizationId });
   await tx.brandProblem.updateMany({ data: { publishedAt: null }, where: { organizationId } });
+  await dropTeamProofs(tx, organizationId);
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
   await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });

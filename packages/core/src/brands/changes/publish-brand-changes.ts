@@ -4,14 +4,15 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
-import { contentFixChangesSchema } from "../../content-fixes/contract";
+import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import {
   type BrandActor,
   type BrandRefusal,
   DASHBOARD_CLIENT,
-  getBrandEditor,
+  getBrandActor,
 } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
+import { findBrandSubscription } from "../sites/subscription";
 import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
 import {
@@ -21,6 +22,7 @@ import {
   authorScope,
   findChangedSince,
   needsAdmin,
+  needsPlan,
   readChanges,
   readUndo,
   submitChanges,
@@ -33,6 +35,8 @@ type Refusal =
   /** Someone changed these since the person saw them, so nothing was written. */
   | { fields: EditedField[]; status: "changed" };
 
+type Unstored = Extract<Refusal, { status: "changed" | "subscriptionNeeded" }>;
+
 type PublishResult =
   | Refusal
   | { batchId: string; fixes: ContentFixOutcome[]; status: "published" }
@@ -43,11 +47,16 @@ type PublishResult =
 
 /** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
 async function getPublisher(organizationId?: string) {
-  const actor = await getBrandEditor({ organizationId, role: "member" });
+  const actor = await getBrandActor({ organizationId, role: "member" });
 
   return actor.status === "ready" && actor.clientId !== DASHBOARD_CLIENT
     ? { status: "forbidden" as const }
     : actor;
+}
+
+/** Whether these changes take a plan the company doesn't have. */
+async function lacksPlan({ organizationId }: BrandActor, changes: readonly StoredChange[]) {
+  return needsPlan(changes) && !(await findBrandSubscription({ organizationId }));
 }
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
@@ -74,6 +83,10 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
 
   if (needsAdmin(changes) && !holdsRole(actor.role, "admin")) {
     return { status: "forbidden" };
+  }
+
+  if (await lacksPlan(actor, changes)) {
+    return { status: "subscriptionNeeded" };
   }
 
   if (fixes.some((fix) => fix.status === "proposed" && fix.mediaOwedAt)) {
@@ -114,9 +127,19 @@ async function publish(
   const stored =
     "status" in submission
       ? submission
-      : await submitChanges(actor, submission, (fixes) => {
+      : await submitChanges<Unstored>(actor, submission, async (fixes) => {
+          // Before anything is stored, so a refused edit leaves nothing waiting for its pictures.
+          if (
+            await lacksPlan(
+              actor,
+              fixes.flatMap(({ fix }) => fix.changes),
+            )
+          ) {
+            return { status: "subscriptionNeeded" };
+          }
+
           const fields = findChangedSince(fixes, seen);
-          return fields.length > 0 ? { fields, status: "changed" as const } : null;
+          return fields.length > 0 ? { fields, status: "changed" } : null;
         });
 
   // Undo is offered only for what can go back (`canGoBack`), so only a later change stops one, or
