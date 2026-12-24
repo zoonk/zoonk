@@ -24375,6 +24375,9 @@
           "hasVoice": {
             "type": "boolean"
           },
+          "mayOpenFile": {
+            "type": "boolean"
+          },
           "words": {
             "nullable": true,
             "type": "string"
@@ -24384,6 +24387,7 @@
           "choice",
           "hasFile",
           "hasVoice",
+          "mayOpenFile",
           "words"
         ],
         "additionalProperties": false
@@ -57782,6 +57786,9 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "hasFile": {
+                        "type": "boolean"
+                      },
                       "hasVoice": {
                         "type": "boolean"
                       },
@@ -57806,6 +57813,7 @@
                       "at",
                       "choice",
                       "deliveryId",
+                      "hasFile",
                       "hasVoice",
                       "isUnsure",
                       "name",
@@ -57915,6 +57923,9 @@
               "additionalProperties": false
             }
           },
+          "mayOpenFiles": {
+            "type": "boolean"
+          },
           "timeZone": {
             "type": "string"
           },
@@ -57927,6 +57938,7 @@
         "required": [
           "absences",
           "help",
+          "mayOpenFiles",
           "timeZone",
           "today"
         ],

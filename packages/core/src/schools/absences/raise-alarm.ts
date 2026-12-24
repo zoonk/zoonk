@@ -6,7 +6,7 @@ import { workInSchool } from "../access/work-in-school";
 import { getFullName } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
 import { type TakenWork, delaySchoolWork, finishSchoolWork } from "../due/school-due";
-import { readStory } from "./absence-story";
+import { readCase, readStory } from "./absence-story";
 import { addToCase, holdAbsence } from "./hold-absence";
 import { planAlarm } from "./plan-alarm";
 import { ALARM_WORK, WORDS_WORK } from "./settle-absence";
@@ -81,7 +81,7 @@ export async function planAlarmToTell({
     const now = new Date();
     const absence = await holdAbsence(db, rowId);
 
-    if (absence?.state !== "alarm") {
+    if (absence?.state !== "alarm" || readCase(absence).isForgotten) {
       await finishSchoolWork(db, { kind: ALARM_WORK, rowId });
       return [];
     }

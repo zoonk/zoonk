@@ -8,6 +8,7 @@ import { unseal } from "../access/seal";
 import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
+import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { findPlace } from "../places/find-place";
 import { type StoryStep, readStory } from "./absence-story";
@@ -30,6 +31,7 @@ const waitingSchema = z.object({
       at: z.iso.datetime(),
       choice: z.enum(["later", "other", "sick", "unknown"]).nullable(),
       deliveryId: z.string().nullable(),
+      hasFile: z.boolean(),
       hasVoice: z.boolean(),
       /** They wrote it that day, and it may be about something else. */
       isUnsure: z.boolean(),
@@ -152,6 +154,8 @@ function listCopies(
  */
 function listWaiting(today: Date) {
   return {
+    // One whose story was deleted is about a child nobody here looks for anymore.
+    NOT: { story: { equals: [] } },
     OR: [
       { state: { in: ["alarm", "toRead"] } },
       { day: today, state: "asked" },
@@ -171,13 +175,14 @@ const WITH_CLASS = {
 
 function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; story: StoryStep[] }) {
   return story.flatMap(
-    ({ at, choice, deliveryId, isUnsure = false, personId, step, voice, words }, index) =>
+    ({ at, choice, deliveryId, file, isUnsure = false, personId, step, voice, words }, index) =>
       step === "answered" || step === "announced"
         ? [
             {
               at: at.toISOString(),
               choice: choice ?? null,
               deliveryId: deliveryId ?? null,
+              hasFile: Boolean(file),
               hasVoice: Boolean(voice),
               isUnsure,
               name: nameOf.get(personId ?? "") ?? null,
@@ -198,6 +203,8 @@ export const seeAbsences = defineSchoolRead({
     absences: z.array(waitingSchema),
     /** Whom the country says to call when a child can't be found. */
     help: z.array(z.object({ name: z.string(), phone: z.string() })),
+    /** Whether they open a paper that came with an answer. */
+    mayOpenFiles: z.boolean(),
     timeZone: z.string(),
     today: z.iso.date(),
   }),
@@ -281,6 +288,7 @@ export const seeAbsences = defineSchoolRead({
     return {
       absences: waiting.toSorted((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)),
       help: findPlace({ code: school.place }).childMissing ?? [],
+      mayOpenFiles: mayOpenSickNotes(may),
       timeZone: school.timeZone,
       today: toDay(today),
     };
@@ -314,7 +322,7 @@ export const seeAlarms = defineSchoolRead({
     const alarms = await db.absence.findMany({
       include: { person: WITH_CLASS },
       orderBy: { day: "desc" },
-      where: { state: "alarm" },
+      where: { AND: listWaiting(today), state: "alarm" },
     });
 
     // A child missing since yesterday is one child.

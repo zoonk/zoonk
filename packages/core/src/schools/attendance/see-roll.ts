@@ -143,6 +143,7 @@ export const seeRoll = defineSchoolRead({
     const alerts = await readAlerts({ db, personIds });
 
     const startOf = await readStarts({
+      classId,
       day: date,
       db,
       personIds: students.map(({ wholeId }) => wholeId),

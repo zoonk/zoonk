@@ -68,6 +68,7 @@ export function toTakenAt({
  * out to be missing since, when the teacher left them as here without having been told.
  */
 async function listUncounted({
+  classId,
   db,
   mine,
   rules,
@@ -77,6 +78,7 @@ async function listUncounted({
   students,
   day,
 }: {
+  classId: string;
   day: Date;
   db: SchoolsDb;
   mine: readonly RollMark[];
@@ -88,7 +90,7 @@ async function listUncounted({
 }): Promise<Set<string>> {
   const { timeZone } = school;
   const personIds = students.map(({ wholeId }) => wholeId);
-  const startOf = await readStarts({ day, db, personIds, rules, slot, timeZone });
+  const startOf = await readStarts({ classId, day, db, personIds, rules, slot, timeZone });
   const shown = new Set(seen.students);
 
   const [marked, wasMarked] = [mine, seen.marks].map(
@@ -178,7 +180,7 @@ export async function readExpected({
   const shown = new Set(seen.students);
 
   const uncounted = isNew
-    ? await listUncounted({ ...given, day, mine, seen, slot, students })
+    ? await listUncounted({ ...given, classId, day, mine, seen, slot, students })
     : new Set<string>();
 
   const seenNow = students

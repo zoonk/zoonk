@@ -80,9 +80,20 @@ function useStateNames(): Record<State, string> {
   };
 }
 
-type Place = { help: readonly { name: string; phone: string }[]; timeZone: string; today: string };
+type Place = {
+  help: readonly { name: string; phone: string }[];
+  mayOpenFiles: boolean;
+  timeZone: string;
+  today: string;
+};
 
-function WaitingChild({ absence, help, timeZone, today }: Place & { absence: WaitingAbsence }) {
+function WaitingChild({
+  absence,
+  help,
+  mayOpenFiles,
+  timeZone,
+  today,
+}: Place & { absence: WaitingAbsence }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const names = useStateNames();
@@ -136,7 +147,9 @@ function WaitingChild({ absence, help, timeZone, today }: Place & { absence: Wai
             : names[state]}
         </span>
       </div>
-      {heard.length > 0 && <FamilySaid heard={heard} timeZone={timeZone} />}
+      {heard.length > 0 && (
+        <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} />
+      )}
       {calling && <WhoAnswered absence={absence} />}
       <Phones absence={absence} isUrgent={isUrgent} />
       {isAlarm && help.length > 0 && (

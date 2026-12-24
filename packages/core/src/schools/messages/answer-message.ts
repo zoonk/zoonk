@@ -102,6 +102,7 @@ export const answerMessage = defineSchoolChange({
           choice: toAbsenceAnswer(choice),
           db,
           deliveryId,
+          file: files.file,
           now,
           school,
           voice: files.voice,

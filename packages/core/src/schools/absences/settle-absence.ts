@@ -34,6 +34,12 @@ async function followExcuse({
   db: SchoolsDb;
 }): Promise<StoryStep> {
   const before = readCase(absence);
+
+  // Whoever closed it knew where the child was, so what's said after is only read.
+  if (before.isClosed) {
+    return answered;
+  }
+
   const after = readCase({ ...absence, ...withSteps(absence, [answered]) });
 
   if (after.reason !== "sick") {
@@ -52,6 +58,7 @@ type Answered = {
   choice: AbsenceAnswer | null;
   db: SchoolsDb;
   deliveryId: string;
+  file: string | null;
   now: Date;
   school: Pick<SchoolFacts, "timeZone">;
   voice: string | null;
@@ -69,6 +76,7 @@ export async function answerAbsence({
   choice,
   db,
   deliveryId,
+  file,
   now,
   school,
   voice,
@@ -89,6 +97,7 @@ export async function answerAbsence({
       at: now,
       choice,
       deliveryId,
+      file,
       isUnread: choice === null,
       personId: adultId,
       step: "answered",
@@ -101,7 +110,7 @@ export async function answerAbsence({
   const isToday =
     absence.day.getTime() === getSchoolDay({ now, timeZone: school.timeZone }).getTime();
 
-  const raises = choice === "unknown" && isToday && !["alarm", "closed"].includes(before.state);
+  const raises = choice === "unknown" && isToday && !before.isClosed && before.state !== "alarm";
 
   const after = await addToCase(db, {
     absence,

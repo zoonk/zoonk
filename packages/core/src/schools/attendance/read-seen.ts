@@ -49,8 +49,8 @@ export async function readSeenDays({
   personIds,
   timeZone,
 }: {
-  /** Only what came before this time of the day. */
-  before?: number | null;
+  /** Only what came before this class took it, or what another says of the same time. */
+  before?: { classId: string; slot: number } | null;
   day: Date;
   db: SchoolsDb;
   personIds: readonly string[];
@@ -65,7 +65,8 @@ export async function readSeenDays({
         AND enrollment.id = ANY(roll.expected)
       LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = enrollment.id
     WHERE (person.id = ANY(${[...personIds]}::uuid[]) OR person.merged_into_id = ANY(${[...personIds]}::uuid[]))
-      AND (${before}::int IS NULL OR roll.slot < ${before}::int)`;
+      AND (${before === null} OR roll.slot < ${before?.slot ?? 0}::int
+        OR (roll.slot = ${before?.slot ?? 0}::int AND roll.class_id <> ${before?.classId ?? null}::uuid))`;
 
   const toSeenAt = ({ slot, takenAt }: Row) => {
     const time = getLessonTime(slot);
