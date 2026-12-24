@@ -5699,9 +5699,9 @@ msgstr "빈 한 달 일정"
 #. A button. Says something on a list is done. {title} is that thing.
 #: src/components/path/round-tick.tsx
 #: src/components/required/duties.tsx
-msgctxt "jksA1-"
-msgid "Done: {title}"
-msgstr "완료: {title}"
+msgctxt "Smq-Ze"
+msgid "Mark “{title}” as done"
+msgstr "“{title}” 완료로 표시"
 
 #: src/components/path/row-fields.tsx
 msgctxt "K_aLyi"

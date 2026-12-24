@@ -40,7 +40,7 @@ export function RoundTick({
 
   const label = t({
     description: "A button. Says something on a list is done. {title} is that thing.",
-    message: "Done: {title}",
+    message: "Mark “{title}” as done",
     values: { title },
   });
 

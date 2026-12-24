@@ -5699,9 +5699,9 @@ msgstr "Ein leerer Monat"
 #. A button. Says something on a list is done. {title} is that thing.
 #: src/components/path/round-tick.tsx
 #: src/components/required/duties.tsx
-msgctxt "jksA1-"
-msgid "Done: {title}"
-msgstr "Erledigt: {title}"
+msgctxt "Smq-Ze"
+msgid "Mark “{title}” as done"
+msgstr "„{title}“ als erledigt markieren"
 
 #: src/components/path/row-fields.tsx
 msgctxt "K_aLyi"

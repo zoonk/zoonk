@@ -5699,9 +5699,9 @@ msgstr "Un mois vide"
 #. A button. Says something on a list is done. {title} is that thing.
 #: src/components/path/round-tick.tsx
 #: src/components/required/duties.tsx
-msgctxt "jksA1-"
-msgid "Done: {title}"
-msgstr "Fait : {title}"
+msgctxt "Smq-Ze"
+msgid "Mark “{title}” as done"
+msgstr "Marquer « {title} » comme fait"
 
 #: src/components/path/row-fields.tsx
 msgctxt "K_aLyi"
