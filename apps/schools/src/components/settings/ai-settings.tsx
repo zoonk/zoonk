@@ -1,5 +1,6 @@
 "use client";
 
+import { nameGradeRange } from "@/lib/name-grades";
 import {
   type AiSettings as Settings,
   type changeAiSettings,
@@ -60,7 +61,7 @@ function CardWords({ help, name }: { help: Help; name: string }) {
 
   return (
     <>
-      <span className="text-muted-foreground text-sm">{name}</span>
+      <span className="text-muted-foreground text-sm text-balance">{name}</span>
       <span className="text-base font-semibold">{helpNames[help]}</span>
     </>
   );
@@ -142,8 +143,11 @@ function GradeCard({
     return null;
   }
 
-  const names = [first, last].map(({ name }) => readName({ language, languages, name }));
-  const name = [...new Set(names)].join(" – ");
+  const name = nameGradeRange(
+    readName({ language, languages, name: first.name }),
+    readName({ language, languages, name: last.name }),
+  );
+
   const words = <CardWords help={first.help} name={name} />;
 
   // Where the country allows none there's nothing to choose.

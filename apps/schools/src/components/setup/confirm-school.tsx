@@ -1,5 +1,6 @@
 "use client";
 
+import { nameGradeRange } from "@/lib/name-grades";
 import { changeStartAction, openYearAction } from "@/lib/setup-actions";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type SchoolStart } from "@zoonk/core/schools/schools/school-start";
@@ -159,11 +160,7 @@ export function ConfirmSchool({
         {first && last && (
           <Fact
             icon={PresentationIcon}
-            label={
-              first.key === last.key
-                ? toName(first.name)
-                : `${toName(first.name)} – ${toName(last.name)}`
-            }
+            label={nameGradeRange(toName(first.name), toName(last.name))}
             onEdit={start.isDone ? undefined : () => setEditing("grades")}
           />
         )}
