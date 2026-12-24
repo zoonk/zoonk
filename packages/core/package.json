@@ -1175,6 +1175,7 @@
     "./teams/trainings/training-need": "./src/teams/trainings/training-need.ts",
     "./teams/what-company-sees": "./src/teams/what-company-sees.ts",
     "./teams/work/finish-without-practice": "./src/teams/work/finish-without-practice.ts",
+    "./teams/work/work-facts": "./src/teams/work/work-facts.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",
     "./teams/writing/open-draft-lesson": "./src/teams/writing/open-draft-lesson.ts",
     "./teams/writing/settle-editions": "./src/teams/writing/settle-editions.ts",

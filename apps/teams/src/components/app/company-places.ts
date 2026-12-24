@@ -28,7 +28,10 @@ const ICONS: Record<PlaceId, LucideIcon> = {
 };
 
 /** Other addresses that belong to a place, after the company's own. A page opened from a place and not under it goes here. */
-const COVERS: Partial<Record<PlaceId, readonly string[]>> = { settings: ["/history"] };
+const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
+  courses: ["/learn"],
+  settings: ["/history"],
+};
 
 /** A phone's tab bar has room for five; the others are behind More. */
 const PHONE_TABS = 4;
