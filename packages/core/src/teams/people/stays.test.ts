@@ -246,10 +246,35 @@ describe("somebody who comes and goes", () => {
 
     const works = await worksOf("nina");
 
-    expect(works.map(({ assignmentId, dueOn }) => [assignmentId, dueOn])).toStrictEqual([
-      [refunds.assignmentId, new Date("2026-05-14")],
-      [task.id, new Date("2026-05-10")],
-    ]);
+    expect(new Map(works.map(({ assignmentId, dueOn }) => [assignmentId, dueOn]))).toStrictEqual(
+      new Map([
+        [refunds.assignmentId, new Date("2026-05-14")],
+        [task.id, new Date("2026-05-10")],
+      ]),
+    );
+  });
+
+  it("comes and goes by the date where the company is, late in the evening too", async () => {
+    const { db, organizationId, people } = world;
+    // Ten at night on May 4 in New York, and already May 5 in UTC.
+    const evening = new Date("2026-05-05T02:00:00.000Z");
+    const { id: personId } = people.noah;
+
+    const [tomorrow] = await db.teamsPerson.createManyAndReturn({
+      data: [{ approvedAt: NOW, firstDay: new Date("2026-05-05"), name: "Hugo Silva" }],
+    });
+
+    await prisma.$transaction((tx) => endStay(tx, { now: evening, organizationId, personId }));
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leftOn: TODAY,
+    });
+
+    await expect(
+      prisma.$transaction((tx) =>
+        openStay(tx, { now: evening, organizationId, personId: tomorrow?.id ?? "" }),
+      ),
+    ).resolves.toBe("notYet");
   });
 
   it("leaves one owner, whoever asks and however many ask at once", async () => {

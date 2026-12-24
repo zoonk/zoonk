@@ -1,8 +1,8 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { systemDb } from "../access/system-db";
 import { addDays } from "../work/_utils/days";
+import { readToday } from "./_utils/read-today";
 
 /** A removal can be undone for this long, and what's theirs waits for them until then. */
 const KEPT_DAYS = 30;
@@ -22,7 +22,8 @@ export async function forgetWhoLeft(
     where: { userId: { not: null } },
   });
 
-  const before = addDays(toUTCMidnight(now), -KEPT_DAYS);
+  const { today } = await readToday(db, now);
+  const before = addDays(today, -KEPT_DAYS);
 
   const kept = new Set(
     people.filter(({ leftOn }) => !leftOn || leftOn >= before).map(({ userId }) => userId),

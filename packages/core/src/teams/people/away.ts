@@ -5,6 +5,7 @@ import { systemDb } from "../access/system-db";
 import { addDays, daysBetween, latest } from "../work/_utils/days";
 import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";
+import { readToday } from "./_utils/read-today";
 
 /**
  * Somebody is back from leave: the days they were away are added to what was open, and they get what was given
@@ -18,15 +19,13 @@ export async function comeBack(
 
   const db = systemDb(tx, organizationId);
 
-  const [person, company] = await Promise.all([
+  const [person, { timeZone, today }] = await Promise.all([
     db.teamsPerson.findFirst({
       include: { works: { where: { doneOn: null, dueOn: { not: null } } } },
       where: { id: personId, leftOn: null },
     }),
-    db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } }),
+    readToday(db, now),
   ]);
-
-  const today = getDateInTimeZone({ date: now, timeZone: company.timeZone });
 
   if (!person?.awayFrom || person.awayFrom > today) {
     return false;
@@ -36,7 +35,7 @@ export async function comeBack(
 
   await Promise.all(
     works.map(async ({ createdAt, dueOn, id }) => {
-      const givenOn = getDateInTimeZone({ date: createdAt, timeZone: company.timeZone });
+      const givenOn = getDateInTimeZone({ date: createdAt, timeZone });
       const missed = Math.max(0, daysBetween(latest(awayFrom, givenOn), today));
 
       if (dueOn && dueOn >= awayFrom) {

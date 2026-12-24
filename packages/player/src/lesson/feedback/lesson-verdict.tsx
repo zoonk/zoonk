@@ -158,6 +158,7 @@ function getSave({
 
 function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
+  const { showsStreak = true } = useLessonPlayerConfig();
   const countOf = useCountOf();
   const t = useExtracted();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
@@ -190,7 +191,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
     );
   }
 
-  return screen.hyperdriveStreak === null ? null : (
+  return screen.hyperdriveStreak === null || !showsStreak ? null : (
     <VerdictBarStreak count={screen.hyperdriveStreak} />
   );
 }

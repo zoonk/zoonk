@@ -6,13 +6,15 @@ import { hasLivePlan } from "../has-live-plan";
 import { giveMissing } from "../work/give-missing";
 import { handOver } from "./_utils/hand-over";
 import { lockCompany } from "./_utils/lock-company";
+import { readToday } from "./_utils/read-today";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
 type ManyPeople = { now: Date; organizationId: string; personIds: readonly string[] };
 
 /**
- * `closed`: its owner closed the company, so nobody new comes in. `needsPlan`: they're the second and no plan is live, so they wait and the page asks for one. `notYet`: nobody
- * said yes to them, or their first day is ahead. `taken`: somebody there now has their account, email or number.
+ * `closed`: its owner closed the company, so nobody new comes in. `needsPlan`: they're the second and no plan is
+ * live, so they wait and the page asks for one. `notYet`: nobody said yes to them, or their first day is ahead.
+ * `taken`: somebody there now has their account, email or number.
  */
 export type OpenedStay = "closed" | "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
 
@@ -34,21 +36,24 @@ async function isTaken(
   return others > 0;
 }
 
-async function needsPlan(
-  tx: TransactionClient,
-  { now, organizationId }: { now: Date; organizationId: string },
-): Promise<boolean> {
-  const others = await systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
-  return others > 0 && !(await hasLivePlan(organizationId, { db: tx, now }));
-}
+type Door = {
+  isClosed: boolean;
+  /** Nobody is there yet, so they come in with no plan. */
+  isFirst: boolean;
+  isPaid: boolean;
+  today: Date;
+};
 
 /** Under the company's lock. */
 async function letIn(
   tx: TransactionClient,
-  { now, organizationId, personId }: OnePerson,
+  {
+    door: { isClosed, isFirst, isPaid, today },
+    organizationId,
+    personId,
+  }: Omit<OnePerson, "now"> & { door: Door },
 ): Promise<OpenedStay> {
   const db = systemDb(tx, organizationId);
-  const today = toUTCMidnight(now);
 
   const person = await db.teamsPerson.findFirst({
     include: { stays: { orderBy: { fromDay: "desc" }, take: 1 } },
@@ -69,7 +74,7 @@ async function letIn(
     return "notYet";
   }
 
-  if (await db.teamsCompany.count({ where: { closedAt: { not: null } } })) {
+  if (isClosed) {
     return "closed";
   }
 
@@ -77,7 +82,7 @@ async function letIn(
     return "taken";
   }
 
-  if (await needsPlan(tx, { now, organizationId })) {
+  if (!isFirst && !isPaid) {
     return "needsPlan";
   }
 
@@ -103,12 +108,22 @@ export async function openStays(
   { now, organizationId, personIds }: ManyPeople,
 ): Promise<Map<string, OpenedStay>> {
   await lockCompany(tx, organizationId);
+  const db = systemDb(tx, organizationId);
+
+  const [{ today }, { closedAt }, there, isPaid] = await Promise.all([
+    readToday(db, now),
+    db.teamsCompany.findFirstOrThrow({ select: { closedAt: true } }),
+    db.teamsStay.count({ where: { toDay: null } }),
+    hasLivePlan(organizationId, { db: tx, now }),
+  ]);
 
   const answers = await personIds.reduce<Promise<[string, OpenedStay][]>>(
-    async (earlier, personId) => [
-      ...(await earlier),
-      [personId, await letIn(tx, { now, organizationId, personId })],
-    ],
+    async (earlier, personId) => {
+      const before = await earlier;
+      const isFirst = there === 0 && before.every(([, answer]) => answer !== "opened");
+      const door = { isClosed: closedAt !== null, isFirst, isPaid, today };
+      return [...before, [personId, await letIn(tx, { door, organizationId, personId })]];
+    },
     Promise.resolve([]),
   );
 
@@ -142,12 +157,15 @@ export async function openWaitingStays(
 ): Promise<number> {
   await lockCompany(tx, organizationId);
 
-  const waiting = await systemDb(tx, organizationId).teamsPerson.findMany({
+  const db = systemDb(tx, organizationId);
+  const { today } = await readToday(db, now);
+
+  const waiting = await db.teamsPerson.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true },
     take: OPEN_LOT,
     where: {
-      OR: [{ firstDay: null }, { firstDay: { lte: toUTCMidnight(now) } }],
+      OR: [{ firstDay: null }, { firstDay: { lte: today } }],
       approvedAt: { not: null },
       leftOn: null,
       stays: { none: { toDay: null } },
@@ -256,7 +274,7 @@ export async function endStays(
     return "lastOwner";
   }
 
-  const today = toUTCMidnight(now);
+  const { today } = await readToday(db, now);
   const lastDay = day && day < today ? toUTCMidnight(day) : today;
   const holders = await findWhoHolds(db, ids);
 

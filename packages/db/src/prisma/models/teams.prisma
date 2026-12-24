@@ -121,7 +121,7 @@ enum TeamsTopicsKind {
   hardPractice @map("hard_practice")
   /// One of three steps for each subject.
   knows
-  /// The share of a course's people it helped, as far as it stays the same whoever is taken out.
+  /// Whether a course helped, in the same three steps.
   helped
 }
 
@@ -303,7 +303,7 @@ model TeamsPerson {
   @@map("teams_people")
 }
 
-/// Whole UTC days somebody was on the list, the first and the last included. An open one is what "works
+/// Whole days somebody was on the list, by the date where the company is, the first and the last included. An open one is what "works
 /// here" means, and these days are what the bill counts.
 model TeamsStay {
   id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid

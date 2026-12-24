@@ -1,28 +1,66 @@
 import {
-  giveToday,
-  listTeamsCompanies,
-  movePeopleToday,
-} from "@zoonk/core/teams/people/start-company-day";
+  listTopicsToMake,
+  makeCourseTopics,
+  makeTeamTopics,
+} from "@zoonk/core/teams/results/make-topics";
+import {
+  bringBackWhoIsDue,
+  closeLastDays,
+  findMonday,
+  listRenewalLots,
+  oweLeadNotes,
+  oweReminders,
+  renew,
+} from "@zoonk/core/teams/today/company-day";
 
-export async function listTeamsCompaniesStep(): Promise<string[]> {
+type Company = { now: Date; organizationId: string };
+
+export async function closeLastDaysStep(company: Company) {
   "use step";
-
-  return listTeamsCompanies();
+  await closeLastDays(company);
 }
 
-/** One lot of whoever comes in today per step, so each stays within a function's time. */
-export async function movePeopleTodayStep(organizationId: string): Promise<boolean> {
+export async function bringBackWhoIsDueStep(company: Company) {
   "use step";
-
-  return movePeopleToday({ now: new Date(), organizationId });
+  await bringBackWhoIsDue(company);
 }
 
-/** One lot of people per step. */
-export async function giveTodayStep(input: {
-  after: string | null;
-  organizationId: string;
-}): Promise<string | null> {
+export async function listRenewalLotsStep(organizationId: string) {
   "use step";
+  return listRenewalLots(organizationId);
+}
 
-  return giveToday({ ...input, now: new Date() });
+export async function renewStep(input: Parameters<typeof renew>[0]) {
+  "use step";
+  await renew(input);
+}
+
+export async function oweRemindersStep(company: Company) {
+  "use step";
+  await oweReminders(company);
+}
+
+export async function findMondayStep(company: Company) {
+  "use step";
+  return findMonday(company);
+}
+
+export async function listTopicsToMakeStep(organizationId: string) {
+  "use step";
+  return listTopicsToMake(organizationId);
+}
+
+export async function makeCourseTopicsStep(input: Parameters<typeof makeCourseTopics>[0]) {
+  "use step";
+  await makeCourseTopics(input);
+}
+
+export async function makeTeamTopicsStep(input: Parameters<typeof makeTeamTopics>[0]) {
+  "use step";
+  await makeTeamTopics(input);
+}
+
+export async function oweLeadNotesStep(input: Parameters<typeof oweLeadNotes>[0]) {
+  "use step";
+  await oweLeadNotes(input);
 }

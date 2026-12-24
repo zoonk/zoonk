@@ -37,7 +37,10 @@ describe("who can do what at a company", () => {
   let stranger: TeamsWorld;
 
   beforeAll(async () => {
-    [world, stranger] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+    [world, stranger] = await Promise.all([
+      makeTeamsWorld({ hasOwnThings: true }),
+      makeTeamsWorld({ hasOwnThings: true }),
+    ]);
   });
 
   it("has one name and one case for each capability", () => {
@@ -48,6 +51,15 @@ describe("who can do what at a company", () => {
     expect(Object.keys({ ...TEAMS_CASES, ...OWN_CASES }).toSorted()).toStrictEqual(
       names.toSorted(),
     );
+  });
+
+  it("has a case about another team wherever whoever leads one gets in", () => {
+    const forgotten = TEAMS_CAPABILITIES.filter(({ name, reach }) => {
+      const test = TEAMS_CASES[name];
+      return reach === "people" && test?.can.includes("leo") && !test.elsewhere;
+    });
+
+    expect(forgotten.map(({ name }) => name)).toStrictEqual([]);
   });
 
   describe.each(TEAMS_CAPABILITIES.map((capability) => ({ capability, name: capability.name })))(

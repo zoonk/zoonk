@@ -36,6 +36,22 @@ function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
 }
 
+/** A day as the person reads it. Days are UTC midnights. */
+function writeDay(day: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+    weekday: "long",
+  }).format(day);
+}
+
+async function writeOpen(locale: string): Promise<string> {
+  const t = await getExtracted({ locale });
+
+  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
+}
+
 /** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
   approved: async ({ company, facts: { by }, locale }) => {
@@ -165,6 +181,48 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
+  dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: titles,
+      subject: t({
+        description:
+          "Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.",
+        message: "For {day}",
+        values: { day: writeDay(dueOn, locale) },
+      }),
+    };
+  },
+
+  given: async ({ company, facts, locale }) => {
+    const t = await getExtracted({ locale });
+    const { by, dueOn, language, path } = facts;
+
+    const title =
+      facts.title ?? new Intl.DisplayNames(locale, { type: "language" }).of(language ?? locale);
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      lines: present([
+        by &&
+          t({
+            description: "Email. {name} is whoever gave somebody a course or something to do.",
+            message: "From {name}.",
+            values: { name: by },
+          }),
+        dueOn &&
+          t({
+            description: "Email. {day} is a date, such as Friday, January 15.",
+            message: "It’s for {day}.",
+            values: { day: writeDay(dueOn, locale) },
+          }),
+      ]),
+      subject: title ?? company.name,
+    };
+  },
+
   invite: async ({ company, facts, locale, personName }) => {
     const t = await getExtracted({ locale });
     const { buddy, first, from, lead, path } = facts;
@@ -218,6 +276,49 @@ export const MESSAGE_WRITERS: Writers = {
         description: "Title of an email. {name} is the first name of somebody new at a company.",
         message: "Welcome, {name}",
         values: { name: firstName(personName) },
+      }),
+    };
+  },
+
+  leadWeek: async ({ company, facts: { waiting }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email: opens the page of the team somebody leads.",
+          message: "See my team",
+        }),
+        path: `/c/${company.address}/team`,
+      },
+      lines: waiting.map(({ dueOn, people, title }) =>
+        dueOn
+          ? t({
+              description:
+                "A line of an email to whoever leads a team. {title} is a course, {count} is how many people still have it, {day} is a date.",
+              message: "{title}: {count, plural, one {# person} other {# people}} to go, for {day}",
+              values: { count: people, day: writeDay(dueOn, locale), title },
+            })
+          : title,
+      ),
+      subject: t({
+        description: "Subject of an email on a Monday to whoever leads a team.",
+        message: "Your team this week",
+      }),
+    };
+  },
+
+  nudge: async ({ company, facts: { from, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+      lines: [],
+      subject: t({
+        description:
+          "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
+        message: "{name}: {title}",
+        values: { name: from, title },
       }),
     };
   },
