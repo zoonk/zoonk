@@ -9,10 +9,12 @@ import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { deleteRetiredSteps, startLessonVersion } from "../../library/lessons/lesson-versions";
 import { stepContentSchemas } from "../../library/steps/contract/step-contract";
+import { get } from "../_test-utils/ask-teams";
 import { courseOf } from "../_test-utils/course-of";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { loadToPlay } from "./_utils/given-content";
+import { seeLesson } from "./see-lesson";
 
 const DAY_ONE = new Date("2026-04-01T15:00:00.000Z");
 const DAY_EIGHT = new Date("2026-04-09T16:00:00.000Z");
@@ -152,6 +154,73 @@ describe("one lesson open four times at once", () => {
 
     // The version they started still plays, and its screens outlive the nightly sweep.
     await expect(loadToPlay({ lessonId, version: 1 })).resolves.not.toBeNull();
+  });
+});
+
+describe("a lesson they left for over a year", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("goes on as it is now once its old screens are gone, and one they finished still opens", async () => {
+    vi.useFakeTimers({ now: DAY_ONE, toFake: ["Date"] });
+    const world = await makeTeamsWorld();
+
+    const [{ lesson: done, steps: doneSteps }, { lesson: begun, steps }] = [
+      await playableLessonFixture({ steps: ["check", "explanation"] }),
+      await playableLessonFixture({ steps: ["check", "explanation"] }),
+    ];
+
+    const { db, refunds } = world;
+    const { trainingId } = refunds;
+    const givenId = refunds.workOf("nina");
+    await writeCourse(world, { lessons: [done, begun], trainingId });
+    await db.teamsTraining.updateMany({ data: { mark: null }, where: { id: trainingId } });
+
+    const play = (lessonId: string, version: number) =>
+      playAs(world, "nina", { givenId, lessonId, version });
+
+    const answer = (lessonId: string, screens: typeof steps, version: number) =>
+      play(lessonId, version).answer({
+        answer: pick(screens, 0),
+        attemptId: randomUUID(),
+        stepId: screens[0]?.id ?? "",
+      });
+
+    await answer(done.id, doneSteps, 1);
+    await play(done.id, 1).finish(placeAt(doneSteps[1]?.id ?? ""));
+    await answer(begun.id, steps, 1);
+
+    await publishAnotherVersion(done.id);
+    const now = await publishAnotherVersion(begun.id);
+
+    vi.setSystemTime(new Date("2027-05-10T15:00:00.000Z"));
+    await deleteRetiredSteps();
+
+    await expect(loadToPlay({ lessonId: begun.id, version: 1 })).resolves.toBeNull();
+
+    const see = (lessonId: string) =>
+      get(world, { as: "nina", capability: seeLesson, sent: { givenId, lessonId } });
+
+    await expect(see(begun.id)).resolves.toMatchObject({ round: 1, run: null, version: 2 });
+    await expect(see(done.id)).resolves.toMatchObject({ run: { replay: true }, version: 2 });
+    await expect(play(begun.id, 2).open()).resolves.toBeNull();
+    await expect(play(done.id, 2).open()).resolves.toMatchObject({ replay: true });
+
+    // Two devices begin it again at once, and it's one lesson.
+    const outcomes = await Promise.all([
+      answer(begun.id, now, 2),
+      play(begun.id, 2).move(placeAt(now[1]?.id ?? "")),
+    ]);
+
+    expect(outcomes).toMatchObject([{ status: "checked" }, "updated"]);
+
+    await expect(play(begun.id, 2).finish(placeAt(now[1]?.id ?? ""))).resolves.toMatchObject({
+      next: null,
+      waitsFor: [],
+    });
+
+    await expect(db.teamsWork.findFirst({ where: { id: givenId } })).resolves.toMatchObject({
+      doneOn: new Date("2027-05-10"),
+    });
   });
 });
 

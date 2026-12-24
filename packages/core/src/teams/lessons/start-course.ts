@@ -187,13 +187,69 @@ export async function startByPractice(starting: Starting, workId: string): Promi
   });
 }
 
+/** One whose screens are gone, begun again on the ones there are now. The time they spent in it is still theirs. */
+async function beginAgain(
+  { db, now, tx }: Pick<Starting, "db" | "now" | "tx">,
+  { gone, version }: { gone: TeamsOwnPart; version: number },
+): Promise<TeamsOwnPart | null> {
+  const { isCheck, isOptional, language, lessonId, position, trainingId, workId } = gone;
+  const held = await holdPart(tx, { db, partId: gone.id });
+
+  // Of two devices that begin it at once, the second finds what the first one made.
+  if (held) {
+    await db.teamsOwnPart.deleteMany({ where: { id: gone.id } });
+
+    await db.teamsOwnPart.createMany({
+      data: [
+        {
+          isCheck,
+          isOptional,
+          language,
+          lessonId,
+          lessonVersion: version,
+          position,
+          seconds: held.part.seconds,
+          trainingId,
+          workId,
+        },
+      ],
+    });
+
+    await pinLessons(tx, { lessons: [{ id: lessonId, version }], now });
+  }
+
+  return db.teamsOwnPart.findFirst({ where: { lessonId, trainingId, workId } });
+}
+
+async function findPart({
+  opened,
+  ...given
+}: Parameters<typeof startCourse>[0]): Promise<TeamsOwnPart | null> {
+  const { gone, part, version } = opened.lesson;
+
+  if (part) {
+    return part;
+  }
+
+  if (!gone) {
+    return startCourse({ ...given, opened });
+  }
+
+  return version === given.version ? beginAgain(given, { gone, version }) : null;
+}
+
 /** Their part of this lesson, held, starting the course when this is where it starts. */
 export async function holdOpenedPart({
   opened,
   ...given
 }: Parameters<typeof startCourse>[0]): Promise<HeldPart> {
-  const part = opened.lesson.part ?? (await startCourse({ ...given, opened }));
+  const part = await findPart({ ...given, opened });
   const held = part && (await holdPart(given.tx, { db: given.db, partId: part.id }));
 
-  return held?.part.lessonVersion === given.version ? held : notThere();
+  // One they finished may show newer screens than theirs, once those are gone.
+  const isTheirs =
+    held?.part.lessonVersion === given.version ||
+    (held?.part.doneAt && opened.lesson.version === given.version);
+
+  return held && isTheirs ? held : notThere();
 }
