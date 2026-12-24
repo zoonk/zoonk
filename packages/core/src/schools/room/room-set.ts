@@ -58,7 +58,7 @@ export function fitsChalk(question: GivenQuestion): boolean {
 }
 
 /** The side of the card that's right, in the order the room sees the choices. */
-function getRightPlace({ choices, question }: Asked): number {
+export function getRightPlace({ choices, question }: Asked): number {
   return choices.findIndex((index) => {
     if (question.format === "trueFalse") {
       return TRUE_FALSE[index] === question.content.isTrue;

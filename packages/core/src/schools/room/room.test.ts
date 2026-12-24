@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { writeSchoolCourse } from "../_test-utils/seeded-lesson";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { toDate } from "../day/day-date";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
+import { seeAssignment } from "../work/see-class-work";
 import { type ShowOnBoard, openBoard, showOnBoard } from "./board";
 import { followBoard } from "./follow-board";
 import { type RoomSet, listAsked, sealRoomSet, toRoomQuestion } from "./room-set";
@@ -200,6 +203,10 @@ describe("a room that answers together", () => {
       db.assignment.findUniqueOrThrow({ include: { works: true }, where: { id: room.roomId } }),
     );
 
+    await expect(askSchool(seeAssignment, { assignmentId: room.roomId })).resolves.toMatchObject({
+      data: { asked: [{ of: 3, right: 2 }], students: [] },
+    });
+
     expect(saved.rules).toMatchObject({ hands: { [questionAt(0)]: [2, 1, 0] } });
     expect(saved.works).toHaveLength(0);
   });
@@ -282,6 +289,31 @@ describe("a class's board", () => {
     await show({ kind: "count" }, 12);
 
     await expect(followBoard(code)).resolves.toMatchObject({ board: null, className: "6A" });
+  });
+
+  it("shows a lesson of everyone's, and never one for older readers or one somebody keeps", async () => {
+    const [{ first }, older, own] = await Promise.all([
+      writeSchoolCourse(),
+      playableLessonFixture({ steps: ["explanation"] }),
+      playableLessonFixture({
+        lesson: { stage: "youngTeens", visibility: "private" },
+        steps: ["explanation"],
+      }),
+    ]);
+
+    const put = (lessonId: string, turn: number) =>
+      show({ at: 1, kind: "screen", lessonId, version: 1 }, turn);
+
+    const code = await openCode();
+
+    await expect(put(first.lesson.id, 30)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(followBoard(code)).resolves.toMatchObject({
+      board: { at: 1, length: 3, question: null, screen: { steps: [{ kind: "check" }] } },
+    });
+
+    await expect(put(older.lesson.id, 31)).resolves.toMatchObject({ reason: "notThere" });
+    await expect(put(own.lesson.id, 32)).resolves.toMatchObject({ reason: "notThere" });
   });
 
   it("opens only its own class, for that day", async () => {

@@ -45,8 +45,8 @@ function OnlyScreen() {
 }
 
 /**
- * One screen of a lesson to look at, such as on a class's board. `lesson` holds only that screen, laid out
- * without its answers, and nothing in it can be pressed.
+ * One screen of a lesson to look at, such as on a class's board. `lesson` holds only that screen, and
+ * nothing in it can be pressed.
  */
 export function LessonScreenView({
   lesson,

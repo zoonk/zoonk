@@ -16,6 +16,7 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { FaceStack } from "../class/face";
+import { RoomTally } from "../room/room-tally";
 import { GivenStudents } from "./given-students";
 import { TakeBackMenu } from "./take-back-menu";
 
@@ -92,6 +93,12 @@ export function GivenWork({ given }: { given: NamedAssignment }) {
         </p>
       )}
       {stuck.length > 0 && <Stuck given={given} />}
+      {given.asked.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("What everyone answered")}</PageSectionTitle>
+          <RoomTally questions={given.asked} />
+        </PageSection>
+      )}
       <GivenStudents given={given} hrefOf={getStudentPath} />
     </PlaceChildPage>
   );

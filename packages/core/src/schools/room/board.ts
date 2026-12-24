@@ -1,10 +1,12 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { type ContentStage } from "@zoonk/db/enums";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
+import { readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -13,7 +15,7 @@ import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { deriveCode } from "../keys/derive-key";
 import { toJson } from "../work/to-json";
-import { loadBoardLesson } from "./board-lesson";
+import { loadBoardLesson, readClassForLesson } from "./board-lesson";
 import { CARD_LETTERS, MOST_TEAMS } from "./room-answers";
 import { type RoomQuestionView, listAsked, openRoomSet, showToRoom } from "./room-set";
 
@@ -40,7 +42,10 @@ const answerSchema = z.strictObject({
     .max(CARD_LETTERS.length - 1),
 });
 
-/** `ClassSession.board`: what's on the wall, with no name, no score and nothing that gives an answer away. */
+/**
+ * `ClassSession.board`: what's on the wall, with no name, no score and no answer to a room's question before the
+ * teacher shows it.
+ */
 const boardSchema = z.object({
   /** Null until the teacher shows it. */
   answer: answerSchema.nullable(),
@@ -175,7 +180,7 @@ function findQuestion({
 }
 
 type Loaded =
-  | { lesson: PlayableLibraryLesson; length: number }
+  | { lesson: PlayableLibraryLesson; length: number; stage: ContentStage | null }
   | { question: RoomQuestionView }
   | null;
 
@@ -196,11 +201,15 @@ async function loadShown({
     return null;
   }
 
-  const lesson = await loadBoardLesson(shown);
+  const [lesson, stage] = await Promise.all([
+    loadBoardLesson(shown),
+    readLessonStage(shown.lessonId),
+  ]);
+
   const step = lesson?.steps[shown.at];
 
   return lesson && step
-    ? { length: lesson.steps.length, lesson: { ...lesson, steps: [step] } }
+    ? { length: lesson.steps.length, lesson: { ...lesson, steps: [step] }, stage }
     : null;
 }
 
@@ -250,11 +259,21 @@ export const showOnBoard = defineSchoolChange({
   name: "showOnBoard",
   output: z.object({}),
   run: async (
-    { db, loaded, now, school: { timeZone }, target },
+    { db, loaded, now, school, target },
     { answered, classSubjectId, of, shown, turn },
   ) => {
     const nothing = { after: {}, before: null, output: {} };
-    const day = getSchoolDay({ now, timeZone });
+    const classId = target.classId ?? "";
+
+    if (
+      loaded &&
+      "lesson" in loaded &&
+      !(await readClassForLesson({ classId, db, now, school, stage: loaded.stage }))
+    ) {
+      return refuse("notThere");
+    }
+
+    const day = getSchoolDay({ now, timeZone: school.timeZone });
     const place = { classSubjectId, day, gradeKey: null, slot: 1 };
 
     await db.classSession.createMany({ data: place, skipDuplicates: true });
@@ -283,7 +302,7 @@ export const showOnBoard = defineSchoolChange({
 
     const { name } = await db.schoolClass.findUniqueOrThrow({
       select: { name: true },
-      where: { id: target.classId ?? "" },
+      where: { id: classId },
     });
 
     await db.classSession.update({

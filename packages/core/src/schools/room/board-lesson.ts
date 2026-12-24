@@ -1,4 +1,5 @@
 import "server-only";
+import { type ContentStage } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
@@ -13,8 +14,8 @@ import { isOldEnough } from "../work/old-enough";
 import { showGivenLesson } from "../work/start-lesson";
 
 /**
- * A lesson of Zoonk's own library with its answers out, for a wall anyone can look at. Null for one that
- * somebody keeps to themselves.
+ * A lesson of Zoonk's own library, open to everyone as it is on zoonk.com, for a wall anyone can look at. Null
+ * for one that somebody keeps to themselves.
  */
 export async function loadBoardLesson({
   lessonId,
@@ -31,6 +32,22 @@ export async function loadBoardLesson({
   // Every screen that shows this version has its choices in one order, the teacher's phone and the wall.
   return isShared && lesson
     ? showGivenLesson({ enrollmentId: lessonId, lesson, round: version })
+    : null;
+}
+
+/** A lesson written for older readers never goes on a younger class's board, nor any in a year that's over. */
+export async function readClassForLesson({
+  classId,
+  db,
+  now,
+  school,
+  stage,
+}: Parameters<typeof readClassToGive>[0] & { stage: ContentStage | null }) {
+  const { ageOf, isYearOpen, schoolClass } = await readClassToGive({ classId, db, now, school });
+  const ages = schoolClass.gradeKeys.map((grade) => ageOf(grade));
+
+  return isYearOpen && ages.every((age) => age !== null && isOldEnough({ age, stage }))
+    ? schoolClass
     : null;
 }
 
@@ -66,13 +83,9 @@ export const seeBoardLesson = defineSchoolRead({
       return null;
     }
 
-    const { ageOf, isYearOpen, schoolClass } = await readClassToGive({ classId, db, now, school });
-    const ages = schoolClass.gradeKeys.map((grade) => ageOf(grade));
     const { lesson, stage, version } = loaded;
-
-    return isYearOpen && ages.every((age) => age !== null && isOldEnough({ age, stage }))
-      ? { classId, className: schoolClass.name, lesson, version }
-      : null;
+    const schoolClass = await readClassForLesson({ classId, db, now, school, stage });
+    return schoolClass && { classId, className: schoolClass.name, lesson, version };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

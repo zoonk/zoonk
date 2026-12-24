@@ -9,6 +9,7 @@ import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { countHands, tallyRoom } from "../room/tally-room";
 import { getStudentWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { findLatestTry } from "./work-decision";
@@ -120,7 +121,10 @@ export const seeClassWork = defineSchoolRead({
 
         return {
           classSubjectId: row.classSubjectId,
-          done: states.filter((state) => state === "done" || state === "toCheck").length,
+          done: Math.max(
+            states.filter((state) => state === "done" || state === "toCheck").length,
+            countHands(row),
+          ),
           dueOn: row.dueAt && toSchoolDay(row.dueAt, school.timeZone),
           givenOn: toSchoolDay(row.createdAt, school.timeZone),
           id: row.id,
@@ -142,6 +146,8 @@ function toNow({ now, school }: { now: Date; school: { timeZone: string } }) {
 }
 
 const oneSchema = givenSchema.extend({
+  /** What a whole room answered to each question at once, by cards or by hands. */
+  asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
   /** Nobody opened it yet, so giving it can be undone. */
   canTakeBack: z.boolean(),
   classId: z.string(),
@@ -230,7 +236,13 @@ export const seeAssignment = defineSchoolRead({
     const isYearOpen = year.state === "open";
     const mayCheck = may("change", "work") && isYearOpen;
 
+    const isRoom = row.kind === "quickCheck";
+    const hasAnswered = new Set(works.map(({ enrollmentId }) => enrollmentId));
+
     return {
+      asked: isRoom
+        ? tallyRoom({ answers: works.flatMap(({ answers }) => answers), room: row })
+        : [],
       canTakeBack: mayCheck && row.givenById !== null && works.length === 0,
       classId: row.classId,
       className: schoolClass.name,
@@ -254,7 +266,12 @@ export const seeAssignment = defineSchoolRead({
           text: texts.get(key) ?? "",
         })),
       students: inClass
-        .filter(({ enrollmentId }) => receivers.size === 0 || receivers.has(enrollmentId))
+        // Whoever showed no card owes nothing, so only who answered is here.
+        .filter(({ enrollmentId }) =>
+          isRoom
+            ? hasAnswered.has(enrollmentId)
+            : receivers.size === 0 || receivers.has(enrollmentId),
+        )
         .map(({ enrollmentId, name, personId }) => {
           const tries = works.filter((work) => work.enrollmentId === enrollmentId);
           const latest = findLatestTry(tries);
