@@ -6,6 +6,7 @@ import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import {
   BookOpenIcon,
+  ChartColumnIcon,
   MessageCircleIcon,
   PresentationIcon,
   SunIcon,
@@ -54,6 +55,12 @@ function useSchoolPlaces({
     areas.people === "change"
       ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }
       : undefined,
+    areas.results && {
+      href: "/results",
+      icon: ChartColumnIcon,
+      label: t({ description: "How the whole school is doing.", message: "Results" }),
+      tab: false,
+    },
   ];
 
   return places.filter((place) => place !== undefined);

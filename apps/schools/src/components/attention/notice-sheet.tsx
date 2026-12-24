@@ -7,7 +7,10 @@ import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
 import { type AbsenceNotice } from "./talk-actions";
 
-/** The letter leaves the school, so whoever signs it picks which of the steps taken it tells. */
+/**
+ * The letter leaves the school, and a step may be about more than absences, so none goes in until whoever
+ * signs it picks it.
+ */
 export function NoticeSheet({
   notice,
   onClose,
@@ -20,14 +23,14 @@ export function NoticeSheet({
   const t = useExtracted();
   const id = useId();
   const { steps } = notice.done;
-  const [left, setLeft] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
 
   return (
     <FormSheet
       action={t("Print")}
       busy={false}
       onClose={onClose}
-      onSubmit={() => onPrint(steps.filter((step) => !left.includes(step)))}
+      onSubmit={() => onPrint(steps.filter((step) => picked.includes(step)))}
       title={t({
         description: "Picks which steps the school took go in a letter about a student's absences.",
         message: "What the notice says you did",
@@ -37,10 +40,10 @@ export function NoticeSheet({
         {steps.map((step, index) => (
           <Field key={step} orientation="horizontal">
             <Checkbox
-              checked={!left.includes(step)}
+              checked={picked.includes(step)}
               id={`${id}-${index}`}
               onCheckedChange={(checked) =>
-                setLeft(checked ? left.filter((one) => one !== step) : [...left, step])
+                setPicked(checked ? [...picked, step] : picked.filter((one) => one !== step))
               }
             />
             <FieldLabel className="text-base font-normal wrap-anywhere" htmlFor={`${id}-${index}`}>

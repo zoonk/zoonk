@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
 
 /** The team that meets, and whoever helps this one child. */
@@ -7,6 +8,8 @@ const TALKS_ABOUT = {
 } as const;
 
 const SEES_TALKS = ["coordinator", "counselor", "office", "principal"] as const;
+
+const SEES_RESULTS = ["coordinator", "principal", "townOffice"] as const;
 
 const HAS_STUDENTS = [
   "coordinator",
@@ -35,6 +38,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
   },
   endTalk: { ...TALKS_ABOUT, input: ({ personId }) => ({ isOver: true, personId }) },
+  exportResults: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ schoolId }) => ({ language: "en", measure: null, schoolId, termKey: null }),
+  },
   listMySteps: {
     can: HAS_STUDENTS,
     canElsewhere: HAS_STUDENTS,
@@ -60,10 +68,31 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["finance", "office", "principal", "townOffice"],
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeResultSkills: {
+    can: SEES_RESULTS,
+    canElsewhere: SEES_RESULTS,
+    input: ({ schoolId }) => ({ gradeKey: "6", schoolId, subjectKey: "math", termKey: null }),
+  },
+  seeResults: {
+    can: SEES_RESULTS,
+    canElsewhere: SEES_RESULTS,
+    input: ({ schoolId }) => ({ measure: null, schoolId, termKey: null }),
+  },
   seeSchoolDay: {
     can: ["coordinator", "counselor", "office", "principal"],
     canElsewhere: ["coordinator", "counselor", "office", "principal"],
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeStuckStudents: {
+    can: ["coordinator", "counselor", "principal"],
+    canElsewhere: ["coordinator", "counselor", "principal"],
+    input: ({ schoolId }) => ({
+      gradeKey: "6",
+      schoolId,
+      skillId: randomUUID(),
+      subjectKey: "math",
+      termKey: null,
+    }),
   },
   seeToTalk: { can: SEES_TALKS, canElsewhere: SEES_TALKS, input: ({ schoolId }) => ({ schoolId }) },
   tickTalk: {

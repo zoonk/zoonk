@@ -4,6 +4,9 @@ import { addToTalk, endTalk, planTalk, sayItHelped, tickTalk } from "../attentio
 import { listMySteps } from "../attention/my-steps";
 import { countToTalk, seeToTalk } from "../attention/see-to-talk";
 import { changeNoteKinds, seeNoteSettings } from "../notes/note-settings";
+import { exportResults } from "../results/export-results";
+import { seeResults } from "../results/see-results";
+import { seeResultSkills, seeStuckStudents } from "../results/see-skills";
 import { seeFamiliesWaiting } from "./see-families-waiting";
 import { seeSchoolDay } from "./see-school-day";
 
@@ -13,13 +16,17 @@ export const LEADER_CAPABILITIES = [
   changeNoteKinds,
   countToTalk,
   endTalk,
+  exportResults,
   listMySteps,
   planTalk,
   sayItHelped,
   seeAbsenceNotice,
   seeFamiliesWaiting,
   seeNoteSettings,
+  seeResults,
+  seeResultSkills,
   seeSchoolDay,
+  seeStuckStudents,
   seeToTalk,
   tickTalk,
 ] as const satisfies readonly SchoolCapability[];
