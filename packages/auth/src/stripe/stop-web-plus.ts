@@ -129,19 +129,19 @@ export function resumeSubscription(
 export async function saveSubscription(subscription: Stripe.Subscription): Promise<void> {
   const item = subscription.items.data[0];
 
-  await prisma.subscription.updateMany({
-    data: {
-      cancelAt: subscription.cancel_at ? toDate(subscription.cancel_at) : null,
-      cancelAtPeriodEnd: subscription.cancel_at_period_end,
-      canceledAt: subscription.canceled_at ? toDate(subscription.canceled_at) : null,
-      endedAt: subscription.ended_at ? toDate(subscription.ended_at) : null,
-      ...(item && {
-        periodEnd: toDate(item.current_period_end),
-        periodStart: toDate(item.current_period_start),
-      }),
-      status: subscription.status,
-    },
-    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
+  await prisma.orm.public.Subscription.where({
+    provider: "stripe",
+    stripeSubscriptionId: subscription.id,
+  }).updateAndCount({
+    cancelAt: subscription.cancel_at ? toDate(subscription.cancel_at) : null,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    canceledAt: subscription.canceled_at ? toDate(subscription.canceled_at) : null,
+    endedAt: subscription.ended_at ? toDate(subscription.ended_at) : null,
+    ...(item && {
+      periodEnd: toDate(item.current_period_end),
+      periodStart: toDate(item.current_period_start),
+    }),
+    status: subscription.status,
   });
 }
 

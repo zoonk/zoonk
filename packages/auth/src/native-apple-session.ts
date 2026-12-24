@@ -155,15 +155,15 @@ export async function linkNativeAppleGuest({
     return;
   }
 
-  const guest = await prisma.user.findUnique({
-    select: { id: true },
-    where: { id: current.user.id, isAnonymous: true },
-  });
+  const guest = await prisma.orm.public.User.where({ id: current.user.id, isAnonymous: true })
+    .select("id")
+    .first();
 
   if (guest) {
-    const session = await prisma.session.findUniqueOrThrow({
-      where: { token: sessionToken, userId },
-    });
+    const session = await prisma.orm.public.Session.where({
+      token: sessionToken,
+      userId,
+    }).firstOrThrow();
 
     await linkGuestAccount({
       account: { id: userId },

@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 
 const WAIT_LIMIT_MS = 4000;
 
@@ -11,7 +11,8 @@ export async function waitForBlocked({
   count: number;
   deadline?: number;
 }): Promise<void> {
-  const rows = await prisma.$queryRaw<{ waiting: bigint }[]>`
+  const rows = await queryRows(
+    sql`
     WITH RECURSIVE blocked(pid) AS (
       SELECT pid FROM pg_stat_activity
       WHERE datname = current_database() AND ${blocker}::int = ANY(pg_blocking_pids(pid))
@@ -19,7 +20,9 @@ export async function waitForBlocked({
       SELECT activity.pid FROM pg_stat_activity activity JOIN blocked ON blocked.pid = ANY(pg_blocking_pids(activity.pid))
       WHERE activity.datname = current_database()
     ) SELECT COUNT(*) AS waiting FROM blocked
-  `;
+  `,
+    { waiting: "pg/int8@1" },
+  );
 
   if (Number(rows[0]?.waiting) >= count) {
     return;
@@ -42,13 +45,15 @@ export async function holdTransaction<Result>(
   const ready = Promise.withResolvers<number>();
   const release = Promise.withResolvers<null>();
 
-  const held = prisma.$transaction(
+  const held = prisma.transaction(
     async (transaction) => {
       const result = await work(transaction);
 
-      const [backend] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        transaction,
+      );
 
       if (!backend) {
         throw new Error("The held transaction has no backend");

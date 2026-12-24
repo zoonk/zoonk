@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
-import { ACTIVE_SUBSCRIPTION_STATUSES, getActiveSubscriptionQuery } from "../active-subscription";
+import { ACTIVE_SUBSCRIPTION_STATUSES, activeSubscriptions } from "../active-subscription";
 import { stripeClient } from "./client";
 import { type EndedWebPlus, sendWebPlusEndedEmail } from "./duplicate-plus-emails";
 import {
@@ -23,12 +23,9 @@ function isBilled(subscription: Stripe.Subscription): boolean {
 }
 
 async function findStorePlus(userId: string): Promise<StoreProvider | null> {
-  const { orderBy, where } = getActiveSubscriptionQuery({ now: new Date(), userId });
-
-  const subscription = await prisma.subscription.findFirst({
-    orderBy,
-    where: { ...where, provider: { in: ["apple", "google"] } },
-  });
+  const subscription = await activeSubscriptions(prisma, { now: new Date(), userId })
+    .where((row) => row.provider.in(["apple", "google"]))
+    .first();
 
   return subscription?.provider === "apple" || subscription?.provider === "google"
     ? subscription.provider
@@ -41,12 +38,10 @@ async function findStorePlus(userId: string): Promise<StoreProvider | null> {
  */
 async function findStripeCustomers(userId: string): Promise<string[]> {
   const [user, rows] = await Promise.all([
-    prisma.user.findUnique({ select: { stripeCustomerId: true }, where: { id: userId } }),
-    prisma.subscription.findMany({
-      distinct: ["stripeCustomerId"],
-      select: { stripeCustomerId: true },
-      where: { provider: "stripe", referenceId: userId, stripeCustomerId: { not: null } },
-    }),
+    prisma.orm.public.User.where({ id: userId }).select("stripeCustomerId").first(),
+    prisma.orm.public.Subscription.where({ provider: "stripe", referenceId: userId })
+      .select("stripeCustomerId")
+      .all(),
   ]);
 
   const ids = [user?.stripeCustomerId, ...rows.map((row) => row.stripeCustomerId)];
@@ -144,7 +139,7 @@ export async function endWebPlusBesideStorePlus({
   const [keptStore, knownCustomers, learner] = await Promise.all([
     findStorePlus(userId),
     findStripeCustomers(userId),
-    prisma.user.findUnique({ select: { email: true, id: true }, where: { id: userId } }),
+    prisma.orm.public.User.where({ id: userId }).select("email", "id").first(),
   ]);
 
   const customerIds = [...new Set([...knownCustomers, ...(customerId ? [customerId] : [])])];

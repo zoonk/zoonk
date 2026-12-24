@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGoal } from "./guests/_test-utils/learner-data";
 import { reauthorizeAppleForAccountDeletion, signInWithNativeApple } from "./native-apple";
@@ -78,23 +78,29 @@ function createSignInRequest(client: (typeof CLIENTS)[number]["client"]) {
 function createTestUser() {
   const id = randomUUID();
 
-  return prisma.user.create({
-    data: { email: `native-apple-${id}@example.test`, id, name: "Native Apple Test User" },
+  return prisma.orm.public.User.create({
+    email: `native-apple-${id}@example.test`,
+    id,
+    name: "Native Apple Test User",
   });
 }
 
 function createAppleAccount({ subject, userId }: { subject: string; userId: string }) {
-  return prisma.account.create({
-    data: { accountId: subject, providerId: APPLE_PROVIDER_ID, userId },
+  return prisma.orm.public.Account.create({
+    accountId: subject,
+    providerId: APPLE_PROVIDER_ID,
+    userId,
   });
 }
 
 async function createSessionResponse({ userId }: { userId: string }) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  const user = await prisma.orm.public.User.where({ id: userId }).firstOrThrow();
   const token = `native-apple-${randomUUID()}`;
 
-  await prisma.session.create({
-    data: { expiresAt: new Date(Date.now() + 60_000), token, userId },
+  await prisma.orm.public.Session.create({
+    expiresAt: new Date(Date.now() + 60_000),
+    token,
+    userId,
   });
 
   return {
@@ -151,8 +157,10 @@ describe(signInWithNativeApple, () => {
 
     const [account, otherProviderAccount, sessionResponse] = await Promise.all([
       createAppleAccount({ subject, userId: sessionUser.id }),
-      prisma.account.create({
-        data: { accountId: subject, providerId: "google", userId: otherProviderUser.id },
+      prisma.orm.public.Account.create({
+        accountId: subject,
+        providerId: "google",
+        userId: otherProviderUser.id,
       }),
       createSessionResponse({ userId: sessionUser.id }),
     ]);
@@ -170,8 +178,8 @@ describe(signInWithNativeApple, () => {
     );
 
     const [persistedAccount, persistedOtherProviderAccount] = await Promise.all([
-      prisma.account.findUniqueOrThrow({ where: { id: account.id } }),
-      prisma.account.findUniqueOrThrow({ where: { id: otherProviderAccount.id } }),
+      prisma.orm.public.Account.where({ id: account.id }).firstOrThrow(),
+      prisma.orm.public.Account.where({ id: otherProviderAccount.id }).firstOrThrow(),
     ]);
 
     expect(persistedAccount.refreshToken).toBe(authorization.refreshToken);
@@ -217,11 +225,11 @@ describe(signInWithNativeApple, () => {
       );
 
       await expect(
-        prisma.session.findUnique({ where: { token: sessionResponse.token } }),
+        prisma.orm.public.Session.where({ token: sessionResponse.token }).first(),
       ).resolves.toBeNull();
 
       await expect(
-        prisma.account.findUnique({ where: { id: account.id } }),
+        prisma.orm.public.Account.where({ id: account.id }).first(),
       ).resolves.not.toBeNull();
 
       expect(mocks.revokeToken).toHaveBeenCalledExactlyOnceWith({
@@ -259,9 +267,9 @@ describe(signInWithNativeApple, () => {
       await expect(signInWithNativeApple(createSignInRequest(client))).rejects.toThrow();
 
       const [persistedUser, persistedAccount, persistedSession] = await Promise.all([
-        prisma.user.findUnique({ where: { id: user.id } }),
-        prisma.account.findUnique({ where: { id: account.id } }),
-        prisma.session.findUnique({ where: { token: sessionResponse.token } }),
+        prisma.orm.public.User.where({ id: user.id }).first(),
+        prisma.orm.public.Account.where({ id: account.id }).first(),
+        prisma.orm.public.Session.where({ token: sessionResponse.token }).first(),
       ]);
 
       expect(persistedUser).not.toBeNull();
@@ -291,7 +299,7 @@ describe(signInWithNativeApple, () => {
       const movedGoal = await createGoal(user.id);
 
       if (otherDevice === "signed out since") {
-        await prisma.session.delete({ where: { token: otherSignIn.token } });
+        await found(prisma.orm.public.Session.where({ token: otherSignIn.token }).deleteAll());
       }
 
       verifySubject(subject);
@@ -310,10 +318,10 @@ describe(signInWithNativeApple, () => {
       await expect(signInWithNativeApple(nativeSignInRequest)).rejects.toThrow();
 
       const [ownSession, keptUser, keptAccount, keptGoal] = await Promise.all([
-        prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-        prisma.user.findUnique({ where: { id: user.id } }),
-        prisma.account.findUnique({ where: { id: account.id } }),
-        prisma.goal.findUnique({ where: { id: movedGoal.id } }),
+        prisma.orm.public.Session.where({ token: sessionResponse.token }).first(),
+        prisma.orm.public.User.where({ id: user.id }).first(),
+        prisma.orm.public.Account.where({ id: account.id }).first(),
+        prisma.orm.public.Goal.where({ id: movedGoal.id }).first(),
       ]);
 
       expect(ownSession).toBeNull();
@@ -353,10 +361,10 @@ describe(signInWithNativeApple, () => {
     });
 
     const [ownSession, otherSession, keptAccount, keptGoal] = await Promise.all([
-      prisma.session.findUnique({ where: { token: sessionResponse.token } }),
-      prisma.session.findUnique({ where: { token: otherSignIn.token } }),
-      prisma.account.findUnique({ where: { id: account.id } }),
-      prisma.goal.findUnique({ where: { id: otherGuestGoal.id } }),
+      prisma.orm.public.Session.where({ token: sessionResponse.token }).first(),
+      prisma.orm.public.Session.where({ token: otherSignIn.token }).first(),
+      prisma.orm.public.Account.where({ id: account.id }).first(),
+      prisma.orm.public.Goal.where({ id: otherGuestGoal.id }).first(),
     ]);
 
     expect(ownSession).toBeNull();
@@ -449,7 +457,7 @@ describe(reauthorizeAppleForAccountDeletion, () => {
     });
 
     await expect(
-      prisma.session.findUnique({ where: { token: sessionResponse.token } }),
+      prisma.orm.public.Session.where({ token: sessionResponse.token }).first(),
     ).resolves.not.toBeNull();
   });
 
@@ -462,7 +470,9 @@ describe(reauthorizeAppleForAccountDeletion, () => {
     verifySubject(subject);
 
     mocks.signInExistingAppleAccount.mockImplementationOnce(async () => {
-      await prisma.account.update({ data: { userId: sessionUser.id }, where: { id: account.id } });
+      await found(
+        prisma.orm.public.Account.where({ id: account.id }).updateAll({ userId: sessionUser.id }),
+      );
 
       return {
         changes: { sessionToken: sessionResponse.token },
@@ -476,7 +486,7 @@ describe(reauthorizeAppleForAccountDeletion, () => {
     ).rejects.toThrow("Apple reauthorization does not match the current user");
 
     await expect(
-      prisma.session.findUnique({ where: { token: sessionResponse.token } }),
+      prisma.orm.public.Session.where({ token: sessionResponse.token }).first(),
     ).resolves.toBeNull();
 
     expect(mocks.revokeToken).toHaveBeenCalledExactlyOnceWith({

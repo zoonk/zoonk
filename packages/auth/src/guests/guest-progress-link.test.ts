@@ -1,4 +1,12 @@
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import {
+  type TransactionClient,
+  countRows,
+  found,
+  prisma,
+  queryRows,
+  sql,
+  sqlName,
+} from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { waitForBlocked } from "./_test-utils/blocked-sessions";
 import { createLearner } from "./_test-utils/learner-data";
@@ -17,60 +25,54 @@ type Table = (typeof TABLES)[number];
 async function seed({ table, userId, value }: { table: Table; userId: string; value: number }) {
   switch (table) {
     case "daily_progress":
-      return prisma.dailyProgress.create({
-        data: {
-          brainPowerEarned: value,
-          correctAnswers: value,
-          date: DAY,
-          dayOfWeek: 2,
-          energyAtEnd: value,
-          incorrectAnswers: value,
-          lessonsCompleted: value,
-          timeSpentSeconds: value,
-          userId,
-        },
+      return prisma.orm.public.DailyProgress.create({
+        brainPowerEarned: value,
+        correctAnswers: value,
+        date: DAY,
+        dayOfWeek: 2,
+        energyAtEnd: value,
+        incorrectAnswers: value,
+        lessonsCompleted: value,
+        timeSpentSeconds: value,
+        userId,
       });
     case "user_progress":
-      return prisma.userProgress.upsert({
+      return prisma.orm.public.UserProgress.upsert({
+        conflictOn: ["userId"],
         create: {
           currentEnergy: value,
           lastActiveAt: value > 5 ? LATER : DAY,
-          totalBrainPower: value,
+          totalBrainPower: BigInt(value),
           userId,
         },
         update: {
           currentEnergy: value,
           lastActiveAt: value > 5 ? LATER : DAY,
-          totalBrainPower: value,
+          totalBrainPower: BigInt(value),
         },
-        where: { userId },
       });
     case "user_learning_profiles": {
-      const goal = await prisma.goal.create({
-        data: {
-          displayName: "Chemistry",
-          kind: "learn",
-          language: "en",
-          prompt: "Learn chemistry",
-          subjectIsDiscipline: true,
-          title: "Chemistry",
-          userId,
-        },
+      const goal = await prisma.orm.public.Goal.create({
+        displayName: "Chemistry",
+        kind: "learn",
+        language: "en",
+        prompt: "Learn chemistry",
+        subjectIsDiscipline: true,
+        title: "Chemistry",
+        userId,
       });
 
-      return prisma.userLearningProfile.create({
-        data: {
-          activeGoalId: goal.id,
-          buddyGlasses: value > 5 ? "round" : "star",
-          buddyKind: "zu",
-          buddyName: `Buddy ${value}`,
-          createdAt: DAY,
-          memoryEnabled: value > 5,
-          shareUsageData: value > 5,
-          soundsEnabled: value > 5,
-          updatedAt: DAY,
-          userId,
-        },
+      return prisma.orm.public.UserLearningProfile.create({
+        activeGoalId: goal.id,
+        buddyGlasses: value > 5 ? "round" : "star",
+        buddyKind: "zu",
+        buddyName: `Buddy ${value}`,
+        createdAt: DAY,
+        memoryEnabled: value > 5,
+        shareUsageData: value > 5,
+        soundsEnabled: value > 5,
+        updatedAt: DAY,
+        userId,
       });
     }
     default:
@@ -81,11 +83,11 @@ async function seed({ table, userId, value }: { table: Table; userId: string; va
 function read({ table, userId }: { table: Table; userId: string }) {
   switch (table) {
     case "daily_progress":
-      return prisma.dailyProgress.findMany({ where: { userId } });
+      return prisma.orm.public.DailyProgress.where({ userId }).all();
     case "user_progress":
-      return prisma.userProgress.findMany({ where: { userId } });
+      return prisma.orm.public.UserProgress.where({ userId }).all();
     case "user_learning_profiles":
-      return prisma.userLearningProfile.findMany({ where: { userId } });
+      return prisma.orm.public.UserLearningProfile.where({ userId }).all();
     default:
       throw new Error("Unknown progress table");
   }
@@ -120,15 +122,19 @@ async function holdRows({ table, userIds }: { table: Table; userIds: string[] })
   const ready = Promise.withResolvers<number>();
   const release = Promise.withResolvers<null>();
 
-  const held = prisma.$transaction(
+  const held = prisma.transaction(
     async (transaction) => {
-      await transaction.$queryRaw(
-        sql`SELECT id FROM ${sql([table])} WHERE user_id = ANY(${userIds}::uuid[]) FOR UPDATE`,
+      await queryRows(
+        sql`SELECT id FROM ${sqlName(table)} WHERE user_id = ANY(${userIds}::uuid[]) FOR UPDATE`,
+        {},
+        transaction,
       );
 
-      const [backend] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        transaction,
+      );
 
       ready.resolve(backend!.pid);
       await release.promise;
@@ -143,11 +149,11 @@ async function holdRows({ table, userIds }: { table: Table; userIds: string[] })
 async function removeAccountRows({ table, userId }: { table: Table; userId: string }) {
   switch (table) {
     case "daily_progress":
-      return prisma.dailyProgress.deleteMany({ where: { userId } });
+      return prisma.orm.public.DailyProgress.where({ userId }).deleteAndCount();
     case "user_progress":
-      return prisma.userProgress.deleteMany({ where: { userId } });
+      return prisma.orm.public.UserProgress.where({ userId }).deleteAndCount();
     case "user_learning_profiles":
-      return prisma.userLearningProfile.deleteMany({ where: { userId } });
+      return prisma.orm.public.UserLearningProfile.where({ userId }).deleteAndCount();
     default:
       throw new Error("Unknown progress table");
   }
@@ -197,7 +203,7 @@ describe("guest progress linking", () => {
 
     const transfers = Promise.allSettled(
       guestIds.map((guestUserId) =>
-        prisma.$transaction((transaction) =>
+        prisma.transaction((transaction) =>
           merge({ guestUserId, table, transaction, userId: accountId }),
         ),
       ),
@@ -235,7 +241,7 @@ describe("guest progress linking", () => {
       const lock = await holdRows({ table, userIds: [guestId] });
 
       const transfer = Promise.allSettled([
-        prisma.$transaction((transaction) =>
+        prisma.transaction((transaction) =>
           merge({ guestUserId: guestId, table, transaction, userId: accountId }),
         ),
       ]);
@@ -276,34 +282,39 @@ describe("guest progress linking", () => {
       const ready = Promise.withResolvers<number>();
       const write = Promise.withResolvers<null>();
 
-      const held = prisma.$transaction(async (transaction) => {
-        await transaction.$queryRaw(
-          sql`SELECT id FROM ${sql([table])} WHERE user_id = ${accountId}::uuid FOR UPDATE`,
+      const held = prisma.transaction(async (transaction) => {
+        await queryRows(
+          sql`SELECT id FROM ${sqlName(table)} WHERE user_id = ${accountId}::uuid FOR UPDATE`,
+          {},
+          transaction,
         );
 
-        const [backend] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const [backend] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          transaction,
+        );
 
         ready.resolve(backend!.pid);
         await write.promise;
 
         if (table === "daily_progress") {
-          await transaction.dailyProgress.updateMany({
-            data: { energyAtEnd: 99 },
-            where: { userId: accountId },
+          await transaction.orm.public.DailyProgress.where({ userId: accountId }).updateAndCount({
+            energyAtEnd: 99,
           });
         } else {
-          await transaction.userProgress.update({
-            data: { currentEnergy: 99, lastActiveAt: new Date("2026-09-03T00:00:00Z") },
-            where: { userId: accountId },
-          });
+          await found(
+            transaction.orm.public.UserProgress.where({ userId: accountId }).updateAll({
+              currentEnergy: 99,
+              lastActiveAt: new Date("2026-09-03T00:00:00Z"),
+            }),
+          );
         }
       });
 
       const blocker = await ready.promise;
 
-      const transfer = prisma.$transaction((transaction) =>
+      const transfer = prisma.transaction((transaction) =>
         merge({ guestUserId: guestId, table, transaction, userId: accountId }),
       );
 
@@ -318,8 +329,8 @@ describe("guest progress linking", () => {
 
       const energy =
         table === "daily_progress"
-          ? await prisma.dailyProgress.findFirstOrThrow({ where: { userId: accountId } })
-          : await prisma.userProgress.findUniqueOrThrow({ where: { userId: accountId } });
+          ? await prisma.orm.public.DailyProgress.where({ userId: accountId }).firstOrThrow()
+          : await prisma.orm.public.UserProgress.where({ userId: accountId }).firstOrThrow();
 
       const expected =
         table === "daily_progress"
@@ -353,26 +364,28 @@ describe("guest progress linking", () => {
       ]);
 
       if (!active) {
-        await prisma.userLearningProfile.update({
-          data: { activeGoalId: null },
-          where: { userId: guestId },
-        });
+        await found(
+          prisma.orm.public.UserLearningProfile.where({ userId: guestId }).updateAll({
+            activeGoalId: null,
+          }),
+        );
       }
 
       if (!picked) {
-        await prisma.userLearningProfile.update({
-          data: { buddyKind: null },
-          where: { userId: accountId },
-        });
+        await found(
+          prisma.orm.public.UserLearningProfile.where({ userId: accountId }).updateAll({
+            buddyKind: null,
+          }),
+        );
       }
 
-      await prisma.$transaction((transaction) =>
+      await prisma.transaction((transaction) =>
         mergeLearningProfile({ guestUserId: guestId, transaction, userId: accountId }),
       );
 
-      const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-        where: { userId: accountId },
-      });
+      const profile = await prisma.orm.public.UserLearningProfile.where({
+        userId: accountId,
+      }).firstOrThrow();
 
       const guestGoalId = "activeGoalId" in guestRow ? guestRow.activeGoalId : null;
       const accountGoalId = "activeGoalId" in accountRow ? accountRow.activeGoalId : null;
@@ -403,17 +416,18 @@ describe("guest progress linking", () => {
       seed({ table, userId: guestId, value: 3 }),
     ]);
 
-    await prisma.userLearningProfile.update({
-      data: { shareUsageData: null },
-      where: { userId: accountId },
-    });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId: accountId }).updateAll({
+        shareUsageData: null,
+      }),
+    );
 
-    await prisma.$transaction((transaction) =>
+    await prisma.transaction((transaction) =>
       mergeLearningProfile({ guestUserId: guestId, transaction, userId: accountId }),
     );
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId: accountId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId: accountId }).first(),
     ).resolves.toMatchObject({ shareUsageData: false });
   });
 
@@ -426,7 +440,7 @@ describe("guest progress linking", () => {
     await removeAccountRows({ table, userId: accountId });
     const row = await seed({ table, userId: guestId, value: 3 });
 
-    await prisma.$transaction((transaction) =>
+    await prisma.transaction((transaction) =>
       merge({ guestUserId: guestId, table, transaction, userId: accountId }),
     );
 
@@ -472,8 +486,8 @@ describe("guest progress linking", () => {
 
     await Promise.all(TABLES.map((table) => assertCombined({ table, userId: accountId })));
 
-    await expect(prisma.user.count({ where: { id: { in: [firstId, secondId] } } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.User.where((row) => row.id.in([firstId, secondId]))),
+    ).resolves.toBe(0);
   });
 });

@@ -15,7 +15,7 @@ export async function findRequestGuest(context: GenericEndpointContext) {
     return null;
   }
 
-  const session = await prisma.session.findUnique({ include: { user: true }, where: { token } });
+  const session = await prisma.orm.public.Session.where({ token }).include("user").first();
 
   if (!session || session.expiresAt <= new Date() || !session.user.isAnonymous) {
     return null;

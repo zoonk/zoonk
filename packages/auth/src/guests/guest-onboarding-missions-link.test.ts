@@ -8,12 +8,12 @@ const RESOLVED = new Date("2026-09-01T10:00:00Z");
 async function guestOnMissions(done: string[], skipped: string[] = []) {
   const guestId = await createLearner({ isAnonymous: true });
   await createGoal(guestId);
-  await prisma.onboardingMissions.create({ data: { done, skipped, userId: guestId } });
+  await prisma.orm.public.OnboardingMissions.create({ done, skipped, userId: guestId });
   return guestId;
 }
 
 function readMissions(userId: string) {
-  return prisma.onboardingMissions.findUnique({ where: { userId } });
+  return prisma.orm.public.OnboardingMissions.where({ userId }).first();
 }
 
 describe("guest onboarding missions linking", () => {
@@ -35,13 +35,11 @@ describe("guest onboarding missions linking", () => {
     const accountId = await createLearner({ isAnonymous: false });
     await createGoal(accountId);
 
-    await prisma.onboardingMissions.create({
-      data: {
-        done: ["goal", "plan"],
-        resolvedAt: RESOLVED,
-        skipped: ["courses"],
-        userId: accountId,
-      },
+    await prisma.orm.public.OnboardingMissions.create({
+      done: ["goal", "plan"],
+      resolvedAt: RESOLVED,
+      skipped: ["courses"],
+      userId: accountId,
     });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });

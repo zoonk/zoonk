@@ -1,3 +1,4 @@
+import { executeSql, sql, sqlName } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
@@ -22,21 +23,22 @@ export async function movePrivateKeys({ guestUserId, transaction, userId }: Gues
   const accountPrefix = scopeIdentityKey({ key: "", ownerId: userId });
 
   for (const { column, table, with: scope } of OWNER_KEYS) {
-    const sameScope = scope ? `AND taken.${scope} = moved.${scope}` : "";
+    const key = sqlName(column);
+    const rows = sqlName(table);
+    const sameScope = scope ? sql`AND taken.${sqlName(scope)} = moved.${sqlName(scope)}` : sql``;
+    const newKey = sql`${accountPrefix}::text || substr(moved.${key}, length(${guestPrefix}::text) + 1)`;
 
     // oxlint-disable-next-line no-await-in-loop -- One transaction runs one statement at a time.
-    await transaction.$executeRawUnsafe(
-      `UPDATE ${table} AS moved
-      SET ${column} = $2 || substr(moved.${column}, length($1) + 1)
-      WHERE moved.owner_id = $3::uuid
-        AND starts_with(moved.${column}, $1)
+    await executeSql(
+      sql`UPDATE ${rows} AS moved
+      SET ${key} = ${newKey}
+      WHERE moved.owner_id = ${userId}::uuid
+        AND starts_with(moved.${key}, ${guestPrefix}::text)
         AND NOT EXISTS (
-          SELECT 1 FROM ${table} AS taken
-          WHERE taken.${column} = $2 || substr(moved.${column}, length($1) + 1) ${sameScope}
+          SELECT 1 FROM ${rows} AS taken
+          WHERE taken.${key} = ${newKey} ${sameScope}
         )`,
-      guestPrefix,
-      accountPrefix,
-      userId,
+      transaction,
     );
   }
 }

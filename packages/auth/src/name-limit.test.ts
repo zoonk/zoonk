@@ -36,7 +36,7 @@ describe("name limit", () => {
       }),
     ).rejects.toMatchObject({ body: { code: NAME_TOO_LONG_ERROR_CODE }, statusCode: 400 });
 
-    await expect(prisma.user.findUnique({ where: { email } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ email }).first()).resolves.toBeNull();
   });
 
   it("refuses a name sent to Better Auth's update endpoint as anything but text", async () => {
@@ -49,7 +49,7 @@ describe("name limit", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 400 });
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.User.where({ email }).firstOrThrow()).resolves.toMatchObject({
       name: "Ana",
     });
   });

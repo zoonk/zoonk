@@ -18,16 +18,14 @@ const PRESENT_ONLY_FLAGS = FLAGS.userPresent + FLAGS.backedUp;
 export async function passkeyFixture(userId: string): Promise<RestoreKeyAuthenticator> {
   const key = makeRestoreKey();
 
-  await prisma.passkey.create({
-    data: {
-      backedUp: true,
-      counter: 0,
-      credentialID: key.id,
-      deviceType: "multiDevice",
-      publicKey: encodeCoseKey(key).toString("base64"),
-      transports: "internal",
-      userId,
-    },
+  await prisma.orm.public.Passkey.create({
+    backedUp: true,
+    counter: 0,
+    credentialID: key.id,
+    deviceType: "multiDevice",
+    publicKey: encodeCoseKey(key).toString("base64"),
+    transports: "internal",
+    userId,
   });
 
   return key;

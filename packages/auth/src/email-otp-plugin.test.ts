@@ -1,9 +1,9 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { betterAuth } from "better-auth/minimal";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getActiveSubscriptionQuery } from "./active-subscription";
+import { activeSubscriptions } from "./active-subscription";
 import { createEmailOTPPlugin } from "./email-otp-plugin";
 import { sendVerificationOTP } from "./plugins/otp";
 import { baseAuthConfig, signInDatabaseHooks } from "./server";
@@ -84,9 +84,7 @@ describe("email sign-in codes", () => {
     expect(sendVerificationOTP).not.toHaveBeenCalled();
 
     await expect(
-      prisma.subscription.findMany(
-        getActiveSubscriptionQuery({ now: new Date(), userId: user.id }),
-      ),
+      activeSubscriptions(prisma, { now: new Date(), userId: user.id }).all().toArray(),
     ).resolves.toMatchObject([
       { periodEnd: null, plan: "plus", provider: "zoonk", status: "active" },
     ]);
@@ -103,7 +101,7 @@ describe("email sign-in codes", () => {
     const signedIn = await reviewer.signInEmailOTP({ body: { email: other, otp: original } });
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: signedIn.user.id } }),
+      countRows(prisma.orm.public.Subscription.where({ referenceId: signedIn.user.id })),
     ).resolves.toBe(0);
   });
 
@@ -154,12 +152,10 @@ describe("email sign-in codes", () => {
     const email = createTestEmail();
     const start = Date.now();
 
-    await prisma.verification.create({
-      data: {
-        expiresAt: new Date(start - MS_PER_MINUTE),
-        identifier: `sign-in-otp-${email}`,
-        value: "expired-and-never-typed:0",
-      },
+    await prisma.orm.public.Verification.create({
+      expiresAt: new Date(start - MS_PER_MINUTE),
+      identifier: `sign-in-otp-${email}`,
+      value: "expired-and-never-typed:0",
     });
 
     vi.useFakeTimers({ now: start, toFake: ["Date"] });

@@ -35,7 +35,7 @@ export const validateEmailBeforeOTP = createAuthMiddleware(async (context) => {
     return;
   }
 
-  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  const user = await prisma.orm.public.User.where({ email: email.toLowerCase() }).first();
 
   if (!user) {
     throw disposableEmailError();

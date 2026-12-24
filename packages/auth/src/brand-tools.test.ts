@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   TOOL_CLIENT_ID,
@@ -91,7 +91,9 @@ describe("AI tools of a company", () => {
       }),
     ).rejects.toMatchObject({ body: { error_description: "choose a company first" } });
 
-    await expect(prisma.oauthConsent.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.OauthConsent.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it.each([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE, STAFF_REPAIR_SCOPE, SITE_SCOPE])(

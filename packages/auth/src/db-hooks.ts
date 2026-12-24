@@ -31,10 +31,10 @@ export function rejectInvalidName(name: unknown) {
 }
 
 export const ensureUserProgressAfterAuthCreate: UserCreateAfterHook = async (user) => {
-  await prisma.userProgress.upsert({
+  await prisma.orm.public.UserProgress.upsert({
+    conflictOn: ["userId"],
     create: { lastActiveAt: user.createdAt ?? new Date(), userId: user.id },
     update: {},
-    where: { userId: user.id },
   });
 };
 
@@ -68,18 +68,18 @@ async function fillEmptyHomeCountry({
   sessionStart: Date;
   userId: string;
 }) {
-  const filled = await prisma.userLearningProfile.updateMany({
-    data: { homeCountry },
-    where: { homeCountry: null, userId },
-  });
+  const filled = await prisma.orm.public.UserLearningProfile.where({
+    homeCountry: null,
+    userId,
+  }).updateAndCount({ homeCountry });
 
-  if (filled.count === 0) {
+  if (filled === 0) {
     // Stamped with the session's start, which no later write can have: linking a guest replaces
     // only a row still carrying that stamp on both timestamps, so one the learner changed stays.
-    await prisma.userLearningProfile.createMany({
-      data: [{ createdAt: sessionStart, homeCountry, updatedAt: sessionStart, userId }],
-      skipDuplicates: true,
-    });
+    await prisma.orm.public.UserLearningProfile.createAndCount(
+      [{ createdAt: sessionStart, homeCountry, updatedAt: sessionStart, userId }],
+      { onConflict: "skip" },
+    );
   }
 }
 

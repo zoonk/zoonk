@@ -5,7 +5,7 @@ import { getEnvironment } from "@zoonk/utils/environment";
 import { getString } from "@zoonk/utils/json";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
 import { type GenericEndpointContext } from "better-auth";
-import { getActiveSubscriptionQuery } from "./active-subscription";
+import { activeSubscriptions } from "./active-subscription";
 import { getAuthSecret } from "./auth-secret";
 import { issueEarnedCertificates } from "./certificate-issuance";
 import { startOwedWork } from "./owed-work";
@@ -77,9 +77,9 @@ export async function grantStoreReviewPlus({
     return;
   }
 
-  const granted = await prisma.$transaction(async (tx) => {
+  const granted = await prisma.transaction(async (tx) => {
     await lockLearner(tx, { userId });
-    const user = await tx.user.findUnique({ where: { id: userId } });
+    const user = await tx.orm.public.User.where({ id: userId }).first();
 
     if (!user?.emailVerified || user.isAnonymous || user.email !== email) {
       return false;
@@ -87,7 +87,7 @@ export async function grantStoreReviewPlus({
 
     const now = new Date();
 
-    if (await tx.subscription.findFirst(getActiveSubscriptionQuery({ now, userId }))) {
+    if (await activeSubscriptions(tx, { now, userId }).first()) {
       return false;
     }
 
@@ -101,10 +101,10 @@ export async function grantStoreReviewPlus({
       userId,
     };
 
-    await tx.subscription.upsert({
+    await tx.orm.public.Subscription.upsert({
+      conflictOn: ["provider", "providerSubscriptionId"],
       create: { ...identity, ...plan },
       update: { ...plan, canceledAt: null, endedAt: null, periodEnd: null },
-      where: { provider_providerSubscriptionId: identity },
     });
 
     await issueEarnedCertificates(tx, { now, plus: "check", userId });

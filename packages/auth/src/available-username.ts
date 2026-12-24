@@ -19,10 +19,9 @@ export async function findAvailableUsername(email: string): Promise<string | nul
     ),
   ].filter((candidate) => isUsernameAllowed(candidate));
 
-  const taken = await prisma.user.findMany({
-    select: { username: true },
-    where: { username: { in: candidates } },
-  });
+  const taken = await prisma.orm.public.User.where((row) => row.username.in(candidates))
+    .select("username")
+    .all();
 
   const takenUsernames = new Set(taken.map((user) => user.username));
 

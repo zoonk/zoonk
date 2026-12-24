@@ -56,7 +56,7 @@ function isGranting(subscription: Stripe.Subscription): boolean {
  * stay.
  */
 function issueOnGrant({ grantedAt, userId }: { grantedAt: Date; userId: string }) {
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     await issueEarnedCertificates(tx, { now: new Date(), plus: { grantedAt }, userId });
     await handlePlusGrant(tx, userId);
   });
@@ -79,10 +79,11 @@ async function findGrantedLearner(event: Stripe.Event): Promise<string | null> {
     return null;
   }
 
-  const row = await prisma.subscription.findFirst({
-    select: { referenceId: true },
-    where: { stripeSubscriptionId: event.data.object.id },
-  });
+  const row = await prisma.orm.public.Subscription.where({
+    stripeSubscriptionId: event.data.object.id,
+  })
+    .select("referenceId")
+    .first();
 
   return row?.referenceId ?? null;
 }

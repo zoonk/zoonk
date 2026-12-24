@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { FollowUpKind } from "@zoonk/db/enums";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerOwedWorkStarter } from "../owed-work";
@@ -36,12 +36,15 @@ function owe({
   kind: FollowUpKind;
   userId: string;
 }) {
-  return prisma.followUp.create({ data: { failedAt, input, key, kind, userId } });
+  return prisma.orm.public.FollowUp.create({ failedAt, input, key, kind, userId });
 }
 
 function mapRequest({ clientKey, userId }: { clientKey: string; userId: string }) {
-  return prisma.learnerMindMap.create({
-    data: { clientKey, inputHash: clientKey, language: "en", userId },
+  return prisma.orm.public.LearnerMindMap.create({
+    clientKey,
+    inputHash: clientKey,
+    language: "en",
+    userId,
   });
 }
 
@@ -58,11 +61,10 @@ describe("guest follow-up linking", () => {
 
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
-    const moved = await prisma.followUp.findMany({
-      orderBy: { id: "asc" },
-      select: { failedAt: true, id: true, kind: true, revision: true },
-      where: { userId },
-    });
+    const moved = await prisma.orm.public.FollowUp.where({ userId })
+      .orderBy((row) => row.id.asc())
+      .select("failedAt", "id", "kind", "revision")
+      .all();
 
     expect(moved).toStrictEqual(
       owed
@@ -94,37 +96,38 @@ describe("guest follow-up linking", () => {
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.followUp.findMany({
-        select: { id: true, userId: true },
-        where: { id: { in: [queuedRun.id, mergedRun.id] }, kind: "makeMindMap" },
-      }),
+      prisma.orm.public.FollowUp.where((row) =>
+        and(row.id.in([queuedRun.id, mergedRun.id]), row.kind.eq("makeMindMap")),
+      )
+        .select("id", "userId")
+        .all(),
     ).resolves.toStrictEqual([{ id: queuedRun.id, userId }]);
   });
 
   it("resolves a fact's check when the account's answer replaced the fact, and moves a kept fact's", async () => {
     const { guestUserId, userId } = await learners();
 
-    await prisma.profileAnswer.create({
-      data: { answeredAt: new Date(), outcome: "answered", question: "watch", userId, version: 1 },
+    await prisma.orm.public.ProfileAnswer.create({
+      answeredAt: new Date(),
+      outcome: "answered",
+      question: "watch",
+      userId,
+      version: 1,
     });
 
     const [replaced, kept] = await Promise.all([
-      prisma.memoryFact.create({
-        data: {
-          category: "context",
-          origin: "said",
-          sourceRef: { id: "watch", kind: "profile" },
-          statement: "Watches anime",
-          userId: guestUserId,
-        },
+      prisma.orm.public.MemoryFact.create({
+        category: "context",
+        origin: "said",
+        sourceRef: { id: "watch", kind: "profile" },
+        statement: "Watches anime",
+        userId: guestUserId,
       }),
-      prisma.memoryFact.create({
-        data: {
-          category: "learning",
-          origin: "said",
-          statement: "Likes examples",
-          userId: guestUserId,
-        },
+      prisma.orm.public.MemoryFact.create({
+        category: "learning",
+        origin: "said",
+        statement: "Likes examples",
+        userId: guestUserId,
       }),
     ]);
 
@@ -140,10 +143,9 @@ describe("guest follow-up linking", () => {
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.followUp.findMany({
-        select: { id: true, userId: true },
-        where: { id: { in: [replacedCheck.id, keptCheck.id] } },
-      }),
+      prisma.orm.public.FollowUp.where((row) => row.id.in([replacedCheck.id, keptCheck.id]))
+        .select("id", "userId")
+        .all(),
     ).resolves.toStrictEqual([{ id: keptCheck.id, userId }]);
   });
 
@@ -157,7 +159,7 @@ describe("guest follow-up linking", () => {
 
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
-    await expect(prisma.followUp.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId }))).resolves.toBe(0);
   });
 
   it("names the account as a second take's learner", async () => {
@@ -174,7 +176,7 @@ describe("guest follow-up linking", () => {
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.followUp.findFirstOrThrow({ where: { kind: "writeSecondTake", userId } }),
+      prisma.orm.public.FollowUp.where({ kind: "writeSecondTake", userId }).firstOrThrow(),
     ).resolves.toMatchObject({ input: { skillId, userId } });
   });
 
@@ -182,7 +184,7 @@ describe("guest follow-up linking", () => {
     const { guestUserId, userId } = await learners();
 
     const starter = vi.fn(async (_userId: string) => {
-      await expect(prisma.user.findUnique({ where: { id: guestUserId } })).resolves.toBeNull();
+      await expect(prisma.orm.public.User.where({ id: guestUserId }).first()).resolves.toBeNull();
     });
 
     registerOwedWorkStarter(starter);
@@ -238,11 +240,10 @@ describe("guest follow-up linking", () => {
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.followUp.findMany({
-        orderBy: { key: "asc" },
-        select: { failedAt: true, input: true, key: true },
-        where: { userId },
-      }),
+      prisma.orm.public.FollowUp.where({ userId })
+        .orderBy((row) => row.key.asc())
+        .select("failedAt", "input", "key")
+        .all(),
     ).resolves.toStrictEqual(
       [
         { failedAt: null, input: { goalId: refusedGoal }, key: refusedGoal },

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it } from "vitest";
 import { rememberHomeCountryAfterSessionCreate } from "./db-hooks";
@@ -40,15 +40,17 @@ const GUEST_SETTINGS = {
 async function guestWithSettings(settings: { homeCountry?: string; memoryEnabled?: boolean } = {}) {
   const guest = await guestAuth.api.signInAnonymous({ returnHeaders: true });
 
-  await prisma.userLearningProfile.create({
-    data: { ...GUEST_SETTINGS, ...settings, userId: guest.response.user.id },
+  await prisma.orm.public.UserLearningProfile.create({
+    ...GUEST_SETTINGS,
+    ...settings,
+    userId: guest.response.user.id,
   });
 
   return toCookieHeaders(guest.headers);
 }
 
 async function homeCountry(userId: string) {
-  const profile = await prisma.userLearningProfile.findUnique({ where: { userId } });
+  const profile = await prisma.orm.public.UserLearningProfile.where({ userId }).first();
   return profile?.homeCountry ?? null;
 }
 
@@ -69,7 +71,7 @@ describe("home country from the sign-in's location", () => {
 
   it("fills an empty country at the next sign-in and keeps the other settings", async () => {
     const { email, userId } = await signUp({});
-    await prisma.userLearningProfile.create({ data: { soundsEnabled: false, userId } });
+    await prisma.orm.public.UserLearningProfile.create({ soundsEnabled: false, userId });
 
     await auth.api.signInEmail({
       body: { email, password: PASSWORD },
@@ -77,7 +79,7 @@ describe("home country from the sign-in's location", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow(),
     ).resolves.toMatchObject({ homeCountry: "DE", soundsEnabled: false });
   });
 
@@ -108,7 +110,7 @@ describe("home country from the sign-in's location", () => {
   it("keeps the country a guest picked when they create an account somewhere else", async () => {
     const guest = await guestAuth.api.signInAnonymous({ returnHeaders: true });
     const guestId = guest.response.user.id;
-    await prisma.userLearningProfile.create({ data: { homeCountry: "BR", userId: guestId } });
+    await prisma.orm.public.UserLearningProfile.create({ homeCountry: "BR", userId: guestId });
 
     const headers = toCookieHeaders(guest.headers);
     headers.set("x-vercel-ip-country", "US");
@@ -136,7 +138,7 @@ describe("home country from the sign-in's location", () => {
       });
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: account.user.id } }),
+        prisma.orm.public.UserLearningProfile.where({ userId: account.user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ ...GUEST_SETTINGS, homeCountry: country });
     },
   );
@@ -153,8 +155,9 @@ describe("home country from the sign-in's location", () => {
         body: { email, name: "Home", password: PASSWORD },
       });
 
-      await prisma.userLearningProfile.create({
-        data: { memoryEnabled: account, userId: created.user.id },
+      await prisma.orm.public.UserLearningProfile.create({
+        memoryEnabled: account,
+        userId: created.user.id,
       });
 
       const headers = await guestWithSettings({ memoryEnabled: guest });
@@ -163,7 +166,7 @@ describe("home country from the sign-in's location", () => {
       await guestAuth.api.signInEmail({ body: { email, password: PASSWORD }, headers });
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: created.user.id } }),
+        prisma.orm.public.UserLearningProfile.where({ userId: created.user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ homeCountry: "US", memoryEnabled: account });
     },
   );
@@ -176,14 +179,12 @@ describe("home country from the sign-in's location", () => {
 
     const userId = account.response.user.id;
 
-    await prisma.userLearningProfile.create({
-      data: {
-        buddyKind: "zu",
-        buddyName: "Account",
-        memoryEnabled: false,
-        soundsEnabled: false,
-        userId,
-      },
+    await prisma.orm.public.UserLearningProfile.create({
+      buddyKind: "zu",
+      buddyName: "Account",
+      memoryEnabled: false,
+      soundsEnabled: false,
+      userId,
     });
 
     const { token } = await guestAuth.api.generateOneTimeToken({
@@ -196,7 +197,7 @@ describe("home country from the sign-in's location", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow(),
     ).resolves.toMatchObject({ buddyName: "Account", memoryEnabled: false, soundsEnabled: false });
   });
 
@@ -214,7 +215,9 @@ describe("home country from the sign-in's location", () => {
     await guestAuth.api.verifyOneTimeToken({ body: { token }, headers: await guestWithSettings() });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: account.response.user.id } }),
+      prisma.orm.public.UserLearningProfile.where({
+        userId: account.response.user.id,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ ...GUEST_SETTINGS, homeCountry: "US" });
   });
 
@@ -225,7 +228,7 @@ describe("home country from the sign-in's location", () => {
       body: { email, name: "Home", password: PASSWORD },
     });
 
-    const profile = await prisma.userLearningProfile.create({ data: { userId: created.user.id } });
+    const profile = await prisma.orm.public.UserLearningProfile.create({ userId: created.user.id });
 
     await guestAuth.api.signInEmail({
       body: { email, password: PASSWORD },
@@ -233,7 +236,7 @@ describe("home country from the sign-in's location", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: created.user.id } }),
+      prisma.orm.public.UserLearningProfile.where({ userId: created.user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ id: profile.id, memoryEnabled: true, soundsEnabled: true });
   });
 
@@ -246,7 +249,9 @@ describe("home country from the sign-in's location", () => {
 
     const userId = account.response.user.id;
 
-    await prisma.userLearningProfile.update({ data: { memoryEnabled: false }, where: { userId } });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId }).updateAll({ memoryEnabled: false }),
+    );
 
     const { token } = await guestAuth.api.generateOneTimeToken({
       headers: toCookieHeaders(account.headers),
@@ -258,7 +263,7 @@ describe("home country from the sign-in's location", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow(),
     ).resolves.toMatchObject({ homeCountry: "BR", memoryEnabled: false });
   });
 
@@ -282,10 +287,10 @@ describe("home country from the sign-in's location", () => {
 
       for (const data of edits) {
         // oxlint-disable-next-line no-await-in-loop -- each edit is its own save, in order.
-        await prisma.userLearningProfile.update({ data, where: { userId } });
+        await found(prisma.orm.public.UserLearningProfile.where({ userId }).updateAll(data));
       }
 
-      const { id } = await prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } });
+      const { id } = await prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow();
 
       const { token } = await guestAuth.api.generateOneTimeToken({
         headers: toCookieHeaders(account.headers),
@@ -297,7 +302,7 @@ describe("home country from the sign-in's location", () => {
       });
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+        prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow(),
       ).resolves.toMatchObject({ ...expected, id });
     },
   );

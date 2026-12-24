@@ -17,16 +17,14 @@ describe("Production sign-in rate limits", () => {
     const keys = [...SHARED_IP_PATHS, defaultPath].map((path) => `${ip}|${path}`);
     const guestIds = new Set<string>();
 
-    await prisma.rateLimit.createMany({
-      data: [
-        ...SHARED_IP_PATHS.map((path) => ({
-          count: 59,
-          key: `${ip}|${path}`,
-          lastRequest: BigInt(Date.now()),
-        })),
-        { count: 3, key: `${ip}|${defaultPath}`, lastRequest: BigInt(Date.now()) },
-      ],
-    });
+    await prisma.orm.public.RateLimit.createAndCount([
+      ...SHARED_IP_PATHS.map((path) => ({
+        count: 59,
+        key: `${ip}|${path}`,
+        lastRequest: BigInt(Date.now()),
+      })),
+      { count: 3, key: `${ip}|${defaultPath}`, lastRequest: BigInt(Date.now()) },
+    ]);
 
     function post(path: string) {
       return auth.handler(
@@ -60,8 +58,8 @@ describe("Production sign-in rate limits", () => {
 
       expect(blocked.map((response) => response.status)).toStrictEqual([429, 429, 429, 429]);
     } finally {
-      await prisma.user.deleteMany({ where: { id: { in: [...guestIds] } } });
-      await prisma.rateLimit.deleteMany({ where: { key: { in: keys } } });
+      await prisma.orm.public.User.where((row) => row.id.in([...guestIds])).deleteAndCount();
+      await prisma.orm.public.RateLimit.where((row) => row.key.in(keys)).deleteAndCount();
     }
   });
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -150,7 +150,11 @@ function fakeStripe() {
 
 async function learner() {
   const { headers, userId } = await signUp({ email: `plus-${randomUUID()}@example.test` });
-  await prisma.user.update({ data: { stripeCustomerId: CUSTOMER }, where: { id: userId } });
+
+  await found(
+    prisma.orm.public.User.where({ id: userId }).updateAll({ stripeCustomerId: CUSTOMER }),
+  );
+
   return { headers, userId };
 }
 
@@ -163,23 +167,24 @@ function addStorePlus({
   provider?: "apple" | "google";
   userId: string;
 }) {
-  return prisma.subscription.create({
-    data: {
-      periodEnd,
-      plan: "plus",
-      provider,
-      providerSubscriptionId: randomUUID(),
-      referenceId: userId,
-      status: "active",
-      userId,
-    },
+  return prisma.orm.public.Subscription.create({
+    periodEnd,
+    plan: "plus",
+    provider,
+    providerSubscriptionId: randomUUID(),
+    referenceId: userId,
+    status: "active",
+    userId,
   });
 }
 
 /** Better Auth saves this row when a checkout starts, while the learner is free. */
 function addCheckoutRow(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", referenceId: userId, status: "incomplete", stripeCustomerId: CUSTOMER },
+  return prisma.orm.public.Subscription.create({
+    plan: "plus",
+    referenceId: userId,
+    status: "incomplete",
+    stripeCustomerId: CUSTOMER,
   });
 }
 
@@ -260,7 +265,7 @@ describe("one Plus per learner on the website", () => {
     expect(stripe.cancel).toHaveBeenCalledExactlyOnceWith(subscriptionId, expect.anything());
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Subscription.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "canceled" });
 
     // The learner hears why, in the language they bought in, and never gets a purchase receipt.
@@ -317,7 +322,7 @@ describe("one Plus per learner on the website", () => {
     expect(stripe.cancel).toHaveBeenCalledExactlyOnceWith(subscriptionId, expect.anything());
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Subscription.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "canceled", stripeSubscriptionId: subscriptionId });
   });
 
@@ -359,7 +364,7 @@ describe("one Plus per learner on the website", () => {
     expect(returned.status).toBe(302);
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Subscription.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "canceled" });
   });
 
@@ -369,14 +374,12 @@ describe("one Plus per learner on the website", () => {
     const subscriptionId = stripeFake.add("active");
     const active = stripeFake.read(subscriptionId);
 
-    const row = await prisma.subscription.create({
-      data: {
-        plan: "plus",
-        referenceId: userId,
-        status: "active",
-        stripeCustomerId: CUSTOMER,
-        stripeSubscriptionId: subscriptionId,
-      },
+    const row = await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      referenceId: userId,
+      status: "active",
+      stripeCustomerId: CUSTOMER,
+      stripeSubscriptionId: subscriptionId,
     });
 
     await addStorePlus({ userId });
@@ -391,7 +394,7 @@ describe("one Plus per learner on the website", () => {
     expect(late.status).toBe(200);
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Subscription.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "canceled" });
   });
 
@@ -401,10 +404,11 @@ describe("one Plus per learner on the website", () => {
     await addStorePlus({ userId });
     const otherRow = await addCheckoutRow(userId);
 
-    await prisma.subscription.update({
-      data: { stripeCustomerId: "cus_other" },
-      where: { id: otherRow.id },
-    });
+    await found(
+      prisma.orm.public.Subscription.where({ id: otherRow.id }).updateAll({
+        stripeCustomerId: "cus_other",
+      }),
+    );
 
     const first = stripeFake.add("active");
     const second = stripeFake.add("active", "cus_other");
@@ -447,13 +451,11 @@ describe("one Plus per learner on the website", () => {
     const { userId } = await learner();
     const subscriptionId = stripeFake.add("canceled");
 
-    const row = await prisma.subscription.create({
-      data: {
-        plan: "plus",
-        referenceId: userId,
-        status: "active",
-        stripeSubscriptionId: subscriptionId,
-      },
+    const row = await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      referenceId: userId,
+      status: "active",
+      stripeSubscriptionId: subscriptionId,
     });
 
     const deleted = {
@@ -462,7 +464,10 @@ describe("one Plus per learner on the website", () => {
     };
 
     // A database outage can't be produced safely, so one save of ours fails here.
-    vi.spyOn(prisma.subscription, "updateMany").mockRejectedValueOnce(new Error("Database down"));
+    vi.spyOn(
+      Object.getPrototypeOf(prisma.orm.public.Subscription),
+      "updateAndCount",
+    ).mockRejectedValueOnce(new Error("Database down"));
 
     const failed = await deliverStripeEvent(deleted);
     const retried = await deliverStripeEvent(deleted);
@@ -470,7 +475,7 @@ describe("one Plus per learner on the website", () => {
     expect([failed.status, retried.status]).toStrictEqual([400, 200]);
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Subscription.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "canceled" });
   });
 
@@ -524,17 +529,17 @@ describe("one Plus per learner on the website", () => {
     expect(rowId).not.toBe(lapsed.id);
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: lapsed.id } }),
+      prisma.orm.public.Subscription.where({ id: lapsed.id }).firstOrThrow(),
     ).resolves.toStrictEqual(lapsed);
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: rowId } }),
+      prisma.orm.public.Subscription.where({ id: rowId }).firstOrThrow(),
     ).resolves.toMatchObject({ provider: "stripe", status: "incomplete" });
   });
 });
 
 function readIssuedAt(userId: string) {
-  return prisma.certificate.findMany({ select: { issuedAt: true }, where: { userId } });
+  return prisma.orm.public.Certificate.where({ userId }).select("issuedAt").all();
 }
 
 describe("certificates on a website purchase", () => {
@@ -565,7 +570,7 @@ describe("certificates on a website purchase", () => {
     expect(delivered.status).toBe(200);
 
     await expect(
-      prisma.subscription.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Subscription.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "canceled" });
 
     await expect(readIssuedAt(userId)).resolves.toStrictEqual([{ issuedAt: expect.any(Date) }]);
@@ -581,10 +586,11 @@ describe("certificates on a website purchase", () => {
       createCertificate({ userId }),
     ]);
 
-    await prisma.certificate.update({
-      data: { createdAt: new Date(created * 1000 + 500) },
-      where: { id: certificate.id },
-    });
+    await found(
+      prisma.orm.public.Certificate.where({ id: certificate.id }).updateAll({
+        createdAt: new Date(created * 1000 + 500),
+      }),
+    );
 
     const delivered = await deliverStripeEvent({
       created,
@@ -612,14 +618,12 @@ describe("certificates on a website purchase", () => {
 
     await Promise.all([
       createCertificate({ userId }),
-      prisma.subscription.create({
-        data: {
-          plan: "plus",
-          referenceId: userId,
-          status: "past_due",
-          stripeCustomerId: CUSTOMER,
-          stripeSubscriptionId: subscriptionId,
-        },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        referenceId: userId,
+        status: "past_due",
+        stripeCustomerId: CUSTOMER,
+        stripeSubscriptionId: subscriptionId,
       }),
     ]);
 

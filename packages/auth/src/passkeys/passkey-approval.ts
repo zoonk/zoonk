@@ -16,10 +16,9 @@ const APPROVAL_TIMEOUT_MS = 300_000;
 export async function createPasskeyApprovalOptions(
   userId: string,
 ): Promise<PasskeyApprovalOptions | null> {
-  const passkeys = await prisma.passkey.findMany({
-    select: { credentialID: true, transports: true },
-    where: { userId },
-  });
+  const passkeys = await prisma.orm.public.Passkey.where({ userId })
+    .select("credentialID", "transports")
+    .all();
 
   if (passkeys.length === 0) {
     return null;
@@ -64,7 +63,10 @@ export async function verifyPasskeyApproval({
   origin?: string;
   userId: string;
 }): Promise<boolean> {
-  const passkey = await prisma.passkey.findFirst({ where: { credentialID: assertion.id, userId } });
+  const passkey = await prisma.orm.public.Passkey.where({
+    credentialID: assertion.id,
+    userId,
+  }).first();
 
   if (!passkey) {
     return false;
@@ -90,10 +92,10 @@ export async function verifyPasskeyApproval({
     return false;
   }
 
-  const { count } = await prisma.passkey.updateMany({
-    data: { counter: verification.authenticationInfo.newCounter },
-    where: { counter: passkey.counter, id: passkey.id },
-  });
+  const count = await prisma.orm.public.Passkey.where({
+    counter: passkey.counter,
+    id: passkey.id,
+  }).updateAndCount({ counter: verification.authenticationInfo.newCounter });
 
   return count === 1;
 }

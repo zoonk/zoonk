@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
 import { holdTransaction, waitForBlocked } from "./_test-utils/blocked-sessions";
@@ -7,11 +7,10 @@ import { createGoal, createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
 
 async function readMarks({ goalIds }: { goalIds: string[] }) {
-  const plans = await prisma.plan.findMany({
-    orderBy: { goalId: "asc" },
-    select: { goalId: true, inputVersion: true },
-    where: { goalId: { in: goalIds } },
-  });
+  const plans = await prisma.orm.public.Plan.where((row) => row.goalId.in(goalIds))
+    .orderBy((row) => row.goalId.asc())
+    .select("goalId", "inputVersion")
+    .all();
 
   return { plans };
 }
@@ -23,7 +22,7 @@ async function createLearnersWithPlans() {
   ]);
 
   const goals = await Promise.all([createGoal(accountId), createGoal(guestId)]);
-  await Promise.all(goals.map((goal) => prisma.plan.create({ data: { goalId: goal.id } })));
+  await Promise.all(goals.map((goal) => prisma.orm.public.Plan.create({ goalId: goal.id })));
 
   return { accountId, goalIds: goals.map((goal) => goal.id), guestId };
 }
@@ -37,16 +36,14 @@ function createMindMap({
   ownerId: string | null;
   visibility: "private" | "public";
 }) {
-  return prisma.mindMap.create({
-    data: {
-      identityKey,
-      language: "en",
-      normalizedTitle: "cells",
-      ownerId,
-      scope: "",
-      title: "Cells",
-      visibility,
-    },
+  return prisma.orm.public.MindMap.create({
+    identityKey,
+    language: "en",
+    normalizedTitle: "cells",
+    ownerId,
+    scope: "",
+    title: "Cells",
+    visibility,
   });
 }
 
@@ -76,20 +73,18 @@ describe(linkGuestAccount, () => {
       createLearner({ isAnonymous: true }),
     ]);
 
-    const receipt = await prisma.writingAdmission.create({
-      data: {
-        extra: true,
-        id: randomUUID(),
-        itemIds: [randomUUID()],
-        localDate: new Date("2026-11-20"),
-        userId: guestId,
-      },
+    const receipt = await prisma.orm.public.WritingAdmission.create({
+      extra: true,
+      id: randomUUID(),
+      itemIds: [randomUUID()],
+      localDate: new Date("2026-11-20"),
+      userId: guestId,
     });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.writingAdmission.findUnique({ where: { id: receipt.id } }),
+      prisma.orm.public.WritingAdmission.where({ id: receipt.id }).first(),
     ).resolves.toStrictEqual({ ...receipt, userId: accountId });
   });
 
@@ -101,16 +96,17 @@ describe(linkGuestAccount, () => {
 
     const goal = await createGoal(guestId);
 
-    const sitting = await prisma.testOut.create({
-      data: { chapterId: randomUUID(), goalId: goal.id, userId: guestId },
+    const sitting = await prisma.orm.public.TestOut.create({
+      chapterId: randomUUID(),
+      goalId: goal.id,
+      userId: guestId,
     });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(prisma.testOut.findUnique({ where: { id: sitting.id } })).resolves.toStrictEqual({
-      ...sitting,
-      userId: accountId,
-    });
+    await expect(
+      prisma.orm.public.TestOut.where({ id: sitting.id }).first(),
+    ).resolves.toStrictEqual({ ...sitting, userId: accountId });
   });
 
   it("marks the account's and the guest's plans changed", async () => {
@@ -135,38 +131,34 @@ describe(linkGuestAccount, () => {
     const provenance = { model: "test-model", promptVersion: "test", runId: `test-run-${id}` };
 
     const [skill, picture] = await Promise.all([
-      prisma.skill.create({
-        data: {
-          ...privateRow,
-          ...provenance,
-          description: "A private idea in one sentence",
-          identityKey: `private:${guestId}:skill:${id}`,
-          language: "en",
-          name: `Private skill ${id}`,
-          normalizedName: `private skill ${id}`,
-        },
+      prisma.orm.public.Skill.create({
+        ...privateRow,
+        ...provenance,
+        description: "A private idea in one sentence",
+        identityKey: `private:${guestId}:skill:${id}`,
+        language: "en",
+        name: `Private skill ${id}`,
+        normalizedName: `private skill ${id}`,
       }),
-      prisma.mediaAsset.create({
-        data: {
-          ...privateRow,
-          ...provenance,
-          kind: "image",
-          reuseKey: `private:${guestId}:image:${id}`,
-          url: `https://store.private.blob.vercel-storage.com/images/${guestId}/step-${id}.webp`,
-        },
+      prisma.orm.public.MediaAsset.create({
+        ...privateRow,
+        ...provenance,
+        kind: "image",
+        reuseKey: `private:${guestId}:image:${id}`,
+        url: `https://store.private.blob.vercel-storage.com/images/${guestId}/step-${id}.webp`,
       }),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guestId }).first()).resolves.toBeNull();
 
     await expect(
-      prisma.skill.findUnique({ select: { ownerId: true }, where: { id: skill.id } }),
+      prisma.orm.public.Skill.where({ id: skill.id }).select("ownerId").first(),
     ).resolves.toStrictEqual({ ownerId: accountId });
 
     await expect(
-      prisma.mediaAsset.findUnique({ select: { ownerId: true }, where: { id: picture.id } }),
+      prisma.orm.public.MediaAsset.where({ id: picture.id }).select("ownerId").first(),
     ).resolves.toStrictEqual({ ownerId: accountId });
   });
 
@@ -194,42 +186,42 @@ describe(linkGuestAccount, () => {
 
     const saved = `saved:${publicMap.id}`;
 
-    await prisma.learnerMindMap.createMany({
-      data: [
-        mapRequest({ clientKey: "guest-request", mindMapId: privateMap.id, userId: guestId }),
-        mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: guestId }),
-        mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: accountId }),
-      ],
+    await prisma.orm.public.LearnerMindMap.createAndCount([
+      mapRequest({ clientKey: "guest-request", mindMapId: privateMap.id, userId: guestId }),
+      mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: guestId }),
+      mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: accountId }),
+    ]);
+
+    const reading = await prisma.orm.public.LearnerMindMap.create({
+      clientKey: "reading",
+      inputHash: "reading",
+      language: "en",
+      userId: guestId,
     });
 
-    const reading = await prisma.learnerMindMap.create({
-      data: { clientKey: "reading", inputHash: "reading", language: "en", userId: guestId },
-    });
-
-    const owedRun = await prisma.followUp.create({
-      data: {
-        input: { learnerMapId: reading.id },
-        key: reading.id,
-        kind: "makeMindMap",
-        userId: guestId,
-      },
+    const owedRun = await prisma.orm.public.FollowUp.create({
+      input: { learnerMapId: reading.id },
+      key: reading.id,
+      kind: "makeMindMap",
+      userId: guestId,
     });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: privateMap.id } }),
+      prisma.orm.public.MindMap.where({ id: privateMap.id }).firstOrThrow(),
     ).resolves.toMatchObject({ ownerId: accountId });
 
     await expect(
-      prisma.followUp.findUniqueOrThrow({ where: { id: owedRun.id } }),
+      prisma.orm.public.FollowUp.where({ id: owedRun.id }).firstOrThrow(),
     ).resolves.toMatchObject({ userId: accountId });
 
-    const rows = await prisma.learnerMindMap.findMany({
-      orderBy: { clientKey: "asc" },
-      select: { clientKey: true, mindMapId: true, userId: true },
-      where: { userId: { in: [accountId, guestId] } },
-    });
+    const rows = await prisma.orm.public.LearnerMindMap.where((row) =>
+      row.userId.in([accountId, guestId]),
+    )
+      .orderBy((row) => row.clientKey.asc())
+      .select("clientKey", "mindMapId", "userId")
+      .all();
 
     expect(rows).toStrictEqual([
       { clientKey: "guest-request", mindMapId: privateMap.id, userId: accountId },
@@ -264,10 +256,11 @@ describe(linkGuestAccount, () => {
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const maps = await prisma.mindMap.findMany({
-      select: { id: true, identityKey: true, ownerId: true },
-      where: { id: { in: [guestMap.id, guestDuplicate.id, accountMap.id] } },
-    });
+    const maps = await prisma.orm.public.MindMap.where((row) =>
+      row.id.in([guestMap.id, guestDuplicate.id, accountMap.id]),
+    )
+      .select("id", "identityKey", "ownerId")
+      .all();
 
     expect(maps).toHaveLength(3);
 
@@ -286,9 +279,12 @@ describe(linkGuestAccount, () => {
   it("marks the account before it takes any lock of its own rows", async () => {
     const { accountId, guestId } = await createLearnersWithPlans();
 
-    const writing = await holdTransaction(
-      (transaction) =>
-        transaction.$queryRaw`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`,
+    const writing = await holdTransaction((transaction) =>
+      queryRows(
+        sql`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`,
+        {},
+        transaction,
+      ),
     );
 
     const linking = linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
@@ -297,14 +293,21 @@ describe(linkGuestAccount, () => {
       await waitForBlocked({ blocker: writing.blocker, count: 1 });
 
       const [advisory, guestRows] = await Promise.all([
-        prisma.$queryRaw<{ pid: number }[]>`
+        queryRows(
+          sql`
           SELECT lock.pid FROM pg_locks AS lock
           WHERE lock.locktype = 'advisory' AND ${writing.blocker}::int = ANY(pg_blocking_pids(lock.pid))
         `,
-        prisma.$transaction(
-          (transaction) => transaction.$queryRaw<{ id: string }[]>`
+          { pid: "pg/int4@1" },
+        ),
+        prisma.transaction((transaction) =>
+          queryRows(
+            sql`
             SELECT id FROM users WHERE id = ${guestId}::uuid FOR UPDATE SKIP LOCKED
           `,
+            { id: "pg/text@1" },
+            transaction,
+          ),
         ),
       ]);
 
@@ -319,7 +322,7 @@ describe(linkGuestAccount, () => {
     await writing.held;
     await linking;
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guestId }).first()).resolves.toBeNull();
   });
 
   it("marks a plan another link moved into the account while this one waited", async () => {
@@ -331,12 +334,15 @@ describe(linkGuestAccount, () => {
 
     const goals = await Promise.all(guestIds.map((guestId) => createGoal(guestId)));
     const goalIds = goals.map((goal) => goal.id);
-    await Promise.all(goalIds.map((goalId) => prisma.plan.create({ data: { goalId } })));
+    await Promise.all(goalIds.map((goalId) => prisma.orm.public.Plan.create({ goalId })));
     const before = await readMarks({ goalIds });
 
-    const writing = await holdTransaction(
-      (transaction) =>
-        transaction.$queryRaw`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`,
+    const writing = await holdTransaction((transaction) =>
+      queryRows(
+        sql`SELECT id FROM users WHERE id = ${accountId}::uuid FOR UPDATE`,
+        {},
+        transaction,
+      ),
     );
 
     const linking = Promise.all(

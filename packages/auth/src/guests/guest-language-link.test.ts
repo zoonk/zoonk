@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
@@ -16,137 +16,125 @@ describe("guest language linking", () => {
 
     const [guestReading, accountListening, guestSpeaking, accountWriting, tiedAccount] =
       await Promise.all([
-        prisma.languageSkillLevel.create({
-          data: {
-            language: "en",
-            raisedAt: OLDER,
-            score: 1.5,
-            skill: "reading",
-            startScore: 2,
-            updatedAt: NEWER,
-            userId: guestId,
-            windowCeiling: 1.5,
-            windowCorrect: 2,
-            windowTotal: 5,
-          },
+        prisma.orm.public.LanguageSkillLevel.create({
+          language: "en",
+          raisedAt: OLDER,
+          score: 1.5,
+          skill: "reading",
+          startScore: 2,
+          updatedAt: NEWER,
+          userId: guestId,
+          windowCeiling: 1.5,
+          windowCorrect: 2,
+          windowTotal: 5,
         }),
-        prisma.languageSkillLevel.create({
-          data: {
-            language: "en",
-            score: 1,
-            skill: "listening",
-            startScore: 1.5,
-            updatedAt: NEWER,
-            userId: accountId,
-            windowCeiling: 1,
-            windowCorrect: 1,
-            windowTotal: 4,
-          },
+        prisma.orm.public.LanguageSkillLevel.create({
+          language: "en",
+          score: 1,
+          skill: "listening",
+          startScore: 1.5,
+          updatedAt: NEWER,
+          userId: accountId,
+          windowCeiling: 1,
+          windowCorrect: 1,
+          windowTotal: 4,
         }),
-        prisma.languageSkillLevel.create({
-          data: {
-            language: "en",
-            score: 2,
-            skill: "speaking",
-            startScore: 1.5,
-            updatedAt: NEWER,
-            userId: guestId,
-            windowCeiling: 3,
-            windowCorrect: 8,
-            windowTotal: 10,
-          },
+        prisma.orm.public.LanguageSkillLevel.create({
+          language: "en",
+          score: 2,
+          skill: "speaking",
+          startScore: 1.5,
+          updatedAt: NEWER,
+          userId: guestId,
+          windowCeiling: 3,
+          windowCorrect: 8,
+          windowTotal: 10,
         }),
-        prisma.languageSkillLevel.create({
-          data: {
-            language: "en",
-            score: 2.5,
-            skill: "writing",
-            startScore: 2,
-            updatedAt: NEWER,
-            userId: accountId,
-            windowCeiling: 3,
-            windowCorrect: 7,
-            windowTotal: 9,
-          },
+        prisma.orm.public.LanguageSkillLevel.create({
+          language: "en",
+          score: 2.5,
+          skill: "writing",
+          startScore: 2,
+          updatedAt: NEWER,
+          userId: accountId,
+          windowCeiling: 3,
+          windowCorrect: 7,
+          windowTotal: 9,
         }),
-        prisma.languageSkillLevel.create({
-          data: {
-            language: "pt",
-            score: 1,
-            skill: "reading",
-            startScore: 0,
-            updatedAt: NEWER,
-            userId: accountId,
-            windowTotal: 2,
-          },
+        prisma.orm.public.LanguageSkillLevel.create({
+          language: "pt",
+          score: 1,
+          skill: "reading",
+          startScore: 0,
+          updatedAt: NEWER,
+          userId: accountId,
+          windowTotal: 2,
         }),
       ]);
 
-    await prisma.languageSkillLevel.createMany({
-      data: [
-        {
-          language: "en",
-          score: 2,
-          skill: "reading",
-          startScore: 2,
-          updatedAt: OLDER,
-          userId: accountId,
-        },
-        {
-          language: "en",
-          score: 2,
-          skill: "listening",
-          startScore: 2,
-          updatedAt: OLDER,
-          userId: guestId,
-        },
-        {
-          language: "en",
-          score: 3,
-          skill: "speaking",
-          startScore: 3,
-          updatedAt: NEWER,
-          userId: accountId,
-          windowTotal: 3,
-        },
-        {
-          language: "en",
-          score: 3,
-          skill: "writing",
-          startScore: 3,
-          updatedAt: NEWER,
-          userId: guestId,
-          windowTotal: 2,
-        },
-        {
-          language: "pt",
-          score: 2,
-          skill: "reading",
-          startScore: 2,
-          updatedAt: NEWER,
-          userId: guestId,
-          windowTotal: 2,
-        },
-        {
-          language: "es",
-          score: 0.5,
-          skill: "writing",
-          startScore: 0,
-          updatedAt: OLDER,
-          userId: guestId,
-          windowCorrect: 4,
-          windowTotal: 6,
-        },
-        {
-          language: "fr",
-          score: 3,
-          skill: "reading",
-          startScore: 3,
-          updatedAt: OLDER,
-          userId: accountId,
-        },
-      ],
-    });
+    await prisma.orm.public.LanguageSkillLevel.createAndCount([
+      {
+        language: "en",
+        score: 2,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: OLDER,
+        userId: accountId,
+      },
+      {
+        language: "en",
+        score: 2,
+        skill: "listening",
+        startScore: 2,
+        updatedAt: OLDER,
+        userId: guestId,
+      },
+      {
+        language: "en",
+        score: 3,
+        skill: "speaking",
+        startScore: 3,
+        updatedAt: NEWER,
+        userId: accountId,
+        windowTotal: 3,
+      },
+      {
+        language: "en",
+        score: 3,
+        skill: "writing",
+        startScore: 3,
+        updatedAt: NEWER,
+        userId: guestId,
+        windowTotal: 2,
+      },
+      {
+        language: "pt",
+        score: 2,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: NEWER,
+        userId: guestId,
+        windowTotal: 2,
+      },
+      {
+        language: "es",
+        score: 0.5,
+        skill: "writing",
+        startScore: 0,
+        updatedAt: OLDER,
+        userId: guestId,
+        windowCorrect: 4,
+        windowTotal: 6,
+      },
+      {
+        language: "fr",
+        score: 3,
+        skill: "reading",
+        startScore: 3,
+        updatedAt: OLDER,
+        userId: accountId,
+      },
+    ]);
 
     const sharedWord = randomUUID();
     const guestWord = randomUUID();
@@ -154,31 +142,21 @@ describe("guest language linking", () => {
 
     const meaning = { dueOn: NEWER, meaning: "olá", userLanguage: "pt", wordId: sharedWord };
 
-    await prisma.wordMeaningReview.createMany({
-      data: [
-        { ...meaning, lastReviewedAt: NEWER, stage: 0, userId: guestId },
-        { ...meaning, lastReviewedAt: OLDER, stage: 1, userId: accountId },
-      ],
-    });
+    await prisma.orm.public.WordMeaningReview.createAndCount([
+      { ...meaning, lastReviewedAt: NEWER, stage: 0, userId: guestId },
+      { ...meaning, lastReviewedAt: OLDER, stage: 1, userId: accountId },
+    ]);
 
-    await prisma.learnerWord.createMany({
-      data: [
-        { language: "en", learnedAt: OLDER, text: "hello", userId: accountId, wordId: sharedWord },
-        { language: "en", learnedAt: NEWER, text: "hello", userId: guestId, wordId: sharedWord },
-        { language: "es", learnedAt: NEWER, text: "hola", userId: guestId, wordId: guestWord },
-        {
-          language: "fr",
-          learnedAt: OLDER,
-          text: "bonjour",
-          userId: accountId,
-          wordId: accountWord,
-        },
-      ],
-    });
+    await prisma.orm.public.LearnerWord.createAndCount([
+      { language: "en", learnedAt: OLDER, text: "hello", userId: accountId, wordId: sharedWord },
+      { language: "en", learnedAt: NEWER, text: "hello", userId: guestId, wordId: sharedWord },
+      { language: "es", learnedAt: NEWER, text: "hola", userId: guestId, wordId: guestWord },
+      { language: "fr", learnedAt: OLDER, text: "bonjour", userId: accountId, wordId: accountWord },
+    ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const levels = await prisma.languageSkillLevel.findMany({ where: { userId: accountId } });
+    const levels = await prisma.orm.public.LanguageSkillLevel.where({ userId: accountId }).all();
 
     expect(levels).toHaveLength(7);
 
@@ -218,10 +196,10 @@ describe("guest language linking", () => {
 
     expect(levels).toContainEqual(expect.objectContaining({ language: "fr", score: 3 }));
 
-    const words = await prisma.learnerWord.findMany({ where: { userId: accountId } });
+    const words = await prisma.orm.public.LearnerWord.where({ userId: accountId }).all();
 
     await expect(
-      prisma.wordMeaningReview.findMany({ where: { userId: accountId } }),
+      prisma.orm.public.WordMeaningReview.where({ userId: accountId }).all(),
     ).resolves.toMatchObject([{ stage: 0, wordId: sharedWord }]);
 
     expect(words).toHaveLength(3);
@@ -249,7 +227,7 @@ describe("guest language linking", () => {
       ]),
     );
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guestId }).first()).resolves.toBeNull();
   });
 
   it.each([true])(
@@ -264,36 +242,32 @@ describe("guest language linking", () => {
       const wordId = randomUUID();
 
       await Promise.all([
-        prisma.languageSkillLevel.createMany({
-          data: [
-            {
-              language: "en",
-              score: 2,
-              skill: "reading",
-              startScore: 1,
-              updatedAt: OLDER,
-              userId: firstGuestId,
-              windowTotal: 3,
-            },
-            {
-              language: "en",
-              score: 1.5,
-              skill: "reading",
-              startScore: 2,
-              updatedAt: NEWER,
-              userId: secondGuestId,
-              windowCorrect: 2,
-              windowTotal: 4,
-            },
-          ],
-        }),
+        prisma.orm.public.LanguageSkillLevel.createAndCount([
+          {
+            language: "en",
+            score: 2,
+            skill: "reading",
+            startScore: 1,
+            updatedAt: OLDER,
+            userId: firstGuestId,
+            windowTotal: 3,
+          },
+          {
+            language: "en",
+            score: 1.5,
+            skill: "reading",
+            startScore: 2,
+            updatedAt: NEWER,
+            userId: secondGuestId,
+            windowCorrect: 2,
+            windowTotal: 4,
+          },
+        ]),
         withWords &&
-          prisma.learnerWord.createMany({
-            data: [
-              { language: "en", text: "hello", userId: firstGuestId, wordId },
-              { language: "en", text: "hello", userId: secondGuestId, wordId },
-            ],
-          }),
+          prisma.orm.public.LearnerWord.createAndCount([
+            { language: "en", text: "hello", userId: firstGuestId, wordId },
+            { language: "en", text: "hello", userId: secondGuestId, wordId },
+          ]),
       ]);
 
       await Promise.all([
@@ -302,7 +276,7 @@ describe("guest language linking", () => {
       ]);
 
       await expect(
-        prisma.languageSkillLevel.findMany({ where: { userId: accountId } }),
+        prisma.orm.public.LanguageSkillLevel.where({ userId: accountId }).all(),
       ).resolves.toMatchObject([
         {
           language: "en",
@@ -316,11 +290,11 @@ describe("guest language linking", () => {
       ]);
 
       await expect(
-        prisma.learnerWord.count({ where: { userId: accountId, wordId } }),
+        countRows(prisma.orm.public.LearnerWord.where({ userId: accountId, wordId })),
       ).resolves.toBe(withWords ? 1 : 0);
 
       await expect(
-        prisma.user.count({ where: { id: { in: [firstGuestId, secondGuestId] } } }),
+        countRows(prisma.orm.public.User.where((row) => row.id.in([firstGuestId, secondGuestId]))),
       ).resolves.toBe(0);
     },
   );
@@ -332,33 +306,29 @@ describe("guest language linking", () => {
     ]);
 
     const [raised] = await Promise.all([
-      prisma.languageSkillLevel.create({
-        data: {
-          language: "es",
-          raisedAt: OLDER,
-          score: 0.5,
-          skill: "reading",
-          startScore: 0,
-          updatedAt: OLDER,
-          userId: accountId,
-        },
+      prisma.orm.public.LanguageSkillLevel.create({
+        language: "es",
+        raisedAt: OLDER,
+        score: 0.5,
+        skill: "reading",
+        startScore: 0,
+        updatedAt: OLDER,
+        userId: accountId,
       }),
-      prisma.languageSkillLevel.create({
-        data: {
-          language: "es",
-          score: 2,
-          skill: "reading",
-          startScore: 2,
-          updatedAt: NEWER,
-          userId: guestId,
-        },
+      prisma.orm.public.LanguageSkillLevel.create({
+        language: "es",
+        score: 2,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: NEWER,
+        userId: guestId,
       }),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.languageSkillLevel.findMany({ where: { language: "es", userId: accountId } }),
+      prisma.orm.public.LanguageSkillLevel.where({ language: "es", userId: accountId }).all(),
     ).resolves.toStrictEqual([raised]);
   });
 
@@ -370,8 +340,8 @@ describe("guest language linking", () => {
 
     const ids = [randomUUID(), randomUUID()];
 
-    await prisma.spokenTake.createMany({
-      data: ids.map((id, index) => ({
+    await prisma.orm.public.SpokenTake.createAndCount(
+      ids.map((id, index) => ({
         audioSha256: "0".repeat(64),
         context: {},
         disputedAt: index === 0 ? null : OLDER,
@@ -386,15 +356,14 @@ describe("guest language linking", () => {
         userLanguage: "pt",
         words: [],
       })),
-    });
+    );
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const moved = await prisma.spokenTake.findMany({
-      orderBy: { id: "asc" },
-      select: { id: true, userId: true },
-      where: { id: { in: ids } },
-    });
+    const moved = await prisma.orm.public.SpokenTake.where((row) => row.id.in(ids))
+      .orderBy((row) => row.id.asc())
+      .select("id", "userId")
+      .all();
 
     expect(moved).toStrictEqual(ids.toSorted().map((id) => ({ id, userId: accountId })));
   });

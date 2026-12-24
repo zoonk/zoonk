@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   createTestEmail,
@@ -24,27 +24,27 @@ describe("guest study reminder linking", () => {
 
     const token = `guest-phone-${randomUUID()}`;
 
-    await prisma.studyReminder.create({
-      data: {
-        enabledAt: EARLY,
-        locale: "pt",
-        offeredAt: EARLY,
-        processedOn: MONDAY,
-        pushLabel: "Phone",
-        pushOn: true,
-        pushPlatform: "ios",
-        pushSessionId: guestSession!.session.id,
-        pushToken: token,
-        time: "07:30",
-        userId: guestId,
-      },
+    await prisma.orm.public.StudyReminder.create({
+      enabledAt: EARLY,
+      locale: "pt",
+      offeredAt: EARLY,
+      processedOn: MONDAY,
+      pushLabel: "Phone",
+      pushOn: true,
+      pushPlatform: "ios",
+      pushSessionId: guestSession!.session.id,
+      pushToken: token,
+      time: "07:30",
+      userId: guestId,
     });
 
     const account = await signUp({ email: createTestEmail(), headers });
     const accountSession = await guestAuth.api.getSession({ headers: account.headers });
     const accountId = account.userId;
 
-    const reminder = await prisma.studyReminder.findUniqueOrThrow({ where: { userId: accountId } });
+    const reminder = await prisma.orm.public.StudyReminder.where({
+      userId: accountId,
+    }).firstOrThrow();
 
     expect(reminder).toMatchObject({
       locale: "pt",
@@ -57,13 +57,13 @@ describe("guest study reminder linking", () => {
     });
 
     await expect(
-      prisma.session.findUnique({ where: { id: guestSession!.session.id } }),
+      prisma.orm.public.Session.where({ id: guestSession!.session.id }).first(),
     ).resolves.toBeNull();
 
-    await prisma.session.delete({ where: { id: accountSession!.session.id } });
+    await found(prisma.orm.public.Session.where({ id: accountSession!.session.id }).deleteAll());
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: accountId } }),
+      prisma.orm.public.StudyReminder.where({ userId: accountId }).firstOrThrow(),
     ).resolves.toMatchObject({ pushSessionId: null });
   });
 
@@ -75,17 +75,15 @@ describe("guest study reminder linking", () => {
       const { guestId, headers } = await signInAsGuest();
       const guestSession = await guestAuth.api.getSession({ headers });
 
-      await prisma.studyReminder.create({
-        data: {
-          locale: "en",
-          pushLabel: "Phone",
-          pushOn: true,
-          pushPlatform: "android",
-          pushSessionId: guestSession!.session.id,
-          pushToken: randomUUID(),
-          time: "19:00",
-          userId: guestId,
-        },
+      await prisma.orm.public.StudyReminder.create({
+        locale: "en",
+        pushLabel: "Phone",
+        pushOn: true,
+        pushPlatform: "android",
+        pushSessionId: guestSession!.session.id,
+        pushToken: randomUUID(),
+        time: "19:00",
+        userId: guestId,
       });
 
       const token =
@@ -95,10 +93,10 @@ describe("guest study reminder linking", () => {
               (signedIn) => signedIn.session.token,
             );
 
-      const session = await prisma.session.findUniqueOrThrow({ where: { token } });
+      const session = await prisma.orm.public.Session.where({ token }).firstOrThrow();
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: account.userId } }),
+        prisma.orm.public.StudyReminder.where({ userId: account.userId }).firstOrThrow(),
       ).resolves.toMatchObject({ pushOn: true, pushSessionId: session.id });
     },
   );
@@ -111,23 +109,23 @@ describe("guest study reminder linking", () => {
 
     const [accountSession, guestSession] = await Promise.all(
       [accountId, guestId].map((userId) =>
-        prisma.session.create({
-          data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId },
+        prisma.orm.public.Session.create({
+          expiresAt: new Date("2099-01-01"),
+          token: randomUUID(),
+          userId,
         }),
       ),
     );
 
-    await prisma.studyReminder.create({
-      data: {
-        locale: "en",
-        pushLabel: "Phone",
-        pushOn: true,
-        pushPlatform: "ios",
-        pushSessionId: guestSession!.id,
-        pushToken: randomUUID(),
-        time: "20:00",
-        userId: accountId,
-      },
+    await prisma.orm.public.StudyReminder.create({
+      locale: "en",
+      pushLabel: "Phone",
+      pushOn: true,
+      pushPlatform: "ios",
+      pushSessionId: guestSession!.id,
+      pushToken: randomUUID(),
+      time: "20:00",
+      userId: accountId,
     });
 
     await linkGuestAccount({
@@ -138,7 +136,7 @@ describe("guest study reminder linking", () => {
     });
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: accountId } }),
+      prisma.orm.public.StudyReminder.where({ userId: accountId }).firstOrThrow(),
     ).resolves.toMatchObject({ pushOn: true, pushSessionId: accountSession!.id, time: "20:00" });
   });
 
@@ -149,36 +147,32 @@ describe("guest study reminder linking", () => {
     ]);
 
     await Promise.all([
-      prisma.studyReminder.create({
-        data: {
-          emailOn: true,
-          locale: "en",
-          offeredAt: LATE,
-          processedOn: MONDAY,
-          time: "20:00",
-          userId: accountId,
-        },
+      prisma.orm.public.StudyReminder.create({
+        emailOn: true,
+        locale: "en",
+        offeredAt: LATE,
+        processedOn: MONDAY,
+        time: "20:00",
+        userId: accountId,
       }),
-      prisma.studyReminder.create({
-        data: {
-          locale: "pt",
-          offeredAt: EARLY,
-          processedOn: TUESDAY,
-          pushLabel: "Phone",
-          pushOn: true,
-          pushPlatform: "android",
-          pushToken: `guest-phone-${randomUUID()}`,
-          time: "07:30",
-          userId: guestId,
-        },
+      prisma.orm.public.StudyReminder.create({
+        locale: "pt",
+        offeredAt: EARLY,
+        processedOn: TUESDAY,
+        pushLabel: "Phone",
+        pushOn: true,
+        pushPlatform: "android",
+        pushToken: `guest-phone-${randomUUID()}`,
+        time: "07:30",
+        userId: guestId,
       }),
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
-    const reminders = await prisma.studyReminder.findMany({
-      where: { userId: { in: [accountId, guestId] } },
-    });
+    const reminders = await prisma.orm.public.StudyReminder.where((row) =>
+      row.userId.in([accountId, guestId]),
+    ).all();
 
     expect(reminders).toStrictEqual([
       expect.objectContaining({

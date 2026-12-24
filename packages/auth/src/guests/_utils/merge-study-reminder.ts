@@ -1,3 +1,4 @@
+import { and, executeSql, sql } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 /**
@@ -12,17 +13,19 @@ export async function mergeStudyReminder({
   userId,
 }: GuestLinkContext & { guestSessionId?: string; sessionId?: string }) {
   if (guestSessionId && sessionId) {
-    await transaction.studyReminder.updateMany({
-      data: { pushSessionId: sessionId },
-      where: {
-        pushSession: { expiresAt: { gt: new Date() }, userId: guestUserId },
-        pushSessionId: guestSessionId,
-        userId: { in: [guestUserId, userId] },
-      },
-    });
+    await transaction.orm.public.StudyReminder.where((row) =>
+      and(
+        row.pushSession.some((pushSession) =>
+          and(pushSession.expiresAt.gt(new Date()), pushSession.userId.eq(guestUserId)),
+        ),
+        row.pushSessionId.eq(guestSessionId),
+        row.userId.in([guestUserId, userId]),
+      ),
+    ).updateAndCount({ pushSessionId: sessionId });
   }
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH guest_reminder AS (
       DELETE FROM study_reminders
       WHERE user_id = ${guestUserId}::uuid
@@ -40,5 +43,7 @@ export async function mergeStudyReminder({
       offered_at = LEAST(study_reminders.offered_at, EXCLUDED.offered_at),
       processed_on = GREATEST(study_reminders.processed_on, EXCLUDED.processed_on),
       updated_at = clock_timestamp()
-  `;
+  `,
+    transaction,
+  );
 }

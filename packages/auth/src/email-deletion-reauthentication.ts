@@ -16,7 +16,7 @@ async function throwAfterSessionCleanup({
   sessionToken: string;
 }): Promise<never> {
   try {
-    await prisma.session.deleteMany({ where: { token: sessionToken } });
+    await prisma.orm.public.Session.where({ token: sessionToken }).deleteAndCount();
   } catch (cleanupError) {
     throw new Error("Email reauthentication session cleanup failed", { cause: cleanupError });
   }

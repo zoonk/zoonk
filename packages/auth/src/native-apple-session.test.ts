@@ -37,7 +37,10 @@ describe(enforceNativeAppleSignInRateLimit, () => {
   const rateLimitKeys = new Set<string>();
 
   afterEach(async () => {
-    await prisma.rateLimit.deleteMany({ where: { key: { in: [...rateLimitKeys] } } });
+    await prisma.orm.public.RateLimit.where((row) =>
+      row.key.in([...rateLimitKeys]),
+    ).deleteAndCount();
+
     rateLimitKeys.clear();
   });
 

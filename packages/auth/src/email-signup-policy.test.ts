@@ -37,10 +37,10 @@ async function readOTP(email: string) {
 describe("email signup policy", () => {
   afterEach(async () => {
     await Promise.all([
-      prisma.user.deleteMany({ where: { email: { in: testEmails } } }),
-      prisma.verification.deleteMany({
-        where: { identifier: { in: testEmails.map((email) => `sign-in-otp-${email}`) } },
-      }),
+      prisma.orm.public.User.where((row) => row.email.in(testEmails)).deleteAndCount(),
+      prisma.orm.public.Verification.where((row) =>
+        row.identifier.in(testEmails.map((email) => `sign-in-otp-${email}`)),
+      ).deleteAndCount(),
     ]);
 
     testEmails.length = 0;
@@ -54,7 +54,7 @@ describe("email signup policy", () => {
     ).rejects.toMatchObject({ body: { code: "DISPOSABLE_EMAIL_NOT_ALLOWED" }, statusCode: 400 });
 
     await expect(
-      prisma.verification.findFirst({ where: { identifier: `sign-in-otp-${email}` } }),
+      prisma.orm.public.Verification.where({ identifier: `sign-in-otp-${email}` }).first(),
     ).resolves.toBeNull();
   });
 
@@ -67,14 +67,16 @@ describe("email signup policy", () => {
       statusCode: 400,
     });
 
-    await expect(prisma.user.findUnique({ where: { email } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ email }).first()).resolves.toBeNull();
   });
 
   it("allows an existing disposable-email user to request an OTP and sign in", async () => {
     const email = createEmail("mailinator.com");
 
-    const user = await prisma.user.create({
-      data: { email, emailVerified: true, name: "Existing learner" },
+    const user = await prisma.orm.public.User.create({
+      email,
+      emailVerified: true,
+      name: "Existing learner",
     });
 
     await expect(
@@ -87,7 +89,7 @@ describe("email signup policy", () => {
     expect(session.user.id).toBe(user.id);
 
     await expect(
-      prisma.session.findUnique({ where: { token: session.token } }),
+      prisma.orm.public.Session.where({ token: session.token }).first(),
     ).resolves.toMatchObject({ userId: user.id });
   });
 });

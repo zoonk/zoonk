@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -121,12 +121,12 @@ describe("Site sign-in", () => {
       readSiteToken({ site: { ...site, subscriptionId: randomUUID() }, token }),
     ).resolves.toBeNull();
 
-    await prisma.user.update({ data: { banned: true }, where: { id: userId } });
+    await found(prisma.orm.public.User.where({ id: userId }).updateAll({ banned: true }));
 
     await expect(readSiteToken({ site, token })).resolves.toBeNull();
 
-    await prisma.user.update({ data: { banned: false }, where: { id: userId } });
-    await prisma.session.deleteMany({ where: { userId } });
+    await found(prisma.orm.public.User.where({ id: userId }).updateAll({ banned: false }));
+    await prisma.orm.public.Session.where({ userId }).deleteAndCount();
 
     await expect(readSiteToken({ site, token })).resolves.toBeNull();
   });
@@ -167,7 +167,7 @@ describe("Site sign-in", () => {
 
       await expect(readSiteToken({ site, token })).resolves.toMatchObject({ user: { id: userId } });
 
-      await prisma.session.updateMany({ data: { expiresAt: nextDay }, where: { userId } });
+      await prisma.orm.public.Session.where({ userId }).updateAndCount({ expiresAt: nextDay });
 
       await expect(readSiteToken({ site, token })).resolves.toBeNull();
     } finally {
@@ -186,6 +186,9 @@ describe("Site sign-in", () => {
     await revokeSiteToken({ site: flow.site, token });
 
     await expect(readSiteToken({ site: flow.site, token })).resolves.toBeNull();
-    await expect(prisma.session.count({ where: { userId: flow.userId } })).resolves.toBe(1);
+
+    await expect(countRows(prisma.orm.public.Session.where({ userId: flow.userId }))).resolves.toBe(
+      1,
+    );
   });
 });

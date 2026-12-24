@@ -154,7 +154,7 @@ export async function deleteCurrentSession({
   const token = getString(isJsonObject(current.body) ? current.body.session : null, "token");
 
   if (token) {
-    await prisma.session.deleteMany({ where: { token } });
+    await prisma.orm.public.Session.where({ token }).deleteAndCount();
   }
 
   const signOut = await sendNativeAuthRequest({

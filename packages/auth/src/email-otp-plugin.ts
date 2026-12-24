@@ -40,6 +40,6 @@ const EMAIL_OTP_IDENTIFIER = /^(?:sign-in|email-verification|forget-password|cha
  */
 export async function replaceEarlierEmailOTPs({ identifier }: { identifier: string }) {
   if (EMAIL_OTP_IDENTIFIER.test(identifier)) {
-    await prisma.verification.deleteMany({ where: { identifier } });
+    await prisma.orm.public.Verification.where({ identifier }).deleteAndCount();
   }
 }

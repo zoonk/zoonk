@@ -3,7 +3,7 @@ import { type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { ACCESS_ERROR_CODES } from "../access-contract";
 import { isAccountDeletionCleanupReady } from "../account-deletion";
-import { getActiveSubscriptionQuery } from "../active-subscription";
+import { activeSubscriptions } from "../active-subscription";
 import { findRequestGuest } from "../guests/guest-request";
 import { linkGuestAccount } from "../guests/link-guest-account";
 import { profileUpdateSchema } from "../profile-update";
@@ -35,9 +35,10 @@ const guardPlusPurchase = createAuthMiddleware(async (context) => {
     });
   }
 
-  const plus = await prisma.subscription.findFirst(
-    getActiveSubscriptionQuery({ now: new Date(), userId: session.user.id }),
-  );
+  const plus = await activeSubscriptions(prisma, {
+    now: new Date(),
+    userId: session.user.id,
+  }).first();
 
   if (plus) {
     throw new APIError("CONFLICT", {

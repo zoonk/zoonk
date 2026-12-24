@@ -1,5 +1,4 @@
 import { passkey } from "@better-auth/passkey";
-import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { prisma } from "@zoonk/db";
 import {
   getAllowedHosts,
@@ -63,27 +62,22 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   appName: "Zoonk",
   basePath: BETTER_AUTH_BASE_PATH,
   baseURL: { allowedHosts: getAllowedHosts(), fallback: getBaseUrl(), protocol: getAppProtocol() },
-  database: prismaAdapter(authDatabase, { provider: "postgresql" }),
+  database: authDatabase,
   databaseHooks: {
     session: {
       create: {
         after: async (session, context) => {
-          await prisma.accessRecord.create({
-            data: {
-              createdAt: session.createdAt,
-              id: session.id,
-              ipAddress: context?.headers
-                ? (getIP(context.headers, {
-                    advanced: {
-                      ipAddress: {
-                        ...context.context.options.advanced?.ipAddress,
-                        ipv6Subnet: 128,
-                      },
-                    },
-                  }) ?? session.ipAddress)
-                : session.ipAddress,
-              userId: session.userId,
-            },
+          await prisma.orm.public.AccessRecord.create({
+            createdAt: session.createdAt,
+            id: session.id,
+            ipAddress: context?.headers
+              ? (getIP(context.headers, {
+                  advanced: {
+                    ipAddress: { ...context.context.options.advanced?.ipAddress, ipv6Subnet: 128 },
+                  },
+                }) ?? session.ipAddress)
+              : session.ipAddress,
+            userId: session.userId,
           });
 
           await rememberHomeCountryAfterSessionCreate(session, context);

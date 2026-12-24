@@ -12,28 +12,32 @@ describe("guest linking from another of the guest's devices", () => {
     ]);
 
     const [phoneGuestSession, tabletGuestSession, tabletAccountSession] = await Promise.all([
-      prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: guestId },
+      prisma.orm.public.Session.create({
+        expiresAt: new Date("2099-01-01"),
+        token: randomUUID(),
+        userId: guestId,
       }),
-      prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: guestId },
+      prisma.orm.public.Session.create({
+        expiresAt: new Date("2099-01-01"),
+        token: randomUUID(),
+        userId: guestId,
       }),
-      prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: accountId },
+      prisma.orm.public.Session.create({
+        expiresAt: new Date("2099-01-01"),
+        token: randomUUID(),
+        userId: accountId,
       }),
     ]);
 
-    await prisma.studyReminder.create({
-      data: {
-        locale: "en",
-        pushLabel: "Phone 1",
-        pushOn: true,
-        pushPlatform: "android",
-        pushSessionId: phoneGuestSession.id,
-        pushToken: randomUUID(),
-        time: "19:00",
-        userId: guestId,
-      },
+    await prisma.orm.public.StudyReminder.create({
+      locale: "en",
+      pushLabel: "Phone 1",
+      pushOn: true,
+      pushPlatform: "android",
+      pushSessionId: phoneGuestSession.id,
+      pushToken: randomUUID(),
+      time: "19:00",
+      userId: guestId,
     });
 
     await linkGuestAccount({
@@ -44,11 +48,11 @@ describe("guest linking from another of the guest's devices", () => {
     });
 
     await expect(
-      prisma.session.findUnique({ where: { id: phoneGuestSession.id } }),
+      prisma.orm.public.Session.where({ id: phoneGuestSession.id }).first(),
     ).resolves.toBeNull();
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: accountId } }),
+      prisma.orm.public.StudyReminder.where({ userId: accountId }).firstOrThrow(),
     ).resolves.toMatchObject({ pushSessionId: null });
   });
 });

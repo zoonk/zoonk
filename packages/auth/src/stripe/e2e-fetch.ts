@@ -22,13 +22,25 @@ function isSupportedRequest({
   return ["GET", "DELETE"].includes(method) || (method === "POST" && (stops || resumes));
 }
 
+async function readSubscription(id: string) {
+  const { periodEnd, periodStart, ...subscription } = await prisma.orm.public.Subscription.where({
+    stripeSubscriptionId: id,
+  }).firstOrThrow();
+
+  if (!periodStart || !periodEnd) {
+    throw new Error("E2E Stripe subscriptions need a billing period");
+  }
+
+  return { ...subscription, periodEnd, periodStart };
+}
+
 /** E2E uses fake Stripe keys and test-owned subscriptions; payment requests must stay local. */
 export async function stripeE2EFetch(
   input: Parameters<typeof fetch>[0],
   init?: RequestInit,
 ): Promise<Response> {
   const url = new URL(input instanceof Request ? input.url : String(input));
-  const id = url.pathname.split("/").at(-1);
+  const id = url.pathname.split("/").at(-1) ?? "";
   const method = init?.method ?? "GET";
   const body = new URLSearchParams(typeof init?.body === "string" ? init.body : "");
 
@@ -39,13 +51,7 @@ export async function stripeE2EFetch(
     throw new Error(`Unsupported E2E Stripe request: ${method} ${url.pathname}`);
   }
 
-  const subscription = await prisma.subscription.findFirstOrThrow({
-    where: { stripeSubscriptionId: id },
-  });
-
-  if (!subscription.periodStart || !subscription.periodEnd) {
-    throw new Error("E2E Stripe subscriptions need a billing period");
-  }
+  const subscription = await readSubscription(id);
 
   const updated = method === "POST";
   const ended = method === "DELETE";

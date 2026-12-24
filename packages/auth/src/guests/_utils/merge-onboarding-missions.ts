@@ -1,3 +1,4 @@
+import { and, countRows, found, listOf } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 /**
@@ -11,9 +12,13 @@ export async function mergeOnboardingMissions({
   userId,
 }: GuestLinkContext): Promise<void> {
   const [guest, account, studyGoals] = await Promise.all([
-    transaction.onboardingMissions.findUnique({ where: { userId: guestUserId } }),
-    transaction.onboardingMissions.findUnique({ where: { userId } }),
-    transaction.goal.count({ where: { kind: { not: "explain" }, userId } }),
+    transaction.orm.public.OnboardingMissions.where({ userId: guestUserId }).first(),
+    transaction.orm.public.OnboardingMissions.where({ userId }).first(),
+    countRows(
+      transaction.orm.public.Goal.where((row) =>
+        and(row.kind.neq("explain"), row.userId.eq(userId)),
+      ),
+    ),
   ]);
 
   if (!guest) {
@@ -21,24 +26,21 @@ export async function mergeOnboardingMissions({
   }
 
   if (account) {
-    await transaction.onboardingMissions.update({
-      data: {
-        done: [...new Set([...account.done, ...guest.done])],
-        skipped: [...new Set([...account.skipped, ...guest.skipped])],
-      },
-      where: { userId },
-    });
+    await found(
+      transaction.orm.public.OnboardingMissions.where({ userId }).updateAll({
+        done: [...new Set([...listOf(account.done), ...listOf(guest.done)])],
+        skipped: [...new Set([...listOf(account.skipped), ...listOf(guest.skipped)])],
+      }),
+    );
   } else if (studyGoals === 0) {
-    await transaction.onboardingMissions.create({
-      data: {
-        createdAt: guest.createdAt,
-        done: guest.done,
-        resolvedAt: guest.resolvedAt,
-        skipped: guest.skipped,
-        userId,
-      },
+    await transaction.orm.public.OnboardingMissions.create({
+      createdAt: guest.createdAt,
+      done: listOf(guest.done),
+      resolvedAt: guest.resolvedAt,
+      skipped: listOf(guest.skipped),
+      userId,
     });
   }
 
-  await transaction.onboardingMissions.delete({ where: { userId: guestUserId } });
+  await found(transaction.orm.public.OnboardingMissions.where({ userId: guestUserId }).deleteAll());
 }

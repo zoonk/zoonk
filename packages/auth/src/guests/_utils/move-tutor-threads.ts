@@ -1,3 +1,4 @@
+import { executeSql, queryRows, sql } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 type ThreadPair = { accountThreadId: string; guestThreadId: string };
@@ -6,16 +7,21 @@ async function lockThreads({
   threadIds,
   transaction,
 }: Pick<GuestLinkContext, "transaction"> & { threadIds: string[] }) {
-  await transaction.$queryRaw`
+  await queryRows(
+    sql`
     SELECT id FROM lesson_question_threads
     WHERE id = ANY(${threadIds}::uuid[])
     ORDER BY id
     FOR UPDATE
-  `;
+  `,
+    {},
+    transaction,
+  );
 }
 
 function findSameSubjectThreads({ guestUserId, transaction, userId }: GuestLinkContext) {
-  return transaction.$queryRaw<ThreadPair[]>`
+  return queryRows(
+    sql`
     SELECT guest.id AS "guestThreadId", account.id AS "accountThreadId"
     FROM lesson_question_threads AS guest
     JOIN lesson_question_threads AS account
@@ -28,7 +34,10 @@ function findSameSubjectThreads({ guestUserId, transaction, userId }: GuestLinkC
         OR account.item_id = guest.item_id
       )
     WHERE guest.user_id = ${guestUserId}::uuid
-  `;
+  `,
+    { accountThreadId: "pg/text@1", guestThreadId: "pg/text@1" },
+    transaction,
+  );
 }
 
 /**
@@ -43,7 +52,8 @@ async function closeExtraUnfinishedTurns({
   accountThreadIds: string[];
   guestThreadIds: string[];
 }) {
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH pair AS (
       SELECT * FROM unnest(${guestThreadIds}::uuid[], ${accountThreadIds}::uuid[]) AS pair(guest_thread_id, account_thread_id)
     ),
@@ -61,7 +71,9 @@ async function closeExtraUnfinishedTurns({
     )
     UPDATE lesson_questions SET status = 'completed'
     WHERE id IN (SELECT id FROM unfinished) AND id NOT IN (SELECT id FROM kept)
-  `;
+  `,
+    transaction,
+  );
 }
 
 /**
@@ -78,7 +90,8 @@ async function joinSameSubjectThreads({
   await lockThreads({ threadIds: accountThreadIds, transaction });
   await closeExtraUnfinishedTurns({ accountThreadIds, guestThreadIds, transaction });
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE lesson_questions AS question SET request_id = uuidv7()
     FROM unnest(${guestThreadIds}::uuid[], ${accountThreadIds}::uuid[]) AS pair(guest_thread_id, account_thread_id)
     WHERE question.thread_id = pair.guest_thread_id
@@ -86,39 +99,49 @@ async function joinSameSubjectThreads({
         SELECT 1 FROM lesson_questions AS kept
         WHERE kept.thread_id = pair.account_thread_id AND kept.request_id = question.request_id
       )
-  `;
+  `,
+    transaction,
+  );
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE lesson_questions AS question SET thread_id = pair.account_thread_id
     FROM unnest(${guestThreadIds}::uuid[], ${accountThreadIds}::uuid[]) AS pair(guest_thread_id, account_thread_id)
     WHERE question.thread_id = pair.guest_thread_id
-  `;
+  `,
+    transaction,
+  );
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE lesson_question_threads AS account
     SET created_at = LEAST(account.created_at, guest.created_at),
       updated_at = GREATEST(account.updated_at, guest.updated_at)
     FROM unnest(${guestThreadIds}::uuid[], ${accountThreadIds}::uuid[]) AS pair(guest_thread_id, account_thread_id)
     JOIN lesson_question_threads AS guest ON guest.id = pair.guest_thread_id
     WHERE account.id = pair.account_thread_id
-  `;
+  `,
+    transaction,
+  );
 
-  await transaction.lessonQuestionThread.deleteMany({ where: { id: { in: guestThreadIds } } });
+  await transaction.orm.public.LessonQuestionThread.where((row) =>
+    row.id.in(guestThreadIds),
+  ).deleteAndCount();
 }
 
 /** Requires the guest's row lock, so no new guest thread appears meanwhile. */
 export async function moveTutorThreads(context: GuestLinkContext) {
   const { guestUserId, transaction, userId } = context;
 
-  await transaction.tutorQuestionActivity.updateMany({
-    data: { userId },
-    where: { userId: guestUserId },
+  await transaction.orm.public.TutorQuestionActivity.where({ userId: guestUserId }).updateAndCount({
+    userId,
   });
 
-  const guestThreads = await transaction.lessonQuestionThread.findMany({
-    select: { id: true },
-    where: { userId: guestUserId },
-  });
+  const guestThreads = await transaction.orm.public.LessonQuestionThread.where({
+    userId: guestUserId,
+  })
+    .select("id")
+    .all();
 
   await lockThreads({ threadIds: guestThreads.map((thread) => thread.id), transaction });
 
@@ -128,14 +151,16 @@ export async function moveTutorThreads(context: GuestLinkContext) {
     await joinSameSubjectThreads({ pairs, transaction });
   }
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE lesson_question_threads SET user_id = ${userId}::uuid
     WHERE user_id = ${guestUserId}::uuid AND kind = 'plan'
-  `;
+  `,
+    transaction,
+  );
 
   // A thread the account starts after the lookup fails this on its unique key; the link retries and joins them.
-  await transaction.lessonQuestionThread.updateMany({
-    data: { userId },
-    where: { userId: guestUserId },
+  await transaction.orm.public.LessonQuestionThread.where({ userId: guestUserId }).updateAndCount({
+    userId,
   });
 }

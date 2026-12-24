@@ -1,7 +1,9 @@
+import { executeSql, queryRows, sql } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 export async function mergeDailyProgress({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH guest_days AS (
       DELETE FROM daily_progress
       WHERE user_id = ${guestUserId}::uuid
@@ -22,11 +24,14 @@ export async function mergeDailyProgress({ guestUserId, transaction, userId }: G
       brain_power_earned = daily_progress.brain_power_earned + EXCLUDED.brain_power_earned,
       time_spent_seconds = daily_progress.time_spent_seconds + EXCLUDED.time_spent_seconds,
       energy_at_end = GREATEST(daily_progress.energy_at_end, EXCLUDED.energy_at_end)
-  `;
+  `,
+    transaction,
+  );
 }
 
 export async function mergeUserProgress({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH guest_progress AS (
       DELETE FROM user_progress
       WHERE user_id = ${guestUserId}::uuid
@@ -39,7 +44,9 @@ export async function mergeUserProgress({ guestUserId, transaction, userId }: Gu
       current_energy = GREATEST(user_progress.current_energy, EXCLUDED.current_energy),
       total_brain_power = user_progress.total_brain_power + EXCLUDED.total_brain_power,
       last_active_at = GREATEST(user_progress.last_active_at, EXCLUDED.last_active_at)
-  `;
+  `,
+    transaction,
+  );
 }
 
 /** Removing the guest profile first frees its unique active goal before the account takes it. */
@@ -60,7 +67,8 @@ export async function mergeLearningProfile({
   // only that guess, so the guest's row replaces it and keeps the guess only when it has no
   // country. Any later write moves `updated_at`, so a row the learner changed stays, even under a
   // one-time token, which reuses an older session.
-  const [sessionRow] = await transaction.$queryRaw<{ home_country: string | null }[]>`
+  const [sessionRow] = await queryRows(
+    sql`
     DELETE FROM user_learning_profiles AS profile
     USING sessions AS session
     WHERE profile.user_id = ${userId}::uuid
@@ -69,9 +77,13 @@ export async function mergeLearningProfile({
       AND profile.updated_at = session.created_at
       AND EXISTS (SELECT 1 FROM user_learning_profiles WHERE user_id = ${guestUserId}::uuid)
     RETURNING profile.home_country
-  `;
+  `,
+    { home_country: { codecId: "pg/text@1", nullable: true } },
+    transaction,
+  );
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH guest_profile AS (
       DELETE FROM user_learning_profiles
       WHERE user_id = ${guestUserId}::uuid
@@ -102,5 +114,7 @@ export async function mergeLearningProfile({
       buddy_glasses = CASE WHEN user_learning_profiles.buddy_kind IS NOT NULL
         THEN user_learning_profiles.buddy_glasses ELSE EXCLUDED.buddy_glasses END,
       updated_at = clock_timestamp()
-  `;
+  `,
+    transaction,
+  );
 }

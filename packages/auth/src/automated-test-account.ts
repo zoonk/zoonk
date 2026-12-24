@@ -19,8 +19,7 @@ export async function markAutomatedTestAccount({
     return;
   }
 
-  await prisma.user.updateMany({
-    data: { analyticsDisabled: true },
-    where: { analyticsDisabled: false, id: userId },
+  await prisma.orm.public.User.where({ analyticsDisabled: false, id: userId }).updateAndCount({
+    analyticsDisabled: true,
   });
 }

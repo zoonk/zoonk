@@ -1,6 +1,6 @@
 import { verifyAuthenticationResponse, verifyRegistrationResponse } from "@simplewebauthn/server";
 import { COSEALG, parseAuthenticatorData } from "@simplewebauthn/server/helpers";
-import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import { isPrismaUniqueConstraintError, prisma, queryRows, sql } from "@zoonk/db";
 import { getAndroidApps } from "@zoonk/utils/android-apps";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
@@ -167,10 +167,10 @@ async function bindRestoreKey({
   sessionId: string;
 }): Promise<boolean> {
   const { error } = await safeAsync(() =>
-    prisma.restoreKey.upsert({
+    prisma.orm.public.RestoreKey.upsert({
+      conflictOn: ["sessionId"],
       create: { id, publicKey, sessionId },
       update: { createdAt: new Date(), id, publicKey },
-      where: { sessionId },
     }),
   );
 
@@ -254,16 +254,17 @@ export async function registerRestoreKey({
   return bound ? null : "registrationInvalid";
 }
 
-type RestoreKeyOwner = { isAnonymous: boolean; publicKey: Uint8Array<ArrayBuffer>; userId: string };
-
 function findRestoreKeyOwner(keyId: string) {
-  return prisma.$queryRaw<RestoreKeyOwner[]>`
+  return queryRows(
+    sql`
     SELECT k.public_key AS "publicKey", u.id AS "userId", u.is_anonymous AS "isAnonymous"
     FROM restore_keys k
     JOIN sessions s ON s.id = k.session_id
     JOIN users u ON u.id = s.user_id
-    WHERE k.id = ${keyId} AND s.expires_at > ${new Date()}
-  `;
+    WHERE k.id = ${keyId} AND s.expires_at > ${new Date()}::timestamp
+  `,
+    { isAnonymous: "pg/bool@1", publicKey: "pg/bytea@1", userId: "pg/text@1" },
+  );
 }
 
 /**
@@ -303,7 +304,11 @@ export async function redeemRestoreKey(
       ...SILENT_ASSERTION,
       // Every phone restored from one backup holds the same private key, so a signature counter
       // can't tell a clone from a restore.
-      credential: { counter: 0, id: assertion.response.id, publicKey: owner.publicKey },
+      credential: {
+        counter: 0,
+        id: assertion.response.id,
+        publicKey: new Uint8Array(owner.publicKey),
+      },
       expectedChallenge: assertion.clientData.challenge,
       expectedOrigin: assertion.clientData.origin,
       expectedRPID: RESTORE_KEY_RP_ID,

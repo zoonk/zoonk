@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { bearer } from "better-auth/plugins";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -152,7 +152,7 @@ function rewriteClientData(clientDataJSON: string | undefined, fields: Record<st
 }
 
 async function readSessionUser(token: string) {
-  const session = await prisma.session.findUnique({ select: { userId: true }, where: { token } });
+  const session = await prisma.orm.public.Session.where({ token }).select("userId").first();
   return session?.userId;
 }
 
@@ -200,11 +200,14 @@ describe(restoreKeyPlugin, () => {
   it("binds a key to the session that registered it and signs a new phone in as that learner", async () => {
     const session = await signUp();
     const key = await registeredKey({ session });
-    const registering = await prisma.session.findUniqueOrThrow({ where: { token: session.token } });
 
-    await expect(prisma.restoreKey.findUnique({ where: { id: key.id } })).resolves.toMatchObject({
-      sessionId: registering.id,
-    });
+    const registering = await prisma.orm.public.Session.where({
+      token: session.token,
+    }).firstOrThrow();
+
+    await expect(prisma.orm.public.RestoreKey.where({ id: key.id }).first()).resolves.toMatchObject(
+      { sessionId: registering.id },
+    );
 
     const restored = await redeem({ key });
 
@@ -271,7 +274,7 @@ describe(restoreKeyPlugin, () => {
       { body: { code: "RESTORE_KEY_REGISTRATION_INVALID" }, status: 400 },
     );
 
-    await expect(prisma.restoreKey.findUnique({ where: { id: key.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.RestoreKey.where({ id: key.id }).first()).resolves.toBeNull();
   });
 
   it("answers 400 for a spent, expired or unknown challenge and keeps the key working", async () => {
@@ -283,10 +286,9 @@ describe(restoreKeyPlugin, () => {
 
     const expired = await issueAppChallenge();
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: new Date(Date.now() - 1000) },
-      where: { identifier: `app-attest-challenge:${expired}` },
-    });
+    await prisma.orm.public.Verification.where({
+      identifier: `app-attest-challenge:${expired}`,
+    }).updateAndCount({ expiresAt: new Date(Date.now() - 1000) });
 
     const refusals = await Promise.all(
       [spent, expired, "never-issued"].map((challenge) => redeem({ challenge, key })),
@@ -364,10 +366,11 @@ describe(restoreKeyPlugin, () => {
 
     await post({ body: {}, path: "/sign-out", token: signedOut.token });
 
-    await prisma.session.update({
-      data: { expiresAt: new Date(Date.now() - 1000) },
-      where: { token: expired.token },
-    });
+    await found(
+      prisma.orm.public.Session.where({ token: expired.token }).updateAll({
+        expiresAt: new Date(Date.now() - 1000),
+      }),
+    );
 
     await expect(
       Promise.all([redeem({ key: signedOutKey }), redeem({ key: expiredKey })]),
@@ -395,7 +398,7 @@ describe(restoreKeyPlugin, () => {
     const session = await signUp();
     const key = await registeredKey({ session });
 
-    await prisma.user.update({ data: { banned: true }, where: { id: session.userId } });
+    await found(prisma.orm.public.User.where({ id: session.userId }).updateAll({ banned: true }));
 
     await expect(redeem({ key })).resolves.toMatchObject({
       body: { code: "BANNED_USER" },
@@ -405,15 +408,13 @@ describe(restoreKeyPlugin, () => {
 
   it("refuses a key for a session an admin is impersonating", async () => {
     const [admin, learner] = await Promise.all([signUp(), signUp()]);
-    await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
+    await found(prisma.orm.public.User.where({ id: admin.userId }).updateAll({ role: "admin" }));
 
-    const { token } = await prisma.session.create({
-      data: {
-        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-        impersonatedBy: admin.userId,
-        token: randomUUID(),
-        userId: learner.userId,
-      },
+    const { token } = await prisma.orm.public.Session.create({
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      impersonatedBy: admin.userId,
+      token: randomUUID(),
+      userId: learner.userId,
     });
 
     const key = makeRestoreKey();
@@ -423,17 +424,20 @@ describe(restoreKeyPlugin, () => {
       status: 400,
     });
 
-    await expect(prisma.restoreKey.findUnique({ where: { id: key.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.RestoreKey.where({ id: key.id }).first()).resolves.toBeNull();
   });
 
   it("keeps one key per session, so a new key replaces the session's previous one", async () => {
     const session = await signUp();
     const first = await registeredKey({ session });
     const second = await registeredKey({ session });
-    const registering = await prisma.session.findUniqueOrThrow({ where: { token: session.token } });
+
+    const registering = await prisma.orm.public.Session.where({
+      token: session.token,
+    }).firstOrThrow();
 
     await expect(
-      prisma.restoreKey.findMany({ where: { sessionId: registering.id } }),
+      prisma.orm.public.RestoreKey.where({ sessionId: registering.id }).all(),
     ).resolves.toStrictEqual([expect.objectContaining({ id: second.id })]);
 
     await expect(

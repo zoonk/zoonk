@@ -75,8 +75,10 @@ describe(nameProviderAccount, () => {
   it("adds a few numbers when another account has the email's name", async () => {
     const prefix = uniquePrefix();
 
-    await prisma.user.create({
-      data: { email: `${prefix}@other.test`, name: "", username: prefix },
+    await prisma.orm.public.User.create({
+      email: `${prefix}@other.test`,
+      name: "",
+      username: prefix,
     });
 
     const user = newUser({ email: `${prefix}@example.test`, name: "Ana Souza" });
@@ -151,10 +153,9 @@ describe("browser Google sign-up", () => {
     expect(second.location).toBe("/");
 
     await expect(
-      prisma.user.findUniqueOrThrow({
-        select: { username: true },
-        where: { email: `${prefix}@other.test` },
-      }),
+      prisma.orm.public.User.where({ email: `${prefix}@other.test` })
+        .select("username")
+        .firstOrThrow(),
     ).resolves.toStrictEqual({ username: prefix });
   });
 });

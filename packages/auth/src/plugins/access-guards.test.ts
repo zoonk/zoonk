@@ -48,8 +48,10 @@ const organizationAuth = betterAuth({
 
 async function signInAsBrandOwner() {
   const [organization, signUp] = await Promise.all([
-    prisma.organization.create({
-      data: { kind: "brand", name: "Brand", slug: `brand-${randomUUID()}` },
+    prisma.orm.public.Organization.create({
+      kind: "brand",
+      name: "Brand",
+      slug: `brand-${randomUUID()}`,
     }),
     organizationAuth.api.signUpEmail({
       body: {
@@ -61,8 +63,10 @@ async function signInAsBrandOwner() {
     }),
   ]);
 
-  await prisma.member.create({
-    data: { organizationId: organization.id, role: "owner", userId: signUp.response.user.id },
+  await prisma.orm.public.Member.create({
+    organizationId: organization.id,
+    role: "owner",
+    userId: signUp.response.user.id,
   });
 
   const cookie = signUp.headers
@@ -131,16 +135,14 @@ describe("access guards", () => {
     const { headers, userId } = await signUpLearner({ email: createTestEmail() });
     const dayFromNow = new Date(Date.now() + 86_400_000);
 
-    await prisma.subscription.create({
-      data: {
-        periodEnd: dayFromNow,
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: randomUUID(),
-        referenceId: userId,
-        status: "active",
-        userId,
-      },
+    await prisma.orm.public.Subscription.create({
+      periodEnd: dayFromNow,
+      plan: "plus",
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: userId,
+      status: "active",
+      userId,
     });
 
     await expect(
@@ -211,10 +213,10 @@ describe("access guards", () => {
     expect(answers.filter(({ status }) => status !== 403)).toStrictEqual([]);
 
     await expect(
-      prisma.organization.findUniqueOrThrow({
-        select: { invitations: true, name: true },
-        where: { id: organization.id },
-      }),
+      prisma.orm.public.Organization.where({ id: organization.id })
+        .select("name")
+        .include("invitations")
+        .firstOrThrow(),
     ).resolves.toStrictEqual({ invitations: [], name: organization.name });
   });
 
@@ -229,10 +231,9 @@ describe("access guards", () => {
 
     expect(refusals).toStrictEqual([INVALID_PROFILE_UPDATE, INVALID_PROFILE_UPDATE]);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
-      name: "Ana",
-      username: null,
-    });
+    await expect(
+      prisma.orm.public.User.where({ id: userId }).firstOrThrow(),
+    ).resolves.toMatchObject({ name: "Ana", username: null });
   });
 
   it("changes no other account field", async () => {
@@ -253,10 +254,9 @@ describe("access guards", () => {
     expect(refusals).toStrictEqual([INVALID_PROFILE_UPDATE, INVALID_PROFILE_UPDATE]);
 
     await expect(
-      prisma.user.findMany({
-        select: { image: true, stripeCustomerId: true },
-        where: { id: { in: [learner.userId, stripeLearner.userId] } },
-      }),
+      prisma.orm.public.User.where((row) => row.id.in([learner.userId, stripeLearner.userId]))
+        .select("image", "stripeCustomerId")
+        .all(),
     ).resolves.toStrictEqual([
       { image: null, stripeCustomerId: null },
       { image: null, stripeCustomerId: null },
@@ -271,10 +271,9 @@ describe("access guards", () => {
       updateUser({ body: { name: "Ana Lima", username: username.toUpperCase() }, headers }),
     ).resolves.toMatchObject({ status: 200 });
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
-      name: "Ana Lima",
-      username,
-    });
+    await expect(
+      prisma.orm.public.User.where({ id: userId }).firstOrThrow(),
+    ).resolves.toMatchObject({ name: "Ana Lima", username });
   });
 
   it("requires the deletion channel that reports provider cleanup", async () => {
@@ -290,6 +289,8 @@ describe("access guards", () => {
       operation: () => organizationAuth.api.deleteUser({ body: {}, headers }),
     });
 
-    await expect(prisma.user.findUnique({ where: { id: session?.user.id } })).resolves.toBeNull();
+    await expect(
+      prisma.orm.public.User.where({ id: session!.user.id }).first(),
+    ).resolves.toBeNull();
   });
 });

@@ -146,9 +146,8 @@ describe("session hint", () => {
     const { response: signedUp, userId } = await signUp();
     const session = readSetCookies(signedUp).get(SESSION_COOKIE);
 
-    await prisma.session.updateMany({
-      data: { expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) },
-      where: { userId },
+    await prisma.orm.public.Session.where({ userId }).updateAndCount({
+      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20),
     });
 
     const response = await request({
@@ -182,7 +181,7 @@ describe("session hint", () => {
 
   it("says nobody when a session read finds the session gone and deletes its cookie", async () => {
     const { cookie, userId } = await signUp();
-    await prisma.session.deleteMany({ where: { userId } });
+    await prisma.orm.public.Session.where({ userId }).deleteAndCount();
 
     const response = await request({
       cookie,

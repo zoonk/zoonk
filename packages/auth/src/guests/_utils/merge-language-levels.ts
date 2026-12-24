@@ -1,3 +1,4 @@
+import { executeSql, sql } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 /**
@@ -6,7 +7,8 @@ import { type GuestLinkContext } from "./merge-keyed-rows";
  * raised beats one that wasn't, since certificates count raised skills and must never lose one.
  */
 export async function mergeLanguageLevels({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     WITH guest_levels AS (
       DELETE FROM language_skill_levels
       WHERE user_id = ${guestUserId}::uuid
@@ -33,5 +35,7 @@ export async function mergeLanguageLevels({ guestUserId, transaction, userId }: 
         AND (EXCLUDED.updated_at > language_skill_levels.updated_at
           OR (EXCLUDED.updated_at = language_skill_levels.updated_at
             AND EXCLUDED.window_total > language_skill_levels.window_total)))
-  `;
+  `,
+    transaction,
+  );
 }

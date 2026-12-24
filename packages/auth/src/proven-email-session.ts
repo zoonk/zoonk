@@ -15,6 +15,6 @@ export async function signInProvenEmail({
 }): Promise<string> {
   const otp = await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
   const { token } = await auth.api.signInEmailOTP({ body: { email, otp }, headers });
-  const { id } = await prisma.session.findUniqueOrThrow({ select: { id: true }, where: { token } });
+  const { id } = await prisma.orm.public.Session.where({ token }).select("id").firstOrThrow();
   return id;
 }

@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, likePattern, not, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { isAPIError } from "better-auth/api";
@@ -77,7 +77,8 @@ export async function authorizeSite({
   const { auth } = await import("@zoonk/auth");
   const { clientId, clientSecret, redirect } = credentials(site);
 
-  await prisma.oauthClient.upsert({
+  await prisma.orm.public.OauthClient.upsert({
+    conflictOn: ["clientId"],
     create: {
       applicationType: "web",
       clientId,
@@ -92,7 +93,6 @@ export async function authorizeSite({
       tokenEndpointAuthMethod: "client_secret_post",
     },
     update: {},
-    where: { clientId },
   });
 
   const request = new Headers(headers);
@@ -162,27 +162,24 @@ export async function readSiteToken({ site, token }: { site: SiteClient; token: 
   const { clientId } = credentials(site);
   const now = new Date();
 
-  const access = await prisma.oauthAccessToken.findFirst({
-    select: {
-      createdAt: true,
-      expiresAt: true,
-      id: true,
-      sessionId: true,
-      user: { select: { email: true, id: true, isAnonymous: true, name: true } },
-      userId: true,
-    },
-    where: {
-      client: { disabled: false },
-      clientId,
-      confirmation: null,
-      expiresAt: { gt: now },
-      revoked: null,
-      scopes: { equals: [SITE_SCOPE] },
-      session: { expiresAt: { gt: now } },
-      token: digest(token),
-      user: { NOT: { banned: true } },
-    },
-  });
+  const access = await prisma.orm.public.OauthAccessToken.where({
+    clientId,
+    confirmation: null,
+    revoked: null,
+    token: digest(token),
+  })
+    .where((row) =>
+      and(
+        row.client.some({ disabled: false }),
+        row.expiresAt.gt(now),
+        row.scopes.eq([SITE_SCOPE]),
+        row.session.some((session) => session.expiresAt.gt(now)),
+        row.user.some((user) => not(user.banned.eq(true))),
+      ),
+    )
+    .select("createdAt", "expiresAt", "id", "sessionId", "userId")
+    .include("user", (user) => user.select("email", "id", "isAnonymous", "name"))
+    .first();
 
   if (!access?.user || !access.sessionId) {
     return null;
@@ -195,9 +192,10 @@ export async function readSiteToken({ site, token }: { site: SiteClient; token: 
 }
 
 export async function revokeSiteToken({ site, token }: { site: SiteClient; token: string }) {
-  await prisma.oauthAccessToken.deleteMany({
-    where: { clientId: credentials(site).clientId, token: digest(token) },
-  });
+  await prisma.orm.public.OauthAccessToken.where({
+    clientId: credentials(site).clientId,
+    token: digest(token),
+  }).deleteAndCount();
 }
 
 /** Logs one person out of a company's own address, on every device. */
@@ -205,9 +203,17 @@ export async function endSiteLogins(
   tx: TransactionClient,
   { hostname, userId }: { hostname: string; userId: string },
 ): Promise<void> {
-  await tx.oauthAccessToken.deleteMany({
-    where: { client: { clientId: { startsWith: SITE_CLIENT_PREFIX }, name: hostname }, userId },
-  });
+  await tx.orm.public.OauthAccessToken.where((row) =>
+    and(
+      row.client.some((client) =>
+        and(
+          client.clientId.like(likePattern.startsWith(SITE_CLIENT_PREFIX)),
+          client.name.eq(hostname),
+        ),
+      ),
+      row.userId.eq(userId),
+    ),
+  ).deleteAndCount();
 }
 
 /** A custom host never gets even an anonymous Better Auth credential. */

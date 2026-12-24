@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { reportAuthEvent } from "./auth-events";
 import { getAppleClient } from "./native-apple-client";
@@ -40,9 +40,7 @@ type VerifiedAppleAuthorization = {
 };
 
 async function getExactAppleAccount({ subject }: { subject: string }) {
-  return prisma.account.findUnique({
-    where: { providerId_accountId: { accountId: subject, providerId: "apple" } },
-  });
+  return prisma.orm.public.Account.where({ accountId: subject, providerId: "apple" }).first();
 }
 
 async function throwAfterAppleRevocation({
@@ -87,7 +85,7 @@ async function deleteAttemptSessions({
   ];
 
   if (sessionTokens.length > 0) {
-    await prisma.session.deleteMany({ where: { token: { in: sessionTokens } } });
+    await prisma.orm.public.Session.where((row) => row.token.in(sessionTokens)).deleteAndCount();
   }
 }
 
@@ -256,17 +254,16 @@ async function persistAppleAuthorization({
   verifiedAuthorization: VerifiedAppleAuthorization;
 }) {
   try {
-    await prisma.account.update({
-      data: {
+    await found(
+      prisma.orm.public.Account.where({ id: accountId }).updateAll({
         accessToken: verifiedAuthorization.authorization.accessToken,
         accessTokenExpiresAt: new Date(
           Date.now() + verifiedAuthorization.authorization.expiresIn * 1000,
         ),
         idToken: verifiedAuthorization.authorization.idToken,
         refreshToken: verifiedAuthorization.authorization.refreshToken,
-      },
-      where: { id: accountId },
-    });
+      }),
+    );
     // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterSessionCleanup rethrows once the attempt's session is gone.
   } catch (error) {
     return throwAfterSessionCleanup({

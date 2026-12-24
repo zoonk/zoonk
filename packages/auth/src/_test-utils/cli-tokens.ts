@@ -22,14 +22,12 @@ async function signIn(user: CliUser): Promise<Headers> {
 
 /** Another public client allowed the device grant, so its tokens are real but not the CLI's. */
 export async function otherCliClientFixture(): Promise<string> {
-  const client = await prisma.oauthClient.create({
-    data: {
-      clientId: `other-cli-${randomUUID()}`,
-      grantTypes: [DEVICE_CODE_GRANT_TYPE, "refresh_token"],
-      redirectUris: [],
-      scopes: [STAFF_READ_SCOPE, "offline_access"],
-      tokenEndpointAuthMethod: "none",
-    },
+  const client = await prisma.orm.public.OauthClient.create({
+    clientId: `other-cli-${randomUUID()}`,
+    grantTypes: [DEVICE_CODE_GRANT_TYPE, "refresh_token"],
+    redirectUris: [],
+    scopes: [STAFF_READ_SCOPE, "offline_access"],
+    tokenEndpointAuthMethod: "none",
   });
 
   return client.clientId;
@@ -94,9 +92,8 @@ export async function cliTokenFixture({
   const tokens = await redeemCliLogin({ clientId, deviceCode: claimed.deviceCode });
 
   if (state === "expired") {
-    await prisma.oauthAccessToken.updateMany({
-      data: { expiresAt: new Date(Date.now() - 1000) },
-      where: { clientId, userId: user.id },
+    await prisma.orm.public.OauthAccessToken.where({ clientId, userId: user.id }).updateAndCount({
+      expiresAt: new Date(Date.now() - 1000),
     });
   }
 

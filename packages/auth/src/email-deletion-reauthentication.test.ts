@@ -21,13 +21,16 @@ async function createTestSession() {
   const userId = randomUUID();
   const token = `email-reauthentication-${randomUUID()}`;
 
-  await prisma.user.create({
-    data: {
-      email: `email-reauthentication-${userId}@example.test`,
-      id: userId,
-      name: "Email Reauthentication Test User",
-      sessions: { create: { expiresAt: new Date(Date.now() + 60_000), token } },
-    },
+  await prisma.orm.public.User.create({
+    email: `email-reauthentication-${userId}@example.test`,
+    id: userId,
+    name: "Email Reauthentication Test User",
+  });
+
+  await prisma.orm.public.Session.create({
+    expiresAt: new Date(Date.now() + 60_000),
+    token,
+    userId,
   });
 
   return { token, userId };
@@ -80,7 +83,7 @@ describe(createEmailDeletionReauthentication, () => {
     );
 
     await expect(
-      prisma.session.findUnique({ where: { token: session.token } }),
+      prisma.orm.public.Session.where({ token: session.token }).first(),
     ).resolves.toBeNull();
   });
 
@@ -99,7 +102,7 @@ describe(createEmailDeletionReauthentication, () => {
     );
 
     await expect(
-      prisma.session.findUnique({ where: { token: session.token } }),
+      prisma.orm.public.Session.where({ token: session.token }).first(),
     ).resolves.not.toBeNull();
   });
 });

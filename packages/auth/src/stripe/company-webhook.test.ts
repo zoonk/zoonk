@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
 import { registerCompanyEventHandler } from "./company-events";
@@ -63,8 +63,10 @@ async function companyCustomer() {
   const stripeCustomerId = `cus_${randomUUID()}`;
   const slug = `papertrail-${randomUUID()}`;
 
-  const organization = await prisma.organization.create({
-    data: { name: "Papertrail Ledger", slug, stripeCustomerId },
+  const organization = await prisma.orm.public.Organization.create({
+    name: "Papertrail Ledger",
+    slug,
+    stripeCustomerId,
   });
 
   return { organizationId: organization.id, stripeCustomerId };
@@ -90,7 +92,7 @@ describe("company events", () => {
     expect(handled).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: organizationId } }),
+      countRows(prisma.orm.public.Subscription.where({ referenceId: organizationId })),
     ).resolves.toBe(0);
   });
 
@@ -122,13 +124,11 @@ describe("company events", () => {
     const subscription = plusSubscription({ customer: `cus_${userId}` });
     stripe.retrieve.mockResolvedValue({ ...subscription, status: "past_due" });
 
-    await prisma.subscription.create({
-      data: {
-        plan: "plus",
-        referenceId: userId,
-        status: "active",
-        stripeSubscriptionId: subscription.id,
-      },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      referenceId: userId,
+      status: "active",
+      stripeSubscriptionId: subscription.id,
     });
 
     await deliver("customer.subscription.updated", subscription);
@@ -136,7 +136,7 @@ describe("company events", () => {
     expect(handled).not.toHaveBeenCalled();
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: userId } }),
+      prisma.orm.public.Subscription.where({ referenceId: userId }).first(),
     ).resolves.toMatchObject({ status: "past_due" });
   });
 });

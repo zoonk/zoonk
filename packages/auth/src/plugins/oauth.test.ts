@@ -207,12 +207,12 @@ describe("CLI login", () => {
     expect(tokens).toMatchObject({ expires_in: 3600, scope: CLI_SCOPES, token_type: "Bearer" });
     expect(tokens.refresh_token).toBeTruthy();
 
-    const rows = await prisma.oauthAccessToken.findMany({ where: { userId } });
+    const rows = await prisma.orm.public.OauthAccessToken.where({ userId }).all();
 
     expect(rows).toMatchObject([{ clientId: CLI_CLIENT_ID, sessionId: null }]);
 
     await browserRequest({ cookie, path: "/sign-out" });
-    await prisma.session.deleteMany({ where: { userId } });
+    await prisma.orm.public.Session.where({ userId }).deleteAndCount();
 
     await expect(
       auth.api.verifyCliAccessToken({ body: { token: tokens.access_token } }),

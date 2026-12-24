@@ -136,9 +136,9 @@ describe("native Apple sign-in through Apple's endpoints", () => {
   const requestIPs = new Set<string>();
 
   afterEach(async () => {
-    await prisma.rateLimit.deleteMany({
-      where: { key: { in: [...requestIPs].map((ip) => `${ip}|/sign-in/native-apple`) } },
-    });
+    await prisma.orm.public.RateLimit.where((row) =>
+      row.key.in([...requestIPs].map((ip) => `${ip}|/sign-in/native-apple`)),
+    ).deleteAndCount();
 
     requestIPs.clear();
   });
@@ -156,23 +156,21 @@ describe("native Apple sign-in through Apple's endpoints", () => {
       const guest = await guestAuth.api.signInAnonymous();
       const goal = await createGoal(guest.user.id);
 
-      const guestSession = await prisma.session.findUniqueOrThrow({
-        where: { token: guest.token },
-      });
+      const guestSession = await prisma.orm.public.Session.where({
+        token: guest.token,
+      }).firstOrThrow();
 
       const pushToken = randomUUID();
 
-      await prisma.studyReminder.create({
-        data: {
-          locale: "en",
-          pushLabel: "Phone",
-          pushOn: true,
-          pushPlatform: "ios",
-          pushSessionId: guestSession.id,
-          pushToken,
-          time: "19:00",
-          userId: guest.user.id,
-        },
+      await prisma.orm.public.StudyReminder.create({
+        locale: "en",
+        pushLabel: "Phone",
+        pushOn: true,
+        pushPlatform: "ios",
+        pushSessionId: guestSession.id,
+        pushToken,
+        time: "19:00",
+        userId: guest.user.id,
       });
 
       const credentials = await authorizeWithApple({ audience: clientIdentifier });
@@ -187,22 +185,23 @@ describe("native Apple sign-in through Apple's endpoints", () => {
       });
 
       const [movedGoal, account] = await Promise.all([
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-        prisma.account.findFirstOrThrow({
-          where: { providerId: "apple", userId: session.user.id },
-        }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+        prisma.orm.public.Account.where({
+          providerId: "apple",
+          userId: session.user.id,
+        }).firstOrThrow(),
       ]);
 
       expect(session.user.id).not.toBe(guest.user.id);
       expect(movedGoal.userId).toBe(session.user.id);
       expect(account.refreshToken).toBe(`apple-refresh-${account.accountId}`);
 
-      const accountSession = await prisma.session.findUniqueOrThrow({
-        where: { token: session.token },
-      });
+      const accountSession = await prisma.orm.public.Session.where({
+        token: session.token,
+      }).firstOrThrow();
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: session.user.id } }),
+        prisma.orm.public.StudyReminder.where({ userId: session.user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ pushOn: true, pushSessionId: accountSession.id, pushToken });
 
       const exchange = apple.tokenRequests.find(
@@ -239,11 +238,13 @@ describe("a guest's Apple sign-in that fails after Apple's grant", () => {
       }),
     ).rejects.toThrow();
 
-    await prisma.rateLimit.deleteMany({ where: { key: `${ip}|/sign-in/native-apple` } });
+    await prisma.orm.public.RateLimit.where({
+      key: `${ip}|/sign-in/native-apple`,
+    }).deleteAndCount();
 
     const [keptGoal, guestSession] = await Promise.all([
-      prisma.goal.findUnique({ where: { id: goal.id } }),
-      prisma.session.findUnique({ where: { token: guest.token } }),
+      prisma.orm.public.Goal.where({ id: goal.id }).first(),
+      prisma.orm.public.Session.where({ token: guest.token }).first(),
     ]);
 
     expect(keptGoal?.userId).toBe(guest.user.id);

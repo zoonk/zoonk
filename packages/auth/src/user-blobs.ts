@@ -1,5 +1,5 @@
 import { del, list } from "@vercel/blob";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, or, prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { chunk } from "@zoonk/utils/chunk";
 import { getEnvironment } from "@zoonk/utils/environment";
@@ -17,10 +17,11 @@ async function withoutSharedUploads(tx: TransactionClient, urls: string[]): Prom
     return [];
   }
 
-  const shared = await tx.source.findMany({
-    select: { blobUrl: true },
-    where: { blobUrl: { in: urls }, visibility: "public" },
-  });
+  const shared = await tx.orm.public.Source.where((row) =>
+    and(row.blobUrl.in(urls), row.visibility.eq("public")),
+  )
+    .select("blobUrl")
+    .all();
 
   const sharedUrls = new Set(shared.map((source) => source.blobUrl));
 
@@ -47,11 +48,14 @@ async function listFolderPages({
 /** Pictures of a course moved from a guest stay in the guest's folder. */
 async function findMovedPictures(tx: TransactionClient, userId: string): Promise<string[]> {
   const [pictures, maps] = await Promise.all([
-    tx.mediaAsset.findMany({ select: { url: true }, where: { ownerId: userId } }),
-    tx.chapterMindMap.findMany({
-      select: { imageUrl: true, thumbnailUrl: true },
-      where: { chapter: { ownerId: userId, visibility: "private" } },
-    }),
+    tx.orm.public.MediaAsset.where({ ownerId: userId }).select("url").all(),
+    tx.orm.public.ChapterMindMap.where((row) =>
+      row.chapter.some((chapter) =>
+        and(chapter.ownerId.eq(userId), chapter.visibility.eq("private")),
+      ),
+    )
+      .select("imageUrl", "thumbnailUrl")
+      .all(),
   ]);
 
   const ownFolder = `/${getPrivateImageFolder(userId)}`;
@@ -71,13 +75,11 @@ async function deleteTakesAndRecordings(
   tx: TransactionClient,
   { store, userIds }: { store: PrivateStore | null; userIds: string[] },
 ): Promise<void> {
-  const takes = await tx.spokenTake.findMany({
-    select: { recordingPath: true, recordingUrl: true },
-    where: {
-      OR: [{ recordingPath: { not: null } }, { recordingUrl: { not: null } }],
-      userId: { in: userIds },
-    },
-  });
+  const takes = await tx.orm.public.SpokenTake.where((row) =>
+    and(or(row.recordingPath.isNotNull(), row.recordingUrl.isNotNull()), row.userId.in(userIds)),
+  )
+    .select("recordingPath", "recordingUrl")
+    .all();
 
   const files = takes
     .map((take) => take.recordingUrl ?? take.recordingPath)
@@ -85,7 +87,7 @@ async function deleteTakesAndRecordings(
 
   const configuredStore = files.length > 0 ? (store ?? getPrivateBlobStore()) : null;
 
-  await tx.spokenTake.deleteMany({ where: { userId: { in: userIds } } });
+  await tx.orm.public.SpokenTake.where((row) => row.userId.in(userIds)).deleteAndCount();
 
   if (configuredStore) {
     await Promise.all(chunk(files, PAGE_SIZE).map((page) => del(page, configuredStore)));
@@ -170,7 +172,7 @@ export async function deleteUserBlobs(userId: string): Promise<void> {
   const deleteBlobs = await prepareUserBlobDeletion([userId]);
 
   if (deleteBlobs) {
-    await prisma.$transaction(
+    await prisma.transaction(
       async (tx) => {
         await lockLearner(tx, { userId });
         await deleteBlobs(tx, [userId]);
