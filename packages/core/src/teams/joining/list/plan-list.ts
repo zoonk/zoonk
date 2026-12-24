@@ -1,4 +1,3 @@
-
 import { normalizeHeader } from "./column-words";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
 import { type ListedPerson } from "./read-people";
@@ -342,9 +341,7 @@ export function planList({
   const { doubts, people } = joinLines(lines, answers);
   const listNear = indexKnown(known);
 
-  const taken = new Set(
-    people.flatMap((person) => findSure(person, listNear(person))?.id ?? []),
-  );
+  const taken = new Set(people.flatMap((person) => findSure(person, listNear(person))?.id ?? []));
 
   const matched = people.map((person) => ({
     ...findKnown(person, { answers, known: listNear(person), taken }),

@@ -1,9 +1,8 @@
-
+import { describe, expect, it } from "vitest";
 import { matchColumns } from "./match-columns";
 import { type KnownPerson, planList } from "./plan-list";
 import { readPeople } from "./read-people";
 import { readPastedRows } from "./read-rows";
-import { describe, expect, it } from "vitest";
 
 async function readList(text: string, country = "US") {
   const matched = matchColumns(await readPastedRows(text));
