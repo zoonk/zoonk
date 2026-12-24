@@ -92,7 +92,7 @@ export const fillOwnSituation = defineOwnChange({
     }
 
     const scene = pickScene({ page, timesBefore: 0 });
-    const { mood } = startMood({ isHard: false, starts: scene.starts });
+    const { mood } = startMood({ ...scene, isHard: false });
     const filled: RunPage = { isHard: false, language, scene };
 
     await db.practiceRun.updateMany({

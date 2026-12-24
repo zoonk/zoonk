@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsChange } from "../access/define-teams-capability";
@@ -122,5 +123,36 @@ describe("giving", () => {
     expect(new Set(works.map(({ personId }) => personId)).size).toBe(people);
     expect(works).toHaveLength(people);
     expect(messages).toHaveLength(people);
+  });
+
+  it("never gives a conversation whose page didn't pass its test, alone or in a course", async () => {
+    const situation = await world.db.teamsSituation.create({
+      data: {
+        channels: ["chat"],
+        language: "en",
+        page: { ...sofaArrivedTorn.page, offer: "Changed since it was tested." },
+        readyId: sofaArrivedTorn.id,
+        state: "ready",
+        title: "The sofa arrived torn",
+      },
+    });
+
+    const { trainingId } = world.refunds;
+
+    await world.db.teamsTraining.updateMany({
+      data: { situationId: situation.id },
+      where: { id: trainingId },
+    });
+
+    const to = some({ groupIds: [world.groupId("Support")] });
+
+    const answers = await Promise.all([
+      giveTo("leo", to),
+      giveTo("leo", to, { what: { kind: "situation", situationId: situation.id } }),
+    ]);
+
+    const refused = { reason: "notTested", status: "refused" };
+
+    expect(answers).toStrictEqual([refused, refused]);
   });
 });

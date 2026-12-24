@@ -28,6 +28,8 @@ export type OwnVerdict = (typeof VERDICTS)[number];
 const savedSchema = z.object({
   /** Null when it no longer fits what an answer is. */
   answer: z.unknown().transform((value) => lessonStepAnswerSchema.safeParse(value).data ?? null),
+  /** A model was asked to mark it, which happens once whoever sends it again. */
+  isAsked: z.boolean().default(false),
   /** As the grader gave it: null for a choice, which is right or wrong. */
   score: z.number().nullable(),
   verdict: z.enum(VERDICTS),
@@ -37,15 +39,17 @@ export type SavedAnswer = z.infer<typeof savedSchema>;
 
 export function toSavedAnswer({
   answer,
+  isAsked = false,
   score,
   verdict,
 }: {
   answer: LessonStepAnswer;
+  isAsked?: boolean;
   score: number | null;
   verdict: OwnVerdict;
 }): Pick<TeamsOwnAnswer, "score"> & { answer: ReturnType<typeof toJson> } {
   return {
-    answer: toJson({ answer, score, verdict }),
+    answer: toJson({ answer, isAsked, score, verdict }),
     score:
       verdict === "right" || verdict === "wrong" ? (score ?? Number(verdict === "right")) : null,
   };

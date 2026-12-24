@@ -30,15 +30,16 @@ export async function writeWrong({
   };
 }
 
-export async function writeWrongAnswer({
+/** What a colleague said back, about something they were told is wrong or a practice they were shown. */
+export async function writeAnswered({
   company,
-  facts: { from, words },
+  facts: { from, path, words },
   locale,
-}: Written<"wrongAnswer">): Promise<MessageWords> {
+}: Pick<Written<"shownAnswer">, "company" | "facts" | "locale">): Promise<MessageWords> {
   const t = await getExtracted({ locale });
 
   return {
-    action: { label: await writeOpen(locale), path: `/c/${company.address}` },
+    action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
     lines: [words],
     subject: from
       ? t({

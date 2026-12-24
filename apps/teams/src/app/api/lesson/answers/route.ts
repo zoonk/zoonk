@@ -1,4 +1,4 @@
-import { ownRoute } from "@/lib/own-route";
-import { answerLesson } from "@zoonk/core/teams/lessons/play-lesson";
+import { lessonRoute } from "@/lib/own-route";
+import { answerGiven } from "@zoonk/core/teams/lessons/answer-given";
 
-export const POST = ownRoute("teams-lesson-answers", answerLesson);
+export const POST = lessonRoute("teams-lesson-answers", answerGiven);

@@ -202,17 +202,20 @@ export function TodayNext({
   company: string;
   items: readonly TodayItem[];
   returns: number;
-  title?: string;
+  /** Null for none, when nothing is over these rows. */
+  title?: string | null;
   today: Date;
 }) {
   const t = useExtracted();
 
   return (
     <PageSection>
-      <PageSectionTitle>
-        {title ??
-          t({ description: "Title of the rows under the first thing to do.", message: "Next" })}
-      </PageSectionTitle>
+      {title !== null && (
+        <PageSectionTitle>
+          {title ??
+            t({ description: "Title of the rows under the first thing to do.", message: "Next" })}
+        </PageSectionTitle>
+      )}
       <ListGroup>
         {answers}
         {returns > 0 && <ReturnsRow company={company} count={returns} />}

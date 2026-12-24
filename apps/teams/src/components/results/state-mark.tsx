@@ -4,7 +4,7 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** What each state is called on every page of whoever leads. */
-export function useStateNames(): Record<WorkState, string> {
+function useStateNames(): Record<WorkState, string> {
   const t = useExtracted();
 
   return {

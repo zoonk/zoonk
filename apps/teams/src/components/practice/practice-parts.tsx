@@ -45,10 +45,6 @@ export function OtherWords({ words }: { words: string }) {
   );
 }
 
-export function getFirstName(name: string): string {
-  return name.split(" ")[0] ?? name;
-}
-
 export function QuietLine({
   children,
   icon,

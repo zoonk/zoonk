@@ -21,6 +21,8 @@ const practicePersonSchema = z.object({
 
 export const practicePageSchema = z.object({
   goals: z.array(aimForCharacters(z.string(), SHORT_LINE)).length(3),
+  /** Whether the right answer is behind a question, so whoever offers everything without asking doesn't win. */
+  needsAsking: z.boolean().default(true),
   offer: z.string(),
   opening: z.string(),
   person: practicePersonSchema,
@@ -31,6 +33,9 @@ export const practicePageSchema = z.object({
   wants: z.string(),
   worse: z.array(z.string()),
 });
+
+/** What a model writes. In all of them the right answer is behind a question. */
+export const writtenPracticePageSchema = practicePageSchema.omit({ needsAsking: true });
 
 export type PracticePage = z.infer<typeof practicePageSchema>;
 

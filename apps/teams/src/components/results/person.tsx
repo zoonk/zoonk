@@ -1,6 +1,7 @@
 import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
+import { getFirstName } from "@/lib/first-name";
 import { getGroupPath, getShownPath } from "@/lib/lead-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
 import {
@@ -23,10 +24,6 @@ type SeenPerson = z.output<typeof seePerson.output>;
 type Work = SeenPerson["works"][number];
 
 /** "Ana Souza" is Ana, beside what's Ana's. */
-export function getFirstName(name: string): string {
-  return name.trim().split(/\s+/u)[0] ?? name;
-}
-
 /** The day it was finished or passed, or the day it's for. A day that went by isn't said. */
 function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work: Work }) {
   const t = useExtracted();

@@ -205,6 +205,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       trainingId: forklifts.trainingId,
     }),
   },
+  sayStillRight: {
+    can: RUN,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+  },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },

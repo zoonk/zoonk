@@ -15,13 +15,15 @@ import { PRACTICE_REASONS, type PracticeTurn } from "./practice-turn";
 import promptTemplate from "./write-practice-line.prompt.md";
 
 /**
- * Not measured on its own cases yet. The line is what makes the other person believable, so it
- * starts on the cheapest model above the small ones: Terra matched Sol within noise at half the
- * cost on `explain-wrong-answer`, and Sonnet answered `rewrite-lesson-line` in under 2 s at p95.
+ * All three passed every check on this task's cases, and Sonnet is the only one that talks like
+ * somebody in the middle of their day: Terra and Gemini answer in whole, polite sentences, even
+ * with examples of how people type. At the priority tier Terra costs what Sonnet does: the same six
+ * chats came to $0.0127 and $0.0126 each, in 1.5 s and 1.2 s p50. Whoever read them was a Claude
+ * model too, so a reader from another maker is still missing.
  */
-const defaultModel = "openai/gpt-6.1-terra";
+const defaultModel = "anthropic/claude-sonnet-5.6";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.6"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
 const TASK = "write-practice-line";
 const EMPTY_LINE_MESSAGE = "AI provider returned an empty practice line";
 
@@ -57,15 +59,21 @@ function buildSystemPrompt({ channel, language, turn }: PracticeLineInput): stri
   });
 }
 
-function getTurnPrompt({ reason, reveal }: PracticeTurn): string {
+function getTurnPrompt({ misses = "none", reason, reveal }: PracticeTurn): string {
   const isLeaving = reason === "agrees" || reason === "hangsUp" || reason === "outOfTime";
+  const isPumped = reason === "limitAsked" || reason === "holdsBack";
 
   return selectPromptVariants({
     template: turnTemplate,
     variants: {
       ...Object.fromEntries(PRACTICE_REASONS.map((name) => [name, name === reason])),
+      missesCost: misses === "cost",
+      missesNone: misses === "none",
+      missesSure: misses === "sure",
+      missesWhat: misses === "what",
+      missesWhen: misses === "when",
       showsAll: reveal === "all" && !isLeaving,
-      showsNothing: reveal === "none" && !isLeaving,
+      showsNothing: reveal === "none" && !isLeaving && !isPumped,
       showsPart: reveal === "part" && !isLeaving,
     },
   }).trim();

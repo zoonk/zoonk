@@ -6,6 +6,7 @@ export const tooExpensive: ReadySituation = {
   language: "en",
   page: {
     goals: ["Ask why 20%", "Get something for every step down", "Agree on a next step"],
+    needsAsking: true,
     offer:
       "You can go down to $44,000 by yourself. For less than that she has to give something back: pay it all up front, or order the tables too. Never under $41,000. All forty can be in the rooms by February 20.",
     opening: "It’s simple. Twenty percent off, or I go with the other shop.",

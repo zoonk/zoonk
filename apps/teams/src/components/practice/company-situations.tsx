@@ -8,11 +8,17 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import {
+  PageSection,
+  PageSectionDetail,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "@zoonk/learn/_components/page";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { MessagesSquareIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { PracticePrice } from "./practice-price";
 import { ReadySituationRow } from "./ready-situation-row";
 
 type Yours = Extract<
@@ -73,14 +79,19 @@ export async function CompanySituations({ company }: { company: string }) {
     return null;
   }
 
-  const { ready, yours } = found.data;
+  const { costs, ready, yours } = found.data;
   const practiced = team.status === "ready" ? team.data.situations : [];
 
   return (
     <>
       {yours.length > 0 && (
         <PageSection>
-          <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
+          <PageSectionHeader>
+            <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
+            <PageSectionDetail>
+              <PracticePrice {...costs} />
+            </PageSectionDetail>
+          </PageSectionHeader>
           <ListGroup>
             {yours.map((situation) => (
               <SituationRow

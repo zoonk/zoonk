@@ -1,3 +1,5 @@
+import { type PracticeMiss } from "./practice-marks";
+
 /** Why the other person takes a line the way they do. Core's rules pick one; the model only words it. */
 export const PRACTICE_REASONS = [
   "agrees",
@@ -8,6 +10,7 @@ export const PRACTICE_REASONS = [
   "emptyApology",
   "excuse",
   "hangsUp",
+  "holdsBack",
   "idle",
   "limitAsked",
   "outOfTime",
@@ -30,6 +33,8 @@ export type PracticeMoodName = (typeof PRACTICE_MOODS)[number];
 export type PracticeReveal = "all" | "none" | "part";
 
 export type PracticeTurn = {
+  /** For `unfit`: what's wrong with the offer. */
+  misses?: PracticeMiss;
   mood: PracticeMoodName;
   reason: PracticeReason;
   reveal: PracticeReveal;

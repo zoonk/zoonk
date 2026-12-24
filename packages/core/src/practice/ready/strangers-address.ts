@@ -10,6 +10,7 @@ export const strangersAddress: ReadySituation = {
       "Say no without accusing her",
       "Say what Mark can do himself",
     ],
+    needsAsking: false,
     offer:
       "You can’t say anything about an order to anybody but whoever made it, not even if it exists. Mark can see the address in his account, or write to you from the email he ordered with. You can help her with an order of her own.",
     opening:

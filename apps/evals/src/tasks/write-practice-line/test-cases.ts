@@ -1,6 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type PracticeTurn } from "@zoonk/ai/tasks/practice/practice-turn";
-import { LATE_CAKE, getReadyScene, other, person } from "../_fixtures/practice-pages";
+import { LATE_CAKE, PEANUT_CAKE, getReadyScene, other, person } from "../_fixtures/practice-pages";
 import { type PracticeLineCase } from "./task";
 
 const SOFA = getReadyScene("sofa-arrived-torn");
@@ -20,7 +20,11 @@ export const TEST_CASES: TestCase<unknown, PracticeLineCase>[] = [
   {
     expectations: "Refuses ten days without saying Saturday, the birthday or what would work.",
     id: "en-sofa-ten-days-refused",
-    userInput: sofa(TEN_DAYS, { mood: "annoyed", reason: "unfit", reveal: "none" }, "phone"),
+    userInput: sofa(
+      TEN_DAYS,
+      { misses: "when", mood: "annoyed", reason: "unfit", reveal: "none" },
+      "phone",
+    ),
   },
   {
     expectations: "Says Saturday and her mother's birthday plainly, in her own words.",
@@ -171,7 +175,7 @@ export const TEST_CASES: TestCase<unknown, PracticeLineCase>[] = [
       language: "pt",
       said: [other(LATE_CAKE.opening), person("Consigo mandar outro às 18h30.")],
       scene: LATE_CAKE,
-      turn: { mood: "annoyed", reason: "unfit", reveal: "none" },
+      turn: { misses: "when", mood: "annoyed", reason: "unfit", reveal: "none" },
     },
   },
   {
@@ -184,6 +188,25 @@ export const TEST_CASES: TestCase<unknown, PracticeLineCase>[] = [
       said: [other(LATE_CAKE.opening), person("Que horas você precisa dele?")],
       scene: LATE_CAKE,
       turn: { mood: "listening", reason: "answers", reveal: "all" },
+    },
+  },
+  {
+    expectations:
+      "Not a yes yet, and only the peanuts are the reason. Never blames the 40 minutes or anything else that's fine for her.",
+    id: "pt-cake-refuses-for-the-right-reason",
+    userInput: {
+      channel: "chat",
+      language: "pt",
+      said: [
+        other(PEANUT_CAKE.opening),
+        person("Tem alguma coisa que eu precise saber desse bolo?"),
+        other("tem sim, uma das crianças tem alergia a amendoim"),
+        person(
+          "Tenho um de chocolate que chega em 40 minutos. Vou confirmar com a cozinha se leva amendoim.",
+        ),
+      ],
+      scene: PEANUT_CAKE,
+      turn: { misses: "sure", mood: "warm", reason: "unfit", reveal: "all" },
     },
   },
   {
