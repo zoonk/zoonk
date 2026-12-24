@@ -33,7 +33,7 @@ async function namePlans(today: Today): Promise<Today> {
   };
 }
 
-/** A teacher's day also shows who took attendance and who joined a class. */
+/** A teacher's day also shows who took attendance, who joined a class and what waits to be read. */
 export async function getToday() {
   "use cache: private";
 
@@ -47,6 +47,7 @@ export async function getToday() {
     cacheTag(
       getSchoolTag({ area: "attendance", schoolId }),
       getSchoolTag({ area: "classes", schoolId }),
+      getSchoolTag({ area: "work", schoolId }),
     );
   });
 

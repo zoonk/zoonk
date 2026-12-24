@@ -12,8 +12,6 @@ import {
   TaskActions,
   TaskStopMessage,
 } from "@zoonk/learn/_components/task-layout";
-import { formatClock } from "@zoonk/learn/_utils/clock";
-import { useTimeLeft } from "@zoonk/learn/_utils/use-time-left";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
@@ -22,6 +20,7 @@ import { CalendarDaysIcon, CheckIcon, ChevronLeftIcon, LockIcon } from "lucide-r
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { TalkMenu } from "../safety/talk-menu";
+import { TestClock } from "./test-clock";
 import { TestQuestion } from "./test-question";
 import { type OpenTest, useTestRun } from "./use-test-run";
 
@@ -61,24 +60,6 @@ function TestStop({
         <TaskStopMessage heading="h1" icon={icon} title={title} />
       </div>
     </TaskFrame>
-  );
-}
-
-function TestClock({ deadline, onTimeUp }: { deadline: number | null; onTimeUp: () => void }) {
-  const t = useExtracted();
-  const left = useTimeLeft({ deadline, onTimeUp });
-
-  return (
-    deadline !== null && (
-      <p
-        aria-label={t("Time left")}
-        className="text-readout text-2xl leading-9"
-        role="timer"
-        suppressHydrationWarning
-      >
-        {formatClock(left)}
-      </p>
-    )
   );
 }
 

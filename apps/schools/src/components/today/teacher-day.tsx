@@ -207,11 +207,11 @@ export function TeacherDay({
       (one) => one.classSubjectId === classSubjectId && one.day === day && one.slot === sessionSlot,
     ) ?? null;
 
-  const { fixedTests, newcomers, next } = today;
+  const { fixedTests, newcomers, next, toCheck: work } = today;
   const clocks = getClockNames(today);
   const { others, top } = splitLines({ isOn: current.some((one) => hasBegun(one, now)), lines });
 
-  const toCheck = untaken.length + newcomers.length + fixedTests.length + news.length;
+  const toCheck = untaken.length + newcomers.length + fixedTests.length + news.length + work.length;
   const isEmpty = current.length + later.length + toCheck === 0;
 
   const isNothing = isEmpty && lines.length === 0 && next === null && !hasMore;
@@ -277,6 +277,7 @@ export function TeacherDay({
         isAlone={!top}
         lines={others}
         newcomers={newcomers}
+        toCheck={work}
         news={news}
         untaken={untaken}
       />

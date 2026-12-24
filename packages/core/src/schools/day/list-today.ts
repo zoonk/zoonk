@@ -6,6 +6,7 @@ import { listFixedTests } from "../tests/list-fixed-tests";
 import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
 import { listNewcomers } from "./list-newcomers";
+import { listToCheck, toCheckSchema } from "./list-to-check";
 import { listTaughtSubjects } from "./taught-subjects";
 
 const meetingSchema = z.object({
@@ -76,6 +77,8 @@ const todaySchema = z.object({
       timeZone: z.string(),
     }),
   ),
+  /** What students handed in and wait for them to read. */
+  toCheck: z.array(toCheckSchema),
 });
 export type Today = z.output<typeof todaySchema>;
 
@@ -177,6 +180,7 @@ export const listToday = defineSchoolList({
       newcomers: await listNewcomers({ classIds, now, reach }),
       next: next && { ...next, plans: listPlans(next) },
       schools: schools.filter(({ id }) => taughtSchools.has(id)),
+      toCheck: await listToCheck({ reach, taught }),
     };
   },
 });
