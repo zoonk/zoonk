@@ -55,6 +55,8 @@ import { setAiLimit, switchUse } from "./money/change-ai";
 import { askOwnerToPay, authorizePayer, recordPlanChange } from "./money/change-plan";
 import { seeAi, seeBill } from "./money/see-bill";
 import { seeOffer } from "./money/see-offer";
+import { answerNote, listNotes, seeNote, seeNotePhoto } from "./notes/answer-notes";
+import { openNotePhoto, sayItsWrong, seeWhoKeeps } from "./notes/say-its-wrong";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -217,6 +219,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   showPractice,
   takePracticeBack,
   answerLesson,
+  answerNote,
   answerReturn,
   claimPracticeLine,
   claimPracticeReview,
@@ -228,16 +231,22 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   listMyPractices,
   keepClock,
   keepPlace,
+  listNotes,
   openLesson,
+  openNotePhoto,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
   sayItHelped,
+  sayItsWrong,
   seeAnswer,
   seeCourse,
   seeLesson,
   seeMyCourses,
   seeMyPlace,
+  seeNote,
+  seeNotePhoto,
+  seeWhoKeeps,
   seeMyProofFolder,
   seeMyWork,
   seePractice,

@@ -4,6 +4,7 @@ import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
 import { writeAnswer, writeQuestion } from "./question-words";
+import { writeWrong, writeWrongAnswer } from "./wrong-words";
 
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
@@ -270,4 +271,8 @@ export const MESSAGE_WRITERS: Writers = {
   },
 
   question: writeQuestion,
+
+  wrong: writeWrong,
+
+  wrongAnswer: writeWrongAnswer,
 };

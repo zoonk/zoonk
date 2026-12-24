@@ -11,7 +11,7 @@ function find<Row extends { id: string }>(
 
 const nobodys = () => "";
 
-/** Besides the course: a language, a task, an answered question and an open course each of them took alone. */
+/** Besides the course: a language, a task, an answered question, one that waits for them and an open course each of them took alone. */
 export async function makeOwnThings<Name extends string>({
   courseId,
   db,
@@ -47,7 +47,13 @@ export async function makeOwnThings<Name extends string>({
   };
 
   if (isEmpty) {
-    return { languageOf: nobodys, noteOf: nobodys, partOf: nobodys, taskOf: nobodys };
+    return {
+      askedOf: nobodys,
+      languageOf: nobodys,
+      noteOf: nobodys,
+      partOf: nobodys,
+      taskOf: nobodys,
+    };
   }
 
   const alone = await db.teamsTraining.create({
@@ -84,7 +90,19 @@ export async function makeOwnThings<Name extends string>({
     }),
   ]);
 
+  const asked = await db.teamsNote.createManyAndReturn({
+    data: them.map(({ id }) => ({
+      fromId: id,
+      kind: "wrong" as const,
+      photoUrl: "sources/tape.jpg",
+      toId: id,
+      words: "It's the paper tape now.",
+    })),
+  });
+
   return {
+    /** What waits for their answer. */
+    askedOf: (persona: string) => find(asked, ({ toId }) => toId === people[persona]?.id),
     languageOf: (persona: string) =>
       find(languages, ({ personId }) => personId === people[persona]?.id),
     noteOf: (persona: string) => find(notes, ({ fromId }) => fromId === people[persona]?.id),

@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { type CapabilityCase } from "./capability-case";
 
 const RUN = ["maya", "victor"] as const;
@@ -6,6 +8,21 @@ const WRITE = [...RUN, "writer"] as const;
 
 /** For whoever writes the company's courses. */
 export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
+  addDocumentAddress: {
+    can: WRITE,
+    input: () => ({ url: `https://finch.example/${randomUUID()}` }),
+  },
+  addDocumentFile: {
+    can: WRITE,
+    input: ({ organizationId }) => ({
+      fileName: "Refunds.pdf",
+      pathname: getSourceUploadPathname({ fileName: "Refunds.pdf", userId: organizationId }),
+    }),
+  },
+  addLanguage: {
+    can: WRITE,
+    input: ({ draft: { trainingId } }) => ({ language: "pt", requestId: randomUUID(), trainingId }),
+  },
   addPoints: {
     can: WRITE,
     input: ({ draft }) => ({ pointIds: [draft.pointId], trainingId: draft.trainingId }),
@@ -23,23 +40,63 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ draft: { editionId, trainingId } }) => ({ editionId, trainingId }),
   },
   approveTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  askColleague: {
+    can: WRITE,
+    input: ({ draft, people }) => ({
+      personId: people.leo.id,
+      questionId: draft.questionId,
+      trainingId: draft.trainingId,
+    }),
+  },
+  changeInWords: {
+    can: WRITE,
+    input: ({ draft: { lessonId, trainingId } }) => ({
+      lessonId,
+      trainingId,
+      words: "Say what to do if they don't remember the day.",
+    }),
+  },
   changeTraining: {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ isOpen: false, trainingId }),
   },
+  // It would reach people, which only whoever runs the company decides. The rest hear that.
+  declineProposal: {
+    can: WRITE,
+    input: ({ draft }) => ({ proposalId: draft.proposalId, why: "Not now" }),
+  },
+  dropCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  listDocuments: { can: WRITE, input: () => ({}) },
   listPoints: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  listProposals: { can: WRITE, input: () => ({}) },
   listTrainings: { can: WRITE, input: () => ({}) },
+  makeSentSituation: { can: WRITE, input: () => ({ page: READY_SITUATIONS[0]?.page }) },
   markLessonRead: {
     can: WRITE,
     input: ({ draft: { lessonId, trainingId } }) => ({ lessonId, trainingId }),
   },
+  openDocumentUpload: { can: WRITE, input: () => ({ fileName: "Refunds.pdf" }) },
+  openProposalPart: {
+    can: WRITE,
+    input: ({ draft: { proposalId } }) => ({ partId: proposalId, proposalId }),
+  },
+  publishCourseChanges: {
+    can: WRITE,
+    input: ({ draft: { trainingId } }) => ({ news: null, trainingId }),
+  },
+  readDocumentAgain: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   // A law's, which nobody retires here, so the others still find theirs.
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
+  seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeProposal: { can: WRITE, input: ({ draft: { proposalId } }) => ({ proposalId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeWorkplace: { can: WRITE, input: () => ({}) },
+  seeWritingCost: { can: WRITE, input: () => ({}) },
   settlePoints: {
     can: WRITE,
     input: ({ draft }) => ({ as: "open", pointIds: [draft.pointId], trainingId: draft.trainingId }),
   },
+  skipUnreadPages: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   startBlankCourse: {
     can: WRITE,
     input: () => ({ requestId: randomUUID(), title: "Close the shop" }),
@@ -48,13 +105,18 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: () => ({ requestId: randomUUID(), title: "Refunds", words: "give refunds" }),
   },
-  // One that isn't the library's, which whoever may take one hears.
   takeLibraryCourse: {
     can: WRITE,
-    input: ({ draft: { courseId } }) => ({
-      chapterIds: [randomUUID()],
-      courseId,
-      title: "Excel for everyday work",
-    }),
+    input: ({
+      draft: {
+        library: { chapterIds, courseId },
+      },
+    }) => ({ chapterIds, courseId, title: "Excel for everyday work" }),
   },
+  takeOutDocument: { can: WRITE, input: ({ draft }) => ({ documentId: draft.oldDocumentId }) },
+  updateLanguage: {
+    can: WRITE,
+    input: ({ draft }) => ({ editionId: draft.spanishId, trainingId: draft.trainingId }),
+  },
+  writeWhatFailed: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
 };

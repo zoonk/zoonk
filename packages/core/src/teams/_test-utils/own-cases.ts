@@ -19,6 +19,13 @@ function aboutLesson(more: More = () => ({})): OwnCase {
   return aboutCourse((world) => ({ ...more(world), lessonId: world.refunds.lessons[0]?.id }));
 }
 
+function aboutNote(more: More = () => ({})): OwnCase {
+  return {
+    input: (world, persona) => ({ ...more(world), noteId: world.askedOf(persona) }),
+    isAboutTheirs: true,
+  };
+}
+
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   ...PRACTICE_OWN_CASES,
   answerLesson: aboutLesson(({ refunds }) => ({
@@ -28,6 +35,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     stepId: refunds.lessons[0]?.steps[1]?.id,
     version: 1,
   })),
+  answerNote: aboutNote(() => ({ answer: "You're right, I changed it." })),
   answerQuestionToMe: {
     input: ({ questionTo }, persona) => ({ answer: "By phone.", questionId: questionTo(persona) }),
     isAboutTheirs: true,
@@ -58,13 +66,20 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     round: 1,
     version: 1,
   })),
+  listNotes: { input: () => ({}), isAboutTheirs: false },
   // The company's line changed since, which whoever works there hears.
   markNoticeRead: {
     input: () => ({ language: "en", version: "an older one", words: "What it sees of you." }),
     isAboutTheirs: false,
   },
   openLesson: aboutLesson(() => ({ version: 1 })),
+  openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
   sayItHelped: aboutCourse(() => ({ helped: true })),
+  sayItsWrong: aboutLesson(() => ({
+    noteId: randomUUID(),
+    showsName: true,
+    words: "It's the paper tape now.",
+  })),
   seeAnswer: {
     input: ({ noteOf }, persona) => ({ id: noteOf(persona), kind: "note" }),
     isAboutTheirs: true,
@@ -79,6 +94,8 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
+  seeNote: aboutNote(),
+  seeNotePhoto: aboutNote(),
   seeNotice: { input: () => ({}), isAboutTheirs: false },
   seeQuestionsToMe: { input: () => ({}), isAboutTheirs: false },
   seeReturns: { input: () => ({}), isAboutTheirs: false },
@@ -87,6 +104,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
+  seeWhoKeeps: aboutCourse(),
   sendCertificate: {
     input: ({ organizationId, people }, persona) => ({
       said: { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null },

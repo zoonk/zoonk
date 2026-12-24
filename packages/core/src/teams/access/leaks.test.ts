@@ -6,6 +6,7 @@ import {
   isTeamsCompanyModel,
 } from "@zoonk/db/teams-models";
 import { describe, expect, it } from "vitest";
+import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type Nina, playNina, readCompany, withoutWhich } from "../_test-utils/two-ninas";
@@ -80,6 +81,7 @@ describe("what a company can't learn about somebody", () => {
   });
 
   it("gets the same, word for word, of somebody perfect and somebody awful", async () => {
+    signUploadPlaces();
     const [perfect, awful] = await Promise.all([playCompany("perfect"), playCompany("awful")]);
     const [ofPerfect, ofAwful] = await Promise.all([askEverything(perfect), askEverything(awful)]);
 

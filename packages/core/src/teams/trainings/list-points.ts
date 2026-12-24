@@ -29,7 +29,7 @@ export const listPoints = defineTeamsRead({
   needs: "writes",
   output: z.object({ points: z.array(pointSchema), title: z.string(), trainingId: uuidSchema() }),
   reach: "company",
-  run: async ({ db }, { trainingId }) => {
+  run: async ({ actor: { seesNames }, db }, { trainingId }) => {
     const [training, points] = await Promise.all([
       db.teamsTraining.findFirst({ where: { id: trainingId } }),
       db.teamsPoint.findMany({
@@ -66,7 +66,7 @@ export const listPoints = defineTeamsRead({
         isAside: aside.has(key),
         lesson: byId.get(lessonId ?? "") ?? null,
         page,
-        settledBy: settledBy?.name ?? null,
+        settledBy: seesNames ? (settledBy?.name ?? null) : null,
         state,
         why,
         words,

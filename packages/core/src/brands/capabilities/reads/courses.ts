@@ -82,6 +82,7 @@ export const listCourses = defineCapability({
     nextPage: nextPageSchema,
   }),
   path: "/courses",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { archived, page }) => {
     const { organizationId } = actor;
@@ -141,6 +142,7 @@ export const getCourse = defineCapability({
   name: "get_course",
   output: z.object({ ...courseFields, chapters: z.array(chapterSchema) }),
   path: "/courses/{courseId}",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { courseId }) => {
     const { organizationId } = actor;
@@ -235,6 +237,7 @@ export const getLesson = defineCapability({
     written: z.boolean(),
   }),
   path: "/lessons/{lessonId}",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { lessonId }) => {
     const lesson = await prisma.lesson.findFirst({

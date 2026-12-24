@@ -103,7 +103,14 @@ async function savePointsInWrite(
     course: { organizationId, trainingId },
     found,
     isWhole,
-  }: { course: PointCourse; found: readonly FoundPoint[]; isWhole: boolean },
+    unchanged,
+  }: {
+    course: PointCourse;
+    found: readonly FoundPoint[];
+    isWhole: boolean;
+    /** Pages that say what they said, so their rules stay as they are. */
+    unchanged: readonly Pick<PointPage, "page" | "sourceId" | "textHash">[];
+  },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
 
@@ -122,10 +129,22 @@ async function savePointsInWrite(
   });
 
   const known = await db.teamsPoint.findMany({ where: { sourceId: { not: null }, trainingId } });
-  const { added, gone, kept, reworded } = reconcilePoints({ found, known });
+  const same = new Map(unchanged.map((page) => [`${page.sourceId}:${page.textHash}`, page]));
+  const onSamePage = known.filter((point) => same.has(`${point.sourceId}:${point.textHash}`));
+
+  const { added, gone, kept, reworded } = reconcilePoints({
+    found,
+    known: known.filter((point) => !onSamePage.includes(point)),
+  });
+
+  // The same words can move to another page.
+  const moved = onSamePage.flatMap(({ id, page, sourceId, textHash }) => {
+    const now = same.get(`${sourceId}:${textHash}`);
+    return now && now.page !== page ? [{ id, page: now.page, textHash }] : [];
+  });
 
   await Promise.all([
-    ...kept.map(({ id, page, textHash }) =>
+    ...[...kept, ...moved].map(({ id, page, textHash }) =>
       db.teamsPoint.updateMany({ data: { page, textHash }, where: { id } }),
     ),
     ...reworded.map(({ earlierWords, id, page, textHash, words }) =>
