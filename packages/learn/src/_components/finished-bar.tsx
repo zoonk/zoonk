@@ -43,7 +43,6 @@ export function FinishedBar({
               busy={isPending}
               className="min-w-0 flex-none px-5"
               onClick={practice}
-              size="lg"
               variant="outline"
             >
               {t({
@@ -56,16 +55,11 @@ export function FinishedBar({
         }
       >
         {next ? (
-          <EnterLink className={DETAIL_PRIMARY_CLASS} href={next.href} size="lg">
+          <EnterLink className={DETAIL_PRIMARY_CLASS} href={next.href}>
             {next.label}
           </EnterLink>
         ) : (
-          <EnterButton
-            busy={isPending}
-            className={DETAIL_PRIMARY_CLASS}
-            onClick={practice}
-            size="lg"
-          >
+          <EnterButton busy={isPending} className={DETAIL_PRIMARY_CLASS} onClick={practice}>
             {t({
               description: "[action] Starts practice after a completed learning item.",
               id: "practiceButton",

@@ -11,6 +11,9 @@ const toggleVariants = cva(
     defaultVariants: { size: "default", variant: "default" },
     variants: {
       size: {
+        // A choice as tall as a field: 44px on touch, 36px with a mouse.
+        control:
+          "text-control min-h-control min-w-(--control-height) gap-2 px-3.5 py-1.5 text-start whitespace-normal",
         default: "h-9 min-w-9 rounded-lg px-2.5",
         lg: "h-10 min-w-10 px-2.5",
         sm: "h-8 min-w-8 px-3",
@@ -61,4 +64,4 @@ function Toggle({
   );
 }
 
-export { Toggle };
+export { Toggle, toggleVariants };

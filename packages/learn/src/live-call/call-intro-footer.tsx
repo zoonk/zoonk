@@ -135,7 +135,6 @@ export function CallIntroFooter({
             className="shrink-0"
             {...{ [HELD_ASK_ATTRIBUTE]: "microphone" }}
             onClick={microphone.call}
-            size="lg"
             type="button"
             variant="outline"
           >

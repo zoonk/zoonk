@@ -93,11 +93,7 @@ export function WriteBottomBar({
     return (
       <BottomBar>
         <BottomBarActions ask={ask}>
-          <EnterLink
-            className={DETAIL_PRIMARY_CLASS}
-            href={essayHref(unfinished.blockId)}
-            size="lg"
-          >
+          <EnterLink className={DETAIL_PRIMARY_CLASS} href={essayHref(unfinished.blockId)}>
             {t("Continue")}
           </EnterLink>
         </BottomBarActions>
@@ -161,7 +157,6 @@ export function WriteBottomBar({
               setBusy(false);
             }
           }}
-          size="lg"
         >
           {t("Write")}
         </EnterButton>

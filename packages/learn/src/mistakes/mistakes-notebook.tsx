@@ -113,7 +113,6 @@ function PracticeBar({ hrefs, notebook }: { hrefs: MistakesHrefs; notebook: Note
           href={hrefs.practice}
           // Practice picks a fresh set of mistakes when it opens, so it isn't prefetched.
           prefetch={false}
-          size="lg"
         >
           {resume
             ? t("Continue practice")

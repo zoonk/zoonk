@@ -187,6 +187,7 @@
     "vitest/require-top-level-describe": "off",
     "vitest/valid-title": "off",
 
+    "zoonk/bar-decides-size": "error",
     "zoonk/buddy-in-ask": "error",
     "zoonk/caller-slot-wins": "error",
     "zoonk/disable-reason": "error",
@@ -210,6 +211,7 @@
     "zoonk/one-glyph-button": "error",
     "zoonk/one-question-action-bar": "error",
     "zoonk/one-stage": "error",
+    "zoonk/row-draws-chevron": "error",
     "zoonk/shortcut-keys": "error",
     "zoonk/static-failure-operation": "error",
     "zoonk/padding-around-multiline-statements": "error",
