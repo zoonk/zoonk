@@ -42,7 +42,7 @@ test("a teacher alone makes a class from first names in one box", async ({
 
   await expect(make).toBeDisabled();
 
-  await pick("One grade for everyone left", "Grade 4");
+  await pick("Everyone with no grade yet", "Grade 4");
 
   await expect(page.getByRole("combobox", { name: "The grade of Ode V." })).toHaveValue("5");
   await expect(page.getByRole("combobox", { name: "The grade of Bex" })).toHaveValue("4");

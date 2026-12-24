@@ -178,7 +178,7 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-terms`}>{t("Terms in the year")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-terms`}>{t("Parts of the year")}</FieldLabel>
         <NativeSelect
           id={`${id}-terms`}
           onChange={(event) => setTerms(Number(event.target.value))}

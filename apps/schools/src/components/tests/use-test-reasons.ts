@@ -22,7 +22,7 @@ export function useTestReasons(): Partial<Record<string, string>> {
     ),
     notWritten: t("That one didn’t come out right. Try again."),
     nothingElse: t("No other question like this one"),
-    nothingLate: t("It’s in the term already"),
+    nothingLate: t("It counts already"),
     onScreen: t("One of them answered on a screen, so those answers are theirs"),
     otherVersion: t("Their sheet is another version of the test"),
     tooMany: t("That’s as many questions as a test takes"),

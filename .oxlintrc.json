@@ -394,7 +394,8 @@
         "apps/schools/src/app/*/(site)/**/*.tsx",
         "apps/schools/src/components/site/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
-        "apps/main/src/components/marketing/**/*.tsx"
+        "apps/main/src/components/marketing/**/*.tsx",
+        "scripts/marketing/studio/src/demo/**"
       ],
       "rules": { "eslint/no-magic-numbers": "off" }
     },

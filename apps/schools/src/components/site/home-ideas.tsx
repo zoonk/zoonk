@@ -2,11 +2,12 @@ import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
-import { ResultsScene, SheetScene, showsCards } from "./paper-check";
+import { getCodePiece, nameOfficialExams, showsCards } from "./own-place";
+import { ResultsScene, SheetScene } from "./paper-check";
 import { Cast, Piece } from "./pieces";
 
 export async function CodeIdea() {
-  const t = await getExtracted();
+  const [t, codePiece] = await Promise.all([getExtracted(), getCodePiece()]);
 
   return (
     <IdeaField
@@ -19,7 +20,7 @@ export async function CodeIdea() {
       lead={t({
         description: "Under “Type the code. Get the class.”",
         message:
-          "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum.",
+          "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you.",
       })}
       scene={
         <Scene height={860} phone={640}>
@@ -41,7 +42,7 @@ export async function CodeIdea() {
             at={[270, 190, 340, 3]}
             cut={640}
             layer={3}
-            name="codeUs"
+            name={codePiece}
             phone={[140, 170, 235, 3]}
           />
         </Scene>
@@ -146,7 +147,11 @@ export async function AttendanceIdea() {
 }
 
 export async function PaperIdea() {
-  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
+  const [t, hasCards, exams] = await Promise.all([
+    getExtracted(),
+    showsCards(),
+    nameOfficialExams(),
+  ]);
 
   return (
     <IdeaField
@@ -157,11 +162,21 @@ export async function PaperIdea() {
         message: "Test on paper. <em>Grade by phone.</em>",
         values: { em },
       })}
-      lead={t({
-        description: "Under “Test on paper. Grade by phone.”",
-        message:
-          "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again.",
-      })}
+      lead={
+        exams
+          ? t({
+              description:
+                "Under “Test on paper. Grade by phone.” {exams} names official exams, such as “SAT or ACT”.",
+              message:
+                "Print a test on what you taught, or one like the {exams}. Point your phone at the pile and see what to teach again.",
+              values: { exams },
+            })
+          : t({
+              description: "Under “Test on paper. Grade by phone.”",
+              message:
+                "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again.",
+            })
+      }
       scene={
         hasCards ? (
           <Scene height={880} phone={640}>
@@ -191,41 +206,6 @@ export async function PaperIdea() {
         )
       }
       tone="violet"
-    />
-  );
-}
-
-export async function ReportsIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      headline={t.rich({
-        description:
-          "The comments a teacher writes on every student's report are drafted for them. <em> marks the part on its own line.",
-        message: "Thirty reports. <em>Already drafted.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Thirty reports. Already drafted.”",
-        message:
-          "Each comment is drafted from the student’s own work. You read it, change what you want and sign it off.",
-      })}
-      scene={
-        <Scene height={780} phone={540}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A report comment ready to read, with the work it came from.",
-            })}
-            at={[90, 60, 380, -4]}
-            cut={645}
-            name="comment"
-            phone={[50, 20, 290, -4]}
-          />
-        </Scene>
-      }
-      tone="paper"
     />
   );
 }

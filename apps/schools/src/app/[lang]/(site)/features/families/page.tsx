@@ -38,11 +38,11 @@ async function AbsenceIdea() {
       headline={t.rich({
         description:
           "A family is told when their child didn't arrive at school. <em> marks the part on its own line.",
-        message: "Not at school? <em>Families know at once.</em>",
+        message: "Not at school? <em>Families know in minutes.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “Not at school? Families know at once.”",
+        description: "Under “Not at school? Families know in minutes.”",
         message: "The message says which child, and one tap tells the teacher what happened.",
       })}
       scene={
@@ -85,7 +85,7 @@ async function ReportIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A child’s report in plain Spanish.",
+              message: "A child’s report in Spanish.",
             })}
             at={[110, 60, 380, 4]}
             cut={440}

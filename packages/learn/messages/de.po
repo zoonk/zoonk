@@ -2276,7 +2276,7 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Link kopieren"
 
-#. A certificate's fact: the school that gave it to its teacher.
+#. A certificate's fact: the school that gave it to its teacher or student.
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
@@ -2453,14 +2453,19 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "Du hast dieses Level abgeschlossen und mindestens die Hälfte der Lektionen bearbeitet."
 
 #: src/certificates/certificate-meaning.tsx
-msgctxt "lvXzxX"
-msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
 msgstr ""
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
 msgid "A record of completion on Zoonk, not academic credit."
 msgstr "Ein Nachweis über den Abschluss auf Zoonk, keine anrechenbare Studienleistung."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr ""
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"

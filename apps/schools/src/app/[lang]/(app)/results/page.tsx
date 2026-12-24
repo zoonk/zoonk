@@ -58,7 +58,7 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
       {results ? (
         <ResultsView results={results} schoolId={schoolId} />
       ) : (
-        <p className="text-muted-foreground text-sm">{t("Nothing to show this term yet")}</p>
+        <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
       )}
       <Suspense fallback={null}>
         <TrainingHours schoolId={schoolId} />

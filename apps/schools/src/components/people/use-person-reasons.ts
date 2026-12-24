@@ -10,9 +10,7 @@ export function usePersonReasons(): Partial<Record<string, string>> {
     alreadyThere: t("They’re already there."),
     changedSince: t("Their class has changed since, so it can’t be undone."),
     closedYear: t("That school year is closed."),
-    otherScale: t(
-      "They have grades this term on another scale. Close the term first, or take those grades out.",
-    ),
+    otherScale: t("They have open grades on another scale. Close those first, or take them out."),
     otherWay: t("Open the other person’s page and join them from there."),
     practiceSpace: t("Only first names until your school is confirmed."),
     sameClass: t("They’re in that class already."),

@@ -132,6 +132,54 @@ function DayTimes({
   );
 }
 
+/** The times still free, by day. One tap picks and one books. */
+export function OfferedTimes({
+  busy,
+  onBook,
+  onPick,
+  picked,
+  timeZone,
+  times,
+}: {
+  busy: boolean;
+  onBook: () => void;
+  onPick: (id: string) => void;
+  picked: string | null;
+  timeZone: string;
+  times: Times["times"];
+}) {
+  const t = useExtracted();
+
+  const days = Map.groupBy(times, ({ startsAt }) =>
+    getIsoDay({ now: new Date(startsAt), timeZone }),
+  );
+
+  return (
+    <div className="flex flex-col gap-8">
+      {[...days].map(([day, own]) => (
+        <DayTimes
+          day={day}
+          key={day}
+          onPick={onPick}
+          picked={picked}
+          timeZone={timeZone}
+          times={own}
+        />
+      ))}
+      <EnterButton
+        busy={busy}
+        className="min-h-14 w-full text-lg"
+        disabled={!picked}
+        enter="off"
+        onClick={onBook}
+        size="lg"
+      >
+        {t({ description: "[button] Takes the picked time for a meeting.", message: "Book it" })}
+      </EnterButton>
+    </div>
+  );
+}
+
 /** The times a teacher offered, the school's own clock. One tap picks and one books. */
 export function MeetingTimes({ address }: { address: MessageAddress }) {
   const t = useExtracted();
@@ -200,11 +248,7 @@ export function MeetingTimes({ address }: { address: MessageAddress }) {
     );
   }
 
-  const days = Map.groupBy(times, ({ startsAt }) =>
-    getIsoDay({ now: new Date(startsAt), timeZone }),
-  );
-
-  if (days.size === 0) {
+  if (times.length === 0) {
     return (
       <p className="text-lg">
         {t({
@@ -216,27 +260,13 @@ export function MeetingTimes({ address }: { address: MessageAddress }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      {[...days].map(([day, own]) => (
-        <DayTimes
-          day={day}
-          key={day}
-          onPick={setPicked}
-          picked={picked}
-          timeZone={timeZone}
-          times={own}
-        />
-      ))}
-      <EnterButton
-        busy={isBooking}
-        className="min-h-14 w-full text-lg"
-        disabled={!picked}
-        enter="off"
-        onClick={() => book(picked)}
-        size="lg"
-      >
-        {t({ description: "[button] Takes the picked time for a meeting.", message: "Book it" })}
-      </EnterButton>
-    </div>
+    <OfferedTimes
+      busy={isBooking}
+      onBook={() => book(picked)}
+      onPick={setPicked}
+      picked={picked}
+      timeZone={timeZone}
+      times={times}
+    />
   );
 }

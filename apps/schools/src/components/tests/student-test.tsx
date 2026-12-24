@@ -232,7 +232,7 @@ function CameAfter({
 
   return (
     <div className="bg-muted/60 flex items-center justify-between gap-3 rounded-xl px-4 py-3">
-      <p className="text-sm">{t("Came in after the term closed")}</p>
+      <p className="text-sm">{t("Came in after grades closed")}</p>
       {mayCount && (
         <Button
           busy={pending}

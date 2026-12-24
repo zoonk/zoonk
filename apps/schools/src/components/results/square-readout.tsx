@@ -17,7 +17,7 @@ export function SquareReadout({ cell: { before, share } }: { cell: ResultCell })
           <span className="text-muted-foreground text-sm">
             {t({
               description: "What a grade's result in a subject was the term before. A share.",
-              message: "{share} last term",
+              message: "{share} before",
               values: { share: toShare(before) },
             })}
           </span>

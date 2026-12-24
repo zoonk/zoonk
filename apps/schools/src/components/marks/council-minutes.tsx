@@ -56,7 +56,9 @@ export function CouncilMinutes({
         .toSorted()
         .at(-1) ?? today,
     locale: language,
+    role: "sentence",
     today: "",
+    year: "always",
   });
 
   return (

@@ -116,7 +116,7 @@ export function ReportsScreen({
 
   const { change, pending } = useChange({
     alreadySeen: t("Students already have it. Ask whoever leads the school to change it."),
-    termClosed: t("A closed term keeps its comments."),
+    termClosed: t("Comments stay as they are once grades are closed."),
     yearClosed: t("This school year is closed."),
   });
 

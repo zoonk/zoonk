@@ -1,11 +1,5 @@
 import { HomeCountries } from "@/components/site/home-countries";
-import {
-  AttendanceIdea,
-  CardsIdea,
-  CodeIdea,
-  PaperIdea,
-  ReportsIdea,
-} from "@/components/site/home-ideas";
+import { AttendanceIdea, CardsIdea, CodeIdea, PaperIdea } from "@/components/site/home-ideas";
 import {
   DataIdea,
   FamiliesIdea,
@@ -16,6 +10,7 @@ import { Cast, Piece } from "@/components/site/pieces";
 import { Prices } from "@/components/site/prices";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
+import { RecordIdea } from "@/components/site/work-ideas";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { Scene } from "@zoonk/ui/components/poster";
@@ -57,8 +52,8 @@ export async function generateMetadata(): Promise<Metadata> {
 function HeroPieces() {
   return (
     <Scene height={940} phone={330} width={1440}>
-      <Piece at={[-90, 200, 300, -9]} eager name="attendance" phone={[-70, 40, 190, -9]} />
-      <Piece at={[1230, 180, 300, 9]} eager name="codeUs" phone={[270, 30, 190, 9]} />
+      <Piece at={[-90, 200, 300, -9]} eager name="student" phone={[-70, 40, 190, -9]} />
+      <Piece at={[1230, 180, 300, 9]} eager name="plan" phone={[270, 30, 190, 9]} />
       <Cast at={[236, 640, 190, -6]} eager layer={5} name="zu-cheer" phone={[128, 60, 140, 0]} />
     </Scene>
   );
@@ -88,7 +83,7 @@ export default async function HomePage() {
       <CardsIdea />
       <AttendanceIdea />
       <PaperIdea />
-      <ReportsIdea />
+      <RecordIdea tone="paper" />
       <FamiliesIdea />
       <PrincipalIdea />
       <ListIdea />

@@ -2505,9 +2505,15 @@ importers:
       '@zoonk/learner-web':
         specifier: workspace:*
         version: link:../../../packages/learner-web
+      '@zoonk/paper-scan':
+        specifier: workspace:*
+        version: link:../../../packages/paper-scan
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../../packages/player
+      '@zoonk/print':
+        specifier: workspace:*
+        version: link:../../../packages/print
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../../packages/ui

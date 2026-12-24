@@ -29,7 +29,7 @@
       "tailwind": false
     },
     "scripts/marketing/studio": {
-      "entry": [".eloqnt/config.ts"],
+      "entry": [".eloqnt/config.ts", "src/demo/camera/use-card-reader.ts!"],
       "project": ["src/**/*.{ts,tsx}!"]
     },
     "apps/android": {

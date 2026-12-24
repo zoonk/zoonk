@@ -54,7 +54,7 @@ function QuestionRow({
           )}
           {found && (
             <span className="text-sm">
-              {t("Its answer key is wrong. The term is closed, so nothing changed yet.")}
+              {t("Its answer key is wrong. Those grades are closed, so nothing changed yet.")}
             </span>
           )}
         </span>

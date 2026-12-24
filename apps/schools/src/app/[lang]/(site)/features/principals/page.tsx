@@ -119,7 +119,7 @@ async function RulesIdea() {
           "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school.",
       })}
       scene={
-        <Scene height={660} phone={450}>
+        <Scene height={680} phone={470}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
@@ -127,7 +127,7 @@ async function RulesIdea() {
                 "A school’s place, curriculum, grade levels, grading and terms, each open to change.",
             })}
             at={[110, 60, 380, -4]}
-            cut={410}
+            cut={445}
             name="rules"
             phone={[50, 20, 290, -4]}
           />
@@ -182,7 +182,7 @@ export default async function PrincipalsPage() {
         lead={t({
           description: "Under “See who needs you before the bell.”",
           message:
-            "Which child nobody has heard about, which classes haven’t taken attendance and which plans are waiting for you.",
+            "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you.",
         })}
         scene={
           <Scene height={800} phone={560}>

@@ -187,7 +187,7 @@ export function ReadyList({
             icon={PenLineIcon}
             name={t({
               description: "What students write about this topic is still being written by us.",
-              message: "Something to write on the way",
+              message: "Writing task on the way",
             })}
           />
         )}

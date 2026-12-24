@@ -14,7 +14,8 @@ export function PrintNotice({ notice, onDone }: { notice: AbsenceNotice; onDone:
 
   const say = (name: AbsenceNotice["title"]) => readName({ language, languages: [language], name });
 
-  const sayDay = (isoDate: string) => formatIsoDate({ isoDate, locale: language, today: "" });
+  const sayDay = (isoDate: string) =>
+    formatIsoDate({ isoDate, locale: language, role: "sentence", today: "", year: "always" });
 
   const percent = new Intl.NumberFormat(language, { maximumFractionDigits: 1, style: "percent" });
 
