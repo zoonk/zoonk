@@ -29,7 +29,9 @@ function SkillRow({
         <Checkbox checked={isOn} className="mt-1" onCheckedChange={onChange} />
         <span className="min-w-0 flex-1">{title}</span>
         {code && code !== title && (
-          <span className="text-muted-foreground shrink-0 font-mono text-xs leading-6">{code}</span>
+          <span className="text-muted-foreground max-w-24 shrink-0 truncate font-mono text-xs leading-6">
+            {code}
+          </span>
         )}
       </label>
     </li>

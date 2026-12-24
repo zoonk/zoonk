@@ -10,6 +10,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ResultText, useMarkText } from "./mark-text";
 
@@ -74,7 +75,9 @@ export function HowMade({
                 {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
               </span>
             ) : (
-              <span className="text-foreground">{toText(scale, cell.value) || "–"}</span>
+              <span className={cn("text-foreground", scale?.kind === "levels" && "font-sans")}>
+                {toText(scale, cell.value) || "–"}
+              </span>
             )}
           </ListRowTrailing>
         </ListRow>

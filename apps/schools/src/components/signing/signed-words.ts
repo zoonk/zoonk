@@ -20,7 +20,7 @@ const MARKS: readonly (readonly [RegExp, string])[] = [
  * A formula as digits. The translator signs "1/4" as a fraction and "um quarto" as a bedroom, so it never
  * gets the words a screen reader would say.
  */
-export function writeFormula(latex: string): string {
+function writeFormula(latex: string): string {
   return MARKS.reduce((text, [from, to]) => text.replaceAll(from, to), latex)
     .replaceAll(/\s+/gu, " ")
     .trim();

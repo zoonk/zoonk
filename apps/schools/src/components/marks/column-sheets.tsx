@@ -187,6 +187,14 @@ export function ColumnSheet({
 
   return (
     <FormSheet
+      action={
+        isLine
+          ? t({
+              description: "[button] Ends what a person was doing and closes it.",
+              message: "Done",
+            })
+          : undefined
+      }
       busy={pending}
       canSave={isLine || (title.trim() !== "" && read !== null)}
       onClose={onClose}

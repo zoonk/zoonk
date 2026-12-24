@@ -88,7 +88,9 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
   const format = useFormatNumber();
   const formatShare = useFormatShare();
   const toPassMark = useToPassMark();
-  const { attendance, passing, scale } = group;
+  const { attendance, isBySkill, passing: rule, scale } = group;
+  // Nothing adds up where each skill has its level, so no number holds anybody back.
+  const passing = isBySkill ? null : rule;
   const open = (sheet: Sheet) => onOpen && (() => onOpen(sheet));
 
   const toAttendanceWords = (minimum: GradingGroup["attendance"]) => {
@@ -124,6 +126,7 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
     <PageSection>
       <PageSectionTitle>{t("To pass the year")}</PageSectionTitle>
       <ListGroup>
+        {isBySkill && <RuleRow icon={FlagIcon} label={t("Everyone moves on")} />}
         {passing?.kind === "always" && (
           <RuleRow icon={FlagIcon} label={t("Everyone moves on")} onOpen={open("passing")} />
         )}

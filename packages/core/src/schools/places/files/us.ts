@@ -222,7 +222,7 @@ export const UNITED_STATES: PlaceFile = {
   ],
   // Suggested, never set: each school or its state decides.
   skillReports: {
-    for: ["elementary"],
+    for: ["pre-k", "elementary"],
     levels: [
       { key: "beginning", label: { en: "Beginning", es: "Inicial" }, value: 1 },
       { key: "developing", label: { en: "Developing", es: "En desarrollo" }, value: 2 },
