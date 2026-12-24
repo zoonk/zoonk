@@ -34,6 +34,7 @@ type BrandPath = BrandPathOptions & {
   maxLessons: number;
   task: keyof typeof TASK_WAITS;
   template: string;
+  variants?: Record<string, boolean>;
 };
 
 type Draft = Awaited<ReturnType<typeof draftPath>>;
@@ -49,12 +50,16 @@ async function draftPath({ flaws, path }: { flaws: readonly string[]; path: Bran
     task,
     template,
     useFallback = true,
+    variants,
   } = path;
 
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: undefined,
-    template: selectPromptVariants({ template, variants: { redraft: flaws.length > 0 } }),
+    template: selectPromptVariants({
+      template,
+      variants: { ...variants, redraft: flaws.length > 0 },
+    }),
   });
 
   const userPrompt = [

@@ -92,7 +92,7 @@ describe(placeDocumentPoints, () => {
     // The first never says day 31, and nobody can find "Call Leo" there.
     expect(points).toStrictEqual([
       { lesson: 0, state: "missing", why: null },
-      { lesson: 0, state: "taught" },
+      { lesson: 0, state: "taught", words: "After that, we repair it" },
       { lesson: 0, state: "missing", why: null },
     ]);
   });

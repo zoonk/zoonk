@@ -39,7 +39,8 @@ function formatPages(pages: ReadDocumentPointsParams["pages"]): string {
     .join("\n");
 }
 
-const SENTENCE = /[^\n.!?。！？]+(?:[.!?。！？]+(?!\d)|\n|$)/gu;
+/** A line, or up to a mark that ends one. "2.5" and "9:30" hold no end. */
+const SENTENCE_END = /\n|(?<=[.!?。！？])(?!\d)/u;
 
 /** Sentences with a number that no point holds. An amount, a day or a limit is the rule most often dropped. */
 function listNumbersMissed({
@@ -55,8 +56,9 @@ function listNumbersMissed({
       .map(({ words }) => words)
       .join("\n");
 
-    return [...text.matchAll(SENTENCE)]
-      .map(([sentence]) => sentence.trim())
+    return text
+      .split(SENTENCE_END)
+      .map((sentence) => sentence.trim())
       .filter((sentence) => {
         const numbers = listNumbers(sentence);
         return numbers.some((number) => !kept.includes(number));

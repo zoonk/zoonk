@@ -25,8 +25,8 @@ const schema = z.object({
 /* oxlint-enable sort-keys */
 
 export type PlacedPoint =
-  /** Where it's taught, by its position in `lessons`. */
-  | { lesson: number; state: "taught" }
+  /** Where it's taught, by its position in `lessons`, and that lesson's own words for it. */
+  | { lesson: number; state: "taught"; words: string }
   | { state: "practiced" }
   /** `why` is what a lesson says instead, when one says something else. */
   | { lesson: number | null; state: "missing"; why: string | null };
@@ -88,13 +88,16 @@ function settle({
     return { ...missing, why: placed.says === "different" && why ? why : null };
   }
 
-  const isThere = findOnPage({ page: text, words: placed.lessonWords ?? "" }) !== null;
+  const words = findOnPage({ page: text, words: placed.lessonWords ?? "" });
 
-  if (!isThere || findUnsaidNumbers({ lesson: text, rule: rules[position] ?? "" }).length > 0) {
+  if (
+    words === null ||
+    findUnsaidNumbers({ lesson: text, rule: rules[position] ?? "" }).length > 0
+  ) {
     return missing;
   }
 
-  return index === null ? { state: "practiced" } : { lesson: index, state: "taught" };
+  return index === null ? { state: "practiced" } : { lesson: index, state: "taught", words };
 }
 
 /** Reads a course backwards: for each rule of its documents, the lesson that teaches it, or that none does. */

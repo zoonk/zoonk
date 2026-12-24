@@ -131,6 +131,7 @@ export type {
   TeamsNote,
   TeamsOwnPart,
   TeamsPerson,
+  TeamsPoint,
   TeamsProof,
   TeamsStay,
   TeamsText,

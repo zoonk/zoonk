@@ -1,5 +1,7 @@
 import "server-only";
 import { type Lesson, type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
+import { loadCompanySources } from "../../brands/problems/_utils/company-sources";
+import { findAnsweringCompany } from "../../brands/problems/company-pages";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { toPrivateTo } from "../private-to";
@@ -47,10 +49,25 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
-    // What a company wrote is what its team is taught.
-    toPrivateTo(lesson).teamId !== null ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)
   );
+}
+
+/**
+ * What a company wrote is what its team is taught. A course for Teams that no document was picked for has nothing of
+ * the company's, so it reads official texts as the library does, never a model's memory.
+ */
+async function isTaughtFromCompany(lesson: LessonToCheck): Promise<boolean> {
+  if (toPrivateTo(lesson).teamId === null) {
+    return false;
+  }
+
+  const reading = lesson.homeChapter?.homeCourseId
+    ? await findAnsweringCompany(lesson.homeChapter.homeCourseId)
+    : null;
+
+  const documents = reading?.pickedOnly ? await loadCompanySources(reading) : null;
+  return documents === null || documents.length > 0;
 }
 
 /**
@@ -64,7 +81,7 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
     return null;
   }
 
-  if (await hasLessonMaterial(lessonId)) {
+  if ((await hasLessonMaterial(lessonId)) || (await isTaughtFromCompany(lesson))) {
     return null;
   }
 
