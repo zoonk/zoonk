@@ -1,6 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { cacheLife, cacheTag } from "next/cache";
+import { siteTag } from "../../cache/tags";
 import { type ContentKind } from "../../library/_utils/made-here";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { IS_PRIVATE } from "../sites/private-site";
 
 /** Not live yet, or put away when its page changed hands. */
@@ -10,9 +13,15 @@ const UNOPENED_COMPANY = { OR: [{ kind: "hidden" as const }, { brandSite: IS_PRI
  * A course an academy has before anyone can open it. One we wrote about a company's product carries
  * its name too, and people keep studying it whatever the company does with its page.
  */
-const UNOPENED_COURSE = { isPublished: false, organization: UNOPENED_COMPANY, productId: null };
+const UNOPENED_COURSE = {
+  OR: [{ academyCourse: { isNot: null } }, { model: COMPANY_WRITER }, { productId: null }],
+  isPublished: false,
+  organization: UNOPENED_COMPANY,
+};
 
-function findRows({ ids, kind }: { ids: string[]; kind: ContentKind }) {
+type Rows = { ids: string[]; kind: ContentKind };
+
+function findRows({ ids, kind }: Rows) {
   const id = { in: ids };
   const select = { id: true } as const;
 
@@ -42,17 +51,38 @@ function findRows({ ids, kind }: { ids: string[]; kind: ContentKind }) {
   }
 }
 
-/**
- * Of these rows, the ones of an academy that isn't live, which only its team reads. Read fresh,
- * since going live has to open them to everyone at once.
- */
+/** Kept with its companies' pages, so a page that's built ahead can ask. */
+async function findRemembered({
+  companies,
+  ...rows
+}: Rows & { companies: string[] }): Promise<string[]> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(...companies.map((id) => siteTag(id)));
+
+  const found = await findRows(rows);
+  return found.map((row) => row.id);
+}
+
+/** Of these rows, the ones of an academy that isn't live, which only its team reads. */
 export async function listUnopened({
-  ids,
   kind,
+  rows,
 }: {
-  ids: string[];
   kind: ContentKind;
+  rows: readonly { id: string; organizationId: string }[];
 }): Promise<Set<string>> {
-  const rows = ids.length > 0 ? await findRows({ ids, kind }) : [];
-  return new Set(rows.map((row) => row.id));
+  if (rows.length === 0) {
+    return new Set();
+  }
+
+  const remembered = await findRemembered({
+    companies: [...new Set(rows.map((row) => row.organizationId))],
+    ids: rows.map((row) => row.id),
+    kind,
+  });
+
+  // The API never hears that a company went live, so nobody is kept out on what it remembers.
+  const closed = remembered.length > 0 ? await findRows({ ids: remembered, kind }) : [];
+  return new Set(closed.map((row) => row.id));
 }

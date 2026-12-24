@@ -103,11 +103,12 @@ async function withReaders<T extends OpenedRow>(
   rows: readonly T[],
   kind: ContentKind,
 ): Promise<{ readers: VisibleRow; row: T }[]> {
-  const ids = rows
-    .filter((row) => row.visibility === "public" && row.organizationId !== null)
-    .map((row) => row.id);
-
-  const unopened = await listUnopened({ ids, kind });
+  const unopened = await listUnopened({
+    kind,
+    rows: rows.flatMap(({ id, organizationId, visibility }) =>
+      visibility === "public" && organizationId ? [{ id, organizationId }] : [],
+    ),
+  });
 
   return rows.map((row) => ({
     readers: unopened.has(row.id)
