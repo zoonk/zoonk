@@ -224,7 +224,9 @@ private struct ChanceSimulationView: View {
   private func histogramBar(at outcome: Double, count: Int) -> some ChartContent {
     let from = PlottableValue.value(Text(verbatim: "from"), outcome - 0.41)
     let to = PlottableValue.value(Text(verbatim: "to"), outcome + 0.41)
-    return BarMark(xStart: from, xEnd: to, y: .value(verbatim: "count", count))
+    let floor = PlottableValue.value(Text(verbatim: "floor"), 0)
+    let top = PlottableValue.value(Text(verbatim: "count"), count)
+    return RectangleMark(xStart: from, xEnd: to, yStart: floor, yEnd: top)
       .cornerRadius(3)
   }
 

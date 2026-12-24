@@ -2,23 +2,20 @@ import SwiftUI
 
 /// What a turn draws, from top to bottom.
 struct GuideScene: View {
+  let blocks: [GuideBlock]
+  /// Every scene a press can lead to, when this one keeps their room.
+  var later: [[GuideBlock]] = []
   let play: GuidePlay
   let step: LessonStep
   let content: ActivityStepContent
   let taps: GuideTaps
 
   var body: some View {
-    let scene = play.progress.scene
-    let later = play.turn.laterScenes
-    let places = ([scene.count] + later.map(\.count)).max() ?? 0
-
-    if places > 0 {
+    if !blocks.isEmpty {
       VStack(spacing: 12) {
         // A turn's drawings keep their places while it's played.
-        ForEach(0..<places, id: \.self) { index in
-          place(
-            scene.indices.contains(index) ? scene[index] : nil,
-            later: later.compactMap { $0.indices.contains(index) ? $0[index] : nil })
+        ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+          place(block, later: later.compactMap { $0.indices.contains(index) ? $0[index] : nil })
         }
       }
       .frame(maxWidth: .infinity)
@@ -26,16 +23,14 @@ struct GuideScene: View {
   }
 
   /// One place in the drawing, as tall as the tallest thing a press can put there, so what's under
-  /// it holds still. A place with nothing yet, such as a query's result, is an empty box.
-  private func place(_ block: GuideBlock?, later: [GuideBlock]) -> some View {
+  /// it holds still.
+  private func place(_ block: GuideBlock, later: [GuideBlock]) -> some View {
     let others = later.reduce(into: [GuideBlock]()) { others, next in
       if next.holdsRoom, next != block, !others.contains(next) { others.append(next) }
     }
 
     return ZStack(alignment: .top) {
-      if let block {
-        drawing(block, later: later, taps: taps)
-      }
+      drawing(block, later: later, taps: taps)
       ForEach(Array(others.enumerated()), id: \.offset) { _, next in
         drawing(next, later: later, taps: GuideTaps())
           .environment(\.holdsRoom, true)
@@ -44,9 +39,6 @@ struct GuideScene: View {
       }
     }
     .frame(maxWidth: .infinity)
-    .background {
-      if block == nil { Color.clear.panel(fill: .muted) }
-    }
   }
 
   @ViewBuilder
@@ -61,7 +53,7 @@ struct GuideScene: View {
     case .picture:
       LessonPictureView(
         image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: true,
-        hero: true)
+        hero: !play.isAnsweredInBar)
     case .rows(let rows):
       GuideRowsView(
         rows: rows, later: later.compactMap { if case .rows(let rows) = $0 { rows } else { nil } },
@@ -132,8 +124,10 @@ private struct GuideAmountsView: View {
         columns(alignment: .bottom) { bar in
           drawing(bar, height: height)
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(.border).frame(height: 1) }
         .padding(.trailing, trailing)
+        .overlay(alignment: .bottom) {
+          Rectangle().fill(Color(.foreground).opacity(0.3)).frame(height: 1)
+        }
 
         if let limit = amounts.limit { line(limit, height: height) }
       }
@@ -174,13 +168,22 @@ private struct GuideAmountsView: View {
     let share = { (value: Double) in CGFloat(max(value, 0) / top) * height }
     let shape = UnevenRoundedRectangle(
       topLeadingRadius: Radius.md, topTrailingRadius: Radius.md, style: .continuous)
+    // A bar past the line is solid up to it, so what's too much stands apart.
+    let solid =
+      if let limit = amounts.limit, bar.state == .now { min(bar.value, limit.value) } else {
+        bar.value
+      }
 
     return ZStack(alignment: .bottom) {
-      shape.fill(.vizAccent).frame(height: share(bar.value))
+      UnevenRoundedRectangle(
+        topLeadingRadius: solid == bar.value ? Radius.md : 0,
+        topTrailingRadius: solid == bar.value ? Radius.md : 0, style: .continuous
+      )
+      .fill(.vizAccent).frame(height: share(solid))
 
       if let limit = amounts.limit, bar.state == .now {
         // How far the bar is from the line.
-        shape.fill(.vizHighlightSoft)
+        shape.fill(.highlighter)
           .overlay {
             shape.strokeBorder(.vizHighlight, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
           }
@@ -278,12 +281,17 @@ private struct GuideFactsView: View {
   }
 }
 
+extension ShapeStyle where Self == Color {
+  /// What to look at, on the highlighter that lessons mark their new terms with.
+  fileprivate static var highlighter: Color { .warning.opacity(0.25) }
+}
+
 extension GuidePartState {
   /// Behind a part that isn't pressed.
   fileprivate var tint: Color {
     switch self {
     case .done: .vizAccentSoft
-    case .now: .vizHighlightSoft
+    case .now: .highlighter
     case .wrong: Color.destructive.opacity(0.09)
     case .dim, .plain: .clear
     }
@@ -306,7 +314,9 @@ private struct GuideRowsView: View {
   let taps: GuideTaps
 
   var body: some View {
-    if rows.join == .none, rows.rows.count == 1, let text = rows.rows[0].text {
+    if rows.join == .none, rows.rows.count == 1, later.allSatisfy({ $0.rows.count <= 1 }),
+      let text = rows.rows[0].text
+    {
       LessonRichText(text)
         .typeStyle(text.utf16.count <= shortText ? .spokenSentence : .lessonText)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -427,6 +437,9 @@ private struct GuideTableView: View {
 
   /// More columns than this need smaller words to fit a phone.
   private static let roomyColumns = 3
+  private static let edge: CGFloat = 10
+  /// Between a cell's line and the box that marks it.
+  private static let inset: CGFloat = 4
 
   private var isSmall: Bool { table.isCode || table.columns.count > Self.roomyColumns }
 
@@ -450,35 +463,48 @@ private struct GuideTableView: View {
   private var board: some View {
     VStack(alignment: .leading, spacing: 0) {
       if let title = table.title {
-        words(title).typeStyle(.body.weight(.semibold)).padding(.horizontal, 16).padding(.top, 12)
+        words(title)
+          .typeStyle(.body.weight(.semibold))
+          .padding(.horizontal, Self.edge)
+          .padding(.top, Self.edge)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .background { Color.muted }
       }
 
-      Grid(alignment: .topLeading, horizontalSpacing: 4, verticalSpacing: 0) {
-        GridRow(alignment: .bottom) {
-          ForEach(Array(table.columns.enumerated()), id: \.element.id) { index, column in
-            heading(column, at: index)
-          }
-        }
-        ForEach(Array(table.rows.enumerated()), id: \.offset) { _, row in
-          GridRow {
-            ForEach(Array(row.enumerated()), id: \.element.id) { index, cell in
-              self.cell(cell, at: index)
-            }
-          }
+      TableScroll(columns: table.columns.count) { cells }
+    }
+    .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+  }
+
+  private var cells: some View {
+    Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
+      GridRow(alignment: .bottom) {
+        ForEach(Array(table.columns.enumerated()), id: \.element.id) { index, column in
+          heading(column, at: index).tableHeader()
         }
       }
-      .padding(6)
-      .overlayPreferenceValue(GuideColumnBounds.self) { bounds in
-        GeometryReader { place in
-          ForEach(table.columns) { column in
-            if let parts = bounds[column.id]?.map({ place[$0] }), let first = parts.first {
-              mark(column, in: parts.dropFirst().reduce(first) { $0.union($1) })
-            }
+      ForEach(Array(table.rows.enumerated()), id: \.offset) { _, row in
+        Divider()
+
+        GridRow {
+          ForEach(Array(row.enumerated()), id: \.element.id) { index, cell in
+            self.cell(cell, at: index)
           }
         }
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    // Each row as tall as its own longest cell, which the row's other cells then fill.
+    .fixedSize(horizontal: false, vertical: true)
+    .tableHeaderBand()
+    .overlayPreferenceValue(GuideColumnBounds.self) { bounds in
+      GeometryReader { place in
+        ForEach(table.columns) { column in
+          if let parts = bounds[column.id]?.map({ place[$0] }), let first = parts.first {
+            mark(column, in: parts.dropFirst().reduce(first) { $0.union($1) })
+          }
+        }
+      }
+    }
   }
 
   /// A column that's pressed, or that a press marked, takes a line around all its cells.
@@ -525,15 +551,17 @@ private struct GuideTableView: View {
           : (isSmall ? TypeStyle.body : .snugReading).weight(.semibold)
       )
       .foregroundStyle(table.isCode ? .mutedForeground : Color(.foreground))
-      .padding(.horizontal, 10)
-      .padding(.vertical, 8)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(Self.edge)
       .frame(maxWidth: .infinity, alignment: alignment(at: index))
       .accessibilityHidden(!table.rows.isEmpty)
       .anchorPreference(key: GuideColumnBounds.self, value: .bounds) { [column.id: [$0]] }
   }
 
   private func cell(_ cell: GuideBlock.Table.Cell, at index: Int) -> some View {
-    let state = taps.shown(cell.id, cell.state)
+    let given = taps.shown(cell.id, cell.state)
+    // A space still to fill has nothing to mark but that it's the one asked.
+    let state = cell.text == nil && given != .now ? .plain : given
     let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
     let column = table.columns.indices.contains(index) ? table.columns[index] : nil
 
@@ -545,10 +573,11 @@ private struct GuideTableView: View {
     .typeStyle((isSmall ? .body : TypeStyle.snugReading).monospacedDigit())
     .typeWeight(state == .done ? .medium : .regular)
     .foregroundStyle(state == .done ? Color.vizAccentText : Color(.foreground))
-    .padding(.horizontal, 10)
-    .padding(.vertical, 9)
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.horizontal, Self.edge - Self.inset)
+    .padding(.vertical, 8)
     .frame(
-      maxWidth: .infinity, minHeight: 40, maxHeight: .infinity, alignment: alignment(at: index)
+      maxWidth: .infinity, minHeight: 36, maxHeight: .infinity, alignment: alignment(at: index)
     )
     .background(state == .now ? .clear : state.tint, in: shape)
     .overlay {
@@ -557,6 +586,7 @@ private struct GuideTableView: View {
       }
     }
     .opacity(state == .dim ? 0.5 : 1)
+    .padding(Self.inset)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
@@ -769,7 +799,7 @@ private struct GuidePassageView: View {
     case .done:
       text.swiftUI.backgroundColor = .vizAccentSoft
       text.swiftUI.foregroundColor = .vizAccentText
-    case .now: text.swiftUI.backgroundColor = .vizHighlightSoft
+    case .now: text.swiftUI.backgroundColor = .highlighter
     case .wrong:
       text.swiftUI.backgroundColor = Color.destructive.opacity(0.15)
       text.swiftUI.strikethroughStyle = Text.LineStyle(pattern: .solid, color: .destructive)

@@ -177,8 +177,9 @@ private struct GuideField: View {
     AccessibilityStack(alignment: .bottom, spacing: 8, stackedSpacing: 8) {
       NumericAnswerBox(
         text: Binding(get: { play.typing }, set: { play.type($0) }), unit: typed.unit,
-        unitLeads: typed.unit.map { ActivityNumberFormat.unitLeads($0) } ?? false, isRight: nil,
-        isLocked: false, label: Text(verbatim: LessonRichText.spoken(typed.label)), onSubmit: send)
+        unitLeads: typed.unit.map { ActivityNumberFormat.unitLeads($0) } ?? false,
+        isRight: play.isWaiting ? nil : true, isLocked: !play.isWaiting,
+        label: Text(verbatim: LessonRichText.spoken(typed.label)), onSubmit: send)
 
       Button(action: send) {
         Text(
@@ -190,6 +191,7 @@ private struct GuideField: View {
       .buttonSizing(.fitted)
       .environment(\.mainActionFillsRow, false)
       .environment(\.mainActionMinWidth, nil)
+      .disabled(!play.isWaiting)
     }
   }
 

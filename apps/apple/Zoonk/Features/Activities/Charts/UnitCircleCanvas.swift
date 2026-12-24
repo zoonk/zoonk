@@ -229,7 +229,8 @@ struct UnitCircleCanvas: View {
     }
     .chartsPlotText()
     .aspectRatio(1, contentMode: .fit)
-    .frame(maxWidth: 360)
+    // The circle and its waves are read together, so both fit over a phone's bar.
+    .frame(maxWidth: 264)
     .frame(maxWidth: .infinity)
   }
 

@@ -40,19 +40,30 @@ struct GuideScreen<Ask: View>: View {
 
   var body: some View {
     let turn = play.turn
+    let drawn = play.progress.scene
+    let added = Array(drawn.dropFirst(turn.scene.count))
 
     ScrollViewReader { scroll in
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
           words(turn)
-          GuideScene(
-            play: play, step: step, content: content, taps: play.taps(isNudged: isNudged))
+          scene(Array(drawn.prefix(turn.scene.count)), later: turn.laterScenes)
 
           if isWide {
             if play.isAnsweredInBar {
               GuideAnswer(play: play, isNudged: isNudged)
             }
             if showsMe { showMe }
+          }
+
+          // Under the answers, so they hold still when a press adds to the drawing.
+          if !added.isEmpty {
+            scene(added, later: [])
+              .environment(\.holdsRoom, true)
+              .id(GuideLit.added)
+              // As close as the drawing's own parts, where no answers sit between.
+              .padding(.top, isWide ? 0 : -8)
+              .transition(.opacity)
           }
         }
         .taskColumn(alignment: .leading)
@@ -62,8 +73,14 @@ struct GuideScreen<Ask: View>: View {
       .onChange(of: play.done.presses.count) {
         Task {
           try? await Task.sleep(for: Self.verdictRise)
-          withAnimation(reduceMotion ? nil : .default) { scroll.scrollTo(GuideLit.id) }
+          withAnimation(reduceMotion ? nil : .default) {
+            scroll.scrollTo(added.isEmpty ? GuideLit.id : GuideLit.added)
+          }
         }
+      }
+      // With no sentence to read first, what the turn asks about is in sight from the start.
+      .task(id: turn.id) {
+        if turn.tell == nil, play.done.presses.isEmpty { scroll.scrollTo(GuideLit.id) }
       }
     }
     .overlay(alignment: .bottomTrailing) {
@@ -99,6 +116,12 @@ struct GuideScreen<Ask: View>: View {
     .onChange(of: turn.id) { isRead = true }
   }
 
+  private func scene(_ blocks: [GuideBlock], later: [[GuideBlock]]) -> some View {
+    GuideScene(
+      blocks: blocks, later: later, play: play, step: step, content: content,
+      taps: play.taps(isNudged: isNudged))
+  }
+
   /// What's told, and what's asked when the drawing itself answers it.
   @ViewBuilder
   private func words(_ turn: GuideTurn) -> some View {
@@ -110,11 +133,17 @@ struct GuideScreen<Ask: View>: View {
           Chip(
             Text("In practice", tableName: "Player", comment: "Introduction to a hands-on task"))
         }
-        if let tell = turn.tell { LessonTextBlocks(tell).typeStyle(.lessonText) }
+        // With nothing drawn, the words are the whole screen, so they're as large as a drawing's own.
+        if let tell = turn.tell {
+          if turn.scene.isEmpty, case .look = turn.move {
+            LessonRichText(tell).typeStyle(.spokenSentence)
+          } else {
+            LessonTextBlocks(tell).typeStyle(.lessonText)
+          }
+        }
         if let asked { QuestionTitle(text: asked) }
       }
-      // Two lines' room, so a drawing stays put between a turn told in one line and in two.
-      .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
+      .frame(maxWidth: .infinity, alignment: .topLeading)
       .accessibilityElement(children: .contain)
       .accessibilityFocused($isRead)
     }
@@ -211,10 +240,12 @@ struct GuideScreen<Ask: View>: View {
 /// What a press lit in the drawing, kept in sight over the bar, which grows with the verdict.
 enum GuideLit {
   static let id = "guide-lit"
+  static let added = "guide-added"
 }
 
 extension EnvironmentValues {
-  /// A copy of a drawing that only holds its room.
+  /// A drawing nothing in it is scrolled to: a copy that only holds its room, or one that's scrolled
+  /// to whole.
   @Entry var holdsRoom = false
 }
 
