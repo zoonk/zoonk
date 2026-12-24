@@ -1877,7 +1877,7 @@ msgstr "Energia: {buddy}"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "Gwiazdki"
+msgstr "Gwiazdka"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -2465,7 +2465,7 @@ msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni.
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr "Za ukończenie wszystkich lekcji tego kursu. Czas nauki to czas spędzony na lekcjach; czas, gdy strona była otwarta, nie jest wliczany."
+msgstr "Za ukończenie wszystkich lekcji tego kursu. Czas nauki to czas spędzony na lekcjach. Sama otwarta strona się nie liczy."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"

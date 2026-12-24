@@ -2465,7 +2465,7 @@ msgstr "Ein Nachweis über den Abschluss auf Zoonk, keine anrechenbare Studienle
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr "Die Lernzeit umfasst nur die Zeit in den Lektionen. Eine geöffnete Seite zählt nicht."
+msgstr "Für den Abschluss aller Lektionen dieses Kurses. Die Lernzeit ist die Zeit in den Lektionen. Eine nur offene Seite zählt nicht."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"

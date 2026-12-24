@@ -73,7 +73,7 @@ msgstr "Während du weg warst"
 #: src/components/student-app/student-certificate.tsx
 msgctxt "TgalCJ"
 msgid "Your certificate"
-msgstr "Dein Zertifikat"
+msgstr "Zertifikat"
 
 #: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
 #: src/app/[lang]/(app)/my-marks/page.tsx
@@ -6056,7 +6056,7 @@ msgstr "Nächste Lektion"
 #: src/components/training/training-end.tsx
 msgctxt "3AFes8"
 msgid "Your certificate is ready"
-msgstr "Dein Zertifikat ist fertig"
+msgstr "Das Zertifikat ist fertig"
 
 #: src/components/lesson/lesson-end.tsx
 #: src/components/training/training-end.tsx

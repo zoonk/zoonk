@@ -3869,7 +3869,7 @@ msgstr "{child} · {relation}"
 #: src/components/enter/join-school.tsx
 msgctxt "hjVRJF"
 msgid "This invitation ended. Ask your school for a new one."
-msgstr "To zaproszenie wygasło. Poproś szkołę o nowe."
+msgstr "To zaproszenie wygasło. Szkoła może wysłać nowe."
 
 #: src/components/enter/join-school.tsx
 msgctxt "iIyUgR"
@@ -3887,12 +3887,12 @@ msgstr "Za dużo prób na dziś. Spróbuj ponownie jutro."
 #: src/components/enter/join-school.tsx
 msgctxt "HOu6Kb"
 msgid "Someone already used this code. Ask your school for a new one."
-msgstr "Ktoś już użył tego kodu. Poproś szkołę o nowy."
+msgstr "Ktoś już użył tego kodu. Szkoła może dać nowy."
 
 #: src/components/enter/join-school.tsx
 msgctxt "CQkNyB"
 msgid "What’s your code?"
-msgstr "Jaki masz kod?"
+msgstr "Jaki jest kod?"
 
 #: src/components/enter/join-school.tsx
 msgctxt "mBeLPq"
@@ -3935,7 +3935,7 @@ msgstr "Otwórz"
 #: src/components/enter/join-school.tsx
 msgctxt "BqP6jF"
 msgid "You’re already in"
-msgstr "Jesteś już w szkole"
+msgstr "Już dołączono"
 
 #: src/components/enter/join-school.tsx
 msgctxt "3-ZbkX"
@@ -4673,7 +4673,7 @@ msgstr "Nauczyciele opisują, jak radzi sobie każdy uczeń."
 #: src/components/marks/column-sheets.tsx
 msgctxt "E9KTp4"
 msgid "Habits of work"
-msgstr "Nawyki w nauce"
+msgstr "Nawyki w pracy"
 
 #. The lowest of three words a teacher marks with.
 #. How much of what a teacher reads a text for is in it: nothing so far.
@@ -5975,7 +5975,7 @@ msgstr "Księżyc"
 #: src/components/keys/key-picture.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "Gwiazdki"
+msgstr "Gwiazdka"
 
 #: src/components/keys/key-picture.tsx
 msgctxt "1Aday2"
@@ -6466,7 +6466,7 @@ msgstr "Zobacz, czego brakuje"
 #: src/components/marks/habits-field.tsx
 msgctxt "qd8m83"
 msgid "Habits of work, one on each line"
-msgstr "Nawyki w nauce, po jednym w wierszu"
+msgstr "Nawyki w pracy, po jednym w wierszu"
 
 #: src/components/marks/habits-field.tsx
 msgctxt "x4ymP9"
