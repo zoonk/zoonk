@@ -19,13 +19,14 @@ import { READY_PLAN, planChecksSchema, planContentSchema } from "./plan-content"
 
 const TEXT_USE = { ownWords: "own-words", show: "show", thisSchool: "this-school" } as const;
 
-const NAMED_BY = { credit: true, license: true, source: true, textUse: true } as const;
+export const NAMED_BY = { credit: true, license: true, source: true, textUse: true } as const;
 
 const ITEM_SELECT = {
   code: true,
   framework: {
     select: {
       credit: true,
+      isExam: true,
       language: true,
       license: true,
       name: true,
@@ -48,6 +49,7 @@ type ItemRow = {
   code: string | null;
   framework: {
     credit: string | null;
+    isExam: boolean;
     language: string;
     license: string | null;
     name: string;
@@ -97,7 +99,8 @@ export function toLibraryItem(row: ItemRow): LibraryItem {
     gradeKeys,
     heading: parent && (toShown({ ...parent, code: null, framework }).title || null),
     id,
-    isOffered: isTeachable,
+    isExam: framework.isExam,
+    isOffered: isTeachable || framework.isExam,
     isShared: framework.schoolId === SHARED_LIBRARY,
     language: framework.language,
     subjectKeys,
@@ -120,6 +123,14 @@ export function getTitleCredit(
 ): Credit | null {
   const { text, title } = toShown(row);
   return text !== null && title === text ? toCredit(row.framework) : null;
+}
+
+/** An item's row as every list names it, with the credit its words owe there. */
+export function nameItem({
+  id,
+  ...row
+}: Parameters<typeof getTitleCredit>[0] & { id: string }): NamedItem & { credit: Credit | null } {
+  return { code: row.code, credit: getTitleCredit(row), id, title: toShown(row).title };
 }
 
 /** One of everyone's items. Null for a school's own, which only its people may read. */

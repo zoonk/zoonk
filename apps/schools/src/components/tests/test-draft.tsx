@@ -23,6 +23,7 @@ import { DraftQuestions } from "./draft-questions";
 import { FitStudents } from "./fit-students";
 import { TestWays } from "./test-ways";
 import { TestWhen, type When, isGoodWhen, toSentWhen } from "./test-when";
+import { useTestLength } from "./use-test-length";
 import { useTestReasons } from "./use-test-reasons";
 
 const MAX_TITLE = 120;
@@ -119,14 +120,17 @@ export function TestDraft({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
+  const showLength = useTestLength();
   const [isAdding, setIsAdding] = useState(false);
   const [when, setWhen] = useState<When>({ day: test.today, ends: "", starts: "" });
 
   const {
     classId,
     classSubjectId,
+    exam,
     isFirst,
     languages,
+    minutes,
     offersCards,
     questions,
     students,
@@ -172,6 +176,15 @@ export function TestDraft({
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t("Add a question")}
         </Button>
+      }
+      subtitle={
+        exam &&
+        [
+          showLength({ of: exam.questions, questions: questions.length }),
+          minutes && t("{minutes, number} min", { minutes }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
       }
       title={title}
     >

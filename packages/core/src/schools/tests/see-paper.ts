@@ -17,6 +17,8 @@ const paperSchema = z.object({
   className: z.string(),
   languages: z.array(z.string()),
   layouts: layoutsSchema,
+  /** Null for as long as they need. */
+  minutes: z.int().nullable(),
   /** What its sheets' code says. */
   number: z.int(),
   place: z.string(),
@@ -61,6 +63,7 @@ export const seeTestPaper = defineSchoolRead({
       className: row.classSubject.schoolClass.name,
       languages: [...new Set(content.questions.map(({ language }) => language))],
       layouts: toLayouts(test),
+      minutes: rules.minutes,
       number: getTestNumber(assignmentId),
       place: school.place,
       printed: Object.fromEntries(

@@ -1,7 +1,8 @@
 import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { getWeekday } from "./date-rules";
-import { type Localized, type Source } from "./place-schema";
+import { type Localized } from "./place-schema";
 import { ruleFor, rulesFor } from "./rule-for";
+import { type Source } from "./source-schema";
 import { type SchoolDay, type YearRules } from "./year-schema";
 
 export type CalendarDay = {

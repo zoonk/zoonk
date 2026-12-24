@@ -29,6 +29,7 @@ import { z } from "zod";
 
 const madeSchema = z.strictObject({
   classSubjectId: uuidSchema(),
+  examKey: z.string().optional(),
   isFirst: z.boolean(),
   title: z.string(),
 });

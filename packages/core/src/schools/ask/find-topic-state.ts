@@ -22,25 +22,39 @@ export async function findTopicState({
     return null;
   }
 
-  const items = await Promise.all(
-    found.data.items.slice(0, MOST_TOPICS).map(async ({ classes, code, credit, id, title }) => {
-      const fit = classes.find(({ classId }) => classIds.includes(classId));
-      const page = await getLibraryPage({ classSubjectId: fit?.subjectId, itemId: id, schoolId });
+  const { items: named } = found.data;
 
-      return page.status === "ready"
-        ? [
-            {
-              code,
-              credit,
-              id,
-              subjectId: page.data.track?.classSubjectId ?? null,
-              title,
-              wait: page.data.wait,
-            },
-          ]
-        : [];
-    }),
-  );
+  const read = (id: string) => {
+    const fit = named
+      .find((item) => item.id === id)
+      ?.classes.find(({ classId }) => classIds.includes(classId));
 
-  return { is: "topics", items: items.flat(), query };
+    return getLibraryPage({ classSubjectId: fit?.subjectId, itemId: id, schoolId });
+  };
+
+  const first = await Promise.all(named.slice(0, MOST_TOPICS).map(({ id }) => read(id)));
+
+  // Nobody teaches an exam's own code: what's ready or not are the topics it asks about.
+  const ids = first.flatMap((page) => {
+    if (page.status !== "ready") {
+      return [];
+    }
+
+    const { asksAbout, item } = page.data;
+    return item.isExam ? asksAbout.map(({ id }) => id) : [item.id];
+  });
+
+  const pages = await Promise.all([...new Set(ids)].slice(0, MOST_TOPICS).map((id) => read(id)));
+
+  const items = pages.flatMap((page) => {
+    if (page.status !== "ready") {
+      return [];
+    }
+
+    const { item, track, wait } = page.data;
+    const { code, credit, id, title } = item;
+    return [{ code, credit, id, subjectId: track?.classSubjectId ?? null, title, wait }];
+  });
+
+  return { is: "topics", items, query };
 }

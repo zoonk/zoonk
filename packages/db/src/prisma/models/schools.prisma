@@ -1241,6 +1241,8 @@ model CurriculumFramework {
   license     String?
   credit      String?
   textUse     CurriculumTextUse @map("text_use")
+  /// What an official exam asks, by the codes of a curriculum. Nobody teaches from it.
+  isExam      Boolean           @default(false) @map("is_exam")
   validFrom   DateTime?         @map("valid_from") @db.Date
   validTo     DateTime?         @map("valid_to") @db.Date
   createdAt   DateTime          @default(now()) @map("created_at")
@@ -1262,6 +1264,8 @@ model CurriculumItem {
   publisherId String                 @map("publisher_id")
   code        String?
   otherCodes  String[]               @default([]) @map("other_codes")
+  /// For an exam's: the publisher's ids of the curriculum's items it asks about.
+  covers      String[]               @default([])
   text        String
   /// Ours, so it can always be shown.
   shortTitle  String?                @map("short_title")

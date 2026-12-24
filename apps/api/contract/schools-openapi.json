@@ -25590,6 +25590,45 @@
         "additionalProperties": false,
         "description": "Standard error response"
       },
+      "ExamToGive": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "part": {
+            "nullable": true,
+            "type": "string"
+          },
+          "questions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "realQuestions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "key",
+          "minutes",
+          "name",
+          "part",
+          "questions",
+          "realQuestions"
+        ],
+        "additionalProperties": false
+      },
       "FamilyAnswer": {
         "type": "object",
         "properties": {
@@ -33531,6 +33570,9 @@
             "nullable": true,
             "type": "string"
           },
+          "isExam": {
+            "type": "boolean"
+          },
           "isOffered": {
             "type": "boolean"
           },
@@ -33564,6 +33606,7 @@
           "framework",
           "gradeKeys",
           "heading",
+          "isExam",
           "isOffered",
           "isShared",
           "language",
@@ -35343,6 +35386,9 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "examKey": {
+            "type": "string"
+          },
           "isFirst": {
             "type": "boolean"
           },
@@ -36280,6 +36326,12 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "exams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamToGive"
+            }
+          },
           "hasCourse": {
             "type": "boolean"
           },
@@ -36339,6 +36391,7 @@
           "subjectName",
           "testDrafts",
           "today",
+          "exams",
           "hasCourse",
           "lessons",
           "skills"
@@ -36635,6 +36688,12 @@
       "OpenLibraryItemOutput": {
         "type": "object",
         "properties": {
+          "asksAbout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundTopic"
+            }
+          },
           "item": {
             "$ref": "#/components/schemas/LibraryItem"
           },
@@ -36695,6 +36754,7 @@
           }
         },
         "required": [
+          "asksAbout",
           "item",
           "lessons",
           "moreLessons",
@@ -66334,6 +66394,37 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "exam": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "examBlueprintId": {
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "framework": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "questions": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "examBlueprintId",
+              "framework",
+              "name",
+              "questions"
+            ],
+            "additionalProperties": false
+          },
           "isFirst": {
             "type": "boolean"
           },
@@ -66344,6 +66435,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillList"
             }
           },
           "mayChange": {
@@ -66688,9 +66785,11 @@
           "className",
           "classSubjectId",
           "day",
+          "exam",
           "isFirst",
           "isGiven",
           "languages",
+          "lists",
           "mayChange",
           "mayCountLate",
           "mayShare",
@@ -66747,6 +66846,12 @@
                 "$ref": "#/components/schemas/SheetRow"
               }
             }
+          },
+          "minutes": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "number": {
             "type": "integer",
@@ -66841,6 +66946,7 @@
           "className",
           "languages",
           "layouts",
+          "minutes",
           "number",
           "place",
           "printed",
@@ -67945,7 +68051,7 @@
         "type": "object",
         "properties": {
           "answers": {
-            "maxItems": 40,
+            "maxItems": 60,
             "type": "array",
             "items": {
               "type": "object",
@@ -69340,6 +69446,97 @@
         "required": [
           "kind",
           "strokes"
+        ],
+        "additionalProperties": false
+      },
+      "SkillList": {
+        "type": "object",
+        "properties": {
+          "examBlueprintId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "framework": {
+            "nullable": true,
+            "type": "string"
+          },
+          "gradeKey": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillListRow"
+            }
+          },
+          "subjectKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "examBlueprintId",
+          "framework",
+          "gradeKey",
+          "name",
+          "rows",
+          "subjectKey"
+        ],
+        "additionalProperties": false
+      },
+      "SkillListRow": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "credit": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "license": {
+                "nullable": true,
+                "type": "string"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "license",
+              "words"
+            ],
+            "additionalProperties": false
+          },
+          "itemId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "of": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "right": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "credit",
+          "itemId",
+          "of",
+          "right",
+          "title"
         ],
         "additionalProperties": false
       },

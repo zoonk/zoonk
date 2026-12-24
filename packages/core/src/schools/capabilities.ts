@@ -43,13 +43,7 @@ import {
   undoImport,
 } from "./imports/import-capabilities";
 import { seeImport, seeLastImport } from "./imports/see-import";
-import {
-  inviteFamilies,
-  inviteStaff,
-  seeFamiliesToInvite,
-  seeStaffToInvite,
-} from "./invitations/invite";
-import { closeJoinAsk, listJoinAsks, takeInWhoAsked } from "./invitations/join-asks";
+import { INVITATION_CAPABILITIES } from "./invitations/invitation-capabilities";
 import {
   makeClassCards,
   openClassCode,
@@ -254,13 +248,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
 
   // Getting in: keys, invitations, roles and the history of all of it.
   changeSignInSettings,
-  closeJoinAsk,
   dropRole,
   endRole,
   giveRole,
-  inviteFamilies,
-  inviteStaff,
-  listJoinAsks,
   listLockedOut,
   makeClassCards,
   openClassCode,
@@ -269,11 +259,8 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   openStudentPictures,
   saveRole,
   seeClassKeys,
-  seeFamiliesToInvite,
   seeRoles,
   seeSignInSettings,
-  seeStaffToInvite,
-  takeInWhoAsked,
 
   // Given work, the student's own app and who they can ask for.
   answerPractice,
@@ -305,6 +292,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...ASK_CAPABILITIES,
   ...DATA_CAPABILITIES,
   ...HAND_IN_CAPABILITIES,
+  ...INVITATION_CAPABILITIES,
   ...MONEY_CAPABILITIES,
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
