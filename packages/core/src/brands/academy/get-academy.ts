@@ -3,16 +3,20 @@ import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { academyPlanSchema } from "./academy-plan";
+import { listCourseSources } from "./course-sources";
+import { LISTED_COURSE } from "./listed-course";
 
 /** Fewer than this and a product's courses share one place with the others'. */
-const OWN_LIST_COURSES = 3;
+export const OWN_LIST_COURSES = 3;
 
 const PLACE = {
+  askedId: true,
   course: { select: { imageUrl: true } },
-  hiddenAt: true,
   kind: true,
   position: true,
-  product: { select: { archivedAt: true, id: true, name: true, slug: true } },
+  product: {
+    select: { id: true, name: true, slug: true, websiteDocument: { select: { title: true } } },
+  },
   shelfId: true,
 } as const;
 
@@ -31,31 +35,47 @@ async function readCourses({
       original: { select: PLACE },
       plan: true,
     },
-    where: { course: { archivedAt: null, organizationId }, language },
+    where: { AND: [LISTED_COURSE, { course: { organizationId }, language }] },
   });
 
-  return rows
-    .flatMap(({ course, line, original, plan, ...own }) => {
-      const place = original ?? { ...own, course };
-      const { hiddenAt, kind, position, product, shelfId } = place;
+  const placed = rows.flatMap(({ course, line, original, plan: stored, ...own }) => {
+    const { askedId, kind, position, product, shelfId, ...place } = original ?? { ...own, course };
+    const plan = academyPlanSchema.parse(stored);
 
-      return hiddenAt || !kind || position === null || !shelfId || !product || product.archivedAt
-        ? []
-        : [
-            {
-              id: course.id,
-              imageUrl: place.course.imageUrl,
-              kind,
-              lessons: academyPlanSchema.parse(plan).map(({ title }) => title),
-              line,
-              position,
-              product: { id: product.id, name: product.name, slug: product.slug },
-              shelfId,
-              slug: course.slug,
-              title: course.title,
-            },
-          ];
-    })
+    return kind && position !== null && shelfId && product
+      ? [
+          {
+            askedId,
+            course,
+            image: place.course.imageUrl,
+            kind,
+            line,
+            plan,
+            position,
+            product,
+            shelfId,
+          },
+        ]
+      : [];
+  });
+
+  const sources = await listCourseSources({ courses: placed, organizationId });
+
+  return placed
+    .map(({ course, image, kind, line, plan, position, product, shelfId }, index) => ({
+      id: course.id,
+      imageUrl: image,
+      kind,
+      lessons: plan.map(({ title }) => title),
+      line,
+      position,
+      product: { id: product.id, name: product.name, slug: product.slug },
+      shelfId,
+      slug: course.slug,
+      /** For the company's dashboard alone: no public page shows it. */
+      source: sources[index] ?? null,
+      title: course.title,
+    }))
     .toSorted((first, second) => first.position - second.position);
 }
 

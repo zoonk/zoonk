@@ -8,7 +8,6 @@ import { publishEdits } from "../changes/publish-edits";
 const fieldsSchema = z.strictObject({
   color: z.string().nullable().optional(),
   example: z.string().optional(),
-  explorer: z.json().optional(),
   name: z.string().optional(),
   question: z.string().optional(),
 });
@@ -64,7 +63,7 @@ export async function publishBrandPage({
     { fields: ["name"] as const, id, model: "Organization" },
     { fields: ["color"] as const, id: site.id, model: "BrandSite" },
     ...(page
-      ? [{ fields: ["example", "explorer", "question"] as const, id: page.id, model: "BrandPage" }]
+      ? [{ fields: ["example", "question"] as const, id: page.id, model: "BrandPage" }]
       : []),
   ];
 

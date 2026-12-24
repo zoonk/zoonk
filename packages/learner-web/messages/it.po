@@ -697,6 +697,7 @@ msgstr "Cosa faresti"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "Non siamo riusciti ad avviare il tuo piano. Riprova."

@@ -420,18 +420,11 @@ msgstr "Sprachen"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
-#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "Deine Seite"
-
-#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "FOD1bb"
-msgid "Something to play with"
-msgstr "Etwas zum Ausprobieren"
 
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
@@ -1066,9 +1059,7 @@ msgid "Branch {number, number}"
 msgstr "Zweig {number, number}"
 
 #. What one branch of a mind map is called.
-#. The heading of a small interactive piece.
 #: src/components/dashboard/courses/chapter-map.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Titel"
@@ -1084,7 +1075,6 @@ msgstr "Inhalt"
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/jobs/job-form.tsx
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
 msgstr "Veröffentlichen"
@@ -1485,10 +1475,8 @@ msgstr "Noch einmal lesen"
 
 #. [company-content] Takes a document out of a company's docs.
 #. [company-content] Takes a company's logo off its page.
-#. [company-content] Takes a small piece off a company's page.
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Entfernen"
@@ -2556,7 +2544,6 @@ msgid "Add logo"
 msgstr "Logo hinzufügen"
 
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "133esS"
 msgid "Your page is updated"
 msgstr "Deine Seite wurde aktualisiert"
@@ -2580,57 +2567,6 @@ msgstr "Beispielantwort"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Sprache"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "Uso--K"
-msgid "Leave out prices, percentages and other numbers. They read as a promise."
-msgstr "Lass Preise, Prozentangaben und andere Zahlen weg. Sie wirken wie ein Versprechen."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "RrvNmU"
-msgid "Fill in every line."
-msgstr "Füll jede Zeile aus."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "3-5uYj"
-msgid "Two lines say the same. Make each one different."
-msgstr "Zwei Zeilen sagen dasselbe. Formuliere sie unterschiedlich."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "6XbqSw"
-msgid "Make a bar grow or shrink more, so people see it change."
-msgstr "Lass einen Balken stärker wachsen oder schrumpfen, damit die Veränderung sichtbar wird."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "7NYahF"
-msgid "Choice {number}"
-msgstr "Auswahl {number}"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "prHElG"
-msgid "What it says then"
-msgstr "Was dann angezeigt wird"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "Sf6p8M"
-msgid "What people change"
-msgstr "Was Leute verändern"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "8y67LY"
-msgid "Small heading"
-msgstr "Kurze Überschrift"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "GUqHWA"
-msgid "Bar {number}"
-msgstr "Balken {number}"
-
-#. The one bar of a small drawing.
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "SHryPO"
-msgid "Bar"
-msgstr "Balken"
 
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx

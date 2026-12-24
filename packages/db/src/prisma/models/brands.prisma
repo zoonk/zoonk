@@ -51,8 +51,8 @@ model BrandSite {
   @@map("brand_sites")
 }
 
-/// `explorer` holds only the stops, bars and words. Core draws the activity on read. `productLines` is
-/// `[{ productId, line }]`, in the page's order. `example` finishes the box's label, "I want to".
+/// `productLines` is `[{ productId, line }]`, in the page's order. `example` finishes the box's label,
+/// "I want to", and is empty until the academy is written.
 model BrandPage {
   id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -60,9 +60,10 @@ model BrandPage {
   language       String       @db.VarChar(10)
   /// Says what the company offers, under its academy's name. Required once released.
   line           String?
-  question       String
+  question       String?
   example        String
-  explorer       Json?
+  /// Unused.
+  explorer       Json?        @ignore
   productLines   Json         @default("[]") @map("product_lines")
   /// Set by the company's own edit, which nothing Zoonk writes later replaces.
   editedAt       DateTime?    @map("edited_at")
@@ -189,6 +190,7 @@ model BrandProblem {
   products         BrandProblemProduct[]
   goals            Goal[]
   onboardingDrafts OnboardingDraft[]
+  academyCourses   AcademyCourse[]
 
   @@unique([organizationId, language, identityKey], name: "organizationLanguageIdentity")
   @@index([courseId])
@@ -583,16 +585,21 @@ model AcademyCourse {
   hiddenAt     DateTime?          @map("hidden_at")
   productId    String?            @map("product_id") @db.Uuid
   product      Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  /// The customers' question it was written from. Null for one nobody asked.
+  askedId      String?            @map("asked_id") @db.Uuid
+  asked        BrandProblem?      @relation(fields: [askedId], references: [id], onDelete: SetNull)
   createdAt    DateTime           @default(now()) @map("created_at")
   updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at")
 
   @@unique([originalId, language])
   @@index([shelfId, position])
   @@index([productId])
+  @@index([askedId])
   @@map("academy_courses")
 }
 
-/// One product's courses are written once in a language, however often the product is taken and undone.
+/// One product's courses are written once in a language, however often the product is taken and
+/// undone. `pending` is work still owed, which the daily sweep starts when nothing else did.
 model AcademyWrite {
   productId String           @map("product_id") @db.Uuid
   product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)

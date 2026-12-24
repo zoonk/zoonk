@@ -1,8 +1,6 @@
-import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { buildExplorerActivity } from "../../brands/pages/explorer-activity";
-import { pageExplorerSchema } from "../../brands/pages/page-explorer-schema";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
@@ -24,7 +22,6 @@ const pageFields = {
     description:
       'The gray words after the box\'s "I want to": the rest of that sentence, never the label',
   }),
-  explorer: pageExplorerSchema.nullable(),
   productLines: productLinesSchema,
   question: z.string().trim().min(1).max(PAGE_LIMITS.question),
 };
@@ -33,12 +30,6 @@ function findArchived(db: TransactionClient, lines: z.infer<typeof productLinesS
   return db.product.findMany({
     where: { archivedAt: { not: null }, id: { in: lines.map(({ productId }) => productId) } },
   });
-}
-
-function explorerProblem(value: Json): string | null {
-  const explorer = pageFields.explorer.parse(value);
-  const built = explorer && buildExplorerActivity(explorer);
-  return built && !built.ok ? `explorer: ${built.problems.join(". ")}` : null;
 }
 
 /** An archived product's line stays, out of sight, for when it's restored. No new one is added. */
@@ -86,9 +77,8 @@ export const brandPageSet = sharedRowHandler({
       page && {
         row: {
           example: page.example,
-          explorer: toJson(page.explorer),
           productLines: toJson(page.productLines),
-          question: page.question,
+          question: page.question ?? "",
         },
         unit: { id, kind: "brandPage" },
       }
@@ -97,28 +87,17 @@ export const brandPageSet = sharedRowHandler({
   model: "BrandPage",
   named: ({ productLines }) => productLines,
   rules:
-    "One language's words on the company's page: the question it asks, the words that finish the box's “I want to”, the thing to play with, and each product's one line in the page's order. Send a whole field.",
+    "One language's words on the company's page: the question it asks, the words that finish the box's “I want to”, and each product's one line in the page's order. Send a whole field.",
   table: sql`brand_pages`,
   validate: async (row, next, { db }) =>
-    (changesField({ next, row }, "explorer") ? explorerProblem(next.explorer ?? null) : null) ??
-    (changesField({ next, row }, "productLines")
-      ? await productLinesProblem(db, {
-          next: next.productLines ?? [],
-          row: row.productLines ?? [],
-        })
-      : null),
-  write: (tx, id, values, { now }) => {
-    const { explorer, ...data } = z.object(pageFields).partial().parse(values);
-
-    return tx.brandPage.update({
-      data: {
-        ...data,
-        editedAt: now,
-        ...(explorer !== undefined && { explorer: explorer ?? DbNull }),
-      },
+    changesField({ next, row }, "productLines")
+      ? productLinesProblem(db, { next: next.productLines ?? [], row: row.productLines ?? [] })
+      : null,
+  write: (tx, id, values, { now }) =>
+    tx.brandPage.update({
+      data: { ...z.object(pageFields).partial().parse(values), editedAt: now },
       where: { id },
-    });
-  },
+    }),
 });
 
 const siteFields = {

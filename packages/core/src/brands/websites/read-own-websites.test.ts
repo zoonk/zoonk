@@ -40,7 +40,7 @@ describe(readOwnWebsites, () => {
     const { website } = await connect(organizationId, { isMain: true, url });
 
     await expect(readOwnWebsites(organizationId)).resolves.toMatchObject([
-      { isMain: true, pages: "We send invoices." },
+      { isMain: true, pages: [{ text: "We send invoices." }] },
     ]);
 
     const read = await sourceFixture({ extractedText: "We send invoices and reminders." });
@@ -50,7 +50,7 @@ describe(readOwnWebsites, () => {
     });
 
     await expect(readOwnWebsites(organizationId)).resolves.toMatchObject([
-      { isMain: true, pages: "We send invoices and reminders." },
+      { isMain: true, pages: [{ text: "We send invoices and reminders." }] },
     ]);
   });
 

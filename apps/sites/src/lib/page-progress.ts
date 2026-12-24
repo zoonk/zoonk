@@ -14,5 +14,5 @@ export async function getPageProgress({
       ? await getSitePage({ language, organizationId: site.organizationId })
       : null;
 
-  return [site.state, site.siteRead && "read", page?.piece && "piece"].filter(Boolean).join("-");
+  return [site.state, site.siteRead && "read", page?.line && "line"].filter(Boolean).join("-");
 }

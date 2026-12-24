@@ -1,8 +1,4 @@
 import "server-only";
-import {
-  type BrandExplorer,
-  brandExplorerSchema,
-} from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
@@ -10,13 +6,7 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type BrandRole } from "../team/roles";
 
-export type BrandPageWords = {
-  example: string;
-  /** The thing to play with; null when the page has none. */
-  explorer: BrandExplorer | null;
-  language: string;
-  question: string;
-};
+type BrandPageWords = { example: string; language: string; question: string };
 
 export type EditableBrandPage = {
   company: { color: string | null; logo: string | null; name: string };
@@ -46,7 +36,7 @@ export async function getBrandPage({
 
   const { brandPages, brandSite, logo, name } = await prisma.organization.findUniqueOrThrow({
     select: {
-      brandPages: { select: { example: true, explorer: true, language: true, question: true } },
+      brandPages: { select: { example: true, language: true, question: true } },
       brandSite: { select: { color: true, languages: true } },
       logo: true,
       name: true,
@@ -59,12 +49,11 @@ export async function getBrandPage({
   );
 
   const page = pages.find((written) => written.language === language) ?? pages[0];
-  const explorer = brandExplorerSchema.safeParse(page?.explorer);
 
   return {
     company: { color: brandSite?.color ?? null, logo, name },
     languages: pages.map((written) => written.language),
-    page: page ? { ...page, explorer: explorer.data ?? null } : null,
+    page: page ? { ...page, question: page.question ?? "" } : null,
     role: reader.role,
     status: "ready",
     subscribed: reader.subscribed,

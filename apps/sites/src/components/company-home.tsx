@@ -1,38 +1,20 @@
-import { getPageProgress } from "@/lib/page-progress";
 import { readSitePage } from "@/lib/site";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { type SiteProduct } from "@zoonk/core/brands/sites/site-content";
-import { type FormulaModelContent } from "@zoonk/core/library/activities/activity-templates";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { WantLabel } from "@zoonk/learn/company/want-label";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getExtracted } from "next-intl/server";
 import { JobList } from "./job-list";
 import { NewsList } from "./news-list";
-import { PieceSlot } from "./piece-slot";
 import { SitePageFrame } from "./site-page";
 import { StarterList } from "./starter-list";
 
-const PIECE_TITLE_ID = "company-piece-title";
 const HOME_JOBS = 3;
 const HOME_NEWS = 3;
 const HOME_PRODUCTS = 6;
-
-/** One real piece to play with before anyone signs up. A page without one goes on to what follows. */
-function Piece({ activity, title }: { activity: FormulaModelContent; title: string }) {
-  return (
-    <section aria-labelledby={PIECE_TITLE_ID} className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold tracking-tight text-balance" id={PIECE_TITLE_ID}>
-        {title}
-      </h2>
-      <FormulaModelExplore content={activity} labelId={PIECE_TITLE_ID} />
-    </section>
-  );
-}
 
 function ProductLink({ product }: { product: SiteProduct }) {
   return (
@@ -63,16 +45,13 @@ async function ProductLinks({ products }: { products: readonly SiteProduct[] }) 
 }
 
 /**
- * Every company's page opens on its own question, and nothing else asks for attention: the box, one
- * thing to play with, then what the company makes and what people learn to do with it.
+ * Every company's page opens on its own question, and nothing else asks for attention: the box,
+ * then what the company makes and what people learn to do with it.
  */
 export async function CompanyHome({ site }: { site: LiveSite }) {
-  const language = await getAppLocale();
-
-  const [t, { jobs, news, page, products }, progress] = await Promise.all([
+  const [t, { jobs, news, page, products }] = await Promise.all([
     getExtracted(),
     readSitePage(site),
-    getPageProgress({ language, site }),
   ]);
 
   return (
@@ -85,38 +64,32 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
           <ProblemStart companySlug={site.slug} example={page?.example ?? ""} />
         </div>
 
-        <PieceSlot
-          piece={page?.piece && <Piece {...page.piece} />}
-          progress={progress}
-          writtenAt={page?.writtenAt ?? null}
-        >
-          {products.length > 0 && site.claimed && (
-            <ProductLinks products={products.slice(0, HOME_PRODUCTS)} />
-          )}
+        {products.length > 0 && site.claimed && (
+          <ProductLinks products={products.slice(0, HOME_PRODUCTS)} />
+        )}
 
-          {page && page.starters.length > 0 && (
-            <PageSection>
-              <PageSectionTitle className="text-base">
-                <WantLabel />
-              </PageSectionTitle>
-              <StarterList companySlug={site.slug} starters={page.starters} />
-            </PageSection>
-          )}
+        {page && page.starters.length > 0 && (
+          <PageSection>
+            <PageSectionTitle className="text-base">
+              <WantLabel />
+            </PageSectionTitle>
+            <StarterList companySlug={site.slug} starters={page.starters} />
+          </PageSection>
+        )}
 
-          {jobs.length > 0 && (
-            <PageSection>
-              <PageSectionTitle className="text-base">{t("Jobs")}</PageSectionTitle>
-              <JobList jobs={jobs.slice(0, HOME_JOBS)} />
-            </PageSection>
-          )}
+        {jobs.length > 0 && (
+          <PageSection>
+            <PageSectionTitle className="text-base">{t("Jobs")}</PageSectionTitle>
+            <JobList jobs={jobs.slice(0, HOME_JOBS)} />
+          </PageSection>
+        )}
 
-          {news.length > 0 && site.claimed && (
-            <PageSection>
-              <PageSectionTitle className="text-base">{t("What’s new")}</PageSectionTitle>
-              <NewsList news={news.slice(0, HOME_NEWS)} />
-            </PageSection>
-          )}
-        </PieceSlot>
+        {news.length > 0 && site.claimed && (
+          <PageSection>
+            <PageSectionTitle className="text-base">{t("What’s new")}</PageSectionTitle>
+            <NewsList news={news.slice(0, HOME_NEWS)} />
+          </PageSection>
+        )}
       </main>
     </SitePageFrame>
   );

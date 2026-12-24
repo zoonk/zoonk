@@ -5,13 +5,6 @@ import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page"
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { PagePreview } from "../page-preview";
@@ -118,16 +111,6 @@ export function PageForm({
             value={words.example}
           />
         </fieldset>
-        {page.explorer && (
-          <ListGroup>
-            <ListRowLink href={`/dashboard/settings/page/piece?language=${page.language}`}>
-              <ListRowContent>
-                <ListRowTitle>{t("Something to play with")}</ListRowTitle>
-                <ListRowDescription>{page.explorer.title}</ListRowDescription>
-              </ListRowContent>
-            </ListRowLink>
-          </ListGroup>
-        )}
         <Button
           busy={publishing}
           className="self-start"

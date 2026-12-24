@@ -697,6 +697,7 @@ msgstr "仕事内容"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "学習計画を開始できませんでした。もう一度お試しください。"

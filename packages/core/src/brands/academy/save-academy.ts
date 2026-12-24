@@ -1,32 +1,29 @@
 import "server-only";
-import {
-  type BrandAcademy,
-  type BrandAcademyCourse,
-} from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { type AcademyCourseKind, type TransactionClient } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
-import { type AcademyPlan } from "./academy-plan";
+import { OWN_LIST_COURSES } from "./get-academy";
+import { type ClaimedAcademy, type ClaimedCourse } from "./keep-academy-claims";
 
-type Place = { kind: AcademyCourseKind; position: number; productId: string; shelfId: string };
+type Page = { language: string; organizationId: string };
 
-type AcademySave = {
-  academy: Pick<BrandAcademy, "howTo" | "shelves">;
-  language: string;
-  organizationId: string;
-  /** The company's products by the name the writer was given. */
-  products: ReadonlyMap<string, string>;
-  provenance: LibraryProvenance;
+/** A shelf's courses, or one product's how-to list, with the places kept for them on the page. */
+export type AcademyGroup = {
+  courses: ClaimedCourse[];
+  kind: AcademyCourseKind;
+  shelfId: string;
+  start: number;
 };
 
-/** The shelves the page has, by their title in this language. */
+/** The shelves the page has, by their title in this language, in the page's order. */
 async function readShelves(
   tx: TransactionClient,
-  { language, organizationId }: Pick<AcademySave, "language" | "organizationId">,
+  { language, organizationId }: Page,
 ): Promise<Map<string, string>> {
   const titles = await tx.academyShelfTitle.findMany({
+    orderBy: { shelf: { position: "asc" } },
     where: { language, shelf: { organizationId } },
   });
 
@@ -35,7 +32,7 @@ async function readShelves(
 
 async function addShelf(
   tx: TransactionClient,
-  { language, organizationId, title }: { language: string; organizationId: string; title: string },
+  { language, organizationId, title }: Page & { title: string },
 ): Promise<string> {
   const position = await tx.academyShelf.count({ where: { organizationId } });
 
@@ -46,108 +43,190 @@ async function addShelf(
   return shelf.id;
 }
 
-/** New courses go after the ones that are there, so nothing the company put in order moves. */
-async function findNextPosition(
+async function openShelves(
   tx: TransactionClient,
-  where: Pick<Place, "kind" | "shelfId">,
-): Promise<number> {
-  const last = await tx.academyCourse.aggregate({ _max: { position: true }, where });
-  return (last._max.position ?? -1) + 1;
-}
+  { titles, ...page }: Page & { titles: readonly string[] },
+) {
+  const shelves = await readShelves(tx, page);
+  const known = shelves.size;
 
-async function addCourse(
-  tx: TransactionClient,
-  {
-    course,
-    language,
-    organizationId,
-    place,
-    provenance,
-  }: Pick<AcademySave, "language" | "organizationId" | "provenance"> & {
-    course: BrandAcademyCourse;
-    place: Place;
-  },
-): Promise<void> {
-  const home = { organizationId };
-  const { line, lessons, title } = course;
-
-  await tx.course.create({
-    data: {
-      ...home,
-      ...toProvenanceData(provenance),
-      academyCourse: { create: { ...place, language, line, plan: lessons satisfies AcademyPlan } },
-      description: line,
-      isPublished: false,
-      language,
-      normalizedTitle: normalizeString(title),
-      outlineStatus: "pending",
-      slug: await getAvailableCourseSlug(tx, { home, language, title }),
-      title,
-      visibility: "public",
-    },
-  });
-}
-
-async function addCourses(
-  tx: TransactionClient,
-  {
-    courses,
-    kind,
-    save,
-    shelfId,
-  }: {
-    courses: readonly BrandAcademyCourse[];
-    kind: AcademyCourseKind;
-    save: AcademySave;
-    shelfId: string;
-  },
-): Promise<void> {
-  const start = await findNextPosition(tx, { kind, shelfId });
-
-  const placed = courses.flatMap((course) => {
-    const productId = save.products.get(course.product);
-    return productId ? [{ course, productId }] : [];
-  });
-
-  // One at a time: each course's address depends on the ones already saved.
-  for (const [index, { course, productId }] of placed.entries()) {
-    // oxlint-disable-next-line no-await-in-loop -- Each slug has to see the one before it.
-    await addCourse(tx, {
-      course,
-      language: save.language,
-      organizationId: save.organizationId,
-      place: { kind, position: start + index, productId, shelfId },
-      provenance: save.provenance,
-    });
+  for (const title of titles) {
+    const key = normalizeString(title);
+    // oxlint-disable-next-line no-await-in-loop -- Shelves take their places in order.
+    shelves.set(key, shelves.get(key) ?? (await addShelf(tx, { ...page, title })));
   }
+
+  return { hasNew: shelves.size > known, shelves };
+}
+
+/** New courses go after the ones that are there, so nothing the company put in order moves. */
+async function keepPlaces(
+  tx: TransactionClient,
+  groups: readonly Omit<AcademyGroup, "start">[],
+): Promise<AcademyGroup[]> {
+  const placed = await Promise.all(
+    groups.map(({ kind, shelfId }) =>
+      tx.academyCourse.aggregate({ _max: { position: true }, where: { kind, shelfId } }),
+    ),
+  );
+
+  return groups.map((group, index) => {
+    const before = groups
+      .slice(0, index)
+      .filter(({ kind, shelfId }) => kind === group.kind && shelfId === group.shelfId)
+      .reduce((sum, { courses }) => sum + courses.length, 0);
+
+    return { ...group, start: (placed[index]?._max.position ?? -1) + 1 + before };
+  });
 }
 
 /**
- * Adds what the writer made to the company's page, in the page's main language: a shelf's courses
- * after the ones it has, a new kind of customer on a shelf of its own at the end.
+ * Puts the page's own words and shelves up, and keeps a place for each group of courses, which are
+ * saved one group at a time in any order. A new kind of customer gets a shelf of its own at the end.
+ * The line and the box's example are the company's once it edits them, and otherwise change only
+ * when a new shelf asks for a line that fits it too.
  */
-export async function saveAcademy(tx: TransactionClient, save: AcademySave): Promise<void> {
-  const { academy, language, organizationId } = save;
-  await lockCourseHome({ homeId: organizationId, transaction: tx });
-  const shelves = await readShelves(tx, { language, organizationId });
+export async function openAcademy(
+  tx: TransactionClient,
+  {
+    academy: { example, howTo, promise, shelves: drafted },
+    ...page
+  }: Page & { academy: Pick<ClaimedAcademy, "example" | "howTo" | "promise" | "shelves"> },
+): Promise<AcademyGroup[]> {
+  await lockCourseHome({ homeId: page.organizationId, transaction: tx });
 
-  for (const { courses, for: title } of academy.shelves) {
-    const key = normalizeString(title);
-    // oxlint-disable-next-line no-await-in-loop -- Shelves take their places in order.
-    const shelfId = shelves.get(key) ?? (await addShelf(tx, { language, organizationId, title }));
-    shelves.set(key, shelfId);
-    // oxlint-disable-next-line no-await-in-loop -- Their courses share one home lock.
-    await addCourses(tx, { courses, kind: "idea", save, shelfId });
-  }
+  const { hasNew, shelves } = await openShelves(tx, {
+    ...page,
+    titles: drafted.map((shelf) => shelf.for),
+  });
 
   const [firstShelf] = shelves.values();
 
-  for (const { courses, shelf } of academy.howTo) {
-    const shelfId = shelves.get(normalizeString(shelf)) ?? firstShelf;
+  const groups = await keepPlaces(tx, [
+    ...drafted.flatMap(({ courses, for: title }) => {
+      const shelfId = shelves.get(normalizeString(title));
+      return shelfId ? [{ courses, kind: "idea" as const, shelfId }] : [];
+    }),
+    ...howTo.flatMap(({ courses, shelf }) => {
+      const shelfId = shelves.get(normalizeString(shelf)) ?? firstShelf;
+      return shelfId ? [{ courses, kind: "howTo" as const, shelfId }] : [];
+    }),
+  ]);
 
-    if (shelfId) {
-      // oxlint-disable-next-line no-await-in-loop -- Their courses share one home lock.
-      await addCourses(tx, { courses, kind: "howTo", save, shelfId });
+  if (promise) {
+    await tx.brandPage.updateMany({
+      data: { line: promise, ...(example && { example }) },
+      where: { ...page, editedAt: null, ...(hasNew ? {} : { line: null }) },
+    });
+  }
+
+  return groups;
+}
+
+/** Whoever asked, or asks, a question a course was written from is led to that course. */
+async function answerQuestions(
+  tx: TransactionClient,
+  { courseIds, language }: { courseIds: readonly string[]; language: string },
+): Promise<void> {
+  const answers = await tx.academyCourse.findMany({
+    where: { asked: { courseId: null, language }, courseId: { in: [...courseIds] } },
+  });
+
+  await Promise.all(
+    answers.flatMap(({ askedId, courseId }) =>
+      askedId
+        ? tx.brandProblem.updateMany({
+            data: { answerable: true, courseId },
+            where: { courseId: null, id: askedId },
+          })
+        : [],
+    ),
+  );
+}
+
+export type SavedCourse = { courseId: string; picture: string };
+
+/**
+ * Adds one group's courses to the page, and says which of them show a picture: a product with enough
+ * courses for a list of its own shows them as a list. Saved again, the group is found as it was.
+ */
+export async function saveAcademyGroup(
+  tx: TransactionClient,
+  {
+    group: { courses, kind, shelfId, start },
+    language,
+    organizationId,
+    products,
+    provenance,
+    questionIds = [],
+  }: Page & {
+    group: AcademyGroup;
+    /** The company's products by the name the writer was given. */
+    products: ReadonlyMap<string, string>;
+    provenance: LibraryProvenance;
+    /** The customers' questions, as the writer read them numbered from 1. */
+    questionIds?: readonly string[];
+  },
+): Promise<SavedCourse[]> {
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
+  const home = { organizationId };
+  const saved: SavedCourse[] = [];
+
+  for (const [index, course] of courses.entries()) {
+    const { lessons, line, picture, product, question, title } = course;
+    const productId = products.get(product);
+    const position = start + index;
+
+    // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
+    const existing = await tx.academyCourse.findFirst({
+      where: { course: { runId: provenance.runId }, kind, position, shelfId },
+    });
+
+    if (existing) {
+      saved.push({ courseId: existing.courseId, picture });
+    } else if (productId) {
+      // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
+      const { id } = await tx.course.create({
+        data: {
+          ...home,
+          ...toProvenanceData(provenance),
+          academyCourse: {
+            create: {
+              askedId: question === null ? null : (questionIds[question - 1] ?? null),
+              kind,
+              language,
+              line,
+              plan: lessons,
+              position,
+              productId,
+              shelfId,
+            },
+          },
+          description: line,
+          isPublished: false,
+          language,
+          normalizedTitle: normalizeString(title),
+          outlineStatus: "pending",
+          // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
+          slug: await getAvailableCourseSlug(tx, { home, language, title }),
+          title,
+          visibility: "public",
+        },
+      });
+
+      saved.push({ courseId: id, picture });
     }
   }
+
+  await answerQuestions(tx, { courseIds: saved.map(({ courseId }) => courseId), language });
+
+  const [first] = courses;
+  const productId = first && products.get(first.product);
+
+  const isList =
+    kind === "howTo" &&
+    productId !== undefined &&
+    (await tx.academyCourse.count({ where: { kind, productId } })) >= OWN_LIST_COURSES;
+
+  return isList ? [] : saved;
 }

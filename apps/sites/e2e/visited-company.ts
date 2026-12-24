@@ -13,7 +13,7 @@ export async function visitedCompany({ name, site }: { name: string; site?: Part
     organizationId: organization.id,
     previewKey: company.site.previewKey,
     product,
-    question: page.question,
+    question: page.question ?? name,
     slug: organization.slug,
     url: `https://${host}`,
   };

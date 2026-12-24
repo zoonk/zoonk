@@ -304,7 +304,7 @@
     },
     "/companies/{company}/page": {
       "get": {
-        "description": "The words on the company's page, one entry per language: the question it asks, an example answer, the thing to play with and each product's line.",
+        "description": "The words on the company's page, one entry per language: the question it asks, an example answer and each product's line.",
         "operationId": "get_page",
         "security": [
           {
@@ -342,10 +342,6 @@
                           "example": {
                             "type": "string"
                           },
-                          "explorer": {
-                            "description": "The thing to play with; null when it has none",
-                            "$ref": "#/components/schemas/__schema0"
-                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -382,7 +378,6 @@
                         },
                         "required": [
                           "example",
-                          "explorer",
                           "id",
                           "language",
                           "productLines",
@@ -1582,7 +1577,7 @@
                         "properties": {
                           "content": {
                             "description": "Its fields, by the kind of screen",
-                            "$ref": "#/components/schemas/__schema1"
+                            "$ref": "#/components/schemas/__schema0"
                           },
                           "buddyAnswers": {
                             "type": "array",
@@ -1616,7 +1611,7 @@
                               "type": "object",
                               "properties": {
                                 "content": {
-                                  "$ref": "#/components/schemas/__schema2"
+                                  "$ref": "#/components/schemas/__schema1"
                                 },
                                 "id": {
                                   "type": "string",
@@ -1852,7 +1847,7 @@
                         "type": "object",
                         "properties": {
                           "content": {
-                            "$ref": "#/components/schemas/__schema3"
+                            "$ref": "#/components/schemas/__schema2"
                           },
                           "explanations": {
                             "type": "array",
@@ -2094,7 +2089,7 @@
                         "type": "object",
                         "properties": {
                           "content": {
-                            "$ref": "#/components/schemas/__schema3"
+                            "$ref": "#/components/schemas/__schema2"
                           },
                           "explanations": {
                             "type": "array",
@@ -3673,7 +3668,7 @@
                               "type": "object",
                               "properties": {
                                 "example": {
-                                  "$ref": "#/components/schemas/__schema4"
+                                  "$ref": "#/components/schemas/__schema3"
                                 },
                                 "fields": {
                                   "readOnly": true,
@@ -3874,11 +3869,11 @@
                         "properties": {
                           "changes": {
                             "description": "What each field holds before and after; screens are only counted",
-                            "$ref": "#/components/schemas/__schema5"
+                            "$ref": "#/components/schemas/__schema4"
                           },
                           "effects": {
                             "description": "What else happens when it's approved",
-                            "$ref": "#/components/schemas/__schema6"
+                            "$ref": "#/components/schemas/__schema5"
                           },
                           "reason": {
                             "type": "string"
@@ -4480,7 +4475,7 @@
                         "properties": {
                           "items": {
                             "description": "Before and after, as the approver reads them",
-                            "$ref": "#/components/schemas/__schema7"
+                            "$ref": "#/components/schemas/__schema6"
                           },
                           "status": {
                             "type": "string",
@@ -5573,37 +5568,6 @@
             },
             "additionalProperties": {
               "$ref": "#/components/schemas/__schema6"
-            }
-          }
-        ]
-      },
-      "__schema7": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "null"
-          },
-          {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/__schema7"
-            }
-          },
-          {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "$ref": "#/components/schemas/__schema7"
             }
           }
         ]

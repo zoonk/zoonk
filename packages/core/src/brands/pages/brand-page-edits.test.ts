@@ -7,7 +7,6 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { changeBrandLogo } from "./change-brand-logo";
-import { drawBrandPiece } from "./draw-brand-piece";
 import { getBrandPage } from "./get-brand-page";
 import { publishBrandPage } from "./publish-brand-page";
 
@@ -86,10 +85,6 @@ describe("a company's page as its team edits it", () => {
     await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
 
     await expect(changeBrandLogo({ image: null, organizationId })).resolves.toStrictEqual({
-      status: "subscriptionNeeded",
-    });
-
-    await expect(drawBrandPiece({ organizationId, piece: {} })).resolves.toStrictEqual({
       status: "subscriptionNeeded",
     });
   });

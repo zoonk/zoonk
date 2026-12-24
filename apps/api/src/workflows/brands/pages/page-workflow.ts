@@ -2,56 +2,37 @@ import { type PageJob } from "@zoonk/core/brands/pages/request-page";
 import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { settleEach } from "../../_shared/workflow-report";
+import { startAcademy } from "../academy/start-academy";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
 import { saveBrandLogoStep } from "../steps/logo-steps";
 import {
   assessPageStep,
   beginPageStep,
-  checkPieceStep,
   closePageStep,
-  publishWordsStep,
+  findPageProductsStep,
+  publishPageStep,
+  publishTranslatedPageStep,
   searchPageStep,
-  writePageStep,
-  writePieceStep,
+  translatePageStep,
 } from "./steps";
 
-const COMPANY_CONTEXT = 3000;
-type Reading = Parameters<typeof writePageStep>[0];
+type Reading = Parameters<typeof findPageProductsStep>[0];
 
-/** One page in one language, with its interactive piece. */
-const PAGE_MICROS = 60_000;
+/** One page in one language, before its courses. */
+const PAGE_MICROS = 30_000;
 
-async function finishPiece(input: Reading, pageId: string) {
-  const explorer = await writePieceStep(input);
-
-  if (explorer) {
-    await deliverCourseContent(
-      checkPieceStep({
-        company: input.site.pages.slice(0, COMPANY_CONTEXT),
-        explorer,
-        holdId: input.holdId,
-        organizationId: input.organizationId,
-        pageId,
-        runId: input.runId,
-      }),
-    );
-  }
-}
-
-async function writeWords(input: Reading, translation: boolean, searched: boolean) {
-  const assessment = translation
-    ? { kind: "translation", language: input.language }
-    : await deliverCourseContent(assessPageStep(input));
+/** Whether the page is up. A site that names no product is looked for once more through search. */
+async function readProducts(input: Reading, searched: boolean): Promise<boolean> {
+  const assessment = await deliverCourseContent(assessPageStep(input));
 
   if (!assessment) {
-    return null;
+    return false;
   }
 
   const reading = { ...input, ...assessment };
-  const written = await writePageStep(reading);
-  const isBare = written.page.products.length === 0 || written.page.problems.length === 0;
+  const found = await findPageProductsStep(reading);
 
-  if (isBare && !translation && !searched) {
+  if (found.products.length === 0 && !searched) {
     const more = await searchPageStep({
       domain: input.site.domain,
       holdId: input.holdId,
@@ -60,23 +41,20 @@ async function writeWords(input: Reading, translation: boolean, searched: boolea
 
     if (more) {
       const pages = [input.site.pages, more.pages].join("\n");
-      return writeWords({ ...reading, site: { ...input.site, pages } }, false, true);
+      return readProducts({ ...reading, site: { ...input.site, pages } }, true);
     }
   }
 
-  const pageId = await deliverCourseContent(
-    publishWordsStep({ ...reading, ...written, translation }),
-  );
-
-  return pageId ? { pageId, reading } : null;
+  return deliverCourseContent(publishPageStep({ ...reading, ...found }));
 }
 
-/** The page's id once its words are up; null when it closed without any. */
-async function makePage({ holdId, ...run }: PageJob & { holdId: string | null; runId: string }) {
+type Run = PageJob & { holdId: string | null; runId: string };
+
+async function makePage({ holdId, ...run }: Run): Promise<boolean> {
   const start = await deliverCourseContent(beginPageStep(run));
 
   if (!start) {
-    return null;
+    return false;
   }
 
   const site =
@@ -84,10 +62,21 @@ async function makePage({ holdId, ...run }: PageJob & { holdId: string | null; r
 
   if (!site) {
     await deliverCourseContent(closePageStep({ ...run, state: "unreadable" }));
-    return null;
+    return false;
   }
 
-  return writeWords({ ...run, holdId, site }, start.translation, !start.site);
+  return readProducts({ ...run, holdId, site }, !start.site);
+}
+
+/** A page that's up already gets one more language. Whether it did. */
+async function addLanguage({ holdId, ...run }: Run): Promise<boolean> {
+  const translated = await translatePageStep({ ...run, holdId });
+
+  if (translated) {
+    await deliverCourseContent(publishTranslatedPageStep({ ...run, translated }));
+  }
+
+  return translated !== null;
 }
 
 export async function brandPageWorkflow(job: PageJob) {
@@ -100,21 +89,19 @@ export async function brandPageWorkflow(job: PageJob) {
     organizationId: job.organizationId,
   });
 
-  const run = { ...job, runId };
+  const run = { ...job, holdId, runId };
 
   try {
-    const made = await makePage({ ...run, holdId });
+    const isMade = await makePage(run);
 
-    if (made) {
-      const { pageId, reading } = made;
-
+    if (isMade || (await addLanguage(run))) {
       await settleEach({
+        academy: startAcademy(job.organizationId),
         logo: deliverCourseContent(saveBrandLogoStep(job.organizationId)),
-        piece: finishPiece(reading, pageId),
       });
     }
   } catch (error) {
-    await deliverCourseContent(closePageStep({ ...run, state: "unreadable" }));
+    await deliverCourseContent(closePageStep({ ...job, runId, state: "unreadable" }));
     throw error;
   } finally {
     if (holdId) {

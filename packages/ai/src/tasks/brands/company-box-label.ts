@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, type SupportedLocale, getContentLocale } from "@zoonk/u
  * `packages/learn`. The page's example finishes the same sentence, so its writer reads them here;
  * the test keeps both the same.
  */
-export const COMPANY_BOX_LABELS: Record<SupportedLocale, string> = {
+const COMPANY_BOX_LABELS: Record<SupportedLocale, string> = {
   de: "Ich möchte",
   en: "I want to",
   es: "Quiero",
