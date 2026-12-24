@@ -6,6 +6,7 @@ import {
   claimWriting,
 } from "../../library/official-units/claim-writing";
 import { countRunning } from "../../library/official-units/writing-rows";
+import { tellNothingLeft } from "./tell-nothing-left";
 
 /** What a class needs written, when it needs it, and who pays. */
 export type Wish = {
@@ -22,11 +23,9 @@ type Claimed = { full: Set<string>; runs: WritingKey[] };
 
 /** Whoever needs it first goes first, up to what may run at once and what each payer has left. */
 async function claimInOrder({
-  now,
   running,
   wishes,
 }: {
-  now: Date;
   running: number;
   wishes: readonly Wish[];
 }): Promise<Claimed> {
@@ -41,12 +40,17 @@ async function claimInOrder({
     }
 
     // oxlint-disable-next-line no-await-in-loop -- Each claim counts what the one before set aside.
-    const claim = await claimWriting({ canWait, items, now, payment });
+    const claim = await claimWriting({ canWait, items, payment });
 
     if (claim.status === "claimed") {
       runs.push(...claim.runs);
     } else if (claim.status === "full") {
-      full.add(payment.organizationId);
+      if (payment.organizationId) {
+        full.add(payment.organizationId);
+      }
+
+      // oxlint-disable-next-line no-await-in-loop -- Only the first of a day does anything.
+      await tellNothingLeft({ full: claim.full, payment });
     }
   }
 
@@ -54,26 +58,18 @@ async function claimInOrder({
 }
 
 /** What can wait has turns of its own, since it holds one for hours. */
-export async function claimWishes({
-  now,
-  wishes,
-}: {
-  now: Date;
-  wishes: readonly Wish[];
-}): Promise<Claimed> {
+export async function claimWishes({ wishes }: { wishes: readonly Wish[] }): Promise<Claimed> {
   const running = {
     later: await countRunning({ canWait: true }),
     soon: await countRunning({ canWait: false }),
   };
 
   const soon = await claimInOrder({
-    now,
     running: running.soon,
     wishes: wishes.filter(({ canWait }) => !canWait),
   });
 
   const later = await claimInOrder({
-    now,
     running: running.later,
     wishes: wishes.filter(({ canWait }) => canWait),
   });

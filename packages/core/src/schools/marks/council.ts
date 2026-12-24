@@ -17,6 +17,7 @@ import { type BookSubject } from "./book-rows";
 import { saveResult } from "./hold-subject";
 import { DECISIONS, readYearEnds } from "./judge-year";
 import { type MarkBook, readMarkBook } from "./read-mark-book";
+import { shareYearAgain } from "./settle-year";
 
 const MAX_WHY = 600;
 const MOST_PRESENT = 60;
@@ -56,6 +57,8 @@ const councilSchema = z.object({
       attendance: z.number().nullable(),
       decision: decisionSchema.nullable(),
       enrollmentId: z.string(),
+      /** Their class's year was shared, so changing this takes a second step. */
+      isShared: z.boolean(),
       name: shownNameSchema,
       /** What there is to choose beside passing. */
       other: z.enum(["failed", "recovery"]),
@@ -193,6 +196,7 @@ export const seeCouncil = defineSchoolRead({
             }
           : null,
         enrollmentId: student.enrollmentId,
+        isShared: Boolean(saved?.studentSeesAt),
         name: student.name,
         other: result.outcome === "recovery" ? ("recovery" as const) : ("failed" as const),
         personId: student.personId,
@@ -226,7 +230,7 @@ export const seeCouncil = defineSchoolRead({
 
 /**
  * What the teachers decided of one student's year, kept beside what the rules worked out, with who was there
- * and why. It can be decided again until the class's year is closed.
+ * and why. It can be decided again until the class's year is shared, and after that it's shared again.
  */
 export const decideYear = defineSchoolChange({
   alsoChanges: ["people", "results"],
@@ -234,12 +238,18 @@ export const decideYear = defineSchoolChange({
   input: ofClass.extend({
     decision: z.enum(DECISIONS),
     enrollmentId: uuidSchema(),
+    /** Set once they know the student already has the year, which takes a second step to change. */
+    isShared: z.literal(true).optional(),
     present: z.array(z.string().trim().min(1)).min(1).max(MOST_PRESENT),
     why: z.string().trim().min(1).max(MAX_WHY),
   }),
   name: "decideYear",
+  needsSecondStep: ({ isShared }) => isShared === true,
   output: z.object({}),
-  run: async ({ db, may, now, school }, { classId, decision, enrollmentId, present, why }) => {
+  run: async (
+    { db, may, now, school },
+    { classId, decision, enrollmentId, isShared, present, why },
+  ) => {
     if (!may("see", "results")) {
       return refuse("someoneAbove");
     }
@@ -253,12 +263,14 @@ export const decideYear = defineSchoolChange({
       return refuse("notTheirs");
     }
 
-    if (end.isClosed) {
-      return refuse("termClosed");
+    if (end.saved?.studentSeesAt && !isShared) {
+      return refuse("yearShared");
     }
 
     // A second exam is one more chance before the year ends, never after it.
-    const isOffered = decision === "passed" || decision === end.result.outcome;
+    const isOffered =
+      decision === "passed" ||
+      (decision === end.result.outcome && !(end.isClosed && decision === "recovery"));
 
     if (!isOffered) {
       return refuse("notTheirs");
@@ -270,6 +282,7 @@ export const decideYear = defineSchoolChange({
       place: { classSubjectId: null, enrollmentId, termKey: null },
     });
 
+    await shareYearAgain({ db, enrollmentIds: [enrollmentId], now, school });
     const student = end.student.name.full;
 
     return {

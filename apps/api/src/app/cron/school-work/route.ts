@@ -4,10 +4,12 @@ import { startOnce } from "@/workflows/_shared/run-token";
 import { schoolAsksWorkflow } from "@/workflows/schools/school-asks-workflow";
 import { schoolContentWorkflow } from "@/workflows/schools/school-content-workflow";
 import { schoolMessagesWorkflow } from "@/workflows/schools/school-messages-workflow";
+import { schoolTriesWorkflow } from "@/workflows/schools/school-tries-workflow";
 import { schoolWritingWorkflow } from "@/workflows/schools/school-writing-workflow";
 import { hasContentToWrite } from "@zoonk/core/schools/content/take-content-work";
 import { hasDueMessages } from "@zoonk/core/schools/messages/run-due-messages";
 import { hasHelpersToTell } from "@zoonk/core/schools/safety/tell-helpers";
+import { hasTriesToCount } from "@zoonk/core/schools/tests/count-try";
 import { hasWritingToRead } from "@zoonk/core/schools/writing/read-writing";
 import { NextResponse } from "next/server";
 import { start } from "workflow/api";
@@ -25,10 +27,11 @@ async function startWhatIsDue(request: Request) {
 
   const now = new Date();
 
-  const [asks, content, messages, writing] = await Promise.all([
+  const [asks, content, messages, tries, writing] = await Promise.all([
     hasHelpersToTell(now),
     hasContentToWrite(now),
     hasDueMessages(now),
+    hasTriesToCount(now),
     hasWritingToRead(now),
   ]);
 
@@ -36,10 +39,14 @@ async function startWhatIsDue(request: Request) {
     asks && start(schoolAsksWorkflow, []),
     content && startOnce(schoolContentWorkflow, [], "school-content"),
     messages && start(schoolMessagesWorkflow, []),
+    tries && start(schoolTriesWorkflow, []),
     writing && start(schoolWritingWorkflow, []),
   ]);
 
-  return NextResponse.json({ asks, content, messages, writing }, { status: httpStatus.accepted });
+  return NextResponse.json(
+    { asks, content, messages, tries, writing },
+    { status: httpStatus.accepted },
+  );
 }
 
 export const POST = withApiErrorBoundary("/cron/school-work", startWhatIsDue);

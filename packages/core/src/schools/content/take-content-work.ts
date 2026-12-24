@@ -131,7 +131,7 @@ async function wishForItem({
             ? [{ neededOn, track: { ...track, subjectKey: pickSubject(item, track) } }]
             : [],
         ),
-        payment: await findPayment(found.school),
+        payment: await findPayment({ now, school: found.school }),
         pieces: listPieces(found.school),
       }
     : { asked: [], payment: null, pieces: [] };
@@ -227,7 +227,7 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
 
   const tracks = await addGiven(found.asked);
   const courses = await findPlacedCourses(tracks);
-  const payment = await findPayment(found.school);
+  const payment = await findPayment({ now, school: found.school });
 
   if (!payment) {
     return { courses, home: [], waitsFor: "money", wishes: [], work };
@@ -321,10 +321,7 @@ export async function claimOwedContent({
     answers.push(await (work.kind === "writeItem" ? answerItem : answerCourse)({ now, work }));
   }
 
-  const { full, runs } = await claimWishes({
-    now,
-    wishes: answers.flatMap(({ wishes }) => wishes),
-  });
+  const { full, runs } = await claimWishes({ wishes: answers.flatMap(({ wishes }) => wishes) });
 
   for (const answer of answers) {
     // oxlint-disable-next-line no-await-in-loop -- See above.

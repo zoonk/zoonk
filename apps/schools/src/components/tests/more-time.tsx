@@ -35,7 +35,7 @@ export function MoreTime({
       busy={pending}
       onClose={onClose}
       onSubmit={() =>
-        change(() => giveMoreTimeAction({ assignmentId, enrollmentId, minutes }), {
+        change((why) => giveMoreTimeAction({ assignmentId, enrollmentId, minutes, why }), {
           onDone: () => {
             showSuccessToast(t("Given"));
             onClose();

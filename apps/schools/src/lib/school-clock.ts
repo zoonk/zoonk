@@ -41,6 +41,19 @@ export function getTimeOfDay(at: string, timeZone: string): string {
   return local.toISOString().slice(HOUR_AT, HOUR_AT + "HH:MM".length);
 }
 
+/** The same as its reader writes one. It reads no clock, so a page can be ready before the tap. */
+export function showTimeOfDay({
+  at,
+  locale,
+  timeZone,
+}: {
+  at: string;
+  locale: string;
+  timeZone: string;
+}): string {
+  return formatTimeOfDay({ locale, time: getTimeOfDay(at, timeZone) });
+}
+
 /** An instant as the school's own clock and calendar show it, for a reader who may be somewhere else. */
 export function showSchoolMoment({
   at,
@@ -53,6 +66,6 @@ export function showSchoolMoment({
 
   return {
     day: formatIsoDate({ ...options, isoDate, locale, today }),
-    time: formatTimeOfDay({ locale, time: getTimeOfDay(at, timeZone) }),
+    time: showTimeOfDay({ at, locale, timeZone }),
   };
 }

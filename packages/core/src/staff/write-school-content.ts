@@ -4,7 +4,8 @@ import {
   type WritingKey,
   claimWriting,
   forecastItems,
-  readZoonkSpent,
+  getPot,
+  readSpent,
 } from "../library/official-units/claim-writing";
 import { readSharedLibrary } from "../schools/access/shared-library";
 import { readContentState } from "../schools/content/content-state";
@@ -121,13 +122,15 @@ export async function requestSchoolContent({
     };
   }
 
+  const pot = getPot({ limitUsd: MONTH_USD, now, payer: "zoonk" });
+
   if (!apply) {
     audit({ status: "preview" });
 
     return {
       forecastUsd: forecastItems(unit.wanted),
       items: unit.items,
-      leftUsd: Math.max(0, MONTH_USD - (await readZoonkSpent(now))),
+      leftUsd: Math.max(0, MONTH_USD - (await readSpent(pot))),
       status: "preview",
     };
   }
@@ -135,8 +138,7 @@ export async function requestSchoolContent({
   const claim = await claimWriting({
     canWait: false,
     items: unit.wanted,
-    now,
-    payment: { limitUsd: MONTH_USD, payer: "zoonk" },
+    payment: { limits: [pot], organizationId: null, payer: "zoonk", subscriptionId: null },
   });
 
   audit({ status: claim.status });

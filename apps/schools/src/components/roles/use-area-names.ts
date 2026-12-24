@@ -27,7 +27,6 @@ export function useAreaNames(marks: string): Record<SchoolArea, string> {
     results: t("Results"),
     roles: t("Who sees what"),
     settings: t("Settings"),
-    support: t("Support plans"),
     teaching: t({ description: "Plans and the class diary.", message: "Lessons" }),
     work: t({ description: "What students are given to do.", message: "Work and tests" }),
   };

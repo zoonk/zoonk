@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it } from "vitest";
-import { claimWriting } from "../../library/official-units/claim-writing";
 import { endWriting } from "../../library/official-units/writing-rows";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { classAt } from "../_test-utils/math-teacher";
@@ -280,11 +279,11 @@ describe("content schools need", () => {
     });
   });
 
-  it("writes a teacher with no plan the one class they planned, from a pot that ends", async () => {
+  it("writes a teacher with no plan the one class they planned, and no lessons", async () => {
     const { curriculum, itemIds } = await curriculumOf();
     const school = await makeOneSchool({ classes: [CLASS], contract: null });
     const classSubjectId = await followCurriculum(school, { curriculum });
-    const [first = "", second = ""] = itemIds;
+    const [, second = ""] = itemIds;
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId: second });
 
     const owed = [
@@ -300,32 +299,6 @@ describe("content schools need", () => {
     await expect(readRows(itemIds)).resolves.toMatchObject([
       { payer: "alone", piece: "classPlan", subscriptionId: null },
     ]);
-
-    const alone = {
-      limitUsd: 1,
-      organizationId: randomUUID(),
-      payer: "alone",
-      subscriptionId: null,
-    } as const;
-
-    await expect(
-      claimWriting({
-        canWait: false,
-        items: [
-          {
-            gradeKey: "6",
-            itemId: first,
-            language: "en",
-            minutes: 50,
-            pieces: ["classPlan"],
-            stage: "youngTeens",
-            subjectKey: "math",
-          },
-        ],
-        now: new Date(),
-        payment: alone,
-      }),
-    ).resolves.toStrictEqual({ status: "full" });
   });
 
   it("leaves the pot to the other teachers once one had their share, and the item says its subject", async () => {

@@ -35,9 +35,10 @@ export function SwapSheet({
       onClose={onClose}
       onSubmit={() =>
         toId &&
-        change(() => swapSheetsAction({ assignmentId, fromId: student.enrollmentId, toId }), {
-          onDone: onClose,
-        })
+        change(
+          (why) => swapSheetsAction({ assignmentId, fromId: student.enrollmentId, toId, why }),
+          { onDone: onClose },
+        )
       }
       title={t("Who wrote on it?")}
     >

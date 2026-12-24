@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
 import { AGREEMENT_VERSION } from "../schools/agreement-version";
 import { DAY_CASES } from "./day-cases";
 import { FAMILY_CASES } from "./family-cases";
@@ -77,13 +76,6 @@ const onImport = {
   input: ({ schoolId }: WorldPlace) => ({ importId: randomUUID(), schoolId }),
 };
 
-function rejoin({ home, townId }: SchoolWorld) {
-  return prisma.school.update({
-    data: { askedParentBy: null, askedParentId: null, parentId: townId },
-    where: { id: home.schoolId },
-  });
-}
-
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   acceptAgreement: {
@@ -112,11 +104,6 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   ...TEST_CASES,
   ...WORK_CASES,
   ...WRITING_CASES,
-  addSchoolToNetwork: {
-    can: ["principal"],
-    canElsewhere: ["principal"],
-    input: ({ schoolId }, { stranger }) => ({ networkId: schoolId, schoolId: stranger.schoolId }),
-  },
   addStudent: {
     can: PEOPLE_WRITERS,
     canElsewhere: PEOPLE_WRITERS,
@@ -174,18 +161,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       sheets: [],
     }),
   },
-  joinNetwork: {
-    can: ["principal"],
-    canElsewhere: ["principal"],
-    input: ({ schoolId }, { townId }) => ({ networkId: townId, schoolId }),
-  },
   joinPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
-  leaveNetwork: {
-    can: ["principal"],
-    canElsewhere: ["principal"],
-    input: ({ schoolId }) => ({ schoolId }),
-    undo: rejoin,
-  },
   leaveSchool: {
     ...onPerson,
     // Before they came, so nobody's leaving changes who the next person finds.
@@ -211,11 +187,6 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
   },
   removeGuardian: { ...onPerson, input: ({ personId }) => ({ adultId: randomUUID(), personId }) },
-  removeSchoolFromNetwork: {
-    can: ["principal"],
-    canElsewhere: ["principal"],
-    input: ({ schoolId }, { stranger }) => ({ networkId: schoolId, schoolId: stranger.schoolId }),
-  },
   saveHealthNote: {
     can: HEALTH_WRITERS,
     canElsewhere: HEALTH_WRITERS,

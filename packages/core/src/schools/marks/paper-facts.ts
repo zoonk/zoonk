@@ -9,7 +9,13 @@ import { wordsSchema } from "../places/place-words-schema";
 import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
 import { type BookTerm } from "./book-term";
-import { DECISIONS, judgeYear, readSavedYears, readYearAttendance } from "./judge-year";
+import {
+  DECISIONS,
+  type SavedYear,
+  judgeYear,
+  readSavedYears,
+  readYearAttendance,
+} from "./judge-year";
 import { type MarkBook } from "./read-mark-book";
 
 const termSchema = z.object({ comment: z.string().nullable(), value: z.number().nullable() });
@@ -65,12 +71,15 @@ export async function readPaperFacts({
   book,
   db,
   isShown,
+  isYearShown = () => true,
   personIds = null,
   school,
 }: {
   book: MarkBook;
   db: SchoolsDb;
   isShown: (term: BookTerm) => boolean;
+  /** How the year ended, and what it added up to, is shared after its last term and on its own. */
+  isYearShown?: (year: SavedYear | null) => boolean;
   /** Everyone in the class when it's left out. */
   personIds?: readonly string[] | null;
   school: SchoolFacts;
@@ -100,7 +109,7 @@ export async function readPaperFacts({
       const { enrollmentId, gradeKey, hasLeft, name, personId, scale } = student;
       const count = attendance.allOf(personId);
       const passing = ruleFor({ grade: gradeKey, rules: rules.passing, stages: rules.stages });
-      const saved = years.get(enrollmentId);
+      const saved = years.get(enrollmentId) ?? null;
 
       const shownTerms = subjects.map(({ key }) =>
         rules.terms.map((term) => ({
@@ -110,14 +119,20 @@ export async function readPaperFacts({
       );
 
       // A year's result says what each term added up to, so it waits for the last of them.
-      const isWhole = shownTerms.every((terms) =>
-        terms.every(({ term }) => term.where !== "here" || isShown(term)),
-      );
+      const isWhole =
+        isYearShown(saved) &&
+        shownTerms.every((terms) =>
+          terms.every(({ term }) => term.where !== "here" || isShown(term)),
+        );
 
       const result = isWhole ? judgeYear({ attendance, book, student }) : null;
       const calculated = saved?.calculated === "waiting" ? null : (saved?.calculated ?? null);
       // Sent to a second exam, they ended the year by its mark.
-      const decided = saved?.decided === "passed" ? ("passedByCouncil" as const) : null;
+      // Someone who passes by the rules after all has nobody's word to thank for it.
+      const decided =
+        saved?.decided === "passed" && calculated !== "passed"
+          ? ("passedByCouncil" as const)
+          : null;
 
       return {
         absences: count && count.excused + count.unexcused,

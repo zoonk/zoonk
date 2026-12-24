@@ -45,7 +45,13 @@ const todaySchema = z.object({
   asOf: z.iso.datetime(),
   /** Tests they gave with a question whose key we found wrong, in the last few days. */
   fixedTests: z.array(
-    z.object({ assignmentId: z.string(), className: z.string(), title: z.string() }),
+    z.object({
+      assignmentId: z.string(),
+      className: z.string(),
+      /** Its term is closed, so nothing changed until somebody decides. */
+      isWaiting: z.boolean(),
+      title: z.string(),
+    }),
   ),
   /** False for someone who teaches no class. */
   hasClasses: z.boolean(),

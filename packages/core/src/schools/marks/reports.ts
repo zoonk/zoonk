@@ -1,5 +1,4 @@
 import "server-only";
-import { type TermResult } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -8,7 +7,9 @@ import { isAiToolOn } from "../ai/ai-tools";
 import { mayTeacherUseAi } from "../ai/may-use-ai";
 import { shownNameSchema } from "../day/see-class";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { REPORT_WORK } from "../families/tell-report";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
+import { whySchema } from "./close-again";
 import { findTerm, holdSubject, saveResult } from "./hold-subject";
 import { readMarkBook } from "./read-mark-book";
 import { readReportFacts, reportFactSchema, saysWhatAbout } from "./report-facts";
@@ -45,10 +46,6 @@ const reportsSchema = z.object({
   termKey: z.string(),
   termName: localizedSchema,
 });
-
-function isSeen(row: Pick<TermResult, "studentSeesAt"> | null, now: Date): boolean {
-  return Boolean(row?.studentSeesAt && row.studentSeesAt <= now);
-}
 
 /** Rows whose draft was asked for and isn't written yet. */
 async function readWriting(db: SchoolsDb, rowIds: readonly string[]): Promise<Set<string>> {
@@ -156,18 +153,24 @@ export const seeReports = defineSchoolRead({
 });
 
 /**
- * The teacher's own words for one student's report, written by them or read and kept. Once the student has
- * them, changing them takes someone above the teacher, and a closed term's words are never taken out.
+ * The teacher's own words for one student's report, written by them or read and kept. Once a closed term was
+ * shared they change as a mark in it does: someone above, a reason and a second step. They're never taken out.
  */
 export const saveComment = defineSchoolChange({
   alsoChanges: ["results"],
   area: "marks",
-  input: ofTerm.extend({ enrollmentId: uuidSchema(), text: z.string().trim().max(MAX_COMMENT) }),
+  input: ofTerm.extend({
+    enrollmentId: uuidSchema(),
+    text: z.string().trim().max(MAX_COMMENT),
+    /** Only for a report that was shared already. */
+    why: whySchema.optional(),
+  }),
   name: "saveComment",
+  needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({}),
   run: async (
     { db, may, now, school, target },
-    { classSubjectId, enrollmentId, termKey, text },
+    { classSubjectId, enrollmentId, termKey, text, why },
   ) => {
     const { classId } = target;
     const { book, subjectKey } = await holdSubject({ classId, classSubjectId, db, now, school });
@@ -178,8 +181,14 @@ export const saveComment = defineSchoolChange({
 
     const saved = book.savedOf({ enrollmentId, subjectKey, termKey });
 
-    if (isSeen(saved, now) && !may("see", "results")) {
+    const isShared = Boolean(saved?.closedAt && saved.studentSeesAt);
+
+    if (isShared && !may("see", "results")) {
       return refuse("alreadySeen");
+    }
+
+    if (isShared && !why) {
+      return refuse("whyNeeded");
     }
 
     if (saved?.closedAt && saved.comment && !text) {
@@ -195,8 +204,13 @@ export const saveComment = defineSchoolChange({
     // Their own words are here, so a draft still on its way has nothing to do.
     await finishSchoolWork(db, { kind: "draftComment", rowId });
 
+    // The word their family already has carries what teachers wrote, so it's written again.
+    if (isShared) {
+      await oweSchoolWork(db, { dueAt: now, kind: REPORT_WORK, rowId });
+    }
+
     return {
-      after: { comment: text, student: student.name.full },
+      after: { comment: text, student: student.name.full, ...(why && { why }) },
       before: { comment: saved?.comment ?? "", student: student.name.full },
       output: {},
     };

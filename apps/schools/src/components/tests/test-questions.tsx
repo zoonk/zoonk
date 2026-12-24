@@ -26,7 +26,7 @@ function QuestionRow({
   const t = useExtracted();
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
-  const { fixedAt, language, of, right, support, text } = question;
+  const { fixedAt, found, language, of, right, support, text } = question;
 
   return (
     <li className="flex flex-col">
@@ -50,6 +50,11 @@ function QuestionRow({
           {fixedAt && (
             <span className="text-muted-foreground text-sm">
               {t("Its answer key was wrong. Everyone got the point.")}
+            </span>
+          )}
+          {found && (
+            <span className="text-sm">
+              {t("Its answer key is wrong. The term is closed, so nothing changed yet.")}
             </span>
           )}
         </span>
@@ -78,7 +83,12 @@ function QuestionRow({
           {onFix && (
             <Button onClick={onFix} variant="outline">
               <KeyRoundIcon aria-hidden="true" data-icon="inline-start" />
-              {t("The answer key is wrong")}
+              {found
+                ? t({
+                    description: "[button] Opens the wrong answer key of a question, to mend it.",
+                    message: "Correct it",
+                  })
+                : t("The answer key is wrong")}
             </Button>
           )}
         </div>

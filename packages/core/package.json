@@ -1,13 +1,4 @@
 {
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
-  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1143,6 +1134,7 @@
     "./schools/marks/save-marks": "./src/schools/marks/save-marks.ts",
     "./schools/marks/see-grades": "./src/schools/marks/see-grades.ts",
     "./schools/marks/see-own-test": "./src/schools/marks/see-own-test.ts",
+    "./schools/marks/share-year": "./src/schools/marks/share-year.ts",
     "./schools/marks/shared-marks": "./src/schools/marks/shared-marks.ts",
     "./schools/marks/typed-mark": "./src/schools/marks/typed-mark.ts",
     "./schools/meetings/book-meeting": "./src/schools/meetings/book-meeting.ts",
@@ -1274,6 +1266,7 @@
     "./schools/teaching/save-plan": "./src/schools/teaching/save-plan.ts",
     "./schools/teaching/see-plan": "./src/schools/teaching/see-plan.ts",
     "./schools/tests/correct-given-tests": "./src/schools/tests/correct-given-tests.ts",
+    "./schools/tests/count-try": "./src/schools/tests/count-try.ts",
     "./schools/tests/draft-test": "./src/schools/tests/draft-test.ts",
     "./schools/tests/fix-key": "./src/schools/tests/fix-key.ts",
     "./schools/tests/get-test": "./src/schools/tests/get-test.ts",
@@ -1452,6 +1445,15 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
+  },
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",

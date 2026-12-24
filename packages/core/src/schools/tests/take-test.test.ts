@@ -4,6 +4,7 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANA, BO, DEE, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { readAssignmentContent } from "../work/assignment-content";
 import { giveMoreTime } from "./give-test";
 import { seeTestToTake } from "./own-test";
 import { seeStudentTest } from "./see-student-test";
@@ -172,6 +173,16 @@ describe("a test on a screen", () => {
 describe("the year's first test", () => {
   let school: TestSchool;
 
+  /** The bank's question behind each of the test's, which only the server knows. */
+  const readItems = async (assignmentId: string) => {
+    const { content } = await school.within((db) =>
+      db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+    );
+
+    const { questions } = readAssignmentContent({ content, kind: "test" });
+    return new Map(questions.map(({ id, itemId }) => [id, itemId]));
+  };
+
   beforeEach(async () => {
     forbidAi();
     school = await makeTestSchool();
@@ -197,7 +208,11 @@ describe("the year's first test", () => {
 
       const [first] = open?.questions ?? [];
 
-      expect(first?.itemId).toBe(school.itemIds[1]);
+      const itemOf = await readItems(assignmentId);
+
+      expect(itemOf.get(first?.questionId ?? "")).toBe(school.itemIds[1]);
+      // Elsewhere in Zoonk that id is enough to ask about the question.
+      expect(JSON.stringify(open)).not.toContain(school.itemIds[1]);
 
       const place = first?.options?.indexOf("a kite") ?? -1;
 
@@ -211,7 +226,7 @@ describe("the year's first test", () => {
         }),
       );
 
-      expect(next?.itemId).toBe(school.itemIds[2]);
+      expect(itemOf.get(next?.questionId ?? "")).toBe(school.itemIds[2]);
 
       await expect(
         changeSchool(answerTest, {

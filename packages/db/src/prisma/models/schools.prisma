@@ -12,11 +12,6 @@ enum SchoolKind {
   solo
 }
 
-enum SchoolSide {
-  school
-  network
-}
-
 /// One of the official lists of schools, loaded by staff.
 model OfficialSchool {
   id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -50,11 +45,6 @@ model School {
   parentId         String?           @map("parent_id") @db.Uuid
   parent           School?           @relation("NetworkSchools", fields: [parentId], references: [id], onDelete: SetNull)
   schools          School[]          @relation("NetworkSchools")
-  /// The network it would join, once the other side says yes too.
-  askedParentId    String?           @map("asked_parent_id") @db.Uuid
-  askedParent      School?           @relation("AskedSchools", fields: [askedParentId], references: [id], onDelete: SetNull)
-  askedSchools     School[]          @relation("AskedSchools")
-  askedParentBy    SchoolSide?       @map("asked_parent_by")
   name             String
   crestUrl         String?           @map("crest_url")
   /// `#rrggbb`.
@@ -92,7 +82,6 @@ model School {
   @@unique([officialSchoolId], map: "schools_confirmed_official_school_key", where: raw("confirmed_at IS NOT NULL"))
   @@index([officialSchoolId])
   @@index([parentId])
-  @@index([askedParentId])
   @@map("schools")
 }
 
@@ -997,6 +986,8 @@ model TermResult {
   /// The student sees it first, then the family.
   studentSeesAt  DateTime?     @map("student_sees_at")
   familySeesAt   DateTime?     @map("family_sees_at")
+  /// The hour a student first had it, once it's shared again. Never cleared.
+  firstSeenAt    DateTime?     @map("first_seen_at")
   createdAt      DateTime      @default(now()) @map("created_at")
   updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at")
 

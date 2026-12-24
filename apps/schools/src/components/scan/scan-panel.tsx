@@ -143,10 +143,12 @@ export function ScanPanel({
         )}
         {refused > 0 && (
           <p className="text-destructive-text text-sm" role="alert">
-            {t(
-              "{count, plural, one {# test wasn’t saved. Read it again.} other {# tests weren’t saved. Read them again.}}",
-              { count: refused },
-            )}
+            {pile.isOverTheirHead
+              ? t("This term is closed. Ask whoever leads the school to add these tests.")
+              : t(
+                  "{count, plural, one {# test wasn’t saved. Read it again.} other {# tests weren’t saved. Read them again.}}",
+                  { count: refused },
+                )}
           </p>
         )}
       </main>
