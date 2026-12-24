@@ -589,6 +589,26 @@ describe("a child's place in a class", () => {
     await expect(callRoll("6A", "2026-10-01")).resolves.toStrictEqual(["1 Ana"]);
   });
 
+  it("keeps the last day of a second record that's joined and taken apart", async () => {
+    const { classId, personId, schoolId, within } = await openSchoolWithAna();
+
+    const twin = await changeSchool(addStudent, {
+      classId: classId("6A"),
+      facts: { familyName: "Silva", givenName: "Ana J." },
+      schoolId,
+      startsOn: "2026-09-20",
+    });
+
+    const otherId = twin.status === "ready" ? twin.data.personId : "";
+    await changeSchool(leaveSchool, { lastDay: "2026-10-30", personId: otherId });
+    await changeSchool(joinPeople, { otherId, personId: personId(ANA) });
+    await changeSchool(splitPeople, { otherId, personId: personId(ANA) });
+
+    const [place] = await within((db) => db.enrollment.findMany({ where: { personId: otherId } }));
+
+    expect([day(place?.endsOn ?? null), place?.whyEnded]).toStrictEqual(["2026-10-30", "left"]);
+  });
+
   it("goes on when somebody who was leaving stays", async () => {
     const { callRoll, leave, move } = await openSchoolWithAna();
     await leave("2026-10-30");

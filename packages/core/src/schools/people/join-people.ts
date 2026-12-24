@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { holdYears } from "../years/saved-year";
 import { endPlaces, holdPerson, holdPlaces, isEnrollmentUsed, restoreEnd } from "./enroll";
+import { endsSchema, toEnd } from "./place-ends";
 
 const alsoChanges = ["attendance", "classes", "contacts", "custody", "learning", "marks"] as const;
 
@@ -68,7 +69,7 @@ export const joinPeople = defineSchoolChange({
 
     return {
       after: { mergedIntoId: personId, otherId },
-      before: { mergedIntoId: null, otherId },
+      before: { mergedIntoId: null, otherId, places: theirs.map((place) => toEnd(place)) },
       output: {},
     };
   },
@@ -85,6 +86,21 @@ async function takeBackLent(
   if (row && !(await isEnrollmentUsed(db, row.id))) {
     await db.enrollment.delete({ where: { id: row.id } });
   }
+}
+
+const joinSchema = z.object({ places: endsSchema });
+
+/** How the other record's classes were when the two were joined, a last day somebody had said too. */
+async function readJoin(
+  db: SchoolsDb,
+  { otherId, personId }: { otherId: string; personId: string },
+) {
+  const row = await db.schoolHistory.findFirst({
+    orderBy: { createdAt: "desc" },
+    where: { after: { equals: otherId, path: ["otherId"] }, capability: joinPeople.name, personId },
+  });
+
+  return joinSchema.safeParse(row?.before).data ?? { places: [] };
 }
 
 /** They were two people after all: the other gets its record and its classes back. */
@@ -110,6 +126,8 @@ export const splitPeople = defineSchoolChange({
 
     await holdPerson(db, personId);
 
+    const { places } = await readJoin(db, { otherId, personId });
+
     const ended = await db.enrollment.findMany({
       include: { schoolClass: { select: { year: true } } },
       where: { personId: otherId, whyEnded: "joined" },
@@ -118,8 +136,10 @@ export const splitPeople = defineSchoolChange({
     const states = await holdYears(db, [...new Set(ended.map((row) => row.schoolClass.year.id))]);
 
     for (const { classId, id, schoolClass, updatedAt } of ended) {
-      const { year } = schoolClass;
-      const state = states.get(year.id);
+      const state = states.get(schoolClass.year.id);
+      const was = places.find((place) => place.id === id);
+      // A draft's places have its last day until it opens, and nothing else ends without a reason.
+      const usual = state === "draft" ? schoolClass.year.endsOn : null;
 
       if (state !== "closed") {
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
@@ -127,9 +147,9 @@ export const splitPeople = defineSchoolChange({
 
         // oxlint-disable-next-line no-await-in-loop -- The same connection.
         await restoreEnd(db, {
-          endsOn: state === "draft" ? year.endsOn : null,
+          endsOn: was?.whyEnded && was.endsOn ? new Date(was.endsOn) : usual,
           id,
-          whyEnded: null,
+          whyEnded: was?.whyEnded ?? null,
         });
       }
     }

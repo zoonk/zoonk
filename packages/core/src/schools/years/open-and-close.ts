@@ -34,13 +34,17 @@ async function moveIn(db: SchoolsDb, { id, rules }: Pick<SavedYear, "id" | "rule
   });
 
   if (last) {
+    const inLast = { schoolClass: { yearId: last.id } };
+
     await db.enrollment.updateMany({
       data: { endsOn: last.endsOn, whyEnded: YEAR_ENDED },
-      where: {
-        // Someone who leaves in the middle of the new one is only in that one from here on.
-        OR: [{ endsOn: null }, { endsOn: { gte: new Date(rules.starts) } }],
-        schoolClass: { yearId: last.id },
-      },
+      where: { ...inLast, endsOn: null },
+    });
+
+    // Someone who leaves in the middle of the new one is only in that one from here on, and still leaving.
+    await db.enrollment.updateMany({
+      data: { endsOn: last.endsOn },
+      where: { ...inLast, endsOn: { gte: new Date(rules.starts) } },
     });
   }
 

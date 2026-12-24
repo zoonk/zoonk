@@ -15,6 +15,7 @@ import {
   isEnrollmentUsed,
   restoreEnd,
 } from "./enroll";
+import { endsSchema, readEnds, toEnd } from "./place-ends";
 
 const alsoChanges = ["attendance", "classes", "marks"] as const;
 const onPerson = z.strictObject({ personId: uuidSchema() });
@@ -24,19 +25,6 @@ const changed = z.object({ changeId: z.string() });
 
 function toDay(iso: string): Date {
   return new Date(`${iso}T00:00:00Z`);
-}
-
-type End = { endsOn: string | null; id: string; whyEnded: string | null };
-
-function toEnd({ endsOn, id, whyEnded }: Pick<Place, "endsOn" | "id" | "whyEnded">): End {
-  return { endsOn: endsOn?.toISOString().slice(0, 10) ?? null, id, whyEnded };
-}
-
-/** How these places are now, for the history to say what a change did to each. */
-async function readEnds(db: SchoolsDb, places: readonly Place[]): Promise<End[]> {
-  const ids = places.map(({ id }) => id);
-  const rows = await db.enrollment.findMany({ where: { id: { in: ids } } });
-  return rows.map((row) => toEnd(row));
 }
 
 /** Someone who left and comes back has the class next year's draft had for them. */
@@ -171,10 +159,6 @@ export const leaveSchool = defineSchoolChange({
   },
   target,
 });
-
-const endsSchema = z.array(
-  z.object({ endsOn: z.iso.date().nullable(), id: z.string(), whyEnded: z.string().nullable() }),
-);
 
 const beforeSchema = z.object({ places: endsSchema });
 const afterSchema = z.object({ madeId: z.string().nullable(), places: endsSchema });
