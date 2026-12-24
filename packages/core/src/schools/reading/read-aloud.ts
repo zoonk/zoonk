@@ -6,6 +6,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { mayTeacherUseAi } from "../ai/may-use-ai";
+import { toInstant } from "../day/school-time";
 import { localizedSchema } from "../places/place-schema";
 import { type AssignmentContent, readAssignmentContent } from "../work/assignment-content";
 import { toSchoolDay } from "../work/given-rows";
@@ -15,11 +16,11 @@ import { findStudentInClass } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { findLatestTry, isWorkDone } from "../work/work-decision";
 import { listTextWords } from "./follow-reading";
-import { readPlace, readReading, scoreReading, startPlace } from "./reading-place";
+import { readPlace, readReading, readSentMs, scoreReading, startPlace } from "./reading-place";
 
 const STUDENT = ["student"] as const;
-/** Beginning again is free, up to the longest any of these texts could take a few times over. */
-const MOST_MINUTES = 20;
+/** Beginning again is free, up to a few times the longest any of these texts could take in one day. */
+const MOST_MINUTES_A_DAY = 20;
 /** Bars on a phone, one a month. */
 const MOST_MONTHS = 6;
 const MONTH_LENGTH = "2026-12".length;
@@ -144,7 +145,7 @@ export const startReading = defineSchoolChange({
   isOwnWork: true,
   name: "startReading",
   output: ownReading,
-  run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId }) => {
+  run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
     const found = await findStudentInClass({ classId, db, personId });
 
     if (!found || !(await readText(db, assignmentId))) {
@@ -157,11 +158,25 @@ export const startReading = defineSchoolChange({
 
     const id = await openTry({ assignmentId, db, now, student: found.student });
     const held = await holdWork(db, id);
-    const { sentMs = 0 } = (held && readPlace(held.work)) ?? {};
+    const today = toSchoolDay(now, school.timeZone);
 
-    if (sentMs > MOST_MINUTES * MS_PER_MINUTE) {
+    const readToday = await db.work.findMany({
+      select: { firstRead: true, place: true },
+      where: {
+        assignment: { kind: "readAloud" },
+        personId,
+        updatedAt: { gte: toInstant({ day: today, time: "00:00", timeZone: school.timeZone }) },
+      },
+    });
+
+    const heardMs = readToday.reduce((sum, work) => sum + readSentMs(work), 0);
+
+    // It refuses the next start and never cuts one short.
+    if (heardMs > MOST_MINUTES_A_DAY * MS_PER_MINUTE) {
       return refuse("enoughForToday");
     }
+
+    const sentMs = held ? readSentMs(held.work) : 0;
 
     await db.work.update({
       data: { firstRead: DbNull, place: toJson(startPlace(sentMs)) },
@@ -179,23 +194,13 @@ export const seeReadingPlace = defineSchoolRead({
   audiences: STUDENT,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeReadingPlace",
-  output: z
-    .object({ language: z.string(), pieces: z.int(), schoolId: uuidSchema(), text: z.string() })
-    .nullable(),
+  output: z.object({ language: z.string(), schoolId: uuidSchema(), text: z.string() }).nullable(),
   run: async ({ db, school }, { workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
     const place = work.state === "started" ? readPlace(work) : null;
     const given = await readText(db, work.assignmentId);
 
-    return (
-      place &&
-      given && {
-        language: given.language,
-        pieces: place.pieces,
-        schoolId: school.id,
-        text: given.text,
-      }
-    );
+    return place && given && { language: given.language, schoolId: school.id, text: given.text };
   },
   target: ({ workId }) => ({ work: workId }),
 });

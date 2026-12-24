@@ -401,7 +401,12 @@ describe("a text a student hands in", () => {
       await asStudent(() => changeSchool(keepDraft, { assignmentId, pasted: true, text: TEXT })),
     );
 
-    ready(await asStudent(() => changeSchool(keepDraft, { assignmentId, text: `${TEXT} Ok.` })));
+    ready(
+      await asStudent(() =>
+        changeSchool(keepDraft, { assignmentId, pasted: true, text: `${TEXT} Ok.` }),
+      ),
+    );
+
     await send(assignmentId);
 
     await expect(seeWriting(assignmentId)).resolves.toMatchObject({

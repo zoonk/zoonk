@@ -1,6 +1,7 @@
 import "server-only";
 import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { runSchoolCapability } from "../access/run-school-capability";
@@ -10,43 +11,56 @@ import { toJson } from "../work/to-json";
 import { followReading, listTextWords } from "./follow-reading";
 import { type PieceOfVoice, measurePiece } from "./piece-of-voice";
 import { seeReadingPlace } from "./read-aloud";
-import { type ReadingPlace, addPiece, readPlace } from "./reading-place";
+import { type ReadingPlace, addPiece, readPlace, takePiece } from "./reading-place";
 
 export type HeardPiece =
   /** How many words of the text are behind them. */
   { at: number; status: "heard" } | { status: "notThere" | "unreadable" };
 
-type Reading = NonNullable<ReturnType<typeof seeReadingPlace.output.parse>>;
+/** A start is refused long before this, so no child reaches it: it stops a microphone left open. */
+const MOST_MINUTES_A_TRY = 40;
 
-/** The next place, or null for a piece that already counted or a reading that's over. */
-function toNext({
-  heard,
+/** Their place, held until `change` is saved. Null once it's over or for one that never began. */
+function changePlace(
+  { schoolId, workId }: { schoolId: string; workId: string },
+  change: (place: ReadingPlace) => ReadingPlace | null,
+) {
+  return workInSchool(schoolId, async ({ db }) => {
+    await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
+    const work = await db.work.findUnique({ where: { id: workId } });
+    const place = work?.state === "started" ? readPlace(work) : null;
+    const next = place && change(place);
+
+    if (next) {
+      await db.work.update({ data: { place: toJson(next) }, where: { id: workId } });
+    }
+
+    return place && { next, place };
+  });
+}
+
+/**
+ * Counts a piece before anyone is asked to hear it, so two at once can't both be. One sent again after a lost
+ * answer moves nothing, and one whose hearing never ended costs the reading its number.
+ */
+function claimPiece({
   number,
-  piece,
-  place,
-  reading,
+  piece: { ms },
+  ...work
 }: {
-  /** Null when nobody could listen. */
-  heard: string | null;
   number: number;
   piece: PieceOfVoice;
-  place: ReadingPlace | null;
-  reading: Reading;
-}): ReadingPlace | null {
-  if (!place || place.pieces !== number) {
-    return null;
-  }
+  schoolId: string;
+  workId: string;
+}) {
+  return changePlace(work, (place) => {
+    if (place.hearing === number) {
+      return { ...place, hearing: null, isBroken: true };
+    }
 
-  const { language, text } = reading;
-  const { at, missed } = place;
-  const words = listTextWords(text);
-  const read = followReading({ at, heard: heard ?? "", language, missed, words });
-
-  return {
-    ...addPiece({ hasWords: Boolean(heard), piece, place }),
-    ...read,
-    isBroken: place.isBroken || heard === null,
-  };
+    const isTooLong = place.sentMs + ms > MOST_MINUTES_A_TRY * MS_PER_MINUTE;
+    return place.pieces === number && !isTooLong ? takePiece({ ms, place }) : null;
+  });
 }
 
 /**
@@ -77,7 +91,17 @@ export async function hearPiece({
     return { status: "notThere" };
   }
 
-  const { language, schoolId } = reading;
+  const { language, schoolId, text } = reading;
+  const work = { schoolId, workId };
+  const claimed = await claimPiece({ ...work, number, piece });
+
+  if (!claimed) {
+    return { status: "notThere" };
+  }
+
+  if (claimed.next?.hearing !== number) {
+    return { at: claimed.place.at, status: "heard" };
+  }
 
   const { data, error } = await safeAsync(() =>
     askForTeacher({
@@ -100,18 +124,23 @@ export async function hearPiece({
     });
   }
 
-  const at = await workInSchool(schoolId, async ({ db }) => {
-    await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
-    const work = await db.work.findUnique({ where: { id: workId } });
-    const place = work?.state === "started" ? readPlace(work) : null;
-    const next = toNext({ heard: data?.data.text ?? null, number, piece, place, reading });
+  const heard = data?.data.text ?? null;
+  const words = listTextWords(text);
 
-    if (next) {
-      await db.work.update({ data: { place: toJson(next) }, where: { id: workId } });
+  const saved = await changePlace(work, (place) => {
+    // They began again, or it was given up on, while this was being heard.
+    if (place.hearing !== number) {
+      return null;
     }
 
-    return (next ?? place)?.at ?? null;
+    const { at, missed } = place;
+
+    return {
+      ...addPiece({ hasWords: Boolean(heard), piece, place }),
+      ...followReading({ at, heard: heard ?? "", language, missed, words }),
+      isBroken: place.isBroken || heard === null,
+    };
   });
 
-  return at === null ? { status: "notThere" } : { at, status: "heard" };
+  return saved ? { at: (saved.next ?? saved.place).at, status: "heard" } : { status: "notThere" };
 }

@@ -64,7 +64,11 @@ export const seeRubrics = defineSchoolRead({
   run: async ({ actor, db, now, school, target }, { classSubjectId }) => {
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
     const { ageOf, rules, schoolClass, today } = given;
-    const [grade = ""] = schoolClass.gradeKeys;
+    // A class of several grades writes for its oldest, as it does with everything it's given.
+    const [grade = ""] = schoolClass.gradeKeys.toSorted(
+      (a, b) => (ageOf(b) ?? 0) - (ageOf(a) ?? 0),
+    );
+
     const age = ageOf(grade);
     const { languages } = rules;
     const [language = "en"] = languages;

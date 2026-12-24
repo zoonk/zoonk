@@ -80,7 +80,7 @@ const SHARED: Record<Band, readonly [order: Point, conventions: Point]> = {
       codes: ["EF67LP32", "EF08LP04", "EF09LP04", "L.6.2", "L.7.2", "L.8.2"],
       criterion: CONVENTIONS,
       description: {
-        en: "Words are spelled right, and commas and full stops help the reader follow.",
+        en: "Words are spelled right, and commas and periods help the reader follow.",
         es: "Las palabras están bien escritas, y las comas y los puntos ayudan a seguir la lectura.",
         pt: "As palavras estão escritas certo, e as vírgulas e os pontos ajudam a acompanhar.",
       },

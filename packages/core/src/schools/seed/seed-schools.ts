@@ -4,6 +4,7 @@ import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-country";
 import { seedClassLesson } from "./seed-class-lesson";
 import { seedClassWork } from "./seed-class-work";
+import { seedClassWriting } from "./seed-class-writing";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seededId } from "./seeded-ids";
 import {
@@ -122,6 +123,7 @@ const RIVERBEND: SeededSchool = {
     { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
   ],
   timeZone: "America/Los_Angeles",
+  tools: ["handwriting", "readAloud", "writing"],
   year: AUTUMN_YEAR,
 };
 
@@ -488,6 +490,7 @@ export async function seedSchools(): Promise<void> {
 
   const practice = await seedClassLesson(math);
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
+  await seedClassWriting(math);
   await payByCard(RIVERBEND);
   await seedCustomers();
 

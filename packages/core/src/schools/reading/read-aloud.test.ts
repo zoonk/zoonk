@@ -143,8 +143,7 @@ describe("reading aloud", () => {
 
     expect(first).toStrictEqual({ at: half, status: "heard" });
 
-    // The same piece again after a lost answer moves nothing.
-    hears(words.slice(0, half).join(" "));
+    // The same piece again after a lost answer moves nothing, and nobody hears it twice.
 
     await expect(say(workId, 0)).resolves.toStrictEqual({ at: half, status: "heard" });
 
@@ -168,6 +167,7 @@ describe("reading aloud", () => {
       missed: [words.indexOf("pitcher")],
       pace,
       read: words.length,
+      sentMs: 12_000,
     });
 
     await expect(findKeptSound()).resolves.toStrictEqual([]);
@@ -229,6 +229,47 @@ describe("reading aloud", () => {
     );
 
     expect(read.students).toMatchObject([{ reading: null }]);
+  });
+
+  it("asks for each piece once, however many times and however close together it's sent", async () => {
+    const { workId } = await begin();
+
+    vi.mocked(transcribeSpeech).mockResolvedValue({ data: { text: "In a spell" } } as Awaited<
+      ReturnType<typeof transcribeSpeech>
+    >);
+
+    await Promise.all([say(workId, 0), say(workId, 0), say(workId, 0)]);
+    await say(workId, 0);
+    await say(workId, 7);
+
+    expect(transcribeSpeech).toHaveBeenCalledOnce();
+  });
+
+  it("refuses the next start after a day of beginning again, across every try", async () => {
+    const { assignmentId, workId } = await begin();
+    await finish(workId);
+
+    await inSchool(({ db }) =>
+      db.work.update({
+        data: {
+          firstRead: {
+            isSure: false,
+            kind: "reading",
+            missed: [],
+            pace: 0,
+            read: 0,
+            sentMs: 21 * 60_000,
+          },
+        },
+        where: { id: workId },
+      }),
+    );
+
+    await expect(
+      asStudent(() => changeSchool(startReading, { assignmentId })),
+    ).resolves.toMatchObject({ reason: "enoughForToday", status: "refused" });
+
+    await inSchool(({ db }) => db.work.delete({ where: { id: workId } }));
   });
 
   it("leaves nothing when a server stops in the middle, and the child begins again", async () => {

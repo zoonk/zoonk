@@ -9,17 +9,19 @@ const LEAST_RIGHT = 0.6;
 /** `Work.place` while someone reads aloud: where they are, by position. Never what was heard. */
 const placeSchema = z.object({
   at: z.int().nonnegative(),
+  /** The piece somebody is hearing right now. One sent again meanwhile isn't heard twice. */
+  hearing: z.int().nonnegative().nullable(),
   /** Something wasn't heard on our side, so no number can be right. */
   isBroken: z.boolean(),
   kind: z.literal("reading"),
   missed: z.array(z.int().nonnegative()),
   /** Reading time so far, from the first word to the last. */
   ms: z.int().nonnegative(),
-  /** How many pieces were heard, so one sent twice counts once. */
+  /** How many pieces were taken, so one sent twice counts once. */
   pieces: z.int().nonnegative(),
   /** Quiet since the last word. It's reading time only if another word comes. */
   quietMs: z.int().nonnegative(),
-  /** Everything ever sent for this try, whichever time they began again. */
+  /** Everything sent for this try, whichever time they began again. */
   sentMs: z.int().nonnegative(),
 });
 
@@ -28,6 +30,7 @@ export type ReadingPlace = z.infer<typeof placeSchema>;
 export function startPlace(sentMs = 0): ReadingPlace {
   return {
     at: 0,
+    hearing: null,
     isBroken: false,
     kind: "reading",
     missed: [],
@@ -42,7 +45,13 @@ export function readPlace(work: { place: unknown }): ReadingPlace | null {
   return placeSchema.safeParse(work.place).data ?? null;
 }
 
-/** Adds a piece's time: quiet counts between words, and not before the first or after the last. */
+/** Takes the next piece before anyone hears it, with its length counted against the day's. */
+export function takePiece({ ms, place }: { ms: number; place: ReadingPlace }): ReadingPlace {
+  const { pieces, sentMs } = place;
+  return { ...place, hearing: pieces, pieces: pieces + 1, sentMs: sentMs + ms };
+}
+
+/** Adds a heard piece's time: quiet counts between words, and not before the first or after the last. */
 export function addPiece({
   hasWords,
   piece: { ms, quietEndMs, quietStartMs },
@@ -52,7 +61,7 @@ export function addPiece({
   piece: PieceOfVoice;
   place: ReadingPlace;
 }): ReadingPlace {
-  const next = { ...place, pieces: place.pieces + 1, sentMs: place.sentMs + ms };
+  const next = { ...place, hearing: null };
 
   if (!hasWords) {
     return place.ms === 0 ? next : { ...next, quietMs: place.quietMs + ms };
@@ -71,17 +80,26 @@ const readingSchema = z.object({
   pace: z.int().nonnegative(),
   /** How many words they got to. */
   read: z.int().nonnegative(),
+  /** How much of a voice it took, which a day has only so much of. */
+  sentMs: z.int().nonnegative().default(0),
 });
 
 export type Reading = z.infer<typeof readingSchema>;
 
-export const NO_READING: Reading = { isSure: false, kind: "reading", missed: [], pace: 0, read: 0 };
+export const NO_READING: Reading = {
+  isSure: false,
+  kind: "reading",
+  missed: [],
+  pace: 0,
+  read: 0,
+  sentMs: 0,
+};
 
-export function scoreReading({ at, isBroken, missed, ms }: ReadingPlace): Reading {
+export function scoreReading({ at, hearing, isBroken, missed, ms, sentMs }: ReadingPlace): Reading {
   const right = at - missed.length;
 
-  if (isBroken || ms <= 0 || at < FEWEST_WORDS || right / at < LEAST_RIGHT) {
-    return NO_READING;
+  if (isBroken || hearing !== null || ms <= 0 || at < FEWEST_WORDS || right / at < LEAST_RIGHT) {
+    return { ...NO_READING, sentMs };
   }
 
   return {
@@ -90,9 +108,15 @@ export function scoreReading({ at, isBroken, missed, ms }: ReadingPlace): Readin
     missed,
     pace: Math.round((right * MS_PER_MINUTE) / ms),
     read: at,
+    sentMs,
   };
 }
 
 export function readReading(work: { firstRead: unknown }): Reading | null {
   return readingSchema.safeParse(work.firstRead).data ?? null;
+}
+
+/** How much of a voice one try has taken, whether it's over or still going. */
+export function readSentMs(work: { firstRead: unknown; place: unknown }): number {
+  return readPlace(work)?.sentMs ?? readReading(work)?.sentMs ?? 0;
 }

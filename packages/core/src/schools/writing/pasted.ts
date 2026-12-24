@@ -1,3 +1,4 @@
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { z } from "zod";
 import { toJson } from "../work/to-json";
 
@@ -21,7 +22,11 @@ export function addPaste({
   now: Date;
   work: { place: unknown };
 }): { place?: ReturnType<typeof toJson> } {
-  return hasPasted
-    ? { place: toJson({ pastedAt: [...readPastes(work), now.toISOString()].slice(-MOST_PASTES) }) }
+  const pastedAt = readPastes(work);
+  const last = Date.parse(pastedAt.at(-1) ?? "");
+
+  // The draft and the hand-in a moment later both say it, and it was one paste.
+  return hasPasted && !(now.getTime() - last < MS_PER_MINUTE)
+    ? { place: toJson({ pastedAt: [...pastedAt, now.toISOString()].slice(-MOST_PASTES) }) }
     : {};
 }
