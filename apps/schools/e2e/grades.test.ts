@@ -1,4 +1,3 @@
-import { type Route } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
@@ -94,19 +93,19 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   const line = Promise.withResolvers<null>();
 
   // The first save never gets an answer, and is lost only after she has typed another grade.
-  const lose = async (route: Route) => {
+  let isLost = false;
+
+  await page.route("**", async (route) => {
     // Pages the browser fetches ahead go through, or one of them is lost in place of the grade.
-    if (route.request().method() !== "POST") {
+    if (isLost || route.request().method() !== "POST") {
       await route.fallback();
       return;
     }
 
-    await page.unroute("**", lose);
+    isLost = true;
     await line.promise;
     await route.abort();
-  };
-
-  await page.route("**", lose);
+  });
 
   const isSending = page.waitForRequest((request) => request.method() === "POST");
   await quiz.fill("70");
