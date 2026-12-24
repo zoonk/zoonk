@@ -41,8 +41,11 @@ export function usePersonChange() {
   function change<Result extends Answer>(
     run: () => Promise<Result>,
     onDone?: (result: Extract<Result, { status: "ready" }>) => void,
+    /** Shows the change before it's saved, with an optimistic state that goes back by itself when it isn't. */
+    showAtOnce?: () => void,
   ) {
     startTransition(async () => {
+      showAtOnce?.();
       const { data } = await safeAsync(() => withSecondStep(run));
       const reason = data?.reason && reasons[data.reason];
 
