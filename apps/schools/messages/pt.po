@@ -352,7 +352,7 @@ msgstr "Biblioteca"
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
 msgctxt "PR2IV_"
 msgid "Give it to {name}"
-msgstr "Passar para {name}"
+msgstr "Passar para a turma {name}"
 
 #. Questions a teacher asked the whole class at once.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -5956,7 +5956,7 @@ msgstr "Abrir plano de aula de {name}"
 #: src/components/library/item-view.tsx
 msgctxt "mjePDA"
 msgid "Plan it for {name}"
-msgstr "Planejar para {name}"
+msgstr "Planejar para a turma {name}"
 
 #: src/components/library/library-home.tsx
 msgctxt "q2aV-8"
@@ -7307,7 +7307,7 @@ msgstr "Ano de {name} na turma {class}"
 #: src/components/people/person-classes.tsx
 msgctxt "eTz-dm"
 msgid "{name} is in {grade}"
-msgstr "{name} está no {grade}"
+msgstr "{name}: {grade}"
 
 #: src/components/people/person-classes.tsx
 msgctxt "tnOf__"
@@ -7823,7 +7823,7 @@ msgstr "Tudo certo"
 #: src/components/plan/plan-bar.tsx
 msgctxt "6pUTgf"
 msgid "Save to {when}"
-msgstr "Salvar em {when}"
+msgstr "Salvar para {when}"
 
 #. [button] Sends a plan to whoever reads them before class.
 #: src/components/plan/plan-bar.tsx
@@ -8541,7 +8541,7 @@ msgstr "{count, plural, one {# mesa} many {# mesas} other {# mesas}}"
 #: src/components/room/print-answer-cards.tsx
 msgctxt "3FxlkT"
 msgid "Answer cards for {name}"
-msgstr "Cartões de resposta para {name}"
+msgstr "Cartões de resposta da turma {name}"
 
 #. [button] Prints the paper cards a class holds up to answer questions.
 #: src/components/room/print-answer-cards.tsx
@@ -8906,7 +8906,7 @@ msgstr "abrir"
 #: src/components/search/search-row.tsx
 msgctxt "mcVf5M"
 msgid "Plan for {className}"
-msgstr "Plano de aula para {className}"
+msgstr "Plano de aula para a turma {className}"
 
 #. Writes something down about a student, for the school to remember.
 #: src/components/search/use-class-tasks.ts
@@ -12074,7 +12074,7 @@ msgstr "O texto"
 #: src/components/work/hand-in-for-student.tsx
 msgctxt "zo35R2"
 msgid "Hand in for {name}"
-msgstr "Entregar para {name}"
+msgstr "Entregar por {name}"
 
 #. [button] The student gave the teacher a sheet of paper, with no photo.
 #: src/components/work/hand-in-for-student.tsx
