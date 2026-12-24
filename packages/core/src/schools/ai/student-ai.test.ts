@@ -396,6 +396,38 @@ describe("a model hearing about a student", () => {
     await expect(prisma.answerExplanation.count({ where: { stepId } })).resolves.toBe(0);
   });
 
+  it("looks for danger in typed words the first time a model reads them, to explain a miss too", async () => {
+    await setHelp(null);
+    const { typedId, workId } = await openLesson();
+    const said = { stepId: typedId, workId };
+    await answer(said, { kind: "typedAnswer", text: "nobody would notice if I left" });
+
+    // Its teacher marked it before the school turned AI on.
+    await inSchool(({ db }) =>
+      db.workAnswer.updateMany({ data: { verdict: "wrong" }, where: { questionKey: typedId } }),
+    );
+
+    await setHelp("on");
+    vi.mocked(checkStudentDanger).mockClear();
+
+    vi.mocked(checkStudentDanger).mockResolvedValueOnce({
+      data: { needsPerson: true },
+    } as unknown as Awaited<ReturnType<typeof checkStudentDanger>>);
+
+    vi.mocked(explainWrongAnswer).mockResolvedValueOnce({
+      data: { explanation: "It maps chances." },
+    } as Awaited<ReturnType<typeof explainWrongAnswer>>);
+
+    await expect(explainGivenAnswer(said)).resolves.toBe("It maps chances.");
+    expect(checkStudentDanger).toHaveBeenCalledOnce();
+
+    await expect(
+      inSchool(({ db }) =>
+        db.concern.count({ where: { personId: world.home.personId, why: "wroteSomething" } }),
+      ),
+    ).resolves.toBe(1);
+  });
+
   it("isn't needed for a whole day of lessons, which ends the same without it", async () => {
     const { assignmentId, courseId, nextLessonId, stepId } = world.home.given;
     const { typedId, workId } = await openLesson();

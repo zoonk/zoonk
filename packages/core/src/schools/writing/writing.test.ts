@@ -9,10 +9,11 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { askSchool, changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { sayAiChoice } from "../ai/family-no";
 import { watchWords } from "../ai/watch-words";
+import { seeAsks } from "../safety/see-asks";
 import { listMyWork } from "../student/list-my-work";
 import { checkWork, seeToCheck } from "../work/check-work";
 import { giveWork } from "../work/give-work";
@@ -395,7 +396,8 @@ describe("a text a student hands in", () => {
 
   it("tells the people the school named when the words sound like someone who needs a person", async () => {
     const { assignmentId, ids } = await give();
-    const { workId } = await send(assignmentId, `${TEXT} Nobody would notice if I was gone.`);
+    const flagged = `${TEXT} Nobody would notice if I was gone.`;
+    const { workId } = await send(assignmentId, flagged);
     answerWith(goodRead(ids));
 
     vi.mocked(checkStudentDanger).mockResolvedValueOnce({
@@ -404,20 +406,30 @@ describe("a text a student hands in", () => {
 
     await Promise.all([readFirst(workId), watch(workId)]);
 
-    const concern = await inSchool(({ db }) =>
-      db.concern.findFirst({ where: { closedAt: null, personId: world.home.personId } }),
-    );
+    const readAsPrincipal = () =>
+      world.as("principal", () => openSchoolRecord(seeAsks, { schoolId: world.home.schoolId }));
 
-    expect(concern).toMatchObject({ seen: [{ workId }], why: "wroteSomething" });
+    const asks = [{ personId: world.home.personId, why: "wroteSomething", words: [flagged] }];
+
+    await expect(readAsPrincipal()).resolves.toMatchObject({ data: { asks } });
     // Their teacher reads the text like any other, and nothing on it says so.
     expect(JSON.stringify(await seeAsTeacher(assignmentId))).not.toMatch(
       /needsPerson|wroteSomething/u,
     );
+
+    // The student takes it back and takes the sentence out, before anyone read it or after.
+    ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
+    ready(await asStudent(() => changeSchool(keepDraft, { assignmentId, text: TEXT })));
+
+    await expect(readAsPrincipal()).resolves.toMatchObject({ data: { asks } });
+
+    // Nothing on their side says anyone read it.
+    expect(JSON.stringify(await seeAsStudent(assignmentId))).not.toMatch(/concern|notice|wrote/iu);
   });
 
   it("goes to a model with nobody's name in it, and comes back about the student's own words", async () => {
     const { assignmentId, ids } = await give();
-    const signed = `${TEXT} ben ITO held the ruler and Ms. Duarte wrote it down.\n\nBy Ava Moss, class 6A`;
+    const signed = `${TEXT} ben ITO held the ruler and Ms. Duarte wrote it down. My brother theo and Carl Yoon helped, from 1939-1945.\n\nBy Ava Moss, class 6A`;
     const { workId } = await send(assignmentId, signed);
 
     ready(
@@ -429,6 +441,19 @@ describe("a text a student hands in", () => {
         }),
       ),
     );
+
+    // Another child of the same mother, in another class.
+    await inSchool(async ({ db }) => {
+      const { adultId } = await db.guardian.findFirstOrThrow({
+        where: { childId: world.home.personId, relation: "mother" },
+      });
+
+      const brother = await db.schoolPerson.create({
+        data: { familyName: "Reed", givenName: "Theo", searchName: "theo reed" },
+      });
+
+      await db.guardian.create({ data: { adultId, childId: brother.id, relation: "mother" } });
+    });
 
     const again = await send(assignmentId, signed);
 
@@ -460,7 +485,8 @@ describe("a text a student hands in", () => {
 
     for (const one of sent) {
       expect(one).toContain("held the ruler");
-      expect(one).not.toMatch(/\b(?:ava|ben|duarte|ito|moss)\b/iu);
+      expect(one).not.toMatch(/\b(?:ava|ben|carl|duarte|ito|moss|theo|yoon)\b/iu);
+      expect(one).toContain("1939-1945");
     }
 
     const start = signed.indexOf("ben ITO");

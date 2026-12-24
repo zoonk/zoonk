@@ -24,7 +24,7 @@ describe(hideNames, () => {
     ["Ximena says Omar’s bus is late", ["Omar"]],
     ["a maria eduarda e o joao não vieram", ["maria", "eduarda", "joao"]],
     ["Will you tell Will?", ["Will"]],
-    ["Call +1 (503) 555-0143 or ana@example.com", ["+1 (503) 555-0143", "ana@example.com"]],
+    ["Call +1 (503) 555-0143 or ana@example.com", ["ana@example.com", "+1 (503) 555-0143"]],
     ["小明今天没有来", ["小明"]],
     ["لم يصل عمر اليوم", ["عمر"]],
     ["Li hit Bo again, and Wu saw it.", ["Li", "Bo", "Wu"]],
@@ -45,6 +45,21 @@ describe(hideNames, () => {
     const words = "O livro dos animais e de Omaro, li e gostei do bo";
 
     expect(hideNames(words, SCHOOL)).toStrictEqual({ names: [], text: words });
+  });
+
+  it.each([
+    ["Ms Green and mr green, but a green leaf", ["Green", "green"]],
+    ["Dr. Baker helped the baker", ["Baker"]],
+    ["A professora costa e a costa do Brasil", ["costa"]],
+    ["森先生は森にいる", ["森"]],
+  ])("takes a teacher's name out of %j where it's a name, and leaves the word", (text, names) => {
+    const hidden = hideNames(text, [], {
+      alsoWords: ["Green", "Baker", "Costa", "森"],
+      of: "text",
+    });
+
+    expect(hidden.names).toStrictEqual(names);
+    expect(showNames(hidden.text, hidden)).toBe(text);
   });
 
   it("turns down a translation that lost a name or made one up", () => {
