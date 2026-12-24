@@ -173,7 +173,7 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       covers: ["bystanders"],
-      from: [{ article: "Bystander Intervention", text: NY_MODEL_POLICY.id }],
+      from: [{ article: "Model policy, Bystander Intervention", text: NY_MODEL_POLICY.id }],
       title: { en: "When you see it happen", es: "Cuando ves que pasa" },
     },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },

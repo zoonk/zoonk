@@ -6,6 +6,8 @@ import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings"
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay, openStay } from "../people/stays";
 import { renew } from "../today/company-day";
+import { getEdition } from "../trainings/get-edition";
+import { changeLawCourse } from "./change-law-course";
 import { excusePerson } from "./excuse";
 import { seeLawChange, tellLawChange } from "./law-changes";
 import { answerLawQuestion, readLawList } from "./law-list";
@@ -120,6 +122,60 @@ describe("what the law asks of a company", () => {
         words: PART,
       },
     });
+  });
+
+  it("with more hours than our course has is given another way, and counts once somebody says who took it", async () => {
+    const ILLINOIS = "us-harassment-illinois";
+    await writeOurTrainings(ILLINOIS);
+    const world = await makeTeamsWorld();
+
+    const moveTo = (city: string) =>
+      world.db.teamsCompany.updateMany({ data: { city, region: "IL" }, where: {} });
+
+    const howTaught = async () => {
+      const { laws } = await get(world, { capability: readLawList });
+      return laws.find(({ cardId }) => cardId === ILLINOIS)?.taught;
+    };
+
+    await moveTo("Springfield");
+
+    await expect(howTaught()).resolves.toBe("here");
+
+    await moveTo("Chicago");
+
+    await expect(howTaught()).resolves.toBe("elsewhere");
+
+    const trainingId = await setUp(world, ILLINOIS);
+    await world.db.teamsTraining.updateMany({
+      data: { state: "ready" },
+      where: { id: trainingId },
+    });
+
+    // Nobody there can open lessons that would never count.
+    await expect(
+      getEdition({ language: "en", organizationId: world.organizationId, trainingId }),
+    ).resolves.toBeNull();
+
+    await expect(
+      ask(world, { capability: changeLawCourse, sent: { trainingId } }),
+    ).resolves.toStrictEqual({ reason: "notWritten", status: "refused" });
+
+    await expect(
+      get(world, {
+        capability: recordTaught,
+        sent: {
+          at: "Chicago",
+          by: "Sam Okafor",
+          day: "2026-04-07",
+          personIds: [world.people.carla.id],
+          trainingId,
+        },
+      }),
+    ).resolves.toMatchObject({ done: 1 });
+
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ all: 1, taught: "elsewhere" });
   });
 
   it("asked twice at once is on the list once", async () => {
