@@ -31,7 +31,7 @@ export function ResultsView({ results, schoolId }: { results: Results; schoolId:
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <PageTabs label={t("What it’s counted by")}>
+        <PageTabs label={t("Counted by")}>
           {measures.map((one) => (
             <PageTab
               current={one === measure}

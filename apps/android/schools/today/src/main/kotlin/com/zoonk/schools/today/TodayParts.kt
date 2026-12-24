@@ -64,9 +64,11 @@ internal fun DayRow(
     words: String,
     @DrawableRes icon: Int,
     detail: String? = null,
+    onOpen: (() -> Unit)? = null,
 ) {
     ListRow(
         headline = { Text(words) },
+        onClick = onOpen,
         leading = { MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         trailing = detail?.let { { DayDetail(it) } },
     )

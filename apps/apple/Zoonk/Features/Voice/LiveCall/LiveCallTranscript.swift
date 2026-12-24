@@ -1,11 +1,11 @@
 import Foundation
 
 /// Words of this connection as they came, which `conversationTurns` joins into turns.
-/// `transcriptId`: the stretch of speech they belong to, nil for a typed reply. `startMs`: their
-/// place on the call's timeline, when they may come late.
+/// `transcriptId`: the stretch of speech they belong to. `order`: higher for speech that
+/// started later. Both are nil for a typed reply.
 struct TranscriptTurn: Equatable, Sendable {
   let speaker: ConversationSpeaker
-  var startMs: Double?
+  var order: Double?
   var text: String
   var transcriptId: String?
 }
@@ -16,16 +16,11 @@ private let maxTurns = 300
 
 extension [TranscriptTurn] {
   /// Late words go before what was said after them, but never past a typed reply.
-  func adding(_ text: String, speaker: ConversationSpeaker, id: String, startMs: Double?)
+  func adding(_ text: String, speaker: ConversationSpeaker, id: String, order: Double)
     -> [TranscriptTurn]
   {
-    let words = TranscriptTurn(speaker: speaker, startMs: startMs, text: text, transcriptId: id)
-
-    guard let startMs else {
-      return self + [words]
-    }
-
-    let before = lastIndex { turn in turn.startMs.map { $0 <= startMs } ?? true }
+    let words = TranscriptTurn(speaker: speaker, order: order, text: text, transcriptId: id)
+    let before = lastIndex { turn in turn.order.map { $0 <= order } ?? true }
     var turns = self
     turns.insert(words, at: before.map { $0 + 1 } ?? 0)
     return turns

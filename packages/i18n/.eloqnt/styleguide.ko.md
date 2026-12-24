@@ -113,6 +113,7 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Staff read 해요체. Families read one step more respectful, as a school writes to them: “-습니다” and “-아/어 주세요” (“학교에 전달되었습니다”), with “자녀”. A student reads what a teacher says to a nine-year-old: short, friendly 해요체. What several of them see stays neutral.
 - “Zoonk for Schools”: “학교용 Zoonk”; beside the logo, “for schools”: “학교용”
 - “class”: the group (“6A”): “반”; the hour a teacher teaches: “수업”; our own “lesson” stays “레슨”
 - “lesson plan”: “수업 계획안”
@@ -124,6 +125,10 @@ The app a school uses. Its readers are teachers, principals, the office, student
 - “report card”: “성적표”; a teacher's “comment” in it: “선생님 의견”; “teachers' council”: “교사 회의”; “second exam”: “재시험”
 - “principal”: “교장”; “office”: “행정실”; “coordinator”: “교무 담당”; “counselor”: “상담 선생님”; “substitute”: “대체 교사”; “guardian”: “보호자”; “families”: “가정”
 - “board”: “칠판”; “big screen”: “큰 화면”; “network” (of schools): “학교 그룹”; “town”: “지역”
+- “People” (the menu: students, families and staff together): “구성원”; “meeting” with a family: “상담”; a “table” of students in a race: “모둠”; a rubric's “point”: “항목”; “crest”: “교표”, not “문장”, which is a sentence
+- “skill” (of the official curriculum): “성취기준”; “quick check” and a class's “check”: “확인 문제”; “practice” (exercises given): “연습 문제”; “download”: “다운로드”
+- A student's name takes “학생” (“{name} 학생”), a teacher's “선생님” and any other adult's “님”. A class's name already says it's a class (“6학년 1반”): never add “반” after its placeholder.
+- A price, a share or a date in a placeholder takes no particle that depends on its last sound: “내려갔어요: {before} → {value}”.
 
 ## Buddy names
 

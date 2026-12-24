@@ -103,7 +103,7 @@ export function RoleScreen({
             secondary={
               canDrop && (
                 <Button disabled={pending} onClick={drop} size="lg" type="button" variant="outline">
-                  {isOurs ? t("Put it back as it came") : t("Delete this role")}
+                  {isOurs ? t("Back to how it was") : t("Delete this role")}
                 </Button>
               )
             }

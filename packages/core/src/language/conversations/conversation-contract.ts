@@ -257,7 +257,7 @@ export const languageConversationSetupSchema = z
       .positive()
       .meta({
         description:
-          "The talk time left when the server answered: start ending the call this long after the answer arrived. `seconds` adds the wrap-up for the goodbye",
+          "The talk time left. A new call's runs from when it goes live, so connecting takes none of it; a continued call's from when the answer arrived. `seconds` adds the wrap-up for the goodbye",
       }),
   })
   .meta({ id: "LanguageConversationSetup" });

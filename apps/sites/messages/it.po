@@ -212,6 +212,7 @@ msgctxt "wudLpU"
 msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
 msgstr "{count, plural, one {# persona si sta preparando} other {# persone si stanno preparando}}"
 
+#. [site] Everyone who learned on a company's site.
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/page.tsx

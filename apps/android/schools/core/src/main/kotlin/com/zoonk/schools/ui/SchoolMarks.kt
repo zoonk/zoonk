@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -45,14 +46,16 @@ fun Face(
     initials: String,
     modifier: Modifier = Modifier,
     size: Dp = 32.dp * glyphScale(),
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     LetterMark(
         letter = initials,
         size = size,
         share = INITIALS_SHARE,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = contentColor,
         style = MaterialTheme.typography.labelMedium,
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+        modifier = modifier.background(color, CircleShape),
     )
 }
 

@@ -14,7 +14,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -49,8 +49,8 @@ function MergeDrawer({
 }) {
   const t = useExtracted();
   const [query, setQuery] = useState("");
-  const wanted = normalizeString(query);
-  const found = targets.filter((target) => normalizeString(target.title).includes(wanted));
+  const wanted = normalizeForSearch(query);
+  const found = targets.filter((target) => normalizeForSearch(target.title).includes(wanted));
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>

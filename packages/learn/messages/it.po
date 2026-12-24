@@ -1470,7 +1470,7 @@ msgstr "Esatto!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr "Chi ti insegna leggerà questa risposta"
+msgstr "L’insegnante leggerà questa risposta"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1877,7 +1877,7 @@ msgstr "Energia di {buddy}"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "A stella"
+msgstr "Stella"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -3602,7 +3602,7 @@ msgstr "Tutti i paesi"
 #: src/country/country-picker.tsx
 msgctxt "a0lFbM"
 msgid "Suggested"
-msgstr "Suggeriti"
+msgstr "Suggerimenti"
 
 #: src/country/country-picker.tsx
 msgctxt "4Ythsw"
@@ -3976,7 +3976,7 @@ msgstr "Ogni risposta corretta vale un punto"
 #: src/mock/mock-result-details.tsx
 msgctxt "LQYgrr"
 msgid "To pass"
-msgstr "Per superare l’esame"
+msgstr "Per passare"
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "p4LsAu"
@@ -4338,7 +4338,7 @@ msgstr "Scelto da te"
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "450Fty"
 msgid "None"
-msgstr "Nessuna"
+msgstr "Nessuno"
 
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "s2lEZy"
@@ -9707,7 +9707,7 @@ msgstr "Paese"
 #: src/onboarding/steps/country-step.tsx
 msgctxt "4D1yJQ"
 msgid "Another country"
-msgstr "Un altro paese"
+msgstr "Un altro Paese"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "uUz75r"

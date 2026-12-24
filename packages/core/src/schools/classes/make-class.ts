@@ -1,11 +1,11 @@
 import "server-only";
-import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear } from "../years/saved-year";
 import { classNameSchema } from "./class-shape";
@@ -55,7 +55,7 @@ export async function addTypedStudents({
   };
 
   const people = await db.schoolPerson.createManyAndReturn({
-    data: students.map(({ name }) => ({ givenName: name, searchName: normalizeString(name) })),
+    data: students.map(({ name }) => ({ givenName: name, searchName: toSchoolSearch(name) })),
     select: { id: true },
   });
 

@@ -82,12 +82,43 @@ function splitResults({ by, classIds, gradeKeys, subjectKeys }: SchoolQuery, isW
   return by === "class" || classIds.length > 1 || !isWhole ? "class" : "grade";
 }
 
+const KEYS = {
+  class: ({ classId }: Cell) => classId ?? "",
+  grade: ({ gradeKey }: Cell) => gradeKey,
+  subject: ({ subjectKey }: Cell) => subjectKey,
+  whole: () => "whole",
+} as const;
+
+type Split = keyof typeof KEYS;
+
+/**
+ * The split that gives each number a name of its own, since two of them never become one: a teacher's two
+ * classes of a grade, or the two grades of one class. Null when it takes a subject to tell them apart.
+ */
+function tellApart(cells: readonly Cell[], split: Split): Split | null {
+  const count = (by: Split) => new Set(cells.map((cell) => KEYS[by](cell))).size;
+
+  if (count(split) === cells.length) {
+    return split;
+  }
+
+  if (count("subject") > 1) {
+    return null;
+  }
+
+  if (count("class") === 1) {
+    return "grade";
+  }
+
+  return count("grade") === 1 ? "class" : split;
+}
+
 /** "subject" when it has to be said which. */
 export async function countResultsBy(context: QueryContext): Promise<Counted | "subject"> {
   const { facts, query } = context;
-  const split = splitResults(query, facts.areas.results !== undefined);
+  const wanted = splitResults(query, facts.areas.results !== undefined);
 
-  if (!split) {
+  if (!wanted) {
     return "subject";
   }
 
@@ -101,14 +132,17 @@ export async function countResultsBy(context: QueryContext): Promise<Counted | "
       (subjectKeys.length === 0 || subjectKeys.includes(subjectKey)),
   );
 
+  const split = tellApart(asked, wanted);
+
+  if (!split) {
+    return "subject";
+  }
+
   const known = new Map(
     facts.classes.flatMap((one) => one.subjects).map(({ key, name }) => [key, name]),
   );
 
-  const keyOf = (cell: Cell) =>
-    ({ class: cell.classId ?? "", grade: cell.gradeKey, subject: cell.subjectKey, whole: "whole" })[
-      split
-    ];
+  const keyOf = KEYS[split];
 
   const nameOf = (cell: Cell) =>
     ({
@@ -125,7 +159,7 @@ export async function countResultsBy(context: QueryContext): Promise<Counted | "
     value: cell.share,
   }));
 
-  // A class of several grades has a number for each, and one that's neither would be made up.
+  // Beside other classes, one of several grades has no number: it has one for each.
   const single = inOrder(
     context,
     parts.filter(({ key }) => parts.filter((one) => one.key === key).length === 1),
@@ -150,6 +184,7 @@ export async function countResultsBy(context: QueryContext): Promise<Counted | "
   const named = pointKey && !isSomebodys(pointKey) ? pointKey : null;
 
   return {
+    by: split,
     change: readChange({ isSeries: false, parts: single, point: query.point, pointKey: named }),
     parts: single,
     pointKey: named,

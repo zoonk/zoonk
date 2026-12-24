@@ -54,7 +54,7 @@ async function readFamilies(schoolId: string): Promise<Pick<WaitingSchool, "abse
     },
     families:
       (requests.status === "ready" ? requests.data.length : 0) +
-      (waiting.status === "ready" ? waiting.data.waiting.length : 0),
+      (waiting.status === "ready" ? waiting.data.families : 0),
   };
 }
 

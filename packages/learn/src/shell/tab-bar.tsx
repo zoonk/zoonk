@@ -14,7 +14,7 @@ const TAB_ITEM_CLASS =
  */
 export const TAB_BAR_ITEM_CLASS = cn(
   TAB_ITEM_CLASS,
-  "text-2xs row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid content-center justify-items-center rounded-xl px-1 @max-sm/tabs:px-0",
+  "text-2xs row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid content-center justify-items-center rounded-xl px-1 @max-md/tabs:px-0",
 );
 
 /** The current tab gives its mark to a tapped one while that one's page is on its way. */

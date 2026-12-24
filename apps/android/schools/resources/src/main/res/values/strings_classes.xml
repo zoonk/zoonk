@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Over the classes someone teaches, when they also see their school's others. -->
+    <string name="school_classes_yours">Your classes</string>
+    <string name="school_classes_none">You don’t have a class yet</string>
+    <plurals name="school_classes_students">
+        <item quantity="one">%d student</item>
+        <item quantity="other">%d students</item>
+    </plurals>
+    <!-- For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%. -->
+    <string name="school_classes_taught">%1$s taught</string>
+    <string name="school_class_subjects">Subjects</string>
+    <string name="school_class_no_students">No students yet</string>
+    <!-- What some students answered: %1$s is what they were asked and %2$s the wrong answer they all gave. -->
+    <string name="school_class_they_said">%1$s They said %2$s</string>
+    <string name="school_class_two_wrong">Two wrong answers in a row</string>
+    <!-- Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning. -->
+    <plurals name="school_class_knows">
+        <item quantity="one">Knows %1$d of %2$d skill, learning %3$d</item>
+        <item quantity="other">Knows %1$d of %2$d skills, learning %3$d</item>
+    </plurals>
+    <string name="school_student_good_to_know">Good to know</string>
+    <string name="school_student_knows">What they know</string>
+    <string name="school_student_days">Days at school</string>
+    <!-- A student's days this term. -->
+    <plurals name="school_student_days_away">
+        <item quantity="one">%d away</item>
+        <item quantity="other">%d away</item>
+    </plurals>
+    <!-- A student's days this term. -->
+    <plurals name="school_student_days_late">
+        <item quantity="one">%d late</item>
+        <item quantity="other">%d late</item>
+    </plurals>
+    <!-- A student's days this term, read by a screen reader. -->
+    <plurals name="school_student_days_here">
+        <item quantity="one">%d here</item>
+        <item quantity="other">%d here</item>
+    </plurals>
+    <string name="school_student_notes">Teachers’ notes</string>
+    <string name="school_student_add_note">Add a note</string>
+    <string name="school_student_family">Family</string>
+    <!-- After who somebody is to a student, such as "Mother, can pick up". -->
+    <string name="school_student_can_pick_up">can pick up</string>
+    <string name="school_relation_aunt">Aunt</string>
+    <string name="school_relation_father">Father</string>
+    <string name="school_relation_grandfather">Grandfather</string>
+    <string name="school_relation_grandmother">Grandmother</string>
+    <!-- An adult who answers for a child. -->
+    <string name="school_relation_guardian">Guardian</string>
+    <string name="school_relation_mother">Mother</string>
+    <string name="school_relation_uncle">Uncle</string>
+    <!-- Read by a screen reader on a student's face. %1$s is the student. -->
+    <string name="school_note_about">Write a note about %1$s</string>
+    <string name="school_note_what">What happened?</string>
+    <string name="school_note_more">Say more</string>
+    <string name="school_note_who_reads">Who can read it</string>
+    <!-- Who can read a note about a student: only the people who teach them. -->
+    <string name="school_note_teachers">Their teachers</string>
+    <!-- Who can read a note about a student: their teachers and their family. -->
+    <string name="school_note_family">Their family too</string>
+    <string name="school_note_family_reads">Their family can read it</string>
+    <string name="school_note_contact_told">The school’s contact is told too</string>
+    <string name="school_note_save">Save</string>
+    <!-- [item-status] What someone just changed was saved. -->
+    <string name="school_note_saved">Saved</string>
+    <string name="school_note_not_saved">That didn’t save. Try again.</string>
+    <string name="school_note_still_there">The note is still there. Try again.</string>
+    <string name="school_note_helped">Helped someone</string>
+    <string name="school_note_hurt">Hurt someone</string>
+    <string name="school_note_left_room">Left the room</string>
+    <string name="school_note_phone">On the phone</string>
+    <string name="school_note_worked_hard">Worked hard</string>
+</resources>

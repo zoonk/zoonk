@@ -5,7 +5,7 @@ import { AudienceName } from "@zoonk/learn/_components/audience-mark";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Input } from "@zoonk/ui/components/input";
 import { Headline } from "@zoonk/ui/components/poster-field";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useDeferredValue, useId, useState } from "react";
@@ -27,7 +27,7 @@ const NO_MATCH_FORM_ID = "catalog-no-match-goal";
 
 /** Titles first, then, for a longer query, courses whose line has the words. */
 function matchCourses(courses: readonly CourseCardData[], query: string): CourseCardData[] {
-  const words = normalizeString(query);
+  const words = normalizeForSearch(query);
 
   if (!words) {
     return [...courses];

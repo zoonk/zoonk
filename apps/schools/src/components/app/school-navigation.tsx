@@ -71,7 +71,16 @@ export function useSchoolPlaces({
       : undefined,
     // A teacher finds their own students in their classes.
     areas.people === "change"
-      ? { href: "/people", icon: UsersIcon, label: t("People"), tab: !isLong }
+      ? {
+          href: "/people",
+          icon: UsersIcon,
+          label: t({
+            description: "[school] A school's students, families and staff.",
+            id: "schoolPeople",
+            message: "People",
+          }),
+          tab: !isLong,
+        }
       : undefined,
     hasResults
       ? {

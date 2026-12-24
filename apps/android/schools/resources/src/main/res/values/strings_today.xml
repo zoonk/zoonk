@@ -4,6 +4,10 @@
     <string name="school_today_to_check">To check</string>
     <string name="school_today_tomorrow">Tomorrow</string>
     <string name="school_today_clash">Same time as another class</string>
+    <string name="school_today_take_attendance">Take attendance</string>
+    <!-- Opens the class's own page. -->
+    <string name="school_today_open_class">Open the class</string>
+    <string name="school_today_no_internet">No internet</string>
     <string name="school_today_attendance">Attendance</string>
     <!-- How many students are here, of how many in the class. -->
     <string name="school_today_attendance_taken">%1$d of %2$d</string>
@@ -22,7 +26,7 @@
     <!-- On a student's Today when nothing is left to do. -->
     <string name="school_today_all_done">All done</string>
     <string name="school_today_to_do">To do</string>
-    <string name="school_today_from_teacher">From your teacher</string>
+    <string name="school_today_from_teacher">Your teacher wrote</string>
     <string name="school_today_tests">Tests</string>
     <string name="school_today_next_lessons">Next lessons</string>
     <!-- Takes a test they already handed in once more. -->

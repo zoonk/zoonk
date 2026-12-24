@@ -1877,7 +1877,7 @@ msgstr "{buddy}의 에너지"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "별 모양"
+msgstr "별"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -3855,7 +3855,7 @@ msgstr "공식 시험 결과가 나오면 입력해 주세요."
 #: src/exam/exam-result-section.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "시험은 어땠어요?"
+msgstr "어땠어요?"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
@@ -5396,7 +5396,7 @@ msgstr "내 말로 설명하기"
 #: src/onboarding/entry/clarification-step.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr "다른 이유가 있어요"
+msgstr "기타"
 
 #: src/language-variety/country-field.tsx
 msgctxt "LTldLR"
@@ -8882,7 +8882,7 @@ msgstr "파트 제출하기"
 #: src/mock/mock-runner-view.tsx
 msgctxt "r5QD8t"
 msgid "Stay"
-msgstr "계속 풀기"
+msgstr "계속하기"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "c8fobb"
@@ -10747,7 +10747,7 @@ msgstr "많이"
 #: src/plan/study-rows.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "켜기"
+msgstr "켜짐"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx

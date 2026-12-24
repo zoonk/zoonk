@@ -1,30 +1,28 @@
 import "server-only";
 import { type SchoolYear } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay, inClassOn as notLeftOn } from "../access/school-day";
+import { getSchoolDay, notLeftOn, openOnDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameClassmates, sortClassmates } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 
 /** In the class on a day, its first and last ones included. */
 export function inClassOn({ classId, day }: { classId: string; day: Date }) {
-  return { OR: [{ endsOn: null }, { endsOn: { gte: day } }], classId, startsOn: { lte: day } };
+  return { ...openOnDay(day), classId };
 }
 
 type ClassYear = Pick<SchoolYear, "endsOn" | "startsOn" | "state">;
 
 /**
- * Whom a class has now. Before its year's first day that's whoever is coming, since its teacher is getting
- * ready for them, and after the last one whoever was there then. Somebody who left is out of it from the day after,
- * whatever the year did since.
+ * Whom the classes of a year have now. Before its first day that's whoever is coming, since their teachers are
+ * getting ready for them, and after the last one whoever was there then. Somebody who left is out of it from
+ * the day after, whatever the year did since.
  */
-export function inClassNow({
-  classId,
+export function inAnyClassNow({
   now,
   timeZone,
   year: { endsOn, startsOn, state },
 }: {
-  classId: string;
   now: Date;
   timeZone: string;
   year: ClassYear;
@@ -32,11 +30,19 @@ export function inClassNow({
   const today = getSchoolDay({ now, timeZone });
 
   if (state === "closed") {
-    return inClassOn({ classId, day: endsOn });
+    return openOnDay(endsOn);
   }
 
   const [day = today] = [today, startsOn].toSorted((a, b) => b.getTime() - a.getTime());
-  return { AND: [inClassOn({ classId, day: day > endsOn ? endsOn : day }), notLeftOn(today)] };
+  return { AND: [openOnDay(day > endsOn ? endsOn : day), notLeftOn(today)] };
+}
+
+/** Whom one class has now. */
+export function inClassNow({
+  classId,
+  ...asked
+}: Parameters<typeof inAnyClassNow>[0] & { classId: string }) {
+  return { ...inAnyClassNow(asked), classId };
 }
 
 export async function readInClassNow({

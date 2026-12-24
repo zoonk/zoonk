@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, openOnDay } from "../access/school-day";
 import { type RollSlot, listRollSlots } from "../attendance/roll-slots";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
@@ -109,12 +109,7 @@ export const seeSchoolDay = defineSchoolRead({
         },
         year: true,
       },
-      where: {
-        enrollments: {
-          some: { OR: [{ endsOn: null }, { endsOn: { gte: date } }], startsOn: { lte: date } },
-        },
-        year: { state: "open" },
-      },
+      where: { enrollments: { some: openOnDay(date) }, year: { state: "open" } },
     });
 
     const rolls = await db.attendanceRoll.findMany({

@@ -14,7 +14,7 @@ fun who(
     vararg schools: String,
 ): WhoAmIOutput =
     ApiJson.decodeFromString(
-        """{"kind":"$kind","name":"$name","schools":[${schools.joinToString {
+        """{"accountId":${if (kind == "adult") "\"$name's account\"" else null},"kind":"$kind","name":"$name","schools":[${schools.joinToString {
             """{"areas":{"classes":"see"},"color":null,"crestUrl":null,"id":"$it","isFamily":${kind == "family"},"keepsRecords":true,
                "kind":"school","name":"School $it","personId":"$name at $it","place":"US-OR","roles":[],"timeZone":"UTC"}"""
         }}]}""",

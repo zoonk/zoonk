@@ -3,11 +3,12 @@ import { type LiveCallScript } from "./live-call-script";
 
 /**
  * How a live call ends, as one pure function of the clock and what happened. Google lets only the
- * app end a call, and every text it's sent is answered aloud, so the app decides when the character
- * says goodbye and when it hangs up. The same rules and test timelines run on Apple and Android.
+ * app end a call, so the app decides when the character's next answer is its goodbye and when it
+ * hangs up. The same rules and test timelines run on Apple and Android.
  */
 
 export type LiveCallTiming = LiveCallScript["timing"];
+type WrapUp = LiveCallScript["wrapUp"];
 
 /** `goodbye`: the learner and the character already said goodbye, so no cue goes out. */
 type CallEndingReason = "done" | "goodbye" | "quiet" | "time";
@@ -16,26 +17,36 @@ export type CallHangUpReason = CallEndingReason | "hardStop";
 
 export type CallEndingCommand =
   | { cue: "checkIn" | "goodbye" | "opening"; type: "cue" }
+  | { type: "lastReply" }
+  /** The character answers once it hears the learner stop, so this ends an answer with no end. */
+  | { type: "stopListening" }
   | { reason: CallHangUpReason; type: "hangUp" };
 
-/** `answered`: the learner spoke after it went out, so the character's next words may be for them. */
-type GoodbyeCue = { answered: boolean; sentAt: number; tries: number };
+type GoodbyeCue = { sentAt: number; tries: number };
+
+/** The learner's answers, each with the character's next words, timed on this call. */
+type Rounds = { count: number; totalMs: number };
 
 export type CallEndingState = {
   activityAt: number;
   armedAt: number | null;
+  askedLastReply: boolean;
   characterSpeaking: boolean;
   checkedIn: boolean;
   ended: boolean;
   goodbye: GoodbyeCue | null;
+  /** The model was told: the character's next words are its goodbye. */
+  goodbyeNext: boolean;
   greeted: boolean;
   hardStopAt: number;
   /** The character's turn is on: thinking or speaking. */
   inTurn: boolean;
   learnerAt: number | null;
   learnerSpeaking: boolean;
+  listening: boolean;
   quietFrom: number;
   reason: CallEndingReason | null;
+  rounds: Rounds;
   saidGoodbye: boolean;
   spokeOutLoud: boolean;
   talkEndsAt: number;
@@ -44,6 +55,7 @@ export type CallEndingState = {
   typingAt: number | null;
   /** The last words either side said, heard or typed. */
   wordsAt: number;
+  wrapUp: WrapUp;
 };
 
 type Step = { commands: CallEndingCommand[]; state: CallEndingState };
@@ -68,22 +80,32 @@ function isLearnerSpeaking(state: CallEndingState, at: number) {
   return state.learnerSpeaking && !isOnlyNoise(state, at);
 }
 
-/**
- * The learner gets to answer the character's last words, and to be answered. The check of that
- * exchange gets a moment too: when both just said goodbye, the cue would make it twice.
- */
-function hadLastWord(state: CallEndingState, at: number) {
-  const { armedAt, learnerAt, timing, turnEndedAt } = state;
+/** Past this, one more question would leave no time for its answer and the goodbye. */
+function getWrapUpAt({ rounds, talkEndsAt, turnEndedAt, wrapUp }: CallEndingState, at: number) {
+  if (wrapUp.roundMs === null) {
+    return talkEndsAt;
+  }
 
-  if (state.reason === "quiet" || isOnlyNoise(state, at)) {
+  const measuredMs = rounds.count > 0 ? rounds.totalMs / rounds.count : at - turnEndedAt;
+  return talkEndsAt - Math.max(wrapUp.roundMs, measuredMs) - wrapUp.goodbyeMs;
+}
+
+/** The goodbye still fits before the hard stop, and nothing the learner does holds it anymore. */
+function isLastCall(state: CallEndingState, at: number) {
+  return at >= state.hardStopAt - 2 * state.wrapUp.goodbyeMs;
+}
+
+/** The character's last question still gets its answer, for as long as there's talk time. */
+function gaveUpAnswer(state: CallEndingState, at: number) {
+  const { learnerAt, reason, talkEndsAt, timing, turnEndedAt } = state;
+  const hasTime = reason === "time" && at < talkEndsAt;
+
+  if (reason === "quiet" || (!hasTime && isOnlyNoise(state, at))) {
     return true;
   }
 
-  const answeredSince =
-    armedAt !== null && learnerAt !== null && learnerAt >= armedAt && turnEndedAt > learnerAt;
-
-  const quietSince = Math.max(turnEndedAt, learnerAt ?? 0);
-  return at - quietSince >= (answeredSince ? timing.goodbyeQuietMs : timing.answerWaitMs);
+  const waitMs = hasTime ? timing.checkInMs : timing.answerWaitMs;
+  return at - Math.max(turnEndedAt, learnerAt ?? 0) >= waitMs;
 }
 
 function arm(state: CallEndingState, reason: CallEndingReason, at: number): CallEndingState {
@@ -114,24 +136,40 @@ function stepSilence(state: CallEndingState, at: number): Step {
   return { commands: [], state };
 }
 
-/**
- * Measured: a goodbye that met the learner's words was answered as part of them and never said, so
- * it goes once more, as does one nothing followed.
- */
+/** The learner's next words get the goodbye as their answer; this is for a learner who stays quiet. */
 function isGoodbyeDue(state: CallEndingState, at: number) {
   const { goodbye, timing } = state;
+
+  if (!goodbye && !state.inTurn && isLastCall(state, at)) {
+    return true;
+  }
 
   if (!canSendCue(state, at)) {
     return false;
   }
 
   if (!goodbye) {
-    return hadLastWord(state, at);
+    return gaveUpAnswer(state, at);
   }
 
   const unanswered = at - Math.max(goodbye.sentAt, state.activityAt) >= timing.goodbyeRetryMs;
-  const swallowed = goodbye.answered && state.turnEndedAt > goodbye.sentAt;
-  return goodbye.tries < GOODBYE_TRIES && (unanswered || swallowed);
+  return goodbye.tries < GOODBYE_TRIES && unanswered;
+}
+
+/**
+ * The learner finished, and the character is about to answer. Measured on Gemini Live: a note sent
+ * by now can reach it as it answers, so it asks its question, then answers that itself.
+ */
+function awaitsReply(state: CallEndingState) {
+  const { characterSpeaking, learnerAt, learnerSpeaking, turnEndedAt, typingAt } = state;
+  const answered = (learnerAt ?? 0) > turnEndedAt;
+  return answered && !learnerSpeaking && typingAt === null && !characterSpeaking;
+}
+
+function stepLastReply(state: CallEndingState): Step {
+  return !state.reason || state.saidGoodbye || state.askedLastReply || awaitsReply(state)
+    ? { commands: [], state }
+    : { commands: [{ type: "lastReply" }], state: { ...state, askedLastReply: true } };
 }
 
 function stepGoodbye(state: CallEndingState, at: number): Step {
@@ -143,9 +181,16 @@ function stepGoodbye(state: CallEndingState, at: number): Step {
     commands: [{ cue: "goodbye", type: "cue" }],
     state: {
       ...state,
-      goodbye: { answered: false, sentAt: at, tries: (state.goodbye?.tries ?? 0) + 1 },
+      goodbye: { sentAt: at, tries: (state.goodbye?.tries ?? 0) + 1 },
+      goodbyeNext: true,
     },
   };
+}
+
+function stepListening(state: CallEndingState, at: number): Step {
+  return isLastCall(state, at) && state.listening && state.learnerSpeaking && !state.saidGoodbye
+    ? { commands: [{ type: "stopListening" }], state: { ...state, listening: false } }
+    : { commands: [], state };
 }
 
 /**
@@ -167,10 +212,13 @@ function evaluate(state: CallEndingState, at: number): Step {
     return hangUp(state, "hardStop");
   }
 
-  const silence = stepSilence(at >= state.talkEndsAt ? arm(state, "time", at) : state, at);
-  const goodbye = stepGoodbye(silence.state, at);
-  const commands = [...silence.commands, ...goodbye.commands];
-  const next = goodbye.state;
+  const silence = stepSilence(at >= getWrapUpAt(state, at) ? arm(state, "time", at) : state, at);
+  const lastReply = stepLastReply(silence.state);
+  const goodbye = stepGoodbye(lastReply.state, at);
+  const listening = stepListening(goodbye.state, at);
+
+  const commands = [silence, lastReply, goodbye, listening].flatMap((step) => step.commands);
+  const next = listening.state;
 
   if (next.saidGoodbye && next.reason && isGoodbyeOver(next, at)) {
     const ended = hangUp(next, next.reason);
@@ -185,19 +233,18 @@ function markLearner(state: CallEndingState, at: number): CallEndingState {
     ...state,
     activityAt: at,
     checkedIn: false,
-    goodbye: state.goodbye && { ...state.goodbye, answered: true },
     learnerAt: at,
     quietFrom: Math.max(state.quietFrom, at),
   };
 }
 
-function endTurn(state: CallEndingState, at: number): CallEndingState {
-  const { goodbye } = state;
+function isSayingGoodbye(state: CallEndingState) {
+  return state.goodbyeNext && state.characterSpeaking;
+}
 
-  const said =
-    goodbye !== null &&
-    state.characterSpeaking &&
-    (!goodbye.answered || goodbye.tries === GOODBYE_TRIES);
+function endTurn(state: CallEndingState, at: number): CallEndingState {
+  const { learnerAt, rounds, turnEndedAt } = state;
+  const answered = learnerAt !== null && learnerAt > turnEndedAt;
 
   return {
     ...state,
@@ -206,7 +253,10 @@ function endTurn(state: CallEndingState, at: number): CallEndingState {
     inTurn: false,
     // The character's answer to its own check-in doesn't restart the stretch it checks in on.
     quietFrom: state.checkedIn ? state.quietFrom : at,
-    saidGoodbye: state.saidGoodbye || said,
+    rounds: answered
+      ? { count: rounds.count + 1, totalMs: rounds.totalMs + at - turnEndedAt }
+      : rounds,
+    saidGoodbye: state.saidGoodbye || isSayingGoodbye(state),
     turnEndedAt: at,
   };
 }
@@ -230,13 +280,7 @@ function check(state: CallEndingState, event: Extract<CallEndingEvent, { type: "
 
 function hearSpeech(state: CallEndingState, at: number, speaking: boolean): CallEndingState {
   if (speaking) {
-    // Sound alone isn't an answer to the goodbye: only words are.
-    return {
-      ...markLearner(state, at),
-      goodbye: state.goodbye,
-      learnerSpeaking: true,
-      spokeOutLoud: true,
-    };
+    return { ...markLearner(state, at), learnerSpeaking: true, spokeOutLoud: true };
   }
 
   // The microphone's quiet starts as its hangover ends, the same moment on every platform.
@@ -255,6 +299,9 @@ function reduce(
       return { ...state, activityAt: at, inTurn: true };
     case "characterSpoke":
       return { ...state, activityAt: at, characterSpeaking: true, greeted: true, wordsAt: at };
+    case "lastReplyNext":
+      // What it was saying before it knew isn't the goodbye.
+      return { ...state, characterSpeaking: false, goodbyeNext: true };
     case "turnEnded":
       return endTurn(state, at);
     case "speech":
@@ -262,7 +309,7 @@ function reduce(
     case "learnerHeard":
       return { ...markLearner(state, at), spokeOutLoud: true, wordsAt: at };
     case "typing":
-      return { ...markLearner(state, at), goodbye: state.goodbye, typingAt: at, wordsAt: at };
+      return { ...markLearner(state, at), typingAt: at, wordsAt: at };
     case "sent":
       return { ...markLearner(state, at), typingAt: null, wordsAt: at };
     case "tick":
@@ -277,29 +324,35 @@ export function startCallEnding({
   hardStopAt,
   talkEndsAt,
   timing,
+  wrapUp,
 }: {
   at: number;
   hardStopAt: number;
   talkEndsAt: number;
   timing: LiveCallTiming;
+  wrapUp: WrapUp;
 }): Step {
   return {
     commands: [{ cue: "opening", type: "cue" }],
     state: {
       activityAt: at,
       armedAt: null,
+      askedLastReply: false,
       characterSpeaking: false,
       checkedIn: false,
       ended: false,
       goodbye: null,
+      goodbyeNext: false,
       greeted: false,
       hardStopAt,
       // The opening went out, so the first turn is the character's.
       inTurn: true,
       learnerAt: null,
       learnerSpeaking: false,
+      listening: true,
       quietFrom: at,
       reason: null,
+      rounds: { count: 0, totalMs: 0 },
       saidGoodbye: false,
       spokeOutLoud: false,
       talkEndsAt,
@@ -307,6 +360,7 @@ export function startCallEnding({
       turnEndedAt: at,
       typingAt: null,
       wordsAt: at,
+      wrapUp,
     },
   };
 }
@@ -328,8 +382,9 @@ export function getCallEndingView(state: CallEndingState, at: number) {
     greeted: state.greeted,
     learnerSpeaking: state.learnerSpeaking,
     quietHint: quietFor(state, at) >= state.timing.quietHintMs,
-    reason: state.reason,
-    saidGoodbye: state.saidGoodbye,
+    // The screen promises the goodbye only once the next answer gets it.
+    reason: state.askedLastReply || state.saidGoodbye ? state.reason : null,
+    sayingGoodbye: state.saidGoodbye || isSayingGoodbye(state),
     spokeOutLoud: state.spokeOutLoud,
   };
 }

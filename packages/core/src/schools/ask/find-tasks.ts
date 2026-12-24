@@ -1,6 +1,5 @@
-import { NO_SPACE_SCRIPT } from "@zoonk/utils/string";
 import { type Typed, isWordDone } from "./read-typed";
-import { matchWord, toWords } from "./words";
+import { matchWord, saysSomething, toWords } from "./words";
 
 /** `words` are the ones people use when they look for it. Its label may say it another way. */
 type Task = { label: string; words: string };
@@ -16,8 +15,6 @@ const WORTH_SHOWING = 0.6;
 const SAYS_ITS_NAME = 100;
 /** "Attendance" is the page of that name before one that also has something to do with it. */
 const IN_ITS_NAME = 2;
-/** "do", "is" and "to" say nothing about what somebody wants, in any language with spaces. */
-const SMALL = 2;
 
 /**
  * What somebody wants to do, in their words, the likeliest first: "how do I print report cards?", "a student
@@ -48,13 +45,10 @@ export function findTasks<One extends Task>({
     const best = (words: readonly string[], { isDone, word }: (typeof left)[number]) =>
       Math.max(0, ...words.map((one) => matchWord({ isDone, typed: word, word: one })));
 
-    const says = ({ word }: (typeof left)[number]) =>
-      word.length > SMALL || NO_SPACE_SCRIPT.test(word);
-
     return {
       isItsName: left.every((word) => best(label, word) > 0),
       scores: left.map((word) =>
-        says(word) ? best(own, word) * (best(label, word) > 0 ? IN_ITS_NAME : 1) : 0,
+        saysSomething(word.word) ? best(own, word) * (best(label, word) > 0 ? IN_ITS_NAME : 1) : 0,
       ),
       task,
     };

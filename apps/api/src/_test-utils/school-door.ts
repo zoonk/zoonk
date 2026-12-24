@@ -1,10 +1,11 @@
 import { listMisfits } from "@/_test-utils/schools-contract";
 import { POST as askDoor } from "@/app/v1/schools/[operation]/route";
 import { httpStatus } from "@/lib/api-errors";
+import { MESSAGE_LINK_HEADER } from "@zoonk/core/schools/sessions/message-link-header";
 import { expect } from "vitest";
 import { z } from "zod";
 
-type Sent = { files?: readonly File[]; input: unknown; key?: string };
+type Sent = { files?: readonly File[]; input: unknown; key?: string; link?: string };
 
 function toBody({ files, input }: Sent): { body: BodyInit; type?: string } {
   if (!files) {
@@ -27,6 +28,7 @@ export async function sendToDoor(name: string, sent: Sent) {
       headers: {
         ...(type && { "Content-Type": type }),
         ...(sent.key && { "Idempotency-Key": sent.key }),
+        ...(sent.link !== undefined && { [MESSAGE_LINK_HEADER]: sent.link }),
       },
       method: "POST",
     }),

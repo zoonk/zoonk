@@ -2011,7 +2011,7 @@ msgstr "Dodaj atom: {element} (wiązanie z: {atom})"
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "MhVZ12"
 msgid "Add {element}"
-msgstr "Dodaj atom: {element}"
+msgstr "Dodaj: {element}"
 
 #: src/activities/molecule-builder/molecule-palette.tsx
 msgctxt "_J8B0_"

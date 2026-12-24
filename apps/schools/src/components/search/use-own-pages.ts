@@ -29,7 +29,7 @@ export function useOwnPages(words: Words | null): PageTask[] {
             words: `${words.myMarks}, ${words.marks}, ${words.reportCard}, ${t({
               description:
                 "[search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.",
-              message: "grades, marks, test results, scores, how did I do",
+              message: "grades, marks, test results, scores, my results",
             })}`,
           },
         ]
@@ -48,7 +48,7 @@ export function useOwnPages(words: Words | null): PageTask[] {
         description:
           "[search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.",
         message:
-          "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe",
+          "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting",
       }),
     },
   ];

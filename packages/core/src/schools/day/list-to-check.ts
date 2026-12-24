@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { type SchoolReach } from "../access/reach";
+import { openOn } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { type TaughtSubject } from "./taught-subjects";
 
 export const toCheckSchema = z.object({
@@ -14,10 +16,14 @@ export const toCheckSchema = z.object({
 
 /** What students handed in that only their teacher can read, one line for each class. */
 export async function listToCheck({
+  now,
   reach,
+  schools,
   taught,
 }: {
+  now: Date;
   reach: SchoolReach;
+  schools: readonly SchoolFacts[];
   taught: readonly TaughtSubject[];
 }): Promise<z.output<typeof toCheckSchema>[]> {
   const own = taught.filter(({ mayCheck }) => mayCheck);
@@ -33,7 +39,7 @@ export async function listToCheck({
       OR: [{ state: "handedIn" }, { answers: { some: { verdict: "waiting" } } }],
       assignment: { classSubjectId: { in: own.map(({ subject }) => subject.id) } },
       // Nobody reads for a student who left.
-      enrollment: { endsOn: null },
+      enrollment: openOn({ now, schools }),
     },
   });
 
