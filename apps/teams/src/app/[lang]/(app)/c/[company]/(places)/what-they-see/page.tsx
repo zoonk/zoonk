@@ -12,7 +12,7 @@ type Props = PageProps<"/[lang]/c/[company]/what-they-see">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("What they see") };
+  return { title: t("Who sees what") };
 }
 
 async function Sees({ params }: Pick<Props, "params">) {
@@ -27,9 +27,9 @@ async function Sees({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company.address), label: t("Today") }}
-      title={t("What {company} sees", { company: company.name })}
+      title={t("Who sees what")}
     >
-      <WhatTheySee line={line} />
+      <WhatTheySee companyName={company.name} line={line} />
     </PlaceChildPage>
   );
 }

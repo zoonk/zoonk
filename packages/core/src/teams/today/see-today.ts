@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readAsked } from "../../practice/asked-to-show";
 import { isBack, listComingBack } from "../../practice/coming-back";
+import { PRACTICE_MINUTES } from "../../practice/practice-minutes";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import {
@@ -52,9 +53,6 @@ export type TodayItem = z.output<typeof itemSchema>;
 
 /** What of a first month opens a page. The rest is ticked where it's listed. */
 const OPENED: ReadonlySet<string> = new Set(["learn", "practice"]);
-
-/** The least a conversation takes, for telling which thing is shorter. */
-const PRACTICE_MINUTES = 5;
 
 const NO_COURSE = {
   isRequired: false,
@@ -165,7 +163,7 @@ async function readOpenWork(
       kind,
       language: assignment?.language ?? null,
       situationId: situationId ?? training?.situationId ?? null,
-      title: training?.title ?? situation?.title ?? null,
+      title: courses.get(id)?.title ?? training?.title ?? situation?.title ?? null,
       waitsForPerson: nameOf(assignment?.checkerId),
       words: assignment?.words ?? null,
     };

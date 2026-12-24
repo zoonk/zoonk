@@ -21,9 +21,6 @@ import {
   CalendarCheckIcon,
   CircleCheckBigIcon,
   ClockIcon,
-  EyeIcon,
-  LockIcon,
-  type LucideIcon,
   MessageCircleQuestionIcon,
   MessagesSquareIcon,
   TargetIcon,
@@ -46,63 +43,58 @@ const ICONS: Record<
   tests: CircleCheckBigIcon,
 };
 
-function Side({
-  icon: Icon,
+function Lines({
   lines,
-  title,
 }: {
-  icon: LucideIcon;
   lines: readonly { id: CompanySees | OnlyPersonSees; words: string }[];
-  title: string;
 }) {
   return (
-    <PageSection>
-      <PageSectionTitle>
-        <span className="flex items-center gap-2.5">
-          <Icon aria-hidden="true" className="size-4" />
-          {title}
-        </span>
-      </PageSectionTitle>
-      <ListGroup as="ul">
-        {lines.map(({ id, words }) => {
-          const LineIcon = ICONS[id];
+    <ListGroup as="ul">
+      {lines.map(({ id, words }) => {
+        const LineIcon = ICONS[id];
 
-          return (
-            <li key={id}>
-              <ListRow>
-                <ListRowIcon>
-                  <LineIcon aria-hidden="true" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{words}</ListRowTitle>
-                </ListRowContent>
-              </ListRow>
-            </li>
-          );
-        })}
-      </ListGroup>
-    </PageSection>
+        return (
+          <li key={id}>
+            <ListRow>
+              <ListRowIcon>
+                <LineIcon aria-hidden="true" />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{words}</ListRowTitle>
+              </ListRowContent>
+            </ListRow>
+          </li>
+        );
+      })}
+    </ListGroup>
   );
 }
 
-/** Both sides, drawn from the list that decides what the company's pages can show at all. */
-export async function WhatTheySee({ line }: { line: string | null }) {
-  const words = await getSeesWords(await getAppLocale());
+/**
+ * Both sides, drawn from the list that decides what the company's pages can show at all. What stays with the person
+ * comes first and stands out: it's what somebody new worries about.
+ */
+export async function WhatTheySee({
+  companyName,
+  line,
+}: {
+  companyName: string;
+  line: string | null;
+}) {
+  const words = await getSeesWords({ companyName, locale: await getAppLocale() });
 
   return (
     <>
       {line && <p className="max-w-prose whitespace-pre-line">{line}</p>}
-      <div className="grid gap-10 lg:grid-cols-2">
-        <Side
-          icon={EyeIcon}
-          lines={COMPANY_SEES.map((id) => ({ id, words: words.they[id] }))}
-          title={words.theyTitle}
-        />
-        <Side
-          icon={LockIcon}
-          lines={ONLY_PERSON_SEES.map((id) => ({ id, words: words.onlyYou[id] }))}
-          title={words.onlyYouTitle}
-        />
+      <div className="grid items-start gap-10 lg:grid-cols-2">
+        <section className="bg-muted flex flex-col gap-3 rounded-2xl p-5">
+          <h2 className="text-xl font-semibold tracking-[-0.02em]">{words.onlyYouTitle}</h2>
+          <Lines lines={ONLY_PERSON_SEES.map((id) => ({ id, words: words.onlyYou[id] }))} />
+        </section>
+        <PageSection className="lg:pt-5">
+          <PageSectionTitle>{words.theyTitle}</PageSectionTitle>
+          <Lines lines={COMPANY_SEES.map((id) => ({ id, words: words.they[id] }))} />
+        </PageSection>
       </div>
     </>
   );

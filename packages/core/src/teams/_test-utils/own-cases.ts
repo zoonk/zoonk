@@ -76,6 +76,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   openLesson: aboutLesson(() => ({ version: 1 })),
   openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
+  pickLanguage: { input: () => ({ language: "en" }), isAboutTheirs: false },
   saveMark: aboutLesson(({ refunds }) => ({
     attemptId: randomUUID(),
     isCorrect: true,

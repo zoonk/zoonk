@@ -33,7 +33,7 @@ export default async function NoticePage({ params }: Props) {
           >
             <Surface className="flex flex-col gap-8 p-5 sm:p-8">
               <CompanyName {...company} />
-              <WhatTheySee line={line} />
+              <WhatTheySee companyName={company.name} line={line} />
             </Surface>
           </NoticeSettings>
         );
