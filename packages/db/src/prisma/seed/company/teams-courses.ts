@@ -219,7 +219,57 @@ const confirming = ownCourse({
   title: pt("Confirmar consulta sem perder o paciente"),
 });
 
-const COURSES = { answering, confirming, lifting, refunds };
+const packing = ownCourse({
+  key: "finch-packing",
+  language: "en",
+  lessons: [
+    {
+      answer: en("The corners"),
+      correction: en("The top breaks last. A knock on a corner is what cracks it."),
+      distractor: en("The top"),
+      does: en("Protect the corners before anything else."),
+      example: en(
+        "Glass breaks from its **corners**. Foam goes on all four first, then paper tape holds it. Tape never touches the glass.",
+      ),
+      key: "corners-first",
+      question: en("A glass table is out of its frame. What do you wrap first?"),
+      reason: en("A corner takes the knock, so it gets the foam."),
+      takeaway: en("Corners first, all four."),
+      title: en("Corners first"),
+    },
+    {
+      answer: en("Standing, against the wall of the van"),
+      correction: en("Lying flat, every bump of the road bends it."),
+      distractor: en("Flat, under the chairs"),
+      does: en("Load glass so the road can't bend it."),
+      example: en(
+        "Glass travels **standing**, on its long side, tied to the wall in two places. Nothing leans on it.",
+      ),
+      key: "glass-travels-standing",
+      question: en("Where does the glass top go in the van?"),
+      reason: en("On its side, it holds its own weight."),
+      takeaway: en("Glass stands, and nothing leans on it."),
+      title: en("Glass travels standing"),
+    },
+    {
+      answer: en("A photo of each corner"),
+      correction: en("A photo of the whole box shows nobody whether a corner was chipped."),
+      distractor: en("A photo of the closed box"),
+      does: en("Leave proof of how it left."),
+      example: en(
+        "Before the box closes, take a **photo of each corner** and add them to the order. If it arrives broken, Support knows where.",
+      ),
+      key: "photo-before-closing",
+      question: en("The table is wrapped. What do you do before closing the box?"),
+      reason: en("The corners are what breaks, so they're what the photos show."),
+      takeaway: en("Four photos, then close the box."),
+      title: en("Four photos before you close it"),
+    },
+  ],
+  title: en("Pack a glass table so it never breaks"),
+});
+
+const COURSES = { answering, confirming, lifting, packing, refunds };
 
 export type SeedTeamsCourse = keyof typeof COURSES;
 
