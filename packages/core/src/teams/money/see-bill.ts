@@ -1,10 +1,12 @@
 import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { type Subscription, prisma } from "@zoonk/db";
+import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
+import { type BillTerms, readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { getLimitRoom } from "../../brands/billing/_utils/period";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { ceilingSchema, readShownCeiling } from "./_utils/read-ceiling";
@@ -154,6 +156,15 @@ export const seeBill = defineTeamsRead({
   tool: true,
 });
 
+/**
+ * Whether the limit has no room left for anything new, which comes a little before all of it is spent. What's set
+ * aside for something going on doesn't count, since part of it comes back.
+ */
+function isFull(period: BrandPeriod, terms: BillTerms): boolean {
+  const room = getLimitRoom({ period: { ...period, reservedMicros: 0n }, terms });
+  return room !== null && room < terms.startMicros;
+}
+
 /** What AI cost this month, each switch and the limit, for whoever runs it. */
 export const seeAi = defineTeamsRead({
   input: z.strictObject({}),
@@ -164,6 +175,8 @@ export const seeAi = defineTeamsRead({
     /** Ours, until its first bill is paid. */
     ceiling: ceilingSchema.nullable(),
     currency: z.string(),
+    /** Nothing new starts under the company's own limit until next month. */
+    isLimitFull: z.boolean(),
     kinds: kindsSchema,
     limitCents: cents.nullable(),
     monthStartsAt: z.date().nullable(),
@@ -171,12 +184,13 @@ export const seeAi = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId }, now }) => {
-    const [[company], period, ceiling] = await Promise.all([
+    const [[company], period, ceiling, terms] = await Promise.all([
       listTeamsBillSettings(prisma, [organizationId]),
       prisma.brandPeriod.findFirst({
         where: { closedAt: null, endsAt: { gt: now }, organizationId, startsAt: { lte: now } },
       }),
       readShownCeiling(prisma, { now, organizationId }),
+      readBillTerms(prisma, organizationId),
     ]);
 
     if (!company) {
@@ -189,6 +203,7 @@ export const seeAi = defineTeamsRead({
       aiCents: month?.ai.cents ?? 0,
       ceiling,
       currency: company.currency ?? getBillCurrency(company.country),
+      isLimitFull: period !== null && isFull(period, terms),
       kinds: month?.ai.kinds ?? null,
       limitCents: company.aiLimitMicros === null ? null : toCents(company.aiLimitMicros),
       monthStartsAt: month?.startsAt ?? null,

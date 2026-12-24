@@ -112,16 +112,15 @@ function LimitForm({
 
 /** Off by default, any amount. It says what still goes above it before anybody sets one. */
 export function LimitRow({
-  usedCents = 0,
+  isFull = false,
   ...limit
 }: Limit & {
-  /** What AI cost this month, where that's known. */
-  usedCents?: number;
+  /** Nothing new fits under it this month. */
+  isFull?: boolean;
 }) {
   const t = useExtracted();
   const money = useMoney(limit.currency);
   const [open, setOpen] = useState(false);
-  const isFull = limit.limitCents !== null && usedCents >= limit.limitCents;
 
   const shown =
     limit.limitCents === null

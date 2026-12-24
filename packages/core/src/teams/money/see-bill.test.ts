@@ -113,6 +113,26 @@ describe("what a company pays", () => {
     expect(month?.totalCents).toBe((month?.people.cents ?? 0) + 200);
   });
 
+  it("says the limit is full once nothing new fits, a little before all of it is spent", async () => {
+    const world = await payingWorld();
+
+    await run({ as: "victor", capability: setAiLimit, sent: { limitCents: 5000 }, world });
+
+    // 50 reais are 10 dollars here, and a chat needs 10 cents.
+    const isFullAt = async (settledMicros: bigint) => {
+      await prisma.brandPeriod.updateMany({
+        data: { settledMicros },
+        where: { organizationId: world.organizationId },
+      });
+
+      const seen = await run({ as: "maya", capability: seeAi, world });
+      return seeAi.output.parse(seen.status === "ready" ? seen.data : null).isLimitFull;
+    };
+
+    await expect(isFullAt(9_800_000n)).resolves.toBe(false);
+    await expect(isFullAt(9_950_000n)).resolves.toBe(true);
+  });
+
   it("lets whoever runs it spend less, and only an owner spend more", async () => {
     const world = await payingWorld();
 

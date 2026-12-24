@@ -73,8 +73,8 @@ export function AiLines({ ai, company, isOwner }: { ai: Ai; company: string; isO
         canRaise={isOwner}
         company={company}
         currency={ai.currency}
+        isFull={ai.isLimitFull}
         limitCents={ai.limitCents}
-        usedCents={ai.aiCents}
       />
     </ListGroup>
   );
