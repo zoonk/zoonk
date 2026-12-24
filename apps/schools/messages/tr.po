@@ -8838,13 +8838,13 @@ msgstr "Sınıf nasıl cevaplasın"
 #: src/components/tests/test-ways.tsx
 msgctxt "d9iNyj"
 msgid "Cards"
-msgstr ""
+msgstr "Kartlar"
 
 #. Students raise their hands to answer.
 #: src/components/room/room-start.tsx
 msgctxt "fjpaMl"
 msgid "Hands"
-msgstr ""
+msgstr "El kaldırarak"
 
 #. How many students got a question right, of how many answered.
 #. A student's points in a test, of how many there were.
@@ -8860,184 +8860,184 @@ msgstr "{got, number} / {of, number}"
 #: src/components/room/tap-students.tsx
 msgctxt "Czzbig"
 msgid "Who has answered"
-msgstr ""
+msgstr "Kimler cevapladı"
 
 #: src/components/safety/asks.tsx
 msgctxt "khXBwN"
 msgid "Taken care of"
-msgstr ""
+msgstr "İlgilenildi"
 
 #. Over a student's own words from a lesson or a text, which made us think an adult should read them.
 #: src/components/safety/asks.tsx
 msgctxt "0zvmdT"
 msgid "Wrote this"
-msgstr ""
+msgstr "Bunu yazdı"
 
 #. Another adult said they're going to the student who asked.
 #: src/components/safety/asks.tsx
 msgctxt "IDIHud"
 msgid "{name} is going"
-msgstr ""
+msgstr "{name} gidiyor"
 
 #. [button] The adult and the student have talked.
 #: src/components/safety/asks.tsx
 msgctxt "dDeCFU"
 msgid "We talked"
-msgstr ""
+msgstr "Konuştuk"
 
 #. [button] An adult says they're on their way to the student who asked.
 #: src/components/safety/asks.tsx
 msgctxt "XuoCcx"
 msgid "I’m going"
-msgstr ""
+msgstr "Ben gidiyorum"
 
 #: src/components/safety/asks.tsx
 msgctxt "M4FvpH"
 msgid "Nobody is waiting"
-msgstr ""
+msgstr "Bekleyen yok"
 
 #. To a student who asked for a person. {name} is an adult at school.
 #: src/components/safety/talk.tsx
 msgctxt "-eIFnl"
 msgid "{name} is coming to find you"
-msgstr ""
+msgstr "{name} yanına geliyor"
 
 #. To a student who asked for a person. {names} are the adults at school who know now, one or more.
 #: src/components/safety/talk.tsx
 msgctxt "EkHiJh"
 msgid "{count, plural, one {{names} knows} other {{names} know}}"
-msgstr ""
+msgstr "{count, plural, other {{names} haberdar}}"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
 msgctxt "JC3LGG"
 msgid "{name}, any time, free"
-msgstr ""
+msgstr "{name}, her saat, ücretsiz"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
 msgctxt "YjYoNE"
 msgid "{name}, free"
-msgstr ""
+msgstr "{name}, ücretsiz"
 
 #. [button] A student asks an adult at school to come and talk. {name} is the adult.
 #: src/components/safety/talk.tsx
 msgctxt "oEdAKz"
 msgid "Ask {name} to find me"
-msgstr ""
+msgstr "{name} yanıma gelsin"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "T83Jza"
 msgid "Question {number, number}: which one is it?"
-msgstr ""
+msgstr "{number, number}. soru: hangisi?"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "AOmulF"
 msgid "The row on the paper"
-msgstr ""
+msgstr "Kâğıttaki satır"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "3NeyVl"
 msgid "Read this sheet again"
-msgstr ""
+msgstr "Bu kâğıdı tekrar oku"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "Jlo7H1"
 msgid "Whose test is this?"
-msgstr ""
+msgstr "Bu sınav kimin?"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "35efou"
 msgid "The top of the sheet"
-msgstr ""
+msgstr "Kâğıdın üst kısmı"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "iDzS1W"
 msgid "Skip this sheet"
-msgstr ""
+msgstr "Bu kâğıdı atla"
 
 #: src/components/scan/ask-person.tsx
 msgctxt "UPPTyH"
 msgid "Nothing is marked on this one"
-msgstr ""
+msgstr "Bunda hiçbir şey işaretli değil"
 
 #. A student who missed the test.
 #: src/components/scan/ask-person.tsx
 msgctxt "H0Z6su"
 msgid "Wasn’t here"
-msgstr ""
+msgstr "Gelmedi"
 
 #. A student who was there and answered nothing.
 #: src/components/scan/ask-person.tsx
 msgctxt "ptsTLH"
 msgid "Left it blank"
-msgstr ""
+msgstr "Boş bıraktı"
 
 #: src/components/scan/file-button.tsx
 msgctxt "CtrGPa"
 msgid "Read a file from a scanner"
-msgstr ""
+msgstr "Tarayıcıdan dosya oku"
 
 #: src/components/scan/scan-panel.tsx
 msgctxt "hd9s3S"
 msgid "Hold the phone over the first test"
-msgstr ""
+msgstr "Telefonu ilk sınavın üzerinde tutun"
 
 #: src/components/scan/scan-panel.tsx
 msgctxt "xNfnJ0"
 msgid "{name}: page {page, number} is missing"
-msgstr ""
+msgstr "{name}: {page, number}. sayfa eksik"
 
 #: src/components/scan/scan-panel.tsx
 msgctxt "yE-XY0"
 msgid "{count, number} read"
-msgstr ""
+msgstr "{count, number} okundu"
 
 #: src/components/scan/scan-panel.tsx
 msgctxt "LXlCkj"
 msgid "{count, plural, one {# test wasn’t saved. Read it again.} other {# tests weren’t saved. Read them again.}}"
-msgstr ""
+msgstr "{count, plural, one {# sınav kaydedilmedi. Yeniden okutun.} other {# sınav kaydedilmedi. Yeniden okutun.}}"
 
 #: src/components/scan/scan-screen.tsx
 msgctxt "K9vMbE"
 msgid "There’s no sheet of this test in that file"
-msgstr ""
+msgstr "O dosyada bu sınavın kâğıdı yok"
 
 #: src/components/scan/scan-screen.tsx
 msgctxt "jAiI6x"
 msgid "The tests, through this phone’s camera"
-msgstr ""
+msgstr "Bu telefonun kamerasından sınavlar"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "FuaR0r"
 msgid "Already read"
-msgstr ""
+msgstr "Zaten okundu"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "rp5EHP"
 msgid "Page {read, number} of {of, number}"
-msgstr ""
+msgstr "Sayfa {read, number} / {of, number}"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "2UgtFW"
 msgid "{count, plural, one {# written answer to check} other {# written answers to check}}"
-msgstr ""
+msgstr "{count, plural, one {Değerlendirilecek # yazılı cevap} other {Değerlendirilecek # yazılı cevap}}"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "ZQ4-ha"
 msgid "This sheet isn’t from this class"
-msgstr ""
+msgstr "Bu kâğıt bu sınıfın değil"
 
 #. A sheet from another test. {title} is its name and {name} its class.
 #: src/components/scan/shown-sheet.tsx
 msgctxt "7b9o-B"
 msgid "This one is from “{title}”, {name}"
-msgstr ""
+msgstr "Bu kâğıt şu sınavdan: “{title}”, {name}"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "BWtymW"
 msgid "This sheet is from another test"
-msgstr ""
+msgstr "Bu kâğıt başka bir sınavdan"
 
 #: src/components/search/search-button.tsx
 #: src/components/search/search-dialog.tsx
@@ -9053,7 +9053,7 @@ msgstr "Sayfalar"
 #: src/components/search/search-dialog.tsx
 msgctxt "z-3LwA"
 msgid "Couldn’t look for people. Try again."
-msgstr ""
+msgstr "Kişiler aranamadı. Tekrar deneyin."
 
 #: src/components/search/search-dialog.tsx
 msgctxt "60v8Pt"
@@ -9084,319 +9084,319 @@ msgstr "aç"
 #: src/components/search/search-row.tsx
 msgctxt "mcVf5M"
 msgid "Plan for {className}"
-msgstr ""
+msgstr "{className} sınıfı için planla"
 
 #. Writes something down about a student, for the school to remember.
 #: src/components/search/use-class-tasks.ts
 msgctxt "l_y0lT"
 msgid "Write a note"
-msgstr ""
+msgstr "Gözlem yaz"
 
 #. [search-words] What people at a school type to find the page where a teacher asks the whole class a question at once and everybody answers with a paper card or a screen. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "p3raDD"
 msgid "ask class, quick question, poll, answer cards, raise cards, live quiz"
-msgstr ""
+msgstr "sınıfa soru, sor, hızlı soru, anket, oylama, cevap kartları, kart kaldır, canlı yarışma, bilgi yarışması, quiz, plickers, kahoot"
 
 #. [search-words] What people at a school type to find the page where a class's attendance is taken or corrected. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "HsTSRy"
 msgid "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance"
-msgstr ""
+msgstr "yoklama, yoklama al, devam, devamsızlık, devamsizlik, gelmeyen, gelmedi, yok yazıldı, geç kalan, geç geldi, geç kaldı, özürlü, izinli, mazeret, rapor, yoklama düzelt"
 
 #. [search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "dRujrI"
 msgid "write comments, report card comments, remarks, feedback for families"
-msgstr ""
+msgstr "görüş, görüş yaz, karne görüşü, karne yorumu, yorum, öğretmen görüşü, değerlendirme, davranış notu"
 
 #. [search-words] What people at a school type to find the page that prints what a teacher hands in for each term: every day's attendance, what was taught and the grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "0-3bjA"
 msgid "print class diary, class record, record book, print attendance, attendance sheet, print lessons taught, print grades, hand in"
-msgstr ""
+msgstr "sınıf defteri, sinif defteri, ders defteri, defter, defteri yazdır, yoklama yazdır, yoklama listesi, işlenen konular, not çizelgesi, not listesi yazdır"
 
 #. [search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "osyNB6"
 msgid "give homework, assign, assignment, make test, new test, exam, mock exam, practice test, quiz, practice, exercises, essay, writing, read aloud"
-msgstr ""
+msgstr "ödev ver, ödev, alıştırma, alistirma, test, sınav hazırla, sinav, yeni sınav, yazılı, yazili, deneme sınavı, quiz, performans ödevi, proje, kompozisyon, yazma, sesli okuma"
 
 #. [search-words] What people at a school type to find the page with a class's grades. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “marks” for grades, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "p5KYkl"
 msgid "grades, marks, enter grades, enter marks, change grade, wrong grade, average, close term, gradebook, points, recovery"
-msgstr ""
+msgstr "notlar, not gir, not girişi, not değiştir, yanlış not, ortalama, puan, dönem kapat, not çizelgesi, sözlü notu, yazılı notu, performans notu, bütünleme, ağırlık"
 
 #. [search-words] What people at a school type to find how a class's students get in: a paper card with a code, pictures only the child knows, or a code on the board. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “sign in” for logging in, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "X9mhce"
 msgid "lost card, new card, print cards, login card, forgot password, forgot pictures, class code, log in, sign in, get in, locked out, student access"
-msgstr ""
+msgstr "kayıp kart, kart kayboldu, kartını kaybetti, yeni kart, kart yazdır, giriş kartı, şifre unuttu, sifre, parola, resimlerini unuttu, sınıf kodu, giriş, giriş yapamıyor, giremiyor, öğrenci girişi, oturum aç"
 
 #. [search-words] What people at a school type to find the page that writes a message to families. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "bcKGPw"
 msgid "message, write families, tell parents, send message, notify, announcement, notice, mother, father, mom, dad, family, call home, permission"
-msgstr ""
+msgstr "mesaj, ailelere yaz, veliye yaz, velilere mesaj, veli, veliler, bildir, haber ver, duyuru, bilgilendirme, anne, baba, aile, evi ara, izin, izin kâğıdı, muvafakat"
 
 #. [search-words] What people at a school type to find where a teacher writes something down about a student. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "6bd7o0"
 msgid "note, write down, behavior, behaviour, incident, fight, praise, occurrence"
-msgstr ""
+msgstr "gözlem, not al, not yaz, davranış, davranis, olay, tutanak, kavga, övgü, takdir, uyarı, uyari, disiplin"
 
 #. [search-words] What people at a school type to find the page that prints a class's report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "IVo-Ta"
 msgid "print report cards, report card, print marks, term report, transcript, final grades, print grades"
-msgstr ""
+msgstr "karne, karneler, karne yazdır, karne bas, transkript, not dökümü, dönem sonu, yıl sonu notları, e-okul karne"
 
 #. [search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “class plan” for a lesson plan, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "rqqlAF"
 msgid "lesson plan, class plan, plan class, next class, already taught, covered topics, syllabus"
-msgstr ""
+msgstr "ders planı, ders plani, günlük plan, yıllık plan, plan, planla, ders hazırla, ders hazırlığı, sıradaki ders, işlenen konular, işlendi, ünite, konular, kazanım"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "I2nHK7"
 msgid "class teacher, change teacher, add subject, remove subject, timetable, schedule, hours, rename class, delete class"
-msgstr ""
+msgstr "sınıf öğretmeni, öğretmen değiştir, ders ekle, ders sil, branş, ders programı, ders saatleri, saat, haftalık program, sınıf adı değiştir, sınıf sil"
 
 #. [search-words] The small words around what a teacher wants to teach, as in “plan a lesson about fractions for 7B on Tuesday”. Not shown: list this language's own words for “a”, “the”, “about”, “for”, “with”, “in” and “on” in all their forms, with commas between them.
 #: src/components/search/use-class-words.ts
 msgctxt "BMc4uA"
 msgid "a, an, the, about, for, with, in, on, of, to, my, class, lesson, please"
-msgstr ""
+msgstr "bir, ve, ile, için, hakkında, hakkinda, üzerine, dair, ilgili, bu, şu, o, benim, sınıf, sınıfı, sınıfına, sınıfında, sinif, sinifi, sinifina, ders, dersi, dersini, dersinde, konu, konusu, konusunu, konulu, gün, günü, haftaya, gelecek, önümüzdeki, istiyorum, lütfen, a, e, ya, ye, na, ne, da, de, ta, te"
 
 #. [search-words] What people at a school type to find the work a class was given and what students handed in. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "Qz-7qu"
 msgid "homework, handed in, turned in, correct work, check work, test results, scan tests, due"
-msgstr ""
+msgstr "ödevler, ödev kontrol, teslim, teslim edenler, teslim edilen, değerlendir, sınav oku, sınavları okut, sınav sonuçları, optik, tara, son gün"
 
 #. [search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
 msgctxt "V72G7-"
 msgid "grades, marks, test results, scores, how did I do"
-msgstr ""
+msgstr "notlarım, notum, not, notlar, puan, puanım, sınav sonucu, sonuç, ortalama, karne, kaç aldım, yazılı sonucu"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
 msgctxt "y3LJuk"
 msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr ""
+msgstr "yardım, yardim, imdat, konuş, konuşmak, konusmak, biri, büyük, öğretmen, ogretmen, öğretmenim, müdür, rehber, rehberlik, psikolog, hemşire, revir, üzgün, üzgünüm, mutsuz, kötüyüm, korku, korkuyorum, korktum, acı, acıyor, canım, canımı, yaralı, yaralandım, yalnız, yalnizim, yalnızım, zorbalık, zorbalik, zorba, dövdü, dövüyor, dövüyorlar, vurdu, vuruyor, vuruyorlar, itti, kavga, küfür, alay, dalga, tehdit, dokundu, dokunuyor, taciz, şiddet, ağlıyorum, ağlamak, sorun, dert, sır, tehlike, güvende değilim, ölmek, ölüm, ölmek istiyorum, intihar, hasta"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "9iy9Aa"
 msgid "week, my week, schedule, timetable, tomorrow"
-msgstr ""
+msgstr "hafta, haftam, ders programı, program, programım, haftalık program, yarın, yarin, takvim"
 
 #. [search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "XGKgf-"
 msgid "lesson plans, class plans, my plans, approve plans, read plans, taught"
-msgstr ""
+msgstr "ders planları, ders planlari, planlarım, günlük planlar, plan onayla, planları oku, işlenen dersler, yıllık plan"
 
 #. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "3sWwX7"
 msgid "add course, courses, programming, English course, elective"
-msgstr ""
+msgstr "kurs ekle, kurs, kurslar, kodlama, yazılım, programlama, İngilizce kursu, seçmeli ders"
 
 #. [search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "PGWtDB"
 msgid "upload file, my own material, slides, document, handout"
-msgstr ""
+msgstr "dosya yükle, dosyam, kendi materyalim, materyal, slayt, sunum, belge, ders notu, fotokopi, PDF"
 
 #. [search-words] What teachers type to find courses they take for themselves, with a certificate that says their hours. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "M4bO7W"
 msgid "teacher training, professional development, certificate, hours, my courses"
-msgstr ""
+msgstr "öğretmen eğitimi, hizmet içi eğitim, seminer, mesleki gelişim, sertifika, katılım belgesi, saat, kurslarım"
 
 #. [search-words] What people in a school's office type to find the students who aren't at school today. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "a_a7ZA"
 msgid "absent today, absences, missing students, who is absent"
-msgstr ""
+msgstr "bugün gelmeyenler, gelmeyen, gelmedi, devamsız, devamsiz, devamsızlık, okula gelmeyen, kim yok"
 
 #. [search-words] What teachers type to offer families times to meet. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "bUqRnb"
 msgid "meetings, parent teacher conference, appointment, meet parents, open house"
-msgstr ""
+msgstr "veli toplantısı, veli toplantisi, toplantı, toplanti, veli görüşmesi, görüşme, randevu, görüşme saati"
 
 #. Writes one message to every family of a school.
 #: src/components/search/use-page-tasks.ts
 msgctxt "2s5h3u"
 msgid "Write to every family"
-msgstr ""
+msgstr "Bütün ailelere yaz"
 
 #. [search-words] What people in a school's office type to write to all its families at once. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "37JGLf"
 msgid "all families, whole school, everyone, announcement, notice, no school tomorrow"
-msgstr ""
+msgstr "bütün aileler, tüm veliler, bütün okul, herkes, genel duyuru, duyuru, yarın okul yok, yarın tatil, kar tatili"
 
 #. [search-words] What people in a school's office type to bring a whole list of students from a file. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "M3UKwW"
 msgid "import, spreadsheet, list students, upload list, Excel, CSV, many students"
-msgstr ""
+msgstr "içe aktar, aktar, tablo, öğrenci listesi, liste yükle, Excel, CSV, toplu öğrenci, toplu kayıt, e-okul listesi"
 
 #. [search-words] What people at a school type to let a teacher or a family in. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "VsHqqY"
 msgid "invite, invitation, new teacher, add teacher, new staff, family access, parent can’t log in, teacher can’t log in, can’t sign in"
-msgstr ""
+msgstr "davet, davet et, yeni öğretmen, öğretmen ekle, yeni personel, veli girişi, aile erişimi, veli giremiyor, öğretmen giremiyor, giremiyorum"
 
 #. [search-words] What a school's team types to find the students it talks about in its weekly meeting. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "JjS_CT"
 msgid "weekly meeting, worried, at risk, struggling students, follow up, dropout"
-msgstr ""
+msgstr "takip, haftalık toplantı, endişe, risk, riskli öğrenciler, zorlanan öğrenciler, okul terki, okulu bırakma, rehberlik"
 
 #. [search-words] What people in a school's office type to make a class. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "D1O1Et"
 msgid "new class, add class, create class, open class"
-msgstr ""
+msgstr "yeni sınıf, yeni sinif, sınıf ekle, sınıf oluştur, sınıf aç, şube ekle"
 
 #. [search-words] What people at a school type to find its plan with us and what it pays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
 msgctxt "zh3ZsD"
 msgid "billing, invoice, pay, price, contract, subscription, cancel, trial, credit card"
-msgstr ""
+msgstr "fatura, ödeme, öde, fiyat, ücret, sözleşme, abonelik, iptal, deneme, kredi kartı, kredi karti, teklif"
 
 #. [search-words] What people at a school type to find the page where they ask about its numbers. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "BLqVZb"
 msgid "ask question, how many, numbers, compare, trend"
-msgstr ""
+msgstr "soru sor, kaç, kaç tane, sayı, sayılar, sayilar, karşılaştır, karsilastir, değişim"
 
 #. [search-words] What people at a school type to find the list of its classes. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "zwap-M"
 msgid "classes, groups, homeroom, sections"
-msgstr ""
+msgstr "sınıflar, siniflar, sınıf, şubeler, şube, gruplar, grup"
 
 #. [search-words] What people at a school type to write to the people who make the app. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "wC7VUV"
 msgid "help, support, contact, problem, not working, bug, suggestion"
-msgstr ""
+msgstr "yardım, yardim, destek, iletişim, sorun, çalışmıyor, calismiyor, hata, bozuk, öneri, şikâyet"
 
 #. [search-words] What teachers type to find the library of official topics, each with a lesson, an activity, a worksheet and a quick check. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "5Fa8lv"
 msgid "library, lessons, activities, worksheets, curriculum, standards, topics, skills, materials, print worksheet"
-msgstr ""
+msgstr "kütüphane, dersler, etkinlikler, etkinlik, çalışma kâğıdı, calisma kagidi, müfredat, kazanım, kazanımlar, kazanim, beceriler, konular, materyal, çalışma kâğıdı yazdır"
 
 #. [search-words] What people at a school type to find what they and families wrote each other. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "8Gxfpa"
 msgid "messages, inbox, conversations, replies, families wrote, answer parent"
-msgstr ""
+msgstr "mesajlar, gelen kutusu, yazışmalar, cevaplar, velilerden gelenler, veliye cevap"
 
 #. [search-words] What people in a school's office type to find the page with everybody's records, where they add a student, move one to another class or change a phone. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "jf2Xfg"
 msgid "people, students, staff, teachers, new student, add student, enroll, enrollment, transfer student, move class, left school, phone number, address, birthday, custody, guardian, official number"
-msgstr ""
+msgstr "kişiler, öğrenciler, ogrenciler, personel, öğretmenler, yeni öğrenci, öğrenci ekle, kayıt, kayit, öğrenci kaydı, nakil, sınıf değiştir, okuldan ayrıldı, telefon numarası, adres, doğum günü, velayet, veli, TC kimlik, okul numarası"
 
 #. [search-words] What principals type to find how the whole school is doing. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "dIDt_H"
 msgid "results, performance, school average, statistics, charts, reports, compare grades, marks"
-msgstr ""
+msgstr "sonuçlar, sonuclar, başarı, basari, okul ortalaması, istatistik, istatistikler, grafik, grafikler, raporlar, sınıfları karşılaştır, notlar"
 
 #. [search-words] What people at a school type to find its settings. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "dkClhw"
 msgid "settings, options, configure, preferences"
-msgstr ""
+msgstr "ayarlar, ayar, seçenekler, yapılandır, tercihler"
 
 #. [search-words] What people at a school type to find what artificial intelligence may do there. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "Iuf4tB"
 msgid "artificial intelligence, chatbot, turn off intelligence, robot, automatic"
-msgstr ""
+msgstr "yapay zekâ, yapay zeka, sohbet robotu, chatbot, ChatGPT, yapay zekâyı kapat, robot, otomatik"
 
 #. [search-words] What people at a school type to find where students' records are, take them out or delete them. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "kKQB7u"
 msgid "download data, export data, backup, delete student, forget student, privacy, records, leave Zoonk"
-msgstr ""
+msgstr "veri indir, verileri dışa aktar, yedek, yedekleme, öğrenci sil, KVKK, gizlilik, kişisel veriler, kayıtlar, Zoonk’tan ayrıl"
 
 #. [search-words] What principals type to find which official curriculum the school follows and how it grades. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "57k5MJ"
 msgid "curriculum, standards, passing grade, grade scale, marks, mark scale, letters, weights, how we grade, minimum attendance"
-msgstr ""
+msgstr "müfredat, kazanımlar, geçme notu, gecme notu, not sistemi, not ölçeği, puan sistemi, harf notu, ağırlık, değerlendirme, devamsızlık sınırı, en az devam, bütünleme"
 
 #. [search-words] What principals type to find who saw or changed something in the school's records. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "x5UC1G"
 msgid "history, log, audit, who changed, who saw, changed grade, changed mark, deleted"
-msgstr ""
+msgstr "geçmiş, gecmis, işlem kaydı, kim değiştirdi, kim gördü, not değişti, değişen not, silindi, silinen"
 
 #. [search-words] What principals type to find when families get messages from the school. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "XVQOxN"
 msgid "quiet hours, message times, families messages settings, night messages"
-msgstr ""
+msgstr "sessiz saatler, mesaj saatleri, aile mesaj ayarları, gece mesajları, rahatsız etme"
 
 #. [search-words] What principals type to find the ready-made notes teachers write with one tap. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "fG23op"
 msgid "quick notes, note choices, behavior list"
-msgstr ""
+msgstr "hızlı gözlemler, hizli gözlemler, gözlem seçenekleri, davranış listesi, hazır gözlemler"
 
 #. [search-words] What principals type to find what each job at the school may see and change. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "cAvb9e"
 msgid "permissions, access, roles, who can see, coordinator access, allow teachers"
-msgstr ""
+msgstr "izinler, yetki, yetkiler, erişim, roller, rol, kim görebilir, koordinatör yetkisi, öğretmen yetkisi, müdür yardımcısı"
 
 #. [search-words] What principals type to find the school's own name, logo and color. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "VKsx4l"
 msgid "school name, logo, crest, color, school details"
-msgstr ""
+msgstr "okul adı, okul adi, logo, amblem, renk, okul bilgileri"
 
 #. [search-words] What principals type to choose how each grade's students log in: with a card, pictures or a password. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "NKMY24"
 msgid "choose cards, choose pictures, login settings, sign in settings, password settings"
-msgstr ""
+msgstr "kart seç, resim seç, giriş ayarları, giris ayarlari, öğrenci girişi, şifre ayarları"
 
 #. [search-words] What principals type to choose the people a student can ask to talk to. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "ZtyXHC"
 msgid "counselor, trusted adult, help students, student support"
-msgstr ""
+msgstr "rehber öğretmen, rehberlik, psikolojik danışman, güvenilir yetişkin, öğrenciye yardım, öğrenci desteği, zorbalık"
 
 #. [search-words] What principals type to turn parts of the app on and off. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "nf3JXe"
 msgid "turn off, turn on, features, tools, hide"
-msgstr ""
+msgstr "kapat, aç, özellikler, araçlar, gizle, devre dışı"
 
 #. [search-words] What people in a school's office type to find the school year's dates, terms and holidays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "Q1hTtb"
 msgid "school year, calendar, holiday, no school, term dates, next year, close year, new year, back to school"
-msgstr ""
+msgstr "öğretim yılı, eğitim yılı, takvim, tatil, resmî tatil, ara tatil, sömestr, okul yok, dönem tarihleri, gelecek yıl, yıl kapat, yeni yıl, okul açılışı"
 
 #. [search-words] What people at a school type to find the page with their day. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-words.ts
 msgctxt "3JryV4"
 msgid "today, home, start, day"
-msgstr ""
+msgstr "bugün, bugun, ana sayfa, başlangıç, gün"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "5UeJRL"
@@ -9406,12 +9406,12 @@ msgstr "E-postadaki kod"
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
-msgstr ""
+msgstr "Bana e-postayla kod gönder"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "dzC0mn"
 msgid "Use your passkey"
-msgstr ""
+msgstr "Geçiş anahtarınızı kullanın"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "xeS9wb"
@@ -9421,73 +9421,73 @@ msgstr "Kimliğini doğrula"
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "PyqAXi"
 msgid "Type the code we sent to {email}."
-msgstr ""
+msgstr "Şu adrese gönderdiğimiz kodu yazın: {email}"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "hpDbto"
 msgid "Lessons each student does on their own"
-msgstr ""
+msgstr "Her öğrencinin kendi başına yaptığı dersler"
 
 #. What a school would pay a year if it added lessons to its plan.
 #: src/components/settings/add-lessons.tsx
 msgctxt "eCXKmF"
 msgid "{price} a year for everything"
-msgstr ""
+msgstr "Her şey için yılda {price}"
 
 #. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
 msgctxt "au7S4Y"
 msgid "Add lessons"
-msgstr ""
+msgstr "Dersleri ekle"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "BsrTvm"
 msgid "Pay {price} now?"
-msgstr ""
+msgstr "Şimdi {price} ödensin mi?"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "SvHUF1"
 msgid "Add lessons to what you pay?"
-msgstr ""
+msgstr "Dersler paketinize eklensin mi?"
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "ePrBD0"
 msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
-msgstr ""
+msgstr "Bu, yılın geri kalanı için aradaki farktır. Gelecek yıldan itibaren her şey yılda {price}."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "sVJwG3"
 msgid "Nothing to pay now. From the next payment, everything is {price} a year."
-msgstr ""
+msgstr "Şimdi ödenecek bir şey yok. Bir sonraki ödemeden itibaren her şey yılda {price}."
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
 msgctxt "dD6Md-"
 msgid "Gives a final grade"
-msgstr ""
+msgstr "Yıl sonu notu vermek"
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
 msgctxt "4SNqqd"
 msgid "Labels a student"
-msgstr ""
+msgstr "Öğrenciyi etiketlemek"
 
 #. Something AI never does in any school: no model is trained on it.
 #: src/components/settings/ai-never.tsx
 msgctxt "eaATbn"
 msgid "Learns from students’ work"
-msgstr ""
+msgstr "Öğrencilerin ödevlerinden öğrenmek"
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
 msgctxt "vhDPwT"
 msgid "Reads faces or moods"
-msgstr ""
+msgstr "Yüz ya da ruh hâli okumak"
 
 #: src/components/settings/ai-never.tsx
 msgctxt "GsB-OL"
 msgid "Never, in any school"
-msgstr ""
+msgstr "Asla, hiçbir okulda"
 
 #. [setting] AI helps no student of these grades.
 #: src/components/settings/ai-settings.tsx
@@ -9505,140 +9505,140 @@ msgstr "Açık"
 #: src/components/settings/ai-settings.tsx
 msgctxt "IR0NY6"
 msgid "With the teacher"
-msgstr ""
+msgstr "Öğretmenle birlikte"
 
 #: src/components/settings/ai-settings.tsx
 msgctxt "UIGi-I"
 msgid "Students can use AI"
-msgstr ""
+msgstr "Öğrenciler yapay zekâ kullanabilir"
 
 #. A link to the law that limits what AI may do with students of some grades.
 #: src/components/settings/ai-settings.tsx
 msgctxt "dSrjYy"
 msgid "Your country’s rules set the most each grade can have"
-msgstr ""
+msgstr "Her sınıf düzeyi için üst sınırı ülkenizin kuralları belirler"
 
 #. Tools for students do nothing yet: their school let no grade use AI.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "fRAV7V"
 msgid "Off in every grade."
-msgstr ""
+msgstr "Bütün sınıf düzeylerinde kapalı."
 
 #. {grades} is a run of grades, such as Grade 1 – Grade 5.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "AKTZdO"
 msgid "Off in {grades}, by law."
-msgstr ""
+msgstr "Yasa gereği kapalı: {grades}."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "Dv9UhI"
 msgid "Reads handwriting"
-msgstr ""
+msgstr "El yazısını okur"
 
 #. Under the switch that lets AI listen to students read. It's true of our tests.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4TM_HK"
 msgid "Being tested. We’ve tried it on adults’ voices, not on children’s."
-msgstr ""
+msgstr "Deneme aşamasında. Yetişkin sesleriyle denedik, çocuk sesleriyle denemedik."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "RgGFUP"
 msgid "Listens to students read aloud"
-msgstr ""
+msgstr "Öğrencilerin sesli okumasını dinler"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "euJJqW"
 msgid "Drafts plans and tests"
-msgstr ""
+msgstr "Plan ve sınav taslağı hazırlar"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "rJIo2e"
 msgid "Drafts report comments"
-msgstr ""
+msgstr "Karne görüşü taslağı hazırlar"
 
 #. Under the switch that lets AI read students' writing before their teacher.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "UOh6vt"
 msgid "Points at passages and suggests what to say. The teacher grades."
-msgstr ""
+msgstr "Bölümleri işaretler, ne söylenebileceğini önerir. Notu öğretmen verir."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "8xbMHp"
 msgid "Reads students’ writing first"
-msgstr ""
+msgstr "Öğrencilerin yazdıklarını önce o okur"
 
 #. A school's settings: whether AI reads what somebody asks about its numbers, such as attendance.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "5EQcBk"
 msgid "Reads questions about the school"
-msgstr ""
+msgstr "Okulla ilgili soruları okur"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "4Vg0RQ"
 msgid "Translates messages with families"
-msgstr ""
+msgstr "Ailelerle mesajları çevirir"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "7blPqk"
 msgid "For students"
-msgstr ""
+msgstr "Öğrenciler için"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "zXAMy7"
 msgid "For teachers"
-msgstr ""
+msgstr "Öğretmenler için"
 
 #. Opens the page to pay an invoice.
 #: src/components/settings/bill-to-pay.tsx
 msgctxt "7tOz-m"
 msgid "Pay now"
-msgstr ""
+msgstr "Şimdi öde"
 
 #. An invoice nobody paid yet.
 #: src/components/settings/card-invoices.tsx
 msgctxt "FyyzY4"
 msgid "To pay"
-msgstr ""
+msgstr "Ödenecek"
 
 #. Beside the day a plan is paid again.
 #: src/components/settings/card-plan.tsx
 msgctxt "7AiaJ2"
 msgid "Next invoice"
-msgstr ""
+msgstr "Sonraki fatura"
 
 #. Under the next invoice: its price, since the school has more or fewer students now.
 #: src/components/settings/card-plan.tsx
 msgctxt "wUtZ1Q"
 msgid "{count, plural, one {{price} for today’s {amount} student} other {{price} for today’s {amount} students}}"
-msgstr ""
+msgstr "{count, plural, one {Bugünkü {amount} öğrenci için {price}} other {Bugünkü {amount} öğrenci için {price}}}"
 
 #: src/components/settings/card-plan.tsx
 msgctxt "UFuvoc"
 msgid "Your trial goes until then."
-msgstr ""
+msgstr "Denemeniz o güne kadar sürer."
 
 #: src/components/settings/card-plan.tsx
 msgctxt "D6XFia"
 msgid "The payment didn’t go through. Pay it and nothing stops."
-msgstr ""
+msgstr "Ödeme gerçekleşmedi. Öderseniz hiçbir şey durmaz."
 
 #. Under a price: it's for one year, for this many students.
 #: src/components/settings/card-plan.tsx
 msgctxt "W2zcFD"
 msgid "{count, plural, =0 {a year} one {a year, for {amount} student} other {a year, for {amount} students}}"
-msgstr ""
+msgstr "{count, plural, =0 {yıllık} one {yıllık, {amount} öğrenci için} other {yıllık, {amount} öğrenci için}}"
 
 #. The least a school pays in a year.
 #: src/components/settings/card-plan.tsx
 msgctxt "_zo7KQ"
 msgid "Smallest bill"
-msgstr ""
+msgstr "En düşük fatura"
 
 #. What a year of the plan costs for one student.
 #: src/components/settings/card-plan.tsx
 msgctxt "THPBdg"
 msgid "{price} a student"
-msgstr ""
+msgstr "öğrenci başına {price}"
 
 #. Opens where a school changes its card and who its invoices go to.
 #: src/components/settings/card-row.tsx
@@ -9650,7 +9650,7 @@ msgstr "Kart ve faturalar"
 #: src/components/settings/card-row.tsx
 msgctxt "4jVaL7"
 msgid "Sent to {email}"
-msgstr ""
+msgstr "Gönderildiği adres: {email}"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"
@@ -9660,7 +9660,7 @@ msgstr "Mavi"
 #: src/components/settings/color-field.tsx
 msgctxt "VDk6BO"
 msgid "Light blue"
-msgstr ""
+msgstr "Açık mavi"
 
 #: src/components/settings/color-field.tsx
 msgctxt "1W4okO"
@@ -9700,7 +9700,7 @@ msgstr "Gri"
 #: src/components/settings/color-field.tsx
 msgctxt "_dMpyu"
 msgid "Your color"
-msgstr ""
+msgstr "Renginiz"
 
 #: src/components/settings/color-field.tsx
 msgctxt "uMhpKe"
@@ -9711,7 +9711,7 @@ msgstr "Renk"
 #: src/components/settings/contract-payments.tsx
 msgctxt "M0vCGv"
 msgid "Overdue"
-msgstr ""
+msgstr "Gecikti"
 
 #. The next payment to make.
 #: src/components/settings/contract-payments.tsx
@@ -9722,23 +9722,23 @@ msgstr "Sıradaki"
 #: src/components/settings/contract-payments.tsx
 msgctxt "60gRDz"
 msgid "Paid on {day}"
-msgstr ""
+msgstr "Ödendiği gün: {day}"
 
 #: src/components/settings/contract-row.tsx
 msgctxt "ZkgvvJ"
 msgid "Your plan ended"
-msgstr ""
+msgstr "Paketiniz sona erdi"
 
 #. Under a price: it's for one year, and the last day of the contract.
 #: src/components/settings/contract-view.tsx
 msgctxt "dJeJVi"
 msgid "a year, until {day}"
-msgstr ""
+msgstr "yıllık, son gün {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "e6M1Ti"
 msgid "until {day}"
-msgstr ""
+msgstr "son gün {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
@@ -9749,43 +9749,43 @@ msgstr "{count, plural, one {# gün} other {# gün}}"
 #: src/components/settings/contract-view.tsx
 msgctxt "CfWBwi"
 msgid "left in your trial, until {day}"
-msgstr ""
+msgstr "deneme kaldı, son gün {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "2iJ3jX"
 msgid "Your plan starts on {next}."
-msgstr ""
+msgstr "Paketiniz {next} tarihinde başlıyor."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "f7G43r"
 msgid "Your next plan starts on {next}. Until then you can only read."
-msgstr ""
+msgstr "Sonraki paketiniz {next} tarihinde başlıyor. O zamana kadar yalnızca okuyabilirsiniz."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "rYS4S-"
 msgid "Your next plan starts on {next}. Everything works until then."
-msgstr ""
+msgstr "Sonraki paketiniz {next} tarihinde başlıyor. O zamana kadar her şey çalışır."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "AYbSco"
 msgid "Your next plan starts on {next}. Everything works until {works}. After that you can only read until it starts."
-msgstr ""
+msgstr "Sonraki paketiniz {next} tarihinde başlıyor. Her şeyin çalışacağı son gün: {works}. Sonrasında paket başlayana kadar yalnızca okuyabilirsiniz."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "hU6sd7"
 msgid "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}."
-msgstr ""
+msgstr "Paketiniz {ended} tarihinde sona erdi. Her şeyin çalışacağı son gün: {works}. Sonrasında yalnızca okuyabilirsiniz. Kayıtlarınızı alabileceğiniz son gün: {read}."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "JsgSeq"
 msgid "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}."
-msgstr ""
+msgstr "Paketiniz {ended} tarihinde sona erdi. Artık hiçbir şey değiştirilemez. Her şeyi okuyabilirsiniz. Kayıtlarınızı alabileceğiniz son gün: {read}."
 
 #: src/components/settings/contract-view.tsx
 #: src/components/setup/search-step.tsx
 msgctxt "OiPVqi"
 msgid "{count, plural, one {# school} other {# schools}}"
-msgstr ""
+msgstr "{count, plural, other {# okul}}"
 
 #. How many students there are, of how many were agreed.
 #: src/components/settings/contract-view.tsx
@@ -9796,17 +9796,17 @@ msgstr "{now} / {agreed}"
 #: src/components/settings/contract-view.tsx
 msgctxt "TLeFCa"
 msgid "Signed contract"
-msgstr ""
+msgstr "İmzalı sözleşme"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "nSNBhp"
 msgid "Your plan starts once we get your payment. It can take up to 3 days."
-msgstr ""
+msgstr "Ödemeniz bize ulaşınca paketiniz başlar. Bu 3 günü bulabilir."
 
 #: src/components/settings/contract-view.tsx
 msgctxt "iYc3Ld"
 msgid "Payments"
-msgstr ""
+msgstr "Ödemeler"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "6dqYnF"
@@ -9832,13 +9832,13 @@ msgstr "Bu görseli açamadık. PNG veya JPEG dene."
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
 msgid "Change crest"
-msgstr ""
+msgstr "Amblemi değiştir"
 
 #. Puts a school's own crest in.
 #: src/components/settings/crest-field.tsx
 msgctxt "itER6E"
 msgid "Add crest"
-msgstr ""
+msgstr "Amblem ekle"
 
 #. [company-content] Takes a school's crest off.
 #: src/components/settings/crest-field.tsx
@@ -9849,111 +9849,111 @@ msgstr "Kaldır"
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
 msgid "Move {name} up"
-msgstr ""
+msgstr "Yukarı taşı: {name}"
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "lhDdW3"
 msgid "Where to find {name}"
-msgstr ""
+msgstr "{name} nerede bulunur"
 
 #. Where a student finds this adult, such as a room.
 #: src/components/settings/helper-settings.tsx
 msgctxt "mE5gEO"
 msgid "Where to find them"
-msgstr ""
+msgstr "Nerede bulunur"
 
 #. How long the first adult has to answer a student before the next one is told.
 #: src/components/settings/helper-settings.tsx
 msgctxt "yG5Vw4"
 msgid "If nobody answers, tell the next one after"
-msgstr ""
+msgstr "Kimse cevap vermezse sonrakine haber verme süresi"
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "eN3B1l"
 msgid "{count, plural, one {# minute} other {# minutes}}"
-msgstr ""
+msgstr "{count, plural, other {# dakika}}"
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "2RHYWa"
 msgid "Name two people. Until then no student can log in."
-msgstr ""
+msgstr "İki kişi belirleyin. O zamana kadar hiçbir öğrenci giriş yapamaz."
 
 #. [toggle] When a teacher writes this kind of note about a student, this adult hears about it.
 #: src/components/settings/note-settings.tsx
 msgctxt "Aorw6y"
 msgid "Tells {name}"
-msgstr ""
+msgstr "Haber verilen: {name}"
 
 #: src/components/settings/note-settings.tsx
 msgctxt "3fmIfj"
 msgid "Add your own"
-msgstr ""
+msgstr "Kendinizinkini ekleyin"
 
 #. Under a year's price, for a small school: the least a school pays.
 #: src/components/settings/plan-offers.tsx
 msgctxt "_A3ibb"
 msgid "a year, the smallest bill"
-msgstr ""
+msgstr "yıllık, en düşük fatura"
 
 #. Under a year's price for the whole school: what one student costs.
 #: src/components/settings/plan-offers.tsx
 msgctxt "cu8RpX"
 msgid "a year, {price} a student"
-msgstr ""
+msgstr "yıllık, öğrenci başına {price}"
 
 #. Opens the page to pay a plan for a year.
 #: src/components/settings/plan-offers.tsx
 msgctxt "iT_PIg"
 msgid "Pay for a year"
-msgstr ""
+msgstr "Bir yıllık öde"
 
 #: src/components/settings/plan-offers.tsx
 #: src/components/today/first-day.tsx
 msgctxt "WseUup"
 msgid "Try everything for 60 days"
-msgstr ""
+msgstr "Her şeyi 60 gün deneyin"
 
 #. Under the offer of a trial: nobody is asked for a card, and nothing is charged.
 #: src/components/settings/plan-offers.tsx
 msgctxt "xwBTYK"
 msgid "Nothing to pay, and no card."
-msgstr ""
+msgstr "Ödeme yok, kart da gerekmez."
 
 #. [start-trial] Starts a school's 60 days.
 #: src/components/settings/plan-offers.tsx
 msgctxt "Ce7l6_"
 msgid "Start today"
-msgstr ""
+msgstr "Bugün başla"
 
 #. Over the two plans' prices, worked out for this school.
 #: src/components/settings/plan-offers.tsx
 msgctxt "zt3oNl"
 msgid "{count, plural, one {For your {amount} student} other {For your {amount} students}}"
-msgstr ""
+msgstr "{count, plural, one {{amount} öğrenciniz için} other {{amount} öğrenciniz için}}"
 
 #. Over the two plans a school can pay for.
 #: src/components/settings/plan-offers.tsx
 msgctxt "Q5CLtp"
 msgid "Plans"
-msgstr ""
+msgstr "Paketler"
 
 #. Under the prices, during a trial: paying now still leaves the trial whole.
 #: src/components/settings/plan-offers.tsx
 msgctxt "VC6WsG"
 msgid "Your trial goes on. The first payment is on {day}."
-msgstr ""
+msgstr "Denemeniz devam eder. İlk ödeme günü: {day}."
 
 #. Under the prices, in the last two days of a trial: a plan bought now is paid at once.
 #: src/components/settings/plan-offers.tsx
 msgctxt "cIdQ3k"
 msgid "Your trial ends on {day}, so you pay today."
-msgstr ""
+msgstr "Denemeniz {day} tarihinde bitiyor, bu yüzden bugün ödersiniz."
 
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/settings/plan-words.ts
 msgctxt "QOVJWy"
 msgid "School and lessons"
-msgstr ""
+msgstr "Okul ve dersler"
 
 #. The name of the plan that runs a school, without lessons for students.
 #: src/components/settings/plan-words.ts
@@ -9965,75 +9965,75 @@ msgstr "Okul"
 #: src/components/settings/plan-words.ts
 msgctxt "5jjIcY"
 msgid "No plan"
-msgstr ""
+msgstr "Paket yok"
 
 #: src/components/settings/plan-words.ts
 msgctxt "CpuDpe"
 msgid "Lessons students do on their own aren’t in it."
-msgstr ""
+msgstr "Öğrencilerin kendi başına yaptığı dersler buna dahil değil."
 
 #: src/components/settings/plan-words.ts
 msgctxt "lXEzmm"
 msgid "Attendance, grades and messages to families aren’t open."
-msgstr ""
+msgstr "Yoklama, notlar ve ailelere mesajlar açık değil."
 
 #: src/components/settings/quiet-hours.tsx
 msgctxt "JZjcp2"
 msgid "No messages at night"
-msgstr ""
+msgstr "Gece mesaj yok"
 
 #: src/components/settings/quiet-hours.tsx
 msgctxt "PveeWT"
 msgid "If a child isn’t at school, we tell their family anyway."
-msgstr ""
+msgstr "Bir çocuk okulda değilse ailesine yine de haber veririz."
 
 #. Takes back stopping a plan, so it renews.
 #: src/components/settings/renew-switch.tsx
 msgctxt "-HNIPi"
 msgid "Keep our plan"
-msgstr ""
+msgstr "Paketimizi koru"
 
 #. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
 msgctxt "UQc3vo"
 msgid "Stop renewing"
-msgstr ""
+msgstr "Yenilemeyi durdur"
 
 #: src/components/settings/renew-switch.tsx
 msgctxt "WAVwvt"
 msgid "Stop on {day}?"
-msgstr ""
+msgstr "{day} tarihinde dursun mu?"
 
 #: src/components/settings/renew-switch.tsx
 msgctxt "V5uRZn"
 msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
-msgstr ""
+msgstr "Sizden bir daha ödeme alınmaz. O günden sonra her şey 30 gün daha çalışır, sonra kayıtlarınızı almak için 90 gününüz olur."
 
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "v9WjrZ"
 msgid "Log in with pictures up to"
-msgstr ""
+msgstr "Resimle girişin son sınıf düzeyi"
 
 #. No grade signs in with pictures.
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "aIDru7"
 msgid "No grade"
-msgstr ""
+msgstr "Hiçbir sınıf düzeyi"
 
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "RoM8oi"
 msgid "Older students type the code on their card."
-msgstr ""
+msgstr "Daha büyük öğrenciler kartlarındaki kodu yazar."
 
 #: src/components/settings/tell-families.tsx
 msgctxt "X456Ju"
 msgid "No family gets messages here yet. Copy it and send it your way."
-msgstr ""
+msgstr "Burada henüz hiçbir aile mesaj almıyor. Kopyalayıp kendi yolunuzla gönderin."
 
 #: src/components/settings/tell-families.tsx
 msgctxt "ZbdGsL"
 msgid "Couldn’t copy it"
-msgstr ""
+msgstr "Kopyalanamadı"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "p556q3"
@@ -10044,12 +10044,12 @@ msgstr "Kopyalandı"
 #: src/components/settings/tell-families.tsx
 msgctxt "-U4gZI"
 msgid "Tell families first"
-msgstr ""
+msgstr "Önce ailelere haber verin"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "jU6Adf"
 msgid "Sent {day}"
-msgstr ""
+msgstr "Gönderildi: {day}"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "4l6vz1"
@@ -10060,22 +10060,22 @@ msgstr "Kopyala"
 #: src/components/settings/tell-families.tsx
 msgctxt "2Oo53q"
 msgid "Turn it on"
-msgstr ""
+msgstr "Aç"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "p1PlC0"
 msgid "Send it to families"
-msgstr ""
+msgstr "Ailelere gönder"
 
 #: src/components/settings/tool-switches.tsx
 msgctxt "mbqFxm"
 msgid "Someone reads lesson plans first"
-msgstr ""
+msgstr "Ders planlarını önce biri okur"
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "Bp6oZ0"
 msgid "The card was refused. Change it and try again."
-msgstr ""
+msgstr "Kart reddedildi. Değiştirip tekrar deneyin."
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "QjpEnG"
