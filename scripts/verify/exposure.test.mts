@@ -27,6 +27,15 @@ describe("whether someone else received the learner's page", () => {
     );
   });
 
+  it("checks a certificate for private names even though its address already names the id", () => {
+    const path = `/certificates/${learner.id}/ABCD`;
+    const viewer = "another school";
+    const body = JSON.stringify({ path });
+    assert.deepEqual(exposureFindings({ body, learner, path, viewer }), []);
+    assert.equal(exposureFindings({ body, learner, path: "/today", viewer }).length, 1);
+    assert.equal(exposureFindings({ body: learner.name, learner, path, viewer }).length, 1);
+  });
+
   it("passes a login page or another learner's own page", () => {
     const body = String.raw`<h1>Sign in</h1><script>self.__next_f.push([1,"{\"name\":\"Ana Souza\"}"])</script>`;
 

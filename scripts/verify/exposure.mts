@@ -55,13 +55,13 @@ function spellings(value: string): string[] {
  * A name counts only when it's a full name: a first name alone, like "Ana", also appears in public
  * lessons.
  */
-function identities(learner: Learner): string[] {
+function identities(learner: Learner, path: string): string[] {
   const fullName = learner.name.trim().split(/\s+/u).length > 1 ? [learner.name] : [];
 
   return [
     ...new Set([
       ...(learner.email ? [learner.email] : []),
-      learner.id,
+      ...(path.split("?")[0]?.split("/").includes(learner.id) ? [] : [learner.id]),
       ...fullName,
       ...(learner.schoolNames ?? []).filter((name) => name.includes(" ")),
     ]),
@@ -71,13 +71,15 @@ function identities(learner: Learner): string[] {
 export function exposureFindings({
   body,
   learner,
+  path = "",
   viewer,
 }: {
   body: string;
   learner: Learner;
+  path?: string;
   viewer: string;
 }): Finding[] {
-  const shown = identities(learner).filter((identity) =>
+  const shown = identities(learner, path).filter((identity) =>
     spellings(identity).some((spelling) => body.includes(spelling)),
   );
 
@@ -129,7 +131,7 @@ export async function checkExposure({
 
   return Promise.all(
     checks.map(async ({ path, state, viewer }) => ({
-      findings: exposureFindings({ body: await read(baseUrl, path, state), learner, viewer }),
+      findings: exposureFindings({ body: await read(baseUrl, path, state), learner, path, viewer }),
       path: redactQuery(path),
       viewer,
     })),
