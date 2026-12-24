@@ -164,14 +164,11 @@ internal fun SpeakingHub(
             val showMore = earlier.size < calls.earlier.size
             val paperIndex =
                 2 + earlier.size + listOf(calls.current != null, earlier.isNotEmpty(), showMore, calls.mock != null).count { it }
-            LaunchedEffect(route, past.value, beside, paper) {
+            LaunchedEffect(route, paper) {
                 if (!requested) return@LaunchedEffect
                 if (route.task != null && calls.hasPaper) {
                     if (paper == LoadState.Idle || paper == LoadState.Loading) return@LaunchedEffect
                     if (tasks.any { it.key == route.task }) list.scrollToItem(paperIndex)
-                } else if (route.history) {
-                    if (past.value == null) return@LaunchedEffect
-                    if (!beside) list.scrollToItem(if (calls.hasPaper) paperIndex + 1 else paperIndex)
                 }
                 requested = false
             }

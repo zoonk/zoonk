@@ -5895,15 +5895,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Révision"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "Tes appels"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -6361,6 +6352,12 @@ msgstr "Appeler maintenant"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "Unités précédentes"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tes appels"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"

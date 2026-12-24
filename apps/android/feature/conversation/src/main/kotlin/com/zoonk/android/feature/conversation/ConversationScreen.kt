@@ -230,19 +230,17 @@ private fun Conversation(
         ResultActions(
             onContinue = exits::close,
             onClose = exits::close,
-            yourCalls =
-                if (goalId == null || fromExam || fromMock || conversation.locked ||
-                    examTask?.sectionId != null
-                ) {
-                    null
-                } else {
-                    ({ exits.open(AppRoute.Speaking(history = true)) })
-                },
             nextTask =
-                examTask?.nextTask?.takeIf { !fromExam }?.let { next ->
+                examTask?.nextTask?.let { next ->
                     {
                         exits.close()
-                        exits.open(AppRoute.Speaking(task = next))
+                        exits.open(
+                            if (fromExam && goalId != null) {
+                                AppRoute.Call("examSpeaking", goalId.toString(), task = next, from = FROM_EXAM)
+                            } else {
+                                AppRoute.Speaking(task = next)
+                            },
+                        )
                     }
                 },
         )

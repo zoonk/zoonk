@@ -91,19 +91,6 @@ function getHrefs({
   return { exit: "/plan", next: "/plan" };
 }
 
-function getHistoryHref({
-  conversation,
-  from,
-}: {
-  conversation: LanguageConversationView;
-  from?: CallOrigin;
-}): string | undefined {
-  const { examTask, goalId, locked } = conversation;
-  const listed = goalId && !locked && from !== "exam" && !examTask?.sectionId;
-
-  return listed ? "/speaking#calls" : undefined;
-}
-
 export function ConversationClient({
   callAudio,
   conversation,
@@ -154,10 +141,7 @@ export function ConversationClient({
       buddy={tutor.buddy}
       callAudio={callAudio}
       conversation={conversation}
-      hrefs={{
-        ...getHrefs({ conversation, from, fromMock }),
-        history: getHistoryHref({ conversation, from }),
-      }}
+      hrefs={getHrefs({ conversation, from, fromMock })}
       openMock={(mockId) => router.replace(`/mock/${mockId}`)}
     />
   );

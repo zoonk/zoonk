@@ -49,7 +49,6 @@ class AppLinkTest {
             "/certificates" to AppRoute.Certificates,
             "/c/K7QF2M9XHD4P" to AppRoute.Certificate("K7QF2M9XHD4P"),
             "/speaking" to AppRoute.Speaking(),
-            "/speaking#calls" to AppRoute.Speaking(history = true),
             "/call?kind=practice&chapterId=$chapter" to AppRoute.Call("practice", chapterId = chapter),
             "/call?kind=personal&goalId=$goal" to AppRoute.Call("personal", goal),
             "/call?kind=examSpeaking&goalId=$goal&task=2" to AppRoute.Call("examSpeaking", goal, task = "2"),
