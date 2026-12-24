@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getActiveSubscriptionQuery } from "./active-subscription";
 
@@ -17,7 +17,10 @@ export async function issueEarnedCertificates(
   tx: TransactionClient,
   { now, plus, userId }: { now: Date; plus: "check" | { grantedAt: Date }; userId: string },
 ): Promise<number> {
-  const user = await tx.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } });
+  const user = await tx.query.users.findFirst({
+    columns: { isAnonymous: true },
+    where: { id: userId },
+  });
 
   if (!user || user.isAnonymous) {
     return 0;
@@ -25,8 +28,8 @@ export async function issueEarnedCertificates(
 
   await lockLearner(tx, { userId });
 
-  const active = await tx.subscription.findFirst({
-    select: { id: true },
+  const active = await tx.query.subscriptions.findFirst({
+    columns: { id: true },
     ...getActiveSubscriptionQuery({ now, userId }),
   });
 
@@ -34,14 +37,16 @@ export async function issueEarnedCertificates(
     return 0;
   }
 
-  const issued = await tx.certificate.updateMany({
-    data: { issuedAt: now },
-    where: {
-      issuedAt: null,
-      userId,
-      ...(plus !== "check" && !active && { createdAt: { lte: plus.grantedAt } }),
-    },
-  });
+  const issued = await tx
+    .update(tables.certificates)
+    .set({ issuedAt: now })
+    .where(
+      matching.certificates({
+        issuedAt: { isNull: true },
+        userId,
+        ...(plus !== "check" && !active && { createdAt: { lte: plus.grantedAt } }),
+      }),
+    );
 
-  return issued.count;
+  return issued.rowCount ?? 0;
 }

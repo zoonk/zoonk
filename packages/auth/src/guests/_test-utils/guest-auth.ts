@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { bearer, oneTimeToken } from "better-auth/plugins";
 import { accessGuardsPlugin } from "../../plugins/access-guards";
@@ -64,7 +64,7 @@ export async function createExistingAccount({ createdAt }: { createdAt: Date }) 
   const email = createTestEmail();
   const { userId } = await signUp({ email });
 
-  await prisma.user.update({ data: { createdAt }, where: { id: userId } });
+  await db.update(tables.users).set({ createdAt }).where(eq(tables.users.id, userId));
 
   return { email, userId };
 }

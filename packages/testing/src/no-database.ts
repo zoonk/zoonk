@@ -6,11 +6,11 @@ function noDatabase(): never {
   );
 }
 
-/** For `*.unit.test.ts` setup files: Prisma fails at its first use instead of waiting on a database that was never made. */
+/** For `*.unit.test.ts` setup files: the client fails at its first use instead of waiting on a database that was never made. */
 export function forbidDatabase(): void {
   vi.doMock("@zoonk/db", async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    prisma: new Proxy(
+    db: new Proxy(
       {},
       { get: (_target, property) => (typeof property === "string" ? noDatabase() : undefined) },
     ),

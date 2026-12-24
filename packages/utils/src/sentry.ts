@@ -56,20 +56,22 @@ function getRequestOrigin(url: string): string | undefined {
 /**
  * An event keeps only the error that was thrown: Sentry would add its `cause` chain, which can carry
  * a provider's answer, as linked errors. An AI SDK or provider error is titled by its kind, model and
- * status, and any other reported failure by its operation and key, never by a message that can quote
- * the values it failed on.
+ * status, a refused query by PostgreSQL's code, and any other reported failure by its operation and key,
+ * never by a message that can quote the values it failed on.
  */
 function getThrownValues(event: SentEvent, original: unknown) {
   const values = event.exception?.values ?? [];
   const thrown = values.at(-1);
   const title = getReportTitle(event.tags);
   const isProvider = original instanceof Error && isProviderError(original);
+  const isQuery = isQueryError(original);
 
-  if (!thrown || (values.length === 1 && !isProvider && !title)) {
+  if (!thrown || (values.length === 1 && !isProvider && !isQuery && !title)) {
     return event.exception;
   }
 
-  const value = isProvider ? withoutPayload(original).message : (title ?? thrown.value);
+  const message = isQuery ? `Failed query ${getErrorCode(original) ?? ""}`.trim() : thrown.value;
+  const value = isProvider ? withoutPayload(original).message : (title ?? message);
 
   return { ...event.exception, values: [{ ...thrown, value }] };
 }
@@ -158,27 +160,38 @@ type FailureSender = {
 };
 
 const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
+const SQL_STATE = /^[0-9A-Z]{5}$/u;
 
-/** A library's fixed code, such as Prisma's `P2028` or Node's `ECONNRESET`, never a value. */
+/** Drizzle's error for a query the database refused. Its message quotes the query's values. */
+function isQueryError(error: unknown): error is Error {
+  return error instanceof Error && error.name === "DrizzleQueryError";
+}
+
+/** A library's fixed code, such as Node's `ECONNRESET` or PostgreSQL's `23505`, never a value. */
 function getErrorCode(error: unknown): string | undefined {
-  const code: unknown = error instanceof Error && Reflect.get(error, "code");
-  return typeof code === "string" && ERROR_CODE.test(code) ? code : undefined;
+  const source = isQueryError(error) ? error.cause : error;
+  const code: unknown = source instanceof Error && Reflect.get(source, "code");
+
+  return typeof code === "string" && (ERROR_CODE.test(code) || SQL_STATE.test(code))
+    ? code
+    : undefined;
 }
 
 /**
- * Prisma gives `P2028` both to a transaction that never got a connection and to one that ran past
- * its limit, and only these fixed words of its message tell them apart.
+ * Tells work that never got a database connection, which has no code, from a transaction that ran past
+ * its limit.
  */
-function getTransactionTimeout(error: unknown): "start" | "run" | undefined {
-  if (!(error instanceof Error) || getErrorCode(error) !== "P2028") {
+function getDatabaseTimeout(error: unknown): "start" | "run" | undefined {
+  if (!(error instanceof Error)) {
     return undefined;
   }
 
-  if (error.message.includes("Unable to start a transaction")) {
-    return "start";
+  if (error.name === "TransactionTimeoutError") {
+    return "run";
   }
 
-  return error.message.includes("expired transaction") ? "run" : undefined;
+  const source = isQueryError(error) && error.cause instanceof Error ? error.cause : error;
+  return source.message === "timeout exceeded when trying to connect" ? "start" : undefined;
 }
 
 /**
@@ -191,12 +204,12 @@ export function sendFailureReport(sentry: FailureSender, report: FailureReport):
   const scope = key ? [operation, key] : [operation];
   const fingerprint = ["failure", ...scope];
   const code = getErrorCode(error);
-  const transactionTimeout = getTransactionTimeout(error);
+  const databaseTimeout = getDatabaseTimeout(error);
 
   const tags = {
     ...report.tags,
     ...(code && { "error.code": code }),
-    ...(transactionTimeout && { "error.transaction_timeout": transactionTimeout }),
+    ...(databaseTimeout && { "error.transaction_timeout": databaseTimeout }),
     "failure.operation": operation,
     ...(key && { "failure.key": key }),
   };

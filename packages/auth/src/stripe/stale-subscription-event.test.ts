@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getActiveSubscriptionQuery } from "../active-subscription";
 import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
@@ -70,31 +70,31 @@ async function subscriber(live: State) {
   const { userId } = await signUp({ email: `stale-${randomUUID()}@example.test` });
   const id = `sub_${randomUUID()}`;
 
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       cancelAtPeriodEnd: live.cancelAtPeriodEnd ?? false,
       plan: "plus",
       referenceId: userId,
       status: live.status,
       stripeCustomerId: `cus_${id}`,
       stripeSubscriptionId: id,
-    },
-  });
+    });
 
   stripe.retrieve.mockResolvedValue(stripeSubscription(id, live));
   return { id, userId };
 }
 
 async function hasPlus(userId: string) {
-  const plus = await prisma.subscription.findFirst(
+  const plus = await db.query.subscriptions.findFirst(
     getActiveSubscriptionQuery({ now: new Date(), userId }),
   );
 
-  return plus !== null;
+  return plus !== undefined;
 }
 
 function savedRow(id: string) {
-  return prisma.subscription.findFirstOrThrow({ where: { stripeSubscriptionId: id } });
+  return db.query.subscriptions.findFirst({ where: { stripeSubscriptionId: id } }).then(foundRow);
 }
 
 const reported = vi.fn(async (_change: SubscriptionChange) => {});

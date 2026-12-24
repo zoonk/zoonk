@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   createExistingAccount,
@@ -21,10 +21,9 @@ describe("guest accounts", () => {
   it("creates a guest as an anonymous user with learner progress", async () => {
     const { guestId } = await signInAsGuest();
 
-    const guest = await prisma.user.findUniqueOrThrow({
-      include: { progress: true },
-      where: { id: guestId },
-    });
+    const guest = foundRow(
+      await db.query.users.findFirst({ where: { id: guestId }, with: { progress: true } }),
+    );
 
     expect(guest.isAnonymous).toBe(true);
     expect(guest.progress).not.toBeNull();
@@ -62,16 +61,16 @@ describe("guest accounts", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId } }),
     ).resolves.toMatchObject({ activeGoalId: goal.id, buddyKind: "zu", buddyName: "Zuzu" });
 
-    await expect(prisma.plan.findUnique({ where: { goalId: goal.id } })).resolves.not.toBeNull();
+    await expect(db.query.plans.findFirst({ where: { goalId: goal.id } })).resolves.toBeDefined();
 
-    await expect(prisma.userProgress.findUnique({ where: { userId } })).resolves.toMatchObject({
+    await expect(db.query.userProgress.findFirst({ where: { userId } })).resolves.toMatchObject({
       totalBrainPower: 5n,
     });
 
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
   });
 
   it("keeps an existing account's rows on a clash and adds the guest's day and Brain Power", async () => {
@@ -105,17 +104,20 @@ describe("guest accounts", () => {
     });
 
     const [learnerSkill, day, progress, profile] = await Promise.all([
-      prisma.learnerSkill.findFirstOrThrow({ where: { userId: account.userId } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: account.userId } }),
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: account.userId } }),
+      db.query.learnerSkills.findFirst({ where: { userId: account.userId } }).then(foundRow),
+      db.query.dailyProgress.findFirst({ where: { userId: account.userId } }).then(foundRow),
+      db.query.userProgress.findFirst({ where: { userId: account.userId } }).then(foundRow),
+      db.query.userLearningProfiles.findFirst({ where: { userId: account.userId } }).then(foundRow),
     ]);
 
     expect(learnerSkill.reps).toBe(10);
     expect(day.brainPowerEarned).toBe(11);
     expect(progress.totalBrainPower).toBe(11n);
     expect(profile.activeGoalId).toBe(goal.id);
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
   });
 
   it("links a guest when the sign-in comes back to the app through a one-time token", async () => {
@@ -135,6 +137,9 @@ describe("guest accounts", () => {
     await signInWithOneTimeToken({ email: account.email, guestHeaders: guest.headers });
 
     await expect(countLearnerRows(account.userId)).resolves.toMatchObject({ goals: 1, skills: 1 });
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+
+    await expect(
+      db.query.users.findFirst({ where: { id: guest.guestId } }),
+    ).resolves.toBeUndefined();
   });
 });

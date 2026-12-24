@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { createPasskeyApprovalOptions, verifyPasskeyApproval } from "./passkey-approval";
 import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
 import { type PasskeyChange } from "./passkey-change-contract";
@@ -96,7 +96,7 @@ export async function confirmPasskeyChange({
  * ones take a confirmation from a passkey the person already has.
  */
 export async function allowFirstPasskey(owner: Owner): Promise<void> {
-  const passkeys = await prisma.passkey.count({ where: { userId: owner.userId } });
+  const passkeys = await db.$count(tables.passkeys, eq(tables.passkeys.userId, owner.userId));
 
   if (passkeys === 0) {
     await storeSingleUseValue({
@@ -109,13 +109,14 @@ export async function allowFirstPasskey(owner: Owner): Promise<void> {
 
 /** Whether this session signed in with an emailed code just now and hasn't used it for a passkey yet. */
 export async function mayAddFirstPasskey(owner: Owner): Promise<boolean> {
-  const allowed = await prisma.verification.count({
-    where: {
+  const allowed = await db.$count(
+    tables.verifications,
+    matching.verifications({
       expiresAt: { gt: new Date() },
       identifier: confirmationKey(owner, "add"),
       value: FIRST_PASSKEY,
-    },
-  });
+    }),
+  );
 
   return allowed > 0;
 }
@@ -138,7 +139,7 @@ export async function spendPasskeyConfirmation({
 
   const passkeys =
     confirmed === FIRST_PASSKEY
-      ? await prisma.passkey.count({ where: { userId: owner.userId } })
+      ? await db.$count(tables.passkeys, eq(tables.passkeys.userId, owner.userId))
       : 0;
 
   if (passkeys > 0) {

@@ -1,13 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type SpokenTake, db, foundRow, tables } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
 /** A lesson take heard as wrong and disputed now, unless `disputedAt` says otherwise. */
 export async function spokenTakeFixture(
   attrs: FixtureAttrs<SpokenTake, "context" | "words"> & Pick<SpokenTake, "userId">,
 ) {
-  return prisma.spokenTake.create({
-    data: {
+  return db
+    .insert(tables.spokenTakes)
+    .values({
       audioSha256: createHash("sha256").update("recording").digest("hex"),
       context: {},
       disputedAt: new Date(),
@@ -21,6 +22,7 @@ export async function spokenTakeFixture(
       userLanguage: "pt",
       words: [],
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
