@@ -30,6 +30,15 @@ data class ReportPage(
     val childId: String,
 ) : SchoolPage
 
+/** The report card as the school prints it. */
+@Serializable
+data class ReportCardPage(
+    val childId: String,
+    val title: String,
+) : SchoolPage {
+    override val isTask get() = true
+}
+
 @Serializable
 data class DetailsPage(
     val childId: String,
@@ -59,7 +68,19 @@ fun EntryProviderScope<NavKey>.familyEntries(
     }
     entry<ReportPage> { page ->
         WithChild(app, page.childId, back) { child ->
-            ReportScreen(app.family, UUID.fromString(child.id), child.name, app.sound, back)
+            ReportScreen(
+                app.family,
+                UUID.fromString(child.id),
+                child.name,
+                app.sound,
+                onOpenPaper = { navigator.open(ReportCardPage(child.id, it)) },
+                onBack = back,
+            )
+        }
+    }
+    entry<ReportCardPage> { page ->
+        WithChild(app, page.childId, back) { child ->
+            ReportCardScreen(app, UUID.fromString(child.id), child.name, page.title, back)
         }
     }
     entry<DetailsPage> { page ->

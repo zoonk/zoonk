@@ -41,6 +41,7 @@ import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
+import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,6 +70,7 @@ class SchoolsContainer(
             addNetworkInterceptor(ClientVersion(apiRoot, client, onAnswer = {}))
         }
     private val api = SchoolsClients(apiRoot, http, secondStep)
+    val papers = PaperFiles(context)
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
 
     val sessions: SchoolSessions =
@@ -77,7 +79,10 @@ class SchoolsContainer(
             file = SealedPeople(context),
             scope = scope,
             onChange = { cache.followSession() },
-            onLeft = { images.forget(it) },
+            onLeft = {
+                images.forget(it)
+                papers.forget()
+            },
             onSignedOut = { waiting.forgetAllOf(it.accountId) },
         )
     val cache = AppCache(sessions, scope)
@@ -111,6 +116,7 @@ class SchoolsContainer(
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
 
     init {
+        scope.launch(Dispatchers.IO) { papers.forget() }
         scope.launch { waiting.load() }
         scope.launch {
             sessions.restore()

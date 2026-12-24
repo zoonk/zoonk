@@ -11,9 +11,11 @@ import com.zoonk.schools.api.models.AskForAdultInput
 import com.zoonk.schools.api.models.AskForAdultInputAsk
 import com.zoonk.schools.api.models.AskForNewContactInput
 import com.zoonk.schools.api.models.AskToCorrectAlertInput
+import com.zoonk.schools.api.models.ChildPaper
 import com.zoonk.schools.api.models.ChooseLanguageInput
 import com.zoonk.schools.api.models.OpenReportInput
 import com.zoonk.schools.api.models.OpenReportOutput
+import com.zoonk.schools.api.models.PrintPapersRequest
 import com.zoonk.schools.api.models.ProveNewContactInput
 import com.zoonk.schools.api.models.RemoveOwnContactInput
 import com.zoonk.schools.api.models.SayAiChoiceInput
@@ -66,6 +68,12 @@ interface FamilyApi {
         absence: AnnounceAbsenceInput,
         key: UUID,
     )
+
+    /** What the school shared, as the paper another school asks for. */
+    suspend fun reportCard(
+        session: AuthenticatedSession,
+        childId: UUID,
+    ): ByteArray
 
     /** The copy its talk opens by. */
     suspend fun writeToTeacher(
@@ -127,6 +135,11 @@ class LiveFamilyApi(
             val shared = async { api.ask(session) { tasks.openReport(OpenReportInput(childId)) }.data }
             ChildDetails(days.await(), written.await(), taughtBy.await(), shared.await())
         }
+
+    override suspend fun reportCard(
+        session: AuthenticatedSession,
+        childId: UUID,
+    ): ByteArray = api.ask(session) { account.printPapers(PrintPapersRequest.ChildPaperValue(ChildPaper(childId))) }.use { it.bytes() }
 
     override suspend fun details(
         session: AuthenticatedSession,
@@ -214,6 +227,8 @@ class FamilyStore(
     fun child(id: UUID): Resource<ChildDetails> = children[id]
 
     fun details(childId: UUID): Resource<FamilyDetails> = kept[childId]
+
+    suspend fun reportCard(childId: UUID): MutationResult<ByteArray> = cache.request(shows = null) { api.reportCard(it, childId) }
 
     /** The day says it too, and a message that asked about it may be answered. */
     suspend fun sayAway(

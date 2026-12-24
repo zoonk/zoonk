@@ -17,7 +17,7 @@
     <string name="school_family_send">Send</string>
     <string name="school_family_voice">Answer by voice</string>
     <string name="school_family_voice_stop">Stop recording</string>
-    <string name="school_family_write_answer">Write your answer</string>
+    <string name="school_family_write_answer">Answer the school</string>
     <!-- How a meeting happens. -->
     <string name="school_family_meet_in_person">At school</string>
     <!-- How a meeting happens. -->

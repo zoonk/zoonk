@@ -19,6 +19,7 @@ import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.components.DetailRow
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageTitleRow
@@ -49,6 +50,7 @@ import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.zoonk.android.R as ZoonkR
 
 internal val FAMILY_WIDTH = 640.dp
 
@@ -76,6 +78,7 @@ fun ReportScreen(
     childId: UUID,
     childName: String,
     output: AudioOutput,
+    onOpenPaper: (title: String) -> Unit,
     onBack: () -> Unit,
 ) {
     val resource = store.child(childId)
@@ -96,7 +99,7 @@ fun ReportScreen(
                         .centeredColumn(FAMILY_WIDTH)
                         .padding(pagePadding()),
                     Arrangement.spacedBy(36.dp),
-                ) { Report(report, title, output) }
+                ) { Report(report, title, output, onOpenPaper) }
             }
         }
     }
@@ -107,6 +110,7 @@ private fun Report(
     report: OpenReportOutput,
     title: String,
     output: AudioOutput,
+    onOpenPaper: (title: String) -> Unit,
 ) {
     val language = currentLocale().language
     val term = report.terms.firstOrNull()
@@ -145,6 +149,16 @@ private fun Report(
                 )
             }
         }
+    }
+    if (term != null) {
+        // What the school calls it, in the school's language.
+        val paper = report.paper.words.reportCard
+        ListRow(
+            headline = { Text(paper) },
+            modifier = Modifier.bleed(16.dp),
+            onClick = { onOpenPaper(paper) },
+            leading = { MarkIcon(ZoonkR.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        )
     }
 }
 
