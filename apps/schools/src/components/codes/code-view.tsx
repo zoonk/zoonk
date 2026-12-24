@@ -24,7 +24,7 @@ function CodeHero({ page }: { page: PublicCodePage }) {
   return (
     <SplitHero
       scene={
-        <div className="st-card bg-background text-foreground flex flex-col gap-8 rounded-3xl p-6 sm:p-9">
+        <div className="st-card bg-background text-foreground mt-6 mb-24 flex flex-col gap-8 rounded-3xl p-6 sm:p-9 lg:my-0 lg:ms-10">
           <OfficialText item={item} />
           <ReadyList
             isOnPage
