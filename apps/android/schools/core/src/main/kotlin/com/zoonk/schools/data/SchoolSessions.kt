@@ -113,8 +113,8 @@ class SchoolSessions(
 
     private var here = PeopleHere()
 
-    /** Whose sessions the disk has. */
-    private var onDisk = emptySet<AuthenticatedSession>()
+    /** Whose sessions the disk has. Null while nobody knows, since a file that can't be read may hold anyone's. */
+    private var onDisk: Set<AuthenticatedSession>? = null
     private val writing = Mutex()
     private var restored = false
 
@@ -130,12 +130,13 @@ class SchoolSessions(
         if (restored) return
         restored = true
         val kept =
-            try {
-                file.read()
-            } catch (_: IOException) {
-                PeopleHere()
+            writing.withLock {
+                try {
+                    file.read().also { onDisk = it.sessions }
+                } catch (_: IOException) {
+                    PeopleHere()
+                }
             }
-        onDisk = kept.sessions
         // Someone may have signed in while the file was read.
         if (state.value != SchoolSessionState.Restoring) return
         publish(kept.withoutEnded())
@@ -282,7 +283,7 @@ class SchoolSessions(
                     onDisk = last.sessions
                 } catch (_: IOException) {
                     // In memory until the app closes. Whoever left can't be found there then, so everyone signs in again.
-                    if (!last.sessions.containsAll(onDisk)) deleteFile()
+                    if (onDisk?.let(last.sessions::containsAll) != true) deleteFile()
                 }
             }
         }

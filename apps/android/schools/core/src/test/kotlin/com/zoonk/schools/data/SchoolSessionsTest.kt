@@ -178,6 +178,18 @@ class SchoolSessionsTest {
     }
 
     @Test
+    fun `whoever is in a file that couldn't be read isn't there after somebody else came in`() {
+        test { it.open(GRACE) }
+        file.isUnreadable = true
+        test { sessions ->
+            file.isFull = true
+            sessions.open(AVA)
+        }
+        file.isUnreadable = false
+        test { assertNull(it.person) }
+    }
+
+    @Test
     fun `a phone with no room keeps who was there when nobody left`() {
         test { sessions ->
             sessions.open(MARA)

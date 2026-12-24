@@ -49,8 +49,9 @@ class MemoryPeople(
     var kept: PeopleHere = PeopleHere(),
 ) : PeopleHereFile {
     var isFull = false
+    var isUnreadable = false
 
-    override suspend fun read() = kept
+    override suspend fun read() = if (isUnreadable) throw IOException("The key didn't answer") else kept
 
     override suspend fun write(here: PeopleHere) {
         if (isFull) throw IOException("No room left")
