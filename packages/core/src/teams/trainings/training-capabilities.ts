@@ -10,6 +10,8 @@ import {
 } from "../documents/change-documents";
 import { listDocuments } from "../documents/list-documents";
 import { addLanguage, updateLanguage } from "../languages/add-language";
+import { searchLibrary } from "../library/search-library";
+import { seeLibraryChapter } from "../library/see-library-chapter";
 import { askColleague } from "../notes/ask-colleague";
 import { findColleagues } from "../people/find-colleagues";
 import { makeSentSituation } from "../proposals/make-sent-situation";
@@ -72,6 +74,8 @@ export const TRAINING_CAPABILITIES = [
   seeProposal,
   seeTraining,
   seeWorkplace,
+  searchLibrary,
+  seeLibraryChapter,
   seeWritingCost,
   settlePoints,
   skipUnreadPages,

@@ -1,4 +1,5 @@
 import { getCompanyPath } from "@/lib/company-paths";
+import { OWN_COURSES_PATH } from "@/lib/library-paths";
 import { getRoles } from "@/lib/reads";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
@@ -19,6 +20,7 @@ import {
   LogInIcon,
   type LucideIcon,
   SparklesIcon,
+  UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
@@ -49,6 +51,15 @@ export async function SettingsList({ company }: { company: MyCompany }) {
         message: "What people are told",
       }),
       path: "/settings/notice",
+    },
+    {
+      icon: UsersIcon,
+      label: t({
+        description:
+          "Setting: who at a company may learn any subject they pick, on the company's plan.",
+        message: "Who can learn anything they want",
+      }),
+      path: OWN_COURSES_PATH,
     },
     { icon: SparklesIcon, label: t("Artificial intelligence"), path: "/settings/ai" },
     ...(company.role === "owns"

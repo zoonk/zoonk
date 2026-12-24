@@ -17,10 +17,10 @@ import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
+import { readPlus, toPayerId } from "../learner/facts/plus";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../learner/facts/request-instant";
-import { readActiveSubscription } from "../learner/facts/subscription";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { readPathItems } from "../plans/path/path-items";
 import { getStartOfWeek, toIsoDate } from "../plans/path/plan-date";
@@ -99,9 +99,10 @@ async function loadActiveGoalMissions({ goal, now }: { goal: Goal | null; now: D
         next,
         now,
         readMistakes: () => readPracticeMistakes(goal.userId, goal.id),
+        readPlus,
         readPreparation: () => readPreparationInputs(goal.userId, goal.id),
-        readSubscription: readActiveSubscription,
-        readUsage: () => readUsageTotals(goal.userId),
+        readUsage: async () =>
+          readUsageTotals(goal.userId, toPayerId(await readPlus(goal.userId, goal.id))),
       })
     : [];
 }

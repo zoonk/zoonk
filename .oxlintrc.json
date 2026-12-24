@@ -591,6 +591,8 @@
         "packages/core/src/teams/joining/_utils/people-who-answer.ts",
         "packages/core/src/teams/joining/_utils/undo-lot.ts",
         "packages/core/src/teams/joining/ask-to-join.ts",
+        "packages/core/src/teams/cover/find-covers.ts",
+        "packages/core/src/teams/cover/list-accounts.ts",
         "packages/core/src/teams/joining/forget-old-lists.ts",
         "packages/core/src/teams/joining/invitation.ts",
         "packages/core/src/teams/joining/let-in.ts",

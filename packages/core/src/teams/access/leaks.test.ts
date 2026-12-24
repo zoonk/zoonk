@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
+import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type Nina, playNina, readCompany, withoutWhich } from "../_test-utils/two-ninas";
 import { TEAMS_CAPABILITIES } from "../capabilities";
@@ -28,7 +29,8 @@ function reachableFrom(names: readonly string[]): string[] {
 }
 
 async function playCompany(nina: Nina): Promise<TeamsWorld> {
-  const world = await makeTeamsWorld({ hasOwnThings: true });
+  const world = await makeTeamsWorld({ hasOwnThings: true, isPaid: false });
+  await startPaying(world);
   await playNina(world, nina);
   return world;
 }

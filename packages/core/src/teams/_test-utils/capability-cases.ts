@@ -65,12 +65,14 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
+  changeLastDay: { can: RUN, input: ({ people }) => ({ day: null, personId: people.noah.id }) },
   changeNoticeLine: { can: RUN, input: () => ({ line: "Ask us anything." }) },
   changeRole: {
     can: RUN,
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  changeWhoLearnsAlone: { can: RUN, input: () => ({ who: "nobody" }) },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
   // Corrected once already, which whoever may correct one hears.
   correctProof: {
@@ -213,6 +215,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id }),
     input: ({ people }) => ({ personId: people.nina.id }),
   },
+  seePlace: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   seeProgress: {
     can: LEAD,
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
@@ -220,6 +223,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
+  seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },

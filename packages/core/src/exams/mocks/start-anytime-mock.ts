@@ -77,7 +77,7 @@ export async function startAnytimeMock({
     return { status: "goalNotActive" };
   }
 
-  const viewer = await getEntitlementViewer();
+  const viewer = await getEntitlementViewer({ goalId });
 
   if (!viewer) {
     return { status: "unauthorized" };

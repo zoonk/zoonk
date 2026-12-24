@@ -3,9 +3,8 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { prisma } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { findActiveSubscriptionForUser } from "../../auth/subscription";
+import { findPlus } from "../../plus/find-plus";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
@@ -112,16 +111,13 @@ async function resolveMockCadence(
     return { reason: "invalid" };
   }
 
-  const subscription =
-    request.mockCadence === "weekly"
-      ? await findActiveSubscriptionForUser({
-          client: prisma,
-          now: new Date(),
-          userId: context.goal.userId,
-        })
-      : true;
+  const { id: goalId, userId } = context.goal;
 
-  if (!subscription) {
+  const isAllowed =
+    request.mockCadence !== "weekly" ||
+    (await findPlus({ now: new Date(), subject: { goalId }, userId })) !== null;
+
+  if (!isAllowed) {
     return { reason: "plusRequired" };
   }
 

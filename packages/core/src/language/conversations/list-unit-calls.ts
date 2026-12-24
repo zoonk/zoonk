@@ -51,7 +51,7 @@ export async function listUnitCalls({
   const [{ current, earlier }, level, { call }, personal] = await Promise.all([
     studiedUnits({ goalId: goal.id, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
-    readCallAvailability(),
+    readCallAvailability(goal.id),
     prisma.learnerCallScenario.findFirst({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: { scenarioId: true, situation: true },

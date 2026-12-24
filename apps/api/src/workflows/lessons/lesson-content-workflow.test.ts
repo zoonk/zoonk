@@ -349,13 +349,10 @@ describe(lessonContentWorkflow, () => {
 
   it("plans and writes a lesson, streams its progress and starts its pictures and model checks in the background", async () => {
     const lesson = await outlinedLesson();
+    const distinctId = randomUUID();
 
     await expect(
-      lessonContentWorkflow({
-        analytics: { distinctId: "learner" },
-        forExam: true,
-        lessonId: lesson.id,
-      }),
+      lessonContentWorkflow({ analytics: { distinctId }, forExam: true, lessonId: lesson.id }),
     ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
     const stored = await prisma.lesson.findUniqueOrThrow({
@@ -396,18 +393,18 @@ describe(lessonContentWorkflow, () => {
     ]);
 
     expect(start).toHaveBeenCalledWith(lessonImagesWorkflow, [
-      { analytics: { contentScope: "shared", distinctId: "learner" }, lessonId: lesson.id },
+      { analytics: { contentScope: "shared", distinctId }, lessonId: lesson.id },
     ]);
 
     expect(start).toHaveBeenCalledWith(lessonMarksWorkflow, [
-      { analytics: { distinctId: "learner" }, lessonId: lesson.id },
+      { analytics: { distinctId }, lessonId: lesson.id },
     ]);
 
     expect(checkLessonQuality).not.toHaveBeenCalled();
 
     expect(start).toHaveBeenCalledWith(lessonCheckWorkflow, [
       {
-        analytics: { distinctId: "learner" },
+        analytics: { distinctId },
         forExam: true,
         lessonId: lesson.id,
         plan: expect.objectContaining({ lesson: recordedDraft, review: true, version: 1 }),

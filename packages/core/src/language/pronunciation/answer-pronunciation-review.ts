@@ -237,6 +237,7 @@ export async function answerPronunciationReview({
       const heard = await runMetered({
         kind: "assist",
         run: () => gradeTake({ audio, fields, pieces, review, sentence, userId }),
+        subject: { language: review.language },
       });
 
       if (heard.status !== "ready") {

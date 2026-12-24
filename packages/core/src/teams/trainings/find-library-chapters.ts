@@ -17,24 +17,28 @@ export type LibraryChapter = {
 };
 
 /** Only a chapter whose lessons are named, so whoever gives it knows what's in it. */
+const GIVEN = {
+  homeCourse: {
+    ...getListedCourseWhere({ targetLanguage: null }),
+    organization: { slug: AI_ORG_SLUG },
+  },
+  lessons: { some: {} },
+  outlineStatus: "completed" as const,
+  visibility: "public" as const,
+};
+
 function whereGiven({ language, term }: { language: string; term: string }) {
   const contains = { contains: escapeLike(term), mode: "insensitive" as const };
 
   return {
+    ...GIVEN,
     OR: [
       { title: contains },
       { description: contains },
       { homeCourse: { title: contains } },
       { lessons: { some: { lesson: { title: contains } } } },
     ],
-    homeCourse: {
-      ...getListedCourseWhere({ targetLanguage: null }),
-      organization: { slug: AI_ORG_SLUG },
-    },
     language,
-    lessons: { some: {} },
-    outlineStatus: "completed" as const,
-    visibility: "public" as const,
   };
 }
 
@@ -79,6 +83,47 @@ function toChapter({
         },
       ]
     : [];
+}
+
+/** Of a course somebody found whole, where it starts. */
+const FROM_A_COURSE = 2;
+
+/** The chapters a company can give among these, in this order, with where each of these courses starts after them. */
+export async function loadLibraryChapters({
+  chapterIds,
+  courseIds,
+  language,
+}: {
+  chapterIds: readonly string[];
+  courseIds: readonly string[];
+  language?: string;
+}): Promise<LibraryChapter[]> {
+  const starts = await prisma.courseChapter.findMany({
+    orderBy: [{ level: "asc" }, { position: "asc" }],
+    select: { chapterId: true, courseId: true },
+    where: { chapter: { ...GIVEN, language }, courseId: { in: [...courseIds] } },
+  });
+
+  const byCourse = Map.groupBy(starts, ({ courseId }) => courseId);
+
+  const ids = [
+    ...chapterIds,
+    ...courseIds.flatMap((id) =>
+      (byCourse.get(id) ?? []).slice(0, FROM_A_COURSE).map(({ chapterId }) => chapterId),
+    ),
+  ];
+
+  const found = await prisma.chapter.findMany({
+    select: CHAPTER_SELECT,
+    where: { ...GIVEN, id: { in: ids }, language },
+  });
+
+  const byId = new Map(found.map((chapter) => [chapter.id, chapter]));
+
+  return [...new Set(ids)].flatMap((id) => {
+    const chapter = byId.get(id);
+    return chapter ? toChapter(chapter) : [];
+  });
 }
 
 /** What Zoonk's own library may have on something, those that share the most of its words first. */

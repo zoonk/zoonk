@@ -32,6 +32,7 @@ import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { seeDayOne } from "./company/day-one";
+import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "./cover/who-learns-alone";
 import { markClosed, openAgain, seeClosing } from "./data/close-company";
 import { listCourseWords, listEveryProof } from "./data/take-out";
 import { give } from "./giving/give";
@@ -44,6 +45,8 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { changeLastDay, seePlace } from "./leaving/change-last-day";
+import { seeLeaving } from "./leaving/see-leaving";
 import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
@@ -133,8 +136,10 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeLastDay,
   changeNoticeLine,
   changeRole,
+  changeWhoLearnsAlone,
   changeWorkingHours,
   claimSituation,
   correctProof,
@@ -193,12 +198,14 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeMyTeam,
   seeOffer,
   seePerson,
+  seePlace,
   seeProgress,
   seeProofFolder,
   seeResults,
   seeShownPractice,
   seeSituationPage,
   seeTeamPractice,
+  seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,
   setAiLimit,
@@ -276,4 +283,5 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   signPolicy,
   markNoticeRead,
   seeNotice,
+  seeLeaving,
 ];

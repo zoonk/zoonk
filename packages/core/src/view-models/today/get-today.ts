@@ -127,7 +127,7 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
     uploadRequest,
     rebuild,
   ] = await Promise.all([
-    getAllowance(),
+    getAllowance(goal.id),
     loadTodayExam({ goal, today }),
     loadOpenExamChoice(goal),
     loadSourceChange(goal.id),

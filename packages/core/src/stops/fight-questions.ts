@@ -37,7 +37,7 @@ export async function requestFightQuestionsFor({
     !facts ||
     fight?.kind !== "boss" ||
     fight.status !== "todo" ||
-    (await getLearnerTier(userId)) === "guest"
+    (await getLearnerTier({ goalId: goal.id, userId })) === "guest"
   ) {
     return { status: "ready" };
   }

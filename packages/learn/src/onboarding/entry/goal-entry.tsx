@@ -14,6 +14,7 @@ import {
   OnboardingTitle,
 } from "../onboarding-frame";
 import { useOnboardingHost } from "../onboarding-host";
+import { PaidByNote } from "../paid-by-note";
 import { GoalBox, type GoalPasteHandler } from "./goal-box";
 import { GoalEntrySubmit } from "./goal-entry-submit";
 import { GoalErrorAlert } from "./goal-error";
@@ -94,6 +95,7 @@ export function GoalEntry({
         </GoalBox>
 
         {notices}
+        <PaidByNote />
       </div>
 
       {section && !hasAccount && !asksAccount && <FreeStartNote className="min-[72rem]:hidden" />}

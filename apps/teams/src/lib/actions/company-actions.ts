@@ -10,6 +10,7 @@ import {
   undoPeopleFromList,
 } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink, stopJoinLink } from "@zoonk/core/teams/joining/join-links";
+import { changeLastDay } from "@zoonk/core/teams/leaving/change-last-day";
 import { changeGroupPeople } from "@zoonk/core/teams/people/change-group-people";
 import { changeRole } from "@zoonk/core/teams/people/change-role";
 import { makeGroup } from "@zoonk/core/teams/people/groups";
@@ -102,6 +103,15 @@ export async function makeGroupAction(company: Unchecked<string>, name: Unchecke
 export async function inviteAgainAction(company: Unchecked<string>, personId: Unchecked<string>) {
   return typeof company === "string"
     ? changeTeams(inviteAgain, { company, input: { personId: trust(personId) } })
+    : NOT_FOUND;
+}
+
+export async function changeLastDayAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof changeLastDay>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(changeLastDay, { company, input: trust(input) })
     : NOT_FOUND;
 }
 

@@ -83,7 +83,11 @@ async function settle({
         transaction,
         provider.describeUsage({
           analytics: current.userId
-            ? { contentScope: "personal", distinctId: current.userId }
+            ? {
+                contentScope: "personal",
+                distinctId: current.userId,
+                holdId: current.holdId ?? undefined,
+              }
             : undefined,
           costMicros: charge.costMicros,
           purpose: getConnectionPurpose(),

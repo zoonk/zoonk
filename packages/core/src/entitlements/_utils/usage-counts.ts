@@ -102,7 +102,12 @@ export async function loadUsageTotals({
     countActiveGoals({ db: client, sponsorId, userId }),
     client.liveCallConnection.findMany({
       orderBy: { createdAt: "desc" },
-      where: { createdAt: { gt: starts.rolling30Days }, userId },
+      where: {
+        createdAt: { gt: starts.rolling30Days },
+        payerOrganizationId: sponsorId,
+        purpose: "conversation",
+        userId,
+      },
     }),
     client.usageRecord.aggregate({
       _sum: { costMicros: true },
