@@ -88,43 +88,60 @@ async function toForm({ input, pictures }: WaitingSheet): Promise<FormData> {
 
 type Answer = { reason?: string; status: string };
 
-async function sendSheet(sheet: WaitingSheet): Promise<"done" | "refused" | "waiting"> {
-  const body = await toForm(sheet);
-  const answer = await noteAppWrite(postToApp<Answer>({ body, path: "/api/test-sheets" }));
+const NO_LINE: Answer = { status: "noLine" };
+/** Nothing is wrong with the sheet: there's no line, or somebody has to do something first. */
+const WAITS = new Set(["noLine", "otherPerson", "secondStepNeeded", "signedOut", "whyNeeded"]);
+
+/** How a screen asks for what a closed term takes. With nobody at a screen, the sheet waits for one. */
+type Ask = (send: (why?: string) => Promise<Answer>) => Promise<Answer>;
+
+/** Turned down for good, with why. */
+type Refused = { reason: string | undefined; sheet: WaitingSheet };
+
+type Sent = { is: "done" | "waiting" } | { is: "refused"; reason: string | undefined };
+
+async function sendSheet(sheet: WaitingSheet, ask: Ask): Promise<Sent> {
+  const answer = await ask(async (why) => {
+    const body = await toForm({ ...sheet, input: { ...sheet.input, ...(why && { why }) } });
+    const sent = await noteAppWrite(postToApp<Answer>({ body, path: "/api/test-sheets" }));
+    return sent ?? NO_LINE;
+  });
 
   // Somebody else signed in on this phone. It stays for whoever read it.
-  if (!answer || answer.status === "signedOut" || answer.reason === "otherPerson") {
-    return "waiting";
+  if (WAITS.has(answer.status) || (answer.reason && WAITS.has(answer.reason))) {
+    return { is: "waiting" };
   }
 
-  return answer.status === "ready" || answer.status === "held" ? "done" : "refused";
+  return answer.status === "ready" || answer.status === "held"
+    ? { is: "done" }
+    : { is: "refused", reason: answer.reason };
 }
 
 /** Sends every page this phone read, one at a time and one tab at a time. Returns the ones turned down. */
-export async function sendWaitingSheets(): Promise<WaitingSheet[]> {
+export async function sendWaitingSheets(ask: Ask = (send) => send()): Promise<Refused[]> {
   if (sheets.length === 0) {
     return [];
   }
 
   return navigator.locks.request(LOCK, async () => {
-    const refused: WaitingSheet[] = [];
+    const refused: Refused[] = [];
 
     for (const sheet of sheets) {
       // oxlint-disable-next-line no-await-in-loop -- A slow line carries one at a time.
-      const outcome = await sendSheet(sheet);
+      const outcome = await sendSheet(sheet, ask);
 
-      if (outcome === "waiting" && !navigator.onLine) {
+      if (outcome.is === "waiting" && !navigator.onLine) {
         return refused;
       }
 
       // One that can't get through waits its turn again, and never holds the ones behind it.
-      if (outcome !== "waiting") {
+      if (outcome.is !== "waiting") {
         // oxlint-disable-next-line no-await-in-loop -- The same.
         await drop(sheet);
       }
 
-      if (outcome === "refused") {
-        refused.push(sheet);
+      if (outcome.is === "refused") {
+        refused.push({ reason: outcome.reason, sheet });
       }
     }
 

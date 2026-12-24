@@ -192,12 +192,13 @@ function SheetRows({
             number={index + 1}
             onPick={(choice) =>
               change(
-                () =>
+                (why) =>
                   rereadSheetAction({
                     assignmentId,
                     choice,
                     enrollmentId,
                     questionId: row.questionId,
+                    why,
                   }),
                 { onDone: onRead },
               )

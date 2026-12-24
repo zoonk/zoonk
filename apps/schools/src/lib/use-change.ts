@@ -1,10 +1,11 @@
 "use client";
 
-import { useSecondStep } from "@/components/second-step/second-step-provider";
+import { isWhyNeeded, useReason } from "@/components/reason/reason-provider";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
 type Answer<Data> = { status: string } & { data?: Data; reason?: string };
@@ -13,18 +14,21 @@ type Answer<Data> = { status: string } & { data?: Data; reason?: string };
 type Why = Partial<Record<string, string>>;
 
 /**
- * Sends one change at a time and asks for the second step when it's needed. A refusal says why in the
+ * Sends one change at a time, and asks for the second step or the reason when it's needed. A refusal says why in the
  * screen's own words, and anything else that went wrong is the app's one "didn't save". Someone who closes
- * the question of whether it's them changed their mind, so nothing is said.
+ * either question changed their mind, so nothing is said.
  */
 export function useChange(whyByDefault: Why = {}) {
   const router = useRouter();
   const onFailed = useChangeSaveFailed();
-  const withSecondStep = useSecondStep();
+  const t = useExtracted();
+  const withReason = useReason();
   const [pending, startTransition] = useTransition();
 
+  const everywhere: Why = { someoneAbove: t("Only whoever leads the school can change this now.") };
+
   function change<Data>(
-    send: () => Promise<Answer<Data>>,
+    send: (why?: string) => Promise<Answer<Data>>,
     {
       onDone,
       show,
@@ -38,7 +42,7 @@ export function useChange(whyByDefault: Why = {}) {
   ) {
     startTransition(async () => {
       show?.();
-      const { data: answer } = await safeAsync(() => withSecondStep(send));
+      const { data: answer } = await safeAsync(() => withReason(send));
 
       if (answer?.status === "ready" && answer.data !== undefined) {
         onDone?.(answer.data);
@@ -46,11 +50,14 @@ export function useChange(whyByDefault: Why = {}) {
         return;
       }
 
-      const reason = answer?.reason && why[answer.reason];
+      const reason = answer?.reason && { ...everywhere, ...why }[answer.reason];
+
+      const changedTheirMind =
+        answer && (answer.status === "secondStepNeeded" || isWhyNeeded(answer));
 
       if (reason) {
         showErrorToast(reason);
-      } else if (answer?.status !== "secondStepNeeded") {
+      } else if (!changedTheirMind) {
         onFailed();
       }
 

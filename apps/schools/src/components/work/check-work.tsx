@@ -1,5 +1,6 @@
 "use client";
 
+import { type WithReason, useReason } from "@/components/reason/reason-provider";
 import { type ToCheck } from "@zoonk/core/schools/work/check-work";
 import { type DecidedPoint } from "@zoonk/core/schools/writing/writing-points";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -29,16 +30,24 @@ function getDraft(item: Item | undefined): Omit<Said, "again"> {
     : { points: [], words: item?.reply ?? "" };
 }
 
-function save({ answer, workId }: Item, said: Said | null) {
+async function save(
+  { answer, workId }: Item,
+  { said, withReason }: { said: Said | null; withReason: WithReason },
+): Promise<boolean> {
   if (answer) {
     const verdict = said?.again ? "wrong" : "right";
 
-    return checkAnswerAction({
-      answerId: answer.id,
-      verdict: said ? verdict : "waiting",
-      words: said?.words ?? "",
-      workId,
-    });
+    const { status } = await withReason((why) =>
+      checkAnswerAction({
+        answerId: answer.id,
+        verdict: said ? verdict : "waiting",
+        why,
+        words: said?.words ?? "",
+        workId,
+      }),
+    );
+
+    return status === "ready";
   }
 
   const result = said?.again ? "again" : "done";
@@ -147,8 +156,10 @@ export function CheckWork({
   const change = (next: Partial<typeof draft>) =>
     item && setDrafts(new Map(drafts).set(getKey(item), { ...draft, ...next }));
 
+  const withReason = useReason();
+
   const send = async (read: Item, said: Said | null, at: number) => {
-    const { data: isSaved } = await safeAsync(() => save(read, said));
+    const { data: isSaved } = await safeAsync(() => save(read, { said, withReason }));
 
     if (!isSaved) {
       showErrorToast(

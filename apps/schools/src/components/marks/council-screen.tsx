@@ -32,6 +32,7 @@ function nameDecisions(words: Words): Record<Decision, string> {
 /** A reason, then either answer. Neither is ready to press before there is one. */
 function DecisionBar({
   canDecide,
+  isShared,
   onDecide,
   onWhy,
   other,
@@ -41,6 +42,8 @@ function DecisionBar({
   why,
 }: {
   canDecide: boolean;
+  /** The student may have read it, so what changes goes out to them again. */
+  isShared: boolean;
   onDecide: (decision: Decision) => void;
   onWhy: (why: string) => void;
   other: Student["other"];
@@ -52,7 +55,7 @@ function DecisionBar({
   const t = useExtracted();
 
   return (
-    <BottomBar>
+    <BottomBar note={isShared && t("Already shared. A change is shared again.")}>
       <BottomBarActions
         secondary={
           <Input
@@ -121,6 +124,49 @@ function StudentHead({
   );
 }
 
+/** Who was there, and what was decided to print and sign. */
+function CouncilActions({
+  hasMinutes,
+  mayDecide,
+  onPick,
+  onPrint,
+  present,
+  presentLabel,
+}: {
+  hasMinutes: boolean;
+  mayDecide: boolean;
+  onPick: () => void;
+  onPrint: () => void;
+  present: number;
+  presentLabel: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {mayDecide && (
+        <Button aria-haspopup="dialog" onClick={onPick} size="bar" variant="outline">
+          <UsersIcon aria-hidden="true" data-icon="inline-start" />
+          <span className="sr-only">{presentLabel}</span>
+          {present}
+        </Button>
+      )}
+      {hasMinutes && (
+        <Button
+          aria-label={t({
+            description: "Prints what a council of teachers decided, to sign.",
+            message: "Print the minutes",
+          })}
+          icon={<PrinterIcon aria-hidden="true" />}
+          onClick={onPrint}
+          size="icon-bar"
+          variant="outline"
+        />
+      )}
+    </>
+  );
+}
+
 /**
  * The teachers' council, one student at a time with everything in sight. Neither answer is ready to press:
  * passing a child or not always takes a reason, which is kept with who was there.
@@ -135,7 +181,11 @@ export function CouncilScreen({
 }) {
   const t = useExtracted();
   const { classId, className, languages, mayDecide, people, students } = council;
-  const { change, pending } = useChange({ termClosed: t("This year was already closed.") });
+
+  const { change, pending } = useChange({
+    notTheirs: t("The marks already say how this year ended."),
+    yearShared: t("It was just shared. Open it again."),
+  });
 
   const [currentId, setCurrentId] = useState(
     () => (students.find(({ decision }) => !decision) ?? students[0])?.enrollmentId,
@@ -161,13 +211,21 @@ export function CouncilScreen({
     );
   }
 
-  const { decision, enrollmentId, other } = student;
+  const { decision, enrollmentId, isShared, other } = student;
   const why = whyOf[enrollmentId] ?? decision?.why ?? "";
   const position = students.indexOf(student);
 
   const decide = (is: Decision) =>
     change(
-      () => decideYearAction({ classId, decision: is, enrollmentId, present, why: why.trim() }),
+      () =>
+        decideYearAction({
+          classId,
+          decision: is,
+          enrollmentId,
+          ...(isShared && { isShared }),
+          present,
+          why: why.trim(),
+        }),
       {
         onDone: () => {
           const next =
@@ -182,37 +240,20 @@ export function CouncilScreen({
   return (
     <PlaceChildPage
       actions={
-        <>
-          {mayDecide && (
-            <Button
-              aria-haspopup="dialog"
-              onClick={() => setIsPicking(true)}
-              size="bar"
-              variant="outline"
-            >
-              <UsersIcon aria-hidden="true" data-icon="inline-start" />
-              <span className="sr-only">{words.present}</span>
-              {present.length}
-            </Button>
-          )}
-          {students.some((one) => one.decision) && (
-            <Button
-              aria-label={t({
-                description: "Prints what a council of teachers decided, to sign.",
-                message: "Print the minutes",
-              })}
-              icon={<PrinterIcon aria-hidden="true" />}
-              onClick={() => setIsPrinting(true)}
-              size="icon-bar"
-              variant="outline"
-            />
-          )}
-        </>
+        <CouncilActions
+          hasMinutes={students.some((one) => one.decision)}
+          mayDecide={mayDecide}
+          onPick={() => setIsPicking(true)}
+          onPrint={() => setIsPrinting(true)}
+          present={present.length}
+          presentLabel={words.present}
+        />
       }
       back={back}
       bar={
         mayDecide && (
           <DecisionBar
+            isShared={isShared}
             canDecide={why.trim() !== "" && present.length > 0 && !pending}
             onDecide={decide}
             onWhy={(value) => setWhyOf((now) => ({ ...now, [enrollmentId]: value }))}
