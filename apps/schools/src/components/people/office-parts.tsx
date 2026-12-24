@@ -1,10 +1,9 @@
 import { getClassChoices, getContacts } from "@zoonk/core/schools/people/get-people";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
-import { TakeRecordsRow } from "../data/take-records-row";
+import { FamilyAsks } from "../data/family-asks";
 import { ContactRows } from "./contact-rows";
 import { PersonClasses } from "./person-classes";
 import { PersonFacts } from "./person-facts";
@@ -48,14 +47,12 @@ export async function OfficeParts({ person }: { person: SeenPerson }) {
         </PageSection>
       )}
       {areas.exports && person.keepsRecords && (
-        <PageSection>
-          <PageSectionTitle>{t("When the family asks")}</PageSectionTitle>
-          <ListGroup>
-            <TakeRecordsRow title={t("Take their records")} whose={{ personId: id }}>
-              {t("Their grades, absences, work, and the notes the family can read.")}
-            </TakeRecordsRow>
-          </ListGroup>
-        </PageSection>
+        <FamilyAsks
+          hasLeft={person.enrollments.every(({ endsOn }) => endsOn !== null)}
+          name={person.name}
+          personId={id}
+          schoolId={schoolId}
+        />
       )}
       <SamePerson person={person} />
     </>

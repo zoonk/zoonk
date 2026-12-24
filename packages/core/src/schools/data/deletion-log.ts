@@ -4,6 +4,7 @@ import { get, list, put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { hasStore } from "./school-files";
 
 /** Apart from `schools/`, which goes with each school. */
 const FOLDER = "deleted-schools/";
@@ -22,6 +23,10 @@ export type Deletion = z.output<typeof entrySchema>;
  * cleaned before anyone opens it. Written before the deletion: one that died halfway is still known.
  */
 export async function logDeletion(deleted: Pick<Deletion, "personId" | "schoolId">): Promise<void> {
+  if (!hasStore()) {
+    return;
+  }
+
   const at = new Date().toISOString();
 
   await put(

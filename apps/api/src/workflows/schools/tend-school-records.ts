@@ -17,8 +17,9 @@ async function tendSchoolRecords(schoolId: string): Promise<void> {
     return;
   }
 
-  await deleteSchoolStep(schoolId);
-  await sendCertificateStep(school);
+  if ((await deleteSchoolStep(schoolId)) === "deleted") {
+    await sendCertificateStep(school);
+  }
 }
 
 /** Once a night, every record whose time is over. One school that fails leaves the others to go on. */

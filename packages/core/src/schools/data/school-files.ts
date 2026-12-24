@@ -9,7 +9,7 @@ export function getSchoolFolder(schoolId: string): string {
 }
 
 /** Only our own machines have no store, and nothing is ever kept there. */
-function hasStore(): boolean {
+export function hasStore(): boolean {
   return isPrivateBlobStoreConfigured() || Boolean(process.env.VERCEL);
 }
 

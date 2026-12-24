@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { listPersonIds } from "../people/person-ids";
+import { listWholePerson } from "../people/person-ids";
 
 const MAX_WHY = 300;
 const MAX_ASKED_BY = 120;
@@ -79,7 +79,7 @@ export async function readHeld(db: SchoolsDb, now: Date): Promise<Held> {
 
   for (const personId of holds.flatMap((hold) => hold.personId ?? [])) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection, and holds are few.
-    ids.push(...(await listPersonIds(db, personId)));
+    ids.push(...(await listWholePerson(db, personId)));
   }
 
   return { everyone: holds.some(({ personId }) => personId === null), ids };

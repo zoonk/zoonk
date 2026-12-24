@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
+import { reportFailure } from "@zoonk/utils/logger";
 import { deleteStoredFile } from "../../files/delete-stored-file";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
 import { readSchoolFacts } from "../access/school-facts";
@@ -23,22 +24,47 @@ import { deleteSchoolFiles, getSchoolFolder, listSchoolFiles } from "./school-fi
 /** The last word before a school is deleted, which waits this long for an answer. */
 const NOTICE_DAYS = 14;
 
-/** Whoever answers for the records, and whoever signed: they're told before, and sent the certificate after. */
+/** Roles that run a school, whoever has them now. */
+const WHO_RUNS_IT = ["office", "principal", "townOffice"];
+
+async function findWhoRunsIt(schoolId: string): Promise<string[]> {
+  const personIds = await workInSchool(schoolId, async ({ db }) => {
+    const roles = await db.schoolRole.findMany({
+      select: { personId: true },
+      where: { endsAt: null, reach: { in: ["network", "school"] }, role: { in: WHO_RUNS_IT } },
+    });
+
+    return roles.map(({ personId }) => personId);
+  });
+
+  const logins = await prisma.schoolLogin.findMany({
+    select: { user: { select: { email: true } } },
+    where: { personId: { in: personIds ?? [] }, schoolId },
+  });
+
+  return logins.map(({ user }) => user.email);
+}
+
+/**
+ * Whoever accepted to answer for the records, whoever signed and whoever runs it: they're told before, and
+ * sent the certificate after.
+ */
 async function findWhoAnswers(schoolId: string): Promise<string[]> {
   const agreement = await prisma.schoolAgreement.findFirst({
     orderBy: { acceptedAt: "desc" },
     where: { refusedAt: null, schoolId },
   });
 
-  const [account, contract] = await Promise.all([
+  const [account, contract, running] = await Promise.all([
     agreement && prisma.user.findUnique({ where: { id: agreement.acceptedById } }),
     prisma.organizationContract.findFirst({
       orderBy: { createdAt: "desc" },
       where: { contactEmail: { not: null }, organizationId: schoolId },
     }),
+    findWhoRunsIt(schoolId),
   ]);
 
-  const emails = [account?.email, contract?.contactEmail].filter(
+  const emails = [account?.email, contract?.contactEmail, ...running].filter(
     (email) => typeof email === "string",
   );
 
@@ -105,21 +131,13 @@ async function proveGone(schoolId: string): Promise<void> {
   }
 }
 
-/** Everything of a school, for good. Run again after it died halfway, it ends in the same place. */
-export async function deleteSchoolForGood(
-  schoolId: string,
-  { isLogged = false }: { isLogged?: boolean } = {},
-): Promise<void> {
-  if (!(await prisma.school.count({ where: { id: schoolId } }))) {
-    return;
+/** Everything of a school, whatever its plan says. Run again after it died halfway, it ends in the same place. */
+export async function deleteAllOfSchool(schoolId: string): Promise<void> {
+  if ((await prisma.school.count({ where: { id: schoolId } })) > 0) {
+    await deleteFiles(schoolId);
+    await deleteSchool(schoolId);
   }
 
-  if (!isLogged) {
-    await logDeletion({ personId: null, schoolId });
-  }
-
-  await deleteFiles(schoolId);
-  await deleteSchool(schoolId);
   await proveGone(schoolId);
 }
 
@@ -136,7 +154,20 @@ async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string): Prom
   await forgetMessages({ before: new Date(), heldIds: heldAndTheirs, schoolId });
 
   await workInSchool(schoolId, async ({ db }) => {
-    const others = { notIn: heldAndTheirs };
+    // What's left are talks and meetings about them, whose words go with whoever wrote or got them.
+    const talks = await db.schoolMessage.findMany({ include: { deliveries: true } });
+    const meetings = await db.meetingSlot.findMany({ where: { childId: { in: heldIds } } });
+
+    const inTheirTalks = [
+      ...talks.flatMap(({ aboutId, deliveries, senderId }) => [
+        aboutId,
+        senderId,
+        ...deliveries.map(({ personId }) => personId),
+      ]),
+      ...meetings.map(({ teacherId }) => teacherId),
+    ].filter((id) => id !== null);
+
+    const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
     await db.recordHold.deleteMany({ where: { personId: others } });
     await db.schoolPerson.deleteMany({ where: { id: others } });
   });
@@ -159,7 +190,8 @@ function toLanguage(place: string): string {
 
 type Tended =
   | { is: "deletable"; school: ClosedSchool }
-  | { is: "held" | "open" | "told" | "waiting" };
+  /** `unreachable` has nobody to tell, so our team finds someone before anything goes. */
+  | { is: "held" | "open" | "told" | "unreachable" | "waiting" };
 
 /**
  * Where a school whose plan ended long ago is: told that it's going, waiting out its last days, or ready to go.
@@ -192,8 +224,13 @@ export async function tendClosedSchool({
   if (!due) {
     const dueAt = new Date(now.getTime() + NOTICE_DAYS * MS_PER_DAY);
     const emails = await findWhoAnswers(schoolId);
-    await workInSchool(schoolId, ({ db }) => oweSchoolWork(db, { ...work, dueAt }));
 
+    if (emails.length === 0) {
+      reportFailure("A school can't be deleted: nobody is there to tell", { key: schoolId });
+      return { is: "unreachable" };
+    }
+
+    // Its days only start once they were told.
     await Promise.all(
       emails.map((email) =>
         sendSchoolDeletionNotice({
@@ -206,6 +243,7 @@ export async function tendClosedSchool({
       ),
     );
 
+    await workInSchool(schoolId, ({ db }) => oweSchoolWork(db, { ...work, dueAt }));
     return { is: "told" };
   }
 
@@ -236,6 +274,26 @@ export async function tendClosedSchool({
       schoolId,
     },
   };
+}
+
+/** Looks once more right before, since a school may pay or be held between two steps. */
+export async function deleteClosedSchool(
+  schoolId: string,
+  { now = new Date() }: { now?: Date } = {},
+): Promise<"deleted" | "stays"> {
+  // Gone already: the step died after the deletion and before saying so.
+  if ((await prisma.school.count({ where: { id: schoolId } })) > 0) {
+    const tended = await tendClosedSchool({ now, schoolId });
+
+    if (tended.is !== "deletable") {
+      return "stays";
+    }
+
+    await logDeletion({ personId: null, schoolId });
+  }
+
+  await deleteAllOfSchool(schoolId);
+  return "deleted";
 }
 
 /** The certificate: what was deleted and when, to whoever answered for it. We keep none, since it names them. */

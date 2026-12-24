@@ -15,6 +15,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowUpRightIcon, BuildingIcon, MapPinIcon, UserIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { Holds } from "./holds";
 import { HowLong } from "./how-long";
 import { TakeRecordsRow } from "./take-records-row";
 
@@ -26,7 +27,7 @@ export async function DataView({ schoolId }: { schoolId: string }) {
     getZoonkUrl("/privacy"),
   ]);
 
-  const { keeps } = readyOrMissing(answer);
+  const { holds, keeps } = readyOrMissing(answer);
 
   return (
     <div className="flex flex-col gap-10">
@@ -53,6 +54,7 @@ export async function DataView({ schoolId }: { schoolId: string }) {
         <PageSectionTitle>{t("How long it stays")}</PageSectionTitle>
         <HowLong keeps={keeps} />
       </PageSection>
+      {holds && <Holds holds={holds} schoolId={schoolId} />}
       <PageSection>
         <PageSectionTitle>{t("Where it is")}</PageSectionTitle>
         <ListGroup>

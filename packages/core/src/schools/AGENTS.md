@@ -81,6 +81,11 @@ Two mistakes hurt a child here: a message to an adult who may no longer hear abo
 - **The school's download holds what few may open there too,** messages between a teacher and a family, custody, health and who asked for help, since the school answers for them. It takes `exports` and the second step, the history says so, and the page inside it says what's private.
 - **A family gets a page and its child's files, never a table:** only marks shared with it, notes marked for it, and no word of one adult to another.
 - **How long each kind stays** is the place's `keeps`, read live.
+- **Each night deletes what's too old** ([forget-old-records.ts](data/forget-old-records.ts)), found by its own dates, with its files and what the history said of it. An answer's words go and whether it was right stays, so a grade never changes. A new kind of record gets its place there.
+- **A hold stops it** for the student or the school it names, and is read again right before anything is deleted.
+- **A school goes four months after its plan ends,** 14 days after someone who answers for it was told ([delete-closed-school.ts](data/delete-closed-school.ts)). What it paid stays for our books, without a name. The certificate goes by email, and we keep none.
+- **What somebody chose to delete is logged by id, outside the database.** A restored backup is cleaned with `pnpm --filter @zoonk/core schools:clean-backup <when it's from>` before any app reads it.
+- [as-owner.ts](data/as-owner.ts) is the only way past row security, and only for deleting.
 
 ## A school's plan
 

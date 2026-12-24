@@ -10,9 +10,9 @@ import { seal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { sealWords } from "../work/own-words";
 import { deleteAsOwner } from "./as-owner";
-import { deleteSchoolForGood, tendClosedSchool } from "./delete-closed-school";
+import { deleteClosedSchool, tendClosedSchool } from "./delete-closed-school";
 import { readDeletions } from "./deletion-log";
-import { forgetChild, forgetChildRecords } from "./forget-child";
+import { deleteAboutChild, forgetChild, forgetChildRecords } from "./forget-child";
 import { forgetOldRecords } from "./forget-old-records";
 import { holdRecords } from "./hold-records";
 import { readTables } from "./read-tables";
@@ -249,7 +249,7 @@ describe("records whose time is over", () => {
 
     expect(deletion).toMatchObject({ personId, schoolId });
 
-    await forgetChild({ personId: deletion?.personId ?? "", schoolId }, { isLogged: true });
+    await deleteAboutChild({ personId: deletion?.personId ?? "", schoolId });
 
     await expect(readEverything(schoolId)).resolves.not.toContain("CHILDWORD");
   });
@@ -285,7 +285,9 @@ describe("records whose time is over", () => {
       school: { schoolId },
     });
 
-    await deleteSchoolForGood(schoolId);
+    // A first look says no until its last days are over.
+    await expect(deleteClosedSchool(schoolId)).resolves.toBe("stays");
+    await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("deleted");
 
     await expect(findInDatabase(surname)).resolves.toStrictEqual([]);
 
@@ -294,6 +296,40 @@ describe("records whose time is over", () => {
     );
 
     await expect(prisma.school.count({ where: { id: world.sibling.schoolId } })).resolves.toBe(1);
+  });
+
+  it("of a held student stay whole when the rest of a closed school goes, with who wrote to them", async () => {
+    const { personId, schoolId } = world.home;
+    await writeLife(world.home, "HELDWORD");
+    await writeLife(world.homeElsewhere, "FREEWORD");
+    const teacherId = world.staffId("homeroom");
+
+    await workInSchool(schoolId, async ({ db }) => {
+      await db.schoolMessage.create({
+        data: { aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" },
+      });
+
+      await db.recordHold.create({
+        data: { askedBy: "A court", personId, until: new Date("2099-01-01"), why: "A case" },
+      });
+    });
+
+    await prisma.subscription.updateMany({
+      data: { periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) },
+      where: { referenceId: { in: [schoolId, world.townId] } },
+    });
+
+    await tendClosedSchool({ schoolId });
+    const later = new Date(Date.now() + 15 * MS_PER_DAY);
+
+    await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("stays");
+
+    const left = await readEverything(schoolId);
+
+    expect(left).toContain("HELDWORD");
+    expect(left).toContain("TEACHERWORD");
+    expect(left).not.toContain("FREEWORD");
+    expect(left).not.toContain("Noah Reyes");
   });
 
   it("aren't deleted from a school that came back in its last days", async () => {

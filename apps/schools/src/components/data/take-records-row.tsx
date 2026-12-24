@@ -1,6 +1,6 @@
 "use client";
 
-import { askToTakeAction } from "@/lib/settings-actions";
+import { askToTakeAction } from "@/lib/data-actions";
 import { useChange } from "@/lib/use-change";
 import {
   ListRowButton,

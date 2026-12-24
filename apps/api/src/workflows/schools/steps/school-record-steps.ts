@@ -1,6 +1,6 @@
 import {
   type ClosedSchool,
-  deleteSchoolForGood,
+  deleteClosedSchool,
   sendCertificate,
   tendClosedSchool,
 } from "@zoonk/core/schools/data/delete-closed-school";
@@ -34,10 +34,10 @@ export async function findDeletableSchoolStep(schoolId: string): Promise<ClosedS
   return tended.is === "deletable" ? tended.school : null;
 }
 
-export async function deleteSchoolStep(schoolId: string): Promise<void> {
+export async function deleteSchoolStep(schoolId: string): Promise<"deleted" | "stays"> {
   "use step";
 
-  await deleteSchoolForGood(schoolId);
+  return deleteClosedSchool(schoolId);
 }
 
 /** A step of its own, with what the one before found, since by now nothing else knows whom to tell. */

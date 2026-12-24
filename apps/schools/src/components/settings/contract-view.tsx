@@ -10,13 +10,15 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { BookOpenIcon, ClockIcon, FileTextIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, ClockIcon, DownloadIcon, FileTextIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { BillToPay } from "./bill-to-pay";
 import { CardInvoices } from "./card-invoices";
@@ -96,17 +98,23 @@ async function Ended({ contract: { ends, state } }: { contract: SchoolContract }
   const read = toDate(ends.readUntil, locale);
 
   return (
-    <p className="text-reading">
-      {state === "notice"
-        ? t(
-            "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}.",
-            { ended, read, works },
-          )
-        : t(
-            "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}.",
-            { ended, read },
-          )}
-    </p>
+    <div className="flex flex-col items-start gap-5">
+      <p className="text-reading">
+        {state === "notice"
+          ? t(
+              "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}.",
+              { ended, read, works },
+            )
+          : t(
+              "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}.",
+              { ended, read },
+            )}
+      </p>
+      <LearnLink className={buttonVariants({ variant: "outline" })} href="/settings/data">
+        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+        {t("Download everything")}
+      </LearnLink>
+    </div>
   );
 }
 
