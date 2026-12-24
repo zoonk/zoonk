@@ -7,6 +7,7 @@ import { type MicrophoneProblem } from "../speech/use-voice-recorder";
 import { type CallLength, type TimedCue } from "./live-call-clock";
 import { type CallEndingEvent, type ExchangeCheck } from "./live-call-ending-event";
 import {
+  type CallHiding,
   type LiveCallError,
   useCallLifecycle,
   useCallProblem,
@@ -43,10 +44,12 @@ export type LiveCallTask = {
   }) => Promise<ExchangeCheck | null>;
   /** What our server makes of each line while the character already answers it. Must keep its identity. */
   hearLine?: HearLine;
+  /** The call ends when its screen is hidden, unless it says otherwise. */
+  hiding?: CallHiding;
   /** The whole call's talk time. */
   minutes: number;
   /** Must keep its identity between renders, as `checkExchange` must. */
-  onEnded: (call: EndedCall) => void;
+  onEnded?: (call: EndedCall) => void;
   /** What the character is told at set moments of the call, such as an exam's next step. */
   timedCues?: readonly TimedCue[];
 };
@@ -276,6 +279,7 @@ export function useLiveCall({
     endFromOutside,
     endOnHide: connection.endOnHide,
     fail,
+    hiding: task.hiding,
     phase,
     phaseRef,
     release,

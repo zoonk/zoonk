@@ -17,6 +17,9 @@ export type LiveCallError =
   | "limit"
   | "plusRequired";
 
+/** What a locked phone or another tab does to a call: ends it, or drops it so they can call back. */
+export type CallHiding = "drops" | "ends";
+
 /**
  * The microphone opens before the call is reserved, since the server's deadline starts then and a
  * permission prompt would take its time. Null when the start was cancelled meanwhile, the problem
@@ -147,6 +150,7 @@ export function useCallLifecycle({
   endFromOutside,
   endOnHide,
   fail,
+  hiding = "ends",
   phase,
   phaseRef,
   release,
@@ -157,6 +161,7 @@ export function useCallLifecycle({
   endFromOutside: (reason: CallEndReason) => void;
   endOnHide: () => void;
   fail: (error: LiveCallError) => void;
+  hiding?: CallHiding;
   phase: LiveCallPhase;
   phaseRef: RefObject<LiveCallPhase>;
   release: () => Promise<void>;
@@ -182,7 +187,7 @@ export function useCallLifecycle({
     if (background) {
       endOnHide();
 
-      if (current === "live" || current === "connecting") {
+      if (hiding === "ends" && (current === "live" || current === "connecting")) {
         end(backToIntro);
         return;
       }
