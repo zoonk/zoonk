@@ -114,6 +114,7 @@ describe("zoonk's courses, for a company", () => {
     const { trainingId } = await take(world, ours);
 
     const { trainingId: ownTraining } = world.refunds;
+    await world.db.teamsTraining.updateMany({ data: { isOpen: true }, where: { id: trainingId } });
 
     await world.db.teamsEdition.updateMany({
       data: { courseId: own.courseId },

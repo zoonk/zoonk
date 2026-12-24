@@ -24,7 +24,7 @@ async function Mine({ params }: Pick<Props, "params">) {
 
   const seen = await getLeaving(company.address);
 
-  if (seen.status !== "ready") {
+  if (seen.status !== "ready" || !seen.data.leavesOn) {
     notFound();
   }
 

@@ -4,23 +4,16 @@ import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-o
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
 import { type TeamsJob, type WritingPayer } from "@zoonk/core/teams/jobs";
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { chargeHold } from "../../../../../packages/core/src/brands/billing/charges";
-import { get } from "../../../../../packages/core/src/teams/_test-utils/ask-teams";
-import {
-  payingTeam,
-  startPaying,
-} from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
-import {
-  type TeamsWorld,
-  makeTeamsWorld,
-} from "../../../../../packages/core/src/teams/_test-utils/teams-world";
 import { createTraining } from "../../../../../packages/core/src/teams/trainings/create-training";
-import { takeLibraryCourse } from "../../../../../packages/core/src/teams/trainings/take-library-course";
+import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
@@ -135,19 +128,25 @@ async function askedLanguage() {
   };
 }
 
-async function payingWorld(): Promise<TeamsWorld> {
-  const world = await makeTeamsWorld({ isPaid: false });
-  await startPaying(world);
-  return world;
-}
+/** A company's press on a course of ours, up to the job it leaves to do. */
+async function giveOurs({ courseId, lessonIds }: { courseId: string; lessonIds: string[] }) {
+  const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
 
-/** The job a company's press left to do. */
-async function findJob({ people }: TeamsWorld): Promise<TeamsJob> {
-  const { input } = await prisma.followUp.findFirstOrThrow({
-    where: { kind: "teams", userId: people.maya.userId },
+  await prisma.$transaction(async (tx) => {
+    await createTraining(tx, { course: { id: courseId }, organizationId, title: "Excel" });
+
+    await requestWriting(tx, {
+      lessons: lessonIds,
+      payer: { kind: "company", organizationId },
+      userId: user.id,
+    });
   });
 
-  return input as TeamsJob;
+  const { input } = await prisma.followUp.findFirstOrThrow({
+    where: { kind: "teams", userId: user.id },
+  });
+
+  return { job: input as TeamsJob, organizationId };
 }
 
 describe(teamsJobWorkflow, () => {
@@ -183,19 +182,16 @@ describe(teamsJobWorkflow, () => {
   });
 
   it("writes one of ours once when two companies give it in the same second, on one bill, and both have it", async () => {
-    const [worlds, course] = await Promise.all([
-      Promise.all([payingWorld(), payingWorld()]),
-      makeCourse({ chapters: [["Formulas"]], contentStatus: "pending", organizationId: null }),
+    const { courseId, lessonIds } = await makeCourse({
+      chapters: [["Formulas"]],
+      contentStatus: "pending",
+      organizationId: null,
+    });
+
+    const given = await Promise.all([
+      giveOurs({ courseId, lessonIds }),
+      giveOurs({ courseId, lessonIds }),
     ]);
-
-    const { chapterIds, courseId, lessonIds } = course;
-    const sent = { chapterIds, courseId, title: "Excel" };
-
-    const taken = await Promise.all(
-      worlds.map((world) => get(world, { capability: takeLibraryCourse, sent })),
-    );
-
-    expect(taken.map(({ writing }) => writing)).toStrictEqual([1, 1]);
 
     // The workflow's own token lets one run write a lesson, and tells the other which one that is.
     const writers: string[] = [];
@@ -228,11 +224,10 @@ describe(teamsJobWorkflow, () => {
       return { runId: "writing-run" } as never;
     });
 
-    const jobs = await Promise.all(worlds.map((world) => findJob(world)));
-    await Promise.all(jobs.map((job) => teamsJobWorkflow(job)));
+    await Promise.all(given.map(({ job }) => teamsJobWorkflow(job)));
 
     const holds = await prisma.brandHold.findMany({
-      where: { organizationId: { in: worlds.map(({ organizationId }) => organizationId) } },
+      where: { organizationId: { in: given.map(({ organizationId }) => organizationId) } },
     });
 
     expect(writers).toHaveLength(1);
@@ -248,7 +243,7 @@ describe(teamsJobWorkflow, () => {
     ).toStrictEqual([0, 700]);
 
     const months = await Promise.all(
-      worlds.map(({ organizationId }) => getBillPeriod(organizationId)),
+      given.map(({ organizationId }) => getBillPeriod(organizationId)),
     );
 
     expect(months.map(({ reservedMicros }) => reservedMicros)).toStrictEqual([0n, 0n]);

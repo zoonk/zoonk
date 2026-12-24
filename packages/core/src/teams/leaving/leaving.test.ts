@@ -79,8 +79,8 @@ describe("somebody who leaves", () => {
 
     await expect(place()).resolves.toMatchObject({ lastDay: null });
 
-    await expect(ask(world, { as: "nina", capability: seeLeaving })).resolves.toMatchObject({
-      status: "notFound",
+    await expect(get(world, { as: "nina", capability: seeLeaving })).resolves.toMatchObject({
+      leavesOn: null,
     });
 
     await closeLastDays({ now: THE_DAY_AFTER, organizationId: world.organizationId });
