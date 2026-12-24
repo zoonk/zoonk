@@ -2143,6 +2143,11 @@ msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, one {# osoba napisała w tym języku} few {# osoby napisały w tym języku} many {# osób napisało w tym języku} other {# osoby napisało w tym języku}}"
 
+#: src/components/dashboard/settings/outside-tool-row.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "Otwiera się w nowej karcie"
+
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "-vVZ_G"
@@ -2266,11 +2271,6 @@ msgstr "Dodaj do kursu nasze nowe zasady zwrotów."
 msgctxt "DmCI3E"
 msgid "Done. It goes on your page once your team approves it."
 msgstr "Gotowe. Pojawią się na twojej stronie, gdy twój zespół je zatwierdzi."
-
-#: src/components/dashboard/settings/tool-list.tsx
-msgctxt "sqZ1KN"
-msgid "Opens in a new tab"
-msgstr "Otwiera się w nowej karcie"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"

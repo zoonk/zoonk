@@ -2,7 +2,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type APIRequestContext, request } from "@playwright/test";
 import { z } from "zod";
 import { AUTH_BASE_PATH } from "../../apps/api/src/lib/auth-base-path.ts";
+import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
 import { type Learner } from "./exposure.mts";
+import { redactQuery } from "./requests.mts";
 
 type StorageState = Awaited<ReturnType<APIRequestContext["storageState"]>>;
 
@@ -74,7 +76,7 @@ async function post(context: APIRequestContext, url: string, data: Record<string
   return response;
 }
 
-export async function signIn({
+async function signInWithCode({
   app,
   baseUrl,
   email,
@@ -113,4 +115,60 @@ export async function signIn({
   } finally {
     await context.dispose();
   }
+}
+
+/** A company's page has no sign-in of its own: its `/login` brings the session over from the API. */
+async function openCompanySession({
+  baseUrl,
+  storageState,
+}: {
+  baseUrl: string;
+  storageState: StorageState;
+}): Promise<StorageState> {
+  const context = await request.newContext({ storageState });
+
+  try {
+    const response = await context.get(new URL("/login?next=/dashboard", baseUrl).href);
+
+    // A login that fails stays on the API's own pages.
+    if (!response.ok() || new URL(response.url()).origin !== new URL(baseUrl).origin) {
+      throw new Error(
+        `Signing in to ${baseUrl} ended at ${redactQuery(response.url())} with ${response.status()}.`,
+      );
+    }
+
+    return await context.storageState();
+  } finally {
+    await context.dispose();
+  }
+}
+
+export async function signIn({
+  app,
+  baseUrl,
+  checkout,
+  email,
+}: {
+  app: string;
+  baseUrl: string;
+  checkout: string;
+  email: string;
+}) {
+  const serviceUrl = (serviceName: string) =>
+    getServiceUrl({ currentDirectory: checkout, serviceName });
+
+  const mailboxUrl = getMailboxCaptureUrl(serviceUrl("mailbox"));
+
+  if (app !== "sites") {
+    return signInWithCode({ app, baseUrl, email, mailboxUrl });
+  }
+
+  const { learner, storageState } = await signInWithCode({
+    app: "api",
+    baseUrl: serviceUrl("api"),
+    email,
+    mailboxUrl,
+  });
+
+  return { learner, storageState: await openCompanySession({ baseUrl, storageState }) };
 }

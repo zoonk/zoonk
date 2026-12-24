@@ -22,7 +22,8 @@ change" says when to use it.
   --email <address>   sign in as this seeded learner on both sides
   --persona <args>    sign in as a learner pnpm dev:persona <args> makes on each side, for steps
                       that change what the learner has
-  --app <name>        the app to serve, capture and measure (main)
+  --app <name>        the app to serve, capture and measure (main); sites opens the seeded
+                      company's page, and /dashboard as company-owner@zoonk.test
   --video, --viewports <list> (phone,laptop), --schemes <list> (light)
                       as pnpm pr:capture
   --measure           measure the paths with pnpm verify:pages on each side instead of capturing
