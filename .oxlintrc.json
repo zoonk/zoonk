@@ -570,6 +570,10 @@
     },
     {
       "files": [
+        "packages/core/src/practice/_utils/claim-free-practice.ts",
+        "packages/core/src/practice/forget-old-practice.ts",
+        "packages/core/src/practice/team-topics.ts",
+        "packages/core/src/practice/test-situation.ts",
         "packages/core/src/teams/access/find-company.ts",
         "packages/core/src/teams/access/history.ts",
         "packages/core/src/teams/access/teams-actor.ts",

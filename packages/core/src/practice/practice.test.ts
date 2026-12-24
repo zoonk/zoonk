@@ -6,24 +6,43 @@ import {
   type PracticeMarks,
 } from "@zoonk/ai/tasks/practice/practice-marks";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { settleHoldInWrite } from "../brands/billing/holds";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
+import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
+import { makeSituation } from "./company-situation";
+import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
+import { forgetOldPractice } from "./forget-old-practice";
 import { goBackInPractice } from "./go-back";
 import { hearLine } from "./hear-line";
+import { seeSituation } from "./list-practices";
+import { startOwnSituation } from "./own-situation";
+import { sofaArrivedTorn } from "./ready/sofa-arrived-torn";
 import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
+import { saveSituationPage } from "./situations";
 import { startPractice } from "./start-practice";
+import { writeTeamTopics } from "./team-topics";
+import { askSituationTest } from "./test-situation";
 
 // The two models: what they'd say of a line and of an end. Everything else is real.
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/practice/write-practice-situation", () => ({
+  writePracticeSituation: vi.fn(),
+}));
+
 vi.mock("@zoonk/ai/tasks/practice/review-practice", () => ({ reviewPractice: vi.fn() }));
 
+const DAYS_AGO = 31;
 const RUDE = "Calm down, lady";
 
 const MARKS = new Map<string, Partial<PracticeMarks> & { danger?: PracticeDanger }>([
@@ -144,11 +163,11 @@ describe("a practice", () => {
     const last = await nina.talk(runId, "I'll check it myself");
     const after = await nina.see(runId);
 
-    expect(JSON.stringify(during)).not.toMatch(/turns eighty|day’s pay|hour after six/u);
     expect(during.end).toBeNull();
     expect(last).toMatchObject({ data: { leaves: "agreed" }, status: "ready" });
     expect(after.end).toMatchObject({ counts: true, how: "agreed" });
-    expect(after.end?.hid).toContain("day’s pay");
+    expect(sofaArrivedTorn.page.secrets.map(({ hides }) => hides)).toContain(after.end?.hid);
+    expect(JSON.stringify(during)).not.toContain(after.end?.hid);
     expect(after.end?.goals.map(({ line }) => line)).toStrictEqual([1, 3, 3]);
   });
 
@@ -278,6 +297,330 @@ describe("a practice", () => {
     await expect(review()).resolves.toMatchObject({ data: { review: { moment: 1 } } });
   });
 
+  it("tells the work it was practiced, once, and nothing about how it went", async () => {
+    const { db, people, practice } = world;
+
+    const assignment = await db.teamsAssignment.create({
+      data: { givenById: people.maya.id, kind: "situation", situationId: practice.situationId },
+    });
+
+    const work = await db.teamsWork.create({
+      data: {
+        assignmentId: assignment.id,
+        kind: "situation",
+        personId: people.marcus.id,
+        situationId: practice.situationId,
+      },
+    });
+
+    const marcus = as("marcus");
+    const read = () => db.teamsWork.findFirst({ where: { id: work.id } });
+
+    const short = await marcus.open({ workId: work.id });
+    await marcus.talk(short, "When do you need it?");
+    const long = await marcus.open({ workId: work.id });
+    const afterOneLine = await read();
+
+    await marcus.talk(long, RUDE);
+    await marcus.talk(long, RUDE);
+    const after = await read();
+
+    expect(afterOneLine?.practicedOn).toBeNull();
+    expect(after?.practicedOn).toStrictEqual(after?.doneOn);
+    expect(after).toMatchObject({ doneOn: expect.any(Date), result: null });
+  });
+
+  it("sets money aside for each run, gives it back once it ends, and passes it to every model", async () => {
+    const noah = as("noah");
+    const runId = await noah.open();
+    const run = await prisma.practiceRun.findUniqueOrThrow({ where: { id: runId } });
+    const hold = () => prisma.brandHold.findUniqueOrThrow({ where: { id: run.holdId ?? "" } });
+    const open = await hold();
+
+    await noah.talk(runId, RUDE);
+    await noah.talk(runId, RUDE);
+    const closed = await hold();
+
+    expect(open).toMatchObject({ organizationId: world.organizationId, settledAt: null });
+    expect(closed.settledAt).not.toBeNull();
+
+    expect(vi.mocked(markPracticeLine).mock.calls[0]?.[0].analytics).toMatchObject({
+      holdId: open.id,
+    });
+  });
+
+  it("gives an owner with no plan one practice and the ways back into it, and nobody else", async () => {
+    const alone = await makeTeamsWorld();
+
+    const start = (persona: "nina" | "victor") =>
+      alone.as(persona, () =>
+        runOwn({
+          capability: startPractice,
+          company: alone.address,
+          sent: {
+            channel: "chat",
+            isHard: false,
+            situationId: alone.practice.situationId,
+            workId: null,
+          },
+        }),
+      );
+
+    await alone.db.practiceRun.deleteMany({ where: {} });
+    const refused = { reason: "noPlan", status: "refused" };
+
+    await expect(start("nina")).resolves.toStrictEqual(refused);
+    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(start("victor")).resolves.toStrictEqual(refused);
+
+    // Deleting them takes their words, and earns no more.
+    const runs = await alone.db.practiceRun.findMany();
+
+    await Promise.all(
+      runs
+        .filter(({ endedAt }) => endedAt !== null)
+        .map(({ id: runId }) =>
+          alone.as("victor", () =>
+            runOwn({ capability: deletePractice, company: alone.address, sent: { runId } }),
+          ),
+        ),
+    );
+
+    const left = await alone.db.practiceLine.findMany();
+
+    expect(new Set(left.map(({ runId }) => runId)).size).toBe(1);
+    await expect(start("victor")).resolves.toStrictEqual(refused);
+  });
+
+  it("goes over a full limit only for what still waits", async () => {
+    const full = await makeTeamsWorld();
+    await startPaying(full, { limit: 0.000001 });
+    const { practice } = full;
+
+    const assignment = await full.db.teamsAssignment.create({
+      data: { kind: "situation", situationId: practice.situationId },
+    });
+
+    const work = await full.db.teamsWork.create({
+      data: {
+        assignmentId: assignment.id,
+        dueOn: new Date("2027-01-08"),
+        kind: "situation",
+        personId: full.people.carla.id,
+        situationId: practice.situationId,
+      },
+    });
+
+    const start = (workId: string | null) =>
+      full.as("carla", () =>
+        runOwn({
+          capability: startPractice,
+          company: full.address,
+          sent: { channel: "chat", isHard: false, situationId: practice.situationId, workId },
+        }),
+      );
+
+    const refused = { reason: "full", status: "refused" };
+
+    await expect(start(null)).resolves.toStrictEqual(refused);
+    await expect(start(work.id)).resolves.toMatchObject({ status: "ready" });
+
+    await full.db.teamsWork.updateMany({
+      data: { practicedOn: new Date("2026-12-23") },
+      where: { id: work.id },
+    });
+
+    await expect(start(work.id)).resolves.toStrictEqual(refused);
+  });
+
+  it("writes a company's situation once for a request, however often it's sent", async () => {
+    const maker = await makeTeamsWorld();
+    await startPaying(maker);
+
+    vi.mocked(writePracticeSituation).mockResolvedValue({
+      data: { page: sofaArrivedTorn.page, stop: null },
+    } as Awaited<ReturnType<typeof writePracticeSituation>>);
+
+    const requestId = randomUUID();
+
+    const make = () =>
+      maker.as("writer", () =>
+        makeSituation({ company: maker.address, description: "a torn sofa", requestId }),
+      );
+
+    await Promise.all([make(), make()]);
+    const again = await make();
+    const drafts = await maker.db.teamsSituation.findMany({ where: { state: "draft" } });
+
+    expect(writePracticeSituation).toHaveBeenCalledOnce();
+    expect(again).toStrictEqual({ reason: "busy", status: "refused" });
+    expect(drafts).toHaveLength(1);
+  });
+
+  it("holds for a whole test, once while it plays, and again after one that failed", async () => {
+    const tested = await makeTeamsWorld();
+    await startPaying(tested);
+    const { situationId } = tested.practice;
+    const page = { ...sofaArrivedTorn.page, offer: "The one on display, on Friday." };
+
+    await tested.db.teamsSituation.updateMany({
+      data: { page, state: "draft" },
+      where: { id: situationId },
+    });
+
+    const ask = () =>
+      tested.as("writer", () =>
+        runTeamsCapability({
+          capability: askSituationTest,
+          company: tested.address,
+          sent: { situationId },
+        }),
+      );
+
+    const holds = () =>
+      prisma.brandHold.findMany({
+        orderBy: { createdAt: "asc" },
+        where: { organizationId: tested.organizationId },
+      });
+
+    await Promise.all([ask(), ask()]);
+    const [first, ...others] = await holds();
+    await prisma.$transaction((tx) => settleHoldInWrite(tx, first?.id ?? ""));
+    await ask();
+    const after = await holds();
+
+    expect(others).toHaveLength(0);
+    expect(first?.heldMicros).toBeGreaterThanOrEqual(800_000);
+    expect(after).toHaveLength(2);
+    expect(after[1]?.settledAt).toBeNull();
+  });
+
+  it("says what's hard for a team of five on a Monday, and nothing of four", async () => {
+    const team = await makeTeamsWorld();
+    const monday = new Date("2026-12-28T09:00:00Z");
+
+    const topics = () => team.db.teamsTopics.findMany();
+    const members = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
+
+    await team.db.practiceRun.updateMany({
+      data: { endedAt: new Date("2026-12-23") },
+      where: { endedAt: null },
+    });
+
+    await writeTeamTopics({ now: new Date("2026-12-29T09:00:00Z") });
+    const onTuesday = await topics();
+
+    await writeTeamTopics({ now: monday });
+    await writeTeamTopics({ now: monday });
+    const written = await topics();
+
+    await team.db.teamsTopics.deleteMany({ where: {} });
+
+    await team.db.practiceRun.deleteMany({
+      where: { userId: { in: members.slice(0, 2).map((name) => team.people[name].userId) } },
+    });
+
+    await writeTeamTopics({ now: monday });
+
+    expect(onTuesday).toHaveLength(0);
+    expect(written).toHaveLength(1);
+    expect(JSON.stringify(written[0]?.topics)).toContain("Agree on a day");
+    expect(JSON.stringify(written)).not.toContain(team.people.nina.userId);
+    await expect(topics()).resolves.toHaveLength(0);
+  });
+
+  it("takes an edited situation away from people until it's tested", async () => {
+    const edited = await makeTeamsWorld();
+    const { situationId } = edited.practice;
+    const { page } = sofaArrivedTorn;
+
+    const save = (offer: string) =>
+      edited.as("writer", () =>
+        runTeamsCapability({
+          capability: saveSituationPage,
+          company: edited.address,
+          sent: { channels: ["chat"], page: { ...page, offer }, situationId },
+        }),
+      );
+
+    const isFound = async () => {
+      const seen = await edited.as("nina", () =>
+        runOwn({ capability: seeSituation, company: edited.address, sent: { situationId } }),
+      );
+
+      return seen.status === "ready";
+    };
+
+    await save("Anything they ask for.");
+    const whileEdited = await isFound();
+    await save(page.offer);
+
+    expect(whileEdited).toBe(false);
+    await expect(isFound()).resolves.toBe(true);
+  });
+
+  it("makes one of their own once, with a first name only, and none about a layoff", async () => {
+    const writer = as("writer");
+
+    vi.mocked(writePracticeSituation).mockImplementation(async ({ description }) => {
+      const { page } = sofaArrivedTorn;
+      const isLayoff = description.includes("fire");
+
+      return { data: isLayoff ? { page: null, stop: "layoff" } : { page, stop: null } } as Awaited<
+        ReturnType<typeof writePracticeSituation>
+      >;
+    });
+
+    const make = (runId: string, description: string) =>
+      writer.own(() =>
+        startOwnSituation({
+          company: writer.company,
+          description,
+          offer: "",
+          reaction: "Quiet",
+          runId,
+        }),
+      );
+
+    const runId = randomUUID();
+    const layoffId = randomUUID();
+    const twice = await Promise.allSettled([make(runId, "tell Diane"), make(runId, "tell Diane")]);
+    const layoff = await make(layoffId, "fire Ana");
+    const made = await writer.see(runId);
+    const layoffRun = await prisma.practiceRun.findUnique({ where: { id: layoffId } });
+
+    expect(writePracticeSituation).toHaveBeenCalledTimes(2);
+    expect(twice.filter(({ status }) => status === "fulfilled")).not.toHaveLength(0);
+    expect(made).toMatchObject({ person: { name: "Diane" }, situationId: null });
+    expect(layoff).toMatchObject({ data: { stop: "layoff" } });
+    expect(layoffRun).toBeNull();
+  });
+
+  it("forgets what was said after 30 days, and keeps how it ended", async () => {
+    const carla = as("carla");
+    const runId = await carla.open();
+    await carla.talk(runId, RUDE);
+    await carla.talk(runId, RUDE);
+    const lines = () => prisma.practiceLine.count({ where: { runId } });
+
+    await forgetOldPractice({ now: new Date() });
+    const kept = await lines();
+
+    // Only this one is made old, since the clean-up goes over every company at once.
+    await prisma.practiceLine.updateMany({
+      data: { createdAt: new Date(Date.now() - DAYS_AGO * MS_PER_DAY) },
+      where: { runId },
+    });
+
+    await forgetOldPractice({ now: new Date() });
+
+    expect(kept).toBeGreaterThan(0);
+    await expect(lines()).resolves.toBe(0);
+    await expect(carla.see(runId)).resolves.toMatchObject({ end: { counts: true, how: "fedUp" } });
+  });
+
   it("starts nothing once chats are off, and lets whoever is in one finish", async () => {
     const other = await makeTeamsWorld();
     const mine = world;
@@ -301,7 +644,7 @@ describe("a practice", () => {
         status: "ready",
       });
 
-      await expect(carla.start()).resolves.toStrictEqual({ reason: "chatsOff", status: "refused" });
+      await expect(carla.start()).resolves.toStrictEqual({ reason: "off", status: "refused" });
 
       await expect(carla.start({ channel: "colleague" })).resolves.toMatchObject({
         status: "ready",

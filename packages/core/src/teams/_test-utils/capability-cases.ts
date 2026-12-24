@@ -1,15 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { type CapabilityCase, type OwnCase } from "./capability-case";
 import { placeAt } from "./given-course";
-import { type Persona, SAID_ID, type TeamsWorld } from "./teams-world";
-
-export type CapabilityCase = {
-  /** Everybody who may, by hand and never worked out from the roles. */
-  can: readonly Persona[];
-  /** What it's asked about, in the company's Support team. */
-  input: (world: TeamsWorld) => Record<string, unknown>;
-  /** The same about the Warehouse, which whoever leads Support has nothing to do with. */
-  elsewhere?: (world: TeamsWorld) => Record<string, unknown>;
-};
+import { PRACTICE_OWN_CASES, PRACTICE_TEAMS_CASES } from "./practice-cases";
+import { type TeamsWorld } from "./teams-world";
 
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
@@ -36,6 +29,7 @@ function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse"
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  ...PRACTICE_TEAMS_CASES,
   addSignedSheet: {
     can: THEIR_LEAD,
     elsewhere: ({ lifting, organizationId }) => ({
@@ -193,14 +187,14 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
   },
-  // One already stopped, which whoever may stop it hears.
   stopGiving: {
     can: ["elena", ...RUN],
     input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
   },
+  // One already stopped, which whoever may stop it hears.
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
-  // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
+  // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   writeToPeople: {
@@ -218,21 +212,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
 };
 
-export type OwnCase = {
-  /** Asked by whoever it's about. */
-  input: (world: TeamsWorld, persona: Persona) => Record<string, unknown>;
-  /** Whether it names something that somebody else has too, so a colleague's id can be tried. */
-  isAboutTheirs: boolean;
-};
-
-/** Any of these about a run: a colleague's isn't there. */
-function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
-  return {
-    input: ({ practice }, persona) => ({ runId: practice.runOf(persona), ...more() }),
-    isAboutTheirs: true,
-  };
-}
-
 type More = (world: TeamsWorld) => Record<string, unknown>;
 
 /** The course somebody gave them, and one lesson of it. */
@@ -248,6 +227,7 @@ function aboutLesson(more: More = () => ({})): OwnCase {
 }
 
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
+  ...PRACTICE_OWN_CASES,
   answerLesson: aboutLesson(({ refunds }) => ({
     answer: { kind: "check", optionId: "a" },
     attemptId: randomUUID(),
@@ -264,13 +244,8 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     }),
     isAboutTheirs: true,
   },
-  claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
-  claimPracticeReview: aboutRun(),
   countAlone: aboutCourse(),
-  dropPracticeLine: aboutRun(() => ({ position: 1 })),
-  endPractice: aboutRun(),
   finishLesson: aboutLesson(() => ({ round: 1, version: 1 })),
-  goBackInPractice: aboutRun(() => ({ position: 1 })),
   keepClock: aboutLesson(() => ({ state: "running" })),
   keepPlace: aboutLesson(({ refunds }) => ({
     place: placeAt(refunds.lessons[0]?.steps[1]?.id ?? ""),
@@ -278,12 +253,6 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     version: 1,
   })),
   openLesson: aboutLesson(() => ({ version: 1 })),
-  readPracticeForModel: aboutRun(),
-  savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
-  savePracticeReview: aboutRun(() => ({
-    positions: [],
-    review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
-  })),
   sayItHelped: aboutCourse(() => ({ helped: true })),
   seeAnswer: {
     input: ({ noteOf }, persona) => ({ id: noteOf(persona), kind: "note" }),
@@ -298,22 +267,11 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
-  seePractice: aboutRun(),
   seeReturns: { input: () => ({}), isAboutTheirs: false },
   seeToday: { input: () => ({}), isAboutTheirs: false },
-  settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
   startLanguage: {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
     isAboutTheirs: true,
-  },
-  startPractice: {
-    input: ({ practice }) => ({
-      channel: "colleague",
-      isHard: false,
-      situationId: practice.situationId,
-      workId: null,
-    }),
-    isAboutTheirs: false,
   },
   tickWork: { input: ({ taskOf }, persona) => ({ workId: taskOf(persona) }), isAboutTheirs: true },
 };

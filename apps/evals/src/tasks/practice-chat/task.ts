@@ -2,11 +2,9 @@ import { type CodeCheckResult, type Task } from "@/lib/types";
 import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
 import { sumLanguageModelUsage } from "@zoonk/ai/provenance/combine-task-provenance";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
-import {
-  type PracticeTrainee,
-  playPracticeTrainee,
-} from "@zoonk/ai/tasks/practice/play-practice-trainee";
+import { playPracticeTrainee } from "@zoonk/ai/tasks/practice/play-practice-trainee";
 import { type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
+import { type PracticeTrainee } from "@zoonk/ai/tasks/practice/practice-trainees";
 import { type PracticeSaid } from "@zoonk/ai/tasks/practice/practice-transcript";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
 import { type PracticeState } from "@zoonk/core/practice/mood";
