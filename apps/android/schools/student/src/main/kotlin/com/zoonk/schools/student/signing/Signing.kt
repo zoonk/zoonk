@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,6 +51,8 @@ import com.zoonk.android.R as ZoonkR
 
 /** Long enough for its 20 megabytes on a slow connection. */
 private val PATIENCE = 90.seconds
+
+private val WIDE = 640.dp
 
 /** A student's one choice of having their lessons signed, kept with them for any device. */
 @Stable
@@ -105,10 +109,16 @@ internal fun rememberSigning(
 
 /** In the menu of a lesson, practice and a test. */
 @Composable
-internal fun SigningItem(choice: SigningChoice) {
+internal fun SigningItem(
+    choice: SigningChoice,
+    close: () -> Unit,
+) {
     DropdownMenuItem(
         text = { Text(choice.name) },
-        onClick = { choice.switchTo(!choice.isOn) },
+        onClick = {
+            choice.switchTo(!choice.isOn)
+            close()
+        },
         modifier = Modifier.semantics { toggleableState = ToggleableState(choice.isOn) },
         leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_back_hand), contentDescription = null) },
         trailingIcon = { if (choice.isOn) Icon(painterResource(ZoonkR.drawable.ic_check), contentDescription = null) },
@@ -171,7 +181,9 @@ private fun Signer(
     // It stays in memory while it's hidden, and out of the way of a finger and of TalkBack.
     if (shown == null || !isShown) return
 
-    Box(modifier.padding(end = 8.dp, bottom = 96.dp).size(224.dp, 314.dp)) {
+    // Main's: whole where there's room, and four fifths of it on a phone.
+    val width = if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < WIDE) 224.dp else 280.dp
+    Box(modifier.padding(end = 8.dp, bottom = 96.dp).size(width, width * 1.4f)) {
         AndroidView(factory = { shown.view.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
         if (shown.state == Translator.State.Loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
         if (shown.state == Translator.State.Failed) {

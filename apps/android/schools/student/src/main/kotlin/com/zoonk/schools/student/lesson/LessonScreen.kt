@@ -151,7 +151,7 @@ private fun PlayedLesson(
                         menu =
                             LessonMenu(
                                 report = { close ->
-                                    signing?.let { SigningItem(it) }
+                                    signing?.let { SigningItem(it, close) }
                                     TalkItem(navigator, close)
                                 },
                             ),

@@ -7,16 +7,24 @@
   iframe {
     margin: 0;
     border: 0;
-    width: 100%;
-    height: 100%;
     background: transparent;
     color-scheme: light;
+  }
+  /* The narrowest it draws whole, as main lays it out. A phone shows it smaller. */
+  iframe {
+    display: block;
+    width: 280px;
+    height: 392px;
+    transform-origin: 0 0;
   }
 </style>
 <!-- With no origin of its own, the translator reads nothing around it. -->
 <iframe referrerpolicy="no-referrer" sandbox="allow-scripts" src="vlibras.html"></iframe>
 <script>
   const frame = document.querySelector("iframe");
+  const fit = () => (frame.style.transform = `scale(${innerWidth / 280})`);
+  addEventListener("resize", fit);
+  fit();
   addEventListener("message", ({ data, source }) => {
     if (source === frame.contentWindow) zoonkSigning.postMessage(String(data));
   });

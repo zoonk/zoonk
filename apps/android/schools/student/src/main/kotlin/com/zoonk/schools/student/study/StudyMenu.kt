@@ -68,7 +68,7 @@ internal fun StudyMenu(
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             val close = { isOpen = false }
             own?.invoke(close)
-            signing?.let { SigningItem(it) }
+            signing?.let { SigningItem(it, close) }
             TalkItem(navigator, close)
         }
     }
