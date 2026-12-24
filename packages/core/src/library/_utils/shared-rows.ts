@@ -62,6 +62,20 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
   });
 }
 
+/** What a lesson is called and how long it takes, for a list of them. */
+export async function getLessonNameRows(lessonIds: string[]) {
+  "use cache";
+
+  if (lessonIds.length === 0) {
+    return [];
+  }
+
+  return prisma.lesson.findMany({
+    select: { estimatedMinutes: true, id: true, title: true },
+    where: { id: { in: lessonIds } },
+  });
+}
+
 export async function getSkillNameRows(skillIds: string[]) {
   "use cache";
 

@@ -1,0 +1,264 @@
+import "server-only";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { workInSchool } from "../access/work-in-school";
+import { toDay } from "../day/day-date";
+import { toInstant } from "../day/school-time";
+import { buildCalendar } from "../places/calendar";
+import { yearRulesSchema } from "../places/year-schema";
+import { answerQuestions } from "../work/answer-questions";
+import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
+import { listDueDays } from "../work/due-days";
+import { makeVersion } from "../work/make-version";
+import { sealWords } from "../work/own-words";
+import { copyBankQuestions } from "../work/practice-questions";
+import { toJson } from "../work/to-json";
+import {
+  type SeededName,
+  seededClassId,
+  seededEnrollmentId,
+  seededId,
+  seededPersonId,
+  seededSubjectId,
+} from "./seeded-ids";
+import { type SeededSchool } from "./write-school";
+
+const DAYS_AWAY = 2;
+const ANSWER_MS = 9000;
+/** In the middle of a school day, wherever the school is. */
+const NOON_MS = 18 * MS_PER_HOUR;
+/** One in so many gets the first question wrong, and most of the class misses the last one. */
+const MISSES_FIRST = 5;
+const GETS_LAST = 3;
+
+const PLANTS = [
+  "The one by the window got taller and very green. The one in the dark went yellow and fell over.",
+  "Mine in the dark grew long but thin, and it was almost white. I think it was looking for light.",
+  "They were the same the first week. Then the dark one stopped and its leaves came off.",
+];
+
+type Given = { classId: string; db: SchoolsDb; key: string; teacherId: string };
+
+/** The student who missed the last days, so there's something to catch up on. */
+async function beAway({ classId, db, key, name }: Given & { name: SeededName }): Promise<Date[]> {
+  const rolls = await db.attendanceRoll.findMany({
+    orderBy: { day: "desc" },
+    skip: 1,
+    take: DAYS_AWAY,
+    where: { classId },
+  });
+
+  const enrollmentId = seededEnrollmentId(key, name);
+
+  const known = await db.attendanceMark.findFirst({ where: { classId, meaning: "unexcused" } });
+
+  await db.attendanceMark.createMany({
+    data: rolls.map(({ id }) => ({
+      classId,
+      code: known?.code ?? "",
+      enrollmentId,
+      meaning: "unexcused" as const,
+      rollId: id,
+    })),
+    skipDuplicates: true,
+  });
+
+  return rolls.map(({ day }) => new Date(day.getTime() + NOON_MS)).toReversed();
+}
+
+async function answerPractice({
+  assignmentId,
+  classId,
+  db,
+  key,
+  students,
+  timeZone,
+}: Given & { assignmentId: string; students: readonly SeededName[]; timeZone: string }) {
+  const { content } = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+  const { questions, versions } = readAssignmentContent({ content, kind: "practice" });
+  const workId = (name: SeededName) => seededId(key, "work", assignmentId, ...name);
+
+  const works = students.map((name) => ({
+    id: workId(name),
+    personId: seededPersonId(key, name),
+    variant: FIRST_VERSION,
+  }));
+
+  await db.work.createMany({
+    data: students.map((name) => ({
+      assignmentId,
+      classId,
+      enrollmentId: seededEnrollmentId(key, name),
+      finishedAt: new Date(),
+      id: workId(name),
+      personId: seededPersonId(key, name),
+      state: "finished" as const,
+      variant: FIRST_VERSION,
+    })),
+    skipDuplicates: true,
+  });
+
+  await answerQuestions({
+    answers: works.flatMap((work, student) =>
+      questions.flatMap((question, index) => {
+        if (question.format !== "multipleChoice") {
+          return [];
+        }
+
+        const { options } = question.content;
+        const isLast = index === questions.length - 1;
+
+        const isRight = isLast
+          ? student % GETS_LAST === 0
+          : index > 0 || student % MISSES_FIRST !== 1;
+
+        const picked = options.findIndex(({ isCorrect }) => isCorrect === isRight);
+
+        return [
+          {
+            answer: {
+              selectedIndex: versions[FIRST_VERSION]?.[index]?.choices.indexOf(picked) ?? 0,
+            },
+            answeredAt: new Date(),
+            durationMs: ANSWER_MS,
+            questionId: question.id,
+            submissionId: seededId(work.id, question.id),
+            via: "screen" as const,
+            work,
+          },
+        ];
+      }),
+    ),
+    assignmentId,
+    db,
+    timeZone,
+  });
+}
+
+/**
+ * What a class has to do besides its lesson: practice most of them finished and many missed the same way,
+ * something to hand in that a few have, a text for any day, and a student who was away when it was given.
+ */
+export async function seedClassWork({
+  away,
+  className,
+  itemIds,
+  school: { classes, key },
+  skillName,
+  teacher,
+}: {
+  away: SeededName;
+  className: string;
+  itemIds: readonly string[];
+  school: SeededSchool;
+  skillName: string;
+  teacher: SeededName;
+}): Promise<void> {
+  const copied = await copyBankQuestions(itemIds);
+  const questions = copied.map(({ question }) => question);
+  const classId = seededClassId(key, className);
+  const { grade = "", students = [] } = classes.find(({ name }) => name === className) ?? {};
+  const here = students.filter((name) => name !== away);
+  const id = (work: string) => seededId(key, "assignment", className, work);
+  const subject = (name: string) => seededSubjectId(key, { name: className, subject: name });
+
+  await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+    const given = { classId, db, key, teacherId: seededPersonId(key, teacher) };
+    const [first = new Date(), second = first] = await beAway({ ...given, name: away });
+    const today = getSchoolDay({ now: new Date(), timeZone: school.timeZone });
+
+    const { year } = await db.schoolClass.findUniqueOrThrow({
+      include: { year: true },
+      where: { id: classId },
+    });
+
+    const [soon, later = soon] = listDueDays({
+      calendar: buildCalendar({ grade, rules: yearRulesSchema.parse(year.rules) }),
+      today: toDay(today),
+    }).map((day) => toInstant({ day, time: "23:59", timeZone: school.timeZone }));
+
+    const shared = { classId, givenById: given.teacherId };
+
+    await db.assignment.createMany({
+      data: [
+        {
+          ...shared,
+          classSubjectId: subject("science"),
+          content: toJson({
+            accepts: ["photo", "voice", "text"],
+            prompt:
+              "Put one plant by a window and one in a dark cupboard. After a week, tell what happened to each one, with a photo or in your own words.",
+          }),
+          createdAt: first,
+          dueAt: later,
+          id: id("plants"),
+          kind: "file" as const,
+          title: "A plant in the dark",
+        },
+        {
+          ...shared,
+          classSubjectId: subject("math"),
+          content: toJson({
+            questions,
+            versions: {
+              [FIRST_VERSION]: makeVersion({
+                assignmentId: id("practice"),
+                letter: FIRST_VERSION,
+                questions,
+              }),
+            },
+          }),
+          createdAt: second,
+          dueAt: soon,
+          id: id("practice"),
+          kind: "practice" as const,
+          title: skillName,
+        },
+        {
+          ...shared,
+          classSubjectId: subject("english"),
+          content: toJson({
+            language: "en",
+            prompt: "What would a visitor notice first on your street? Write about 100 words.",
+            rubric: [],
+          }),
+          id: id("street"),
+          kind: "writing" as const,
+          title: "Your street",
+        },
+      ],
+      skipDuplicates: true,
+    });
+
+    await db.work.createMany({
+      data: PLANTS.flatMap((text, index) => {
+        const name = here[index + 1];
+
+        return name
+          ? [
+              {
+                assignmentId: id("plants"),
+                classId,
+                enrollmentId: seededEnrollmentId(key, name),
+                finishedAt: new Date(),
+                id: seededId(key, "work", "plants", ...name),
+                personId: seededPersonId(key, name),
+                state: "handedIn" as const,
+                words: sealWords([text]),
+              },
+            ]
+          : [];
+      }),
+      skipDuplicates: true,
+    });
+
+    // The first of the class still has it to do, so her page has something on it.
+    await answerPractice({
+      ...given,
+      assignmentId: id("practice"),
+      students: here.slice(1, -DAYS_AWAY),
+      timeZone: school.timeZone,
+    });
+  });
+}

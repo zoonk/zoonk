@@ -17,7 +17,7 @@ export type QuestionBlockPhase =
   | { kind: "finishing" }
   | { kind: "finishReady" }
   | { kind: "finishFailed" }
-  | { kind: "finished"; moment: StudyMomentView };
+  | { kind: "finished"; moment: StudyMomentView | null };
 
 export type QuestionBlockState = {
   answers: Record<string, { answer: StudyQuestionAnswer; blank: boolean; isCorrect: boolean }>;
@@ -38,7 +38,7 @@ type QuestionBlockAction =
   | { type: "next" }
   | { type: "finish" }
   | { type: "finishFailed" }
-  | { moment: StudyMomentView; type: "finished" }
+  | { moment: StudyMomentView | null; type: "finished" }
   | { isCorrect: boolean; type: "saidIt" };
 
 export function getQuestionAt<TQuestion>({

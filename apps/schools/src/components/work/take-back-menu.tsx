@@ -1,0 +1,44 @@
+"use client";
+
+import { getClassWorkPath } from "@/lib/school-paths";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { Undo2Icon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useTransition } from "react";
+import { takeBackWorkAction } from "./work-actions";
+
+/** Only while no student has opened it, so nothing of theirs is lost. */
+export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; classId: string }) {
+  const t = useExtracted();
+  const router = useRouter();
+  const [isTaking, startTaking] = useTransition();
+
+  const takeBack = () =>
+    startTaking(async () => {
+      const { data: isBack } = await safeAsync(() => takeBackWorkAction(assignmentId));
+
+      if (isBack) {
+        showSuccessToast(t("Taken back"));
+        router.push(getClassWorkPath(classId));
+      } else {
+        showErrorToast(t("Someone has opened it already"));
+        router.refresh();
+      }
+    });
+
+  return (
+    <TaskHeaderMenu>
+      <DropdownMenuItem disabled={isTaking} onClick={takeBack}>
+        <Undo2Icon aria-hidden="true" />
+        {t({
+          description: "[button] A teacher takes back work they gave, before anyone opened it.",
+          message: "Take it back",
+        })}
+      </DropdownMenuItem>
+    </TaskHeaderMenu>
+  );
+}

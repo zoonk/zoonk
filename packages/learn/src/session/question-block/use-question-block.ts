@@ -4,9 +4,9 @@ import { useEffect, useEffectEvent, useReducer } from "react";
 import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { type AnswerSender, getSentDurationMs } from "../../mistakes/drill/drill-types";
 import {
+  type QuestionsFinishOutcome,
   type StudyAnswerOutcome,
   type StudyBlockDetail,
-  type StudyFinishOutcome,
   type StudyQuestionAnswer,
 } from "../session-types";
 import {
@@ -26,7 +26,7 @@ export type QuestionBlockActions = {
     durationMs: number;
     itemId: string;
   }) => Promise<StudyAnswerOutcome>;
-  finish: () => Promise<StudyFinishOutcome>;
+  finish: () => Promise<QuestionsFinishOutcome>;
   refresh: () => void;
 };
 

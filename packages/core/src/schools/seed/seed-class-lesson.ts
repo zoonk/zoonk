@@ -11,7 +11,7 @@ import { toJson } from "../work/to-json";
 import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
 import { type SeededAdult, type SeededSchool } from "./write-school";
 
-/** A sixth grade's math class follows a course, and its teacher gave the first lesson. */
+/** A sixth grade's math class follows a course, and its teacher gave the first lesson. Returns what to practice it with. */
 export async function seedClassLesson({
   className,
   school: { key },
@@ -20,8 +20,8 @@ export async function seedClassLesson({
   className: string;
   school: SeededSchool;
   teacher: SeededAdult["name"];
-}): Promise<void> {
-  const { courseId, lessonId } = await writeSeedSchoolLibrary(prisma);
+}): Promise<{ itemIds: string[]; skillName: string }> {
+  const { courseId, lessonId, ...practice } = await writeSeedSchoolLibrary(prisma);
 
   // The app's own reader is cached, which a script can't be.
   const lesson = await prisma.lesson.findUniqueOrThrow({
@@ -59,4 +59,6 @@ export async function seedClassLesson({
 
     await pinLesson({ db, lessonId, until: schoolClass.year.endsOn, version });
   });
+
+  return practice;
 }

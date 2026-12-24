@@ -1,0 +1,75 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { listQuestionTexts } from "./given-rows";
+import { openWords } from "./own-words";
+import { findStudentInClass } from "./student-in-class";
+import { findLatestTry, isWorkDone } from "./work-decision";
+
+const replySchema = z.object({
+  /** What they wrote, with what the teacher made of it. */
+  answers: z.array(
+    z.object({ id: z.string(), isRight: z.boolean(), question: z.string(), text: z.string() }),
+  ),
+  isDone: z.boolean(),
+  kind: z.enum(["lesson", "practice"]),
+  lessonId: z.string().nullable(),
+  title: z.string().nullable(),
+  words: z.string(),
+});
+
+export type OwnReply = z.output<typeof replySchema>;
+
+/** What a teacher wrote back about a lesson or practice. Null when they haven't. */
+export const seeOwnReply = defineSchoolRead({
+  area: "learning",
+  audiences: ["student"],
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "seeOwnReply",
+  output: replySchema.nullable(),
+  run: async ({ actor, db, target }, { assignmentId }) => {
+    const { classId } = target;
+    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+    const { kind, lessonId, title } = assignment;
+
+    if (!found || (kind !== "lesson" && kind !== "practice")) {
+      return null;
+    }
+
+    const tries = await db.work.findMany({
+      include: { answers: { orderBy: { answeredAt: "asc" }, where: { words: { not: null } } } },
+      where: { assignmentId, enrollmentId: found.student.id },
+    });
+
+    const replied = findLatestTry(tries.filter(({ reply, sentAt }) => reply && sentAt));
+
+    if (!replied?.reply) {
+      return null;
+    }
+
+    const texts = listQuestionTexts(assignment);
+
+    return {
+      answers: replied.answers.flatMap(({ id, markedById, questionKey, verdict, words }) =>
+        words && markedById
+          ? [
+              {
+                id,
+                isRight: verdict === "right",
+                question: texts.get(questionKey) ?? "",
+                text: openWords(words).filter(Boolean).join("\n"),
+              },
+            ]
+          : [],
+      ),
+      isDone: isWorkDone(tries),
+      kind,
+      lessonId,
+      title,
+      words: replied.reply,
+    };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});

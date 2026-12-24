@@ -81,7 +81,7 @@ async function Class({ params, searchParams }: Props) {
   ];
 
   return (
-    <ClassPage seen={seen}>
+    <ClassPage seen={seen} subjectId={subject?.id} tab="students">
       {worked.length > 1 && seen.may.seeLearning && (
         <SubjectTabs
           classId={classId}

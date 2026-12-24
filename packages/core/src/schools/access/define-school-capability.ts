@@ -54,6 +54,8 @@ type SeeSpec<
   Loaded,
 > = LoadSpec<Input, Loaded> &
   Shape<Area, Input, Output> & {
+    /** In a private area, an answer that says nothing about anyone, so asking isn't written down. */
+    namesNobody?: true;
     /** Only for whoever may change it too, such as a list of people on its way in. */
     forChangers?: boolean;
     run: (given: AboutOne & { loaded: Loaded }, input: z.output<Input>) => Promise<z.input<Output>>;
@@ -137,6 +139,7 @@ export type SeeCapability<
   /** What someone must be able to do here to see it. */
   asks: SchoolAction;
   kind: "one";
+  namesNobody: boolean;
   prepare: (
     sent: unknown,
   ) => Invalid | Ready<{ load: () => Promise<RunOne<unknown>>; target: SchoolTarget }>;
@@ -237,6 +240,7 @@ export function defineSchoolRead<
     action: "see",
     asks: spec.forChangers ? "change" : "see",
     kind: "one",
+    namesNobody: spec.namesNobody ?? false,
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),
       target: spec.target(input),

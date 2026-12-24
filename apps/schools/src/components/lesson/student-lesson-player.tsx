@@ -13,6 +13,7 @@ import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { type LessonPlayerRoutes } from "@zoonk/player/lesson/lesson-player-types";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useMemo, useState } from "react";
+import { renderTalkMenuItem } from "../safety/talk-menu";
 import { renderLessonEnd } from "./lesson-end";
 
 /** Every way out of a school's lesson is the student's own Today. The rest of these are never shown. */
@@ -60,6 +61,7 @@ function StudentLessonVisit({
         }),
       completionKeepsHeader: true,
       completionTitled: true,
+      reportMenuItem: renderTalkMenuItem,
     }),
     [classSubjectId, courseId, end, lesson.title],
   );

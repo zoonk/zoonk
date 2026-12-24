@@ -606,6 +606,7 @@
         "packages/core/src/schools/access/shared-library.ts",
         "packages/core/src/schools/access/who.ts",
         "packages/core/src/schools/due/school-due.ts",
+        "packages/core/src/schools/safety/helper-address.ts",
         "packages/core/src/schools/official-schools/**",
         "packages/core/src/schools/schools/ask-to-join.ts",
         "packages/core/src/schools/schools/open-school.ts",

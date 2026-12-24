@@ -19,7 +19,12 @@ const classSchema = z.object({
   id: z.string(),
   languages: z.array(z.string()),
   /** What this person may also do here, so the page offers only that. */
-  may: z.object({ seeAttendance: z.boolean(), seeLearning: z.boolean() }),
+  may: z.object({
+    giveWork: z.boolean(),
+    seeAttendance: z.boolean(),
+    seeLearning: z.boolean(),
+    seeWork: z.boolean(),
+  }),
   name: z.string(),
   /** What a quick note can say here. Empty for someone who writes none. */
   noteKinds: z.array(
@@ -86,7 +91,12 @@ export const seeClass = defineSchoolRead({
     return {
       id: classId,
       languages,
-      may: { seeAttendance: may("see", "attendance"), seeLearning: may("see", "learning") },
+      may: {
+        giveWork: !isClosed && may("change", "work"),
+        seeAttendance: may("see", "attendance"),
+        seeLearning: may("see", "learning"),
+        seeWork: may("see", "work"),
+      },
       name: row.name,
       noteKinds: !isClosed && may("change", "notes") ? listNoteKinds(school.settings) : [],
       schoolId: school.id,

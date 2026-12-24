@@ -5,8 +5,9 @@ import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson"
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { mayUseAi } from "../ai/may-use-ai";
-import { findClassCourse, findNextLesson, isOldEnough } from "./class-course";
+import { findClassCourse, readOpenLessons } from "./class-course";
 import { loadToPlay } from "./load-to-play";
+import { isOldEnough } from "./old-enough";
 import { type GivenLessonRun, readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
 import { findStudentInClass } from "./student-in-class";
 
@@ -109,52 +110,8 @@ export const seeNextLesson = defineSchoolRead({
       return { lesson: null };
     }
 
-    return { lesson: await findNextLesson({ classSubjectId, db, enrollmentId, lessons: loaded }) };
+    const { next } = await readOpenLessons({ classSubjectId, db, enrollmentId, lessons: loaded });
+    return { lesson: next };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
-});
-
-/** Who did a given lesson and how it went, for the teacher. No order says who's better. */
-export const seeLessonWorks = defineSchoolRead({
-  area: "work",
-  input: z.strictObject({ assignmentId: uuidSchema() }),
-  name: "seeLessonWorks",
-  output: z.object({
-    students: z.array(
-      z.object({
-        enrollmentId: uuidSchema(),
-        right: z.int(),
-        state: z.enum(["finished", "handedIn", "started"]),
-        waiting: z.int(),
-        wrong: z.int(),
-      }),
-    ),
-  }),
-  run: async ({ db }, { assignmentId }) => {
-    const works = await db.work.findMany({
-      orderBy: [{ enrollmentId: "asc" }, { try: "asc" }],
-      select: {
-        answers: { select: { questionKey: true, verdict: true }, where: { round: 1 } },
-        enrollmentId: true,
-        state: true,
-      },
-      where: { assignmentId, try: 1 },
-    });
-
-    return {
-      students: works.map(({ answers, enrollmentId, state }) => {
-        const count = (verdict: string) =>
-          answers.filter((answer) => answer.verdict === verdict).length;
-
-        return {
-          enrollmentId,
-          right: count("right"),
-          state,
-          waiting: count("waiting"),
-          wrong: count("wrong"),
-        };
-      }),
-    };
-  },
-  target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

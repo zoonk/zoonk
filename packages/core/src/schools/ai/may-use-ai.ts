@@ -3,6 +3,8 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { limitAiHelp } from "../places/ai-help";
 import { yearRulesSchema } from "../places/year-schema";
+import { type AiTool } from "../schools/school-settings";
+import { isAiToolOn } from "./ai-tools";
 
 /** `SchoolConsent.purpose` for a family's word on AI. */
 export const AI_CONSENT = "ai";
@@ -32,6 +34,38 @@ async function hasClassOpen({
   return open > 0;
 }
 
+type Asked = { db: SchoolsDb; enrollmentId: string; school: SchoolFacts };
+
+/** The student's grade, in a year that's open and a school that keeps records. */
+async function findGrade({ db, enrollmentId, school }: Asked) {
+  const enrollment = await db.enrollment.findUnique({
+    include: { schoolClass: { include: { year: { select: { rules: true, state: true } } } } },
+    where: { id: enrollmentId },
+  });
+
+  if (!enrollment || !school.keepsRecords || enrollment.schoolClass.year.state !== "open") {
+    return null;
+  }
+
+  const { classId, gradeKey, personId, schoolClass } = enrollment;
+  const { stages } = yearRulesSchema.parse(schoolClass.year.rules);
+
+  const grade = stages.flatMap((stage) => stage.grades).find(({ key }) => key === gradeKey);
+  return grade ? { classId, grade, personId } : null;
+}
+
+/**
+ * Whether a teacher may have a model read this student's work or results, with one of the tools the school
+ * turned on. What the country limits is a student's own use, and the family's no counts here too.
+ */
+export async function mayTeacherUseAi({
+  tool,
+  ...asked
+}: Asked & { tool: Exclude<AiTool, "plansAndTests"> }): Promise<boolean> {
+  const found = isAiToolOn(asked.school.settings, tool) ? await findGrade(asked) : null;
+  return found !== null && !(await familySaidNo(asked.db, found.personId));
+}
+
 /**
  * Whether a model may hear about this student right now. Decided from what's saved and from today's law,
  * never from what a caller says: off unless the school turned it on for the grade and its year is open, never past what the
@@ -43,40 +77,20 @@ export async function mayUseAi({
   enrollmentId,
   now,
   school,
-}: {
-  db: SchoolsDb;
-  enrollmentId: string;
-  now: Date;
-  school: SchoolFacts;
-}): Promise<boolean> {
-  const enrollment = await db.enrollment.findUnique({
-    include: { schoolClass: { include: { year: { select: { rules: true, state: true } } } } },
-    where: { id: enrollmentId },
-  });
+}: Asked & { now: Date }): Promise<boolean> {
+  const found = await findGrade({ db, enrollmentId, school });
+  const asked = found && school.settings.ai[found.grade.key];
 
-  const asked = enrollment && school.settings.ai[enrollment.gradeKey];
-
-  if (!enrollment || !asked || !school.keepsRecords) {
+  if (!found || !asked) {
     return false;
   }
 
-  const { rules, state } = enrollment.schoolClass.year;
+  const { classId, grade, personId } = found;
+  const { help } = limitAiHelp({ asked, code: school.place, grade });
 
-  if (state !== "open") {
+  if (help === "off" || (await familySaidNo(db, personId))) {
     return false;
   }
 
-  const { stages } = yearRulesSchema.parse(rules);
-
-  const grade = stages
-    .flatMap((stage) => stage.grades)
-    .find(({ key }) => key === enrollment.gradeKey);
-
-  const help = grade ? limitAiHelp({ asked, code: school.place, grade }).help : "off";
-
-  if (help === "off" || (await familySaidNo(db, enrollment.personId))) {
-    return false;
-  }
-
-  return help === "on" || hasClassOpen({ classId: enrollment.classId, db, now });
+  return help === "on" || hasClassOpen({ classId, db, now });
 }

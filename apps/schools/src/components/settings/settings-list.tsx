@@ -12,8 +12,10 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import {
   BookOpenIcon,
   CalendarDaysIcon,
+  HeartHandshakeIcon,
   type LucideIcon,
   SchoolIcon,
+  SparklesIcon,
   ToggleRightIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -48,6 +50,12 @@ export function SettingsList({ areas, school }: { areas: SchoolAreas; school: st
         message: "What your school uses",
       }),
     },
+    isTheirs && {
+      href: "/settings/talk",
+      icon: HeartHandshakeIcon,
+      label: t("Who students can ask for"),
+    },
+    isTheirs && { href: "/settings/ai", icon: SparklesIcon, label: t("Artificial intelligence") },
   ].filter((row): row is Row => Boolean(row));
 
   return (

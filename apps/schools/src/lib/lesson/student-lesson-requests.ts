@@ -3,6 +3,7 @@ import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
 import { type GivenLessonRun } from "@zoonk/core/schools/work/start-lesson";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import {
   type AnswerExplanationOutcome,
@@ -70,10 +71,20 @@ export function createStudentAdapters({
         path: "/api/student-lesson/answers",
       })) ?? { status: "failed" },
     completeLesson: async ({ runId, skippedWritingStepIds }) => {
-      const answer = await postToApp<FinishAnswer>({
-        body: { classSubjectId, courseId, lessonId, skippedWritingStepIds, version, workId: runId },
-        path: "/api/student-lesson/finishes",
-      });
+      // Today and the subjects show what's left, so they're read again on the way back.
+      const answer = await noteAppWrite(
+        postToApp<FinishAnswer>({
+          body: {
+            classSubjectId,
+            courseId,
+            lessonId,
+            skippedWritingStepIds,
+            version,
+            workId: runId,
+          },
+          path: "/api/student-lesson/finishes",
+        }),
+      );
 
       if (answer?.status !== "finished") {
         return { status: answer?.status ?? "failed" };
@@ -90,10 +101,12 @@ export function createStudentAdapters({
         })) ?? { status: "failed" },
     }),
     startLesson: async () => {
-      const answer = await postToApp<StartAnswer>({
-        body: { assignmentId, lessonId, version },
-        path: "/api/student-lesson/starts",
-      });
+      const answer = await noteAppWrite(
+        postToApp<StartAnswer>({
+          body: { assignmentId, lessonId, version },
+          path: "/api/student-lesson/starts",
+        }),
+      );
 
       if (answer?.status !== "started") {
         return { reason: answer ? answer.status : "failed" };

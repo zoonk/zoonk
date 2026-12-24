@@ -4,6 +4,7 @@ import { AGREEMENT_VERSION } from "../schools/agreement-version";
 import { DAY_CASES } from "./day-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
+import { WORK_CASES } from "./work-cases";
 import { YEAR_CASES } from "./year-cases";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -94,6 +95,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   ...DAY_CASES,
   ...LESSON_CASES,
+  ...WORK_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],

@@ -44,6 +44,9 @@ export type StudyFinishOutcome =
   | { moment: StudyMomentView; status: "finished" }
   | { status: "failed" };
 
+/** A run of questions may also end with no moment to tell, for a host that shows an end of its own. */
+export type QuestionsFinishOutcome = StudyFinishOutcome | { moment: null; status: "finished" };
+
 /** As saved: `generating` is a claim only the API's readiness can confirm. */
 export type LessonStatus = NonNullable<StudyBlock["lesson"]>["status"];
 

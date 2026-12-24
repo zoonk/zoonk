@@ -1,17 +1,23 @@
-import { getAttendancePath } from "@/lib/school-paths";
+import { getAttendancePath, getClassPath, getClassWorkPath, getGivePath } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { ClipboardCheckIcon } from "lucide-react";
+import { ClipboardCheckIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** The top of every page about one class. */
 export async function ClassPage({
   children,
   seen: { id, may, name },
+  subjectId,
+  tab,
 }: {
   children: React.ReactNode;
+  /** The subject on screen, which giving work starts from. */
+  subjectId?: string;
+  tab: "students" | "work";
   seen: Pick<SeenClass, "id" | "may" | "name">;
 }) {
   const t = await getExtracted();
@@ -30,8 +36,32 @@ export async function ClassPage({
         )
       }
       back={{ href: "/today", label: t("Today") }}
+      readout={
+        may.giveWork && (
+          <LearnLink
+            className={buttonVariants({ size: "lg", variant: "outline" })}
+            href={getGivePath({ classId: id, subjectId })}
+          >
+            <PlusIcon aria-hidden="true" data-icon="inline-start" />
+            {t({
+              description: "[button] A teacher gives a class something to do.",
+              message: "Give work",
+            })}
+          </LearnLink>
+        )
+      }
       title={name}
     >
+      {may.seeWork && (
+        <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
+          <PageTab current={tab === "students"} href={getClassPath(id)}>
+            {t("Students")}
+          </PageTab>
+          <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
+            {t({ description: "[noun] What a class was given to do.", message: "Work" })}
+          </PageTab>
+        </PageTabs>
+      )}
       {children}
     </PlaceChildPage>
   );

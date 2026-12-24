@@ -1,8 +1,16 @@
 import "server-only";
-import { type ContentStage } from "@zoonk/db/enums";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
 import { type SchoolsDb } from "../access/in-schools";
 import { subjectGradesSchema } from "../classes/class-shape";
+import { listClassLessons } from "./class-place";
+import { findOpenLessons } from "./open-lessons";
+
+/** The course each grade of a class follows in one subject. */
+export function readSubjectGrades(grades: unknown): Map<string, string | null> {
+  return new Map(
+    subjectGradesSchema.parse(grades).map(({ course = null, grade }) => [grade, course]),
+  );
+}
 
 /** The course a student's grade follows in one of their subjects. Null before anyone picked one. */
 export async function findClassCourse({
@@ -19,21 +27,21 @@ export async function findClassCourse({
     where: { id: classSubjectId },
   });
 
-  return subjectGradesSchema.parse(grades).find(({ grade }) => grade === gradeKey)?.course ?? null;
+  return readSubjectGrades(grades).get(gradeKey) ?? null;
 }
 
-/** The first lesson of the course this student hasn't finished in this subject. */
-export async function findNextLesson({
+/** The course's lessons this student may open in a subject, and the next of them they haven't done. */
+export async function readOpenLessons({
   classSubjectId,
   db,
   enrollmentId,
   lessons,
 }: {
   classSubjectId: string;
-  db: Pick<SchoolsDb, "work">;
+  db: SchoolsDb;
   enrollmentId: string;
   lessons: readonly CourseLesson[];
-}): Promise<CourseLesson | null> {
+}): Promise<{ next: CourseLesson | null; open: CourseLesson[] }> {
   const works = await db.work.findMany({
     select: { assignment: { select: { lessonId: true } } },
     where: {
@@ -43,18 +51,15 @@ export async function findNextLesson({
     },
   });
 
-  const done = new Set(works.map(({ assignment }) => assignment.lessonId));
-  return lessons.find((lesson) => !done.has(lesson.id)) ?? null;
-}
+  const { mayGoAhead } = await db.classSubject.findUniqueOrThrow({
+    select: { mayGoAhead: true },
+    where: { id: classSubjectId },
+  });
 
-/** The youngest reader each stage was written for. Without one, a lesson is today's, for teens and adults. */
-const YOUNGEST: Record<ContentStage | "everyoneElse", number> = {
-  children: 8,
-  everyoneElse: 15,
-  youngTeens: 11,
-};
-
-/** A child never gets a lesson written for someone older. An older student may be given a simpler one. */
-export function isOldEnough({ age, stage }: { age: number; stage: ContentStage | null }): boolean {
-  return age >= YOUNGEST[stage ?? "everyoneElse"];
+  return findOpenLessons({
+    classLessonIds: await listClassLessons({ classSubjectId, db }),
+    doneLessonIds: works.flatMap(({ assignment }) => assignment.lessonId ?? []),
+    lessons,
+    mayGoAhead,
+  });
 }
