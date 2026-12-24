@@ -2,19 +2,25 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
+import { checkPlan } from "../plans/school-plan";
 import { changeSettings } from "./change-settings";
 import { type SchoolTool, isToolOn } from "./tools";
 
 const toolSchema = z.enum(["attendance", "marks", "messages"] satisfies SchoolTool[]);
 const toolsSchema = z.object({ tools: z.array(z.object({ on: z.boolean(), tool: toolSchema })) });
 
+/** Only what its plan has: a teacher alone has none of them. */
 export const seeSchoolTools = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolTools",
   output: toolsSchema,
-  run: async ({ school: { settings } }) => ({
-    tools: toolSchema.options.map((tool) => ({ on: isToolOn({ settings, tool }), tool })),
+  run: async ({ school: { plan, settings } }) => ({
+    tools: toolSchema.options
+      .filter(
+        (tool) => checkPlan(plan, { action: "see", area: tool, audiences: ["staff"] }) === "open",
+      )
+      .map((tool) => ({ on: isToolOn({ settings, tool }), tool })),
   }),
   target: ({ schoolId }) => ({ school: schoolId }),
 });

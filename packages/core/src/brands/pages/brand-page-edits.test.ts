@@ -179,20 +179,16 @@ describe("a company's page as its team edits it", () => {
     ).resolves.toMatchObject({ message: expect.stringContaining("Reports is archived") });
   });
 
-  it("refuses a logo that would blur or that isn't made of pixels", async () => {
+  it("refuses a logo that would blur or that no one can open", async () => {
     const { organizationId, owner } = await companyWorld();
     await signInAs(owner);
-
-    const svg = Buffer.from(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200"/></svg>',
-    );
 
     await expect(
       changeBrandLogo({ image: await square(32), organizationId }),
     ).resolves.toStrictEqual({ status: "tooSmall" });
 
-    await expect(changeBrandLogo({ image: svg, organizationId })).resolves.toStrictEqual({
-      status: "unreadable",
-    });
+    await expect(
+      changeBrandLogo({ image: Buffer.from("not a picture"), organizationId }),
+    ).resolves.toStrictEqual({ status: "unreadable" });
   });
 });

@@ -70,8 +70,11 @@ type Input = z.output<typeof inputSchema>;
 
 type OpenSchoolAnswer =
   | { schoolId: string; status: "opened" }
-  /** Someone opened this one. `canOpenApart` is false once our team confirmed who answers for it. */
-  | { canOpenApart: boolean; name: string; schoolId: string; status: "taken" }
+  /**
+   * Someone opened this one. `canOpenApart` is false once our team confirmed who answers for it, or while
+   * nobody is in the one our team opened: its plan is there, and a second school wouldn't have it.
+   */
+  | { canOpenApart: boolean; isEmpty: boolean; name: string; schoolId: string; status: "taken" }
   | { status: "invalid" | "notFound" | "signedOut" };
 
 type NewSchool = {
@@ -116,14 +119,15 @@ async function findListed({
     return { status: "notFound" };
   }
 
-  const first = listed.schools.find(
-    ({ logins }) => logins.length > 0 && logins.every((login) => login.userId !== userId),
+  const first = listed.schools.find(({ logins }) =>
+    logins.every((login) => login.userId !== userId),
   );
 
-  const canOpenApart = !first?.confirmedAt;
+  const isEmpty = first?.logins.length === 0;
+  const canOpenApart = !first?.confirmedAt && !isEmpty;
 
   if (first && !(apart && canOpenApart)) {
-    return { canOpenApart, name: first.name, schoolId: first.id, status: "taken" };
+    return { canOpenApart, isEmpty, name: first.name, schoolId: first.id, status: "taken" };
   }
 
   const { stages } = findPlace({ code: listed.place });

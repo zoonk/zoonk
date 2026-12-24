@@ -17,9 +17,6 @@ CREATE TYPE "SchoolKeyKind" AS ENUM ('classCode', 'card', 'pictures', 'invitatio
 CREATE TYPE "SchoolSessionKind" AS ENUM ('student', 'family');
 
 -- CreateEnum
-CREATE TYPE "SchoolContractState" AS ENUM ('asked', 'agreed', 'declined', 'ended');
-
--- CreateEnum
 CREATE TYPE "SchoolReach" AS ENUM ('school', 'network', 'schoolClass', 'classSubject', 'student');
 
 -- CreateEnum
@@ -205,58 +202,6 @@ CREATE TABLE "school_dues" (
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "school_dues_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "lesson_pins" (
-    "lesson_id" UUID NOT NULL,
-    "version" INTEGER NOT NULL,
-    "until" TIMESTAMP(3) NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "lesson_pins_pkey" PRIMARY KEY ("lesson_id","version")
-);
-
--- CreateTable
-CREATE TABLE "school_contracts" (
-    "id" UUID NOT NULL DEFAULT uuidv7(),
-    "state" "SchoolContractState" NOT NULL DEFAULT 'asked',
-    "school_id" UUID,
-    "covered_school_ids" UUID[],
-    "asked_for" TEXT,
-    "contact_name" TEXT,
-    "contact_email" TEXT,
-    "contact_phone" TEXT,
-    "students" INTEGER,
-    "price" BIGINT,
-    "currency" VARCHAR(3),
-    "starts_on" DATE,
-    "ends_on" DATE,
-    "pay_how" TEXT,
-    "order_number" TEXT,
-    "file_url" TEXT,
-    "notes" TEXT,
-    "subscription_id" UUID,
-    "given_by_id" UUID,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "school_contracts_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "school_payments" (
-    "id" UUID NOT NULL DEFAULT uuidv7(),
-    "contract_id" UUID NOT NULL,
-    "due_on" DATE NOT NULL,
-    "amount" BIGINT NOT NULL,
-    "paid_on" DATE,
-    "said_by_id" UUID,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "school_payments_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -960,27 +905,6 @@ CREATE INDEX "school_dues_due_at_idx" ON "school_dues"("due_at");
 CREATE UNIQUE INDEX "school_dues_school_id_kind_row_id_key" ON "school_dues"("school_id", "kind", "row_id");
 
 -- CreateIndex
-CREATE INDEX "lesson_pins_until_idx" ON "lesson_pins"("until");
-
--- CreateIndex
-CREATE UNIQUE INDEX "school_contracts_subscription_id_key" ON "school_contracts"("subscription_id");
-
--- CreateIndex
-CREATE INDEX "school_contracts_school_id_idx" ON "school_contracts"("school_id");
-
--- CreateIndex
-CREATE INDEX "school_contracts_covered_school_ids_idx" ON "school_contracts" USING GIN ("covered_school_ids");
-
--- CreateIndex
-CREATE INDEX "school_contracts_asked_idx" ON "school_contracts"("created_at") WHERE (state = 'asked');
-
--- CreateIndex
-CREATE INDEX "school_payments_open_idx" ON "school_payments"("due_on") WHERE (paid_on IS NULL);
-
--- CreateIndex
-CREATE UNIQUE INDEX "school_payments_contract_id_due_on_key" ON "school_payments"("contract_id", "due_on");
-
--- CreateIndex
 CREATE INDEX "school_people_school_id_search_name_idx" ON "school_people"("school_id", "search_name");
 
 -- CreateIndex
@@ -1341,15 +1265,6 @@ ALTER TABLE "school_sessions" ADD CONSTRAINT "school_sessions_school_id_delivery
 ALTER TABLE "school_dues" ADD CONSTRAINT "school_dues_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "school_contracts" ADD CONSTRAINT "school_contracts_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "school_contracts" ADD CONSTRAINT "school_contracts_subscription_id_fkey" FOREIGN KEY ("subscription_id") REFERENCES "subscriptions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "school_payments" ADD CONSTRAINT "school_payments_contract_id_fkey" FOREIGN KEY ("contract_id") REFERENCES "school_contracts"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "school_people" ADD CONSTRAINT "school_people_school_id_fkey" FOREIGN KEY ("school_id") REFERENCES "schools"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1591,8 +1506,8 @@ SELECT protect_school_table('curriculum_item_lessons', is_library => TRUE);
 SELECT protect_school_table('teaching_plans', is_library => TRUE);
 
 -- Lookup tables stay the ordinary connection's, since they're read before we know the school. A change to a
--- school's records gets only the rights it needs on them, for that school. Who's confirmed, which network a
--- school is in and what a contract says are never among them.
+-- school's records gets only the rights it needs on them, for that school. Who's confirmed and which network a
+-- school is in are never among them.
 ALTER TABLE official_schools ENABLE ROW LEVEL SECURITY;
 CREATE POLICY school_read ON official_schools FOR SELECT TO zoonk_schools USING (TRUE);
 GRANT SELECT ON official_schools TO zoonk_schools;
@@ -1632,17 +1547,6 @@ CREATE POLICY school_read ON lesson_pins FOR SELECT TO zoonk_schools USING (TRUE
 CREATE POLICY school_insert ON lesson_pins FOR INSERT TO zoonk_schools WITH CHECK (TRUE);
 CREATE POLICY school_update ON lesson_pins FOR UPDATE TO zoonk_schools USING (TRUE) WITH CHECK (TRUE);
 GRANT SELECT, INSERT, UPDATE (until, updated_at) ON lesson_pins TO zoonk_schools;
-
-ALTER TABLE school_contracts ENABLE ROW LEVEL SECURITY;
-CREATE POLICY school_read ON school_contracts FOR SELECT TO zoonk_schools
-  USING (school_id = ANY ((SELECT current_setting('app.school_ids')::uuid[])::uuid[]));
-GRANT SELECT (id, state, school_id, covered_school_ids, students, price, currency, starts_on, ends_on, pay_how, order_number, file_url, created_at, updated_at)
-  ON school_contracts TO zoonk_schools;
-
-ALTER TABLE school_payments ENABLE ROW LEVEL SECURITY;
-CREATE POLICY school_read ON school_payments FOR SELECT TO zoonk_schools
-  USING (contract_id IN (SELECT id FROM school_contracts));
-GRANT SELECT (id, contract_id, due_on, amount, paid_on, created_at, updated_at) ON school_payments TO zoonk_schools;
 
 -- Until we know who answers for a school, and have read its place's privacy law, it's a practice space:
 -- first names or numbers, and no birth date, official number, family, health note or way for a child to

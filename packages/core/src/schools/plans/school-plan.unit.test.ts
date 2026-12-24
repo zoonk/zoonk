@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { type HeldPlan } from "../../contracts/plan-days";
+import { checkPlan, toSchoolPlan } from "./school-plan";
+
+const ENDS = new Date("2028-02-01T03:00:00Z");
+const DAY_MS = 86_400_000;
+
+const HELD: HeldPlan = {
+  coveredIds: [],
+  endsAt: ENDS,
+  id: "subscription",
+  isTrial: false,
+  plan: "schoolAndLessons",
+  provider: "zoonk",
+  referenceId: "network",
+  startsAt: new Date("2027-02-01T03:00:00Z"),
+};
+
+/** The school's plan some days after its last. */
+function after(days: number) {
+  const now = new Date(ENDS.getTime() + days * DAY_MS);
+  return toSchoolPlan({ now, plan: { current: null, last: HELD } });
+}
+
+const staff = ["staff"] as const;
+const takeAttendance = { action: "change", area: "attendance", audiences: staff } as const;
+const seeAttendance = { action: "see", area: "attendance", audiences: staff } as const;
+const takeEverythingOut = { action: "change", area: "exports", audiences: staff } as const;
+const playLesson = { action: "change", area: "learning", audiences: ["student"] } as const;
+
+describe("what a plan opens", () => {
+  it("goes on for 30 days after it ends, can be read for 90 more, and then is only its owner's to take", () => {
+    const days = [0, 29.9, 30, 119.9, 120].map((day) => {
+      const plan = after(day);
+
+      return [
+        day,
+        plan.state,
+        checkPlan(plan, takeAttendance),
+        checkPlan(plan, seeAttendance),
+        checkPlan(plan, takeEverythingOut),
+      ];
+    });
+
+    expect(days).toStrictEqual([
+      [0, "notice", "open", "open", "open"],
+      [29.9, "notice", "open", "open", "open"],
+      [30, "readOnly", "readOnly", "open", "open"],
+      [119.9, "readOnly", "readOnly", "open", "open"],
+      [120, "closed", "absent", "absent", "open"],
+    ]);
+  });
+
+  it("leaves attendance out for a teacher alone, and lessons out of School", () => {
+    const none = toSchoolPlan({ now: ENDS, plan: undefined });
+    const school = { name: "school", state: "active" } as const;
+    const lessons = { name: "schoolAndLessons", state: "active" } as const;
+
+    expect(
+      [none, school, lessons].map((plan) => [
+        checkPlan(plan, takeAttendance),
+        checkPlan(plan, playLesson),
+      ]),
+    ).toStrictEqual([
+      ["absent", "absent"],
+      ["open", "absent"],
+      ["open", "open"],
+    ]);
+  });
+
+  it("never stops a school from keeping a child safe", () => {
+    const plan = after(60);
+
+    const safety = (["care", "custody", "roles"] as const).map((area) =>
+      checkPlan(plan, { action: "change", area, audiences: staff }),
+    );
+
+    expect(new Set(safety)).toStrictEqual(new Set(["open"]));
+  });
+});

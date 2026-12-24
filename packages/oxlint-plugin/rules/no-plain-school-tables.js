@@ -8,11 +8,9 @@ const LOOKUP_TABLES = new Set([
   "officialSchool",
   "school",
   "schoolAgreement",
-  "schoolContract",
   "schoolDue",
   "schoolKey",
   "schoolLogin",
-  "schoolPayment",
   "schoolSession",
 ]);
 

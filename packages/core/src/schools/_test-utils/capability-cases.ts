@@ -223,6 +223,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SCHOOL_WIDE,
     input: ({ personId }) => ({ personId }),
   },
+  seeContract: {
+    can: ["finance", "principal"],
+    canElsewhere: ["finance", "principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   seeCustody: onPerson,
   seeFirstDay: {
     can: ["principal"],

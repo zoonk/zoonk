@@ -2,12 +2,12 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cookies } from "next/headers";
 import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { checkOpen } from "../access/check-open";
 import { givesArea } from "../access/covers";
 import { listGrants } from "../access/grants";
 import { openSchools } from "../access/in-schools";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
-import { listAreasOff } from "../settings/tools";
 
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
 export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
@@ -64,8 +64,8 @@ const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => are
 export type SchoolAreas = Partial<Record<SchoolArea, SchoolAction>>;
 
 /**
- * What the staff of a school may open there, so a menu shows only that. What the school turned off is
- * nobody's. It opens nothing: each page and each change asks for itself.
+ * What the staff of a school may open there with the plan it has and what it uses, so a menu shows only that.
+ * It opens nothing: each page and each change asks for itself.
  */
 export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<SchoolAreas> {
   "use cache: private";
@@ -78,8 +78,6 @@ export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<Sc
 
   const { caller, schools } = reader;
   const read = schools.map(({ id }) => id);
-  const settings = schools.find(({ id }) => id === schoolId)?.settings;
-  const off = new Set<SchoolArea>(settings ? listAreasOff(settings) : []);
 
   const grants = await openSchools({ read, writes: false }, ({ db }) =>
     listGrants({ caller, db, now: new Date(), schools }),
@@ -93,13 +91,20 @@ export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<Sc
         : grant.schoolId === schoolId),
   );
 
-  const can = (area: SchoolArea, action: SchoolAction) =>
-    here.some((grant) =>
-      givesArea({ asked: { action, area, audiences: ["staff"] }, grant, schools }),
+  const school = schools.find(({ id }) => id === schoolId);
+
+  const can = (area: SchoolArea, action: SchoolAction) => {
+    const asked = { action, area, audiences: ["staff"] } as const;
+
+    return (
+      school !== undefined &&
+      checkOpen(school, asked) === "open" &&
+      here.some((grant) => givesArea({ asked, grant, schools }))
     );
+  };
 
   return Object.fromEntries(
-    AREAS.filter((area) => !off.has(area)).flatMap((area): [SchoolArea, SchoolAction][] => {
+    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
       if (can(area, "change")) {
         return [[area, "change"]];
       }

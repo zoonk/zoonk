@@ -1,8 +1,8 @@
 import { SheetScene, showsCards } from "@/components/site/paper-check";
 import { Piece } from "@/components/site/pieces";
 import { Questions } from "@/components/site/questions";
-import { getZoonkUrl } from "@/components/site/site-links";
 import { SitePage } from "@/components/site/site-page";
+import { TalkForm, type TalkWords } from "@/components/site/talk-form";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
@@ -33,16 +33,45 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The page's one action: a town buys by talking to us, never at a checkout. */
 async function TalkToUs() {
-  const [t, support] = await Promise.all([getExtracted(), getZoonkUrl("/support")]);
+  const t = await getExtracted();
 
   return (
-    <a className="st-button st-card" href={support}>
+    <a className="st-button st-card" href="#talk">
       {t({
         description: "The button that starts a conversation between a town and Zoonk.",
         message: "Talk to us",
       })}
     </a>
   );
+}
+
+async function getTalkWords(): Promise<TalkWords> {
+  const t = await getExtracted();
+
+  return {
+    done: t("Thank you. We’ll write to you soon."),
+    email: t("Email"),
+    failed: t("It wasn’t sent. Try again."),
+    name: t("Your name"),
+    network: t({
+      description: "A field on the page for towns: who the schools belong to.",
+      message: "Town, district or network",
+    }),
+    phone: t("Phone (optional)"),
+    role: t({
+      description: "A field on the page for towns: the person's job there. It can stay empty.",
+      message: "What you do there (optional)",
+    }),
+    submit: t({ description: "Sends what a town wrote to Zoonk's team.", message: "Send" }),
+    words: t({
+      description: "A field on the page for towns, for anything else they want to say.",
+      message: "Your schools (optional)",
+    }),
+    wordsHint: t({
+      description: "An example in an empty field on the page for towns.",
+      message: "14 schools, about 3,000 students. We want to start in February.",
+    }),
+  };
 }
 
 async function TownQuestions() {
@@ -97,21 +126,21 @@ async function TownQuestions() {
 }
 
 async function TownClosing() {
-  const t = await getExtracted();
+  const [t, words] = await Promise.all([getExtracted(), getTalkWords()]);
 
   return (
-    <Field aria-labelledby="closing-title" tone="violet">
+    <Field aria-labelledby="closing-title" id="talk" tone="violet">
       <div className="st-wrap st-close" data-slot="poster-words">
         <Headline id="closing-title" size="wide">
           {t.rich({
             description:
-              "The last line of the page for towns, over the button that writes to us. <em> marks the part on its own line.",
+              "The last line of the page for towns, over the form that writes to us. <em> marks the part on its own line.",
             message: "How many schools <em>do you have?</em>",
             values: { em },
           })}
         </Headline>
         <div className="mt-10">
-          <TalkToUs />
+          <TalkForm words={words} />
         </div>
       </div>
     </Field>

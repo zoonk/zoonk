@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolAction, type SchoolArea, asksSecondStep } from "./areas";
+import { checkOpen } from "./check-open";
 import { type Asked, givesArea, reaches } from "./covers";
 import { type SchoolActor, type SchoolCapability } from "./define-school-capability";
 import { type Grant, listGrants } from "./grants";
@@ -96,20 +97,26 @@ export async function findAllowed({
   const target = await findTarget({ db, schoolIds: schools.map(({ id }) => id), target: wanted });
   const school = target && schools.find(({ id }) => id === target.schoolId);
 
-  if (!target || !school) {
+  if (!target || !school || checkOpen(school, asked) === "absent") {
     return null;
   }
 
   const openClassIds = await listOpenClassIds({ db, now, school, target });
   const grants = giving.filter((grant) => reaches({ grant, openClassIds, target }));
 
-  const may: May = (action, area) =>
-    every.some(
-      (grant) =>
-        grant.audience === "staff" &&
-        givesArea({ asked: { action, area, audiences: ["staff"] }, grant, schools }) &&
-        reaches({ grant, openClassIds, target }),
+  const may: May = (action, area) => {
+    const wants = { action, area, audiences: ["staff"] } as const;
+
+    return (
+      checkOpen(school, wants) === "open" &&
+      every.some(
+        (grant) =>
+          grant.audience === "staff" &&
+          givesArea({ asked: wants, grant, schools }) &&
+          reaches({ grant, openClassIds, target }),
+      )
     );
+  };
 
   return grants.length > 0 ? { grants, may, school, schools, target } : null;
 }

@@ -1,8 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-country";
 import { seedClassLesson } from "./seed-class-lesson";
 import { seedClassWork } from "./seed-class-work";
+import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { seededId } from "./seeded-ids";
 import {
   type SeededAdult,
   type SeededFamily,
@@ -67,6 +70,8 @@ const RIVERBEND: SeededSchool = {
   ],
   color: "#1d4ed8",
   confirmed: true,
+  // It pays by card.
+  contract: null,
   families: [
     {
       children: [{ maySee: true, name: ["Ava", "Moss"] }],
@@ -164,6 +169,13 @@ const JARDIM: SeededSchool = {
   ],
   color: "#0e7fb8",
   confirmed: true,
+  contract: runningYear({
+    contactName: "Sandra Prado",
+    contactRole: "Diretora",
+    people: 320,
+    plan: "schoolAndLessons",
+    price: price(5_760_000, { currency: "BRL", payHow: "pix" }),
+  }),
   families: [
     {
       children: [{ maySee: true, name: ["Lia", "Fontes"] }],
@@ -203,6 +215,13 @@ const JARDIM: SeededSchool = {
 const TOWN: SeededSchool = {
   classes: [],
   confirmed: true,
+  contract: runningYear({
+    contactName: "Nair Bastos",
+    contactRole: "Secretaria de Educação",
+    people: 700,
+    plan: "schoolAndLessons",
+    price: price(6_300_000, { currency: "BRL" }),
+  }),
   key: "seed-serra-clara",
   kind: "network",
   name: "Serra Clara",
@@ -292,6 +311,13 @@ const ACACIAS: SeededSchool = {
     },
   ],
   confirmed: true,
+  contract: runningYear({
+    contactName: "Lucía Ferrer",
+    contactRole: "Directora",
+    people: 350,
+    plan: "schoolAndLessons",
+    price: price(16_800_000, { currency: "MXN" }),
+  }),
   key: "seed-acacias",
   name: "Colegio Las Acacias",
   place: "MX",
@@ -322,6 +348,7 @@ const OAKFIELD: SeededSchool = {
     },
   ],
   confirmed: true,
+  contract: ENDING_TRIAL,
   key: "seed-oakfield",
   name: "Oakfield Primary",
   place: "GB",
@@ -348,6 +375,7 @@ const ORRIN: SeededSchool = {
     },
   ],
   confirmed: false,
+  contract: null,
   key: "seed-orrin",
   kind: "solo",
   name: "Teresa's class",
@@ -404,6 +432,23 @@ const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
 
 const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN, HARBOR];
 
+async function payByCard({ key }: SeededSchool): Promise<void> {
+  const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });
+
+  await prisma.subscription.createMany({
+    data: {
+      id: seededId(key, "subscription"),
+      periodEnd: new Date(endsOn),
+      periodStart: new Date(startsOn),
+      plan: "schoolAndLessons",
+      provider: "stripe",
+      referenceId: seededId(key, "school"),
+      status: "active",
+    },
+    skipDuplicates: true,
+  });
+}
+
 function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | SeededFamily)[] {
   return [...staff, ...families];
 }
@@ -443,4 +488,12 @@ export async function seedSchools(): Promise<void> {
 
   const practice = await seedClassLesson(math);
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
+  await payByCard(RIVERBEND);
+  await seedCustomers();
+
+  // The counts our team sees, from the students above.
+  const now = new Date();
+  const counted = SCHOOLS.filter(({ kind }) => kind === undefined);
+
+  await countSchoolsUse({ now, schoolIds: counted.map(({ key }) => seededId(key, "school")) });
 }

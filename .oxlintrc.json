@@ -612,10 +612,12 @@
         "packages/core/src/schools/schools/ask-to-join.ts",
         "packages/core/src/schools/schools/open-school.ts",
         "packages/core/src/schools/schools/delete-school.ts",
+        "packages/core/src/schools/plans/plan-lender.ts",
         "packages/core/src/schools/seed/**",
         "packages/core/src/schools/sessions/end-school-session.ts",
         "packages/core/src/schools/sessions/move-family-session.ts",
         "packages/core/src/schools/sessions/read-school-session.ts",
+        "packages/core/src/schools/staff/**",
         "*.test.ts",
         "**/_test-utils/**"
       ],
