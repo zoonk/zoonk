@@ -1153,6 +1153,7 @@
     "./teams/documents/changed-document": "./src/teams/documents/changed-document.ts",
     "./teams/documents/link-picked-documents": "./src/teams/documents/link-picked-documents.ts",
     "./teams/documents/list-documents": "./src/teams/documents/list-documents.ts",
+    "./teams/documents/see-document-page": "./src/teams/documents/see-document-page.ts",
     "./teams/documents/send-document-file": "./src/teams/documents/send-document-file.ts",
     "./teams/giving/give": "./src/teams/giving/give.ts",
     "./teams/giving/give-to-all": "./src/teams/giving/give-to-all.ts",

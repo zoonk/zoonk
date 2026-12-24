@@ -1,10 +1,10 @@
-import { type BrandDocument, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { BrandDocumentProblem } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { sourceStructureSchema } from "../../library/sources/source-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readBrief } from "../trainings/brief";
+import { WITH_SIZE, countPages } from "./_utils/document-size";
 
 const MAX_DOCUMENTS = 500;
 
@@ -25,16 +25,6 @@ const documentSchema = z.object({
   url: z.string().nullable(),
 });
 
-type Row = BrandDocument & {
-  _count: { sources: number };
-  sources: { source: { structure: unknown } }[];
-};
-
-function countPages({ _count, origin, sources }: Row): number | null {
-  const file = origin === "upload" ? sources[0]?.source : null;
-  return sourceStructureSchema.safeParse(file?.structure).data?.pages ?? (_count.sources || null);
-}
-
 /** What the company's courses are written from. Nothing here answers anybody: a course reads the ones picked for it. */
 export const listDocuments = defineTeamsRead({
   input: z.strictObject({}),
@@ -45,10 +35,7 @@ export const listDocuments = defineTeamsRead({
   run: async ({ actor: { organizationId }, db }) => {
     const [rows, trainings] = await Promise.all([
       prisma.brandDocument.findMany({
-        include: {
-          _count: { select: { sources: true } },
-          sources: { select: { source: { select: { structure: true } } }, take: 1 },
-        },
+        include: WITH_SIZE,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: MAX_DOCUMENTS,
         where: { archivedAt: null, organizationId },
