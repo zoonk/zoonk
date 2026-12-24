@@ -97,7 +97,10 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
     shows: ({ classSubjectId }) => classSubjectId,
   },
-  pickBuddy: { ...OWN, input: ({ personId }) => ({ kind: "otto", name: null, personId }) },
+  pickBuddy: {
+    ...OWN,
+    input: ({ personId }) => ({ buddy: { kind: "otto", name: null }, personId }),
+  },
   removeWorkFile: {
     ...OWN,
     input: ({ given: { assignmentId } }) => ({ assignmentId, name: "photo.webp" }),

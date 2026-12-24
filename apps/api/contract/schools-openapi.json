@@ -41676,20 +41676,8 @@
       "PickBuddyInput": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "zu",
-              "noodle",
-              "beep",
-              "otto"
-            ]
-          },
-          "name": {
-            "nullable": true,
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 24
+          "buddy": {
+            "$ref": "#/components/schemas/StudentBuddy"
           },
           "personId": {
             "type": "string",
@@ -41698,8 +41686,7 @@
           }
         },
         "required": [
-          "kind",
-          "name",
+          "buddy",
           "personId"
         ],
         "additionalProperties": false
@@ -41707,25 +41694,12 @@
       "PickBuddyOutput": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "zu",
-              "noodle",
-              "beep",
-              "otto"
-            ]
-          },
-          "name": {
-            "nullable": true,
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 24
+          "buddy": {
+            "$ref": "#/components/schemas/StudentBuddy"
           }
         },
         "required": [
-          "kind",
-          "name"
+          "buddy"
         ],
         "additionalProperties": false
       },
@@ -73630,6 +73604,31 @@
         ],
         "additionalProperties": false
       },
+      "StudentBuddy": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "zu",
+              "noodle",
+              "beep",
+              "otto"
+            ]
+          },
+          "name": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "StudentCard": {
         "type": "object",
         "properties": {
@@ -79607,6 +79606,14 @@
       "WhoAmIOutput": {
         "type": "object",
         "properties": {
+          "buddy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentBuddy"
+              }
+            ]
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -79704,6 +79711,7 @@
           }
         },
         "required": [
+          "buddy",
           "kind",
           "name",
           "schools"

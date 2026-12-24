@@ -25,7 +25,7 @@ export function BuddyDialog({
     onClose();
 
     const { data: saved } = await safeAsync(() =>
-      changeOwnWork("pickBuddy", { kind, name: name.trim() || null, personId }),
+      changeOwnWork("pickBuddy", { buddy: { kind, name: name.trim() || null }, personId }),
     );
 
     if (saved?.status === "ready") {

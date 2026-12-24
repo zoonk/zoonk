@@ -56,7 +56,6 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
 - **Never leave a page right after a Server Action.** One that changed something, a cookie included, has the whole page drawn again in its answer, and Safari and Firefox show an error page when leaving cuts that off. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
 - **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.
-- **A student's buddy is seen by them alone,** and nothing about it is earned or lost.
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
 - **A student's change goes to a route** (`api/student-work`), so a page left open on a tablet through a release can still save.
 - **A paper is drawn once,** by `@zoonk/print`: the page shows it in a `PrintArea` and `/api/papers` makes a class's file from the same facts. Nothing keeps the file. What marks, terms and report cards are called comes from `getSchoolWords`, since each country has its own words.
