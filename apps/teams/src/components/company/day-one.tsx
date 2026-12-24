@@ -26,12 +26,14 @@ import {
   SparklesIcon,
   UsersIcon,
 } from "lucide-react";
-import { getExtracted } from "next-intl/server";
+import { getExtracted, getFormatter } from "next-intl/server";
 import { NeedLink } from "./need-link";
 
 type Day = NonNullable<Awaited<ReturnType<typeof getDayOne>>>;
 
-function Faces({ names, total }: Day["others"]) {
+async function Faces({ names, total }: Day["others"]) {
+  const format = await getFormatter();
+
   return (
     <span aria-hidden="true" className="flex items-center">
       {names.map((name, index) => (
@@ -45,7 +47,7 @@ function Faces({ names, total }: Day["others"]) {
       ))}
       {total > names.length && (
         <span className="text-muted-foreground ml-3 text-sm tabular-nums">
-          {`+${total - names.length}`}
+          {`+${format.number(total - names.length)}`}
         </span>
       )}
     </span>

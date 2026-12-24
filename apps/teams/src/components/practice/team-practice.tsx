@@ -40,7 +40,7 @@ async function PracticedList({
                 <Meter as="span" className="hidden w-28 sm:block">
                   <MeterFill as="span" className="bg-success" share={done / given} />
                 </Meter>
-                {t("{done} of {given}", { done: String(done), given: String(given) })}
+                {t("{done, number} of {given, number}", { done, given })}
               </ListRowTrailing>
               <GiveSituation company={company} situation={{ id, title }} size="sm" today={today} />
             </ListRow>

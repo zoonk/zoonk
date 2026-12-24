@@ -12,6 +12,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { useFormatter } from "next-intl";
 
 /** Each role, who has it, and what it opens. Everybody learns, so that one leads to everybody. */
 export function RoleRows({
@@ -22,6 +23,7 @@ export function RoleRows({
   roles: readonly { names: string[]; people: number; role: RoleRow }[];
 }) {
   const words = useRoleWords();
+  const format = useFormatter();
 
   return (
     <ListGroup>
@@ -44,7 +46,7 @@ export function RoleRows({
               />
             ))}
           </span>
-          <ListRowTrailing className="min-w-8 justify-end">{people}</ListRowTrailing>
+          <ListRowTrailing className="min-w-8 justify-end">{format.number(people)}</ListRowTrailing>
         </ListRowLink>
       ))}
     </ListGroup>

@@ -56,7 +56,7 @@ async function Teams({ params }: Pick<Props, "params">) {
                   </ListRowDescription>
                 )}
               </ListRowContent>
-              <ListRowTrailing>{people}</ListRowTrailing>
+              <ListRowTrailing>{format.number(people)}</ListRowTrailing>
             </ListRowLink>
           ))}
         </ListGroup>
