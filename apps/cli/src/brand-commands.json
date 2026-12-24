@@ -12,12 +12,28 @@
   {
     "arguments": [],
     "command": "page",
-    "description": "The words on the company's page, one entry per language: the question it asks, an example answer and each product's line.",
+    "description": "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
     "file": false,
     "method": "GET",
     "options": [],
     "path": "/page",
     "summary": "The words on your page, by language"
+  },
+  {
+    "arguments": [],
+    "command": "academy",
+    "description": "The courses on the company's page in the page's order: a group for each kind of customer, how to use each product after the group it's for, a few first courses together at the end, and the ones the company hid. Read it before changing their order, words or whether they show.",
+    "file": false,
+    "method": "GET",
+    "options": [
+      {
+        "about": "One of the page's languages; its main one when left out",
+        "name": "language",
+        "type": "string"
+      }
+    ],
+    "path": "/academy",
+    "summary": "The courses on your page, in order"
   },
   {
     "arguments": [],

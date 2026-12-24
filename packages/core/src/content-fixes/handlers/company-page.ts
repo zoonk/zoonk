@@ -22,8 +22,13 @@ const pageFields = {
     description:
       'The gray words after the box\'s "I want to": the rest of that sentence, never the label',
   }),
+  line: line
+    .nullable()
+    .meta({
+      description:
+        "Under the page's name: what the company offers and what people do with it. null for none",
+    }),
   productLines: productLinesSchema,
-  question: z.string().trim().min(1).max(PAGE_LIMITS.question),
 };
 
 function findArchived(db: TransactionClient, lines: z.infer<typeof productLinesSchema>) {
@@ -75,11 +80,7 @@ export const brandPageSet = sharedRowHandler({
 
     return (
       page && {
-        row: {
-          example: page.example,
-          productLines: toJson(page.productLines),
-          question: page.question ?? "",
-        },
+        row: { example: page.example, line: page.line, productLines: toJson(page.productLines) },
         unit: { id, kind: "brandPage" },
       }
     );
@@ -87,9 +88,9 @@ export const brandPageSet = sharedRowHandler({
   model: "BrandPage",
   named: ({ productLines }) => productLines,
   rules:
-    "One language's words on the company's page: the question it asks, the words that finish the box's “I want to”, and each product's one line in the page's order. Send a whole field.",
+    "One language's words on the company's page: the line under its name, the words that finish the box's “I want to”, and each product's one line in the page's order. Send a whole field.",
   table: sql`brand_pages`,
-  validate: async (row, next, { db }) =>
+  validate: (row, next, { db }) =>
     changesField({ next, row }, "productLines")
       ? productLinesProblem(db, { next: next.productLines ?? [], row: row.productLines ?? [] })
       : null,

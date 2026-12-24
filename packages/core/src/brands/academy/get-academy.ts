@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { academyPlanSchema } from "./academy-plan";
+import { COURSE_LESSONS_SELECT, listLessonTitles } from "./course-lessons";
 import { listCourseSources } from "./course-sources";
 import { LISTED_COURSE } from "./listed-course";
 
@@ -31,7 +32,9 @@ async function readCourses({
   const rows = await prisma.academyCourse.findMany({
     select: {
       ...PLACE,
-      course: { select: { id: true, imageUrl: true, slug: true, title: true } },
+      course: {
+        select: { ...COURSE_LESSONS_SELECT, id: true, imageUrl: true, slug: true, title: true },
+      },
       language: true,
       line: true,
       original: { select: PLACE },
@@ -70,7 +73,7 @@ async function readCourses({
       imageUrl: image,
       kind,
       language,
-      lessons: plan.map(({ title }) => title),
+      lessons: listLessonTitles(course, plan),
       line,
       position,
       product: { id: product.id, name: product.name, slug: product.slug },

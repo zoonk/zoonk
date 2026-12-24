@@ -14,7 +14,7 @@ export function ProductCourses({
   const ideas = courses.filter(({ kind }) => kind === "idea");
 
   return (
-    <div className="flex flex-col gap-8 empty:hidden lg:gap-10">
+    <div className="flex flex-col gap-10 empty:hidden lg:gap-16">
       {howTo.length > 0 && <HowToList className="lg:grid-cols-2" courses={howTo} />}
       {ideas.length > 0 && (
         <ul className="grid gap-6 lg:grid-cols-3 lg:gap-y-10">

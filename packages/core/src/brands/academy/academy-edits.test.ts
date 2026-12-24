@@ -1,0 +1,221 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { describe, expect, it } from "vitest";
+import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
+import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { publishEdits } from "../changes/publish-edits";
+import { getAcademyCourse } from "./get-academy";
+import { getBrandAcademy } from "./get-brand-academy";
+import { saveAcademy } from "./save-academy";
+
+/** Someone on the team, in a company that doesn't pay unless `paid`. */
+async function team({ paid = false }: { paid?: boolean } = {}) {
+  const world = await companyWorld();
+  const { organizationId } = world;
+
+  if (!paid) {
+    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+  }
+
+  const { user } = await brandMemberFixture({ organizationId, role: "member" });
+  await signInAs(user);
+  return { ...world, ...own(world) };
+}
+
+function own({ academy, organizationId }: CompanyWorld) {
+  const { first } = academy.shelves;
+
+  const change = (...changes: object[]) =>
+    publishBrandChanges({
+      input: { fixes: changes.map((entry) => ({ changes: [entry] })) },
+      organizationId,
+    });
+
+  const undo = (published: Awaited<ReturnType<typeof change>>) =>
+    undoBrandChanges({
+      input: { batchId: "batchId" in published ? published.batchId : randomUUID() },
+      organizationId,
+    });
+
+  /** Moves the courses of the first group from what someone saw to what they want. */
+  const reorder = (seen: readonly string[], wanted: readonly string[]) =>
+    publishEdits({
+      edits: [
+        { id: first.id, model: "AcademyShelf", setCourses: wanted, was: { setCourses: seen } },
+      ],
+      organizationId,
+    });
+
+  const show = async () => {
+    const answer = await getBrandAcademy({ organizationId });
+
+    if (answer.status !== "ready") {
+      throw new Error(`Expected the page's courses, got ${answer.status}`);
+    }
+
+    return {
+      hidden: answer.hidden.map(({ title }) => title),
+      shelves: answer.shelves.map(({ courses }) =>
+        courses.flatMap((list) => list.courses.map(({ title }) => title)),
+      ),
+    };
+  };
+
+  return { change, reorder, show, undo };
+}
+
+const hide = (id: string) => ({ hide: true, id, model: "AcademyCourse" });
+const display = (id: string) => ({ id, model: "AcademyCourse", show: true });
+
+describe("a company putting its page right", () => {
+  it("lets one of two people who reorder at once win, and tells the other", async () => {
+    const { academy, reorder, show } = await team();
+    const { last, lead } = academy.courses;
+    const seen = [lead.id, last.id];
+
+    const answers = await Promise.all([
+      reorder(seen, [last.id, lead.id]),
+      reorder(seen, [last.id, lead.id]),
+    ]);
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["changed", "published"]);
+
+    await expect(show()).resolves.toStrictEqual({
+      hidden: ["Raise your price"],
+      shelves: [["Say no kindly", "Ask for a deposit"], ["Close the month"]],
+    });
+  });
+
+  it("keeps courses added and hidden since where they are when an old list arrives", async () => {
+    const { academy, change, organizationId, product, reorder, show } = await team();
+    const { hidden, last, lead } = academy.courses;
+
+    await prisma.$transaction((tx) =>
+      saveAcademy(tx, {
+        academy: {
+          howTo: [],
+          shelves: [
+            {
+              courses: [
+                { lessons: [], line: "New.", picture: "", product: product.name, title: "New" },
+              ],
+              for: "Freelancers",
+            },
+          ],
+        },
+        language: "en",
+        organizationId,
+        products: new Map([[product.name, product.id]]),
+        provenance: { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" },
+      }),
+    );
+
+    await change(hide(lead.id));
+
+    await expect(reorder([lead.id, last.id], [last.id, lead.id])).resolves.toMatchObject({
+      status: "published",
+    });
+
+    await expect(show()).resolves.toMatchObject({
+      hidden: ["Raise your price", "Ask for a deposit"],
+      shelves: [["Say no kindly", "New"], ["Close the month"]],
+    });
+
+    await change(display(hidden.id), display(lead.id));
+
+    await expect(show()).resolves.toMatchObject({
+      hidden: [],
+      shelves: [
+        ["Say no kindly", "Raise your price", "Ask for a deposit", "New"],
+        ["Close the month"],
+      ],
+    });
+  });
+
+  it("puts a hidden course back at its place with one undo, and nothing it didn't hide", async () => {
+    const { academy, change, show, undo } = await team();
+    const before = await show();
+    const hidden = await change(hide(academy.courses.lead.id));
+
+    await expect(show()).resolves.toMatchObject({
+      hidden: ["Ask for a deposit", "Raise your price"],
+    });
+
+    await expect(undo(hidden)).resolves.toMatchObject({ status: "published" });
+    await expect(show()).resolves.toStrictEqual(before);
+  });
+
+  it("keeps a course's address when its words change, and a colleague's words too", async () => {
+    const { academy, organizationId } = await team();
+    const { id, slug } = academy.courses.lead;
+
+    const reword = (title: string) =>
+      publishEdits({
+        edits: [
+          {
+            id,
+            model: "AcademyCourse",
+            set: { line: `${title} first.`, title },
+            was: { line: "Ask for a deposit, in one line.", title: "Ask for a deposit" },
+          },
+        ],
+        organizationId,
+      });
+
+    await expect(reword("Get half up front")).resolves.toMatchObject({ status: "published" });
+    await expect(reword("Take a deposit")).resolves.toMatchObject({ status: "changed" });
+
+    await expect(getAcademyCourse({ language: "en", organizationId, slug })).resolves.toMatchObject(
+      { line: "Get half up front first.", slug, title: "Get half up front" },
+    );
+  });
+
+  it("takes a plan to change a lesson, alone or beside the page's own words", async () => {
+    const { academy, change, lessonId, organizationId } = await team();
+    const lesson = { id: lessonId, model: "Lesson", set: { title: "Send it today" } };
+
+    await expect(change(lesson)).resolves.toStrictEqual({ status: "subscriptionNeeded" });
+
+    await expect(change(hide(academy.courses.lead.id), lesson)).resolves.toStrictEqual({
+      status: "subscriptionNeeded",
+    });
+
+    await expect(prisma.contentFix.count({ where: { organizationId } })).resolves.toBe(0);
+  });
+
+  it("is refused to someone who isn't on the team", async () => {
+    const [{ academy, change }, elsewhere] = await Promise.all([team(), companyWorld()]);
+    await signInAs(elsewhere.owner);
+
+    await expect(change(hide(academy.courses.lead.id))).resolves.toStrictEqual({
+      status: "notFound",
+    });
+  });
+
+  it("puts a course it already wrote last in the first group, and never the team's own", async () => {
+    const { change, courseId, organizationId, show, undo } = await team();
+    await prisma.course.update({ data: { visibility: "private" }, where: { id: courseId } });
+
+    await expect(change(display(courseId))).resolves.toMatchObject({ status: "invalid" });
+
+    const { title } = await prisma.course.update({
+      data: { visibility: "public" },
+      where: { id: courseId },
+    });
+
+    const shown = await change(display(courseId));
+
+    await expect(show()).resolves.toMatchObject({
+      shelves: [["Ask for a deposit", "Say no kindly", title], ["Close the month"]],
+    });
+
+    await undo(shown);
+
+    await expect(show()).resolves.toMatchObject({ hidden: ["Raise your price", title] });
+
+    await expect(
+      prisma.academyCourse.count({ where: { course: { organizationId } } }),
+    ).resolves.toBe(5);
+  });
+});

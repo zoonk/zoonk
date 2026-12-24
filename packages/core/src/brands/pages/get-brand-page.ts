@@ -4,15 +4,23 @@ import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
+import { type Academy, getAcademy } from "../academy/get-academy";
 import { type BrandRole } from "../team/roles";
 
-type BrandPageWords = { example: string; language: string; question: string };
+type BrandPageWords = {
+  example: string;
+  language: string;
+  /** Under the page's name; null until it's written. */
+  line: string | null;
+};
 
 export type EditableBrandPage = {
   company: { color: string | null; logo: string | null; name: string };
   /** The languages its words are ready in, the main one first. */
   languages: string[];
   page: BrandPageWords | null;
+  /** The page's courses by the customers they're for, whose names the page shows. */
+  shelves: Academy["shelves"];
   role: BrandRole;
   subscribed: boolean;
 };
@@ -36,7 +44,7 @@ export async function getBrandPage({
 
   const { brandPages, brandSite, logo, name } = await prisma.organization.findUniqueOrThrow({
     select: {
-      brandPages: { select: { example: true, language: true, question: true } },
+      brandPages: { select: { example: true, language: true, line: true } },
       brandSite: { select: { color: true, languages: true } },
       logo: true,
       name: true,
@@ -50,11 +58,15 @@ export async function getBrandPage({
 
   const page = pages.find((written) => written.language === language) ?? pages[0];
 
+  const academy =
+    page && (await getAcademy({ language: page.language, organizationId: reader.organizationId }));
+
   return {
     company: { color: brandSite?.color ?? null, logo, name },
     languages: pages.map((written) => written.language),
-    page: page ? { ...page, question: page.question ?? "" } : null,
+    page: page ?? null,
     role: reader.role,
+    shelves: academy?.shelves ?? [],
     status: "ready",
     subscribed: reader.subscribed,
   };

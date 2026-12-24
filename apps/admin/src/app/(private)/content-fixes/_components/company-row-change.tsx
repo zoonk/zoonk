@@ -9,11 +9,13 @@ export type CompanyChange = Extract<
         | "archive"
         | "create"
         | "forget"
+        | "hide"
         | "leaveFindings"
         | "moveToRelease"
         | "putBack"
         | "remove"
         | "rewrite"
+        | "show"
         | "takeFindings";
     }
   | { state: unknown }
@@ -23,11 +25,13 @@ const COMPANY_OPS: ReadonlySet<string> = new Set([
   "archive",
   "create",
   "forget",
+  "hide",
   "leaveFindings",
   "moveToRelease",
   "putBack",
   "remove",
   "rewrite",
+  "show",
   "takeFindings",
 ]);
 
@@ -64,6 +68,16 @@ export function CompanyRowChange({ change }: { change: CompanyChange }) {
         label={change.op === "takeFindings" ? "Added from the website" : "Taken off the page again"}
         value={change.findings.products.filter((product) => keys.has(product.key))}
       />
+    );
+  }
+
+  if (change.op === "hide" || change.op === "show") {
+    return (
+      <p className="text-sm">
+        {change.op === "hide"
+          ? "Takes this course off the company’s page."
+          : "Puts this course on the company’s page."}
+      </p>
     );
   }
 

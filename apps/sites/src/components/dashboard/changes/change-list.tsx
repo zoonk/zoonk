@@ -121,13 +121,7 @@ async function Outcome({ change }: { change: BrandChangeRow }) {
 }
 
 /** What happened, each opening what it changed. One that's live can be undone from here. */
-export async function PastChanges({
-  canUndo,
-  changes,
-}: {
-  canUndo: boolean;
-  changes: BrandChangeRow[];
-}) {
+export async function PastChanges({ changes }: { changes: BrandChangeRow[] }) {
   const t = await getExtracted();
 
   return (
@@ -147,7 +141,7 @@ export async function PastChanges({
           return change.batchId ? (
             <ListRowLinkWithAction
               action={
-                canUndo && change.canUndo ? (
+                change.canUndo ? (
                   <UndoChange actions={CHANGE_ACTIONS} target={{ batchId: change.batchId }} />
                 ) : null
               }

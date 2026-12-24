@@ -116,7 +116,7 @@ const productLine = z.object({ line: z.string(), productId: uuidSchema() });
 export const getPage = defineCapability({
   command: "page",
   description:
-    "The words on the company's page, one entry per language: the question it asks, an example answer and each product's line.",
+    "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_page",
@@ -126,8 +126,11 @@ export const getPage = defineCapability({
         example: z.string(),
         id: uuidSchema().meta({ description: "The BrandPage id" }),
         language: z.string(),
+        line: z
+          .string()
+          .nullable()
+          .meta({ description: "What the company offers; null until it's written" }),
         productLines: z.array(productLine),
-        question: z.string(),
       }),
     ),
   }),
@@ -145,8 +148,8 @@ export const getPage = defineCapability({
           example: page.example,
           id: page.id,
           language: page.language,
+          line: page.line,
           productLines: z.array(productLine).parse(page.productLines),
-          question: page.question ?? "",
         })),
       },
       status: "ok",
