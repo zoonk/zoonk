@@ -70,7 +70,7 @@ function DecisionBar({
         stackSecondary
       >
         <Button
-          className="flex-1 lg:flex-none"
+          className="flex-1 self-stretch lg:flex-none"
           disabled={!canDecide}
           onClick={() => onDecide(other)}
           size="xl"
@@ -79,7 +79,7 @@ function DecisionBar({
           {otherLabel}
         </Button>
         <Button
-          className="flex-1 lg:flex-none"
+          className="flex-1 self-stretch lg:flex-none"
           disabled={!canDecide}
           onClick={() => onDecide("passed")}
           size="xl"
