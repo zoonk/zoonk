@@ -183,6 +183,22 @@ describe(startAcademyCourse, () => {
 
     expect(goal).toMatchObject({ language: "pt", primaryCourseId: translated.id });
   });
+
+  it("starts the course as it was read when the page isn't in the person's language", async () => {
+    const company = await academyCompany({ site: { languages: ["pt", "en"] } });
+
+    await academyCourseFixture({
+      ...company,
+      language: "pt",
+      originalId: company.course.id,
+      title: "Sua corrente para de pular",
+    });
+
+    await visit(company);
+    const goal = await startedGoal({ ...company, language: "ja" });
+
+    expect(goal).toMatchObject({ language: "en", primaryCourseId: company.course.id });
+  });
 });
 
 function listLessons(chapterId: string) {

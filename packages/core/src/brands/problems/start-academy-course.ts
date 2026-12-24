@@ -10,7 +10,7 @@ import {
   findMissingConsent,
   startCompanyGoal,
 } from "./_utils/company-start";
-import { findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
+import { findOpenBrandSite } from "./_utils/open-brand-site";
 import { ensureAnswerCourse } from "./answer-course";
 
 export type StartAcademyCourseResult =
@@ -19,14 +19,16 @@ export type StartAcademyCourseResult =
   | { brandSlug: string; status: "consentNeeded" }
   | { status: "notFound" | "unauthorized" };
 
-/** The course asked for, in the person's language when the page has it there. */
+/** The course asked for, in the person's language when the page is in it too, or else as they read it. */
 async function findCourse({
   courseId,
   language,
+  languages,
   organizationId,
 }: {
   courseId: string;
   language: string;
+  languages: readonly string[];
   organizationId: string;
 }) {
   const asked = await prisma.academyCourse.findFirst({
@@ -47,11 +49,11 @@ async function findCourse({
     },
   });
 
-  return (
-    editions.find((edition) => edition.language === language) ??
-    editions.find((edition) => edition.courseId === courseId) ??
-    null
-  );
+  const theirs = languages.includes(language)
+    ? editions.find((edition) => edition.language === language)
+    : null;
+
+  return theirs ?? editions.find((edition) => edition.courseId === courseId) ?? null;
 }
 
 /** One the company took off its page starts nothing new, and opens for whoever has a plan on it. */
@@ -104,11 +106,7 @@ export async function startAcademyCourse({
 
   const { languages, organizationId } = site;
 
-  const found = await findCourse({
-    courseId,
-    language: pickSiteLanguage({ language, languages }),
-    organizationId,
-  });
+  const found = await findCourse({ courseId, language, languages, organizationId });
 
   if (
     !found ||
