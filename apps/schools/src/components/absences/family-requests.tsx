@@ -67,10 +67,16 @@ export function FamilyRequests({ requests }: { requests: readonly Request[] }) {
                   size="lg"
                   variant="outline"
                 >
-                  {t("No")}
+                  {t({
+                    description: "[pass-option] An answer to a question on the screen.",
+                    message: "No",
+                  })}
                 </Button>
                 <Button disabled={pending} onClick={() => answer(request, true)} size="lg">
-                  {t("Yes")}
+                  {t({
+                    description: "[pass-option] An answer to a question on the screen.",
+                    message: "Yes",
+                  })}
                 </Button>
               </span>
             </ListRow>

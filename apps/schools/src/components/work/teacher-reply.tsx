@@ -52,7 +52,7 @@ export async function TeacherReply({
             href={kind === "lesson" ? getLessonPath(assignmentId) : getPracticePath(assignmentId)}
           >
             {t({
-              description: "[button] Begins a lesson, a practice or a task.",
+              description: "[start-button] Begins a lesson, a practice or a task.",
               message: "Start",
             })}
           </EnterLink>

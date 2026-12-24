@@ -116,7 +116,9 @@ function OfferTimes({
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field>
-          <FieldLabel htmlFor={from}>{t({ description: "An hour.", message: "From" })}</FieldLabel>
+          <FieldLabel htmlFor={from}>
+            {t({ description: "The hour the meetings start.", message: "Starts" })}
+          </FieldLabel>
           <Input
             id={from}
             onChange={(event) => setStarts(event.target.value)}
@@ -126,7 +128,9 @@ function OfferTimes({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={to}>{t({ description: "An hour.", message: "To" })}</FieldLabel>
+          <FieldLabel htmlFor={to}>
+            {t({ description: "The hour the meetings end.", message: "Ends" })}
+          </FieldLabel>
           <Input
             id={to}
             onChange={(event) => setEnds(event.target.value)}
@@ -224,7 +228,7 @@ export function Meetings({
                 </span>
                 <ListRowContent>
                   <ListRowTitle className={child ? undefined : "text-muted-foreground"}>
-                    {child ?? t({ description: "A time nobody took.", message: "Free" })}
+                    {child ?? t({ description: "A time nobody took.", message: "Still free" })}
                   </ListRowTitle>
                   {takenBy && <ListRowDescription>{takenBy}</ListRowDescription>}
                 </ListRowContent>

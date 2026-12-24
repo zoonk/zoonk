@@ -129,7 +129,13 @@ export function DraftQuestions({
   const hasSkills = new Set(questions.map(({ skillId }) => skillId)).size > 1;
 
   return (
-    <ol aria-label={t("Questions")} className="divide-border/60 flex flex-col divide-y">
+    <ol
+      aria-label={t({
+        description: "[question-label] The questions of a test.",
+        message: "Questions",
+      })}
+      className="divide-border/60 flex flex-col divide-y"
+    >
       {questions.map((question, index) => (
         <DraftQuestion
           assignmentId={assignmentId}

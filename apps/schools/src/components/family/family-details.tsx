@@ -135,7 +135,13 @@ function HowWeReachYou({
                 const next = event.target.value;
 
                 change(() => chooseLanguageAction({ language: next, personId }), {
-                  onDone: () => showSuccessToast(t("Saved")),
+                  onDone: () =>
+                    showSuccessToast(
+                      t({
+                        description: "[item-status] What someone just changed was saved.",
+                        message: "Saved",
+                      }),
+                    ),
                 });
               }}
               value={language}

@@ -38,13 +38,16 @@ export function QuietHours({ hours, schoolId }: { hours: Hours; schoolId: string
   const rows = [
     {
       icon: MoonStarIcon,
-      label: t({ description: "The hour a school's messages stop for the day.", message: "From" }),
+      label: t({
+        description: "The hour a school's messages stop for the day.",
+        message: "Starts",
+      }),
       name: "from",
       times: EVENING,
     },
     {
       icon: SunIcon,
-      label: t({ description: "The hour a school's messages go out again.", message: "Until" }),
+      label: t({ description: "The hour a school's messages go out again.", message: "Ends" }),
       name: "to",
       times: MORNING,
     },

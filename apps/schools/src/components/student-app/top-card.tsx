@@ -45,8 +45,8 @@ export function TopCard({ item, languages }: { item: DayItem; languages: string[
   const { href, isOpening, open } = useOpenItem(item);
 
   const label = item.isStarted
-    ? t({ description: "[button] Goes on with work already begun.", message: "Continue" })
-    : t({ description: "[button] Begins a lesson, a practice or a task.", message: "Start" });
+    ? t({ description: "Goes on with work already begun.", message: "Continue" })
+    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
 
   return (
     <Card
@@ -83,7 +83,7 @@ export function CatchUpCard({
   const t = useExtracted();
 
   const start = t({
-    description: "[button] Begins a lesson, a practice or a task.",
+    description: "[start-button] Begins a lesson, a practice or a task.",
     message: "Start",
   });
 

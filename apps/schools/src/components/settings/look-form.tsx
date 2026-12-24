@@ -31,7 +31,12 @@ export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
       const { data } = await safeAsync(() => saveLookAction({ color, name, schoolId }));
 
       if (data?.status === "ready") {
-        showSuccessToast(t("Saved"));
+        showSuccessToast(
+          t({
+            description: "[item-status] What someone just changed was saved.",
+            message: "Saved",
+          }),
+        );
       } else {
         onFailed();
       }
@@ -49,7 +54,12 @@ export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
         }}
       >
         <Field>
-          <FieldLabel htmlFor={nameId}>{t("Name")}</FieldLabel>
+          <FieldLabel htmlFor={nameId}>
+            {t({
+              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+              message: "Name",
+            })}
+          </FieldLabel>
           <Input
             autoComplete="off"
             id={nameId}

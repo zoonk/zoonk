@@ -53,7 +53,9 @@ function StudentMark({ isFirst, student }: { isFirst: boolean; student: Student 
       {isFirst ? (
         <>
           <DoneMark />
-          <span className="sr-only">{t("Done")}</span>
+          <span className="sr-only">
+            {t({ description: "A student finished what they were given.", message: "Finished" })}
+          </span>
         </>
       ) : (
         <span className="text-foreground font-mono text-sm tabular-nums">

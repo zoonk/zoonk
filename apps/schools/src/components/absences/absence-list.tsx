@@ -242,7 +242,10 @@ function WaitingChild({
             type="submit"
             variant="outline"
           >
-            {t("Done")}
+            {t({
+              description: "[button] Ends what a person was doing and closes it.",
+              message: "Done",
+            })}
           </Button>
         )}
       </form>

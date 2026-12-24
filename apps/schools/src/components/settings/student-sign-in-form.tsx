@@ -36,7 +36,13 @@ export function StudentSignInForm({
   const save = () =>
     change(() => changeSignInSettingsAction({ picturesUpTo: last || null, schoolId }), {
       onDone: () => {
-        showSuccessToast(t("Saved"));
+        showSuccessToast(
+          t({
+            description: "[item-status] What someone just changed was saved.",
+            message: "Saved",
+          }),
+        );
+
         router.refresh();
       },
     });

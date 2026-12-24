@@ -96,7 +96,13 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
 
   const save = () =>
     change(() => changeHelpersAction({ helpers, minutes, schoolId }), {
-      onDone: () => showSuccessToast(t("Saved")),
+      onDone: () =>
+        showSuccessToast(
+          t({
+            description: "[item-status] What someone just changed was saved.",
+            message: "Saved",
+          }),
+        ),
     });
 
   const moveUp = (index: number) =>

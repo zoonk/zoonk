@@ -98,7 +98,7 @@ function AddDaysSheet({ onClose, year }: { onClose: () => void; year: YearView }
       <div className="grid grid-cols-2 gap-3">
         <Field>
           <FieldLabel htmlFor={ids.from}>
-            {t({ description: "The first of the days being added.", message: "From" })}
+            {t({ description: "The first of the days being added.", message: "First day" })}
           </FieldLabel>
           <Input
             id={ids.from}
@@ -112,7 +112,7 @@ function AddDaysSheet({ onClose, year }: { onClose: () => void; year: YearView }
         </Field>
         <Field>
           <FieldLabel htmlFor={ids.to}>
-            {t({ description: "The last of the days being added.", message: "To" })}
+            {t({ description: "The last of the days being added.", message: "Last day" })}
           </FieldLabel>
           <Input
             id={ids.to}

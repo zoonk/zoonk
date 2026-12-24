@@ -146,7 +146,15 @@ export function useGradingChange({
         onDone: () => {
           setAsking(null);
           onDone();
-          showSuccessToast(preview.status === "ready" ? t("Saved") : t("Saved for next year"));
+
+          showSuccessToast(
+            preview.status === "ready"
+              ? t({
+                  description: "[item-status] What someone just changed was saved.",
+                  message: "Saved",
+                })
+              : t("Saved for next year"),
+          );
         },
         why: {
           changedMeanwhile: t("Someone gave a grade meanwhile. Try again to see what changes."),

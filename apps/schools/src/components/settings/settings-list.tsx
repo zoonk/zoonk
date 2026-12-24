@@ -97,7 +97,11 @@ export async function SettingsList({
       icon: DatabaseIcon,
       label: t("Students’ data"),
     },
-    areas.history && { href: "/settings/history", icon: ClockIcon, label: t("History") },
+    areas.history && {
+      href: "/settings/history",
+      icon: ClockIcon,
+      label: t({ description: "Who saw or changed what in a school.", message: "Who did what" }),
+    },
   ].filter((row): row is Row => Boolean(row));
 
   return (

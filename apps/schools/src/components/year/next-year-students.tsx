@@ -55,7 +55,10 @@ export function StudentsSheet({
 
   return (
     <FormSheet
-      action={t("Done")}
+      action={t({
+        description: "[button] Ends what a person was doing and closes it.",
+        message: "Done",
+      })}
       busy={false}
       onClose={onClose}
       onSubmit={() => {

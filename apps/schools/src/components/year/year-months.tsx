@@ -36,7 +36,7 @@ export function MonthsLegend({ days }: { days: readonly Day[] }) {
     <div className="text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
       <span className="flex items-center gap-2">
         <Swatch kind="class" />
-        {t({ description: "A day of the school year with classes.", message: "Class" })}
+        {t({ description: "A day of the school year with classes.", message: "School day" })}
       </span>
       {hasMadeUp && (
         <span className="flex items-center gap-2">

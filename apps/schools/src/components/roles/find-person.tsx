@@ -76,7 +76,10 @@ export function FindPerson({
         autoComplete="off"
         id={id}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={t("Name")}
+        placeholder={t({
+          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          message: "Name",
+        })}
         value={query}
       />
       <ListGroup>

@@ -136,7 +136,10 @@ function AttendanceBar({
           )}
         </span>
         <EnterButton className="w-full lg:w-auto" onClick={onDone} size="lg">
-          {t("Done")}
+          {t({
+            description: "[button] Ends what a person was doing and closes it.",
+            message: "Done",
+          })}
         </EnterButton>
       </BottomBarActions>
     </BottomBar>

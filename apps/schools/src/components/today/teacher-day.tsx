@@ -256,7 +256,7 @@ export function TeacherDay({
 
       {later.length > 0 && (
         <PageSection>
-          <PageSectionTitle>{t("Later")}</PageSectionTitle>
+          <PageSectionTitle>{t("Later today")}</PageSectionTitle>
           <ListGroup>
             {later.map((meeting) => (
               <MeetingRow

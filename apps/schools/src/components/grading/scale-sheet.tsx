@@ -59,7 +59,7 @@ export function ScaleSheet({
           levels: [
             t({
               description: "The lowest of three words a teacher marks with.",
-              message: "Not yet",
+              message: "Not there yet",
             }),
             t({
               description: "The middle of three words a teacher marks with.",
@@ -67,7 +67,7 @@ export function ScaleSheet({
             }),
             t({
               description: "The highest of three words a teacher marks with.",
-              message: "Got it",
+              message: "Can do it",
             }),
           ].map((label, index) => ({ id: `level-${index + 1}`, label, saved: null })),
           pass: "level-2",

@@ -65,7 +65,9 @@ function StateMark({ state, wasAway }: Pick<Student, "state" | "wasAway">) {
       return (
         <>
           <DoneMark />
-          <span className="sr-only">{t("Done")}</span>
+          <span className="sr-only">
+            {t({ description: "A student finished what they were given.", message: "Finished" })}
+          </span>
         </>
       );
     case "started":

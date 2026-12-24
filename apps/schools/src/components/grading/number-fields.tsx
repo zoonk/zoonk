@@ -114,7 +114,7 @@ export function NumberFields({
       <div className="grid grid-cols-3 gap-3">
         <Field>
           <FieldLabel htmlFor={ids.min}>
-            {t({ description: "The smallest number a mark can be.", message: "From" })}
+            {t({ description: "The smallest number a mark can be.", message: "Lowest" })}
           </FieldLabel>
           <Input
             id={ids.min}
@@ -126,7 +126,7 @@ export function NumberFields({
         </Field>
         <Field>
           <FieldLabel htmlFor={ids.max}>
-            {t({ description: "The largest number a mark can be.", message: "To" })}
+            {t({ description: "The largest number a mark can be.", message: "Highest" })}
           </FieldLabel>
           <Input
             id={ids.max}

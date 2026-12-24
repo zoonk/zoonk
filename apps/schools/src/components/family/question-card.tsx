@@ -81,7 +81,7 @@ export function QuestionCard({
         </div>
       ) : (
         <EnterLink className="self-start" href={getTalkPath(deliveryId)} size="lg">
-          {t("Answer")}
+          {t("Write your answer")}
         </EnterLink>
       )}
     </section>

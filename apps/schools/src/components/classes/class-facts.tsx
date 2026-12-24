@@ -159,7 +159,15 @@ export function ClassFacts({
   return (
     <>
       <ListGroup>
-        <FactRow icon={TypeIcon} label={t("Name")} onOpen={() => setOpen("name")} value={name} />
+        <FactRow
+          icon={TypeIcon}
+          label={t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+          onOpen={() => setOpen("name")}
+          value={name}
+        />
         <FactRow
           icon={GraduationCapIcon}
           label={t("Grade")}

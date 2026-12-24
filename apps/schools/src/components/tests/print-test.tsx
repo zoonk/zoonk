@@ -77,7 +77,10 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
               speakMath={(latex) => speakMath({ latex, words })}
               student={name}
               title={title}
-              writeName={t({ description: "Where a student writes their name.", message: "Name" })}
+              writeName={t({
+                description: "[profile-or-buddy-name] Where a student writes their name.",
+                message: "Name",
+              })}
             />
             {getSheetPages({ paper, variant }).map((page) => (
               <AnswerSheet
@@ -94,7 +97,7 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
                 school={look}
                 student={
                   name ??
-                  `${t({ description: "Where a student writes their name.", message: "Name" })} ____________________`
+                  `${t({ description: "[profile-or-buddy-name] Where a student writes their name.", message: "Name" })} ____________________`
                 }
                 words={page.header}
               />

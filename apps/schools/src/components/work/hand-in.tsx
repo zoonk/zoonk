@@ -198,7 +198,7 @@ function HandedInBar({ isSending, onTakeBack }: { isSending: boolean; onTakeBack
       <BottomBarActions>
         <Button busy={isSending} onClick={onTakeBack} size="xl" variant="outline">
           {t({
-            description: "[button] Takes back something already handed in, to change it.",
+            description: "Takes back something already handed in, to change it.",
             message: "Change it",
           })}
         </Button>

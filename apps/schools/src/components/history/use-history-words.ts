@@ -64,7 +64,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     dropRole: t("Role put back or deleted"),
     dropTest: t("Test deleted"),
     endRole: t("Role taken away"),
-    exportHistory: t("History downloaded"),
+    exportHistory: t("List of who did what downloaded"),
     fixKey: t("Answer key of a test corrected"),
     giveCourseToClass: t("Course given"),
     giveCourseToGrade: t("Course given"),

@@ -34,7 +34,7 @@ async function Classes({ canAdd, schoolId }: { canAdd: boolean; schoolId: string
 
   const yours = t({
     description: "Over the classes someone teaches, when they also see their school's others.",
-    message: "Yours",
+    message: "Your classes",
   });
 
   return data.classes.length > 0 ? (

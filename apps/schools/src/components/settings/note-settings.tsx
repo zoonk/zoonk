@@ -39,7 +39,15 @@ export function NoteSettings({ schoolId, settings }: { schoolId: string; setting
           kinds: kinds.map(({ isSerious, key }) => ({ isSerious, key })),
           schoolId,
         }),
-      { onDone: () => showSuccessToast(t("Saved")) },
+      {
+        onDone: () =>
+          showSuccessToast(
+            t({
+              description: "[item-status] What someone just changed was saved.",
+              message: "Saved",
+            }),
+          ),
+      },
     );
 
   const drawKind = (kind: Kind) => {

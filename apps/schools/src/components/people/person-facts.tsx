@@ -148,7 +148,18 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
   ].filter((fact) => fact !== false && fact !== null && fact !== "");
 
   // The page's title says the name already, so it's here only when nothing else is.
-  const facts = known.length > 0 ? known : [{ name: t("Name"), value: person.name }];
+  const facts =
+    known.length > 0
+      ? known
+      : [
+          {
+            name: t({
+              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+              message: "Name",
+            }),
+            value: person.name,
+          },
+        ];
 
   return (
     <PageSection>

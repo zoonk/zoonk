@@ -85,14 +85,20 @@ export function SamePersonDoubts({
                 onClick={() => say(id, false)}
                 variant="outline"
               >
-                {t("No")}
+                {t({
+                  description: "[pass-option] An answer to a question on the screen.",
+                  message: "No",
+                })}
               </Button>
               <Button
                 aria-label={t("Yes, {person} is one person", { person: first ?? "" })}
                 onClick={() => say(id, true)}
                 variant="outline"
               >
-                {t("Yes")}
+                {t({
+                  description: "[pass-option] An answer to a question on the screen.",
+                  message: "Yes",
+                })}
               </Button>
             </ListRow>
           );

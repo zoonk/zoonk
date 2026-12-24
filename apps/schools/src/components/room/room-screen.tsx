@@ -106,7 +106,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
       <TaskActionLabel>
         {hasNext(run, set)
           ? t("Next question")
-          : t({ description: "[button] Ends the questions.", message: "Finish" })}
+          : t({ description: "[finish-button] Ends the questions.", message: "Finish" })}
       </TaskActionLabel>
     </EnterButton>
   );
@@ -119,7 +119,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
           {isShown && hasNext(run, set) && (
             <Button onClick={() => onMove({ kind: "end" })} size="xl" variant="outline">
               <TaskActionLabel>
-                {t({ description: "[button] Ends the questions.", message: "Finish" })}
+                {t({ description: "[finish-button] Ends the questions.", message: "Finish" })}
               </TaskActionLabel>
             </Button>
           )}
@@ -139,7 +139,10 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
       }
       headerEnd={boardButton}
       progress={{
-        label: t("Questions"),
+        label: t({
+          description: "[question-label] The questions a class is answering.",
+          message: "Questions",
+        }),
         segments: toSegments(run),
         value: (run.asked.length / run.length) * 100,
       }}

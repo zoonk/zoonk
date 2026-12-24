@@ -28,7 +28,7 @@ export function PrintPage() {
   return (
     <Button onClick={() => globalThis.print()} size="lg" variant="outline">
       <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-      {t({ description: "[button] Prints this page.", message: "Print" })}
+      {t({ description: "Prints this page.", message: "Print" })}
     </Button>
   );
 }

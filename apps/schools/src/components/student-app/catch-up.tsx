@@ -17,8 +17,8 @@ function StartFirst({ item }: { item: DayItem }) {
   const { href, isOpening, open } = useOpenItem(item);
 
   const label = item.isStarted
-    ? t({ description: "[button] Goes on with work already begun.", message: "Continue" })
-    : t({ description: "[button] Begins a lesson, a practice or a task.", message: "Start" });
+    ? t({ description: "Goes on with work already begun.", message: "Continue" })
+    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
 
   return (
     <BottomBar>

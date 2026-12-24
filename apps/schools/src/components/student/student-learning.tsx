@@ -22,7 +22,7 @@ export async function StudentLearning({ personId }: { personId: string }) {
 
   return (
     <PageSection className="gap-4">
-      <PageSectionTitle>{t("Learning")}</PageSectionTitle>
+      <PageSectionTitle>{t("What they know")}</PageSectionTitle>
       <ul className="flex flex-col gap-4">
         {subjects.map(({ key, known, met, name }) => (
           <li

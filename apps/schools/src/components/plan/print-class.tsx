@@ -27,7 +27,7 @@ function usePlanWords(): ClassPlanWords {
 
   return {
     ahead: t({ description: "Students who finish before the others.", message: "Done early" }),
-    ask: t({ description: "[verb] What a teacher asks a student.", message: "Ask" }),
+    ask: t({ description: "What a teacher asks a student.", message: "Ask" }),
     before: t("Before class"),
     behind: t("If it’s hard"),
     board: t({ description: "The classroom's chalkboard.", message: "On the board" }),
@@ -94,7 +94,10 @@ export function SheetPages({
       <Worksheet
         {...shared}
         fields={[
-          t({ description: "Where a student writes their name.", message: "Name" }),
+          t({
+            description: "[profile-or-buddy-name] Where a student writes their name.",
+            message: "Name",
+          }),
           t("Date"),
         ]}
         id="worksheet"

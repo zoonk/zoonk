@@ -12,7 +12,14 @@ type Props = PageProps<"/[lang]/test/[assignmentId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "[noun] A test a teacher gives a class.", message: "Test" }) };
+
+  return {
+    title: t({
+      description: "[school-test] A test a teacher gives a class.",
+      id: "schoolTest",
+      message: "Test",
+    }),
+  };
 }
 
 async function Test({ params }: Props) {

@@ -75,7 +75,10 @@ export async function FirstDay({
 
   const jobs: Job[] = [
     !facts.hasYear && {
-      action: t({ description: "Opens the first step of setting a school up.", message: "Start" }),
+      action: t({
+        description: "[start-button] Opens the first step of setting a school up.",
+        message: "Start",
+      }),
       href: getSetupPath(schoolId),
       icon: FileTextIcon,
       label: t("Check how your school works"),

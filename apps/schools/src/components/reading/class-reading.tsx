@@ -62,7 +62,7 @@ export function UsualPace({ range }: { range: NonNullable<ClassReading["range"]>
         { from: range.from, to: range.to },
       )}{" "}
       <a className="underline" href={range.source} rel="noreferrer" target="_blank">
-        {t({ description: "[link] Opens the study a number comes from.", message: "Source" })}
+        {t({ description: "Opens the study a number comes from.", message: "Source" })}
       </a>
     </p>
   );

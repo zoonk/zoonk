@@ -46,7 +46,12 @@ function ColumnFields({
   return (
     <>
       <Field>
-        <FieldLabel htmlFor={ids.title}>{t("Name")}</FieldLabel>
+        <FieldLabel htmlFor={ids.title}>
+          {t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+        </FieldLabel>
         <Input
           autoComplete="off"
           id={ids.title}

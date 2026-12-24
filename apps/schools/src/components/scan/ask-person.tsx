@@ -59,7 +59,10 @@ export function AskRow({
           onClick={() => onRow({ choice: null, number })}
           variant="outline"
         >
-          {t({ description: "A question a student didn't answer.", message: "Blank" })}
+          {t({
+            description: "[answer-status] A question a student didn't answer.",
+            message: "Blank",
+          })}
         </Button>
       </div>
       <Button className="self-start" onClick={onForget} variant="ghost">
