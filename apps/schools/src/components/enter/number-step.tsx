@@ -26,19 +26,23 @@ export function NumberStep({
   return (
     <StepPage school={current.school} title={t("What’s your number?")}>
       <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-2">
-          {classes.map(({ code, name }) => (
-            <button
-              aria-pressed={code === current.code}
-              className="bg-muted/60 aria-pressed:bg-foreground aria-pressed:text-background focus-visible:ring-ring/50 min-h-11 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-[3px]"
-              key={code}
-              onClick={() => onClass(code)}
-              type="button"
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        {classes.length > 1 ? (
+          <div className="flex flex-wrap gap-2">
+            {classes.map(({ code, name }) => (
+              <button
+                aria-pressed={code === current.code}
+                className="bg-muted/60 aria-pressed:bg-foreground aria-pressed:text-background focus-visible:ring-ring/50 min-h-11 rounded-full px-4 text-sm font-semibold outline-none focus-visible:ring-[3px]"
+                key={code}
+                onClick={() => onClass(code)}
+                type="button"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-lg font-medium">{current.name}</p>
+        )}
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2.5">
           {current.numbers.map((picked) => (
             <li key={picked.number}>

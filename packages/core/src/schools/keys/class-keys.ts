@@ -42,7 +42,13 @@ export const seeClassKeys = defineSchoolRead({
     code: z.string().nullable(),
     /** Null when nothing is missing for students to sign in. */
     missing: z.enum(["helpers", "records"]).nullable(),
-    schoolId: z.string(),
+    school: z.object({
+      color: z.string().nullable(),
+      crestUrl: z.string().nullable(),
+      id: z.string(),
+      name: z.string(),
+      place: z.string(),
+    }),
     students: z.array(
       z.object({
         enrollmentId: z.string(),
@@ -72,7 +78,7 @@ export const seeClassKeys = defineSchoolRead({
       className: schoolClass.name,
       code: code ? deriveCode(code) : null,
       missing: letsStudentsIn(school) ? null : missing,
-      schoolId: school.id,
+      school,
       students: students.map(({ gradeKey, id, number, person }) => {
         const way = getSignInWay({ gradeKey, school });
         const own = keys.filter(({ enrollmentId, kind }) => enrollmentId === id && kind === way);
@@ -221,6 +227,39 @@ export const openStudentPictures = defineSchoolChange({
     return { after: { isNew }, before: null, output: { pictures: derivePictures(key.id) } };
   },
   target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
+});
+
+const picturesSchema = z.array(z.enum(KEY_PICTURES));
+const studentPicturesSchema = z.object({ enrollmentId: z.string(), pictures: picturesSchema });
+
+/** Everyone's pictures at once, for the first day. Those who type their card's code aren't here. */
+export const openClassPictures = defineSchoolChange({
+  area: "keys",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "openClassPictures",
+  output: z.object({ students: z.array(studentPicturesSchema) }),
+  run: async ({ db, now, school }, { classId }) => {
+    mustLetStudentsIn(school);
+    const students = await numberStudents({ classId, db, now, school });
+
+    const owners = students
+      .filter(({ gradeKey }) => getSignInWay({ gradeKey, school }) === "pictures")
+      .map(({ id }) => ({ enrollmentId: id }));
+
+    const keys = await ensureKeys({ db, kind: "pictures", now, owners });
+
+    return {
+      after: { students: keys.length },
+      before: null,
+      output: {
+        students: keys.map(({ id, owner }) => ({
+          enrollmentId: owner.enrollmentId ?? "",
+          pictures: derivePictures(id),
+        })),
+      },
+    };
+  },
+  target: ({ classId }) => ({ class: classId }),
 });
 
 /** A key of either kind that wrong tries stopped, with no other made since. */

@@ -77,6 +77,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LETS_ANY_STUDENT_IN,
     input: ({ classId }) => ({ classId, isNew: false }),
   },
+  openClassPictures: {
+    can: LETS_STUDENTS_IN,
+    canElsewhere: LETS_ANY_STUDENT_IN,
+    input: ({ classId }) => ({ classId }),
+  },
   openStudentCard: {
     can: LETS_STUDENTS_IN,
     canElsewhere: LETS_ANY_STUDENT_IN,

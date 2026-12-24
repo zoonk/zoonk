@@ -1,5 +1,6 @@
 "use client";
 
+import { StepBack } from "@/components/setup/step-back";
 import { enterWithNumberAction } from "@/lib/student-actions";
 import { type SignInClass } from "@zoonk/core/schools/keys/sign-in-student";
 import { useState } from "react";
@@ -10,7 +11,6 @@ import { ClassCodeStep } from "./class-code-step";
 import { DeviceStep } from "./device-step";
 import { type ClassNumber, NumberStep } from "./number-step";
 import { PictureStep } from "./picture-step";
-import { StepBack } from "./step-back";
 import { type EnterProblem, useEnter } from "./use-enter";
 
 /** A student's way in: their class, their number, then their pictures or what's on their card. */

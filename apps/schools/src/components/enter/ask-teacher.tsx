@@ -1,10 +1,10 @@
 "use client";
 
+import { StepBack } from "@/components/setup/step-back";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { HandIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { StepBack } from "./step-back";
 
 /** Where a child goes when only their teacher can let them in. It never says how many tries there were. */
 export function AskTeacher({ onBack }: { onBack: () => void }) {

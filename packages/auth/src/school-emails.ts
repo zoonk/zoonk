@@ -8,9 +8,15 @@ import {
 } from "./email-style";
 import { getRequestTranslation } from "./translations/get-translations";
 
-async function send(email: { html: string; subject: string; to: string }): Promise<void> {
+async function send(email: {
+  html: string;
+  replyTo?: string;
+  subject: string;
+  to: string;
+}): Promise<void> {
   const { error } = await sendEmail({
     htmlBody: `<div style="${EMAIL_TEXT_STYLE}">${email.html}</div>`,
+    replyTo: email.replyTo,
     subject: email.subject,
     to: email.to,
   });
@@ -22,6 +28,40 @@ async function send(email: { html: string; subject: string; to: string }): Promi
 
 function quiet(text: string): string {
   return `<p style="margin:0;font-size:12px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(text)}</p>`;
+}
+
+function button(label: string, url: string): string {
+  return `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(label)}</a></p>`;
+}
+
+/** To whoever decides who works at a school, from someone who says they do. Replies go to that person. */
+export async function sendSchoolJoinRequest({
+  email,
+  person,
+  personEmail,
+  school,
+  url,
+}: {
+  email: string;
+  person: string;
+  personEmail: string;
+  school: string;
+  url: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  const fill = (text: string) =>
+    text
+      .replace("{person}", () => person)
+      .replace("{email}", () => personEmail)
+      .replace("{school}", () => school);
+
+  await send({
+    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolJoinIntro))}</p>${button(t.schoolJoinAction, url)}${quiet(t.schoolJoinIgnore)}`,
+    replyTo: personEmail,
+    subject: fill(t.schoolJoinSubject),
+    to: email,
+  });
 }
 
 /** In the inviter's language, since the person invited may have no account yet. */
@@ -42,7 +82,7 @@ export async function sendSchoolInvitation({
     text.replace("{person}", () => person).replace("{school}", () => school);
 
   await send({
-    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolInvitationIntro))}</p><p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(t.schoolInvitationAction)}</a></p>${quiet(t.schoolInvitationExpiry)}`,
+    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolInvitationIntro))}</p>${button(t.schoolInvitationAction, url)}${quiet(t.schoolInvitationExpiry)}`,
     subject: fill(t.schoolInvitationSubject),
     to: email,
   });

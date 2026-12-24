@@ -1,11 +1,11 @@
 "use client";
 
+import { StepBack } from "@/components/setup/step-back";
 import { StepPage } from "@/components/setup/step-page";
 import { type SignInClass } from "@zoonk/core/schools/keys/sign-in-student";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LetterCode } from "./letter-code";
-import { StepBack } from "./step-back";
 
 /** An older student without a camera types what's printed under their name. */
 export function CardCodeStep({

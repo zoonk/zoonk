@@ -1,5 +1,6 @@
 @import "@zoonk/learner-web/styles/theme.css";
 @import "./sources.css";
+@import "@zoonk/print/print.css";
 
 @layer utilities {
   @tailwind utilities source(none);

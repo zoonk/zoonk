@@ -1,6 +1,7 @@
 "use client";
 
 import { KeyPictureArt, usePictureNames } from "@/components/keys/key-picture";
+import { StepBack } from "@/components/setup/step-back";
 import {
   KEY_PICTURES,
   type KeyPicture,
@@ -10,10 +11,9 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Volume2Icon, VolumeXIcon } from "lucide-react";
+import { Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { StepBack } from "./step-back";
 
 /** Said by the device itself, so nothing about a child leaves it. */
 function sayAloud(words: string, language: string) {
@@ -33,13 +33,22 @@ function TappedDots({ count, isWrong }: { count: number; isWrong: boolean }) {
 
   return (
     <div className={cn("flex h-4 items-center gap-3", isWrong && "motion-safe:animate-shake")}>
-      {Array.from({ length: PICTURES_TO_TAP }, (_, index) => (
-        <span
-          aria-hidden="true"
-          className={cn("size-3.5 rounded-full", index < count ? "bg-foreground" : "bg-surface-3")}
-          key={index}
-        />
-      ))}
+      {Array.from({ length: PICTURES_TO_TAP }, (_, index) =>
+        isWrong ? (
+          <XIcon
+            aria-hidden="true"
+            className="text-destructive size-4"
+            key={index}
+            strokeWidth={4}
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={cn("size-4 rounded-full", index < count ? "bg-foreground" : "bg-surface-3")}
+            key={index}
+          />
+        ),
+      )}
       <span className="sr-only" role="status">
         {isWrong
           ? t("Not those. Try again.")
