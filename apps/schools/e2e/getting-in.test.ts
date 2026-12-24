@@ -31,6 +31,7 @@ async function openKeys(page: Page, classId: string) {
 
   const pictures = async (name: string) => {
     const words = await page.getByRole("button", { name }).textContent();
+
     return (
       /[A-Z][a-z]+, [A-Z][a-z]+, [A-Z][a-z]+/u
         .exec(words?.replace(name, "") ?? "")?.[0]
