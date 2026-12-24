@@ -163,7 +163,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     // The hint, usage notice and sidebar scripts mark `<html>` before React hydrates it.
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
-        <InlineScript script={'Object.defineProperty(window,"$RT",{get(){},set(){}})'} />
         <SignedInHintScript />
         <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
         <UsageNoticeScript />

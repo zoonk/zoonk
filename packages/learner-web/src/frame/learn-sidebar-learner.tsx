@@ -20,6 +20,7 @@ import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
 import { useBeltLabel } from "../lib/belt-label";
 import { getMenu } from "../lib/menu";
+import { PathPart } from "./path-part";
 import { useListedPlaces } from "../lib/saved-lessons/saved-lessons-place";
 import { CompanySection } from "./company-links";
 import { LearnSidebarLink, LearnSidebarPlace } from "./learn-sidebar-links";
@@ -63,9 +64,9 @@ function PendingStudyLinks() {
 /** The page shown can add its own row, and a dynamic route's path is known only at request time. */
 function StudyLinksView({ places }: { places?: LearnerSummaryPlaces }) {
   return (
-    <Suspense fallback={<StudyLinksList places={places} />}>
+    <PathPart fallback={<StudyLinksList places={places} />}>
       {places ? <ListedStudyLinks places={places} /> : <PendingStudyLinks />}
-    </Suspense>
+    </PathPart>
   );
 }
 

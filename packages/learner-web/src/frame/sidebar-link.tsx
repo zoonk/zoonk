@@ -2,10 +2,10 @@
 
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
-import { Suspense } from "react";
 import { type CompanyPage, type SitePlace } from "../components/learn/learner-site";
 import { Link, usePathname } from "../i18n/navigation";
 import { getMenu } from "../lib/menu";
+import { PathPart } from "./path-part";
 
 export type StudyMenu = "exam" | "lessons" | "mistakes" | "mock" | "speaking";
 
@@ -54,8 +54,8 @@ function CurrentSidebarLink(props: SidebarLinkProps) {
 /** A page whose path is only known once it's open shows the link unmarked until then. */
 export function SidebarLink(props: SidebarLinkProps) {
   return (
-    <Suspense fallback={<SidebarLinkView {...props} current={false} />}>
+    <PathPart fallback={<SidebarLinkView {...props} current={false} />}>
       <CurrentSidebarLink {...props} />
-    </Suspense>
+    </PathPart>
   );
 }

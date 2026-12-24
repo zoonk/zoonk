@@ -18,6 +18,7 @@ import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
+import { PathPart } from "./path-part";
 import { getActiveTab, getPhoneTab } from "../lib/learn/active-tab";
 import { useTabMissions } from "../lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
@@ -91,9 +92,9 @@ function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
   const { buddy, missions } = useFrameTabs(learner);
 
   return (
-    <Suspense fallback={<LearnSideNavigation activeTab={null} buddy={buddy} missions={missions} />}>
+    <PathPart fallback={<LearnSideNavigation activeTab={null} buddy={buddy} missions={missions} />}>
       <CurrentSideTabs buddy={buddy} missions={missions} />
-    </Suspense>
+    </PathPart>
   );
 }
 
@@ -140,7 +141,7 @@ function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
   const { openSearch } = useLearnerSite();
 
   return (
-    <Suspense
+    <PathPart
       fallback={
         <div className={ONBOARDING_FIRST_PAINT_CLASS}>
           <LearnBottomNavigation
@@ -153,7 +154,7 @@ function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
       }
     >
       <CurrentBottomTabs buddy={buddy} missions={missions} />
-    </Suspense>
+    </PathPart>
   );
 }
 
@@ -206,9 +207,9 @@ const OWN_BAR_FIRST_PAINT_CLASS =
  */
 export function TabRootOnly({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className={OWN_BAR_FIRST_PAINT_CLASS}>{children}</div>}>
+    <PathPart fallback={<div className={OWN_BAR_FIRST_PAINT_CLASS}>{children}</div>}>
       <TabRootContent>{children}</TabRootContent>
-    </Suspense>
+    </PathPart>
   );
 }
 
