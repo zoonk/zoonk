@@ -19,12 +19,14 @@ import { ComesBackRow, LessonRow } from "./after-rows";
 import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
 import { PracticeResult } from "./practice-result";
+import { trySituationAction } from "./try-actions";
 import { usePracticeAction } from "./use-practice-action";
 
 /** How it ended, the moment that turned it, and the way back into that moment. */
 export function PracticeEndScreen({
   company,
   end,
+  exitHref,
   isReviewing,
   onReview,
   practice,
@@ -33,6 +35,8 @@ export function PracticeEndScreen({
 }: {
   company: string;
   end: PracticeEnd;
+  /** Where it was opened from. */
+  exitHref: string;
   isReviewing: boolean;
   onReview: () => void;
   practice: SeenPractice;
@@ -40,22 +44,40 @@ export function PracticeEndScreen({
   title: string;
 }) {
   const t = useExtracted();
-  const { channel, comesBack, isHard, lines, situationId, whoAsked, workId } = practice;
+  const { channel, comesBack, isHard, lines, situationId, tryOf, whoAsked, workId } = practice;
   const again = usePracticeAction();
   const back = usePracticeAction();
   const drop = usePracticeAction();
   const remove = usePracticeAction();
-  const home = getCompanyPath(company, "/practice");
   const isWon = end.how === "agreed";
   const moment = end.review?.moment;
 
   const first = lines.find(({ side }) => side === "person")?.position;
+
+  const toNote = (): string => {
+    if (tryOf) {
+      return t("Only a try. Nobody else sees it");
+    }
+
+    return end.counts
+      ? t("It counts. Only you see how it went")
+      : t("Too short to count. Only you see how it went");
+  };
 
   // One of their own has no page to start from, so it goes back to its first line.
   const startAgain = (hard: boolean) =>
     again.run(async () => {
       if (situationId) {
         return startChatAction({ company, isHard: hard, situationId, workId });
+      }
+
+      if (tryOf) {
+        return trySituationAction({
+          channel: channel === "phone" ? "phone" : "chat",
+          company,
+          isHard: hard,
+          situationId: tryOf,
+        });
       }
 
       return first === undefined
@@ -65,7 +87,7 @@ export function PracticeEndScreen({
 
   return (
     <TaskFrame
-      exitHref={home}
+      exitHref={exitHref}
       footer={
         <PracticeButtons>
           <Button
@@ -75,10 +97,10 @@ export function PracticeEndScreen({
             size="xl"
             variant="outline"
           >
-            {isWon && situationId ? t("Make it harder") : t("Start again")}
+            {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (
-            <TaskMainLink href={home}>{t("Done")}</TaskMainLink>
+            <TaskMainLink href={exitHref}>{t("Done")}</TaskMainLink>
           ) : (
             <TaskMainButton
               busy={back.isBusy}
@@ -103,18 +125,14 @@ export function PracticeEndScreen({
         }}
         end={end}
         isReviewing={isReviewing}
-        note={
-          end.counts
-            ? t("It counts. Only you see how it went")
-            : t("Too short to count. Only you see how it went")
-        }
+        note={toNote()}
         onReview={onReview}
         practice={practice}
       >
         <ListGroup>
           {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
           {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
-          {lines.some(({ side }) => side === "person") && (
+          {!tryOf && lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
               <ListRowIcon>
                 <SendIcon />

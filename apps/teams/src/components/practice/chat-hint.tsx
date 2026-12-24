@@ -1,0 +1,65 @@
+"use client";
+
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { Button } from "@zoonk/ui/components/button";
+import { safeAsync } from "@zoonk/utils/error";
+import { LightbulbIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState, useTransition } from "react";
+import { hintAction } from "./try-actions";
+
+/** One hint for somebody stuck, only when they ask. It goes with their next line. */
+export function useChatHint({
+  company,
+  name,
+  runId,
+}: {
+  company: string;
+  /** The other person's first name. */
+  name: string;
+  runId: string;
+}) {
+  const t = useExtracted();
+  const showFailed = useChangeSaveFailed();
+  const [hint, setHint] = useState<string | null>(null);
+  const [isAsking, startAsking] = useTransition();
+
+  const ask = () =>
+    startAsking(async () => {
+      const { data: answer } = await safeAsync(() => hintAction({ company, runId }));
+
+      if (!answer || "isFailed" in answer) {
+        showFailed();
+      } else {
+        setHint(answer.goal ?? t("Answer what {name} just said", { name }));
+      }
+    });
+
+  return { ask, forget: () => setHint(null), hint, isAsking };
+}
+
+export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      aria-label={t("Help")}
+      busy={isBusy}
+      className="size-12 shrink-0"
+      icon={<LightbulbIcon aria-hidden="true" />}
+      onClick={onAsk}
+      size="icon"
+      type="button"
+      variant="ghost"
+    />
+  );
+}
+
+export function HintLine({ hint }: { hint: string }) {
+  return (
+    <p className="flex items-center gap-2 text-sm font-medium" role="status">
+      <LightbulbIcon aria-hidden="true" className="size-4 shrink-0" />
+      {hint}
+    </p>
+  );
+}

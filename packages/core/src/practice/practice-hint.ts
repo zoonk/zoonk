@@ -19,8 +19,12 @@ export const seePracticeHint = defineOwnRead({
     const open = await readRun(db, runId);
     const { page, run } = open;
 
-    if (run.channel === "colleague" || run.endedAt) {
+    if (run.channel === "colleague") {
       return notThere();
+    }
+
+    if (run.endedAt) {
+      return refuse("ended");
     }
 
     if (page.isHard) {

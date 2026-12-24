@@ -1,7 +1,12 @@
+import { OtherPhone } from "@/components/practice/other-phone";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { Together } from "@/components/try/together";
+import { START_PATH } from "@/lib/site-paths";
+import { getThisOrigin } from "@/lib/this-origin";
+import { getTogetherPath } from "@/lib/try-paths";
 import { getReadyRoles } from "@zoonk/core/teams/try/practice-with-visitor";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { QrCode } from "@zoonk/ui/components/qr-code";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -21,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Conversation({ params, searchParams }: Props) {
-  const [{ ready: readyId }, { side }, locale] = await Promise.all([
+  const [{ ready: readyId }, { invite, side }, locale] = await Promise.all([
     params,
     searchParams,
     getAppLocale(),
@@ -33,13 +38,24 @@ async function Conversation({ params, searchParams }: Props) {
     notFound();
   }
 
-  return (
-    <Together
-      readyId={readyId}
-      roles={roles}
-      side={side === "play" || side === "answer" ? side : null}
-    />
-  );
+  const picked = side === "play" || side === "answer" ? side : null;
+
+  if (picked && invite !== undefined) {
+    const [t, origin] = await Promise.all([getExtracted(), getThisOrigin()]);
+    const url = `${origin}${getTogetherPath(readyId, picked === "play" ? "answer" : "play")}`;
+
+    return (
+      <OtherPhone
+        exitHref={START_PATH}
+        qr={<QrCode className="size-56" label={t("The code for the other phone")} url={url} />}
+        startHref={getTogetherPath(readyId, picked)}
+        title={roles.answers.title}
+        url={url}
+      />
+    );
+  }
+
+  return <Together readyId={readyId} roles={roles} side={picked} />;
 }
 
 export default function TogetherPage(props: Props) {

@@ -11,6 +11,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { HintButton, HintLine, useChatHint } from "./chat-hint";
 import { OtherWords } from "./practice-parts";
 import { usePracticeChat } from "./use-practice-chat";
 
@@ -18,10 +19,13 @@ const MAX_CHARACTERS = 1000;
 
 function Composer({
   canSend: isOpen,
+  help,
   isWaiting,
   onSend,
 }: {
   canSend: boolean;
+  /** Beside the box. */
+  help: React.ReactNode;
   isWaiting: boolean;
   onSend: (text: string) => void;
 }) {
@@ -38,38 +42,41 @@ function Composer({
 
   return (
     <form
-      className="relative w-full"
+      className="flex w-full items-end gap-1"
       onSubmit={(event) => {
         event.preventDefault();
         send();
       }}
     >
-      <Textarea
-        aria-label={t("Your answer")}
-        autoFocus
-        className="max-h-40 min-h-12 rounded-xl py-3 pr-13"
-        enterKeyHint="send"
-        maxLength={MAX_CHARACTERS}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            send();
-          }
-        }}
-        placeholder={t("Your answer")}
-        rows={1}
-        value={text}
-      />
-      <Button
-        aria-label={t("Send")}
-        busy={isWaiting}
-        className="absolute right-1.5 bottom-1.5"
-        disabled={!canSend && !isWaiting}
-        icon={<SendIcon />}
-        size="icon"
-        type="submit"
-      />
+      {help}
+      <div className="relative min-w-0 flex-1">
+        <Textarea
+          aria-label={t("Your answer")}
+          autoFocus
+          className="max-h-40 min-h-12 rounded-xl py-3 pr-13"
+          enterKeyHint="send"
+          maxLength={MAX_CHARACTERS}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              send();
+            }
+          }}
+          placeholder={t("Your answer")}
+          rows={1}
+          value={text}
+        />
+        <Button
+          aria-label={t("Send")}
+          busy={isWaiting}
+          className="absolute right-1.5 bottom-1.5"
+          disabled={!canSend && !isWaiting}
+          icon={<SendIcon />}
+          size="icon"
+          type="submit"
+        />
+      </div>
     </form>
   );
 }
@@ -113,6 +120,7 @@ export function PracticeChat({
   const chat = usePracticeChat({ company, onDanger: onEnd, practice, runId });
   const end = useRef<HTMLDivElement>(null);
   const name = getFirstName(practice.person.name);
+  const { ask, forget, hint, isAsking } = useChatHint({ company, name, runId });
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -132,11 +140,16 @@ export function PracticeChat({
         ) : (
           <Composer
             canSend={chat.status === "idle"}
+            help={!practice.isHard && <HintButton isBusy={isAsking} onAsk={ask} />}
             isWaiting={chat.status === "waiting"}
-            onSend={(text) => void chat.say(text)}
+            onSend={(text) => {
+              forget();
+              void chat.say(text);
+            }}
           />
         )
       }
+      footerNote={hint && !isOver && <HintLine hint={hint} />}
       headerEnd={
         hasSaid &&
         !isOver && (

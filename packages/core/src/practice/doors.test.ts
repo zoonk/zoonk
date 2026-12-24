@@ -84,7 +84,7 @@ describe("the doors to a practice", () => {
       }),
     ];
 
-    expect(nina).toStrictEqual({ status: "notFound" });
+    expect(nina).toStrictEqual({ status: "forbidden" });
     expect(seen).toMatchObject({ end: { counts: false }, tryOf: practice.situationId });
     expect(listed.mine).toStrictEqual([]);
     expect(row?.situationId).toBeNull();

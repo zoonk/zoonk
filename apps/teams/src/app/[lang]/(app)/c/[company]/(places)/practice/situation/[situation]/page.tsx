@@ -1,9 +1,12 @@
 import { GiveSituation } from "@/components/practice/give-situation";
+import { PracticeButtons } from "@/components/practice/practice-buttons";
 import { SituationEditor } from "@/components/practice/situation-editor";
+import { TryButton } from "@/components/practice/try-button";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -29,23 +32,33 @@ async function Situation({ params }: Props) {
     notFound();
   }
 
-  const { isTested, page, today } = found.data;
-  const mayGive = mine?.leads || mine?.role === "runs" || mine?.role === "owns";
+  const { costs, isTested, page, today } = found.data;
+
+  const canGive = isTested && (mine?.leads || mine?.role === "runs" || mine?.role === "owns");
 
   return (
     <PlaceChildPage
-      actions={
-        mayGive &&
-        isTested && (
-          <GiveSituation
-            company={company}
-            situation={{ id: situationId, title: page.title }}
-            size="bar"
-            today={today}
-          />
+      back={{ href: getCompanyPath(company, "/practice"), label: t("Practice") }}
+      bar={
+        (canGive || costs.chatsOn) && (
+          <BottomBar>
+            <PracticeButtons>
+              {costs.chatsOn && (
+                <TryButton company={company} person={page.person.name} situationId={situationId} />
+              )}
+              {canGive && (
+                <GiveSituation
+                  company={company}
+                  situation={{ id: situationId, title: page.title }}
+                  size="xl"
+                  today={today}
+                  variant="default"
+                />
+              )}
+            </PracticeButtons>
+          </BottomBar>
         )
       }
-      back={{ href: getCompanyPath(company, "/practice"), label: t("Practice") }}
       title={page.title}
     >
       <SituationEditor company={company} situation={found.data} />
