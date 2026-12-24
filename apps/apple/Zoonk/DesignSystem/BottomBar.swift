@@ -51,7 +51,8 @@ struct BarBandView: View {
 
       band.foot
     }
-    .transition(.move(edge: .bottom).combined(with: .opacity))
+    // They fade in at their final place while the bar rises: sliding in, they'd lose a press on Explain.
+    .transition(.opacity)
   }
 
   private var content: some View {
