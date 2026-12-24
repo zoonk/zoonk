@@ -3,6 +3,7 @@ import { type Work } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { nameCourse } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { studentPointSchema, toStudentPoints } from "../writing/student-points";
 import { FILE_ANSWERS } from "./file-answers";
@@ -55,6 +56,7 @@ function getHandInState(tries: readonly Work[]): HandIn["state"] {
 export const seeHandIn = defineSchoolRead({
   area: "learning",
   audiences: ["student"],
+  complete: async (seen) => seen && nameCourse(seen),
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeHandIn",
   output: handInSchema.nullable(),

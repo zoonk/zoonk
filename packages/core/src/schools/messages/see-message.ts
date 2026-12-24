@@ -9,6 +9,7 @@ import { unseal } from "../access/seal";
 import { getFullName } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 import { readName } from "../places/read-name";
+import { answerChoiceSchema } from "./answer-choice";
 import { getFamilyWords } from "./family-words/family-words";
 import { isStillHere, listHeard } from "./may-answer";
 import { readAnswer, readAsks, showsMarks } from "./message-asks";
@@ -19,7 +20,7 @@ const seenMessageSchema = z.object({
   answer: z.object({ choice: z.string().nullable(), words: z.string().nullable() }).nullable(),
   /** Who is calling them, once they said they didn't know. */
   calledBy: z.string().nullable(),
-  choices: z.array(z.object({ key: z.string(), label: z.string() })),
+  choices: z.array(answerChoiceSchema),
   id: z.string(),
   kind: z.enum([
     "absence",

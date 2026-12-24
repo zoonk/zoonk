@@ -4,6 +4,7 @@
   "ignoreIssues": {
     "**/.next/**/types/routes.d.ts": ["types"],
     "packages/ai/src/**/_test-utils/**": ["exports"],
+    "packages/core/src/schools/_test-utils/**": ["exports", "types"],
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
@@ -50,7 +51,7 @@
         "scripts/school-unit/run.mts"
       ],
       "ignoreDependencies": ["@tailwindcss/turbopack"],
-      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "scripts/**/*.ts", "!**/_test-utils/**!"]
     },
     "apps/blog": { "entry": ["src/lib/markdown-site.ts!"], "project": ["src/**/*.{ts,tsx,mdx}!"] },
     "apps/brands": {

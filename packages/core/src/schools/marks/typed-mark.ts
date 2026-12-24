@@ -4,11 +4,13 @@ import { roundToStep } from "../places/round-to-step";
 import { isMarked } from "../places/scale-values";
 
 /** What a person says of one mark: a value, that it doesn't count for them, or nothing. */
-export const typedMarkSchema = z.discriminatedUnion("is", [
-  z.strictObject({ is: z.literal("blank") }),
-  z.strictObject({ is: z.literal("excused") }),
-  z.strictObject({ is: z.literal("mark"), value: z.union([z.number(), z.string()]) }),
-]);
+export const typedMarkSchema = z
+  .discriminatedUnion("is", [
+    z.strictObject({ is: z.literal("blank") }),
+    z.strictObject({ is: z.literal("excused") }),
+    z.strictObject({ is: z.literal("mark"), value: z.union([z.number(), z.string()]) }),
+  ])
+  .meta({ id: "TypedMark" });
 
 export type TypedMark = z.infer<typeof typedMarkSchema>;
 

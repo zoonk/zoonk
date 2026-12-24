@@ -3,7 +3,7 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { saveFeedbackMessage } from "../../feedback/_utils/save-feedback-message";
-import { feedbackTopicSchema } from "../../feedback/contract";
+import { type FeedbackPlatform, feedbackTopicSchema } from "../../feedback/contract";
 import { MAX_FEEDBACK_MESSAGE_LENGTH } from "../../feedback/feedback-fields";
 import { getSession } from "../../users/get-session";
 import { takeTry } from "../access/daily-tries";
@@ -11,6 +11,8 @@ import { readSchoolReader } from "../access/reader";
 import { workInSchool } from "../access/work-in-school";
 import { hideNames } from "../messages/hide-names";
 import { listNameWords } from "../messages/names-of-school";
+import { appPlatformSchema } from "../phone/app-platform";
+import { defineSchoolTask } from "../phone/define-school-task";
 
 const MOST_A_DAY = 30;
 
@@ -34,7 +36,10 @@ async function findNamesToHide(schoolId: string): Promise<string[] | null> {
 }
 
 /** What whoever works at a school writes to our team. The names of its people stay at the school. */
-export async function askZoonk(sent: Unchecked<AskedZoonk>): Promise<boolean> {
+export async function askZoonk(
+  sent: Unchecked<AskedZoonk>,
+  platform: FeedbackPlatform,
+): Promise<boolean> {
   const { data } = askSchema.safeParse(sent);
   const session = await getSession();
 
@@ -54,7 +59,7 @@ export async function askZoonk(sent: Unchecked<AskedZoonk>): Promise<boolean> {
   }
 
   await saveFeedbackMessage({
-    context: { platform: "web", schoolId: schoolId ?? undefined, screen: "schoolHelp", topic },
+    context: { platform, schoolId: schoolId ?? undefined, screen: "schoolHelp", topic },
     email: session.user.email,
     message: hideNames(message, names).text.replaceAll(/⟦\d+⟧/gu, "…"),
     userId: null,
@@ -62,3 +67,11 @@ export async function askZoonk(sent: Unchecked<AskedZoonk>): Promise<boolean> {
 
   return true;
 }
+
+export const writeToZoonk = defineSchoolTask({
+  input: askSchema.extend({ platform: appPlatformSchema }),
+  name: "writeToZoonk",
+  output: z.object({}),
+  run: async ({ platform, ...asked }) =>
+    (await askZoonk(asked, platform)) ? { data: {}, status: "ready" } : { status: "notFound" },
+});

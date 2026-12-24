@@ -1,5 +1,6 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { after } from "next/server";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
@@ -10,6 +11,7 @@ import { correctQuestion } from "../work/correct-question";
 import { TRUE_FALSE } from "../work/question-choices";
 import { toJson } from "../work/to-json";
 import { holdTest } from "./hold-test";
+import { reportWrongKey } from "./report-wrong-key";
 import { type TestRules } from "./test-rules";
 
 /** The question with the key it should have had, or none when nobody knows it. */
@@ -158,6 +160,12 @@ export const fixKey = defineSchoolChange({
       // One we found ourselves is already right in the bank.
       output: { itemId: fixed.isFound ? null : fixed.itemId },
     };
+  },
+  /** The test's own is right at once. Ours is told, so the next class never gets the same mistake. */
+  starts: ({ output: { itemId } }, { right }) => {
+    if (itemId) {
+      after(() => reportWrongKey({ itemId, right }));
+    }
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

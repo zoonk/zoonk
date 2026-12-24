@@ -2,7 +2,6 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
-  type LessonStepCheckResult,
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
 } from "../../lesson-player/contract";
@@ -11,6 +10,7 @@ import { lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { shaped } from "../access/shaped";
 import { answerLesson, loadScreen } from "./answer-lesson";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { finishGivenLesson } from "./finish-lesson";
@@ -34,7 +34,7 @@ export const startLesson = defineSchoolChange({
   isOwnWork: true,
   load: loadToPlay,
   name: "startLesson",
-  output: z.object({ clockId: uuidSchema(), run: z.custom<GivenLessonRun>() }),
+  output: z.object({ clockId: uuidSchema(), run: shaped<GivenLessonRun>("GivenLessonRun") }),
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { classId } = target;
     const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
@@ -129,12 +129,7 @@ export const openNextLesson = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-const checked = z.object({
-  result: z.custom<LessonStepCheckResult>(
-    (value) => lessonStepCheckResultSchema.safeParse(value).success,
-  ),
-  status: z.literal("checked"),
-});
+const checked = z.object({ result: lessonStepCheckResultSchema, status: z.literal("checked") });
 
 export const answerGivenLesson = defineSchoolChange({
   area: "learning",
@@ -150,6 +145,7 @@ export const answerGivenLesson = defineSchoolChange({
     return { receivedAt, screen: await loadScreen(stepId) };
   },
   name: "answerGivenLesson",
+  notOnPhone: "step",
   output: z.object({
     outcome: z.union([checked, z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) })]),
   }),
@@ -175,7 +171,9 @@ export const answerGivenLesson = defineSchoolChange({
   target: ({ workId }) => ({ work: workId }),
 });
 
-const movedSchema = z.object({ status: z.enum(["ignored", "notFound", "updated"]) });
+const movedSchema = z
+  .object({ status: z.enum(["ignored", "notFound", "updated"]) })
+  .meta({ id: "KeptLesson" });
 
 export const keepLessonPlace = defineSchoolChange({
   area: "learning",

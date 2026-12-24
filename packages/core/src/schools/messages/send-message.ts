@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { finishSchoolWork } from "../due/school-due";
+import { startSendingMessages } from "../due/start-due-work";
 import { toJson } from "../work/to-json";
 import { toDeliveryKind } from "./deliver-message";
 import { readTries } from "./delivery-tries";
@@ -18,13 +19,15 @@ import { pickLanguage } from "./read-message";
 import { TAKE_BACK_MS, listFamilies, writeMessage } from "./write-message";
 import { writeReply } from "./write-reply";
 
-const asksSchema = z.union([
-  z.strictObject({ kind: z.enum(["file", "signature", "yesNo"]) }),
-  z.strictObject({
-    kind: z.literal("choice"),
-    options: z.array(z.string().trim().min(1).max(MAX_OPTION)).min(2).max(MOST_OPTIONS),
-  }),
-]);
+const asksSchema = z
+  .union([
+    z.strictObject({ kind: z.enum(["file", "signature", "yesNo"]) }),
+    z.strictObject({
+      kind: z.literal("choice"),
+      options: z.array(z.string().trim().min(1).max(MAX_OPTION)).min(2).max(MOST_OPTIONS),
+    }),
+  ])
+  .meta({ id: "MessageAsks" });
 
 const written = {
   asks: asksSchema.nullable().default(null),
@@ -151,6 +154,7 @@ export const sendMessage = defineSchoolChange({
     const senderId = actor.personId;
     return sendTo({ asks, className, db, isAll, now, school, senderId, students, words });
   },
+  starts: ({ now }) => startSendingMessages(new Date(now.getTime() + TAKE_BACK_MS)),
   target: ({ classId }) => ({ class: classId }),
 });
 
@@ -185,6 +189,7 @@ export const sendToSchool = defineSchoolChange({
   output: sentSchema,
   run: ({ actor, db, now, school }, { asks, words }) =>
     sendToEveryone({ asks, db, now, school, senderId: actor.personId, words }),
+  starts: ({ now }) => startSendingMessages(new Date(now.getTime() + TAKE_BACK_MS)),
   target: ({ schoolId }) => ({ school: schoolId }),
   timeout: 20_000,
 });
@@ -280,5 +285,6 @@ export const writeInTalk = defineSchoolChange({
 
     return { after: { written: true }, before: null, output: {} };
   },
+  starts: () => startSendingMessages(),
   target: ({ deliveryId }) => ({ delivery: deliveryId }),
 });

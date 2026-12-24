@@ -41,6 +41,7 @@ export const addSchoolDays = defineSchoolChange({
       return length >= 0 && length < MOST_DAYS;
     }, "The last day comes after the first"),
   name: "addSchoolDays",
+  notOnPhone: "setup",
   output: z.object({ days: z.array(schoolDaySchema) }),
   run: async ({ db }, { for: reach, from, kind, title, to, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
@@ -78,6 +79,7 @@ export const removeSchoolDays = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "removeSchoolDays",
+  notOnPhone: "setup",
   output: z.object({ days: z.array(schoolDaySchema) }),
   run: async ({ db }, { days, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
@@ -112,6 +114,7 @@ export const setHolidayDate = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ date: z.iso.date(), key: z.string(), yearId: uuidSchema() }),
   name: "setHolidayDate",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { date, key, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);

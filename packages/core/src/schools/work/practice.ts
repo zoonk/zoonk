@@ -5,6 +5,7 @@ import { z } from "zod";
 import { type StudyAnswerResult, studyAnswerInputSchema } from "../../sessions/contract";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { shaped } from "../access/shaped";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
 import { explainAnswer } from "./explain-answer";
@@ -22,7 +23,7 @@ type ShownPracticeQuestion = ReturnType<typeof showQuestion> & {
 };
 
 const practiceSchema = z.object({
-  questions: z.array(z.custom<ShownPracticeQuestion>()),
+  questions: z.array(shaped<ShownPracticeQuestion>("PracticeQuestion")),
   title: z.string(),
   /** Null before they start. */
   workId: uuidSchema().nullable(),
@@ -137,7 +138,7 @@ export const answerPractice = defineSchoolChange({
   }),
   isOwnWork: true,
   name: "answerPractice",
-  output: z.object({ feedback: z.custom<Feedback>().nullable() }),
+  output: z.object({ feedback: shaped<Feedback>("PracticeFeedback").nullable() }),
   run: async ({ db, now, school }, { answer, durationMs, questionId, submissionId, workId }) => {
     const held = await holdWork(db, workId);
     const practice = held && (await readPractice(db, held.assignment.id));

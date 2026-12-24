@@ -104,6 +104,7 @@ export const saveSheet = defineSchoolChange({
   fromQueue: true,
   input: saveSheetInput,
   name: "saveSheet",
+  notOnPhone: "step",
   output: z.object({
     /** False when this sheet had been read before. */
     isNew: z.boolean(),
@@ -153,10 +154,7 @@ export const saveSheet = defineSchoolChange({
     const files = fresh.flatMap(({ id, picture }) => (picture ? [toPicture(id)] : []));
 
     if (files.length > 0) {
-      await db.work.update({
-        data: { fileUrls: { push: files } },
-        where: { id: work.id },
-      });
+      await db.work.update({ data: { fileUrls: { push: files } }, where: { id: work.id } });
     }
 
     const rowsIn = await db.workAnswer.count({ where: { workId: work.id } });

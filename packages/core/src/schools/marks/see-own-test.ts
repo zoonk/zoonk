@@ -3,6 +3,7 @@ import { type AnswerVerdict } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { shaped } from "../access/shaped";
 import { localizedSchema } from "../places/place-schema";
 import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
@@ -23,7 +24,7 @@ import { findLatestTry } from "../work/work-decision";
 type ShownQuestion = ReturnType<typeof showQuestion>;
 
 const questionSchema = z.object({
-  asked: z.custom<ShownQuestion>(),
+  asked: shaped<ShownQuestion>("ShownQuestion"),
   /** Its key was wrong, so the point is everyone's, whatever they said. */
   everyoneGot: z.boolean(),
   id: z.string(),

@@ -1,8 +1,10 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { shaped } from "../access/shaped";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
@@ -54,13 +56,14 @@ const questionSchema = z.object({
   right: z.int(),
   skillId: z.string().nullable(),
   /** What it's asked with, such as the text above it. */
-  support: z.custom<Pick<ShownQuestion, "context" | "image" | "visual">>(),
+  support: shaped<Pick<ShownQuestion, "context" | "image" | "visual">>("QuestionSupport"),
   text: z.string(),
 });
 
 const levelSchema = z.object({ level: z.enum(["empty", "full", "half"]), personId: z.string() });
 
 const skillSchema = z.object({
+  name: z.string(),
   of: z.int(),
   right: z.int(),
   skillId: z.string(),
@@ -87,6 +90,8 @@ const testSchema = z.object({
   schoolId: z.string(),
   /** When students and then families see what they got. Null until its teacher shares it. */
   shown: shownSchema.nullable(),
+  /** By skill, for its questions. */
+  skillNames: z.record(z.string(), z.string()),
   skills: z.array(skillSchema),
   students: z.array(
     z.object({
@@ -149,6 +154,20 @@ function showFound({
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
   area: "work",
+  complete: async (test) => {
+    if (!test) {
+      return null;
+    }
+
+    const names = await getSkillNameRows(toIdKey(test.questions.map(({ skillId }) => skillId)));
+    const skillNames = Object.fromEntries(names.map(({ id, name }) => [id, name]));
+
+    return {
+      ...test,
+      skillNames,
+      skills: test.skills.map((skill) => ({ ...skill, name: skillNames[skill.skillId] ?? "" })),
+    };
+  },
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTest",
   output: testSchema.nullable(),
@@ -265,10 +284,12 @@ export const seeTest = defineSchoolRead({
       }),
       schoolId: school.id,
       shown: row.resultsAt && showShown({ now, studentSeesAt: row.resultsAt }),
+      skillNames: {},
       skills: tallySkills({ questions, tallies }).map(({ skillId, ...skill }) => {
         const ids = new Set(questions.flatMap((one) => (one.skillId === skillId ? [one.id] : [])));
 
         return {
+          name: "",
           ...skill,
           skillId,
           students: students.flatMap(({ enrollmentId, personId }) => {
@@ -290,14 +311,13 @@ export const seeTest = defineSchoolRead({
           fit: rules.fit[enrollmentId] ?? null,
           name,
           personId,
-          score:
-            isOver
-              ? scoreStudent({
-                  answers: answers.filter((one) => one.enrollmentId === enrollmentId),
-                  asked: (versions[variant ?? "A"] ?? []).map(({ questionId }) => questionId),
-                  questions,
-                })
-              : null,
+          score: isOver
+            ? scoreStudent({
+                answers: answers.filter((one) => one.enrollmentId === enrollmentId),
+                asked: (versions[variant ?? "A"] ?? []).map(({ questionId }) => questionId),
+                questions,
+              })
+            : null,
           state,
           variant,
           wasAway: !work && isAway.has(enrollmentId),

@@ -1,5 +1,5 @@
-import { readTheirMessage } from "@/lib/message-target";
 import { hearAnswer } from "@zoonk/core/schools/messages/hear-answer";
+import { readTheirMessage } from "@zoonk/core/schools/messages/read-their-message";
 import { MAX_WORK_FILE_BYTES } from "@zoonk/core/schools/work/work-file-names";
 import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
 

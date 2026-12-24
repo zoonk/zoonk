@@ -120,7 +120,8 @@ describe("taking attendance", () => {
 
     await take(phone, { [ben]: "unexcused" });
 
-    await expect(take(office, {}, { by: "office" })).resolves.toStrictEqual({
+    await expect(take(office, {}, { by: "office" })).resolves.toMatchObject({
+      now: { revision: 1, students: [{ code: "unexcused" }, { code: null }], takenBy: "Hana Katz" },
       reason: "changed",
       status: "refused",
     });

@@ -4,11 +4,12 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { shaped } from "../access/shaped";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
-import { findOwnTestState } from "./own-state";
 import { type ShownTestQuestion, listLevels, showOpen } from "./own-questions";
+import { findOwnTestState } from "./own-state";
 import { countFirst } from "./pick-test";
 import { isTryOver, moveClock, readClock } from "./test-clock";
 
@@ -28,7 +29,7 @@ const testToTakeSchema = z.object({
     .object({
       /** By the server's clock, for a page whose own may be wrong. Null for no clock. */
       leftMs: z.number().nullable(),
-      questions: z.array(z.custom<ShownTestQuestion>()),
+      questions: z.array(shaped<ShownTestQuestion>("TestQuestion")),
       workId: uuidSchema(),
     })
     .nullable(),

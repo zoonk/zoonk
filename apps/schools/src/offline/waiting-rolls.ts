@@ -31,6 +31,8 @@ export type SettledRoll = Pick<WaitingRoll, "here" | "of"> &
 
 type Answer = {
   data?: Pick<SettledRoll, "here" | "marks" | "of" | "revision">;
+  /** What's saved, when somebody else changed the same class. */
+  now?: Roll;
   reason?: string;
   status: string;
 };
@@ -123,23 +125,6 @@ function toKey(marks: Marks): string {
   );
 }
 
-async function readRoll({ classId, day, slot }: RollPlace): Promise<Roll | null> {
-  const query = new URLSearchParams({ classId, day, slot: String(slot) });
-
-  const { data, error } = await safeAsync(async () => {
-    const response = await fetch(`/api/attendance?${query.toString()}`);
-    const answer: unknown = response.ok ? await response.json() : null;
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The app's own route answers with this shape.
-    return answer as { data?: Roll; status: string } | null;
-  });
-
-  if (error) {
-    logWarning("The class's saved attendance didn't get here, so it's asked for again:", error);
-  }
-
-  return data?.data ?? null;
-}
-
 export function listMarks({ students }: Pick<Roll, "students">): Marks {
   return students.flatMap(({ code, enrollmentId }) => (code ? [{ code, enrollmentId }] : []));
 }
@@ -165,13 +150,7 @@ function sayAgain(roll: WaitingRoll, marks: Marks): WaitingRoll {
  * Someone changed the same class meanwhile. What this same phone said earlier isn't someone else's word,
  * so only a real disagreement stops here and asks.
  */
-async function meetTheirs(roll: WaitingRoll): Promise<void> {
-  const saved = await readRoll(roll.input);
-
-  if (!saved) {
-    return;
-  }
-
+async function meetTheirs(roll: WaitingRoll, saved: Roll): Promise<void> {
   const marks = listMarks(saved);
   const next = { ...roll, theirs: { marks, revision: saved.revision, takenBy: saved.takenBy } };
   const isOwn = roll.earlier.some((mine) => toKey(mine) === toKey(marks));
@@ -195,7 +174,10 @@ async function sendRoll(roll: WaitingRoll): Promise<"done" | "refused" | "waitin
   }
 
   if (answer.status === "refused" && answer.reason === "changed") {
-    await meetTheirs(roll);
+    if (answer.now) {
+      await meetTheirs(roll, answer.now);
+    }
+
     return "waiting";
   }
 

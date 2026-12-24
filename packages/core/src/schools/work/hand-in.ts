@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { deleteSchoolFiles } from "../data/school-files";
+import { startFirstRead } from "../due/start-due-work";
 import { oweFirstRead } from "../writing/read-writing";
 import { addPaste } from "../writing/text-place";
 import {
@@ -75,17 +76,10 @@ export const keepDraft = defineSchoolChange({
   name: "keepDraft",
   output: ownWork,
   run: async (
-    { actor: { personId }, db, now, target: { classId } },
+    { actor: { personId }, db, now, school, target: { classId } },
     { assignmentId, pasted: hasPasted, text },
   ) => {
-    const { student } = await findOwnTask({
-      assignmentId,
-      classId,
-      db,
-      now,
-      personId,
-      school,
-    });
+    const { student } = await findOwnTask({ assignmentId, classId, db, now, personId, school });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
 
     await db.work.update({
@@ -107,6 +101,7 @@ export const addWorkFile = defineSchoolChange({
   input: inAssignment.extend({ ending: z.enum(WORK_FILE_ENDINGS) }),
   isOwnWork: true,
   name: "addWorkFile",
+  notOnPhone: "step",
   output: withFiles.extend({ claimed: claimedFileSchema }),
   run: async (
     { actor: { personId }, db, now, school, target: { classId } },
@@ -149,14 +144,7 @@ export const removeWorkFile = defineSchoolChange({
     { actor: { personId }, db, now, school, target: { classId } },
     { assignmentId, name },
   ) => {
-    const { student } = await findOwnTask({
-      assignmentId,
-      classId,
-      db,
-      now,
-      personId,
-      school,
-    });
+    const { student } = await findOwnTask({ assignmentId, classId, db, now, personId, school });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const isRemoved = (pathname: string) => getWorkFileName(pathname) === name;
     const fileUrls = work.fileUrls.filter((pathname) => !isRemoved(pathname));
@@ -227,6 +215,11 @@ export const handIn = defineSchoolChange({
     }
 
     return { after: {}, before: null, output: { isToRead, workId: work.id } };
+  },
+  starts: ({ output }) => {
+    if (output.isToRead) {
+      startFirstRead();
+    }
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

@@ -13,7 +13,13 @@ import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
 import { type TestContent, holdDraftTest } from "./hold-test";
 import { pickShort } from "./pick-test";
-import { MOST_WITH_CARDS, SHORT_VERSION, type TestRules, dealSheets, picksItself } from "./test-rules";
+import {
+  MOST_WITH_CARDS,
+  SHORT_VERSION,
+  type TestRules,
+  dealSheets,
+  picksItself,
+} from "./test-rules";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const DAY_STARTS = "00:00";

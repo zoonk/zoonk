@@ -1,7 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/plan-day";
+import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";

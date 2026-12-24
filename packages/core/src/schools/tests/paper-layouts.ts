@@ -4,15 +4,17 @@ import { type ReadTest } from "./hold-test";
 import { tallyQuestion } from "./tally-test";
 
 /** What it takes to draw one row or box of a sheet, to read it, and to say how it went at once. */
-const rowSchema = z.object({
-  /** How many bubbles. None for one answered in writing. */
-  choices: z.int(),
-  /** Answered with a number, which needs less room than words. */
-  isNumber: z.boolean(),
-  questionId: z.string(),
-  /** The right bubble, from the first. Null for writing, or when the key was wrong. */
-  right: z.int().nullable(),
-});
+const rowSchema = z
+  .object({
+    /** How many bubbles. None for one answered in writing. */
+    choices: z.int(),
+    /** Answered with a number, which needs less room than words. */
+    isNumber: z.boolean(),
+    questionId: z.string(),
+    /** The right bubble, from the first. Null for writing, or when the key was wrong. */
+    right: z.int().nullable(),
+  })
+  .meta({ id: "SheetRow" });
 
 /** By version, in the order each one asks. */
 export const layoutsSchema = z.record(z.string(), z.array(rowSchema));

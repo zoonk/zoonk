@@ -3,35 +3,11 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { type CourseUnit } from "../../library/courses/load-course-lessons";
 import { isOldEnough } from "../work/old-enough";
 import { findOpenLessons } from "../work/open-lessons";
+import { type DayItem, type StudentDay } from "./day-contract";
 import { type MyWork } from "./list-my-work";
 
 type Subject = MyWork["subjects"][number];
 type Given = MyWork["work"][number];
-
-/** What opens something: work that's there, how a test went, or a lesson the class hasn't opened yet. */
-type Opens =
-  | { assignmentId: string }
-  | { resultsOf: string }
-  | { classSubjectId: string; courseId: string; lessonId: string };
-
-export type DayItem = {
-  dueOn: string | null;
-  /** The teacher wrote something about it. */
-  hasWords: boolean;
-  /** A test they handed in and may take again. */
-  isAgain: boolean;
-  /** Not on their screen, and they weren't here for it, so it's between them and their teacher. */
-  isMissed: boolean;
-  /** False for a test there's nothing to press on, such as one before its time or on paper. */
-  isOpen: boolean;
-  isStarted: boolean;
-  key: string;
-  kind: AssignmentKind;
-  minutes: number | null;
-  opens: Opens;
-  subject: Pick<Subject, "id" | "key" | "name">;
-  title: string;
-};
 
 export type StudentCourse = { stage: ContentStage | null; units: CourseUnit[] };
 
@@ -41,20 +17,6 @@ export type Library = {
   lessons: ReadonlyMap<string, { minutes: number; title: string }>;
   /** The lessons proven to teach each official item. */
   lessonsOfItem: ReadonlyMap<string, readonly string[]>;
-};
-
-export type StudentDay = {
-  /** What the class did on the days they weren't here, in order. Null when nothing is left of it. */
-  catchUp: { day: string; items: DayItem[] }[] | null;
-  due: DayItem[];
-  /** A teacher has the class open on `top` right now, so it comes before anything they missed. */
-  isInClass: boolean;
-  /** The next lesson of each subject, when there's nothing else to do. */
-  next: DayItem[];
-  replies: DayItem[];
-  tests: DayItem[];
-  /** The one thing to do now. */
-  top: DayItem | null;
 };
 
 const REPLY_DAYS = 7;

@@ -13,7 +13,6 @@ import {
   swapTestQuestion,
 } from "@zoonk/core/schools/tests/make-test";
 import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
-import { reportWrongKey } from "@zoonk/core/schools/tests/report-wrong-key";
 import { rereadSheet } from "@zoonk/core/schools/tests/save-sheet";
 import {
   type TestOnPaper,
@@ -27,7 +26,6 @@ import { writeQuestionForTest } from "@zoonk/core/schools/tests/write-question";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { after } from "next/server";
 import { z } from "zod";
 
 const madeSchema = z.strictObject({
@@ -94,19 +92,10 @@ export async function giveMoreTimeAction(
   return runChange(giveMoreTime, input);
 }
 
-/** The test's own is right at once. Ours is told, so the next class never gets the same mistake. */
 export async function fixKeyAction(
   input: Unchecked<z.input<typeof fixKey.input>>,
 ): Promise<ChangeAnswer<unknown>> {
-  const answer = await runChange(fixKey, input);
-  const { right = null } = fixKey.input.safeParse(input).data ?? {};
-
-  if (answer.status === "ready" && answer.data.itemId) {
-    const { itemId } = answer.data;
-    after(() => reportWrongKey({ itemId, right }));
-  }
-
-  return answer;
+  return runChange(fixKey, input);
 }
 
 export async function rereadSheetAction(

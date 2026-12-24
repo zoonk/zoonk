@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { shaped } from "../access/shaped";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showQuestion } from "../work/show-question";
@@ -21,7 +22,7 @@ const paperSchema = z.object({
   number: z.int(),
   place: z.string(),
   /** The whole questions, by version. */
-  printed: z.record(z.string(), z.array(z.custom<PrintedQuestion>())),
+  printed: z.record(z.string(), z.array(shaped<PrintedQuestion>("ShownQuestion"))),
   school: z.object({ crestUrl: z.string().nullable(), name: z.string() }),
   sheets: z.array(sheetSchema),
   students: z.array(z.object({ enrollmentId: z.string(), name: shownNameSchema })),

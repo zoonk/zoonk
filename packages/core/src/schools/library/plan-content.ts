@@ -5,22 +5,26 @@ import {
 } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { z } from "zod";
 
-const swapSchema = z.object({ from: z.string(), to: z.string() });
+/** Words that were wrong, and what they are now. */
+export const swapSchema = z.object({ from: z.string(), to: z.string() }).meta({ id: "Swap" });
+
+/** A whole class, step by step. */
+export const classPlanSchema = schoolClassSchema.meta({ id: "ClassPlan" });
 
 /** `TeachingPlan.content`: everything a teacher gives for the items it answers. */
 export const planContentSchema = z.object({
   /** What the family of a student who needs this next can do with them. */
-  atHome: atHomeSchema.nullable().default(null),
-  check: classQuestionsSchema.shape.check,
+  atHome: atHomeSchema.meta({ id: "AtHome" }).nullable().default(null),
+  check: classQuestionsSchema.shape.check.element.meta({ id: "ClassQuestion" }).array(),
   /** The drawing of each thing its figures show, by its look. */
   icons: z.array(z.object({ look: z.string(), url: z.string() })).default([]),
   minutes: z.int().positive(),
-  plan: schoolClassSchema,
+  plan: classPlanSchema,
   /** The official documents it was written from. */
   sources: z.array(
     z.object({ publisher: z.string().nullable(), title: z.string(), url: z.string().nullable() }),
   ),
-  worksheet: classQuestionsSchema.shape.worksheet,
+  worksheet: classQuestionsSchema.shape.worksheet.meta({ id: "Worksheet" }),
 });
 export type PlanContent = z.infer<typeof planContentSchema>;
 

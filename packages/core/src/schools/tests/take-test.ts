@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { shaped } from "../access/shaped";
 import { answerQuestions } from "../work/answer-questions";
 import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
@@ -127,7 +128,7 @@ const beatSchema = z.object({
   leftMs: z.number().nullable(),
   now: z.iso.datetime(),
   /** What the year's first test asks after this answer. Null when that was the last, and for any other. */
-  next: z.custom<ShownTestQuestion>().nullable(),
+  next: shaped<ShownTestQuestion>("TestQuestion").nullable(),
 });
 
 function toOver(now: Date) {
@@ -185,7 +186,10 @@ export const answerTest = defineSchoolChange({
   isOwnWork: true,
   name: "answerTest",
   output: beatSchema,
-  run: async ({ db, now, school }, { answer, at, durationMs, questionId, submissionId, workId }) => {
+  run: async (
+    { db, now, school },
+    { answer, at, durationMs, questionId, submissionId, workId },
+  ) => {
     const { assignment, clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
