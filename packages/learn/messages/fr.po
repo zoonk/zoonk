@@ -4958,7 +4958,7 @@ msgstr ", en cours"
 #: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
-msgstr "Autres options"
+msgstr "Autres"
 
 #: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx

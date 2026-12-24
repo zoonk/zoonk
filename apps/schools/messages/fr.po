@@ -1464,7 +1464,7 @@ msgstr "Un cours prévu minute par minute, prêt à imprimer."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr "Votre cours est prêt. <em>La fiche d’exercices aussi.</em>"
+msgstr "Votre cours est prêt. <em>Les exercices aussi.</em>"
 
 #. The schools' site in search results: what it is and what a school gets.
 #: src/app/[lang]/(site)/page.tsx
@@ -3614,7 +3614,7 @@ msgstr "Jusqu’à quand ?"
 #: src/components/data/holds.tsx
 msgctxt "Cg-8MB"
 msgid "Can’t be deleted yet"
-msgstr "Suppression impossible pour l’instant"
+msgstr "À ne pas supprimer"
 
 #. Keeps every record of the school from being deleted for a while.
 #: src/components/data/holds.tsx
@@ -9043,7 +9043,7 @@ msgstr "Cette feuille vient d’un autre contrôle"
 #: src/components/search/search-dialog.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
-msgstr "Rechercher ou poser une question…"
+msgstr "Chercher, demander…"
 
 #: src/components/search/search-dialog.tsx
 msgctxt "CxfKLC"
@@ -9058,7 +9058,7 @@ msgstr "La recherche de personnes n’a pas marché. Réessayez."
 #: src/components/search/search-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
-msgstr "Rechercher ou poser une question"
+msgstr "Chercher ou demander"
 
 #: src/components/search/search-dialog.tsx
 msgctxt "z5av6z"
@@ -10773,7 +10773,7 @@ msgstr "Les bilans arrivent dans la langue de la famille. Une grand-mère peut �
 #: src/components/site/home-school-ideas.tsx
 msgctxt "e2A_UW"
 msgid "Open the day. <em>See who needs you.</em>"
-msgstr "Ouvrez la journée. <em>Voyez qui a besoin de vous.</em>"
+msgstr "Commencez la journée. <em>Voyez qui a besoin de vous.</em>"
 
 #. Under “Open the day. See who needs you.”
 #: src/components/site/home-school-ideas.tsx
@@ -11185,7 +11185,7 @@ msgstr "Présence à l’école"
 #: src/components/student/student-days.tsx
 msgctxt "8R0PHU"
 msgid "{away, number} away, {late, number} late"
-msgstr "Absences : {away, number}, retards : {late, number}"
+msgstr "{away, plural, one {# absence} other {# absences}}, {late, plural, one {# retard} other {# retards}}"
 
 #: src/components/student/student-days.tsx
 msgctxt "m0BHUW"
@@ -12784,7 +12784,7 @@ msgstr "Dates"
 #: src/components/year/year-sheets.tsx
 msgctxt "yaVYBa"
 msgid "How the year is split"
-msgstr "Découpage de l’année"
+msgstr "Périodes"
 
 #. A day of the school year with classes.
 #: src/components/year/year-details.tsx
