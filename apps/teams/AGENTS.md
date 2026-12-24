@@ -31,7 +31,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # Zoonk for Teams (teams.zoonk.com)
 
-A company trains its own people on any subject here. The public pages are static, in every app language, English at the root. The signed-in product is beside them, in `[lang]/(app)`, for anybody with an ordinary Zoonk account.
+A company trains its own people on any subject. The public pages are static, in every app language, English at the root. The signed-in product is beside them, in `[lang]/(app)`, for anybody with an ordinary Zoonk account.
 
 - **The public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)). `teams.css` holds only what this site alone has. They load `public-site.css`, a small sheet; `(app)` imports `utilities.css` instead.
 - **Every page is built in every currency we charge in.** A page is a component that takes a `currency` (`src/components/pages/`), listed in `src/lib/site-pages.ts`. Its own address is in dollars and `/in/<currency>/…` holds the others, which the proxy serves at the page's own address by the visitor's country. A new page adds its path to `src/lib/site-paths.ts`, its entry in that list and its route file.
@@ -49,7 +49,7 @@ A company trains its own people on any subject here. The public pages are static
 - **One word for each thing.** People are _taken out_ of a company, and a course is _taken off the list_. A course is _given_, _required_ inside the product and _mandatory_ on the public pages, where people search for it. Somebody _runs training_, never "runs the company"; a conversation is _practiced_, never a "situation". People _log in_. A course has a _day_ or _no date_, and nobody is late.
 - **A button that opens who gets something reads "Give it to…",** and "Give a course" on the page of a person or a team. "Ask for a change" has a lesson written again from somebody's words; editing by hand is the lesson's own page.
 - **A message about something people still have goes only to whoever's day it is** (`findWhoseDay`), so nobody is told a day that isn't theirs.
-- **Every company and person in a picture or a test is made up.**
+- **Every company and person in pictures and tests is made up.**
 - **The pages' pictures** are the studio's `team-*` screens, listed in `src/lib/pieces.ts`. They draw this app's own components, so one that only draws keeps server actions and reads in another file, or it can't be pictured. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site teams --base http://127.0.0.1:5199`. A language with no picture yet shows the English one.
 - **Words nobody translated yet show in English,** since a public page with a blank title can't be built.
 - **A company's pages are `(app)/c/[company]`:** the address says which company, never a cookie. Its pages with the sidebar go in `(places)`, whose one layout draws the frame. A full-screen task goes beside `(places)`, in a layout that wraps `CompanyGate`.
