@@ -78,17 +78,22 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Adults (staff, families, the public site) are “vous”; only a student, on their own screens, is “tu”. What both see addresses nobody: “Se connecter pour continuer”, “Il faut réessayer”.
+- Nobody's gender is guessed: the student is “là” or has an “absence”, a “retard”, never “présent(e)”; a child is “l’enfant”; a student reads “de l’école” or “en classe” instead of “ton enseignant”.
+- Never put “de” before a name, which may start with a vowel: “{name} : …”, “à {name}”, “pour {name}”. A class's name follows “classe”: “dans la classe {name}”.
+
 - “Zoonk for Schools”: “Zoonk pour les écoles”; beside the logo, “for schools”: “pour les écoles”
-- “class”: the group (“6A”): “classe”; the hour a teacher teaches: “cours”; our own “lesson”: “leçon”
+- “class”: the group (“6A”): “classe”; the hour a teacher teaches, and a course: “cours”; our own “lesson”: “leçon”; “worksheet”: “fiche d’exercices”; “quick check”: “questions rapides”
 - “lesson plan”: “plan de cours”
-- “grade”: a year of school: “niveau”; a result: “note”
+- “grade”: a year of school: “niveau”; a result: “note”. A teacher's “note” about a student is a “remarque”, never a “note”; about health, an “information de santé”
+- “curriculum”: “programme”; “skill”: “compétence”; “topic”: “sujet”; “records”: “dossier” (a student's), “données” (the school's)
 - “term”: “période”; “close” a term or a year: “clôturer”
-- “take attendance”: “faire l’appel”; “attendance”: “assiduité”; “absence”: “absence”; “late”: “en retard”
-- “work” a teacher gives: “travail”; “homework”: “devoirs”; “hand in”: “rendre”; “check” (a student's work): “corriger”
-- “test”: “contrôle”, never “examen”; “answer sheet”: “feuille de réponses”; “answer key”: “corrigé”; “answer cards”: “cartes-réponses”
-- “report card”: “bulletin”; a teacher's “comment” in it: “appréciation”; “teachers' council”: “conseil de classe”; “second exam”: “rattrapage”
-- People by their place, without a gender: “principal”: “direction”; “office”: “secrétariat”; “coordinator”: “coordination”; “counselor”: “conseil d’orientation”; “teachers”: “l’équipe enseignante” where it fits; “guardian”: “responsable légal”; “families”: “familles”
-- “board”: “tableau”; “big screen”: “grand écran”; “network” (of schools): “réseau”; “town”: “commune”
+- “take attendance”: “faire l’appel”; “attendance”: “assiduité”; “absence”: “absence”; “late”: “retard”; “to talk about” (students the team follows): “suivi”, “à suivre”
+- “work” a teacher gives: “travail”; “homework”: “devoirs”; “hand in”: “rendre”; “check” (a student's work): “corriger”; “see again”: “à revoir”; “practice”: “exercices”; “point” of a rubric: “critère”
+- “test”: “contrôle”, never “examen”; a student's paper one: “copie”; “answer sheet”: “feuille de réponses”; “answer key”: “corrigé”; “answer cards”: “cartes-réponses”
+- “report card”: “bulletin”; a teacher's “comment” in it: “appréciation”; “teachers' council”: “conseil de classe”; “second exam”: “rattrapage”; a child's “report” for their family: “bilan”; “share” results: “publier”
+- People by their place, without a gender: “principal”: “direction”; “office”: “secrétariat”; “coordinator”: “coordination”; “counselor”: “vie scolaire”, never “orientation”, which is career advice; “teachers”: “l’équipe enseignante” where it fits; “guardian”: “responsable légal”; “families”: “familles”
+- “board”: “tableau”; “big screen”: “grand écran”; “network” (of schools): “réseau”; “town”: “commune”; a “meeting” with a family: “rendez-vous”, its “time”: “créneau”
 
 ## Buddy names
 

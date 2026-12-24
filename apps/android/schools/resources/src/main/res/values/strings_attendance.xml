@@ -7,7 +7,7 @@
     <string name="school_attendance_here">%1$d of %2$d</string>
     <!-- [button] Ends what a person was doing and closes it. -->
     <string name="school_attendance_done">Done</string>
-    <!-- [button] Opens the other reasons a student isn't in class. -->
+    <!-- Opens the other reasons a student isn't in class. -->
     <string name="school_attendance_why">Why…</string>
     <string name="school_attendance_not_taken">Not taken yet</string>
     <string name="school_attendance_everyone">Everyone’s here</string>

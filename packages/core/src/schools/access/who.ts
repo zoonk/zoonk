@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
+import { MESSAGE_LINK_HEADER } from "../sessions/message-link-header";
 import { type SchoolSessionRow, readSchoolSession } from "../sessions/read-school-session";
 
 /** One person this caller is at one school. */
@@ -72,6 +73,12 @@ async function getAdult(): Promise<SchoolCaller | null> {
  */
 export async function getSchoolCaller(): Promise<SchoolCaller | null> {
   const request = await headers();
+
+  // A message's link opens that message through `runByMessageLink`, and everything else is closed to it.
+  if (request.has(MESSAGE_LINK_HEADER)) {
+    return null;
+  }
+
   const [adult, rows] = await Promise.all([getAdult(), readSchoolSession(request)]);
   const other = toCaller(rows);
 

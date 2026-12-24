@@ -605,6 +605,10 @@ msgctxt "8RCbuD"
 msgid "{count, plural, one {# to fix} other {# to fix}}"
 msgstr "{count, plural, other {고칠 문제 #개}}"
 
+msgctxt "8TTT9H"
+msgid "Parent or guardian"
+msgstr "보호자"
+
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
@@ -1033,6 +1037,11 @@ msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "{count, plural, other {#칸}}으로 된 리듬이며 {arg1}칸마다 박자가 있어요. 박자마다 들리는 클릭 소리에 맞춰 {arg2}번 칸을 누르세요."
 
+#. A student's days this term.
+msgctxt "HWOZo3"
+msgid "{count, plural, one {# away} other {# away}}"
+msgstr "{count, plural, other {결석 #일}}"
+
 #. A triple bond
 msgctxt "HZjlOw"
 msgid "triple bond"
@@ -1175,6 +1184,10 @@ msgstr "{count, plural, other {오답 {arg1}개 연습하기}}"
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Store에서 관리하기"
+
+msgctxt "JvGJEz"
+msgid "The camera is off here. Turn it on, or use your class’s code."
+msgstr "카메라가 꺼져 있어요. 카메라를 켜거나 우리 반 코드를 써 보세요."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1764,6 +1777,10 @@ msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "{arg1}부터 {arg2}까지의 연대표예요. {arg3}."
 
+msgctxt "TZV7DL"
+msgid "This link doesn’t open anything anymore. Ask the school."
+msgstr "이제 열리지 않는 링크입니다. 학교에 문의해 주세요."
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1989,6 +2006,11 @@ msgstr "파일 선택"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "건너뛰어도 불이익은 없어요."
+
+#. A student's days this term.
+msgctxt "X7lzVw"
+msgid "{count, plural, one {# late} other {# late}}"
+msgstr "{count, plural, other {지각 #회}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2316,6 +2338,11 @@ msgstr "트릭스터에게 가기"
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus가 아직 활성화되지 않았어요. 앱에 다시 들어오면 다시 시도할게요."
+
+#. A student's days this term, read by a screen reader.
+msgctxt "bcREKg"
+msgid "{count, plural, one {# here} other {# here}}"
+msgstr "{count, plural, other {출석 #일}}"
 
 #. The free plan's limits failed to load on the Plus screen
 msgctxt "bdIG3R"
@@ -2698,6 +2725,10 @@ msgstr "답변을 불러오지 못했어요"
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
 msgstr "{arg1}, 둘러볼 장소 {count, plural, other {#곳}}: {arg2}."
+
+msgctxt "hCqmYy"
+msgid "Turn on the camera"
+msgstr "카메라 켜기"
 
 #. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every minute until they can try again.
 msgctxt "hE2TY4"
@@ -3214,6 +3245,11 @@ msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "녹음을 누르고 마이크 사용을 허용해 주세요."
 
+#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
+msgctxt "ttV3ZS"
+msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
+msgstr "{count, plural, other {성취기준 {arg2}개 중 {arg1}개를 알고, {arg3}개를 배우는 중}}"
+
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.
 #. Read with mock_result_calibration_detail: "8 of 10 right".
@@ -3513,6 +3549,11 @@ msgstr "업데이트"
 msgctxt "xcpjo4"
 msgid "Examiner (AI)"
 msgstr "면접관(AI)"
+
+#. The app's name, under its icon. "Zoonk" is the company's name and stays as it is.
+msgctxt "xezHFr"
+msgid "Zoonk School"
+msgstr "Zoonk 학교"
 
 #. Written practice cadence
 msgctxt "xgDPj6"

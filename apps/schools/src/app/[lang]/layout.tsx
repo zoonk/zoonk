@@ -41,6 +41,7 @@ export const instant = {
         ["x-vercel-ip-timezone", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
+        ["x-zoonk-message-link", null],
         ["x-zoonk-school-session", null],
       ],
       // Next.js reads this without running the file, so each id is written out.

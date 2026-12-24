@@ -31,10 +31,7 @@ function useAcceptNames(): Record<FileAnswer, string> {
   return {
     file: t({ description: "[noun] A document a student hands in.", message: "File" }),
     photo: t({ description: "[noun] A picture a student hands in.", message: "Photo" }),
-    text: t({
-      description: "[reading-passage] Words a student types to hand in.",
-      message: "Text",
-    }),
+    text: t("Typed text"),
     voice: t({ description: "[noun] A recording a student hands in.", message: "Voice" }),
   };
 }

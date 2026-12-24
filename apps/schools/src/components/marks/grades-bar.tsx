@@ -37,12 +37,13 @@ function useAskLabel() {
       ? t({
           description:
             "Puts work a student still owes on their page. {names} is one or two first names.",
-          message: "Ask {names} for it",
+          message: "Ask {names} to hand it in",
           values: { names: list.format(students.map(({ name }) => name.short)) },
         })
-      : t("{count, plural, one {Ask # student for it} other {Ask # students for it}}", {
-          count: students.length,
-        });
+      : t(
+          "{count, plural, one {Ask # student to hand it in} other {Ask # students to hand it in}}",
+          { count: students.length },
+        );
 }
 
 /** After the term is closed: when everyone sees it, or the button that sends it on its way. */

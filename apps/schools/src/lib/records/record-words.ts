@@ -110,7 +110,7 @@ export async function getRecordWords(locale: SupportedLocale) {
     }),
     startHere: t({
       description: "The name of the first file to open, in a folder with a school's records.",
-      message: "Start here",
+      message: "Read this first",
     }),
     students: t("Students"),
     studentsFolder: t({
