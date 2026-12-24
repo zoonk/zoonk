@@ -20,7 +20,9 @@ export type LiveCallEvent =
    * GPT Realtime only. The person's line, whole, with the character already answering it, and what
    * one of its answers said, once it's written.
    */
-  | { text: string; type: "answered" | "lineOver" }
+  | { text: string; type: "answered" }
+  /** `goesOn`: the rest of the line before it, which the character had barely started to answer. */
+  | { goesOn: boolean; text: string; type: "lineOver" }
   | { type: "closed" };
 
 /** What the call hears, and what the model gets back without the call knowing. */
@@ -34,9 +36,10 @@ export type WireStep = { events: LiveCallEvent[]; replies: string[] };
 export type LiveCallWire = {
   /**
    * Has the character say something now: a cue, or its answer to a typed reply. Several messages for
-   * a model that needs them, and none while one still has to wait for its turn.
+   * a model that needs them, and none while one still has to wait for its turn. `isForLastLine` words
+   * are gone once the person talks again, where a model answers that by itself.
    */
-  say: (text: string) => string | string[];
+  say: (text: string, options?: { isForLastLine: boolean }) => string | string[];
   /** An exam's timed instruction, which the examiner acts on in its own words. */
   instruct: (text: string) => string | string[];
   read: (message: string, at: number) => WireStep;

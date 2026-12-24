@@ -26,6 +26,8 @@ She answers at once, and our rules hold the doors. Waiting for the marks took 3.
 
 - **The voice starts by itself,** in the mood the line before left her in ([speak-on-call.prompt.md](../../../ai/src/tasks/practice/speak-on-call.prompt.md)). It never holds what she hides or her limit, so it can't let them out. The same small model as in the chat marks the line meanwhile, and nothing quicker may: every quicker one tried was unfair to kind people who trip over their words.
 - **A yes or no to an offer, a goodbye and what she hides are doors** ([call/doors.ts](call/doors.ts)). When one opens, the chat's writer goes on from the words she started with, and she says that in the same breath.
+- **Somebody who stops to think is still in the same sentence.** She starts about 1.2 s after they stop, so a longer pause lets her in. When they go on before she was heard for 0.7 s, `goesOn` joins both halves into one line, marked again and whole ([claim-line.ts](claim-line.ts)). Weighed apart, half an offer doesn't fit and each half costs a turn.
+- **What our writer hands her goes with one line.** Once the person has gone on it's dropped, never said over them or behind their next line. Only a goodbye or a yes waits and is always said.
 - **What the browser sends about a call is a claim.** The person's line is marked like a typed one, and hers is only kept as words. A door is opened again on our server, for the live connection, and paid for once.
 - **A call goes on from our own saved lines** after a drop, never from what the browser remembers.
 - **Its money is the practice's.** What was set aside when it started pays for every connection, so nothing the company turns off cuts it, and the hold ends with the practice.

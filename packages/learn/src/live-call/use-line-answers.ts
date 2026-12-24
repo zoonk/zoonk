@@ -21,20 +21,27 @@ export type HearLine = (input: {
   /** What the character said since the line before. */
   answered: string;
   connectionId: string;
+  /** The rest of the line before, which they stopped in the middle of. */
+  goesOn: boolean;
   line: string;
   /** The words the character starts this answer with, once they're written. */
   started: Promise<string>;
 }) => Promise<LineAnswer | null>;
 
-type Line = { answered: string; settle: (started: string) => void; started: Promise<string> };
+type Line = {
+  answered: string;
+  goesOn: boolean;
+  settle: (started: string) => void;
+  started: Promise<string>;
+};
 
 /** A line whose answer nobody wrote doesn't hold the ones after it. */
 const STARTED_WAIT_MS = 6000;
 
-function openLine(answered: string): Line {
+function openLine({ answered, goesOn }: Pick<Line, "answered" | "goesOn">): Line {
   const { promise, resolve } = Promise.withResolvers<string>();
   setTimeout(() => resolve(""), STARTED_WAIT_MS);
-  return { answered, settle: resolve, started: promise };
+  return { answered, goesOn, settle: resolve, started: promise };
 }
 
 /**
@@ -61,7 +68,7 @@ export function useLineAnswers({
   const last = useRef<Promise<void>>(Promise.resolve());
 
   const apply = useCallback(
-    (found: LineAnswer) => {
+    (found: LineAnswer, line: Line) => {
       const session = sessionRef.current;
 
       const leave = () =>
@@ -81,7 +88,14 @@ export function useLineAnswers({
         session.setMuted(true);
       }
 
-      if (found.goOn !== null && session.say(found.goOn)) {
+      // Its last words are said whatever happens. Any others go with this line, never behind the next.
+      const isPast = !found.leaves && current.current !== line;
+
+      if (
+        found.goOn !== null &&
+        !isPast &&
+        session.say(found.goOn, { isForLastLine: !found.leaves })
+      ) {
         // Its turn goes on until those words were heard, so nothing ends the call before them.
         dispatch({ at: Date.now(), type: "turnStarted" });
       }
@@ -96,14 +110,17 @@ export function useLineAnswers({
   );
 
   const hear = useCallback(
-    async (line: string, { answered, started }: Line) => {
+    async (text: string, line: Line) => {
+      const { answered, goesOn, started } = line;
       const connectionId = getConnectionId();
 
       if (hearLine && connectionId) {
-        const found = await hearLine({ answered, connectionId, line, started }).catch(() => null);
+        const found = await hearLine({ answered, connectionId, goesOn, line: text, started }).catch(
+          () => null,
+        );
 
         if (found) {
-          apply(found);
+          apply(found, line);
         }
       }
     },
@@ -111,18 +128,20 @@ export function useLineAnswers({
   );
 
   const onLine = useCallback(
-    ({ text, type }: Extract<LiveCallEvent, { type: "answered" | "lineOver" }>) => {
+    (event: Extract<LiveCallEvent, { type: "answered" | "lineOver" }>) => {
       if (!hearLine) {
         return;
       }
 
-      if (type === "answered") {
+      const { text } = event;
+
+      if (event.type === "answered") {
         answers.current.push(text);
         current.current?.settle(text);
         return;
       }
 
-      const line = openLine(answers.current.join(" "));
+      const line = openLine({ answered: answers.current.join(" "), goesOn: event.goesOn });
       answers.current = [];
       current.current = line;
       last.current = last.current.then(() => hear(text, line));

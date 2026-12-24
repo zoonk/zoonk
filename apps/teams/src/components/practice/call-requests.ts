@@ -44,6 +44,7 @@ export async function leaveCall(call: Call & { connectionId: string }): Promise<
 export async function sendCallLine({
   answered,
   connectionId,
+  goesOn,
   line,
   onGoals,
   started,
@@ -51,6 +52,7 @@ export async function sendCallLine({
 }: Call & {
   answered: string;
   connectionId: string;
+  goesOn: boolean;
   line: string;
   onGoals: (goalsDone: boolean[]) => void;
   started: Promise<string>;
@@ -59,7 +61,7 @@ export async function sendCallLine({
   const path = `${CALLS}/${connectionId}`;
 
   const heard = await post(`${path}/line`, {
-    body: { ...call, answered, requestId, text: line },
+    body: { ...call, answered, goesOn, requestId, text: line },
     schema: heardLineSchema,
   });
 

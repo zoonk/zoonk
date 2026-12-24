@@ -126,8 +126,9 @@ describe("a practice call", () => {
     const hear = (
       { connectionId, runId }: { connectionId: string; runId: string },
       text: string,
-      { answered = "", requestId = randomUUID() as string } = {},
-    ) => own(() => hearCallLine({ answered, company, connectionId, requestId, runId, text }));
+      { answered = "", goesOn = false, requestId = randomUUID() as string } = {},
+    ) =>
+      own(() => hearCallLine({ answered, company, connectionId, goesOn, requestId, runId, text }));
 
     const openDoor = (
       { connectionId, runId }: { connectionId: string; runId: string },
@@ -315,6 +316,33 @@ describe("a practice call", () => {
         path: "live-call-deadline",
       }),
     );
+  });
+
+  it("weighs a sentence somebody paused in whole, as if they'd said it in one go", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    const call = { connectionId, runId };
+    const [start, rest] = ["When do you", "need it?"];
+
+    await nina.hear(call, start);
+
+    await expect(
+      nina.hear(call, rest, { answered: "When do", goesOn: true }),
+    ).resolves.toMatchObject({ data: { opensDoor: true }, status: "ready" });
+
+    expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: ASK });
+
+    const seen = await nina.see(runId);
+
+    expect(seen).toMatchObject({
+      data: { lines: [{ side: "other" }, { side: "person", words: ASK }] },
+    });
+
+    await nina.hear(call, "Oh.", { answered: "Well...", goesOn: true });
+
+    // Whatever they said first stays in, so nobody takes a line back this way.
+    expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: `${ASK} Oh.` });
   });
 
   it("marks three lines of a call at once at most", async () => {

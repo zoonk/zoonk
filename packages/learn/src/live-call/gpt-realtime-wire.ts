@@ -4,6 +4,12 @@ import { type LiveCallEvent, type LiveCallWire, type WireStep } from "./live-cal
 /** Words this old are playing, whether or not OpenAI said so. */
 const SURELY_HEARD_MS = 1500;
 
+/**
+ * Somebody who talks again this soon after the character started was only thinking, in the middle of a
+ * sentence. Its first sound comes about 1.2 seconds after they stopped.
+ */
+const BARELY_HEARD_MS = 700;
+
 /** Sound that never came after this long isn't coming, so the character's turn is over. */
 const NO_SOUND_MS = 6000;
 
@@ -13,8 +19,8 @@ const ANSWER = JSON.stringify({ type: "response.create" });
 /** One answer of the character's, until its sound ended. */
 type Answer = {
   id: string;
-  /** Its sound started. Before that the person can go on, and nobody knows it was there. */
-  isHeard: boolean;
+  /** When its sound started. Before that the person can go on, and nobody knows it was there. */
+  heardAt: number | null;
   isStopped: boolean;
   isWritten: boolean;
   since: number;
@@ -45,16 +51,18 @@ function readResponse(event: unknown): { id: string; isWhole: boolean } {
  * the words before it, or it would say them again.
  */
 function createOutbox() {
-  let words: string | null = null;
+  let words: { isForLastLine: boolean; text: string } | null = null;
   let notes: string[] = [];
   /** When it was asked to speak, until OpenAI starts on it. */
   let askedAt: number | null = null;
   let clock = 0;
+  /**
+   * The person talks, or just stopped: OpenAI makes an answer to that by itself, and asked for
+   * another one meanwhile the character would talk over them.
+   */
+  let theirTurn: { stoppedAt: number | null } | null = null;
 
   return {
-    drop: () => {
-      words = null;
-    },
     /** Asked, and nothing came of it. */
     isLost: (at: number): boolean => {
       clock = at;
@@ -62,14 +70,22 @@ function createOutbox() {
       askedAt = isLost ? null : askedAt;
       return isLost;
     },
-    say: (text: string) => {
-      words = text;
+    /** They stopped, and OpenAI made no answer to it. */
+    isUnanswered: (at: number): boolean => {
+      const stoppedAt = theirTurn?.stoppedAt ?? null;
+      const isUnanswered = stoppedAt !== null && at - stoppedAt >= NO_SOUND_MS;
+      theirTurn = isUnanswered ? null : theirTurn;
+      return isUnanswered;
+    },
+    say: (text: string, isForLastLine: boolean) => {
+      words = { isForLastLine, text };
     },
     setClock: (at: number) => {
       clock = at;
     },
     started: () => {
       askedAt = null;
+      theirTurn = null;
     },
     take: ({ isFree }: { isFree: boolean }): string[] => {
       if (askedAt !== null || !isFree) {
@@ -82,13 +98,66 @@ function createOutbox() {
         return told;
       }
 
-      const said = toNote(words);
+      if (theirTurn) {
+        return [];
+      }
+
+      const said = toNote(words.text);
       words = null;
       askedAt = clock;
       return [said, ANSWER];
     },
     tell: (text: string) => {
       notes = [...notes, toNote(text)];
+    },
+    /** Whoever talks again is answered next, not told what goes with the line before. */
+    theyStart: () => {
+      theirTurn = { stoppedAt: null };
+      words = words?.isForLastLine ? null : words;
+    },
+    theyStop: () => {
+      theirTurn = { stoppedAt: clock };
+    },
+  };
+}
+
+/** What the person says, until it's a line: whole once OpenAI wrote all of it down. */
+function createStretches() {
+  const stretches = new Map<string, Stretch>();
+  let goesOn = false;
+
+  return {
+    /** They said more since their last line, and it isn't a line yet. */
+    hasMore: (): boolean => stretches.size > 0,
+    /** `heardFor`: how long the character had been speaking when they talked over it. */
+    start: (id: string, { heardFor, startMs }: { heardFor: number | null; startMs: number }) => {
+      // Words still being written down are one line with these anyway.
+      goesOn ||= stretches.size === 0 && heardFor !== null && heardFor < BARELY_HEARD_MS;
+      stretches.set(id, { startMs, text: null });
+    },
+    takeLine: (): LiveCallEvent[] => {
+      const said = [...stretches.values()];
+
+      if (said.length === 0 || said.some(({ text }) => text === null)) {
+        return [];
+      }
+
+      const text = said.flatMap((stretch) => stretch.text || []).join(" ");
+      const line: LiveCallEvent = { goesOn, text, type: "lineOver" };
+      stretches.clear();
+      goesOn = false;
+      return text ? [line] : [];
+    },
+    /** Null for words nobody heard starting. */
+    write: (id: string, text: string): Stretch | null => {
+      const stretch = stretches.get(id);
+
+      if (!stretch) {
+        return null;
+      }
+
+      stretches.set(id, { ...stretch, text });
+      return stretch;
     },
   };
 }
@@ -100,7 +169,7 @@ function createOutbox() {
  * are here.
  */
 export function createGptRealtimeWire(): LiveCallWire {
-  const stretches = new Map<string, Stretch>();
+  const stretches = createStretches();
   let answer: Answer | null = null;
   const outbox = createOutbox();
   /** Where the character's words go on the call's timeline: after the last thing it heard. */
@@ -111,25 +180,16 @@ export function createGptRealtimeWire(): LiveCallWire {
   const toWords = ({ id }: Answer, text: string): LiveCallEvent[] =>
     text ? [{ id, speaker: "character", startMs: answersAt, text, type: "words" }] : [];
 
-  const takeLine = (): LiveCallEvent[] => {
-    const said = [...stretches.values()];
-
-    if (!answer?.isHeard || said.length === 0 || said.some(({ text }) => text === null)) {
-      return [];
-    }
-
-    stretches.clear();
-    const text = said.flatMap((stretch) => stretch.text || []).join(" ");
-    return text ? [{ text, type: "lineOver" }] : [];
-  };
+  const takeLine = (): LiveCallEvent[] =>
+    answer && answer.heardAt !== null ? stretches.takeLine() : [];
 
   /** Its words so far go up at once, and whatever the person said before it is a whole line. */
-  const markHeard = (): WireStep => {
-    if (!answer || answer.isHeard) {
+  const markHeard = (at: number): WireStep => {
+    if (!answer || answer.heardAt !== null) {
       return NOTHING;
     }
 
-    answer = { ...answer, isHeard: true };
+    answer = { ...answer, heardAt: at };
     return { events: [...toWords(answer, answer.text), ...takeLine()], replies: [] };
   };
 
@@ -141,11 +201,11 @@ export function createGptRealtimeWire(): LiveCallWire {
   const start = (event: unknown, at: number): WireStep => {
     outbox.started();
     // One it was asked for while the last still plays comes right behind it.
-    const follows = answer?.isHeard ?? false;
+    const heardAt = answer?.heardAt ?? null;
 
     answer = {
+      heardAt,
       id: readResponse(event).id,
-      isHeard: follows,
       isStopped: false,
       isWritten: false,
       since: at,
@@ -163,7 +223,7 @@ export function createGptRealtimeWire(): LiveCallWire {
     }
 
     answer = { ...answer, text: `${answer.text}${text}` };
-    return { events: answer.isHeard ? toWords(answer, text) : [], replies: [] };
+    return { events: answer.heardAt === null ? [] : toWords(answer, text), replies: [] };
   };
 
   const finish = (event: unknown): WireStep => {
@@ -174,7 +234,7 @@ export function createGptRealtimeWire(): LiveCallWire {
     }
 
     // Stopped before anybody heard it, because the person went on: nothing was answered.
-    if (!answer.isHeard && !isWhole) {
+    if (answer.heardAt === null && !isWhole) {
       return endTurn();
     }
 
@@ -194,13 +254,16 @@ export function createGptRealtimeWire(): LiveCallWire {
     return answer.isWritten ? endTurn() : NOTHING;
   };
 
-  const hearStart = (event: unknown): WireStep => {
+  const hearStart = (event: unknown, at: number): WireStep => {
     const id = getString(event, "item_id");
-    // Whoever talks over it is answered next, not told what it was about to say.
-    outbox.drop();
+    const heardAt = answer?.heardAt ?? null;
+    outbox.theyStart();
 
     if (id) {
-      stretches.set(id, { startMs: getNumber(event, "audio_start_ms") ?? answersAt, text: null });
+      stretches.start(id, {
+        heardFor: heardAt === null ? null : at - heardAt,
+        startMs: getNumber(event, "audio_start_ms") ?? answersAt,
+      });
     }
 
     return { events: [], replies: send() };
@@ -208,18 +271,15 @@ export function createGptRealtimeWire(): LiveCallWire {
 
   const hearWords = (event: unknown, transcript: string): WireStep => {
     const id = getString(event, "item_id") ?? "";
-    const stretch = stretches.get(id);
     const text = transcript.trim();
+    const stretch = stretches.write(id, text);
 
     if (!stretch) {
       return NOTHING;
     }
 
-    stretches.set(id, { ...stretch, text });
-    const { startMs } = stretch;
-
     const words: LiveCallEvent[] = text
-      ? [{ id, speaker: "learner", startMs, text, type: "words" }]
+      ? [{ id, speaker: "learner", startMs: stretch.startMs, text, type: "words" }]
       : [];
 
     return { events: [...words, ...takeLine()], replies: [] };
@@ -238,9 +298,10 @@ export function createGptRealtimeWire(): LiveCallWire {
         case "session.created":
           return { events: [{ type: "connected" }], replies: [] };
         case "input_audio_buffer.speech_started":
-          return hearStart(event);
+          return hearStart(event, at);
         case "input_audio_buffer.speech_stopped":
           answersAt = getNumber(event, "audio_end_ms") ?? answersAt;
+          outbox.theyStop();
           return NOTHING;
         case "conversation.item.input_audio_transcription.completed":
           return hearWords(event, getString(event, "transcript") ?? "");
@@ -251,7 +312,7 @@ export function createGptRealtimeWire(): LiveCallWire {
         case "response.output_audio_transcript.delta":
           return write(event);
         case "output_audio_buffer.started":
-          return markHeard();
+          return markHeard(at);
         case "response.done":
           return finish(event);
         case "output_audio_buffer.cleared":
@@ -261,8 +322,14 @@ export function createGptRealtimeWire(): LiveCallWire {
           return NOTHING;
       }
     },
-    say: (text) => {
-      outbox.say(text);
+    say: (text, options) => {
+      const isForLastLine = options?.isForLastLine ?? false;
+
+      if (isForLastLine && stretches.hasMore()) {
+        return [];
+      }
+
+      outbox.say(text, isForLastLine);
       return send();
     },
     tick: (at) => {
@@ -270,14 +337,18 @@ export function createGptRealtimeWire(): LiveCallWire {
         return endTurn();
       }
 
-      if (!answer || answer.isHeard) {
+      if (outbox.isUnanswered(at)) {
+        return { events: [], replies: send() };
+      }
+
+      if (!answer || answer.heardAt !== null) {
         return NOTHING;
       }
 
       const waited = at - answer.since;
 
       if (answer.text && waited >= SURELY_HEARD_MS) {
-        return markHeard();
+        return markHeard(at);
       }
 
       return waited >= NO_SOUND_MS ? endTurn() : NOTHING;

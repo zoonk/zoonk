@@ -94,7 +94,7 @@ function useLearnerInput({
       onLearnerWords();
       record({ type: "cue" });
       dispatch({ at: Date.now(), type: "sent" });
-      onLine({ text, type: "lineOver" });
+      onLine({ goesOn: false, text, type: "lineOver" });
     },
     [dispatch, onLearnerWords, onLine, record],
   );

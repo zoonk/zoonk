@@ -43,6 +43,8 @@ const callLineInput = z.strictObject({
 export const heardCallLineInput = callLineInput.extend({
   /** What the other person said to the line before, as the call wrote it down. */
   answered: said,
+  /** The rest of the line before it, which they stopped in the middle of. */
+  goesOn: z.boolean().default(false),
   text: said,
 });
 
@@ -135,6 +137,7 @@ export async function hearCallLine({
   answered,
   company,
   connectionId,
+  goesOn,
   requestId,
   runId,
   text,
@@ -155,7 +158,7 @@ export async function hearCallLine({
     return saved;
   }
 
-  const heard = await hearLine({ company, requestId, runId, text });
+  const heard = await hearLine({ company, goesOn, requestId, runId, text });
 
   if (heard.status !== "ready") {
     return heard;

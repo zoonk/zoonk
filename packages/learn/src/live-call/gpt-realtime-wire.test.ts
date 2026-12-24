@@ -2,7 +2,9 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { createLiveCallWire } from "./live-call-wire";
 
-type Step = { at: number; does: "instruct" | "say"; text: string } | { at: number; event: object };
+type Step =
+  | { at: number; does: "answer" | "instruct" | "say"; text: string }
+  | { at: number; event: object };
 
 const TICK_MS = 100;
 
@@ -59,7 +61,8 @@ function run(steps: Step[], until = 1000) {
     for (const event of events) {
       const who = "speaker" in event ? ` ${event.speaker}` : "";
       const text = "text" in event ? `: ${event.text}` : "";
-      log.push(`${at} ${event.type}${who}${text}`);
+      const rest = "goesOn" in event && event.goesOn ? " (goes on)" : "";
+      log.push(`${at} ${event.type}${who}${rest}${text}`);
     }
 
     log.push(...replies.map((reply) => `${at} sent ${toSent(reply)}`));
@@ -69,6 +72,8 @@ function run(steps: Step[], until = 1000) {
     for (const step of steps.filter((candidate) => candidate.at === at)) {
       if ("event" in step) {
         keep(at, wire.read(JSON.stringify(step.event), at));
+      } else if (step.does === "answer") {
+        keep(at, { events: [], replies: [wire.say(step.text, { isForLastLine: true })].flat() });
       } else {
         keep(at, { events: [], replies: [wire[step.does](step.text)].flat() });
       }
@@ -79,6 +84,15 @@ function run(steps: Step[], until = 1000) {
 
   return log;
 }
+
+/** Our words come back `at` some point after the person went on, and before that's a line. */
+const speakOn = (does: "answer" | "say", at: number): Step[] => [
+  { at: 0, event: speaks("a", 0) },
+  { at: 100, event: pauses("a", 100) },
+  { at: 200, event: started("r1") },
+  { at, does, text: "Hasn't everybody sat on it?" },
+  { at: 400, event: done("r1") },
+];
 
 describe("a GPT Realtime call", () => {
   it("hears a line whole once it's being answered, whichever comes first, and tells what was answered", () => {
@@ -130,6 +144,33 @@ describe("a GPT Realtime call", () => {
     ]);
   });
 
+  it.each([
+    { heardFor: 400, line: "900 lineOver (goes on): this morning." },
+    { heardFor: 700, line: "1200 lineOver: this morning." },
+  ])("knows the rest of a sentence after $heardFor ms of an answer", ({ heardFor, line }) => {
+    const again = 200 + heardFor;
+
+    expect(
+      run(
+        [
+          { at: 0, event: speaks("a", 0) },
+          { at: 0, event: pauses("a", 0) },
+          { at: 100, event: said("a", "I checked it") },
+          { at: 100, event: started("r1") },
+          { at: 200, event: sound("r1", "started") },
+          { at: again, event: speaks("b", again) },
+          { at: again, event: done("r1", "cancelled") },
+          { at: again, event: sound("r1", "cleared") },
+          { at: again + 100, event: pauses("b", again + 100) },
+          { at: again + 200, event: said("b", "this morning.") },
+          { at: again + 200, event: started("r2") },
+          { at: again + 300, event: sound("r2", "started") },
+        ],
+        2000,
+      ).filter((entry) => entry.includes("lineOver")),
+    ).toStrictEqual(["200 lineOver: I checked it", line]);
+  });
+
   it("says what our rules hand it right behind its own words, and only then hears its next mood", () => {
     expect(
       run([
@@ -160,7 +201,7 @@ describe("a GPT Realtime call", () => {
         { at: 0, event: started("r1") },
         { at: 0, event: wrote("r1", "Saturday. My mother's") },
         { at: 100, event: sound("r1", "started") },
-        { at: 200, does: "say", text: "She turns eighty." },
+        { at: 200, does: "answer", text: "She turns eighty." },
         { at: 300, event: speaks("a", 300) },
         { at: 300, event: sound("r1", "cleared") },
         { at: 400, event: done("r1", "cancelled") },
@@ -172,6 +213,19 @@ describe("a GPT Realtime call", () => {
       "400 turnEnded",
     ]);
   });
+
+  it.each([0, 100, 300])(
+    "never talks over somebody who went on, %s ms ago: words for their last line are dropped, any others wait",
+    (at) => {
+      expect(run(speakOn("answer", at))).toStrictEqual(["200 turnStarted"]);
+
+      expect(run(speakOn("say", at))).toStrictEqual([
+        "200 turnStarted",
+        "400 sent Hasn't everybody sat on it?",
+        "400 sent answer",
+      ]);
+    },
+  );
 
   it("takes a cough for nothing, and never waits for good for sound that doesn't come", () => {
     expect(
