@@ -2,7 +2,7 @@
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
-import { isLongText } from "@zoonk/learn/_utils/fills-page";
+import { isLongReading } from "@zoonk/learn/_utils/fills-page";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { PenLineIcon } from "lucide-react";
@@ -53,7 +53,7 @@ export function TypedAnswerStepView({
     <InteractiveStepLayout>
       <QuestionPages
         fillsPage={
-          Boolean(step.content.visual) || isLongText(step.content.context, step.content.question)
+          Boolean(step.content.visual) || isLongReading(step.content.context, step.content.question)
         }
         support={
           <>

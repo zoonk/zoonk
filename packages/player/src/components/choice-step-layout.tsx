@@ -2,7 +2,7 @@
 
 import { type ExerciseImage } from "@zoonk/core/library/steps/contract/language-exercises";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
-import { isLongText } from "@zoonk/learn/_utils/fills-page";
+import { isLongReading } from "@zoonk/learn/_utils/fills-page";
 import { type StepResult } from "../step-answer";
 import {
   PlayerChoiceScene,
@@ -52,7 +52,7 @@ export function ChoiceStepLayout({
   return (
     <PlayerChoiceScene>
       <QuestionPages
-        fillsPage={Boolean(image) || isLongText(context, question)}
+        fillsPage={Boolean(image) || isLongReading(context, question)}
         support={
           (support || question) && (
             <>

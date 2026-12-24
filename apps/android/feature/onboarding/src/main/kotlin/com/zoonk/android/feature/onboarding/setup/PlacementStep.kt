@@ -56,6 +56,8 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrackQuestionTime
+import com.zoonk.android.feature.questions.fillsPage
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.feature.wait.Announced
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.ReadyStrip
@@ -75,6 +77,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.scaffold.BarError
+import com.zoonk.android.ui.scaffold.readingBeside
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -242,7 +245,7 @@ internal fun ColumnScope.PlacementQuestion(
 
     QuestionPages(
         questionId = item.itemId,
-        hasPassage = !item.context.isNullOrBlank(),
+        readsBeside = readingBeside(hasPassage = item.hasPassage, fillsPage = item.fillsPage),
         read = {
             media()
             ItemSupport(item)

@@ -2,7 +2,7 @@
 import { NumberedLine } from "@zoonk/learn/_components/numbered-line";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
-import { isLongText } from "@zoonk/learn/_utils/fills-page";
+import { isLongReading } from "@zoonk/learn/_utils/fills-page";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -76,7 +76,7 @@ export function WorkedExampleContent({
   return (
     <div className={cn(highlighter, "flex w-full flex-col gap-5")} data-slot="worked-example">
       <QuestionPages
-        fillsPage={hasPicture || Boolean(content.visual) || isLongText(content.problem)}
+        fillsPage={hasPicture || Boolean(content.visual) || isLongReading(content.problem)}
         support={
           <>
             {/* The title heads the problem as an explanation's heads its text. */}

@@ -8,9 +8,9 @@ extension View {
 
 extension ActivityStepContent {
   /// The question is about what the canvas shows, so the two sit side by side on a spread. An
-  /// interaction's canvas is the answer.
+  /// interaction's canvas is the answer, and so is one that takes the number itself.
   var asksAboutCanvas: Bool {
-    if practice != nil { return false }
+    if practice != nil || renderer?.answersOnCanvas == true { return false }
     if case .interaction = check { return false }
     return true
   }

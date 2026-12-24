@@ -115,6 +115,20 @@ fun passageFitsBeside(): Boolean {
     }
 }
 
+/**
+ * Whether a question outside a [SpreadScreen], such as the setup's tests, puts what it has the learner read beside its
+ * answer without a fold, where a [SpreadScreen] would.
+ */
+@Composable
+fun readingBeside(
+    hasPassage: Boolean,
+    fillsPage: Boolean,
+): Boolean {
+    val splits = if (isShortWindow()) hasPassage && passageFitsBeside() else fillsPage
+    return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() &&
+        spread(acrossWindow = splits, result = false, hasPassage = hasPassage).shows
+}
+
 internal val LocalSpread = compositionLocalOf<Spread?> { null }
 
 @Composable

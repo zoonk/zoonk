@@ -15,9 +15,11 @@ struct SpreadReading: Equatable {
 
   static let page = Self(fillsPage: true)
 
-  /// Shorter texts fit over their answers, and in a folded passage's height.
+  /// Texts together long enough, or a table or code tall enough, not to fit over their answers.
   static func isLong(_ texts: String?...) -> Bool {
-    texts.reduce(0) { $0 + ($1?.count ?? 0) } >= 400
+    let text = texts.compactMap(\.self).joined(separator: "\n")
+    let lines = text.split(whereSeparator: \.isNewline).filter { $0.contains { !$0.isWhitespace } }
+    return text.count >= 400 || lines.count >= 8
   }
 }
 

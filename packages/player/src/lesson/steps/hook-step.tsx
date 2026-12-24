@@ -1,6 +1,7 @@
 "use client";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
+import { isLongReading } from "@zoonk/learn/_utils/fills-page";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { DicesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -41,7 +42,9 @@ function HookGuess({
   return (
     <PlayerChoiceScene>
       <QuestionPages
-        fillsPage={hasPicture || Boolean(step.content.visual)}
+        fillsPage={
+          hasPicture || Boolean(step.content.visual) || isLongReading(step.content.question)
+        }
         support={
           <>
             <PlayerChoiceScenePrompt>

@@ -332,6 +332,8 @@ struct LessonStageView: View {
           }
         }
         .paneSplit(spread != nil)
+        // The progress over the stage spans both pages beside a panel too.
+        .preference(key: PaneSplitKey.self, value: spread != nil || isPanelBeside)
         .environment(\.passageBeside, spread?.passageBeside == true)
         .onPreferenceChange(VisibleRightAnswer.self) { visibleRightAnswer = $0 }
         .environment(\.isLessonStepChecked, isChecked)

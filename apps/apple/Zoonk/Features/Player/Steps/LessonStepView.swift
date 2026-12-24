@@ -19,7 +19,8 @@ extension LessonStep {
     if image != nil || (imagePending && picture != nil) { return true }
 
     return switch content {
-    case .hook(let hook): hook.visual != nil
+    case .hook(let hook):
+      hook.visual != nil || (hook.asksGuess && SpreadReading.isLong(hook.question))
     case .explanation(let content): content.visual != nil || content.explore != nil
     case .workedExample(let content):
       content.visual != nil || SpreadReading.isLong(content.problem)

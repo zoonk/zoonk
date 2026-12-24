@@ -74,6 +74,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.Select
+import com.zoonk.android.feature.questions.isLongReading
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.VisitOf
@@ -158,6 +159,7 @@ internal fun ColumnScope.LevelTestSteps(
                     question.total.toLong(),
                     groups = levelTestGroups(question.total),
                     hasPassage = !question.question.isListening && !question.question.passage.isNullOrBlank(),
+                    fillsPage = !question.question.isListening && isLongReading(question.question.passage),
                     stop = TestStop(enabled = !vm.isSaving, onStop = vm::stop).takeIf { question.canStop },
                 )
             } else {

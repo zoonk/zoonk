@@ -1,7 +1,7 @@
 "use client";
 
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
-import { isLongText } from "@zoonk/learn/_utils/fills-page";
+import { isLongReading } from "@zoonk/learn/_utils/fills-page";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
 import { LessonPictureOptions } from "../_components/lesson-picture-options";
@@ -46,7 +46,7 @@ export function CheckStepView({
         fillsPage={
           hasPicture ||
           Boolean(step.content.visual) ||
-          isLongText(step.content.context, step.content.question)
+          isLongReading(step.content.context, step.content.question)
         }
         support={
           <>
