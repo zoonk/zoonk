@@ -20,6 +20,8 @@ export function WritingWait({ progress, writing }: { progress: string; writing: 
   const wait = usePageProgress({
     active: writing,
     intervalMs: CHECK_MS,
+    // A redirect from here would leave the screen blank until the academy is drawn.
+    onWritten: () => router.replace("/"),
     progress,
     timeoutMs: GIVE_UP_MINUTES * MS_PER_MINUTE,
   });

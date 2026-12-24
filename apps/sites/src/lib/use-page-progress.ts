@@ -11,12 +11,15 @@ import { useRouter } from "next/navigation";
 export function usePageProgress({
   active,
   intervalMs,
+  onWritten,
   progress,
   since,
   timeoutMs,
 }: {
   active: boolean;
   intervalMs: number;
+  /** Instead of drawing the page again once no more courses are coming. */
+  onWritten?: () => void;
   progress: string;
   /** When what's awaited began: past `timeoutMs` from then it isn't coming, so nothing asks. */
   since?: string;
@@ -39,7 +42,15 @@ export function usePageProgress({
         throw new Error(`A page's progress answered ${response.status}`);
       }
 
-      if ((await response.text()) !== progress) {
+      const latest = await response.text();
+
+      if (latest === progress) {
+        return;
+      }
+
+      if (onWritten && latest.endsWith("written")) {
+        onWritten();
+      } else {
         router.refresh();
       }
     },
