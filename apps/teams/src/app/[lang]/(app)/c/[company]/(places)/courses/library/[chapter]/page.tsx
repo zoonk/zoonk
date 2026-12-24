@@ -14,13 +14,20 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/library/[chapter]">;
 
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
 async function readChapter({ params }: Pick<Props, "params">) {
   const { chapter: chapterId, company } = await params;
-  return getLibraryChapter({ chapterId, company });
+
+  const [seen, cost] = await Promise.all([
+    getLibraryChapter({ chapterId, company }),
+    getWritingCost(company),
+  ]);
+
+  return { cost, seen };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, seen] = await Promise.all([getExtracted(), readChapter({ params })]);
+  const [t, { seen }] = await Promise.all([getExtracted(), readChapter({ params })]);
 
   return {
     title:
@@ -47,16 +54,14 @@ async function getBack({ params }: Pick<Props, "params">) {
 }
 
 async function Chapter({ params }: Pick<Props, "params">) {
-  const [back, { address, leads, role }] = await Promise.all([
+  const [back, { address, leads, role }, answers] = await Promise.all([
     getBack({ params }),
     getMyPlace({ params, place: "courses" }),
+    readChapter({ params }),
   ]);
 
-  const [seen, cost] = await Promise.all([
-    readChapter({ params }).then(readyOrMissing),
-    getWritingCost(address).then(readyOrMissing),
-  ]);
-
+  const cost = readyOrMissing(answers.cost);
+  const seen = readyOrMissing(answers.seen);
   const { chapter, course } = seen;
 
   return (

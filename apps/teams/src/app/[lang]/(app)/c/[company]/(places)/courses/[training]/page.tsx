@@ -50,33 +50,13 @@ async function readMaking({ params }: Pick<Props, "params">) {
     : null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [t, { seen }, making] = await Promise.all([
-    getExtracted(),
-    readProgress({ params }),
-    readMaking({ params }),
-  ]);
-
-  const title = seen.status === "ready" ? seen.data.title : making?.training.title;
-
-  return {
-    title:
-      title ??
-      t({
-        description: "[lesson-course] A company's course of lessons.",
-        id: "lessonCourse",
-        message: "Course",
-      }),
-  };
-}
-
 /** Up to this many, everybody fits under the count. */
 const SMALL_TEAM = 20;
 
 type Seen = Extract<Awaited<ReturnType<typeof getProgress>>, { status: "ready" }>["data"];
 
-/** Whoever still has it and whose day is next, when one message can still be about them, and everybody's names in a small team. */
-async function WhoStillHasIt({ company, seen }: { company: string; seen: Seen }) {
+/** Whoever still has it and whose day is next, when one message can still be about them. */
+async function readWhoHasIt(company: string, seen: Seen) {
   const { done, people: count, title, today, trainingId } = seen;
 
   if (count === 0 || done === count) {
@@ -99,48 +79,78 @@ async function WhoStillHasIt({ company, seen }: { company: string; seen: Seen })
     return null;
   }
 
-  const thing = {
+  return {
     ...findWhoseDay([...started.data.people, ...notYet.data.people], today),
     id: trainingId,
-    kind: "training",
+    kind: "training" as const,
     minutes: null,
     title,
-  } as const;
-
-  return <WriteTo company={company} thing={thing} today={today} />;
+  };
 }
 
 const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const;
 
-async function SmallTeam({ company, seen }: { company: string; seen: Seen }) {
-  const { people: count, today, trainingId } = seen;
-
+/** Everybody's names, in a small team. */
+async function readSmallTeam(company: string, { people: count, trainingId }: Seen) {
   if (count === 0 || count > SMALL_TEAM) {
     return null;
   }
 
   const names = await getProgressNames({ company, trainingId });
 
-  return names.status === "ready" ? (
-    <ProgressNames
-      company={company}
-      people={names.data.people.toSorted((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])}
-      today={today}
-    />
-  ) : null;
+  return names.status === "ready"
+    ? names.data.people.toSorted((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])
+    : null;
+}
+
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
+async function readPage({ params }: Pick<Props, "params">) {
+  const [{ company, seen }, making] = await Promise.all([
+    readProgress({ params }),
+    readMaking({ params }),
+  ]);
+
+  const [whoHasIt, team] =
+    seen.status === "ready"
+      ? await Promise.all([readWhoHasIt(company, seen.data), readSmallTeam(company, seen.data)])
+      : [null, null];
+
+  return { company, making, seen, team, whoHasIt };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [t, { making, seen }] = await Promise.all([getExtracted(), readPage({ params })]);
+
+  const title = seen.status === "ready" ? seen.data.title : making?.training.title;
+
+  return {
+    title:
+      title ??
+      t({
+        description: "[lesson-course] A company's course of lessons.",
+        id: "lessonCourse",
+        message: "Course",
+      }),
+  };
 }
 
 /** How it goes for the people somebody leads. */
-function Going({ company, making, seen }: { company: string; making: Making; seen: Seen }) {
-  const { canTeach, hard, trainingId } = seen;
+function Going({
+  company,
+  making,
+  seen,
+  team,
+  whoHasIt,
+}: Omit<Awaited<ReturnType<typeof readPage>>, "seen"> & { seen: Seen }) {
+  const { canTeach, hard, today, trainingId } = seen;
   const [hardest] = hard;
 
   return (
     <>
       <Progress company={company} {...seen} />
       <News company={company} news={seen.news} trainingId={trainingId} />
-      <WhoStillHasIt company={company} seen={seen} />
-      <SmallTeam company={company} seen={seen} />
+      {whoHasIt && <WriteTo company={company} thing={whoHasIt} today={today} />}
+      {team && <ProgressNames company={company} people={team} today={today} />}
       {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects
         action={
@@ -162,8 +172,6 @@ function Going({ company, making, seen }: { company: string; making: Making; see
   );
 }
 
-type Making = Awaited<ReturnType<typeof readMaking>>;
-
 function LessonsLink({ href, isDocument }: { href: string; isDocument: boolean }) {
   const t = useExtracted();
 
@@ -184,13 +192,9 @@ function LessonsLink({ href, isDocument }: { href: string; isDocument: boolean }
 
 /** How a course goes, for whoever leads people who take it. Whoever only writes sees its lessons and nobody's record. */
 async function Training({ params }: Pick<Props, "params">) {
-  const [t, { company, seen: answer }, making] = await Promise.all([
-    getExtracted(),
-    readProgress({ params }),
-    readMaking({ params }),
-  ]);
+  const [t, { company, making, seen: answer, team, whoHasIt }, { training: trainingId }] =
+    await Promise.all([getExtracted(), readPage({ params }), params]);
 
-  const { training: trainingId } = await params;
   const lessonsHref = getDraftPath({ company, trainingId });
 
   if (answer.status !== "ready") {
@@ -219,7 +223,7 @@ async function Training({ params }: Pick<Props, "params">) {
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
       title={title}
     >
-      <Going company={company} making={making} seen={seen} />
+      <Going company={company} making={making} seen={seen} team={team} whoHasIt={whoHasIt} />
       <Said said={said} />
       {(keeper !== null || languages.length > 0) && (
         <Keeper

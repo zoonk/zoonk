@@ -34,8 +34,25 @@ async function getName(params: Props["params"]): Promise<string> {
   return readWords(card.name, locale);
 }
 
+/** What the page says of it here. The tab's name comes with it: whichever came first would hold back the other. */
+async function readLaw(params: Props["params"]) {
+  const [locale, { address }, card] = await Promise.all([
+    getAppLocale(),
+    getMyPlace({ params, place: "required" }),
+    getCard(params),
+  ]);
+
+  const { laws, place: here } = await getLawList(address);
+  const law = laws.find(({ cardId }) => cardId === card.id);
+  const [place] = card.places;
+  const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
+  const lessons = taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
+  return { address, card, here, law, lessons, locale, taught };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: await getName(params) };
+  const [title] = await Promise.all([getName(params), readLaw(params)]);
+  return { title };
 }
 
 async function Title({ params }: Pick<Props, "params">) {
@@ -44,15 +61,10 @@ async function Title({ params }: Pick<Props, "params">) {
 
 /** A law's course before it's on the company's list. */
 async function ReadyLaw({ params }: Pick<Props, "params">) {
-  const [t, locale, { address }, card] = await Promise.all([
+  const [t, { address, card, here, law, lessons, locale, taught }] = await Promise.all([
     getExtracted(),
-    getAppLocale(),
-    getMyPlace({ params, place: "required" }),
-    getCard(params),
+    readLaw(params),
   ]);
-
-  const { laws, place: here } = await getLawList(address);
-  const law = laws.find(({ cardId }) => cardId === card.id);
 
   if (law?.trainingId) {
     redirect({ href: getRequirementPath(address, law.trainingId), locale });
@@ -61,9 +73,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
   const [place] = card.places;
   // A law of another place isn't on this company's list, so its own place says how often.
   const often = law ?? getLawDates(card, { place: place ?? { country: "" } });
-  const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
   const isSoon = taught === "soon";
-  const lessons = taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
 
   const isCityMissing =
     taught === "elsewhere" &&

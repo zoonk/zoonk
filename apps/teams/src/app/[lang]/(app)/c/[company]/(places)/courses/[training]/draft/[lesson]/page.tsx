@@ -17,15 +17,28 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/draft/[lesson]">;
 
+/** All of the page. The tab's name comes with it: whichever came first would hold back the other. */
 async function readLesson({ params }: Pick<Props, "params">) {
   const { company, lesson: lessonId, training: trainingId } = await params;
-  const { answer, organizationId } = await getEditedLesson({ company, lessonId });
+
+  const [{ answer, organizationId }, training, cost] = await Promise.all([
+    getEditedLesson({ company, lessonId }),
+    getTraining({ company, trainingId }),
+    getWritingCost(company),
+  ]);
 
   if (answer.status !== "ready") {
     notFound();
   }
 
-  return { ...answer, company, organizationId, trainingId };
+  return {
+    ...answer,
+    company,
+    cost: readyOrMissing(cost),
+    organizationId,
+    training: readyOrMissing(training),
+    trainingId,
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,12 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function Lesson({ params }: Pick<Props, "params">) {
-  const { company, lesson, organizationId, subscribed, trainingId } = await readLesson({ params });
-
-  const [training, cost] = await Promise.all([
-    getTraining({ company, trainingId }).then(readyOrMissing),
-    getWritingCost(company).then(readyOrMissing),
-  ]);
+  const { company, cost, lesson, organizationId, subscribed, training, trainingId } =
+    await readLesson({ params });
 
   const draftPath = getDraftPath({ company, trainingId });
   const isWritten = lesson.screens.length > 0;
