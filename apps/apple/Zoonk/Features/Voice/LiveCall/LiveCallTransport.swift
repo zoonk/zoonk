@@ -8,8 +8,12 @@ protocol LiveCallTransport: AnyObject {
   var onLost: (() -> Void)? { get set }
   func makeOffer() async throws -> String
   func accept(_ answer: LiveCallAnswer) async throws
-  /// Has the character say something now: a cue, or its answer to a typed reply.
+  /// Has the character say something now, whatever the learner does.
   func say(_ text: String)
+  /// What the learner typed, which the character answers aloud.
+  func reply(_ text: String)
+  /// Makes the character's answer to the learner's next words its last.
+  func lastReply(_ text: String)
   /// An exam's timed instruction. False when the connection no longer takes it.
   func instruct(_ text: String) -> Bool
   func setMuted(_ muted: Bool)
@@ -111,6 +115,18 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
   func say(_ text: String) {
     if let message = wire?.say(text) {
       send(message)
+    }
+  }
+
+  func reply(_ text: String) {
+    if let step = wire?.reply(text) {
+      run(step)
+    }
+  }
+
+  func lastReply(_ text: String) {
+    if let step = wire?.lastReply(text) {
+      run(step)
     }
   }
 

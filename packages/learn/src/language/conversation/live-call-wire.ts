@@ -15,9 +15,11 @@ export type LiveCallEvent =
    * model can send one side's words after the other's answer; null when they come in order.
    */
   | { id: string; speaker: LiveCallSpeaker; startMs: number | null; text: string; type: "words" }
+  /** The model has the `lastReply` note: what the character says next is its goodbye. */
+  | { type: "lastReplyNext" }
   | { type: "closed" };
 
-/** What the call hears, and what the model gets back without the call knowing. */
+/** What the call hears, and what the model gets. */
 export type WireStep = { events: LiveCallEvent[]; replies: string[] };
 
 /**
@@ -26,8 +28,15 @@ export type WireStep = { events: LiveCallEvent[]; replies: string[] };
  * three platforms.
  */
 export type LiveCallWire = {
-  /** A message that has the character say something now: a cue, or its answer to a typed reply. */
+  /** A message that has the character say something now, whatever the learner does. */
   say: (text: string) => string;
+  /** What the learner typed, which the character answers aloud. */
+  reply: (text: string) => WireStep;
+  /**
+   * Makes the character's answer to the learner's next words its last. The note is held until it can
+   * only reach that answer: one sent as the character speaks has it ask, then answer itself.
+   */
+  lastReply: (text: string) => WireStep;
   /** An exam's timed instruction, which the examiner acts on in its own words. */
   instruct: (text: string) => string;
   read: (message: string, at: number) => WireStep;

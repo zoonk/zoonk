@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.livecall
 
 import com.zoonk.android.feature.livecall.CallEndingCommand.HangUp
+import com.zoonk.api.models.LiveCallWrapUp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,6 +19,8 @@ class LiveCallEndingTest {
         val checkIns = sent(CallEndingCommand.CheckIn)
         val goodbyes = sent(CallEndingCommand.SayGoodbye)
         val openings = sent(CallEndingCommand.Open)
+        val lastReplyAt = sent(CallEndingCommand.LastReply).firstOrNull()
+        val stoppedListeningAt = sent(CallEndingCommand.StopListening).firstOrNull()
         val hangUp = log.firstOrNull { it.second is HangUp }
     }
 
@@ -47,18 +50,33 @@ class LiveCallEndingTest {
         to: Long,
     ) = (from until to step 500).map { CallEndingEvent.Typing(it) }
 
+    /** The note reaches the model with what the learner says or sends next. */
+    private fun carriesNote(event: CallEndingEvent) = event is CallEndingEvent.Sent || (event is CallEndingEvent.Speech && event.speaking)
+
     private fun play(
         events: List<CallEndingEvent>,
         talkSeconds: Long,
         until: Long,
         seconds: Long = 165,
+        wrapUp: LiveCallWrapUp = EXAM,
     ): Played {
-        val start = LiveCallEnding.start(at = 0, talkEndsAt = talkSeconds * 1000, hardStopAt = seconds * 1000, timing = SCRIPT.timing)
+        val start =
+            LiveCallEnding.start(
+                at = 0,
+                talkEndsAt = talkSeconds * 1000,
+                hardStopAt = seconds * 1000,
+                timing = SCRIPT.timing,
+                wrapUp = wrapUp,
+            )
         val ticks = (TICK..until step TICK).map { CallEndingEvent.Tick(it) }
         val timeline = (events.filter { it.at <= until } + ticks).sortedBy { it.at }
         val log = start.commands.map { 0L to it }.toMutableList()
+        var noted = false
         val state =
-            timeline.fold(start.state) { state, event ->
+            timeline.fold(start.state) { before, event ->
+                val carries = !noted && log.any { it.second == CallEndingCommand.LastReply } && carriesNote(event)
+                val state = if (carries) before.step(CallEndingEvent.LastReplyNext(event.at)).state else before
+                noted = noted || carries
                 val step = state.step(event)
                 log += step.commands.map { event.at to it }
                 step.state
@@ -68,11 +86,59 @@ class LiveCallEndingTest {
 
     private val greeting = characterSays(1000, 3000)
 
+    /** Rounds from the greeting's end: 3 s to think, the answer, then the character for 5 s. */
+    private fun rounds(
+        count: Int,
+        roundMs: Long,
+    ) = (0 until count).flatMap { round ->
+        val from = 3000 + round * roundMs
+        learnerSays(from + 3000, from + roundMs - 7000) + characterSays(from + roundMs - 5000, from + roundMs)
+    }
+
     @Test
-    fun theGoodbyeNeverTalksOverALearnerAndWaitsUntilTheyWereAnswered() {
+    fun aOneMinuteCallsLearnerWhoFinishesAt45SecondsIsAnsweredWithAGoodbye() {
+        val events = greeting + learnerSays(25_000, 45_000) + characterSays(46_500, 51_000)
+        val played = play(events, talkSeconds = 60, until = 60_000, wrapUp = SCRIPT.wrapUp)
+
+        assertTrue(played.goodbyes.isEmpty())
+        assertEquals(54_000L to HangUp(EndingReason.Time), played.hangUp)
+    }
+
+    @Test
+    fun theCallTimesItsRoundsToFindTheLastQuestionThatFits() {
+        val slow = play(greeting + rounds(4, 24_000), talkSeconds = 120, until = 130_000, wrapUp = SCRIPT.wrapUp)
+        val quick = play(greeting + rounds(11, 10_000), talkSeconds = 120, until = 130_000, wrapUp = SCRIPT.wrapUp)
+
+        // 120 s, less one of the call's rounds and 8 s for the goodbye.
+        assertEquals(88_000L, slow.lastReplyAt)
+        assertEquals(102_000L, slow.hangUp?.first)
+        assertEquals(102_000L, quick.lastReplyAt)
+        assertEquals(116_000L, quick.hangUp?.first)
+    }
+
+    @Test
+    fun theQuestionAlreadyAskedStillGetsItsTime() {
+        val played = play(greeting + characterSays(18_000, 22_000), talkSeconds = 45, until = 46_000, wrapUp = SCRIPT.wrapUp)
+
+        assertEquals(17_000L, played.lastReplyAt)
+        assertEquals(listOf(45_000L), played.goodbyes)
+    }
+
+    @Test
+    fun anAnswerWithNoEndIsStoppedInTimeToSayGoodbye() {
+        val events = greeting + learnerSays(9000, 39_000) + characterSays(42_000, 47_000)
+        val played = play(events, seconds = 55, talkSeconds = 10, until = 55_000)
+
+        assertEquals(39_000L, played.stoppedListeningAt)
+        assertEquals(50_000L to HangUp(EndingReason.Time), played.hangUp)
+    }
+
+    @Test
+    fun aLearnerWhoIsTalkingFinishesAndTheirAnswerIsTheGoodbye() {
         val played = play(greeting + learnerSays(8000, 16_000) + characterSays(17_500, 19_000), talkSeconds = 10, until = 25_000)
 
-        assertEquals(listOf(22_000L), played.goodbyes)
+        assertTrue(played.goodbyes.isEmpty())
+        assertEquals(22_000L to HangUp(EndingReason.Time), played.hangUp)
     }
 
     @Test
@@ -83,10 +149,13 @@ class LiveCallEndingTest {
     }
 
     @Test
-    fun aReplyBeingTypedHoldsTheGoodbyeUntilTheCharacterAnsweredIt() {
+    fun theCallWaitsForAReplyBeingTypedWhoseAnswerIsTheGoodbye() {
         val typed = greeting + learnerTypes(9000, 12_000) + CallEndingEvent.Sent(12_500)
 
-        assertEquals(listOf(18_000L), play(typed + characterSays(13_500, 15_000), talkSeconds = 10, until = 20_000).goodbyes)
+        val answered = play(typed + characterSays(13_500, 15_000), talkSeconds = 10, until = 20_000)
+
+        assertTrue(answered.goodbyes.isEmpty())
+        assertEquals(18_000L, answered.hangUp?.first)
         assertEquals("Unanswered", listOf(20_500L), play(typed, talkSeconds = 10, until = 21_000).goodbyes)
     }
 
@@ -101,16 +170,11 @@ class LiveCallEndingTest {
     }
 
     @Test
-    fun aGoodbyeTheLearnersWordsSwallowedGoesOnceMore() {
-        val played =
-            play(
-                greeting + learnerSays(12_000, 13_000) + characterSays(15_000, 17_000) + characterSays(18_500, 20_000),
-                talkSeconds = 11,
-                until = 30_000,
-            )
+    fun theAnswerToALearnerWhoSpokeOverTheGoodbyeIsTheGoodbye() {
+        val played = play(greeting + learnerSays(12_000, 13_000) + characterSays(15_000, 17_000), talkSeconds = 11, until = 30_000)
 
-        assertEquals(listOf(11_000L, 17_000L), played.goodbyes)
-        assertEquals(23_000L to HangUp(EndingReason.Time), played.hangUp)
+        assertEquals(listOf(11_000L), played.goodbyes)
+        assertEquals(20_000L to HangUp(EndingReason.Time), played.hangUp)
     }
 
     /** The goodbye goes at 11 s, 8 s after the greeting. */
@@ -162,12 +226,13 @@ class LiveCallEndingTest {
     private val exchange = greeting + learnerSays(4000, 7000) + characterSays(8500, 10_000)
 
     @Test
-    fun everyGoalMetSaysGoodbyeOnceTheLearnerHadTheirLastWord() {
+    fun everyGoalMetIsAnsweredWithAGoodbye() {
         val met = CallEndingEvent.Checked(11_500, goodbye = false, snapshotAt = 10_000, allMet = true)
         val played =
             play(exchange + met + learnerSays(13_000, 15_000) + characterSays(16_500, 18_000), talkSeconds = 120, until = 24_000)
 
-        assertEquals(listOf(21_000L), played.goodbyes)
+        assertTrue(played.goodbyes.isEmpty())
+        assertEquals(21_000L to HangUp(EndingReason.Done), played.hangUp)
     }
 
     @Test
@@ -184,15 +249,6 @@ class LiveCallEndingTest {
         val stale = CallEndingEvent.Checked(13_000, goodbye = true, snapshotAt = 10_000)
 
         assertNull(play(exchange + learnerSays(12_000, 12_500) + stale, talkSeconds = 120, until = 20_000).hangUp)
-    }
-
-    @Test
-    fun aMutualGoodbyeThatCrossedTheTalkTimeWaitsForItsCheck() {
-        val both = CallEndingEvent.Checked(12_500, goodbye = true, snapshotAt = 10_000)
-        val played = play(exchange + both, talkSeconds = 6, until = 25_000)
-
-        assertTrue(played.goodbyes.isEmpty())
-        assertEquals(13_000L to HangUp(EndingReason.Time), played.hangUp)
     }
 
     @Test
@@ -251,5 +307,8 @@ class LiveCallEndingTest {
     private companion object {
         const val TICK = 250L
         const val HANGOVER = 1000L
+
+        /** An exam's part keeps its whole time. */
+        val EXAM = LiveCallWrapUp(goodbyeMs = 8000, roundMs = null)
     }
 }

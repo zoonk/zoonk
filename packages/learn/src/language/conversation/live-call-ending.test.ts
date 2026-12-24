@@ -17,6 +17,10 @@ const TIMING: LiveCallTiming = {
   quietHintMs: 12_000,
 };
 
+/** An exam's part keeps its whole time. */
+const EXAM = { goodbyeMs: 8000, roundMs: null };
+const PRACTICE = { goodbyeMs: 8000, roundMs: 20_000 };
+
 const TICK_MS = 250;
 const HANGOVER_MS = 1000;
 
@@ -54,22 +58,30 @@ function learnerTypes(from: number, to: number): CallEndingEvent[] {
   return range(from, to, 500).map((at) => ({ at, type: "typing" }));
 }
 
+/** The note reaches the model with what the learner says or sends next. */
+function carriesNote(event: CallEndingEvent) {
+  return event.type === "sent" || (event.type === "speech" && event.speaking);
+}
+
 function play({
   events,
   seconds = 165,
   talkSeconds,
   until,
+  wrapUp = EXAM,
 }: {
   events: CallEndingEvent[];
   seconds?: number;
   talkSeconds: number;
   until: number;
+  wrapUp?: Parameters<typeof startCallEnding>[0]["wrapUp"];
 }) {
   const start = startCallEnding({
     at: 0,
     hardStopAt: seconds * 1000,
     talkEndsAt: talkSeconds * 1000,
     timing: TIMING,
+    wrapUp,
   });
 
   const ticks = range(TICK_MS, until + TICK_MS, TICK_MS).map((at): CallEndingEvent => ({
@@ -83,8 +95,14 @@ function play({
 
   const log = start.commands.map((command) => ({ at: 0, ...command }));
   let { state } = start;
+  let noted = false;
 
   for (const event of timeline) {
+    if (!noted && state.askedLastReply && carriesNote(event)) {
+      noted = true;
+      state = stepCallEnding(state, { at: event.at, type: "lastReplyNext" }).state;
+    }
+
     const step = stepCallEnding(state, event);
     state = step.state;
     log.push(...step.commands.map((command) => ({ at: event.at, ...command })));
@@ -93,27 +111,100 @@ function play({
   const sent = (cue: string) =>
     log.flatMap((entry) => (entry.type === "cue" && entry.cue === cue ? [entry.at] : []));
 
+  const at = (type: string) => log.find((entry) => entry.type === type)?.at;
+
   return {
     checkIns: sent("checkIn"),
     goodbyes: sent("goodbye"),
     hangUp: log.find((entry) => entry.type === "hangUp"),
+    lastReplyAt: at("lastReply"),
     openings: sent("opening"),
     state,
+    stoppedListeningAt: at("stopListening"),
   };
 }
 
 /** The same timelines and numbers as Apple's and Android's LiveCall tests. */
 const GREETING = characterSays(1000, 3000);
 
+/** Rounds from the greeting's end: 3 s to think, the answer, then the character for 5 s. */
+function rounds(count: number, roundMs: number): CallEndingEvent[] {
+  return range(3000, 3000 + count * roundMs, roundMs).flatMap((from) => [
+    ...learnerSays(from + 3000, from + roundMs - 7000),
+    ...characterSays(from + roundMs - 5000, from + roundMs),
+  ]);
+}
+
+describe("the last question that fits", () => {
+  it("answers with a goodbye when a 1-minute call's learner finishes at 45 s", () => {
+    const { goodbyes, hangUp } = play({
+      events: [...GREETING, ...learnerSays(25_000, 45_000), ...characterSays(46_500, 51_000)],
+      talkSeconds: 60,
+      until: 60_000,
+      wrapUp: PRACTICE,
+    });
+
+    expect(goodbyes).toHaveLength(0);
+    expect(hangUp).toStrictEqual({ at: 54_000, reason: "time", type: "hangUp" });
+  });
+
+  it("times this call's rounds: 24 s ones end a 2-minute call about 20 s early, 10 s ones 10 s", () => {
+    const slow = play({
+      events: [...GREETING, ...rounds(4, 24_000)],
+      talkSeconds: 120,
+      until: 130_000,
+      wrapUp: PRACTICE,
+    });
+
+    const quick = play({
+      events: [...GREETING, ...rounds(11, 10_000)],
+      talkSeconds: 120,
+      until: 130_000,
+      wrapUp: PRACTICE,
+    });
+
+    // 120 s, less one of the call's rounds and 8 s for the goodbye.
+    expect(slow.lastReplyAt).toBe(88_000);
+    expect(slow.hangUp?.at).toBe(102_000);
+    expect(quick.lastReplyAt).toBe(102_000);
+    expect(quick.hangUp?.at).toBe(116_000);
+  });
+
+  it("still gives the question already asked its time", () => {
+    const { goodbyes, lastReplyAt } = play({
+      events: [...GREETING, ...characterSays(18_000, 22_000)],
+      talkSeconds: 45,
+      until: 46_000,
+      wrapUp: PRACTICE,
+    });
+
+    expect(lastReplyAt).toBe(17_000);
+    expect(goodbyes).toStrictEqual([45_000]);
+  });
+
+  it("stops listening to an answer with no end, in time to say goodbye", () => {
+    const { hangUp, stoppedListeningAt } = play({
+      events: [...GREETING, ...learnerSays(9000, 39_000), ...characterSays(42_000, 47_000)],
+      seconds: 55,
+      talkSeconds: 10,
+      until: 55_000,
+    });
+
+    expect(stoppedListeningAt).toBe(39_000);
+    expect(hangUp).toStrictEqual({ at: 50_000, reason: "time", type: "hangUp" });
+  });
+});
+
 describe("the call's ending at its talk time", () => {
-  it("never talks over a learner: the goodbye waits until 3 s after they were answered", () => {
-    const { goodbyes } = play({
+  it("lets a learner who is talking finish, and hangs up once their answer said goodbye", () => {
+    const { goodbyes, hangUp } = play({
       events: [...GREETING, ...learnerSays(8000, 16_000), ...characterSays(17_500, 19_000)],
       talkSeconds: 10,
       until: 25_000,
     });
 
-    expect(goodbyes).toStrictEqual([22_000]);
+    expect(goodbyes).toHaveLength(0);
+    expect(hangUp).toStrictEqual({ at: 22_000, reason: "time", type: "hangUp" });
   });
 
   it("lets the character finish, then gives the learner 8 s to answer", () => {
@@ -126,7 +217,7 @@ describe("the call's ending at its talk time", () => {
     expect(goodbyes).toStrictEqual([20_000]);
   });
 
-  it("holds the goodbye while a reply is typed and sends it once the character answered it", () => {
+  it("waits for a reply being typed, whose answer is the goodbye", () => {
     const typed: CallEndingEvent[] = [
       ...GREETING,
       ...learnerTypes(9000, 12_000),
@@ -141,7 +232,8 @@ describe("the call's ending at its talk time", () => {
 
     const unanswered = play({ events: typed, talkSeconds: 10, until: 21_000 });
 
-    expect(answered.goodbyes).toStrictEqual([18_000]);
+    expect(answered.goodbyes).toHaveLength(0);
+    expect(answered.hangUp?.at).toBe(18_000);
     expect(unanswered.goodbyes).toStrictEqual([20_500]);
   });
 
@@ -161,20 +253,15 @@ describe("the call's ending at its talk time", () => {
     expect(goodbyes).toStrictEqual([20_000, 28_000]);
   });
 
-  it("sends the goodbye once more when the learner spoke first and got the answer instead", () => {
+  it("takes the answer to a learner who spoke over the goodbye as the goodbye", () => {
     const { goodbyes, hangUp } = play({
-      events: [
-        ...GREETING,
-        ...learnerSays(12_000, 13_000),
-        ...characterSays(15_000, 17_000),
-        ...characterSays(18_500, 20_000),
-      ],
+      events: [...GREETING, ...learnerSays(12_000, 13_000), ...characterSays(15_000, 17_000)],
       talkSeconds: 11,
       until: 30_000,
     });
 
-    expect(goodbyes).toStrictEqual([11_000, 17_000]);
-    expect(hangUp).toStrictEqual({ at: 23_000, reason: "time", type: "hangUp" });
+    expect(goodbyes).toStrictEqual([11_000]);
+    expect(hangUp).toStrictEqual({ at: 20_000, reason: "time", type: "hangUp" });
   });
 });
 
@@ -260,8 +347,8 @@ describe("hanging up after the goodbye", () => {
 describe("what the objective check ends", () => {
   const exchange = [...GREETING, ...learnerSays(4000, 7000), ...characterSays(8500, 10_000)];
 
-  it("says goodbye once every goal is met and the learner had their last word", () => {
-    const { goodbyes } = play({
+  it("answers with a goodbye once every goal is met", () => {
+    const { goodbyes, hangUp } = play({
       events: [
         ...exchange,
         { allMet: true, at: 11_500, goodbye: false, snapshotAt: 10_000, type: "checked" },
@@ -272,7 +359,8 @@ describe("what the objective check ends", () => {
       until: 24_000,
     });
 
-    expect(goodbyes).toStrictEqual([21_000]);
+    expect(goodbyes).toHaveLength(0);
+    expect(hangUp).toStrictEqual({ at: 21_000, reason: "done", type: "hangUp" });
   });
 
   it("hangs up without a cue when the learner and the character said goodbye", () => {
@@ -301,20 +389,6 @@ describe("what the objective check ends", () => {
     });
 
     expect(hangUp).toBeUndefined();
-  });
-
-  it("waits for the check of a goodbye that crossed the talk time, instead of making it twice", () => {
-    const { goodbyes, hangUp } = play({
-      events: [
-        ...exchange,
-        { allMet: false, at: 12_500, goodbye: true, snapshotAt: 10_000, type: "checked" },
-      ],
-      talkSeconds: 6,
-      until: 25_000,
-    });
-
-    expect(goodbyes).toHaveLength(0);
-    expect(hangUp).toStrictEqual({ at: 13_000, reason: "time", type: "hangUp" });
   });
 
   it("skips the goodbye cue when both said goodbye after the talk time ran out", () => {

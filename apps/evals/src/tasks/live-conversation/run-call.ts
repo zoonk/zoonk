@@ -44,7 +44,7 @@ type CallContext = {
   live: LiveCall;
 };
 
-/** The app holds its goodbye until the learner had a chance to answer the character's last words. */
+/** The character's answer to the learner's last words is its goodbye. */
 const CLOSING_STEP =
   "Answer what they just said or asked, in a few words. If they asked nothing, just say thanks.";
 
@@ -77,15 +77,19 @@ async function isOver({ call }: CallContext, turns: CallTurn[]): Promise<boolean
 
 async function say({
   context: { cues, live },
+  last,
   line,
   progress,
 }: {
   context: CallContext;
+  last: boolean;
   line: string;
   progress: CallProgress;
 }): Promise<CallProgress> {
+  const typed = toTypedReplyCue(cues.typedReply, line);
+
   const { before, firstTextMs, reply } = await live.exchange(
-    toTypedReplyCue(cues.typedReply, line),
+    last ? `${cues.lastReply}\n\n${typed}` : typed,
   );
 
   return {
@@ -108,7 +112,7 @@ async function playStep({
   progress: CallProgress;
   step: number;
 }): Promise<CallProgress> {
-  const { cues, learner, learnerPrompt, live } = context;
+  const { learner, learnerPrompt } = context;
   const instruction = learner.plan[step] ?? CLOSING_STEP;
 
   const [over, line] = await Promise.all([
@@ -120,19 +124,9 @@ async function playStep({
     return progress;
   }
 
-  const answered = await say({ context, line, progress });
-
-  if (step < learner.plan.length) {
-    return playStep({ context, progress: answered, step: step + 1 });
-  }
-
-  const { before, firstTextMs, reply } = await live.exchange(cues.goodbye);
-
-  return {
-    ...answered,
-    latencies: [...answered.latencies, firstTextMs],
-    turns: [...addUnprompted(answered.turns, before), characterTurn(reply)],
-  };
+  const last = step === learner.plan.length;
+  const answered = await say({ context, last, line, progress });
+  return last ? answered : playStep({ context, progress: answered, step: step + 1 });
 }
 
 function pickCallOpener(model: string) {
@@ -154,6 +148,7 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
   const script = buildLiveCallScript({
     character: call.scenario.character,
     continuesCall: false,
+    exam: call.kind === "speakingMock",
     examiner: call.kind === "speakingMock",
     language: getLiveConversationLanguageName(call),
     openingLine: call.scenario.openingLine,

@@ -13,10 +13,19 @@ import kotlinx.serialization.json.putJsonArray
 class GeminiLiveWire : LiveCallWire {
     /** Who each transcript belongs to: only its first event says. */
     private val speakers = mutableMapOf<String, Speaker>()
+    private var learnerSpeaking = false
+    private var note: String? = null
 
-    override fun say(text: String) = input(text)
+    override fun say(text: String) = input(listOf(text))
 
-    override fun instruct(text: String) = input(text)
+    override fun reply(text: String) = sendWithNote(text)
+
+    override fun lastReply(text: String): WireStep {
+        note = text
+        return if (learnerSpeaking) sendWithNote() else WireStep()
+    }
+
+    override fun instruct(text: String) = input(listOf(text))
 
     /** One message may hold several events. */
     override fun read(
@@ -25,10 +34,30 @@ class GeminiLiveWire : LiveCallWire {
     ): WireStep {
         val body = parseEvent(message) ?: return WireStep()
         val events: List<JsonElement> = body["events"] as? JsonArray ?: listOf(body)
-        return WireStep(events.mapNotNull { event -> (event as? JsonObject)?.let(::readEvent) })
+        return events.filterIsInstance<JsonObject>().fold(WireStep()) { all, event -> all + step(event) }
     }
 
     override fun tick(at: Long) = WireStep()
+
+    private fun step(event: JsonObject): WireStep {
+        val heard = WireStep(listOfNotNull(readEvent(event)))
+        when (event.string("event_type")) {
+            "output.transcript.start" -> learnerSpeaking = event.string("source") == "user"
+            "interaction.status_update" -> if (event.string("status") == "idle") learnerSpeaking = false
+        }
+        return if (learnerSpeaking) heard + sendWithNote() else heard
+    }
+
+    /** The note goes as part of what the learner is saying, or of what they typed. */
+    private fun sendWithNote(vararg typed: String): WireStep {
+        val taken = listOfNotNull(note)
+        note = null
+        val texts = taken + typed
+        return WireStep(
+            events = taken.map { LiveCallEvent.LastReplyNext },
+            replies = if (texts.isEmpty()) emptyList() else listOf(input(texts)),
+        )
+    }
 
     private fun readEvent(event: JsonObject): LiveCallEvent? =
         when (event.string("event_type")) {
@@ -72,14 +101,19 @@ class GeminiLiveWire : LiveCallWire {
         return LiveCallEvent.Words(id, speaker, text, startMs = null)
     }
 
-    /** Every text Gemini Live is sent is the learner's input, which the character answers aloud. */
-    private fun input(text: String): String =
+    /**
+     * Every text Gemini Live is sent is the learner's input, which the character answers aloud. Measured:
+     * one sent while the learner speaks joins what they're saying, and gets one answer with it.
+     */
+    private fun input(texts: List<String>): String =
         buildJsonObject {
             put("event_type", "input")
             putJsonArray("content") {
-                addJsonObject {
-                    put("type", "text")
-                    put("text", text)
+                texts.forEach {
+                    addJsonObject {
+                        put("type", "text")
+                        put("text", it)
+                    }
                 }
             }
         }.toString()

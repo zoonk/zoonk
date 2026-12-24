@@ -198,7 +198,7 @@ class LiveCall(
         unread = true
         val cues = setup?.script?.cues
         if (phase == LiveCallPhase.Live && cues != null) {
-            transport?.say(cues.replying(trimmed))
+            transport?.reply(cues.replying(trimmed))
             gaps.cueSent()
             now()?.let { dispatch(CallEndingEvent.Sent(it)) }
         } else {
@@ -369,6 +369,10 @@ class LiveCall(
                 }
             }
 
+            LiveCallEvent.LastReplyNext -> {
+                dispatch(CallEndingEvent.LastReplyNext(now))
+            }
+
             LiveCallEvent.TurnEnded -> {
                 dispatch(CallEndingEvent.TurnEnded(now))
                 checkExchange()
@@ -413,10 +417,11 @@ class LiveCall(
                 talkEndsAt = setup.talkSeconds * 1000,
                 hardStopAt = setup.seconds * 1000,
                 timing = setup.script.timing,
+                wrapUp = setup.script.wrapUp,
             ),
             now,
         )
-        waitingReplies.forEach { transport?.say(setup.script.cues.replying(it)) }
+        waitingReplies.forEach { transport?.reply(setup.script.cues.replying(it)) }
         waitingReplies.clear()
         startClock(zeroAt)
     }
@@ -474,7 +479,7 @@ class LiveCall(
                 learnerSpoke = machine.spokeOutLoud,
                 answered = machine.greeted,
                 ending = machine.reason,
-                sayingGoodbye = machine.saidGoodbye,
+                sayingGoodbye = machine.sayingGoodbye,
                 quietHint = machine.quietHint(now),
             )
         }
@@ -483,6 +488,8 @@ class LiveCall(
                 CallEndingCommand.Open -> sendCue(cues.opening)
                 CallEndingCommand.CheckIn -> sendCue(cues.checkIn)
                 CallEndingCommand.SayGoodbye -> sendCue(cues.goodbye)
+                CallEndingCommand.LastReply -> transport?.lastReply(cues.lastReply)
+                CallEndingCommand.StopListening -> transport?.setMuted(true)
                 is CallEndingCommand.HangUp -> end(command.reason?.let(CallEnd::of) ?: CallEnd.HardStop)
             }
         }

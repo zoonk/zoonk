@@ -9,7 +9,13 @@ interface LiveCallTransport {
     /** The answer says which model took the call, and so which wire the call speaks. */
     suspend fun accept(answer: LiveCallSdpResponse)
 
-    /** Has the character say something now. False when the channel refused it, as one closing with a lost connection does. */
+    /** What the learner typed, which the character answers aloud. */
+    fun reply(text: String)
+
+    /** Makes the character's answer to the learner's next words its last. */
+    fun lastReply(text: String)
+
+    /** Has the character say something now, whatever the learner does. False when the channel refused it, as one closing with a lost connection does. */
     fun say(text: String): Boolean
 
     /** Gives an exam's timed instruction, refused as [say] is. */

@@ -55,7 +55,7 @@ export function useTypedReplies({
   const sendWaitingReplies = useCallback(
     (live: LiveCallSession, length: { script: LiveCallScript }) => {
       for (const text of waiting.current) {
-        live.say(toTypedReplyCue(length.script, text));
+        live.reply(toTypedReplyCue(length.script, text));
       }
 
       waiting.current = [];
@@ -72,7 +72,7 @@ export function useTypedReplies({
       updateTurns(addTypedReply(turnsRef.current, text));
 
       if (script && session) {
-        session.say(toTypedReplyCue(script, text));
+        session.reply(toTypedReplyCue(script, text));
       } else {
         waiting.current = [...waiting.current, text];
       }

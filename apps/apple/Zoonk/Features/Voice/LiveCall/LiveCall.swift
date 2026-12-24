@@ -365,7 +365,7 @@ final class LiveCall {
       return
     }
 
-    transport?.say(script.typedReplyCue(trimmed))
+    transport?.reply(script.typedReplyCue(trimmed))
     advance(.sent)
   }
 
@@ -485,6 +485,8 @@ final class LiveCall {
         replyGaps.characterSpoke(at: .now)
         advance(.characterSpoke)
       }
+    case .lastReplyNext:
+      advance(.lastReplyNext)
     case .turnEnded:
       advance(.turnEnded)
       checkExchange()
@@ -502,12 +504,13 @@ final class LiveCall {
     phase = .live
     reconnecting = false
     ending = LiveCallEnding(
-      timing: script.timing, liveAt: now.milliseconds, talkEndsAt: talkEndsAt.milliseconds,
+      timing: script.timing, wrapUp: script.wrapUp, liveAt: now.milliseconds,
+      talkEndsAt: talkEndsAt.milliseconds,
       hardStopAt: hardStopAt.milliseconds)
     sendCue(script.cues.opening)
 
     for reply in waitingReplies {
-      transport?.say(script.typedReplyCue(reply))
+      transport?.reply(script.typedReplyCue(reply))
     }
 
     waitingReplies = []
@@ -592,7 +595,7 @@ final class LiveCall {
     let next = Signals(
       hasGreeted: ending.hasGreeted, hasLearnerSpoken: ending.hasSpokenOutLoud,
       isCharacterTalking: ending.isCharacterSpeaking, isLearnerSpeaking: ending.isLearnerSpeaking,
-      isQuietLong: ending.isQuietLong(at: now), isSayingGoodbye: ending.isGoodbyeSaid,
+      isQuietLong: ending.isQuietLong(at: now), isSayingGoodbye: ending.isSayingGoodbye,
       wrapUp: ending.reason)
 
     if next != signals {
@@ -605,6 +608,10 @@ final class LiveCall {
         sendCue(script.cues.checkIn)
       case .send(.goodbye):
         sendCue(script.cues.goodbye)
+      case .lastReply:
+        transport?.lastReply(script.cues.lastReply)
+      case .stopListening:
+        transport?.setMuted(true)
       case .hangUp(let reason):
         end(reason.map { EndReason($0) } ?? .hardStop)
       }

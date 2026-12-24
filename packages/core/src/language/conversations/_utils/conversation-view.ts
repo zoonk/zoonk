@@ -252,6 +252,7 @@ export function getLiveCallBuilder({
     script: buildLiveCallScript({
       character: data.character,
       continuesCall,
+      exam: role.kind !== "unit",
       examiner,
       language: getLiveConversationLanguageName(params),
       openingLine: data.openingLine,

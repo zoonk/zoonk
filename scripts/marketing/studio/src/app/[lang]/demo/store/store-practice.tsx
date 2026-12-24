@@ -61,7 +61,7 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
       learnerSpeaking: false,
       quietHint: false,
       reason: null,
-      saidGoodbye: false,
+      sayingGoodbye: false,
       spokeOutLoud: true,
     },
     turns,

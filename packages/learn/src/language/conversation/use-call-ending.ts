@@ -55,11 +55,22 @@ export function useCallEnding({
   const run = useCallback(
     (call: RunningCall, commands: CallEndingCommand[]) => {
       for (const command of commands) {
-        if (command.type === "hangUp") {
-          onHangUp(command.reason);
-        } else {
-          call.session.say(call.length.script.cues[command.cue]);
-          onCue();
+        switch (command.type) {
+          case "cue":
+            call.session.say(call.length.script.cues[command.cue]);
+            onCue();
+            break;
+          case "hangUp":
+            onHangUp(command.reason);
+            break;
+          case "lastReply":
+            call.session.lastReply(call.length.script.cues.lastReply);
+            break;
+          case "stopListening":
+            call.session.setMuted(true);
+            break;
+          default:
+            command satisfies never;
         }
       }
     },
@@ -92,6 +103,7 @@ export function useCallEnding({
         hardStopAt: length.hardStopAt,
         talkEndsAt: length.talkEndsAt,
         timing: length.script.timing,
+        wrapUp: length.script.wrapUp,
       });
 
       const call: RunningCall = { length, session, state: start.state };
