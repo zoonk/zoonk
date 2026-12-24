@@ -6,6 +6,7 @@ import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
+import com.zoonk.schools.api.models.SayHowItWentInput
 import com.zoonk.schools.api.models.WhoAmIOutput
 
 class LiveSchoolSessionApi(
@@ -34,4 +35,11 @@ class LiveTodayApi(
 
     override suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner> =
         api.ask(session) { messages.listQuestions(NOTHING_SENT) }.data
+
+    override suspend fun sayHowItWent(
+        session: AuthenticatedSession,
+        input: SayHowItWentInput,
+    ) {
+        api.ask(session) { teaching.sayHowItWent(input) }
+    }
 }

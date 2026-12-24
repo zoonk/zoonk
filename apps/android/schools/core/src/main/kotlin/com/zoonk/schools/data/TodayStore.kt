@@ -3,15 +3,20 @@ package com.zoonk.schools.data
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.schools.api.models.ClassState
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
+import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.OpenMyDayOutput
+import com.zoonk.schools.api.models.SayHowItWentInput
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.datetime.LocalDate
+import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 
 /** A family's day: their children, and whether a school waits for an answer. */
@@ -19,6 +24,15 @@ data class FamilyDay(
     val children: List<ListChildrenOutputInner>,
     val questions: List<ListQuestionsOutputInner>,
 )
+
+/** What became of a class. */
+enum class HowItWent {
+    Taught,
+
+    /** It happened, and there's more of its topic to teach. */
+    Started,
+    Skipped,
+}
 
 /** One read for each kind of Today. Whoever is signed in has one or, a parent who teaches, two. */
 interface TodayApi {
@@ -29,11 +43,16 @@ interface TodayApi {
     suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner>
 
     suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner>
+
+    suspend fun sayHowItWent(
+        session: AuthenticatedSession,
+        input: SayHowItWentInput,
+    )
 }
 
 class TodayStore(
-    api: TodayApi,
-    cache: AppCache,
+    private val api: TodayApi,
+    private val cache: AppCache,
 ) {
     val teacher: Resource<ListTodayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.Day), FRESH) { api.teacher(it!!) }
@@ -64,6 +83,20 @@ class TodayStore(
                 },
         )
     }
+
+    /** Writes a class in the diary. Its day asks no more about it. */
+    suspend fun sayHowItWent(
+        meeting: ListTodayOutputMeetingsInner,
+        how: HowItWent,
+        note: String,
+    ): MutationResult<*> =
+        cache.mutate(setOf(SchoolDomain.Day, SchoolDomain.Classes)) { session ->
+            val state = if (how == HowItWent.Skipped) SayHowItWentInput.State.SKIPPED else SayHowItWentInput.State.TAUGHT
+            val subject = UUID.fromString(meeting.classSubjectId)
+            api.sayHowItWent(session, SayHowItWentInput(subject, meeting.day, note, meeting.sessionSlot, state, how == HowItWent.Taught))
+            val said = if (how == HowItWent.Skipped) ClassState.SKIPPED else ClassState.TAUGHT
+            teacher.update { today -> today.copy(meetings = today.meetings.map { if (it == meeting) it.copy(state = said) else it }) }
+        }
 
     private companion object {
         /** A class begins and a child arrives while the phone is in a pocket. */

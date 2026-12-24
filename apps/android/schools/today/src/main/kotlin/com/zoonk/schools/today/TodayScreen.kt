@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -75,18 +76,19 @@ private fun AdultDay(
     val isOffline = fresh == LoadState.Failed(ApiError.Network)
     val worksHere = who.schools.any { it.roles.isNotEmpty() }
     val hasFamily = who.schools.any { it.isFamily }
+    val howItWent = viewModel { HowItWentViewModel(store) }
     when {
         worksHere && hasFamily -> {
             // Collected out here so both are asked for at once.
             val family by store.family.collectShown()
             OwnDay(store.teacher, modifier) {
-                TeacherDay(it, onPhone, isOffline, navigator)
+                TeacherDay(it, onPhone, isOffline, howItWent, navigator)
                 (family as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, isOnly = false) }
             }
         }
 
         worksHere -> {
-            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, navigator) }
+            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, howItWent, navigator) }
         }
 
         hasFamily -> {

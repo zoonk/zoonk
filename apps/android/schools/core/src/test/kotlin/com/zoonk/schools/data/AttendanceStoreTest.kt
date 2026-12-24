@@ -10,6 +10,7 @@ import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
+import com.zoonk.schools.api.models.SayHowItWentInput
 import com.zoonk.schools.api.models.SeeRollOutput
 import com.zoonk.schools.api.models.TakeAttendanceInput
 import com.zoonk.schools.api.models.TakeAttendanceInputSeen
@@ -75,6 +76,11 @@ private object NoDay : TodayApi {
     override suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner> = error("Not asked")
 
     override suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner> = error("Not asked")
+
+    override suspend fun sayHowItWent(
+        session: AuthenticatedSession,
+        input: SayHowItWentInput,
+    ) = error("Not asked for")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
