@@ -36,7 +36,7 @@ function ThingName({ company, thing }: InCompany & { thing: SeenTeam["things"][n
       <span className="[&_svg]:size-4">
         <GivenIcon isRequired={isRequired} kind={kind} />
       </span>
-      <span className="line-clamp-4 w-full text-balance wrap-break-word hyphens-auto sm:line-clamp-2">
+      <span className="line-clamp-4 w-full text-balance wrap-break-word sm:line-clamp-2">
         {title}
       </span>
     </>

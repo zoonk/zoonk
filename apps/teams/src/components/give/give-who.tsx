@@ -96,7 +96,7 @@ function Teams({
         type="search"
         value={search}
       />
-      <div className="-m-1 flex max-h-64 flex-col gap-2 overflow-y-auto overscroll-contain p-1">
+      <div className="-m-1 flex max-h-60 flex-col gap-2 overflow-y-auto overscroll-contain p-1">
         {[...teams.filter(({ id }) => first.includes(id)), ...found].map((team) => children(team))}
         {found.length === 0 && (
           <p className="text-muted-foreground py-3 text-sm">{t("No team by that name")}</p>
