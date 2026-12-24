@@ -85,35 +85,70 @@ async function Headline({
   );
 }
 
-/** What happens now that the plan is over, with its days. Said here and nowhere else. */
-async function Ended({ contract: { ends, state } }: { contract: SchoolContract }) {
+/** When the plan agreed for later starts, and what works until then. */
+async function NextPlan({ ends, nextOn, state }: SchoolContract & { nextOn: string }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const next = toDate(nextOn, locale);
 
   if (!ends) {
-    return null;
+    return t("Your plan starts on {next}.", { next });
   }
 
-  const ended = toDate(ends.endedOn, locale);
-  const works = toDate(ends.worksUntil, locale);
-  const read = toDate(ends.readUntil, locale);
+  if (state === "readOnly") {
+    return t("Your next plan starts on {next}. Until then you can only read.", { next });
+  }
+
+  return nextOn <= ends.worksUntil
+    ? t("Your next plan starts on {next}. Everything works until then.", { next })
+    : t(
+        "Your next plan starts on {next}. Everything works until {works}. After that you can only read until it starts.",
+        { next, works: toDate(ends.worksUntil, locale) },
+      );
+}
+
+/** The days a plan that's over still has. */
+async function LastDays({
+  ends: { endedOn, readUntil, worksUntil },
+  state,
+}: {
+  ends: NonNullable<SchoolContract["ends"]>;
+  state: SchoolContract["state"];
+}) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const ended = toDate(endedOn, locale);
+  const read = toDate(readUntil, locale);
+
+  return state === "notice"
+    ? t(
+        "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}.",
+        { ended, read, works: toDate(worksUntil, locale) },
+      )
+    : t(
+        "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}.",
+        { ended, read },
+      );
+}
+
+/** What happens while no plan runs. Said here and nowhere else. */
+async function Between({ contract }: { contract: SchoolContract }) {
+  const t = await getExtracted();
+  const { ends, nextOn, state } = contract;
 
   return (
     <div className="flex flex-col items-start gap-5">
       <p className="text-reading">
-        {state === "notice"
-          ? t(
-              "Your plan ended on {ended}. Everything works until {works}. After that you can only read, and take your records until {read}.",
-              { ended, read, works },
-            )
-          : t(
-              "Your plan ended on {ended}. Nothing can be changed now. You can read everything, and take your records until {read}.",
-              { ended, read },
-            )}
+        {nextOn ? (
+          <NextPlan {...contract} nextOn={nextOn} />
+        ) : (
+          ends && <LastDays ends={ends} state={state} />
+        )}
       </p>
-      <LearnLink className={buttonVariants({ variant: "outline" })} href="/settings/data">
-        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-        {t("Download everything")}
-      </LearnLink>
+      {ends && (
+        <LearnLink className={buttonVariants({ variant: "outline" })} href="/settings/data">
+          <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+          {t("Download everything")}
+        </LearnLink>
+      )}
     </div>
   );
 }
@@ -190,7 +225,7 @@ async function Terms({
 
 /** The plan now: the days a trial has, a price and what it's for, or that it's over. */
 function PlanNow({ bill, contract: about, schoolId }: PlanProps) {
-  const { contract, daysLeft, ends, offers, plan, until } = about;
+  const { contract, daysLeft, ends, nextOn, offers, plan, state, until } = about;
 
   if (bill?.running && plan) {
     const payUrl = bill.invoices.findLast(({ status }) => status === "due")?.url ?? null;
@@ -202,7 +237,7 @@ function PlanNow({ bill, contract: about, schoolId }: PlanProps) {
 
   return (
     <>
-      {ends && <Ended contract={about} />}
+      {(ends ?? (nextOn && state === "none")) && <Between contract={about} />}
       {!ends && contract && <Headline contract={contract} daysLeft={daysLeft} until={until} />}
       {hasTerms && <Terms contract={about} schoolId={schoolId} />}
     </>

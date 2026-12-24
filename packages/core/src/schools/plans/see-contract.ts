@@ -44,12 +44,17 @@ const outputSchema = z.object({
   contract: contractSchema.nullable(),
   /** Today and its last day included. Null unless it has a last day and hasn't reached it. */
   daysLeft: z.number().nullable(),
-  /** When it's over: the last day everything works, and the last day it can be read and taken. */
+  /**
+   * When it's over: the last day everything works, and the last day it can be read and taken, which isn't the
+   * last while another plan is on its way.
+   */
   ends: z.object({ endedOn: day, readUntil: day, worksUntil: day }).nullable(),
   /** Paid by card, so its price and invoices are Stripe's to say. */
   isCard: z.boolean(),
   /** The network that lends it, by name. */
   lentBy: z.string().nullable(),
+  /** The first day of the plan agreed for later. */
+  nextOn: day.nullable(),
   /** What a year of each plan costs with today's students. Null when there's nothing to pay for here. */
   offers: z
     .array(
@@ -165,10 +170,12 @@ function toEnds({ plan: { endsAt, state }, timeZone }: SchoolFacts) {
   };
 }
 
-/** A school pays for itself, once no contract, network or card does. Its own trial can be paid any day. */
+/**
+ * A school pays for itself, once no contract, network or card does, or will. Its own trial can be paid any day.
+ */
 function canPay({ id, kind, plan }: SchoolFacts): boolean {
   const isOwnTrial = plan.isTrial && !plan.isCard && plan.signedById === id;
-  return kind === "school" && (plan.state !== "active" || isOwnTrial);
+  return kind === "school" && !plan.nextStartsAt && (plan.state !== "active" || isOwnTrial);
 }
 
 async function readOffers({
@@ -222,6 +229,7 @@ export const seeContract = defineSchoolRead({
       ends: toEnds(school),
       isCard: plan.isCard,
       lentBy: isLent ? networkName : null,
+      nextOn: plan.nextStartsAt && getIsoDay({ now: plan.nextStartsAt, timeZone }),
       offers: await readOffers({ db, school, students: own }),
       plan: plan.name,
       state: plan.state,

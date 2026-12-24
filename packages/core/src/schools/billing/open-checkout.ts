@@ -34,7 +34,7 @@ async function findPlanNow({ id: schoolId, parentId }: Pick<School, "id" | "pare
     product: "schools",
   });
 
-  return plans.get(schoolId)?.current ?? null;
+  return plans.get(schoolId) ?? { current: null, next: null };
 }
 
 /** Only one can be paid: what was open closes first, so two tabs never both charge. */
@@ -81,9 +81,11 @@ export async function openCheckout({
 
   // Paid in another tab, before Stripe told us: a second checkout would charge twice.
   await syncSchoolBill(schoolId);
-  const now = await findPlanNow(school);
+  const { current: now, next } = await findPlanNow(school);
+  const isOwnTrial = now?.isTrial && now.provider === "zoonk" && now.referenceId === schoolId;
 
-  if (now && !(now.isTrial && now.provider === "zoonk" && now.referenceId === schoolId)) {
+  // One agreed for later would only give the money back.
+  if (next || (now && !isOwnTrial)) {
     return { problem: "hasPlan" };
   }
 
