@@ -1,5 +1,6 @@
 "use client";
 
+import { GradeTabs } from "@/components/app/grade-tabs";
 import { removeCurriculumAction, setCurriculumAction } from "@/lib/grading-actions";
 import { useChange } from "@/lib/use-change";
 import {
@@ -22,7 +23,6 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -209,17 +209,7 @@ export function CurriculumChoices({
   return (
     <div className="flex flex-col gap-9">
       <div className="flex flex-col gap-5">
-        {stages.length > 1 && (
-          <Tabs onValueChange={(value) => setShown(String(value))} value={stage.key}>
-            <TabsList aria-label={t("Grades")}>
-              {stages.map(({ key, name }) => (
-                <TabsTrigger key={key} value={key}>
-                  {name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        )}
+        <GradeTabs groups={stages} onShow={setShown} shown={stage.key} />
         <ListGroup>
           {inStage.map((subject) => (
             <SubjectChoice

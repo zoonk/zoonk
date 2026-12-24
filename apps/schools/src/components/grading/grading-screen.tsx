@@ -1,5 +1,6 @@
 "use client";
 
+import { GradeTabs } from "@/components/app/grade-tabs";
 import {
   ListGroup,
   ListRow,
@@ -15,7 +16,6 @@ import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";
 import { ClipboardCheckIcon, FlagIcon, type LucideIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -225,20 +225,11 @@ export function GradingScreen({
             </Button>
           )}
         </PageSectionHeader>
-        {groups.length > 1 && (
-          <Tabs
-            onValueChange={(value) => setShown(Number(value))}
-            value={String(groups.indexOf(group))}
-          >
-            <TabsList aria-label={t("Grades")}>
-              {groups.map(({ name }, index) => (
-                <TabsTrigger key={name} value={String(index)}>
-                  {name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        )}
+        <GradeTabs
+          groups={groups.map(({ name }, index) => ({ key: String(index), name }))}
+          onShow={(key) => setShown(Number(key))}
+          shown={String(groups.indexOf(group))}
+        />
         {group.scale?.kind === "comment" ? (
           <p className="text-muted-foreground text-sm">
             {t("Teachers write how each student is doing.")}

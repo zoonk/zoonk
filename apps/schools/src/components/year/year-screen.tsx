@@ -1,8 +1,7 @@
 "use client";
 
+import { GradeTabs } from "@/components/app/grade-tabs";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DayList } from "./day-list";
 import { listSpecialDays } from "./group-days";
@@ -23,7 +22,6 @@ export function YearScreen({
   hasNext: boolean;
   year: YearView;
 }) {
-  const t = useExtracted();
   const [shown, setShown] = useState(0);
   const calendar = year.calendars[shown] ?? year.calendars[0];
   const canChange = year.state !== "closed";
@@ -33,17 +31,11 @@ export function YearScreen({
       <div className="flex flex-col gap-10">
         <YearStep canClose={canClose} year={year} />
         <div className="flex flex-col gap-7">
-          {year.calendars.length > 1 && (
-            <Tabs onValueChange={(value) => setShown(Number(value))} value={String(shown)}>
-              <TabsList aria-label={t("Grades")}>
-                {year.calendars.map(({ name }, index) => (
-                  <TabsTrigger key={name} value={String(index)}>
-                    {name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          )}
+          <GradeTabs
+            groups={year.calendars.map(({ name }, index) => ({ key: String(index), name }))}
+            onShow={(key) => setShown(Number(key))}
+            shown={String(shown)}
+          />
           <YearCounts calendar={calendar} canMakeUp={canChange} />
           <MonthsLegend days={calendar.days} />
           <YearMonths days={calendar.days} />
