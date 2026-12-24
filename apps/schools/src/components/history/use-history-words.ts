@@ -18,6 +18,8 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     message: "Curriculum and grading",
   });
 
+  const column = t({ description: "[history] A column of marks.", message: "Column of grades" });
+
   return {
     acceptAgreement: t("Agreement accepted"),
     addOwnContact: t("Family added a phone or email"),
@@ -42,19 +44,37 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addClassSubject: setup,
     addContact: t("Phone or email added"),
     addGuardian: t("Adult added"),
+    addMarkColumn: column,
     addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
+    askForMissing: t("Missing work asked for"),
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
+    changeCalmTime: grading,
     changeClass: setup,
+    changeClosedMark: t({
+      description: "[history] A mark changed after its term was closed.",
+      message: "Closed mark changed",
+    }),
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
+    changeMarkColumn: column,
     changePerson: t("Details"),
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
     changeSignInSettings: t("How students sign in"),
+    closeClassYear: t({
+      description: "[history] Who passed the year in one class was written down.",
+      message: "Class’s year closed",
+    }),
     closeSchoolYear: t("School year closed"),
+    closeTerm: t("Term closed"),
+    decideYear: t({
+      description: "[history] Teachers decided together about a student's year.",
+      message: "Teachers’ decision",
+    }),
+    draftComments: t("Comments drafted with AI"),
     dropDraftYear: t("Next year’s plan deleted"),
     dropRole: t("Role put back or deleted"),
     endRole: t("Role taken away"),
@@ -80,10 +100,23 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     removeClass: t("Class removed"),
     removeClassSubject: setup,
     removeGuardian: t("Adult removed"),
+    removeMarkColumn: t({
+      description: "[history] A column of marks was taken out.",
+      message: "Column removed",
+    }),
     removeOwnCurriculum: grading,
     removeSchoolDays: calendar,
+    saveBroughtResult: t({
+      description: "[history] A result a student brought from another school.",
+      message: "Result from their last school",
+    }),
+    saveComment: t({
+      description: "[history] What a teacher wrote for a student's report.",
+      message: "Report comment",
+    }),
     saveHealthNote: t("Health note"),
     saveImport: t("List of people brought in"),
+    saveMarks: t({ description: "[history] A student's mark.", message: "Grade" }),
     saveRole: t("What a role sees"),
     seeCustody: t("What an adult may do"),
     setClassCurriculum: setup,
@@ -95,6 +128,10 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     setSubjectTeacher: teacher,
     setYearCurriculum: grading,
     setYearDates: calendar,
+    shareTerm: t({
+      description: "[history] A class's results were shared with students and families.",
+      message: "Results shared",
+    }),
     splitPeople: t("Records taken apart"),
     splitYear: calendar,
     stopClassCode: t("Class code stopped: too many wrong tries"),
@@ -103,6 +140,10 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     switchSchoolTool: t({
       description: "A school's settings: which parts of the app it uses.",
       message: "What your school uses",
+    }),
+    takeBackTerm: t({
+      description: "[history] Results stopped from coming out before anyone saw them.",
+      message: "Sharing stopped",
     }),
     takeCourseFromClass: t("Course taken back"),
     takeCourseFromGrade: t("Course taken back"),

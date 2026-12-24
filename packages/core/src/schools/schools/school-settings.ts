@@ -32,6 +32,9 @@ export type AiTool = (typeof AI_TOOLS)[number];
 export const MIN_HELPER_MINUTES = 2;
 export const MAX_HELPER_MINUTES = 60;
 
+/** From the end of classes to early evening, so families, who come later, never hear at night. */
+const CALM_TIME = /^1[5-9]:00$/u;
+
 /** What a school decided for itself. What's missing is the place's, or off. */
 export const schoolSettingsSchema = z.strictObject({
   ai: z
@@ -42,6 +45,11 @@ export const schoolSettingsSchema = z.strictObject({
     .partialRecord(z.enum(AI_TOOLS), z.boolean())
     .default({})
     .describe("What a teacher may ask AI to do. Missing, it's off when it reads about a student"),
+  calmTime: z
+    .string()
+    .regex(CALM_TIME)
+    .default("17:00")
+    .describe("When shared marks reach students, by the school's clock. Families see them later"),
   helperMinutes: z
     .int()
     .min(MIN_HELPER_MINUTES)

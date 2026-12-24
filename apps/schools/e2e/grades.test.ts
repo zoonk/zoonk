@@ -1,0 +1,74 @@
+import { expect, test } from "@zoonk/e2e/fixtures";
+import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { signInTeacher } from "./teacher";
+
+/** What a spreadsheet puts on the clipboard: a mark, a blank, somebody absent, and a decimal with a comma. */
+const PASTED = "80\n\nabs\n91,4";
+
+const countMarks = (schoolId: string) => asSchool(schoolId, (db) => db.mark.count());
+
+test("a teacher types a column of marks, pastes another, and finds the results after a reload", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 4 });
+  await page.goto(`/classes/${classId}`);
+  await page.getByRole("link", { exact: true, name: "Grades" }).click();
+
+  const addColumn = async (title: string) => {
+    await page.getByRole("button", { name: "Add a column" }).click();
+    await page.getByRole("textbox", { name: "Name" }).fill(title);
+    await page.getByRole("button", { exact: true, name: "Add" }).click();
+
+    await expect(page.getByRole("columnheader", { name: title })).toBeVisible();
+  };
+
+  await addColumn("Quiz");
+  await page.getByRole("textbox", { name: "Student 1, Quiz" }).click();
+
+  // Enter goes down the class, as in a spreadsheet.
+  for (const mark of ["70", "60", "90", "50"]) {
+    // oxlint-disable-next-line no-await-in-loop -- Typed one after another.
+    await page.keyboard.type(mark);
+    // oxlint-disable-next-line no-await-in-loop -- See above.
+    await page.keyboard.press("Enter");
+  }
+
+  await expect(page.getByRole("button", { name: "Student 1, Semester" })).toHaveText("70");
+
+  await addColumn("Test");
+  await page.getByRole("textbox", { name: "Student 1, Test" }).focus();
+
+  await page.evaluate((text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text", text);
+
+    document.activeElement?.dispatchEvent(
+      new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+    );
+  }, PASTED);
+
+  await expect(page.getByText("2 marks pasted")).toBeVisible();
+
+  const results = async () => {
+    // 70 and 80. Then the two with nothing in the second column, who keep their first mark alone.
+    await expect(page.getByRole("button", { name: "Student 1, Semester" })).toHaveText("75");
+    await expect(page.getByRole("button", { name: "Student 2, Semester" })).toHaveText("60");
+    await expect(page.getByRole("button", { name: "Student 3, Semester" })).toHaveText("90");
+    // 50 and 91: this school's marks have no decimals.
+    await expect(page.getByRole("button", { name: "Student 4, Semester" })).toHaveText("71");
+  };
+
+  await results();
+
+  // Everything typed is sent behind the teacher, so the page is read again once nothing is on its way.
+  await expect(
+    page.getByRole("button", { name: "Ask Student 2 and Student 3 for it" }),
+  ).toBeVisible();
+
+  await expect.poll(() => countMarks(schoolId)).toBe(6);
+
+  await page.reload();
+  await results();
+});

@@ -577,6 +577,9 @@ importers:
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
+      '@zoonk/print':
+        specifier: workspace:*
+        version: link:../../packages/print
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui

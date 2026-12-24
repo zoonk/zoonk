@@ -1,3 +1,4 @@
+import { type Scale } from "./place-schema";
 import { ruleFor } from "./rule-for";
 import { type MarkValue, isMarked, roundResult, toNumber } from "./scale-values";
 import { type YearRules } from "./year-schema";
@@ -22,24 +23,21 @@ export function averageOf(values: Weighted[]): number | null {
 }
 
 /**
- * A subject's result in one term from the marks given so far. A missing mark is counted apart and
- * never becomes a zero. Where a grade gets comments only, there's no value.
+ * What these marks add up to on one scale. A missing mark is counted apart and never becomes a zero, and
+ * whoever has comments only has no value.
  */
-export function getTermResult({
-  grade,
+export function addUpMarks({
   marks,
-  rules,
+  scale,
 }: {
-  grade: string;
-  marks: TermMark[];
-  rules: Pick<YearRules, "scales" | "stages">;
+  marks: readonly TermMark[];
+  scale: Scale | null;
 }): TermResult {
-  const scale = ruleFor({ grade, rules: rules.scales, stages: rules.stages });
-  const owed = marks.filter(({ excused }) => !excused);
-
   if (!isMarked(scale)) {
     return { missing: 0, value: null };
   }
+
+  const owed = marks.filter(({ excused }) => !excused);
 
   const given = owed.flatMap(({ value, weight }) =>
     value === null ? [] : [{ value: toNumber({ scale, value }), weight }],
@@ -51,4 +49,20 @@ export function getTermResult({
     missing: owed.length - given.length,
     value: average === null ? null : roundResult({ scale, value: average }),
   };
+}
+
+/** A subject's result in one term from the marks given so far, on the scale of its grade. */
+export function getTermResult({
+  grade,
+  marks,
+  rules,
+}: {
+  grade: string;
+  marks: TermMark[];
+  rules: Pick<YearRules, "scales" | "stages">;
+}): TermResult {
+  return addUpMarks({
+    marks,
+    scale: ruleFor({ grade, rules: rules.scales, stages: rules.stages }),
+  });
 }

@@ -16,13 +16,7 @@ export async function readSchoolSession(request: Headers): Promise<SchoolSession
 
   return token
     ? prisma.schoolSession.findMany({
-        select: {
-          id: true,
-          keyId: true,
-          kind: true,
-          personId: true,
-          schoolId: true,
-        },
+        select: { id: true, keyId: true, kind: true, personId: true, schoolId: true },
         where: { endsAt: { gt: new Date() }, tokenDigest: digestToken(token) },
       })
     : [];

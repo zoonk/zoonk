@@ -13,7 +13,12 @@ export const listMe = defineSchoolList({
   name: "listMe",
   output: z.object({
     me: z
-      .object({ className: z.string().nullable(), name: z.string(), personId: z.string() })
+      .object({
+        className: z.string().nullable(),
+        name: z.string(),
+        personId: z.string(),
+        schoolId: z.string(),
+      })
       .nullable(),
   }),
   run: async ({ personIds, reach }) => {
@@ -29,6 +34,7 @@ export const listMe = defineSchoolList({
         className: enrollment?.schoolClass.name ?? null,
         name: getFullName(person),
         personId: person.id,
+        schoolId: person.schoolId,
       },
     };
   },

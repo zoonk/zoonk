@@ -81,9 +81,26 @@ export function toNumber({ scale, value }: { scale: MarkedScale; value: number |
   return number;
 }
 
+/** A result as a mark a teacher could have given: the number, or the closest level's key. */
+export function toMarkValue({
+  scale,
+  value,
+}: {
+  scale: MarkedScale;
+  value: number;
+}): number | string {
+  return scale.kind === "levels" ? findLevel({ scale, value }).key : value;
+}
+
 export function fromShare({ scale, share }: { scale: MarkedScale; share: number }): number {
   const { best, worst } = getEnds(scale);
   return worst + (best - worst) * share;
+}
+
+/** How far up the scale a value sits, from the worst mark (0) to the best (1). */
+export function toShare({ scale, value }: { scale: MarkedScale; value: number }): number {
+  const { best, worst } = getEnds(scale);
+  return (value - worst) / (best - worst);
 }
 
 export function roundResult({ scale, value }: { scale: MarkedScale; value: number }): number {
@@ -117,9 +134,8 @@ export function getPassMark(scale: MarkedScale): number | null {
 
 /** How far up the scale the pass mark sits, from the worst mark (0) to the best (1). */
 export function getPassShare(scale: MarkedScale): number | null {
-  const { best, worst } = getEnds(scale);
   const pass = getPassMark(scale);
-  return pass === null ? null : (pass - worst) / (best - worst);
+  return pass === null ? null : toShare({ scale, value: pass });
 }
 
 export function passes({ scale, value }: { scale: MarkedScale; value: number }): boolean {

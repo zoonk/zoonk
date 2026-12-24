@@ -15,11 +15,11 @@ import {
 
 const DAYS = 15;
 const SPREAD = 7;
-const TASKS = ["Homework 1", "Quiz", "Project"];
+const TASKS = ["Quiz", "Project"];
 /** One in so many is away, late, or owes a mark. Which ones never changes between two seeds. */
 const AWAY_EVERY = 19;
 const LATE_EVERY = 23;
-const OWES_EVERY = 11;
+const OWES_EVERY = 13;
 const LOWEST_SHARE = 0.55;
 const SHARES = 9;
 
@@ -118,7 +118,13 @@ async function writeMarks({
   }));
 
   await db.markColumn.createMany({
-    data: columns.map((column) => ({ ...column, classId, classSubjectId, termKey: term.key })),
+    data: columns.map((column) => ({
+      ...column,
+      classId,
+      classSubjectId,
+      createdAt: new Date(`${term.starts}T18:00:00Z`),
+      termKey: term.key,
+    })),
     skipDuplicates: true,
   });
 
@@ -129,7 +135,8 @@ async function writeMarks({
         const share = LOWEST_SHARE + ((turn * SPREAD) % SHARES) / (SHARES * 2);
         const steps = Math.round((scale.min + share * (scale.max - scale.min)) / scale.step);
 
-        return turn % OWES_EVERY === 0
+        // Everyone took the quiz, and two of a class still owe the project.
+        return columnIndex > 0 && turn % OWES_EVERY === 0
           ? []
           : [
               {
@@ -149,6 +156,8 @@ export type ClassLife = {
   /** What everyone with this child must know. */
   alert?: { kind: string; name: SeededName; words: string };
   className: string;
+  /** Left out for a class whose marks are written another way. */
+  hasMarks?: false;
   subject: string;
 };
 
@@ -157,7 +166,7 @@ export async function writeClassLife({
   classes,
   db,
   key,
-  life: { alert, className, subject },
+  life: { alert, className, hasMarks, subject },
   rules,
   today,
 }: {
@@ -176,7 +185,10 @@ export async function writeClassLife({
 
   const { name, students } = found;
   await writeAttendance({ db, key, name, rules, students, today });
-  await writeMarks({ db, key, name, rules, students, subject, today });
+
+  if (hasMarks !== false) {
+    await writeMarks({ db, key, name, rules, students, subject, today });
+  }
 
   if (alert) {
     await db.personNote.createMany({

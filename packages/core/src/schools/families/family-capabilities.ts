@@ -1,0 +1,73 @@
+import {
+  announceAbsence,
+  callFamily,
+  sayWhereTheyAre,
+  seeAbsences,
+  seeAlarms,
+} from "../absences/list-absences";
+import { type SchoolCapability } from "../access/define-school-capability";
+import {
+  bookMeeting,
+  bookTogether,
+  listMeetingsTogether,
+  seeMeetingTimes,
+} from "../meetings/book-meeting";
+import { cancelMeeting, offerMeetings, seeMyMeetings } from "../meetings/offer-times";
+import { seeAnswerFile } from "../messages/answer-files";
+import { answerMessage } from "../messages/answer-message";
+import { seeRecipients } from "../messages/find-recipients";
+import { listTalks } from "../messages/list-talks";
+import { openMessage, stopMessages } from "../messages/open-message";
+import { seeMessage } from "../messages/see-message";
+import { seeSentMessage, seeThread } from "../messages/see-thread";
+import { sendMessage, sendToSchool, takeBackMessage, writeInTalk } from "../messages/send-message";
+import { seeTeachers, writeToTeacher } from "../messages/write-to-teacher";
+import {
+  answerFamilyRequest,
+  askForAdult,
+  chooseLanguage,
+  seeFamily,
+  seeFamilyRequests,
+} from "./family-people";
+import { listChildren, listQuestions } from "./list-children";
+import { addOwnContact, removeOwnContact } from "./own-contacts";
+
+/** Families: messages, absences, their own page and meetings. */
+export const FAMILY_CAPABILITIES = [
+  announceAbsence,
+  callFamily,
+  sayWhereTheyAre,
+  seeAbsences,
+  seeAlarms,
+  answerFamilyRequest,
+  askForAdult,
+  chooseLanguage,
+  seeFamily,
+  seeFamilyRequests,
+  listChildren,
+  listQuestions,
+  addOwnContact,
+  removeOwnContact,
+  bookMeeting,
+  bookTogether,
+  listMeetingsTogether,
+  seeMeetingTimes,
+  cancelMeeting,
+  offerMeetings,
+  seeMyMeetings,
+  answerMessage,
+  seeAnswerFile,
+  seeRecipients,
+  listTalks,
+  openMessage,
+  stopMessages,
+  seeMessage,
+  seeSentMessage,
+  seeThread,
+  sendMessage,
+  sendToSchool,
+  takeBackMessage,
+  writeInTalk,
+  seeTeachers,
+  writeToTeacher,
+] as const satisfies readonly SchoolCapability[];

@@ -7,6 +7,7 @@ import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
+import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { readTheirSubjects } from "./their-subjects";
 
@@ -26,6 +27,9 @@ const classSchema = z.object({
     seeAttendance: z.boolean(),
     seeKeys: z.boolean(),
     seeLearning: z.boolean(),
+    seeMarks: z.boolean(),
+    /** Every subject's marks at once, and what's printed from them. */
+    seePapers: z.boolean(),
     seeWork: z.boolean(),
   }),
   name: z.string(),
@@ -82,6 +86,8 @@ export const seeClass = defineSchoolRead({
     const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
     const isClosed = row.year.state === "closed";
 
+    const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });
+
     const students = await listExpectedStudents({
       classId,
       day: isClosed ? row.year.endsOn : getSchoolDay({ now, timeZone: school.timeZone }),
@@ -101,6 +107,8 @@ export const seeClass = defineSchoolRead({
         seeAttendance: may("see", "attendance"),
         seeKeys: !isClosed && may("see", "keys"),
         seeLearning: may("see", "learning"),
+        seeMarks,
+        seePapers: seeMarks && isTheirs(""),
         seeWork: may("see", "work"),
       },
       name: row.name,
