@@ -44,10 +44,22 @@ describe(listSentenceMistakes, () => {
       question: "What do you do for work?",
     });
 
-    expect(mistake?.options.map(({ isCorrect, text }) => ({ isCorrect, text }))).toStrictEqual([
-      { isCorrect: true, text: "I'm 30 years old and I've worked there for two years." },
-      { isCorrect: false, text: "I have 30 years and I've worked there for two years." },
-      { isCorrect: false, text: "I'm 30 years old and I work there since two years." },
+    expect(mistake?.options).toStrictEqual([
+      {
+        isCorrect: true,
+        reason: "",
+        text: "I'm 30 years old and I've worked there for two years.",
+      },
+      {
+        isCorrect: false,
+        reason: "I have 30 years: I'm 30 years old",
+        text: "I have 30 years and I've worked there for two years.",
+      },
+      {
+        isCorrect: false,
+        reason: "I work there since: I've worked there for",
+        text: "I'm 30 years old and I work there since two years.",
+      },
     ]);
   });
 

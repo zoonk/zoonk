@@ -234,6 +234,8 @@ function toMistake({ fixes, ...saying }: Said & { fixes: readonly Fix[] }): Sent
       text: rewrite({ ...saying, fixes: fixes.filter((fix) => fix.why !== why) }),
     }));
 
+  // Players show the right reply's reason before the picked one's, which here names the mistake.
+  const rightReason = whys.length > 1 ? "" : explanation;
   const replies = [correctAnswer, ...wrong.map(({ text }) => text)];
 
   return new Set(replies.map((text) => normalizeTypedAnswer(text))).size === replies.length
@@ -241,7 +243,7 @@ function toMistake({ fixes, ...saying }: Said & { fixes: readonly Fix[] }): Sent
         answer: said.slice(sentence.start, sentence.end).trim(),
         correctAnswer,
         explanation,
-        options: [{ isCorrect: true, reason: explanation, text: correctAnswer }, ...wrong],
+        options: [{ isCorrect: true, reason: rightReason, text: correctAnswer }, ...wrong],
         question: sentence.question,
       }
     : null;

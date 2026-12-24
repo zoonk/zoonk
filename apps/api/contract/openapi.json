@@ -68845,8 +68845,7 @@
                         },
                         "reason": {
                           "type": "string",
-                          "minLength": 1,
-                          "description": "Aim for 400 characters or fewer."
+                          "description": "Why it's right or wrong. Empty on the right option when only the picked option's reason explains the miss"
                         },
                         "text": {
                           "type": "string",
