@@ -554,7 +554,7 @@ msgstr "Usar como razonamiento: {text}"
 #: src/activities/argument-builder/argument-parts.tsx
 msgctxt "NOTA3a"
 msgid "Strong"
-msgstr "Convincente"
+msgstr "Fuerte"
 
 #: src/activities/argument-builder/argument-parts.tsx
 msgctxt "fx99AL"

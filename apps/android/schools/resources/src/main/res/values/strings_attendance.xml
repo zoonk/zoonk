@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_attendance_title">Who’s missing?</string>
+    <!-- %1$s is a class. -->
+    <string name="school_attendance_not_saved">%1$s’s attendance couldn’t be saved. Take it again.</string>
+    <!-- How many students are here, of how many in the class. -->
+    <string name="school_attendance_here">%1$d of %2$d</string>
+    <!-- [button] Ends what a person was doing and closes it. -->
+    <string name="school_attendance_done">Done</string>
+    <!-- [button] Opens the other reasons a student isn't in class. -->
+    <string name="school_attendance_why">Why…</string>
+    <string name="school_attendance_not_taken">Not taken yet</string>
+    <string name="school_attendance_everyone">Everyone’s here</string>
+    <string name="school_attendance_no_class">No class this day</string>
+    <string name="school_attendance_another_day">Another day</string>
+    <!-- [status] A missing child was found somewhere at school. -->
+    <string name="school_attendance_found">Found</string>
+    <!-- Said by a screen reader after a student's name in the attendance list. -->
+    <string name="school_attendance_told">their family told the school</string>
+    <!-- When a school takes attendance once each session. -->
+    <string name="school_attendance_morning">Morning</string>
+    <!-- When a school takes attendance once each session. -->
+    <string name="school_attendance_afternoon">Afternoon</string>
+    <!-- When a school takes attendance once each session. -->
+    <string name="school_attendance_evening">Evening</string>
+    <!-- Two people said something different about who was in class. -->
+    <string name="school_attendance_which">Which is right?</string>
+    <!-- Over what the person holding the phone said. -->
+    <string name="school_attendance_you">You</string>
+    <string name="school_attendance_someone">Someone else</string>
+    <!-- A student who isn't missing. -->
+    <string name="school_attendance_is_here">Here</string>
+    <!-- Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent". -->
+    <string name="school_attendance_as_you_said">%1$s: %2$s, as you said</string>
+    <!-- Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent". -->
+    <string name="school_attendance_as_they_said">%1$s: %2$s, as they said</string>
+    <!-- Asked about one or two students who weren't on the teacher's attendance, by name below. -->
+    <string name="school_attendance_unseen">Are they here?</string>
+    <string name="school_attendance_save">Save</string>
+</resources>

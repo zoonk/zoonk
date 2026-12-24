@@ -144,6 +144,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.drawsTurn
+import com.zoonk.android.feature.player.steps.fillsPage
 import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.player.steps.lessonBarNote
@@ -461,13 +462,20 @@ fun LessonPlayer(
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
     val standalone = shownStep?.standaloneCheck == true && !hasRecap && !beside
     val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
+    val fillsPage =
+        screen?.step?.let { step -> step.fillsPage || lesson.appliedFigures.any { it.stepId.toString() == step.id } } == true
+    // Ask or Explain takes the second page beside a screen that doesn't split, which keeps whole on the first.
+    // A practice said, sketched again or played draws its own page.
+    val ownPage = spoken != null || deferred != null || playing != null
+    val keepsWhole = !fillsPage && !ownPage && (asking || explainOpen)
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
-        spreads = state?.run !is LessonRun.Refused && turnShows && playing == null,
-        singlePage = standalone,
+        spreads = state?.run !is LessonRun.Refused && (turnShows || keepsWhole) && playing == null,
+        singlePage = standalone && !keepsWhole,
         hasPassage = screen?.step?.hasPassage == true,
+        fillsPage = fillsPage || keepsWhole,
     ) {
-        val docked = beside && spreadShows()
+        val docked = beside && spreadShows() && !keepsWhole
         val help: (@Composable () -> Unit)? =
             if (docked && context != null) {
                 {
@@ -682,6 +690,7 @@ fun LessonPlayer(
                             freeLessons,
                             offer,
                             help,
+                            keepsWhole,
                             touches,
                             canvasWork,
                             boardMisses,
@@ -692,45 +701,45 @@ fun LessonPlayer(
                 }
             }
         }
-    }
 
-    if (explainOpen) {
-        VerdictExplainSheet(
-            onDismiss = closeExplain,
-            actions = {
-                ActionBar(
-                    state,
-                    screen,
-                    actions,
-                    barKeys = null,
-                    dontKnow = false,
-                    prompt = language.prompt,
-                    primaryFocus = remember { FocusRequester() },
-                    onBack = closeExplain,
-                    backEnabled = true,
-                    onPrimary = {
-                        explaining = null
-                        actions.runPrimary()
-                    },
-                    ask = askButton,
-                )
-            },
-        ) {
-            val explanations by viewModel.explanations.collectAsStateWithLifecycle()
-            LessonExplain(
-                shown = shown,
-                boardMisses = boardMisses.value,
-                recap = { LessonRecapSection(state, screen) },
-                explainAnswer = {
-                    ExplainAnswer(
-                        explanation = explanations[shown.step.id],
-                        onExplain = viewModel::explainAnswer,
-                        onCreateAccount = { exits.open(AppRoute.Login) },
-                        onSubscribe = { exits.open(AppRoute.Subscription) },
+        if (explainOpen) {
+            VerdictExplainSheet(
+                onDismiss = closeExplain,
+                actions = {
+                    ActionBar(
+                        state,
+                        screen,
+                        actions,
+                        barKeys = null,
+                        dontKnow = false,
+                        prompt = language.prompt,
+                        primaryFocus = remember { FocusRequester() },
+                        onBack = closeExplain,
+                        backEnabled = true,
+                        onPrimary = {
+                            explaining = null
+                            actions.runPrimary()
+                        },
+                        ask = askButton,
                     )
                 },
-                targetLanguage = language.languages.target,
-            )
+            ) {
+                val explanations by viewModel.explanations.collectAsStateWithLifecycle()
+                LessonExplain(
+                    shown = shown,
+                    boardMisses = boardMisses.value,
+                    recap = { LessonRecapSection(state, screen) },
+                    explainAnswer = {
+                        ExplainAnswer(
+                            explanation = explanations[shown.step.id],
+                            onExplain = viewModel::explainAnswer,
+                            onCreateAccount = { exits.open(AppRoute.Login) },
+                            onSubscribe = { exits.open(AppRoute.Subscription) },
+                        )
+                    },
+                    targetLanguage = language.languages.target,
+                )
+            }
         }
     }
 }
@@ -835,6 +844,7 @@ private fun Content(
     freeLessons: FreeLessons?,
     offer: (@Composable () -> Unit)?,
     help: (@Composable () -> Unit)?,
+    keepsWhole: Boolean,
     touches: IntState,
     canvasWork: SaveableStateHolder,
     boardMisses: MutableState<(@Composable () -> Unit)?>,
@@ -934,7 +944,7 @@ private fun Content(
                 ) {
                     val fold = spreadFold(maxWidth, span)
                     // The turn's page is the whole column without a fold, so the work in it keeps when the book opens or closes.
-                    val reading = fold != null && help != null
+                    val reading = fold != null && (help != null || keepsWhole)
                     val part = if (fold == null || reading) StepPart.Whole else StepPart.Turn
                     val turnPageScroll = if (fold == null || reading) scroll else turnScroll
                     // What reveals itself on the turn's page (a card's why) leaves no sliver of the question at its top, as main's.
@@ -1001,7 +1011,7 @@ private fun Content(
 
                     if (fold != null && help != null) {
                         Box(Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }) { help() }
-                    } else if (fold != null) {
+                    } else if (fold != null && !keepsWhole) {
                         StepColumn(
                             Modifier
                                 .width(fold.start)

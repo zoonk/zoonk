@@ -19,7 +19,7 @@ export const planLinksSchema = z
         title: z.string().trim().min(1).max(MOST_TITLE),
         url: z.url({ hostname: z.regexes.domain, protocol: /^https?$/u }).max(MOST_ADDRESS),
       })
-      .meta({ id: "PlanLink" }),
+      .meta({ id: "OwnPlanLink" }),
   )
   .max(MOST_LINKS);
 export type PlanLink = z.infer<typeof planLinksSchema>[number];

@@ -1,6 +1,5 @@
 "use client";
 
-import { ListCredits } from "@/components/library/official-text";
 import { showNearDay } from "@/lib/school-clock";
 import { getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
@@ -129,7 +128,6 @@ export function ComingPlans({
               />
             ))}
           </ListGroup>
-          <ListCredits items={suggested.map(({ item }) => item)} />
         </PageSection>
       )}
     </>

@@ -21,7 +21,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 /** What the runner says once a school's plan is over and nothing changes there anymore. */
 const PLAN_ENDED = "planEnded";
 
-function refused({ now, reason }: Extract<Answer, { status: "refused" }>) {
+function refused({ name, now, reason }: Extract<Answer, { status: "refused" }>) {
   return reason === PLAN_ENDED
     ? createErrorResponse({
         code: schoolErrorCodes.planEnded,
@@ -31,7 +31,7 @@ function refused({ now, reason }: Extract<Answer, { status: "refused" }>) {
       })
     : createErrorResponse({
         code: schoolErrorCodes.refused,
-        details: { now, reason },
+        details: { name, now, reason },
         message: "It can't be done as things are now",
         status: httpStatus.conflict,
       });

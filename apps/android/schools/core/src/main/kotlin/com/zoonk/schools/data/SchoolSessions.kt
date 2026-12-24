@@ -91,7 +91,8 @@ data class NewSession(
 
 /**
  * The only writer of who is signed in. [onLeft] runs on the main thread for each session that ends here, before anything draws
- * without it, so nothing of one person is left for the next: a phone goes from hand to hand in a classroom.
+ * without it, so nothing of one person is left for the next: a phone goes from hand to hand in a classroom. [onSignedOut] runs
+ * for one who logged out, whose unsent work goes too. However else a session ends, that stays, sealed, for the same person.
  *
  * Call it on the main thread.
  */
@@ -101,6 +102,7 @@ class SchoolSessions(
     private val scope: CoroutineScope,
     private val onChange: () -> Unit,
     private val onLeft: (AuthenticatedSession) -> Unit,
+    private val onSignedOut: (AuthenticatedSession) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
     private val newLocalId: () -> String = { UUID.randomUUID().toString() },
 ) : SessionSource {
@@ -112,6 +114,11 @@ class SchoolSessions(
     private var restored = false
 
     override val current: AuthenticatedSession? get() = (state.value as? SchoolSessionState.SignedIn)?.person?.session
+
+    /** Everybody signed in on this phone, whoever's screens these are. */
+    val accountsHere: Set<String> get() = here.people.mapTo(mutableSetOf()) { it.session.accountId }
+
+    fun sessionOf(accountId: String): AuthenticatedSession? = here.people.firstOrNull { it.session.accountId == accountId }?.session
 
     /** Whoever was here opens at once, with no signal too. Whether the school still knows them is [askAgain]'s, as the app shows. */
     suspend fun restore() {
@@ -167,8 +174,9 @@ class SchoolSessions(
         val person =
             PersonHere(
                 session.copy(
+                    // A child's and a family's session is one person's at one school.
                     accountId =
-                        who.schools
+                        who.accountId ?: who.schools
                             .firstOrNull()
                             ?.personId
                             .orEmpty(),
@@ -210,12 +218,20 @@ class SchoolSessions(
      */
     fun signOut(session: AuthenticatedSession? = current) {
         session ?: return
+        onSignedOut(session)
+        leave(session)
+    }
+
+    /**
+     * Before a student comes in, whose session is alone on a device. A teacher whose tablet it is comes back later, so what they
+     * did and the school doesn't have yet stays, sealed, for them.
+     */
+    fun endEveryone() = here.people.map { it.session }.forEach(::leave)
+
+    private fun leave(session: AuthenticatedSession) {
         tellLeft(session)
         keep(here.without(session))
     }
-
-    /** Before a student comes in, whose session is alone on a device. */
-    fun signOutEveryone() = here.people.map { it.session }.forEach(::signOut)
 
     private fun tellLeft(session: AuthenticatedSession) {
         scope.launch {

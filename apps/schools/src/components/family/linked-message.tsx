@@ -17,6 +17,7 @@ import { useState, useTransition } from "react";
 import { StepPage } from "../setup/step-page";
 import { FamilyCode } from "./family-code";
 import { MessageView } from "./message-view";
+import { ToFamilyDoor } from "./to-family-door";
 import { useMessage } from "./use-message";
 
 function MessageSkeleton() {
@@ -106,6 +107,7 @@ function OpenedLink({ link }: { link: string }) {
   if (opened.status === "notFound") {
     return (
       <StepPage
+        bar={<ToFamilyDoor />}
         title={t({
           description:
             "A message's link opens nothing: it was taken back, or isn't theirs to read.",

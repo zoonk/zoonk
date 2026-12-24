@@ -1,0 +1,28 @@
+package com.zoonk.schools.navigation
+
+import kotlinx.serialization.Serializable
+
+/** One class's attendance. Null [day] (`2026-12-24`) and [slot] are today's and the one that comes next. */
+@Serializable
+data class AttendancePage(
+    val classId: String,
+    val day: String? = null,
+    val slot: Long? = null,
+) : SchoolPage {
+    override val isTask get() = true
+}
+
+/** One class. [name] is drawn at once, and [subjectId] is the subject somebody came from. */
+@Serializable
+data class ClassPage(
+    val classId: String,
+    val name: String,
+    val subjectId: String? = null,
+) : SchoolPage
+
+/** One student, with [name] drawn at once. */
+@Serializable
+data class StudentPage(
+    val personId: String,
+    val name: String,
+) : SchoolPage

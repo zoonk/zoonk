@@ -1470,7 +1470,7 @@ msgstr "정답이에요!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "선생님이 이 답을 읽어 보실 거예요"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1877,7 +1877,7 @@ msgstr "{buddy}의 에너지"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "별 모양"
+msgstr "별"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -2280,7 +2280,7 @@ msgstr "링크 복사"
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
-msgstr ""
+msgstr "학교"
 
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
@@ -2455,7 +2455,7 @@ msgstr "이 레벨의 레슨을 절반 이상 공부하고 레벨을 마쳤다�
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
 msgid "For finishing every lesson of this course at school."
-msgstr ""
+msgstr "학교에서 이 코스의 모든 레슨을 마쳐서 받았어요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2465,7 +2465,7 @@ msgstr "Zoonk에서 학습을 마쳤다는 기록이며, 학점으로 인정되�
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgstr "이 코스의 모든 레슨을 마쳐서 받았어요. 학습 시간은 레슨에서 실제로 보낸 시간만 계산하고, 페이지를 열어 둔 시간은 포함하지 않아요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -3855,7 +3855,7 @@ msgstr "공식 시험 결과가 나오면 입력해 주세요."
 #: src/exam/exam-result-section.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "시험은 어땠어요?"
+msgstr "어땠어요?"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
@@ -8882,7 +8882,7 @@ msgstr "파트 제출하기"
 #: src/mock/mock-runner-view.tsx
 msgctxt "r5QD8t"
 msgid "Stay"
-msgstr "계속 풀기"
+msgstr "계속하기"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "c8fobb"
@@ -10747,7 +10747,7 @@ msgstr "많이"
 #: src/plan/study-rows.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "켜기"
+msgstr "켜짐"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
@@ -12687,7 +12687,7 @@ msgstr "로그아웃"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "{name}님 계정"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"

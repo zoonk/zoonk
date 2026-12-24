@@ -6,6 +6,16 @@ extension View {
   }
 }
 
+extension ActivityStepContent {
+  /// The question is about what the canvas shows, so the two sit side by side on a spread. An
+  /// interaction's canvas is the answer, and so is one that takes the number itself.
+  var asksAboutCanvas: Bool {
+    if practice != nil || renderer?.answersOnCanvas == true { return false }
+    if case .interaction = check { return false }
+    return true
+  }
+}
+
 struct ActivityStepView: View {
   static let answerId = "activity-answer"
 
@@ -28,15 +38,8 @@ struct ActivityStepView: View {
   }
 
   /// On a spread, a canvas the question asks about sits under its prompt, and the learner's page
-  /// holds the question and its answer. An interaction's canvas is the answer, so it stays there.
-  private var isCanvasOnScreen: Bool {
-    if content.practice != nil { return false }
-    if case .interaction = content.check {
-      return false
-    }
-
-    return isPaneSplit
-  }
+  /// holds the question and its answer.
+  private var isCanvasOnScreen: Bool { isPaneSplit && content.asksAboutCanvas }
 
   var body: some View {
     if let practice = content.practice, context.practiceView == .bridge {

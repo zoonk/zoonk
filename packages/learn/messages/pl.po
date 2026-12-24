@@ -1470,7 +1470,7 @@ msgstr "Dobrze!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "Nauczyciel przeczyta tę odpowiedź"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1877,7 +1877,7 @@ msgstr "Energia: {buddy}"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "Gwiazdki"
+msgstr "Gwiazdka"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -2280,7 +2280,7 @@ msgstr "Skopiuj link"
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
-msgstr ""
+msgstr "Szkoła"
 
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
@@ -2455,7 +2455,7 @@ msgstr "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lek
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
 msgid "For finishing every lesson of this course at school."
-msgstr ""
+msgstr "Za ukończenie wszystkich lekcji tego kursu w szkole."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2465,7 +2465,7 @@ msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni.
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgstr "Za ukończenie wszystkich lekcji tego kursu. Czas nauki to czas spędzony na lekcjach. Sama otwarta strona się nie liczy."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -12687,7 +12687,7 @@ msgstr "Wyloguj się"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "Konto: {name}"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"

@@ -885,7 +885,7 @@ msgstr "{count, plural, =0 {新規#レッスン} other {新規#レッスン}}"
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "gVzoS7"
 msgid "since {date}"
-msgstr "{date}以降"
+msgstr "{date}から"
 
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "pkoD_j"
@@ -1351,7 +1351,7 @@ msgstr "学習者ができるようになること"
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr "自分で作成"
+msgstr "自分"
 
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx
