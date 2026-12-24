@@ -14,14 +14,14 @@ struct HandInFlowTests {
     let first = await opened()
     first.text = "The bridge leaned."
     first.leave()
-    try await until { api.asked == ["draft The bridge leaned."] }
+    try await eventually { api.asked == ["draft The bridge leaned."] }
     #expect(draft.text == "The bridge leaned.")
 
     api.failure = nil
     let again = await opened()
     #expect(again.text == "The bridge leaned.")
     again.handIn()
-    try await until { again.task?.state == .handedIn }
+    try await eventually { again.task?.state == .handedIn }
     #expect(api.asked.last == "hand in The bridge leaned.")
     #expect(draft.text == nil)
   }
@@ -32,13 +32,13 @@ struct HandInFlowTests {
     api.failure = APIError.network
     flow.add([{ .ready(Self.page) }])
     #expect(!flow.mayHandIn)
-    try await until { flow.unsent.count == 1 }
+    try await eventually { flow.unsent.count == 1 }
     #expect(flow.trouble == .notSent)
     #expect(!flow.mayHandIn)
 
     api.failure = nil
     flow.retry(flow.unsent[0])
-    try await until { flow.mayHandIn }
+    try await eventually { flow.mayHandIn }
     #expect(flow.task?.files.map(\.name) == ["page.jpg"])
   }
 
@@ -47,7 +47,7 @@ struct HandInFlowTests {
     let flow = await opened(isText: true)
     flow.text = "The bridge leaned, "
     flow.add([{ .ready(Self.page) }])
-    try await until { flow.pageNote == .checkIt }
+    try await eventually { flow.pageNote == .checkIt }
     #expect(flow.text == "The bridge leaned,\n\nand then it fell.")
   }
 

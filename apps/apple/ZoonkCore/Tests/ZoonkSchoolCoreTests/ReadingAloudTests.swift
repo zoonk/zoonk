@@ -12,10 +12,10 @@ struct ReadingAloudTests {
   @Test func theLastWordEndsTheReadingByItself() async throws {
     let reading = try await started()
     microphone.say()
-    try await until { reading.at == 3 }
+    try await eventually { reading.at == 3 }
     #expect(reading.step == .reading)
     microphone.say()
-    try await until { reading.step == .ready }
+    try await eventually { reading.step == .ready }
     #expect(reading.result?.pace == 92)
     #expect(!microphone.isOn)
   }
@@ -24,12 +24,12 @@ struct ReadingAloudTests {
     let reading = try await started()
     api.failures = [APIError.network]
     microphone.say()
-    try await until { reading.at == 3 }
+    try await eventually { reading.at == 3 }
     #expect(api.heard == [0])
 
     api.failures = Array(repeating: APIError.network, count: 4)
     microphone.say()
-    try await until { reading.step == .failed }
+    try await eventually { reading.step == .failed }
     #expect(api.finishes == 0)
     #expect(!microphone.isOn)
   }
@@ -46,7 +46,7 @@ struct ReadingAloudTests {
     let reading = reading()
     api.failures = [SchoolRefusal(code: "REFUSED", reason: "enoughForToday")]
     reading.start(words: Self.words)
-    try await until { reading.step == .enough }
+    try await eventually { reading.step == .enough }
   }
 
   @Test func monthsAreDrawnOnlyWhenTheyGrew() {
@@ -66,7 +66,7 @@ struct ReadingAloudTests {
   private func started() async throws -> ReadingAloud {
     let reading = reading()
     reading.start(words: Self.words)
-    try await until { reading.step == .reading }
+    try await eventually { reading.step == .reading }
     return reading
   }
 }
