@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { DbNull, type Work } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -135,7 +136,8 @@ export const seeReadAloud = defineSchoolRead({
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
-const ownReading = z.object({ workId: uuidSchema() });
+/** One beginning of a reading: its work, and an id no other beginning has. */
+const ownReading = z.object({ attemptId: uuidSchema(), workId: uuidSchema() });
 
 /** Begins, or begins again from the first word. */
 export const startReading = defineSchoolChange({
@@ -177,13 +179,14 @@ export const startReading = defineSchoolChange({
     }
 
     const sentMs = held ? readSentMs(held.work) : 0;
+    const attemptId = randomUUID();
 
     await db.work.update({
-      data: { firstRead: DbNull, place: toJson(startPlace(sentMs)) },
+      data: { firstRead: DbNull, place: toJson(startPlace({ attemptId, sentMs })) },
       where: { id },
     });
 
-    return { after: {}, before: null, output: { workId: id } };
+    return { after: {}, before: null, output: { attemptId, workId: id } };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
@@ -210,11 +213,11 @@ export const seeReadingPlace = defineSchoolRead({
 export const finishReading = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
-  input: z.strictObject({ workId: uuidSchema() }),
+  input: z.strictObject(ownReading.shape),
   isOwnWork: true,
   name: "finishReading",
   output: z.object({ hardWords: z.array(z.string()), pace: z.int().nullable() }),
-  run: async ({ db, now }, { workId }) => {
+  run: async ({ db, now }, { attemptId, workId }) => {
     const held = await holdWork(db, workId);
 
     const given: AssignmentContent<"readAloud"> | null =
@@ -227,12 +230,11 @@ export const finishReading = defineSchoolChange({
     const { work } = held;
     const place = readPlace(work);
     const saved = work.state === "started" ? null : readReading(work);
+    const reading = saved ?? (place?.attemptId === attemptId ? scoreReading(place) : null);
 
-    if (!saved && !place) {
+    if (!reading) {
       return refuse("notStarted");
     }
-
-    const reading = saved ?? scoreReading(place ?? startPlace());
 
     if (!saved) {
       await db.work.update({

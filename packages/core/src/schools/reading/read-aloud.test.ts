@@ -70,7 +70,8 @@ const giveText = () =>
 async function begin(assignmentId?: string) {
   const given = assignmentId ?? ready<{ assignmentId: string }>(await giveText()).assignmentId;
   const started = await asStudent(() => changeSchool(startReading, { assignmentId: given }));
-  return { assignmentId: given, workId: ready<{ workId: string }>(started).workId };
+  const attempt = ready<{ attemptId: string; workId: string }>(started);
+  return { assignmentId: given, attempt, workId: attempt.workId };
 }
 
 function hears(words: string) {
@@ -79,12 +80,23 @@ function hears(words: string) {
   >);
 }
 
-const say = (workId: string, number: number) =>
-  asStudent(() => hearPiece({ audio: PIECE, number, workId }));
+type Attempt = { attemptId: string; workId: string };
 
-const finish = async (workId: string) =>
+/** Holds the next hearing open until it's told what was said. */
+function holdHearing() {
+  const held = Promise.withResolvers<Awaited<ReturnType<typeof transcribeSpeech>>>();
+  vi.mocked(transcribeSpeech).mockImplementationOnce(() => held.promise);
+
+  return (words: string) =>
+    held.resolve({ data: { text: words } } as Awaited<ReturnType<typeof transcribeSpeech>>);
+}
+
+const say = (attempt: Attempt, number: number) =>
+  asStudent(() => hearPiece({ ...attempt, audio: PIECE, number }));
+
+const finish = async (attempt: Attempt) =>
   ready<{ hardWords: string[]; pace: number | null }>(
-    await asStudent(() => changeSchool(finishReading, { workId })),
+    await asStudent(() => changeSchool(finishReading, attempt)),
   );
 
 /** Every column of a school's own tables that could hold one, read from inside the school. */
@@ -139,25 +151,25 @@ describe("reading aloud", () => {
   afterEach(() => stop());
 
   it("follows a child to the end and keeps numbers and hard words, never the sound", async () => {
-    const { assignmentId, workId } = await begin();
+    const { assignmentId, attempt, workId } = await begin();
     const words = text.split(/\s+/u);
     const half = Math.floor(words.length / 2);
 
     hears(words.slice(0, half).join(" ").replace("pitcher", "picture"));
-    const first = await say(workId, 0);
+    const first = await say(attempt, 0);
 
     expect(first).toStrictEqual({ at: half, status: "heard" });
 
     // The same piece again after a lost answer moves nothing, and nobody hears it twice.
 
-    await expect(say(workId, 0)).resolves.toStrictEqual({ at: half, status: "heard" });
+    await expect(say(attempt, 0)).resolves.toStrictEqual({ at: half, status: "heard" });
 
     hears(words.slice(half).join(" "));
 
-    await expect(say(workId, 1)).resolves.toStrictEqual({ at: words.length, status: "heard" });
+    await expect(say(attempt, 1)).resolves.toStrictEqual({ at: words.length, status: "heard" });
 
     // Two pieces of 5 seconds of voice with a second of quiet between them.
-    const { hardWords, pace } = await finish(workId);
+    const { hardWords, pace } = await finish(attempt);
 
     expect(hardWords).toStrictEqual(["pitcher"]);
     expect(pace).toBe(Math.round(((words.length - 1) * 60) / 11));
@@ -200,9 +212,9 @@ describe("reading aloud", () => {
   });
 
   it("sends a voice only to the one transcriber, with no name and the text left out", async () => {
-    const { workId } = await begin();
+    const { attempt } = await begin();
     hears("In a spell of dry weather");
-    await say(workId, 0);
+    await say(attempt, 0);
 
     expect(transcribeSpeech).toHaveBeenCalledExactlyOnceWith({
       analytics: { contentScope: "personal" },
@@ -213,7 +225,7 @@ describe("reading aloud", () => {
   });
 
   it("gives no number when nobody could listen, and keeps nothing of what was said", async () => {
-    const { assignmentId, workId } = await begin();
+    const { assignmentId, attempt } = await begin();
 
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(
       Object.assign(new Error("No provider keeps nothing"), {
@@ -221,12 +233,12 @@ describe("reading aloud", () => {
       }),
     );
 
-    await expect(say(workId, 0)).resolves.toStrictEqual({ at: 0, status: "heard" });
+    await expect(say(attempt, 0)).resolves.toStrictEqual({ at: 0, status: "heard" });
 
     hears(text);
-    await say(workId, 1);
+    await say(attempt, 1);
 
-    await expect(finish(workId)).resolves.toStrictEqual({ hardWords: [], pace: null });
+    await expect(finish(attempt)).resolves.toStrictEqual({ hardWords: [], pace: null });
     await expect(findKeptSound()).resolves.toStrictEqual([]);
 
     const read = ready<{ students: object[] }>(
@@ -237,22 +249,22 @@ describe("reading aloud", () => {
   });
 
   it("asks for each piece once, however many times and however close together it's sent", async () => {
-    const { workId } = await begin();
+    const { attempt } = await begin();
 
     vi.mocked(transcribeSpeech).mockResolvedValue({ data: { text: "In a spell" } } as Awaited<
       ReturnType<typeof transcribeSpeech>
     >);
 
-    await Promise.all([say(workId, 0), say(workId, 0), say(workId, 0)]);
-    await say(workId, 0);
-    await say(workId, 7);
+    await Promise.all([say(attempt, 0), say(attempt, 0), say(attempt, 0)]);
+    await say(attempt, 0);
+    await say(attempt, 7);
 
     expect(transcribeSpeech).toHaveBeenCalledOnce();
   });
 
   it("refuses the next start after a day of beginning again, across every try", async () => {
-    const { assignmentId, workId } = await begin();
-    await finish(workId);
+    const { assignmentId, attempt, workId } = await begin();
+    await finish(attempt);
 
     await inSchool(({ db }) =>
       db.work.update({
@@ -278,11 +290,11 @@ describe("reading aloud", () => {
   });
 
   it("leaves nothing when a server stops in the middle, and the child begins again", async () => {
-    const { assignmentId, workId } = await begin();
+    const { assignmentId, attempt, workId } = await begin();
 
     // It never answers, as one that died wouldn't.
     vi.mocked(transcribeSpeech).mockImplementationOnce(() => new Promise(() => {}));
-    void say(workId, 0);
+    void say(attempt, 0);
 
     await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledOnce(), { timeout: 10_000 });
 
@@ -294,7 +306,61 @@ describe("reading aloud", () => {
 
     hears("In a spell of dry weather");
 
-    await expect(say(workId, 0)).resolves.toMatchObject({ at: 6 });
+    await expect(say(again.attempt, 0)).resolves.toMatchObject({ at: 6 });
+  });
+
+  it("throws away what comes back for an attempt they left, and never counts it in the next one", async () => {
+    const { assignmentId, attempt } = await begin();
+    const answerFirst = holdHearing();
+    const first = say(attempt, 0);
+    await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledOnce(), { timeout: 10_000 });
+
+    // They begin again and say nothing, and only then the first answer comes.
+    const { attempt: next } = await begin(assignmentId);
+    const answerNext = holdHearing();
+    const silent = say(next, 0);
+    await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledTimes(2), { timeout: 10_000 });
+    answerFirst(text);
+
+    await expect(first).resolves.toStrictEqual({ status: "notThere" });
+
+    answerNext("");
+
+    await expect(silent).resolves.toStrictEqual({ at: 0, status: "heard" });
+
+    await expect(asStudent(() => changeSchool(finishReading, attempt))).resolves.toMatchObject({
+      reason: "notStarted",
+    });
+
+    await expect(finish(next)).resolves.toStrictEqual({ hardWords: [], pace: null });
+  });
+
+  it("gives no number when somebody at home says no while a piece is being heard", async () => {
+    const { attempt } = await begin();
+    const { personId } = world.home;
+    const answer = holdHearing();
+    const heard = say(attempt, 0);
+    await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledOnce(), { timeout: 10_000 });
+
+    await inSchool(({ db }) =>
+      db.schoolConsent.create({
+        data: {
+          answer: false,
+          answeredAt: new Date(),
+          answeredBy: "Her mother",
+          personId,
+          proof: "At the office",
+          purpose: AI_CONSENT,
+        },
+      }),
+    );
+
+    answer(text);
+
+    await expect(heard).resolves.toStrictEqual({ at: 0, status: "heard" });
+    await expect(finish(attempt)).resolves.toStrictEqual({ hardWords: [], pace: null });
+
+    await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
   });
 
   it("can't be given with the tool off, and isn't heard for a family that said no", async () => {
@@ -303,7 +369,7 @@ describe("reading aloud", () => {
     await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
 
     await setTools({ readAloud: true });
-    const { assignmentId, workId } = await begin();
+    const { assignmentId, attempt } = await begin();
     const { enrollmentId, personId } = world.home;
 
     await inSchool(({ db }) =>
@@ -323,7 +389,7 @@ describe("reading aloud", () => {
 
     expect(seen).toMatchObject({ canListen: false });
 
-    await say(workId, 0);
+    await say(attempt, 0);
 
     expect(transcribeSpeech).not.toHaveBeenCalled();
     expect(exits).toStrictEqual([]);
@@ -343,7 +409,7 @@ describe("reading aloud", () => {
 
   it("is neither given nor heard in a grade the school left off", async () => {
     await setTools({ readAloud: true });
-    const { assignmentId, workId } = await begin();
+    const { assignmentId, attempt } = await begin();
     await setTools({ readAloud: true }, "off");
 
     await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
@@ -352,7 +418,7 @@ describe("reading aloud", () => {
 
     expect(seen).toMatchObject({ canListen: false });
 
-    await say(workId, 0);
+    await say(attempt, 0);
 
     expect(transcribeSpeech).not.toHaveBeenCalled();
     expect(exits).toStrictEqual([]);
