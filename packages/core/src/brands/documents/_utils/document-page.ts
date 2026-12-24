@@ -1,6 +1,7 @@
 import "server-only";
 import { type BrandDocumentProblem } from "@zoonk/db/enums";
 import { safeAsync } from "@zoonk/utils/error";
+import { toArticleHtml } from "../../../library/sources/article-html";
 import { decodePage } from "../../../library/sources/decode-page";
 import {
   type FetchedDocument,
@@ -10,7 +11,6 @@ import {
 import { hashDocument, parseDocument } from "../../../library/sources/parse-document";
 import { PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { decodeRouteParam } from "../../../navigation/decode-route-param";
-import { toArticleHtml } from "./article-html";
 import { isPageOf } from "./site-addresses";
 
 const PAGE_DEADLINE_MS = 15_000;

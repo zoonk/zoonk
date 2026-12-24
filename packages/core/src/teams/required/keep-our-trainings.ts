@@ -44,6 +44,11 @@ function getMark({ check }: Requirement): number {
   return asked ? Math.round(asked * PERCENT) : USUAL_MARK;
 }
 
+/** Moves with each change of the law that changed our lessons. */
+function getVersion({ changes = [] }: Requirement): number {
+  return 1 + changes.filter(({ inLessons }) => inLessons).length;
+}
+
 async function findOurCompany(tx: TransactionClient): Promise<string> {
   await tx.organization.createMany({
     data: [{ kind: "teams", name: BRAND_NAME, slug: ZOONK_TEAMS_SLUG }],
@@ -148,36 +153,59 @@ function getLanguages({ languages }: Requirement): SupportedLocale[] {
   return [...new Set([DEFAULT_LOCALE, ...languages])];
 }
 
-/** One card's training, with an outline in each of its languages. What's there stays as it is. */
-async function keepCard(
-  tx: TransactionClient,
-  { card, organizationId }: Omit<Outline, "language">,
-): Promise<number> {
-  await lockCourseHome({ homeId: organizationId, transaction: tx });
-  const db = systemDb(tx, organizationId);
+/** One card's training. What's there stays as it is, but for the version a change of the law moved. */
+async function keepTraining(db: SystemDb, card: Requirement): Promise<string> {
+  const version = getVersion(card);
 
-  const existing = await db.teamsTraining.findFirst({
-    include: { editions: { select: { language: true } } },
-    where: { cardId: card.id },
+  await db.teamsTraining.createMany({
+    data: [{ cardId: card.id, mark: getMark(card), title: card.name.en, version }],
+    skipDuplicates: true,
   });
 
-  const training =
-    existing ??
-    (await db.teamsTraining.create({
-      data: { cardId: card.id, mark: getMark(card), title: card.name.en },
-    }));
+  const { id } = await db.teamsTraining.findFirstOrThrow({ where: { cardId: card.id } });
 
-  const has = new Set(existing?.editions.map(({ language }) => language));
-  const missing = getLanguages(card).filter((language) => !has.has(language));
+  await db.teamsTraining.updateMany({ data: { version }, where: { id, version: { lt: version } } });
 
-  for (const language of missing) {
-    // oxlint-disable-next-line no-await-in-loop -- A transaction has one connection.
-    const courseId = await saveOutline(tx, { card, language, organizationId });
-    // oxlint-disable-next-line no-await-in-loop -- As above.
-    await db.teamsEdition.create({ data: { courseId, language, trainingId: training.id } });
+  return id;
+}
+
+/** Its outline in one language, once. */
+async function keepOutline(tx: TransactionClient, outline: Outline): Promise<number> {
+  const { card, language, organizationId } = outline;
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
+
+  const db = systemDb(tx, organizationId);
+  const trainingId = await keepTraining(db, card);
+  const existing = await db.teamsEdition.findFirst({ where: { language, trainingId } });
+
+  if (existing) {
+    return 0;
   }
 
-  return missing.length;
+  const courseId = await saveOutline(tx, outline);
+  await db.teamsEdition.create({ data: { courseId, language, trainingId } });
+  return 1;
+}
+
+/** What the cards ask for that isn't there yet, so a day with nothing new writes nothing. */
+async function listMissing(
+  organizationId: string,
+  cards: readonly Requirement[],
+): Promise<Outline[]> {
+  const kept = await systemDb(prisma, organizationId).teamsTraining.findMany({
+    include: { editions: { select: { language: true } } },
+    where: { cardId: { in: cards.map(({ id }) => id) } },
+  });
+
+  return cards.flatMap((card) => {
+    const training = kept.find(({ cardId }) => cardId === card.id);
+    const has = new Set(training?.editions.map(({ language }) => language));
+    const isBehind = training && training.version < getVersion(card);
+
+    return getLanguages(card)
+      .filter((language) => isBehind || !has.has(language))
+      .map((language) => ({ card, language, organizationId }));
+  });
 }
 
 async function findWritten(tx: TransactionClient, db: SystemDb) {
@@ -243,9 +271,12 @@ export async function keepOurTrainings({
 }: { cards?: readonly Requirement[] } = {}): Promise<KeptTrainings> {
   const organizationId = await prisma.$transaction((tx) => findOurCompany(tx));
 
-  const outlined = await cards.reduce<Promise<number>>(async (earlier, card) => {
+  const missing = await listMissing(organizationId, cards);
+
+  // One write for each language, so a slow one never undoes the others.
+  const outlined = await missing.reduce<Promise<number>>(async (earlier, outline) => {
     const before = await earlier;
-    return before + (await prisma.$transaction((tx) => keepCard(tx, { card, organizationId })));
+    return before + (await prisma.$transaction((tx) => keepOutline(tx, outline)));
   }, Promise.resolve(0));
 
   const opened = await prisma.$transaction((tx) => openWritten(tx, organizationId));

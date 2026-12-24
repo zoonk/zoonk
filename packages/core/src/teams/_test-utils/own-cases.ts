@@ -67,6 +67,11 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     version: 1,
   })),
   listNotes: { input: () => ({}), isAboutTheirs: false },
+  // The company's line changed since, which whoever works there hears.
+  markNoticeRead: {
+    input: () => ({ language: "en", version: "an older one", words: "What it sees of you." }),
+    isAboutTheirs: false,
+  },
   openLesson: aboutLesson(() => ({ version: 1 })),
   openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
   sayItHelped: aboutCourse(() => ({ helped: true })),
@@ -91,6 +96,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   seeNote: aboutNote(),
   seeNotePhoto: aboutNote(),
+  seeNotice: { input: () => ({}), isAboutTheirs: false },
   seeQuestionsToMe: { input: () => ({}), isAboutTheirs: false },
   seeReturns: { input: () => ({}), isAboutTheirs: false },
   seeToday: { input: () => ({}), isAboutTheirs: false },
@@ -115,6 +121,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     }),
     isAboutTheirs: true,
   },
+  startHelp: aboutLesson(() => ({ requestId: randomUUID(), stepId: null, version: 1 })),
   startLanguage: {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
     isAboutTheirs: true,

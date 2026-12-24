@@ -68,31 +68,56 @@ const ANSWER_STREAM_HEADERS = {
   "x-vercel-ai-ui-message-stream": "v1",
 };
 
-function answerStream(answer: string) {
-  const events = [
-    { type: "start" },
-    { id: "answer", type: "text-start" },
-    { delta: answer, id: "answer", type: "text-delta" },
-    { id: "answer", type: "text-end" },
-    { type: "finish" },
-  ];
+type StreamPart = { type: string } & Record<string, string>;
 
-  const body = [...events.map((event) => JSON.stringify(event)), "[DONE]"]
-    .map((data) => `data: ${data}\n\n`)
-    .join("");
+const FIRST_PARTS: StreamPart[] = [{ type: "start" }, { id: "answer", type: "text-start" }];
+const LAST_PARTS: StreamPart[] = [{ id: "answer", type: "text-end" }, { type: "finish" }];
 
-  return new Response(body, { headers: ANSWER_STREAM_HEADERS, status: 200 });
+function toEvent(part: StreamPart): string {
+  return `data: ${JSON.stringify(part)}\n\n`;
 }
 
+/** The words as they come, in the stream the chat reads. `onEnd` gets the whole answer. */
+function streamAnswer(words: ReadableStream<string>, onEnd: (answer: string) => void): Response {
+  let answer = "";
+
+  const events = words.pipeThrough(
+    new TransformStream<string, string>({
+      flush: (controller) => {
+        onEnd(answer);
+        controller.enqueue(`${LAST_PARTS.map((part) => toEvent(part)).join("")}data: [DONE]\n\n`);
+      },
+      start: (controller) => {
+        controller.enqueue(FIRST_PARTS.map((part) => toEvent(part)).join(""));
+      },
+      transform: (delta, controller) => {
+        answer += delta;
+        controller.enqueue(toEvent({ delta, id: "answer", type: "text-delta" }));
+      },
+    }),
+  );
+
+  return new Response(events.pipeThrough(new TextEncoderStream()), {
+    headers: ANSWER_STREAM_HEADERS,
+    status: 200,
+  });
+}
+
+/** An answer said before this one, so a follow-up is understood. */
+type EarlierAnswer = { answer: string; question: string };
+
 /**
- * A tutor that answers on the device with words the host already has: no request leaves the page and
- * nothing is saved.
+ * A tutor whose talk lives on the page: nothing is saved, and it's gone with the page. `answerTo` streams the words,
+ * or answers with a failed response, which the chat shows and lets somebody send again.
  */
-export function getPreparedTutorConnection(
-  answerTo: (asked: Pick<CreateLessonQuestionInput, "context" | "suggestion">) => string,
+export function getPageTutorConnection(
+  answerTo: (
+    asked: CreateLessonQuestionInput,
+    earlier: EarlierAnswer[],
+  ) => Promise<ReadableStream<string> | Response>,
 ): LessonQuestionConnection {
   const threadId = crypto.randomUUID();
-  const asked: { answer: string; question: LessonQuestionResource }[] = [];
+  const asked: { input: CreateLessonQuestionInput; question: LessonQuestionResource }[] = [];
 
   function find(questionId: string) {
     return asked.find((entry) => entry.question.id === questionId);
@@ -116,7 +141,7 @@ export function getPreparedTutorConnection(
       updatedAt: createdAt,
     };
 
-    asked.push({ answer: answerTo(input), question });
+    asked.push({ input, question });
 
     return Response.json(
       { ...question, missionMoment: null, onboardingMissions: null },
@@ -124,15 +149,24 @@ export function getPreparedTutorConnection(
     );
   }
 
-  function answer(questionId: string) {
+  async function answer(questionId: string) {
     const entry = find(questionId);
 
     if (!entry) {
       return Response.json(null, { status: httpStatus.notFound });
     }
 
-    entry.question = { ...entry.question, answer: entry.answer, status: "completed" };
-    return answerStream(entry.answer);
+    const earlier = asked.flatMap(({ question }) =>
+      question.answer ? [{ answer: question.answer, question: question.question }] : [],
+    );
+
+    const words = await answerTo(entry.input, earlier);
+
+    return words instanceof Response
+      ? words
+      : streamAnswer(words, (said) => {
+          entry.question = { ...entry.question, answer: said, status: "completed" };
+        });
   }
 
   function thread(url: URL) {
@@ -149,7 +183,7 @@ export function getPreparedTutorConnection(
     );
   }
 
-  const exampleFetch: typeof fetch = async (input, init) => {
+  const pageFetch: typeof fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
     const match = QUESTION_PATH.exec(url.pathname);
@@ -172,9 +206,25 @@ export function getPreparedTutorConnection(
 
   return {
     apiUrl: "https://tutor.example",
-    fetch: exampleFetch,
+    fetch: pageFetch,
     getHeaders: () => Promise.resolve({}),
   };
+}
+
+/** A tutor that answers on the device with words the host already has: no request leaves the page. */
+export function getPreparedTutorConnection(
+  answerTo: (asked: Pick<CreateLessonQuestionInput, "context" | "suggestion">) => string,
+): LessonQuestionConnection {
+  return getPageTutorConnection((asked) =>
+    Promise.resolve(
+      new ReadableStream<string>({
+        start(controller) {
+          controller.enqueue(answerTo(asked));
+          controller.close();
+        },
+      }),
+    ),
+  );
 }
 
 /** For a lesson nobody signed in to, such as an example on a public page. */

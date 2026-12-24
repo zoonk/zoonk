@@ -6,7 +6,7 @@ import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { lockCompany } from "../people/_utils/lock-company";
+import { lockCompany, shareCompany } from "../people/_utils/lock-company";
 import { companyDb } from "./company-db";
 import { type TeamsCapability, type TeamsChange, type TeamsRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
@@ -103,10 +103,8 @@ export async function saveTeamsChange(
   tx: TransactionClient,
   { caller, capability, sent }: { caller: CompanyCaller; capability: TeamsChange; sent: unknown },
 ): Promise<Outcome> {
-  if (capability.changesPeople) {
-    await lockCompany(tx, caller.organizationId);
-  }
-
+  const hold = capability.changesPeople ? lockCompany : shareCompany;
+  await hold(tx, caller.organizationId);
   const allowed = await findAllowed({ caller, capability, db: tx });
 
   if (allowed.refused) {
@@ -164,6 +162,14 @@ export async function runTeamsCapability({
   return run({ caller, capability, sent }).catch((error: unknown) => toOutcome(error));
 }
 
+/** Reads from an action, for what somebody is choosing right now. Nothing keeps the answer. */
+export async function readTeams<Input extends z.ZodObject, Output extends z.ZodType>(
+  capability: TeamsRead<Input, Output>,
+  { company, ...asked }: { company: string; input: z.input<Input> },
+): Promise<TeamsAnswer<z.output<Output>>> {
+  return typed(capability, await runTeamsCapability({ capability, company, sent: asked.input }));
+}
+
 /**
  * Reads for a page. Export a function of your own with `"use cache: private"` that takes plain values and calls
  * this, so the page can be ready before the tap. It tags itself.
@@ -178,7 +184,7 @@ export async function askTeams<Input extends z.ZodObject, Output extends z.ZodTy
     cacheTag(getTeamsTag(organizationId));
   }
 
-  return typed(capability, await runTeamsCapability({ capability, company, sent: asked.input }));
+  return readTeams(capability, { company, input: asked.input });
 }
 
 /** Makes a change from an action, and has the company's pages read again. */

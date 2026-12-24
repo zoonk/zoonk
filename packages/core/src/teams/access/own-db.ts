@@ -70,6 +70,7 @@ function shownTo(personId: string): Record<ShownModel, Where> {
     TeamsMessage: { personId },
     TeamsNote: { fromId: personId },
     TeamsPerson: { id: personId },
+    TeamsPoint: { state: { in: ["practiced", "taught"] }, training },
     TeamsProof: { personId },
     TeamsShownPractice: { personId },
     TeamsSituation: { OR: [isOpen, isTheirs, { trainings: { some: training } }] },

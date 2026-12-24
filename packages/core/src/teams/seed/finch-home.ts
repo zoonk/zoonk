@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { endStay } from "../people/stays";
 import { type SeededCompany, writeCompany } from "./write-company";
 
@@ -52,17 +53,6 @@ const FINCH_HOME: SeededCompany = {
   work: ["selfServiceStore"],
 };
 
-const SOFA = {
-  goals: ["Find out what she needs", "Say only what’s true", "Agree on a day"],
-  happened: "Diane Foster’s sofa arrived with a tear in one arm.",
-  hides: "Her mother turns eighty. She has already picked another sofa from another shop.",
-  limit: "Friday evening. After that she wants her money back.",
-  offers: "A new one in ten days, or the one on display by Friday. She pays nothing.",
-  wants: "A sofa in her house before Saturday.",
-  who: "Diane Foster, 58, in a hurry, not rude",
-  worse: "“Unfortunately”. A second sorry with nothing after it. The order number again.",
-};
-
 export async function seedFinchHome(now: Date): Promise<void> {
   const finch = await writeCompany(FINCH_HOME, { now });
 
@@ -77,9 +67,10 @@ export async function seedFinchHome(now: Date): Promise<void> {
       channels: ["phone", "chat"],
       isOpen: true,
       language: "en",
-      page: SOFA,
+      page: sofaArrivedTorn.page,
+      readyId: sofaArrivedTorn.id,
       state: "ready",
-      title: "The sofa arrived torn",
+      title: sofaArrivedTorn.page.title,
     },
   });
 
@@ -223,4 +214,6 @@ export async function seedFinchHome(now: Date): Promise<void> {
   await prisma.$transaction((tx) =>
     endStay(tx, { now: finch.at(3), organizationId, personId: finch.person("Paula Reyes").id }),
   );
+
+  await finch.openMonth();
 }

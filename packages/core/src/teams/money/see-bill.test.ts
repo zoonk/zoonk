@@ -146,7 +146,7 @@ describe(finishWithoutPractice, () => {
     });
 
     await db.teamsTraining.updateMany({
-      data: { mark: null, policyHash: null, situationId: situation.id },
+      data: { mark: null, situationId: situation.id },
       where: { id: refunds.trainingId },
     });
 
@@ -154,7 +154,7 @@ describe(finishWithoutPractice, () => {
 
     const workId = refunds.workOf("noah");
 
-    // With no lessons, nothing to sign and taught in person, it waits for nothing but the practice.
+    // With no lessons and taught in person, it waits for nothing but the practice.
     await db.teamsWork.updateMany({ data: { taughtOn: new Date() }, where: { id: workId } });
 
     const readDone = async () => {

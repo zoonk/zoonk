@@ -105,7 +105,10 @@ async function readName(
 }
 
 /** Whoever invited them by hand, or else whoever runs it. */
-async function findInviter(db: SystemDb, about: string): Promise<string | null> {
+async function findInviter(
+  db: SystemDb,
+  { about, invitedId }: { about: string; invitedId: string },
+): Promise<string | null> {
   const byHand = isUuid(about) ? await readName(db, about) : null;
 
   if (byHand) {
@@ -114,7 +117,7 @@ async function findInviter(db: SystemDb, about: string): Promise<string | null> 
 
   const person = await db.teamsPerson.findFirst({
     orderBy: [{ role: "asc" }, { createdAt: "asc" }],
-    where: { leftOn: null, role: { in: ["runs", "owns"] } },
+    where: { id: { not: invitedId }, leftOn: null, role: { in: ["runs", "owns"] } },
   });
 
   return person?.name ?? null;
@@ -235,7 +238,7 @@ export const MESSAGE_READERS: Readers = {
       const [buddy, first, from, lead] = await Promise.all([
         readName(db, person.buddyId),
         readFirstWork(db, person.id),
-        findInviter(db, message.about),
+        findInviter(db, { about: message.about, invitedId: person.id }),
         readLead(db, person.id),
       ]);
 

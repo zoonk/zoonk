@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
-import { writeOurTrainings } from "../_test-utils/our-trainings";
+import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { excusePerson } from "./excuse";
+import { seeLawChange, tellLawChange } from "./law-changes";
 import { answerLawQuestion, readLawList } from "./law-list";
 import { listRequired } from "./list-required";
 import { readRequired } from "./read-required";
@@ -280,5 +281,61 @@ describe("a year later", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("a law that changes", () => {
+  it("is on the list by its day, and those who took the old course hear what’s new once", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-15T15:00:00Z"), toFake: ["Date"] });
+    await writeOurTrainings(YORK);
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, YORK);
+    const { nina } = world.people;
+
+    await world.db.teamsTraining.updateMany({
+      data: { state: "ready" },
+      where: { id: trainingId },
+    });
+
+    const assignment = await world.db.teamsAssignment.create({
+      data: { forEveryone: true, kind: "training", trainingId },
+    });
+
+    await world.db.teamsWork.create({
+      data: {
+        assignmentId: assignment.id,
+        doneOn: new Date("2027-01-10"),
+        kind: "training",
+        personId: nina.id,
+        trainingId,
+        trainingVersion: 1,
+      },
+    });
+
+    const { trainings } = await get(world, { capability: listRequired });
+
+    expect(trainings.find(({ id }) => id === trainingId)?.changesOn).toBe("2027-02-18");
+
+    await expect(
+      get(world, { capability: seeLawChange, sent: { trainingId } }),
+    ).resolves.toMatchObject({
+      changes: [{ askIds: ["receipt"], hearBy: "2027-02-11", since: "2027-02-18" }],
+      hasNews: false,
+    });
+
+    const tell = () => ask(world, { capability: tellLawChange, sent: { trainingId } });
+
+    await expect(tell()).resolves.toStrictEqual({ reason: "nothingNew", status: "refused" });
+
+    await moveOurVersion(YORK);
+    const answers = await Promise.all([tell(), tell()]);
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    const news = await world.db.teamsWork.findMany({ where: { kind: "news" } });
+
+    expect(news).toMatchObject([{ dueOn: new Date("2027-02-18"), personId: nina.id }]);
+
+    vi.useRealTimers();
   });
 });

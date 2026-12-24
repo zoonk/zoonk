@@ -13,7 +13,7 @@ import { listPeopleLists, readPeopleList, startPeopleList } from "./people-list"
 import { undoPeopleList } from "./undo-people-list";
 
 /** Bigger than a list of 6,000 people with a photo of the company on top. */
-export const MAX_LIST_BYTES = 5_000_000;
+const MAX_LIST_BYTES = 5_000_000;
 
 type Sent =
   | { bytes: Uint8Array; contentType: string; fileName: string }

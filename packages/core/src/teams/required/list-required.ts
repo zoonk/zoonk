@@ -5,6 +5,7 @@ import { findLawCard, hasLessons } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { listCardChanges } from "./law-changes";
 import { toRequirementFacts } from "./law-facts";
 
 const daySchema = z.iso.date();
@@ -12,6 +13,8 @@ const daySchema = z.iso.date();
 const rowSchema = z.object({
   all: z.int().nonnegative(),
   cardId: z.string().nullable(),
+  /** The day its law changes next, or changed not long ago. */
+  changesOn: daySchema.nullable(),
   done: z.int().nonnegative(),
   /** Every how many months, as it's given. Null: once. */
   everyMonths: z.int().nullable(),
@@ -89,6 +92,7 @@ export const listRequired = defineTeamsRead({
       return {
         all,
         cardId,
+        changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
         done,
         everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
         id,

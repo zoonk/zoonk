@@ -1,0 +1,30 @@
+import "server-only";
+import { getExtracted } from "next-intl/server";
+import { type Said, toText } from "./history-entry";
+
+type Kind =
+  | "addReadySituation"
+  | "answerShownPractice"
+  | "keepSituation"
+  | "openSituation"
+  | "saveSituationPage";
+
+/** The conversations its people practice. */
+export async function getPracticeWords(): Promise<Said<Kind>> {
+  const t = await getExtracted("history");
+
+  return {
+    addReadySituation: ({ about, after }) =>
+      t("added a practice from Zoonk: {title}", { title: about ?? toText(after.title) }),
+    answerShownPractice: ({ about }) =>
+      t("answered a practice {name} showed", { name: about ?? "" }),
+    keepSituation: ({ about, after }) =>
+      t("made a practice: {title}", { title: about ?? toText(after.title) }),
+    openSituation: ({ about, after }) =>
+      after.isOpen === true
+        ? t("put {title} in Practice for everybody", { title: about ?? "" })
+        : t("took {title} out of Practice", { title: about ?? "" }),
+    saveSituationPage: ({ about, after }) =>
+      t("changed a practice: {title}", { title: about ?? toText(after.title) }),
+  };
+}

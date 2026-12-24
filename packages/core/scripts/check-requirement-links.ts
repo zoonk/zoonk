@@ -1,4 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
+import { getActAddress } from "../src/requirements/pages/eur-lex";
 import { lawCards } from "../src/requirements/requirements";
 
 const REQUEST_TIMEOUT_MS = 60_000;
@@ -15,29 +16,6 @@ const FORBIDDEN = 403;
 
 /** What a site answers when it wants a person: the page may be there, and a script can't tell. */
 const WANTS_A_PERSON: ReadonlySet<number | undefined> = new Set([ACCEPTED, FORBIDDEN]);
-
-/** A CELEX number writes an act’s own number with at least this many digits. */
-const CELEX_DIGITS = 4;
-
-const EUR_LEX =
-  /^https:\/\/eur-lex\.europa\.eu\/eli\/(?<type>dir|reg)\/(?<year>\d{4})\/(?<number>\d+)\/(?<version>oj|\d{4}-\d{2}-\d{2})$/u;
-
-/**
- * EUR-Lex answers scripts with a challenge, whatever the address. The Publications Office's open
- * service holds the same texts under their CELEX number and says when one doesn't exist.
- */
-function getCheckedAddress(url: string): string {
-  const { number = "", type, version = "", year } = EUR_LEX.exec(url)?.groups ?? {};
-
-  if (!type) {
-    return url;
-  }
-
-  const act = `${year}${type === "reg" ? "R" : "L"}${number.padStart(CELEX_DIGITS, "0")}`;
-  const celex = version === "oj" ? `3${act}` : `0${act}-${version.replaceAll("-", "")}`;
-
-  return `https://publications.europa.eu/resource/celex/${celex}`;
-}
 
 function getSite(url: string) {
   return new URL(url).hostname.replace(/^www\./u, "");
@@ -60,7 +38,7 @@ async function requestPage(url: string, userAgent: string) {
 }
 
 async function openPage(url: string) {
-  const checked = getCheckedAddress(url);
+  const checked = getActAddress(url) ?? url;
 
   const answers = await Promise.all(
     USER_AGENTS.map((userAgent) => requestPage(checked, userAgent)),

@@ -38,7 +38,7 @@ export type NeedsInput = {
 };
 
 /** With calls off, what was given by phone works by chat. With both off, a course counts without it. */
-export function canPractice({
+function canPractice({
   channels,
   company: { callsOn, chatsOn },
 }: Pick<NeedsInput, "channels" | "company">): boolean {
@@ -66,6 +66,7 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { parts, training, work } = input;
   const least = leastSeconds(input);
   const hasPassed = work.result === "passed";
+
   // Whoever began it keeps the lessons they began, so a mark somebody sets later isn't theirs to reach.
   const hasCheck =
     parts.length > 0 ? parts.some(({ isCheck }) => isCheck) : training?.mark !== null;

@@ -23,3 +23,13 @@ export async function lockWork(
 
   return rows.length > 0;
 }
+
+/** Held while a record is corrected, so two people who press at once don't both take its place. */
+export async function lockProof(
+  tx: TransactionClient,
+  { organizationId, proofId }: { organizationId: string; proofId: string },
+): Promise<void> {
+  await tx.$queryRaw`
+    SELECT 1 FROM teams_proofs
+    WHERE organization_id = ${organizationId}::uuid AND id = ${proofId}::uuid FOR NO KEY UPDATE`;
+}

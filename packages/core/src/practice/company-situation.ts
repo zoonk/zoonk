@@ -7,12 +7,12 @@ import {
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toWorkKey } from "../brands/billing/_utils/bill-amounts";
+import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { settleHoldInWrite } from "../brands/billing/holds";
 import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
-import { lockCompany } from "../teams/people/_utils/lock-company";
 
 const MAX_WORDS = 1000;
 const REASONS = { full: "full", off: "off", personFull: "full", unpaid: "noPlan" } as const;
@@ -32,7 +32,7 @@ export const claimSituation = defineTeamsChange({
   reach: "company",
   run: async ({ actor, db, now, tx }, { requestId }) => {
     const { organizationId, userId } = actor;
-    await lockCompany(tx, organizationId);
+    await lockBill(tx, organizationId);
     const workKey = toWorkKey("practice", `chat:${requestId}`);
 
     // Settled or not: a request already heard never writes a second time.
@@ -68,7 +68,7 @@ export const keepSituation = defineTeamsChange({
   output: z.object({ situationId: uuidSchema().nullable() }),
   reach: "company",
   run: async ({ actor, db, tx }, { holdId, language, page }) => {
-    await lockCompany(tx, actor.organizationId);
+    await lockBill(tx, actor.organizationId);
     const hold = await tx.brandHold.findUnique({ where: { id: holdId } });
 
     // Only the claim that set the money aside keeps a page, once.

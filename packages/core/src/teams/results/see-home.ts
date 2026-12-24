@@ -1,11 +1,11 @@
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { countLearners } from "./_utils/count-learners";
+import { readToday } from "./_utils/read-today";
 import { countStates } from "./_utils/work-state";
 
 const WEEKS = 8;
@@ -153,8 +153,7 @@ export const seeHome = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor: { personId }, db, now }) => {
-    const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
-    const today = getDateInTimeZone({ date: now, timeZone });
+    const today = await readToday(db, now);
     const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
 
     const [decisions, starting, weeks, people, trainings] = await Promise.all([
