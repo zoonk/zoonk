@@ -9,6 +9,7 @@ import { workInSchool } from "../access/work-in-school";
 import { type ListContact } from "../imports/list-contract";
 import { readEmails, readPhones } from "../imports/read-contacts";
 import { openChannels } from "../messages/channels/open-channels";
+import { isStillHere } from "../messages/may-answer";
 import { listWaysToReach } from "../messages/plan-delivery";
 import { pickLanguage } from "../messages/read-message";
 import { sendFamilyCode } from "./family-code";
@@ -51,18 +52,23 @@ async function readTyped(typed: string): Promise<ListContact[]> {
   return [...new Map(phones.map((phone) => [phone.address, phone])).values()];
 }
 
-/** Everyone this address reaches who may see a child, in every school that has it. */
+/** Everyone this address reaches who may see a child that's still at the school, in every school that has it. */
 async function listPeopleAt(address: string) {
   const schoolIds = await findSchoolsWithAddress(address);
   const channels = new Set(openChannels().keys());
+  const now = new Date();
 
   const found = await Promise.all(
     schoolIds.map((schoolId) =>
       workInSchool(schoolId, async ({ db, school }) => {
         const contacts = await db.contact.findMany({
-          include: { person: true },
+          include: {
+            person: {
+              include: { children: { select: { childId: true }, where: { maySee: true } } },
+            },
+          },
           orderBy: { createdAt: "asc" },
-          where: { address, person: { children: { some: { maySee: true } }, mergedIntoId: null } },
+          where: { address, person: { mergedIntoId: null } },
         });
 
         const byPerson = Map.groupBy(
@@ -70,18 +76,20 @@ async function listPeopleAt(address: string) {
           ({ personId }) => personId,
         );
 
-        return [...byPerson.values()].flatMap(([contact]) =>
-          contact
-            ? [
-                {
-                  contact,
-                  language: pickLanguage({ contacts: [contact], person: contact.person, school }),
-                  school: school.name,
-                  schoolId,
-                },
-              ]
-            : [],
-        );
+        const people = [];
+
+        for (const [contact] of byPerson.values()) {
+          const childIds = contact?.person.children.map(({ childId }) => childId) ?? [];
+
+          // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+          if (contact && (await isStillHere({ childIds, db, now, school }))) {
+            const { person } = contact;
+            const language = pickLanguage({ contacts: [contact], person, school });
+            people.push({ contact, language, school: school.name, schoolId });
+          }
+        }
+
+        return people;
       }),
     ),
   );

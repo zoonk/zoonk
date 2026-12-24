@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -7,6 +8,7 @@ import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { type SchoolsDb } from "../access/in-schools";
 import { askSchool } from "../access/run-school-capability";
+import { digestSecret } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
@@ -61,6 +63,26 @@ async function pass(sent: {
 
   return answer.status;
 }
+
+/** What a copy of the table says of one, with what's its own taken out. */
+const readRows = ({ address, attemptId }: { address: string; attemptId: string }) => {
+  const owner = digestSecret(`family-door:${address}`);
+
+  return prisma.verification
+    .findMany({
+      orderBy: { identifier: "asc" },
+      where: { OR: [{ identifier: { contains: owner } }, { identifier: { contains: attemptId } }] },
+    })
+    .then((rows) =>
+      rows
+        .map(({ createdAt, expiresAt, identifier, value }) => ({
+          identifier: identifier.replace(owner, "owner").replace(attemptId, "attempt"),
+          minutes: Math.round((expiresAt.getTime() - createdAt.getTime()) / MS_PER_MINUTE),
+          value: value.replaceAll(/[0-9a-f]/gu, "x"),
+        }))
+        .toSorted((a, b) => (a.identifier < b.identifier ? -1 : 1)),
+    );
+};
 
 const wrongFor = (code: string) => (code === "111111" ? "222222" : "111111");
 
@@ -234,6 +256,62 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await expect(ask(mother, randomUUID())).resolves.toBe("sent");
 
     expect(mail.sent.map(({ address }) => address)).toStrictEqual([mother]);
+  });
+
+  it("opens nothing once they're no longer a guardian, or their child left, though the school still has it", async () => {
+    const { enrollmentId, personId: childId, schoolId } = world.home;
+    const ended = { endsOn: new Date("2026-01-01") };
+
+    const changes = [
+      (db: SchoolsDb) => db.enrollment.update({ data: ended, where: { id: enrollmentId } }),
+      (db: SchoolsDb) => db.guardian.deleteMany({ where: { childId } }),
+    ];
+
+    for (const change of changes) {
+      const attemptId = randomUUID();
+      // oxlint-disable-next-line no-await-in-loop -- Each is somebody's way in, on another day.
+      await ask(mother, attemptId);
+      const sent = { address: mother, attemptId, code: codeAt(mother) };
+      mail.sent.length = 0;
+      // oxlint-disable-next-line no-await-in-loop -- It changes between the code and typing it.
+      await inside(schoolId, async (db) => change(db));
+
+      // oxlint-disable-next-line no-await-in-loop -- The same one after another.
+      await expect(pass(sent)).resolves.toBe("gone");
+      // oxlint-disable-next-line no-await-in-loop -- The same one after another.
+      await expect(ask(mother, randomUUID())).resolves.toBe("sent");
+
+      expect(mail.sent).toStrictEqual([]);
+
+      // oxlint-disable-next-line no-await-in-loop -- Back at school for the next one.
+      await inside(schoolId, (db) =>
+        db.enrollment.update({ data: { endsOn: null }, where: { id: enrollmentId } }),
+      );
+    }
+
+    await expect(
+      inside(schoolId, (db) => db.contact.count({ where: { address: mother } })),
+    ).resolves.toBe(1);
+  });
+
+  it("leaves the same rows behind for both when they ask at the same second", async () => {
+    const asked = [mother, `${randomUUID()}@example.com`].map((address) => ({
+      address,
+      attemptId: randomUUID(),
+    }));
+
+    const readBoth = () => Promise.all(asked.map((one) => readRows(one)));
+
+    await Promise.all(asked.map((one) => askAtFamilyDoor(one)));
+    const [known, unknown] = await readBoth();
+
+    expect(known).toHaveLength(3);
+    expect(unknown).toStrictEqual(known);
+
+    await flush();
+
+    expect(mail.sent.map(({ address }) => address)).toStrictEqual([mother]);
+    await expect(readBoth()).resolves.toStrictEqual([known, known]);
   });
 
   it("asks who's signed in first, and never makes one person of two parents who share it", async () => {
