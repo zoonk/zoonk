@@ -29,6 +29,8 @@ const studentSchema = z.object({
   /** The code of what they are when it isn't "here", or of how they start before anybody said. */
   code: z.string().nullable(),
   enrollmentId: z.string(),
+  /** The office found them somewhere else, and wrote where. */
+  found: z.object({ words: z.string().nullable() }).nullable(),
   name: shownNameSchema,
   number: z.int().nullable(),
   personId: z.string(),
@@ -180,7 +182,7 @@ export const seeRoll = defineSchoolRead({
       slot: slot && toSlot(slot),
       slots: slots.map((one) => toSlot(one)),
       students: students.map((student) => {
-        const { code, told } = startOf(student.wholeId);
+        const { code, found, told } = startOf(student.wholeId);
 
         return {
           ...student,
@@ -188,6 +190,7 @@ export const seeRoll = defineSchoolRead({
           code: counted.has(student.enrollmentId)
             ? (marks.get(student.enrollmentId) ?? null)
             : code,
+          found,
           told,
         };
       }),

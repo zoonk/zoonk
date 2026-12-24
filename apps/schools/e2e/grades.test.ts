@@ -1,4 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInTeacher } from "./teacher";
 
@@ -92,14 +93,19 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   const line = Promise.withResolvers<null>();
 
   // The first save never gets an answer, and is lost only after she has typed another grade.
-  await page.route(
-    "**",
-    async (route) => {
-      await line.promise;
-      await route.abort();
-    },
-    { times: 1 },
-  );
+  let isLost = false;
+
+  await page.route("**", async (route) => {
+    // Pages the browser fetches ahead go through, or one of them is lost in place of the grade.
+    if (isLost || route.request().method() !== "POST") {
+      await route.fallback();
+      return;
+    }
+
+    isLost = true;
+    await line.promise;
+    await route.abort();
+  });
 
   const isSending = page.waitForRequest((request) => request.method() === "POST");
   await quiz.fill("70");
@@ -116,4 +122,35 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
     .toStrictEqual([{ number: 90 }]);
 
   await expect(quiz).toHaveValue("90");
+});
+
+test("Enter goes past a student who left to the next one with a box", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 3 });
+
+  await asSchool(schoolId, async (db) => {
+    const { id } = await db.enrollment.findFirstOrThrow({
+      where: { person: { givenName: "Student 2" } },
+    });
+
+    await db.enrollment.update({
+      data: { endsOn: new Date(Date.now() - 3 * MS_PER_DAY), whyEnded: "left" },
+      where: { id },
+    });
+  });
+
+  await page.goto(`/classes/${classId}/grades`);
+  await page.getByRole("button", { name: "Add a column" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Quiz");
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
+  await page.getByRole("textbox", { name: "Student 1, Quiz" }).click();
+  await page.keyboard.type("70");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("90");
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("textbox", { name: "Student 3, Quiz" })).toHaveValue("90");
 });
