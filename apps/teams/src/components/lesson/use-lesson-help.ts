@@ -17,7 +17,7 @@ function getStepId(context: CreateLessonQuestionInput["context"]): string | null
 }
 
 function connectHelp({ company, ...at }: HelpAt): LessonTutorConfig["connection"] {
-  return getPageTutorConnection(async ({ context, question, requestId }, earlier) => {
+  return getPageTutorConnection(async ({ context, question }, earlier) => {
     const response = await fetch("/api/lesson/help", {
       body: JSON.stringify({
         company,
@@ -25,7 +25,6 @@ function connectHelp({ company, ...at }: HelpAt): LessonTutorConfig["connection"
           ...at,
           earlier: earlier.slice(-MOST_EARLIER),
           question,
-          requestId,
           stepId: getStepId(context),
         },
       }),

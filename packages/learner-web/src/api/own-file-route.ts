@@ -1,4 +1,5 @@
-import { readOwnFile, toOwnFileResponse } from "@zoonk/core/files/read-own-file";
+import { toPrivateFileResponse } from "@zoonk/core/files/private-file";
+import { readOwnFile } from "@zoonk/core/files/read-own-file";
 
 const STATUS = { notFound: 404, unauthorized: 401 } as const;
 
@@ -21,5 +22,5 @@ export async function GET(
     return new Response(null, { status: STATUS[file.status] });
   }
 
-  return toOwnFileResponse({ file, range: request.headers.get("range") });
+  return toPrivateFileResponse({ file, range: request.headers.get("range") });
 }

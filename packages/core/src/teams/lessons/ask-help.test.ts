@@ -26,7 +26,6 @@ const readContext = async (world: TeamsWorld, more: object = {}) => {
       sent: {
         givenId: world.refunds.workOf("nina"),
         lessonId: lesson?.id,
-        requestId: randomUUID(),
         stepId: null,
         version: 1,
         ...more,
@@ -99,6 +98,15 @@ describe("help in a lesson", () => {
       answer: { isCorrect: false },
       scope: { kind: "answer" },
     });
+  });
+
+  it("sets money aside for every answer, the same question sent twice included", async () => {
+    const count = () => prisma.brandHold.count({ where: { organizationId: world.organizationId } });
+
+    const before = await count();
+    await Promise.all([readContext(world), readContext(world)]);
+
+    await expect(count()).resolves.toBe(before + 2);
   });
 
   it("never helps with a check, and starts nothing once the company turned it off", async () => {

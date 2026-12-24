@@ -50,6 +50,7 @@ import { answerReturn, seeReturns } from "./lessons/returns";
 import { sayItHelped } from "./lessons/say-it-helped";
 import { seeCourse } from "./lessons/see-course";
 import { seeLesson } from "./lessons/see-lesson";
+import { seeLessonFile } from "./lessons/see-lesson-file";
 import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { setAiLimit, switchUse } from "./money/change-ai";
 import { askOwnerToPay, authorizePayer, recordPlanChange } from "./money/change-plan";
@@ -242,6 +243,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeAnswer,
   seeCourse,
   seeLesson,
+  seeLessonFile,
   seeMyCourses,
   seeMyPlace,
   seeNote,

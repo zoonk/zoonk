@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -29,20 +30,13 @@ const askSchema = z.strictObject({
   givenId: uuidSchema(),
   lessonId: uuidSchema(),
   question: questionSchema,
-  requestId: uuidSchema(),
   stepId: uuidSchema().nullable(),
   version: z.int().positive(),
 });
 
 /** Sets the company's money aside for one answer, and reads what it's answered from. For `askHelp` alone. */
 export const startHelp = defineOwnChange({
-  input: askSchema.pick({
-    givenId: true,
-    lessonId: true,
-    requestId: true,
-    stepId: true,
-    version: true,
-  }),
+  input: askSchema.pick({ givenId: true, lessonId: true, stepId: true, version: true }),
   load: loadToPlay,
   name: "startHelp",
   output: z.object({
@@ -50,7 +44,7 @@ export const startHelp = defineOwnChange({
     holdId: uuidSchema(),
     userId: uuidSchema(),
   }),
-  run: async ({ loaded, now, ...asking }, { requestId, stepId, version, ...named }) => {
+  run: async ({ loaded, now, ...asking }, { stepId, version, ...named }) => {
     const { actor, db, tx } = asking;
     const { organizationId, userId } = actor;
     const opened = await openForChange(asking, named);
@@ -70,7 +64,13 @@ export const startHelp = defineOwnChange({
 
     const saved = answers.findLast((answer) => answer.stepId === stepId);
 
-    const held = await holdForCompany(tx, { id: requestId, now, organizationId, what: "help" });
+    const held = await holdForCompany(tx, {
+      // Ours, never the page's: the same request sent again is another answer, paid and limited like the first.
+      id: randomUUID(),
+      now,
+      organizationId,
+      what: "help",
+    });
 
     if (held.status !== "held") {
       return refuse(held.status);
