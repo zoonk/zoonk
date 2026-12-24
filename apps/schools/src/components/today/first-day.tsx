@@ -14,6 +14,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   CalendarClockIcon,
+  CalendarPlusIcon,
   ClockIcon,
   FileTextIcon,
   HeartHandshakeIcon,
@@ -56,6 +57,7 @@ export function hasFirstDay({
   return (
     (facts.hasNoPlan && paysFor) ||
     !facts.hasYear ||
+    facts.isYearOver ||
     facts.students === 0 ||
     facts.needsRest ||
     facts.needsAgreement ||
@@ -64,6 +66,44 @@ export function hasFirstDay({
     facts.needsTeam ||
     facts.isChecking
   );
+}
+
+/** What lets a school with its students in it work every day: a team, hours, and somebody to answer a student. */
+async function listTeamJobs({
+  needsHelpers,
+  needsHours,
+  needsTeam,
+  students,
+}: FirstDayFacts): Promise<Job[]> {
+  const t = await getExtracted();
+
+  if (students === 0) {
+    return [];
+  }
+
+  return [
+    needsTeam && {
+      action: t({
+        description: "Opens the page that lets staff and families in.",
+        message: "Invite",
+      }),
+      href: "/people/invite",
+      icon: UserPlusIcon,
+      label: t("Invite your team"),
+    },
+    needsHours && {
+      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      href: "/classes",
+      icon: CalendarClockIcon,
+      label: t("Say when your classes meet, and who teaches them"),
+    },
+    needsHelpers && {
+      action: t("Pick them"),
+      href: "/settings/talk",
+      icon: HeartHandshakeIcon,
+      label: t("Say who answers when a student asks for someone. Then students can log in."),
+    },
+  ].filter((job) => job !== false);
 }
 
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
@@ -89,15 +129,22 @@ export async function FirstDay({
       icon: FileTextIcon,
       label: t("Check how your school works"),
     },
-    facts.students === 0 && {
-      action: t({
-        description: "Opens the page where a school's list of people is brought in.",
-        message: "Bring a list",
-      }),
-      href: getSetupPath(schoolId, "people"),
-      icon: UsersIcon,
-      label: t("Bring your people"),
+    facts.isYearOver && {
+      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      href: "/settings/year",
+      icon: CalendarPlusIcon,
+      label: t("Get the next school year ready"),
     },
+    facts.students === 0 &&
+      !facts.isYearOver && {
+        action: t({
+          description: "Opens the page where a school's list of people is brought in.",
+          message: "Bring a list",
+        }),
+        href: getSetupPath(schoolId, "people"),
+        icon: UsersIcon,
+        label: t("Bring your people"),
+      },
     facts.needsRest && {
       action: t({
         description: "Opens the page where a school's list of people is brought in.",
@@ -123,30 +170,7 @@ export async function FirstDay({
         icon: SparklesIcon,
         label: t("Try everything for 60 days"),
       },
-    facts.needsTeam &&
-      facts.students > 0 && {
-        action: t({
-          description: "Opens the page that lets staff and families in.",
-          message: "Invite",
-        }),
-        href: "/people/invite",
-        icon: UserPlusIcon,
-        label: t("Invite your team"),
-      },
-    facts.needsHours &&
-      facts.students > 0 && {
-        action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
-        href: "/classes",
-        icon: CalendarClockIcon,
-        label: t("Say when your classes meet, and who teaches them"),
-      },
-    facts.needsHelpers &&
-      facts.students > 0 && {
-        action: t("Pick them"),
-        href: "/settings/talk",
-        icon: HeartHandshakeIcon,
-        label: t("Say who answers when a student asks for someone. Then students can log in."),
-      },
+    ...(await listTeamJobs(facts)),
   ].filter((job) => job !== false);
 
   const canWait = facts.isSolo && facts.hasYear && facts.students > 0;

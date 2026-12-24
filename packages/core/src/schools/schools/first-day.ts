@@ -20,6 +20,8 @@ const firstDaySchema = z.object({
   isChecking: z.boolean(),
   /** A teacher alone, whose class of first names needs nobody's signature. */
   isSolo: z.boolean(),
+  /** The last day of its newest year is past, and the next one isn't open. */
+  isYearOver: z.boolean(),
   needsAgreement: z.boolean(),
   /** Someone students could ask for, who doesn't work here anymore. The others answer meanwhile. */
   needsHelperFor: z.string().nullable(),
@@ -82,13 +84,21 @@ export const seeFirstDay = defineSchoolRead({
       where: { state: "saved" },
     });
 
+    const today = getSchoolDay({ now, timeZone: school.timeZone });
+
+    const newest = await db.schoolYear.findFirst({
+      orderBy: { endsOn: "desc" },
+      where: { state: { not: "draft" } },
+    });
+
     const isAccepted = (await db.schoolAgreement.count({ where: { refusedAt: null } })) > 0;
 
     return {
       hasNoPlan: school.kind === "school" && school.plan.state === "none",
-      hasYear: (await db.schoolYear.count({ where: { state: "open" } })) > 0,
+      hasYear: newest !== null,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo: school.kind === "solo",
+      isYearOver: newest !== null && newest.endsOn < today,
       needsAgreement: !school.isConfirmed && !isAccepted,
       needsHelperFor: await findGoneHelper({ db, now, school }),
       needsHelpers: isNew && school.keepsRecords && school.settings.helpers.length === 0,
@@ -101,9 +111,7 @@ export const seeFirstDay = defineSchoolRead({
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
       needsTeam: isNew && !(await hasTeam({ db, now })),
-      students: await db.enrollment.count({
-        where: inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
-      }),
+      students: await db.enrollment.count({ where: inClassFrom(db, today) }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
