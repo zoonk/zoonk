@@ -92,13 +92,16 @@ export function query({ source, sql }: { source: URL; sql: string }): Promise<st
  * someone chose the setting keeps it.
  */
 export async function spaceOutAutovacuum(source: URL): Promise<void> {
-  const chosenBy = await query({
+  // A configuration file can name a value the server hasn't loaded yet.
+  const isUnset = await query({
     source,
-    sql: "SELECT source FROM pg_settings WHERE name = 'autovacuum_naptime'",
+    sql: `SELECT source = 'default' AND NOT EXISTS (
+        SELECT FROM pg_file_settings WHERE pg_file_settings.name = pg_settings.name
+      ) FROM pg_settings WHERE name = 'autovacuum_naptime'`,
   });
 
-  if (chosenBy === "default") {
-    await query({ source, sql: "ALTER SYSTEM SET autovacuum_naptime = '5min'" });
+  if (isUnset === "t") {
+    await query({ source, sql: "ALTER SYSTEM SET autovacuum_naptime = '10min'" });
     await query({ source, sql: "SELECT pg_reload_conf()" });
   }
 }

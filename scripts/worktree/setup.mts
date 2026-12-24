@@ -83,6 +83,8 @@ async function setUpGitLfs(): Promise<void> {
 
   try {
     await run({ args: ["lfs", "install", "--local"], command: "git", cwd: worktree });
+    // Its hooks look through the whole repository for files to lock after each commit and checkout, and ours locks none.
+    await setGitDefault("lfs.setlockablereadonly", "false");
     await run({ args: ["lfs", "pull"], command: "git", cwd: worktree });
   } catch (error) {
     log(
@@ -94,6 +96,17 @@ async function setUpGitLfs(): Promise<void> {
 function setGitConfig(key: string, value: string): Promise<string> {
   const args = ["config", "--local", "--replace-all", key, value];
   return run({ args, command: "git", cwd: worktree });
+}
+
+/** A value someone chose, for this repository or all of theirs, stays. */
+async function setGitDefault(key: string, value: string): Promise<void> {
+  const chosen = await run({ args: ["config", "--get", key], command: "git", cwd: worktree }).catch(
+    () => "",
+  );
+
+  if (!chosen) {
+    await setGitConfig(key, value);
+  }
 }
 
 /**
@@ -124,8 +137,8 @@ async function setUpCheaperGitStatus(): Promise<void> {
   }
 
   try {
-    await setGitConfig("core.preloadIndex", "false");
-    await setGitConfig("core.untrackedCache", "true");
+    await setGitDefault("core.preloadIndex", "false");
+    await setGitDefault("core.untrackedCache", "true");
   } catch (error) {
     log(
       `Git couldn't set up cheaper status checks: ${error instanceof Error ? error.message : String(error)}`,
