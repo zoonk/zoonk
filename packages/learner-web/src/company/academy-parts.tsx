@@ -68,7 +68,7 @@ export async function AcademyPartLinks({ shelves }: Pick<Academy, "shelves">) {
           description: "Names the links that jump to each group of courses on a company's page.",
           message: "On this page",
         })}
-        className="flex flex-wrap justify-center gap-2 pt-2"
+        className="flex flex-wrap justify-center gap-x-2 gap-y-4 pt-2"
       >
         {parts.map(({ id, title }) => (
           <a
