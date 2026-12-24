@@ -68,6 +68,7 @@ function person(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
     proofs: [],
     since: JOINED,
     stay: { fromDay: JOINED, openedAt: JOINED },
+    stays: [{ fromDay: JOINED, toDay: null }],
     workingDays: [1, 2, 3, 4, 5],
     works: [],
     ...attrs,
@@ -160,7 +161,7 @@ describe("what somebody is given", () => {
 
 describe("whoever joins later", () => {
   const LATER = day("2026-05-04");
-  const newcomer = { since: LATER, today: LATER };
+  const newcomer = { since: LATER, stays: [{ fromDay: LATER, toDay: null }], today: LATER };
 
   it("has as many days as everybody had, or counts them from their own first day", () => {
     expect(gets([given("dated", { dueOn: day("2026-03-12") })], newcomer)).toStrictEqual([
@@ -180,6 +181,36 @@ describe("whoever joins later", () => {
         groups: [{ addedAt: LATER, groupId: "support", joinedOn: LATER }],
         today: LATER,
       }),
+    ).toStrictEqual([]);
+  });
+
+  it("starts again from the day somebody who left is back, in their old team too, and keeps what was theirs", () => {
+    const returned = {
+      ...SUPPORT,
+      since: LATER,
+      stays: [
+        { fromDay: JOINED, toDay: day("2026-04-01") },
+        { fromDay: LATER, toDay: null },
+      ],
+      today: LATER,
+    };
+
+    const dated = { dueOn: day("2026-03-12") };
+
+    const all = [
+      given("everyone", dated),
+      given("team", { ...dated, groups: ["support"], trainingId: "lifting" }),
+      given("named", { ...dated, people: ["nina"], trainingId: "scams", whoeverJoins: false }),
+      given("then", { ...dated, trainingId: "tills", whoeverJoins: false }),
+    ];
+
+    expect(gets(all, returned)).toStrictEqual(
+      ["everyone", "named", "team", "then"].map((id) => [id, "2026-05-14", 1]),
+    );
+
+    // Given while they were gone, for whoever was there then.
+    expect(
+      gets([given("between", { givenOn: day("2026-04-20"), whoeverJoins: false })], returned),
     ).toStrictEqual([]);
   });
 

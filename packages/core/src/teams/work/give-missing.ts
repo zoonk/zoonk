@@ -7,6 +7,7 @@ import { findLanguagesOnTheirWay } from "../languages/language-on-its-way";
 import { pickWorkingHours } from "../messages/working-hours";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
+import { latest } from "./_utils/days";
 import { lockPeople } from "./_utils/lock-people";
 import {
   type MovedWork,
@@ -232,8 +233,9 @@ export async function giveMissing(
       proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
         personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
       ),
-      since: person.firstDay ?? person.stays[0]?.fromDay ?? today,
+      since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
+      stays: person.stays,
       workingDays: pickWorkingHours([
         ...person.groups.map(({ group }) => group.workingHours),
         workingHours,
