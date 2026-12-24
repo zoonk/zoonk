@@ -67,11 +67,7 @@ async function CertificatesFrame({ params }: Props) {
   ]);
 
   return (
-    <PlaceChildPage
-      back={{ href: getRequiredPath(company), label: required }}
-      className="gap-9"
-      title={title}
-    >
+    <PlaceChildPage back={{ href: getRequiredPath(company), label: required }} title={title}>
       <Suspense fallback={<RowsSkeleton />}>
         <Certificates params={params} />
       </Suspense>

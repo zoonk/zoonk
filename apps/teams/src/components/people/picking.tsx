@@ -66,6 +66,7 @@ export function PickButton() {
   return (
     <Button
       className="ms-auto"
+      edge="end"
       icon={!isPicking && <ListChecksIcon aria-hidden="true" />}
       onClick={isPicking ? stop : start}
       variant="ghost"

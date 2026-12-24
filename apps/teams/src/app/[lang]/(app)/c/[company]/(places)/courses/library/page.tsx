@@ -57,7 +57,6 @@ async function LibraryFrame({ params, searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
       title={title}
     >
       <Suspense fallback={<RowsSkeleton />}>

@@ -75,7 +75,7 @@ export function PersonRows({ company, people }: { company: string; people: Perso
         return (
           <ListRowLink href={getCompanyPath(company, `/people/${person.id}`)} key={person.id}>
             <ListRowLeading>
-              <PersonAvatar person={person} size="default" />
+              <PersonAvatar person={person} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{person.name}</ListRowTitle>

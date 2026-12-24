@@ -9,7 +9,7 @@ export function AddPeopleLink({ company }: { company: string }) {
 
   return (
     <LearnLink
-      className={buttonVariants({ variant: "outline" })}
+      className={buttonVariants({ size: "sm", variant: "outline" })}
       href={getCompanyPath(company, "/people/add")}
     >
       <PlusIcon aria-hidden="true" />

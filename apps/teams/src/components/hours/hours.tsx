@@ -2,11 +2,11 @@
 
 import { useChange } from "@/components/use-change";
 import { type WorkingHours } from "@zoonk/core/teams/messages/working-hours";
+import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { cn } from "@zoonk/ui/lib/utils";
 import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -74,41 +74,33 @@ function HoursRow({
       <span aria-hidden="true" className="min-w-40 flex-1 font-medium">
         {name}
       </span>
-      <span className="flex gap-1 sm:gap-1.5">
-        {DAYS.map((day) => {
-          const isOn = hours.days.includes(day);
-
-          return (
-            <button
-              aria-label={formatWeekdayName({ locale, weekday: day % SUNDAY })}
-              aria-pressed={isOn}
-              className={cn(
-                "focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-lg text-xs font-medium transition-colors outline-none focus-visible:ring-[3px]",
-                isOn ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
-              )}
-              key={day}
-              onClick={() => toggle(day)}
-              type="button"
-            >
-              {formatWeekdayName({ locale, weekday: day % SUNDAY, width: "short" })}
-            </button>
-          );
-        })}
-      </span>
-      <span className="text-muted-foreground flex items-center gap-2 text-sm">
+      <ChoiceChips className="grid w-full grid-cols-7 gap-1 sm:flex sm:w-auto sm:gap-1.5">
+        {DAYS.map((day) => (
+          <ChoiceChip
+            aria-label={formatWeekdayName({ locale, weekday: day % SUNDAY })}
+            className="px-0 sm:w-11"
+            key={day}
+            onPressedChange={() => toggle(day)}
+            pressed={hours.days.includes(day)}
+          >
+            {formatWeekdayName({ locale, weekday: day % SUNDAY, width: "short" })}
+          </ChoiceChip>
+        ))}
+      </ChoiceChips>
+      <span className="flex w-full items-center gap-2 sm:w-auto">
         <Input
           aria-label={t({
             description: "When work starts, in a field with a time.",
             message: "From",
           })}
-          className="w-36 font-mono"
+          className="flex-1 sm:w-36 sm:flex-none"
           onChange={(event) => setTime("from", event.target.value)}
           type="time"
           value={hours.from}
         />
         <Input
           aria-label={t({ description: "When work ends, in a field with a time.", message: "To" })}
-          className="w-36 font-mono"
+          className="flex-1 sm:w-36 sm:flex-none"
           onChange={(event) => setTime("to", event.target.value)}
           type="time"
           value={hours.to}
@@ -120,6 +112,7 @@ function HoursRow({
               message: "Use everyone’s hours for {name}",
               values: { name },
             })}
+            edge="end"
             onClick={() => save(null)}
             size="icon-sm"
             variant="ghost"

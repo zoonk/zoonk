@@ -14,9 +14,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -45,19 +43,12 @@ export function BringPeople({
 
   return (
     <StepPage
-      end={
-        <LearnLink
-          className={buttonVariants({ variant: "ghost" })}
-          href={isNew ? getCompanyPath(address) : getCompanyPath(address, "/people")}
-        >
-          {isNew
-            ? t({
-                description: "Skips bringing people to a new company for now.",
-                message: "Later",
-              })
-            : t("Cancel")}
-        </LearnLink>
-      }
+      end={{
+        href: isNew ? getCompanyPath(address) : getCompanyPath(address, "/people"),
+        label: isNew
+          ? t({ description: "Skips bringing people to a new company for now.", message: "Later" })
+          : t("Cancel"),
+      }}
       mark={<CompanyName {...company} />}
       title={t("Bring your people")}
     >

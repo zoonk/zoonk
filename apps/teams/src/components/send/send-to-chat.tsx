@@ -11,9 +11,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getSendPath } from "@/lib/send-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
@@ -115,14 +113,10 @@ export function SendToChat({
           </BottomBar>
         )
       }
-      end={
-        <LearnLink
-          className={buttonVariants({ variant: "ghost" })}
-          href={getCompanyPath(company.address)}
-        >
-          {t({ description: "[button] Leaves a step for another day.", message: "Later" })}
-        </LearnLink>
-      }
+      end={{
+        href: getCompanyPath(company.address),
+        label: t({ description: "[button] Leaves a step for another day.", message: "Later" }),
+      }}
       mark={<CompanyName {...company} />}
       title={sending.title}
     >

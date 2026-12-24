@@ -10,7 +10,7 @@ export function Covered({ all, done }: { all: number; done: number }) {
       <Meter as="span" className="hidden w-32 sm:block">
         <MeterFill as="span" className="bg-success" share={all === 0 ? 0 : done / all} />
       </Meter>
-      <span className="text-foreground min-w-20 text-end">
+      <span className="min-w-20 text-end">
         {t({
           description: "How many people have a training, beside its name.",
           message: "{done, number} of {all, number}",
@@ -24,7 +24,7 @@ export function Covered({ all, done }: { all: number; done: number }) {
 /** The same over a page, as wide as it is. */
 export function CoveredBar({ all, done }: { all: number; done: number }) {
   return (
-    <Meter className="h-2">
+    <Meter>
       <MeterFill className="bg-success" share={all === 0 ? 0 : done / all} />
     </Meter>
   );

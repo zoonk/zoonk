@@ -56,7 +56,6 @@ async function Draft({ params }: Pick<Props, "params">) {
     return (
       <PlaceChildPage
         back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-        className="gap-9"
         title={training.title}
       >
         <OurCourse company={company} law={training.law} />
@@ -82,7 +81,6 @@ async function Draft({ params }: Pick<Props, "params">) {
           : { href: getCompanyPath(company, "/courses"), label: t("Courses") }
       }
       bar={<DraftBar company={company} cost={cost} training={training} />}
-      className="gap-10"
       title={
         hasPage && training.editions.length > 0
           ? t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })

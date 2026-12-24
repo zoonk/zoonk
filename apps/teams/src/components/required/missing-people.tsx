@@ -221,7 +221,7 @@ function MissingRow({ company, person, today }: { company: string; person: Perso
   return (
     <ListRow className="items-center">
       <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
+        <PersonAvatar person={person} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>

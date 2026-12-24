@@ -201,7 +201,7 @@ export function RolePeople({
           {rows.map((person) => (
             <ListRow key={`${person.id}-${person.teams[0]?.id ?? ""}`}>
               <ListRowLeading>
-                <PersonAvatar person={person} size="default" />
+                <PersonAvatar person={person} />
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>{person.name}</ListRowTitle>

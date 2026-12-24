@@ -27,7 +27,7 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
   return (
     <ListRow className="items-center py-1.5">
       <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
+        <PersonAvatar person={person} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>

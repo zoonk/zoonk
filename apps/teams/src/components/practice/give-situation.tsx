@@ -11,7 +11,7 @@ export function GiveSituation({
   ...button
 }: { company: string; situation: { id: string; title: string }; today: Date } & Pick<
   React.ComponentProps<typeof Give>,
-  "size" | "variant"
+  "isMain" | "size"
 >) {
   const t = useExtracted();
 

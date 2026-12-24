@@ -152,7 +152,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             <ListRowIcon>
               <UsersIcon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
               {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
               <ListRowDescription>
@@ -174,7 +174,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             <ListRowIcon>
               <MailIcon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="font-normal">{message.words}</ListRowTitle>
               <ListRowDescription>
                 {[toNames(message.groups), toCount(message.people), message.thing]

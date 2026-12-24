@@ -9,6 +9,7 @@ import {
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
+  ListRowNumber,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -132,7 +133,7 @@ export function News({
         <ListRowIcon>
           <RefreshCwIcon />
         </ListRowIcon>
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>
             {days === null
               ? t({
@@ -184,9 +185,7 @@ export function HardSubjects({
         {hard.map((subject, index) => (
           <li key={subject}>
             <ListRow className="items-center">
-              <ListRowLeading className="text-muted-foreground font-mono text-xs">
-                {index + 1}
-              </ListRowLeading>
+              <ListRowNumber>{index + 1}</ListRowNumber>
               <ListRowContent>
                 <ListRowTitle>{subject}</ListRowTitle>
               </ListRowContent>
@@ -289,7 +288,7 @@ export function ProgressNames({
           <ListRowLeading>
             <PersonAvatar person={person} />
           </ListRowLeading>
-          <ListRowContent className={person.signed ? "py-2.5" : undefined}>
+          <ListRowContent>
             <ListRowTitle>{person.name}</ListRowTitle>
             {person.signed && <Signed {...person.signed} />}
           </ListRowContent>

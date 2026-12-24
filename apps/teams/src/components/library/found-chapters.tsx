@@ -17,7 +17,6 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection } from "@zoonk/learn/_components/page";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { BookOpenIcon, LanguagesIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -44,7 +43,7 @@ export function FoundLanguage({
         <ListRowIcon>
           <LanguagesIcon />
         </ListRowIcon>
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
           <ListRowDescription>
             {t({
@@ -81,23 +80,17 @@ export function FoundChapters({
     <PageSection>
       <ListGroup>
         {chapters.map(({ course, id, lessons, title }) => (
-          <ListRowLink
-            end={
-              <ListRowTrailing>
-                {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
-                <RowChevron />
-              </ListRowTrailing>
-            }
-            href={getLibraryChapterPath({ chapterId: id, company })}
-            key={id}
-          >
+          <ListRowLink href={getLibraryChapterPath({ chapterId: id, company })} key={id}>
             <ListRowIcon>
               <BookOpenIcon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle>{title}</ListRowTitle>
               <ListRowDescription>{course.title}</ListRowDescription>
             </ListRowContent>
+            <ListRowTrailing>
+              {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+            </ListRowTrailing>
           </ListRowLink>
         ))}
         <ListRowLink

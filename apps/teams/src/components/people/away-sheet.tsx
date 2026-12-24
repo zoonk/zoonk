@@ -3,6 +3,7 @@
 import { useChange } from "@/components/use-change";
 import { sayAwayAction } from "@/lib/actions/path-actions";
 import { getFirstName } from "@/lib/first-name";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
@@ -13,7 +14,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";

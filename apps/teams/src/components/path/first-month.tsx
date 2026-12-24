@@ -113,7 +113,7 @@ function PartRow({
       <ListRowIcon>
         <MonthIcon {...item} />
       </ListRowIcon>
-      <ListRowContent className={under ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {under && <ListRowDescription>{under}</ListRowDescription>}
       </ListRowContent>

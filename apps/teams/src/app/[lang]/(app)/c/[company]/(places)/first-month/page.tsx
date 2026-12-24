@@ -39,7 +39,6 @@ async function MonthPage({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company), label: t("Today") }}
-      className="gap-9"
       title={t({
         description:
           "Row on a new person's Today page. Opens everything in their first month at a company.",

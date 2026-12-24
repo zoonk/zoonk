@@ -159,7 +159,6 @@ export function DecisionBar({
                 {t("Add a passkey")}
               </a>
             }
-            size="lg"
           />
         </BottomBarActions>
       </BottomBar>
@@ -170,12 +169,7 @@ export function DecisionBar({
     <BottomBar note={notice ? <span role="alert">{notice}</span> : standing}>
       <BottomBarActions
         secondary={
-          <Button
-            disabled={isBusy}
-            onClick={() => setIsDeclining(true)}
-            size="lg"
-            variant="outline"
-          >
+          <Button disabled={isBusy} onClick={() => setIsDeclining(true)} variant="outline">
             {t({ description: "Turns down what an AI asks for.", message: "No" })}
           </Button>
         }

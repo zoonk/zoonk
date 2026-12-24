@@ -72,9 +72,10 @@ function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: 
                 message: "Change: {what}",
                 values: { what: field.label },
               })}
+              edge="end"
               icon={<PencilIcon aria-hidden="true" />}
               onClick={() => onEdit(field)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           </dd>
@@ -220,9 +221,10 @@ export function SituationEditor({ company, situation }: { company: string; situa
             <h2 className="text-sm font-semibold">{goals.label}</h2>
             <Button
               aria-label={t("Change: {what}", { what: goals.label })}
+              edge="end"
               icon={<PencilIcon aria-hidden="true" />}
               onClick={() => setEditing(goals)}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           </span>

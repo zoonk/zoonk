@@ -4,6 +4,7 @@ import { type seeMyCertificates } from "@zoonk/core/teams/proof/sent-certificate
 import {
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
@@ -18,7 +19,14 @@ import { useRecordDay } from "./record-words";
 
 type Certificate = z.output<typeof seeMyCertificates.output>["certificates"][number];
 
-function CertificateRow({ certificate }: { certificate: Certificate }) {
+function CertificateRow({
+  certificate,
+  hasLinks,
+}: {
+  certificate: Certificate;
+  /** Others in the list open. */
+  hasLinks: boolean;
+}) {
   const t = useExtracted();
   const day = useRecordDay();
   const { code, doneOn, isWaiting, title, validUntil } = certificate;
@@ -53,7 +61,10 @@ function CertificateRow({ certificate }: { certificate: Certificate }) {
   return code ? (
     <ListRowLink href={getCertificatePath(code)}>{row}</ListRowLink>
   ) : (
-    <ListRow>{row}</ListRow>
+    <ListRow>
+      {row}
+      {hasLinks && <ListRowChevronSpace />}
+    </ListRow>
   );
 }
 
@@ -74,7 +85,11 @@ export function MyCertificates({ certificates }: { certificates: readonly Certif
   ) : (
     <ListGroup>
       {certificates.map((certificate) => (
-        <CertificateRow certificate={certificate} key={certificate.id} />
+        <CertificateRow
+          certificate={certificate}
+          hasLinks={certificates.some(({ code }) => code !== null)}
+          key={certificate.id}
+        />
       ))}
     </ListGroup>
   );

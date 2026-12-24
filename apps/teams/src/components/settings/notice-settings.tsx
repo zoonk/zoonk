@@ -67,7 +67,7 @@ export function NoticeSettings({
       <BottomBar>
         <BottomBarActions
           secondary={
-            <Button onClick={() => setWriting(true)} size="xl" variant="outline">
+            <Button onClick={() => setWriting(true)} variant="outline">
               {line ? t("Change your line") : t("Add a line")}
             </Button>
           }

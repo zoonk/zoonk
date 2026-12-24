@@ -35,7 +35,7 @@ export function PayrollFiles({ company, today }: { company: string; today: Date 
         <ListRowIcon>
           <ClockIcon aria-hidden="true" />
         </ListRowIcon>
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>
             {t({
               description: "Says that a training somebody has to finish by a day is paid work.",

@@ -58,7 +58,6 @@ export function NoteAnswer({
           <EnterButton
             busy={pending}
             disabled={answer.trim() === ""}
-            enter="off"
             onClick={() =>
               change(() => answerNoteAction(company, { answer: answer.trim(), noteId }), {
                 onReady: () => router.push(getCompanyPath(company, "/courses")),

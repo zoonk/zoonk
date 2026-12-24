@@ -64,7 +64,7 @@ export function WaitingPeople({ company, people }: { company: string; people: Pe
         {people.map((person) => (
           <ListRow key={person.id}>
             <ListRowLeading>
-              <PersonAvatar person={person} size="default" />
+              <PersonAvatar person={person} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{person.name}</ListRowTitle>
