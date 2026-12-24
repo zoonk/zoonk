@@ -31,6 +31,8 @@ type Side = { name: string; team: string | null };
 type Doubt = {
   first: Side;
   id: string;
+  /** Whoever the company has already, when the first is one of them. */
+  knownId: string | null;
   /** The line that joins the other one when they are. */
   row: number;
   second: Side;
@@ -163,7 +165,15 @@ function addPerson({ doubts, people }: Joined, person: PlannedPerson, answers: A
 
   const asked =
     sure === -1
-      ? [{ first: toSide(other), id, row: firstRowOf(person), second: toSide(person) }]
+      ? [
+          {
+            first: toSide(other),
+            id,
+            knownId: null,
+            row: firstRowOf(person),
+            second: toSide(person),
+          },
+        ]
       : [];
 
   if (sure !== -1 || answers[id] === true) {
@@ -234,7 +244,13 @@ function findKnown(
   const id = `${maybe.id}-${firstRowOf(person)}`;
 
   return {
-    doubt: { first: toSide(maybe), id, row: firstRowOf(person), second: toSide(person) },
+    doubt: {
+      first: toSide(maybe),
+      id,
+      knownId: maybe.id,
+      row: firstRowOf(person),
+      second: toSide(person),
+    },
     known: answers[id] === true ? maybe : null,
   };
 }

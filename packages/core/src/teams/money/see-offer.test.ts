@@ -13,7 +13,7 @@ function offerOf(world: TeamsWorld) {
 
 describe("what one more person costs", () => {
   it("is the price its card pays, and nothing before it pays or with a contract", async () => {
-    const world = await makeTeamsWorld();
+    const world = await makeTeamsWorld({ isPaid: false });
 
     await expect(offerOf(world)).resolves.toMatchObject({ data: { cardCents: null } });
 

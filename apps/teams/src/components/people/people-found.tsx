@@ -162,11 +162,14 @@ export function PeopleFound({
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const { address } = company;
 
-  const { added, changed, doubts, isFirst, missing, newTeams, same, teamDoubts } = list;
+  const { added, changed, doubts, isFirst, newTeams, same, teamDoubts } = list;
 
   const isYes = ({ id }: { id: string }) => answers[id] === true;
-  const joined = new Set(doubts.filter((doubt) => isYes(doubt)).map(({ row }) => row));
+  const joinedDoubts = doubts.filter((doubt) => isYes(doubt));
+  const joined = new Set(joinedDoubts.map(({ row }) => row));
+  const here = new Set(joinedDoubts.map(({ knownId }) => knownId));
   const coming = added.filter(({ row }) => !joined.has(row));
+  const missing = list.missing.filter(({ id }) => !here.has(id));
   const isOnlyNew = !isFirst && coming.length > 0 && changed.length + missing.length === 0;
   const isSame = added.length + changed.length + missing.length + doubts.length === 0;
   const price = useAddedPrice(offer, coming.length);

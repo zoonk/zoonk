@@ -127,7 +127,13 @@ export const planSchema = z.object({
     }),
   ),
   doubts: z.array(
-    z.object({ first: sideSchema, id: z.string(), row: z.int(), second: sideSchema }),
+    z.object({
+      first: sideSchema,
+      id: z.string(),
+      knownId: uuidSchema().nullable(),
+      row: z.int(),
+      second: sideSchema,
+    }),
   ),
   fileName: z.string().nullable(),
   id: uuidSchema(),

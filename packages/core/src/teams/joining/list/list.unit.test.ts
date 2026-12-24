@@ -306,7 +306,9 @@ describe("what a list would do", () => {
       same: 1,
     });
 
-    expect(plan.doubts.map(({ id }) => id)).toContain("daniel-1");
+    expect(plan.doubts).toContainEqual(
+      expect.objectContaining({ id: "daniel-1", knownId: "daniel" }),
+    );
   });
 
   it("puts right the email of somebody who never came in, and never one somebody signs in with", async () => {
