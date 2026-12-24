@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- A student's card; asked on the screen that reads it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- A Chromebook or a tablet with no camera signs a student in with their class's code. -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <!-- Who's signed in never leaves the phone: nothing is backed up or moved to another one. -->
+    <application
+        android:name="com.zoonk.schools.app.SchoolsApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/school_data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher_school"
+        android:label="@string/school_app_name"
+        android:roundIcon="@mipmap/ic_launcher_school"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Zoonk">
+        <activity
+            android:name="com.zoonk.schools.app.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- What the school hands out: a student's card and the link of a message to a family. What opens them is after the address's #. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="schools.zoonk.com" />
+                <data android:path="/card" />
+                <data android:pathPattern="/../card" />
+                <data android:path="/m" />
+                <data android:pathPattern="/../m" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

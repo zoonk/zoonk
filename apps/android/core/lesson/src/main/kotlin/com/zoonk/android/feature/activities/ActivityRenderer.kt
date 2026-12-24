@@ -11,7 +11,7 @@ import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
@@ -59,7 +59,7 @@ data class ActivityProps(
     val preview: Boolean = false,
     val showsDebrief: Boolean = false,
     val stepId: String = "",
-    val navigator: AppNavigator? = null,
+    val navigator: LimitNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
     val readings: ActivityReadings? = null,
     val score: PlayScore? = null,

@@ -1,5 +1,6 @@
 package com.zoonk.android.navigation
 
+import com.zoonk.android.data.APP_LANGUAGES
 import com.zoonk.android.data.AppleCallback
 import java.net.URI
 import java.net.URISyntaxException
@@ -19,8 +20,7 @@ object AppLink {
 
     private val uuid = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
-    /** Main's languages, which the app's translations match. */
-    val languages = setOf("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "tr")
+    val languages = APP_LANGUAGES
 
     /**
      * The route for one of main's pages: a `zoonk.com` URL or a path on it (`/pt/plan`), or null

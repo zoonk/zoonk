@@ -118,7 +118,7 @@ class SnackbarTestActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             ZoonkTheme {
-                val snackbars = rememberWindowSnackbars(SnackbarTest.app)
+                val snackbars = rememberWindowSnackbars(SnackbarTest.app.snackbars)
 
                 CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {
                     SnackbarTest.sheet = rememberSendFeedback(SnackbarTest.app, "test", SnackbarTest.sender)

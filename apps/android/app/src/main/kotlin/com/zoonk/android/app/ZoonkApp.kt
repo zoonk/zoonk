@@ -205,7 +205,7 @@ fun ZoonkApp(
     val signedIn = access.value.allows(Requirement.Account)
     val visitor = access.value.isVisitor
 
-    val snackbars = rememberWindowSnackbars(app)
+    val snackbars = rememberWindowSnackbars(app.snackbars)
 
     val pictures = remember(session) { PrivatePictures(app.images, (session as? SessionState.SignedIn)?.session) }
 

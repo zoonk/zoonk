@@ -1,18 +1,15 @@
-import { globSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-
-const SOURCES = path.join(import.meta.dirname, "../Zoonk");
+import { appSources } from "./app-sources.mts";
 
 /** `RowLink` itself, and a link drawn as a button whose style shows no chevron. */
 const ALLOWED = new Set(["DesignSystem/RowLink.swift", "Features/Account/LoginView.swift"]);
 
 describe("a row that pushes a page", () => {
   it("ends in the app's chevron, as a button row does", () => {
-    const bare = globSync("**/*.swift", { cwd: SOURCES })
-      .filter((file) => !ALLOWED.has(file))
-      .flatMap((file) => {
-        const source = readFileSync(path.join(SOURCES, file), "utf8").replaceAll(/\/\/.*$/gmu, "");
+    const bare = appSources()
+      .filter(({ file }) => !ALLOWED.has(file))
+      .flatMap(({ file, source: text }) => {
+        const source = text.replaceAll(/\/\/.*$/gmu, "");
 
         return [...source.matchAll(/\bNavigationLink\s*(?:\.init\s*)?[({]/gu)].map((match) => {
           const line = source.slice(0, match.index).split("\n").length;

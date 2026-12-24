@@ -321,14 +321,14 @@ private struct ListeningMessage: View {
 
   private func failure(_ state: SpeechPlayer.State) -> String? {
     if question.audio == nil && (!question.audioPending || question.audioUnconfirmed) {
-      return ListeningFailedNote.audioDidntPlay
+      return AudioFailedNote.message
     }
 
     guard case .failed(let limit) = state else {
       return nil
     }
 
-    return limit?.words().said ?? ListeningFailedNote.audioDidntPlay
+    return limit?.words().said ?? AudioFailedNote.message
   }
 
   private func play() {
@@ -350,12 +350,6 @@ private struct ListeningMessage: View {
 /// Why a listening question's message didn't play; the row's own button is its retry. A limit a
 /// retry can't lift yet says so in the same room until its time comes.
 struct ListeningFailedNote: View {
-  static var audioDidntPlay: String {
-    String(
-      localized: "The audio didn’t play.", table: "Onboarding",
-      comment: "A level test listening question's message failed to play")
-  }
-
   let limit: HelpLimit?
 
   var body: some View {
@@ -364,9 +358,7 @@ struct ListeningFailedNote: View {
         if let limit, !limit.isOpen(at: now) {
           LimitNotice(limit: limit)
         } else {
-          Text(Self.audioDidntPlay)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          AudioFailedNote()
         }
       }
     }

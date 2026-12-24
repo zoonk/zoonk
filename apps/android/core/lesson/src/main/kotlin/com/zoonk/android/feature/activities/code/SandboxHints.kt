@@ -39,13 +39,12 @@ import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.PracticeHintRow
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.restoredWork
-import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LocalClock
@@ -358,7 +357,7 @@ internal fun SandboxHints(
     model: HintsModel?,
     runHint: String?,
     isChecked: Boolean,
-    navigator: AppNavigator?,
+    navigator: LimitNavigator?,
     isRunning: Boolean,
     work: () -> ActivityHintRequestWork,
     onSolution: () -> Unit,
@@ -417,7 +416,7 @@ private fun HintButton(
 private fun HintNote(
     model: HintsModel?,
     runHint: String?,
-    navigator: AppNavigator?,
+    navigator: LimitNavigator?,
 ) {
     val problem = model?.problem
     val hint = model?.previous?.takeIf { model.showsPrevious } ?: runHint
@@ -431,8 +430,8 @@ private fun HintNote(
                 LimitNotice(
                     limit,
                     LimitSubject.Help,
-                    onCreateAccount = { navigator?.open(AppRoute.Login) },
-                    onSubscribe = { navigator?.open(AppRoute.Subscription) },
+                    onCreateAccount = { navigator?.openSignIn() },
+                    onSubscribe = { navigator?.openSubscription() },
                 )
             }
 

@@ -189,7 +189,7 @@ class SearchSwitchTestActivity : ComponentActivity() {
                 val app = SearchSwitchWindow.app
                 val navigator = rememberAppNavigator()
                 SearchSwitchWindow.navigator = navigator
-                val snackbars = rememberWindowSnackbars(app)
+                val snackbars = rememberWindowSnackbars(app.snackbars)
                 Column {
                     if (SearchSwitchWindow.visible) {
                         SearchHost(app, navigator) {

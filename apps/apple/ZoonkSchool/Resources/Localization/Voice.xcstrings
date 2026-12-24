@@ -1,0 +1,53 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Allow the microphone in Settings, then press Record." : {
+      "comment" : "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."
+    },
+    "Not counted" : {
+      "comment" : "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score."
+    },
+    "Open Settings" : {
+      "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.\n[system-settings] Opens the app’s page in iOS Settings to manage microphone access."
+    },
+    "Our team can listen to this recording and fix how we check speech." : {
+      "comment" : "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer."
+    },
+    "Record" : {
+      "comment" : "Starts a recording. Hints tell the learner to press it by this name."
+    },
+    "Recording sent" : {
+      "comment" : "After the learner sent the recording of their spoken answer to our team."
+    },
+    "Say it when “Speak now” appears" : {
+      "comment" : "Before recording. “Speak now” must match the cue shown when the microphone is on."
+    },
+    "Send recording" : {
+      "comment" : "Button that sends the recording of the learner's spoken answer to our team."
+    },
+    "Speak now" : {
+      "comment" : "Shown the moment the microphone is on: an instruction to start talking now, not a button."
+    },
+    "Still checking. This is taking longer than usual." : {},
+    "Stop" : {
+      "comment" : "Stops a recording. Hints tell the learner to press it by this name."
+    },
+    "This answer already counted as a mistake." : {
+      "comment" : "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake."
+    },
+    "Try sending again" : {
+      "comment" : "Button that sends the learner's recording to our team again, after the first send failed."
+    },
+    "We can’t use your microphone" : {},
+    "We can’t use your microphone. Check it, then press Record." : {
+      "comment" : "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording."
+    },
+    "We couldn’t hear any words. Try again." : {},
+    "We couldn’t hear the whole sentence. Try again." : {},
+    "We couldn’t take this answer back. Wait a moment and try “%@” again." : {
+      "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label."
+    },
+    "We may have missed the start. Say it again." : {}
+  },
+  "version" : "1.0"
+}

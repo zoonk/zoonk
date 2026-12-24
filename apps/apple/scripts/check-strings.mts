@@ -3,6 +3,7 @@ import {
   copyFileSync,
   existsSync,
   globSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
@@ -12,7 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 
 type CompiledString = { key: string; table: string };
 
@@ -36,12 +37,23 @@ type CatalogChange = {
 
 const appleDirectory = path.resolve(import.meta.dirname, "..");
 
-const IGNORED_PATHS = ["DerivedData/**", "node_modules/**", "**/.build/**"];
+const SHARED_FOLDER = "ZoonkShared";
 
-const INPUT_STAMPS =
-  "DerivedData/*/Build/Intermediates.noindex/Zoonk.build/Debug-*/Zoonk.build/Objects-normal/*/zoonk-strings-inputs.sha256";
+/** Whose catalogs hold the words more than one app shows. Another app's entry for one of them is a copy. */
+const OWNER = "Zoonk";
 
-const sourceDirectory = path.join(appleDirectory, "Zoonk");
+const {
+  values: { app, write },
+} = parseArgs({
+  options: {
+    app: { default: "Zoonk", type: "string" },
+    write: { default: false, type: "boolean" },
+  },
+});
+
+const sourceFolders = [app, SHARED_FOLDER];
+
+const inputStamps = `DerivedData/*/Build/Intermediates.noindex/Zoonk.build/Debug-*/${app}.build/Objects-normal/*/zoonk-strings-inputs.sha256`;
 
 // The format specifiers the compiler writes for interpolations, and escaped percent signs.
 const FORMAT_SPECIFIER = /%%|%(?:\d+\$)?(?:@|hh[du]|h[du]|ll[du]|l[duf]|[duf])/gu;
@@ -56,8 +68,8 @@ function readCatalog(file: string): Catalog {
   return JSON.parse(readFileSync(file, "utf8")) as Catalog;
 }
 
-function catalogFiles(): Map<string, string> {
-  const files = globSync("**/*.xcstrings", { cwd: appleDirectory, exclude: IGNORED_PATHS });
+function catalogFiles(owner = app): Map<string, string> {
+  const files = globSync(`${owner}/**/*.xcstrings`, { cwd: appleDirectory });
 
   return new Map(
     files.map((file) => [path.basename(file, ".xcstrings"), path.join(appleDirectory, file)]),
@@ -89,11 +101,11 @@ function normalizeStringsSource(source: string): string {
     }
   }
 
-  const marker = `${path.sep}apps${path.sep}apple${path.sep}Zoonk${path.sep}`;
+  const marker = `${path.sep}apps${path.sep}apple${path.sep}`;
   const markerIndex = source.lastIndexOf(marker);
 
   if (markerIndex !== -1) {
-    const candidate = path.join(appleRoot, "Zoonk", source.slice(markerIndex + marker.length));
+    const candidate = path.join(appleRoot, source.slice(markerIndex + marker.length));
 
     if (existsSync(candidate)) {
       return realpathSync(candidate);
@@ -112,17 +124,17 @@ function readStringsData(file: string): StringsData {
 /** Each app source file's newest build, with the strings the app looks up exactly. */
 function newestStringsData(): StringsData[] {
   const sources = new Set(
-    globSync("**/*.swift", { cwd: sourceDirectory }).map((file) =>
-      realpathSync(path.join(sourceDirectory, file)),
-    ),
+    sourceFolders
+      .flatMap((folder) => globSync(`${folder}/**/*.swift`, { cwd: appleDirectory }))
+      .map((file) => realpathSync(path.join(appleDirectory, file))),
   );
 
-  const inputs = execFileSync("sh", ["scripts/stamp-string-extraction.sh", "inputs"], {
+  const inputs = execFileSync("sh", ["scripts/stamp-string-extraction.sh", "inputs", app], {
     cwd: appleDirectory,
     encoding: "utf8",
   });
 
-  const stamps = globSync(INPUT_STAMPS, { cwd: appleDirectory })
+  const stamps = globSync(inputStamps, { cwd: appleDirectory })
     .map((file) => path.join(appleDirectory, file))
     .filter((file) => readFileSync(file, "utf8") === inputs)
     .map((file) => ({ directory: path.dirname(file), time: statSync(file).mtimeMs }))
@@ -175,6 +187,27 @@ function syncedStrings({ data, file }: { data: StringsData[]; file: string }) {
   }
 }
 
+/** The owner's catalog for a table another app shows shared words from, and an empty one to start that app's with. */
+function ownerCatalog(table: string): Catalog | null {
+  const file = app === OWNER ? undefined : catalogFiles(OWNER).get(table);
+  return file ? readCatalog(file) : null;
+}
+
+/** Makes the catalogs an app needs for the shared words it shows. */
+function createCatalogs(compiled: StringsData[]): void {
+  const existing = catalogFiles();
+
+  for (const table of new Set(compiled.flatMap(({ tables }) => Object.keys(tables)))) {
+    const owned = existing.has(table) ? null : ownerCatalog(table);
+
+    if (owned) {
+      const file = path.join(appleDirectory, app, "Resources/Localization", `${table}.xcstrings`);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, `${JSON.stringify({ ...owned, strings: {} }, null, 2)}\n`);
+    }
+  }
+}
+
 function syncCatalog({
   compiled,
   file,
@@ -185,6 +218,7 @@ function syncCatalog({
   table: string;
 }): CatalogChange {
   const catalog = readCatalog(file);
+  const owned = ownerCatalog(table)?.strings ?? {};
   const entries = new Map(Object.entries(catalog.strings));
   const data = compiled.filter(({ tables }) => Object.hasOwn(tables, table));
   const strings = data.flatMap(({ tables }) => tables[table] ?? []);
@@ -199,10 +233,13 @@ function syncCatalog({
   const updated: string[] = [];
   const synced = data.length > 0 ? syncedStrings({ data, file }) : {};
 
-  for (const [key, entry] of Object.entries(synced).filter(([catalogKey]) =>
+  for (const [key, extracted] of Object.entries(synced).filter(([catalogKey]) =>
     currentKeys.has(catalogKey),
   )) {
-    if (!commentedKeys.has(key) && entry.extractionState !== "manual") {
+    const copied = owned[key];
+    const entry = copied ?? extracted;
+
+    if (!copied && !commentedKeys.has(key) && entry.extractionState !== "manual") {
       delete entry.comment;
     }
 
@@ -230,8 +267,13 @@ function syncCatalog({
   };
 }
 
-function syncCatalogs({ write }: { write: boolean }): void {
+function syncCatalogs(): void {
   const compiled = newestStringsData();
+
+  if (write) {
+    createCatalogs(compiled);
+  }
+
   const catalogs = catalogFiles();
   const changes = [...catalogs].map(([table, file]) => syncCatalog({ compiled, file, table }));
 
@@ -301,5 +343,5 @@ function listStrings(strings: CompiledString[]): string {
 }
 
 if (import.meta.main) {
-  syncCatalogs({ write: process.argv.includes("--write") });
+  syncCatalogs();
 }

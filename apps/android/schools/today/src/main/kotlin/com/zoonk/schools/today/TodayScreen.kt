@@ -1,0 +1,133 @@
+package com.zoonk.schools.today
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Resource
+import com.zoonk.android.data.WithPageReads
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.StatusMessage
+import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.scaffold.centeredColumn
+import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.WhoAmIOutput
+import com.zoonk.schools.data.PersonHere
+import com.zoonk.schools.data.TodayStore
+import kotlinx.coroutines.launch
+import com.zoonk.android.R as ZoonkR
+
+private val PAGE_WIDTH = 720.dp
+
+/** Whoever is signed in opens on their own day, and only theirs is asked for. */
+@Composable
+fun TodayScreen(
+    person: PersonHere,
+    store: TodayStore,
+) {
+    WithPageReads {
+        TabRootScaffold { padding ->
+            val modifier = Modifier.padding(padding)
+            when (person.kind) {
+                WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier) { StudentDay(it) }
+
+                WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, person.who.schools, isOnly = true) }
+
+                WhoAmIOutput.Kind.ADULT -> AdultDay(person.who, store, modifier)
+
+                // A kind of person newer than this build has no day here to show.
+                WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> NoSchool(modifier)
+            }
+        }
+    }
+}
+
+/** A teacher's own children come under their day, from whichever school they go to. */
+@Composable
+private fun AdultDay(
+    who: WhoAmIOutput,
+    store: TodayStore,
+    modifier: Modifier,
+) {
+    val worksHere = who.schools.any { it.roles.isNotEmpty() }
+    val hasFamily = who.schools.any { it.isFamily }
+    when {
+        worksHere && hasFamily -> {
+            // Collected out here so both are asked for at once.
+            val family by store.family.collectShown()
+            OwnDay(store.teacher, modifier) {
+                TeacherDay(it)
+                (family as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, isOnly = false) }
+            }
+        }
+
+        worksHere -> {
+            OwnDay(store.teacher, modifier) { TeacherDay(it) }
+        }
+
+        hasFamily -> {
+            OwnDay(store.family, modifier) { FamilyDay(it, who.schools, isOnly = true) }
+        }
+
+        else -> {
+            NoSchool(modifier)
+        }
+    }
+}
+
+@Composable
+private fun NoSchool(modifier: Modifier) {
+    StatusMessage(ZoonkR.drawable.ic_school, stringResource(R.string.school_none), description = null, modifier) {}
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T : Any> OwnDay(
+    day: Resource<T>,
+    modifier: Modifier,
+    content: @Composable ColumnScope.(T) -> Unit,
+) {
+    val state by day.collectShown()
+    val isRefreshing by day.isRefreshing.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val refresh: () -> Unit = { scope.launch { day.refresh() } }
+
+    PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
+        when (val shown = state) {
+            is LoadState.Loaded -> {
+                Column(
+                    Modifier.verticalScroll(rememberBarScrollState()).centeredColumn(PAGE_WIDTH).padding(pagePadding()),
+                    Arrangement.spacedBy(32.dp),
+                ) {
+                    PageTitleRow(stringResource(R.string.school_place_today))
+                    content(shown.value)
+                }
+            }
+
+            is LoadState.Failed -> {
+                LoadFailedMessage(onRetry = refresh)
+            }
+
+            else -> {
+                PageLoading()
+            }
+        }
+    }
+}

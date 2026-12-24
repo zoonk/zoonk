@@ -1,8 +1,5 @@
-import { globSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-
-const SOURCES = path.join(import.meta.dirname, "../Zoonk");
+import { appSources } from "./app-sources.mts";
 
 /** The ways into a goal, whose bars draw their other action one way (zoonk-design's other-action.md). */
 const FOLDERS = ["Onboarding", "PlanLink", "PlacementTest", "FocusTest"];
@@ -113,9 +110,9 @@ function reached(body: string, file: string, sources: Source[], depth = 2): Sour
 describe("a bar's other action on the way into a goal", () => {
   it("is quiet words, never an outlined button beside the main action", () => {
     const sources = FOLDERS.flatMap((folder) =>
-      globSync(`Features/${folder}/**/*.swift`, { cwd: SOURCES }).map((file) => ({
+      appSources(`Features/${folder}/**/*.swift`).map(({ file, source }) => ({
         file,
-        text: code(readFileSync(path.join(SOURCES, file), "utf8")),
+        text: code(source),
       })),
     );
 

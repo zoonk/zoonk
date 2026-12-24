@@ -46,6 +46,8 @@ public struct LessonStepResult: Hashable, Sendable {
   /// False for an answer the server didn't check: a typed answer it recognized without grading,
   /// or an answer to a screen fixed after the learner started, which counts neither way.
   public var checked = true
+  /// A school's teacher reads this answer, so nobody has judged it yet.
+  public var waitsForTeacher = false
   public var corrections: [Correction] = []
   public var keyPoints: [KeyPoint]?
   /// Partial credit from 0 to 1 (typed and spoken answers).

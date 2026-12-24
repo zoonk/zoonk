@@ -31,8 +31,8 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 
@@ -137,7 +137,7 @@ fun StepView(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     language: LessonLanguage,
     part: StepPart,
     writingOptions: Boolean = true,

@@ -61,24 +61,33 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import java.lang.reflect.Type
 
-/** [baseUrl] is the API's versioned root, ending in `/v1/`. */
+/**
+ * What every client generated from our contracts sends and reads with. [baseUrl] is the API's versioned root, ending in `/v1/`,
+ * and [answers] reads what one client's operations answer beside their contract.
+ */
+fun apiRetrofit(
+    baseUrl: HttpUrl,
+    client: OkHttpClient,
+    vararg answers: Converter.Factory,
+): Retrofit =
+    Retrofit
+        .Builder()
+        .baseUrl(baseUrl)
+        .client(client)
+        .addConverterFactory(Operations)
+        .addConverterFactory(NullBody)
+        .addConverterFactory(SerialNames)
+        .addConverterFactory(FormFields)
+        .apply { answers.forEach(::addConverterFactory) }
+        .addConverterFactory(JsonBodies)
+        .build()
+
+/** The learners' operations, by their tag. */
 class ApiServices(
     baseUrl: HttpUrl,
     client: OkHttpClient,
 ) {
-    private val retrofit =
-        Retrofit
-            .Builder()
-            .baseUrl(baseUrl)
-            .client(client)
-            .addConverterFactory(Operations)
-            .addConverterFactory(NullBody)
-            .addConverterFactory(SerialNames)
-            .addConverterFactory(FormFields)
-            .addConverterFactory(GoalPathBodies)
-            .addConverterFactory(ContentWritingBodies)
-            .addConverterFactory(JsonBodies)
-            .build()
+    private val retrofit = apiRetrofit(baseUrl, client, GoalPathBodies, ContentWritingBodies)
 
     val account: AccountApi by lazy { retrofit.create() }
     val brands: BrandsApi by lazy { retrofit.create() }

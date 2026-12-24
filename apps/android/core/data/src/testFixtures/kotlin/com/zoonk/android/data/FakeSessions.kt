@@ -3,18 +3,6 @@ package com.zoonk.android.data
 import com.zoonk.api.models.RestoreKeySessionResponse
 import kotlinx.coroutines.CompletableDeferred
 
-class FakeSession(
-    var session: AuthenticatedSession?,
-) : SessionSource {
-    val expired = mutableListOf<AuthenticatedSession>()
-    override val current get() = session
-
-    override suspend fun expire(session: AuthenticatedSession) {
-        expired += session
-        if (this.session == session) this.session = null
-    }
-}
-
 class FakeSessionApi : SessionApi {
     val accounts = mutableMapOf<String, String>()
     val revoked = mutableListOf<String>()

@@ -3,3 +3,7 @@ ZoonkAPI/.generated-contract.json
 ZoonkAPI/.generated-hash
 ZoonkAPI/.generated-hash.lock
 ZoonkAPI/Generated/*.swift
+ZoonkSchoolsAPI/.generated-contract.json
+ZoonkSchoolsAPI/.generated-hash
+ZoonkSchoolsAPI/.generated-hash.lock
+ZoonkSchoolsAPI/Generated/*.swift
