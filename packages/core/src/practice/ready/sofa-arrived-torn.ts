@@ -4,6 +4,7 @@ export const sofaArrivedTorn: ReadySituation = {
   channels: ["phone", "chat"],
   id: "sofa-arrived-torn",
   language: "en",
+  openingTells: true,
   page: {
     goals: ["Find out what she needs", "Say only what’s true", "Agree on a day"],
     needsAsking: true,
