@@ -32,7 +32,6 @@ function isText(query: unknown, text: string): boolean {
 /** The pool must pipeline its queries, so what's sent first runs first and nobody waits in between. */
 export function addOpenTogether(pool: Pool): void {
   pool.on("connect", (client) => {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- pg's overloads, passed on as they came.
     const send = client.query.bind(client) as Run;
     let isReading = false;
 
