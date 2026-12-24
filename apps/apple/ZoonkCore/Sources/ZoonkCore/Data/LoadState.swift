@@ -34,6 +34,8 @@ public enum DataDomain: Hashable, Sendable {
   case ownMindMaps
   case savedLessons
   case savedMindMaps
+  /// One of a school's, which Zoonk School names.
+  case school(String)
   case studyReminder
   case userProgress
   case userSession

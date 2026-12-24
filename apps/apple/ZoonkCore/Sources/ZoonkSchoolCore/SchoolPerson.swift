@@ -1,0 +1,92 @@
+import Foundation
+
+/// Who the school says somebody is. The server decides what they may do: a screen shows what
+/// `areas` and each read say, and works out nothing.
+public struct SchoolPerson: Codable, Hashable, Sendable {
+  public enum Kind: String, Codable, Sendable {
+    case adult, family, student
+    /// A kind of person newer than this build.
+    case unknown
+  }
+
+  public struct Buddy: Codable, Hashable, Sendable {
+    public let kind: String
+    public let name: String?
+
+    public init(kind: String, name: String?) {
+      self.kind = kind
+      self.name = name
+    }
+  }
+
+  public let kind: Kind
+  /// An adult's Zoonk account.
+  public let accountID: String?
+  public let name: String?
+  public let buddy: Buddy?
+  public let schools: [SchoolHere]
+
+  public init(
+    kind: Kind, accountID: String? = nil, name: String?, buddy: Buddy? = nil, schools: [SchoolHere]
+  ) {
+    self.kind = kind
+    self.accountID = accountID
+    self.name = name
+    self.buddy = buddy
+    self.schools = schools
+  }
+
+  /// Someone's own children go to one of the schools, a teacher's too.
+  public var hasFamily: Bool { schools.contains(where: \.isFamily) }
+}
+
+/// A school somebody belongs to, and what's theirs there.
+public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
+  /// Whether an area only shows or changes too, in the server's own word.
+  public enum Access: String, Codable, Sendable {
+    case change, see
+  }
+
+  public struct Role: Codable, Hashable, Sendable {
+    /// What this school calls it.
+    public let name: String?
+    public let role: String
+
+    public init(name: String?, role: String) {
+      self.name = name
+      self.role = role
+    }
+  }
+
+  public let id: String
+  public let name: String
+  public let personID: String
+  public let color: String?
+  public let crestURL: URL?
+  public let isFamily: Bool
+  /// Families, messages and records: a school we haven't confirmed keeps none.
+  public let keepsRecords: Bool
+  /// Whose country's words, marks and terms it uses.
+  public let place: String
+  public let roles: [Role]
+  public let timeZone: String
+  public let areas: [String: Access]
+
+  public init(
+    id: String, name: String, personID: String, color: String? = nil, crestURL: URL? = nil,
+    isFamily: Bool = false, keepsRecords: Bool = true, place: String, roles: [Role] = [],
+    timeZone: String, areas: [String: Access] = [:]
+  ) {
+    self.id = id
+    self.name = name
+    self.personID = personID
+    self.color = color
+    self.crestURL = crestURL
+    self.isFamily = isFamily
+    self.keepsRecords = keepsRecords
+    self.place = place
+    self.roles = roles
+    self.timeZone = timeZone
+    self.areas = areas
+  }
+}

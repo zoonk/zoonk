@@ -18,6 +18,7 @@ let package = Package(
   products: [
     .library(name: "ZoonkWire", targets: ["ZoonkWire"]),
     .library(name: "ZoonkCore", targets: ["ZoonkCore"]),
+    .library(name: "ZoonkSchoolCore", targets: ["ZoonkSchoolCore"]),
   ],
   targets: [
     .target(
@@ -34,9 +35,20 @@ let package = Package(
       ],
       swiftSettings: sharedSwiftSettings
     ),
+    // Only Zoonk School links it.
+    .target(
+      name: "ZoonkSchoolCore",
+      dependencies: ["ZoonkCore"],
+      swiftSettings: sharedSwiftSettings
+    ),
     .testTarget(
       name: "ZoonkCoreTests",
       dependencies: ["ZoonkCore", "ZoonkWire"],
+      swiftSettings: sharedSwiftSettings
+    ),
+    .testTarget(
+      name: "ZoonkSchoolCoreTests",
+      dependencies: ["ZoonkCore", "ZoonkSchoolCore"],
       swiftSettings: sharedSwiftSettings
     ),
   ]

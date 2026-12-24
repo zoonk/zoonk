@@ -4,10 +4,17 @@ import Observation
 /// A bearer token belongs to one account, so the token is the identity: a restored session is the
 /// same before and after `GET /me` names its account.
 public struct AuthenticatedSession: Hashable, Sendable {
-  public let bearerToken: String
+  /// How a request carries the token: an account's, or a session a school gave a child or a family.
+  public enum Door: String, Codable, Sendable {
+    case account, school
+  }
 
-  public init(bearerToken: String) {
+  public let bearerToken: String
+  public let door: Door
+
+  public init(bearerToken: String, door: Door = .account) {
     self.bearerToken = bearerToken
+    self.door = door
   }
 }
 
