@@ -171,3 +171,60 @@ export async function sendSchoolPaymentFailed({
     to: email,
   });
 }
+
+/** The last word before a school's records go. */
+export async function sendSchoolDeletionNotice({
+  email,
+  language,
+  on,
+  school,
+  url,
+}: {
+  email: string;
+  language: string;
+  on: Date;
+  school: string;
+  url: string;
+}): Promise<void> {
+  const t = await getTranslation(language);
+
+  const fill = (text: string) =>
+    text.replace("{day}", () => toDay(on, language)).replace("{school}", () => school);
+
+  await send({
+    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolDeletionIntro))}</p>${button(t.schoolDeletionAction, url)}`,
+    subject: fill(t.schoolDeletionSubject),
+    to: email,
+  });
+}
+
+/** The certificate of a school's deletion. It's the only copy, so it says everything by itself. */
+export async function sendSchoolDeleted({
+  email,
+  language,
+  on,
+  people,
+  school,
+  schoolId,
+}: {
+  email: string;
+  language: string;
+  on: Date;
+  people: number;
+  school: string;
+  schoolId: string;
+}): Promise<void> {
+  const t = await getTranslation(language);
+
+  const fill = (text: string) =>
+    text
+      .replace("{day}", () => toDay(on, language))
+      .replace("{people}", () => new Intl.NumberFormat(language).format(people))
+      .replace("{school}", () => school);
+
+  await send({
+    html: `<p style="margin:0 0 20px">${escapeHtml(fill(t.schoolDeletedBody))}</p>${quiet(t.schoolDeletedCode.replace("{code}", () => schoolId))}`,
+    subject: fill(t.schoolDeletedSubject),
+    to: email,
+  });
+}

@@ -1,7 +1,6 @@
-import { list } from "@vercel/blob";
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { seal } from "../access/seal";
@@ -31,7 +30,6 @@ describe("taking a school's records out", () => {
   beforeAll(async () => {
     world = await makeSchoolWorld();
     keepPrivateBlobsInMemory();
-    vi.mocked(list).mockResolvedValue({ blobs: [], hasMore: false });
     const { classId, classSubjectId, enrollmentId, personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db }) => {

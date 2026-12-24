@@ -86,6 +86,7 @@ model School {
   people           SchoolPerson[]
   years            SchoolYear[]
   imports          SchoolImport[]
+  holds            RecordHold[]
   messages         SchoolMessage[]
 
   @@unique([officialSchoolId], map: "schools_confirmed_official_school_key", where: raw("confirmed_at IS NOT NULL"))
@@ -278,6 +279,7 @@ model SchoolPerson {
   deliveries           MessageDelivery[]
   offeredSlots         MeetingSlot[]     @relation("offeredSlots")
   slotsAbout           MeetingSlot[]     @relation("slotsAbout")
+  holds                RecordHold[]
   receipts             SchoolReceipt[]
 
   @@unique([schoolId, id])
@@ -434,6 +436,28 @@ model PersonNote {
   @@index([personId, happenedOn])
   @@index([personId], map: "person_notes_alerts_idx", where: raw("is_alert"))
   @@map("person_notes")
+}
+
+/// Records nobody may delete yet, for a court case or an open dispute. No person is the whole school.
+model RecordHold {
+  id        String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String        @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  school    School        @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  personId  String?       @map("person_id") @db.Uuid
+  person    SchoolPerson? @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Restrict)
+  why       String
+  /// Who needs them kept, such as a court or a lawyer.
+  askedBy   String        @map("asked_by")
+  /// The last day it holds.
+  until     DateTime      @db.Date
+  madeById  String?       @map("made_by_id") @db.Uuid
+  endedAt   DateTime?     @map("ended_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  @@index([schoolId, until])
+  @@index([personId])
+  @@map("record_holds")
 }
 
 enum SchoolImportState {

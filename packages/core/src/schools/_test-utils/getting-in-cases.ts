@@ -34,6 +34,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ role: "own-nobody", schoolId }),
   },
+  endHold: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ personId, schoolId }) => ({ holdId: personId, schoolId }),
+  },
   endRole: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -44,6 +49,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["office", "principal"],
     input: ({ schoolId }) => ({ day: "2026-09-08", schoolId }),
   },
+  forgetChildRecords: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ personId }) => ({ personId }),
+  },
   giveRole: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -53,6 +63,17 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
       schoolId,
       studentId: null,
       who: { personId },
+    }),
+  },
+  holdRecords: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ personId, schoolId }) => ({
+      askedBy: "The county court",
+      personId,
+      schoolId,
+      until: "2099-12-31",
+      why: "An open case",
     }),
   },
   inviteFamilies: {

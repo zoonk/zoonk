@@ -3,6 +3,7 @@ import { settleEach } from "../_shared/workflow-report";
 import { forgetSchoolLists } from "../schools/forget-school-lists";
 import { writeOwedDrafts } from "../schools/school-drafts-workflow";
 import { tendSchoolBills } from "../schools/tend-school-bills";
+import { tendRecords } from "../schools/tend-school-records";
 import { countSchoolsUseStep, listSchoolsToCountStep } from "./steps/sweep-steps";
 
 const SCHOOLS_A_STEP = 50;
@@ -28,5 +29,6 @@ export async function sweepSchools(): Promise<void> {
     counts: countSchools(),
     drafts: writeOwedDrafts(),
     lists: forgetSchoolLists(),
+    records: tendRecords(),
   });
 }

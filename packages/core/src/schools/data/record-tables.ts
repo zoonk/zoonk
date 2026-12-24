@@ -4,6 +4,7 @@ export const RECORD_TABLES = [
   "contacts",
   "school_roles",
   "school_consents",
+  "record_holds",
   "school_years",
   "school_classes",
   "class_subjects",

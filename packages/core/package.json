@@ -1069,6 +1069,9 @@
     "./schools/courses/give-course": "./src/schools/courses/give-course.ts",
     "./schools/curricula/guess-sheet-columns": "./src/schools/curricula/guess-sheet-columns.ts",
     "./schools/curricula/official-curricula": "./src/schools/curricula/official-curricula.ts",
+    "./schools/data/delete-closed-school": "./src/schools/data/delete-closed-school.ts",
+    "./schools/data/forget-child": "./src/schools/data/forget-child.ts",
+    "./schools/data/forget-old-records": "./src/schools/data/forget-old-records.ts",
     "./schools/data/get-data": "./src/schools/data/get-data.ts",
     "./schools/data/read-students": "./src/schools/data/read-students.ts",
     "./schools/data/record-tables": "./src/schools/data/record-tables.ts",
@@ -1383,7 +1386,8 @@
     "stripe:company-price": "tsx scripts/stripe-company-price.ts",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
     "curricula:bncc": "tsx scripts/build-bncc.ts",
-    "schools:official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/load-official-schools.ts"
+    "schools:official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/load-official-schools.ts",
+    "schools:clean-backup": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local --import ../../scripts/dev/register-core-imports.mts scripts/clean-restored-backup.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",

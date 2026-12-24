@@ -102,6 +102,10 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
       data: { ...about, capability: "x", digest: "x", key: randomUUID(), outcome: "done" },
     });
 
+    await db.recordHold.create({
+      data: { ...about, askedBy: "A court", until: DAY, why: "A case" },
+    });
+
     await db.schoolImport.create({ data: { content: "", fileName: "list.csv" } });
 
     await db.schoolHistory.createMany({
