@@ -91,7 +91,7 @@ msgstr "Bei Zoonk anmelden"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr "{company} erhält deinen Namen, deine E-Mail-Adresse, deine Fragen und deinen Lernfortschritt und kann dir E-Mails schicken."
+msgstr "{company} erhält Name, E-Mail-Adresse, Fragen und Lernfortschritt und kann E-Mails schicken."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
@@ -115,18 +115,18 @@ msgstr "Wegwerf-E-Mail-Adressen funktionieren nicht. Nutz eine andere."
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "MRfZ5L"
 msgid "We couldn’t log you in. Try again."
-msgstr "Wir konnten dich nicht anmelden. Versuch es noch einmal."
+msgstr "Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
 msgid "Enter a valid email address."
-msgstr "Gib eine gültige E-Mail-Adresse ein."
+msgstr "Bitte eine gültige E-Mail-Adresse eingeben."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Zu viele Versuche. Versuch es in einer Minute noch einmal."
+msgstr "Zu viele Versuche. Bitte in einer Minute noch einmal versuchen."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "sy-pv5"
@@ -150,13 +150,13 @@ msgstr "Weiter"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "a5f73J"
 msgid "We couldn’t log you in"
-msgstr "Wir konnten dich nicht anmelden"
+msgstr "Die Anmeldung hat nicht geklappt"
 
 #. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
-msgstr "Bei uns ist etwas schiefgelaufen. Was du bisher gemacht hast, ist noch da."
+msgstr "Bei uns ist etwas schiefgelaufen. Es ist nichts verloren gegangen."
 
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
@@ -166,7 +166,7 @@ msgstr "Noch einmal versuchen"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
-msgstr "Die Anmeldung hat zu lange gedauert. Versuch es noch einmal."
+msgstr "Die Anmeldung hat zu lange gedauert. Bitte noch einmal versuchen."
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "4wpUNc"
@@ -176,7 +176,7 @@ msgstr "Oder"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
-msgstr "Wenn du fortfährst, stimmst du unseren <terms>Nutzungsbedingungen</terms> und unserer <privacy>Datenschutzerklärung</privacy> zu."
+msgstr "Wer fortfährt, stimmt unseren <terms>Nutzungsbedingungen</terms> und unserer <privacy>Datenschutzerklärung</privacy> zu."
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
@@ -216,12 +216,12 @@ msgstr "Mit Microsoft fortfahren"
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr "Gib den Code ein, den wir an <address>{email}</address> gesendet haben."
+msgstr "Bitte den Code eingeben, den wir an <address>{email}</address> geschickt haben."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
 msgid "We couldn’t save your profile. Try again."
-msgstr "Wir konnten dein Profil nicht speichern. Versuch es noch einmal."
+msgstr "Das Profil wurde nicht gespeichert. Bitte noch einmal versuchen."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
@@ -232,17 +232,17 @@ msgstr "Name"
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Gib höchstens 150 Zeichen ein."
+msgstr "Höchstens 150 Zeichen."
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Wie sollen wir dich nennen?"
+msgstr "Welchen Namen sollen wir verwenden?"
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "CjpGzJ"
 msgid "Create your profile"
-msgstr "Erstelle dein Profil"
+msgstr "Profil erstellen"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
@@ -279,7 +279,7 @@ msgstr "Zurück zu {company}"
 #: src/components/code-entry-form.tsx
 msgctxt "53BU5b"
 msgid "We couldn’t send a new code. Try again."
-msgstr "Wir konnten keinen neuen Code senden. Versuch es noch einmal."
+msgstr "Der neue Code wurde nicht gesendet. Bitte noch einmal versuchen."
 
 #: src/components/code-entry-form.tsx
 msgctxt "QNbzsf"
@@ -289,12 +289,12 @@ msgstr "Warte eine Minute und forder dann einen neuen Code an."
 #: src/components/code-entry-form.tsx
 msgctxt "eHPJeo"
 msgid "We emailed you again."
-msgstr "Wir haben dir noch einmal eine E-Mail geschickt."
+msgstr "Wir haben noch eine E-Mail geschickt."
 
 #: src/components/code-entry-form.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Da ist etwas schiefgelaufen. Versuch es gleich noch einmal."
+msgstr "Da ist etwas schiefgelaufen. Bitte gleich noch einmal versuchen."
 
 #: src/components/code-entry-form.tsx
 msgctxt "ldhOgu"
@@ -309,7 +309,7 @@ msgstr "Zu viele Fehlversuche."
 #: src/components/code-entry-form.tsx
 msgctxt "egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Der Code stimmt nicht. Versuch es noch einmal."
+msgstr "Der Code stimmt nicht. Bitte noch einmal versuchen."
 
 #: src/components/code-entry-form.tsx
 msgctxt "5UeJRL"
