@@ -11,8 +11,9 @@ type Sent = { files: SentFile[]; input: unknown };
 function readJson(text: unknown): unknown {
   try {
     return typeof text === "string" ? JSON.parse(text) : null;
-  } catch (error) {
-    logWarning("A phone sent a body that isn't JSON:", error);
+  } catch {
+    // The error quotes what was sent, which can be a child's words.
+    logWarning("A phone sent a body that isn't JSON");
     return null;
   }
 }

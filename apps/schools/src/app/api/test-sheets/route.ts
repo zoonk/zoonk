@@ -10,8 +10,9 @@ function readSheet(form: FormData) {
 
   try {
     return saveSheet.input.safeParse(typeof sent === "string" ? JSON.parse(sent) : null);
-  } catch (error) {
-    logWarning("A sheet arrived that isn't JSON:", error);
+  } catch {
+    // The error quotes what was sent.
+    logWarning("A sheet arrived that isn't JSON");
     return saveSheet.input.safeParse(null);
   }
 }
