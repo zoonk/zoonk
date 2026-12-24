@@ -20,6 +20,7 @@ type SavedChange = { outcome: Outcome; tags: string[] };
 
 async function saveChange({
   capability,
+  hasStep,
   isPast,
   key,
   now,
@@ -29,6 +30,8 @@ async function saveChange({
   run,
 }: {
   capability: ChangeCapability;
+  /** Read only where the school decides whether it's needed. */
+  hasStep: boolean;
   isPast: boolean;
   key: string | undefined;
   now: Date;
@@ -51,7 +54,7 @@ async function saveChange({
     };
   }
 
-  if (!isPast) {
+  if (!isPast || (!hasStep && capability.needsSecondStepIn?.(found.school))) {
     return { outcome: { status: "secondStepNeeded" }, tags: [] };
   }
 
@@ -193,12 +196,18 @@ async function makeChange({
 
   const isPast = await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader });
 
+  const hasStep = capability.needsSecondStepIn
+    ? await isPastSecondStep({ capability, needed: true, reader })
+    : isPast;
+
   const run = await prepared.load();
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);
 
-  const { outcome, tags } = await openSchools({ read, writes: true }, (opened) =>
-    saveChange({ capability, isPast, key, now, opened, prepared, reader, run }),
+  const { outcome, tags } = await openSchools(
+    { read, timeout: capability.timeout, writes: true },
+    (opened) =>
+      saveChange({ capability, hasStep, isPast, key, now, opened, prepared, reader, run }),
   ).catch(
     // oxlint-disable-next-line zoonk/no-silent-catch -- `toRefusal` throws again what isn't a refusal.
     (error: unknown): SavedChange => ({ outcome: toRefusal(error), tags: [] }),

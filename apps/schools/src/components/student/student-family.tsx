@@ -8,27 +8,21 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { getExtracted } from "next-intl/server";
+import { useExtracted } from "next-intl";
 import { Face } from "../class/face";
-import { getRelationNames } from "./relation-names";
+import { useRelationName } from "../people/role-name";
 
-/** Who takes care of them, and who may pick them up. */
-export async function StudentFamily({ personId }: { personId: string }) {
-  const [t, names, answer] = await Promise.all([
-    getExtracted(),
-    getRelationNames(),
-    getStudentFamily({ personId }),
-  ]);
+type Family = Extract<Awaited<ReturnType<typeof getStudentFamily>>, { status: "ready" }>["data"];
 
-  if (answer.status !== "ready" || answer.data.length === 0) {
-    return null;
-  }
+function Adults({ family }: { family: Family }) {
+  const t = useExtracted();
+  const toRelation = useRelationName();
 
   return (
     <PageSection>
       <PageSectionTitle>{t("Family")}</PageSectionTitle>
       <ListGroup>
-        {answer.data.map(({ id, mayPickUp, name, relation }) => (
+        {family.map(({ id, mayPickUp, name, relation }) => (
           <ListRow key={id}>
             <ListRowLeading>
               <Face initials={name.initials} />
@@ -36,9 +30,7 @@ export async function StudentFamily({ personId }: { personId: string }) {
             <ListRowContent className="py-2.5">
               <ListRowTitle>{name.full}</ListRowTitle>
               <ListRowDescription>
-                {[names[relation] ?? relation, mayPickUp && t("can pick up")]
-                  .filter(Boolean)
-                  .join(", ")}
+                {[toRelation(relation), mayPickUp && t("can pick up")].filter(Boolean).join(", ")}
               </ListRowDescription>
             </ListRowContent>
           </ListRow>
@@ -46,4 +38,10 @@ export async function StudentFamily({ personId }: { personId: string }) {
       </ListGroup>
     </PageSection>
   );
+}
+
+/** Who takes care of them, and who may pick them up. */
+export async function StudentFamily({ personId }: { personId: string }) {
+  const answer = await getStudentFamily({ personId });
+  return answer.status === "ready" && answer.data.length > 0 && <Adults family={answer.data} />;
 }

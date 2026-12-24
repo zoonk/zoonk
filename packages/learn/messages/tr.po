@@ -1466,6 +1466,12 @@ msgctxt "xmF49T"
 msgid "Correct!"
 msgstr "Doğru!"
 
+#. Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.
+#: src/_components/verdict-bar.tsx
+msgctxt "yH6pV4"
+msgid "Your teacher will read this"
+msgstr ""
+
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
 msgid "Here’s the answer"

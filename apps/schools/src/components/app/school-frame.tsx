@@ -3,12 +3,21 @@ import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { Suspense } from "react";
 import { SchoolSideAccount } from "./school-account";
 import { SchoolIdentity } from "./school-identity";
-import { SchoolSideNavigation, SchoolTabBar } from "./school-navigation";
+import { type SchoolMenu, SchoolSideNavigation, SchoolTabBar } from "./school-navigation";
 import { SettingsSideLink } from "./settings-link";
 
 async function Settings() {
   const current = await getCurrentSchool();
   return current?.areas.settings === "change" && <SettingsSideLink />;
+}
+
+const TODAY_ALONE: SchoolMenu = { people: false };
+
+async function Navigation({ at }: { at: "side" | "tabs" }) {
+  const current = await getCurrentSchool();
+  // A teacher finds their own students in their classes.
+  const menu = { people: current?.areas.people === "change" };
+  return at === "side" ? <SchoolSideNavigation menu={menu} /> : <SchoolTabBar menu={menu} />;
 }
 
 export function SchoolFrame({ children }: { children: React.ReactNode }) {
@@ -21,8 +30,16 @@ export function SchoolFrame({ children }: { children: React.ReactNode }) {
         </Suspense>
       }
       identity={<SchoolIdentity />}
-      navigation={<SchoolSideNavigation />}
-      tabs={<SchoolTabBar />}
+      navigation={
+        <Suspense fallback={<SchoolSideNavigation menu={TODAY_ALONE} />}>
+          <Navigation at="side" />
+        </Suspense>
+      }
+      tabs={
+        <Suspense fallback={<SchoolTabBar menu={TODAY_ALONE} />}>
+          <Navigation at="tabs" />
+        </Suspense>
+      }
     >
       {children}
     </PlaceFrame>

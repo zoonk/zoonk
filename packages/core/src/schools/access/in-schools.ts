@@ -47,7 +47,7 @@ async function nameSchools(
       CASE WHEN ${isReadOnly} THEN set_config('transaction_read_only', 'on', true) END`;
 }
 
-type Opening = { read: readonly string[]; writes: boolean };
+type Opening = { read: readonly string[]; timeout?: number; writes: boolean };
 
 export type OpenedSchools = {
   db: SchoolsDb;
@@ -56,21 +56,24 @@ export type OpenedSchools = {
 };
 
 function openTransaction<T>(
-  { reach, writes }: { reach: Reach; writes: boolean },
+  { reach, timeout, writes }: { reach: Reach; timeout?: number; writes: boolean },
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
-  return prisma.$transaction(async (tx) => {
-    await nameSchools(tx, { ...reach, isReadOnly: !writes });
-    const result = await run(tx);
+  return prisma.$transaction(
+    async (tx) => {
+      await nameSchools(tx, { ...reach, isReadOnly: !writes });
+      const result = await run(tx);
 
-    // Postgres turns the commit of a failed transaction into a rollback and says nothing, so code that
-    // caught a query's error would answer "saved". This asks once more, and a failed one throws.
-    if (writes) {
-      await tx.$executeRaw`SELECT 1`;
-    }
+      // Postgres turns the commit of a failed transaction into a rollback and says nothing, so code that
+      // caught a query's error would answer "saved". This asks once more, and a failed one throws.
+      if (writes) {
+        await tx.$executeRaw`SELECT 1`;
+      }
 
-    return result;
-  });
+      return result;
+    },
+    { timeout },
+  );
 }
 
 /**
@@ -78,10 +81,10 @@ function openTransaction<T>(
  * narrows, nothing can be written.
  */
 export function openSchools<T>(
-  { read, writes }: Opening,
+  { read, timeout, writes }: Opening,
   run: (opened: OpenedSchools) => Promise<T>,
 ): Promise<T> {
-  return openTransaction({ reach: { read }, writes }, (tx) =>
+  return openTransaction({ reach: { read }, timeout, writes }, (tx) =>
     run({
       db: tx,
       narrow: (school) => nameSchools(tx, { read: [school.id], ...(writes && { change: school }) }),
@@ -97,4 +100,24 @@ export function openSchools<T>(
  */
 export function inSchools<T>(reach: Reach, run: (db: SchoolsDb) => Promise<T>): Promise<T> {
   return openTransaction({ reach, writes: Boolean(reach.change) }, run);
+}
+
+/**
+ * The first rows of a school made in this same transaction, which has nobody to check yet. It's a practice
+ * space, whatever is written. The ordinary connection's rights come back after.
+ */
+export async function setUpNewSchool(
+  { id, tx }: { id: string; tx: TransactionClient },
+  run: (db: SchoolsDb) => Promise<void>,
+): Promise<void> {
+  await tx.$executeRaw`
+    SELECT set_config('app.school_ids', ${[id]}::uuid[]::text, true),
+      set_config('app.school_id', ${id}, true), set_config('app.keeps_records', 'off', true),
+      set_config('role', 'zoonk_schools', true)`;
+
+  await run(tx);
+
+  await tx.$executeRaw`
+    SELECT set_config('role', 'none', true), set_config('app.school_id', '', true),
+      set_config('app.school_ids', '{}', true)`;
 }
