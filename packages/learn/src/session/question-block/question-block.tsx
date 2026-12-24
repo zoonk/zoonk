@@ -206,8 +206,9 @@ export function QuestionBlock({
   const isIdea = blockDrill.stage === "idea";
 
   const aside = useBlockAside({
+    canHelp: item !== null,
     question: isIdea ? null : bankQuestion,
-    tutor: item ? tutor : null,
+    tutor,
   });
 
   const screen = `${isIdea}:${run.state.index}`;

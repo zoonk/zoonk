@@ -2,7 +2,7 @@
 
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { checkAnswer, checkWork, letGoAhead } from "@zoonk/core/schools/work/check-work";
-import { giveWork, takeBackWork } from "@zoonk/core/schools/work/give-work";
+import { giveWork } from "@zoonk/core/schools/work/give-work";
 import { handInFor } from "@zoonk/core/schools/work/hand-in-for";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -26,12 +26,6 @@ export async function giveWorkAction(
   return answer.status === "ready"
     ? { assignmentId: answer.data.assignmentId, status: "ready" }
     : { reason: answer.status === "refused" ? answer.reason : null, status: "failed" };
-}
-
-export async function takeBackWorkAction(assignmentId: Unchecked<string>): Promise<boolean> {
-  const sent = takeBackWork.input.safeParse({ assignmentId });
-  const answer = sent.success ? await changeSchool(takeBackWork, sent.data) : null;
-  return answer?.status === "ready";
 }
 
 export async function checkAnswerAction(

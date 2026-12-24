@@ -266,7 +266,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
     <>
       <PageSection>
         <PageSectionTitle>{t("Students can ask for help in a lesson")}</PageSectionTitle>
-        <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-[repeat(auto-fit,minmax(--spacing(36),1fr))]">
           {groupGrades(shown).map((grades) => (
             <GradeCard
               grades={grades}

@@ -29,20 +29,27 @@ function useMaterialTitle() {
 }
 
 export function useBlockAside({
+  canHelp,
   question,
   tutor,
 }: {
+  /** There's a question on screen to help with. */
+  canHelp: boolean;
   question: StudyQuestion | null;
+  /** Null while it loads. Without one the host has no help, and no panel for it. */
   tutor?: QuestionTutor | null;
 }): TaskFrameAside | null {
   const t = useExtracted();
   const materialTitle = useMaterialTitle();
 
   const material = question ? getQuestionMaterial(question) : null;
-  const help = { children: tutor?.aside, meta: tutor?.asideMeta(null) };
+  const active = canHelp ? tutor : null;
+  const help = { children: active?.aside, meta: active?.asideMeta(null) };
 
   if (!material) {
-    return tutor || question ? { ...help, label: t("Help with this question") } : null;
+    return active || (tutor !== undefined && question)
+      ? { ...help, label: t("Help with this question") }
+      : null;
   }
 
   return {
