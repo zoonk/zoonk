@@ -1,60 +1,58 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { isSignedOnPaper } from "../../../requirements/certificate-fields";
 import { findLawCard } from "../../../requirements/requirements";
+import { type PeopleDb } from "../../access/company-db";
 import { systemDb } from "../../access/system-db";
 import { listWorkNeeds, readOpenWorks } from "../../work/_utils/open-works";
 import { toRequirementFacts } from "../law-facts";
 import { type WhatsLeft, toWhatsLeft } from "./whats-left";
 
 /**
- * What's left for these people of each of these trainings, by work, where there's something to say. It reads how far
- * each of them is, which is their own, so nothing but `toWhatsLeft` leaves here.
+ * What's left of these trainings for the people this door reaches, by work, where there's something to say. It reads
+ * how far each of them is, which is their own, so nothing but `toWhatsLeft` leaves here.
  */
 export async function readWhatsLeft(
+  db: PeopleDb,
   {
     now,
     organizationId,
-    personIds,
     trainingIds,
-  }: {
-    now: Date;
-    organizationId: string;
-    personIds: readonly string[];
-    trainingIds: readonly string[];
-  },
-  tx: TransactionClient = prisma,
+  }: { now: Date; organizationId: string; trainingIds: readonly string[] },
 ): Promise<ReadonlyMap<string, WhatsLeft>> {
-  const db = systemDb(tx, organizationId);
-
-  const [company, trainings] = await Promise.all([
+  const [company, started] = await Promise.all([
     db.teamsCompany.findFirstOrThrow(),
-    db.teamsTraining.findMany({
-      select: { cardId: true, id: true, policyHash: true },
-      where: { id: { in: [...trainingIds] } },
+    db.teamsWork.findMany({
+      select: {
+        id: true,
+        taughtOn: true,
+        training: { select: { cardId: true, policyHash: true } },
+      },
+      where: {
+        doneOn: null,
+        kind: "training",
+        startedOn: { not: null },
+        trainingId: { in: [...trainingIds] },
+      },
     }),
   ]);
 
   const facts = toRequirementFacts(company);
 
-  const signed = trainings.filter(
-    ({ cardId, policyHash }) =>
-      policyHash !== null || isSignedOnPaper(cardId ? findLawCard(cardId) : null, facts),
-  );
+  const workIds = started
+    .filter(
+      ({ taughtOn, training }) =>
+        taughtOn ||
+        training?.policyHash ||
+        isSignedOnPaper(training?.cardId ? findLawCard(training.cardId) : null, facts),
+    )
+    .map(({ id }) => id);
 
-  const started = await db.teamsWork.findMany({
-    select: { id: true },
-    where: {
-      OR: [{ taughtOn: { not: null } }, { trainingId: { in: signed.map(({ id }) => id) } }],
-      doneOn: null,
-      kind: "training",
-      personId: { in: [...personIds] },
-      startedOn: { not: null },
-      trainingId: { in: [...trainingIds] },
-    },
-  });
+  if (workIds.length === 0) {
+    return new Map();
+  }
 
-  const works = await readOpenWorks(db, { now, workIds: started.map(({ id }) => id) });
+  const works = await readOpenWorks(systemDb(prisma, organizationId), { now, workIds });
 
   return new Map(
     works.flatMap((open) => {

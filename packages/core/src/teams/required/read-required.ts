@@ -117,19 +117,13 @@ export const readRequired = defineTeamsRead({
     const today = getCompanyDay(company, now);
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, answerers] = await Promise.all([
+    const [coverage, answerers, left] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: answererIds } } }),
+      readWhatsLeft(db, { now, organizationId: actor.organizationId, trainingIds: [trainingId] }),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
-
-    const left = await readWhatsLeft({
-      now,
-      organizationId: actor.organizationId,
-      personIds: missing.map(({ id }) => id),
-      trainingIds: [trainingId],
-    });
 
     const nameOf = (id: string | null) => answerers.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;

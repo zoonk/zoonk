@@ -89,7 +89,7 @@ export async function readFile(
   const ids = trainings.map(({ id }) => id);
   const today = getCompanyDay(company, now);
 
-  const [coverage, proofs] = await Promise.all([
+  const [coverage, proofs, left] = await Promise.all([
     readCoverage(db, { today, trainingIds: ids }),
     db.teamsProof.findMany({
       orderBy: [{ personName: "asc" }, { doneOn: "desc" }],
@@ -99,23 +99,16 @@ export async function readFile(
         trainingId: { in: ids },
       },
     }),
+    readWhatsLeft(db, { now, organizationId, trainingIds: ids }),
   ]);
 
-  const [texts, left] = await Promise.all([
-    db.teamsText.findMany({
-      orderBy: [{ title: "asc" }, { hash: "asc" }],
-      where: {
-        hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
-        kind: { in: ["lesson", "policy"] },
-      },
-    }),
-    readWhatsLeft({
-      now,
-      organizationId,
-      personIds: [...new Set(ids.flatMap((id) => coverage(id).missing.map((person) => person.id)))],
-      trainingIds: ids,
-    }),
-  ]);
+  const texts = await db.teamsText.findMany({
+    orderBy: [{ title: "asc" }, { hash: "asc" }],
+    where: {
+      hash: { in: [...new Set(proofs.flatMap(({ textHashes }) => textHashes))] },
+      kind: { in: ["lesson", "policy"] },
+    },
+  });
 
   return {
     company: name,

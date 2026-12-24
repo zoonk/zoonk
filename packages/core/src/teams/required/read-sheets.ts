@@ -73,25 +73,15 @@ export const readSheets = defineTeamsRead({
   run: async ({ actor, db, now }, { trainingId }) => {
     const { organizationId } = actor;
 
-    const [organization, training, people] = await Promise.all([
+    const [organization, training, left] = await Promise.all([
       db.organization.read(),
       db.teamsTraining.findFirst({ where: { id: trainingId } }),
-      db.teamsWork.findMany({
-        select: { personId: true },
-        where: { doneOn: null, kind: "training", trainingId },
-      }),
+      readWhatsLeft(db, { now, organizationId, trainingIds: [trainingId] }),
     ]);
 
     if (!training) {
       return notThere();
     }
-
-    const left = await readWhatsLeft({
-      now,
-      organizationId,
-      personIds: people.map(({ personId }) => personId),
-      trainingIds: [trainingId],
-    });
 
     const workIds = [...left]
       .flatMap(([workId, what]) => (what === "sheet" ? [workId] : []))
