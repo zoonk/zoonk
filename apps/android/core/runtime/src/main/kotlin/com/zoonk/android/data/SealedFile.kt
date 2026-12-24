@@ -6,12 +6,6 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
-import androidx.datastore.tink.AeadSerializer
-import com.google.crypto.tink.Aead
-import com.google.crypto.tink.KeyTemplates
-import com.google.crypto.tink.RegistryConfiguration
-import com.google.crypto.tink.aead.AeadConfig
-import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,8 +17,6 @@ import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.security.GeneralSecurityException
-import java.security.ProviderException
 
 /**
  * A file only this app on this device can read: [seal] names its key, which the device's Keystore holds. One that can't be
@@ -46,10 +38,9 @@ class SealedFile<T>(
         val associatedData: String,
     )
 
-    // Keystore work is slow: made on first use, off the main thread.
     private val store by lazy {
         DataStoreFactory.create(
-            serializer = AeadSerializer(aead(), JsonContent(), seal.associatedData.encodeToByteArray()),
+            serializer = SealedSerializer(context, seal, JsonContent()),
             corruptionHandler = ReplaceFileCorruptionHandler { empty },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             produceFile = { context.dataStoreFile(name) },
@@ -57,47 +48,12 @@ class SealedFile<T>(
     }
 
     /** Throws [IOException], also where the device's Keystore fails outright. */
-    suspend fun read(): T = withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.data.first() } }
+    suspend fun read(): T = withContext(Dispatchers.IO) { store.data.first() }
 
     /** Throws [IOException], as [read]. */
     suspend fun update(change: (T) -> T) {
-        withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.updateData { change(it) } } }
+        withContext(Dispatchers.IO) { store.updateData { change(it) } }
     }
-
-    private inline fun <R> keystoreFailuresAsIO(block: () -> R): R =
-        try {
-            block()
-        } catch (e: GeneralSecurityException) {
-            throw IOException(e)
-        } catch (e: ProviderException) {
-            throw IOException(e)
-        }
-
-    private fun aead(): Aead {
-        AeadConfig.register()
-        val keyset =
-            try {
-                keysetManager()
-            } catch (e: GeneralSecurityException) {
-                startOver()
-            } catch (e: IOException) {
-                startOver()
-            }
-        return keyset.keysetHandle.getPrimitive(RegistryConfiguration.get(), Aead::class.java)
-    }
-
-    private fun startOver(): AndroidKeysetManager {
-        context.deleteSharedPreferences(seal.preferences)
-        return keysetManager()
-    }
-
-    private fun keysetManager() =
-        AndroidKeysetManager
-            .Builder()
-            .withSharedPref(context, seal.keyset, seal.preferences)
-            .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
-            .withMasterKeyUri(seal.masterKey)
-            .build()
 
     private inner class JsonContent : Serializer<T> {
         override val defaultValue = empty

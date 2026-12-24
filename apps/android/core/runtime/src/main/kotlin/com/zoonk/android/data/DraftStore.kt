@@ -1,5 +1,6 @@
 package com.zoonk.android.data
 
+import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
@@ -70,6 +71,14 @@ class DraftStore internal constructor(
         io: CoroutineDispatcher = Dispatchers.IO,
         debounce: Duration = DRAFT_DEBOUNCE,
     ) : this(directory, scope, io, debounce, LearnerDraftsSerializer)
+
+    /** Sealed on this device, for an app whose phone goes from one person to the next. */
+    constructor(
+        context: Context,
+        directory: File,
+        seal: SealedFile.Seal,
+        scope: CoroutineScope,
+    ) : this(directory, scope, Dispatchers.IO, DRAFT_DEBOUNCE, OrEmpty(SealedSerializer(context, seal, LearnerDraftsSerializer)))
 
     private val lock = Mutex()
     private var current: AccountDrafts? = null
@@ -256,6 +265,18 @@ class DraftStore internal constructor(
         ) {
             output.write(json.encodeToString(LearnerDrafts.serializer(), t).encodeToByteArray())
         }
+    }
+
+    /** A file whose key the device lost starts over empty, since nobody can read it again. */
+    private class OrEmpty(
+        private val sealed: Serializer<LearnerDrafts>,
+    ) : Serializer<LearnerDrafts> by sealed {
+        override suspend fun readFrom(input: InputStream): LearnerDrafts =
+            try {
+                sealed.readFrom(input)
+            } catch (e: IOException) {
+                throw CorruptionException("Unreadable drafts", e)
+            }
     }
 
     private companion object {
