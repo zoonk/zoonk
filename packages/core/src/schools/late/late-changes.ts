@@ -16,7 +16,7 @@ import { toDay } from "../day/day-date";
 import { readClassDays } from "../day/read-class";
 import { getFullName, nameClassmates } from "../day/shown-name";
 import { writeSchoolHistory } from "../history/write-history";
-import { type HeldChange, LATE_CHANGES, deleteHeldPictures, readHeldChange } from "./held-changes";
+import { type HeldChange } from "./held-changes";
 
 /**
  * What a phone sent after its person's role here had ended: attendance, a quick check or a test on paper. The
@@ -151,6 +151,8 @@ export const seeLateChanges = defineSchoolRead({
   name: "seeLateChanges",
   output: z.array(lateSchema),
   run: async ({ db, may, school: { timeZone } }) => {
+    const { LATE_CHANGES, readHeldChange } = await import("./held-changes");
+
     const theirs = Object.values(LATE_CHANGES)
       .filter(({ area }) => may("change", area))
       .map(({ name }) => name);
@@ -195,6 +197,7 @@ async function takeHeld({
     where: { ...HELD, id },
   });
 
+  const { LATE_CHANGES, readHeldChange } = await import("./held-changes");
   const held = receipt && readHeldChange(receipt);
 
   if (held && !may("change", LATE_CHANGES[held.kind].area)) {
@@ -224,6 +227,7 @@ export const keepLateChange = defineSchoolChange({
   run: async (given, { id }) => {
     const { actor, db, may, school } = given;
     const { by, held, receipt } = await takeHeld({ db, id, may });
+    const { LATE_CHANGES, deleteHeldPictures } = await import("./held-changes");
     const capability: ChangeCapability = LATE_CHANGES[held.kind];
     const prepared = capability.prepare({ ...held.sent, by: actor.personId });
 
@@ -267,6 +271,7 @@ export const dropLateChange = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, may }, { id }) => {
     const { by, receipt } = await takeHeld({ db, id, may });
+    const { deleteHeldPictures } = await import("./held-changes");
     await deleteHeldPictures(db, [receipt]);
     return { after: { by }, before: {}, output: {} };
   },
