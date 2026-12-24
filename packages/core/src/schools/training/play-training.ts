@@ -14,11 +14,13 @@ import {
 } from "../../lesson-player/contract";
 import { lessonClockInputSchema } from "../../lesson-player/lesson-clock-contract";
 import { lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
+import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
+import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { answerLessonTry, loadScreen } from "../work/answer-lesson";
@@ -27,9 +29,6 @@ import { loadGivenRows } from "../work/given-lesson";
 import { type GivenLessonRun, openSitting, toLessonRun } from "../work/start-lesson";
 import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { holdTraining, readOpenTraining, toOpenPlace } from "./training-try";
-
-const SECONDS_PER_MINUTE = 60;
-const ISO_DAY_LENGTH = 10;
 
 const atSchool = { schoolId: uuidSchema() };
 const inRun = { ...atSchool, runId: uuidSchema() };
@@ -231,7 +230,7 @@ async function giveCertificate({
     details: {
       category: course.category,
       lessonsStudied: lessonIds.length,
-      minutes: Math.round(seconds / SECONDS_PER_MINUTE),
+      minutes: toStudiedMinutes(seconds),
       topics: course.topics,
     },
     holder: { id: personId, publicName: getFullName(person) },
@@ -310,7 +309,7 @@ export const finishTraining = defineSchoolChange({
       output: {
         certificate: given && {
           code: given.code,
-          completedOn: given.completedOn.toISOString().slice(0, ISO_DAY_LENGTH),
+          completedOn: toDay(given.completedOn),
           name: given.publicName ?? "",
           title: course.title,
         },

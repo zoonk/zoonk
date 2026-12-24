@@ -3,8 +3,10 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
+import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
+import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { type GivenLessonRun, showLessonTry, toLessonRun } from "../work/start-lesson";
@@ -12,8 +14,6 @@ import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { getTrainingSeed, readOpenTraining } from "./training-try";
 
 const DAYS_COUNTED = 365;
-const SECONDS_PER_MINUTE = 60;
-const ISO_DAY_LENGTH = 10;
 
 /** `code` opens it on zoonk.com, for whoever it belongs to and for anyone who checks it. */
 export const trainingCertificateSchema = z
@@ -38,8 +38,7 @@ type CertificateRow = {
 
 function toCertificate({ code, completedOn, details, key, title }: CertificateRow) {
   const { minutes } = minutesSchema.parse(details);
-  const day = completedOn.toISOString().slice(0, ISO_DAY_LENGTH);
-  return { code, completedOn: day, courseId: key, minutes, title: title ?? "" };
+  return { code, completedOn: toDay(completedOn), courseId: key, minutes, title: title ?? "" };
 }
 
 /** What someone did of their own training: which lessons, for how long, and what they finished. */
@@ -207,9 +206,8 @@ export const listTrainingHours = defineSchoolList({
       schools: own
         .map(({ id, name }) => ({
           id,
-          minutes: Math.round(
-            (bySchool.get(id) ?? []).reduce((sum, { seconds }) => sum + seconds, 0) /
-              SECONDS_PER_MINUTE,
+          minutes: toStudiedMinutes(
+            (bySchool.get(id) ?? []).reduce((sum, { seconds }) => sum + seconds, 0),
           ),
           name,
         }))
