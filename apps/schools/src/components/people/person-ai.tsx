@@ -34,6 +34,11 @@ export function PersonAi({
   const [isAsking, setIsAsking] = useState(false);
   const [adultId, setAdultId] = useState(adults[0]?.id ?? "");
 
+  // Only an adult of theirs says yes or no, and a new student may have none yet.
+  if (adults.length + noes.length === 0) {
+    return null;
+  }
+
   return (
     <PageSection>
       <PageSectionTitle>{t("Artificial intelligence")}</PageSectionTitle>
