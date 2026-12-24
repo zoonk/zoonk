@@ -182,7 +182,9 @@ private fun Signer(
     if (shown == null || !isShown) return
 
     // Main's: whole where there's room, and four fifths of it on a phone.
-    val width = if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < WIDE) 224.dp else 280.dp
+    val pixels = LocalWindowInfo.current.containerSize.width
+    val window = with(LocalDensity.current) { pixels.toDp() }
+    val width = if (window < WIDE) 224.dp else 280.dp
     Box(modifier.padding(end = 8.dp, bottom = 96.dp).size(width, width * 1.4f)) {
         AndroidView(factory = { shown.view.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
         if (shown.state == Translator.State.Loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
