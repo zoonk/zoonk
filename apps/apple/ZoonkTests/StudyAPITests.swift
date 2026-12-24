@@ -242,7 +242,7 @@ final class StudyAPITests: XCTestCase {
   ) throws -> [String: Any] {
     let url = testSourceURL().deletingLastPathComponent()
       .appendingPathComponent(
-        "../../android/core/data/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
+        "../../android/core/runtime/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
       )
     var entry = try XCTUnwrap(
       try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])

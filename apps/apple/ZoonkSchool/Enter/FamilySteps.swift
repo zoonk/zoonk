@@ -86,13 +86,12 @@ struct FamilyCodeStep: View {
 
 /// The code is right, and an adult is signed in here: the children may be theirs.
 struct FamilyAccountStep: View {
-  @Environment(SchoolSessions.self) private var sessions
-
+  let name: String
   let flow: EnterFlow
 
   var body: some View {
     StepPage(
-      LocalizedStringResource("Are you \(sessions.current?.who.name ?? "")?", table: "Enter")
+      LocalizedStringResource("Are you \(name)?", table: "Enter")
     ) {
       ProblemLine(problem: flow.problem)
     }
@@ -102,6 +101,35 @@ struct FamilyAccountStep: View {
         .disabled(flow.isBusy)
       BusyButton(isBusy: flow.isBusy, action: flow.joinAccount) { Text("Yes", tableName: "Enter") }
         .buttonStyle(.mainAction)
+    }
+  }
+}
+
+/// The school has whoever is signed in as somebody else already, so the page opens without them.
+struct OtherPersonStep: View {
+  let name: String
+  let flow: EnterFlow
+  let close: (() -> Void)?
+
+  var body: some View {
+    StepPage(LocalizedStringResource("You’re already here as \(name)", table: "Enter")) {
+      Text(
+        "This code opens another page. If it’s yours too, ask the school to join both.",
+        tableName: "Enter"
+      )
+      .typeStyle(.body)
+
+      if let problem = flow.problem { ProblemLine(problem: problem) }
+    }
+    .bottomBar {
+      if let close {
+        Button(action: close) { Text("Stay logged in", tableName: "Enter") }
+          .buttonStyle(.outline)
+      }
+      BusyButton(isBusy: flow.isBusy, action: flow.notMe) {
+        Text("Log out and open it", tableName: "Enter")
+      }
+      .buttonStyle(.mainAction)
     }
   }
 }

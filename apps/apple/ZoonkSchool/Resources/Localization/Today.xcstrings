@@ -1,7 +1,71 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Getting ready…" : {}
+    "Getting ready…" : {},
+    "%@ joins %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ joins %2$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "comment" : "How many students are at school today, of the whole class.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "A question in “%@” has a wrong answer key, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A question in “%1$@” has a wrong answer key, %2$@"
+          }
+        }
+      }
+    },
+    "All done" : {},
+    "At school" : {},
+    "Attendance not taken, %@" : {},
+    "Came in late" : {},
+    "From your teacher" : {},
+    "Later today" : {},
+    "Next lessons" : {},
+    "No classes coming up" : {},
+    "No classes today" : {},
+    "Not at school" : {},
+    "Not known yet" : {},
+    "Nothing to do today" : {},
+    "Same time as another class" : {},
+    "Students’ work to read" : {},
+    "Tests" : {},
+    "This page didn’t load" : {},
+    "To check" : {},
+    "To do" : {},
+    "Tomorrow" : {},
+    "Try again" : {},
+    "We corrected a question in “%@”, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We corrected a question in “%1$@”, %2$@"
+          }
+        }
+      }
+    },
+    "While you were away" : {},
+    "With your teacher" : {},
+    "You’re not in a school yet" : {}
   },
   "version" : "1.0"
 }

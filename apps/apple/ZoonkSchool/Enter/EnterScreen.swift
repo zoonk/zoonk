@@ -41,7 +41,12 @@ private struct EnterStepView: View {
       case .familyLink: FamilyLinkStep(flow: flow)
       case .familyCode(let address, let sentTo):
         FamilyCodeStep(address: address, sentTo: sentTo, flow: flow)
-      case .familyAccount: FamilyAccountStep(flow: flow)
+      case .familyAccount(_, _, let name, let isOther):
+        if isOther {
+          OtherPersonStep(name: name, flow: flow, close: close)
+        } else {
+          FamilyAccountStep(name: name, flow: flow)
+        }
       }
     }
     .toolbar {

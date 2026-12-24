@@ -62,6 +62,7 @@ struct EnterFlowTests {
     flow.open(.card("held"))
     #expect(flow.peopleHere == ["Grace Lin"])
     #expect(ways.given.isEmpty)
+    #expect(flow.root == .card("held") && flow.path.isEmpty)
     #expect(sessions.current?.token == "teacher")
 
     flow.endEveryone()
@@ -115,11 +116,38 @@ struct EnterFlowTests {
     flow.sendFamilyCode()
     try await until { flow.step == .familyCode(.link("held"), sentTo: "r…@example.com") }
     flow.check("123456")
-    try await until { flow.step == .familyAccount(.link("held"), code: "123456") }
+    try await until {
+      flow.step
+        == .familyAccount(.link("held"), code: "123456", name: "Grace Lin", isOther: false)
+    }
 
     flow.joinAccount()
     try await until { flow.hasJoined }
     #expect(sessions.here.people.map(\.token) == ["teacher"])
+  }
+
+  @Test func somebodyElseAtThatSchoolLeavesBeforeTheFamilysPageOpens() async throws {
+    let flow = flow()
+    let sessions = try #require(api.sessions)
+    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
+    flow.open(.message("held"))
+    flow.sendFamilyCode()
+    try await until { if case .familyCode = flow.step { true } else { false } }
+    flow.check("123456")
+    try await until { if case .familyAccount = flow.step { true } else { false } }
+
+    ways.refusals = [SchoolRefusal(code: "REFUSED", reason: "otherPerson", name: "Grace Lin")]
+    flow.joinAccount()
+    let other = EnterStep.familyAccount(
+      .link("held"), code: "123456", name: "Grace Lin", isOther: true)
+    try await until { flow.step == other }
+    // Nobody left yet, and back is the code, not the question they answered.
+    #expect(sessions.current?.token == "teacher")
+    #expect(flow.path.count == 2)
+
+    flow.notMe()
+    try await until { sessions.current?.token == "family" }
+    #expect(sessions.here.people.count == 1)
   }
 
   @Test func onlyOurAddressesOpenAnything() throws {

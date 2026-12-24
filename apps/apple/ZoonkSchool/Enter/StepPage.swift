@@ -54,6 +54,7 @@ struct StepPage<Content: View>: View {
 
         content
       }
+      .frame(maxWidth: isCentered ? 400 : nil)
       .taskColumn(alignment: isCentered ? .center : .leading)
     }
     .scrollBounceBehavior(.basedOnSize)
