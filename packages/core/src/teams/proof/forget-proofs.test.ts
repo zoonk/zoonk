@@ -29,8 +29,15 @@ describe("how long a proof is kept", () => {
     await Promise.all([leave("former", daysAgo(60)), leave("noah", daysAgo(7))]);
   });
 
-  const leave = (persona: Persona, leftOn: Date) =>
-    world.db.teamsPerson.updateMany({ data: { leftOn }, where: { id: world.people[persona].id } });
+  const leave = (persona: Persona, day: Date) => {
+    const { db, people } = world;
+    const { id: personId } = people[persona];
+
+    return Promise.all([
+      db.teamsPerson.updateMany({ data: { leftOn: day }, where: { id: personId } }),
+      db.teamsStay.updateMany({ data: { toDay: day }, where: { personId } }),
+    ]);
+  };
 
   const prove = async (persona: Persona, attrs: Partial<TeamsProof> = {}) => {
     const { lawFields: _, signature: __, ...data } = { lawFields: null, signature: null, ...attrs };
