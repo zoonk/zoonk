@@ -215,7 +215,7 @@ export function PrivacyPage({ currency }: { currency: BillCurrency }) {
         lead={t({
           description: "Under “You see who finished. Never what they got wrong.”",
           message:
-            "The same page is shown to every person before their first course, in their language.",
+            "Zoonk shows this same page to every person before their first course, in their language.",
         })}
         scene={
           <Scene height={760} phone={470}>

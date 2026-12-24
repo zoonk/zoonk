@@ -46,8 +46,8 @@ async function TeachIt({
       href={getCompanyPath(company, NEW_COURSE_PATH)}
       need={t({
         description:
-          "Already typed after “Our team needs to” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.",
-        message: "do better at “{title}”: {goal}",
+          "Already typed after “Our team needs” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.",
+        message: "to do better at “{title}”: {goal}",
         values: { goal, title },
       })}
       size="sm"

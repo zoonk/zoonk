@@ -25,7 +25,7 @@ async function openCompany(page: Page): Promise<{ address: string; name: string 
 
   await page.getByRole("link", { name: "Later" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: `${name} is open` })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
   return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
 }
@@ -36,13 +36,8 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
   context,
   page,
 }) => {
-  await page.goto("/new");
-
-  // Signing in happens at our other app, and brings them back to this same address.
-  await expect(page.getByRole("link", { name: "Continue" })).toBeVisible();
-
   await signInNewPerson({ baseURL, context, name: "Maya Torres" });
-  await page.reload();
+  await page.goto("/new");
 
   const { address, name } = await openCompany(page);
   await startPaying(name);
@@ -102,7 +97,7 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   await page.getByRole("button", { exact: true, name: "Yes" }).click();
   await page.getByRole("button", { name: "Add everyone" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: /is open$/u })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
   await page.goto(`/c/${address}/people`);
 

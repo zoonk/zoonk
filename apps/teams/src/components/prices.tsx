@@ -9,8 +9,8 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { MonthCard } from "./month-card";
 
-/** “$5” or “4,50 €”: a longer one, such as “MX$79”, leaves no room for the words beside it. */
-const SHORT_PRICE = 4;
+/** “$5” or “£4”: a longer one, such as “R$19”, leaves no room for the words beside it. */
+const SHORT_PRICE = 3;
 
 function PriceCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
@@ -23,11 +23,11 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
     {
       name: t({
         description: "On the prices of AI: a lesson that exists costs nothing to give.",
-        message: "A lesson that’s already written",
+        message: "A lesson already on Zoonk",
       }),
       note: t({
         description:
-          "Under “A lesson that’s already written”, which costs nothing: the courses a law asks for are written too.",
+          "Under “A lesson already on Zoonk”, which costs nothing: the courses a law asks for are written too.",
         message: "Mandatory courses included.",
       }),
       price: formatPrice(0, currency, locale),
@@ -49,10 +49,7 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
           "On the prices of AI: a phone call with an AI customer, to practice a hard conversation.",
         message: "A practice call",
       }),
-      note: t({
-        description: "Under the price of a practice call.",
-        message: "For 4 minutes. You can turn calls off.",
-      }),
+      note: t({ description: "Under the price of a practice call.", message: "For 4 minutes." }),
       price: about(call),
     },
     {
@@ -60,12 +57,24 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
         description: "On the prices of AI: practicing a hard conversation by message.",
         message: "A practice chat",
       }),
+      price: about(chat),
+    },
+    {
+      name: t({
+        description:
+          "On the prices of AI: somebody asks for help with what's on a lesson's screen.",
+        message: "A question in a lesson",
+      }),
       note: t({
         description:
-          "Under the price of a practice chat, below a line that says calls can be turned off.",
-        message: "You can turn these off too.",
+          "Under the last of three prices: a practice call, a practice chat and a question.",
+        message: "You can turn off calls, chats and questions.",
       }),
-      price: about(chat),
+      price: t({
+        description: "Beside “A question in a lesson”. {price} is the smallest amount of money.",
+        message: "Under {price}",
+        values: { price: formatPrice(1, currency, locale) },
+      }),
     },
   ];
 
@@ -78,7 +87,7 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
         <span className="st-price-per">
           {t({
             description: "Beside a price in large type, such as $5.",
-            message: "a month for each person, plus the AI you use",
+            message: "a month for each person, plus new lessons and practice",
           })}
         </span>
       </p>
@@ -87,7 +96,7 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
           <div key={line.name}>
             <dt>{line.name}</dt>
             <dd>{line.price}</dd>
-            <dd className="st-plan-note">{line.note}</dd>
+            {line.note && <dd className="st-plan-note">{line.note}</dd>}
           </div>
         ))}
       </dl>
@@ -128,7 +137,7 @@ function Included() {
     }),
     t({
       description: "On the prices, what a company gets.",
-      message: "A monthly limit on AI, if you want one",
+      message: "A monthly limit on new lessons and practice",
     }),
   ];
 
