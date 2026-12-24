@@ -473,8 +473,8 @@ final class LiveCall {
       end(.hardStop)
     case .turnStarted:
       advance(.turnStarted)
-    case .words(let id, let speaker, let startMs, let text):
-      connectionTurns = connectionTurns.adding(text, speaker: speaker, id: id, startMs: startMs)
+    case .words(let id, let speaker, let order, let text):
+      connectionTurns = connectionTurns.adding(text, speaker: speaker, id: id, order: order)
 
       if speaker == .learner {
         spokenTime.wordsCameBack()

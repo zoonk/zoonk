@@ -24,9 +24,9 @@ struct LiveCallWireTests {
   @Test func geminiLiveSaysWhoSpokeWhatAndWhenTheTurnIsOverOneEventAMessageOrMany() throws {
     let expected: [LiveCallEvent] = [
       .connected, .turnStarted,
-      .words(id: "tr_1", speaker: .learner, startMs: nil, text: "Is it still free?"),
-      .words(id: "tr_2", speaker: .character, startMs: nil, text: "Yes, it is "),
-      .words(id: "tr_2", speaker: .character, startMs: nil, text: "still available."),
+      .words(id: "tr_1", speaker: .learner, order: 0, text: "Is it still free?"),
+      .words(id: "tr_2", speaker: .character, order: 1, text: "Yes, it is "),
+      .words(id: "tr_2", speaker: .character, order: 1, text: "still available."),
       .turnEnded,
     ]
     var many = try wire(.geminiLive)
@@ -38,6 +38,31 @@ struct LiveCallWireTests {
     #expect(
       single.read(Data(#"{"event_type":"interaction.completed"}"#.utf8), at: 0)
         == .init(events: [.closed]))
+  }
+
+  @Test func geminiLivesAnswerStaysWholeWhenItsFirstWordsComeBeforeTheLearnersEvenAllAtOnce()
+    throws
+  {
+    var wire = try wire(.geminiLive)
+    // The order recorded on a call.
+    let recorded = [
+      speaks("user", id: "tr_7"), speaks("model", id: "tr_8"), delta("The rent is ", id: "tr_8"),
+      delta("How much is the rent?", id: "tr_7"), delta("two thousand four", id: "tr_8"),
+    ]
+    let turns = recorded.flatMap { wire.read($0, at: 0).events }
+      .reduce([TranscriptTurn]()) { turns, event in
+        guard case .words(let id, let speaker, let order, let text) = event else {
+          return turns
+        }
+
+        return turns.adding(text, speaker: speaker, id: id, order: order)
+      }
+
+    #expect(
+      turns.conversationTurns == [
+        .init(speaker: .learner, text: "How much is the rent?"),
+        .init(speaker: .character, text: "The rent is two thousand four"),
+      ])
   }
 
   @Test func geminiLiveTakesEveryTextAsInput() throws {
@@ -273,8 +298,8 @@ struct LiveCallWireTests {
 
   @Test func aSpacePartsTwoStretchesOfOneSpeakerUnlessTheyBringTheirOwn() {
     let said = transcript([
-      .character(nil, "It's still available."), .character(nil, "Are you there?", id: "b"),
-      .character(nil, " $2,", id: "c"), .character(nil, "400", id: "c"),
+      .character(0, "It's still available."), .character(0, "Are you there?", id: "b"),
+      .character(0, " $2,", id: "c"), .character(0, "400", id: "c"),
     ])
 
     #expect(
@@ -311,9 +336,15 @@ struct LiveCallWireTests {
     try LiveCallAnswer(_protocol: model, sdp: "answer").makeWire()
   }
 
-  private func speaks(_ source: String) -> Data {
+  private func speaks(_ source: String, id: String = "tr") -> Data {
     Data(
-      #"{"event_type":"output.transcript.start","source":"\#(source)","transcript_id":"\#(source)"}"#
+      #"{"event_type":"output.transcript.start","source":"\#(source)","transcript_id":"\#(id)"}"#
+        .utf8)
+  }
+
+  private func delta(_ text: String, id: String) -> Data {
+    Data(
+      #"{"event_type":"output.transcript.delta","text":"\#(text)","transcript_id":"\#(id)","transcription_type":"final"}"#
         .utf8)
   }
 
@@ -327,7 +358,7 @@ struct LiveCallWireTests {
 
   private func transcript(_ said: [Said], after turns: [TranscriptTurn] = []) -> [TranscriptTurn] {
     said.reduce(turns) {
-      $0.adding($1.text, speaker: $1.speaker, id: $1.id, startMs: $1.startMs)
+      $0.adding($1.text, speaker: $1.speaker, id: $1.id, order: $1.order)
     }
   }
 
@@ -372,16 +403,16 @@ struct LiveCallWireTests {
 
 private struct Said {
   let speaker: ConversationSpeaker
-  let startMs: Double?
+  let order: Double
   let text: String
   let id: String
 
-  static func character(_ startMs: Double?, _ text: String, id: String = "a") -> Self {
-    .init(speaker: .character, startMs: startMs, text: text, id: "character-\(id)")
+  static func character(_ order: Double, _ text: String, id: String = "a") -> Self {
+    .init(speaker: .character, order: order, text: text, id: "character-\(id)")
   }
 
-  static func learner(_ startMs: Double?, _ text: String) -> Self {
-    .init(speaker: .learner, startMs: startMs, text: text, id: "learner-a")
+  static func learner(_ order: Double, _ text: String) -> Self {
+    .init(speaker: .learner, order: order, text: text, id: "learner-a")
   }
 }
 

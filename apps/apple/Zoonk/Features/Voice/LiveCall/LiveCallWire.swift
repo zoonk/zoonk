@@ -9,9 +9,9 @@ enum LiveCallEvent: Equatable, Sendable {
   /// The character's turn, until it finished what it had to say.
   case turnStarted
   case turnEnded
-  /// Some words of one stretch of speech, `id`. `startMs` places them on the call's timeline when a
-  /// model can send one side's words after the other's answer; nil when they come in order.
-  case words(id: String, speaker: ConversationSpeaker, startMs: Double?, text: String)
+  /// Some words of one stretch of speech, `id`. `order` is higher for speech that started later, since
+  /// both models can send the learner's words after the character's answer began.
+  case words(id: String, speaker: ConversationSpeaker, order: Double, text: String)
   /// The model has the `lastReply` note: what the character says next is its goodbye.
   case lastReplyNext
   case closed

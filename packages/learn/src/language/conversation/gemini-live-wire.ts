@@ -6,8 +6,10 @@ import {
   type WireStep,
 } from "./live-call-wire";
 
-/** `speakers` holds who each transcript belongs to: only its first event says. */
-function readEvent(event: unknown, speakers: Map<string, LiveCallSpeaker>): LiveCallEvent | null {
+/** Only a transcript's first event says whose it is, and it comes as they start to speak. */
+type Transcript = { order: number; speaker: LiveCallSpeaker };
+
+function readEvent(event: unknown, transcripts: Map<string, Transcript>): LiveCallEvent | null {
   const id = getString(event, "transcript_id");
   const type = getString(event, "event_type");
 
@@ -24,17 +26,18 @@ function readEvent(event: unknown, speakers: Map<string, LiveCallSpeaker>): Live
   }
 
   if (type === "output.transcript.start" && id) {
-    speakers.set(id, getString(event, "source") === "user" ? "learner" : "character");
+    const speaker = getString(event, "source") === "user" ? "learner" : "character";
+    transcripts.set(id, { order: transcripts.size, speaker });
   }
 
   if (type !== "output.transcript.delta" || !id) {
     return null;
   }
 
-  const speaker = speakers.get(id);
+  const transcript = transcripts.get(id);
   const text = getString(event, "text");
   const interim = getString(event, "transcription_type") === "interim";
-  return speaker && text && !interim ? { id, speaker, startMs: null, text, type: "words" } : null;
+  return transcript && text && !interim ? { ...transcript, id, text, type: "words" } : null;
 }
 
 function readStatus(status: string | null): LiveCallEvent | null {
@@ -56,9 +59,12 @@ function toInput(...texts: string[]): string {
   });
 }
 
-/** Google says when each of the character's turns starts and ends, and sends words in order. */
+/**
+ * Google says when each of the character's turns starts and ends. It sends the learner's words only
+ * as the character answers them, and now and then after the answer's first ones.
+ */
 export function createGeminiLiveWire(): LiveCallWire {
-  const speakers = new Map<string, LiveCallSpeaker>();
+  const transcripts = new Map<string, Transcript>();
   let learnerSpeaking = false;
   let note: string | null = null;
 
@@ -108,7 +114,7 @@ export function createGeminiLiveWire(): LiveCallWire {
       }
 
       const events = all
-        .map((event) => readEvent(event, speakers))
+        .map((event) => readEvent(event, transcripts))
         .filter((event) => event !== null);
 
       const noted = learnerSpeaking ? sendWithNote() : { events: [], replies: [] };

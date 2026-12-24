@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.livecall
 
+import com.zoonk.api.models.LanguageConversationTurn
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
 import com.zoonk.api.models.LiveCallSdpResponse.Protocol
 import kotlinx.serialization.json.Json
@@ -33,19 +34,53 @@ class LiveCallWireTest {
         listOf(
             LiveCallEvent.Connected,
             LiveCallEvent.TurnStarted,
-            LiveCallEvent.Words("tr_1", Speaker.LEARNER, "Is it still free?", startMs = null),
-            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Yes, it is ", startMs = null),
-            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "still available.", startMs = null),
+            LiveCallEvent.Words("tr_1", Speaker.LEARNER, "Is it still free?", order = 0),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Yes, it is ", order = 1),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "still available.", order = 1),
             LiveCallEvent.TurnEnded,
         )
 
     @Test
     fun geminiLiveIsReadOneEventAMessageOrMany() {
-        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+        val many = liveCallWire(Protocol.GEMINI_LIVE)
+        val single = liveCallWire(Protocol.GEMINI_LIVE)
 
-        assertEquals(heard, wire.read("""{"events":[${exchange.joinToString(",")}]}""", 0).events)
-        assertEquals(heard, exchange.flatMap { wire.read(it, 0).events })
+        assertEquals(heard, many.read("""{"events":[${exchange.joinToString(",")}]}""", 0).events)
+        assertEquals(heard, exchange.flatMap { single.read(it, 0).events })
     }
+
+    @Test
+    fun geminiLivesAnswerStaysWholeWhenItsFirstWordsComeBeforeTheLearnersEvenAllAtOnce() {
+        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+        // The order recorded on a call.
+        val recorded =
+            listOf(
+                """{"event_type":"output.transcript.start","source":"user","transcript_id":"tr_7"}""",
+                """{"event_type":"output.transcript.start","source":"model","transcript_id":"tr_8"}""",
+                delta("The rent is ", "tr_8"),
+                delta("How much is the rent?", "tr_7"),
+                delta("two thousand four", "tr_8"),
+            )
+
+        val turns =
+            recorded
+                .flatMap { wire.read(it, 0).events }
+                .filterIsInstance<LiveCallEvent.Words>()
+                .fold(emptyList<TranscriptTurn>()) { said, words -> said.adding(words) }
+
+        assertEquals(
+            listOf(
+                LanguageConversationTurn(Speaker.LEARNER, "How much is the rent?"),
+                LanguageConversationTurn(Speaker.CHARACTER, "The rent is two thousand four"),
+            ),
+            turns.conversationTurns,
+        )
+    }
+
+    private fun delta(
+        text: String,
+        id: String,
+    ) = """{"event_type":"output.transcript.delta","text":"$text","transcript_id":"$id","transcription_type":"final"}"""
 
     @Test
     fun geminiLiveSaysWhenItEnds() {

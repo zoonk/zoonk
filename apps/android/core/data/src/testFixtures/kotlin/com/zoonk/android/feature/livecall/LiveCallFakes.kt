@@ -61,14 +61,14 @@ fun setup(
 fun learnerSays(
     text: String,
     transcriptId: String = "learner",
-    startMs: Long? = null,
-) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text, startMs)
+    order: Long = 0,
+) = LiveCallEvent.Words(transcriptId, Speaker.LEARNER, text, order)
 
 fun characterSays(
     text: String,
     transcriptId: String = "character",
-    startMs: Long? = null,
-) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text, startMs)
+    order: Long = 0,
+) = LiveCallEvent.Words(transcriptId, Speaker.CHARACTER, text, order)
 
 class FakeTransport(
     val microphone: Boolean,

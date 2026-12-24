@@ -147,7 +147,7 @@ struct GptLiveWire: LiveCallWire {
     let stretch = (last?.stretch ?? 0) + (paused ? 1 : 0)
     let answered = heard[.character].map { startMs < $0.startMs } ?? false
     let words = LiveCallEvent.words(
-      id: "\(speaker.rawValue)-\(stretch)", speaker: speaker, startMs: startMs, text: text)
+      id: "\(speaker.rawValue)-\(stretch)", speaker: speaker, order: startMs, text: text)
     heard[speaker] = Heard(
       startMs: startMs, endMs: event.number("end_ms") ?? startMs, stretch: stretch)
 

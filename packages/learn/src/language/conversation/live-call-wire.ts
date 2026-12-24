@@ -11,10 +11,10 @@ export type LiveCallEvent =
   | { type: "turnStarted" }
   | { type: "turnEnded" }
   /**
-   * Some words of one stretch of speech, `id`. `startMs` places them on the call's timeline when a
-   * model can send one side's words after the other's answer; null when they come in order.
+   * Some words of one stretch of speech, `id`. `order` is higher for speech that started later, since
+   * both models can send the learner's words after the character's answer began.
    */
-  | { id: string; speaker: LiveCallSpeaker; startMs: number | null; text: string; type: "words" }
+  | { id: string; order: number; speaker: LiveCallSpeaker; text: string; type: "words" }
   /** The model has the `lastReply` note: what the character says next is its goodbye. */
   | { type: "lastReplyNext" }
   | { type: "closed" };

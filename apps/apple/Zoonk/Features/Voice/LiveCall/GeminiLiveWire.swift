@@ -1,9 +1,15 @@
 import Foundation
 
-/// Google says when each of the character's turns starts and ends, and sends words in order.
+/// Google says when each of the character's turns starts and ends. It sends the learner's words only
+/// as the character answers them, and now and then after the answer's first ones.
 struct GeminiLiveWire: LiveCallWire {
-  /// Who each transcript belongs to: only its first event says.
-  private var speakers: [String: ConversationSpeaker] = [:]
+  /// Only a transcript's first event says whose it is, and it comes as they start to speak.
+  private struct Transcript {
+    let speaker: ConversationSpeaker
+    let order: Double
+  }
+
+  private var transcripts: [String: Transcript] = [:]
   private var isLearnerSpeaking = false
   private var note: String?
 
@@ -88,18 +94,21 @@ struct GeminiLiveWire: LiveCallWire {
       }
     case "output.transcript.start":
       if let id {
-        speakers[id] = event.string("source") == "user" ? .learner : .character
+        transcripts[id] = .init(
+          speaker: event.string("source") == "user" ? .learner : .character,
+          order: Double(transcripts.count))
       }
 
       return nil
     case "output.transcript.delta":
-      guard let id, let speaker = speakers[id], let text = event.string("text"), !text.isEmpty,
-        event.string("transcription_type") != "interim"
+      guard let id, let transcript = transcripts[id], let text = event.string("text"),
+        !text.isEmpty, event.string("transcription_type") != "interim"
       else {
         return nil
       }
 
-      return .words(id: id, speaker: speaker, startMs: nil, text: text)
+      return .words(
+        id: id, speaker: transcript.speaker, order: transcript.order, text: text)
     default:
       return nil
     }

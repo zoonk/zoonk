@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { type TranscriptTurn, addWords, toConversationTurns } from "./live-call-transcript";
 import { createLiveCallWire } from "./live-call-wire";
 
 /** Google's events for one exchange, as recorded on a call. */
@@ -132,20 +133,45 @@ function speaks(source: "model" | "user") {
 
 describe("the Gemini Live wire", () => {
   it("reads who spoke, what they said and when the turn is over, one event a message or many", () => {
+    const many = JSON.stringify({ events: EXCHANGE });
+    const { events } = createLiveCallWire("gemini-live").read(many, 0);
     const wire = createLiveCallWire("gemini-live");
-    const { events } = wire.read(JSON.stringify({ events: EXCHANGE }), 0);
     const one = EXCHANGE.flatMap((event) => wire.read(JSON.stringify(event), 0).events);
 
     expect(events).toStrictEqual([
       { type: "connected" },
       { type: "turnStarted" },
-      { id: "tr_1", speaker: "learner", startMs: null, text: "Is it still free?", type: "words" },
-      { id: "tr_2", speaker: "character", startMs: null, text: "Yes, it is ", type: "words" },
-      { id: "tr_2", speaker: "character", startMs: null, text: "still available.", type: "words" },
+      { id: "tr_1", order: 0, speaker: "learner", text: "Is it still free?", type: "words" },
+      { id: "tr_2", order: 1, speaker: "character", text: "Yes, it is ", type: "words" },
+      { id: "tr_2", order: 1, speaker: "character", text: "still available.", type: "words" },
       { type: "turnEnded" },
     ]);
 
     expect(one).toStrictEqual(events);
+  });
+
+  it("keeps an answer whole when its first words come before the learner's, even all at once", () => {
+    const starts = { event_type: "output.transcript.start" };
+    const says = { event_type: "output.transcript.delta", transcription_type: "final" };
+
+    // The order recorded on a call.
+    const events = [
+      { ...starts, source: "user", transcript_id: "tr_7" },
+      { ...starts, source: "model", transcript_id: "tr_8" },
+      { ...says, text: "The rent is ", transcript_id: "tr_8" },
+      { ...says, text: "How much is the rent?", transcript_id: "tr_7" },
+      { ...says, text: "two thousand four", transcript_id: "tr_8" },
+    ];
+
+    const turns = createLiveCallWire("gemini-live")
+      .read(JSON.stringify({ events }), 0)
+      .events.filter((event) => event.type === "words")
+      .reduce<TranscriptTurn[]>((said, words) => addWords(said, words), []);
+
+    expect(toConversationTurns(turns)).toStrictEqual([
+      { speaker: "learner", text: "How much is the rent?" },
+      { speaker: "character", text: "The rent is two thousand four" },
+    ]);
   });
 
   it("holds the last-reply note until the learner speaks, so the character answers them with it", () => {

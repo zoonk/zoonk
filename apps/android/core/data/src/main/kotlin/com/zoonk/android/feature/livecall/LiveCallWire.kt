@@ -17,15 +17,14 @@ sealed interface LiveCallEvent {
     data object TurnEnded : LiveCallEvent
 
     /**
-     * Some words of one stretch of speech, [transcriptId]. [startMs] places them on the call's
-     * timeline when a model can send one side's words after the other's answer; null when they come
-     * in order.
+     * Some words of one stretch of speech, [transcriptId]. [order] is higher for speech that
+     * started later, since both models can send the learner's words after the character's answer began.
      */
     data class Words(
         val transcriptId: String,
         val speaker: Speaker,
         val text: String,
-        val startMs: Long?,
+        val order: Long,
     ) : LiveCallEvent
 
     /** The model has the [LiveCallWire.lastReply] note: what the character says next is its goodbye. */
