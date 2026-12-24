@@ -1,12 +1,16 @@
 "use client";
 
+import { getAttendancePath } from "@/lib/school-paths";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { ClipboardListIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useAddRecovery } from "./column-sheets";
 import { MarkCell } from "./mark-cell";
 import { ResultText } from "./mark-text";
@@ -29,7 +33,20 @@ export function YearTable({
   words: Words;
 } & ReturnType<typeof useMarkSaver>) {
   const locale = useAppLocale();
-  const { classSubjectId, columns, hasRecovery, languages, may, scales, terms } = grades;
+  const t = useExtracted();
+
+  const {
+    classId,
+    classSubjectId,
+    columns,
+    hasRecovery,
+    needsAttendance,
+    languages,
+    may,
+    scales,
+    terms,
+  } = grades;
+
   const recovery = columns.find(({ isRecovery }) => isRecovery);
 
   const { add, pending } = useAddRecovery({ classSubjectId, termKey: terms.at(-1)?.key ?? "" });
@@ -108,6 +125,15 @@ export function YearTable({
           );
         }}
       </MarksTable>
+      {needsAttendance && (
+        <LearnLink
+          className="text-muted-foreground hover:text-foreground flex items-center gap-2 self-end text-sm"
+          href={getAttendancePath(classId)}
+        >
+          <ClipboardListIcon aria-hidden="true" className="size-4 shrink-0" />
+          {t("The year waits for attendance")}
+        </LearnLink>
+      )}
       {needsRecovery && (
         <BottomBar>
           <EnterButton busy={pending} onClick={add}>

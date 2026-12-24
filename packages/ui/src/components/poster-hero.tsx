@@ -21,7 +21,8 @@ export function SplitHero({
   flip?: boolean;
   lead?: ReactNode;
   scene: ReactNode;
-  size?: Extract<HeadlineSize, "giant" | "hero">;
+  /** `section` for a title nobody chose for this size, such as a curriculum's. */
+  size?: Extract<HeadlineSize, "giant" | "hero" | "section">;
   title: ReactNode;
   tone: Tone;
 }) {

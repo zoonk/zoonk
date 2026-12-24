@@ -12,6 +12,7 @@ import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from ".
 import { addTypedStudents, takesTypedNames, typedGradesSchema } from "./make-class";
 import { hasGrade, listSubjectKeys } from "./subject-keys";
 import { openRole } from "./teachers";
+import { listUnusedSubjects } from "./unused-subjects";
 
 const classOf = ({ classId }: { classId: string }) => ({ class: classId });
 
@@ -181,21 +182,8 @@ export const removeClass = defineSchoolChange({
 
 /** Whether a subject holds anything a school's record needs. */
 async function areUsed(db: SchoolsDb, ids: string[]): Promise<boolean> {
-  const subject = await db.classSubject.findFirst({
-    select: { id: true },
-    where: {
-      OR: [
-        { sessions: { some: {} } },
-        { assignments: { some: {} } },
-        { columns: { some: {} } },
-        { results: { some: {} } },
-        { rolls: { some: {} } },
-      ],
-      id: { in: ids },
-    },
-  });
-
-  return subject !== null;
+  const unused = await listUnusedSubjects(db, ids);
+  return unused.length < ids.length;
 }
 
 export const addClassSubject = defineSchoolChange({

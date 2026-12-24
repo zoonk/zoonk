@@ -24,6 +24,7 @@ export const toGiveSchema = z.object({
   /** The course each grade of the class follows, with how old its students are. */
   courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
   dueDays: z.array(z.iso.date()),
+  gradeKeys: z.array(z.string()),
   /** The year's first test was given here already. */
   hadFirstTest: z.boolean(),
   languages: z.array(z.string()),
@@ -35,6 +36,8 @@ export const toGiveSchema = z.object({
   newLessonIds: z.array(z.string()),
   /** The school's own lessons for this subject in this class's grades. */
   ownLessonIds: z.array(z.string()),
+  /** The school's. */
+  place: z.string(),
   schoolId: z.string(),
   students: z.array(
     z
@@ -126,12 +129,14 @@ export const seeToGive = defineSchoolRead({
         calendar: buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules }),
         today,
       }),
+      gradeKeys: schoolClass.gradeKeys,
       hadFirstTest: tests.some((test) => isGiven(test) && isFirst(test)),
       languages: rules.languages,
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),
       newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),
       ownLessonIds: await listOwnLessonIds({ db, gradeKeys: schoolClass.gradeKeys, subjectKey }),
+      place: school.place,
       schoolId: school.id,
       students: students.map((student) => {
         const { gradeKey = "" } = enrollments.find(({ id }) => id === student.enrollmentId) ?? {};

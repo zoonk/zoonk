@@ -10,6 +10,7 @@ import { showShown, shownSchema } from "./plan-sharing";
 import { readClassPapers } from "./read-class-papers";
 import { readMarkBook } from "./read-mark-book";
 import { isHeldBack } from "./report-card";
+import { readYearLeft, yearLeftSchema } from "./year-left";
 
 const ofClass = z.strictObject({ classId: uuidSchema() });
 const wholeClass = ({ classId }: { classId: string }) => ({ wholeClass: classId });
@@ -47,6 +48,8 @@ export const seePapers = defineSchoolRead({
     timeZone: z.string(),
     year: z.object({
       isClosed: z.boolean(),
+      /** What it still waits for, for whoever may close it, from its last week on. */
+      left: yearLeftSchema.nullable(),
       mayClose: z.boolean(),
       /** When students and then families see how it ended. Null while somebody's closed year isn't shared. */
       shown: shownSchema.nullable(),
@@ -71,6 +74,8 @@ export const seePapers = defineSchoolRead({
       ),
     );
 
+    const mayClose = year.state !== "closed" && may("change", "marks") && may("see", "results");
+
     return {
       classId,
       closedTerms: rules.terms.flatMap(({ key }) =>
@@ -85,7 +90,8 @@ export const seePapers = defineSchoolRead({
       timeZone: school.timeZone,
       year: {
         isClosed: ends.length > 0 && ends.every(({ isClosed }) => isClosed),
-        mayClose: year.state !== "closed" && may("change", "marks") && may("see", "results"),
+        left: mayClose ? await readYearLeft({ book, db, ends, now }) : null,
+        mayClose,
         shown: findShown({ now, years: ends.flatMap(({ saved }) => saved ?? []) }),
         toDecide: ends.filter(({ left }) => left === "decision").length,
         toTalkTo: facts.students.flatMap((student) =>

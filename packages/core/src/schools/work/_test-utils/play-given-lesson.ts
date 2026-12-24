@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { asSchool, type schoolClassFixture } from "../../../_test-utils/school-class";
 import { type LessonStepAnswer } from "../../../lesson-player/contract";
-import { answerLesson, loadScreen } from "../answer-lesson";
+import { answerLesson } from "../answer-given-lesson";
+import { loadScreen } from "../answer-lesson";
 import { finishGivenLesson } from "../finish-lesson";
 import { openClassLesson } from "../give-lesson";
 import { loadGivenLesson, loadGivenScreens, toLessonContent } from "../given-lesson";

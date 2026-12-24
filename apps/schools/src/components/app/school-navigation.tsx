@@ -21,6 +21,8 @@ export type SchoolMenu = {
   /** A family has them everywhere, and the staff where the school keeps families. */
   hasMessages?: boolean;
   hasResults?: boolean;
+  /** Our team offers teachers a course in this language. */
+  hasTraining?: boolean;
   isStudent?: boolean;
 };
 

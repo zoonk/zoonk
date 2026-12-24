@@ -7,6 +7,7 @@ type AlwaysSet =
   | "attendance"
   | "curricula"
   | "diary"
+  | "exams"
   | "help"
   | "holidays"
   | "keeps"
@@ -45,7 +46,7 @@ function mergeByKey<T extends { key: string }>(parent: T[] = [], child: T[] = []
   return [...new Map([...parent, ...child].map((entry) => [entry.key, entry])).values()];
 }
 
-/** Holidays, words and how long things stay add to the parent's. Any other field a child fills replaces the parent's. */
+/** Holidays, exams, words and how long things stay add to the parent's. Any other field a child fills replaces the parent's. */
 function inherit({
   child,
   parent,
@@ -56,6 +57,7 @@ function inherit({
   return {
     ...parent,
     ...child,
+    exams: mergeByKey(parent.exams, child.exams),
     holidays: mergeByKey(parent.holidays, child.holidays),
     keeps: { ...parent.keeps, ...child.keeps },
     words: mergeWords(parent.words, child.words),

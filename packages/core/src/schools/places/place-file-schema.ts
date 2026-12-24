@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { officialExamSchema } from "./official-exam-schema";
 import {
   AI_HELP,
   levelScaleSchema,
@@ -80,6 +81,12 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .describe("Whom the country says to call when nobody can find a child, the first one first"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
   diary: diarySchema.optional().describe("What a class diary has beyond what everyone's has"),
+  exams: z
+    .array(officialExamSchema)
+    .optional()
+    .describe(
+      "Official exams its students sit, by the grades that sit them. Added to the parent's, by key",
+    ),
   help: z
     .array(
       z.strictObject({

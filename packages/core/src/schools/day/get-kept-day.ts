@@ -23,6 +23,7 @@ function toKept(roll: Roll): Roll {
     students: roll.students.map((student) => ({
       ...student,
       alerts: [],
+      found: null,
       name: { ...student.name, full: student.name.kept, short: student.name.kept },
       told: null,
     })),

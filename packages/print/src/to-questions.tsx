@@ -2,7 +2,10 @@ import { type ClassQuestions } from "@zoonk/ai/tasks/schools/school-class-schema
 import { ClassFigureView } from "./class-figure";
 import { type Question } from "./questions";
 
-type Exercise = ClassQuestions["worksheet"]["exercises"][number];
+type Exercise = Pick<
+  ClassQuestions["worksheet"]["exercises"][number],
+  "figure" | "items" | "room" | "text"
+>;
 
 const LINES = 3;
 const ITEM_LINES = 2;

@@ -7,6 +7,7 @@ import { type YearRules } from "../places/year-schema";
 import { toJson } from "../work/to-json";
 import { type TermPlace } from "./book-term";
 import { type MarkBook, readMarkBook } from "./read-mark-book";
+import { findCurrentTerm } from "./term-days";
 
 /**
  * A subject's marks, held until the change is saved: two people writing in the same column, and someone
@@ -61,6 +62,29 @@ export function isTermClosed({ book, ...place }: TermPlace & { book: MarkBook })
     const { closedAt, isOurs } = book.termOf(personId, place);
     return isOurs && closedAt !== null;
   });
+}
+
+/**
+ * The term a teacher has to finish: the last one that's over and this class didn't close yet, and otherwise the
+ * one today is in.
+ */
+export function findTermToFinish({
+  book,
+  subjectKey,
+}: Pick<TermPlace, "subjectKey"> & { book: MarkBook }): YearRules["terms"][number] | null {
+  const { rules, students, today } = book;
+
+  const isWaiting = (termKey: string) =>
+    !isTermClosed({ book, subjectKey, termKey }) &&
+    students.some(({ hasLeft, personId }) => {
+      const { isOurs, where } = book.termOf(personId, { subjectKey, termKey });
+      return !hasLeft && isOurs && where === "here";
+    });
+
+  return (
+    rules.terms.findLast(({ ends, key }) => ends < today && isWaiting(key)) ??
+    findCurrentTerm({ terms: rules.terms, today })
+  );
 }
 
 type Place = { classSubjectId: string | null; enrollmentId: string; termKey: string | null };

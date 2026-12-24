@@ -32,7 +32,7 @@ export function useClassWords(words: Words | null) {
       description:
         "[search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
       message:
-        "give homework, assign, assignment, make test, new test, exam, quiz, practice, exercises, essay, writing, read aloud",
+        "give homework, assign, assignment, make test, new test, exam, mock exam, practice test, quiz, practice, exercises, essay, writing, read aloud",
     }),
     grades: `${words?.marks}, ${words?.mark}, ${words?.council}, ${t({
       description:

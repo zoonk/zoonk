@@ -17,6 +17,7 @@ import { useState } from "react";
 import { FaceGrid } from "../class/face-grid";
 import { AttendanceBar, CardsBar } from "./attendance-bar";
 import { AttendanceFace } from "./attendance-face";
+import { FoundStudents } from "./found-students";
 import { HereReadout } from "./here-readout";
 import { RollActions } from "./roll-actions";
 import { type RollCode, type RollMarks, countHere, findCode } from "./roll-marks";
@@ -235,6 +236,12 @@ export function AttendanceScreen({
       {slots.length > 1 && <RollSlots roll={roll} />}
       {base.waiting?.tried && <SavedOnPhone />}
       {cards.seen && <LazyRollCamera onSeen={cards.see} seen={cards.seen} students={students} />}
+      <FoundStudents
+        students={students.filter(({ enrollmentId, found }) => {
+          const meaning = codeOf(enrollmentId)?.meaning;
+          return found?.words && meaning && meaning !== "late" && meaning !== "present";
+        })}
+      />
       {isOpen ? (
         <FaceGrid label={t("Who’s missing?")}>
           {students.map((student) => {

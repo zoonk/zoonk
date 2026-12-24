@@ -154,6 +154,7 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
         where: { enrollment: { personId: { in: ids } } },
       }),
   },
+  training_lessons: "nobodys",
   work_answers: "work",
   works: "work",
 };

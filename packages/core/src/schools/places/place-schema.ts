@@ -9,8 +9,6 @@ const key = z.string().min(1);
 export const localizedSchema = z.record(z.string().min(2), z.string().min(1));
 export type Localized = z.infer<typeof localizedSchema>;
 
-export type Source = z.infer<typeof sourceSchema>;
-
 /** `for` lists stage or grade keys; without it a rule reaches every grade. The first match wins. */
 export const reach = { for: z.array(key).min(1).optional(), source: sourceSchema.optional() };
 

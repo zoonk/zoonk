@@ -9,3 +9,4 @@ export const sourceSchema = z.strictObject({
   readOn: z.iso.date(),
   url: z.url(),
 });
+export type Source = z.infer<typeof sourceSchema>;

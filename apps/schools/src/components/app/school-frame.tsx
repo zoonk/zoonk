@@ -1,8 +1,10 @@
 import { canOpenSettings, canSearch } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
+import { listTrainingCourses } from "@zoonk/core/courses/training-courses";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
 import { SchoolSearch } from "../search/school-search";
@@ -25,8 +27,8 @@ async function getMenu(): Promise<SchoolMenu> {
     areas: current?.areas,
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
-    // A town's own place has no classes: what it sees is in each of its schools.
-    hasResults: current?.areas.results !== undefined && current.school.kind !== "network",
+    // A town's own place has no classes: it sees its schools' training there, and the rest in each of them.
+    hasResults: current?.areas.results !== undefined,
     isStudent: mine?.kind === "student",
   };
 }
@@ -48,7 +50,16 @@ async function Search() {
   }
 
   const { id, keepsRecords, kind, name, timeZone } = current.school;
-  return <SchoolSearch menu={menu} school={{ id, keepsRecords, kind, name, timeZone }} />;
+
+  const training =
+    current.areas.teaching === "change" ? await listTrainingCourses(await getAppLocale()) : [];
+
+  return (
+    <SchoolSearch
+      menu={{ ...menu, hasTraining: training.length > 0 }}
+      school={{ id, keepsRecords, kind, name, timeZone }}
+    />
+  );
 }
 
 /** Every school this person answers for, whichever one their menu shows: a missing child can't wait for a tab. */

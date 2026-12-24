@@ -23,17 +23,20 @@ function getUpdatedSlug({ currentSlug, submitted }: { currentSlug: string; submi
 export async function renameCourseForAdmin({
   approval,
   courseId,
+  isTraining,
   slug: submittedSlug,
   title,
 }: {
   approval?: PasskeyAssertion;
   courseId: string;
+  /** Whether schools offer it to their teachers. Left out, it stays as it is. */
+  isTraining?: boolean;
   slug: string;
   title: string;
 }): Promise<RenameCourseResult> {
   const gate = await approveStaffWrite({
     approval,
-    write: { courseId, kind: "renameCourse", slug: submittedSlug, title },
+    write: { courseId, isTraining, kind: "renameCourse", slug: submittedSlug, title },
   });
 
   if (gate.status !== "ready") {
@@ -59,7 +62,7 @@ export async function renameCourseForAdmin({
 
   const { error } = await safeAsync(() =>
     prisma.course.update({
-      data: { normalizedTitle: normalizeString(title), slug, title },
+      data: { isTraining, normalizedTitle: normalizeString(title), slug, title },
       where: { id: courseId },
     }),
   );

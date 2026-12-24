@@ -9,6 +9,8 @@ export type SchoolTarget =
   | { classSubject: string }
   | { delivery: string }
   | { enrollment: string }
+  /** What someone does for themselves at the school they work at, whatever their role reaches there. */
+  | { ownAt: string }
   | { person: string }
   | { school: string }
   | { session: string }
@@ -25,6 +27,8 @@ export type FoundTarget = {
   /** The enrollments a given work is for. Empty when it's for the whole class. */
   forEnrollmentIds: string[];
   id: string;
+  /** About whoever is asking and nobody else. */
+  isOwn?: true;
   /** Who sent it, whose copy it is and which children they got it for, when it's a message. */
   message: {
     childIds: string[];
@@ -57,7 +61,7 @@ const NOTHING = {
 };
 
 const FINDERS: Record<
-  Exclude<TargetKind, "school">,
+  Exclude<TargetKind, "ownAt" | "school">,
   (db: SchoolsDb, id: string) => Promise<FoundTarget | null>
 > = {
   assignment: async (db, id) => {
@@ -227,6 +231,11 @@ export async function findTarget({
 }): Promise<FoundTarget | null> {
   if ("school" in target) {
     return schoolIds.includes(target.school) ? toSchoolTarget(target.school) : null;
+  }
+
+  if ("ownAt" in target) {
+    const id = target.ownAt;
+    return schoolIds.includes(id) ? { ...toSchoolTarget(id), isOwn: true } : null;
   }
 
   if ("assignment" in target) {

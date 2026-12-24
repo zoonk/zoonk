@@ -9,8 +9,9 @@ export function SitePage({
   children,
   closing,
   current,
+  isInOneLanguage,
   tone,
-}: {
+}: Pick<React.ComponentProps<typeof SiteFooter>, "isInOneLanguage"> & {
   children: React.ReactNode;
   /** What the page ends on, where the school's name isn't its action. */
   closing?: React.ReactNode;
@@ -22,7 +23,7 @@ export function SitePage({
       <SiteHeader current={current} tone={tone} />
       <main className="flex-1">{children}</main>
       {closing ?? <SiteClosing />}
-      <SiteFooter />
+      <SiteFooter isInOneLanguage={isInOneLanguage} />
     </div>
   );
 }

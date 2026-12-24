@@ -14,12 +14,14 @@ export type SchoolFacts = OpenSchool &
   Pick<School, "color" | "crestUrl" | "kind" | "name" | "parentId" | "place" | "timeZone"> & {
     /** Our team knows who answers for its records, or for its network's. */
     isConfirmed: boolean;
+    /** Its town or group. Null for one that's on its own. */
+    networkName: string | null;
     /** Its own or its network's, now. */
     plan: SchoolPlan;
     settings: SchoolSettings;
   };
 
-type SchoolRow = School & { parent: Pick<School, "confirmedAt"> | null };
+type SchoolRow = School & { parent: Pick<School, "confirmedAt" | "name"> | null };
 
 function toFacts(row: SchoolRow, plan: SchoolPlan): SchoolFacts {
   const isConfirmed = Boolean(row.confirmedAt ?? row.parent?.confirmedAt);
@@ -33,6 +35,7 @@ function toFacts(row: SchoolRow, plan: SchoolPlan): SchoolFacts {
     keepsRecords: isConfirmed && findPlace({ code: row.place }).privacy !== undefined,
     kind: row.kind,
     name: row.name,
+    networkName: row.parent?.name ?? null,
     parentId: row.parentId,
     place: row.place,
     plan,
@@ -58,7 +61,7 @@ async function readFacts(rows: readonly SchoolRow[]): Promise<SchoolFacts[]> {
   );
 }
 
-const include = { parent: { select: { confirmedAt: true } } } as const;
+const include = { parent: { select: { confirmedAt: true, name: true } } } as const;
 
 /** The named schools, and for a network's people the schools inside it. */
 export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<SchoolFacts[]> {

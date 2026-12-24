@@ -1,5 +1,5 @@
 import { type PlaceFile } from "../place-file-schema";
-import { type Source } from "../place-schema";
+import { type Source } from "../source-schema";
 import { numberedGrades } from "./numbered-grades";
 
 const READ_ON = "2026-12-23";
@@ -23,6 +23,10 @@ const CIVIL_HOLIDAYS = {
 const EARLY_CHILDHOOD = ["creche", "pre-escola"];
 const FUNDAMENTAL = ["anos-iniciais", "anos-finais"];
 const YEAR_NAME = { en: "Grade {n}", pt: "{n}º ano" };
+
+const ENEM_HUMANITIES = "Ciências Humanas e suas Tecnologias";
+const ENEM_SCIENCES = "Ciências da Natureza e suas Tecnologias";
+const SAEB_PAPER = { minutes: 50, subjects: ["portuguese", "math"] };
 
 export const BRAZIL: PlaceFile = {
   absenceNotice: {
@@ -118,6 +122,48 @@ export const BRAZIL: PlaceFile = {
       url: "https://www.gov.br/mec/pt-br/cne/pdf/pareceres-do-cne/ceb/2004/pceb037_04.pdf",
     },
   },
+  exams: [
+    {
+      for: ["medio"],
+      key: "enem",
+      kind: "prepared",
+      name: "ENEM",
+      names: ["ENEM", "Exame Nacional do Ensino Médio"],
+      parts: {
+        biology: ENEM_SCIENCES,
+        chemistry: ENEM_SCIENCES,
+        geography: ENEM_HUMANITIES,
+        history: ENEM_HUMANITIES,
+        math: "Matemática e suas Tecnologias",
+        philosophy: ENEM_HUMANITIES,
+        physics: ENEM_SCIENCES,
+        portuguese: "Linguagens, Códigos e suas Tecnologias",
+        sociology: ENEM_HUMANITIES,
+      },
+      source: {
+        readOn: "2026-12-24",
+        url: "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem",
+      },
+    },
+    {
+      for: ["5", "9", "EM3"],
+      framework: "saeb-2001",
+      key: "saeb",
+      kind: "listed",
+      name: "Saeb",
+      // Two blocks for each subject, 25 minutes a block.
+      papers: [
+        { ...SAEB_PAPER, choices: 4, for: ["5"], questions: 22 },
+        { ...SAEB_PAPER, choices: 4, for: ["9"], questions: 26 },
+        { ...SAEB_PAPER, choices: 5, for: ["EM3"], questions: 26 },
+      ],
+      source: {
+        at: "Relatório de Resultados do Saeb 2021, volume 1, montagem dos cadernos e aplicação",
+        readOn: "2026-12-24",
+        url: "https://download.inep.gov.br/educacao_basica/saeb/2021/resultados/relatorio_de_resultados_do_saeb_2021_volume_1.pdf",
+      },
+    },
+  ],
   help: [
     {
       allDay: true,

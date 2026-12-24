@@ -17,6 +17,11 @@ import { useTestReasons } from "./use-test-reasons";
 const QUARTER = 15;
 const MINUTES = [QUARTER, 30, 3 * QUARTER, 60];
 
+/** The usual ones, with an official exam's own. */
+function listMinutes(own: number | null): number[] {
+  return [...new Set([...MINUTES, ...(own ? [own] : [])])].toSorted((a, b) => a - b);
+}
+
 type Rules = Pick<TestPage, "minutes" | "tries" | "versions" | "way">;
 
 function upTo(most: number): number[] {
@@ -52,7 +57,10 @@ function NumberChoices({
   );
 }
 
-/** How the class answers, and what goes with it: versions for neighbors, a clock and tries on a screen. */
+/**
+ * How the class answers, and what goes with it: versions for neighbors, a clock and tries on a screen. Paper
+ * says its minutes when it has some, as an official exam's does.
+ */
 export function TestWays({
   assignmentId,
   isFirst,
@@ -126,9 +134,9 @@ export function TestWays({
           picked={versions}
         />
       )}
-      {way === "screens" && (
+      {(way === "screens" || (way === "paper" && minutes !== null)) && (
         <Choices label={t("Minutes")}>
-          {MINUTES.map((number) => (
+          {listMinutes(rules.minutes).map((number) => (
             <Toggle
               key={number}
               onPressedChange={() =>
