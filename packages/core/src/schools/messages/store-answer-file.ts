@@ -4,7 +4,7 @@ import { get, put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { type OwnFile } from "../../files/read-own-file";
 import { optimizeImage } from "../../images/optimize-image";
-import { returnTry, takeTry } from "../access/daily-tries";
+import { takeTry } from "../access/daily-tries";
 import { MAX_WORK_FILE_BYTES, getWorkFileType, pickEnding } from "../work/work-file-names";
 import { type StoredFile, getAnswerFolder, signAnswerFile } from "./message-files";
 
@@ -74,19 +74,12 @@ export async function storeAnswerFile({
 export async function storeSentFile(
   sent: Parameters<typeof storeAnswerFile>[0],
 ): Promise<StoredAnswerFile> {
-  const tryId = await takeTry({ key: `school-answer-file:${sent.deliveryId}`, limit: MOST_A_DAY });
+  const key = `school-answer-file:${sent.deliveryId}`;
 
-  if (!tryId) {
-    return { status: "tooMany" };
-  }
-
-  const stored = await storeAnswerFile(sent);
-
-  if (stored.status !== "ready") {
-    await returnTry(tryId);
-  }
-
-  return stored;
+  // One that can't be read counts too: reading it is what costs.
+  return (await takeTry({ key, limit: MOST_A_DAY }))
+    ? storeAnswerFile(sent)
+    : { status: "tooMany" };
 }
 
 /** For a capability that already said this person may have it. */
