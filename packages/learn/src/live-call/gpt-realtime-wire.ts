@@ -172,7 +172,7 @@ function createStretches() {
  * down what the person said late, often with the answer already playing: their line is over once both
  * are here.
  */
-export function createGptRealtimeWire(): LiveCallWire {
+export function createGptRealtimeWire(): Omit<LiveCallWire, "lastReply" | "reply"> {
   const stretches = createStretches();
   let answer: Answer | null = null;
   const outbox = createOutbox();
@@ -182,7 +182,7 @@ export function createGptRealtimeWire(): LiveCallWire {
   const send = (): string[] => outbox.take({ isFree: !answer || answer.isWritten });
 
   const toWords = ({ id }: Answer, text: string): LiveCallEvent[] =>
-    text ? [{ id, speaker: "character", startMs: answersAt, text, type: "words" }] : [];
+    text ? [{ id, order: answersAt, speaker: "character", text, type: "words" }] : [];
 
   const takeLine = (): LiveCallEvent[] =>
     answer && answer.heardAt !== null ? stretches.takeLine(answer.heardAt) : [];
@@ -282,7 +282,7 @@ export function createGptRealtimeWire(): LiveCallWire {
     }
 
     const words: LiveCallEvent[] = text
-      ? [{ id, speaker: "learner", startMs: stretch.startMs, text, type: "words" }]
+      ? [{ id, order: stretch.startMs, speaker: "learner", text, type: "words" }]
       : [];
 
     return { events: [...words, ...takeLine()], replies: [] };

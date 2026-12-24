@@ -1,5 +1,8 @@
 import { type LiveCallScript } from "./live-call-script-contract";
 
+/** Measured on Gemini Live (24 Dec 2026): 6 to 9 s from the person's last word to the goodbye's. */
+export const GOODBYE_MS = 8000;
+
 /** What a live voice needs to end any call well, whoever it belongs to. */
 const VOICE_TIMING = {
   answerWaitMs: 8000,

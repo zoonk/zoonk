@@ -2,7 +2,7 @@
 
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useCallback, useMemo, useRef } from "react";
-import { type CallHangUpReason } from "./live-call-ending";
+import { type CallHangUpReason } from "./live-call-ending-state";
 import {
   NO_REPLY_GAPS,
   type ReplyGapEvent,

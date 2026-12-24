@@ -10,12 +10,12 @@ import {
   toConversationTurns,
 } from "./live-call-transcript";
 
-const words = (
-  speaker: "character" | "learner",
-  startMs: number | null,
-  text: string,
-  id = "a",
-) => ({ id: `${speaker}-${id}`, speaker, startMs, text });
+const words = (speaker: "character" | "learner", order: number, text: string, id = "a") => ({
+  id: `${speaker}-${id}`,
+  order,
+  speaker,
+  text,
+});
 
 describe(addWords, () => {
   it("joins what a speaker said until the other one talks", () => {
@@ -51,10 +51,10 @@ describe(addWords, () => {
 
   it("parts two stretches of one speaker with a space, unless they bring their own", () => {
     const said = [
-      words("character", null, "It's still available."),
-      words("character", null, "Are you there?", "b"),
-      words("character", null, " $2,", "c"),
-      words("character", null, "400", "c"),
+      words("character", 0, "It's still available."),
+      words("character", 0, "Are you there?", "b"),
+      words("character", 0, " $2,", "c"),
+      words("character", 0, "400", "c"),
     ].reduce<TranscriptTurn[]>((turns, next) => addWords(turns, next), []);
 
     expect(toConversationTurns(said)).toStrictEqual([

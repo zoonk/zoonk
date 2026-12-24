@@ -52,7 +52,7 @@ function QuietMark({ icon }: { icon: React.ReactNode }) {
 
 function useWrapUpLine({ call, name }: { call: LiveCall; name: string }) {
   const t = useExtracted();
-  const reason = call.turn?.saidGoodbye ? null : call.turn?.reason;
+  const reason = call.turn?.sayingGoodbye ? null : call.turn?.reason;
 
   if (reason === "done") {
     return t("All goals done. {name} will wrap up after your answer.", { name });
@@ -100,7 +100,7 @@ function useTurnState({ call, name, tip }: CallTurnProps): TurnState {
     };
   }
 
-  if (turn.saidGoodbye) {
+  if (turn.sayingGoodbye) {
     return {
       detail: null,
       mark: <CharacterAvatar name={name} talking />,

@@ -41,7 +41,7 @@ export function carryCallSoFar({
     connectionId: connectionId ?? before.connectionId,
     cuesSent,
     spokenMs: before.spokenMs + spokenMs,
-    turns: joinTurns(turns).map((turn) => ({ ...turn, startMs: null, transcriptId: null })),
+    turns: joinTurns(turns).map((turn) => ({ ...turn, order: null, transcriptId: null })),
   };
 }
 

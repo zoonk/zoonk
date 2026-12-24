@@ -265,14 +265,18 @@ describe("live calls", () => {
   });
 
   it.each([
-    { kind: "practice", pace: "conversation" },
-    { kind: "examSpeaking", pace: "longTurns" },
-  ] as const)("waits as long as a $kind call needs while the learner thinks", async (call) => {
-    const { conversation } = await learner({ kind: call.kind, plus: true });
-    await live(conversation.id);
+    { kind: "practice", pace: "conversation", roundMs: 22_000 },
+    { kind: "examSpeaking", pace: "longTurns", roundMs: null },
+  ] as const)(
+    "waits for a thinking learner as a $kind call needs, and never cuts an exam's time for its goodbye",
+    async (call) => {
+      const { conversation } = await learner({ kind: call.kind, plus: true });
+      const setup = await live(conversation.id);
 
-    expect(lastCreation()?.pace).toBe(call.pace);
-  });
+      expect(lastCreation()?.pace).toBe(call.pace);
+      expect(setup.script.wrapUp.roundMs).toBe(call.roundMs);
+    },
+  );
 
   it("gives a character the accent of the country the learner studies for, and an examiner the exam's own", async () => {
     const { conversation } = await learner({ kind: "examSpeaking", plus: true });

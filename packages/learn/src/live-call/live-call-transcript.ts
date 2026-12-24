@@ -7,25 +7,22 @@ import { type LiveCallEvent } from "./live-call-wire";
 
 /**
  * Words as they came, which `toConversationTurns` joins into turns. `transcriptId`: the stretch of
- * speech they belong to; null for a typed reply or an earlier connection's turn. `startMs`: their
- * place on the call's timeline, when they may come late.
+ * speech they belong to. `order`: higher for speech that started later. Both are null for a typed
+ * reply or an earlier connection's turn.
  */
 export type TranscriptTurn = ConversationTurn & {
-  startMs: number | null;
+  order: number | null;
   transcriptId: string | null;
 };
 
 /** Late words go before what was said after them, but never past a typed reply. */
 export function addWords(
   turns: readonly TranscriptTurn[],
-  { id, speaker, startMs, text }: Omit<Extract<LiveCallEvent, { type: "words" }>, "type">,
+  { id, order, speaker, text }: Omit<Extract<LiveCallEvent, { type: "words" }>, "type">,
 ): TranscriptTurn[] {
-  const before =
-    startMs === null
-      ? turns.length
-      : turns.findLastIndex((turn) => turn.startMs === null || turn.startMs <= startMs) + 1;
+  const before = turns.findLastIndex((turn) => turn.order === null || turn.order <= order) + 1;
 
-  return turns.toSpliced(before, 0, { speaker, startMs, text, transcriptId: id });
+  return turns.toSpliced(before, 0, { order, speaker, text, transcriptId: id });
 }
 
 /** Words of one stretch carry their own spaces; a new stretch from the same speaker may not. */
@@ -50,7 +47,7 @@ export function joinTurns(turns: readonly TranscriptTurn[]): TranscriptTurn[] {
 }
 
 export function addTypedReply(turns: readonly TranscriptTurn[], text: string): TranscriptTurn[] {
-  return [...turns, { speaker: "learner", startMs: null, text, transcriptId: null }];
+  return [...turns, { order: null, speaker: "learner", text, transcriptId: null }];
 }
 
 export function toConversationTurns(turns: readonly TranscriptTurn[]): ConversationTurn[] {

@@ -4,16 +4,18 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type CallLength, type TimedCue, takeDueCue } from "./live-call-clock";
 import {
-  type CallEndingCommand,
-  type CallEndingState,
   type CallEndingView,
-  type CallHangUpReason,
   canSendCue,
   getCallEndingView,
   startCallEnding,
   stepCallEnding,
 } from "./live-call-ending";
 import { type CallEndingEvent, type ExchangeCheck } from "./live-call-ending-event";
+import {
+  type CallEndingCommand,
+  type CallEndingState,
+  type CallHangUpReason,
+} from "./live-call-ending-state";
 import { type LiveCallSession } from "./live-call-session";
 
 const TICK_MS = 250;
@@ -54,12 +56,26 @@ export function useCallEnding({
   const run = useCallback(
     (call: RunningCall, commands: CallEndingCommand[]) => {
       for (const command of commands) {
-        if (command.type === "hangUp") {
-          onHangUp(command.reason);
-        } else {
-          const { cues } = call.length.script;
-          call.session.say(command.type === "say" ? command.text : cues[command.cue]);
-          onCue();
+        switch (command.type) {
+          case "cue":
+            call.session.say(call.length.script.cues[command.cue]);
+            onCue();
+            break;
+          case "hangUp":
+            onHangUp(command.reason);
+            break;
+          case "lastReply":
+            call.session.lastReply(call.length.script.cues.lastReply);
+            break;
+          case "say":
+            call.session.say(command.text);
+            onCue();
+            break;
+          case "stopListening":
+            call.session.setMuted(true);
+            break;
+          default:
+            command satisfies never;
         }
       }
     },
@@ -86,24 +102,26 @@ export function useCallEnding({
   const begin = useCallback(
     (session: LiveCallSession, length: CallLength) => {
       const at = Date.now();
+      const from = length.clockFrom ?? at;
 
       const start = startCallEnding({
         at,
         hardStopAt: length.hardStopAt,
-        talkEndsAt: length.talkEndsAt,
+        talkEndsAt: from + length.talkMs,
         timing: length.script.timing,
+        wrapUp: length.script.wrapUp,
       });
 
       const call: RunningCall = { length, session, state: start.state };
-      const from = length.clockFrom ?? at;
       running.current = call;
       setCallLength(length);
       setClockFrom(from);
       setElapsedSeconds(Math.floor((at - from) / MS_PER_SECOND));
       setView(getCallEndingView(start.state, at));
       run(call, start.commands);
+      dispatch({ at, type: "tick" });
     },
-    [run],
+    [dispatch, run],
   );
 
   const checked = useCallback(

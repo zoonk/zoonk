@@ -8,11 +8,20 @@ import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewe
 import { connectLiveCall } from "./connect-live-call";
 import { leaveLiveCall } from "./leave-live-call";
 import { type LiveCallOwner, type OwnedCall } from "./live-call-owner";
-import { getLiveCallTiming } from "./live-call-timing";
+import { GOODBYE_MS, getLiveCallTiming } from "./live-call-timing";
 import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
 
 const TIMING = getLiveCallTiming({ checkInMs: 40_000, goodbyeMs: 90_000, hintMs: 20_000 });
-const CUES = { checkIn: "Ask", goodbye: "Leave", opening: "Complain", typedReply: "They typed: " };
+
+const CUES = {
+  checkIn: "Ask",
+  goodbye: "Leave",
+  lastReply: "Answer and leave",
+  opening: "Complain",
+  typedReply: "They typed: ",
+};
+
+const WRAP_UP = { goodbyeMs: GOODBYE_MS, roundMs: null };
 
 /** A call no language conversation is behind, whose owner keeps whether it's open. */
 async function ownedCall(call: Partial<OwnedCall> = {}) {
@@ -26,7 +35,7 @@ async function ownedCall(call: Partial<OwnedCall> = {}) {
     load: async () => ({
       afterItsTime: "startsOver",
       beforeStart: async () => null,
-      getScript: async () => ({ cues: CUES, timing: TIMING }),
+      getScript: async () => ({ cues: CUES, timing: TIMING, wrapUp: WRAP_UP }),
       isOpen: row.isOpen,
       minutes: 2,
       prepareBrief: async () => () => ({
@@ -85,7 +94,7 @@ describe("a live call that isn't a language conversation", () => {
     const { goLive, leave, user, wentLive } = await ownedCall();
     const setup = await goLive();
 
-    expect(setup.script).toStrictEqual({ cues: CUES, timing: TIMING });
+    expect(setup.script).toStrictEqual({ cues: CUES, timing: TIMING, wrapUp: WRAP_UP });
 
     expect(vi.mocked(createGeminiLiveSession).mock.lastCall?.[0]).toMatchObject({
       instructions: "You're a customer whose order came broken.",

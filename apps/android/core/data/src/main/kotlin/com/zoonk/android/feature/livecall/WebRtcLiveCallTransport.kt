@@ -111,6 +111,14 @@ class WebRtcLiveCallTransport(
 
     override fun say(text: String) = send(wire?.say(text))
 
+    override fun reply(text: String) {
+        wire?.let { deliver(it.reply(text)) }
+    }
+
+    override fun lastReply(text: String) {
+        wire?.let { deliver(it.lastReply(text)) }
+    }
+
     override fun instruct(text: String) = send(wire?.instruct(text))
 
     override fun setMuted(muted: Boolean) {

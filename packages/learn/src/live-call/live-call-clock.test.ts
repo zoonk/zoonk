@@ -6,7 +6,7 @@ const SCRIPT = { cues: {}, timing: {} } as LiveCallScript;
 const ANSWERED_AT = 1_000_000;
 
 describe(getCallLength, () => {
-  it("starts a new call's clock as it goes live, with its talk time and hard stop from the answer", () => {
+  it("starts a new call's clock as it goes live, with its whole talk time ahead, and its hard stop from the answer", () => {
     const length = getCallLength({
       answeredAt: ANSWERED_AT,
       callSeconds: 120,
@@ -17,7 +17,7 @@ describe(getCallLength, () => {
       clockFrom: null,
       hardStopAt: ANSWERED_AT + 130_000,
       script: SCRIPT,
-      talkEndsAt: ANSWERED_AT + 119_000,
+      talkMs: 119_000,
     });
   });
 
@@ -28,10 +28,7 @@ describe(getCallLength, () => {
       setup: { continuesCall: true, script: SCRIPT, seconds: 83, talkSeconds: 73 },
     });
 
-    expect(length).toMatchObject({
-      clockFrom: ANSWERED_AT - 47_000,
-      talkEndsAt: ANSWERED_AT + 73_000,
-    });
+    expect(length).toMatchObject({ clockFrom: ANSWERED_AT - 47_000, talkMs: 120_000 });
   });
 });
 

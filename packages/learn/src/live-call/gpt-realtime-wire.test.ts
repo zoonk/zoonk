@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createLiveCallWire } from "./live-call-wire";
 
 type Step =
-  | { at: number; does: "answer" | "instruct" | "say"; text: string }
+  | { at: number; does: "answer" | "instruct" | "lastReply" | "reply" | "say"; text: string }
   | { at: number; event: object };
 
 const TICK_MS = 100;
@@ -72,6 +72,8 @@ function run(steps: Step[], until = 1000) {
         keep(at, wire.read(JSON.stringify(step.event), at));
       } else if (step.does === "answer") {
         keep(at, { events: [], replies: [wire.say(step.text, { isForLastLine: true })].flat() });
+      } else if (step.does === "lastReply" || step.does === "reply") {
+        keep(at, wire[step.does](step.text));
       } else {
         keep(at, { events: [], replies: [wire[step.does](step.text)].flat() });
       }
@@ -89,6 +91,20 @@ const speakOn = (does: "answer" | "say", at: number): Step[] => [
   { at: 200, event: started("r1") },
   { at, does, text: "Hasn't everybody sat on it?" },
   { at: 400, event: done("r1") },
+];
+
+/** One answer, all of it heard. */
+const answers = (id: string, from: number, until: number): Step[] => [
+  { at: from, event: started(id) },
+  { at: from + 100, event: sound(id, "started") },
+  { at: from + 100, event: done(id) },
+  { at: until, event: sound(id, "stopped") },
+];
+
+const theySay = (id: string, from: number, until: number): Step[] => [
+  { at: from, event: speaks(id, from) },
+  { at: until, event: pauses(id, until) },
+  { at: until + 100, event: said(id, "It comes on Friday.") },
 ];
 
 describe("a GPT Realtime call", () => {
@@ -284,5 +300,78 @@ describe("a GPT Realtime call", () => {
       "6900 turnEnded",
       "6900 sent Annoyed",
     ]);
+  });
+
+  describe("whose time is over", () => {
+    const BYE = "You have to go.";
+
+    const ends = (steps: Step[], until: number) =>
+      run(steps, until).filter((entry) => /lastReplyNext|sent/u.test(entry));
+
+    it("says goodbye once its answer to them is whole, with what our rules add to it", () => {
+      expect(
+        ends(
+          [
+            ...theySay("a", 0, 1000),
+            { at: 500, does: "lastReply", text: BYE },
+            ...answers("r1", 1200, 2000),
+            { at: 3500, does: "answer", text: "She turns eighty." },
+            ...answers("r2", 3600, 6000),
+          ],
+          10_000,
+        ),
+      ).toStrictEqual([
+        "3500 sent She turns eighty.",
+        "3500 sent answer",
+        "9000 lastReplyNext",
+        "9000 sent You have to go.",
+        "9000 sent answer",
+      ]);
+    });
+
+    it("lets them answer what it was saying, and whatever they say after that", () => {
+      expect(
+        ends(
+          [
+            ...theySay("a", 0, 100),
+            ...answers("r1", 200, 1000),
+            { at: 500, does: "lastReply", text: BYE },
+            ...theySay("b", 6000, 6500),
+            ...answers("r2", 6700, 7000),
+            ...theySay("c", 8000, 8500),
+            ...answers("r3", 8700, 9000),
+          ],
+          13_000,
+        ),
+      ).toStrictEqual(["12000 lastReplyNext", "12000 sent You have to go.", "12000 sent answer"]);
+    });
+
+    const typed: Step[] = [
+      { at: 0, does: "lastReply", text: BYE },
+      { at: 100, does: "reply", text: "They typed: Saturday." },
+      ...answers("r1", 200, 1000),
+    ];
+
+    it("answers what they typed first, and never says goodbye twice", () => {
+      const reply = ["100 sent They typed: Saturday.", "100 sent answer"];
+
+      expect(ends(typed, 5000)).toStrictEqual([
+        ...reply,
+        "4000 lastReplyNext",
+        "4000 sent You have to go.",
+        "4000 sent answer",
+      ]);
+
+      expect(
+        ends(
+          [
+            ...typed,
+            { at: 2000, does: "say", text: "Say you're done, and leave." },
+            ...answers("r2", 2100, 3000),
+          ],
+          9000,
+        ),
+      ).toStrictEqual([...reply, "2000 sent Say you're done, and leave.", "2000 sent answer"]);
+    });
   });
 });

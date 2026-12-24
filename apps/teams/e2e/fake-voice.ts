@@ -1,5 +1,6 @@
 /* oxlint-disable max-classes-per-file -- The browser's two connection objects, as one fake. */
 import { type Page, type Route } from "@playwright/test";
+import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { getString } from "@zoonk/utils/json";
 
 const CONNECTION = "019b0000-0000-7000-8000-0000000000aa";
@@ -206,6 +207,7 @@ export async function fakeVoice(
             cues: {
               checkIn: "Ask if they're there",
               goodbye: toNote("I have to go. Bye."),
+              lastReply: toNote("I have to go. Bye."),
               opening: toNote(sent.connections > 1 ? "So. Where were we?" : opening),
               typedReply: "They typed: ",
             },
@@ -218,11 +220,12 @@ export async function fakeVoice(
               quietGoodbyeMs: 60_000,
               quietHintMs: 12_000,
             },
+            wrapUp: { goodbyeMs: 8000, roundMs: null },
           },
           seconds: CALL_SECONDS + WRAP_UP_SECONDS,
           sessionUrl: `/api/practice/calls/${CONNECTION}`,
           talkSeconds: CALL_SECONDS,
-        },
+        } satisfies LiveCallSetup,
         status: "ready",
       },
     });

@@ -45,6 +45,7 @@ struct GptLiveWire: LiveCallWire {
   /// `skippedAt`.
   private var skipped = false
   private var skippedAt: Int?
+  private var note: String?
 
   mutating func say(_ text: String) -> Data {
     guard !asked else {
@@ -59,6 +60,16 @@ struct GptLiveWire: LiveCallWire {
 
   func instruct(_ text: String) -> Data {
     append(.instructions, text)
+  }
+
+  mutating func reply(_ text: String) -> LiveCallWireStep {
+    dropOpening()
+    return .init(replies: [append(.commentary, text)])
+  }
+
+  mutating func lastReply(_ text: String) -> LiveCallWireStep {
+    note = text
+    return sendNoteBetweenTurns()
   }
 
   mutating func read(_ message: Data, at now: Int) -> LiveCallWireStep {
@@ -93,6 +104,24 @@ struct GptLiveWire: LiveCallWire {
   }
 
   mutating func tick(at now: Int) -> LiveCallWireStep {
+    var step = settle(at: now)
+    let noted = sendNoteBetweenTurns()
+    step.events += noted.events
+    step.replies += noted.replies
+    return step
+  }
+
+  /// Instructions are taken in without a word, so the note only waits for the character's turn.
+  private mutating func sendNoteBetweenTurns() -> LiveCallWireStep {
+    guard let note, turnAt == nil, opening == nil, !skipped else {
+      return .init()
+    }
+
+    self.note = nil
+    return .init(events: [.lastReplyNext], replies: [append(.instructions, note)])
+  }
+
+  private mutating func settle(at now: Int) -> LiveCallWireStep {
     if skipped {
       return releaseGreeting(at: now)
     }
@@ -118,7 +147,7 @@ struct GptLiveWire: LiveCallWire {
     let stretch = (last?.stretch ?? 0) + (paused ? 1 : 0)
     let answered = heard[.character].map { startMs < $0.startMs } ?? false
     let words = LiveCallEvent.words(
-      id: "\(speaker.rawValue)-\(stretch)", speaker: speaker, startMs: startMs, text: text)
+      id: "\(speaker.rawValue)-\(stretch)", speaker: speaker, order: startMs, text: text)
     heard[speaker] = Heard(
       startMs: startMs, endMs: event.number("end_ms") ?? startMs, stretch: stretch)
 

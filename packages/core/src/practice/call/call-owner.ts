@@ -9,7 +9,7 @@ import {
   getOpeningNote,
 } from "@zoonk/ai/tasks/practice/speak-on-call";
 import { type LiveCallOwner, type OwnedCall } from "../../live-calls/live-call-owner";
-import { getLiveCallTiming } from "../../live-calls/live-call-timing";
+import { GOODBYE_MS, getLiveCallTiming } from "../../live-calls/live-call-timing";
 import { type OwnScope, ownDb } from "../../teams/access/own-db";
 import { type OpenRun, lastState, playRun, readRun } from "../practice-run";
 import { CALL_MINUTES } from "./call-minutes";
@@ -37,10 +37,13 @@ function toOwnedCall(open: OpenRun, { organizationId }: OwnScope): OwnedCall {
       cues: {
         checkIn: CHECK_IN_NOTE,
         goodbye: TIME_IS_UP_NOTE,
+        lastReply: TIME_IS_UP_NOTE,
         opening,
         typedReply: TYPED_REPLY_NOTE,
       },
       timing: TIMING,
+      // Every minute of it is paid for, so only the end of its time ends it.
+      wrapUp: { goodbyeMs: GOODBYE_MS, roundMs: null },
     }),
     isOpen: run.endedAt === null,
     minutes: CALL_MINUTES,
