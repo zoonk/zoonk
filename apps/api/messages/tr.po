@@ -28,7 +28,7 @@ msgstr "E-posta adresini değiştir"
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr "E-postanı kontrol et"
+msgstr "E-postaya kod gönderildi"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
@@ -103,30 +103,30 @@ msgstr "Planını koru"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "tUBpHv"
 msgid "Log in or create an account"
-msgstr "Giriş yap veya hesap oluştur"
+msgstr "Giriş veya kayıt"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/components/code-entry-form.tsx
 msgctxt "vfGboh"
 msgid "Temporary emails don’t work. Use another."
-msgstr "Geçici e-posta adresleri kullanılamaz. Başka bir adres kullan."
+msgstr "Geçici e-posta adresleri kullanılamaz. Başka bir adres gerekiyor."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "MRfZ5L"
 msgid "We couldn’t log you in. Try again."
-msgstr "Giriş yapılamadı. Tekrar dene."
+msgstr "Giriş yapılamadı. Tekrar denemek gerekiyor."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
 msgid "Enter a valid email address."
-msgstr "Geçerli bir e-posta adresi gir."
+msgstr "Geçerli bir e-posta adresi gerekiyor."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Çok fazla deneme yapıldı. Bir dakika sonra tekrar dene."
+msgstr "Çok fazla deneme yapıldı. Bir dakika beklemek gerekiyor."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "sy-pv5"
@@ -137,7 +137,7 @@ msgstr "E-posta"
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "PwhG9W"
 msgid "you@example.com"
-msgstr "sen@example.com"
+msgstr "ad@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx
@@ -150,13 +150,13 @@ msgstr "Devam et"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "a5f73J"
 msgid "We couldn’t log you in"
-msgstr "Girişini tamamlayamadık"
+msgstr "Giriş tamamlanamadı"
 
 #. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
-msgstr "Bizim tarafımızda bir sorun oluştu. Yaptıkların kaybolmadı."
+msgstr "Bizim tarafımızda bir sorun oluştu. Hiçbir şey kaybolmadı."
 
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
@@ -166,7 +166,7 @@ msgstr "Tekrar dene"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
-msgstr "Giriş işlemi çok uzun sürdü. Tekrar dene."
+msgstr "Giriş işlemi çok uzun sürdü. Tekrar denemek gerekiyor."
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "4wpUNc"
@@ -176,7 +176,7 @@ msgstr "Veya"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
-msgstr "Devam ederek <terms>Hizmet Koşullarımızı</terms> ve <privacy>Gizlilik Politikamızı</privacy> kabul etmiş olursun."
+msgstr "Devam etmek, <terms>Hizmet Koşullarımızı</terms> ve <privacy>Gizlilik Politikamızı</privacy> kabul etmek demektir."
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
@@ -216,12 +216,12 @@ msgstr "Microsoft ile devam et"
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr "<address>{email}</address> adresine gönderdiğimiz kodu gir."
+msgstr "Kod <address>{email}</address> adresine gönderildi."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
 msgid "We couldn’t save your profile. Try again."
-msgstr "Profilini kaydedemedik. Tekrar dene."
+msgstr "Profil kaydedilemedi. Tekrar denemek gerekiyor."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
@@ -232,22 +232,22 @@ msgstr "Ad"
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "En fazla 150 karakter kullan."
+msgstr "En fazla 150 karakter."
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Sana nasıl hitap edelim?"
+msgstr "Hangi adı kullanalım?"
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "CjpGzJ"
 msgid "Create your profile"
-msgstr "Profilini oluştur"
+msgstr "Profil oluşturma"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."
-msgstr "Zoonk’a git ve tekrar giriş yap."
+msgstr "Zoonk’a dönüp yeniden giriş yapmak gerekiyor."
 
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"

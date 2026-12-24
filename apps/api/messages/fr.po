@@ -28,7 +28,7 @@ msgstr "Modifier l’adresse e-mail"
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr "Consulte tes e-mails"
+msgstr "Code envoyé par e-mail"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
@@ -103,30 +103,30 @@ msgstr "Garder ton plan"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "tUBpHv"
 msgid "Log in or create an account"
-msgstr "Connecte-toi ou crée un compte"
+msgstr "Connexion ou inscription"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/components/code-entry-form.tsx
 msgctxt "vfGboh"
 msgid "Temporary emails don’t work. Use another."
-msgstr "Les adresses e-mail temporaires ne sont pas acceptées. Utilise une autre adresse."
+msgstr "Les adresses e-mail temporaires ne sont pas acceptées. Il en faut une autre."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "MRfZ5L"
 msgid "We couldn’t log you in. Try again."
-msgstr "Impossible de te connecter. Réessaie."
+msgstr "La connexion n’a pas marché. Il faut réessayer."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
 msgid "Enter a valid email address."
-msgstr "Saisis une adresse e-mail valide."
+msgstr "Il faut une adresse e-mail valide."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Trop de tentatives. Réessaie dans une minute."
+msgstr "Trop de tentatives. Il faut attendre une minute."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "sy-pv5"
@@ -137,7 +137,7 @@ msgstr "Adresse e-mail"
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "PwhG9W"
 msgid "you@example.com"
-msgstr "toi@example.com"
+msgstr "nom@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx
@@ -150,13 +150,13 @@ msgstr "Continuer"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "a5f73J"
 msgid "We couldn’t log you in"
-msgstr "Nous n’avons pas pu te connecter"
+msgstr "La connexion n’a pas marché"
 
 #. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
-msgstr "Un problème est survenu de notre côté. Tu n’as rien perdu."
+msgstr "Un problème est survenu de notre côté. Rien n’est perdu."
 
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
@@ -166,7 +166,7 @@ msgstr "Réessayer"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
-msgstr "La connexion a pris trop de temps. Réessaie."
+msgstr "La connexion a pris trop de temps. Il faut réessayer."
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "4wpUNc"
@@ -176,7 +176,7 @@ msgstr "Ou"
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
-msgstr "En continuant, tu acceptes nos <terms>Conditions d’utilisation</terms> et notre <privacy>Politique de confidentialité</privacy>."
+msgstr "Continuer, c’est accepter nos <terms>Conditions d’utilisation</terms> et notre <privacy>Politique de confidentialité</privacy>."
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
@@ -216,12 +216,12 @@ msgstr "Continuer avec Microsoft"
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr "Saisis le code que nous avons envoyé à <address>{email}</address>."
+msgstr "Le code a été envoyé à <address>{email}</address>."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
 msgid "We couldn’t save your profile. Try again."
-msgstr "Nous n’avons pas pu enregistrer ton profil. Réessaie."
+msgstr "Le profil n’a pas été enregistré. Il faut réessayer."
 
 #. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
@@ -232,22 +232,22 @@ msgstr "Nom"
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Utilise au maximum 150 caractères."
+msgstr "150 caractères au maximum."
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "SmuYUd"
 msgid "What should we call you?"
-msgstr "Comment veux-tu qu’on t’appelle ?"
+msgstr "Quel nom utiliser ?"
 
 #: src/app/auth/[locale]/setup/setup-screen.tsx
 msgctxt "CjpGzJ"
 msgid "Create your profile"
-msgstr "Crée ton profil"
+msgstr "Création du profil"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."
-msgstr "Va sur Zoonk et reconnecte-toi."
+msgstr "Il faut retourner sur Zoonk et se reconnecter."
 
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
