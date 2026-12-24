@@ -1,3 +1,4 @@
+import { type Route } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
@@ -93,14 +94,19 @@ test("the grade a teacher typed last is the one that's saved when an earlier try
   const line = Promise.withResolvers<null>();
 
   // The first save never gets an answer, and is lost only after she has typed another grade.
-  await page.route(
-    "**",
-    async (route) => {
-      await line.promise;
-      await route.abort();
-    },
-    { times: 1 },
-  );
+  const lose = async (route: Route) => {
+    // Pages the browser fetches ahead go through, or one of them is lost in place of the grade.
+    if (route.request().method() !== "POST") {
+      await route.fallback();
+      return;
+    }
+
+    await page.unroute("**", lose);
+    await line.promise;
+    await route.abort();
+  };
+
+  await page.route("**", lose);
 
   const isSending = page.waitForRequest((request) => request.method() === "POST");
   await quiz.fill("70");
@@ -128,7 +134,7 @@ test("Enter goes past a student who left to the next one with a box", async ({
 
   await asSchool(schoolId, async (db) => {
     const { id } = await db.enrollment.findFirstOrThrow({
-      where: { person: { familyName: "2", givenName: "Student" } },
+      where: { person: { givenName: "Student 2" } },
     });
 
     await db.enrollment.update({
