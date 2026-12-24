@@ -95,7 +95,7 @@ runs:
       with:
         workflow: apple.yml
         path: ~/.cache/zoonk/api-client
-        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/api/contract/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/api/contract/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml', 'apps/apple/ZoonkSchoolsAPI/Sources/ZoonkSchoolsAPI/openapi-generator-config.yaml') }}
 
     - name: Restore OpenAPI generator binaries
       id: api-client-tool

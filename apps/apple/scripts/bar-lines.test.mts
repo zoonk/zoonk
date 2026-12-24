@@ -1,8 +1,6 @@
-import { globSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { appSources } from "./app-sources.mts";
 
-const SOURCES = path.join(import.meta.dirname, "../Zoonk");
 const TOP_BAR = /\.safeAreaBar\(edge:\s*\.top\b[^{]*\{/gu;
 const LINE = /\b(?:Row)?Divider\(\)/u;
 /** The hard edge draws its line at rest, before anything scrolls under the bar. */
@@ -37,16 +35,12 @@ export function barLines(source: string, file: string) {
 
 describe("what sits under a page's or a task's top bar", () => {
   it("draws no line of its own", () => {
-    const found = globSync("**/*.swift", { cwd: SOURCES }).flatMap((file) => {
-      const source = readFileSync(path.join(SOURCES, file), "utf8");
-
-      return [
-        ...barLines(source, file),
-        ...[...source.matchAll(HARD_TOP_EDGE)].map(
-          (match) => `${file}:${source.slice(0, match.index).split("\n").length}`,
-        ),
-      ];
-    });
+    const found = appSources().flatMap(({ file, source }) => [
+      ...barLines(source, file),
+      ...[...source.matchAll(HARD_TOP_EDGE)].map(
+        (match) => `${file}:${source.slice(0, match.index).split("\n").length}`,
+      ),
+    ]);
 
     expect(
       found,

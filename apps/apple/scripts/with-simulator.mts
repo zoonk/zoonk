@@ -9,7 +9,7 @@ import {
   runForegroundCommand,
 } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
-import { ensureApiClient } from "./api-client.mts";
+import { ensureApiClients } from "./api-client.mts";
 import { assertDeviceUnclaimed, deviceClaims } from "./device-claims.mts";
 import { type Lease, leaseSimulator, releaseLease } from "./leases.mts";
 import {
@@ -88,7 +88,7 @@ async function buildForTesting({
   derivedDataPath: string;
   testProductsPath: string;
 }): Promise<CommandResult> {
-  ensureApiClient();
+  ensureApiClients();
   const turn = await waitForTurn();
 
   try {

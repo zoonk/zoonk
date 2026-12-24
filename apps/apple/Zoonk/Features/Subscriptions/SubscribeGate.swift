@@ -1,36 +1,5 @@
 import SwiftUI
 
-/// Main's `GateWords`: what stopped, and at most one line under it.
-struct GateWords: View {
-  var title: Text?
-  var line: Text?
-
-  /// A wide bottom bar's note ends with its buttons.
-  @Environment(\.multilineTextAlignment) private var textAlignment
-
-  private var alignment: HorizontalAlignment { textAlignment == .trailing ? .trailing : .leading }
-
-  var body: some View {
-    VStack(alignment: alignment, spacing: 2) {
-      if let title {
-        title
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-      }
-
-      if let line {
-        // A short break's wait counts down here without the line changing width.
-        line
-          .typeStyle(.body)
-          .monospacedDigit()
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-    .fixedSize(horizontal: false, vertical: true)
-    .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
-  }
-}
-
 /// The one action that leads to paying, wherever it shows.
 struct SubscribeButton: View {
   @Environment(AppRouter.self) private var router
@@ -246,22 +215,6 @@ struct LimitWayOn: View {
 }
 
 extension HelpLimit {
-  /// What ran out, which the gate's title names; without one it's the small help (speech, a
-  /// writing check).
-  enum Kind {
-    case lessons
-    case messages
-    case explanations
-    case quickExplanations
-    case mindMaps
-    case previews
-    case goals
-    case uploads
-    case questions
-    case callTime
-    case runs
-  }
-
   /// Main's limit words: what ran out as the title, when more comes back as the line. A monthly
   /// cap's day comes from `availableAt`, read at `now` in the learner's own time zone.
   func words(_ kind: Kind? = nil, now: Date = .now, calendar: Calendar = .current) -> LimitWords {

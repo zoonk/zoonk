@@ -1,21 +1,17 @@
-import { globSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { appSources } from "./app-sources.mts";
 
-const SOURCES = path.join(import.meta.dirname, "../Zoonk");
 const LIST = "DesignSystem/ZoonkList.swift";
 
 function systemModifiers(pattern: RegExp, replacement: (match: RegExpExecArray) => string) {
-  return globSync("**/*.swift", { cwd: SOURCES })
-    .filter((file) => file !== LIST)
-    .flatMap((file) => {
-      const source = readFileSync(path.join(SOURCES, file), "utf8");
-
-      return [...source.matchAll(pattern)].map((match) => {
+  return appSources()
+    .filter(({ file }) => file !== LIST)
+    .flatMap(({ file, source }) =>
+      [...source.matchAll(pattern)].map((match) => {
         const line = source.slice(0, match.index).split("\n").length;
         return `${file}:${line}: use ${replacement(match)} instead of ${match[0]}`;
-      });
-    })
+      }),
+    )
     .toSorted();
 }
 

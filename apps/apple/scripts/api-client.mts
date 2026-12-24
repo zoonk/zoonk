@@ -35,13 +35,21 @@ const HASH_DIGITS = 16;
 
 export const apiClientCacheDirectory = path.join(homedir(), ".cache", "zoonk", "api-client");
 
-function defaultPaths(rootDirectory = appleDirectory) {
-  const apiDirectory = path.join(rootDirectory, "ZoonkAPI");
-  const sourcesDirectory = path.join(apiDirectory, "Sources", "ZoonkAPI");
+type Client = { contract: string; package: string };
+
+const LEARNERS: Client = { contract: "openapi.json", package: "ZoonkAPI" };
+
+/** The schools' app reads both: a lesson and an adult's sign-in are the learners'. */
+const SCHOOLS: Client = { contract: "schools-openapi.json", package: "ZoonkSchoolsAPI" };
+const CLIENTS = [LEARNERS, SCHOOLS];
+
+function defaultPaths(rootDirectory = appleDirectory, client = LEARNERS) {
+  const apiDirectory = path.join(rootDirectory, client.package);
+  const sourcesDirectory = path.join(apiDirectory, "Sources", client.package);
 
   return {
     configPath: path.join(sourcesDirectory, "openapi-generator-config.yaml"),
-    contractPath: path.resolve(rootDirectory, "../api/contract/openapi.json"),
+    contractPath: path.resolve(rootDirectory, "../api/contract", client.contract),
     generatedDirectory: path.join(apiDirectory, "Generated"),
     generatorDirectory: path.join(rootDirectory, "ZoonkAPIGenerator"),
     stampPath: path.join(apiDirectory, ".generated-hash"),
@@ -276,6 +284,18 @@ export function ensureApiClient({
   }
 }
 
+/** Every client the project's packages compile. */
+export function ensureApiClients() {
+  for (const client of CLIENTS) {
+    ensureApiClient(defaultPaths(appleDirectory, client));
+  }
+}
+
+/** `syncCachedApiClient` for every client. */
+export function syncCachedApiClients({ appleRoot }: { appleRoot: string }): boolean {
+  return CLIENTS.map((client) => syncCachedApiClient({ appleRoot, client })).every(Boolean);
+}
+
 /**
  * Populates a checkout's generated API client only when the local cache already holds this exact
  * contract and its lock is free, so worktree setup stays instant and never races a sweep.
@@ -283,15 +303,21 @@ export function ensureApiClient({
 export function syncCachedApiClient({
   appleRoot = appleDirectory,
   cacheBaseDirectory = apiClientCacheDirectory,
+  client = LEARNERS,
   xcodeBuild,
-}: { appleRoot?: string; cacheBaseDirectory?: string; xcodeBuild?: string } = {}): boolean {
+}: {
+  appleRoot?: string;
+  cacheBaseDirectory?: string;
+  client?: Client;
+  xcodeBuild?: string;
+} = {}): boolean {
   const buildVersion = xcodeBuild ?? readXcodeBuildVersion();
 
   if (!buildVersion) {
     return false;
   }
 
-  const paths = defaultPaths(appleRoot);
+  const paths = defaultPaths(appleRoot, client);
 
   if (!existsSync(paths.contractPath) || !existsSync(paths.configPath)) {
     return false;
@@ -343,5 +369,5 @@ export function syncCachedApiClient({
 }
 
 if (import.meta.main) {
-  ensureApiClient();
+  ensureApiClients();
 }

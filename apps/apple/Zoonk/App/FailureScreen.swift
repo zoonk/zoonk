@@ -1,0 +1,130 @@
+import SwiftUI
+
+extension AccountFailure {
+  /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
+  var shown: ShownFailure? {
+    switch self {
+    case .signIn:
+      .signIn
+    case .emailCodeDelivery, .accountDeletion:
+      .change
+    case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .invalidCode,
+      .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
+      nil
+    }
+  }
+}
+
+/// The first segment of main's path for the same screen, so a failure on web and on the app lands in
+/// one place when they share a cause.
+enum FailureScreen: String, Sendable {
+  case activity, ask, buddy
+  /// Main's `/b/[brandSlug]`: one brand's page.
+  case brand = "b"
+  case catalog = "courses"
+  case certificate = "c"
+  case certificates, challenge, checkpoint,
+    collection
+  case content, conversation, energy, essay, exam,
+    explain
+  case focusTest = "focus-test"
+  case following
+  case learn, lessons, level
+  case levelTest = "level-test"
+  case login
+  /// Main's `/m/[code]` and `/map/[slug]`: a map shared by link, and a public map's page.
+  case m, map
+  case
+    mindMaps = "mind-maps"
+  case mistakes, mock, patterns
+  case placementTest = "placement-test"
+  case
+    plan
+  case planLink = "plan-link"
+  case pronunciation
+  case score, search,
+    session, settings, speaking, start, stats, subscription, support
+  case testOut = "test-out"
+  case today
+}
+
+extension AppRoute {
+  var failureScreen: FailureScreen {
+    switch self {
+    case .subject: .plan
+    case .chapter, .languageUnit: .content
+    case .mindMaps, .mindMap, .mindMapStudy, .ownMindMap: .mindMaps
+    case .publicMindMap: .map
+    case .sharedMindMap: .m
+    case .exam: .exam
+    case .mockChooser, .mock: .mock
+    case .mistakes, .mistakePractice: .mistakes
+    case .lessons: .lessons
+    case .speaking: .speaking
+    case .statistics(let section): section?.failureScreen ?? .stats
+    case .ask: .ask
+    case .brands: .following
+    case .brand, .job: .brand
+    case .certificates: .certificates
+    case .certificate: .certificate
+    case .catalog, .course: .catalog
+    case .search: .search
+    case .session, .questionBlock: .session
+    case .collection: .collection
+    case .lesson: .learn
+    case .testOut: .testOut
+    case .focusTest: .focusTest
+    case .placementTest: .placementTest
+    case .levelTest: .levelTest
+    case .challenge: .challenge
+    case .checkpoint: .checkpoint
+    case .essay, .writingAnswer: .essay
+    case .pronunciation: .pronunciation
+    case .conversation, .call: .conversation
+    case .startGoal, .goalSetup, .courseStart, .missionDone: .start
+    case .explain: .explain
+    case .planLink: .planLink
+    }
+  }
+}
+
+extension AppTab {
+  var failureScreen: FailureScreen {
+    switch self {
+    case .today: .today
+    case .plan: .plan
+    case .buddy: .buddy
+    case .search: .search
+    case .stats(let section): section.failureScreen
+    default: studyRoute?.failureScreen ?? .today
+    }
+  }
+}
+
+extension AppSheet {
+  var failureScreen: FailureScreen {
+    switch self {
+    case .account: .settings
+    case .examDateNote: .exam
+    case .feedback, .keyboardShortcuts: .support
+    case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
+    case .mindMapMaker: .mindMaps
+    case .search: .search
+    case .signIn, .signInAfterLesson: .login
+    case .subscription: .subscription
+    case .tutor: .buddy
+    }
+  }
+}
+
+extension StatsSection {
+  fileprivate var failureScreen: FailureScreen {
+    switch self {
+    case .level: .level
+    case .energy: .energy
+    case .activity: .activity
+    case .score: .score
+    case .patterns: .patterns
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ augmented" : {},
+    "%@ diminished" : {},
+    "%@ dominant seventh" : {},
+    "%@ flat" : {},
+    "%@ major" : {},
+    "%@ major seventh" : {},
+    "%@ minor" : {},
+    "%@ minor seventh" : {},
+    "%@ sharp" : {},
+    "%@ string" : {},
+    "%lld bars" : {
+      "comment" : "How many bars the melody has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld bar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld bars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld beats/min" : {
+      "extractionState" : "manual"
+    },
+    "%lld bpm" : {
+      "comment" : "A rhythm's tempo in beats per minute"
+    },
+    "%lld extra taps." : {
+      "comment" : "Rhythm result: the learner's taps on the screen that matched no beat",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld extra tap."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld extra taps."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld notes" : {
+      "comment" : "How many notes the target has, like “2 notes”",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld note"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld notes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld taps on time." : {
+      "comment" : "How many of the rhythm's taps were on time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$#@count@ on time."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg tap"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg taps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rounds" : {
+      "comment" : "How many times the rhythm repeats",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld round"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld rounds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A half step is the distance to the next key, counting black keys." : {
+      "comment" : "Under the piano when one note moves a half step"
+    },
+    "A piano keyboard from C to B. Pressed: %@." : {
+      "comment" : "What a checked piano reads to VoiceOver: the notes the learner pressed"
+    },
+    "A rhythm of %lld steps with a beat every %lld. Tap on steps %@, over a click on every beat." : {
+      "comment" : "VoiceOver description of a rhythm's grid",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A rhythm of %#@steps@ with a beat every %2$lld. Tap on steps %3$@, over a click on every beat."
+          },
+          "substitutions" : {
+            "steps" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg step"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg steps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "All set." : {},
+    "Bar %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bar %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Bar %lld: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bar %1$lld: %2$@."
+          }
+        }
+      }
+    },
+    "Check the sound delay again" : {},
+    "Continue" : {},
+    "Early or late" : {},
+    "Fret %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fret %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "Frets %lld to %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Frets %1$lld to %2$lld"
+          }
+        }
+      }
+    },
+    "Get ready…" : {},
+    "Guitar frets" : {
+      "extractionState" : "manual"
+    },
+    "Guitar strings" : {},
+    "Hear your notes" : {},
+    "High E string" : {},
+    "Higher frets" : {},
+    "Listen first" : {},
+    "Listen to the clicks…" : {},
+    "Low E string" : {},
+    "Lower frets" : {},
+    "Melody" : {},
+    "No notes yet" : {},
+    "none" : {},
+    "Not played" : {},
+    "Notes" : {
+      "comment" : "Shows the melody as music notes on five lines, rather than numbered guitar frets.",
+      "extractionState" : "manual"
+    },
+    "On the keys: %@" : {},
+    "On time" : {},
+    "One way to play the answer" : {},
+    "Open, %@" : {},
+    "or press Space" : {},
+    "Piano keys" : {},
+    "Play the melody" : {},
+    "Play the sound" : {},
+    "Rhythm hits" : {},
+    "Round %lld of %lld" : {
+      "comment" : "Which round of the rhythm is playing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Round %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Same chord on guitar" : {},
+    "Same notes on guitar" : {},
+    "Set up your sound" : {},
+    "Show the music as" : {},
+    "Skip for now" : {},
+    "Speakers and headphones can play a little late. Tap along with %lld clicks so your taps are timed right." : {},
+    "Start" : {
+      "comment" : "[start-button] Starts the clicks to tap along with"
+    },
+    "Start tapping" : {},
+    "Stop" : {},
+    "Tap %lld came %lld ms early." : {
+      "comment" : "A tap is one beat the learner taps in a rhythm activity.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tap %1$lld came %2$lld ms early."
+          }
+        }
+      }
+    },
+    "Tap %lld came %lld ms late." : {
+      "comment" : "A tap is one beat the learner taps in a rhythm activity.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tap %1$lld came %2$lld ms late."
+          }
+        }
+      }
+    },
+    "Tap %lld was missed." : {
+      "comment" : "A tap is one beat the learner taps in a rhythm activity."
+    },
+    "Tap here" : {},
+    "Tap with each click · %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tap with each click · %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Tempo" : {},
+    "The sound couldn’t load. You can still see every note." : {},
+    "The sound plays: %@" : {},
+    "These notes don’t fit in one hand shape on the guitar." : {},
+    "This music couldn’t be drawn." : {
+      "comment" : "When a melody's notation can't be read"
+    },
+    "Try again" : {},
+    "We couldn’t match enough taps to the clicks. Try again, tapping with each one." : {},
+    "Your notes" : {
+      "extractionState" : "manual"
+    }
+  },
+  "version" : "1.0"
+}

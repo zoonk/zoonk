@@ -25,6 +25,7 @@ import { answerPractice, finishPractice, seePractice, startPractice } from "./pr
 import { getPracticeToGive } from "./practice-to-give";
 import { seeAssignment } from "./see-class-work";
 import { seeHandIn } from "./see-hand-in";
+import { toJson } from "./to-json";
 
 let world: SchoolWorld;
 
@@ -373,6 +374,17 @@ describe("work a teacher gives", () => {
     ).resolves.toStrictEqual({ finished: { right: 1, waiting: 0, wrong: 1 } });
 
     await expect(stateOf(assignmentId)).resolves.toMatchObject({ classSubjectId, isDone: true });
+  });
+
+  it("answers a lesson's start sent again with the same key as the first time", async () => {
+    const { assignmentId, lessonId } = world.home.given;
+    const key = randomUUID();
+    const start = () => changeSchool(startLesson, { assignmentId, lessonId, version: 1 }, { key });
+
+    const first = await ready(asAva(start));
+    const again = await ready(asAva(start));
+
+    expect(toJson(again)).toStrictEqual(toJson(first));
   });
 
   it("sends words code can't judge to the teacher, whose verdict can be undone", async () => {

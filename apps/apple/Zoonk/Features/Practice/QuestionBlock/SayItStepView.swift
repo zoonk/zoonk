@@ -247,7 +247,6 @@ struct SayItStepView: View {
     LessonQuestionStepView(
       step: step, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
-      studySessionId: { [sessionId] in sessionId },
       onCheckingChanged: { busy in speechChecking = busy })
   }
 
@@ -313,6 +312,8 @@ struct SayItStepView: View {
 /// Records the say-it and sends it to the spoken check bound to its block. A refusal for the help
 /// limit turns the screen into its listening version instead of saying so.
 private struct SayItRecorder: View {
+  @Environment(VoiceServices.self) private var voice
+
   let context: SpokenAnswerContext
   let sessionId: String
   let blockId: String
@@ -321,7 +322,7 @@ private struct SayItRecorder: View {
   var body: some View {
     if !context.isLocked {
       VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
-        grade: { voice, recording in
+        grade: { recording in
           let outcome = await voice.gradeSpokenStep(
             stepId: context.stepId, studySessionId: sessionId, recording: recording,
             sayItBlockId: blockId)

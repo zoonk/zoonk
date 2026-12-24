@@ -22271,7 +22271,7 @@
             "$ref": "#/components/schemas/ActivityExpectedOrder"
           },
           {
-            "$ref": "#/components/schemas/ActivityExpectedOutputOutput"
+            "$ref": "#/components/schemas/ActivityExpectedOutput"
           },
           {
             "$ref": "#/components/schemas/ActivityExpectedPitchClasses"
@@ -22303,7 +22303,7 @@
             "links": "#/components/schemas/ActivityExpectedLinks",
             "molecule": "#/components/schemas/ActivityExpectedMolecule",
             "order": "#/components/schemas/ActivityExpectedOrder",
-            "output": "#/components/schemas/ActivityExpectedOutputOutput",
+            "output": "#/components/schemas/ActivityExpectedOutput",
             "pitchClasses": "#/components/schemas/ActivityExpectedPitchClasses",
             "regex": "#/components/schemas/ActivityExpectedRegex",
             "rhythm": "#/components/schemas/ActivityExpectedRhythm",
@@ -22601,7 +22601,7 @@
         ],
         "additionalProperties": false
       },
-      "ActivityExpected": {
+      "ActivityExpectedOutput": {
         "type": "object",
         "properties": {
           "kind": {
@@ -22618,29 +22618,8 @@
         "required": [
           "kind",
           "output"
-        ]
-      },
-      "ActivityExpectedOutputOutput": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/ActivityExpectedChoice"
-          },
-          {
-            "$ref": "#/components/schemas/ActivityExpectedInteraction"
-          },
-          {
-            "$ref": "#/components/schemas/ActivityExpectedNumeric"
-          }
         ],
-        "type": "object",
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "choice": "#/components/schemas/ActivityExpectedChoice",
-            "interaction": "#/components/schemas/ActivityExpectedInteraction",
-            "numeric": "#/components/schemas/ActivityExpectedNumeric"
-          }
-        }
+        "additionalProperties": false
       },
       "ActivityExpectedPitchClasses": {
         "type": "object",
@@ -22823,6 +22802,28 @@
           "targets"
         ],
         "additionalProperties": false
+      },
+      "ActivityExpected": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityExpectedChoice"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityExpectedInteraction"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityExpectedNumeric"
+          }
+        ],
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "choice": "#/components/schemas/ActivityExpectedChoice",
+            "interaction": "#/components/schemas/ActivityExpectedInteraction",
+            "numeric": "#/components/schemas/ActivityExpectedNumeric"
+          }
+        }
       },
       "ActivityNamedValue": {
         "type": "object",
@@ -42449,45 +42450,6 @@
         ],
         "additionalProperties": false
       },
-      "PlayDrawing": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/PlayDrawingFrets"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingString"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingKeys"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingValves"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingSlide"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingHoles"
-          },
-          {
-            "$ref": "#/components/schemas/PlayDrawingHeight"
-          }
-        ],
-        "description": "The instrument itself. Its `kind` is the kind of every step's `position`",
-        "type": "object",
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "frets": "#/components/schemas/PlayDrawingFrets",
-            "string": "#/components/schemas/PlayDrawingString",
-            "keys": "#/components/schemas/PlayDrawingKeys",
-            "valves": "#/components/schemas/PlayDrawingValves",
-            "slide": "#/components/schemas/PlayDrawingSlide",
-            "holes": "#/components/schemas/PlayDrawingHoles",
-            "height": "#/components/schemas/PlayDrawingHeight"
-          }
-        }
-      },
       "PlayDrawingSlide": {
         "type": "object",
         "properties": {
@@ -42570,6 +42532,45 @@
           "valves"
         ],
         "additionalProperties": false
+      },
+      "PlayDrawing": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayDrawingFrets"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingString"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingKeys"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingValves"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingSlide"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingHoles"
+          },
+          {
+            "$ref": "#/components/schemas/PlayDrawingHeight"
+          }
+        ],
+        "description": "The instrument itself. Its `kind` is the kind of every step's `position`",
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "frets": "#/components/schemas/PlayDrawingFrets",
+            "string": "#/components/schemas/PlayDrawingString",
+            "keys": "#/components/schemas/PlayDrawingKeys",
+            "valves": "#/components/schemas/PlayDrawingValves",
+            "slide": "#/components/schemas/PlayDrawingSlide",
+            "holes": "#/components/schemas/PlayDrawingHoles",
+            "height": "#/components/schemas/PlayDrawingHeight"
+          }
+        }
       },
       "PlayHelpLimits": {
         "type": "object",
@@ -42832,45 +42833,6 @@
         ],
         "additionalProperties": false
       },
-      "PlayPosition": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/PlayPositionFrets"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionString"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionKeys"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionValves"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionSlide"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionHoles"
-          },
-          {
-            "$ref": "#/components/schemas/PlayPositionHeight"
-          }
-        ],
-        "description": "Where the hands go for one step",
-        "type": "object",
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "frets": "#/components/schemas/PlayPositionFrets",
-            "string": "#/components/schemas/PlayPositionString",
-            "keys": "#/components/schemas/PlayPositionKeys",
-            "valves": "#/components/schemas/PlayPositionValves",
-            "slide": "#/components/schemas/PlayPositionSlide",
-            "holes": "#/components/schemas/PlayPositionHoles",
-            "height": "#/components/schemas/PlayPositionHeight"
-          }
-        }
-      },
       "PlayPositionSlide": {
         "type": "object",
         "properties": {
@@ -42974,6 +42936,45 @@
           "pressed"
         ],
         "additionalProperties": false
+      },
+      "PlayPosition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlayPositionFrets"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionString"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionKeys"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionValves"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionSlide"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionHoles"
+          },
+          {
+            "$ref": "#/components/schemas/PlayPositionHeight"
+          }
+        ],
+        "description": "Where the hands go for one step",
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "frets": "#/components/schemas/PlayPositionFrets",
+            "string": "#/components/schemas/PlayPositionString",
+            "keys": "#/components/schemas/PlayPositionKeys",
+            "valves": "#/components/schemas/PlayPositionValves",
+            "slide": "#/components/schemas/PlayPositionSlide",
+            "holes": "#/components/schemas/PlayPositionHoles",
+            "height": "#/components/schemas/PlayPositionHeight"
+          }
+        }
       },
       "PlayScoreChord": {
         "type": "object",
@@ -43088,30 +43089,6 @@
           "written"
         ],
         "additionalProperties": false
-      },
-      "PlayScore": {
-        "type": "object",
-        "properties": {
-          "instrument": {
-            "$ref": "#/components/schemas/PlayInstrument"
-          },
-          "limits": {
-            "$ref": "#/components/schemas/PlayLimits"
-          },
-          "parts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlayScorePart"
-            }
-          }
-        },
-        "required": [
-          "instrument",
-          "limits",
-          "parts"
-        ],
-        "additionalProperties": false,
-        "description": "All a client needs to draw, sound and judge a `play` set: computed from its fields and the instrument on every read, so a corrected position or limit reaches every lesson"
       },
       "PlayScorePart": {
         "type": "object",
@@ -43240,6 +43217,30 @@
             "rest": "#/components/schemas/PlayScoreRest"
           }
         }
+      },
+      "PlayScore": {
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/PlayInstrument"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlayLimits"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayScorePart"
+            }
+          }
+        },
+        "required": [
+          "instrument",
+          "limits",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "description": "All a client needs to draw, sound and judge a `play` set: computed from its fields and the instrument on every read, so a corrected position or limit reaches every lesson"
       },
       "PlayableLesson": {
         "type": "object",

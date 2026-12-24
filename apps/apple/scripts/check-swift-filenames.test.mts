@@ -12,6 +12,7 @@ function checkAppleFormatting(files: string[]) {
     mkdirSync(scripts);
 
     for (const name of [
+      "app-sources.mts",
       "check-formatting.mts",
       "formatting-rules.mts",
       "check-swift-filenames.mts",

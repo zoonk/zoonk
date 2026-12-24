@@ -152,12 +152,6 @@ struct LearnerIdentity: Equatable, Sendable {
   let userID: String
 }
 
-enum LearnerTier: String, Decodable, Equatable, Sendable {
-  case free
-  case guest
-  case plus
-}
-
 protocol LearnerSummaryAPIClient {
   func getSummary(token: String) async throws -> LearnerSummary
   func switchGoal(token: String, goalID: String) async throws
