@@ -55,12 +55,22 @@ export function PracticeEndScreen({
 
   const toNote = (): string => {
     if (tryOf) {
-      return t("Only a try. Nobody else sees it");
+      return t({
+        description: "After whoever writes a conversation tried it themselves.",
+        message: "Only a try. Nobody else sees it",
+      });
     }
 
     return end.counts
-      ? t("It counts. Only you see how it went")
-      : t("Too short to count. Only you see how it went");
+      ? t({
+          description:
+            "After a practice somebody was given: it's done, and nobody sees the result.",
+          message: "It counts. Only you see how it went",
+        })
+      : t({
+          description: "After a practice somebody left too soon for it to be done.",
+          message: "Too short to count. Only you see how it went",
+        });
   };
 
   // One of their own has no page to start from, so it goes back to its first line.
@@ -107,7 +117,11 @@ export function PracticeEndScreen({
               busy={back.isBusy}
               onClick={() => back.run(() => goBackAction({ company, position: moment, runId }))}
             >
-              {t("Go back to it")}
+              {t({
+                description:
+                  "[button] Goes back to the moment a practice went wrong, to try again from there.",
+                message: "Go back to it",
+              })}
             </TaskMainButton>
           )}
         </PracticeButtons>
@@ -141,7 +155,12 @@ export function PracticeEndScreen({
               <ListRowContent>
                 <ListRowTitle>
                   {whoAsked
-                    ? t("Show this one to {name}", { name: getFirstName(whoAsked) })
+                    ? t({
+                        description:
+                          "Row that shows this practice to whoever asked to see one. {name} is that colleague.",
+                        message: "Show this one to {name}",
+                        values: { name: getFirstName(whoAsked) },
+                      })
                     : t("Show this one to somebody")}
                 </ListRowTitle>
               </ListRowContent>

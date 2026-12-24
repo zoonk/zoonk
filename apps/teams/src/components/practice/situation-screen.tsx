@@ -97,7 +97,11 @@ export function SituationScreen({
         <>
           <SwitchSettingRow
             checked={isHard}
-            label={t("Start hard, with no hints")}
+            label={t({
+              description:
+                "A switch before a practice: the other person is angrier from the start.",
+              message: "Start hard, with no hints",
+            })}
             leading={<FlameIcon aria-hidden="true" />}
             onCheckedChange={setIsHard}
           />
@@ -106,7 +110,12 @@ export function SituationScreen({
           </QuietLine>
           {whoAsked && (
             <QuietLine icon={<SendIcon />}>
-              {t("{name} asked to see one. You pick which", { name: getFirstName(whoAsked) })}
+              {t({
+                description:
+                  "Before a practice. {name} is the colleague who asked to be shown one.",
+                message: "{name} asked to see one. You pick which",
+                values: { name: getFirstName(whoAsked) },
+              })}
             </QuietLine>
           )}
         </>

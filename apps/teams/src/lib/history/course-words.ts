@@ -78,7 +78,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
 
       return day
         ? t("changed the day of {title}: {day}", { day, title })
-        : t("took the day off {title}", { title });
+        : t("removed the date from {title}", { title });
     },
     changeInWords: ({ about }) => t("asked for a change in {course}", { course: about ?? "" }),
     changeTheirDay: ({ about, after }) => {
@@ -87,13 +87,19 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
 
       return day
         ? t("changed {name}’s day for {title}: {day}", { day, name, title })
-        : t("took the day off {title} for {name}", { name, title });
+        : t("removed {name}’s date for {title}", { name, title });
     },
     changeTraining: ({ about, after }) =>
       after.isOpen === undefined
         ? t("changed {course}", { course: about ?? "" })
         : t("changed who can take {course}", { course: about ?? "" }),
-    dropCourseChanges: ({ about }) => t("left {course} as it was", { course: about ?? "" }),
+    dropCourseChanges: ({ about }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: somebody threw away new versions of a course's lessons.",
+        message: "left {course} as it was",
+        values: { course: about ?? "" },
+      }),
     give: ({ after }) => {
       const names = toNames(after.to);
       const title = toText(after.title);
@@ -110,7 +116,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
           });
     },
     publishCourseChanges: ({ about }) => t("updated {course}", { course: about ?? "" }),
-    retireTraining: ({ about }) => t("retired {course}", { course: about ?? "" }),
+    retireTraining: ({ about }) => t("took {course} off the list", { course: about ?? "" }),
     sayStillRight: ({ about }) => t("said {course} is still right", { course: about ?? "" }),
     settlePoints: ({ about, after }) =>
       after.as === "leftOut"

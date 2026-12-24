@@ -33,10 +33,28 @@ function RunRow({
   const first = getFirstName(name);
 
   const ended = {
-    agreed: t("{name} said yes", { name: first }),
-    fedUp: t("{name} left the chat", { name: first }),
-    outOfTime: t("{name} had to go", { name: first }),
-    personLeft: t("You ended it"),
+    agreed: t({
+      description:
+        "How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.",
+      message: "{name} said yes",
+      values: { name: first },
+    }),
+    fedUp: t({
+      description:
+        "How a practice ended: the other person had enough. {name} is the invented person somebody practices with, such as Diane.",
+      message: "{name} left the chat",
+      values: { name: first },
+    }),
+    outOfTime: t({
+      description:
+        "How a practice ended: the other person ran out of time. {name} is the invented person somebody practices with, such as Diane.",
+      message: "{name} had to go",
+      values: { name: first },
+    }),
+    personLeft: t({
+      description: "How a practice ended: whoever practiced stopped it.",
+      message: "You ended it",
+    }),
   }[how];
 
   return (
@@ -59,9 +77,19 @@ export function PickScreen({ company, runs, title, to }: Picks & { company: stri
 
   return (
     <TaskFrame exitHref={getCompanyPath(company, "")} headerTitle={title}>
-      <h1 className="text-title text-balance">{t("Which one do you show {name}?", { name })}</h1>
+      <h1 className="text-title text-balance">
+        {t({
+          description:
+            "Title over somebody's practices, to pick one. {name} is the colleague who sees it.",
+          message: "Which one do you show {name}?",
+          values: { name },
+        })}
+      </h1>
       <QuietLine icon={<LockIcon aria-hidden="true" />}>
-        {t("The others stay yours alone")}
+        {t({
+          description: "Under “Which one do you show {name}?”: nobody sees the other practices.",
+          message: "The others stay yours alone",
+        })}
       </QuietLine>
       <ListGroup>
         {runs.map((run) => (

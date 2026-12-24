@@ -100,7 +100,7 @@ function useWorkNames(): Record<KindOfWork, string> {
     callCenter: t("A call center"),
     construction: t("Construction"),
     consumerFinance: t("Loans, taxes or other finance for people"),
-    foodService: t("Preparing or serving food"),
+    foodService: t("Making or serving food"),
     forklifts: t("Forklifts"),
     healthCare: t("Health care"),
     heights: t("Work more than 2 meters up"),

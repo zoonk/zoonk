@@ -10,16 +10,16 @@ export function useWorkWords(): Record<KindOfWork, string> {
   return {
     callCenter: t("A call center"),
     construction: t("Construction"),
-    consumerFinance: t("Loans and accounts for consumers"),
+    consumerFinance: t("Loans, taxes or other finance for people"),
     foodService: t("Making or serving food"),
     forklifts: t("Forklifts"),
     healthCare: t("Health care"),
-    heights: t("Work at height"),
+    heights: t("Work more than 2 meters up"),
     machines: t("Machines"),
     office: t("An office"),
     protectiveEquipment: t("Protective equipment"),
-    restaurantOrBar: t("A restaurant or a bar"),
+    restaurantOrBar: t("A restaurant or bar"),
     retail: t("Shops"),
-    selfServiceStore: t("Self-service stores"),
+    selfServiceStore: t("A self-service store with checkouts"),
   };
 }

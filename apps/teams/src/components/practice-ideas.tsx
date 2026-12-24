@@ -135,7 +135,7 @@ export function TomorrowIdea() {
       lead={t({
         description: "Under “Bring tomorrow’s talk.”",
         message:
-          "Type the conversation you’re worried about. In a minute you’re having it, and it’s only yours.",
+          "Type the conversation you’re worried about, and have it here first. It’s only yours.",
       })}
       scene={
         <Scene height={820} phone={560}>

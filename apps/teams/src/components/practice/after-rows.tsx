@@ -43,7 +43,13 @@ export function LessonRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription>{t("The lesson about this")}</ListRowDescription>
+        <ListRowDescription>
+          {t({
+            description:
+              "Under a lesson's title, after a practice: it teaches what the practice was about.",
+            message: "The lesson about this",
+          })}
+        </ListRowDescription>
       </ListRowContent>
     </ListRowLink>
   );
@@ -64,7 +70,13 @@ export function ComesBackRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>
-          {byPhone ? t("Someone new calls about this") : t("Someone new writes about this")}
+          {byPhone
+            ? t({
+                description:
+                  "Under a conversation somebody practiced days ago. Another made-up person has the same problem.",
+                message: "Someone new calls about this",
+              })
+            : t("Someone new writes about this")}
         </ListRowTitle>
       </ListRowContent>
       <ListRowTrailing>

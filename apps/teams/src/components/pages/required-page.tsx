@@ -31,7 +31,7 @@ export async function getRequiredMetadata(): Promise<Metadata> {
     description: t({
       description: "The page that lists the laws on training at work, in search results.",
       message:
-        "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a course already written.",
+        "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a course already written for most of them.",
     }),
     href: "/required",
     title: t({
@@ -125,7 +125,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
         lead={t({
           description: "Under “What the law asks, already written.”, over a list of laws.",
           message:
-            "Who takes each training, how often and what to keep, with the lessons ready to give. Every page links to the law, so you can check.",
+            "Who takes each training, how often and what to keep. Most have a course ready to give, and every page links to the law, so you can check.",
         })}
         scene={
           <Scene height={760} phone={470}>

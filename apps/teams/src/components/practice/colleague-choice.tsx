@@ -36,9 +36,19 @@ export function PickSide({
   return (
     <TaskFrame exitHref={exitHref} headerTitle={title}>
       <header className="flex flex-col gap-2">
-        <h1 className="text-title text-balance">{t("Who are you?")}</h1>
+        <h1 className="text-title text-balance">
+          {t({
+            description:
+              "Title when two colleagues practice together: each one picks which side they play, themselves or the invented person.",
+            message: "Who are you?",
+          })}
+        </h1>
         <p className="text-muted-foreground">
-          {t("Your colleague opens the other one on their phone")}
+          {t({
+            description:
+              "Under “Who are you?”. “The other one” is the other side of the conversation.",
+            message: "Your colleague opens the other one on their phone",
+          })}
         </p>
       </header>
       <ListGroup>
@@ -47,8 +57,21 @@ export function PickSide({
             <MessageCircleIcon />
           </ListRowIcon>
           <ListRowContent>
-            <ListRowTitle>{t("Me")}</ListRowTitle>
-            <ListRowDescription>{t("You answer {name}", { name })}</ListRowDescription>
+            <ListRowTitle>
+              {t({
+                description:
+                  "A choice under “Who are you?”: they answer as themselves, and a colleague plays the other person.",
+                message: "Me",
+              })}
+            </ListRowTitle>
+            <ListRowDescription>
+              {t({
+                description:
+                  "Under “Me”: they answer the invented person, whom a colleague plays. {name} is the invented person somebody practices with, such as Diane.",
+                message: "You answer {name}",
+                values: { name },
+              })}
+            </ListRowDescription>
           </ListRowContent>
         </ListRowButton>
         <ListRowButton disabled={isBusy} onClick={() => onPick("play")}>
@@ -57,7 +80,14 @@ export function PickSide({
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{name}</ListRowTitle>
-            <ListRowDescription>{t("You get what {name} hides", { name })}</ListRowDescription>
+            <ListRowDescription>
+              {t({
+                description:
+                  "Under a choice to play the invented person: they're told her secrets. {name} is the invented person somebody practices with, such as Diane.",
+                message: "You get what {name} hides",
+                values: { name },
+              })}
+            </ListRowDescription>
           </ListRowContent>
         </ListRowButton>
       </ListGroup>

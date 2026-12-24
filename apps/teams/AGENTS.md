@@ -45,6 +45,7 @@ A company trains its own people on any subject here. The public pages are static
 - **`/terms`** is ours, in `src/components/pages/terms/<language>.mdx`. What it promises is true of the code, so a change to a price, a limit, what's kept or what a company sees changes it too, in every language it has.
 - **"Ready" and a law's lessons show only while they're written** in the page's language (`listReadyLaws`).
 - **What a company sees about a person is `@zoonk/core/teams/what-company-sees`.** `/privacy` draws that list, so a change to it changes the page and what the code allows together. Each sentence on `/privacy` and `/pricing` is true of the code.
+- **One word for each thing.** People are _taken out_ of a company, and a course is _taken off the list_. A course is _given_, _required_ inside the product and _mandatory_ on the public pages, where people search for it. Somebody _runs training_, never "runs the company"; a conversation is _practiced_, never a "situation". People _log in_. A course has a _day_ or _no date_, and nobody is late.
 - **Every company and person in a picture or a test is made up.**
 - **The pages' pictures** are the studio's `team-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site teams --base http://127.0.0.1:5199`. A language with no picture yet shows the English one.
 - **Words nobody translated yet show in English,** since a public page with a blank title can't be built.

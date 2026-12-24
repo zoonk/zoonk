@@ -80,7 +80,7 @@ export function InvitationScreen({
       {signedInAs && (
         <div className="flex flex-col items-start gap-4">
           <p className="wrap-anywhere">
-            {t("You’re signed in as {email}.", { email: signedInAs })}
+            {t("You’re logged in as {email}.", { email: signedInAs })}
           </p>
           <UseAnotherAccount nextHref={pageHref} />
         </div>
