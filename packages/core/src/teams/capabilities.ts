@@ -87,6 +87,9 @@ import { openPerson, seePerson } from "./results/see-person";
 import { listProgress, seeProgress } from "./results/see-progress";
 import { seeResults } from "./results/see-results";
 import { writeToPeople } from "./results/write-to-people";
+import { searchMade } from "./search/search-made";
+import { searchOwn } from "./search/search-own";
+import { searchPeople } from "./search/search-people";
 import { readHistory } from "./settings/history";
 import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
 import { markNoticeRead, seeNotice } from "./settings/own-notice";
@@ -165,6 +168,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   recordTaught,
   renameGroup,
   saveLawPart,
+  searchMade,
+  searchPeople,
   seeAi,
   seeBill,
   seeClosing,
@@ -216,6 +221,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   openNotePhoto,
   sayItHelped,
   sayItsWrong,
+  searchOwn,
   seeAnswer,
   seeCourse,
   seeLesson,

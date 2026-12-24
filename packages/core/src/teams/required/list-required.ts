@@ -61,6 +61,15 @@ function getOften(
     : { everyMonths: law.everyMonths, isCompanysChoice: law.isCompanysChoice };
 }
 
+/** What a law or the company makes people do: it has a card, or it comes back every so often. */
+export const REQUIRED_TRAININGS = {
+  OR: [
+    { cardId: { not: null } },
+    { assignments: { some: { everyMonths: { not: null }, stoppedAt: null } } },
+  ],
+  state: { not: "retired" as const },
+};
+
 /** Everything a law or the company makes its people do, and how many have it today. */
 export const listRequired = defineTeamsRead({
   input: z.strictObject({}),
@@ -87,13 +96,7 @@ export const listRequired = defineTeamsRead({
           },
         },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        where: {
-          OR: [
-            { cardId: { not: null } },
-            { assignments: { some: { everyMonths: { not: null }, stoppedAt: null } } },
-          ],
-          state: { not: "retired" },
-        },
+        where: REQUIRED_TRAININGS,
       }),
     ]);
 

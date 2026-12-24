@@ -345,6 +345,7 @@
     "./shell/level-link": "./src/shell/level-link.tsx",
     "./shell/make-room": "./src/shell/make-room.ts",
     "./shell/make-room-sheet": "./src/shell/make-room-sheet.tsx",
+    "./shell/palette": "./src/shell/palette.tsx",
     "./shell/place-account": "./src/shell/place-account.tsx",
     "./shell/place-frame": "./src/shell/place-frame.tsx",
     "./shell/place-identity": "./src/shell/place-identity.tsx",

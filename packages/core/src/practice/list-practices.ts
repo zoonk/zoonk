@@ -2,12 +2,37 @@ import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
+import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
 import { readWhoAsked } from "./asked-to-show";
 import { countTimes, pickNextScene } from "./next-scene";
 import { runPageSchema, runResultSchema } from "./practice-run";
 
 const personSchema = z.object({ about: z.string(), name: z.string(), relation: z.string() });
+
+/** The situations somebody can practice: what they were given and didn't do, then the others, by title. */
+export async function readReadySituations(db: OwnDb) {
+  const [situations, works] = await Promise.all([
+    db.teamsSituation.findMany({
+      orderBy: [{ title: "asc" }, { id: "asc" }],
+      where: { state: "ready" },
+    }),
+    db.teamsWork.findMany({
+      orderBy: [{ dueOn: "asc" }, { id: "asc" }],
+      where: { doneOn: null, kind: "situation", practicedOn: null },
+    }),
+  ]);
+
+  const byId = new Map(situations.map((situation) => [situation.id, situation]));
+
+  const given = works.flatMap((work) => {
+    const situation = work.situationId ? byId.get(work.situationId) : undefined;
+    return situation ? [{ situation, work }] : [];
+  });
+
+  const givenIds = new Set(given.map(({ situation }) => situation.id));
+  return { given, others: situations.filter(({ id }) => !givenIds.has(id)) };
+}
 
 /** What's on somebody's Practice page: what they were given first, then what's open to everybody. */
 export const listMyPractices = defineOwnRead({
@@ -31,13 +56,9 @@ export const listMyPractices = defineOwnRead({
     open: z.array(z.object({ id: uuidSchema(), isDone: z.boolean(), title: z.string() })),
   }),
   run: async ({ db }) => {
-    const [company, situations, works, runs] = await Promise.all([
+    const [company, ready, runs] = await Promise.all([
       db.teamsCompany.findFirst(),
-      db.teamsSituation.findMany({ orderBy: [{ title: "asc" }], where: { state: "ready" } }),
-      db.teamsWork.findMany({
-        orderBy: [{ dueOn: "asc" }],
-        where: { doneOn: null, kind: "situation", practicedOn: null },
-      }),
+      readReadySituations(db),
       db.practiceRun.findMany({ orderBy: [{ createdAt: "desc" }] }),
     ]);
 
@@ -47,10 +68,8 @@ export const listMyPractices = defineOwnRead({
         .map(({ situationId }) => situationId),
     );
 
-    const byId = new Map(situations.map((situation) => [situation.id, situation]));
-
     const assignments = await db.teamsAssignment.findMany({
-      where: { id: { in: works.map(({ assignmentId }) => assignmentId) } },
+      where: { id: { in: ready.given.map(({ work }) => work.assignmentId) } },
     });
 
     const names = await db.names.findMany({
@@ -62,30 +81,19 @@ export const listMyPractices = defineOwnRead({
       return names.find(({ id }) => id === giver)?.name ?? null;
     };
 
-    const given = works.flatMap(({ assignmentId, dueOn, id: workId, situationId }) => {
-      const situation = situationId ? byId.get(situationId) : undefined;
-
-      return situation
-        ? [
-            {
-              dueOn,
-              givenBy: givenBy(assignmentId),
-              person: pickNextScene({
-                language: situation.language,
-                page: practicePageSchema.parse(situation.page),
-                timesBefore: runs.filter(
-                  (run) => run.situationId === situation.id && !run.copiedFromId,
-                ).length,
-              }).person,
-              situationId: situation.id,
-              title: situation.title,
-              workId,
-            },
-          ]
-        : [];
-    });
-
-    const givenIds = new Set(given.map(({ situationId }) => situationId));
+    const given = ready.given.map(({ situation, work }) => ({
+      dueOn: work.dueOn,
+      givenBy: givenBy(work.assignmentId),
+      person: pickNextScene({
+        language: situation.language,
+        page: practicePageSchema.parse(situation.page),
+        timesBefore: runs.filter((run) => run.situationId === situation.id && !run.copiedFromId)
+          .length,
+      }).person,
+      situationId: situation.id,
+      title: situation.title,
+      workId: work.id,
+    }));
 
     const mine = runs.flatMap(({ copiedFromId, id, page, situationId }) => {
       const own = situationId || copiedFromId ? undefined : runPageSchema.safeParse(page).data;
@@ -96,9 +104,7 @@ export const listMyPractices = defineOwnRead({
       canChat: company?.chatsOn ?? false,
       given,
       mine,
-      open: situations
-        .filter(({ id }) => !givenIds.has(id))
-        .map(({ id, title }) => ({ id, isDone: done.has(id), title })),
+      open: ready.others.map(({ id, title }) => ({ id, isDone: done.has(id), title })),
     };
   },
 });

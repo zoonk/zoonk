@@ -22,6 +22,9 @@ const trainingSchema = z.object({
   writing: z.boolean(),
 });
 
+/** The courses a company has, the drafts included. */
+export const KEPT_TRAININGS = { state: { not: "retired" } } as const;
+
 type CourseSize = { isWriting: boolean; lessons: number };
 
 export async function measureCourses(
@@ -90,7 +93,7 @@ export const listTrainings = defineTeamsRead({
       },
       orderBy: [{ title: "asc" }, { id: "asc" }],
       take: MAX_TRAININGS,
-      where: { state: { not: "retired" } },
+      where: KEPT_TRAININGS,
     });
 
     const sizes = await measureCourses(

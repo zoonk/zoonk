@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type BrandDocument, prisma } from "@zoonk/db";
 import { BrandDocumentProblem } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -25,6 +25,22 @@ const documentSchema = z.object({
   url: z.string().nullable(),
 });
 
+/** What the company keeps. One it took away stays for the courses written from it. */
+export const KEPT_DOCUMENTS = { archivedAt: null } as const;
+
+function isBeingRead(state: BrandDocument["state"]): boolean {
+  return state === "owed" || state === "reading";
+}
+
+/** The name it goes by: a newer file's own, while that one is being read. */
+export function getDocumentTitle({
+  replacementTitle,
+  state,
+  title,
+}: Pick<BrandDocument, "replacementTitle" | "state" | "title">): string {
+  return (isBeingRead(state) && replacementTitle) || title;
+}
+
 /** What the company's courses are written from. Nothing here answers anybody: a course reads the ones picked for it. */
 export const listDocuments = defineTeamsRead({
   input: z.strictObject({}),
@@ -38,7 +54,7 @@ export const listDocuments = defineTeamsRead({
         include: WITH_SIZE,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: MAX_DOCUMENTS,
-        where: { archivedAt: null, organizationId },
+        where: { ...KEPT_DOCUMENTS, organizationId },
       }),
       db.teamsTraining.findMany({
         orderBy: [{ title: "asc" }, { id: "asc" }],
@@ -52,7 +68,7 @@ export const listDocuments = defineTeamsRead({
     }));
 
     return rows.map((row) => {
-      const isReading = row.state === "owed" || row.state === "reading";
+      const isReading = isBeingRead(row.state);
 
       return {
         courses: picks.flatMap(({ course, documentIds }) =>
@@ -64,7 +80,7 @@ export const listDocuments = defineTeamsRead({
         pages: countPages(row),
         problem: row.state === "failed" ? row.problem : null,
         readAt: row.readAt?.toISOString() ?? null,
-        title: (isReading && row.replacementTitle) || row.title,
+        title: getDocumentTitle(row),
         unreadPages: row.unreadPages,
         url: row.origin === "upload" ? null : row.url,
       };
