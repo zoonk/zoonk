@@ -84,7 +84,7 @@ private struct TalkScreen: View {
   private func card(_ helper: OwnTalk.HelperPayload, asked: OwnTalk.AskedPayload?) -> some View {
     Section {
       VStack(spacing: 20) {
-        Face(initials: helper.initials, size: 96)
+        Face(initials: helper.initials, size: 96, fill: Color(.background))
 
         VStack(spacing: 4) {
           Text(verbatim: helper.name)
@@ -102,7 +102,7 @@ private struct TalkScreen: View {
       .padding(.horizontal, 24)
       .padding(.vertical, 40)
       .frame(maxWidth: .infinity)
-      .panel()
+      .well()
       .accessibilityElement(children: .combine)
       .listBlock()
     }
@@ -157,6 +157,7 @@ private struct HelpLine: View {
       ListRow(line.phone, description: words) {
         RowSymbol("phone")
       }
+      .disclosureChevron()
       .paddedAsDividedRow()
     }
     .tint(.primary)
