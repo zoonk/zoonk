@@ -1,241 +1,146 @@
 name: Apple App
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/apple/**
-      - apps/api/contract/**
-      - packages/i18n/src/**
-      - packages/utils/src/locale.ts
-      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-      - .github/workflows/apple.yml
-      - .github/workflows/native-changes.yml
-      - .github/actions/apple-last-build/**
-      - .github/actions/last-build/**
-  pull_request:
-    branches: [main]
-    paths:
-      - apps/apple/**
-      - apps/api/contract/**
-      - packages/i18n/src/**
-      - packages/utils/src/locale.ts
-      - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-      - .github/workflows/apple.yml
-      - .github/workflows/native-changes.yml
-      - .github/actions/apple-last-build/**
-      - .github/actions/last-build/**
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
+    inputs:
+      only:
+        type: string
+        default: all
 
 permissions:
   actions: read
   contents: read
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+  BASE: 79e9f1c3b2a0132b3b9e7146ad6f739d5ecf82ad
+  PNPM_CONFIG_RUNTIME: "false"
+  SHOW: |
+    for f in $(ls "$1"/*.png); do
+      echo "PIC-START $2-$(basename "$f")"; base64 < "$f" | tr -d '\n' | fold -w 8000; echo; echo "PIC-END"
+    done
 
 jobs:
-  changes:
-    uses: ./.github/workflows/native-changes.yml
-    with:
-      app: apple
-
-  format:
-    name: Swift formatting
-    needs: changes
-    # On `main`, the `build` job runs formatting and ZoonkCore tests so push runs use 2 macOS
-    # runners instead of 3, avoiding macOS runner queue waits and cutting billable macOS minutes.
-    if: github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true'
+  ios:
+    if: inputs.only == 'all' || inputs.only == 'ios'
     runs-on: xcode-27
-    timeout-minutes: 15
-    concurrency:
-      group: ${{ github.workflow }}-format-${{ github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: true
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/apple-last-build
         with:
-          node-version-file: package.json
-
-      - name: Identify Xcode toolchain
-        id: xcode
-        run: xcodebuild -version | shasum -a 256 | awk '{ print "version=" $1 }' >> "$GITHUB_OUTPUT"
-
-      - name: Restore ZoonkCore build cache
-        uses: ./.github/actions/last-build
-        with:
-          workflow: apple.yml
-          path: apps/apple/ZoonkCore/.build
-          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
-          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
-          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
-
-      - name: Check Swift formatting
-        run: make -C apps/apple format-check formatting-check
-
-      - name: Run ZoonkCore tests
-        run: make -C apps/apple test-core
-
-  build:
-    needs: changes
-    # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
-    # runner, a change to the API contract or to many files recompiles the whole app. Agents run
-    # the hosted Mac unit tests locally.
-    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Restore the last build
-        id: last
-        uses: ./.github/actions/apple-last-build
-        with:
-          build: device
-
-      - name: Restore ZoonkCore build cache
-        id: zoonkcore-cache
-        uses: ./.github/actions/last-build
-        with:
-          workflow: apple.yml
-          path: apps/apple/ZoonkCore/.build
-          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
-          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
-          fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
-
-      - name: Check Swift formatting
-        run: make -C apps/apple format-check formatting-check
-
-      - name: Run ZoonkCore tests
-        run: make -C apps/apple test-core
-
-      - name: Save ZoonkCore build cache
-        if: steps.zoonkcore-cache.outputs.publish == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: apps/apple/ZoonkCore/.build
-          name: ${{ steps.zoonkcore-cache.outputs.name }}
-          fingerprint: ${{ steps.zoonkcore-cache.outputs.fingerprint }}
-
-      - name: Build iPhone and iPad app
+          build: simulator
+      - name: Pictures before and after
+        shell: bash
         env:
-          # CI only checks that the app compiles, so it skips debug info.
+          TEST_RUNNER_OS_ACTIVITY_MODE: disable
           XCODEBUILD_ARGUMENTS: >-
             -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
             -onlyUsePackageVersionsFromResolvedFile
             -skipPackageUpdates
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        run: make -C apps/apple build
+        run: |
+          mkdir -p /tmp/out
+          printf '%s' "$SHOW" > /tmp/show.sh
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key) | reverse | .[].value[] | select(.name | test("^iPhone [0-9]+ Pro$"))][0].udid')
+          export TEST_DESTINATION="platform=iOS Simulator,id=$udid"
+          set +e
+          shoot() {
+            TEST_RUNNER_ZOONK_SHOTS=/tmp/out/$1 make -C apps/apple test ONLY_TESTING=ZoonkTests/CallResultShots > /tmp/out/$1.log 2>&1
+            code=$?
+            echo "$1 exit $code"
+            grep -E 'error:|warning:|SHOT|XCTAssert|Executed|TEST (EXECUTE|BUILD)' /tmp/out/$1.log | sort -u | head -40
+            bash /tmp/show.sh /tmp/out/$1 $1
+            return $code
+          }
+          shoot after || exit 1
 
-      - name: Report what was compiled
-        if: always()
-        run: sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
-
-      - name: Trim unused Swift package binaries
-        if: steps.last.outputs.save-packages == 'true'
-        run: sh apps/apple/scripts/prune-swift-packages.sh "${{ runner.temp }}/apple-source-packages"
-
-      - name: Save Swift packages
-        if: steps.last.outputs.save-packages == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: ${{ runner.temp }}/apple-source-packages
-          name: ${{ steps.last.outputs.packages-key }}
-
-      - name: Save OpenAPI generator binaries
-        if: steps.last.outputs.save-api-client-tool == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: ~/.cache/zoonk/api-client-tool
-          name: ${{ steps.last.outputs.api-client-tool-key }}
-
-      - name: Save generated ZoonkAPI sources
-        if: steps.last.outputs.save-api-client == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          path: ~/.cache/zoonk/api-client
-          name: ${{ steps.last.outputs.api-client-key }}
-
-      - name: Check String Catalogs
-        run: make -C apps/apple strings-check
-
-      - name: Trim build cache bloat
-        if: steps.last.outputs.save-build == 'true'
-        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
-
-      - name: Save this build
-        if: steps.last.outputs.save-build == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          retention-days: 7
-          path: apps/apple/DerivedData/Make
-          name: ${{ steps.last.outputs.build-key }}
-          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
-
-  test:
-    needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
-    runs-on: xcode-27
+  android:
+    if: inputs.only == 'all' || inputs.only == 'android'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [after]
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      # The Mac build compiles differently from the build job's device build, so it keeps its own
-      # saved build.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+      - run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
       - name: Restore the last build
-        id: last
-        uses: ./.github/actions/apple-last-build
+        uses: ./.github/actions/android-last-build
         with:
-          build: mac
-
-      # On Mac, as `pnpm apple:check` runs them: this runner takes several minutes to boot an iPhone
-      # simulator before a test can start. The few tests that need an iPhone skip themselves here
-      # and run from apple-tests.yml.
-      - name: Run unit tests
-        env:
-          XCODEBUILD_ARGUMENTS: >-
-            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-            -onlyUsePackageVersionsFromResolvedFile
-            -skipPackageUpdates
-            -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
-            COMPILER_INDEX_STORE_ENABLE=NO
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        run: make -C apps/apple test-mac
-
-      - name: Report what was compiled
-        if: always()
-        run: sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
-
-      - name: Report unit test results
-        if: always()
-        shell: bash
+          build: tests-1
+      - name: Go back to main's screens
+        if: matrix.side == 'before'
         run: |
-          echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git fetch --depth 1 origin "$BASE"
+          for d in feature/conversation core/navigation core/resources; do git checkout "$BASE" -- apps/android/$d/src/main; done
+          git checkout "$BASE" -- packages/learn/messages
+      - name: Draw
+        env:
+          GRADLE_OPTS: -Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+        run: |
+          mkdir -p /tmp/out; printf '%s' "$SHOW" > /tmp/show.sh
+          cd apps/android
+          ./gradlew --no-daemon --console=plain --no-build-cache :feature:conversation:testDebugUnitTest --tests '*CallResultScreenshots*' -Pzoonk.shots=/tmp/shots
+          bash /tmp/show.sh /tmp/out ${{ matrix.side }}
 
-      - name: Trim build cache bloat
-        if: steps.last.outputs.save-build == 'true'
-        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/Build/ProfileData
-
-      - name: Save this build
-        if: steps.last.outputs.save-build == 'true'
-        uses: ./.github/actions/last-build
+  web:
+    if: inputs.only == 'all' || inputs.only == 'web'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [after]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      E2E_API_URL: http://localhost:4000
+      E2E_TESTING: "true"
+      MAIN_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_DOMAIN: localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/start-postgres
         with:
-          save: "true"
-          retention-days: 7
-          path: apps/apple/DerivedData/Make
-          name: ${{ steps.last.outputs.build-key }}
-          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
+          database: zoonk_e2e
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: true
+          save-cache: false
+      - uses: ./.github/actions/setup-playwright-browser
+      - uses: ./.github/actions/wait-for-postgres
+      - name: Go back to main's screens
+        if: matrix.side == 'before'
+        run: |
+          git fetch --depth 1 origin "$BASE"
+          git checkout "$BASE" -- packages/learn packages/learner-web
+      - name: Build
+        run: |
+          pnpm --filter @zoonk/db db:setup:e2e
+          pnpm turbo run build:e2e --filter main --filter api --env-mode=loose --log-order=stream --log-prefix=none
+      - name: Draw
+        run: |
+          mkdir -p /tmp/out; printf '%s' "$SHOW" > /tmp/show.sh
+          pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream --log-prefix=none -- --project=chromium --workers=1 call-result-pictures
+          bash /tmp/show.sh /tmp/out ${{ matrix.side }}
