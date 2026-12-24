@@ -4,6 +4,7 @@ import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { retireTraining } from "../trainings/change-training";
 import { changeDay, changeTheirDay } from "./change-day";
 import { give } from "./give";
 import { seeGiving } from "./see-giving";
@@ -203,6 +204,31 @@ describe("giving", () => {
     });
 
     await expect(readStopped()).resolves.toBe(true);
+  });
+
+  it("leaves whoever hasn't started once a course is off the list, and whoever has can finish", async () => {
+    const own = await makeTeamsWorld();
+    const { db, organizationId, refunds } = own;
+    const { trainingId } = refunds;
+    const ninas = refunds.workOf("nina");
+
+    // Everybody has it too, so nothing else may bring it back.
+    await db.teamsAssignment.create({ data: { forEveryone: true, kind: "training", trainingId } });
+    await db.teamsWork.updateMany({ data: { startedOn: new Date() }, where: { id: ninas } });
+
+    await expect(
+      own.as("maya", () =>
+        runTeamsCapability({
+          capability: retireTraining,
+          company: organizationId,
+          sent: { trainingId },
+        }),
+      ),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      db.teamsWork.findMany({ select: { id: true }, where: { doneOn: null, trainingId } }),
+    ).resolves.toStrictEqual([{ id: ninas }]);
   });
 
   it("writes to each person it reaches once, and gives nothing twice", async () => {
