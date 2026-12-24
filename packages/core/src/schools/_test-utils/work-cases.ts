@@ -127,6 +127,7 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SEES_SETTINGS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeOwnReply: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seePractice: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeTalk: { ...OWN, input: ({ personId }) => ({ personId }) },
   seeToCheck: {

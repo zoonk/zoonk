@@ -1,14 +1,10 @@
 import "server-only";
-import { type ContentStage } from "@zoonk/db/enums";
 import { type PracticeCandidate, readPracticeSkill } from "../../library/items/practice-bank";
 import { listQuestionTexts } from "./given-rows";
-import { isOldEnough } from "./old-enough";
+import { STAGES, isOldEnough } from "./old-enough";
 import { pickPractice } from "./pick-practice";
 import { copyBankQuestions } from "./practice-questions";
 import { toJson } from "./to-json";
-
-/** Oldest first. Null is today's, for teens and adults. */
-const STAGES = [null, "youngTeens", "children"] as const satisfies (ContentStage | null)[];
 
 function pickStage({
   age,

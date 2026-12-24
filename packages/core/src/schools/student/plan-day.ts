@@ -15,6 +15,8 @@ type Opens =
 
 export type DayItem = {
   dueOn: string | null;
+  /** The teacher wrote something about it. */
+  hasWords: boolean;
   isStarted: boolean;
   key: string;
   kind: AssignmentKind;
@@ -67,6 +69,7 @@ function toItem({
 
   return {
     dueOn: given.dueOn,
+    hasWords: given.repliedAt !== null,
     isStarted: given.isStarted,
     key: given.id,
     kind: given.kind,
@@ -170,6 +173,7 @@ export function toLessonItem({
     ? toItem({ given, library, subject })
     : {
         dueOn: null,
+        hasWords: false,
         isStarted: false,
         key: `${subject.id}:${lesson.id}`,
         kind: "lesson",

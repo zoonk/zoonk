@@ -1,5 +1,6 @@
 import "server-only";
 import { type Item, prisma } from "@zoonk/db";
+import { type ContentStage } from "@zoonk/db/enums";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
 import { LIBRARY_BANK } from "./question-bank";
@@ -49,4 +50,25 @@ export function readBankQuestions(itemIds: readonly string[]) {
     include: ITEM_IMAGE_INCLUDE,
     where: { ...askableWhere(), id: { in: [...itemIds] } },
   });
+}
+
+/** Which of these skills have a question to practice with, for readers of these ages. */
+export async function listSkillsToPractice({
+  skillIds,
+  stages,
+}: {
+  skillIds: readonly string[];
+  stages: readonly (ContentStage | null)[];
+}): Promise<Set<string>> {
+  const rows = await prisma.item.findMany({
+    distinct: ["skillId"],
+    select: { skillId: true },
+    where: {
+      ...askableWhere(),
+      OR: stages.map((stage) => ({ stage })),
+      skillId: { in: [...skillIds] },
+    },
+  });
+
+  return new Set(rows.map(({ skillId }) => skillId));
 }

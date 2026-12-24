@@ -47,6 +47,7 @@ const classWorkSchema = z.object({
   subjects: z.array(
     z.object({ id: z.string(), key: z.string(), mayGoAhead: z.boolean(), name: localizedSchema }),
   ),
+  today: z.iso.date(),
   work: z.array(
     givenSchema.extend({
       done: z.int(),
@@ -108,6 +109,7 @@ export const seeClassWork = defineSchoolRead({
         mayGoAhead,
         name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       })),
+      today: toSchoolDay(now, school.timeZone),
       work: rows.map((row) => {
         const receivers = row.enrollmentIds.length > 0 ? row.enrollmentIds : [...inClass];
         const present = receivers.filter((id) => inClass.has(id));
@@ -166,6 +168,7 @@ const oneSchema = givenSchema.extend({
     }),
   ),
   subjectName: localizedSchema,
+  today: z.iso.date(),
 });
 
 export type SeenAssignment = z.output<typeof oneSchema>;
@@ -278,6 +281,7 @@ export const seeAssignment = defineSchoolRead({
       subjectKey,
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       title: row.title,
+      today: toSchoolDay(now, school.timeZone),
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),

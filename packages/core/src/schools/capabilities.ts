@@ -65,6 +65,7 @@ import { answerPractice, finishPractice, seePractice, startPractice } from "./wo
 import { seeAssignment, seeClassWork } from "./work/see-class-work";
 import { seeHandIn } from "./work/see-hand-in";
 import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
+import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
 
 /**
@@ -164,6 +165,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeClassWork,
   seeHandIn,
   seeHelperSettings,
+  seeOwnReply,
   seePractice,
   seeTalk,
   seeToCheck,

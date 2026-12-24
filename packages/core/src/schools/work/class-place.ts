@@ -34,6 +34,7 @@ export async function listLessonsOfItems({
 export async function listClassLessons({ classSubjectId, db }: ClassSubjectOf): Promise<string[]> {
   const given = await db.assignment.findMany({
     distinct: ["lessonId"],
+    orderBy: { createdAt: "asc" },
     select: { lessonId: true },
     where: {
       classSubjectId,

@@ -114,6 +114,7 @@ export async function getMySubject({
       languages: mine.languages,
       others: others.map((given) => ({
         dueOn: given.dueOn,
+        hasWords: given.repliedAt !== null,
         isDone: given.isDone,
         isStarted: given.isStarted,
         key: given.id,

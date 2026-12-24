@@ -246,7 +246,7 @@ export const seeAsks = defineSchoolRead({
   area: "asks",
   input: inSchool,
   name: "seeAsks",
-  output: z.object({ asks: z.array(askSchema), timeZone: z.string() }),
+  output: z.object({ asks: z.array(askSchema) }),
   run: async ({ actor, db, now, school }) => {
     const helpers = await listHelpers({ db, now, school });
     const concerns = await openAsks(db);
@@ -288,7 +288,7 @@ export const seeAsks = defineSchoolRead({
       }
     }
 
-    return { asks, timeZone: school.timeZone };
+    return { asks };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });

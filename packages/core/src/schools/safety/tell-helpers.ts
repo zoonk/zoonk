@@ -77,7 +77,7 @@ export async function planHelpersToTell({
 }
 
 /**
- * Starts telling right after the student pressed. If our API can't be reached, its own check a minute later
+ * Starts telling right after the student pressed. If our API can't be reached, its own check within a minute
  * finds the ask, and the page of whoever answers shows it either way.
  */
 export function startTellingHelpers(): void {
