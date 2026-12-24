@@ -47,7 +47,7 @@ export function CourseQuestion({
 
   return (
     <ListRow>
-      <ListRowIcon>
+      <ListRowIcon className="mt-4 self-start">
         <CircleAlertIcon className="text-warning" />
       </ListRowIcon>
       <ListRowContent className="gap-3 py-3">
@@ -73,13 +73,23 @@ export function CourseQuestion({
               {choice}
             </Button>
           ))}
-          <Button disabled={pending} onClick={() => setOpened("words")} variant="outline">
+          <Button
+            className="min-h-control"
+            disabled={pending}
+            onClick={() => setOpened("words")}
+            variant="outline"
+          >
             {t({
               description: "Answers a question in somebody's own words, in place of the choices.",
               message: "Something else",
             })}
           </Button>
-          <Button disabled={pending} onClick={() => setOpened("colleague")} variant="outline">
+          <Button
+            className="min-h-control"
+            disabled={pending}
+            onClick={() => setOpened("colleague")}
+            variant="outline"
+          >
             {asked ? t("Ask somebody else") : t("Ask a colleague")}
           </Button>
         </span>

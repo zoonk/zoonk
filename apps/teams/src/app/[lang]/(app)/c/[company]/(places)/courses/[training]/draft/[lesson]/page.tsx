@@ -76,6 +76,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
           actions={getLessonEditorActions(organizationId)}
           canEdit={canEdit}
           coursePath={draftPath}
+          hasReview={false}
           lesson={lesson}
         />
       )}

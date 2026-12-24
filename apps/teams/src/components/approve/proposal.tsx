@@ -18,6 +18,7 @@ import { type ReviewWords } from "@zoonk/review/review-words";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { MailIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { io } from "next/cache";
 import { PartRow } from "./part-row";
 
 export type SeenProposal = Extract<
@@ -88,14 +89,21 @@ async function SituationWords({ page }: { page: NonNullable<SeenProposal["situat
 
 /** Who gets it and by when, and what they're told. */
 async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-
   if (!give && !message) {
     return null;
   }
 
+  const [t, locale, now] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    io().then(() => new Date()),
+  ]);
+
   const toNames = (groups: { name: string }[] | null) =>
     groups === null ? t("Everybody") : groups.map(({ name }) => name).join(", ");
+
+  const toCount = (count: number) =>
+    t("{count, plural, one {# person} other {# people}}", { count });
 
   const by = give?.by;
 
@@ -106,12 +114,7 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
           description: "When a course is for. {day} is a date, such as Fri, Jan 8.",
           message: "by {day}",
           values: {
-            day: formatIsoDate({
-              isoDate: by.day,
-              locale,
-              role: "row",
-              today: toIsoDay(new Date()),
-            }),
+            day: formatIsoDate({ isoDate: by.day, locale, today: toIsoDay(now), weekday: true }),
           },
         })
       : t({
@@ -134,9 +137,16 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             <ListRowContent className="py-2.5">
               <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
               {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
-              {give.whoeverJoins && (
-                <ListRowDescription>{t("Whoever joins later too")}</ListRowDescription>
-              )}
+              <ListRowDescription>
+                {give.whoeverJoins
+                  ? t({
+                      description: "Under a team: how many people get a course, now and later.",
+                      message:
+                        "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}",
+                      values: { count: give.people },
+                    })
+                  : toCount(give.people)}
+              </ListRowDescription>
             </ListRowContent>
             {when && <ListRowTrailing>{when}</ListRowTrailing>}
           </ListRow>
@@ -149,7 +159,9 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
             <ListRowContent className="py-2.5">
               <ListRowTitle className="font-normal">{message.words}</ListRowTitle>
               <ListRowDescription>
-                {[toNames(message.groups), message.thing].filter(Boolean).join(" · ")}
+                {[toNames(message.groups), toCount(message.people), message.thing]
+                  .filter(Boolean)
+                  .join(" · ")}
               </ListRowDescription>
             </ListRowContent>
           </ListRow>

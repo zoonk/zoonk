@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { collectJsonStrings } from "@zoonk/utils/json";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
+import { toPlainWords } from "./plain-words";
 
 export type LessonText = { id: string; text: string; title: string };
 
@@ -32,9 +32,10 @@ export async function readLessonTexts(
       ? [
           {
             id,
-            text: collectJsonStrings(
-              lesson.steps.flatMap(({ content, item }) => [content, item?.content ?? null]),
-            ).join("\n"),
+            text: lesson.steps
+              .flatMap(({ content, item }) => [toPlainWords(content), toPlainWords(item?.content)])
+              .filter(Boolean)
+              .join("\n"),
             title: lesson.title,
           },
         ]
