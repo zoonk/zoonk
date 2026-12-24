@@ -51,14 +51,27 @@ struct BarBandView: View {
 
       band.foot
     }
-    // They fade in at their final place while the bar rises: sliding in, they'd lose a press on Explain.
-    .transition(.opacity)
+    .transition(.modifier(active: BandUncovering(shown: 0), identity: BandUncovering(shown: 1)))
   }
 
   private var content: some View {
     band.content
       .environment(\.verdictBarIsShort, windowHeight > 0 && windowHeight < 36 * em)
       .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// Uncovers the band from its foot up while the bar rises. Its words and controls sit at their final
+/// place from the first frame: sliding in, they'd lose a press on Explain.
+private struct BandUncovering: ViewModifier {
+  let shown: CGFloat
+
+  func body(content: Content) -> some View {
+    content.mask {
+      Rectangle()
+        .padding(.horizontal, -32)
+        .scaleEffect(y: shown, anchor: .bottom)
+    }
   }
 }
 
