@@ -1,6 +1,7 @@
 import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
+import { PageRoom } from "@/components/dashboard/dashboard-page";
 import { TeamSiteProvider } from "@/lib/site-provider";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -48,11 +49,17 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Until it's known who is looking, the frame and the page's own title and skeleton stand in the first HTML. */
+/** Until it's known who is looking, the frame and a page's room stand in the first HTML. */
 export default function DashboardLayout({ children }: LayoutProps<"/[host]/[lang]/dashboard">) {
   return (
     <TeamSiteProvider>
-      <Suspense fallback={<DashboardFrame>{children}</DashboardFrame>}>
+      <Suspense
+        fallback={
+          <DashboardFrame>
+            <PageRoom />
+          </DashboardFrame>
+        }
+      >
         <TeamDashboard>{children}</TeamDashboard>
       </Suspense>
       <Suspense fallback={null}>

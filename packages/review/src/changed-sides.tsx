@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@zoonk/ui/lib/utils";
 import { Fragment } from "react";
 import { BoldWords } from "./bold-words";
