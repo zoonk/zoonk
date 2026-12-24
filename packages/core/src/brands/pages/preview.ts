@@ -6,19 +6,18 @@ import { siteUrl } from "../sites/site-url";
 /** On a private link Admin opens for staff, so their look isn't taken for the company's. */
 export const STAFF_VIEW_PARAM = "staff";
 
-export async function checkBrandPreview({
-  slug,
-  previewKey,
-}: {
-  slug: string;
-  previewKey: string;
-}) {
-  return Boolean(
-    await prisma.brandSite.findUnique({
-      select: { id: true },
-      where: { claimedAt: null, organization: { slug }, previewKey, removedAt: null },
-    }),
-  );
+type Preview = { previewKey: string; slug: string };
+
+/** The page a private link opens at this address, while nobody runs it. */
+export function findPreviewedPage({ previewKey, slug }: Preview) {
+  return prisma.brandSite.findUnique({
+    select: { state: true },
+    where: { claimedAt: null, organization: { slug }, previewKey, removedAt: null },
+  });
+}
+
+export async function checkBrandPreview(preview: Preview): Promise<boolean> {
+  return (await findPreviewedPage(preview)) !== null;
 }
 
 /**

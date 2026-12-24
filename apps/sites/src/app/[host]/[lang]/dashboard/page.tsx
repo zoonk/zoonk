@@ -7,8 +7,12 @@ import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishers } from "@/components/dashboard/weekly-finishers";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
+import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";
@@ -17,10 +21,15 @@ import { Suspense } from "react";
 async function HomeContent() {
   const timeZone = await getStudyTimeZone();
 
-  const [home, dashboard] = await Promise.all([
+  const [site, home, dashboard] = await Promise.all([
+    getRequestTeamSite(),
     getBrandHome({ timeZone }).then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
+
+  if (site && isPrivateSite(site)) {
+    return redirect({ href: SETUP_PATH, locale: await getAppLocale() });
+  }
 
   const { subscribed, topProblem, weeks } = home;
   const { company, person } = dashboard;

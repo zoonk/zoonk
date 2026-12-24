@@ -50,13 +50,12 @@ msgctxt "TJo5E6"
 msgid "Preview"
 msgstr "Önizleme"
 
-#. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/(site)/claim/page.tsx
 #: src/components/claim-client.tsx
-#: src/components/claim-room.tsx
-msgctxt "GGuGR8"
-msgid "Make this page yours"
-msgstr "Bu sayfanın sahibi ol"
+#: src/components/unclaimed-state.tsx
+msgctxt "P5sEE7"
+msgid "Show it’s your website"
+msgstr "Web sitesinin sana ait olduğunu göster"
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/(site)/page.tsx
@@ -503,6 +502,24 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
 
+#: src/app/[host]/[lang]/setup/layout.tsx
+msgctxt "TaW_Jm"
+msgid "Your academy"
+msgstr ""
+
+#. Title over the box where a company says what it does, because we couldn't read its website.
+#: src/app/[host]/[lang]/setup/page.tsx
+msgctxt "g8wvwI"
+msgid "What does {company} do?"
+msgstr "{company} ne iş yapıyor?"
+
+#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
+#: src/app/[host]/[lang]/setup/page.tsx
+#: src/components/unclaimed-state.tsx
+msgctxt "vClYib"
+msgid "We can’t make a page for {website}"
+msgstr "{website} için sayfa hazırlayamıyoruz"
+
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
 #: src/components/dashboard/use-protected-action.ts
@@ -524,12 +541,14 @@ msgid "This page has too many addresses. Write to hello@zoonk.com for another."
 msgstr "Bu sayfa adres sınırına ulaştı. Yeni bir adres için hello@zoonk.com adresine yaz."
 
 #: src/components/address-field.tsx
+#: src/components/claim-words.ts
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
 
 #: src/components/address-field.tsx
+#: src/components/claim-words.ts
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
@@ -553,7 +572,7 @@ msgstr "Bu sayfayı yalnızca bu bağlantıya sahip kişiler görebilir"
 
 #. The button that starts taking over the page we made for your company.
 #: src/components/claim-banner.tsx
-#: src/components/claim-form.tsx
+#: src/components/claim-client.tsx
 msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr "Sayfayı sahiplen"
@@ -571,21 +590,15 @@ msgid "We’re checking whose it is. We’ll email you."
 msgstr "Sayfanın kime ait olduğunu kontrol ediyoruz. Sana e-posta göndereceğiz."
 
 #: src/components/claim-client.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "E-postanı kontrol et"
-
-#: src/components/claim-client.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address> adresine gönderdiğimiz kodu gir."
 
 #: src/components/claim-client.tsx
-#: src/components/dashboard/sources/prove-website.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "E-posta adresini değiştir"
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "E-postanı kontrol et"
 
 #. Asks us to look on the person's website or domain now.
 #. Looks for the DNS records a company added.
@@ -598,22 +611,34 @@ msgstr "Şimdi kontrol et"
 
 #: src/components/claim-client.tsx
 #: src/components/dashboard/sources/prove-website.tsx
-msgctxt "cxIoLP"
-msgid "Use another way"
-msgstr "Başka bir yol kullan"
+msgctxt "gLcdCG"
+msgid "Send me a code"
+msgstr "Bana kod gönder"
 
+#: src/components/claim-client.tsx
 #: src/components/claim-code.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "E-postadaki kod"
-
-#: src/components/claim-code.tsx
-#: src/components/claim-form.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 #: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Devam et"
+
+#. Under “Where should we save it?”, over the box for a work email. {domain} is like “acme.com”: an email there shows the company is theirs.
+#: src/components/claim-client.tsx
+msgctxt "LVWik9"
+msgid "Use your @{domain} email to show it’s yours."
+msgstr ""
+
+#. Title over the box for a work email, after someone said yes to “Is this you?”. “It” is what we just found out about their company.
+#: src/components/claim-client.tsx
+msgctxt "Prkdlf"
+msgid "Where should we save it?"
+msgstr ""
+
+#: src/components/claim-code.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "E-postadaki kod"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
@@ -628,18 +653,6 @@ msgstr "İş e-posta adresin"
 
 #: src/components/claim-form.tsx
 #: src/components/dashboard/sources/prove-website.tsx
-msgctxt "gLcdCG"
-msgid "Send me a code"
-msgstr "Bana kod gönder"
-
-#. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
-#: src/components/claim-form.tsx
-msgctxt "EKUpgp"
-msgid "By continuing, you agree to our <terms>terms for companies</terms>."
-msgstr "Devam ederek <terms>şirketler için koşullarımızı</terms> kabul etmiş olursun."
-
-#: src/components/claim-form.tsx
-#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "vnsx4G"
 msgid "I don’t have that email"
 msgstr "Bu e-posta adresine erişemiyorum"
@@ -649,6 +662,12 @@ msgstr "Bu e-posta adresine erişemiyorum"
 msgctxt "egcNcv"
 msgid "Use my work email"
 msgstr "İş e-posta adresimi kullan"
+
+#. Under the way someone shows a company is theirs. <terms> is a link to what the company agrees to.
+#: src/components/claim-form.tsx
+msgctxt "EKUpgp"
+msgid "By continuing, you agree to our <terms>terms for companies</terms>."
+msgstr "Devam ederek <terms>şirketler için koşullarımızı</terms> kabul etmiş olursun."
 
 #. Over the name and email of the account a company's page will belong to, before someone takes it over.
 #: src/components/claim-owner.tsx
@@ -1307,6 +1326,7 @@ msgstr "Kendi yapay zekân"
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Kaydet"
@@ -1538,6 +1558,7 @@ msgid "Open again"
 msgstr "Yeniden aç"
 
 #: src/components/dashboard/jobs/job-actions.tsx
+#: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Düzenle"
@@ -1682,6 +1703,7 @@ msgstr "Bu sayfadan alınan iş ilanları kapatılır. Eklediklerin kalır."
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/edit-company.tsx
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -2432,6 +2454,16 @@ msgid "Another company uses this website. Show it’s yours on the website itsel
 msgstr "Bu web sitesi başka bir şirkete ait. Sana ait olduğunu doğrudan web sitesinde göster."
 
 #: src/components/dashboard/sources/prove-website.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "E-posta adresini değiştir"
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "cxIoLP"
+msgid "Use another way"
+msgstr "Başka bir yol kullan"
+
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "YhCic_"
 msgid "Your email there"
 msgstr "Oradaki e-posta adresin"
@@ -2697,7 +2729,6 @@ msgstr "Sayfan güncellendi"
 
 #. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/page-arriving.tsx
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "Sayfanın sorusu"
@@ -2804,21 +2835,73 @@ msgctxt "Luivr0"
 msgid "Make a page for your company"
 msgstr "Şirketin için bir sayfa oluştur"
 
-#: src/components/page-arriving.tsx
-msgctxt "sGPi0j"
-msgid "Making your page"
-msgstr "Sayfanı hazırlıyoruz"
-
-#: src/components/page-arriving.tsx
-msgctxt "exNObQ"
-msgid "Your first course"
-msgstr "İlk kursun"
-
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
 msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "Bu sayfa senin"
+
+#. Title over a company's websites, files and guides that we read before writing its courses.
+#: src/components/setup/academy-material.tsx
+msgctxt "tgdVy0"
+msgid "What else should we read?"
+msgstr ""
+
+#: src/components/setup/edit-company.tsx
+msgctxt "lvutaP"
+msgid "Your company"
+msgstr ""
+
+#: src/components/setup/edit-company.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
+#: src/components/setup/edit-company.tsx
+msgctxt "frXzeW"
+msgid "What you offer"
+msgstr ""
+
+#: src/components/setup/is-this-you.tsx
+msgctxt "G5e8UX"
+msgid "Remove {title}"
+msgstr ""
+
+#. Names the box where a company types one more thing it sells, and the button that opens it.
+#: src/components/setup/is-this-you.tsx
+msgctxt "MREOVC"
+msgid "Add something you sell"
+msgstr ""
+
+#. The button that answers “Is this you?”, under a company's name, logo and what it sells.
+#: src/components/setup/is-this-you.tsx
+msgctxt "a5msuh"
+msgid "Yes"
+msgstr ""
+
+#. Title over a company's name, logo and what it sells, which we read on its website. Asks whoever typed the website whether it's their company.
+#: src/components/setup/is-this-you.tsx
+msgctxt "9nolCI"
+msgid "Is this you?"
+msgstr ""
+
+#. Title over the names of a company's products and services.
+#: src/components/setup/is-this-you.tsx
+msgctxt "c5ufq6"
+msgid "What you sell"
+msgstr ""
+
+#. Title while we read the website of a company that just typed its address, before we show who we think it is.
+#: src/components/setup/reading-website.tsx
+msgctxt "scpz1-"
+msgid "Reading your website"
+msgstr ""
+
+#: src/components/setup/setup-screen.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr ""
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
@@ -2904,27 +2987,10 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "aç"
 
-#. Title over the box where a company says what it does, because we couldn't read its website.
-#: src/components/unclaimed-state.tsx
-msgctxt "g8wvwI"
-msgid "What does {company} do?"
-msgstr "{company} ne iş yapıyor?"
-
-#. Title of a company's page that has nothing on it yet. {company} is its name.
-#: src/components/unclaimed-state.tsx
-msgctxt "CrJaZl"
-msgid "{company} is getting its page ready"
-msgstr "{company} sayfasını hazırlıyor"
-
 #: src/components/unclaimed-state.tsx
 msgctxt "P4dsoJ"
 msgid "Try another website"
 msgstr "Başka bir web sitesi dene"
-
-#: src/components/unclaimed-state.tsx
-msgctxt "P5sEE7"
-msgid "Show it’s your website"
-msgstr "Web sitesinin sana ait olduğunu göster"
 
 #. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
@@ -2943,9 +3009,3 @@ msgstr "Web sitesinin sana ait olduğunu gösterdikten sonra sayfayı oluşturma
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr "{website} sitesinin sayfasını yalnızca sahibi hazırlayabilir"
-
-#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
-#: src/components/unclaimed-state.tsx
-msgctxt "vClYib"
-msgid "We can’t make a page for {website}"
-msgstr "{website} için sayfa hazırlayamıyoruz"

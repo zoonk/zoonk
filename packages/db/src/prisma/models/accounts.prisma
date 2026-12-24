@@ -209,7 +209,7 @@ model Organization {
   /// fetched address and never taken from model output. Only core writes it, never Better Auth.
   domain           String?
   website          String?
-  /// English, one or two neutral sentences.
+  /// One or two neutral sentences. In English, or in its page's language when its website gave it.
   description      String?
   members          Member[]
   invitations      Invitation[]

@@ -81,7 +81,7 @@ export async function beginPage(run: PageRun) {
   }
 
   // Its team adds what else it has before anything is written. A page made ahead has no team yet.
-  const stopsAtCompany = row.prospectedAt === null;
+  const stopsAtCompany = row.prospectedAt === null || row.claimedAt !== null;
 
   // What the company's team told us stands in for a site we couldn't read.
   const described = row.claimedAt

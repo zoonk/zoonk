@@ -2,7 +2,6 @@
 
 import { type beginClaimAction, type finishClaimAction } from "@/lib/page-actions";
 import { useExtracted } from "next-intl";
-import { useAddressWords } from "./address-field";
 
 export type WebMethod = "dns" | "file" | "tag";
 
@@ -16,15 +15,11 @@ export type Refusal =
 
 export function useRefusalText(website: string) {
   const t = useExtracted();
-  const addressWords = useAddressWords();
 
   return function refusalText(refusal: Refusal): string {
     switch (refusal) {
-      case "taken":
-      case "reserved":
-      case "full":
       case "limited":
-        return addressWords(refusal);
+        return t("Too many tries. Try again in a while.");
       case "mailLimited":
         return t({
           description:
@@ -60,7 +55,7 @@ export function useRefusalText(website: string) {
         });
       case "changed":
       case "failed":
-        return addressWords("failed");
+        return t("Something went wrong. Try again in a moment.");
       default:
         return refusal satisfies never;
     }

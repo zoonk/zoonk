@@ -143,16 +143,18 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 
   await page.getByRole("link", { name: "Make it yours" }).click();
 
-  await expect(page.getByRole("textbox", { name: "Your page’s address" })).toHaveValue(
-    company.slug,
-  );
+  await expect(page.getByRole("heading", { name: "Where should we save it?" })).toBeVisible();
 });
 
-test("someone with no account gets one code for their work address, and comes back to a page that takes one press", async ({
+test("someone with no account fixes what we found, enters one code and finds their company as they left it", async ({
   page,
 }) => {
-  const company = await visitedCompany({ name: "Moss Lamps", site: { claimedAt: null } });
-  const { organizationId } = company;
+  const company = await visitedCompany({
+    name: "Moss Lamps",
+    site: { claimedAt: null, state: "found" },
+  });
+
+  const { organizationId, product } = company;
   const domain = `${company.slug}.com`;
 
   // Nobody runs an unclaimed page, whatever the fixture says.
@@ -163,7 +165,24 @@ test("someone with no account gets one code for their work address, and comes ba
 
   const email = `claire@${domain}`;
   await page.goto(`${company.url}/open/${company.previewKey}`);
-  await page.getByRole("link", { name: "Make it yours" }).click();
+
+  await expect(page.getByRole("heading", { name: "Is this you?" })).toBeVisible();
+
+  await page.getByRole("button", { name: `Remove ${product.name}` }).click();
+  await page.getByRole("button", { name: "Add something you sell" }).click();
+  await page.getByRole("textbox", { name: "Add something you sell" }).fill("Desk lamps");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // Their browser keeps it: nobody has shown the company is theirs yet.
+  await page.reload();
+
+  await expect(page.getByRole("listitem")).toHaveText(["Desk lamps"]);
+
+  await expect(prisma.product.count({ where: { archivedAt: null, organizationId } })).resolves.toBe(
+    1,
+  );
+
+  await page.getByRole("link", { name: "Yes" }).click();
   await page.getByRole("textbox", { name: "Your work email" }).fill("claire");
 
   const asked = page.waitForRequest((request) => request.url().includes("/auth/en/claim?"));
@@ -195,19 +214,19 @@ test("someone with no account gets one code for their work address, and comes ba
   callback.searchParams.set("token", token);
   await page.goto(callback.toString());
 
-  await expect(page.getByText(email)).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Your work email" })).toHaveCount(0);
+  await page.waitForURL("**/setup");
 
-  // Coming back took nothing: the page is still nobody's.
-  await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject({
-    claimedAt: null,
-  });
+  await expect(page.getByRole("heading", { name: "What else should we read?" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Make it yours" }).click();
-
-  await expect
-    .poll(() => prisma.member.findMany({ select: { userId: true }, where: { organizationId } }))
-    .toStrictEqual([{ userId }]);
+  await expect(
+    prisma.organization.findUnique({
+      select: {
+        members: { select: { userId: true } },
+        products: { select: { name: true }, where: { archivedAt: null } },
+      },
+      where: { id: organizationId },
+    }),
+  ).resolves.toStrictEqual({ members: [{ userId }], products: [{ name: "Desk lamps" }] });
 });
 
 test("Make it yours shows the claim from its prefetch", async ({ page }) => {
@@ -275,7 +294,7 @@ test("someone logged in with another address sees who the page goes to, and can 
   await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(0);
 });
 
-test("a page being made keeps asking whether it's ready", async ({ page }) => {
+test("a website being read keeps asking whether it's done", async ({ page }) => {
   const company = await visitedCompany({
     name: "Fern Lamps",
     site: { claimedAt: null, state: "reading" },
@@ -284,11 +303,32 @@ test("a page being made keeps asking whether it's ready", async ({ page }) => {
   const answer = page.waitForResponse((response) => response.url().endsWith("/page-progress"));
   await page.goto(`${company.url}/open/${company.previewKey}`);
 
-  await expect(page.getByRole("heading", { name: "Making your page" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Reading your website" })).toBeVisible();
 
   const response = await answer;
 
   expect(response.status()).toBe(200);
+});
+
+test("a company that isn't live sends everyone to a login, and its claim still opens", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Birch Lamps", site: { state: "draft" } });
+
+  for (const path of ["/", "/start", "/products", "/dashboard"]) {
+    // oxlint-disable-next-line no-await-in-loop -- One browser opens one address after the other.
+    await page.goto(company.url + path);
+
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    await expect(page.locator("body")).not.toContainText("Birch Lamps");
+  }
+
+  await page.goto(`${company.url}/claim`);
+
+  await expect(page.getByRole("heading", { name: "Show it’s your website" })).toBeVisible();
 });
 
 test("a claimed page is found at the company's own address, in the languages it offers", async ({

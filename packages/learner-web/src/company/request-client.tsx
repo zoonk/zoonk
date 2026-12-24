@@ -3,7 +3,6 @@
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RequestFacts, RequestProducts } from "@zoonk/learn/company/request-facts";
-import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
@@ -15,6 +14,7 @@ import {
   useStartError,
 } from "@zoonk/learn/onboarding/goal-errors";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
+import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";

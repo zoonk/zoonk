@@ -50,13 +50,12 @@ msgctxt "TJo5E6"
 msgid "Preview"
 msgstr "미리보기"
 
-#. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/(site)/claim/page.tsx
 #: src/components/claim-client.tsx
-#: src/components/claim-room.tsx
-msgctxt "GGuGR8"
-msgid "Make this page yours"
-msgstr "이 페이지 소유자로 등록하기"
+#: src/components/unclaimed-state.tsx
+msgctxt "P5sEE7"
+msgid "Show it’s your website"
+msgstr "내 웹사이트임을 확인하기"
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/(site)/page.tsx
@@ -503,6 +502,24 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "다시 시도"
 
+#: src/app/[host]/[lang]/setup/layout.tsx
+msgctxt "TaW_Jm"
+msgid "Your academy"
+msgstr ""
+
+#. Title over the box where a company says what it does, because we couldn't read its website.
+#: src/app/[host]/[lang]/setup/page.tsx
+msgctxt "g8wvwI"
+msgid "What does {company} do?"
+msgstr "{company}은(는) 어떤 일을 하나요?"
+
+#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
+#: src/app/[host]/[lang]/setup/page.tsx
+#: src/components/unclaimed-state.tsx
+msgctxt "vClYib"
+msgid "We can’t make a page for {website}"
+msgstr "{website}의 페이지는 만들 수 없어요"
+
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
 #: src/components/dashboard/use-protected-action.ts
@@ -524,12 +541,14 @@ msgid "This page has too many addresses. Write to hello@zoonk.com for another."
 msgstr "이 페이지에 주소가 너무 많아요. 주소를 더 받으려면 hello@zoonk.com으로 문의해 주세요."
 
 #: src/components/address-field.tsx
+#: src/components/claim-words.ts
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "시도 횟수가 너무 많아요. 잠시 후에 다시 시도해 주세요."
 
 #: src/components/address-field.tsx
+#: src/components/claim-words.ts
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
@@ -553,7 +572,7 @@ msgstr "이 링크가 있는 사람만 이 페이지를 볼 수 있어요"
 
 #. The button that starts taking over the page we made for your company.
 #: src/components/claim-banner.tsx
-#: src/components/claim-form.tsx
+#: src/components/claim-client.tsx
 msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr "내 페이지로 만들기"
@@ -571,21 +590,15 @@ msgid "We’re checking whose it is. We’ll email you."
 msgstr "누가 소유자인지 확인 중이에요. 이메일로 알려 드릴게요."
 
 #: src/components/claim-client.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "이메일을 확인하세요"
-
-#: src/components/claim-client.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address>에 보낸 코드를 입력하세요."
 
 #: src/components/claim-client.tsx
-#: src/components/dashboard/sources/prove-website.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "이메일 변경"
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "이메일을 확인하세요"
 
 #. Asks us to look on the person's website or domain now.
 #. Looks for the DNS records a company added.
@@ -598,22 +611,34 @@ msgstr "지금 확인"
 
 #: src/components/claim-client.tsx
 #: src/components/dashboard/sources/prove-website.tsx
-msgctxt "cxIoLP"
-msgid "Use another way"
-msgstr "다른 방법 사용"
+msgctxt "gLcdCG"
+msgid "Send me a code"
+msgstr "코드 받기"
 
+#: src/components/claim-client.tsx
 #: src/components/claim-code.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "이메일로 받은 코드"
-
-#: src/components/claim-code.tsx
-#: src/components/claim-form.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 #: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
+
+#. Under “Where should we save it?”, over the box for a work email. {domain} is like “acme.com”: an email there shows the company is theirs.
+#: src/components/claim-client.tsx
+msgctxt "LVWik9"
+msgid "Use your @{domain} email to show it’s yours."
+msgstr ""
+
+#. Title over the box for a work email, after someone said yes to “Is this you?”. “It” is what we just found out about their company.
+#: src/components/claim-client.tsx
+msgctxt "Prkdlf"
+msgid "Where should we save it?"
+msgstr ""
+
+#: src/components/claim-code.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "이메일로 받은 코드"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
@@ -628,18 +653,6 @@ msgstr "회사 이메일"
 
 #: src/components/claim-form.tsx
 #: src/components/dashboard/sources/prove-website.tsx
-msgctxt "gLcdCG"
-msgid "Send me a code"
-msgstr "코드 받기"
-
-#. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
-#: src/components/claim-form.tsx
-msgctxt "EKUpgp"
-msgid "By continuing, you agree to our <terms>terms for companies</terms>."
-msgstr "계속하면 <terms>기업용 이용약관</terms>에 동의하게 돼요."
-
-#: src/components/claim-form.tsx
-#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "vnsx4G"
 msgid "I don’t have that email"
 msgstr "그 이메일 주소가 없어요"
@@ -649,6 +662,12 @@ msgstr "그 이메일 주소가 없어요"
 msgctxt "egcNcv"
 msgid "Use my work email"
 msgstr "회사 이메일 사용"
+
+#. Under the way someone shows a company is theirs. <terms> is a link to what the company agrees to.
+#: src/components/claim-form.tsx
+msgctxt "EKUpgp"
+msgid "By continuing, you agree to our <terms>terms for companies</terms>."
+msgstr "계속하면 <terms>기업용 이용약관</terms>에 동의하게 돼요."
 
 #. Over the name and email of the account a company's page will belong to, before someone takes it over.
 #: src/components/claim-owner.tsx
@@ -1307,6 +1326,7 @@ msgstr "자체 AI"
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "저장"
@@ -1538,6 +1558,7 @@ msgid "Open again"
 msgstr "다시 열기"
 
 #: src/components/dashboard/jobs/job-actions.tsx
+#: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "수정"
@@ -1682,6 +1703,7 @@ msgstr "해당 페이지에서 가져온 채용 공고는 마감되고, 직접 �
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/edit-company.tsx
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -2432,6 +2454,16 @@ msgid "Another company uses this website. Show it’s yours on the website itsel
 msgstr "다른 기업이 이미 이 웹사이트를 소유한다고 등록했어요. 웹사이트에서 직접 소유권을 인증해 주세요."
 
 #: src/components/dashboard/sources/prove-website.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "이메일 변경"
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "cxIoLP"
+msgid "Use another way"
+msgstr "다른 방법 사용"
+
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "YhCic_"
 msgid "Your email there"
 msgstr "해당 웹사이트의 이메일"
@@ -2697,7 +2729,6 @@ msgstr "페이지가 업데이트됐어요"
 
 #. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/page-arriving.tsx
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "페이지 질문"
@@ -2804,21 +2835,73 @@ msgctxt "Luivr0"
 msgid "Make a page for your company"
 msgstr "기업 페이지 만들기"
 
-#: src/components/page-arriving.tsx
-msgctxt "sGPi0j"
-msgid "Making your page"
-msgstr "페이지 만드는 중"
-
-#: src/components/page-arriving.tsx
-msgctxt "exNObQ"
-msgid "Your first course"
-msgstr "첫 코스"
-
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
 msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "이 페이지는 내 페이지예요"
+
+#. Title over a company's websites, files and guides that we read before writing its courses.
+#: src/components/setup/academy-material.tsx
+msgctxt "tgdVy0"
+msgid "What else should we read?"
+msgstr ""
+
+#: src/components/setup/edit-company.tsx
+msgctxt "lvutaP"
+msgid "Your company"
+msgstr ""
+
+#: src/components/setup/edit-company.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
+#: src/components/setup/edit-company.tsx
+msgctxt "frXzeW"
+msgid "What you offer"
+msgstr ""
+
+#: src/components/setup/is-this-you.tsx
+msgctxt "G5e8UX"
+msgid "Remove {title}"
+msgstr ""
+
+#. Names the box where a company types one more thing it sells, and the button that opens it.
+#: src/components/setup/is-this-you.tsx
+msgctxt "MREOVC"
+msgid "Add something you sell"
+msgstr ""
+
+#. The button that answers “Is this you?”, under a company's name, logo and what it sells.
+#: src/components/setup/is-this-you.tsx
+msgctxt "a5msuh"
+msgid "Yes"
+msgstr ""
+
+#. Title over a company's name, logo and what it sells, which we read on its website. Asks whoever typed the website whether it's their company.
+#: src/components/setup/is-this-you.tsx
+msgctxt "9nolCI"
+msgid "Is this you?"
+msgstr ""
+
+#. Title over the names of a company's products and services.
+#: src/components/setup/is-this-you.tsx
+msgctxt "c5ufq6"
+msgid "What you sell"
+msgstr ""
+
+#. Title while we read the website of a company that just typed its address, before we show who we think it is.
+#: src/components/setup/reading-website.tsx
+msgctxt "scpz1-"
+msgid "Reading your website"
+msgstr ""
+
+#: src/components/setup/setup-screen.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr ""
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
@@ -2904,27 +2987,10 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "열기"
 
-#. Title over the box where a company says what it does, because we couldn't read its website.
-#: src/components/unclaimed-state.tsx
-msgctxt "g8wvwI"
-msgid "What does {company} do?"
-msgstr "{company}은(는) 어떤 일을 하나요?"
-
-#. Title of a company's page that has nothing on it yet. {company} is its name.
-#: src/components/unclaimed-state.tsx
-msgctxt "CrJaZl"
-msgid "{company} is getting its page ready"
-msgstr "{company} 페이지를 준비하고 있어요"
-
 #: src/components/unclaimed-state.tsx
 msgctxt "P4dsoJ"
 msgid "Try another website"
 msgstr "다른 웹사이트 사용"
-
-#: src/components/unclaimed-state.tsx
-msgctxt "P5sEE7"
-msgid "Show it’s your website"
-msgstr "내 웹사이트임을 확인하기"
 
 #. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
@@ -2943,9 +3009,3 @@ msgstr "내 웹사이트임을 확인하면 문장 하나나 파일 하나만으
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr "{website}의 소유자만 페이지를 만들 수 있어요"
-
-#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
-#: src/components/unclaimed-state.tsx
-msgctxt "vClYib"
-msgid "We can’t make a page for {website}"
-msgstr "{website}의 페이지는 만들 수 없어요"

@@ -1,13 +1,14 @@
 import {
   getSiteLanguages,
   keepToAddress,
+  keepToClaim,
   keepToSiteLanguages,
   readSitePage,
   toCompany,
 } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
-import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { getRequestSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
@@ -18,7 +19,13 @@ import { SitePalette } from "./site-palette";
 
 /** The company around its pages, once it's known whose address this is. */
 export async function SiteFrame({ children }: { children: React.ReactNode }) {
-  const [site, segment] = await Promise.all([getRequestSite(), host()]);
+  const [live, waiting, segment] = await Promise.all([
+    getRequestSite(),
+    getRequestTeamSite(),
+    host(),
+  ]);
+
+  const site = live ?? waiting;
 
   if (segment !== "site") {
     notFound();
@@ -26,6 +33,10 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
 
   if (!site) {
     return <NoCompany />;
+  }
+
+  if (!live) {
+    await keepToClaim();
   }
 
   await keepToAddress(site);
@@ -44,7 +55,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
         ...toCompany(site),
         dashboardHref: getDashboardHref(site.slug),
         languages: getSiteLanguages(site),
-        pages: site.claimed ? pages : [],
+        pages: live?.claimed ? pages : [],
       }}
       searchable={site.state === "ready"}
     >

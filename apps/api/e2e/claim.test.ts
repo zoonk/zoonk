@@ -23,7 +23,7 @@ async function askedCode() {
   });
 
   const site = `https://${organization.slug}.zoonk.app`;
-  const claim = `/claim?method=email&name=claire&slug=${organization.slug}`;
+  const claim = "/claim?method=email&name=claire";
   const callback = `${site}/auth/callback?next=${encodeURIComponent(claim)}&state=state`;
 
   return {

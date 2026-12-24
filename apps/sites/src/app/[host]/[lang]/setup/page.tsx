@@ -1,0 +1,86 @@
+import { DashboardGate } from "@/components/dashboard/dashboard-gate";
+import { DescribePage } from "@/components/describe-page";
+import { AcademyMaterial } from "@/components/setup/academy-material";
+import { SetupScreen } from "@/components/setup/setup-screen";
+import { WebsiteArriving } from "@/components/setup/website-arriving";
+import { getPageProgress } from "@/lib/page-progress";
+import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { type LiveSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+/** Where a team is with its academy, worked out from what's there, so it's the same on any device. */
+async function Step({ site }: { site: LiveSite }) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const website = site.website ?? site.name;
+
+  switch (site.state) {
+    case "found":
+    case "draft":
+      return <AcademyMaterial site={site} />;
+    // A claimed page needs no more proof.
+    case "needsProof":
+    case "reading":
+      return (
+        <WebsiteArriving
+          progress={await getPageProgress({ language: locale, site })}
+          website={website}
+        />
+      );
+    case "unreadable":
+      return (
+        <SetupScreen
+          step="sources"
+          title={t({
+            description:
+              "Title over the box where a company says what it does, because we couldn't read its website.",
+            message: "What does {company} do?",
+            values: { company: website },
+          })}
+        >
+          <DescribePage />
+        </SetupScreen>
+      );
+    case "refused":
+      return (
+        <SetupScreen
+          step="sources"
+          title={t({
+            description:
+              "Title when we don't make pages for this kind of website. {website} is like “acme.com”.",
+            message: "We can’t make a page for {website}",
+            values: { website },
+          })}
+        />
+      );
+    case "ready":
+      return redirect({ href: "/dashboard", locale });
+    default:
+      return site.state satisfies never;
+  }
+}
+
+async function Setup() {
+  const [site, dashboard] = await Promise.all([getRequestTeamSite(), getBrandDashboard()]);
+
+  if (!site?.claimed || site.custom) {
+    notFound();
+  }
+
+  return dashboard.status === "ready" ? (
+    <Step site={site} />
+  ) : (
+    <DashboardGate company={null} loggedOut={dashboard.status === "unauthorized"} />
+  );
+}
+
+export default function SetupPage() {
+  return (
+    <Suspense fallback={null}>
+      <Setup />
+    </Suspense>
+  );
+}

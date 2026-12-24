@@ -1,8 +1,16 @@
 import "server-only";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
-import { type LiveSite, getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
+import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import {
+  type LiveSite,
+  getRequestSite,
+  getRequestTeamSite,
+  getSitePage,
+} from "@zoonk/core/brands/sites/get-site";
 import { siteAddress } from "@zoonk/core/brands/sites/host";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -15,16 +23,47 @@ import { redirect as leaveFor, notFound } from "next/navigation";
 import { isDashboardPath } from "./dashboard-path";
 import { PATH_HEADER } from "./path-header";
 
+const CLAIM = /^(?:\/[a-z]{2})?\/claim(?:[/?]|$)/u;
+
 /** The languages a company's site is read in, its main one first. */
 export function getSiteLanguages(site: Pick<LiveSite, "languages">): SupportedLocale[] {
   const offered = site.languages.filter((language) => isValidLocale(language));
   return offered.length > 0 ? offered : ["en"];
 }
 
-/** The company whose site this is; an address no company has isn't found. */
+/**
+ * The company whose site this is; an address no company has isn't found. One that hasn't gone live
+ * has nothing here yet, so its team goes on where it's being set up, and anyone else finds the way
+ * to log in there.
+ */
 export async function getCompanySite(): Promise<LiveSite> {
   const site = await getRequestSite();
+
+  if (!site && (await getRequestTeamSite())) {
+    redirect({ href: SETUP_PATH, locale: await getAppLocale() });
+  }
+
   return site ?? notFound();
+}
+
+/** Before a company is live, its claim is the only page here: any other sends people to its setup. */
+export async function keepToClaim(): Promise<void> {
+  const request = await headers();
+
+  if (!CLAIM.test(request.get(PATH_HEADER) ?? "/")) {
+    redirect({ href: SETUP_PATH, locale: await getAppLocale() });
+  }
+}
+
+/** The same for the claim, which whoever runs the website also makes before the company is live. */
+export async function getClaimedSite(): Promise<LiveSite> {
+  return (await getRequestSite()) ?? (await getRequestTeamSite()) ?? notFound();
+}
+
+/** The same for its own team, live or not; null for anyone else. */
+export async function getTeamSite(): Promise<LiveSite | null> {
+  const [site, dashboard] = await Promise.all([getRequestTeamSite(), getBrandDashboard()]);
+  return dashboard.status === "ready" ? site : null;
 }
 
 /**
@@ -93,8 +132,15 @@ function isOwnPicture(url: string): boolean {
   );
 }
 
-/** The company as its site draws it: nobody else's logo shows on a page its owner hasn't claimed. */
+/**
+ * The company as its site draws it: nobody else's logo shows on a page its owner hasn't claimed, and
+ * one that isn't live is only the website someone needs to know to be there.
+ */
 export function toCompany(site: LiveSite) {
+  if (isPrivateSite(site)) {
+    return { color: null, logo: null, name: site.website ?? site.hostname };
+  }
+
   const logo = site.claimed && site.logo && isOwnPicture(site.logo) ? site.logo : null;
   return { color: site.color, logo, name: site.name };
 }

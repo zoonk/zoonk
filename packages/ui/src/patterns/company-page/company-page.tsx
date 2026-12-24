@@ -1,12 +1,11 @@
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";
 
 /*
- * The parts of a company's page, each in its one place. The finished page, the page while it's
- * being made and its first HTML all stand on them, so what arrives lands where it was awaited.
+ * The parts of a company's page, each in its one place. The finished page and its first HTML both
+ * stand on them, so what arrives lands where it was awaited.
  */
 
 export function CompanyPage({ className, ...props }: ComponentProps<"div">) {
@@ -69,12 +68,8 @@ export function CompanyPageTitle({ children }: { children: ReactNode }) {
 }
 
 /** The room of the box, at the size it has with nothing typed in it. */
-function BoxRoom({ children }: { children?: ReactNode }) {
-  return (
-    <div className="border-input flex min-h-40 flex-col justify-center rounded-2xl border p-4 sm:min-h-42 sm:p-5">
-      {children}
-    </div>
-  );
+function BoxRoom() {
+  return <div className="border-input min-h-40 rounded-2xl border sm:min-h-42" />;
 }
 
 const ROWS = ["w-52", "w-40", "w-60"];
@@ -88,70 +83,6 @@ function RowsRoom() {
         <Skeleton className={cn("h-3.5 max-w-full rounded-sm", width)} key={width} />
       ))}
     </div>
-  );
-}
-
-/** One thing the page gets, with where it stands: `mark` once it's there, a spinner while it's made. */
-export function CompanyPageStep({
-  children,
-  current = false,
-  mark,
-}: {
-  children: ReactNode;
-  current?: boolean;
-  mark?: ReactNode;
-}) {
-  const waiting = current ? (
-    <Spinner aria-hidden="true" className="size-5" />
-  ) : (
-    <span aria-hidden="true" className="bg-foreground/20 size-2 rounded-full" />
-  );
-
-  return (
-    <li aria-current={current ? "step" : undefined} className="flex min-w-0 items-center gap-3">
-      <span className="flex size-5 shrink-0 items-center justify-center">{mark ?? waiting}</span>
-      <span className={cn("truncate", !current && "text-muted-foreground")}>{children}</span>
-    </li>
-  );
-}
-
-/** The page while it's being made: what it's made of shows in the box's place, and the words land over it. */
-export function CompanyPageInProgress({
-  bar,
-  children,
-  company,
-  notice,
-  title,
-  ...props
-}: Omit<ComponentProps<typeof CompanyPage>, "title"> & {
-  /** Who can see the page. Its owner reads it with no bar. */
-  bar?: ReactNode;
-  /** The company's mark and name. */
-  company: ReactNode;
-  /** What stopped it, when something did. */
-  notice?: ReactNode;
-  title: ReactNode;
-}) {
-  return (
-    <CompanyPage {...props}>
-      {bar && <PrivatePageBar>{bar}</PrivatePageBar>}
-      <CompanyPageHeader>{company}</CompanyPageHeader>
-      <CompanyPageMain>
-        <CompanyPageAsk>
-          {/* Two lines, as most companies' questions take, so the box stays where it is. */}
-          <div className="text-headline flex min-h-[2lh] items-end justify-center">
-            <CompanyPageTitle>{title}</CompanyPageTitle>
-          </div>
-          <BoxRoom>
-            <ol aria-live="polite" className="flex flex-col gap-4 text-base">
-              {children}
-            </ol>
-          </BoxRoom>
-        </CompanyPageAsk>
-        {notice}
-        <RowsRoom />
-      </CompanyPageMain>
-    </CompanyPage>
   );
 }
 

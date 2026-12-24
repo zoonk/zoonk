@@ -28,14 +28,7 @@ async function lookup(hostname: string) {
     select: {
       brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
       brandSite: {
-        select: {
-          claimedAt: true,
-          color: true,
-          languages: true,
-          removedAt: true,
-          siteKind: true,
-          state: true,
-        },
+        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
       },
       domain: true,
       id: true,
@@ -91,8 +84,6 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     logo: row.logo,
     name: row.name,
     organizationId: row.id,
-    /** The website was read, while the page is still being written from it. */
-    siteRead: Boolean(row.brandSite.siteKind),
     slug: row.slug,
     state: row.brandSite.state,
     subscribed: Boolean(subscription),

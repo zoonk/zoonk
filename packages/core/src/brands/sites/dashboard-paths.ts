@@ -11,5 +11,8 @@ export const DASHBOARD_PATHS = {
   team: "/dashboard/settings/team",
 } as const;
 
+/** Where a team goes on with a page that isn't live yet, outside the dashboard it opens later. */
+export const SETUP_PATH = "/setup";
+
 /** On Billing's address when Stripe sends back whoever just paid. It's only a claim. */
 export const CHECKOUT_PARAM = "checkout";

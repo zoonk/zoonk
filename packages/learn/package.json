@@ -151,7 +151,6 @@
     "./collection/use-challenge-wins-label": "./src/collection/use-challenge-wins-label.ts",
     "./company/problem-box": "./src/company/problem-box.tsx",
     "./company/request-facts": "./src/company/request-facts.tsx",
-    "./company/step-screen": "./src/company/step-screen.tsx",
     "./company/want-label": "./src/company/want-label.tsx",
     "./conversation/tutor-cards": "./src/conversation/tutor-cards.tsx",
     "./conversation/tutor-composer": "./src/conversation/tutor-composer.tsx",

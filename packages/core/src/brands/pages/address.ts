@@ -352,20 +352,14 @@ export async function checkAddress({
 }
 
 /**
- * The address a page gets unless its company picks another: the one they `asked` for before signing
- * in, while they can have it, else one staff gave the page, else its website's short one while
- * that's free, else the whole one it has had since it was made.
+ * The address a page gets unless its company picks another: one staff gave the page, else its
+ * website's short one while that's free, else the whole one it has had since it was made.
  */
 export async function suggestAddress({
-  asked,
+  domain,
+  organizationId,
   slug,
-  ...owner
-}: AddressOwner & { asked: string | null; slug: string }): Promise<string> {
-  if (asked && (await checkAddress({ owner, slug: asked, tx: prisma })) === "available") {
-    return asked;
-  }
-
-  const { domain, organizationId } = owner;
+}: Pick<AddressOwner, "domain" | "organizationId"> & { slug: string }): Promise<string> {
   const { short, whole } = namesOf(domain);
 
   if (!short || !slug.startsWith(whole.slice(0, SLUG_BASE_LIMIT))) {

@@ -1,59 +1,24 @@
 import { getPageProgress } from "@/lib/page-progress";
-import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
+import { getFoundCompany } from "@zoonk/core/brands/pages/get-found-company";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
-import { PrivatePageNote } from "./claim-banner";
-import { DescribePage } from "./describe-page";
-import { PageArriving } from "./page-arriving";
+import { IsThisYou } from "./setup/is-this-you";
+import { WebsiteArriving } from "./setup/website-arriving";
 
 /**
  * A website we couldn't read. Whoever shows it's theirs tells us about the company in its place;
  * anyone else's words would speak in the company's name.
  */
-async function Unreadable({
-  mark,
-  site,
-  website,
-}: {
-  mark: React.ReactNode;
-  site: LiveSite;
-  website: string;
-}) {
+async function Unreadable({ mark, website }: { mark: React.ReactNode; website: string }) {
   const t = await getExtracted();
-
-  if (site.claimed) {
-    return (await getDashboardHref(site.slug)) ? (
-      <StepScreen
-        mark={mark}
-        title={t({
-          description:
-            "Title over the box where a company says what it does, because we couldn't read its website.",
-          message: "What does {company} do?",
-          values: { company: site.name },
-        })}
-      >
-        <DescribePage />
-      </StepScreen>
-    ) : (
-      <StepScreen
-        mark={mark}
-        title={t({
-          description:
-            "Title of a company's page that has nothing on it yet. {company} is its name.",
-          message: "{company} is getting its page ready",
-          values: { company: site.name },
-        })}
-      />
-    );
-  }
 
   return (
     <StepScreen
@@ -90,27 +55,27 @@ async function Unreadable({
   );
 }
 
-/** A page on its way, or one that needs something from the company before it can be made. */
+/** A company whose website was just typed, or one that needs something from us or from it first. */
 export async function UnclaimedState({ site }: { site: LiveSite }) {
   const t = await getExtracted();
   const website = site.website ?? site.name;
   const mark = <CompanyHomeLink />;
 
   switch (site.state) {
-    case "reading":
     case "found":
+      return <IsThisYou color={site.color} found={await getFoundCompany(site.organizationId)} />;
+    // Only a claimed page is ever a draft, and one that's ready is drawn as itself.
     case "draft":
+    case "reading":
     case "ready":
       return (
-        <PageArriving
-          bar={site.claimed ? null : <PrivatePageNote />}
+        <WebsiteArriving
           progress={await getPageProgress({ language: await getAppLocale(), site })}
-          siteRead={site.siteRead}
           website={website}
         />
       );
     case "unreadable":
-      return <Unreadable mark={mark} site={site} website={website} />;
+      return <Unreadable mark={mark} website={website} />;
     case "needsProof":
       return (
         <StepScreen

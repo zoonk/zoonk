@@ -9,7 +9,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
 import { useActionState, useRef, useState } from "react";
-import { MakingPage } from "./making-page";
+import { ReadingWebsite } from "./reading-website";
 
 type Answer = "failed" | "invalid" | null;
 
@@ -103,7 +103,7 @@ export function WebsiteBox({ id }: { id: string }) {
         )}
       </p>
       {address && (sending || leaving) && (
-        <MakingPage
+        <ReadingWebsite
           returnFocus={field}
           website={new URL(address).hostname.replace(/^www\./u, "")}
         />
