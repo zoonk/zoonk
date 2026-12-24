@@ -1,5 +1,6 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { isPrivateCompany } from "../../brands/sites/is-private-company";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type PrivateTo } from "../private-to";
 import { teamRowsVisibleTo } from "./content-organization";
@@ -93,8 +94,29 @@ export async function canViewLibraryRow(row: OpenedRow, kind: ContentKind): Prom
   return visible !== undefined;
 }
 
-export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]): Promise<T[]> {
-  return Promise.resolve(rows.filter((row) => row.visibility === "public"));
+/** Each row with who may read it now: until a company's academy is live, its public rows are its team's. */
+async function withReaders<T extends VisibleRow>(
+  rows: readonly T[],
+): Promise<{ readers: VisibleRow; row: T }[]> {
+  const waitingFor = (row: T) => (row.visibility === "public" ? row.organizationId : null);
+  const companies = [...new Set(rows.flatMap((row) => waitingFor(row) ?? []))];
+  const isPrivate = await Promise.all(companies.map((id) => isPrivateCompany(id)));
+  const teams = new Set(companies.filter((_, index) => isPrivate[index]));
+
+  return rows.map((row) => {
+    const organizationId = waitingFor(row);
+
+    return organizationId && teams.has(organizationId)
+      ? { readers: { organizationId, ownerId: null, visibility: "private" }, row }
+      : { readers: row, row };
+  });
+}
+
+export async function filterPublicLibraryRows<T extends VisibleRow>(
+  rows: readonly T[],
+): Promise<T[]> {
+  const read = await withReaders(rows);
+  return read.flatMap(({ readers, row }) => (readers.visibility === "public" ? [row] : []));
 }
 
 /** Apply after the shared cache: cached rows are not filtered for a particular viewer. */
@@ -102,13 +124,22 @@ export async function filterVisibleLibraryRows<T extends OpenedRow>(
   rows: readonly T[],
   kind: ContentKind,
 ): Promise<T[]> {
-  if (rows.every((row) => row.visibility === "public")) {
+  const read = await withReaders(rows);
+
+  if (read.every(({ readers }) => readers.visibility === "public")) {
     return [...rows];
   }
 
   const learner = await getLearnerScope();
-  const viewer = await loadRowsViewer({ rows, viewerId: learner?.userId ?? null });
-  const visible = rows.filter((row) => isVisibleTo({ row, viewer }));
+
+  const viewer = await loadRowsViewer({
+    rows: read.map(({ readers }) => readers),
+    viewerId: learner?.userId ?? null,
+  });
+
+  const visible = read.flatMap(({ readers, row }) =>
+    isVisibleTo({ row: readers, viewer }) ? [row] : [],
+  );
 
   if (!learner?.organizationId) {
     return visible;

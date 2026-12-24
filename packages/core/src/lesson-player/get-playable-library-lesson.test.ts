@@ -4,6 +4,7 @@ import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
@@ -782,6 +783,36 @@ describe(getPlayableLibraryLesson, () => {
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
     expect(result?.status).toBe("ready");
+  });
+
+  it("shows a company's lesson only to its team until its academy is live", async () => {
+    const [{ answer, organization, owner }, stranger] = await Promise.all([
+      brandSiteFixture({ site: { state: "draft" } }),
+      userFixture(),
+    ]);
+
+    const lessonId = answer.lessons[0]?.lesson.id ?? "";
+
+    mockSession(stranger.id);
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toBeNull();
+
+    mockSession(owner.id);
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await prisma.brandSite.update({
+      data: { state: "ready" },
+      where: { organizationId: organization.id },
+    });
+
+    mockSession(stranger.id);
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+      status: "ready",
+    });
   });
 
   it("returns null for ids that aren't lessons", async () => {
