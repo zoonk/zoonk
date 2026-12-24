@@ -16,8 +16,7 @@ const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const givenToSchema = z.object({ everyone: z.boolean(), groups: z.array(namedSchema) });
 
-const rowSchema = z.object({
-  id: uuidSchema(),
+export const describedThingSchema = z.object({
   isRequired: z.boolean(),
   /** Of a course. */
   lessons: z.int().nullable(),
@@ -27,6 +26,8 @@ const rowSchema = z.object({
   /** Whoever a row names by name, while they're there. */
   whoName: z.string().nullable(),
 });
+
+const rowSchema = describedThingSchema.extend({ id: uuidSchema() });
 
 async function readGivenTo(
   db: CompanyDb,
@@ -43,7 +44,7 @@ async function readGivenTo(
   return { everyone: live.some(({ forEveryone }) => forEveryone), groups };
 }
 
-function idsOf(rows: readonly SavedRow[]) {
+function idsOf(rows: readonly Pick<SavedRow, "thing">[]) {
   return {
     people: rows.flatMap(({ thing }) =>
       "who" in thing && thing.who?.kind === "person" ? thing.who.personId : [],
@@ -57,10 +58,10 @@ function idsOf(rows: readonly SavedRow[]) {
   };
 }
 
-async function describeRows(
+export async function describeRows<Row extends Pick<SavedRow, "thing">>(
   db: CompanyDb,
-  rows: readonly SavedRow[],
-): Promise<z.output<typeof rowSchema>[]> {
+  rows: readonly Row[],
+): Promise<(Row & z.output<typeof describedThingSchema>)[]> {
   const ids = idsOf(rows);
 
   const [trainings, situations, people] = await Promise.all([
@@ -77,7 +78,9 @@ async function describeRows(
     trainings.flatMap(({ editions }) => editions),
   );
 
-  return rows.map(({ id, thing }) => {
+  return rows.map((row) => {
+    const { thing } = row;
+
     const training =
       thing.kind === "learn" ? trainings.find((one) => one.id === thing.trainingId) : undefined;
 
@@ -89,11 +92,10 @@ async function describeRows(
     const who = "who" in thing && thing.who?.kind === "person" ? thing.who.personId : null;
 
     return {
-      id,
+      ...row,
       isRequired: Boolean(training?.cardId),
       lessons: sizes.get(training?.editions[0]?.courseId ?? "")?.lessons ?? null,
       picked: training?.title ?? situation?.title ?? null,
-      thing,
       whoName: people.find((person) => person.id === who)?.name ?? null,
     };
   });

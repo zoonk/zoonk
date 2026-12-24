@@ -61,7 +61,9 @@ export function useWhoName(): (row: { who: PathWho; whoName: string | null }) =>
 }
 
 /** At the end of a row: how long a course is, who they meet or who checks. */
-export function useRowEnd(): (row: PathRow) => string | null {
+export function useRowEnd(): (
+  row: Pick<PathRow, "lessons" | "thing" | "whoName">,
+) => string | null {
   const t = useExtracted();
   const nameOf = useWhoName();
 
