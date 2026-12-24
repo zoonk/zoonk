@@ -19,7 +19,7 @@ import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { runRead } from "./run-read";
-import { NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
+import { ALREADY_SENT, NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
 import { getSchoolDay } from "./school-day";
 import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
@@ -46,9 +46,7 @@ function toEarlierAnswer(earlier: Earlier): Outcome | null {
     return { data: earlier.output, status: "ready" };
   }
 
-  return earlier.status === "held"
-    ? { status: "held" }
-    : { reason: "alreadySent", status: "refused" };
+  return earlier.status === "held" ? { status: "held" } : ALREADY_SENT;
 }
 
 /** Which reads are read again: the student's own, the school's, or none for what's gone in a moment. */

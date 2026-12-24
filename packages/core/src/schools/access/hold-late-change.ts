@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { type ChangeCapability } from "./define-school-capability";
 import { findAllowed, toAsked } from "./find-allowed";
 import { type OpenedSchools, type SchoolsDb } from "./in-schools";
@@ -9,6 +10,9 @@ import { type SchoolTarget } from "./targets";
 
 /** How long a phone keeps what it couldn't send: two days. */
 const QUEUE_MS = 172_800_000;
+
+/** Who did it, as their phone was told. */
+const saidBySchema = z.object({ by: z.string() });
 
 /** What a role that has just ended would have let through. Null for anything else. */
 export async function findLate({
@@ -59,9 +63,16 @@ export async function holdIfLate({
     return NOT_FOUND;
   }
 
+  const { data: said } = saidBySchema.safeParse(sent);
+
+  // Another person signed in on the phone that has it.
+  if (said && said.by !== found.grant.personId) {
+    return { reason: "otherPerson", status: "refused" };
+  }
+
   await narrow(found.school);
 
-  await holdForOffice({
+  return holdForOffice({
     db,
     sent: {
       capability: capability.name,
@@ -72,6 +83,4 @@ export async function holdIfLate({
     },
     target: found.target,
   });
-
-  return { status: "held" };
 }

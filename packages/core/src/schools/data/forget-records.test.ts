@@ -167,15 +167,37 @@ async function writeFamily(world: SchoolWorld, word: string) {
       data: { classId, classSubjectId, commentDraft: word, enrollmentId, termKey: "1" },
     });
 
-    await db.schoolReceipt.create({
-      data: {
-        asked: seal(JSON.stringify({ sent: { enrollmentId, word } })),
-        capability: "saveSheet",
+    const answer = { at: DAY.toISOString(), choice: 0, enrollmentId, id: skillId, via: "tap" };
+
+    const late = {
+      saveRoom: {
+        asked: [{ answers: [answer], hands: null, questionId: randomUUID() }],
+        by: teacherId,
+        classSubjectId,
+        day: "2026-01-05",
+        roomId: randomUUID(),
+        sealed: "",
+        teams: [[enrollmentId]],
+      },
+      saveSheet: {
+        answers: [{ choice: 0, id: skillId, questionId: randomUUID() }],
+        assignmentId: randomUUID(),
+        at: DAY.toISOString(),
+        by: teacherId,
+        enrollmentId,
+        sheet: 1,
+      },
+    };
+
+    await db.schoolReceipt.createMany({
+      data: Object.entries(late).map(([capability, sent]) => ({
+        asked: seal(JSON.stringify({ sent })),
+        capability,
         digest: "x",
         key: randomUUID(),
-        outcome: "held",
+        outcome: "held" as const,
         personId: teacherId,
-      },
+      })),
     });
 
     await db.schoolImport.create({
