@@ -1,5 +1,6 @@
 "use client";
 
+import { Buddy } from "@zoonk/ui/components/buddy";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,6 +12,8 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { SIDEBAR_ACCOUNT_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 import { LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -19,8 +22,30 @@ type AccountProps = {
   children?: React.ReactNode;
   onLogout: () => void;
   /** A child has no address. */
-  person: { email: string | null; image?: string | null; name: string };
+  person: Person;
 };
+
+type Person = {
+  /** A student's own, which is their face in their own app. */
+  buddy?: { kind: BuddyKind } | null;
+  email: string | null;
+  image?: string | null;
+  name: string;
+};
+
+function AccountFace({ person, size = "sm" }: { person: Person; size?: "default" | "sm" }) {
+  return person.buddy ? (
+    <Buddy
+      beltColor="black"
+      className={cn(size === "sm" ? "size-6" : "size-8")}
+      energy={null}
+      kind={person.buddy.kind}
+      view="face"
+    />
+  ) : (
+    <PersonAvatar person={person} size={size} />
+  );
+}
 
 function AccountMenu({
   align,
@@ -34,7 +59,7 @@ function AccountMenu({
   return (
     <DropdownMenuContent align={align} className="w-64" side={side}>
       <div className="flex items-center gap-2.5 px-3 py-2">
-        <PersonAvatar person={person} size="default" />
+        <AccountFace person={person} size="default" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{person.name}</span>
           {person.email && person.email !== person.name && (
@@ -57,7 +82,7 @@ export function PlaceSideAccount({ children, onLogout, person }: AccountProps) {
     <DropdownMenu>
       <SidebarTooltip label={person.name}>
         <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
-          <PersonAvatar person={person} />
+          <AccountFace person={person} />
           <span className="min-w-0 flex-1 truncate">{person.name}</span>
         </DropdownMenuTrigger>
       </SidebarTooltip>
@@ -83,7 +108,7 @@ export function PlaceBarAccount({ children, onLogout, person }: AccountProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]">
-        <PersonAvatar person={person} size="default" />
+        <AccountFace person={person} size="default" />
         <span className="sr-only">{t("{name}, account", { name: person.name })}</span>
       </DropdownMenuTrigger>
       <AccountMenu align="end" onLogout={onLogout} person={person} side="bottom">

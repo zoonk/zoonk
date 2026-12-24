@@ -73,6 +73,7 @@ export function ShowLesson({
           answered: 0,
           at,
           className,
+          goal: null,
           length: steps.length,
           of: 0,
           question: null,

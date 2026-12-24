@@ -2,6 +2,7 @@
 
 import { SchoolLink } from "@/components/app/school-link";
 import { type LessonEnd as End, openNextLesson } from "@/lib/lesson/student-lesson-requests";
+import { getStudentCertificatePath } from "@/lib/school-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import {
@@ -11,6 +12,7 @@ import {
   TaskActions,
   TaskBody,
 } from "@zoonk/learn/_components/task-layout";
+import { DrawnCertificate } from "@zoonk/learn/certificates/certificate-drawing";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { MomentHeader } from "@zoonk/learn/session/moment-header";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
@@ -21,7 +23,26 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { BuddyCheer } from "../buddy/school-buddy";
 import { AnswerMarks } from "../work/answer-marks";
+
+function DoneLink() {
+  const t = useExtracted();
+
+  return (
+    <SchoolLink
+      className={cn(buttonVariants({ size: "xl", variant: "outline" }), TASK_WRAPPING_ACTION_CLASS)}
+      href="/today"
+    >
+      <TaskActionLabel>
+        {t({
+          description: "[button] Leaves a finished lesson for the Today page.",
+          message: "Done",
+        })}
+      </TaskActionLabel>
+    </SchoolLink>
+  );
+}
 
 function EndActions({
   classSubjectId,
@@ -33,15 +54,15 @@ function EndActions({
   const saveFailed = useChangeSaveFailed();
   const [isOpening, startOpening] = useTransition();
 
-  const done = t({
-    description: "[button] Leaves a finished lesson for the Today page.",
-    message: "Done",
-  });
-
   if (!next || !courseId) {
     return (
       <EnterLink href="/today" link={SchoolLink}>
-        <TaskActionLabel>{done}</TaskActionLabel>
+        <TaskActionLabel>
+          {t({
+            description: "[button] Leaves a finished lesson for the Today page.",
+            message: "Done",
+          })}
+        </TaskActionLabel>
       </EnterLink>
     );
   }
@@ -61,18 +82,45 @@ function EndActions({
 
   return (
     <>
-      <SchoolLink
-        className={cn(
-          buttonVariants({ size: "xl", variant: "outline" }),
-          TASK_WRAPPING_ACTION_CLASS,
-        )}
-        href="/today"
-      >
-        <TaskActionLabel>{done}</TaskActionLabel>
-      </SchoolLink>
+      <DoneLink />
       <EnterButton busy={isOpening} onClick={open}>
         <TaskActionLabel>{t("Next lesson")}</TaskActionLabel>
       </EnterButton>
+    </>
+  );
+}
+
+/** The last lesson of a course: the certificate itself is what it says. */
+function CourseEnd({ certificate }: { certificate: NonNullable<End["certificate"]> }) {
+  const t = useExtracted();
+  const { code, completedOn, name, personId, title } = certificate;
+
+  return (
+    <>
+      <TaskBody className="gap-8">
+        <BuddyCheer />
+        <MomentHeader title={t("Your certificate is ready")} />
+        <DrawnCertificate
+          className="rounded-xl"
+          facts={{
+            completedOn,
+            courseLevel: null,
+            kind: "course",
+            level: null,
+            recipientName: name,
+            targetLanguage: null,
+            title,
+          }}
+        />
+      </TaskBody>
+      <TaskActionBar>
+        <TaskActions>
+          <DoneLink />
+          <EnterLink href={getStudentCertificatePath({ code, personId })} link={SchoolLink}>
+            <TaskActionLabel>{t("Open certificate")}</TaskActionLabel>
+          </EnterLink>
+        </TaskActions>
+      </TaskActionBar>
     </>
   );
 }
@@ -101,9 +149,14 @@ function LessonEnd({
     return <PendingMoment action={t("Next lesson")} />;
   }
 
+  if (end.certificate) {
+    return <CourseEnd certificate={end.certificate} />;
+  }
+
   return (
     <>
       <TaskBody className="gap-8">
+        <BuddyCheer />
         <MomentHeader title={title} />
         <AnswerMarks finished={end.finished} />
         {end.next && (

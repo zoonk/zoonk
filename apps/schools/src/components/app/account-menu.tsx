@@ -19,18 +19,27 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { safeAsync } from "@zoonk/utils/error";
+import { SmileIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
+import { LazyBuddyDialog } from "../buddy/lazy-buddy-dialog";
+import { type SchoolBuddy } from "../buddy/school-buddy";
 import { TalkMenuItem } from "../safety/talk-menu";
 import { HelpMenuItem } from "./help-link";
 import { SettingsMenuItem } from "./settings-link";
 
-type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
+type Props = {
   at: "bar" | "side";
   hasSettings: boolean;
   /** A child's and a family's session is this app's own, and an adult's is Zoonk's. */
   kind: "adult" | "family" | "student";
+  /** `personId` is null for an adult, who is an account and no school's person. */
+  person: ComponentProps<typeof PlaceSideAccount>["person"] & {
+    buddy: SchoolBuddy | null;
+    personId: string | null;
+  };
 };
 
 async function leaveAdult() {
@@ -46,6 +55,7 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   const onFailed = useChangeSaveFailed();
   const Account = at === "bar" ? PlaceBarAccount : PlaceSideAccount;
   const [unsent, setUnsent] = useState<string[]>([]);
+  const [isPicking, setIsPicking] = useState(false);
 
   const leave = async () => {
     const { error } = await safeAsync(() =>
@@ -76,10 +86,25 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   return (
     <>
       <Account onLogout={() => void sendThenLeave()} person={person}>
-        {kind === "student" && <TalkMenuItem />}
+        {kind === "student" && (
+          <>
+            <DropdownMenuItem onClick={() => setIsPicking(true)}>
+              <SmileIcon aria-hidden="true" />
+              {t("Your buddy")}
+            </DropdownMenuItem>
+            <TalkMenuItem />
+          </>
+        )}
         {hasSettings && <SettingsMenuItem />}
         {kind === "adult" && <HelpMenuItem />}
       </Account>
+      {isPicking && person.personId && (
+        <LazyBuddyDialog
+          buddy={person.buddy}
+          onClose={() => setIsPicking(false)}
+          personId={person.personId}
+        />
+      )}
       <AlertDialog onOpenChange={(open) => !open && setUnsent([])} open={unsent.length > 0}>
         <AlertDialogContent>
           <AlertDialogHeader>

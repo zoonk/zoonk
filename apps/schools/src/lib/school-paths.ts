@@ -398,3 +398,8 @@ export function getCouncilPath(classId: string) {
 export function getOwnTestPath(assignmentId: string) {
   return `/my-marks/${assignmentId}` as const;
 }
+
+/** A student's own certificate, as the school prints it. */
+export function getStudentCertificatePath({ code, personId }: { code: string; personId: string }) {
+  return `/certificates/${personId}/${code}` as const;
+}

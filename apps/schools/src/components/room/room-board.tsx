@@ -10,6 +10,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
+import { ClassGoalLine } from "../goal/class-goal-line";
 import { RaceTrack } from "./race-track";
 import { useChoices } from "./use-choices";
 
@@ -214,7 +215,7 @@ export function RoomBoardView({
   board: RoomBoard;
   exit?: React.ReactNode;
 }) {
-  const { answer, answered, at, className, length, of, question, race, screen, step } = board;
+  const { answer, answered, at, className, goal, length, of, question, race, screen, step } = board;
 
   return (
     <div
@@ -234,6 +235,7 @@ export function RoomBoardView({
           {screen && <FitScreen lesson={screen} />}
           {step && <BoardStep step={step} />}
           {race && !question && <RaceTrack isOver teams={race.teams} />}
+          {goal && !question && <ClassGoalLine className="flex-1" goal={goal} isOnWall />}
         </main>
         <footer className="flex shrink-0 items-end gap-[3cqw]">
           {race && question ? (

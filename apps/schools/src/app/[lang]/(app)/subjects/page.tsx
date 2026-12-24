@@ -2,26 +2,30 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getSubjectPath } from "@/lib/school-paths";
+import { getStudentCertificatePath, getSubjectPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
+import { getCertificates } from "@zoonk/core/schools/student/get-certificates";
 import { getMySubjects } from "@zoonk/core/schools/student/get-my-subjects";
 import {
   ListGroup,
   ListRowContent,
+  ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { AwardIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -72,6 +76,37 @@ async function Subjects() {
   );
 }
 
+/** Every course they finished here, whatever year it was. */
+async function Certificates() {
+  const [t, me] = await Promise.all([getExtracted(), getMyName()]);
+  const answer = me?.isStudent ? await getCertificates({ personId: me.personId }) : null;
+  const certificates = answer?.status === "ready" ? answer.data.certificates : [];
+
+  return (
+    me &&
+    certificates.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>{t("Certificates")}</PageSectionTitle>
+        <ListGroup>
+          {certificates.map(({ code, language, title }) => (
+            <ListRowLink
+              href={getStudentCertificatePath({ code, personId: me.personId })}
+              key={code}
+            >
+              <ListRowIcon>
+                <AwardIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle lang={language}>{title}</ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
+  );
+}
+
 /** One tap away, once a teacher shared something. */
 async function MarksLink() {
   const [language, me] = await Promise.all([getAppLocale(), getMyName()]);
@@ -104,6 +139,9 @@ export default async function SubjectsPage() {
     >
       <Suspense fallback={<ListSkeleton />}>
         <Subjects />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Certificates />
       </Suspense>
     </SchoolRootPage>
   );

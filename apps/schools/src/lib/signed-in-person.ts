@@ -19,10 +19,20 @@ export async function getSignedInPerson() {
   const account = await getAccount();
 
   if (account) {
-    return { ...account, kind: "adult" as const };
+    return { ...account, buddy: null, kind: "adult" as const, personId: null };
   }
 
   const mine = await getMyName();
   const kind = mine?.isStudent ? ("student" as const) : ("family" as const);
-  return mine && { email: null, image: null, kind, name: mine.name };
+
+  return (
+    mine && {
+      buddy: mine.buddy,
+      email: null,
+      image: null,
+      kind,
+      name: mine.name,
+      personId: mine.personId,
+    }
+  );
 }

@@ -1,3 +1,4 @@
+import { WithOwnBuddy } from "@/components/buddy/with-own-buddy";
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyPractice } from "@/components/practice/lazy-practice";
 import { getPractice } from "@zoonk/core/schools/work/get-own-work";
@@ -25,7 +26,9 @@ async function OwnPractice({ params }: Props) {
   }
 
   return answer.status === "ready" && answer.data ? (
-    <LazyPractice assignmentId={assignmentId} key={assignmentId} practice={answer.data} />
+    <WithOwnBuddy>
+      <LazyPractice assignmentId={assignmentId} key={assignmentId} practice={answer.data} />
+    </WithOwnBuddy>
   ) : (
     <LessonNotFound />
   );
