@@ -165,6 +165,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  readSheets: { can: LEAD, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
   recordPlanChange: { can: ["victor"], input: () => ({ change: "canceled" }) },
   recordTaught: {
     can: THEIR_LEAD,
@@ -213,8 +214,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
+  seeProofFile: { can: THEIR_LEAD, input: ({ correctedProofId }) => ({ id: correctedProofId }) },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
+  seeSentFile: { can: RUN, input: ({ sentCertificateId }) => ({ id: sentCertificateId }) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },

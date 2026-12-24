@@ -170,12 +170,20 @@ describe("a day in the room", () => {
       }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
+    const sheet = sheetOf(world.organizationId);
+    const [workId = ""] = workIds;
+
     await expect(
       get(world, {
         capability: addSignedSheet,
-        sent: { sheet: sheetOf(world.organizationId), workIds: workIds.slice(0, 1) },
+        sent: { sheet: `${sheet}?again`, workIds: [workId] },
       }),
     ).resolves.toStrictEqual({ done: 1, open: 0 });
+
+    // However somebody writes it, the record keeps the file's one address.
+    await expect(world.db.teamsProof.findFirst({ where: { workId } })).resolves.toMatchObject({
+      fileUrl: sheet,
+    });
 
     const { law, next, trainings } = await get(world, { capability: listRequired });
 

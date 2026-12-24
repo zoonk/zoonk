@@ -10,9 +10,9 @@ import { type Requirement } from "../../requirements/requirement-contract";
 import { requirements } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
+import { getLawKey, listLawLessons, readWords } from "./_utils/law-lessons";
 
 const LEVEL = "beginner";
-const LESSON_MINUTES = 5;
 
 /** Our courses ask for eight right answers in ten, unless a law sets its own mark. */
 const USUAL_MARK = 80;
@@ -21,22 +21,8 @@ const PERCENT = 100;
 /** The outline is code's; whoever writes the lessons names themselves on them. */
 const FROM_CARD = { model: "code", promptVersion: "law-card", runId: "law-card" };
 
-function readWords(words: Requirement["name"], language: SupportedLocale): string {
-  return words[language] ?? words.en;
-}
-
 function named(title: string) {
   return { normalizedTitle: normalizeString(title), title };
-}
-
-/** Enough in each lesson for the most hours the law asks of anybody. */
-function getLessonMinutes({ lessons, time }: Requirement): number {
-  const most = Math.max(
-    0,
-    ...time.minimum.map(({ minutes }) => (minutes === "companySets" ? 0 : minutes)),
-  );
-
-  return Math.max(LESSON_MINUTES, Math.ceil(most / lessons.length));
 }
 
 function getMark({ check }: Requirement): number {
@@ -78,7 +64,7 @@ async function saveOutline(
   { card, language, organizationId }: Outline,
 ): Promise<string> {
   const title = readWords(card.name, language);
-  const key = `teams-law:${card.id}`;
+  const key = getLawKey(card);
   const asks = new Map(card.asks.map(({ id, words }) => [id, readWords(words, language)]));
   const home = { language, organizationId, visibility: "private" as const };
 
@@ -113,26 +99,20 @@ async function saveOutline(
     data: { chapterId: chapter.id, courseId: course.id, level: LEVEL, position: 0 },
   });
 
-  const lessons = withSlugs(
-    card.lessons.map((lesson) => ({
-      covers: lesson.covers.map((id) => asks.get(id) ?? id).join(". "),
-      title: readWords(lesson.title, language),
-    })),
-    [],
-  );
+  const lessons = withSlugs(listLawLessons({ card, language }), []);
 
   const saved = await tx.lesson.createManyAndReturn({
-    data: lessons.map((lesson, position) => ({
+    data: lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }) => ({
       ...FROM_CARD,
       ...home,
-      ...named(lesson.title),
-      canDo: lesson.covers,
-      description: lesson.covers,
-      estimatedMinutes: getLessonMinutes(card),
+      ...named(lessonTitle),
+      canDo: covers,
+      description: covers,
+      estimatedMinutes: minutes,
       homeChapterId: chapter.id,
-      identityKey: `${key}:${position + 1}`,
+      identityKey,
       level: LEVEL,
-      slug: lesson.slug,
+      slug,
     })),
     select: { id: true, identityKey: true },
   });
@@ -140,8 +120,8 @@ async function saveOutline(
   const idOf = new Map(saved.map(({ id, identityKey }) => [identityKey, id]));
 
   await tx.chapterLesson.createMany({
-    data: lessons.flatMap((_, position) => {
-      const lessonId = idOf.get(`${key}:${position + 1}`);
+    data: lessons.flatMap(({ identityKey }, position) => {
+      const lessonId = idOf.get(identityKey);
       return lessonId ? [{ chapterId: chapter.id, lessonId, position }] : [];
     }),
   });

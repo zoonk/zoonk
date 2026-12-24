@@ -10,6 +10,9 @@ import { notThere, refuse } from "../access/teams-answer";
 import { digestToken, newToken } from "../joining/tokens";
 import { type InspectorFile, inspectorFileSchema, readFile, shownSchema } from "./_utils/read-file";
 
+export type { ProofRecord } from "./_utils/proof-record";
+export type { InspectorFile } from "./_utils/read-file";
+
 const MAX_DAYS = 30;
 const MAX_NAME = 120;
 const OPENED = "openInspectorLink";
