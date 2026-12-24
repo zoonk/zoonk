@@ -4680,7 +4680,7 @@ msgstr "Jakiego zagadnienia dotyczy to pytanie?"
 #: src/questions/use-tutor-words.ts
 msgctxt "WoU9LJ"
 msgid "AI answers from this lesson and your company’s rules, and can make mistakes. Nobody sees what you ask, and it isn’t kept."
-msgstr "AI odpowiada na podstawie tej lekcji i zasad twojej firmy i może popełniać błędy. Nikt nie widzi twoich pytań i nie są one zapisywane."
+msgstr "AI odpowiada na podstawie tej lekcji i zasad twojej firmy i może popełniać błędy. Nikt nie widzi twoich pytań i nie są one zapisywane."
 
 #: src/questions/use-tutor-words.ts
 msgctxt "mjF9wM"

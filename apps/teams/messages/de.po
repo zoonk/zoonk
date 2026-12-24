@@ -936,6 +936,12 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
+#: src/app/[lang]/(app)/signed-out/page.tsx
+#: src/components/app/sign-in-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "Melde dich an, um fortzufahren"
+
 #. [waiting-title] Title of the page somebody sees while their company still has to let them in.
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "Bk6B6r"
@@ -1111,11 +1117,6 @@ msgstr "Nichts gefunden"
 msgctxt "Seanpx"
 msgid "Required"
 msgstr "Pflichtschulungen"
-
-#: src/components/app/sign-in-gate.tsx
-msgctxt "acWSVG"
-msgid "Log in to continue"
-msgstr "Melde dich an, um fortzufahren"
 
 #: src/components/app/sign-in-gate.tsx
 msgctxt "MAopw3"
@@ -1372,7 +1373,7 @@ msgstr "bis {day}"
 #: src/components/approve/proposal.tsx
 msgctxt "fMuVVO"
 msgid "{count, plural, one {# day after they start} other {# days after they start}}"
-msgstr "{count, plural, one {# Tag nach dem ersten Arbeitstag} other {# Tage nach dem ersten Arbeitstag}}"
+msgstr "{count, plural, one {# Tag nach dem Start} other {# Tage nach dem Start}}"
 
 #. A button. Marks every person of a list.
 #: src/components/approve/proposal.tsx
@@ -2017,7 +2018,7 @@ msgstr "{place, select, inside {Geschäfte} other {Geschäfte}}"
 #: src/components/company/work-words.ts
 msgctxt "companyWork.8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {Selbstbedienungsgeschäft mit Kassen} other {Selbstbedienungsgeschäft mit Kassen}}"
+msgstr "{place, select, inside {Selbstbedienungsladen mit Kassen} other {Selbstbedienungsladen mit Kassen}}"
 
 #. A button. Ends picking people from a list.
 #: src/components/confirm-dialog.tsx
@@ -3445,8 +3446,8 @@ msgctxt "fP-7t7"
 msgid "No team by that name"
 msgstr "Kein Team mit diesem Namen"
 
-#. Label over the teams somebody gives a course to.
-#. Who has to take a training a law asks for.
+#. [for-whom] Label over the teams somebody gives a course to.
+#. [for-whom] Who has to take a training a law asks for.
 #: src/components/give/give-who.tsx
 #: src/components/required/law-facts.tsx
 msgctxt "o8KenS"
@@ -4377,7 +4378,7 @@ msgstr "{place, select, inside {Callcenter} other {Callcenter}}"
 #: src/components/laws/law-words.ts
 msgctxt "QpSKVI"
 msgid "{place, select, inside {construction} other {Construction}}"
-msgstr "{place, select, inside {Baugewerbe} other {Baugewerbe}}"
+msgstr "{place, select, inside {Bauarbeiten} other {Bauarbeiten}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "TshQz_"
@@ -6248,13 +6249,13 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Ist das dieselbe Person?} other {Sind das dieselben Personen?}}"
 
-#. Over the people a new list adds to a company.
+#. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/people-found.tsx
 msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} neu"
 
-#. Over the people a new list changes, such as their team or email.
+#. [list-will-do] Over the people a new list changes, such as their team or email.
 #: src/components/people/people-found.tsx
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
@@ -7893,7 +7894,7 @@ msgstr "Lernstunden"
 #: src/lib/proof-pages.ts
 msgctxt "b7d9Sj"
 msgid "Taught at"
-msgstr ""
+msgstr "Schulungsort"
 
 #. Label of a field: the person who taught a training in a room.
 #: src/components/required/certificate-view.tsx
@@ -7966,7 +7967,7 @@ msgctxt "MM8aow"
 msgid "Version {version}"
 msgstr "Version {version}"
 
-#. On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
 #: src/components/required/certificate-view.tsx
 msgctxt "fN9ZcM"
 msgid "finished <strong>{title}</strong>"
@@ -9204,7 +9205,7 @@ msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "Einrichten"
 
-#. On a certificate, under somebody's name. {title} is a course.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "si3Kp7"
 msgid "finished {title}"
@@ -9439,7 +9440,7 @@ msgctxt "1M8YNr"
 msgid "passed {day}"
 msgstr "bestanden am {day}"
 
-#. At the end of a row: the day somebody finished a course, such as Nov 12.
+#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
 #: src/components/results/person.tsx
 msgctxt "-V3eKh"
 msgid "finished {day}"
@@ -9482,7 +9483,7 @@ msgctxt "vqVP4g"
 msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "Nur {name} sieht die falschen Antworten und die anderen Übungen"
 
-#. Beside a course: how many people finished it.
+#. [people-count] Beside a course: how many people finished it.
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -10219,7 +10220,7 @@ msgctxt "history.McnLsx"
 msgid "When"
 msgstr "Wann"
 
-#. Column of a table: whoever made each change.
+#. [by-whom] Column of a table: whoever made each change.
 #: src/lib/history-words.ts
 msgctxt "history.o8KenS"
 msgid "Who"
@@ -10306,6 +10307,7 @@ msgctxt "history.gy75Ae"
 msgid "removed the date of {title} for {name}"
 msgstr "hat den Termin von {name} für {title} entfernt"
 
+#. [changed-course] In a company's history, after somebody's name. {course} is a course's name.
 #: src/lib/history/course-words.ts
 msgctxt "history.E5rlai"
 msgid "changed {course}"
@@ -10361,7 +10363,7 @@ msgstr "hat den Test aus {course} entfernt"
 #: src/lib/history/course-words.ts
 msgctxt "history.xuIHFT"
 msgid "set the test of {course}: {mark}% to pass"
-msgstr "hat den Test von {course} festgelegt: {mark} % zum Bestehen"
+msgstr "hat den Test von {course} festgelegt: {mark} % zum Bestehen"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.Oa4W2-"
@@ -10378,6 +10380,7 @@ msgctxt "history.VyKGby"
 msgid "put {practice} at the start of {course}"
 msgstr "hat {practice} an den Anfang von {course} gesetzt"
 
+#. [practice-out] In a company's history, after somebody's name. {practice} is a conversation to practice, and {course} the course it was in.
 #: src/lib/history/course-words.ts
 msgctxt "history.Jk7vnH"
 msgid "took {practice} out of {course}"
@@ -10616,13 +10619,13 @@ msgctxt "history.rJhrla"
 msgid "put “{title}” off for {name}"
 msgstr "hat „{title}“ für {name} aufgeschoben"
 
-#. In a company's history, after “added a list”: how many people the list added.
+#. [list-did] In a company's history, after “added a list”: how many people the list added.
 #: src/lib/history/people-words.ts
 msgctxt "history.SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} neu"
 
-#. In a company's history, after “added a list”: how many people the list changed.
+#. [list-did] In a company's history, after “added a list”: how many people the list changed.
 #: src/lib/history/people-words.ts
 msgctxt "history.j9ByGc"
 msgid "{count, number} changed"
@@ -10665,6 +10668,7 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "hat angegeben, dass {name} keinen Buddy hat"
 
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
 #: src/lib/history/people-words.ts
 msgctxt "history.UpAc0n"
 msgid "changed {things}"
@@ -10686,6 +10690,7 @@ msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
 msgstr "hat {who} zu {team} hinzugefügt"
 
+#. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
@@ -10721,6 +10726,7 @@ msgctxt "history.uCvpmJ"
 msgid "changed what people are told"
 msgstr "hat die Infos für Mitarbeitende geändert"
 
+#. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
 msgid "changed {title}"
@@ -11012,7 +11018,7 @@ msgstr "hat ein Dokument entfernt: {title}"
 #: src/lib/page-metadata.ts
 msgctxt "GfxY0C"
 msgid "Train your team on anything."
-msgstr "Schule dein Team in jedem Thema."
+msgstr "Bring deinem Team einfach alles bei."
 
 #: src/lib/proof-pages.ts
 msgctxt "hS4QN3"

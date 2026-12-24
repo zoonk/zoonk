@@ -87,7 +87,8 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
         {sheet.number && <span className="font-mono text-xs">{sheet.number}</span>}
         <p className="text-lg">
           {t({
-            description: "On a certificate, under somebody's name. {title} is a course.",
+            description:
+              "[finished-course] On a certificate, under somebody's name. {title} is a course.",
             message: "finished {title}",
             values: { title },
           })}

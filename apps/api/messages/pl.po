@@ -57,7 +57,7 @@ msgstr "{tool} może czytać twoją stronę, kursy i pytania klientów, a tak�
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "szj8aM"
 msgid "For your team, {tool} can read your courses, your documents and how each course goes, with nobody’s name unless an owner allows it. It can suggest courses, and nobody gets one until a person approves."
-msgstr "Na potrzeby zespołu {tool} może odczytywać twoje kursy, dokumenty i to, jak idzie każdy kurs, bez niczyich nazwisk, chyba że właściciel na to pozwoli. Może proponować kursy, ale nikt ich nie dostanie, dopóki nie zatwierdzi ich człowiek."
+msgstr "Na potrzeby zespołu {tool} może odczytywać twoje kursy, dokumenty i to, jak idzie każdy kurs, bez niczyich nazwisk, chyba że właściciel na to pozwoli. Może proponować kursy, ale nikt ich nie dostanie, dopóki nie zatwierdzi ich człowiek."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -889,7 +889,7 @@ msgstr "Twój kolejny krok: {next}"
 #: src/lib/teams/bill-words.ts
 msgctxt "q3be8k"
 msgid "Your team has used {spent} of the {limit} you set for this month."
-msgstr "Twój zespół wykorzystał {spent} z ustawionego na ten miesiąc limitu {limit}."
+msgstr "Twój zespół wykorzystał {spent} z ustawionego na ten miesiąc limitu {limit}."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/bill-words.ts
@@ -901,7 +901,7 @@ msgstr "Firma {company} zbliża się do limitu użycia AI"
 #: src/lib/teams/bill-words.ts
 msgctxt "yJEB5U"
 msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
-msgstr "Twój limit to {limit} miesięcznie. Nowe lekcje, nowe ćwiczenia i pomoc w lekcjach zaczekają do przyszłego miesiąca. To, co ma wyznaczoną datę, i tak się zacznie, a to, co już rozpoczęte, trwa dalej."
+msgstr "Twój limit to {limit} miesięcznie. Nowe lekcje, nowe ćwiczenia i pomoc w lekcjach zaczekają do przyszłego miesiąca. To, co ma wyznaczoną datę, i tak się zacznie, a to, co już rozpoczęte, trwa dalej."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/bill-words.ts
@@ -948,7 +948,7 @@ msgstr "Twój zespół wykorzystał AI za {used}. Do czasu opłacenia pierwszego
 #: src/lib/teams/ceiling-words.ts
 msgctxt "Cj5wOQ"
 msgid "Need more before that? Open your AI page and tap “Talk to us”."
-msgstr "Potrzebujesz więcej przed tym terminem? Otwórz swoją stronę AI i wybierz „Porozmawiaj z nami”."
+msgstr "Potrzebujesz więcej przed tym terminem? Otwórz swoją stronę AI i wybierz „Porozmawiaj z nami”."
 
 #. Button in an email. Opens the page with what a company's AI costs.
 #: src/lib/teams/ceiling-words.ts
@@ -959,13 +959,13 @@ msgstr "Zobacz użycie AI"
 #: src/lib/teams/ceiling-words.ts
 msgctxt "4FabVl"
 msgid "What has a date still starts, and what people already started goes on."
-msgstr "To, co ma wyznaczoną datę, i tak się zacznie, a to, co już rozpoczęte, trwa dalej."
+msgstr "To, co ma wyznaczoną datę, i tak się zacznie, a to, co już rozpoczęte, trwa dalej."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/ceiling-words.ts
 msgctxt "HKbWQJ"
 msgid "AI is paused at {company}"
-msgstr "AI jest wstrzymane w firmie {company}"
+msgstr "AI jest wstrzymane w firmie {company}"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/ceiling-words.ts
@@ -990,7 +990,7 @@ msgstr "{name} wyraża zgodę."
 #: src/lib/teams/message-words.ts
 msgctxt "e8-G12"
 msgid "You’re in at {company}"
-msgstr "Jesteś już w firmie {company}"
+msgstr "Jesteś już w firmie {company}"
 
 #. Button in an email: opens the list of people waiting for a yes.
 #: src/lib/teams/message-words.ts
@@ -1056,25 +1056,25 @@ msgstr "Twój pierwszy kurs to {title}."
 #: src/lib/teams/message-words.ts
 msgctxt "AJcNoC"
 msgid "If you have a question, ask {names}."
-msgstr "W razie pytań zwróć się do: {names}."
+msgstr "W razie pytań zwróć się do: {names}."
 
 #. Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.
 #: src/lib/teams/message-words.ts
 msgctxt "lmWu06"
 msgid "From {from}, for {name}. The link works once, in the next 14 days."
-msgstr "Od: {from}, dla: {name}. Link zadziała tylko raz, w ciągu najbliższych 14 dni."
+msgstr "Od: {from}, dla: {name}. Link zadziała tylko raz, w ciągu najbliższych 14 dni."
 
 #. Small print of an email that signs somebody in. {name} is who it's for.
 #: src/lib/teams/message-words.ts
 msgctxt "N9yuB8"
 msgid "For {name}. The link works once, in the next 14 days."
-msgstr "Dla: {name}. Link zadziała tylko raz, w ciągu najbliższych 14 dni."
+msgstr "Dla: {name}. Link zadziała tylko raz, w ciągu najbliższych 14 dni."
 
 #. Email subject. {company} is the company somebody starts at.
 #: src/lib/teams/message-words.ts
 msgctxt "wSTA8I"
 msgid "Welcome to {company}"
-msgstr "Witamy w firmie {company}"
+msgstr "Witamy w firmie {company}"
 
 #. Title of an email. {name} is the first name of somebody new at a company.
 #: src/lib/teams/message-words.ts
@@ -1098,7 +1098,7 @@ msgstr "{title}: jeszcze {count, plural, one {# osoba} few {# osoby} many {# os�
 #: src/lib/teams/message-words.ts
 msgctxt "SV8KG-"
 msgid "Your team this week"
-msgstr "Twój zespół w tym tygodniu"
+msgstr "Twój zespół w tym tygodniu"
 
 #. [navigation-action] Button in an email: opens the page about what the company sees of somebody.
 #: src/lib/teams/message-words.ts
@@ -1110,19 +1110,19 @@ msgstr "Przeczytaj"
 #: src/lib/teams/message-words.ts
 msgctxt "JNMVej"
 msgid "They see when you start and finish. Never what you got wrong."
-msgstr "Firma widzi, kiedy zaczynasz i kończysz. Nigdy nie widzi twoich błędów."
+msgstr "Firma widzi, kiedy zaczynasz i kończysz. Nigdy nie widzi twoich błędów."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts
 msgctxt "mDu8TP"
 msgid "What {company} sees about you changed"
-msgstr "Zmieniło się to, co widzi o tobie firma {company}"
+msgstr "Zmieniło się to, co widzi o tobie firma {company}"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts
 msgctxt "J4UoBv"
 msgid "What {company} sees about you"
-msgstr "Co widzi o tobie firma {company}"
+msgstr "Co widzi o tobie firma {company}"
 
 #. Email subject. {name} is somebody at the reader's company who wrote.
 #. Email subject. {name} is a colleague who wrote something.
@@ -1142,7 +1142,7 @@ msgstr "{name}: {title}"
 #: src/lib/teams/message-words.ts
 msgctxt "SUgUs5"
 msgid "You keep it right, and it’s been six months since anybody checked."
-msgstr "Dbasz o poprawność tego kursu, a od ostatniego sprawdzenia minęło sześć miesięcy."
+msgstr "Dbasz o poprawność tego kursu, a od ostatniego sprawdzenia minęło sześć miesięcy."
 
 #. Email subject. {title} is a course, and whoever keeps it right is asked if what it teaches is still true.
 #: src/lib/teams/message-words.ts
@@ -1160,7 +1160,7 @@ msgstr "Początek: {day}. Każdego dnia widać tylko to, co jest na ten dzień."
 #: src/lib/teams/month-words.ts
 msgctxt "Ojoz_i"
 msgid "Your first month at {company}"
-msgstr "Twój pierwszy miesiąc w firmie {company}"
+msgstr "Twój pierwszy miesiąc w firmie {company}"
 
 #. Email subject, over a list of things to do for somebody new at work. {name} is that person.
 #: src/lib/teams/month-words.ts
@@ -1178,13 +1178,13 @@ msgstr "{count, plural, one {Dla # nowej osoby} few {Dla # nowych osób} many {D
 #: src/lib/teams/month-words.ts
 msgctxt "Cc10Ev"
 msgid "A short talk is enough. What’s going well, and what’s still confusing?"
-msgstr "Wystarczy krótka rozmowa. Co idzie dobrze, a co wciąż jest niejasne?"
+msgstr "Wystarczy krótka rozmowa. Co idzie dobrze, a co wciąż jest niejasne?"
 
 #. Email subject to whoever helps a new person at work settle in. {name} is the new person.
 #: src/lib/teams/month-words.ts
 msgctxt "_J8mKb"
 msgid "Meet {name} this week"
-msgstr "W tym tygodniu spotkaj się z nową osobą: {name}"
+msgstr "W tym tygodniu spotkaj się z nową osobą: {name}"
 
 #. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
 #. [reply-button] Button in an email: opens the page where somebody answers a colleague.
@@ -1204,13 +1204,13 @@ msgstr "Ta osoba czeka na twoją odpowiedź do {day}."
 #: src/lib/teams/question-words.ts
 msgctxt "0DvaUy"
 msgid "{name} asked you about {title}"
-msgstr "{name} pyta cię o kurs {title}"
+msgstr "{name} pyta cię o kurs {title}"
 
 #. Email subject. {title} is a course. Whoever asked left their name off, on purpose.
 #: src/lib/teams/question-words.ts
 msgctxt "Uom9ZA"
 msgid "A question for you about {title}"
-msgstr "Pytanie do ciebie o kurs {title}"
+msgstr "Pytanie do ciebie o kurs {title}"
 
 #. Email. Shows back the question somebody asked about a course.
 #: src/lib/teams/question-words.ts
@@ -1222,19 +1222,19 @@ msgstr "Twoje pytanie: {question}"
 #: src/lib/teams/question-words.ts
 msgctxt "G2oBxX"
 msgid "They left before answering. Open the course to ask somebody else."
-msgstr "Ta osoba odeszła z firmy, zanim odpowiedziała. Otwórz kurs, aby zapytać kogoś innego."
+msgstr "Ta osoba odeszła z firmy, zanim odpowiedziała. Otwórz kurs, aby zapytać kogoś innego."
 
 #. Email subject. {name} answered a question about the course {title}.
 #: src/lib/teams/question-words.ts
 msgctxt "e-LYN5"
 msgid "{name} answered you about {title}"
-msgstr "{name} odpowiada na twoje pytanie o kurs {title}"
+msgstr "{name} odpowiada na twoje pytanie o kurs {title}"
 
 #. Email subject. {title} is a course somebody asked about.
 #: src/lib/teams/question-words.ts
 msgctxt "IrtFJC"
 msgid "Your answer about {title}"
-msgstr "Odpowiedź na twoje pytanie o kurs {title}"
+msgstr "Odpowiedź na twoje pytanie o kurs {title}"
 
 #. Email. Somebody showed the reader one practice conversation they had.
 #: src/lib/teams/shown-words.ts
@@ -1252,7 +1252,7 @@ msgstr "{name} pokazuje ci swoją rozmowę"
 #: src/lib/teams/wrong-words.ts
 msgctxt "Pnnlx-"
 msgid "Somebody at work wrote to you"
-msgstr "Masz wiadomość od kogoś z pracy"
+msgstr "Masz wiadomość od kogoś z pracy"
 
 #. Email subject. {name} is a colleague who answered what they wrote.
 #: src/lib/teams/wrong-words.ts

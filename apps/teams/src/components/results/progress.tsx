@@ -51,7 +51,7 @@ export function Progress({
 
   const words: Record<WorkState, string> = {
     done: t({
-      description: "Beside a course: how many people finished it.",
+      description: "[people-count] Beside a course: how many people finished it.",
       message: "{count, plural, one {# done} other {# done}}",
       values: { count: done },
     }),

@@ -58,7 +58,10 @@ export function LawFacts({
 
   const facts: Fact[] = [
     {
-      name: t({ description: "Who has to take a training a law asks for.", message: "Who" }),
+      name: t({
+        description: "[for-whom] Who has to take a training a law asks for.",
+        message: "Who",
+      }),
       value: readWords(card.who.people, locale),
     },
     {

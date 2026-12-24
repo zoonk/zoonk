@@ -159,7 +159,7 @@ async function getListAndAnswerWords(
         added
           ? t({
               description:
-                "In a company's history, after “added a list”: how many people the list added.",
+                "[list-did] In a company's history, after “added a list”: how many people the list added.",
               message: "{count, number} new",
               values: { count: added },
             })
@@ -167,7 +167,7 @@ async function getListAndAnswerWords(
         changed
           ? t({
               description:
-                "In a company's history, after “added a list”: how many people the list changed.",
+                "[list-did] In a company's history, after “added a list”: how many people the list changed.",
               message: "{count, number} changed",
               values: { count: changed },
             })
@@ -223,8 +223,11 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         ? t("made {buddy} the buddy of {name}", { buddy: toText(after.buddy), name: about ?? "" })
         : t("said {name} has no buddy", { name: about ?? "" }),
     changeCompanySettings: ({ after }) =>
-      t("changed {things}", {
-        things: format.list(Object.keys(after).map((key) => fields[key] ?? key)),
+      t({
+        description:
+          "[changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.",
+        message: "changed {things}",
+        values: { things: format.list(Object.keys(after).map((key) => fields[key] ?? key)) },
       }),
     changeGroupPeople: ({ about, after, before }) => {
       const into = format.list(toNames(after.into));
@@ -248,7 +251,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
               values: { team: into, who: came },
             })
           : null,
-        outOf ? t("took {who} out of {team}", { team: outOf, who: went }) : null,
+        outOf
+          ? t({
+              description:
+                "[person-out] In a company's history, after somebody's name. {who} is a person or several.",
+              message: "took {who} out of {team}",
+              values: { team: outOf, who: went },
+            })
+          : null,
       ].filter((part) => part !== null);
 
       return parts.length > 0
@@ -262,7 +272,13 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     changeLogo: ({ after }) =>
       after.has === true ? t("changed the logo") : t("took the logo off"),
     changeNoticeLine: () => t("changed what people are told"),
-    changePath: ({ after }) => t("changed {title}", { title: toText(after.title) }),
+    changePath: ({ after }) =>
+      t({
+        description:
+          "[changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.",
+        message: "changed {title}",
+        values: { title: toText(after.title) },
+      }),
     changeRole: ({ about, after, before }) =>
       t("changed what {name} does: from “{before}” to “{after}”", {
         after: roles[toText(after.role)] ?? "",

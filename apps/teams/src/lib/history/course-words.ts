@@ -100,7 +100,12 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
     },
     changeTraining: ({ about, after }) =>
       after.isOpen === undefined
-        ? t("changed {course}", { course: about ?? "" })
+        ? t({
+            description:
+              "[changed-course] In a company's history, after somebody's name. {course} is a course's name.",
+            message: "changed {course}",
+            values: { course: about ?? "" },
+          })
         : t("changed who can take {course}", { course: about ?? "" }),
     dropCourseChanges: ({ about }) =>
       t({
@@ -147,9 +152,11 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
             course: about ?? "",
             practice: toText(after.practice),
           })
-        : t("took {practice} out of {course}", {
-            course: about ?? "",
-            practice: toText(before.practice),
+        : t({
+            description:
+              "[practice-out] In a company's history, after somebody's name. {practice} is a conversation to practice, and {course} the course it was in.",
+            message: "took {practice} out of {course}",
+            values: { course: about ?? "", practice: toText(before.practice) },
           }),
     settlePoints: ({ about, after }) =>
       after.as === "leftOut"

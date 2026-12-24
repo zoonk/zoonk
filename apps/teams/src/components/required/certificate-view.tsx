@@ -177,7 +177,7 @@ export function CertificateView({ certificate }: { certificate: Certificate }) {
           <p className="text-lg sm:text-xl">
             {t.rich({
               description:
-                "On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.",
+                "[finished-course] On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.",
               message: "finished <strong>{title}</strong>",
               values: { strong, title },
             })}

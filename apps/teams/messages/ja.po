@@ -936,6 +936,12 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "ページが見つかりません"
 
+#: src/app/[lang]/(app)/signed-out/page.tsx
+#: src/components/app/sign-in-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "ログインして続ける"
+
 #. [waiting-title] Title of the page somebody sees while their company still has to let them in.
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "Bk6B6r"
@@ -1111,11 +1117,6 @@ msgstr "見つかりませんでした"
 msgctxt "Seanpx"
 msgid "Required"
 msgstr "必須研修"
-
-#: src/components/app/sign-in-gate.tsx
-msgctxt "acWSVG"
-msgid "Log in to continue"
-msgstr "ログインして続ける"
 
 #: src/components/app/sign-in-gate.tsx
 msgctxt "MAopw3"
@@ -1372,7 +1373,7 @@ msgstr "{day}まで"
 #: src/components/approve/proposal.tsx
 msgctxt "fMuVVO"
 msgid "{count, plural, one {# day after they start} other {# days after they start}}"
-msgstr "{count, plural, other {入社から#日後まで}}"
+msgstr "{count, plural, other {開始から#日後}}"
 
 #. A button. Marks every person of a list.
 #: src/components/approve/proposal.tsx
@@ -1820,7 +1821,7 @@ msgstr "コースを選ぶ"
 #: src/components/company/day-one.tsx
 msgctxt "G44frl"
 msgid "What does your team need?"
-msgstr "チームに必要なことは何ですか？"
+msgstr "チームに必要なことは？"
 
 #: src/components/company/day-one.tsx
 msgctxt "rfMGN6"
@@ -3445,8 +3446,8 @@ msgctxt "fP-7t7"
 msgid "No team by that name"
 msgstr "その名前のチームはありません"
 
-#. Label over the teams somebody gives a course to.
-#. Who has to take a training a law asks for.
+#. [for-whom] Label over the teams somebody gives a course to.
+#. [for-whom] Who has to take a training a law asks for.
 #: src/components/give/give-who.tsx
 #: src/components/required/law-facts.tsx
 msgctxt "o8KenS"
@@ -4382,12 +4383,12 @@ msgstr "{place, select, inside {建設} other {建設}}"
 #: src/components/laws/law-words.ts
 msgctxt "TshQz_"
 msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
-msgstr "{place, select, inside {個人向けのローン、税務などの金融サービス} other {個人向けのローン、税務などの金融サービス}}"
+msgstr "{place, select, inside {ローンや税金など個人向けの金融業務} other {ローンや税金など個人向けの金融業務}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "NmTonN"
 msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
-msgstr "{place, select, inside {食品の調理や提供} other {食品の調理や提供}}"
+msgstr "{place, select, inside {調理や配膳} other {調理や配膳}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "O1EHuH"
@@ -4422,7 +4423,7 @@ msgstr "{place, select, inside {保護具} other {保護具}}"
 #: src/components/laws/law-words.ts
 msgctxt "dtVXlf"
 msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
-msgstr "{place, select, inside {レストランやバー} other {レストランやバー}}"
+msgstr "{place, select, inside {飲食店やバー} other {飲食店やバー}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "8kshsf"
@@ -6088,7 +6089,7 @@ msgstr "または名前を貼り付ける"
 #: src/components/required/missing-people.tsx
 msgctxt "CnDTF9"
 msgid "More about {name}"
-msgstr "{name}のその他の操作"
+msgstr "「{name}」のその他の操作"
 
 #. Menu item: opens who's in a team, to add people or take them out.
 #: src/components/people/group-menu.tsx
@@ -6248,13 +6249,13 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, other {同じ利用者ですか？}}"
 
-#. Over the people a new list adds to a company.
+#. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/people-found.tsx
 msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "新規{count, number}人"
 
-#. Over the people a new list changes, such as their team or email.
+#. [list-will-do] Over the people a new list changes, such as their team or email.
 #: src/components/people/people-found.tsx
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
@@ -7893,7 +7894,7 @@ msgstr "学習時間"
 #: src/lib/proof-pages.ts
 msgctxt "b7d9Sj"
 msgid "Taught at"
-msgstr ""
+msgstr "実施場所"
 
 #. Label of a field: the person who taught a training in a room.
 #: src/components/required/certificate-view.tsx
@@ -7966,7 +7967,7 @@ msgctxt "MM8aow"
 msgid "Version {version}"
 msgstr "バージョン{version}"
 
-#. On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
 #: src/components/required/certificate-view.tsx
 msgctxt "fN9ZcM"
 msgid "finished <strong>{title}</strong>"
@@ -9204,11 +9205,11 @@ msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "追加する"
 
-#. On a certificate, under somebody's name. {title} is a course.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "si3Kp7"
 msgid "finished {title}"
-msgstr "「{title}」を完了"
+msgstr "{title}を修了しました"
 
 #. Under the line where somebody signs their own certificate.
 #: src/components/required/sheet-to-sign.tsx
@@ -9439,7 +9440,7 @@ msgctxt "1M8YNr"
 msgid "passed {day}"
 msgstr "{day}に合格"
 
-#. At the end of a row: the day somebody finished a course, such as Nov 12.
+#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
 #: src/components/results/person.tsx
 msgctxt "-V3eKh"
 msgid "finished {day}"
@@ -9482,7 +9483,7 @@ msgctxt "vqVP4g"
 msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "間違えた解答とほかの練習は、{name}さんだけが見られます"
 
-#. Beside a course: how many people finished it.
+#. [people-count] Beside a course: how many people finished it.
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -10219,7 +10220,7 @@ msgctxt "history.McnLsx"
 msgid "When"
 msgstr "日時"
 
-#. Column of a table: whoever made each change.
+#. [by-whom] Column of a table: whoever made each change.
 #: src/lib/history-words.ts
 msgctxt "history.o8KenS"
 msgid "Who"
@@ -10306,6 +10307,7 @@ msgctxt "history.gy75Ae"
 msgid "removed the date of {title} for {name}"
 msgstr "{name}さんの「{title}」の日付を削除しました"
 
+#. [changed-course] In a company's history, after somebody's name. {course} is a course's name.
 #: src/lib/history/course-words.ts
 msgctxt "history.E5rlai"
 msgid "changed {course}"
@@ -10378,6 +10380,7 @@ msgctxt "history.VyKGby"
 msgid "put {practice} at the start of {course}"
 msgstr "「{course}」の最初に「{practice}」を入れました"
 
+#. [practice-out] In a company's history, after somebody's name. {practice} is a conversation to practice, and {course} the course it was in.
 #: src/lib/history/course-words.ts
 msgctxt "history.Jk7vnH"
 msgid "took {practice} out of {course}"
@@ -10616,13 +10619,13 @@ msgctxt "history.rJhrla"
 msgid "put “{title}” off for {name}"
 msgstr "{name}さんの「{title}」を保留にしました"
 
-#. In a company's history, after “added a list”: how many people the list added.
+#. [list-did] In a company's history, after “added a list”: how many people the list added.
 #: src/lib/history/people-words.ts
 msgctxt "history.SWSSNW"
 msgid "{count, number} new"
 msgstr "新規{count, number}人"
 
-#. In a company's history, after “added a list”: how many people the list changed.
+#. [list-did] In a company's history, after “added a list”: how many people the list changed.
 #: src/lib/history/people-words.ts
 msgctxt "history.j9ByGc"
 msgid "{count, number} changed"
@@ -10665,6 +10668,7 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "{name}さんの相棒を「なし」にしました"
 
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
 #: src/lib/history/people-words.ts
 msgctxt "history.UpAc0n"
 msgid "changed {things}"
@@ -10686,6 +10690,7 @@ msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
 msgstr "{who}を{team}に追加しました"
 
+#. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
@@ -10721,6 +10726,7 @@ msgctxt "history.uCvpmJ"
 msgid "changed what people are told"
 msgstr "利用者への案内内容を変更しました"
 
+#. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
 msgid "changed {title}"
@@ -11012,7 +11018,7 @@ msgstr "文書を削除しました：{title}"
 #: src/lib/page-metadata.ts
 msgctxt "GfxY0C"
 msgid "Train your team on anything."
-msgstr "チームの研修を、どんなテーマでも。"
+msgstr "どんなテーマもチームの研修に。"
 
 #: src/lib/proof-pages.ts
 msgctxt "hS4QN3"

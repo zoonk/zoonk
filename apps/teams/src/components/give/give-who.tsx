@@ -149,7 +149,10 @@ export function GiveWho({
     <fieldset className="flex flex-col gap-2">
       <legend className="pb-2.5 text-sm font-medium">
         {label ??
-          t({ description: "Label over the teams somebody gives a course to.", message: "Who" })}
+          t({
+            description: "[for-whom] Label over the teams somebody gives a course to.",
+            message: "Who",
+          })}
       </legend>
       {!group && targets.everyone !== null && (
         <WhoRow

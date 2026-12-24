@@ -260,7 +260,7 @@ export function PeopleFound({
           isFirst
             ? t("{count, plural, one {# person} other {# people}}", { count: coming.length })
             : t({
-                description: "Over the people a new list adds to a company.",
+                description: "[list-will-do] Over the people a new list adds to a company.",
                 message: "{count, number} new",
                 values: { count: coming.length },
               })
@@ -273,7 +273,8 @@ export function PeopleFound({
           name,
         }))}
         title={t({
-          description: "Over the people a new list changes, such as their team or email.",
+          description:
+            "[list-will-do] Over the people a new list changes, such as their team or email.",
           message: "{count, number} changed",
           values: { count: changed.length },
         })}

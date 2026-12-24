@@ -936,6 +936,12 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Page not found"
 
+#: src/app/[lang]/(app)/signed-out/page.tsx
+#: src/components/app/sign-in-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "Log in to continue"
+
 #. [waiting-title] Title of the page somebody sees while their company still has to let them in.
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "Bk6B6r"
@@ -1111,11 +1117,6 @@ msgstr "Nothing found"
 msgctxt "Seanpx"
 msgid "Required"
 msgstr "Required"
-
-#: src/components/app/sign-in-gate.tsx
-msgctxt "acWSVG"
-msgid "Log in to continue"
-msgstr "Log in to continue"
 
 #: src/components/app/sign-in-gate.tsx
 msgctxt "MAopw3"
@@ -3445,8 +3446,8 @@ msgctxt "fP-7t7"
 msgid "No team by that name"
 msgstr "No team by that name"
 
-#. Label over the teams somebody gives a course to.
-#. Who has to take a training a law asks for.
+#. [for-whom] Label over the teams somebody gives a course to.
+#. [for-whom] Who has to take a training a law asks for.
 #: src/components/give/give-who.tsx
 #: src/components/required/law-facts.tsx
 msgctxt "o8KenS"
@@ -6248,13 +6249,13 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 
-#. Over the people a new list adds to a company.
+#. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/people-found.tsx
 msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} new"
 
-#. Over the people a new list changes, such as their team or email.
+#. [list-will-do] Over the people a new list changes, such as their team or email.
 #: src/components/people/people-found.tsx
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
@@ -7966,7 +7967,7 @@ msgctxt "MM8aow"
 msgid "Version {version}"
 msgstr "Version {version}"
 
-#. On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
 #: src/components/required/certificate-view.tsx
 msgctxt "fN9ZcM"
 msgid "finished <strong>{title}</strong>"
@@ -9204,7 +9205,7 @@ msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "Set it up"
 
-#. On a certificate, under somebody's name. {title} is a course.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "si3Kp7"
 msgid "finished {title}"
@@ -9439,7 +9440,7 @@ msgctxt "1M8YNr"
 msgid "passed {day}"
 msgstr "passed {day}"
 
-#. At the end of a row: the day somebody finished a course, such as Nov 12.
+#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
 #: src/components/results/person.tsx
 msgctxt "-V3eKh"
 msgid "finished {day}"
@@ -9482,7 +9483,7 @@ msgctxt "vqVP4g"
 msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "Only {name} sees the wrong answers and the other practices"
 
-#. Beside a course: how many people finished it.
+#. [people-count] Beside a course: how many people finished it.
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -10219,7 +10220,7 @@ msgctxt "history.McnLsx"
 msgid "When"
 msgstr "When"
 
-#. Column of a table: whoever made each change.
+#. [by-whom] Column of a table: whoever made each change.
 #: src/lib/history-words.ts
 msgctxt "history.o8KenS"
 msgid "Who"
@@ -10306,6 +10307,7 @@ msgctxt "history.gy75Ae"
 msgid "removed the date of {title} for {name}"
 msgstr "removed the date of {title} for {name}"
 
+#. [changed-course] In a company's history, after somebody's name. {course} is a course's name.
 #: src/lib/history/course-words.ts
 msgctxt "history.E5rlai"
 msgid "changed {course}"
@@ -10378,6 +10380,7 @@ msgctxt "history.VyKGby"
 msgid "put {practice} at the start of {course}"
 msgstr "put {practice} at the start of {course}"
 
+#. [practice-out] In a company's history, after somebody's name. {practice} is a conversation to practice, and {course} the course it was in.
 #: src/lib/history/course-words.ts
 msgctxt "history.Jk7vnH"
 msgid "took {practice} out of {course}"
@@ -10616,13 +10619,13 @@ msgctxt "history.rJhrla"
 msgid "put “{title}” off for {name}"
 msgstr "put “{title}” off for {name}"
 
-#. In a company's history, after “added a list”: how many people the list added.
+#. [list-did] In a company's history, after “added a list”: how many people the list added.
 #: src/lib/history/people-words.ts
 msgctxt "history.SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} new"
 
-#. In a company's history, after “added a list”: how many people the list changed.
+#. [list-did] In a company's history, after “added a list”: how many people the list changed.
 #: src/lib/history/people-words.ts
 msgctxt "history.j9ByGc"
 msgid "{count, number} changed"
@@ -10665,6 +10668,7 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "said {name} has no buddy"
 
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
 #: src/lib/history/people-words.ts
 msgctxt "history.UpAc0n"
 msgid "changed {things}"
@@ -10686,6 +10690,7 @@ msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
 msgstr "put {who} in {team}"
 
+#. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
@@ -10721,6 +10726,7 @@ msgctxt "history.uCvpmJ"
 msgid "changed what people are told"
 msgstr "changed what people are told"
 
+#. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
 msgid "changed {title}"

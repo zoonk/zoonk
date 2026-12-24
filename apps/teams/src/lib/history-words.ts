@@ -44,7 +44,7 @@ export async function getHistoryWords(locale: SupportedLocale) {
 
   const columns = [
     t({ description: "Column of a table: the moment of each change.", message: "When" }),
-    t({ description: "Column of a table: whoever made each change.", message: "Who" }),
+    t({ description: "[by-whom] Column of a table: whoever made each change.", message: "Who" }),
     t({ description: "Column of a table: what each change was.", message: "What" }),
   ];
 

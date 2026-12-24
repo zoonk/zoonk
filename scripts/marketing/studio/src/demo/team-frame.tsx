@@ -66,6 +66,7 @@ function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } 
     address: ADDRESS,
     hasReadNotice: true,
     id: toId(0),
+    isClosed: false,
     language: null,
     leads: role === "leads",
     logo: null,

@@ -936,6 +936,12 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
 
+#: src/app/[lang]/(app)/signed-out/page.tsx
+#: src/components/app/sign-in-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "Devam etmek için giriş yap"
+
 #. [waiting-title] Title of the page somebody sees while their company still has to let them in.
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "Bk6B6r"
@@ -1111,11 +1117,6 @@ msgstr "Sonuç bulunamadı"
 msgctxt "Seanpx"
 msgid "Required"
 msgstr "Zorunlu eğitimler"
-
-#: src/components/app/sign-in-gate.tsx
-msgctxt "acWSVG"
-msgid "Log in to continue"
-msgstr "Devam etmek için giriş yap"
 
 #: src/components/app/sign-in-gate.tsx
 msgctxt "MAopw3"
@@ -1372,7 +1373,7 @@ msgstr "son gün: {day}"
 #: src/components/approve/proposal.tsx
 msgctxt "fMuVVO"
 msgid "{count, plural, one {# day after they start} other {# days after they start}}"
-msgstr "{count, plural, one {işe başladıktan # gün sonra} other {işe başladıktan # gün sonra}}"
+msgstr "{count, plural, one {başladıktan # gün sonra} other {başladıktan # gün sonra}}"
 
 #. A button. Marks every person of a list.
 #: src/components/approve/proposal.tsx
@@ -2017,7 +2018,7 @@ msgstr "{place, select, inside {mağazalar} other {Mağazalar}}"
 #: src/components/company/work-words.ts
 msgctxt "companyWork.8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {kasaları olan self servis mağaza} other {Kasaları olan self servis mağaza}}"
+msgstr "{place, select, inside {kasalı self servis mağaza} other {Kasalı self servis mağaza}}"
 
 #. A button. Ends picking people from a list.
 #: src/components/confirm-dialog.tsx
@@ -3445,8 +3446,8 @@ msgctxt "fP-7t7"
 msgid "No team by that name"
 msgstr "Bu isimde bir ekip yok"
 
-#. Label over the teams somebody gives a course to.
-#. Who has to take a training a law asks for.
+#. [for-whom] Label over the teams somebody gives a course to.
+#. [for-whom] Who has to take a training a law asks for.
 #: src/components/give/give-who.tsx
 #: src/components/required/law-facts.tsx
 msgctxt "o8KenS"
@@ -4382,7 +4383,7 @@ msgstr "{place, select, inside {inşaat} other {İnşaat}}"
 #: src/components/laws/law-words.ts
 msgctxt "TshQz_"
 msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
-msgstr "{place, select, inside {bireylere yönelik kredi, vergi veya diğer finans hizmetleri} other {Bireylere yönelik kredi, vergi veya diğer finans hizmetleri}}"
+msgstr "{place, select, inside {kredi, vergi veya bireylere yönelik diğer finans hizmetleri} other {Kredi, vergi veya bireylere yönelik diğer finans hizmetleri}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "NmTonN"
@@ -4392,7 +4393,7 @@ msgstr "{place, select, inside {yemek hazırlama veya servis etme} other {Yemek 
 #: src/components/laws/law-words.ts
 msgctxt "O1EHuH"
 msgid "{place, select, inside {forklifts} other {Forklifts}}"
-msgstr "{place, select, inside {forkliftler} other {Forkliftler}}"
+msgstr "{place, select, inside {forklift} other {Forklift}}"
 
 #: src/components/laws/law-words.ts
 msgctxt "fhRv5M"
@@ -4768,7 +4769,7 @@ msgstr "{count, plural, one {# sohbet} other {# sohbet}} × {price}"
 #: src/components/month-card.tsx
 msgctxt "teamMonth.B5IWXh"
 msgid "Practice calls"
-msgstr "Pratik sohbetleri"
+msgstr "Görüşme provaları"
 
 #. On an example bill: chats people practice with an AI, times about what one costs. {price} is a price, such as $0.03.
 #: src/components/month-card.tsx
@@ -6088,7 +6089,7 @@ msgstr "Veya isimlerini yapıştır"
 #: src/components/required/missing-people.tsx
 msgctxt "CnDTF9"
 msgid "More about {name}"
-msgstr "Diğer seçenekler: {name}"
+msgstr "{name} için diğer seçenekler"
 
 #. Menu item: opens who's in a team, to add people or take them out.
 #: src/components/people/group-menu.tsx
@@ -6248,13 +6249,13 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Bu aynı kişi mi?} other {Bunlar aynı kişi mi?}}"
 
-#. Over the people a new list adds to a company.
+#. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/people-found.tsx
 msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} yeni kişi"
 
-#. Over the people a new list changes, such as their team or email.
+#. [list-will-do] Over the people a new list changes, such as their team or email.
 #: src/components/people/people-found.tsx
 msgctxt "j9ByGc"
 msgid "{count, number} changed"
@@ -7893,7 +7894,7 @@ msgstr "Eğitim süresi (saat)"
 #: src/lib/proof-pages.ts
 msgctxt "b7d9Sj"
 msgid "Taught at"
-msgstr ""
+msgstr "Eğitim yeri"
 
 #. Label of a field: the person who taught a training in a room.
 #: src/components/required/certificate-view.tsx
@@ -7966,7 +7967,7 @@ msgctxt "MM8aow"
 msgid "Version {version}"
 msgstr "Sürüm {version}"
 
-#. On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course, and <strong> makes it bold.
 #: src/components/required/certificate-view.tsx
 msgctxt "fN9ZcM"
 msgid "finished <strong>{title}</strong>"
@@ -9204,7 +9205,7 @@ msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "Bunu ekle"
 
-#. On a certificate, under somebody's name. {title} is a course.
+#. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "si3Kp7"
 msgid "finished {title}"
@@ -9439,7 +9440,7 @@ msgctxt "1M8YNr"
 msgid "passed {day}"
 msgstr "geçti: {day}"
 
-#. At the end of a row: the day somebody finished a course, such as Nov 12.
+#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
 #: src/components/results/person.tsx
 msgctxt "-V3eKh"
 msgid "finished {day}"
@@ -9482,7 +9483,7 @@ msgctxt "vqVP4g"
 msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "Yanlış cevapları ve diğer alıştırmaları yalnızca {name} görür"
 
-#. Beside a course: how many people finished it.
+#. [people-count] Beside a course: how many people finished it.
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -10219,7 +10220,7 @@ msgctxt "history.McnLsx"
 msgid "When"
 msgstr "Ne zaman"
 
-#. Column of a table: whoever made each change.
+#. [by-whom] Column of a table: whoever made each change.
 #: src/lib/history-words.ts
 msgctxt "history.o8KenS"
 msgid "Who"
@@ -10306,6 +10307,7 @@ msgctxt "history.gy75Ae"
 msgid "removed the date of {title} for {name}"
 msgstr "{name} için {title} tarihini kaldırdı"
 
+#. [changed-course] In a company's history, after somebody's name. {course} is a course's name.
 #: src/lib/history/course-words.ts
 msgctxt "history.E5rlai"
 msgid "changed {course}"
@@ -10378,6 +10380,7 @@ msgctxt "history.VyKGby"
 msgid "put {practice} at the start of {course}"
 msgstr "{practice} pratiğini {course} kursunun başına koydu"
 
+#. [practice-out] In a company's history, after somebody's name. {practice} is a conversation to practice, and {course} the course it was in.
 #: src/lib/history/course-words.ts
 msgctxt "history.Jk7vnH"
 msgid "took {practice} out of {course}"
@@ -10616,13 +10619,13 @@ msgctxt "history.rJhrla"
 msgid "put “{title}” off for {name}"
 msgstr "{name} için “{title}” sorusunu sonraya bıraktı"
 
-#. In a company's history, after “added a list”: how many people the list added.
+#. [list-did] In a company's history, after “added a list”: how many people the list added.
 #: src/lib/history/people-words.ts
 msgctxt "history.SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} yeni"
 
-#. In a company's history, after “added a list”: how many people the list changed.
+#. [list-did] In a company's history, after “added a list”: how many people the list changed.
 #: src/lib/history/people-words.ts
 msgctxt "history.j9ByGc"
 msgid "{count, number} changed"
@@ -10665,6 +10668,7 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "{name} için arkadaş olmadığını belirtti"
 
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
 #: src/lib/history/people-words.ts
 msgctxt "history.UpAc0n"
 msgid "changed {things}"
@@ -10686,6 +10690,7 @@ msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
 msgstr "{team} ekibine ekledi: {who}"
 
+#. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
@@ -10721,6 +10726,7 @@ msgctxt "history.uCvpmJ"
 msgid "changed what people are told"
 msgstr "bilgilendirme metnini değiştirdi"
 
+#. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
 msgid "changed {title}"
@@ -11012,7 +11018,7 @@ msgstr "bir belgeyi çıkardı: {title}"
 #: src/lib/page-metadata.ts
 msgctxt "GfxY0C"
 msgid "Train your team on anything."
-msgstr "Ekibine her konuda eğitim ver."
+msgstr "Ekibini eğit, konu ne olursa olsun."
 
 #: src/lib/proof-pages.ts
 msgctxt "hS4QN3"

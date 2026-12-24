@@ -44,7 +44,8 @@ function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work
           values: { day },
         })
       : t({
-          description: "At the end of a row: the day somebody finished a course, such as Nov 12.",
+          description:
+            "[finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.",
           message: "finished {day}",
           values: { day },
         });
