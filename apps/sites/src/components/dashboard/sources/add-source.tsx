@@ -127,7 +127,7 @@ export function AddSource({ isOwner, subscribed }: { isOwner: boolean; subscribe
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className={cn("flex flex-col", subscribed ? "gap-3" : "gap-8")}>
       <div className="flex flex-col items-start gap-2 *:first:self-stretch">
         <AddressField
           action={t({

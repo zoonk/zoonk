@@ -30,7 +30,13 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
 
   const [document, opening, fix] = await Promise.all([
     prisma.brandDocument.create({
-      data: { organizationId, origin: "site", title: words, url: "https://help.example" },
+      data: {
+        organizationId,
+        origin: "site",
+        state: "ready",
+        title: words,
+        url: `https://help.${organization.domain ?? ""}`,
+      },
     }),
     prisma.brandOpening.create({
       data: { applyUrl: "https://jobs.example/1", organizationId, slug: "job", title: words },

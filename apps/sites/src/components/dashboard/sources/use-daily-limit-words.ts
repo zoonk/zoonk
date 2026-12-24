@@ -1,5 +1,3 @@
-"use client";
-
 import { useExtracted } from "next-intl";
 
 /** Why another website can't be read now. */
