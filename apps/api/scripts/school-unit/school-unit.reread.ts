@@ -6,12 +6,14 @@ import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { type readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { type reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
+import { type planUnit } from "@zoonk/core/library/official-units/plan-unit";
 import { type SchoolUnitInput } from "@zoonk/core/library/official-units/school-unit-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { writeSchoolUnitWorkflow } from "../../src/workflows/schools/write-school-unit-workflow";
+import { saveAnswers } from "./saved-answers";
 
 const out = process.env.SCHOOL_UNIT_OUT ?? "";
 const MINUTE_MS = 60_000;
@@ -68,6 +70,79 @@ vi.mock("@zoonk/ai/tasks/schools/review-school-class", async (importOriginal) =>
   return { reviewSchoolClass: keepReading("teacher", original.reviewSchoolClass) };
 });
 
+type SavedRun = Pick<Awaited<ReturnType<typeof writeSchoolUnitWorkflow>>, "plans" | "unit">;
+
+/** What an earlier run already paid for: its plan of the unit, and its class with what its readers said. */
+const kept = vi.hoisted(
+  () =>
+    async function readKept() {
+      const { readFileSync: readFile } = await import("node:fs");
+      const from = process.env.SCHOOL_UNIT_FROM;
+
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This tool wrote the file.
+      return from ? (JSON.parse(readFile(`${from}/unit.json`, "utf8")) as SavedRun) : null;
+    },
+);
+
+/** One lesson of the unit, with only the parts it owes; the class still answers for all of them. */
+const keepOneLesson = vi.hoisted(() => (unit: SavedRun["unit"]): SavedRun["unit"] => {
+  const number = Number(process.env.SCHOOL_UNIT_LESSON);
+  const lesson = unit.lessons[number - 1];
+
+  return lesson
+    ? {
+        ...unit,
+        items: unit.items.map((item) => ({
+          ...item,
+          parts: item.parts.map((part) => ({ ...part, lesson: part.lesson === number ? 1 : null })),
+        })),
+        lessons: [lesson],
+      }
+    : unit;
+});
+
+vi.mock("@zoonk/core/library/official-units/plan-unit", async (importOriginal) => {
+  const original = await importOriginal<{ planUnit: typeof planUnit }>();
+
+  return {
+    planUnit: async (input: SchoolUnitInput) => {
+      const saved = await kept();
+      return keepOneLesson(saved?.unit ?? (await original.planUnit(input)));
+    },
+  };
+});
+
+vi.mock("@zoonk/core/library/official-units/write-class", async (importOriginal) => {
+  const original = await importOriginal<object>();
+  const saved = await kept();
+  const [plan] = saved?.plans ?? [];
+
+  return plan
+    ? {
+        writePlan: async () => ({ model: plan.models[0], plan: plan.plan }),
+        writeQuestions: async () => ({
+          model: plan.models[0],
+          questions: { check: plan.check, worksheet: plan.worksheet },
+        }),
+      }
+    : original;
+});
+
+vi.mock("@zoonk/core/library/official-units/judge-class", async (importOriginal) => {
+  const original = await importOriginal<object>();
+  const saved = await kept();
+  const [plan] = saved?.plans ?? [];
+
+  return plan
+    ? {
+        checkClass: () => [],
+        readClassAsStudent: async () => [],
+        readClassAsTeacher: async () => ({ findings: [], proofs: plan.proofs }),
+        solveCheck: async () => [],
+      }
+    : original;
+});
+
 /** Pictures and copies of public documents stay in the folder, where later steps read them back. */
 vi.mock("@vercel/blob", async (importOriginal) => {
   const folder = join(process.env.SCHOOL_UNIT_OUT ?? "", "files");
@@ -116,6 +191,8 @@ vi.mock("@vercel/blob", async (importOriginal) => {
     setTtl: async () => null,
   };
 });
+
+saveAnswers({ byHand: process.env.SCHOOL_UNIT_BY_HAND || null, folder: join(out, "answers") });
 
 const FILES_HOST = "school-unit.invalid";
 const fetchForReal = globalThis.fetch;

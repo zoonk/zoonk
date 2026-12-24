@@ -47,7 +47,7 @@ export function formatOfficialItems(items: readonly OfficialItem[]): string {
 }
 
 /** With its line break, so a lesson without things adds nothing to its prompt. */
-export function formatThings(things: readonly LessonThing[] = []): string {
+function formatThings(things: readonly LessonThing[] = []): string {
   return things.length > 0
     ? `THINGS:\n${things.map(({ look, name }) => `- ${name}: ${look}`).join("\n")}\n`
     : "";
