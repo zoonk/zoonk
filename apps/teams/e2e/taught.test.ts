@@ -31,6 +31,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   await page.getByRole("dialog").getByRole("button", { name: "Try again" }).click();
 
   await expect(page.getByRole("dialog").getByRole("button", { name: worker })).toBeVisible();
+
   await page.getByRole("dialog").getByRole("button", { name: group }).click();
 
   // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
