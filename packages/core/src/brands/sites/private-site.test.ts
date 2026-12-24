@@ -14,6 +14,7 @@ import { findOpenBrandSite } from "../problems/_utils/open-brand-site";
 import { getBrandDashboard } from "./get-dashboard";
 import { getRequestSite, getRequestTeamSite } from "./get-site";
 import { PREVIEW_COOKIE } from "./request";
+import { getSignInSite } from "./sign-in";
 import { getSignInCompany } from "./sign-in-company";
 
 vi.unmock("../../users/get-session");
@@ -93,6 +94,31 @@ describe("a company that hasn't gone live", () => {
     }
 
     await expect(findOpenBrandSite({ brandSlug: slug, session })).resolves.toBeNull();
+  });
+
+  it("answers nobody at its own domain, not even with a login made there", async () => {
+    const [{ organizationId }, stranger] = await Promise.all([
+      privateCompany("draft"),
+      userFixture(),
+    ]);
+
+    const host = `learn-${randomUUID()}.example.com`;
+
+    await prisma.brandDomain.create({
+      data: { challenge: "test", hostname: host, organizationId, verifiedAt: new Date() },
+    });
+
+    visitAs(stranger, { authorization: "Bearer anything", host });
+
+    await expect(getRequestSite()).resolves.toBeNull();
+    await expect(getRequestTeamSite()).resolves.toBeNull();
+    await expect(getSignInSite()).resolves.toBeNull();
+    await expect(getLearnerSession()).resolves.toBeNull();
+
+    // The same address works once it's live, so it was refused for being private.
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+    await expect(getSignInSite()).resolves.toMatchObject({ custom: true, organizationId });
   });
 
   it("opens its dashboard for its own team", async () => {

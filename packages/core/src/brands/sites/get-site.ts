@@ -140,12 +140,19 @@ export async function findLiveSite(hostname: string, request?: Headers) {
 }
 
 /**
+ * A team works at its zoonk.app address, so before it goes live its own domain answers nobody: a
+ * login there only says who someone is, never that they're on the team.
+ */
+async function forTeam(site: Site, request?: Headers) {
+  return site && isPrivateSite(site) && !site.custom ? site : visible(site, request);
+}
+
+/**
  * The same, with a company that hasn't gone live yet too, for the team's own screens and their
  * sign-in. Whoever calls it checks that the person is on the team before showing what's inside.
  */
 export async function findTeamSite(hostname: string, request?: Headers) {
-  const site = await activeSite(hostname, await lookup(hostname));
-  return site && isPrivateSite(site) ? site : visible(site, request);
+  return forTeam(await activeSite(hostname, await lookup(hostname)), request);
 }
 
 async function readSite(hostname: string) {
@@ -178,8 +185,7 @@ export async function getRequestTeamSite() {
   "use cache: private";
   const request = await headers();
   const address = siteAddress(requestSiteHost(request) ?? "");
-  const site = address ? await readSite(address.hostname) : null;
-  return site && isPrivateSite(site) ? site : visible(site, request);
+  return forTeam(address ? await readSite(address.hostname) : null, request);
 }
 
 /** The page's own suggestions, then what the team added last. A product's page has them all. */
