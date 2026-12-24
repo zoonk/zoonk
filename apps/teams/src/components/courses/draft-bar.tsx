@@ -44,7 +44,7 @@ export function ChangeIt({
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)} size={isInBar ? "default" : "lg"} variant="outline">
+      <Button onClick={() => setIsOpen(true)} size={isInBar ? "bar" : "lg"} variant="outline">
         {t({ description: "Changes a course by saying what to change.", message: "Change it" })}
       </Button>
       {isOpen && (
