@@ -102,7 +102,7 @@ private struct OwnWorkScreen: View {
 }
 
 extension HandInFlow.Trouble {
-  fileprivate var words: LocalizedStringResource {
+  @MainActor fileprivate var words: LocalizedStringResource {
     switch self {
     case .alreadyRead: LocalizedStringResource("Your teacher has read it already", table: "Study")
     case .notSaved: NotSavedLine.words

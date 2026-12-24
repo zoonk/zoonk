@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// Where a student asks for a person, from the menu of everything they see. It opens over what
 /// they're doing, which waits.

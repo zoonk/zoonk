@@ -135,6 +135,7 @@ extension StudentStore {
   }
 }
 
+@MainActor
 extension SignedWords {
   static func of(_ question: PracticeQuestion) -> String? {
     said([question.context, question.question] + question.options)

@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 struct CatchUpPage: SchoolPage {
   static let title = LocalizedStringResource("While you were away", table: "Study")

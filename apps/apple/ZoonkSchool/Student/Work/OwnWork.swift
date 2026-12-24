@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 import ZoonkSchoolsAPI
 
 typealias WorkToHandIn = SchoolSchemas.SeeHandInOutput

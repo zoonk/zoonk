@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// A student's test on their own device.
 struct OwnTestPage: SchoolPage {
@@ -326,6 +327,7 @@ private struct TimedTask<Content: View>: View {
 }
 
 /// One question of a test. It takes an answer and says nothing of whether it's right.
+@MainActor
 private struct AskedQuestion {
   let asked: PracticeQuestion
   @Binding var draft: PracticeAnswer?

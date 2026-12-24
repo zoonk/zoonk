@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// A student's subjects, the certificates they've earned and, once a teacher shared some, their
 /// marks.

@@ -1,4 +1,5 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 struct CertificatePage: SchoolPage {
   let code: String

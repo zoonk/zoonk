@@ -50,10 +50,15 @@ private struct ReadText: View {
     reading.result ?? (reading.isAgain || reading.isBusy ? nil : text.result)
   }
 
+  private var onAgain: (() -> Void)? {
+    guard canListen else { return nil }
+    return { reading.readAgain() }
+  }
+
   var body: some View {
     StudyTask(title: text.title) {
       if let result {
-        ReadingEnd(text: text, result: result, onAgain: canListen ? reading.readAgain : nil)
+        ReadingEnd(text: text, result: result, onAgain: onAgain)
       } else {
         page
       }
