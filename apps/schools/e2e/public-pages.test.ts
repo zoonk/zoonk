@@ -80,7 +80,7 @@ test("a teacher who searched a code reads its class, prints its worksheet, and f
   const response = await page.goto(`/codes/world/${code}`);
 
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Item 1");
+  await expect(page.getByRole("heading", { level: 1, name: /Item 1/u })).toBeVisible();
   await expect(page.getByText("Fold the strip.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Print" }).first()).toBeVisible();
 
