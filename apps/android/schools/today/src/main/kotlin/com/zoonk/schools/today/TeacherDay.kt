@@ -1,22 +1,31 @@
 package com.zoonk.schools.today
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
@@ -29,8 +38,15 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
+import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.ListTodayOutputNext
 import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
+import com.zoonk.schools.data.RollOnPhone
+import com.zoonk.schools.data.Waiting
+import com.zoonk.schools.navigation.AttendancePage
+import com.zoonk.schools.navigation.ClassPage
+import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.readName
@@ -48,9 +64,18 @@ private val ListTodayOutputSchoolsInner.shown get() = ShownSchool(name, color, c
 
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
 @Composable
-internal fun TeacherDay(today: ListTodayOutput) {
+internal fun TeacherDay(
+    read: ListTodayOutput,
+    onPhone: List<Waiting<RollOnPhone>>,
+    isOffline: Boolean,
+    navigator: SchoolNavigator,
+) {
     val now by rememberNow()
+    val today = remember(read, onPhone) { read.withOwn(onPhone) }
     val day = pickNow(today.meetings, now)
+    val takeAttendance = { meeting: ListTodayOutputMeetingsInner ->
+        navigator.open(AttendancePage(meeting.classId, meeting.day.toString(), meeting.roll?.slot))
+    }
     val schoolOf = { id: String ->
         today.schools
             .takeIf { it.size > 1 }
@@ -61,7 +86,25 @@ internal fun TeacherDay(today: ListTodayOutput) {
     val toCheck = day.untaken.size + today.newcomers.size + today.fixedTests.size + today.toCheck.size
     val next = today.next
 
-    day.current.forEach { ClassCard(it, schoolOf(it.schoolId)) }
+    val openClass = { meeting: ListTodayOutputMeetingsInner ->
+        navigator.open(ClassPage(meeting.classId, meeting.className, meeting.classSubjectId))
+    }
+
+    if (onPhone.any { it.wasTried }) {
+        SavedOnPhone()
+    } else if (isOffline) {
+        NoInternet()
+    }
+
+    day.current.forEach { meeting ->
+        ClassCard(
+            meeting,
+            schoolOf(meeting.schoolId),
+            onAttendance = { takeAttendance(meeting) },
+            // With no signal, attendance is all there is to open.
+            onOpen = if (isOffline) null else ({ openClass(meeting) }),
+        )
+    }
 
     if (day.current.isEmpty() && next != null) {
         val zone = today.schools.firstOrNull { it.id == next.schoolId }?.timeZone ?: "UTC"
@@ -82,21 +125,29 @@ internal fun TeacherDay(today: ListTodayOutput) {
             clock = clocks[meeting.schoolId],
             clashes = today.meetings.any { it !== meeting && overlaps(it, meeting) },
             school = schoolOf(meeting.schoolId),
+            onOpen = { if (isOffline && meeting.roll != null) takeAttendance(meeting) else openClass(meeting) },
         )
     }
 
-    ToCheck(today, day.untaken)
+    ToCheck(today, day.untaken, takeAttendance)
 }
 
 @Composable
 private fun ToCheck(
     today: ListTodayOutput,
     untaken: List<ListTodayOutputMeetingsInner>,
+    onAttendance: (ListTodayOutputMeetingsInner) -> Unit,
 ) {
     val locale = currentLocale()
     val rows: List<@Composable () -> Unit> =
         untaken.map<_, @Composable () -> Unit> {
-            { DayRow(stringResource(R.string.school_today_attendance_missing, it.className), R.drawable.ic_assignment) }
+            {
+                DayRow(
+                    stringResource(R.string.school_today_attendance_missing, it.className),
+                    R.drawable.ic_assignment,
+                    onOpen = { onAttendance(it) },
+                )
+            }
         } +
             today.toCheck.map {
                 {
@@ -130,6 +181,8 @@ private fun ToCheck(
 private fun ClassCard(
     meeting: ListTodayOutputMeetingsInner,
     school: ShownSchool?,
+    onAttendance: () -> Unit,
+    onOpen: (() -> Unit)?,
 ) {
     TopCard {
         CardHead(
@@ -144,12 +197,25 @@ private fun ClassCard(
             val attendance = stringResource(R.string.school_today_attendance)
             val count = stringResource(R.string.school_today_attendance_taken, taken.here, taken.of)
             Row(
-                Modifier.semantics(mergeDescendants = true) { contentDescription = "$attendance $count" },
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClick = onAttendance)
+                    .heightIn(min = 48.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = "$attendance $count" },
                 Arrangement.spacedBy(8.dp),
                 Alignment.CenterVertically,
             ) {
                 DoneMark()
                 Text(count, style = MaterialTheme.typography.titleSmall)
+            }
+        }
+        if (meeting.roll != null && meeting.roll?.taken == null) {
+            Button(onAttendance, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                Text(stringResource(R.string.school_today_take_attendance))
+            }
+        } else if (onOpen != null) {
+            OutlinedButton(onOpen, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                Text(stringResource(R.string.school_today_open_class))
             }
         }
     }
@@ -207,9 +273,11 @@ private fun MeetingRow(
     clock: String?,
     clashes: Boolean,
     school: ShownSchool?,
+    onOpen: () -> Unit,
 ) {
     ListRow(
         headline = { Text(meeting.className) },
+        onClick = onOpen,
         lead = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -238,6 +306,28 @@ private fun MeetingRow(
             }
         },
     )
+}
+
+/** The day with what this phone took since it was read, sent or not. */
+private fun ListTodayOutput.withOwn(onPhone: List<Waiting<RollOnPhone>>): ListTodayOutput {
+    if (onPhone.isEmpty()) return this
+    val own =
+        meetings.map { meeting ->
+            val roll = meeting.roll ?: return@map meeting
+            val mine = onPhone.firstOrNull { it.content.isOf(meeting.classId, meeting.day, roll.slot) }?.content ?: return@map meeting
+            meeting.copy(roll = roll.copy(taken = ListTodayOutputMeetingsInnerRollTaken(mine.here.toLong(), mine.of.toLong())))
+        }
+    return copy(meetings = own)
+}
+
+/** The day is the one this phone had. */
+@Composable
+private fun NoInternet() {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        MarkIcon(ZoonkR.drawable.ic_cloud_off, size = 18.dp, tint = color)
+        Text(stringResource(R.string.school_today_no_internet), color = color, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 /** "GMT-4" by school, and only when the day's schools don't keep the same time. */

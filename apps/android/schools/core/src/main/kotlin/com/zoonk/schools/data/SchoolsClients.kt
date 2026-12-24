@@ -1,5 +1,6 @@
 package com.zoonk.schools.data
 
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.MutationResult
@@ -10,8 +11,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.HttpUrl
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import retrofit2.Response
+import okhttp3.Response
+import java.io.IOException
+import java.net.HttpURLConnection.HTTP_ACCEPTED
+import retrofit2.Response as Answer
 
 /**
  * The schools' operations, sent as whoever asks. A request always carries the token of the session that started it, and one that
@@ -19,17 +24,27 @@ import retrofit2.Response
  */
 class SchoolsClients(
     val baseUrl: HttpUrl,
-    val http: OkHttpClient,
+    client: OkHttpClient,
     private val secondStep: SecondStep,
 ) {
+    val http: OkHttpClient = client.newBuilder().addInterceptor(::refuseHeld).build()
     private val anonymous by lazy { SchoolsServices(baseUrl, http) }
     private var latest: Pair<AuthenticatedSession, SchoolsServices>? = null
 
     /** Throws [ApiException]. */
     suspend fun <T> ask(
         session: AuthenticatedSession?,
-        operation: suspend SchoolsServices.() -> Response<T>,
-    ): T = secondStep.around { performed { clients(session).operation() } }
+        operation: suspend SchoolsServices.() -> Answer<T>,
+    ): T =
+        secondStep.around {
+            performed {
+                try {
+                    clients(session).operation()
+                } catch (_: HeldForOffice) {
+                    throw ApiException(ApiError.Unavailable, code = HELD)
+                }
+            }
+        }
 
     @Synchronized
     private fun clients(session: AuthenticatedSession?): SchoolsServices {
@@ -51,6 +66,21 @@ class SchoolsClients(
                 )
             }.build()
 }
+
+private const val HELD = "HELD"
+
+private class HeldForOffice : IOException()
+
+/** `{"held": true}` isn't an operation's answer, so nothing could read it as one. */
+private fun refuseHeld(chain: Interceptor.Chain): Response {
+    val response = chain.proceed(chain.request())
+    if (response.code != HTTP_ACCEPTED) return response
+    response.close()
+    throw HeldForOffice()
+}
+
+/** Its person left the school before it arrived, so it's with the office, who decides. */
+val ApiException.isHeld: Boolean get() = code == HELD
 
 /** What an operation that asks for nothing is sent. */
 val NOTHING_SENT: JsonElement = JsonObject(emptyMap())

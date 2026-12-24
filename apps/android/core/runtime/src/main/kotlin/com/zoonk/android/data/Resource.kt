@@ -113,6 +113,14 @@ class Resource<T : Any> internal constructor(
         revision++
     }
 
+    /** What the device kept from before: shown while there's nothing else, and never fresh, so it's still asked for. */
+    fun offer(value: T) {
+        followSession()
+        if (!canRequest || stored.value.hasContent) return
+        stored.value = shownState(value)
+        revision++
+    }
+
     /** For a response carrying the whole new value: it counts as fresh and an older read in flight can't land. */
     fun replace(value: T) {
         followSession()

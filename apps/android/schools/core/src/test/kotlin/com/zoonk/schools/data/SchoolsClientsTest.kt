@@ -77,6 +77,13 @@ class SchoolsClientsTest {
         }
 
     @Test
+    fun `what the office was left to decide isn't read as an answer`() {
+        answer(202, """{"held":true}""")
+        val held = assertThrows(ApiException::class.java) { runBlocking { LiveWaysIn(api).familyCode("link") } }
+        assertEquals(true, held.isHeld)
+    }
+
+    @Test
     fun `a refusal says its one word`() {
         answer(409, """{"error":{"code":"REFUSED","details":{"reason":"askDevice"},"message":"No"}}""")
         val refused = assertThrows(ApiException::class.java) { runBlocking { LiveWaysIn(api).card("link", isShared = null) } }

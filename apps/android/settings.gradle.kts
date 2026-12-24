@@ -46,9 +46,12 @@ include(
 include(
     ":schools:api",
     ":schools:app",
+    ":schools:attendance",
+    ":schools:classes",
     ":schools:core",
     ":schools:enter",
     ":schools:messages",
+    ":schools:paper",
     ":schools:resources",
     ":schools:today",
 )

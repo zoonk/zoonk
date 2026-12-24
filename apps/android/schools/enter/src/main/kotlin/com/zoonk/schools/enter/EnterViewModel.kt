@@ -381,7 +381,7 @@ class EnterViewModel(
 
     /** Whoever is here leaves so a student can come in. */
     fun endEveryone() {
-        sessions.signOutEveryone()
+        sessions.endEveryone()
         sendCard()
     }
 
