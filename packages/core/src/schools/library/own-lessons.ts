@@ -1,0 +1,114 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { oweSchoolWork } from "../due/school-due";
+import { readPlannedClass } from "../teaching/plan-place";
+
+const MOST_SHOWN = 30;
+export const MOST_TOPICS = 5;
+
+/** Zoonk's lessons are for everyone. One somebody keeps to themselves is only for the school that made it. */
+export async function mayUseLesson({
+  db,
+  isShared,
+  lessonId,
+}: {
+  db: SchoolsDb;
+  isShared: boolean;
+  lessonId: string;
+}): Promise<boolean> {
+  return isShared || (await db.ownLesson.count({ where: { id: lessonId } })) > 0;
+}
+
+/** The newest first. */
+export async function listOwnLessonIds({
+  db,
+  gradeKeys,
+  subjectKey,
+}: {
+  db: SchoolsDb;
+  gradeKeys: string[];
+  subjectKey: string;
+}): Promise<string[]> {
+  const rows = await db.ownLesson.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+    take: MOST_SHOWN,
+    where: { gradeKey: { in: gradeKeys }, subjectKey },
+  });
+
+  return rows.map(({ id }) => id);
+}
+
+const ownLessonSchema = z.object({
+  gradeKey: z.string(),
+  id: z.string(),
+  itemId: z.string().nullable(),
+  subjectKey: z.string(),
+  title: z.string(),
+});
+
+/** The lessons one school's teachers brought themselves, the newest first. */
+export const listOwnLessons = defineSchoolList({
+  area: "teaching",
+  from: ({ schoolId }) => ({ school: schoolId }),
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "listOwnLessons",
+  output: z.object({ lessons: z.array(ownLessonSchema) }),
+  run: async ({ reach }) => ({
+    lessons: await reach.ownLesson.findMany({ orderBy: { createdAt: "desc" }, take: MOST_SHOWN }),
+  }),
+});
+
+/** Puts lessons a teacher asked for from their own file in their school's library, to be written. */
+export const keepOwnLessons = defineSchoolChange({
+  area: "teaching",
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    gradeKey: z.string(),
+    lessons: z
+      .array(
+        z.strictObject({ id: uuidSchema(), itemId: uuidSchema().nullable(), title: z.string() }),
+      )
+      .min(1)
+      .max(MOST_TOPICS),
+    /** They said the file is theirs to use. */
+    mayUse: z.literal(true),
+  }),
+  name: "keepOwnLessons",
+  output: z.object({ added: z.int() }),
+  run: async ({ actor, db, now }, { classSubjectId, gradeKey, lessons }) => {
+    const { gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });
+
+    if (!gradeKeys.includes(gradeKey)) {
+      return refuse("notThere");
+    }
+
+    // The same file asked for again keeps what's there.
+    const added = await db.ownLesson.createManyAndReturn({
+      data: lessons.map((lesson) => ({
+        ...lesson,
+        gradeKey,
+        madeById: actor.personId,
+        subjectKey: subject.subjectKey,
+      })),
+      select: { id: true },
+      skipDuplicates: true,
+    });
+
+    // One transaction has one connection.
+    for (const { id } of added) {
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: id });
+    }
+
+    return {
+      after: { titles: lessons.map(({ title }) => title) },
+      before: null,
+      output: { added: added.length },
+    };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});

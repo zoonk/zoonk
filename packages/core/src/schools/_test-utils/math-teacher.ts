@@ -1,0 +1,59 @@
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { changeSchool } from "../access/run-school-capability";
+import { savePlans } from "../teaching/save-plan";
+import { makeOneSchool } from "./one-school";
+import { signInToSchool } from "./sign-in";
+import { writeItems } from "./written-item";
+
+export const WEDNESDAY = "2026-09-16";
+
+const FRIDAY = 5;
+
+export const classAt = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
+
+/** A teacher signed in, with one math class on Mondays, Wednesdays and Fridays at 9:00 that follows three items. */
+export async function makeMathTeacher() {
+  const teacher = await userFixture({ name: "Grace Lin" });
+  const items = await writeItems();
+
+  const school = await makeOneSchool({
+    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    staff: [
+      {
+        email: teacher.email,
+        name: ["Grace", "Lin"],
+        place: { inClass: "6A", subject: "math" },
+        role: "teacher",
+      },
+    ],
+  });
+
+  const classSubjectId = school.subjectId("6A", "math");
+
+  await school.within((db) =>
+    db.classSubject.update({
+      data: {
+        grades: [{ curriculum: items.curriculum, grade: "6" }],
+        meets: [classAt(1), classAt(3), classAt(FRIDAY)],
+      },
+      where: { id: classSubjectId },
+    }),
+  );
+
+  const signInTeacher = () => signInToSchool(teacher);
+  await signInTeacher();
+
+  const plan = (day: string, itemId = items.first, planId: string | null = items.planId) =>
+    changeSchool(savePlans, {
+      classSubjectId,
+      gradeKey: null,
+      plans: [{ day, itemId, planId, slot: 1 }],
+    });
+
+  const planOne = async (day: string = WEDNESDAY) => {
+    const saved = await plan(day);
+    return saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
+  };
+
+  return { classSubjectId, items, plan, planOne, school, signInTeacher };
+}

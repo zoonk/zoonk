@@ -1,12 +1,16 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type SchoolArea } from "../access/areas";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
 import { checkPlan } from "../plans/school-plan";
 import { changeSettings } from "./change-settings";
 import { type SchoolTool, isToolOn } from "./tools";
 
-const toolSchema = z.enum(["attendance", "marks", "messages"] satisfies SchoolTool[]);
+const areaTools = z.enum(["attendance", "marks", "messages"] satisfies SchoolTool[]);
+/** Off until a school says someone reads its teachers' plans before class. */
+const READS_PLANS = "readsPlans" as const;
+const toolSchema = z.enum([...areaTools.options, READS_PLANS]);
 const toolsSchema = z.object({ tools: z.array(z.object({ on: z.boolean(), tool: toolSchema })) });
 
 /** Only what its plan has: a teacher alone has none of them. */
@@ -15,19 +19,28 @@ export const seeSchoolTools = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolTools",
   output: toolsSchema,
-  run: async ({ school: { plan, settings } }) => ({
-    tools: toolSchema.options
-      .filter(
-        (tool) => checkPlan(plan, { action: "see", area: tool, audiences: ["staff"] }) === "open",
-      )
-      .map((tool) => ({ on: isToolOn({ settings, tool }), tool })),
-  }),
+  run: async ({ school: { kind, plan, settings } }) => {
+    const has = (area: SchoolArea) =>
+      checkPlan(plan, { action: "see", area, audiences: ["staff"] }) === "open";
+
+    return {
+      tools: [
+        ...areaTools.options
+          .filter((tool) => has(tool))
+          .map((tool) => ({ on: isToolOn({ settings, tool }), tool })),
+        // A teacher alone has nobody to read theirs.
+        ...(kind === "solo" || !has("teaching")
+          ? []
+          : [{ on: settings.readsPlans, tool: READS_PLANS }]),
+      ],
+    };
+  },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
 /** Off means it's gone from every menu, for everyone, and its records stay. */
 export const switchSchoolTool = defineSchoolChange({
-  alsoChanges: ["attendance", "marks", "messages", "results"],
+  alsoChanges: ["attendance", "marks", "messages", "results", "teaching"],
   area: "settings",
   input: z.strictObject({ on: z.boolean(), schoolId: uuidSchema(), tool: toolSchema }),
   name: "switchSchoolTool",
@@ -35,14 +48,17 @@ export const switchSchoolTool = defineSchoolChange({
   run: async ({ db, school }, { on, tool }) => {
     const { before } = await changeSettings(db, {
       schoolId: school.id,
-      toNext: ({ toolsOff }) => ({
-        toolsOff: [...toolsOff.filter((one) => one !== tool), ...(on ? [] : [tool])],
-      }),
+      toNext: ({ toolsOff }) =>
+        tool === READS_PLANS
+          ? { readsPlans: on }
+          : { toolsOff: [...toolsOff.filter((one) => one !== tool), ...(on ? [] : [tool])] },
     });
 
     return {
       after: { [tool]: on },
-      before: { [tool]: isToolOn({ settings: before, tool }) },
+      before: {
+        [tool]: tool === READS_PLANS ? before.readsPlans : isToolOn({ settings: before, tool }),
+      },
       output: {},
     };
   },

@@ -25,15 +25,7 @@ const RELATIONS = [
 ] as const;
 
 /** A new phone or address: typed, then proved with the code that arrives there. */
-export function AddContact({
-  onClose,
-  personId,
-  schoolId,
-}: {
-  onClose: () => void;
-  personId: string;
-  schoolId: string;
-}) {
+export function AddContact({ onClose, personId }: { onClose: () => void; personId: string }) {
   const t = useExtracted();
   const router = useRouter();
   const field = useId();
@@ -41,7 +33,7 @@ export function AddContact({
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [problem, setProblem] = useState<"failed" | "gone" | "tooMany" | "wrong" | null>(null);
   const [isSending, startSending] = useTransition();
-  const to = { address, personId, schoolId };
+  const to = { address, personId };
 
   const ask = () =>
     startSending(async () => {

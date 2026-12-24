@@ -103,10 +103,16 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [],
     input: copyOf,
   },
+  recordAiChoice: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ personId }) => ({ adultId: randomUUID(), mayUse: false, personId }),
+  },
   removeOwnContact: {
     ...onOwnChild,
     input: ({ personId }) => ({ contactId: randomUUID(), personId }),
   },
+  sayAiChoice: { ...onOwnChild, input: ({ personId }) => ({ mayUse: true, personId }) },
   sayWhereTheyAre: {
     can: ["coordinator", "homeroom", "mathTeacher", "office", "principal", "substitute"],
     canElsewhere: ["coordinator", "office", "principal"],
@@ -116,6 +122,12 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     can: SCHOOL_WIDE,
     canElsewhere: SCHOOL_WIDE,
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeAiChoice: { ...onOwnChild },
+  seeAiNoes: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ personId }) => ({ personId }),
   },
   seeAlarms: {
     can: SCHOOL_WIDE,
@@ -164,8 +176,17 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SCHOOL_WIDE,
     input: ({ schoolId }) => ({ schoolId, words: "No classes on Monday" }),
   },
-  stopMessages: onOwnCopy,
+  // Turned back on and not off, or whoever comes after has no link left.
+  stopMessages: {
+    ...onOwnCopy,
+    input: (place, world) => ({ ...copyOf(place, world), stops: false }),
+  },
   takeBackMessage: { can: [...WRITES_TO_FAMILIES, "helper"], canElsewhere: [], input: copyOf },
+  tellAboutReading: {
+    can: SCHOOL_WIDE,
+    canElsewhere: SCHOOL_WIDE,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   writeInTalk: {
     can: [...RECIPIENT, ...WRITES_TO_FAMILIES, "helper"],
     canElsewhere: [],

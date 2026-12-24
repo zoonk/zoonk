@@ -1,19 +1,15 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { deriveCode, makeKeyLink } from "../keys/derive-key";
 import { toFullName } from "../keys/key-students";
-import { ensureKeys, listLiveKeys, stopKeys } from "../keys/live-keys";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
+import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
-import { type Offers, readOffers } from "./offers";
 
-const INVITATION_DAYS = 14;
 /** A large school's whole staff at once. */
 const MOST_AT_ONCE = 400;
 
@@ -73,8 +69,8 @@ export const seeStaffToInvite = defineSchoolRead({
   run: async ({ db, may, now, school }) => {
     // Only whoever could invite them has a use for who isn't in.
     const people = may("change", "roles") ? await listStaffNotIn({ db, now }) : [];
-    const owners = people.map(({ id }) => ({ personId: id }));
-    const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
+    const personIds = people.map(({ id }) => id);
+    const keys = await listOpenInvitations({ db, now, personIds });
 
     return people.map((person) => ({
       classNames: [
@@ -97,85 +93,6 @@ export const seeStaffToInvite = defineSchoolRead({
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
-
-const invitedSchema = z.object({
-  code: z.string(),
-  link: z.string(),
-  name: z.string(),
-  personId: z.string(),
-  until: z.iso.datetime(),
-});
-
-export type Invited = z.infer<typeof invitedSchema>;
-
-type Invitee = { id: string; name: string; roleIds: readonly string[] };
-
-/** Whoever got another role since their code was made needs a new one: the old one doesn't open it. */
-async function stopOutdated({
-  db,
-  isNew,
-  now,
-  people,
-}: {
-  db: SchoolsDb;
-  isNew: boolean;
-  now: Date;
-  people: readonly Invitee[];
-}): Promise<void> {
-  const owners = people.map(({ id }) => ({ personId: id }));
-  const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
-
-  const outdated = people.filter(({ id, roleIds }) => {
-    const own = keys.filter(({ personId }) => personId === id);
-    const offered = new Set(own.flatMap((key) => readOffers(key.offers)));
-    return isNew || roleIds.some((roleId) => !offered.has(roleId));
-  });
-
-  for (const { id } of outdated) {
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    await stopKeys({ db, kind: "invitation", now, owner: { personId: id } });
-  }
-}
-
-/** The same code while it lasts, so a page printed twice is one page. */
-export async function makeInvitations({
-  db,
-  isNew,
-  now,
-  people,
-}: {
-  db: SchoolsDb;
-  isNew: boolean;
-  now: Date;
-  people: readonly Invitee[];
-}): Promise<Invited[]> {
-  await stopOutdated({ db, isNew, now, people });
-  const endsAt = new Date(now.getTime() + INVITATION_DAYS * MS_PER_DAY);
-
-  const owners = people.map(({ id, roleIds }) => ({
-    offers: { roleIds: [...roleIds] } satisfies Offers,
-    personId: id,
-  }));
-
-  await ensureKeys({ db, endsAt, kind: "invitation", now, owners });
-  const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
-
-  return people.flatMap(({ id, name }) => {
-    const key = keys.find(({ personId }) => personId === id);
-
-    return key?.endsAt
-      ? [
-          {
-            code: deriveCode(key),
-            link: makeKeyLink(key),
-            name,
-            personId: id,
-            until: key.endsAt.toISOString(),
-          },
-        ]
-      : [];
-  });
-}
 
 const personIdsSchema = z.array(uuidSchema()).min(1).max(MOST_AT_ONCE);
 
@@ -290,8 +207,8 @@ export const seeFamiliesToInvite = defineSchoolRead({
       ? await listFamiliesNotIn({ classId, db, now, school })
       : [];
 
-    const owners = people.map(({ id }) => ({ personId: id }));
-    const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
+    const personIds = people.map(({ id }) => id);
+    const keys = await listOpenInvitations({ db, now, personIds });
     const handedOver = await listHandedOver(db, people);
 
     return people.map((person) => ({

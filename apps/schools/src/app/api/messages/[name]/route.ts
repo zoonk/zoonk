@@ -47,7 +47,10 @@ export const POST = appPostRoute<{ name: string }>("messagesRoute", async (reque
 
   const { input, key, link } = sent.data;
   const opened = link ? readDeliveryLink(link, new Date()) : null;
-  const asked = opened ? { ...input, deliveryId: opened.deliveryId } : input;
+  const { deliveryId, way } = opened ?? {};
+  // "Stop" is about the phone or address this very link went to.
+  const isStop = name === stopMessages.name;
+  const asked = opened ? { ...input, deliveryId, ...(isStop && { way }) } : input;
   const read = READS.get(name);
 
   if (read) {

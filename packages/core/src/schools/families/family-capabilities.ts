@@ -1,6 +1,7 @@
 import { announceAbsence } from "../absences/announce-absence";
 import { callFamily, sayWhereTheyAre, seeAbsences, seeAlarms } from "../absences/list-absences";
 import { type SchoolCapability } from "../access/define-school-capability";
+import { recordAiChoice, sayAiChoice, seeAiChoice, seeAiNoes } from "../ai/family-no";
 import {
   bookMeeting,
   bookTogether,
@@ -17,6 +18,7 @@ import { changeQuietHours, seeQuietHours } from "../messages/quiet-hours-setting
 import { seeMessage } from "../messages/see-message";
 import { seeSentMessage, seeThread } from "../messages/see-thread";
 import { sendMessage, sendToSchool, takeBackMessage, writeInTalk } from "../messages/send-message";
+import { tellAboutReading } from "../messages/tell-about-reading";
 import { seeTeachers, writeToTeacher } from "../messages/write-to-teacher";
 import {
   answerFamilyRequest,
@@ -44,6 +46,10 @@ export const FAMILY_CAPABILITIES = [
   listChildren,
   listQuestions,
   seeReportWords,
+  recordAiChoice,
+  sayAiChoice,
+  seeAiChoice,
+  seeAiNoes,
   addOwnContact,
   removeOwnContact,
   bookMeeting,
@@ -66,6 +72,7 @@ export const FAMILY_CAPABILITIES = [
   seeThread,
   sendMessage,
   sendToSchool,
+  tellAboutReading,
   takeBackMessage,
   writeInTalk,
   seeTeachers,

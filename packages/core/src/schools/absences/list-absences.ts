@@ -1,4 +1,5 @@
 import "server-only";
+import { type AbsenceWhereInput, AnyNull } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -36,27 +37,43 @@ const waitingSchema = z.object({
     z.object({ name: z.string(), number: z.string(), relation: z.string(), shown: z.string() }),
   ),
   /**
-   * How far the message got: `alarm`, nobody to tell, on its way, sent, opened, or that the family said they're
-   * coming later and they aren't here yet.
+   * How far the message got: `alarm`, words of the family's that a person has to read, nobody to tell, on its way,
+   * sent, opened, or that the family said they're coming later and they aren't here yet.
    */
-  state: z.enum(["alarm", "later", "nobody", "opened", "sent", "unreached", "waiting"]),
+  state: z.enum(["alarm", "later", "nobody", "opened", "sent", "toRead", "unreached", "waiting"]),
 });
 export type WaitingAbsence = z.output<typeof waitingSchema>;
 
 type State = WaitingAbsence["state"];
 
-/** A child nobody can place, then whoever must be called, then those whose family may still answer. */
-const ORDER: State[] = ["alarm", "nobody", "unreached", "opened", "sent", "waiting", "later"];
+/**
+ * A child nobody can place, then what a family wrote and nobody has settled, since it may say the same, then
+ * whoever must be called and those whose family may still answer.
+ */
+const ORDER: State[] = [
+  "alarm",
+  "toRead",
+  "nobody",
+  "unreached",
+  "opened",
+  "sent",
+  "waiting",
+  "later",
+];
 
 function readState({
   absence,
   copies,
 }: {
   absence: { state: string };
-  copies: readonly { openedAt: Date | null; state: string }[] | null;
+  copies: readonly { answer: unknown; openedAt: Date | null; state: string }[] | null;
 }): State {
   if (absence.state === "alarm") {
     return "alarm";
+  }
+
+  if (copies?.some(({ answer }) => readAnswer(answer)?.choice === null)) {
+    return "toRead";
   }
 
   if (absence.state === "explained") {
@@ -83,6 +100,19 @@ function readState({
     ? "unreached"
     : "waiting";
 }
+
+/**
+ * What a family says without a tap may be "she's ill" or "I don't know where she is", so it settles nothing: it
+ * stays, whatever day it's from, until a person at school closes it.
+ */
+const TO_READ = {
+  message: {
+    deliveries: {
+      some: { answer: { equals: AnyNull, path: ["choice"] }, answeredAt: { not: null } },
+    },
+  },
+  state: { in: ["asked", "explained"] },
+} satisfies AbsenceWhereInput;
 
 /** The children nobody has heard about today, and any alarm still open from before. */
 export const seeAbsences = defineSchoolRead({
@@ -114,6 +144,7 @@ export const seeAbsences = defineSchoolRead({
       where: {
         OR: [
           { state: "alarm" },
+          TO_READ,
           { startsOn: today, state: "asked" },
           { reason: "later", startsOn: today, state: "explained" },
         ],
@@ -223,7 +254,7 @@ export const seeAlarms = defineSchoolRead({
         name: z.string(),
       }),
     ),
-    /** Children whose family nobody could reach, or who hasn't answered. */
+    /** Children whose family nobody could reach, hasn't answered, or wrote what nobody settled. */
     waiting: z.int(),
   }),
   run: async ({ db, now, school }) => {
@@ -257,7 +288,9 @@ export const seeAlarms = defineSchoolRead({
           name: getFullName(person),
         };
       }),
-      waiting: await db.absence.count({ where: { startsOn: today, state: "asked" } }),
+      waiting: await db.absence.count({
+        where: { OR: [TO_READ, { startsOn: today, state: "asked" }] },
+      }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

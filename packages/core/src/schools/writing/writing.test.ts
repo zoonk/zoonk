@@ -11,7 +11,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { AI_CONSENT } from "../ai/may-use-ai";
+import { sayAiChoice } from "../ai/family-no";
 import { watchWords } from "../ai/watch-words";
 import { listMyWork } from "../student/list-my-work";
 import { checkWork, seeToCheck } from "../work/check-work";
@@ -135,6 +135,10 @@ async function seeAsStudent(assignmentId: string) {
     await asStudent(() => askSchool(seeHandIn, { assignmentId })),
   );
 }
+
+/** Her mother's own word, from her page. */
+const sayAi = (mayUse: boolean) =>
+  world.as("mother", () => changeSchool(sayAiChoice, { mayUse, personId: world.home.personId }));
 
 const countOwed = (rowId: string, kind = "readWriting") =>
   prisma.schoolDue.count({ where: { kind, rowId } });
@@ -313,7 +317,6 @@ describe("a text a student hands in", () => {
   });
 
   it("asks no model with the tool off, or for a family that said no after it was handed in", async () => {
-    const { personId } = world.home;
     await setTools({});
     const off = await give();
     const sent = await send(off.assignmentId);
@@ -326,25 +329,30 @@ describe("a text a student hands in", () => {
     const { assignmentId } = await give();
     const { workId } = await send(assignmentId);
 
-    await inSchool(({ db }) =>
-      db.schoolConsent.create({
-        data: {
-          answer: false,
-          answeredAt: new Date(),
-          answeredBy: "Her mother",
-          personId,
-          proof: "At the office",
-          purpose: AI_CONSENT,
-        },
-      }),
-    );
+    ready(await sayAi(false));
 
     await readFirst(workId);
-    await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
+    ready(await sayAi(true));
 
     expect(readStudentWriting).not.toHaveBeenCalled();
     expect(checkStudentDanger).not.toHaveBeenCalled();
     expect(exits).toStrictEqual([]);
+    await expect(countOwed(workId)).resolves.toBe(0);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+  });
+
+  it("keeps nothing of a reading that a family's no came in the middle of", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId);
+
+    vi.mocked(readStudentWriting).mockImplementationOnce(async () => {
+      ready(await sayAi(false));
+      return { data: goodRead(ids) } as Awaited<ReturnType<typeof readStudentWriting>>;
+    });
+
+    await readFirst(workId);
+    ready(await sayAi(true));
+
     await expect(countOwed(workId)).resolves.toBe(0);
     await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
   });

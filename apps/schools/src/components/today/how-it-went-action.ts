@@ -8,6 +8,7 @@ import { z } from "zod";
 const inputSchema = z.object({
   classSubjectId: z.string(),
   day: z.string(),
+  isFinished: z.boolean(),
   note: z.string(),
   slot: z.number(),
   state: z.enum(["skipped", "taught"]),
@@ -23,7 +24,6 @@ export async function sayHowItWentAction(
     return false;
   }
 
-  const { classSubjectId, day, note, slot, state } = sent.data;
-  const { status } = await changeSchool(sayHowItWent, { classSubjectId, day, note, slot, state });
+  const { status } = await changeSchool(sayHowItWent, sent.data);
   return status === "ready";
 }

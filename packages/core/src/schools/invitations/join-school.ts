@@ -9,12 +9,12 @@ import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
 import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
 import { type Adult, clearJoined, getAdult, isWrittenAsThem, joinPerson } from "./join-person";
-import { readOffers } from "./offers";
+import { type Offers, readOffers } from "./offers";
 
 /** A printed code as it was typed, or what the square or the email's link holds. */
 export type InvitationProof = { code: string } | { link: string };
 
-type Invitation = { keyId: string; personId: string; roleIds: string[]; schoolId: string };
+type Invitation = { keyId: string; personId: string; schoolId: string } & Offers;
 
 const NAMES = { calledName: true, familyName: true, givenName: true } as const;
 
@@ -76,14 +76,15 @@ async function findInvitation({
     return "used";
   }
 
-  return key.stoppedAt || !key.endsAt || key.endsAt <= new Date()
-    ? "ended"
-    : {
-        keyId: key.id,
-        personId: key.personId,
-        roleIds: readOffers(key.offers),
-        schoolId: key.schoolId,
-      };
+  if (key.stoppedAt || !key.endsAt || key.endsAt <= new Date()) {
+    return "ended";
+  }
+
+  const { id: keyId, personId, schoolId } = key;
+  const invitation = { keyId, personId, schoolId, ...readOffers(key.offers) };
+
+  // It needed a code when it was made, and there's nowhere left to send that one.
+  return invitation.holderId && !(await findHolder(invitation)) ? "ended" : invitation;
 }
 
 /**
@@ -238,14 +239,14 @@ export async function joinSchool(
     return { status: found };
   }
 
-  const { personId, schoolId } = found;
+  const { holderId, personId, schoolId } = found;
 
   // The school wrote this very account's address on them, which is what a code would prove.
   const isWritten = await workInSchool(schoolId, ({ db }) => isWrittenAsThem({ db, personId }));
 
   const holder: HolderAnswer = isWritten
     ? { status: "notNeeded" }
-    : await checkHolder({ code, personId, schoolId });
+    : await checkHolder({ code, holderId, personId, schoolId });
 
   if (holder.status !== "notNeeded" && holder.status !== "proven") {
     return holder;

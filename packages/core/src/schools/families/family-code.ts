@@ -31,8 +31,8 @@ type Known = {
 
 /**
  * Whose link it is and where to reach them: the way that message went, or another that still works. An old link
- * still says so, which is how a family gets back in a year later. Null for one nobody signed, or whose person
- * has no child left here to see.
+ * still says so, which is how a family gets back in a year later. Null for one nobody signed, whose person has no
+ * child left here to see, or that went to an address the school took out: it may never have been theirs.
  */
 async function findLinkContact(link: string): Promise<Known | null> {
   const opened = readDeliveryLink(link, new Date());
@@ -41,7 +41,7 @@ async function findLinkContact(link: string): Promise<Known | null> {
     return null;
   }
 
-  const { deliveryId, schoolId } = opened;
+  const { deliveryId, schoolId, way } = opened;
 
   return workInSchool(schoolId, async ({ db, school }) => {
     const delivery = await db.messageDelivery.findUnique({
@@ -58,8 +58,11 @@ async function findLinkContact(link: string): Promise<Known | null> {
 
     const { contacts } = delivery.person;
     const ways = listWaysToReach({ channels: new Set(openChannels().keys()), contacts });
-    const went = readTries(delivery.tries).at(-1)?.contactId;
-    const contact = ways.find(({ id }) => id === went) ?? ways[0];
+    const went = readTries(delivery.tries).at(way)?.contactId;
+
+    const contact = contacts.some(({ id }) => id === went)
+      ? (ways.find(({ id }) => id === went) ?? ways[0])
+      : null;
 
     return contact
       ? {

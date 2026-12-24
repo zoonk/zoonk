@@ -191,6 +191,7 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
         className: room.className,
         question: playing.question,
         screen: null,
+        step: null,
         turn: 0,
         until: 0,
       }}

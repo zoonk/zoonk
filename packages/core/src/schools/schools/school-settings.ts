@@ -89,6 +89,10 @@ export const schoolSettingsSchema = z.strictObject({
     .describe(
       "When no message goes out, by the school's clock, except about a child who isn't there",
     ),
+  readsPlans: z
+    .boolean()
+    .default(false)
+    .describe("Whether someone reads a teacher's plans before class"),
   roles: z.record(z.string(), roleSchema).default({}),
   toolsOff: z.array(z.string()).default([]),
 });

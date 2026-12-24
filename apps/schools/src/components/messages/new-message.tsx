@@ -21,6 +21,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LanguagesIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
+import { KeptNote } from "./kept-note";
 import { useLanguageName } from "./use-language-name";
 import { ALL, type Recipients, SOME, WhoFor } from "./who-for";
 
@@ -124,6 +125,7 @@ function WordsFor({
           })}
         </p>
       )}
+      <KeptNote />
     </div>
   );
 }

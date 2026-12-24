@@ -26,7 +26,7 @@ const MAX_NOTE = 1000;
 export function HowItWent({ meeting, onSaved }: { meeting: TodayMeeting; onSaved: () => void }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
-  const [state, setState] = useState<"skipped" | "taught">("taught");
+  const [state, setState] = useState<"skipped" | "started" | "taught">("taught");
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
@@ -40,9 +40,10 @@ export function HowItWent({ meeting, onSaved }: { meeting: TodayMeeting; onSaved
         sayHowItWentAction({
           classSubjectId: classSubjectId ?? "",
           day,
+          isFinished: state === "taught",
           note,
           slot: sessionSlot,
-          state,
+          state: state === "skipped" ? state : "taught",
         }),
       );
 
@@ -72,6 +73,19 @@ export function HowItWent({ meeting, onSaved }: { meeting: TodayMeeting; onSaved
             >
               {t("We had class")}
             </Toggle>
+            {meeting.plans.length > 0 && (
+              <Toggle
+                onPressedChange={() => setState("started")}
+                pressed={state === "started"}
+                size="lg"
+                variant="outline"
+              >
+                {t({
+                  description: "The class happened and there's more of its topic to teach.",
+                  message: "We didn’t finish",
+                })}
+              </Toggle>
+            )}
             <Toggle
               onPressedChange={() => setState("skipped")}
               pressed={state === "skipped"}

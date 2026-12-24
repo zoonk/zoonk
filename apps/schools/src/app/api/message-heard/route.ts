@@ -14,7 +14,7 @@ export const POST = appPostRoute("messageHeardRoute", async (request) => {
 
   const message = await readTheirMessage({ deliveryId, link });
 
-  return message
+  return message?.mayAnswer
     ? {
         data: await hearAnswer({ audio: new Uint8Array(await file.arrayBuffer()), message }),
         status: "ready",

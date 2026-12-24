@@ -5,6 +5,8 @@ export type SeededName = readonly [given: string, family: string];
 export type SeededClass = {
   grade: string;
   name: string;
+  /** What it has besides a board. */
+  room?: readonly ("phone" | "projector" | "tablets")[];
   students: readonly SeededName[];
   subjects: readonly string[];
 };

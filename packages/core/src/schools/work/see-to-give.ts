@@ -6,6 +6,7 @@ import { isToolForGrades } from "../ai/may-use-ai";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
+import { listOwnLessonIds } from "../library/own-lessons";
 import { buildCalendar } from "../places/calendar";
 import { localizedSchema } from "../places/place-schema";
 import { readTestRules } from "../tests/test-rules";
@@ -32,6 +33,8 @@ const toGiveSchema = z.object({
   lessonIds: z.array(z.string()),
   /** Those since the last test. */
   newLessonIds: z.array(z.string()),
+  /** The school's own lessons for this subject in this class's grades. */
+  ownLessonIds: z.array(z.string()),
   schoolId: z.string(),
   students: z.array(
     z.object({
@@ -124,6 +127,7 @@ export const seeToGive = defineSchoolRead({
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),
       newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),
+      ownLessonIds: await listOwnLessonIds({ db, gradeKeys: schoolClass.gradeKeys, subjectKey }),
       schoolId: school.id,
       students: students.map((student) => {
         const { gradeKey = "" } = enrollments.find(({ id }) => id === student.enrollmentId) ?? {};

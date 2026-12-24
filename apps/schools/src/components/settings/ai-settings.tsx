@@ -240,7 +240,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
           </PageSectionFooter>
         )}
       </PageSection>
-      <AiToolSwitches onSave={save} settings={shown} />
+      <AiToolSwitches onSave={save} schoolId={schoolId} settings={shown} />
       <AiNever />
     </>
   );

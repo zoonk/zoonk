@@ -9,6 +9,7 @@ import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seedFamilies } from "./seed-families";
+import { seedUnits } from "./seed-units";
 import { seededId } from "./seeded-ids";
 import {
   type SeededAdult,
@@ -16,7 +17,7 @@ import {
   type SeededSchool,
   writeSchool,
 } from "./write-school";
-import { type SeededTeaching, seedCurricula, writeTeaching } from "./write-teaching";
+import { type SeededTeaching, followCourse, seedCurricula, writeTeaching } from "./write-teaching";
 
 const SPRING_YEAR = 2026;
 const AUTUMN_YEAR = 2026;
@@ -29,6 +30,7 @@ const RIVERBEND: SeededSchool = {
     {
       grade: "6",
       name: "6A",
+      room: ["projector", "tablets"],
       students: [
         ["Ava", "Moss"],
         ["Ben", "Ito"],
@@ -137,6 +139,7 @@ const JARDIM: SeededSchool = {
     {
       grade: "6",
       name: "6º A",
+      room: ["phone"],
       students: [
         ["Alice", "Moura"],
         ["Bento", "Falcão"],
@@ -434,13 +437,13 @@ const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
   {
     school: RIVERBEND,
     teaching: [
-      { meets: [at9(1), at9(3), at9(5)], name: "6A", subject: "math", taught: 0.5 },
-      { meets: [at11(1), at11(3)], name: "7B", subject: "math", taught: 0.4 },
+      { meets: [at9(1), at9(3), at9(5)], name: "6A", subject: "math", taught: 2 },
+      { meets: [at11(1), at11(3)], name: "7B", subject: "math", taught: 0 },
     ],
   },
   {
     school: JARDIM,
-    teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 0.6 }],
+    teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 21 }],
   },
 ];
 
@@ -518,10 +521,12 @@ export async function seedSchools(): Promise<void> {
 
   const math = { className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] } as const;
 
-  const practice = await seedClassLesson(math);
+  const { courseId, lessonId, ...practice } = await seedClassLesson(math);
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
   await seedClassWriting(math);
   await seedClassTest({ ...math, ...practice });
+  const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
+  await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });
   await seedClassYear(YEAR_AT_JARDIM);
 
   await seedFamilies({

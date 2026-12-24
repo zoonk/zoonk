@@ -1,15 +1,20 @@
-import { getGivePracticePath } from "@/lib/school-paths";
+import { getGivePracticePath, getSkillPlanPath } from "@/lib/school-paths";
 
 /**
- * Where a teacher goes to teach one skill to the students who need it, after a test: today, practice on it
- * for them, ready to give.
+ * Where a teacher goes to teach one skill again after a test: a class on it when half the class or more needs
+ * it, and practice for the few who do, ready to give, when it's fewer.
  */
-export function getTeachAgainPath(needs: {
+export function getTeachAgainPath({
+  of,
+  ...needs
+}: {
   classId: string;
   classSubjectId: string;
+  /** How many took the test. */
+  of: number;
   /** Those it's for. */
   personIds: readonly string[];
   skillId: string;
 }) {
-  return getGivePracticePath(needs);
+  return needs.personIds.length * 2 < of ? getGivePracticePath(needs) : getSkillPlanPath(needs);
 }

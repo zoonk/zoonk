@@ -86,7 +86,7 @@ const SUBJECTS: Record<string, string[]> = {
 };
 
 const HIGH_SCHOOL = ["EM1", "EM2", "EM3"];
-const CREDIT = "bncc.dev (mantido pela Profy)";
+const CREDIT = "Textos da BNCC reunidos por bncc.dev (mantido pela Profy), licença CC BY 4.0.";
 
 function find<T>(record: Record<string, T>, key: string): T {
   const value = record[key];

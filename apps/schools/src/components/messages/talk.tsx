@@ -18,6 +18,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
 import { useMessage } from "../family/use-message";
+import { KeptNote } from "./kept-note";
 import { useLanguageName } from "./use-language-name";
 
 const MAX_WORDS = 2000;
@@ -201,6 +202,7 @@ export function Talk({
         ))}
       </div>
       {canWrite && <Write deliveryId={id} to={other} />}
+      <KeptNote />
     </div>
   );
 }

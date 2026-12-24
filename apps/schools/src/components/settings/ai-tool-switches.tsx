@@ -58,9 +58,11 @@ type ToolRow = { description?: string; icon: React.ReactNode; label: string; too
 /** What AI does for students, where their grade may use it, and what it does for their teachers. */
 export function AiToolSwitches({
   onSave,
+  schoolId,
   settings,
 }: {
   onSave: (change: { isOn: boolean; tool: Tool }) => void;
+  schoolId: string;
   settings: Settings;
 }) {
   const t = useExtracted();
@@ -114,9 +116,12 @@ export function AiToolSwitches({
         </PageSection>
       ))}
       <TellFamilies
+        maySend={settings.mayTellFamilies}
         onOpenChange={setIsTelling}
         onTurnOn={() => onSave({ isOn: true, tool: "readAloud" })}
         open={isTelling}
+        schoolId={schoolId}
+        toldAt={settings.toldAboutReading}
       />
     </>
   );

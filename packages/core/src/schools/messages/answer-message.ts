@@ -5,6 +5,7 @@ import { answerAbsence } from "../absences/settle-absence";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { seal } from "../access/seal";
 import { toJson } from "../work/to-json";
+import { mustBeTheirs } from "./may-answer";
 import {
   ABSENCE_ANSWERS,
   type AbsenceAnswer,
@@ -69,6 +70,8 @@ export const answerMessage = defineSchoolChange({
     if (delivery.personId !== actor.personId) {
       return refuse("ownMessage");
     }
+
+    await mustBeTheirs({ adultId: actor.personId, childIds: delivery.childIds, db, now, school });
 
     const before = readAnswer(delivery.answer);
     const isAnswer = choice !== null || message.absenceId !== null || Boolean(files.file);

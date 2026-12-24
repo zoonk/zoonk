@@ -1,0 +1,117 @@
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { WeekScreen } from "@/components/week/week-screen";
+import { getFirstWeekday } from "@/lib/first-weekday";
+import { readDay } from "@/lib/read-query";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getWeekPath } from "@/lib/school-paths";
+import { getWeek } from "@zoonk/core/schools/teaching/get-week";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = Pick<PageProps<"/[lang]/week">, "searchParams">;
+
+const DAYS = ["a", "b", "c", "d", "e"];
+
+async function getTitle() {
+  const t = await getExtracted();
+  return t({ description: "[noun] A teacher's classes of one week.", message: "Week" });
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await getTitle() };
+}
+
+/** The week before and the one after. */
+async function OtherWeeks({ from }: { from: string }) {
+  const t = await getExtracted();
+  const look = buttonVariants({ size: "icon-lg", variant: "outline" });
+
+  return (
+    <nav aria-label={t("Weeks")} className="flex shrink-0 gap-2">
+      <LearnLink
+        aria-label={t("The week before")}
+        className={look}
+        href={getWeekPath(addIsoDays({ day: from, days: -DAYS_PER_WEEK }))}
+      >
+        <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
+      </LearnLink>
+      <LearnLink
+        aria-label={t("The week after")}
+        className={look}
+        href={getWeekPath(addIsoDays({ day: from, days: DAYS_PER_WEEK }))}
+      >
+        <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
+      </LearnLink>
+    </nav>
+  );
+}
+
+function WeekSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid gap-2 lg:grid-cols-5">
+      {DAYS.map((day) => (
+        <Skeleton className="h-20 rounded-xl lg:h-56" key={day} />
+      ))}
+    </div>
+  );
+}
+
+async function ShownWeek({ searchParams }: Props) {
+  const [t, locale, title, { day }] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getTitle(),
+    searchParams,
+  ]);
+
+  const answer = await getWeek({
+    day: readDay(day) ?? null,
+    // The calendar counts from 1 for Monday to 7, where a language's own Sunday is 0.
+    firstWeekday: getFirstWeekday(locale) || DAYS_PER_WEEK,
+  });
+
+  if (answer.status === "signedOut") {
+    return <SignInGate next="/week" />;
+  }
+
+  const week = readyOrMissing(answer);
+
+  return (
+    <PlaceChildPage
+      back={{ href: "/today", label: t("Today") }}
+      readout={<OtherWeeks from={week.from} />}
+      title={title}
+    >
+      {week.tracks.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("No classes coming up")}</p>
+      ) : (
+        <WeekScreen key={week.from} week={week} />
+      )}
+    </PlaceChildPage>
+  );
+}
+
+export default async function WeekPage(props: Props) {
+  const [t, title] = await Promise.all([getExtracted(), getTitle()]);
+
+  return (
+    <Suspense
+      fallback={
+        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={title}>
+          <WeekSkeleton />
+        </PlaceChildPage>
+      }
+    >
+      <ShownWeek {...props} />
+    </Suspense>
+  );
+}

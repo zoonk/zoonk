@@ -1,5 +1,10 @@
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { type DateFormat, formatIsoDate, formatTimeOfDay } from "@zoonk/utils/date-format";
+import {
+  type DateFormat,
+  formatIsoDate,
+  formatNearDay,
+  formatTimeOfDay,
+} from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 
 const HOUR_AT = "YYYY-MM-DDT".length;
@@ -17,7 +22,16 @@ export function showComingDay({
 }): string {
   return day <= addIsoDays({ day: today, days: DAYS_A_NAME_IS_ENOUGH })
     ? formatIsoDate({ isoDate: day, locale, role: "weekday", today })
-    : formatIsoDate({ isoDate: day, locale, today, weekday: true });
+    : formatIsoDate({ isoDate: day, locale, today, weekday: true, year: "never" });
+}
+
+/** The same, with "today" and "tomorrow" said as people say them. Written for the middle of a line. */
+export function showNearDay({ day, locale, today }: Parameters<typeof showComingDay>[0]): string {
+  const near = [today, addIsoDays({ day: today, days: 1 })].indexOf(day);
+
+  return near === -1
+    ? showComingDay({ day, locale, today })
+    : formatNearDay({ days: near, locale });
 }
 
 /** 24-hour, on the school's clock and never the reader's. */

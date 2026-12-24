@@ -16,6 +16,8 @@ const messageAsksSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("absence") }),
   /** The child came in after all, so whoever was told hears that too. */
   z.object({ kind: z.literal("arrived") }),
+  /** A device may listen to their child read. Its words are ours too: a family's say rests on them. */
+  z.object({ kind: z.literal("readingAloud") }),
   z.object({ kind: z.literal("yesNo") }),
   z.object({ kind: z.literal("signature") }),
   z.object({ kind: z.literal("file") }),
