@@ -35,6 +35,11 @@ const MAX_EMPTY = 0.07;
 /** On a sheet marked more faintly than this, a row is blank only when it's far cleaner than a mark. */
 const CLEAR_TIMES = 3;
 const BLANK_SHARE = 0.25;
+/**
+ * With nothing on the sheet darker than this, nobody wrote on it. The faintest hand's darkest mark is half
+ * as dark again, and clean paper stays under it in every photo of the bench.
+ */
+const UNTOUCHED = 0.04;
 /** Dark paper around a bubble can hide a faint mark inside it. */
 const MAX_AROUND_BLANK = 0.04;
 
@@ -109,6 +114,11 @@ export function readBubbles({
 
 function limitsFor(levels: number[][]) {
   const sorted = levels.flat().toSorted((a, b) => a - b);
+
+  if (sorted.at(-1)! <= UNTOUCHED) {
+    return { blank: UNTOUCHED, empty: UNTOUCHED, filled: UNTOUCHED * 1.5 };
+  }
+
   const at = (place: number) => sorted[Math.floor(sorted.length * place)]!;
 
   // At least half the bubbles are empty, since a question has two or more.

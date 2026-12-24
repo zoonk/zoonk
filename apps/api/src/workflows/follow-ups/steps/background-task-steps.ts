@@ -4,6 +4,7 @@ import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import { proposeOnboardingMemory } from "@zoonk/core/memory/memory-follow-ups";
 import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-mistake-cause";
+import { correctGivenQuestions } from "@zoonk/core/schools/tests/correct-given-tests";
 import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-session-day";
 import {
   askToCancelSecondStorePlus,
@@ -51,6 +52,11 @@ export async function settleSessionDayStep(input: Parameters<typeof settleOwedSe
 export async function updateLessonsShowingStep(input: Parameters<typeof updateLessonsShowing>[0]) {
   "use step";
   await updateLessonsShowing(input);
+}
+
+export async function correctGivenQuestionsStep(itemId: string) {
+  "use step";
+  await correctGivenQuestions(itemId);
 }
 
 export async function proposeOnboardingMemoryStep(input: {

@@ -11,6 +11,7 @@ import {
   askToCancelSecondStorePlusStep,
   checkFactSensitivityStep,
   checkMistakePatternStep,
+  correctGivenQuestionsStep,
   endWebPlusBesideStoreStep,
   gradeMockEssayStep,
   proposeOnboardingMemoryStep,
@@ -131,6 +132,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return checkFactSensitivityStep(task.input);
     case "voiceWord":
       return voiceWord({ ...task.input, userId });
+    case "correctGivenQuestions":
+      return correctGivenQuestionsStep(task.input.itemId);
     case "updateLessonsShowing":
       return updateLessonsShowingStep(task.input);
     case "prepareContentFixMedia":

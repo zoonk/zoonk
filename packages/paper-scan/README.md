@@ -16,7 +16,7 @@ const tracked = trackCards({ at: performance.now(), cards, tracked: before });
 ```
 
 - **Cards:** `drawCard` draws one, `readCards` reads every card in a frame, and `trackCards` keeps an answer once three frames agree. Start each question with an empty `tracked`. Leave out numbers that aren't in the class, and students marked absent: a poster drawn like a card can read as one.
-- **Sheets:** `layoutSheet` places questions on A4 or Letter, `drawSheet` draws a page, `findSheet` says whose sheet is in the picture and `readSheet` reads its bubbles and cuts out its written boxes. Whoever prints and whoever reads lay out the same questions, so store them with the test. While a sheet has a doubt, look again up to three times and keep the picture with the fewest, then ask.
+- **Sheets:** `layoutSheet` places questions on A4 or Letter, `drawSheet` draws a page, `findSheet` says whose sheet is in the picture and `readSheet` reads its bubbles and cuts out its written boxes. Whoever prints and whoever reads lay out the same questions, so store them with the test. `hasInk` says whether anyone wrote in a cut-out box, and says no only to a clean one. While a sheet has a doubt, look again up to three times and keep the picture with the fewest, then ask.
 - Run the reading in a worker, so the camera's picture stays smooth.
 - A sheet's code holds numbers only. Never print a name into it.
 

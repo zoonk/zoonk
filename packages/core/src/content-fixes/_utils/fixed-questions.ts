@@ -3,6 +3,7 @@ import { parseChoiceItem } from "../../learner/_utils/choice-items";
 import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
 import { ITEM_SET_INCLUDE } from "../../library/items/item-sets";
 import { refreshFixedMistakes } from "../../mistakes/refresh-mistakes";
+import { isSameKey, readKey } from "../../schools/tests/question-key";
 import { type StoredChange } from "../contract";
 import { storedScreensSchema } from "../handlers/lesson-screens/schema";
 import { findStoredHandler } from "../handlers/registry";
@@ -90,11 +91,14 @@ export async function readFixedQuestions(tx: TransactionClient, changes: readonl
   return { items, steps, successors };
 }
 
-/** Run after the fix applies, in its transaction, so a learner never sees a copy the fix left behind. */
+/**
+ * Run after the fix applies, in its transaction, so a learner never sees a copy the fix left behind. Returns
+ * the questions whose right answer changed.
+ */
 export async function refreshMistakesAfterFix(
   tx: TransactionClient,
   { items, steps, successors }: Awaited<ReturnType<typeof readFixedQuestions>>,
-): Promise<void> {
+): Promise<string[]> {
   const [afterSteps, afterItems] = await Promise.all([
     steps.length > 0
       ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.values()] } } })
@@ -123,4 +127,8 @@ export async function refreshMistakesAfterFix(
   });
 
   await refreshFixedMistakes(tx, { items: fixedItems, screens });
+
+  return fixedItems.flatMap(({ after, before }) =>
+    isSameKey(readKey(before), readKey(after)) ? [] : [after.id],
+  );
 }

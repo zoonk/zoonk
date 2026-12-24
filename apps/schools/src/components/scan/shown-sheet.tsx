@@ -1,0 +1,66 @@
+"use client";
+
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { useExtracted } from "next-intl";
+import { type Shown } from "./use-pile";
+import { type Stranger } from "./use-stranger";
+
+/** Whose test was just read, and how it went. */
+export function ShownSheet({ shown: { isAgain, name, pages, score, waiting } }: { shown: Shown }) {
+  const t = useExtracted();
+  const isWhole = pages.read === pages.of;
+
+  const note = [
+    isAgain && t("Already read"),
+    !isWhole && t("Page {read, number} of {of, number}", { of: pages.of, read: pages.read }),
+    isWhole &&
+      waiting > 0 &&
+      t("{count, plural, one {# written answer to check} other {# written answers to check}}", {
+        count: waiting,
+      }),
+  ].filter(Boolean);
+
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate text-lg font-medium">{name.full}</span>
+        {score && (
+          <BigQuantity>
+            {t({
+              description: "A student's points in a test, of how many there were.",
+              message: "{got, number} of {of, number}",
+              values: { got: score.got, of: score.of },
+            })}
+          </BigQuantity>
+        )}
+        {note.length > 0 && (
+          <span className="text-muted-foreground text-sm">{note.join(" · ")}</span>
+        )}
+      </div>
+      {isWhole && <DoneMark className="size-7 shrink-0" />}
+    </div>
+  );
+}
+
+/** A sheet that isn't one of this test's. */
+export function StrangerNote({ stranger }: { stranger: Stranger }) {
+  const t = useExtracted();
+
+  const words = {
+    notInClass: () => t("This sheet isn’t from this class"),
+    otherTest: ({ className, title }: Extract<Stranger, { kind: "otherTest" }>) =>
+      t({
+        description: "A sheet from another test. {title} is its name and {name} its class.",
+        message: "This one is from “{title}”, {name}",
+        values: { name: className, title },
+      }),
+    unknownTest: () => t("This sheet is from another test"),
+  };
+
+  return (
+    <p className="text-lg font-medium text-balance">
+      {stranger.kind === "otherTest" ? words.otherTest(stranger) : words[stranger.kind]()}
+    </p>
+  );
+}

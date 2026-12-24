@@ -7,6 +7,8 @@ import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
+import { isLeftOver } from "../tests/test-clock";
+import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
 import { isForWholeClass } from "../work/whole-class";
@@ -57,6 +59,8 @@ const myWorkSchema = z.object({
       isStarted: z.boolean(),
       kind: z.enum(AssignmentKind),
       lessonId: z.string().nullable(),
+      /** They do it on their own screen. A test on paper or with cards is only a day to know about. */
+      onScreen: z.boolean(),
       opensAt: z.iso.datetime().nullable(),
       /** When the teacher last wrote back about it. */
       repliedAt: z.iso.datetime().nullable(),
@@ -119,14 +123,19 @@ export const listMyWork = defineSchoolList({
     const assignments = await reach.assignment.findMany({
       omit: { content: true },
       orderBy: { createdAt: "asc" },
+      // A test the teacher is still making is nobody's yet, not even by its title.
+      where: { NOT: { givenById: null, kind: "test" } },
     });
 
     const works = await reach.work.findMany({
       select: {
         assignmentId: true,
         decision: true,
+        endsAt: true,
+        place: true,
         reply: true,
         sentAt: true,
+        startedAt: true,
         state: true,
         try: true,
       },
@@ -178,12 +187,17 @@ export const listMyWork = defineSchoolList({
           givenAt: row.createdAt.toISOString(),
           givenOn: toSchoolDay(row.createdAt, timeZone),
           id: row.id,
-          isDone: isWorkDone(tries),
+          isDone:
+            isWorkDone(tries) ||
+            (row.kind === "test" &&
+              latest !== null &&
+              isLeftOver({ closesAt: row.dueAt, now, work: latest })),
           isForClass: isForWholeClass(row),
           isGiven: row.givenById !== null,
           isStarted: latest?.state === "started",
           kind: row.kind,
           lessonId: row.lessonId,
+          onScreen: row.kind !== "test" || readTestRules(row.rules).way === "screens",
           opensAt: row.opensAt?.toISOString() ?? null,
           repliedAt: findLatestTry(replied)?.sentAt?.toISOString() ?? null,
           title: row.title,

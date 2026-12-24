@@ -1,6 +1,7 @@
 import { en } from "../_utils/localize";
 import { option } from "./content";
 import { ratiosItems } from "./ratios-items";
+import { beforeRatiosItems, recipeItems } from "./ratios-more-items";
 import { type SeedCourse, type SeedLesson } from "./types";
 
 const matchingPaint: SeedLesson = {
@@ -170,7 +171,7 @@ export const ratiosCourse: SeedCourse = {
   ],
   description: en("Compare amounts, mix paint and scale recipes."),
   format: "core",
-  items: ratiosItems,
+  items: [...ratiosItems, ...recipeItems, ...beforeRatiosItems],
   key: "ratios",
   languages: ["en"],
   skills: [
@@ -179,12 +180,32 @@ export const ratiosCourse: SeedCourse = {
       key: "equal-ratios",
       level: "beginner",
       name: en("Find equal ratios"),
+      prerequisites: ["multiplication-tables", "part-of-a-whole"],
     },
     {
       description: picnic.description,
       key: "scale-recipes",
       level: "beginner",
       name: en("Scale a recipe"),
+      prerequisites: ["prices-with-decimals"],
+    },
+    {
+      description: en("Say what times what makes a number up to 12 times 12, both ways around."),
+      key: "multiplication-tables",
+      level: "beginner",
+      name: en("Multiplication tables"),
+    },
+    {
+      description: en("Find a part of an amount, and the amount from one of its parts."),
+      key: "part-of-a-whole",
+      level: "beginner",
+      name: en("Part of a whole"),
+    },
+    {
+      description: en("Add, take away and share amounts of money written with a point."),
+      key: "prices-with-decimals",
+      level: "beginner",
+      name: en("Prices with decimals"),
     },
   ],
   slug: en("ratios"),
