@@ -501,7 +501,7 @@ describe("Page claims", () => {
     ]);
 
     const { domain, organizationId } = page;
-    const key = `brand-claim-mail:${organizationId}`;
+    const key = `brand-claim-mail:${domain}`;
 
     const ask = async (user: User, email: string) => {
       await signInAs(user);

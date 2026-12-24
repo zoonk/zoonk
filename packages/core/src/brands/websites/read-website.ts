@@ -25,7 +25,9 @@ const MAX_LINKED_CHARACTERS = 6000;
 
 export type WebsiteReading =
   | { problem: PageProblem; status: "failed" }
-  | { pages: ReadPage[]; status: "read" };
+  | { pages: ReadPage[]; status: "read" }
+  /** Nobody showed it's the company's, whose page its products would speak for, or it had enough today. */
+  | { status: "skipped" };
 
 /** A saved page, and what it calls itself outside its own words. */
 type ReadPage = { heading: string; sourceId: string };
@@ -36,15 +38,24 @@ type ReadPage = { heading: string; sourceId: string };
  */
 export async function readWebsitePages({
   documentId,
-  organizationId,
   runId,
-  url,
 }: {
   documentId: string;
-  organizationId: string;
   runId: string;
-  url: string;
 }): Promise<WebsiteReading> {
+  const document = await prisma.brandDocument.findFirst({
+    include: { organization: { select: { domain: true } } },
+    where: { archivedAt: null, audience: "public", id: documentId, origin: "site", runId },
+  });
+
+  const isOwn =
+    document && isOwnWebsite({ domain: document.organization.domain, website: document });
+
+  if (!document?.url || !isOwn || !(await claimWebsiteSearch(document.organizationId))) {
+    return { status: "skipped" };
+  }
+
+  const { organizationId, url } = document;
   const home = await readDocumentPage({ base: url, url });
 
   if (home.status !== "read") {
@@ -121,10 +132,7 @@ function toPrompt(pages: readonly SavedPage[]): string {
     .join("\n\n");
 }
 
-/**
- * What a website of the company's offers that its page doesn't show. Null for a website nobody showed
- * is the company's, whose products would then speak in its name.
- */
+/** What a website of the company's offers that its page doesn't show. */
 export async function findWebsiteProducts({
   documentId,
   read,
@@ -134,22 +142,20 @@ export async function findWebsiteProducts({
   /** What its reading saved, the website's own first page first. */
   read: readonly ReadPage[];
   runId: string;
-}): Promise<FoundProduct[] | null> {
+}): Promise<FoundProduct[]> {
   const document = await prisma.brandDocument.findFirst({
     include: {
       organization: { select: { brandPages: { select: { language: true } }, domain: true } },
     },
-    where: { archivedAt: null, audience: "public", id: documentId, origin: "site", runId },
+    where: { archivedAt: null, id: documentId, runId },
   });
 
-  const { domain } = document?.organization ?? { domain: null };
-
-  if (!document || !domain || !isOwnWebsite({ domain, website: document })) {
-    return null;
+  if (!document?.organization.domain) {
+    return [];
   }
 
-  const { organizationId } = document;
-  const languages = document.organization.brandPages.map((page) => page.language);
+  const { organization, organizationId } = document;
+  const languages = organization.brandPages.map((page) => page.language);
   const [main = "en"] = languages;
 
   const [pages, products, everyName] = await Promise.all([
@@ -161,7 +167,7 @@ export async function findWebsiteProducts({
     }),
   ]);
 
-  if (pages.length === 0 || languages.length === 0 || !(await claimWebsiteSearch(organizationId))) {
+  if (pages.length === 0 || languages.length === 0) {
     return [];
   }
 
@@ -169,7 +175,7 @@ export async function findWebsiteProducts({
 
   const { data } = await findOnBrandSite({
     analytics: { traceId: runId },
-    domain,
+    domain: document.organization.domain,
     known: products.map(({ description, line, name }) => ({ line: line ?? description, name })),
     languages,
     pages: text,

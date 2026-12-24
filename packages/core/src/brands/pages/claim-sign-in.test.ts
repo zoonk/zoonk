@@ -282,7 +282,7 @@ describe("Claiming a page with no account", () => {
   });
 
   it("mails a company only so many, again included, and the same code while it still works", async () => {
-    const { ask, domain, onSite, organizationId, press } = await setup();
+    const { ask, domain, onSite, press } = await setup();
     const first = await ask();
 
     await expect(resendClaimCode(first.id)).resolves.toBe("sent");
@@ -309,7 +309,7 @@ describe("Claiming a page with no account", () => {
 
     // Ten minutes later there's room again, up to the day's twenty.
     const past = new Date(Date.now() + MS_PER_DAY - 11 * MS_PER_MINUTE);
-    const identifier = `brand-claim-mail:visitor:${organizationId}`;
+    const identifier = `brand-claim-mail:visitor:${domain}`;
     await prisma.verification.updateMany({ data: { expiresAt: past }, where: { identifier } });
 
     await prisma.verification.createMany({
@@ -324,7 +324,7 @@ describe("Claiming a page with no account", () => {
   });
 
   it("still mails someone with an account once visitors used up theirs, and the reverse", async () => {
-    const { ask, domain, onSite, organizationId, press } = await setup();
+    const { ask, domain, onSite, press } = await setup();
     const founder = await userFixture();
     const { token } = await sessionFixture(founder);
 
@@ -342,7 +342,7 @@ describe("Claiming a page with no account", () => {
     await expect(press(`claire@${domain}`)).resolves.toMatchObject({ status: "sent" });
 
     await prisma.verification.deleteMany({
-      where: { identifier: `brand-claim-mail:visitor:${organizationId}` },
+      where: { identifier: `brand-claim-mail:visitor:${domain}` },
     });
 
     for (const name of ["b1", "b2", "b3", "b4"]) {

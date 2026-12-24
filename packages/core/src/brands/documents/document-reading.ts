@@ -87,6 +87,8 @@ export type ReadingOutcome =
   | { found: number; gone: string[]; status: "read" }
   /** Only a website's first pages. The rest waits for the company to pay for its page. */
   | { status: "started" }
+  /** Nothing was read, and it waits the same way. */
+  | { status: "skipped" }
   | { problem: BrandDocumentProblem; status: "failed" }
   /** Some of a file's pages, by number, and what the others say. */
   | { pagesRead: PageReading[]; status: "partlyRead"; unreadPages: number[] }
@@ -98,6 +100,8 @@ function toState(outcome: ReadingOutcome, now: Date) {
     case "read":
     case "started":
       return { problem: null, readAt: now, state: "ready" as const, ...NOTHING_UNREAD };
+    case "skipped":
+      return { problem: null, state: "ready" as const, ...NOTHING_UNREAD };
     case "failed":
       return {
         problem: outcome.problem,
@@ -134,7 +138,9 @@ function toNextReading({
     return null;
   }
 
-  return outcome.status === "started" ? now : new Date(now.getTime() + MS_PER_WEEK);
+  return outcome.status === "started" || outcome.status === "skipped"
+    ? now
+    : new Date(now.getTime() + MS_PER_WEEK);
 }
 
 /**

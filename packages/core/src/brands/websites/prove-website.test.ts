@@ -150,4 +150,17 @@ describe("showing another website is the company's", () => {
     await expect(beginWebsiteProof(byEmail(third))).resolves.toStrictEqual({ status: "hasOwner" });
     await expect(owns(second)).resolves.toBe(true);
   });
+
+  it("mails a domain only so many codes, however many companies ask", async () => {
+    const first = await setup();
+    const { domain } = first;
+    const asked = [await beginWebsiteProof(byEmail(first))];
+
+    for (const _ of [1, 2, 3, 4, 5]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each company signs in and asks in turn.
+      asked.push(await beginWebsiteProof(byEmail(await setup({ domain }))));
+    }
+
+    expect(asked.at(-1)).toStrictEqual({ status: "mailLimited" });
+  });
 });

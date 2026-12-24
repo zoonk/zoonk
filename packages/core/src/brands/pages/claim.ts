@@ -100,10 +100,7 @@ export async function beginBrandClaim(input: Claim) {
     return { status: nameProblem };
   }
 
-  const proof = await saveProof({
-    context: { ...context, organizationId: context.row.organizationId },
-    method,
-  });
+  const proof = await saveProof({ context, method });
 
   if (proof.status !== "saved") {
     return proof;

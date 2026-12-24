@@ -182,16 +182,16 @@ export async function claimContext(input: Claim, claimant: Claimant) {
 export type Context = Extract<Awaited<ReturnType<typeof claimContext>>, { status: "ready" }>;
 
 /**
- * Counts a code about to be mailed to this company's domain, under `lockNames`. False once it had too
- * many. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
+ * Counts a code about to be mailed to this domain, under `lockNames`. False once it had too many,
+ * whichever company they're for. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
  */
 export function countMailedCode(
   tx: TransactionClient,
-  { asker, organizationId }: { asker: "account" | "visitor"; organizationId: string },
+  { asker, domain }: { asker: "account" | "visitor"; domain: string },
 ) {
   return countOnceToday(tx, {
     burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
-    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${organizationId}`,
+    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${domain}`,
     limit: MAX_DAILY_CODES,
   });
 }
@@ -228,10 +228,10 @@ export async function saveProof({
   context,
   method,
 }: {
-  context: Pick<Context, "identifier" | "userId"> & { organizationId: string };
+  context: Pick<Context, "domain" | "identifier" | "userId">;
   method: BrandClaimProof;
 }) {
-  const { identifier, organizationId, userId } = context;
+  const { domain, identifier, userId } = context;
   const byEmail = method === "email";
   const expiresAt = new Date(Date.now() + (byEmail ? EMAIL_TTL : WEB_TTL));
 
@@ -251,7 +251,7 @@ export async function saveProof({
       return { status: byEmail ? "mailLimited" : "limited" } as const;
     }
 
-    const canMail = !byEmail || (await countMailedCode(tx, { asker: "account", organizationId }));
+    const canMail = !byEmail || (await countMailedCode(tx, { asker: "account", domain }));
 
     if (!canMail) {
       return { status: "mailLimited" } as const;

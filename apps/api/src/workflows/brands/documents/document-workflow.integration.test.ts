@@ -122,4 +122,30 @@ describe("reading a company's document", () => {
 
     expect(website.nextReadAt?.getTime()).toBeLessThanOrEqual(Date.now());
   });
+
+  it("reads nothing of a website nobody showed is the company's before it pays", async () => {
+    const { organization } = await brandSiteFixture();
+
+    const { id } = await prisma.brandDocument.create({
+      data: {
+        organizationId: organization.id,
+        origin: "site",
+        title: "velocino.example",
+        url: "https://velocino.example",
+      },
+    });
+
+    vi.mocked(fetch).mockImplementation(
+      async () =>
+        new Response(`<main>${WORDS}</main>`, { headers: { "content-type": "text/html" } }),
+    );
+
+    await expect(read(id)).resolves.toMatchObject({
+      _count: { sources: 0 },
+      findings: null,
+      problem: null,
+      readAt: null,
+      state: "ready",
+    });
+  });
 });
