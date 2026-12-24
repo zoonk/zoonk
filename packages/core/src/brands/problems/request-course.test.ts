@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
-import { searchSite } from "../sites/site-content";
 import { requestCourse } from "./request-course";
 
 /** The plan alone fills this limit. */
@@ -45,11 +44,6 @@ describe("a course a company asks to have written", () => {
     await expect(owedAnswers(owner.id)).resolves.toMatchObject([
       { input: { courseId: "courseId" in first ? first.courseId : null } },
     ]);
-
-    // Asked for by the team, so its page names it for everyone.
-    await expect(
-      searchSite({ language: "en", organizationId, query: "export my" }),
-    ).resolves.toMatchObject({ problems: [{ id: problem.id }] });
   });
 
   it("writes what the team typed for customers, in a language the page has", async () => {

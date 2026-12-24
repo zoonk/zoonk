@@ -297,7 +297,7 @@ test("a page being made keeps asking whether it's ready", async ({ page }) => {
   const answer = page.waitForResponse((response) => response.url().endsWith("/page-progress"));
   await page.goto(`${company.url}/open/${company.previewKey}`);
 
-  await expect(page.getByRole("heading", { name: "Making your page" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Making your academy" })).toBeVisible();
 
   const response = await answer;
 
