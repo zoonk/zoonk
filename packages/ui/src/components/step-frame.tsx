@@ -2,7 +2,10 @@ import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** The room and the title of one step on a company's page. `StepScreen` adds its ways on. */
+/**
+ * The room and the title of one step outside the app's frame: one question to a screen, on a company's page or while
+ * a school is set up.
+ */
 export function StepFrame({
   bar,
   children,
@@ -16,7 +19,8 @@ export function StepFrame({
   bar?: React.ReactNode;
   /** Under the title, for a step that needs one more fact. */
   line?: React.ReactNode;
-  title: React.ReactNode;
+  /** Left out where what's inside has its own. */
+  title?: React.ReactNode;
   /** The row over the title, whose room is there without it. */
   top?: React.ReactNode;
   /** Room for something beside the step on a computer. */
@@ -35,10 +39,12 @@ export function StepFrame({
         )}
         {...props}
       >
-        <div className="flex flex-col gap-3">
-          <PageTitle variant="headline">{title}</PageTitle>
-          {line && <p className="text-muted-foreground text-base text-pretty">{line}</p>}
-        </div>
+        {title && (
+          <div className="flex flex-col gap-3">
+            <PageTitle variant="headline">{title}</PageTitle>
+            {line && <p className="text-muted-foreground text-base text-pretty">{line}</p>}
+          </div>
+        )}
         {children}
       </main>
 
