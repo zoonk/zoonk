@@ -8,6 +8,7 @@ import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
@@ -39,6 +40,8 @@ private class OwnDays : TodayApi {
     override suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner> = error("Not asked")
 
     override suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner> = error("Not asked")
+
+    override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> = error("Not asked")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
