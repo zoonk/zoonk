@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Anywhere" : {
+      "comment" : "Group of keyboard shortcuts that work on every screen"
+    },
+    "Back" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Close or leave" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Continue, Check or Start" : {
+      "comment" : "A keyboard shortcut's line in the list: Return presses the screen's main button"
+    },
+    "Mark an answer as not sure in a mock exam" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Next" : {
+      "comment" : "[navigation-action] Advance to the next question, screen, map, or suggestion."
+    },
+    "Pick an answer" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Play or pause the audio" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Save a mind map" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Search or ask" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "Show this list" : {
+      "comment" : "A keyboard shortcut's line in the list of keyboard shortcuts"
+    },
+    "Tap the rhythm in a music question" : {
+      "comment" : "A keyboard shortcut's line in the list"
+    },
+    "While you study" : {
+      "comment" : "Group of keyboard shortcuts that work in lessons, practice and mock exams"
+    }
+  },
+  "version" : "1.0"
+}

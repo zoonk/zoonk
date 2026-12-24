@@ -1,0 +1,203 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld characters left" : {
+      "comment" : "VoiceOver: how many more characters a text field takes, near its limit",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld character left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld characters left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld right in a row" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld right in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld right in a row"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld spaces" : {
+      "comment" : "How far a line of a program is indented, read by screen readers, such as “Line 2, indented 4 spaces: …”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld space"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld spaces"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tabs" : {
+      "comment" : "How far a line of a program is indented, read by screen readers, such as “Line 2, indented 1 tab: …”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld tab"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld tabs"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Back" : {},
+    "Cancel" : {
+      "comment" : "Closes a sheet that edits a text, without saving it"
+    },
+    "Code" : {
+      "comment" : "Name of a block of program code in a lesson or a question, read by screen readers."
+    },
+    "Collapsed" : {
+      "comment" : "VoiceOver: a fold that is closed"
+    },
+    "Copy" : {
+      "comment" : "Copies a block of program code"
+    },
+    "Expanded" : {
+      "comment" : "VoiceOver: a fold that is open"
+    },
+    "Explain" : {
+      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    },
+    "Fixed" : {
+      "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed."
+    },
+    "I said it right" : {
+      "comment" : "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them."
+    },
+    "In progress" : {
+      "comment" : "VoiceOver's word for a button whose action is running and ignores presses"
+    },
+    "Indented %@: %@" : {
+      "comment" : "Read by screen readers for a one-line program that is indented: how far (such as “4 spaces”), then its code as written."
+    },
+    "Line %lld, indented %@: %@" : {
+      "comment" : "Read by screen readers for an indented line of a program: its number, how far it's indented (such as “4 spaces”), then its code as written."
+    },
+    "Line %lld: %@" : {
+      "comment" : "Read by screen readers for a line of a program: its number, then its code as written."
+    },
+    "Line %lld: blank" : {
+      "comment" : "Read by screen readers for an empty line of a program."
+    },
+    "Missing: %@" : {},
+    "No characters left" : {
+      "comment" : "VoiceOver: a text field took all the characters it can"
+    },
+    "Right answer: %@" : {},
+    "Save" : {
+      "comment" : "Saves the text edited in a sheet"
+    },
+    "Saved" : {
+      "comment" : "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.\n[item-status] An answer the learner saved, without showing it."
+    },
+    "Saved to your mistakes" : {
+      "comment" : "“your mistakes” is the learner's Mistakes notebook, in lowercase as in the English."
+    },
+    "Step %lld of %lld" : {
+      "comment" : "Where the learner is among a flow's steps, such as the screens after a task",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "That didn’t save. Try again." : {
+      "comment" : "Under a field in a sheet: the text edited there didn't save"
+    },
+    "This question comes back another day to make sure." : {
+      "comment" : "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."
+    },
+    "Tomorrow" : {},
+    "Try again" : {
+      "comment" : "Loads a page that didn't load again"
+    },
+    "verdictExplainTitle" : {
+      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Explain"
+          }
+        }
+      }
+    },
+    "You first matched:" : {
+      "comment" : "Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”."
+    },
+    "you@example.com" : {
+      "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
+    },
+    "Your version of the app can’t show this yet" : {
+      "comment" : "Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it."
+    }
+  },
+  "version" : "1.0"
+}

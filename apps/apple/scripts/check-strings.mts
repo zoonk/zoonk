@@ -3,6 +3,7 @@ import {
   copyFileSync,
   existsSync,
   globSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
@@ -38,6 +39,9 @@ const appleDirectory = path.resolve(import.meta.dirname, "..");
 
 const SHARED_FOLDER = "ZoonkShared";
 
+/** Whose catalogs hold the words more than one app shows. Another app's entry for one of them is a copy. */
+const OWNER = "Zoonk";
+
 const {
   values: { app, write },
 } = parseArgs({
@@ -64,8 +68,8 @@ function readCatalog(file: string): Catalog {
   return JSON.parse(readFileSync(file, "utf8")) as Catalog;
 }
 
-function catalogFiles(): Map<string, string> {
-  const files = globSync(`${app}/**/*.xcstrings`, { cwd: appleDirectory });
+function catalogFiles(owner = app): Map<string, string> {
+  const files = globSync(`${owner}/**/*.xcstrings`, { cwd: appleDirectory });
 
   return new Map(
     files.map((file) => [path.basename(file, ".xcstrings"), path.join(appleDirectory, file)]),
@@ -183,6 +187,27 @@ function syncedStrings({ data, file }: { data: StringsData[]; file: string }) {
   }
 }
 
+/** The owner's catalog for a table another app shows shared words from, and an empty one to start that app's with. */
+function ownerCatalog(table: string): Catalog | null {
+  const file = app === OWNER ? undefined : catalogFiles(OWNER).get(table);
+  return file ? readCatalog(file) : null;
+}
+
+/** Makes the catalogs an app needs for the shared words it shows. */
+function createCatalogs(compiled: StringsData[]): void {
+  const existing = catalogFiles();
+
+  for (const table of new Set(compiled.flatMap(({ tables }) => Object.keys(tables)))) {
+    const owned = existing.has(table) ? null : ownerCatalog(table);
+
+    if (owned) {
+      const file = path.join(appleDirectory, app, "Resources/Localization", `${table}.xcstrings`);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, `${JSON.stringify({ ...owned, strings: {} }, null, 2)}\n`);
+    }
+  }
+}
+
 function syncCatalog({
   compiled,
   file,
@@ -193,6 +218,7 @@ function syncCatalog({
   table: string;
 }): CatalogChange {
   const catalog = readCatalog(file);
+  const owned = ownerCatalog(table)?.strings ?? {};
   const entries = new Map(Object.entries(catalog.strings));
   const data = compiled.filter(({ tables }) => Object.hasOwn(tables, table));
   const strings = data.flatMap(({ tables }) => tables[table] ?? []);
@@ -207,10 +233,13 @@ function syncCatalog({
   const updated: string[] = [];
   const synced = data.length > 0 ? syncedStrings({ data, file }) : {};
 
-  for (const [key, entry] of Object.entries(synced).filter(([catalogKey]) =>
+  for (const [key, extracted] of Object.entries(synced).filter(([catalogKey]) =>
     currentKeys.has(catalogKey),
   )) {
-    if (!commentedKeys.has(key) && entry.extractionState !== "manual") {
+    const copied = owned[key];
+    const entry = copied ?? extracted;
+
+    if (!copied && !commentedKeys.has(key) && entry.extractionState !== "manual") {
       delete entry.comment;
     }
 
@@ -240,6 +269,11 @@ function syncCatalog({
 
 function syncCatalogs(): void {
   const compiled = newestStringsData();
+
+  if (write) {
+    createCatalogs(compiled);
+  }
+
   const catalogs = catalogFiles();
   const changes = [...catalogs].map(([table, file]) => syncCatalog({ compiled, file, table }));
 

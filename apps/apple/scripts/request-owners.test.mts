@@ -117,7 +117,7 @@ const OWNERS: Record<string, string> = {
     "The lesson's end: a task opened over it ends See plan, so its answer opens nothing over that task.",
   "Features/Player/Views/LessonEndViews.swift: starting":
     "The guest gate, shown in the lesson's place, not in a split.",
-  "Features/Player/Views/LessonPlayerScreen.swift: soundSave, store":
+  "Features/Player/Views/LessonPlayerView.swift: soundSave, store":
     "The lesson's screen, above its stage's split.",
   "Features/Player/Views/LessonSpokenWordsView.swift: playback":
     "The comparison ends when the spoken verdict leaves the screen.",

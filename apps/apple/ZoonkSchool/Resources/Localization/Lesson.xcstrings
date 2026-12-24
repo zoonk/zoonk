@@ -1,0 +1,41 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld for your teacher" : {
+      "comment" : "How many written answers at a lesson’s end wait for the teacher to read them, under an envelope for each"
+    },
+    "%lld right answers" : {
+      "comment" : "How many of a finished lesson’s answers were right, under a check mark for each",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld right answer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld right answers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld to see again" : {
+      "comment" : "How many of a finished lesson’s answers weren’t right yet, under a mark for each"
+    },
+    "Done" : {
+      "comment" : "[button] Leaves a finished lesson."
+    },
+    "Your teacher will read this" : {
+      "comment" : "Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child."
+    }
+  },
+  "version" : "1.0"
+}

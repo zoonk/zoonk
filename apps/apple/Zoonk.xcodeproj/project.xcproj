@@ -50,6 +50,9 @@
       "kind": "local",
       "path": "ZoonkCore",
     }, {
+      "kind": "local",
+      "path": "ZoonkSchoolsAPI",
+    }, {
       "kind": "remote",
       "repository": "https://github.com/apple/swift-openapi-runtime",
       "version": {
@@ -72,6 +75,8 @@
   "files": [
     { "path": "Configuration/Debug.xcconfig" },
     { "path": "Configuration/Release.xcconfig" },
+    { "path": "Configuration/SchoolDebug.xcconfig" },
+    { "path": "Configuration/SchoolRelease.xcconfig" },
     { "path": "Configuration/Shared.xcconfig" },
     {
       "kind": "group",
@@ -97,7 +102,23 @@
         },
       ],
     },
-    { "kind": "folder", "path": "ZoonkShared", "target-membership": [ "Zoonk" ] },
+    {
+      "kind": "folder",
+      "path": "ZoonkSchool",
+      "target-membership": [
+        "ZoonkSchool",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "ZoonkSchool",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
+    { "kind": "folder", "path": "ZoonkSchoolUITests", "target-membership": [ "ZoonkSchoolUITests" ] },
+    { "kind": "folder", "path": "ZoonkShared", "target-membership": [ "Zoonk", "ZoonkSchool" ] },
     { "kind": "folder", "path": "ZoonkTests", "target-membership": [ "ZoonkTests" ] },
     { "kind": "folder", "path": "ZoonkUITests", "target-membership": [ "ZoonkUITests" ] },
     {
@@ -105,6 +126,8 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Zoonk.app", "id": "BEB8AB5E3022709A00E0E150", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/ZoonkSchool.app", "id": "5C4001000000000000000001", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/ZoonkSchoolUITests.xctest", "id": "5C4001000000000000000002", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/ZoonkTests.xctest", "id": "5A0A01000000000000000001", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/ZoonkUITests.xctest", "id": "BEB8AB773022709B00E0E150", "type": "wrapper.cfbundle", "index": false },
       ],
@@ -302,6 +325,124 @@
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_TARGET_NAME": "Zoonk",
+      },
+    }, {
+      "name": "ZoonkSchool",
+      "id": "5C4002000000000000000001",
+      "product": "Products/ZoonkSchool.app",
+      "product-type": "application",
+      "specialized-configurations": [
+        { "name": "Debug", "file": "SchoolDebug.xcconfig" },
+        { "name": "Release", "file": "SchoolRelease.xcconfig" },
+      ],
+      "build-phases": [
+        {
+          "kind": "script",
+          "name": "Record Swift Inputs for String Extraction",
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": "scripts/stamp-string-extraction.sh",
+        },
+        "compile-sources",
+        "frameworks",
+        "resources",
+        {
+          "kind": "script",
+          "name": "Finish String Extraction Record",
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": "scripts/finish-string-extraction.sh",
+        },
+      ],
+      "package-product-members": [
+        {
+          "package": "ZoonkAPI",
+          "product-name": "ZoonkAPI",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkWire",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkSchoolsAPI",
+          "product-name": "ZoonkSchoolsAPI",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-http-types",
+          "product-name": "HTTPTypes",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-openapi-runtime",
+          "product-name": "OpenAPIRuntime",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-openapi-urlsession",
+          "product-name": "OpenAPIURLSession",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "CGXYKAQUT9",
+        "ENABLE_PREVIEWS": "YES",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        "GENERATE_INFOPLIST_FILE": "NO",
+        "INFOPLIST_FILE": "ZoonkSchool/Info.plist",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "nonisolated",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "ZoonkSchoolUITests",
+      "id": "5C4002000000000000000002",
+      "product": "Products/ZoonkSchoolUITests.xctest",
+      "product-type": "bundle.ui-testing",
+      "test-host-target": "ZoonkSchool",
+      "dependencies": [
+        "ZoonkSchool",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "CGXYKAQUT9",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "MARKETING_VERSION": "1.0",
+        "OTHER_SWIFT_FLAGS": "$(inherited) -Xcc -Wno-error=deprecated-declarations",
+        "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": "com.zoonk.schools.dev.UITests",
+        "PRODUCT_BUNDLE_IDENTIFIER[config=Release]": "com.zoonk.schools.UITests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "NO",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "TEST_TARGET_NAME": "ZoonkSchool",
       },
     },
   ],
