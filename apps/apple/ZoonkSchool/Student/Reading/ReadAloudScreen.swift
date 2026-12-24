@@ -83,7 +83,9 @@ private struct ReadText: View {
               comment: "How much of a text a child has read aloud so far.")
           )
           .opacity(reading.isReading ? 1 : 0)
-          .taskColumn()
+          .frame(maxWidth: 680)
+          .frame(maxWidth: .infinity)
+          .scenePadding(.horizontal)
           .padding(.vertical, 6)
           .background(Color(.background))
       }
@@ -183,18 +185,23 @@ private struct FollowedText: View {
   @State private var position = ScrollPosition()
   @State private var places: [Int: CGRect] = [:]
   @State private var view = CGRect.zero
+  @Environment(\.horizontalSizeClass) private var width
 
   let text: TextToReadAloud
   /// The next word to read, or nil while nobody reads.
   let at: Int?
+
+  private var letters: TypeStyle {
+    TypeStyle(
+      size: width == .regular ? 30 : 24, relativeTo: .title2, weight: .medium, lineHeight: 1.7)
+  }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         ForEach(Array(text.paragraphs.enumerated()), id: \.offset) { index, words in
           Text(shown(words))
-            .typeStyle(.spokenSentence)
-            .lineSpacing(8)
+            .typeStyle(letters)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGRect.self) {
               $0.frame(in: .named("text"))
@@ -211,7 +218,6 @@ private struct FollowedText: View {
       }
       .environment(\.locale, Locale(identifier: text.language))
       .taskColumn(alignment: .leading)
-      .padding(.vertical, 16)
       .coordinateSpace(.named("text"))
     }
     .scrollPosition($position)

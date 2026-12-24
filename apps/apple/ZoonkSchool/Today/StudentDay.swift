@@ -8,34 +8,60 @@ struct StudentDayPage: View {
   let day: Resource<StudentToday>
 
   var body: some View {
-    DayPage(day) { StudentDay(opener: opener, day: $0) }
-      .onVisitEnd { opener.leave() }
+    DayPage(day) {
+      FirstCard(opener: opener, day: $0)
+    } content: {
+      StudentDay(opener: opener, day: $0)
+    }
+    .onVisitEnd { opener.leave() }
+  }
+}
+
+/// The one thing to do now, or the way back in for whoever was away, with their buddy on its edge.
+private struct FirstCard: View {
+  @Environment(SchoolSessions.self) private var sessions
+
+  private static let buddyHeight: CGFloat = 64
+
+  let opener: ItemOpener
+  let day: StudentToday
+
+  var body: some View {
+    let order = OwnDayOrder(day)
+
+    Group {
+      if let now = order.now {
+        NowCard(item: now, languages: day.languages, opener: opener)
+      } else if let away = day.catchUp {
+        AwayCard(away: away, isFirst: true)
+      }
+    }
+    .overlay(alignment: .topTrailing) {
+      if let buddy = sessions.current?.who.buddy, order.now != nil || day.catchUp != nil {
+        OwnBuddy(buddy: buddy, height: Self.buddyHeight)
+          .padding(.trailing, 20)
+          .offset(y: -Self.buddyHeight)
+      }
+    }
   }
 }
 
 /// A student's Today: one thing to do, what's due, and nothing about what they owe.
 private struct StudentDay: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
 
   let opener: ItemOpener
   let day: StudentToday
 
   var body: some View {
-    let order = OwnDayOrder(
-      top: day.top?.value1, next: day.next, due: day.due, wasAway: day.catchUp != nil,
-      isInClass: day.isInClass, isTest: { $0.kind == .test })
+    let order = OwnDayOrder(day)
     let buddy = sessions.current?.who.buddy
 
-    if let now = order.now {
-      card(now)
-        .standing(buddy)
-    }
-
-    if let away = day.catchUp {
-      catchUp(away, isFirst: order.isAwayFirst)
-        .standing(order.isAwayFirst ? buddy : nil)
+    if order.now != nil, let away = day.catchUp {
+      Section {
+        AwayCard(away: away, isFirst: false)
+          .listBlock()
+      }
     }
 
     if order.now == nil, day.catchUp == nil { NothingLeft(buddy: buddy) }
@@ -55,52 +81,6 @@ private struct StudentDay: View {
     }
 
     if let share = day.goal?.value1.share { ClassGoalLine(share: share) }
-  }
-
-  /// The one thing to do now.
-  private func card(_ item: StudentItem) -> some View {
-    TopCard {
-      SubjectLabel(
-        subject: SchoolSubject.color(of: item.subject.key),
-        words: Text(
-          verbatim: SchoolSubject.name(item.subject.name.additionalProperties, in: day.languages)))
-      Text(verbatim: item.title)
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-      if let length = item.length { DayDetail(words: length) }
-      StartButton(item: item, opener: opener)
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
-        .padding(.top, 8)
-      if opener.hasFailed(item) { NotSavedLine() }
-    }
-    // Its first screen is there before it's pressed.
-    .task(id: item.key) { await dependencies.student.prepare(item) }
-  }
-
-  /// For whoever was away: one door to all of it, in the order the class did it.
-  private func catchUp(_ away: StudentToday.CatchUpPayload, isFirst: Bool) -> some View {
-    let start = Button {
-      router.open(CatchUpPage())
-    } label: {
-      StartLabel()
-    }
-    .controlSize(.large)
-    .buttonSizing(.flexible)
-    .padding(.top, 8)
-
-    return TopCard {
-      Text(CatchUpPage.title)
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-      DayDetail(words: away.map { PlanDate.weekdayName($0.day) }.joined(separator: ", "))
-      if isFirst {
-        start.buttonStyle(.mainAction)
-      } else {
-        start.buttonStyle(.outline)
-      }
-    }
   }
 
   @ViewBuilder
@@ -129,6 +109,74 @@ private struct StudentDay: View {
   }
 }
 
+extension OwnDayOrder where Item == StudentItem {
+  fileprivate init(_ day: StudentToday) {
+    self.init(
+      top: day.top?.value1, next: day.next, due: day.due, wasAway: day.catchUp != nil,
+      isInClass: day.isInClass, isTest: { $0.kind == .test })
+  }
+}
+
+private struct NowCard: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+
+  let item: StudentItem
+  let languages: [String]
+  let opener: ItemOpener
+
+  var body: some View {
+    CardFace {
+      SubjectLabel(
+        subject: SchoolSubject.color(of: item.subject.key),
+        words: Text(
+          verbatim: SchoolSubject.name(item.subject.name.additionalProperties, in: languages)))
+      Text(verbatim: item.title)
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
+      if let length = item.length { DayDetail(words: length) }
+      StartButton(item: item, opener: opener)
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
+        .buttonSizing(.flexible)
+        .padding(.top, 8)
+      if opener.hasFailed(item) { NotSavedLine() }
+    }
+    // Its first screen is there before it's pressed.
+    .task(id: item.key) { await dependencies.student.prepare(item) }
+  }
+}
+
+/// For whoever was away: one door to all of it, in the order the class did it.
+private struct AwayCard: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let away: StudentToday.CatchUpPayload
+  let isFirst: Bool
+
+  var body: some View {
+    let start = Button {
+      router.open(CatchUpPage())
+    } label: {
+      StartLabel()
+    }
+    .controlSize(.large)
+    .buttonSizing(.flexible)
+    .padding(.top, 8)
+
+    CardFace {
+      Text(CatchUpPage.title)
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
+      DayDetail(words: away.map { PlanDate.weekdayName($0.day) }.joined(separator: ", "))
+      if isFirst {
+        start.buttonStyle(.mainAction)
+      } else {
+        start.buttonStyle(.outline)
+      }
+    }
+  }
+}
+
 private struct NothingLeft: View {
   let buddy: SchoolPerson.Buddy?
 
@@ -142,17 +190,4 @@ private struct NothingLeft: View {
 
     AllDone(words: LocalizedStringResource("All done", table: "Today"))
   }
-}
-
-extension View {
-  /// Their buddy stands on the first card's edge, in the title's own row, so it takes no room of its
-  /// own.
-  fileprivate func standing(_ buddy: SchoolPerson.Buddy?) -> some View {
-    environment(\.standingBuddy, buddy)
-  }
-}
-
-extension EnvironmentValues {
-  /// Who stands on a day's first card.
-  @Entry var standingBuddy: SchoolPerson.Buddy?
 }
