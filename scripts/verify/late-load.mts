@@ -15,7 +15,7 @@ writeFileSync("/tmp/measure-shape.json", JSON.stringify({ db: Number(process.env
 
 const probe = () => {
   const w = window as any;
-  const log: any = (w.__late = { arrived: [], frame: [], page: [], shifts: [], hydrated: null, fcp: null, lcp: null });
+  const log: any = (w.__late = { arrived: [], frame: [], page: [], shifts: [], marked: null, hydrated: null, fcp: null, lcp: null });
   const seen = (n: Element | null) => !!n && !n.closest("[hidden]") && n.getClientRects().length > 0;
   const words = (list: Iterable<Element>) => { let c = 0; for (const n of list) if (seen(n)) c += ((n as HTMLElement).innerText ?? "").trim().length; return c; };
   const push = (list: any[], value: number) => { if (list.at(-1)?.[1] !== value) list.push([Math.round(performance.now()), value]); };
@@ -32,6 +32,7 @@ const probe = () => {
     if (main && log.hydrated === null && Object.keys(main).some((k) => k.startsWith("__reactFiber"))) log.hydrated = Math.round(performance.now());
     if (dirty && main) {
       dirty = false;
+      if (log.marked === null && [...document.querySelectorAll("[aria-current=page]")].some(seen)) log.marked = Math.round(performance.now());
       push(log.page, words([main]));
       const inFrame = [...document.querySelectorAll("[data-slot=learn-frame-bar], [data-slot=sidebar]")];
       push(log.frame, words(inFrame));
@@ -56,7 +57,8 @@ async function load(t: (typeof targets)[number], path: string, shot?: string) {
   await page.addInitScript(probe);
   if (cpu > 1) { const cdp = await context.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu }); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", THROTTLING.network); }
   await page.goto(t.baseUrl + path, { waitUntil: "load" });
-  await page.waitForTimeout(cpu > 1 ? 1500 : 700);
+  if (cpu > 1) await page.waitForFunction(() => (window as any).__late.hydrated !== null, undefined, { timeout: 12_000 }).catch(() => null);
+  await page.waitForTimeout(700);
   const log = await page.evaluate(() => (window as any).__late);
   if (shot) await page.screenshot({ path: shot });
   await context.close();
@@ -73,10 +75,10 @@ for (let round = 0; round < rounds; round++) for (const path of paths) for (let 
 await browser.close();
 writeFileSync(`${out}/loads.json`, JSON.stringify(loads));
 const med = (l: number[], q = 0.5) => { const s = l.filter((x) => x !== null).toSorted((a, b) => a - b); return s[Math.floor(s.length * q)] ?? null; };
-const lines = [`db=${process.env.DB} hold=${process.env.HOLD} cpu=${cpu} ${viewport}`, "path | build | n | first paint | first part arrives | biggest part arrives | page p50 (p25-p75) | frame p50 (p25-p75) | hydrated | lcp | cls | parts"];
+const lines = [`db=${process.env.DB} hold=${process.env.HOLD} cpu=${cpu} ${viewport}`, "path | build | n | first paint | first part arrives | biggest part arrives | page p50 (p25-p75) | frame p50 (p25-p75) | page waits after arriving | place marked | hydrated | lcp | cls | parts"];
 for (const path of paths) for (const t of targets) {
   const l = loads.filter((x) => x.variant === t.name && x.path === path); const f = (k: string) => l.map((x) => x[k]);
   const big = l.map((x) => x.arrived.toSorted((a: any, b: any) => b[2] - a[2])[0]?.[0] ?? null);
-  lines.push([path, t.name, l.length, med(f("fcp")), med(l.map((x) => x.arrived[0]?.[0] ?? null)), med(big), `${med(f("pageAt"))} (${med(f("pageAt"), 0.25)}-${med(f("pageAt"), 0.75)})`, `${med(f("frameAt"))} (${med(f("frameAt"), 0.25)}-${med(f("frameAt"), 0.75)})`, med(f("hydrated")), med(f("lcp")), med(f("cls")), med(l.map((x) => x.arrived.length))].join(" | "));
+  lines.push([path, t.name, l.length, med(f("fcp")), med(l.map((x) => x.arrived[0]?.[0] ?? null)), med(big), `${med(f("pageAt"))} (${med(f("pageAt"), 0.25)}-${med(f("pageAt"), 0.75)})`, `${med(f("frameAt"))} (${med(f("frameAt"), 0.25)}-${med(f("frameAt"), 0.75)})`, med(l.map((x) => { const at = x.arrived.toSorted((a: any, b: any) => b[2] - a[2])[0]?.[0]; return at && x.pageAt ? x.pageAt - at : null; })), med(f("marked")), med(f("hydrated")), med(f("lcp")), med(f("cls")), med(l.map((x) => x.arrived.length))].join(" | "));
 }
 console.log(lines.join("\n"));

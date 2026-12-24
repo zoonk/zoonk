@@ -6,15 +6,15 @@ permissions:
 env:
   PNPM_CONFIG_RUNTIME: "false"
   ZOONK_NO_AI_SPEND: "1"
-  BUILDS: a=f3c4979f7ca b=2d241c1fb83 c=dd08e841d4e
+  BUILDS: a=f3c4979f7ca d=1e7e2055998 e=1b77fb4c716 f=1ef97b58ad1
 jobs:
   build:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    strategy: { matrix: { name: [a, b, c] } }
+    strategy: { matrix: { name: [a, d, e, f] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { fetch-depth: 12, persist-credentials: false }
+        with: { fetch-depth: 20, persist-credentials: false }
       - uses: ./.github/actions/start-postgres
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: package.json }
@@ -33,22 +33,21 @@ jobs:
       matrix:
         path: [/today, /plan]
         shape:
-          - { id: fast, db: 0, hold: 0, cpu: 1, viewport: phone }
-          - { id: usual, db: 4, hold: 0, cpu: 1, viewport: phone }
-          - { id: cold, db: 4, hold: 500, cpu: 1, viewport: phone }
-          - { id: slow-phone, db: 4, hold: 0, cpu: 4, viewport: phone }
-          - { id: laptop, db: 4, hold: 0, cpu: 1, viewport: laptop }
+          - { id: usual, db: 4, hold: 0, cpu: 1, viewport: phone, rounds: 20 }
+          - { id: cold, db: 4, hold: 500, cpu: 1, viewport: phone, rounds: 20 }
+          - { id: slow-phone, db: 4, hold: 0, cpu: 4, viewport: phone, rounds: 10 }
+          - { id: laptop, db: 4, hold: 0, cpu: 1, viewport: laptop, rounds: 20 }
     env:
       EMAIL: v2-exam@zoonk.test
       PATHS: ${{ matrix.path }}
-      ROUNDS: 20
+      ROUNDS: ${{ matrix.shape.rounds }}
       DB: ${{ matrix.shape.db }}
       HOLD: ${{ matrix.shape.hold }}
       CPU: ${{ matrix.shape.cpu }}
       VIEWPORT: ${{ matrix.shape.viewport }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { fetch-depth: 12, persist-credentials: false }
+        with: { fetch-depth: 20, persist-credentials: false }
       - uses: ./.github/actions/start-postgres
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: package.json }
