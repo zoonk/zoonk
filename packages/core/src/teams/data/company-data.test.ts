@@ -34,7 +34,7 @@ let fake: ReturnType<typeof createFakeStripe>;
 
 /** Finch Home, ten days into a month it pays by card. */
 async function makePayingWorld() {
-  const world = await makeTeamsWorld();
+  const world = await makeTeamsWorld({ isPaid: false });
   const { organizationId } = world;
   const customer = `cus_${organizationId}`;
 
@@ -141,10 +141,8 @@ describe("a company's data", () => {
   });
 
   it("leaves a contract for our team to end", async () => {
+    // It comes with a contract.
     const world = await makeTeamsWorld();
-    const { id } = await startPaying(world);
-    await prisma.subscription.update({ data: { provider: "zoonk" }, where: { id } });
-
     await expect(world.as("victor", () => closeCompany(world.address))).resolves.toStrictEqual({
       reason: "contract",
       status: "refused",
@@ -222,7 +220,7 @@ describe("a company's data", () => {
   });
 
   it("waits for the last bill before it deletes anything", async () => {
-    const world = await makeTeamsWorld();
+    const world = await makeTeamsWorld({ isPaid: false });
     await startPaying(world);
 
     await prisma.subscription.updateMany({
