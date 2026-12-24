@@ -147,7 +147,7 @@ struct QuestionBlockView: View {
       } else {
         PracticeTaskLayout(
           isSpread: run.drillStage != .idea || run.drill?.lesson == nil,
-          hasPassage: run.question?.hasPassage == true,
+          reading: run.question?.reading ?? .init(),
           segments: run.state.segments, index: run.state.index,
           band: band(phase)
         ) {

@@ -24,6 +24,7 @@ struct LessonStageView: View {
   @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.isWideBar) private var isWide
   @Environment(\.lessonTutor) private var tutor
   @Environment(\.lessonAudio) private var audio
   @Environment(\.spokenAnswerRecording) private var recording
@@ -138,7 +139,9 @@ struct LessonStageView: View {
       GeometryReader { proxy in
         let space = PaneSpace(proxy)
         let window = CGSize(width: windowWidth, height: windowHeight)
-        let pages = space.panes(primaryShare: 0.5, stacked: isStacked, window: window)
+        // Ask and Explain fill a page of their own beside any screen.
+        let pages = space.panes(
+          primaryShare: 0.5, stacked: isStacked, window: window, reading: .page)
         let isExplainingBeside = pages != nil && isExplaining
         let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
         let isPanelBeside = isAskingBeside || isExplainingBeside
@@ -146,7 +149,8 @@ struct LessonStageView: View {
           isPanelBeside
           ? nil
           : space.panes(
-            primaryShare: 0.5, stacked: isStacked, window: window, hasPassage: step.hasPassage)
+            primaryShare: 0.5, stacked: isStacked, window: window,
+            reading: store.appliedFigure(for: step.id) == nil ? step.reading : .page)
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
@@ -155,8 +159,10 @@ struct LessonStageView: View {
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
         let isUnsupported = step.kind == .unsupported
+        // By the thumb on a phone; on a wide window, as on main, right under what it fills.
         let bankAtBottom =
-          spread == nil && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode)
+          spread == nil && !isWide
+          && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
@@ -326,6 +332,8 @@ struct LessonStageView: View {
           }
         }
         .paneSplit(spread != nil)
+        // The progress over the stage spans both pages beside a panel too.
+        .preference(key: PaneSplitKey.self, value: spread != nil || isPanelBeside)
         .environment(\.passageBeside, spread?.passageBeside == true)
         .onPreferenceChange(VisibleRightAnswer.self) { visibleRightAnswer = $0 }
         .environment(\.isLessonStepChecked, isChecked)

@@ -38,6 +38,8 @@ import com.zoonk.android.feature.placementtest.TestStop
 import com.zoonk.android.feature.placementtest.TrackFirstQuestion
 import com.zoonk.android.feature.placementtest.asking
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.questions.fillsPage
+import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -122,7 +124,8 @@ internal fun ColumnScope.FocusTestFlow(
                         title,
                         sitting.answered,
                         sitting.questions,
-                        hasPassage = !question.item.context.isNullOrBlank(),
+                        hasPassage = question.item.hasPassage,
+                        fillsPage = question.item.fillsPage,
                         stop =
                             TestStop(
                                 stopHint.takeIf { sitting.hint == FocusTestSitting.Hint.MANY_UNKNOWN },

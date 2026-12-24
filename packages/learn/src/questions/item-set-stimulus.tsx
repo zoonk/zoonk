@@ -15,9 +15,7 @@ import {
 } from "../listening/listening-stimulus";
 import { LessonVisual } from "../visuals/lesson-visual";
 import { ItemText } from "./item-text";
-
-/** About eight lines at the narrowest width, which fits the folded height anyway. */
-const FOLD_MIN_CHARACTERS = 400;
+import { isLongText } from "./long-text";
 
 /** The passage folds where it sits over the question, which a collapsed aside brings it back to. */
 const FOLDED_CLASS =
@@ -81,7 +79,7 @@ function SetRecording({
 function SetText({ continued, set }: { continued: boolean; set: ItemSetView }) {
   const t = useExtracted();
   const textId = useId();
-  const folds = continued && (set.text?.length ?? 0) >= FOLD_MIN_CHARACTERS;
+  const folds = continued && isLongText(set.text);
   const [expanded, setExpanded] = useState(!folds);
 
   return (

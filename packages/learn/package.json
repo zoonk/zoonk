@@ -105,6 +105,7 @@
     "./_components/week-row": "./src/_components/week-row.tsx",
     "./_utils/count-of": "./src/_utils/count-of.ts",
     "./_utils/device-storage": "./src/_utils/device-storage.ts",
+    "./_utils/fills-page": "./src/_utils/fills-page.ts",
     "./_utils/is-focus-lost": "./src/_utils/is-focus-lost.ts",
     "./_utils/iso-date": "./src/_utils/iso-date.ts",
     "./_utils/learner-clock": "./src/_utils/learner-clock.tsx",
