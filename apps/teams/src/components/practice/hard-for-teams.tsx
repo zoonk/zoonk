@@ -1,6 +1,6 @@
 import { NeedLink } from "@/components/company/need-link";
+import { ExplainBetter } from "@/components/courses/ask-for-change";
 import { canChange } from "@/components/courses/can-change";
-import { ChangeIt } from "@/components/courses/draft-bar";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTeamPractice } from "@/lib/my-practice";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
@@ -36,7 +36,7 @@ async function TeachIt({
   if (trainingId && training?.status === "ready" && cost?.status === "ready") {
     return (
       canChange(training.data) && (
-        <ChangeIt about={goal} company={company} cost={cost.data} trainingId={trainingId} />
+        <ExplainBetter about={goal} company={company} cost={cost.data} trainingId={trainingId} />
       )
     );
   }

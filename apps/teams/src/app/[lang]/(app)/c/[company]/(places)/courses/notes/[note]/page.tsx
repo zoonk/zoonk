@@ -1,9 +1,9 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { NoteAnswer } from "@/components/notes/note-answer";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getNote } from "@/lib/my-trainings";
+import { getNote, getTraining } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getLessonEditPath } from "@/lib/training-paths";
+import { getDraftPath, getLessonEditPath } from "@/lib/training-paths";
 import {
   ListGroup,
   ListRowContent,
@@ -29,6 +29,8 @@ async function Note({ params }: Pick<Props, "params">) {
   const [t, { company, note: noteId }] = await Promise.all([getExtracted(), params]);
   const note = readyOrMissing(await getNote({ company, noteId }));
   const { answer, from, hasPhoto, lesson, trainingId, words } = note;
+  // Whoever keeps a course right writes about all of it.
+  const course = !lesson && trainingId ? await getTraining({ company, trainingId }) : null;
 
   return (
     <>
@@ -57,6 +59,18 @@ async function Note({ params }: Pick<Props, "params">) {
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>{lesson.title}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        </ListGroup>
+      )}
+      {course?.status === "ready" && (
+        <ListGroup>
+          <ListRowLink href={getDraftPath({ company, trainingId: course.data.id })}>
+            <ListRowIcon>
+              <BookOpenIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{course.data.title}</ListRowTitle>
             </ListRowContent>
           </ListRowLink>
         </ListGroup>

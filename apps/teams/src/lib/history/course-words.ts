@@ -11,6 +11,7 @@ type Kind =
   | "approveEdition"
   | "approveTraining"
   | "askColleague"
+  | "askForFix"
   | "askToSign"
   | "changeDay"
   | "changeInWords"
@@ -77,6 +78,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         course: about ?? "",
         name: toText(after.asked),
       }),
+    askForFix: ({ about }) => t("said {course} needs fixing", { course: about ?? "" }),
     askToSign: ({ about, after }) =>
       t("made {title} something to sign", { title: about ?? toText(after.title) }),
     changeDay: ({ after }) => {

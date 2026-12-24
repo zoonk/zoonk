@@ -30,7 +30,16 @@ export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
 type Lesson = SeenEdition["lessons"][number];
 
-function LessonMark({ lesson: { isRead, writing }, place }: { lesson: Lesson; place: number }) {
+/** Whether somebody read it counts until the yes. After that a check would say people finished it. */
+function LessonMark({
+  isApproved,
+  lesson: { isRead, writing },
+  place,
+}: {
+  isApproved: boolean;
+  lesson: Lesson;
+  place: number;
+}) {
   const t = useExtracted();
 
   if (writing === "writing") {
@@ -43,7 +52,7 @@ function LessonMark({ lesson: { isRead, writing }, place }: { lesson: Lesson; pl
     );
   }
 
-  return isRead ? (
+  return isRead && !isApproved ? (
     <StatusMark
       label={t({ description: "Somebody opened this lesson.", message: "Read" })}
       status="done"
@@ -53,10 +62,10 @@ function LessonMark({ lesson: { isRead, writing }, place }: { lesson: Lesson; pl
   );
 }
 
-/** Its lessons in order, each with whether somebody opened it. Nobody can say yes to one they didn't read. */
+/** Its lessons in order. Nobody can say yes to one they didn't read, so until then each shows whether somebody did. */
 export function DraftLessons({
   company,
-  edition: { lessons },
+  edition: { isReady, lessons },
   end,
   start,
   testId,
@@ -91,7 +100,7 @@ export function DraftLessons({
             href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}
           >
             <ListRowLeading>
-              <LessonMark lesson={lesson} place={index + 1} />
+              <LessonMark isApproved={isReady} lesson={lesson} place={index + 1} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{lesson.title}</ListRowTitle>
