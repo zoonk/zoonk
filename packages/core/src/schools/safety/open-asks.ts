@@ -4,6 +4,7 @@ import { type Concern } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { seal } from "../access/seal";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { toJson } from "../work/to-json";
 import { HURT, WHY, WROTE } from "./ask-reasons";
@@ -89,20 +90,24 @@ export async function openAsk({
   return id;
 }
 
-/** Where what a student wrote is: an answer to one question, or a whole text they handed in. */
-export type WrittenIn = { answerId: string } | { workId: string };
+/** `Concern.seen` of something a student wrote: their words then, sealed. */
+export const seenWordsSchema = z.array(z.object({ words: z.string() }));
 
-/** Something a student wrote that a person should read. Called by our own gate, never by a screen. */
+/**
+ * Something a student wrote that a person should read. Called by our own gate, never by a screen. The words are
+ * kept here as they were, since the student may take the work back and change it before anyone reads them.
+ * They go when this row does.
+ */
 export async function reportWords({
-  writtenIn,
+  words,
   ...about
 }: {
-  writtenIn: WrittenIn;
   db: SchoolsDb;
   now: Date;
   personId: string;
+  words: string;
 }): Promise<void> {
-  await openAsk({ ...about, seen: [writtenIn], why: WROTE });
+  await openAsk({ ...about, seen: [{ words: seal(words) }], why: WROTE });
 }
 
 /** Something serious an adult wrote down about a student, in the change that saves the note. */

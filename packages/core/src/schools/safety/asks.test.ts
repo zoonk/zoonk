@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -214,11 +213,13 @@ describe("a student who asks for a person", () => {
 
   it("works the same for words a model thought a person should read", async () => {
     const { personId, schoolId } = world.home;
-    const answerId = randomUUID();
+    const words = "Nobody would notice if I was gone.";
 
-    await inSchool(({ db }) =>
-      reportWords({ db, now: new Date(), personId, writtenIn: { answerId } }),
-    );
+    // Flagged twice, as when the same text is handed in again, it's read once.
+    for (const said of [words, words, "I can't go home."]) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, on the same concern.
+      await inSchool(({ db }) => reportWords({ db, now: new Date(), personId, words: said }));
+    }
 
     await expect(tell()).resolves.toStrictEqual([counselor]);
     // The student asked nobody, so their page says nothing about it.
@@ -226,7 +227,14 @@ describe("a student who asks for a person", () => {
 
     await expect(
       world.as("counselor", () => openSchoolRecord(seeAsks, { schoolId })),
-    ).resolves.toMatchObject({ data: { asks: [{ why: WROTE }] } });
+    ).resolves.toMatchObject({
+      data: { asks: [{ why: WROTE, words: [words, "I can't go home."] }] },
+    });
+
+    const rows = await inSchool(({ db }) => db.concern.findMany());
+
+    // Whoever has the database alone reads nothing.
+    expect(JSON.stringify(rows)).not.toMatch(/notice|home/u);
   });
 
   it("writes to the address they sign in with, and tells our log no name", async () => {
