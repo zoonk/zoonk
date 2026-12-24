@@ -339,147 +339,147 @@ msgstr "学習計画を作る"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.8Q42cN"
 msgid "Your Academy"
-msgstr ""
+msgstr "アカデミー"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1GvxNf"
 msgid "Brew it stronger. The ice is part of your water."
-msgstr ""
+msgstr "濃いめに淹れよう。氷も水のうちです。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
-msgstr ""
+msgstr "薄まらないアイスコーヒー"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.JIrnwP"
 msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr ""
+msgstr "酸っぱいのは抽出不足。まず細かく挽いてみよう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
-msgstr ""
+msgstr "今日のコーヒーが酸っぱい理由"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BG2-cG"
 msgid "Keep the bag shut and out of the fridge."
-msgstr ""
+msgstr "袋は閉じて、冷蔵庫には入れないで。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
 msgid "Make a bag taste good to the end"
-msgstr ""
+msgstr "最後の一杯までおいしく"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.A9RIHF"
 msgid "Fresh coffee, and how to brew it at home."
-msgstr ""
+msgstr "焼きたてのコーヒーと、家でのおいしい淹れ方。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ettKmz"
 msgid "One tray lasts minutes. Count how many a night needs."
-msgstr ""
+msgstr "トレー1枚は数分でなくなる。一晩に何枚いるか数えよう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
-msgstr ""
+msgstr "機械を一晩中動かし続ける"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.1lFnf7"
 msgid "Move the base before you buy a longer arm."
-msgstr ""
+msgstr "長いアームを買う前に、台座を動かそう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
-msgstr ""
+msgstr "アームが2つ目の箱に届かない"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.6kPtKa"
 msgid "Rubber fingers hold with less force than steel ones."
-msgstr ""
+msgstr "ゴムの指なら、鋼より弱い力でつかめる。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
 msgid "Pick up a part without marking it"
-msgstr ""
+msgstr "傷をつけずに部品をつかむ"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.eDpB3s"
 msgid "Robot arms for small factories, and how to put them to work."
-msgstr ""
+msgstr "小さな工場のためのロボットアームと、その使い方。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.HlgEAK"
 msgid "Remind them the day before, while they can still move it."
-msgstr ""
+msgstr "まだ変更できる前日に知らせよう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
-msgstr ""
+msgstr "予約しても来ないお客さん"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.XyrHly"
 msgid "Show your hours in their time, not yours."
-msgstr ""
+msgstr "自分ではなく、相手の時間で予定を見せよう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
 msgid "Get booked by clients in other cities"
-msgstr ""
+msgstr "ほかの街のお客さんから予約をもらう"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.36rbMU"
 msgid "Block the break first, then open the rest of the day."
-msgstr ""
+msgstr "先に休憩を押さえてから、残りの時間を開けよう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
 msgid "Stop working through lunch"
-msgstr ""
+msgstr "昼休みに働くのをやめる"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
-msgstr ""
+msgstr "時間単位で働く人のための予約ページ。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cqG62o"
 msgid "Ease off the pedals for one turn as you shift."
-msgstr ""
+msgstr "変速するときは、1回転だけペダルの力を抜こう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
 msgid "Shift before the hill, not on it"
-msgstr ""
+msgstr "変速は坂の途中ではなく、坂の前で"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.VEQN10"
 msgid "Find what’s in the tire first, or it goes flat again."
-msgstr ""
+msgstr "まずタイヤに何が刺さっているか探そう。でないと、またパンクします。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sw4MsJ"
 msgid "Fix a flat without a shop"
-msgstr ""
+msgstr "お店に行かずにパンクを直す"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.hYmq2D"
 msgid "Clean the rim or the disc before you buy new pads."
-msgstr ""
+msgstr "新しいパッドを買う前に、リムかディスクを拭こう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.W49SrD"
 msgid "Brakes that scream in the rain"
-msgstr ""
+msgstr "雨の日に鳴くブレーキ"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.L-7uUM"
 msgid "Something else in mind?"
-msgstr ""
+msgstr "ほかにしたいことはありますか？"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
