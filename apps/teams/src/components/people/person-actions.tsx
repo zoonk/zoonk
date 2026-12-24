@@ -32,6 +32,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
 import { type Team, TeamsSheet } from "./teams-sheet";
+import { useBringBack } from "./use-bring-back";
 
 type Person = {
   groups: readonly Team[];
@@ -56,6 +57,7 @@ function TakeOut({
   const id = useId();
   const router = useRouter();
   const { change, pending } = useChange();
+  const { bringBack } = useBringBack(company);
   const today = useIsoToday();
   const [day, setDay] = useState(lastDay ?? today);
   const isAhead = day > today;
@@ -75,7 +77,23 @@ function TakeOut({
       onClose={onClose}
       onConfirm={() =>
         change(() => (isAhead ? changeLastDayAction : takeOutAction)(company, { day, personId }), {
-          onReady: () => (isAhead ? onClose() : router.push(getCompanyPath(company, "/people"))),
+          onReady: () => {
+            if (isAhead) {
+              onClose();
+              return;
+            }
+
+            router.push(getCompanyPath(company, "/people"));
+
+            showSuccessToast(
+              t({
+                description: "Somebody was just taken out of a company.",
+                message: "{name} is out",
+                values: { name },
+              }),
+              { label: t("Undo"), onClick: () => bringBack({ id: personId, name }) },
+            );
+          },
           refusals: {
             lastOwner: t("A company always has an owner. Make somebody else one first."),
             ownersOnly: t("Only an owner can take an owner out."),

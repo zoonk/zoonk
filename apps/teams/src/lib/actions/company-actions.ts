@@ -17,7 +17,7 @@ import { changeRole } from "@zoonk/core/teams/people/change-role";
 import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
-import { takeOutPerson } from "@zoonk/core/teams/people/take-out";
+import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
@@ -159,6 +159,12 @@ export async function changeLastDayAction(
 ) {
   return typeof company === "string"
     ? changeTeams(changeLastDay, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+export async function bringBackAction(company: Unchecked<string>, personId: Unchecked<string>) {
+  return typeof company === "string"
+    ? changeTeams(bringBackPerson, { company, input: { personId: trust(personId) } })
     : NOT_FOUND;
 }
 

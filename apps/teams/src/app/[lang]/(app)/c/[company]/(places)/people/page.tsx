@@ -11,10 +11,11 @@ import { PickedBar } from "@/components/people/picked-bar";
 import { PickButton, PickingProvider } from "@/components/people/picking";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { WaitingRow } from "@/components/people/waiting-row";
+import { WhoLeft } from "@/components/people/who-left";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
-import { getGroups, getPeople, getWaitingPeople } from "@/lib/reads";
+import { getGroups, getPeople, getWaitingPeople, getWhoLeft } from "@/lib/reads";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getPeopleLists } from "@zoonk/core/teams/joining/import-people";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
@@ -47,13 +48,15 @@ async function People({ params, searchParams }: Props) {
   ]);
 
   const search = toText(query.search);
+  const after = toText(query.after);
 
-  const [{ next, people, total }, groups, waiting, lists, offer] = await Promise.all([
-    getPeople({ after: toText(query.after), company: address, search }),
+  const [{ next, people, total }, groups, waiting, lists, offer, left] = await Promise.all([
+    getPeople({ after, company: address, search }),
     getGroups(address),
     getWaitingPeople(address),
     getPeopleLists({ company: address }),
     getOffer(params),
+    getWhoLeft({ company: address, search }),
   ]);
 
   const more = new URLSearchParams({ ...(search && { search }), ...(next && { after: next }) });
@@ -72,7 +75,7 @@ async function People({ params, searchParams }: Props) {
             )}
             {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
             <PlanWaitsRow company={address} offer={offer} />
-            {people.length > 0 && (
+            {(people.length > 0 || search) && (
               <div className="flex items-center gap-3">
                 {(total > FEW || search) && (
                   <PeopleSearch company={address} search={search ?? ""} />
@@ -80,9 +83,8 @@ async function People({ params, searchParams }: Props) {
                 {total > 1 && <PickButton />}
               </div>
             )}
-            {people.length > 0 ? (
-              <PersonRows company={address} people={people} />
-            ) : (
+            {people.length > 0 && <PersonRows company={address} people={people} />}
+            {people.length === 0 && !(search && left.people.length > 0) && (
               <EmptyPlace
                 icon={UsersIcon}
                 title={search ? t("Nobody by that name") : t("Nobody here yet")}
@@ -96,6 +98,7 @@ async function People({ params, searchParams }: Props) {
                 {t({ description: "Leads to the next people of a long list.", message: "Next" })}
               </LearnLink>
             )}
+            {!after && <WhoLeft company={address} {...left} />}
             {latest && !search && <UndoList company={address} list={latest} />}
           </div>
         </PageTabsGroup>

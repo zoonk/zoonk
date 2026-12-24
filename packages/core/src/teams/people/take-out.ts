@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "./_utils/read-today";
-import { endStay, openStay } from "./stays";
+import { bringBack, endStay } from "./stays";
 
 /** Somebody leaves. Nothing of the company opens for them from their next tap. */
 export const takeOutPerson = defineTeamsChange({
@@ -52,30 +52,33 @@ export const takeOutPerson = defineTeamsChange({
   tool: false,
 });
 
-/** Somebody taken out by mistake, or back at the company. What they had finished is still there. */
+/**
+ * Somebody taken out by mistake, or back at the company, with what they started and finished. A role and a team
+ * they led are given again by hand. Nobody writes to them: for a mistake of a minute there's nothing to say.
+ */
 export const bringBackPerson = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({ personId: uuidSchema() }),
   name: "bringBackPerson",
   needs: "runs",
-  output: z.object({ personId: uuidSchema() }),
+  output: z.object({ personId: uuidSchema(), waitsForPlan: z.boolean() }),
   reach: "people",
   run: async ({ actor, now, tx }, { personId }) => {
-    const opened = await openStay(tx, { now, organizationId: actor.organizationId, personId });
+    const back = await bringBack(tx, { now, organizationId: actor.organizationId, personId });
 
-    if (opened === "notFound") {
+    if (back === "notFound") {
       return notThere();
     }
 
-    if (opened !== "opened") {
-      return refuse(opened);
+    if (back === "closed" || back === "taken") {
+      return refuse(back);
     }
 
     return {
       aboutId: personId,
       after: { there: true },
       before: { there: false },
-      output: { personId },
+      output: { personId, waitsForPlan: back === "needsPlan" },
     };
   },
   tool: false,
