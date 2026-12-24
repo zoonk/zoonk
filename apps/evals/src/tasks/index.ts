@@ -10,6 +10,7 @@ import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
+import { changeSchoolClassTask } from "./change-school-class/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkBrandExplorerTask } from "./check-brand-explorer/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
@@ -44,6 +45,7 @@ import { findDataTableTask } from "./find-data-table/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findExamDaysTask } from "./find-exam-days/task";
+import { findFileTopicsTask } from "./find-file-topics/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
@@ -195,6 +197,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkBrandExplorerTask,
       groupBrandTicketsTask,
       matchListColumnsTask,
+      changeSchoolClassTask,
+      findFileTopicsTask,
       findChangedLessonsTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
