@@ -5,6 +5,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import {
   askQuestionsStep,
   countUnreadPicksStep,
+  endCheckStep,
   linkPickedDocumentsStep,
   listPointBatchesStep,
   listPointsToPlaceStep,
@@ -44,9 +45,14 @@ export async function askAboutPoints({ analytics, course }: PointsInput): Promis
 
 export async function placeCoursePoints({ analytics, course }: PointsInput): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
-  const lots = await listPointsToPlaceStep(course);
 
-  await Promise.all(
-    lots.map((points) => placePointsStep({ analytics, course, points, workflowRunId })),
-  );
+  try {
+    const lots = await listPointsToPlaceStep(course);
+
+    await Promise.all(
+      lots.map((points) => placePointsStep({ analytics, course, points, workflowRunId })),
+    );
+  } finally {
+    await endCheckStep(course);
+  }
 }

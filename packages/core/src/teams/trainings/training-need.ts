@@ -25,15 +25,17 @@ export async function readTrainingNeed(
 export async function listCourseRules(
   { organizationId }: { organizationId: string },
   courseId: string,
-): Promise<string[]> {
+): Promise<{ id: string; words: string }[]> {
   const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
     include: { training: { select: { brief: true } } },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     where: { settledById: null, training: { editions: { some: { courseId } } } },
   });
 
-  return points.flatMap(({ key, training, words }) =>
-    readBrief(training.brief).aside.includes(key) ? [] : [words.replaceAll(/\s+/gu, " ")],
+  return points.flatMap(({ id, key, training, words }) =>
+    readBrief(training.brief).aside.includes(key)
+      ? []
+      : [{ id, words: words.replaceAll(/\s+/gu, " ") }],
   );
 }
 

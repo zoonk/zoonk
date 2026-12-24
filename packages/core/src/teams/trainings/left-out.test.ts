@@ -17,12 +17,14 @@ import { runTeamsCapability } from "../access/run-teams-capability";
 import { linkPickedDocuments } from "../documents/link-picked-documents";
 import { answerCourseQuestion } from "./answer-question";
 import { approveTraining, markLessonRead } from "./change-training";
-import { listPointsToPlace, placePoints } from "./points/place-points";
+import { giveRulesToLessons } from "./points/give-rules";
+import { endCheck, listPointsToPlace, placePoints } from "./points/place-points";
 import { listPointBatches } from "./points/point-pages";
 import { askQuestions, findPointCourse, readPointBatch, savePoints } from "./points/read-points";
 import { seeTraining } from "./see-training";
 import { settlePoints } from "./settle-points";
 import { startCourse } from "./start-course";
+import { readTeamLessonBrief } from "./team-lesson-brief";
 import { listCourseRules } from "./training-need";
 import { findGivingProblem } from "./whats-left";
 import { addPoints, countLessonsToAdd } from "./write-points";
@@ -200,6 +202,7 @@ async function writtenCourse({ hasDocument = true, words = "wait the right days"
   const place = async () => {
     const lots = await listPointsToPlace(course);
     await Promise.all(lots.map((points) => placePoints({ ...run, course, points })));
+    await endCheck(course);
   };
 
   await place();
@@ -306,9 +309,43 @@ describe("what a course leaves out of its documents", () => {
       words: `answer customers. ${typed.join(" ")}`,
     });
 
-    await expect(listCourseRules(course, courseId)).resolves.toStrictEqual(typed);
+    await expect(listCourseRules(course, courseId)).resolves.toMatchObject(
+      typed.map((rule) => ({ words: rule })),
+    );
+
     await expect(listOpen(world, trainingId)).resolves.toMatchObject([{ words: RULES[3] }]);
     await expect(listPointBatches(course)).resolves.toMatchObject({ batches: [] });
+  });
+
+  it("holds a lesson's writer to the rule it was given, in the company's own words", async () => {
+    const { courseId, lessonIds, trainingId, world } = await writtenCourse();
+    const [open] = await listOpen(world, trainingId);
+
+    await giveRulesToLessons({ courseId, lessonIds, rules: [{ id: open?.id ?? "", lesson: 1 }] });
+
+    const lesson = await prisma.lesson.findUniqueOrThrow({
+      include: { homeChapter: { include: { homeCourse: true } } },
+      where: { id: lessonIds[1] },
+    });
+
+    await expect(readTeamLessonBrief(lesson)).resolves.toContain(open?.words);
+  });
+
+  it("says nothing is missing until its lessons were looked at", async () => {
+    const { course, place, trainingId, world } = await writtenCourse();
+    const { isWhole, unchanged } = await listPointBatches(course);
+    await savePoints({ course, found: [], isWhole, unchanged });
+
+    const isUnchecked = async () => {
+      const seen = await ask(world, seeTraining, { trainingId });
+      return (seen.data as { left: { isUnchecked: boolean } }).left.isUnchecked;
+    };
+
+    await expect(isUnchecked()).resolves.toBe(true);
+
+    await place();
+
+    await expect(isUnchecked()).resolves.toBe(false);
   });
 
   it("never reads the pay table for a course on refunds, in its rules, its lessons or its help", async () => {

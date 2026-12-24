@@ -1,7 +1,7 @@
 import "server-only";
 import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
 import { MAX_ANSWER_LESSONS, findPathFlaws } from "./brand-answer-rules";
-import { type BrandPathOptions, writeBrandPath } from "./write-brand-path";
+import { type BrandPathOptions, writePathWithRules } from "./write-brand-path";
 import template from "./write-team-path.prompt.md";
 
 export type WriteTeamPathParams = BrandPathOptions & {
@@ -34,7 +34,7 @@ export function writeTeamPath({
   rules = [],
   ...options
 }: WriteTeamPathParams) {
-  return writeBrandPath({
+  return writePathWithRules({
     ...options,
     chain: CHAIN,
     findFlaws: ({ lessons }) =>
@@ -43,11 +43,14 @@ export function writeTeamPath({
       COMPANY: company,
       NEED: need.title,
       PAGES: pages || "(The company has written nothing about this.)",
-      ...(rules.length > 0 && { RULES: rules.map((rule) => `- ${rule}`).join("\n") }),
+      ...(rules.length > 0 && {
+        RULES: rules.map((rule, index) => `${index + 1}. ${rule}`).join("\n"),
+      }),
       SITUATION: need.summary,
       ...toHouseWordsInput(houseWords),
     },
     maxLessons: MAX_ANSWER_LESSONS,
+    rules,
     task: "write-team-path",
     template,
     variants: { houseWords: hasHouseWords(houseWords), rules: rules.length > 0 },

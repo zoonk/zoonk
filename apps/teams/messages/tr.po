@@ -1172,9 +1172,9 @@ msgid "Your passkey didn’t confirm, so nothing changed. Try again."
 msgstr "Geçiş anahtarınla onaylanamadı, bu yüzden hiçbir şey değişmedi. Tekrar dene."
 
 #: src/components/approve/decision-bar.tsx
-msgctxt "80Rh1I"
-msgid "That course’s documents say something it doesn’t. Decide on that first."
-msgstr "O kursun belgelerinde kurstakinden farklı bir bilgi var. Önce buna karar ver."
+msgctxt "sw10mk"
+msgid "Something you gave us isn’t in that course. Decide on that first."
+msgstr "Verdiğin bir bilgi o kursta yok. Önce onunla ilgili karar ver."
 
 #. A company used all the AI we let it use before it pays its first bill.
 #: src/components/approve/decision-bar.tsx

@@ -1172,9 +1172,9 @@ msgid "Your passkey didn’t confirm, so nothing changed. Try again."
 msgstr "Ta clé d’accès n’a pas permis de confirmer, rien n’a donc changé. Réessaie."
 
 #: src/components/approve/decision-bar.tsx
-msgctxt "80Rh1I"
-msgid "That course’s documents say something it doesn’t. Decide on that first."
-msgstr "Les documents de ce cours disent quelque chose que le cours ne dit pas. Décide d’abord quoi en faire."
+msgctxt "sw10mk"
+msgid "Something you gave us isn’t in that course. Decide on that first."
+msgstr "Quelque chose que tu nous as donné n’est pas dans ce cours. Décide d’abord quoi en faire."
 
 #. A company used all the AI we let it use before it pays its first bill.
 #: src/components/approve/decision-bar.tsx

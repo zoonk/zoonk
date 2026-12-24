@@ -20,6 +20,8 @@ const briefSchema = z.object({
   /** Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
   freeLessons: z.int().default(0),
+  /** Its rules were read and nobody looked for them in its lessons yet, so none is said to be missing. */
+  isChecking: z.boolean().default(false),
   questions: z.array(questionSchema).default([]),
   /** When every page of them was read for rules. Null while some wasn't, so nobody can say yes yet. */
   readAt: z.iso.datetime().nullable().default(null),

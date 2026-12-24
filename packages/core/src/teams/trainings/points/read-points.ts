@@ -129,6 +129,7 @@ async function savePointsInWrite(
           ...found.filter((point) => !point.isAboutNeed).map((point) => toPointKey(point)),
         ]),
       ],
+      isChecking: true,
       readAt: isWhole ? new Date().toISOString() : null,
     }),
     organizationId,

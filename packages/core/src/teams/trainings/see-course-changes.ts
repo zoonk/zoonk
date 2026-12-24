@@ -84,7 +84,7 @@ export const seeCourseChanges = defineTeamsRead({
 
     const titles = new Map(sources.map(({ id, title }) => [id, title]));
     const read = new Set(edition.readLessonIds);
-    const { documentIds, readAt } = readBrief(training.brief);
+    const { documentIds, isChecking, readAt } = readBrief(training.brief);
     const mayTell = holdsNeed(actor, "runs") || training.keeperId === actor.personId;
 
     return {
@@ -100,7 +100,7 @@ export const seeCourseChanges = defineTeamsRead({
           state,
         }),
       ),
-      isReading: documentIds.length > 0 && readAt === null,
+      isReading: isChecking || (documentIds.length > 0 && readAt === null),
       lessons: lessons.map(({ id, title }) => ({ id, title })),
       title: training.title,
       took: mayTell ? await countWhoTookIt(prisma, { organizationId, trainingId }) : null,

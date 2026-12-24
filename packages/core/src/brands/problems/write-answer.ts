@@ -128,7 +128,43 @@ async function loadAnswerPrompt({
 
 type AnswerScope = Pick<CurriculumScope, "ownerId" | "teamId">;
 
-export type WrittenAnswer = { answer: BrandAnswer; provenance: LibraryProvenance };
+export type WrittenAnswer = {
+  answer: BrandAnswer;
+  provenance: LibraryProvenance;
+  /** The rules a team's course is held to, each with its lesson's place in `answer`. */
+  rules: { id: string; lesson: number }[];
+};
+
+async function writeForTeam({
+  asked,
+  courseId,
+  options,
+  prompt,
+}: {
+  asked: Asked;
+  courseId: string;
+  options: Pick<AnswerBrandProblemParams, "analytics" | "language" | "model">;
+  prompt: NonNullable<Awaited<ReturnType<typeof loadAnswerPrompt>>>;
+}) {
+  const rules = await listCourseRules(asked, courseId);
+
+  const written = await writeTeamPath({
+    ...options,
+    company: prompt.company,
+    houseWords: await readHouseWords(asked.organizationId),
+    need: prompt.problem,
+    pages: prompt.pages,
+    rules: rules.map(({ words }) => words),
+  });
+
+  return {
+    ...written,
+    rules: rules.flatMap(({ id }, index) => {
+      const lesson = written.taughtIn[index] ?? null;
+      return lesson === null ? [] : [{ id, lesson }];
+    }),
+  };
+}
 
 /** Each kind has its own writer, and each reads only what the company published. */
 async function writeFor({
@@ -144,7 +180,8 @@ async function writeFor({
 }) {
   if (target.kind === "culture") {
     const pages = await loadCulturePages({ courseId, organizationId: asked.organizationId });
-    return writeBrandCulture({ ...options, company: asked.need.title, pages });
+    const written = await writeBrandCulture({ ...options, company: asked.need.title, pages });
+    return { ...written, rules: [] };
   }
 
   if (target.kind === "opening") {
@@ -153,11 +190,13 @@ async function writeFor({
       listCultureLessons({ asked }),
     ]);
 
-    return writeOpeningPath({
+    const written = await writeOpeningPath({
       ...options,
       ...material,
       cultureLessons: culture.map(({ lesson }) => lesson.title),
     });
+
+    return { ...written, rules: [] };
   }
 
   const prompt = await loadAnswerPrompt({ courseId, target });
@@ -167,15 +206,8 @@ async function writeFor({
   }
 
   return target.kind === "team"
-    ? writeTeamPath({
-        ...options,
-        company: prompt.company,
-        houseWords: await readHouseWords(asked.organizationId),
-        need: prompt.problem,
-        pages: prompt.pages,
-        rules: await listCourseRules(asked, courseId),
-      })
-    : answerBrandProblem({ ...prompt, ...options });
+    ? writeForTeam({ asked, courseId, options, prompt })
+    : { ...(await answerBrandProblem({ ...prompt, ...options })), rules: [] };
 }
 
 export async function writeAnswer({
@@ -204,5 +236,5 @@ export async function writeAnswer({
   };
 
   const written = await writeFor({ asked, courseId, options, target });
-  return written && { answer: written.data, provenance: written.provenance };
+  return written && { answer: written.data, provenance: written.provenance, rules: written.rules };
 }

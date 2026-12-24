@@ -37,7 +37,7 @@ function findLeft({ editions, left, questions, situation, state }: SeenTraining)
 
   return {
     isWriting: lessons.length === 0 || left.unwritten > 0 || left.isUnchecked,
-    points: left.openPoints,
+    points: left.isUnchecked ? 0 : left.openPoints,
     practice: isDraft && situation && !(situation.isRead && situation.isTested) ? situation : null,
     questions: questions.filter(({ answer }) => answer === null),
     unread: isDraft

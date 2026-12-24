@@ -1172,9 +1172,9 @@ msgid "Your passkey didn’t confirm, so nothing changed. Try again."
 msgstr "패스키로 확인하지 못해 변경된 내용이 없어요. 다시 시도해 보세요."
 
 #: src/components/approve/decision-bar.tsx
-msgctxt "80Rh1I"
-msgid "That course’s documents say something it doesn’t. Decide on that first."
-msgstr "그 코스의 문서에 코스와 다른 내용이 있어요. 그것부터 결정해 주세요."
+msgctxt "sw10mk"
+msgid "Something you gave us isn’t in that course. Decide on that first."
+msgstr "알려 주신 내용 중 그 코스에 없는 것이 있어요. 어떻게 할지 먼저 정해 주세요."
 
 #. A company used all the AI we let it use before it pays its first bill.
 #: src/components/approve/decision-bar.tsx

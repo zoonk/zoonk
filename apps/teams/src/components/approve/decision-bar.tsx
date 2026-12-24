@@ -52,7 +52,7 @@ function useNotices(): (reason: string) => string {
     noPlan: t("Your company needs a plan for this."),
     notReady: t("Somebody has to say that course is ready first."),
     notSigned: t("Your passkey didn’t confirm, so nothing changed. Try again."),
-    openPoints: t("That course’s documents say something it doesn’t. Decide on that first."),
+    openPoints: t("Something you gave us isn’t in that course. Decide on that first."),
     paused: t("AI is paused until your first bill is paid."),
     subscriptionNeeded: t("Your company needs a plan for this."),
     unread: t("Open everything first."),

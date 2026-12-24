@@ -7,7 +7,7 @@ import { type TeachableLesson, findTeachableCourse } from "./find-teachable-cour
 
 export type WhatsLeft = {
   isEmpty: boolean;
-  /** Some page of its documents wasn't read for rules, so nobody knows what the course leaves out. */
+  /** Its documents or its lessons are still being read for rules, so nobody knows what the course leaves out. */
   isUnchecked: boolean;
   isUntested: boolean;
   openPoints: number;
@@ -61,7 +61,7 @@ export async function findWhatsLeft(
     await db.teamsPoint.count({ where: { state: "open", trainingId } }),
   ];
 
-  const { documentIds, questions, readAt } = readBrief(training.brief);
+  const { documentIds, isChecking, questions, readAt } = readBrief(training.brief);
   const lessons = course?.lessons ?? [];
 
   const waiting = await listWaitingLessons(tx, {
@@ -71,7 +71,7 @@ export async function findWhatsLeft(
 
   return {
     isEmpty: lessons.length === 0,
-    isUnchecked: documentIds.length > 0 && readAt === null,
+    isUnchecked: isChecking || (documentIds.length > 0 && readAt === null),
     isUntested: training.situation !== null && training.situation.state !== "ready",
     openPoints,
     openQuestions: questions.filter(({ answer }) => answer === null).length,

@@ -8,6 +8,7 @@ import {
 } from "../../../library/generation/content-analytics";
 import { systemDb } from "../../access/system-db";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
+import { changeBrief } from "../brief";
 import { findTeachableCourse } from "../find-teachable-course";
 import { type LessonText, readLessonTexts } from "./lesson-text";
 import { toPlainWords } from "./plain-words";
@@ -138,6 +139,13 @@ export async function placePoints({
       ),
     );
   });
+}
+
+/** Internal workflow bridge. When looking failed too: a person can then settle every rule by hand. */
+export async function endCheck({ organizationId, trainingId }: PointCourse): Promise<void> {
+  await prisma.$transaction((tx) =>
+    changeBrief(tx, { change: () => ({ isChecking: false }), organizationId, trainingId }),
+  );
 }
 
 /**

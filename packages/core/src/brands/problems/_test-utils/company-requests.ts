@@ -140,7 +140,7 @@ export function mockAnswer(lessons: number): void {
   }) as unknown as Awaited<ReturnType<typeof answerBrandProblem>>;
 
   vi.mocked(answerBrandProblem).mockResolvedValue(answer);
-  vi.mocked(writeTeamPath).mockResolvedValue(answer);
+  vi.mocked(writeTeamPath).mockResolvedValue({ ...answer, taughtIn: [] });
   mockNewLessons();
 }
 

@@ -91,22 +91,23 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
   const { id: trainingId, isRequired, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);
+  const points = left.isUnchecked ? 0 : left.openPoints;
 
-  if (left.openPoints === 0 && open.length === 0) {
+  if (points === 0 && open.length === 0) {
     return null;
   }
 
   return (
     <Surface className="px-4 sm:px-5">
       <ListGroup>
-        {left.openPoints > 0 && (
+        {points > 0 && (
           <ListRowLink href={getPointsPath({ company, trainingId })}>
             <ListRowIcon>
               <CircleAlertIcon className="text-warning" />
             </ListRowIcon>
             <ListRowContent className="py-3">
               <ListRowTitle className="text-base">
-                <OpenPointsWords count={left.openPoints} isLaw={isRequired} />
+                <OpenPointsWords count={points} isLaw={isRequired} />
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
@@ -177,7 +178,7 @@ export function CourseDraft({
 
   const isGoing =
     isNaming ||
-    (first.lessons.length > 0 && left.isUnchecked && documents.length > 0) ||
+    (first.lessons.length > 0 && left.isUnchecked) ||
     first.lessons.some(
       ({ id: lessonId, writing }) =>
         lessonId !== training.test?.id && (writing === "writing" || writing === "notStarted"),

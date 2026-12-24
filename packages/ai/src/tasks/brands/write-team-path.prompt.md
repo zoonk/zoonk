@@ -20,7 +20,7 @@ Write in {{LEARNER_LANGUAGE}}, in plain everyday words. Names of people, places,
 - Before you plan, find every rule, limit, amount, time, place, person and exception {{#rules}}in `RULES` and {{/rules}}in `PAGES` about `NEED`. Each one is taught in the lesson on its step.
 - That lesson's `description` states it outright, with its number or name: "Loans over $500 need a second signature on the blue form", not "The rules for big loans". Whoever writes the lesson starts from that line.
 {{#rules}}
-- Go down `RULES` one by one before you finish. Each rule is said in the `description` of one lesson, with its number, its condition and its exception, however many rules that lesson then holds. A rule you leave out is one that people at this company will break.
+- Go down `RULES` one by one before you finish. Each rule belongs to one lesson, the one on its step, and is said in its `description` with its number, its condition and its exception, however many rules that lesson then holds. A rule you leave out is one that people at this company will break.
 {{/rules}}
 - A step they can't do without that the company says nothing about: teach how to do that step well, and never word it as the company's rule. Never make up a rule, an amount, a name, a form or a deadline.
 
@@ -46,6 +46,9 @@ Write in {{LEARNER_LANGUAGE}}, in plain everyday words. Names of people, places,
   - `skills`: exactly 1 or 2, each an action worded in `VERB_FORM`, at most 8 words. Name the ability itself, so the same skill has the same name in another path.
 - `tools`: what practicing needs on the learner's own device, named generically, or an empty list, which is usual.
 - `skillKeys`: always an empty list.
+{{#rules}}
+- `rules`: one entry for each line of `RULES`, with its number in `rule` and, in `lesson`, the number of the one lesson that teaches it, counting `lessons` from 1. Whoever writes that lesson is held to the rule's own words.
+{{/rules}}
 
 No em dashes, no Markdown.
 {{#redraft}}

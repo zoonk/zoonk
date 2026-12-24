@@ -4,6 +4,7 @@ import { type ContentAnalytics } from "../../_shared/content-analytics";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { saveLibraryLessons } from "../../_shared/library-lessons";
 import { startOnce, waitForRun } from "../../_shared/run-token";
+import { giveRulesToLessonsStep } from "../../teams/steps/point-steps";
 import {
   attachAnswerChapterStep,
   claimAnswerStep,
@@ -69,6 +70,14 @@ async function saveAnswer({
   ];
 
   await deliverCourseContent(finishAnswerChapterStep({ chapterId, kept, lessonIds, plan }));
+
+  if (ownLessonIds && written.rules.length > 0) {
+    await giveRulesToLessonsStep({
+      courseId: course.courseId,
+      lessonIds: ownLessonIds,
+      rules: written.rules,
+    });
+  }
 }
 
 export async function answerProblemWorkflow(

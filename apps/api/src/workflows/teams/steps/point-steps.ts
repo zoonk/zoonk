@@ -1,6 +1,11 @@
 import { openChangedCourses } from "@zoonk/core/teams/documents/changed-document";
 import { linkPickedDocuments } from "@zoonk/core/teams/documents/link-picked-documents";
-import { listPointsToPlace, placePoints } from "@zoonk/core/teams/trainings/points/place-points";
+import { giveRulesToLessons } from "@zoonk/core/teams/trainings/points/give-rules";
+import {
+  endCheck,
+  listPointsToPlace,
+  placePoints,
+} from "@zoonk/core/teams/trainings/points/place-points";
 import { countUnreadPicks, listPointBatches } from "@zoonk/core/teams/trainings/points/point-pages";
 import {
   type PointCourse,
@@ -47,6 +52,11 @@ export async function savePointsStep(input: Parameters<typeof savePoints>[0]) {
   return savePoints(input);
 }
 
+export async function giveRulesToLessonsStep(input: Parameters<typeof giveRulesToLessons>[0]) {
+  "use step";
+  return giveRulesToLessons(input);
+}
+
 export async function askQuestionsStep(input: Parameters<typeof askQuestions>[0]) {
   "use step";
   return askQuestions(input);
@@ -60,4 +70,9 @@ export async function listPointsToPlaceStep(course: PointCourse) {
 export async function placePointsStep(input: Parameters<typeof placePoints>[0]) {
   "use step";
   return placePoints(input);
+}
+
+export async function endCheckStep(course: PointCourse) {
+  "use step";
+  return endCheck(course);
 }
