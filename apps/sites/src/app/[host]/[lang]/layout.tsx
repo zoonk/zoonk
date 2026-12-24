@@ -1,20 +1,12 @@
-import { NoCompany } from "@/components/no-company";
-import { SitePalette } from "@/components/site-palette";
 import { SiteMessages } from "@/i18n/site-messages/site-messages";
-import { getSiteLanguages, keepToSiteLanguages, readSitePage, toCompany } from "@/lib/site";
-import { SiteProvider } from "@/lib/site-provider";
-import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
+import { toCompany } from "@/lib/site";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
-import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
-import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
 import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
-import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
 import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { routing } from "@zoonk/learner-web/i18n/routing";
-import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -27,8 +19,6 @@ import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
-import { notFound } from "next/navigation";
-import { host } from "next/root-params";
 import { Suspense } from "react";
 import "../../base.css";
 import "../../site.css";
@@ -56,46 +46,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function SiteFrame({ children }: { children: React.ReactNode }) {
-  const [site, segment] = await Promise.all([getRequestSite(), host()]);
-
-  if (segment !== "site") {
-    notFound();
-  }
-
-  if (!site) {
-    return <NoCompany />;
-  }
-
-  await keepToSiteLanguages(site);
-  const { jobs, news, products } = await readSitePage(site);
-
-  const pages = [
-    ...(products.length > 0 ? (["products"] as const) : []),
-    ...(news.length > 0 ? (["news"] as const) : []),
-    ...(jobs.length > 0 ? (["jobs"] as const) : []),
-  ];
-
-  return (
-    <SiteProvider
-      company={{
-        ...toCompany(site),
-        dashboardHref: getDashboardHref(site.slug),
-        languages: getSiteLanguages(site),
-        pages: site.claimed ? pages : [],
-      }}
-      searchable={site.state === "ready"}
-    >
-      <LearnerProvider>
-        <LearnerSpeechProvider>
-          <LearnerFeedbackProvider>{children}</LearnerFeedbackProvider>
-        </LearnerSpeechProvider>
-        {site.state === "ready" && <SitePalette companySlug={site.slug} />}
-      </LearnerProvider>
-    </SiteProvider>
-  );
-}
-
 export default async function RootLayout({ children }: LayoutProps<"/[host]/[lang]">) {
   // A file this app lacks (`/sounds/x.wav`) skips the proxy and reads as a host and a language, which this refuses.
   const locale = await getAppLocale();
@@ -114,16 +64,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
       </head>
       <body className="font-sans antialiased">
         <Toaster />
-        <SiteMessages locale={locale}>
-          <Suspense>
-            <SiteFrame>{children}</SiteFrame>
-          </Suspense>
-        </SiteMessages>
+        <SiteMessages locale={locale}>{children}</SiteMessages>
         <HeldPressCommit />
         <AuthChangeReload />
         <Suspense fallback={null}>
           <LearnerSummarySync />
-          <RefreshStalePages />
         </Suspense>
       </body>
     </html>
