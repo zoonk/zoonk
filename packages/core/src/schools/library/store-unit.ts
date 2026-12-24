@@ -236,38 +236,53 @@ export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: str
   return { tags: [COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG] };
 }
 
+/** The newest version of a plan, whichever one somebody had open. Null when it isn't one of ours. */
+export async function findNewestPlan(db: LibraryDb, planId: string) {
+  const plan = await db.teachingPlan.findFirst({
+    where: { ...READY_PLAN, id: planId, schoolId: SHARED_LIBRARY },
+  });
+
+  return (
+    plan &&
+    db.teachingPlan.findFirst({
+      orderBy: { version: "desc" },
+      where: {
+        ...READY_PLAN,
+        itemsKey: plan.itemsKey,
+        language: plan.language,
+        schoolId: SHARED_LIBRARY,
+        stage: plan.stage,
+      },
+    })
+  );
+}
+
 /**
- * Puts right a wrong fact in a plan, as a version of its own that says which words changed. Every class
- * that has an older one hears about it once. Null when the words aren't there word for word.
+ * Puts right a wrong fact in the newest plan, as a version of its own that says which words changed. Every
+ * class that has an older one hears about it once. Null when the words aren't there word for word. Only an
+ * approved content fix calls it.
  */
 export async function correctPlan({
+  db,
   planId,
   swap,
 }: {
+  db: LibraryDb;
   planId: string;
   swap: { from: string; to: string };
-}): Promise<{ planId: string; tags: string[] } | null> {
-  const corrected = await changeSharedLibrary(async (db) => {
-    const plan = await db.teachingPlan.findFirst({
-      where: { id: planId, schoolId: SHARED_LIBRARY, ...READY_PLAN },
-    });
+}): Promise<string | null> {
+  const plan = await findNewestPlan(db, planId);
+  const content = plan && swapText({ swap, value: planContentSchema.parse(plan.content) });
 
-    const content = plan && swapText({ swap, value: planContentSchema.parse(plan.content) });
-
-    if (!plan || !content) {
-      return null;
-    }
-
-    return addPlanVersion({
-      checks: { ...planChecksSchema.parse(plan.checks), corrects: [swap] },
-      content,
-      db,
-      place: plan,
-      written: { model: plan.model, promptVersion: plan.promptVersion, runId: plan.runId },
-    });
-  });
-
-  return corrected ? { planId: corrected, tags: [SCHOOL_LIBRARY_CACHE_TAG] } : null;
+  return plan && content
+    ? addPlanVersion({
+        checks: { ...planChecksSchema.parse(plan.checks), corrects: [swap] },
+        content,
+        db,
+        place: plan,
+        written: { model: plan.model, promptVersion: plan.promptVersion, runId: plan.runId },
+      })
+    : null;
 }
 
 /** The same content with these words changed wherever they are, or null when they're nowhere. */

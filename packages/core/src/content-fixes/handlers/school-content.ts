@@ -2,12 +2,8 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { z } from "zod";
 import { inSharedLibrary } from "../../schools/access/shared-library";
-import {
-  READY_PLAN,
-  planChecksSchema,
-  planContentSchema,
-} from "../../schools/library/plan-content";
-import { addPlanVersion, swapText } from "../../schools/library/store-unit";
+import { planContentSchema } from "../../schools/library/plan-content";
+import { correctPlan, findNewestPlan, swapText } from "../../schools/library/store-unit";
 import { type Resolution, changedFields, nonEmptyText, refuse } from "../_utils/resolved-change";
 import {
   defineFixHandler,
@@ -212,33 +208,11 @@ const planStored = z.object({
 
 type PlanChange = z.infer<typeof planStored>;
 
-async function findNewestPlan(db: TransactionClient, id: string) {
-  return inSharedLibrary(db, async (library) => {
-    const plan = await library.teachingPlan.findFirst({
-      where: { ...READY_PLAN, id, schoolId: SHARED_LIBRARY },
-    });
-
-    return (
-      plan &&
-      library.teachingPlan.findFirst({
-        orderBy: { version: "desc" },
-        where: {
-          ...READY_PLAN,
-          itemsKey: plan.itemsKey,
-          language: plan.language,
-          schoolId: SHARED_LIBRARY,
-          stage: plan.stage,
-        },
-      })
-    );
-  });
-}
-
 async function resolveCorrection(
   db: TransactionClient,
   { id, swap }: { id: string; swap: PlanChange["swap"] },
 ): Promise<Resolution<PlanChange>> {
-  const plan = await findNewestPlan(db, id);
+  const plan = await inSharedLibrary(db, (library) => findNewestPlan(library, id));
   const [itemId] = plan?.itemIds ?? [];
 
   if (!plan || !itemId) {
@@ -260,22 +234,13 @@ async function resolveCorrection(
 export const teachingPlanCorrect = defineFixHandler({
   ...UNLOCKED,
   apply: async (tx, { id, swap }) => {
-    const plan = await findNewestPlan(tx, id);
-    const content = plan && swapText({ swap, value: planContentSchema.parse(plan.content) });
+    const corrected = await inSharedLibrary(tx, (library) =>
+      correctPlan({ db: library, planId: id, swap }),
+    );
 
-    if (!plan || !content) {
+    if (!corrected) {
       throw new Error(`The plan ${id} changed since this fix was approved`);
     }
-
-    await inSharedLibrary(tx, (library) =>
-      addPlanVersion({
-        checks: { ...planChecksSchema.parse(plan.checks), corrects: [swap] },
-        content,
-        db: library,
-        place: plan,
-        written: { model: plan.model, promptVersion: plan.promptVersion, runId: plan.runId },
-      }),
-    );
   },
   model: PLAN,
   op: "correct",
