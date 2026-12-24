@@ -9180,13 +9180,13 @@ msgstr "Hausaufgaben, Aufgaben, abgegeben, Abgabe, eingereicht, korrigieren, Arb
 #: src/components/search/use-own-pages.ts
 msgctxt "V72G7-"
 msgid "grades, marks, test results, scores, how did I do"
-msgstr "Noten, Note, Zensuren, Testergebnisse, Ergebnis, Punkte, Zeugnis, Durchschnitt, wie war ich, was habe ich"
+msgstr "Noten, Note, Zensuren, Testergebnisse, Ergebnis, Punkte, Zeugnis, Durchschnitt, bestanden, durchgefallen"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
 msgctxt "y3LJuk"
 msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "Hilfe, hilf, helfen, reden, sprechen, jemand, Lehrer, Lehrerin, Lehrkraft, Vertrauenslehrer, Schulsozialarbeit, Sozialarbeiterin, Beratung, traurig, Angst, ängstlich, verletzt, wehgetan, weh, allein, alleine, einsam, keine Freunde, Mobbing, mobben, gemobbt, ärgern, geärgert, gehänselt, auslachen, ausgelacht, geschlagen, schlägt, haut, schubst, getreten, bedroht, beleidigt, gemein, weinen, weine, geweint, Problem, Geheimnis, sterben, tot, umbringen, ritzen, Gewalt, unsicher, Selbstmord, Suizid, weglaufen"
+msgstr "Hilfe, hilf, helfen, reden, sprechen, jemand, Lehrer, Lehrerin, Lehrkraft, Vertrauenslehrer, Schulsozialarbeit, Sozialarbeiterin, Beratung, traurig, Angst, ängstlich, verletzt, wehgetan, weh, allein, alleine, einsam, Freunde, Mobbing, mobben, gemobbt, ärgern, geärgert, gehänselt, auslachen, ausgelacht, geschlagen, schlagen, schlägt, haut, schubst, getreten, bedroht, beleidigt, gemein, weinen, weine, geweint, Problem, Geheimnis, sterben, leben, tot, umbringen, ritzen, Gewalt, unsicher, Selbstmord, Suizid, weglaufen"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts

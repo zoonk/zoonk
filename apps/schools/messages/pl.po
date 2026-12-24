@@ -9108,7 +9108,7 @@ msgstr "obecność, sprawdź obecność, sprawdzić obecność, lista obecności
 #: src/components/search/use-class-words.ts
 msgctxt "dRujrI"
 msgid "write comments, report card comments, remarks, feedback for families"
-msgstr "opinie, opinia, napisz opinię, napisać opinie, ocena opisowa, oceny opisowe, uwagi, komentarze, opinia świadectwo, informacja rodziców"
+msgstr "opinie, opinia, napisz opinię, napisać opinie, ocena opisowa, oceny opisowe, uwagi, komentarze, opinia świadectwo"
 
 #. [search-words] What people at a school type to find the page that prints what a teacher hands in for each term: every day's attendance, what was taught and the grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -9180,13 +9180,13 @@ msgstr "praca domowa, zadanie domowe, zadania, oddane, oddane prace, sprawdź pr
 #: src/components/search/use-own-pages.ts
 msgctxt "V72G7-"
 msgid "grades, marks, test results, scores, how did I do"
-msgstr "oceny, ocena, stopnie, wyniki sprawdzianu, wynik, punkty, średnia, świadectwo, jak poszło, co dostałem, co dostałam, poszlo, dostalem, dostalam"
+msgstr "oceny, ocena, stopnie, wyniki sprawdzianu, wynik, punkty, średnia, świadectwo, poszło, dostałem, dostałam, poszlo, dostalem, dostalam"
 
 #. [search-words] What a child types when something is wrong or they want an adult: hurt, scared, bullied, sad, or only help. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-own-pages.ts
 msgctxt "y3LJuk"
 msgid "help, talk, someone, teacher, counselor, sad, scared, afraid, hurt, alone, bullied, bullying, hit me, mean, crying, problem, secret, die, unsafe"
-msgstr "pomoc, pomocy, pomóż, porozmawiać, pogadać, rozmowa, ktoś, nauczyciel, nauczycielka, pani, pedagog, psycholog, smutno, smutny, smutna, smutek, boję, strach, przestraszony, przestraszona, boli, krzywda, skrzywdził, sam, sama, samotny, samotna, dokucza, dokuczają, dręczy, prześladuje, znęca, wyzywa, wyśmiewa, śmieją, bije, uderzył, uderzyła, bicie, popycha, kopie, grozi, przemoc, hejt, płaczę, płakać, problem, sekret, tajemnica, umrzeć, śmierć, zabić, tnę, żyć, niebezpiecznie, samobójstwo, ciąć, skrzywdzil, uderzyl, uderzyla, placze, plakac"
+msgstr "pomoc, pomocy, pomóż, porozmawiać, pogadać, rozmowa, ktoś, nauczyciel, nauczycielka, pani, pedagog, psycholog, smutno, smutny, smutna, smutek, boję, strach, przestraszony, przestraszona, boli, krzywda, skrzywdził, sam, sama, samotny, samotna, dokucza, dokuczają, dręczy, prześladuje, znęca, wyzywa, wyśmiewa, śmieją, bije, biją, uderzył, uderzyła, bicie, popycha, kopie, grozi, przemoc, hejt, płaczę, płakać, problem, sekret, tajemnica, umrzeć, śmierć, zabić, tnę, żyć, niebezpiecznie, samobójstwo, ciąć, skrzywdzil, uderzyl, uderzyla, placze, plakac"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
