@@ -59,7 +59,7 @@ describe("a school's history", () => {
       {
         actorName: "Paula Nadar",
         area: "settings",
-        changes: [{ after: "Riverside School", before: "Riverside Middle School" }],
+        changes: [{ after: "Riverside School", before: "Riverside Middle School", isRole: false }],
       },
     ]);
 
@@ -153,10 +153,21 @@ describe("a school's history", () => {
   it("shows only what reads by itself", () => {
     expect(
       toShownChanges(
-        { by: "0193c0de-0000-7000-8000-000000000001", mark: 4, seen: true, words: "1.aa.bb.cc" },
-        { by: null, mark: 5, seen: false, words: "1.dd.ee.ff" },
+        {
+          alarm: "ringing",
+          by: "0193c0de-0000-7000-8000-000000000001",
+          mark: 4,
+          questions: 2,
+          role: "office",
+          seen: true,
+          words: "1.aa.bb.cc",
+        },
+        { alarm: "closed", by: null, mark: 5, role: "teacher", seen: false, words: "1.dd.ee.ff" },
       ),
-    ).toStrictEqual([{ after: "5", before: "4" }]);
+    ).toStrictEqual([
+      { after: 5, before: 4, isRole: false },
+      { after: "teacher", before: "office", isRole: true },
+    ]);
 
     expect(toShownChanges(null, { mark: 5 })).toStrictEqual([]);
   });
