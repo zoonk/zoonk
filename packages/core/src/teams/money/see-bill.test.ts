@@ -5,7 +5,7 @@ import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
-import { finishWithoutPractice } from "../work/finish-without-practice";
+import { finishWaiting } from "../work/finish-waiting";
 import { countMonthPeople } from "./_utils/charge-people";
 import { setAiLimit, switchUse } from "./change-ai";
 import { seeAi, seeBill } from "./see-bill";
@@ -136,7 +136,7 @@ describe("what a company pays", () => {
   });
 });
 
-describe(finishWithoutPractice, () => {
+describe(finishWaiting, () => {
   it("finishes the work that waited only for a practice nobody can do anymore", async () => {
     const world = await makeTeamsWorld();
     const { db, organizationId, refunds } = world;
@@ -158,7 +158,7 @@ describe(finishWithoutPractice, () => {
     await db.teamsWork.updateMany({ data: { taughtOn: new Date() }, where: { id: workId } });
 
     const readDone = async () => {
-      await finishWithoutPractice({ organizationId });
+      await finishWaiting({ organizationId });
       const works = await db.teamsWork.findMany({ where: { doneOn: { not: null } } });
       return works.map(({ id }) => id);
     };

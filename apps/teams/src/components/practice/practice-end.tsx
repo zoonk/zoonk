@@ -2,6 +2,7 @@
 
 import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
+import { getGivenPath } from "@/lib/learn-paths";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import {
   ListGroup,
@@ -40,12 +41,13 @@ export function PracticeEndScreen({
   title: string;
 }) {
   const t = useExtracted();
-  const { channel, comesBack, isHard, lines, situationId, whoAsked, workId } = practice;
+  const { channel, comesBack, courseId, isHard, lines, situationId, whoAsked, workId } = practice;
   const again = usePracticeAction();
   const back = usePracticeAction();
   const drop = usePracticeAction();
   const remove = usePracticeAction();
-  const home = getCompanyPath(company, "/practice");
+  // Part of a course, it goes on there: the lessons about what they missed are next.
+  const home = courseId ? getGivenPath(company, courseId) : getCompanyPath(company, "/practice");
   const isWon = end.how === "agreed";
   const moment = end.review?.moment;
 
@@ -112,7 +114,9 @@ export function PracticeEndScreen({
         practice={practice}
       >
         <ListGroup>
-          {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
+          {end.review?.lessons.map((lesson) => (
+            <LessonRow company={company} key={lesson.lessonId} lesson={lesson} />
+          ))}
           {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
           {lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>

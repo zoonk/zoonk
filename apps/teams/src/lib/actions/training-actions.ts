@@ -13,6 +13,7 @@ import {
   markLessonRead,
   retireTraining,
 } from "@zoonk/core/teams/trainings/change-training";
+import { setOpeningPractice } from "@zoonk/core/teams/trainings/opening-practice";
 import {
   dropCourseChanges,
   publishCourseChanges,
@@ -131,6 +132,13 @@ export async function changeTrainingAction(
   input: Unchecked<Input<typeof changeTraining>>,
 ) {
   return changeFor(changeTraining, company, input);
+}
+
+export async function setOpeningPracticeAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof setOpeningPractice>>,
+) {
+  return changeFor(setOpeningPractice, company, input);
 }
 
 export async function retireTrainingAction(

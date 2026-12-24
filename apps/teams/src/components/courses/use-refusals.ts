@@ -34,6 +34,7 @@ export function useCourseRefusals(): Readonly<Record<string, string>> {
     openQuestions: t("A question is still open."),
     tooMany: t("That’s a lot for one day. Try again tomorrow."),
     unread: t("Open every lesson first."),
+    untested: t("Its practice changed. Test it again first."),
     unwritten: t("Some lessons are still being written."),
   };
 }

@@ -5,9 +5,9 @@ import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { noteBill } from "../../brands/billing/_utils/note-bill";
 import { openPeriod } from "../../brands/billing/_utils/period";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { finishWhoWaited } from "../trainings/finish-who-waited";
 
 const COLUMN = { calls: "callsOn", chats: "chatsOn", help: "helpOn" } as const;
 
@@ -36,11 +36,7 @@ export const switchUse = defineTeamsChange({
 
     // A course that waits only for its practice is done once nobody can practice.
     if (!on && what !== "help") {
-      await oweFollowUps({
-        db: tx,
-        followUps: [{ input: { job: "finishWithoutPractice", organizationId }, kind: "teams" }],
-        userId,
-      });
+      await finishWhoWaited(tx, { organizationId, userId });
     }
 
     return { after: { [what]: on }, before: { [what]: was }, output: { on } };

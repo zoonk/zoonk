@@ -1,9 +1,13 @@
+import { MarkRead } from "@/components/courses/mark-read";
 import { GiveSituation } from "@/components/practice/give-situation";
 import { SituationEditor } from "@/components/practice/situation-editor";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
+import { getTraining } from "@/lib/my-trainings";
+import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -16,11 +20,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("The other person") };
 }
 
-async function Situation({ params }: Props) {
-  const [t, { company, situation: situationId }, mine] = await Promise.all([
+/** Opened from a course that starts with it, it leads back there, and whoever may say yes has read it. */
+async function readCourse({ params, searchParams }: Props) {
+  const [{ company }, { course }] = await Promise.all([params, searchParams]);
+  const trainingId = uuidSchema().safeParse(course).data;
+  const seen = trainingId ? await getTraining({ company, trainingId }) : null;
+  return seen?.status === "ready" ? seen.data : null;
+}
+
+async function Situation({ params, searchParams }: Props) {
+  const [t, { company, situation: situationId }, mine, course] = await Promise.all([
     getExtracted(),
     params,
     getMyCompany(params),
+    readCourse({ params, searchParams }),
   ]);
 
   const found = await getSituationPage({ company, situationId });
@@ -45,10 +58,15 @@ async function Situation({ params }: Props) {
           />
         )
       }
-      back={{ href: getCompanyPath(company, "/practice"), label: t("Practice") }}
+      back={
+        course
+          ? { href: getDraftPath({ company, trainingId: course.id }), label: course.title }
+          : { href: getCompanyPath(company, "/practice"), label: t("Practice") }
+      }
       title={page.title}
     >
       <SituationEditor company={company} situation={found.data} />
+      {course && <MarkRead company={company} lessonId={situationId} trainingId={course.id} />}
     </PlaceChildPage>
   );
 }

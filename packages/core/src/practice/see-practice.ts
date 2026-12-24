@@ -101,6 +101,8 @@ export const seePractice = defineOwnRead({
     channel: z.enum(["phone", "chat", "colleague"]),
     /** The day somebody new comes about the same thing. */
     comesBack: z.object({ day: z.date(), today: z.date() }).nullable(),
+    /** The course it's part of, by the work they take it in. */
+    courseId: z.string().nullable(),
     end: endSchema.nullable(),
     goals: z.array(z.string()),
     /** Where to get help in the company's country, once danger was said. */
@@ -128,6 +130,11 @@ export const seePractice = defineOwnRead({
   }),
   run: async ({ db, now }, { runId }) => {
     const [open, company] = await Promise.all([readRun(db, runId), db.teamsCompany.findFirst()]);
+
+    const course = open.run.workId
+      ? await db.teamsWork.findFirst({ where: { id: open.run.workId, kind: "training" } })
+      : null;
+
     const { danger } = open.result;
     const { isHard, language, scene } = open.page;
     const { goals, offer, person, story, title } = scene;
@@ -135,6 +142,7 @@ export const seePractice = defineOwnRead({
     return {
       channel: open.run.channel,
       comesBack: await readComesBack({ db, now, situationId: open.run.situationId }),
+      courseId: course?.id ?? null,
       end: readEnd(open),
       goals,
       help: danger ? getPracticeHelp({ country: company?.country ?? null, danger }) : null,

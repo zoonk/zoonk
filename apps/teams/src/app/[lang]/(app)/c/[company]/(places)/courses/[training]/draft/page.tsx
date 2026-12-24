@@ -3,6 +3,7 @@ import { CourseLanguages } from "@/components/courses/course-languages";
 import { CourseMenu } from "@/components/courses/course-menu";
 import { DraftBar } from "@/components/courses/draft-bar";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getSituations } from "@/lib/my-practice";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -26,7 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Draft({ params }: Pick<Props, "params">) {
   const [t, { company, seen }] = await Promise.all([getExtracted(), readTraining({ params })]);
   const training = readyOrMissing(seen);
-  const cost = readyOrMissing(await getWritingCost(company));
+
+  const [cost, situations] = await Promise.all([
+    getWritingCost(company).then(readyOrMissing),
+    getSituations(company).then(readyOrMissing),
+  ]);
 
   return (
     <PlaceChildPage
@@ -36,7 +41,7 @@ async function Draft({ params }: Pick<Props, "params">) {
       className="gap-10"
       title={training.title}
     >
-      <CourseDraft company={company} training={training} />
+      <CourseDraft company={company} situations={situations} training={training} />
       <CourseLanguages company={company} cost={cost} training={training} />
     </PlaceChildPage>
   );

@@ -13,11 +13,11 @@ import {
   lessonBehindSchema,
   lockRun,
   playRun,
-  readRun,
   runPageSchema,
   runResultSchema,
 } from "./practice-run";
 import { readEnd } from "./see-practice";
+import { sortLessons } from "./sort-lessons";
 
 type Review = z.output<typeof runResultSchema>["review"];
 
@@ -102,8 +102,8 @@ export const savePracticeReview = defineOwnChange({
   name: "savePracticeReview",
   output: z.object({ review: runResultSchema.shape.review.unwrap() }),
   run: async ({ db }, { positions, review, runId }) => {
-    await lockRun(db, runId);
-    const { lines, result } = await readRun(db, runId);
+    const open = await lockRun(db, runId);
+    const { lines, result } = open;
     const now = lines.filter(({ isDropped }) => !isDropped).map(({ position }) => position);
 
     if (now.join(",") !== positions.join(",")) {
@@ -114,6 +114,8 @@ export const savePracticeReview = defineOwnChange({
       data: { result: runResultSchema.parse({ ...result, review }) },
       where: { id: runId },
     });
+
+    await sortLessons({ db, workId: open.run.workId }, { end: readEnd(open), review });
 
     return { review };
   },
@@ -157,7 +159,7 @@ export async function reviewRun({
     sent: {
       positions: lines.map(({ position }) => position),
       review: {
-        lesson: data.lesson === null ? null : (lessons[data.lesson] ?? null),
+        lessons: data.lessons.flatMap((index) => lessons[index] ?? []),
         moment: lines[data.moment]?.position ?? 0,
         note: data.note,
         title: data.title,

@@ -194,6 +194,11 @@ export function isStrict({ lesson, training }: Pick<OpenedLesson, "lesson" | "tr
   return lesson.isCheck || training.cardId !== null;
 }
 
+/** What's left of a course for them. One a practice showed they know is theirs to open and isn't left. */
+export function isLeft({ part }: Pick<GivenLesson, "part">): boolean {
+  return !part?.doneAt && !part?.isOptional;
+}
+
 /** What a course takes, the same for everybody. */
 export function countMinutes(lessons: readonly Pick<GivenLesson, "minutes">[]): number {
   return lessons.reduce((sum, { minutes }) => sum + minutes, 0);

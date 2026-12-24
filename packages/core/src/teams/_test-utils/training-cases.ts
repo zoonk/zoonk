@@ -101,6 +101,13 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeWorkplace: { can: WRITE, input: () => ({}) },
   seeWritingCost: { can: WRITE, input: () => ({}) },
+  setOpeningPractice: {
+    can: WRITE,
+    input: ({ draft: { trainingId } }) => ({
+      practice: { readyId: READY_SITUATIONS[1]?.id },
+      trainingId,
+    }),
+  },
   settlePoints: {
     can: WRITE,
     input: ({ draft }) => ({ as: "open", pointIds: [draft.pointId], trainingId: draft.trainingId }),

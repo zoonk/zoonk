@@ -12,6 +12,7 @@ import {
   getDraftPath,
   getLessonEditPath,
   getPointsPath,
+  getSituationPath,
 } from "@/lib/training-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -112,7 +113,7 @@ export function ChangeIt({
 /** The one thing between a course and somebody's yes, first to last, and then giving it. */
 function NextStep({
   company,
-  training: { editions, id: trainingId, left, notYet, state },
+  training: { editions, id: trainingId, left, notYet, situation, state },
 }: {
   company: string;
   training: SeenTraining;
@@ -159,6 +160,18 @@ function NextStep({
         {t({
           description: "Opens where somebody gives a course to people and sees how it goes.",
           message: "Give it",
+        })}
+      </EnterLink>
+    );
+  }
+
+  // Its practice opens it, so it's the first thing to read.
+  if (situation && ((notYet === "unread" && !situation.isRead) || notYet === "untested")) {
+    return (
+      <EnterLink href={getSituationPath({ company, situationId: situation.id, trainingId })}>
+        {t({
+          description: "Opens the conversation a new course starts with, to read it.",
+          message: "See its practice",
         })}
       </EnterLink>
     );

@@ -7,7 +7,13 @@ import { readAsked } from "../../practice/asked-to-show";
 import { isBack, listComingBack } from "../../practice/coming-back";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
-import { type ShownTraining, type ShownWork, countMinutes, openCourse } from "../lessons/given";
+import {
+  type ShownTraining,
+  type ShownWork,
+  countMinutes,
+  isLeft,
+  openCourse,
+} from "../lessons/given";
 import { readNeeds } from "../lessons/read-needs";
 import { readReturns, readTimeZone } from "../lessons/returns";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
@@ -81,7 +87,7 @@ async function readCourse(
   }
 
   const { lessons } = course;
-  const left = lessons.filter(({ part }) => !part?.doneAt);
+  const left = lessons.filter((lesson) => isLeft(lesson));
 
   return {
     isRequired: course.training.cardId !== null,

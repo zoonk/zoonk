@@ -37,7 +37,15 @@ const editionSchema = z.object({
 
 const stateSchema = z.enum(["draft", "ready", "retired"]);
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
-const reasonSchema = z.enum(["openPoints", "openQuestions", "unchecked", "unread", "unwritten"]);
+
+const reasonSchema = z.enum([
+  "openPoints",
+  "openQuestions",
+  "unchecked",
+  "unread",
+  "untested",
+  "unwritten",
+]);
 
 const questionSchema = z.object({
   answer: z.string().nullable(),
@@ -129,7 +137,16 @@ export const seeTraining = defineTeamsRead({
     official: z.array(z.object({ title: z.string(), url: z.string().nullable() })).nullable(),
     points: z.object({ all: z.int(), leftOut: z.int() }),
     questions: z.array(questionSchema),
-    situation: z.object({ id: uuidSchema(), isRead: z.boolean(), title: z.string() }).nullable(),
+    /** The practice that opens it. */
+    situation: z
+      .object({
+        id: uuidSchema(),
+        isRead: z.boolean(),
+        /** Whether it passed its own test since it last changed. */
+        isTested: z.boolean(),
+        title: z.string(),
+      })
+      .nullable(),
     state: stateSchema,
     title: z.string(),
     version: z.int(),
@@ -141,7 +158,7 @@ export const seeTraining = defineTeamsRead({
         include: {
           editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
           keeper: { select: { id: true, name: true } },
-          situation: { select: { id: true, title: true } },
+          situation: { select: { id: true, state: true, title: true } },
         },
         where: { id: trainingId },
       }),
@@ -233,8 +250,10 @@ export const seeTraining = defineTeamsRead({
         question,
       })),
       situation: situation && {
-        ...situation,
+        id: situation.id,
         isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
+        isTested: situation.state === "ready",
+        title: situation.title,
       },
       state,
       title,

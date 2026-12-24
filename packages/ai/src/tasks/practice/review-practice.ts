@@ -36,7 +36,7 @@ const schema = z.object({
   moment: z.int(),
   note: aimForCharacters(z.string(), NOTE_LENGTH),
   tryThis: aimForCharacters(z.string(), TIP_LENGTH),
-  lesson: z.int().nullable(),
+  lessons: z.array(z.int()),
 });
 /* oxlint-enable sort-keys */
 
@@ -50,8 +50,8 @@ const ENDINGS = {
 type PracticeReviewEnding = keyof typeof ENDINGS;
 
 export type PracticeReview = {
-  /** Its position in `lessons`. */
-  lesson: number | null;
+  /** The ones about what the person missed, by position in what was sent. */
+  lessons: number[];
   /** The position in `said` of the line that turned it. */
   moment: number;
   note: string | null;
@@ -113,7 +113,7 @@ function repair({
   const isNoteTrue = isOffered && note !== "" && !hasUnsaidQuote({ said, text: note });
 
   return {
-    lesson: review.lesson !== null && lessons[review.lesson] !== undefined ? review.lesson : null,
+    lessons: [...new Set(review.lessons)].filter((lesson) => lessons[lesson] !== undefined),
     moment: isOffered ? picked : moments[0],
     note: isNoteTrue ? note : null,
     title: toPlainLine(review.title),

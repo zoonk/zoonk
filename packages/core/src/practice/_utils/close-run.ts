@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { settleHoldInWrite } from "../../brands/billing/holds";
 import { type OwnDb } from "../../teams/access/own-db";
+import { startByPractice } from "../../teams/lessons/start-course";
 import { finishWork } from "../../teams/work/finish-work";
 import { countsAsPracticed } from "../mood";
 import {
@@ -53,6 +54,7 @@ export async function closeRun({
   }
 
   if (counts && run.workId) {
+    await startByPractice({ db, now, organizationId, tx }, run.workId);
     await finishWork(tx, { facts: { practiced: true }, now, organizationId, workId: run.workId });
   }
 

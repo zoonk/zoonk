@@ -81,7 +81,34 @@ export const listSituations = defineTeamsRead({
   tool: true,
 });
 
-/** Copies one of ours in the company's own language, which it can then make its own. Asked twice, there's one. */
+/** One of ours, copied once in the company's own language. */
+export async function copyReady(db: CompanyDb, readyId: string) {
+  const ready = READY_SITUATIONS.find(({ id }) => id === readyId);
+
+  if (!ready) {
+    return null;
+  }
+
+  const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+  const { language, page } = getReadyPage(ready, languages[0]);
+  const earlier = await db.teamsSituation.findFirst({ where: { readyId } });
+
+  return (
+    earlier ??
+    db.teamsSituation.create({
+      data: {
+        channels: [...ready.channels],
+        language,
+        page,
+        readyId,
+        state: "ready",
+        title: page.title,
+      },
+    })
+  );
+}
+
+/** Copies one of ours, which the company can then make its own. Asked twice, there's one. */
 export const addReadySituation = defineTeamsChange({
   input: z.strictObject({ readyId: z.string() }),
   name: "addReadySituation",
@@ -89,33 +116,15 @@ export const addReadySituation = defineTeamsChange({
   output: z.object({ situationId: uuidSchema() }),
   reach: "company",
   run: async ({ db }, { readyId }) => {
-    const ready = READY_SITUATIONS.find(({ id }) => id === readyId);
+    const added = await copyReady(db, readyId);
 
-    if (!ready) {
+    if (!added) {
       return notThere();
     }
 
-    const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
-    const { language, page } = getReadyPage(ready, languages[0]);
-
-    const earlier = await db.teamsSituation.findFirst({ where: { readyId } });
-
-    const added =
-      earlier ??
-      (await db.teamsSituation.create({
-        data: {
-          channels: [...ready.channels],
-          language,
-          page,
-          readyId,
-          state: "ready",
-          title: page.title,
-        },
-      }));
-
     return {
       aboutId: added.id,
-      after: { title: page.title },
+      after: { title: added.title },
       before: null,
       output: { situationId: added.id },
     };

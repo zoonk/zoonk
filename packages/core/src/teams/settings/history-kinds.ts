@@ -70,6 +70,7 @@ export const HISTORY_KINDS = [
   "sayStillRight",
   "sendNotice",
   "setAiLimit",
+  "setOpeningPractice",
   "setUpLaws",
   "settlePoints",
   "showNamesToAi",

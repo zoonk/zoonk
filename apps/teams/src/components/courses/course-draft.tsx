@@ -18,6 +18,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon, ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
 import { OpenPointsWords } from "./open-points-words";
 
@@ -52,16 +53,20 @@ function LessonMark({ lesson: { isRead, writing }, place }: { lesson: Lesson; pl
 export function DraftLessons({
   company,
   edition: { lessons },
+  start,
   trainingId,
 }: {
   company: string;
   edition: SeenEdition;
+  /** The practice that opens it. */
+  start?: React.ReactNode;
   trainingId: string;
 }) {
   const t = useExtracted();
 
   return (
     <ListGroup as="ol">
+      {start}
       {lessons.map((lesson, index) => (
         <li key={lesson.id}>
           <ListRowLink
@@ -187,7 +192,15 @@ export function WrittenFrom({ documents, official }: Pick<SeenTraining, "documen
   );
 }
 
-export function CourseDraft({ company, training }: { company: string; training: SeenTraining }) {
+export function CourseDraft({
+  company,
+  situations,
+  training,
+}: {
+  company: string;
+  situations: Situations;
+  training: SeenTraining;
+}) {
   const t = useExtracted();
   const { documents, editions, id, left, official } = training;
   const [first] = editions;
@@ -211,7 +224,14 @@ export function CourseDraft({ company, training }: { company: string; training: 
         <>
           <StillOpen company={company} training={training} />
           {first.lessons.length > 0 ? (
-            <DraftLessons company={company} edition={first} trainingId={id} />
+            <DraftLessons
+              company={company}
+              edition={first}
+              start={
+                <CoursePractice company={company} situations={situations} training={training} />
+              }
+              trainingId={id}
+            />
           ) : (
             <p>
               {first.naming === "failed"

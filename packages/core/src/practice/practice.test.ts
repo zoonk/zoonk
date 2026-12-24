@@ -5,7 +5,7 @@ import {
   type PracticeDanger,
   type PracticeMarks,
 } from "@zoonk/ai/tasks/practice/practice-marks";
-import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
+import { type PracticeReview, reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
 import { writePracticeSituation } from "@zoonk/ai/tasks/practice/write-practice-situation";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -63,8 +63,8 @@ function answerModels() {
   });
 
   vi.mocked(reviewPractice).mockImplementation(async ({ moments }) => {
-    const data = {
-      lesson: null,
+    const data: PracticeReview = {
+      lessons: [],
       moment: moments[0],
       note: null,
       title: "Diane left",

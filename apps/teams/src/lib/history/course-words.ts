@@ -17,6 +17,7 @@ type Kind =
   | "publishCourseChanges"
   | "retireTraining"
   | "sayStillRight"
+  | "setOpeningPractice"
   | "settlePoints"
   | "startBlankCourse"
   | "startCourse"
@@ -69,6 +70,16 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
     publishCourseChanges: ({ about }) => t("updated {course}", { course: about ?? "" }),
     retireTraining: ({ about }) => t("retired {course}", { course: about ?? "" }),
     sayStillRight: ({ about }) => t("said {course} is still right", { course: about ?? "" }),
+    setOpeningPractice: ({ about, after, before }) =>
+      after.practice
+        ? t("put {practice} at the start of {course}", {
+            course: about ?? "",
+            practice: toText(after.practice),
+          })
+        : t("took {practice} out of {course}", {
+            course: about ?? "",
+            practice: toText(before.practice),
+          }),
     settlePoints: ({ about, after }) =>
       after.as === "leftOut"
         ? t("left something out of {course} on purpose", { course: about ?? "" })

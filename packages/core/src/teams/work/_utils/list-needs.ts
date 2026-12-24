@@ -73,8 +73,11 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
   const needed = parts.filter(({ isOptional }) => !isOptional);
   const isRead = needed.length > 0 && needed.every(({ doneAt }) => doneAt);
+  // A course that opens with a practice is done when the practice is, however it went. If it also waited for the
+  // lessons that person missed, the company would see who did well by who finished the same day.
+  const isPracticed = work.practicedOn !== null;
   // Whoever already knows it opens the check first. What a law asks is the lessons themselves, for everybody.
-  const knewIt = hasPassed && card === null;
+  const knewIt = card === null && (hasPassed || isPracticed);
 
   return [
     !isRead && !knewIt && "lessons",

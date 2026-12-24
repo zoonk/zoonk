@@ -31,6 +31,7 @@ import {
 } from "./change-training";
 import { listPoints } from "./list-points";
 import { listTrainings } from "./list-trainings";
+import { setOpeningPractice } from "./opening-practice";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
 import { seeCourseChanges } from "./see-course-changes";
 import { seeTraining } from "./see-training";
@@ -77,6 +78,7 @@ export const TRAINING_CAPABILITIES = [
   searchLibrary,
   seeLibraryChapter,
   seeWritingCost,
+  setOpeningPractice,
   settlePoints,
   skipUnreadPages,
   startBlankCourse,
