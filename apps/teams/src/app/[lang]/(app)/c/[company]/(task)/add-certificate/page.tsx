@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { AddCertificate } from "@/components/required/add-certificate";
 import { type Metadata } from "next";
@@ -19,7 +20,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Add({ params }: Pick<Props, "params">) {
   const { company } = await params;
-  return <AddCertificate company={company} />;
+
+  return (
+    <FreshVisit>
+      <AddCertificate company={company} />
+    </FreshVisit>
+  );
 }
 
 export default function AddCertificatePage({ params }: Props) {

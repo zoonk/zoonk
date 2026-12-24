@@ -1,5 +1,6 @@
 "use client";
 
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { ItsWrongSheet, renderItsWrongItem } from "@/components/notes/its-wrong";
 import { getGivenPath } from "@/lib/learn-paths";
 import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
@@ -93,6 +94,9 @@ function GivenLesson({
 
 /** The shared player for a lesson a company gave. */
 export function GivenLessonPlayer(props: GivenLessonProps) {
-  const { bfcacheId } = useRouter();
-  return <GivenLesson key={`${props.givenId}:${props.round}:${bfcacheId}`} {...props} />;
+  return (
+    <FreshVisit>
+      <GivenLesson key={`${props.givenId}:${props.round}`} {...props} />
+    </FreshVisit>
+  );
 }

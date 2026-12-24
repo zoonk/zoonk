@@ -1,4 +1,5 @@
 import { CompanyRootPage } from "@/components/app/company-page";
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { NewPeople } from "@/components/path/new-people";
 import { MyTeam } from "@/components/results/my-team";
 import { getMyTeam } from "@/lib/lead-reads";
@@ -24,7 +25,11 @@ async function Team({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  return <MyTeam company={address} {...seen.data} />;
+  return (
+    <FreshVisit>
+      <MyTeam company={address} {...seen.data} />
+    </FreshVisit>
+  );
 }
 
 export default async function TeamPage({ params }: Props) {

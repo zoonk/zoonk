@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { CourseChanges } from "@/components/courses/course-changes";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getCourseChanges, getWritingCost } from "@/lib/my-trainings";
@@ -29,7 +30,9 @@ async function Changes({ params }: Pick<Props, "params">) {
       className="gap-10"
       title={seen.title}
     >
-      <CourseChanges company={company} cost={cost} seen={seen} trainingId={trainingId} />
+      <FreshVisit>
+        <CourseChanges company={company} cost={cost} seen={seen} trainingId={trainingId} />
+      </FreshVisit>
     </PlaceChildPage>
   );
 }

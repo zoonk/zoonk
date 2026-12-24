@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { InspectorView } from "@/components/required/inspector-view";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -41,14 +42,16 @@ async function Inspector({ params, searchParams }: Props) {
   ]);
 
   return (
-    <InspectorView
-      company={address}
-      file={file}
-      links={links}
-      shown={shown}
-      today={today}
-      trainings={trainings.map(({ id, title }) => ({ id, title }))}
-    />
+    <FreshVisit>
+      <InspectorView
+        company={address}
+        file={file}
+        links={links}
+        shown={shown}
+        today={today}
+        trainings={trainings.map(({ id, title }) => ({ id, title }))}
+      />
+    </FreshVisit>
   );
 }
 

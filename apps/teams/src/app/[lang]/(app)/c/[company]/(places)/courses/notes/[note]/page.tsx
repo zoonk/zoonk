@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { NoteAnswer } from "@/components/notes/note-answer";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getNote } from "@/lib/my-trainings";
@@ -61,7 +62,9 @@ async function Note({ params }: Pick<Props, "params">) {
         </ListGroup>
       )}
       {answer === null ? (
-        <NoteAnswer company={company} from={from} noteId={noteId} />
+        <FreshVisit>
+          <NoteAnswer company={company} from={from} noteId={noteId} />
+        </FreshVisit>
       ) : (
         <p>{t("You answered: {answer}", { answer })}</p>
       )}

@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PickOrJoin } from "@/components/practice/pick-or-join";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -41,21 +42,23 @@ async function Together({ params }: Props) {
       exitHref={getCompanyPath(company, "/practice")}
       headerTitle={t("Practice with a colleague")}
     >
-      <PickOrJoin
-        company={company}
-        title={conversations.length > 0 ? t("Which one?") : t("Nothing to practice yet")}
-      >
-        {conversations.map(({ href, id, title }) => (
-          <ListRowLink href={getCompanyPath(company, href)} key={id}>
-            <ListRowIcon>
-              <MessagesSquareIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{title}</ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-        ))}
-      </PickOrJoin>
+      <FreshVisit>
+        <PickOrJoin
+          company={company}
+          title={conversations.length > 0 ? t("Which one?") : t("Nothing to practice yet")}
+        >
+          {conversations.map(({ href, id, title }) => (
+            <ListRowLink href={getCompanyPath(company, href)} key={id}>
+              <ListRowIcon>
+                <MessagesSquareIcon />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{title}</ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          ))}
+        </PickOrJoin>
+      </FreshVisit>
     </TaskFrame>
   );
 }

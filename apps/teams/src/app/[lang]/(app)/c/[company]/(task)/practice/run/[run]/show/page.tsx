@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { ShowScreen } from "@/components/practice/show-screen";
 import { getPractice, getWhoToShow } from "@/lib/my-practice";
@@ -26,7 +27,14 @@ async function Show({ params }: Props) {
   }
 
   return (
-    <ShowScreen company={company} people={who.data.people} practice={practice.data} runId={runId} />
+    <FreshVisit>
+      <ShowScreen
+        company={company}
+        people={who.data.people}
+        practice={practice.data}
+        runId={runId}
+      />
+    </FreshVisit>
   );
 }
 

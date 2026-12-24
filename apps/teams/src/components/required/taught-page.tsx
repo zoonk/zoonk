@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { toIsoDay } from "@/lib/days";
 import { getGroups } from "@/lib/reads";
 import { getRequirement } from "@/lib/required-reads";
@@ -32,19 +33,21 @@ export async function TaughtPage({
 
   return (
     <PlaceChildPage back={{ href: back, label: required.title }} className="gap-9" title={title}>
-      <RecordTaught
-        back={back}
-        company={company}
-        groups={groups
-          .filter(({ people }) => people > 0)
-          .map(({ id, name, people }) => ({ id, name, people }))}
-        people={required.missing
-          .filter(({ excused, id }) => !excused && id !== required.selfId)
-          .map(({ id, name }) => ({ id, name }))}
-        selfId={required.selfId}
-        today={toIsoDay(required.today)}
-        trainingId={trainingId}
-      />
+      <FreshVisit>
+        <RecordTaught
+          back={back}
+          company={company}
+          groups={groups
+            .filter(({ people }) => people > 0)
+            .map(({ id, name, people }) => ({ id, name, people }))}
+          people={required.missing
+            .filter(({ excused, id }) => !excused && id !== required.selfId)
+            .map(({ id, name }) => ({ id, name }))}
+          selfId={required.selfId}
+          today={toIsoDay(required.today)}
+          trainingId={trainingId}
+        />
+      </FreshVisit>
     </PlaceChildPage>
   );
 }

@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { OwnScreen } from "@/components/practice/own-screen";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { type Metadata } from "next";
@@ -13,7 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Own({ params }: Props) {
   const { company } = await params;
-  return <OwnScreen company={company} />;
+
+  return (
+    <FreshVisit>
+      <OwnScreen company={company} />
+    </FreshVisit>
+  );
 }
 
 export default function OwnPage(props: Props) {

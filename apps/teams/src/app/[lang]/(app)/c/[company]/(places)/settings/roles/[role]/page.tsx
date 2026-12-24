@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { RolePeople } from "@/components/settings/role-people";
 import { RoleTitle } from "@/components/settings/role-title";
 import { SettingsPage } from "@/components/settings/settings-page";
@@ -48,13 +49,15 @@ export default async function RolePage({ params }: Props) {
         ]);
 
         return (
-          <RolePeople
-            company={address}
-            groups={groups}
-            isOwner={mine === "owns"}
-            people={people}
-            role={role}
-          />
+          <FreshVisit>
+            <RolePeople
+              company={address}
+              groups={groups}
+              isOwner={mine === "owns"}
+              people={people}
+              role={role}
+            />
+          </FreshVisit>
         );
       }}
       title={

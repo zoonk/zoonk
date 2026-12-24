@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
 import { SendToChat } from "@/components/send/send-to-chat";
 import { type Sending } from "@/components/send/sending";
@@ -94,17 +95,19 @@ async function Send({ params, searchParams }: Props) {
   const next = getCompanyPath(company.address, getSendPath(sending.what, people ?? undefined));
 
   return (
-    <SendToChat
-      company={company}
-      confirming={
-        query[PAID_PARAM] && !offer.isPaying ? (
-          <ConfirmingPayment company={company.address} next={next} />
-        ) : null
-      }
-      offer={offer}
-      people={people}
-      sending={sending}
-    />
+    <FreshVisit>
+      <SendToChat
+        company={company}
+        confirming={
+          query[PAID_PARAM] && !offer.isPaying ? (
+            <ConfirmingPayment company={company.address} next={next} />
+          ) : null
+        }
+        offer={offer}
+        people={people}
+        sending={sending}
+      />
+    </FreshVisit>
   );
 }
 

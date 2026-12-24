@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { CloseCompany, ClosedCompany } from "@/components/data/closing";
 import { KeptRows, TakeRows } from "@/components/data/data-rows";
 import { SettingsPage } from "@/components/settings/settings-page";
@@ -29,7 +30,9 @@ async function YourData({ company: { address, name, role } }: { company: MyCompa
       </PageSection>
       {role === "owns" &&
         (closedAt ? (
-          <ClosedCompany company={address} name={name} />
+          <FreshVisit>
+            <ClosedCompany company={address} name={name} />
+          </FreshVisit>
         ) : (
           <CloseCompany company={address} paysByCard={paysByCard} />
         ))}

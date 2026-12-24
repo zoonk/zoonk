@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { type Found, NewCourse } from "@/components/courses/new-course";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getDocuments, getWritingCost } from "@/lib/my-trainings";
@@ -45,14 +46,16 @@ async function Start({ params }: Pick<Props, "params">) {
   ]);
 
   return (
-    <NewCourse
-      company={company}
-      cost={cost}
-      documents={documents
-        .filter(({ problem }) => problem === null)
-        .map(({ id, title }) => ({ id, title }))}
-      planned={planned}
-    />
+    <FreshVisit>
+      <NewCourse
+        company={company}
+        cost={cost}
+        documents={documents
+          .filter(({ problem }) => problem === null)
+          .map(({ id, title }) => ({ id, title }))}
+        planned={planned}
+      />
+    </FreshVisit>
   );
 }
 

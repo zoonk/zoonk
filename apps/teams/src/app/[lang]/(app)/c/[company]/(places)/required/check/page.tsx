@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { LawCheck } from "@/components/required/law-check";
 import { getMyPlace } from "@/lib/my-company";
 import { getSettings } from "@/lib/reads";
@@ -29,7 +30,11 @@ async function Check({ params }: Pick<Props, "params">) {
   const { address } = await getMyPlace({ params, place: "required" });
   const [list, settings] = await Promise.all([getLawList(address), getSettings(address)]);
 
-  return <LawCheck company={address} list={list} settings={settings} />;
+  return (
+    <FreshVisit>
+      <LawCheck company={address} list={list} settings={settings} />
+    </FreshVisit>
+  );
 }
 
 async function LawCheckFrame({ params }: Props) {

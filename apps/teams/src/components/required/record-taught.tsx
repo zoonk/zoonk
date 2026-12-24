@@ -104,6 +104,8 @@ export function RecordTaught({
   const [here, setHere] = useState<ReadonlySet<string>>(new Set());
   const [photo, setPhoto] = useState<Photo | null>(null);
   const listed = [...people, ...added];
+  // Only whoever is on the list now: somebody recorded a moment ago has left it.
+  const there = listed.filter(({ id }) => here.has(id));
   const { at, by, day } = taught;
 
   const record = () =>
@@ -115,13 +117,18 @@ export function RecordTaught({
             at: at.trim(),
             by: by.trim(),
             day,
-            personIds: [...here],
+            personIds: there.map(({ id }) => id),
             sheet: photo?.url,
             trainingId,
           },
         }),
       {
-        onReady: () => router.push(back),
+        onReady: () => {
+          // It's kept, so going back finds nobody to record again.
+          setAdded([]);
+          setHere(new Set());
+          router.push(back);
+        },
         refusals: {
           notYet: t({
             description: "Somebody recorded a training with a day in the future.",
@@ -166,7 +173,7 @@ export function RecordTaught({
         <BottomBarActions>
           <EnterButton
             busy={pending}
-            disabled={here.size === 0 || !at.trim() || !by.trim() || !day}
+            disabled={there.length === 0 || !at.trim() || !by.trim() || !day}
             onClick={record}
             size="xl"
           >
@@ -174,7 +181,7 @@ export function RecordTaught({
               description: "[button] Records a training that a person taught in a room.",
               message:
                 "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}",
-              values: { count: here.size },
+              values: { count: there.length },
             })}
           </EnterButton>
         </BottomBarActions>

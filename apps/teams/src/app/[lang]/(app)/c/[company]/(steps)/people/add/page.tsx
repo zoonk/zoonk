@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { BringPeople } from "@/components/people/bring-people";
 import { StepPage } from "@/components/steps/step-page";
 import { getMyPlace } from "@/lib/my-company";
@@ -18,7 +19,11 @@ async function Bring({ params, searchParams }: Props) {
     searchParams,
   ]);
 
-  return <BringPeople company={company} isNew={query.new === "1"} />;
+  return (
+    <FreshVisit>
+      <BringPeople company={company} isNew={query.new === "1"} />
+    </FreshVisit>
+  );
 }
 
 export default function BringPeoplePage({ params, searchParams }: Props) {

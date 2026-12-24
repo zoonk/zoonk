@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PastFound } from "@/components/required/past-found";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -26,7 +27,11 @@ async function Found({ params }: Pick<Props, "params">) {
     params,
   ]);
 
-  return <PastFound company={address} list={await getPastList(address, list)} />;
+  return (
+    <FreshVisit>
+      <PastFound company={address} list={await getPastList(address, list)} />
+    </FreshVisit>
+  );
 }
 
 async function PastListFrame({ params }: Props) {

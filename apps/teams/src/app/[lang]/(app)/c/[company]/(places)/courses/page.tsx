@@ -1,5 +1,6 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { CompanyCourses } from "@/components/courses/company-courses";
 import { MyCourses } from "@/components/given/my-courses";
 import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
@@ -40,7 +41,11 @@ async function Courses({ params }: Pick<Props, "params">) {
   return (
     <>
       {writes && <CompanyCourses company={address} seesProgress={leadsPeople({ leads, role })} />}
-      {!isEmpty && <MyCourses company={address} {...seen.data} />}
+      {!isEmpty && (
+        <FreshVisit>
+          <MyCourses company={address} {...seen.data} />
+        </FreshVisit>
+      )}
       {isEmpty && !writes && <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />}
       <CertificatesRow company={address} />
       <OwnZoonkRow withWords />

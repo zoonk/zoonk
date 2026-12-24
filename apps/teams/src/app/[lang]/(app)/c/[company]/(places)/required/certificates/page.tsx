@@ -1,4 +1,5 @@
 import { EmptyPlace } from "@/components/app/empty-place";
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { CheckCertificates } from "@/components/required/check-certificates";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -39,12 +40,14 @@ async function Certificates({ params }: Pick<Props, "params">) {
   ]);
 
   return sent.length > 0 ? (
-    <CheckCertificates
-      company={address}
-      sent={sent}
-      today={today}
-      trainings={trainings.map(({ id, title }) => ({ id, title }))}
-    />
+    <FreshVisit>
+      <CheckCertificates
+        company={address}
+        sent={sent}
+        today={today}
+        trainings={trainings.map(({ id, title }) => ({ id, title }))}
+      />
+    </FreshVisit>
   ) : (
     <EmptyPlace
       icon={AwardIcon}

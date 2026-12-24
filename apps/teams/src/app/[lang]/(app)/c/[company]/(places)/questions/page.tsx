@@ -1,4 +1,5 @@
 import { EmptyPlace } from "@/components/app/empty-place";
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { AnswerQuestions } from "@/components/required/answer-questions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getQuestionsToMe } from "@/lib/required-reads";
@@ -29,7 +30,9 @@ async function Questions({ params }: Pick<Props, "params">) {
   const { questions } = await getQuestionsToMe(company);
 
   return questions.length > 0 ? (
-    <AnswerQuestions company={company} questions={questions} />
+    <FreshVisit>
+      <AnswerQuestions company={company} questions={questions} />
+    </FreshVisit>
   ) : (
     <EmptyPlace
       icon={MessageCircleQuestionIcon}

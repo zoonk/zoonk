@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { SendLink } from "@/components/people/send-link";
 import { StepPage } from "@/components/steps/step-page";
 import { getMyCompany } from "@/lib/my-company";
@@ -23,7 +24,12 @@ async function Link({ params }: Pick<Props, "params">) {
   }
 
   const groups = await getGroups(company.address);
-  return <SendLink company={company} groups={groups} />;
+
+  return (
+    <FreshVisit>
+      <SendLink company={company} groups={groups} />
+    </FreshVisit>
+  );
 }
 
 export default function SendLinkPage({ params }: Props) {

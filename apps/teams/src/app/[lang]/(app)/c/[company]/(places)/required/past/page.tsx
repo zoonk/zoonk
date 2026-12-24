@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { BringPast } from "@/components/required/bring-past";
 import { PastLists } from "@/components/required/past-lists";
 import { getMyPlace } from "@/lib/my-company";
@@ -30,7 +31,9 @@ async function Past({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <BringPast company={address} />
+      <FreshVisit>
+        <BringPast company={address} />
+      </FreshVisit>
       <PastLists company={address} lists={await getPastLists(address)} />
     </>
   );
