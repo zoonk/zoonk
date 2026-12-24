@@ -1,0 +1,168 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
+import { everyCompanyDb, systemDb } from "../access/system-db";
+import { oweMessages } from "../messages/owe-message";
+import { comeBack } from "../people/away";
+import { daysBetween } from "../work/_utils/days";
+import { GIVE_LOT } from "../work/give-lot";
+import { giveMissing } from "../work/give-missing";
+
+/** Before anybody starts, so what's new is there with their coffee. */
+const DAY_STARTS_AT = 4;
+
+const WEEK_DAYS = 7;
+const TWO_DAYS = 2;
+const REMIND_DAYS: ReadonlySet<number> = new Set([WEEK_DAYS, TWO_DAYS]);
+
+const LOOK_AHEAD_DAYS = 9;
+const MONDAY = 1;
+
+type OneCompany = { now: Date; organizationId: string };
+
+/** Companies where the day is starting now. A closed one has no days. */
+export async function listCompaniesAtDawn(now: Date): Promise<string[]> {
+  const companies = await everyCompanyDb(prisma).teamsCompany.findMany({
+    orderBy: { organizationId: "asc" },
+    select: { organizationId: true, timeZone: true },
+    where: { closedAt: null },
+  });
+
+  return companies
+    .filter(({ timeZone }) => getHourInTimeZone({ date: now, timeZone }) === DAY_STARTS_AT)
+    .map(({ organizationId }) => organizationId);
+}
+
+async function readToday(tx: TransactionClient, { now, organizationId }: OneCompany) {
+  const { timeZone } = await systemDb(tx, organizationId).teamsCompany.findFirstOrThrow({
+    select: { timeZone: true },
+  });
+
+  return { timeZone, today: getDateInTimeZone({ date: now, timeZone }) };
+}
+
+/** Whoever said they'd be back today is. */
+export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Promise<void> {
+  const { today } = await readToday(prisma, { now, organizationId });
+
+  const people = await systemDb(prisma, organizationId).teamsPerson.findMany({
+    select: { id: true },
+    where: { awayUntil: { lte: today }, leftOn: null },
+  });
+
+  await Promise.all(
+    people.map(({ id: personId }) =>
+      prisma.$transaction((tx) => comeBack(tx, { now, organizationId, personId })),
+    ),
+  );
+}
+
+/** Everybody, in lots, when something here comes around again. Nobody when nothing does. */
+export async function listRenewalLots(organizationId: string): Promise<string[][]> {
+  const db = systemDb(prisma, organizationId);
+
+  const [again, people] = await Promise.all([
+    db.teamsAssignment.count({ where: { everyMonths: { not: null }, stoppedAt: null } }),
+    db.teamsPerson.findMany({
+      orderBy: { id: "asc" },
+      select: { id: true },
+      where: { leftOn: null, stays: { some: { toDay: null } } },
+    }),
+  ]);
+
+  if (again === 0) {
+    return [];
+  }
+
+  return Array.from({ length: Math.ceil(people.length / GIVE_LOT) }, (_, index) =>
+    people.slice(index * GIVE_LOT, (index + 1) * GIVE_LOT).map(({ id }) => id),
+  );
+}
+
+/** The next round of what comes back every year, a month before its day. */
+export async function renew({
+  now,
+  organizationId,
+  personIds,
+}: OneCompany & { personIds: string[] }): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const works = await giveMissing(tx, { now, organizationId, personIds });
+
+    await Promise.all(
+      [...Map.groupBy(works, ({ assignmentId }) => assignmentId)].map(([about, given]) =>
+        oweMessages(tx, {
+          about,
+          kind: "given",
+          notBefore: now,
+          personIds: given.map(({ personId }) => personId),
+        }),
+      ),
+    );
+  });
+}
+
+/** One message for each day somebody has things due, however many. Nothing on the day they were given it. */
+export async function oweReminders({ now, organizationId }: OneCompany): Promise<void> {
+  const db = systemDb(prisma, organizationId);
+  const { timeZone, today } = await readToday(prisma, { now, organizationId });
+
+  const works = await db.teamsWork.findMany({
+    select: { dueOn: true, person: { select: { id: true, timeZone: true } } },
+    where: {
+      createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
+      doneOn: null,
+      dueOn: { gt: today, lte: new Date(today.getTime() + LOOK_AHEAD_DAYS * MS_PER_DAY) },
+      person: { leftOn: null },
+    },
+  });
+
+  const due = works.flatMap(({ dueOn, person }) => {
+    const theirDay = getDateInTimeZone({ date: now, timeZone: person.timeZone ?? timeZone });
+
+    return dueOn && REMIND_DAYS.has(daysBetween(theirDay, dueOn))
+      ? [{ about: dueOn.toISOString().slice(0, "2026-01-15".length), personId: person.id }]
+      : [];
+  });
+
+  await prisma.$transaction((tx) =>
+    Promise.all(
+      [...Map.groupBy(due, ({ about }) => about)].map(([about, them]) =>
+        oweMessages(tx, {
+          about,
+          kind: "dueSoon",
+          notBefore: now,
+          personIds: [...new Set(them.map(({ personId }) => personId))],
+        }),
+      ),
+    ),
+  );
+}
+
+/** The Monday it is there, or null on any other day. */
+export async function findMonday(company: OneCompany): Promise<Date | null> {
+  const { today } = await readToday(prisma, company);
+  return today.getUTCDay() === MONDAY ? today : null;
+}
+
+/** Each lead hears once, and only when somebody in their team needs them: that's read when it leaves. */
+export async function oweLeadNotes({
+  monday,
+  now,
+  organizationId,
+}: OneCompany & { monday: Date }): Promise<void> {
+  const leads = await systemDb(prisma, organizationId).teamsGroupPerson.findMany({
+    distinct: ["personId"],
+    select: { personId: true },
+    where: { leads: true, person: { leftOn: null } },
+  });
+
+  await prisma.$transaction((tx) =>
+    oweMessages(tx, {
+      about: monday.toISOString().slice(0, "2026-01-15".length),
+      kind: "leadWeek",
+      notBefore: now,
+      personIds: leads.map(({ personId }) => personId),
+    }),
+  );
+}

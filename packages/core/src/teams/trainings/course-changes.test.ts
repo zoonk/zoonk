@@ -20,7 +20,7 @@ function toCourse(attrs: Record<string, unknown> = {}) {
       ],
       description: "Give a refund the way we do.",
       language: "en",
-      title: "Give a refund on day 40",
+      title: "Refund a late order",
       ...attrs,
     },
     model: "Course",
@@ -36,7 +36,7 @@ async function publish(world: TeamsWorld, change: unknown, persona: Persona = "w
   );
 }
 
-async function readTraining({ db }: TeamsWorld, title = "Give a refund on day 40") {
+async function readTraining({ db }: TeamsWorld, title = "Refund a late order") {
   return db.teamsTraining.findFirst({
     include: { editions: { orderBy: { language: "asc" } } },
     orderBy: { createdAt: "desc" },

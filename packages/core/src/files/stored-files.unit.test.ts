@@ -33,6 +33,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
   "teams/company/read-company-site.ts": "the logo of a public website",
+  "teams/proof/proof-files.ts": "always private",
 };
 
 function listStoringFiles(): string[] {

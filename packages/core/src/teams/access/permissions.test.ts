@@ -37,7 +37,10 @@ describe("who can do what at a company", () => {
   let stranger: TeamsWorld;
 
   beforeAll(async () => {
-    [world, stranger] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+    [world, stranger] = await Promise.all([
+      makeTeamsWorld({ hasOwnThings: true }),
+      makeTeamsWorld({ hasOwnThings: true }),
+    ]);
   });
 
   it("has one name and one case for each capability", () => {

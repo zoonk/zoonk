@@ -8,41 +8,37 @@ const WRITE = [...RUN, "writer"] as const;
 export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   addPoints: {
     can: WRITE,
-    input: ({ refunds }) => ({ pointIds: [refunds.pointId], trainingId: refunds.trainingId }),
+    input: ({ draft }) => ({ pointIds: [draft.pointId], trainingId: draft.trainingId }),
   },
   answerCourseQuestion: {
     can: WRITE,
-    input: ({ refunds }) => ({
+    input: ({ draft }) => ({
       answer: "We do",
-      questionId: refunds.questionId,
-      trainingId: refunds.trainingId,
+      questionId: draft.questionId,
+      trainingId: draft.trainingId,
     }),
   },
   approveEdition: {
     can: WRITE,
-    input: ({ refunds: { editionId, trainingId } }) => ({ editionId, trainingId }),
+    input: ({ draft: { editionId, trainingId } }) => ({ editionId, trainingId }),
   },
-  approveTraining: { can: WRITE, input: ({ refunds: { trainingId } }) => ({ trainingId }) },
+  approveTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   changeTraining: {
     can: WRITE,
-    input: ({ refunds: { trainingId } }) => ({ isOpen: false, trainingId }),
+    input: ({ draft: { trainingId } }) => ({ isOpen: false, trainingId }),
   },
-  listPoints: { can: WRITE, input: ({ refunds: { trainingId } }) => ({ trainingId }) },
+  listPoints: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   listTrainings: { can: WRITE, input: () => ({}) },
   markLessonRead: {
     can: WRITE,
-    input: ({ refunds: { lessonId, trainingId } }) => ({ lessonId, trainingId }),
+    input: ({ draft: { lessonId, trainingId } }) => ({ lessonId, trainingId }),
   },
   // A law's, which nobody retires here, so the others still find theirs.
-  retireTraining: { can: RUN, input: ({ lawTrainingId }) => ({ trainingId: lawTrainingId }) },
-  seeTraining: { can: WRITE, input: ({ refunds: { trainingId } }) => ({ trainingId }) },
+  retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
+  seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   settlePoints: {
     can: WRITE,
-    input: ({ refunds }) => ({
-      as: "open",
-      pointIds: [refunds.pointId],
-      trainingId: refunds.trainingId,
-    }),
+    input: ({ draft }) => ({ as: "open", pointIds: [draft.pointId], trainingId: draft.trainingId }),
   },
   startBlankCourse: {
     can: WRITE,
@@ -51,5 +47,14 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   startCourse: {
     can: WRITE,
     input: () => ({ requestId: randomUUID(), title: "Refunds", words: "give refunds" }),
+  },
+  // One that isn't the library's, which whoever may take one hears.
+  takeLibraryCourse: {
+    can: WRITE,
+    input: ({ draft: { courseId } }) => ({
+      chapterIds: [randomUUID()],
+      courseId,
+      title: "Excel for everyday work",
+    }),
   },
 };

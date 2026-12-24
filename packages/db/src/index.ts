@@ -129,6 +129,7 @@ export type {
   TeamsEdition,
   TeamsHistory,
   TeamsNote,
+  TeamsOwnAnswer,
   TeamsOwnPart,
   TeamsPerson,
   TeamsPoint,

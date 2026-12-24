@@ -38,13 +38,16 @@ export type WorkFacts = {
 };
 
 /** What a work still waits for, in the order somebody would do it. */
-export type WorkNeed =
-  | "practice"
-  | "lessons"
-  | "check"
-  | "time"
-  | "inPerson"
-  | "signature"
-  | "signedSheet"
-  | "tick"
-  | "confirmation";
+export const WORK_NEEDS = [
+  "practice",
+  "lessons",
+  "check",
+  "time",
+  "signature",
+  "inPerson",
+  "signedSheet",
+  "tick",
+  "confirmation",
+] as const;
+
+export type WorkNeed = (typeof WORK_NEEDS)[number];

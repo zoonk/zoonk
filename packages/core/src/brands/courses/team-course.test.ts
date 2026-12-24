@@ -98,6 +98,13 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "memory_facts.source_ref",
     "sources.reuse_policy",
   ],
+  "What they did at another kind of company, one that trains its people": [
+    "practice_lines.marks",
+    "practice_runs.page",
+    "practice_runs.result",
+    "teams_own_answers.answer",
+    "teams_own_parts.place",
+  ],
   "What they wrote, answered or uploaded": [
     "attempts.answer",
     "goal_understandings.result",
