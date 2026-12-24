@@ -92,10 +92,12 @@ export function ReadyList({
             </ListRowIcon>
             <ListRowBody>
               <ListRowContent>
-                {t({
-                  description: "Some lessons of a topic are still being written.",
-                  message: "More lessons on the way",
-                })}
+                <ListRowTitle className="font-normal">
+                  {t({
+                    description: "Some lessons of a topic are still being written.",
+                    message: "More lessons on the way",
+                  })}
+                </ListRowTitle>
               </ListRowContent>
             </ListRowBody>
           </ListRow>

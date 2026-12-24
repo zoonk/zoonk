@@ -117,19 +117,28 @@ describe("something to do at home", () => {
 
     await expect(readIdea(AVA)).resolves.toStrictEqual({ ...IDEA, language: "en" });
 
-    ai.translate.mockImplementation(
-      async ({ options, words }: Parameters<typeof translateSchoolMessage>[0]) => ({
-        data: { options: options.map((ask) => `¿${ask}`), words: `Corten: ${words}` },
-      }),
-    );
-
     const look = () =>
       claimOwedContent({
         now: NOW,
         owed: [{ kind: "writeCourse", rowId: classSubjectId, schoolId: school.schoolId, tries: 1 }],
       });
 
-    const { home } = await look();
+    // And nobody pays for that try again.
+    await expect(look()).resolves.toMatchObject({ home: [] });
+
+    await changeSharedLibrary((db) =>
+      db.teachingPlan.update({ data: { atHomeIn: {} }, where: { id: planId } }),
+    );
+
+    ai.translate.mockImplementation(
+      async ({ options, words }: Parameters<typeof translateSchoolMessage>[0]) => ({
+        data: { options: options.map((ask) => `¿${ask}`), words: `Corten: ${words}` },
+      }),
+    );
+
+    // Two sweeps at the same second, and one of them has it.
+    const looks = await Promise.all([look(), look()]);
+    const home = looks.flatMap((one) => one.home);
 
     expect(home).toStrictEqual([{ from: "en", idea: IDEA, planId, to: "es" }]);
 

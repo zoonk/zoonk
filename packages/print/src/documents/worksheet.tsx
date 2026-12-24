@@ -8,6 +8,8 @@ type WorksheetProps = DocumentProps & {
   details: string[];
   /** What each student writes in at the top, such as their name and the date. */
   fields: string[];
+  /** How many a class does together, before a line across the page. */
+  lineAfter?: number;
   questions: Question[];
   school: School;
   speakMath: SpeakMath;
@@ -17,6 +19,7 @@ type WorksheetProps = DocumentProps & {
 export function Worksheet({
   details,
   fields,
+  lineAfter,
   questions,
   school,
   speakMath,
@@ -28,7 +31,7 @@ export function Worksheet({
       <SchoolHeader details={details} school={school} />
       <h1>{title}</h1>
       <WriteIn fields={fields} />
-      <Questions questions={questions} speakMath={speakMath} />
+      <Questions lineAfter={lineAfter} questions={questions} speakMath={speakMath} />
     </PrintDocument>
   );
 }

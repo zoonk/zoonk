@@ -1,5 +1,5 @@
 import { type Task, type TaskCodeChecks } from "@/lib/types";
-import { findQuestionsProblems } from "@zoonk/ai/tasks/schools/school-class-checks";
+import { findLateParts, findQuestionsProblems } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type ClassQuestions } from "@zoonk/ai/tasks/schools/school-class-schema";
 import {
   type WriteClassQuestionsParams,
@@ -16,6 +16,7 @@ const checkQuestions: TaskCodeChecks<QuestionsExpected> = ({ output, testCase })
 
   const checks = [
     { passed: problems.length === 0, problem: problems.map(({ problem }) => problem).join(" ") },
+    { passed: findLateParts(questions).length === 0, problem: findLateParts(questions).join(" ") },
     ...(testCase.expected?.absent ?? []).map((words) => ({
       passed: !text.includes(words),
       problem: `Holds "${words}"`,

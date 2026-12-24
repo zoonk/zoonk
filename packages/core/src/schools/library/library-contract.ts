@@ -4,6 +4,10 @@ import { planContentSchema, swapSchema } from "./plan-content";
 
 export const contentStageSchema = z.enum(ContentStage).meta({ id: "ContentStage" });
 
+/** The line a license asks for wherever the text is shown, and where that license is. */
+export const creditSchema = z.object({ license: z.string().nullable(), words: z.string() });
+export type Credit = z.output<typeof creditSchema>;
+
 /** An item as a list names it. */
 const namedItemSchema = z.object({
   code: z.string().nullable(),
@@ -14,13 +18,14 @@ export type NamedItem = z.output<typeof namedItemSchema>;
 
 export const libraryItemSchema = namedItemSchema
   .extend({
-    /** The line its license asks for wherever the text is shown, and where that license is. */
-    credit: z.object({ license: z.string().nullable(), words: z.string() }).nullable(),
+    credit: creditSchema.nullable(),
     curriculum: z.string(),
     framework: z.string(),
     gradeKeys: z.array(z.string()),
     /** What it sits under, for a curriculum with no codes. Null when we may not show it. */
     heading: z.string().nullable(),
+    /** False for what the curriculum doesn't ask anymore: whoever has it still reads it, and nobody plans it again. */
+    isOffered: z.boolean(),
     /** False for a curriculum the school brought itself. */
     isShared: z.boolean(),
     language: z.string(),
@@ -34,6 +39,8 @@ export type LibraryItem = z.output<typeof libraryItemSchema>;
 
 export const listedItemSchema = namedItemSchema
   .extend({
+    /** Null when the title is ours, or its license asks for nothing. */
+    credit: creditSchema.nullable(),
     /** Whether a class can be given from it now. */
     isWritten: z.boolean(),
     skillIds: z.array(z.string()),

@@ -80,7 +80,7 @@ async function openRoom({
     return { status: "signedOut" };
   }
 
-  if (seen.status !== "ready" || !seen.data.asksAi || !track) {
+  if (seen.status !== "ready" || !seen.data.writesFromFiles || !track) {
     return { status: "notFound" };
   }
 

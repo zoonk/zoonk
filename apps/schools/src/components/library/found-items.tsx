@@ -11,6 +11,7 @@ import {
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
+import { ListCredits } from "./official-text";
 
 function FoundRow({ gradeName, item }: { gradeName: string | undefined; item: FoundItem }) {
   const t = useExtracted();
@@ -62,14 +63,17 @@ export function FoundItems({
   }
 
   return (
-    <ListGroup as="ul">
-      {items.map((item) => (
-        <FoundRow
-          gradeName={item.gradeKey ? gradeNames[item.gradeKey] : undefined}
-          item={item}
-          key={item.id}
-        />
-      ))}
-    </ListGroup>
+    <div className="flex flex-col gap-6">
+      <ListGroup as="ul">
+        {items.map((item) => (
+          <FoundRow
+            gradeName={item.gradeKey ? gradeNames[item.gradeKey] : undefined}
+            item={item}
+            key={item.id}
+          />
+        ))}
+      </ListGroup>
+      <ListCredits items={items} />
+    </div>
   );
 }

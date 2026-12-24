@@ -10,7 +10,7 @@ import {
   type TaughtProof,
   type TeachingPlan,
 } from "@zoonk/core/library/official-units/school-unit-contract";
-import { swapWords } from "@zoonk/core/library/official-units/swap-words";
+import { type SwappedClass } from "@zoonk/core/library/official-units/swap-words";
 import { getWorkflowMetadata } from "workflow";
 import { askModel } from "../_shared/ask-model";
 import { repeatUntil } from "../_shared/repeat-until";
@@ -22,6 +22,7 @@ import {
   readClassAsStudentStep,
   readClassAsTeacherStep,
   solveCheckStep,
+  swapWordsStep,
   writePlanStep,
   writeQuestionsStep,
 } from "./steps/school-class-steps";
@@ -37,6 +38,8 @@ type Round = {
   fixes: number;
   proofs: TaughtProof[];
   rewrites: number;
+  /** The same draft with its readers' own words in it, and what they leave for the writer. */
+  swapped: SwappedClass;
 };
 
 /** The input, whether its writer may answer hours later, how paid answers are kept, and its round, from 0. */
@@ -50,28 +53,37 @@ async function judge({
   draft: DraftedClass;
   earlier?: PlanFinding[];
   turn: Turn;
-}): Promise<Pick<Round, "findings" | "proofs">> {
+}): Promise<Pick<Round, "findings" | "proofs" | "swapped">> {
   const judged = { draft, earlier, input };
 
   const [teacher, ...others] = await Promise.all([
-    keep(`teacher:${round}`, () => readClassAsTeacherStep(judged)),
+    keep(`teacher:${round}`, (at) => readClassAsTeacherStep(judged, at)),
     checkClassStep(judged),
-    keep(`solver:${round}`, () => solveCheckStep(judged)),
-    earlier ? [] : keep("student", () => readClassAsStudentStep(judged)),
+    keep(`solver:${round}`, (at) => solveCheckStep(judged, at)),
+    earlier ? [] : keep("student", (at) => readClassAsStudentStep(judged, at)),
   ]);
 
-  return { findings: [...teacher.findings, ...others.flat()], proofs: teacher.proofs };
+  const findings = [...teacher.findings, ...others.flat()];
+
+  return {
+    findings,
+    proofs: teacher.proofs,
+    swapped: await swapWordsStep({ draft, findings, input }),
+  };
 }
 
 async function writeFirst(turn: Turn): Promise<Round> {
   const { canWait, input, keep } = turn;
 
-  const written = await keep("plan:0", () =>
-    askModel({ ask: (call) => writePlanStep({ input }, call), canWait }),
+  const written = await keep("plan:0", (at) =>
+    askModel({ ask: (call) => writePlanStep({ input }, { at, turn: call }), canWait }),
   );
 
-  const asked = await keep("questions:0", () =>
-    askModel({ ask: (call) => writeQuestionsStep({ input, plan: written.plan }, call), canWait }),
+  const asked = await keep("questions:0", (at) =>
+    askModel({
+      ask: (call) => writeQuestionsStep({ input, plan: written.plan }, { at, turn: call }),
+      canWait,
+    }),
   );
 
   const draft = {
@@ -106,12 +118,12 @@ async function rewrite({
 
   const written =
     ofPlan.length > 0
-      ? await keep(`plan:${round}`, () =>
+      ? await keep(`plan:${round}`, (at) =>
           askModel({
             ask: (call) =>
               writePlanStep(
                 { findings: ofPlan, input, previous: { ...draft.plan, atHome: draft.atHome } },
-                call,
+                { at, turn: call },
               ),
             canWait,
           }),
@@ -122,12 +134,12 @@ async function rewrite({
 
   const asked =
     ofQuestions.length > 0
-      ? await keep(`questions:${round}`, () =>
+      ? await keep(`questions:${round}`, (at) =>
           askModel({
             ask: (call) =>
               writeQuestionsStep(
                 { findings: ofQuestions, input, plan, previous: draft.questions },
-                call,
+                { at, turn: call },
               ),
             canWait,
           }),
@@ -149,8 +161,12 @@ async function rewrite({
 }
 
 async function fix({ previous, turn }: { previous: Round; turn: Turn }): Promise<Round> {
-  const { findings, fixes } = previous;
-  const { draft: swapped, left } = swapWords({ draft: previous.draft, findings });
+  const {
+    findings,
+    fixes,
+    swapped: { draft: swapped, left },
+  } = previous;
+
   const rewrites = needsRewrite({ fixes, left });
 
   const draft = rewrites ? await rewrite({ draft: swapped, findings: left, turn }) : swapped;
@@ -164,15 +180,12 @@ async function fix({ previous, turn }: { previous: Round; turn: Turn }): Promise
 }
 
 /** Whether another turn could still help: a class at its last rewrite only takes swapped words. */
-function isDone({ draft, findings, fixes, rewrites }: Round): boolean {
+function isDone({ findings, fixes, rewrites, swapped }: Round): boolean {
   if (fixes === 0) {
     return findings.length === 0;
   }
 
-  return (
-    !hasStop(findings) ||
-    (rewrites === MAX_REWRITES && hasStop(swapWords({ draft, findings }).left))
-  );
+  return !hasStop(findings) || (rewrites === MAX_REWRITES && hasStop(swapped.left));
 }
 
 /**

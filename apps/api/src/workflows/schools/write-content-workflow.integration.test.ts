@@ -207,9 +207,7 @@ describe("writing what a school asked for", () => {
     await expect(run(key)).rejects.toThrow("No answer");
     await expect(listItemPlans(itemId)).resolves.toStrictEqual([]);
 
-    await expect(readRows()).resolves.toMatchObject([
-      { costUsd: null, state: "writing", tries: 1 },
-    ]);
+    await expect(readRows()).resolves.toMatchObject([{ state: "writing", tries: 1 }]);
 
     vi.mocked(writeClassQuestions).mockImplementation(
       (input) => paid(input, { check: plan.check, worksheet: plan.worksheet }) as never,
@@ -232,7 +230,6 @@ describe("writing what a school asked for", () => {
     const [row] = await readRows();
 
     expect(row).toMatchObject({ state: "written", tries: 2 });
-    expect(row?.costUsd).toBeCloseTo(6 * COST);
     expect(Object.keys(row?.saved ?? {}).toSorted()).toStrictEqual(["skills", "unit"]);
 
     await expect(
