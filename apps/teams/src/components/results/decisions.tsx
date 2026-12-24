@@ -78,7 +78,6 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 
     if (decision.kind === "stillRight") {
       return {
-        description: decision.keeper,
         href: getTrainingPath(company, decision.id),
         icon: RefreshCwIcon,
         key: decision.id,

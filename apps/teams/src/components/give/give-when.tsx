@@ -3,39 +3,41 @@
 import { useDateWords } from "@/components/given/day";
 import { toIsoDay } from "@/lib/days";
 import { Input } from "@zoonk/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarIcon, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
+import { useState } from "react";
 import { type When, getFridays } from "./giving";
 
 /** Days after each person starts there, for something whoever joins gets. */
-const DAYS_IN = [7, 30] as const;
+const DAYS_IN = [1, 7, 14, 30, 60, 90] as const;
+const FIRST_MONTH = 30;
 
 function WhenChip({
   checked,
   children,
   icon: Icon,
-  name,
   onPick,
 }: {
   checked: boolean;
   children: React.ReactNode;
   icon?: LucideIcon;
-  name: string;
   onPick: () => void;
 }) {
   return (
-    <label
+    <button
+      aria-pressed={checked}
       className={cn(
-        "border-input has-focus-visible:ring-ring/50 flex h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors has-focus-visible:ring-[3px]",
+        "border-input focus-visible:ring-ring/50 flex h-11 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px]",
         checked && "border-foreground bg-muted ring-foreground ring-1 ring-inset",
       )}
+      onClick={onPick}
+      type="button"
     >
-      <input checked={checked} className="sr-only" name={name} onChange={onPick} type="radio" />
       {Icon && <Icon aria-hidden="true" className="text-muted-foreground size-4" />}
       {children}
-    </label>
+    </button>
   );
 }
 
@@ -54,20 +56,23 @@ export function GiveWhen({
 }) {
   const t = useExtracted();
   const words = useDateWords(today);
-  const name = useId();
+  const [isPicking, setIsPicking] = useState(false);
+
+  const label = t({
+    description: "Label over the day something has to be done.",
+    message: "By when",
+  });
+
   const fridays = getFridays(today);
   const day = when.kind === "day" ? when.day : fridays.next;
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="pb-2.5 text-sm font-medium">
-        {t({ description: "Label over the day something has to be done.", message: "By when" })}
-      </legend>
+      <legend className="pb-2.5 text-sm font-medium">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {fridays.this && (
           <WhenChip
             checked={when.kind === "week"}
-            name={name}
             onPick={() => onChange({ day: fridays.this ?? day, kind: "week" })}
           >
             {t({ description: "By the end of this week.", message: "This week" })}
@@ -76,41 +81,33 @@ export function GiveWhen({
         <WhenChip
           checked={when.kind === "day"}
           icon={CalendarIcon}
-          name={name}
-          onPick={() => onChange({ day, kind: "day" })}
+          onPick={() => {
+            onChange({ day, kind: "day" });
+            setIsPicking(true);
+          }}
         >
           {words(day)}
         </WhenChip>
-        {withDaysIn &&
-          DAYS_IN.map((days) => (
-            <WhenChip
-              checked={when.kind === "daysIn" && when.days === days}
-              key={days}
-              name={name}
-              onPick={() => onChange({ days, kind: "daysIn" })}
-            >
-              {t({
-                description:
-                  "By when a new person has to do something: so many days after they start there.",
-                message: "{days, number} days after they start",
-                values: { days },
-              })}
-            </WhenChip>
-          ))}
-        <WhenChip
-          checked={when.kind === "none"}
-          name={name}
-          onPick={() => onChange({ kind: "none" })}
-        >
+        {withDaysIn && (
+          <WhenChip
+            checked={when.kind === "daysIn"}
+            onPick={() => onChange({ days: FIRST_MONTH, kind: "daysIn" })}
+          >
+            {t({
+              description:
+                "By when a new person has to do something: some days after they start there.",
+              message: "After they start",
+            })}
+          </WhenChip>
+        )}
+        <WhenChip checked={when.kind === "none"} onPick={() => onChange({ kind: "none" })}>
           {t({ description: "Something with no day to be done by.", message: "No date" })}
         </WhenChip>
       </div>
-      {when.kind === "day" && (
+      {when.kind === "day" && isPicking && (
         <Input
-          aria-label={t({
-            description: "Label over the day something has to be done.",
-            message: "By when",
-          })}
+          aria-label={label}
+          autoFocus
           className="w-44"
           min={toIsoDay(today)}
           onChange={(event) =>
@@ -119,6 +116,19 @@ export function GiveWhen({
           type="date"
           value={when.day}
         />
+      )}
+      {when.kind === "daysIn" && (
+        <NativeSelect
+          aria-label={label}
+          onChange={(event) => onChange({ days: Number(event.target.value), kind: "daysIn" })}
+          value={String(when.days)}
+        >
+          {DAYS_IN.map((days) => (
+            <NativeSelectOption key={days} value={String(days)}>
+              {t("{days, plural, one {# day} other {# days}}", { days })}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
       )}
     </fieldset>
   );

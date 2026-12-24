@@ -3,7 +3,6 @@
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
-import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** How many get it, on the button that gives it. */
@@ -27,8 +26,8 @@ export function GiveFooter({
   return (
     <DrawerFooter>
       {onBack && (
-        <Button aria-label={t("Back")} onClick={onBack} size="icon-lg" variant="outline">
-          <ChevronLeftIcon aria-hidden="true" />
+        <Button onClick={onBack} size="lg" variant="outline">
+          {t("Back")}
         </Button>
       )}
       <EnterButton

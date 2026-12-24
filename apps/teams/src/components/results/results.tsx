@@ -10,6 +10,8 @@ import { type z } from "zod";
 type SeenResults = z.output<typeof seeResults.output>;
 type Step = NonNullable<SeenResults["rows"][number]["steps"][number]>;
 
+const MINUTES_PER_HOUR = 60;
+
 const STEP_CLASS: Record<Step, string> = {
   nearly: "bg-success/25",
   notYet: "ring-border ring-1 ring-inset",
@@ -136,8 +138,8 @@ function TeamsKnow({
 /** What each team knows, in three steps. Never a person's name, and never a team of four. */
 export function Results({
   company,
-  hours,
   learned,
+  minutes,
   rows,
   teams,
   toGo,
@@ -165,7 +167,15 @@ export function Results({
             message: "learned in the last 30 days",
           })}
         </Fact>
-        <Fact value={t("{count, plural, one {# hour} other {# hours}}", { count: hours })}>
+        <Fact
+          value={
+            minutes < MINUTES_PER_HOUR
+              ? t("{count, plural, one {# minute} other {# minutes}}", { count: minutes })
+              : t("{count, plural, one {# hour} other {# hours}}", {
+                  count: Math.round(minutes / MINUTES_PER_HOUR),
+                })
+          }
+        >
           {t({
             description: "Under a count of hours, as in 61 hours.",
             message: "of paid training",

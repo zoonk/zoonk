@@ -23,12 +23,15 @@ const SUNDAY = 7;
 function HoursRow({
   company,
   groupId,
+  hasOthers,
   hours: saved,
   name,
 }: {
   company: string;
   /** Null for everybody with no hours of their own. */
   groupId: string | null;
+  /** Rows under it end with a button, whose room it keeps. */
+  hasOthers: boolean;
   hours: WorkingHours;
   name: string;
 }) {
@@ -124,7 +127,7 @@ function HoursRow({
             <XIcon aria-hidden="true" />
           </Button>
         ) : (
-          <span aria-hidden="true" className="size-7.5" />
+          hasOthers && <span aria-hidden="true" className="size-7.5" />
         )}
       </span>
     </fieldset>
@@ -155,6 +158,7 @@ export function Hours({
         <HoursRow
           company={company}
           groupId={null}
+          hasOthers={own.length > 0}
           hours={hours}
           name={
             own.length > 0
@@ -171,6 +175,7 @@ export function Hours({
               <HoursRow
                 company={company}
                 groupId={group.id}
+                hasOthers
                 hours={group.hours}
                 key={group.id}
                 name={group.name}

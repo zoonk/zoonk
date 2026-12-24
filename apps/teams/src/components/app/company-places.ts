@@ -31,6 +31,7 @@ const ICONS: Record<PlaceId, LucideIcon> = {
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
   courses: ["/learn"],
   settings: ["/history"],
+  team: ["/people"],
 };
 
 /** A phone's tab bar has room for five; the others are behind More. */
