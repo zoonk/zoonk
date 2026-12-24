@@ -37,6 +37,7 @@
     "@prisma/orm-toolchain": "8.0.1",
     "@vercel/functions": "catalog:",
     "@zoonk/utils": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
     "pg": "8.23.1",
     "pg-connection-string": "2.14.1"
   },

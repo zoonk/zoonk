@@ -1,6 +1,6 @@
 import { type Filter } from "./filter";
 import { type BrandSite, type Course } from "./generated/contract/models";
-import { and, not, or } from "./shared-prisma";
+import { and, not, or } from "./no-prisma";
 
 const isPublished: Filter<"Course"> = (course) => course.isPublished.eq(true);
 

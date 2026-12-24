@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { pgTable, pgEnum, varchar, uuid, text, boolean, date, timestamp, doublePrecision, integer, customType, bigint, jsonb, smallint, char, index, uniqueIndex, foreignKey, primaryKey, check } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 

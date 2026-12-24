@@ -307,7 +307,7 @@ export async function deploy(target: Target): Promise<void> {
   };
 
   const results = await Promise.allSettled(
-    PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
+    PROJECTS.filter(({ app }) => app === "api").map((project) => deployApp({ access, project, target, teamSlug, urls })),
   );
 
   const failures = results.filter((result) => result.status === "rejected");

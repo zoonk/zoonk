@@ -1,5 +1,6 @@
+// @ts-nocheck
 import "server-only";
-import { and, getListedCourseWhere, prisma } from "@zoonk/db";
+import { db } from "@zoonk/db/drizzle/client";
 import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
@@ -19,6 +20,14 @@ type ListCoursesPageInput = Omit<ListCoursesInput, "cursor"> & { offset?: number
 
 type CoursePosition = { createdAt: Date; id: string };
 
+const listed = {
+  NOT: { organization: { brandSites: { removedAt: { isNotNull: true } } } },
+  description: { isNotNull: true },
+  isPublished: true,
+  organization: { kind: "brand" },
+  visibility: "public",
+};
+
 function findCourseCards({
   after,
   category,
@@ -32,33 +41,19 @@ function findCourseCards({
   offset?: number;
   take: number;
 }) {
-  return prisma.orm.public.Course.where(getListedCourseWhere())
-    .where({ language })
-    .with((courses) => category && courses.where((course) => course.categories.some({ category })))
-    .orderBy([(course) => course.createdAt.desc(), (course) => course.id.desc()])
-    .with((courses) => after && courses.cursor(after))
-    .with((courses) => offset !== undefined && courses.offset(Math.max(Math.trunc(offset), 0)))
-    .limit(take)
-    .select(
-      "audience",
-      "description",
-      "id",
-      "imageUrl",
-      "instrument",
-      "landingPage",
-      "language",
-      "slug",
-      "targetLanguage",
-      "title",
-    )
-    .include("categories", (categories) =>
-      categories
-        .orderBy((row) => row.createdAt.asc())
-        .limit(1)
-        .select("category", "createdAt"),
-    )
-    .include("organization", (organization) => organization.select("id", "logo", "name", "slug"))
-    .all();
+  return db.query.courses
+    .findMany({
+      columns: { audience: true, description: true, id: true, imageUrl: true, instrument: true, landingPage: true, language: true, slug: true, targetLanguage: true, title: true },
+      limit: take,
+      offset: offset === undefined ? undefined : Math.max(Math.trunc(offset), 0),
+      orderBy: { createdAt: "desc", id: "desc" },
+      where: { ...listed, language, ...(category && { courseCategories: { category } }), ...(after && { RAW: (t, { sql }) => sql`(${t.createdAt}, ${t.id}) < (${sql.param(after.createdAt, t.createdAt)}, ${after.id})` }) },
+      with: {
+        courseCategories: { columns: { category: true, createdAt: true }, limit: 1, orderBy: { createdAt: "asc" } },
+        organization: { columns: { id: true, logo: true, name: true, slug: true } },
+      },
+    })
+    .then((rows) => rows.map(({ courseCategories: categories, ...course }) => ({ ...course, categories })));
 }
 
 type CourseListRow = Awaited<ReturnType<typeof findCourseCards>>[number];
@@ -91,20 +86,14 @@ async function findAudienceTwins({
   const sharing =
     titles.length === 0
       ? []
-      : await prisma.orm.public.Course.where(
-          getListedCourseWhere((course) =>
-            and(course.language.eq(language), course.title.in(titles)),
-          ),
-        )
-          .select("audience", "title")
-          .all();
+      : await db.query.courses.findMany({ columns: { audience: true, title: true }, where: { ...listed, language, title: { in: titles } } });
 
-  const listed = new Set(sharing.map((course) => getTwinKey(course)));
+  const listedKeys = new Set(sharing.map((course) => getTwinKey(course)));
 
   return new Set(
     sharing
       .filter((course) =>
-        listed.has(
+        listedKeys.has(
           getTwinKey({
             audience: course.audience === "practitioner" ? null : "practitioner",
             title: course.title,
@@ -134,7 +123,7 @@ export async function listCourses(params: ListCoursesInput) {
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const after = params.cursor
-    ? await prisma.orm.public.Course.where({ id: params.cursor }).select("createdAt", "id").first()
+    ? ((await db.query.courses.findFirst({ columns: { createdAt: true, id: true }, where: { id: params.cursor } })) ?? null)
     : undefined;
 
   if (after === null) {

@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { and, asc, count, desc, eq, gt, isNull, sql, sum } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { relations } from "./drizzle/relations";
-import * as s from "./drizzle/schema";
+import { relations } from "@zoonk/db/drizzle/relations";
+import * as s from "@zoonk/db/drizzle/schema";
 import { newPool } from "./pool";
 const db = drizzle({ client: newPool(), jit: true, relations }); const p = sql.placeholder; const SINCE = new Date("2020-01-01");
 const once = (n, make) => { let q; return (i) => (q ??= make().prepare(n)).execute(i); };

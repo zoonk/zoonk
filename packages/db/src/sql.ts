@@ -1,6 +1,6 @@
 import { type Transaction, prisma } from "./database";
 import { outsidePrerender } from "./outside-prerender";
-import { param } from "./shared-prisma";
+import { param } from "./no-prisma";
 
 type Scalar = Date | bigint | boolean | number | string | null;
 type SqlValue = Scalar | Sql | readonly Scalar[];
