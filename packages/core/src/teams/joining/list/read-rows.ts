@@ -41,6 +41,11 @@ function joinByAddress(pieces: readonly string[]): string[] {
   return ends.length > 1 ? [...people, ...pieces.slice(ends.at(-1))] : people;
 }
 
+/** A day or a number among the pieces makes the line one row about somebody, not many people. */
+function isOneRow(pieces: readonly string[]): boolean {
+  return pieces.some((piece) => /\d/u.test(piece) && !piece.includes("@"));
+}
+
 /** Everybody in one line, as an email's "To" has them, is a line for each. */
 function splitOneLine(text: string): string {
   const line = text.trim();
@@ -56,7 +61,7 @@ function splitOneLine(text: string): string {
 
   const people = line.includes("@") ? joinByAddress(pieces) : pieces;
   const isMany = people.length >= (line.includes("@") ? 2 : NAMES_IN_A_LINE);
-  return isMany ? people.join("\n") : text;
+  return isMany && !isOneRow(pieces) ? people.join("\n") : text;
 }
 
 /** A list pasted from a spreadsheet, an email or a chat. */
