@@ -11,3 +11,9 @@ export function digestToken(token: string): string {
 export function newToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");
 }
+
+/**
+ * Written with every change of somebody's email: the way in we sent went to the address before, and may not sign
+ * anybody in as the one after.
+ */
+export const NO_INVITATION = { inviteDigest: null, inviteEndsAt: null, inviteUsedAt: null };

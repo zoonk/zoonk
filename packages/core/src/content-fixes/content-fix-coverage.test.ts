@@ -100,6 +100,7 @@ const NOT_FIXED: Record<string, string> = {
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
+  LessonPin: BOOKKEEPING,
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
   LessonQuestionThread: ONE_LEARNERS,
@@ -171,6 +172,12 @@ const NOT_FIXED: Record<string, string> = {
   WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
+  ...Object.fromEntries(
+    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((model) => [
+      model,
+      "A Teams company's, or its people's, behind the doors in core/teams/access.",
+    ]),
+  ),
 };
 
 const ITEM_SET = "ItemSet replace";
@@ -210,7 +217,7 @@ const QUESTION_PATHS: Record<ItemFormat, readonly string[]> = {
 };
 
 describe("content fix coverage", () => {
-  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.keys()])];
+  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.brands.keys()])];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
   it("gives every Prisma model one fix path or written exclusion", () => {

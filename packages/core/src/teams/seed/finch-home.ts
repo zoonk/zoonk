@@ -1,0 +1,226 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { endStay } from "../people/stays";
+import { type SeededCompany, writeCompany } from "./write-company";
+
+const at = (name: string) => `finch-${name}@zoonk.test`;
+
+/** Furniture, in New York. Three teams, one of every role, and somebody at each point of a course. */
+const FINCH_HOME: SeededCompany = {
+  address: "finch-home",
+  city: "New York",
+  color: "#1f6b52",
+  country: "US",
+  groups: ["Support", "Warehouse", "Shops"],
+  languages: ["en", "es"],
+  name: "Finch Home",
+  pays: "card",
+  people: [
+    { email: at("victor"), firstDay: 420, name: "Victor Hale", role: "owns" },
+    { email: at("maya"), firstDay: 420, name: "Maya Torres", role: "runs" },
+    { email: at("leo"), firstDay: 400, group: "Support", leads: true, name: "Leo Martins" },
+    { email: at("aisha"), firstDay: 390, group: "Support", name: "Aisha Bello", role: "writes" },
+    { email: at("nina"), firstDay: 300, group: "Support", name: "Nina Park" },
+    { email: at("marcus"), firstDay: 200, group: "Support", name: "Marcus Lee" },
+    { email: at("noah"), firstDay: 8, group: "Support", name: "Noah Fischer" },
+    { email: at("elena"), firstDay: 410, group: "Warehouse", leads: true, name: "Elena Petrova" },
+    {
+      email: at("carla"),
+      firstDay: 380,
+      group: "Warehouse",
+      language: "es",
+      name: "Carla Mendes",
+      number: "1042",
+    },
+    { email: at("daniel"), firstDay: 370, group: "Warehouse", name: "Daniel Cho", number: "1057" },
+    {
+      email: at("ruth"),
+      firstDay: 405,
+      group: "Shops",
+      leads: true,
+      name: "Ruth Adler",
+      place: "Albany",
+    },
+    { email: at("grace"), firstDay: 150, group: "Shops", name: "Grace Osei", place: "Ithaca" },
+    // Starts next week, so nothing of the company opens for them yet.
+    { email: at("hugo"), firstDay: -5, group: "Shops", name: "Hugo Silva", place: "Ithaca" },
+    { email: at("paula"), firstDay: 260, group: "Shops", name: "Paula Reyes", place: "Albany" },
+  ],
+  region: "NY",
+  size: 12,
+  timeZone: "America/New_York",
+  work: ["selfServiceStore"],
+};
+
+const SOFA = {
+  goals: ["Find out what she needs", "Say only what’s true", "Agree on a day"],
+  happened: "Diane Foster’s sofa arrived with a tear in one arm.",
+  hides: "Her mother turns eighty. She has already picked another sofa from another shop.",
+  limit: "Friday evening. After that she wants her money back.",
+  offers: "A new one in ten days, or the one on display by Friday. She pays nothing.",
+  wants: "A sofa in her house before Saturday.",
+  who: "Diane Foster, 58, in a hurry, not rude",
+  worse: "“Unfortunately”. A second sorry with nothing after it. The order number again.",
+};
+
+export async function seedFinchHome(now: Date): Promise<void> {
+  const finch = await writeCompany(FINCH_HOME, { now });
+
+  if (!finch) {
+    return;
+  }
+
+  const { db, organizationId } = finch;
+
+  const sofa = await db.teamsSituation.create({
+    data: {
+      channels: ["phone", "chat"],
+      isOpen: true,
+      language: "en",
+      page: SOFA,
+      state: "ready",
+      title: "The sofa arrived torn",
+    },
+  });
+
+  const answering = await finch.addCourse("answering", { isOpen: true, keeper: "Leo Martins" });
+
+  const refunds = await finch.addCourse("refunds", {
+    keeper: "Aisha Bello",
+    mark: 80,
+    situationId: sofa.id,
+  });
+
+  const lifting = await finch.addCourse("lifting", { keeper: "Elena Petrova" });
+
+  await db.teamsTraining.create({
+    data: { keeperId: finch.person("Elena Petrova").id, title: "Load a van so nothing moves" },
+  });
+
+  const lifted = await finch.give({
+    ago: 365,
+    by: "Maya Torres",
+    due: 350,
+    everyMonths: 12,
+    group: "Warehouse",
+    kind: "training",
+    trainingId: lifting.trainingId,
+  });
+
+  // A year ago for him, so his next round is open. Hers is in the spring.
+  await finch.take({ ago: 355, assignmentId: lifted, by: "Daniel Cho", course: lifting });
+  await finch.take({ ago: 200, assignmentId: lifted, by: "Carla Mendes", course: lifting });
+  await finch.bringUpToDate();
+
+  const answered = await finch.give({
+    ago: 90,
+    by: "Leo Martins",
+    dueInDays: 7,
+    group: "Support",
+    kind: "training",
+    trainingId: answering.trainingId,
+  });
+
+  await ["Leo Martins", "Aisha Bello", "Nina Park", "Marcus Lee"].reduce<Promise<void>>(
+    async (earlier, by, index) => {
+      await earlier;
+      await finch.take({ ago: 86 - index, assignmentId: answered, by, course: answering });
+    },
+    Promise.resolve(),
+  );
+
+  await finch.take({
+    ago: 2,
+    assignmentId: answered,
+    by: "Noah Fischer",
+    course: answering,
+    lessons: 1,
+  });
+
+  const refunded = await finch.give({
+    ago: 6,
+    by: "Leo Martins",
+    due: -4,
+    group: "Support",
+    kind: "training",
+    showOne: true,
+    trainingId: refunds.trainingId,
+  });
+
+  await finch.take({
+    ago: 5,
+    assignmentId: refunded,
+    by: "Leo Martins",
+    course: refunds,
+    facts: { check: { passed: true }, practiced: true },
+  });
+
+  await finch.take({
+    ago: 3,
+    assignmentId: refunded,
+    by: "Marcus Lee",
+    course: refunds,
+    facts: { check: { passed: false }, practiced: true },
+    lessons: 2,
+  });
+
+  await finch.take({
+    ago: 1,
+    assignmentId: refunded,
+    by: "Nina Park",
+    course: refunds,
+    lessons: 1,
+  });
+
+  const spanish = await finch.give({
+    ago: 20,
+    by: "Ruth Adler",
+    group: "Shops",
+    kind: "language",
+    language: "es",
+  });
+
+  await finch.start({ ago: 19, assignmentId: spanish, by: "Grace Osei" });
+
+  await db.teamsPerson.updateMany({
+    data: { buddyId: finch.person("Nina Park").id, buddyUntil: finch.day(-22) },
+    where: { id: finch.person("Noah Fischer").id },
+  });
+
+  const headset = await finch.give({
+    ago: 8,
+    by: "Leo Martins",
+    dueInDays: 0,
+    kind: "task",
+    to: "Noah Fischer",
+    words: "Get your headset from Ruth",
+  });
+
+  await finch.end({ ago: 8, assignmentId: headset, by: "Noah Fischer", facts: { ticked: true } });
+
+  await finch.give({
+    ago: 8,
+    by: "Leo Martins",
+    dueInDays: 1,
+    kind: "meeting",
+    to: "Noah Fischer",
+    words: "Coffee with Nina",
+  });
+
+  await db.teamsNote.create({
+    data: {
+      createdAt: finch.at(2),
+      fromId: finch.person("Carla Mendes").id,
+      kind: "wrong",
+      lessonId: lifting.lessons[0]?.id,
+      showsName: false,
+      toId: finch.person("Elena Petrova").id,
+      trainingId: lifting.trainingId,
+      words: "We use the cart for anything over 50 pounds, even with two people.",
+    },
+  });
+
+  await prisma.$transaction((tx) =>
+    endStay(tx, { now: finch.at(3), organizationId, personId: finch.person("Paula Reyes").id }),
+  );
+}

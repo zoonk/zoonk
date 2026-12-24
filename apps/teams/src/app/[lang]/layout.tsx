@@ -29,6 +29,8 @@ export const instant = {
       headers: [
         ["authorization", null],
         ["host", "teams.zoonk.com"],
+        ["next-action", null],
+        ["rsc", null],
         // Every session read looks for it, and only a company's public page has it.
         ["x-zoonk-site", null],
       ],

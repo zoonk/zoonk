@@ -1,8 +1,8 @@
 import "server-only";
 import { type BrandBillNoticeKind, type BrandPeriod, type TransactionClient } from "@zoonk/db";
-import { MICROS_PER_DOLLAR, NEW_LESSON_MICROS } from "./bill-amounts";
+import { MICROS_PER_DOLLAR } from "./bill-amounts";
 import { type BillTerms } from "./bill-terms";
-import { getRoom } from "./period";
+import { getLimitInDollars, getRoom } from "./period";
 
 /** A month is far above the last at twice its usage and this much more. */
 const JUMP_DOLLARS = 25;
@@ -15,7 +15,7 @@ function isNearLimit({ period, terms: { fixedMicros, limitMicros } }: Bill): boo
     return false;
   }
 
-  const near = (limitMicros * 4n) / 5n;
+  const near = (getLimitInDollars({ limitMicros, usdRate: period.usdRate }) * 4n) / 5n;
   return fixedMicros < near && fixedMicros + period.settledMicros >= near;
 }
 
@@ -44,7 +44,7 @@ async function listReached(tx: TransactionClient, bill: Bill): Promise<BrandBill
     return (await isFarAboveLast(tx, bill.period)) ? ["usageJump"] : [];
   }
 
-  if (room < NEW_LESSON_MICROS) {
+  if (room < bill.terms.startMicros) {
     return ["limitReached"];
   }
 

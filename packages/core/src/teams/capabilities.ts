@@ -9,6 +9,12 @@ import { readPracticeForModel } from "../practice/see-run";
 import { settlePracticeLine } from "../practice/settle-line";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
+import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
+import { applyPeopleList } from "./joining/apply-people-list";
+import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
+import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
+import { undoPeopleList } from "./joining/undo-people-list";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -31,22 +37,35 @@ import { seeMyWork } from "./work/see-my-work";
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   addSignedSheet,
   answerLawQuestion,
+  applyPeopleList,
+  approvePeople,
   bringBackPerson,
+  changeCompanySettings,
   changeGroupPeople,
   changeRole,
+  declinePeople,
   excusePerson,
   listGroups,
+  listJoinLinks,
   listPeople,
+  listPeopleLists,
   listRequired,
+  listWaitingPeople,
   makeGroup,
+  makeJoinLink,
+  readCompanySettings,
   readLawList,
+  readPeopleList,
   readRequired,
   recordTaught,
   renameGroup,
   saveLawPart,
   seeProofFolder,
   setUpLaws,
+  startPeopleList,
+  stopJoinLink,
   takeOutPerson,
+  undoPeopleList,
 ];
 
 /** Everything somebody can see or do of their own at a company. */

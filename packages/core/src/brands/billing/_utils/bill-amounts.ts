@@ -26,9 +26,17 @@ export const NEW_LESSON_MICROS = BigInt(LESSON_HOLD_MICROS + FINISHED_LESSON_MIC
 
 /**
  * What a hold is for, which starts its work key. A `call` ends with its first recorded call; a
- * `finish` waits for a person to finish a lesson; any other ends with its workflow.
+ * `finish` waits for a person to finish a lesson, a `practice` ends with its run; any other ends with its workflow.
  */
-export type HoldWork = "call" | "finish" | "goal" | "lesson" | "map" | "outline" | "system";
+export type HoldWork =
+  | "call"
+  | "finish"
+  | "goal"
+  | "lesson"
+  | "map"
+  | "outline"
+  | "practice"
+  | "system";
 
 /** Work that never said it ended gives its hold back after this long. */
 export const HOLD_LIFE_MS: Record<HoldWork, number> = {
@@ -38,6 +46,7 @@ export const HOLD_LIFE_MS: Record<HoldWork, number> = {
   lesson: MS_PER_DAY,
   map: MS_PER_DAY,
   outline: MS_PER_DAY,
+  practice: MS_PER_DAY,
   system: MS_PER_DAY,
 };
 
