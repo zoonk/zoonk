@@ -1,7 +1,7 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
-import { findGivenProblem } from "../../teams/trainings/course-training";
+import { findArchiveProblem } from "../../teams/trainings/course-training";
 import { archiveHandlers } from "./company-archive";
 import { idSchema } from "./fix-handler";
 import {
@@ -17,7 +17,7 @@ export const courseArchive = archiveHandlers({
     return (
       course && {
         archived: course.archivedAt !== null,
-        problem: (await findGivenProblem(db, { courseId: id, scope })) ?? undefined,
+        problem: (await findArchiveProblem(db, { courseId: id, scope })) ?? undefined,
         state: { wasPublished: course.isPublished },
       }
     );

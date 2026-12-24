@@ -19,6 +19,7 @@ import { type StoredChange } from "../../../content-fixes/contract";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
+import { holdsRole } from "../../team/roles";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
@@ -46,9 +47,10 @@ type Stored = { batchId: string; status: "stored" };
 export function companyScope({
   organizationId,
   product,
+  role = "member",
   seesTeam,
 }: CompanyAuthor): Extract<FixScope, { kind: "company" }> {
-  return { kind: "company", organizationId, product, seesTeam };
+  return { kind: "company", organizationId, product, runs: holdsRole(role, "admin"), seesTeam };
 }
 
 /** The scope of whoever makes a change; approving someone else's takes `companyScope`. */

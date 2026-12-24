@@ -2,17 +2,14 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { getWayTaught } from "../../requirements/course-hours";
-import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
-import { listAsks } from "../required/_utils/list-asks";
-import { getLawDates } from "../required/law-dates";
-import { toRequirementFacts } from "../required/law-facts";
+import { isAsked } from "../required/_utils/is-asked";
+import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -72,38 +69,6 @@ const questionSchema = z.object({
   id: uuidSchema(),
   question: z.string(),
 });
-
-const lawSchema = z.object({
-  /** What it asks of a company like this one, by the lines of its card. */
-  askIds: z.array(z.string()),
-  cardId: z.string(),
-  everyMonths: z.int().nullable(),
-  isCompanysChoice: z.boolean(),
-  taught: z.enum(["elsewhere", "here", "inPerson"]),
-});
-
-/** The law a course answers while it's still ours, which has no lessons of the company's to list. */
-function readLaw(
-  { cardId }: { cardId: string },
-  company: Parameters<typeof toRequirementFacts>[0],
-): z.input<typeof lawSchema> | null {
-  const card = findLawCard(cardId);
-
-  if (!card) {
-    return null;
-  }
-
-  const facts = toRequirementFacts(company);
-  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
-
-  return {
-    askIds: listAsks(card, facts).map(({ id }) => id),
-    cardId,
-    everyMonths,
-    isCompanysChoice,
-    taught: getWayTaught(card, facts),
-  };
-}
 
 async function readEdition(
   db: TransactionClient,
@@ -167,10 +132,12 @@ export const seeTraining = defineTeamsRead({
     ),
     editions: z.array(editionSchema),
     id: uuidSchema(),
+    /** The law asks it of a company like this one, so it stays on its list. */
+    isAsked: z.boolean(),
     isOpen: z.boolean(),
     /** Its lessons are the company's to change, not ones of Zoonk's it picked. */
     isOwn: z.boolean(),
-    /** A law asks for it. */
+    /** It answers a law. */
     isRequired: z.boolean(),
     keeper: personSchema.nullable(),
     /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
@@ -300,6 +267,7 @@ export const seeTraining = defineTeamsRead({
         waiting,
       })),
       id,
+      isAsked: isAsked(company, training),
       isOpen,
       isOwn: editions.every(({ isOwn }) => isOwn),
       isRequired: training.cardId !== null,
