@@ -19,7 +19,7 @@ const passage = z.strictObject({
   miss: optionTextSchema
     .optional()
     .describe(
-      "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them.",
+      "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them. It shows under every target's question, so it holds for each.",
     ),
   occurrence: z
     .int()

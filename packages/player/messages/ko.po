@@ -3519,7 +3519,7 @@ msgstr "보내기"
 #: src/guide/guide-screen.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "대신 해 보기"
 
 #. Button in a lesson's practice: plays the sound the screen is about.
 #: src/guide/guide-screen.tsx

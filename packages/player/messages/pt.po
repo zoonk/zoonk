@@ -3519,7 +3519,7 @@ msgstr "Enviar"
 #: src/guide/guide-screen.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "Me mostre"
 
 #. Button in a lesson's practice: plays the sound the screen is about.
 #: src/guide/guide-screen.tsx

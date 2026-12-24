@@ -67445,7 +67445,7 @@
                                   "maxLength": 40
                                 },
                                 "miss": {
-                                  "description": "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them.",
+                                  "description": "Only on words that aren't a target: one short sentence on what they show instead, for a learner who picks them. It shows under every target's question, so it holds for each.",
                                   "type": "string",
                                   "minLength": 1
                                 },
