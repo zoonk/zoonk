@@ -126,7 +126,7 @@ export const seeSituation = defineOwnRead({
     /** Who gave it and asked to be shown one. */
     whoAsked: z.string().nullable(),
     /** Who it is with a colleague: the page's own, the same on both phones. */
-    withColleague: z.string(),
+    withColleague: z.object({ name: z.string(), relation: z.string() }),
   }),
   run: async ({ db }, { situationId, workId }) => {
     const [company, situation, timesBefore, whoAsked] = await Promise.all([
@@ -155,7 +155,7 @@ export const seeSituation = defineOwnRead({
       story,
       title,
       whoAsked,
-      withColleague: page.person.name,
+      withColleague: { name: page.person.name, relation: page.person.relation },
     };
   },
 });

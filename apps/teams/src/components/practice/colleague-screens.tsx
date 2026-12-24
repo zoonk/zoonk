@@ -38,6 +38,45 @@ type Part = Pick<
 
 type Place = { exitHref: string; footer: React.ReactNode; partner?: string | null };
 
+/** What whoever plays the other person has to know: what they want, what they hide and what they accept. */
+export function PartFacts({ hides, limit, wants }: Pick<Part, "hides" | "limit" | "wants">) {
+  const t = useExtracted();
+
+  return (
+    <dl className="flex flex-col gap-4">
+      <div>
+        <dt className="text-muted-foreground text-sm">
+          {t({
+            description: "Label over what the invented person wants. “You” is whoever plays her.",
+            message: "You want",
+          })}
+        </dt>
+        <dd>{wants}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
+            message: "You say it only if they ask",
+          })}
+        </dt>
+        <dd>{hides}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Label over the least the invented person accepts. “You” is whoever plays her.",
+            message: "You never say your limit",
+          })}
+        </dt>
+        <dd>{limit}</dd>
+      </div>
+    </dl>
+  );
+}
+
 /** For whoever is the other person: what they want, what they hide and what to say when. */
 export function OtherPersonPart({
   exitHref,
@@ -72,37 +111,7 @@ export function OtherPersonPart({
         </p>
         <h1 className="text-title text-balance">{title}</h1>
       </header>
-      <dl className="flex flex-col gap-4">
-        <div>
-          <dt className="text-muted-foreground text-sm">
-            {t({
-              description: "Label over what the invented person wants. “You” is whoever plays her.",
-              message: "You want",
-            })}
-          </dt>
-          <dd>{wants}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground text-sm">
-            {t({
-              description:
-                "Label over the invented person's secret. “You” plays her, and “they” is the colleague who answers.",
-              message: "You say it only if they ask",
-            })}
-          </dt>
-          <dd>{hides}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground text-sm">
-            {t({
-              description:
-                "Label over the least the invented person accepts. “You” is whoever plays her.",
-              message: "You never say your limit",
-            })}
-          </dt>
-          <dd>{limit}</dd>
-        </div>
-      </dl>
+      <PartFacts hides={hides} limit={limit} wants={wants} />
       <ListGroup as="ul">
         {cues.map(({ moment, reply }) => (
           <li key={moment}>
