@@ -25,6 +25,7 @@ const courseToTakeSchema = z
   .object({
     done: z.int(),
     id: uuidSchema(),
+    isBegun: z.boolean(),
     lessons: z.int(),
     /** Really spent, by our clock. */
     minutes: z.int(),
@@ -64,6 +65,7 @@ function toCourse(course: TrainingCourse, { lessons }: Mine): CourseToTake[] {
         {
           done: done.length,
           id: course.id,
+          isBegun: course.lessons.some(({ id }) => own.has(id)),
           lessons: course.lessons.length,
           minutes: Math.round(seconds / SECONDS_PER_MINUTE),
           nextLessonId: next.id,

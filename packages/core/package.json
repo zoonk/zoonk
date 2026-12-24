@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1298,6 +1307,8 @@
     "./schools/today/get-school-day": "./src/schools/today/get-school-day.ts",
     "./schools/today/see-families-waiting": "./src/schools/today/see-families-waiting.ts",
     "./schools/today/see-school-day": "./src/schools/today/see-school-day.ts",
+    "./schools/training/get-training": "./src/schools/training/get-training.ts",
+    "./schools/training/play-training": "./src/schools/training/play-training.ts",
     "./schools/work/check-work": "./src/schools/work/check-work.ts",
     "./schools/work/file-answers": "./src/schools/work/file-answers.ts",
     "./schools/work/finish-lesson": "./src/schools/work/finish-lesson.ts",
@@ -1458,15 +1469,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",

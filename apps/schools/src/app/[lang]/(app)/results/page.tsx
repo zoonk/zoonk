@@ -3,6 +3,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { ExportResults } from "@/components/results/export-results";
 import { readMeasure, readTerm } from "@/components/results/results-path";
 import { ResultsView } from "@/components/results/results-view";
+import { TrainingHours } from "@/components/training/training-hours";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
@@ -42,16 +43,27 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
     notFound();
   }
 
-  const schoolId = current.school.id;
+  const { id: schoolId, kind } = current.school;
+
+  if (kind === "network") {
+    return <TrainingHours schoolId={schoolId} />;
+  }
 
   const results = readyOrMissing(
     await getResults({ measure: readMeasure(search), schoolId, termKey: readTerm(search) }),
   );
 
-  return results ? (
-    <ResultsView results={results} schoolId={schoolId} />
-  ) : (
-    <p className="text-muted-foreground text-sm">{t("Nothing to show this term yet")}</p>
+  return (
+    <div className="flex flex-col gap-12">
+      {results ? (
+        <ResultsView results={results} schoolId={schoolId} />
+      ) : (
+        <p className="text-muted-foreground text-sm">{t("Nothing to show this term yet")}</p>
+      )}
+      <Suspense fallback={null}>
+        <TrainingHours schoolId={schoolId} />
+      </Suspense>
+    </div>
   );
 }
 

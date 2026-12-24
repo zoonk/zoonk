@@ -3,6 +3,7 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { FoundItems } from "@/components/library/found-items";
 import { LibraryHome, LibraryRowsSkeleton } from "@/components/library/library-home";
 import { LibrarySearch } from "@/components/library/library-search";
+import { TrainingRow } from "@/components/training/training-row";
 import { type CurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { findInLibrary } from "@zoonk/core/schools/library/find-in-library";
@@ -52,9 +53,14 @@ async function Library({ school, searchParams }: Pick<CurrentSchool, "school"> &
       {find ? (
         <Found find={find} school={school} />
       ) : (
-        <Suspense fallback={<LibraryRowsSkeleton />}>
-          <Home schoolId={school.id} />
-        </Suspense>
+        <div className="flex flex-col gap-10">
+          <Suspense fallback={<LibraryRowsSkeleton />}>
+            <Home schoolId={school.id} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <TrainingRow schoolId={school.id} />
+          </Suspense>
+        </div>
       )}
     </LibrarySearch>
   );

@@ -1,7 +1,10 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { giveSchoolCertificate } from "../../certificates/give-school-certificate";
+import {
+  type GivenCertificate,
+  giveSchoolCertificate,
+} from "../../certificates/give-school-certificate";
 import { type TrainingCourse } from "../../courses/training-courses";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
 import { moveClock } from "../../lesson-player/_utils/move-clock";
@@ -26,6 +29,7 @@ import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { holdTraining, readOpenTraining, toOpenPlace } from "./training-try";
 
 const SECONDS_PER_MINUTE = 60;
+const ISO_DAY_LENGTH = 10;
 
 const atSchool = { schoolId: uuidSchema() };
 const inRun = { ...atSchool, runId: uuidSchema() };
@@ -202,7 +206,7 @@ async function giveCertificate({
   db: SchoolsDb;
   now: Date;
   school: SchoolFacts;
-}): Promise<string | null> {
+}): Promise<GivenCertificate | null> {
   const lessonIds = course.lessons.map(({ id }) => id);
 
   const done = await db.trainingLesson.findMany({
@@ -256,7 +260,10 @@ export const finishTraining = defineSchoolChange({
   load: loadLessonToTake,
   name: "finishTraining",
   output: z.object({
-    certificate: z.string().nullable(),
+    /** Once the last lesson of the course is done. */
+    certificate: z
+      .object({ code: z.string(), completedOn: z.iso.date(), name: z.string(), title: z.string() })
+      .nullable(),
     /** Null when an answer they gave never arrived, so the lesson goes back to it. */
     finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
   }),
@@ -295,12 +302,20 @@ export const finishTraining = defineSchoolChange({
       await held.close({ now, seconds: stopSitting({ answers, now, sitting }).seconds });
     }
 
-    const certificate = await giveCertificate({ actor, course, db, now, school });
+    const given = await giveCertificate({ actor, course, db, now, school });
 
     return {
       after: {},
       before: null,
-      output: { certificate, finished: { ...tallied.finished, waiting: 0 } },
+      output: {
+        certificate: given && {
+          code: given.code,
+          completedOn: given.completedOn.toISOString().slice(0, ISO_DAY_LENGTH),
+          name: given.publicName ?? "",
+          title: course.title,
+        },
+        finished: { ...tallied.finished, waiting: 0 },
+      },
     };
   },
   target,

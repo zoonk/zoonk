@@ -151,7 +151,7 @@ describe("a teacher's own training", () => {
       pass(300);
 
       await expect(two.finish()).resolves.toMatchObject({
-        data: { certificate: expect.any(String) },
+        data: { certificate: { name: "Marina Duarte", title: course.title } },
       });
     });
 

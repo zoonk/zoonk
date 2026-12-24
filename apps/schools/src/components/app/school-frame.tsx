@@ -23,8 +23,8 @@ async function Navigation({ at }: { at: "side" | "tabs" }) {
     areas: current?.areas,
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
-    // A town's own place has no classes: what it sees is in each of its schools.
-    hasResults: current?.areas.results !== undefined && current.school.kind !== "network",
+    // A town's own place has no classes: it sees its schools' training there, and the rest in each of them.
+    hasResults: current?.areas.results !== undefined,
     isStudent: mine?.kind === "student",
   };
 

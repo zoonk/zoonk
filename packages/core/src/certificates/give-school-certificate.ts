@@ -15,6 +15,8 @@ type SchoolCertificate = {
   now: Date;
 };
 
+export type GivenCertificate = { code: string; completedOn: Date; publicName: string | null };
+
 /**
  * A certificate for a course somebody finished at school, given in the school's own transaction. Once for each
  * person and course: a second time finds the first one, with its code and its day.
@@ -22,7 +24,7 @@ type SchoolCertificate = {
 export async function giveSchoolCertificate(
   db: Pick<TransactionClient, "certificate">,
   { completedOn, course, details, holder, issuer, now }: SchoolCertificate,
-): Promise<string> {
+): Promise<GivenCertificate> {
   const row = {
     code: createCertificateCode(),
     completedOn,
@@ -41,10 +43,8 @@ export async function giveSchoolCertificate(
 
   await db.certificate.createMany({ data: row, skipDuplicates: true });
 
-  const { code } = await db.certificate.findUniqueOrThrow({
-    select: { code: true },
+  return db.certificate.findUniqueOrThrow({
+    select: { code: true, completedOn: true, publicName: true },
     where: { holderCertificate: { holderId: holder.id, key: course.id, kind: "course" } },
   });
-
-  return code;
 }
