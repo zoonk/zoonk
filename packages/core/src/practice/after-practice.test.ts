@@ -238,6 +238,23 @@ describe("after a practice", () => {
       where: { id: { in: [refunds.workOf("priya"), refunds.workOf("marcus")] } },
     });
 
+    // A colleague's practice keeps no words, so on its own it finishes nothing but its part.
+    const noah = refunds.workOf("noah");
+
+    const together = practice.colleagueRunOf("noah");
+
+    await db.practiceRun.updateMany({
+      data: { endedAt: null, ending: null, workId: noah },
+      where: { id: together },
+    });
+
+    await own("noah", { capability: endPractice, company, sent: { runId: together } });
+
+    await expect(db.teamsWork.findFirst({ where: { id: noah } })).resolves.toMatchObject({
+      doneOn: null,
+      practicedOn: expect.any(Date) as Date,
+    });
+
     // Done the same day with the same paid minutes, whatever each one missed.
     expect(works[0]).toMatchObject({
       doneOn: expect.any(Date) as Date,

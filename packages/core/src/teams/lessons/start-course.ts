@@ -153,15 +153,21 @@ async function startCourse({
 }
 
 /**
- * The practice that opens a course starts it as its first lesson would, before the course is done: its lessons stay
- * theirs to take afterwards, and its paid minutes are the same whether they need any.
+ * A course is done when the practice that opens it is, however it went. If it waited for the lessons somebody missed,
+ * the company would see who did well by who finished the same day. So the practice starts the course as its first
+ * lesson would, with the same paid minutes for everybody, and leaves each lesson theirs to take and no longer
+ * needed. A law asks for every lesson, whoever knows it.
  */
 export async function startByPractice(starting: Starting, workId: string): Promise<void> {
   const { db, organizationId, tx } = starting;
   const given = await findGiven(db, workId);
-  const course = given && (await openCourse({ client: tx, db, organizationId }, given));
 
-  if (!course || course.lessons.some(({ part }) => part)) {
+  const course =
+    given && !given.training.cardId
+      ? await openCourse({ client: tx, db, organizationId }, given)
+      : null;
+
+  if (!course) {
     return;
   }
 
@@ -169,9 +175,16 @@ export async function startByPractice(starting: Starting, workId: string): Promi
     lesson.version === null ? [] : [{ ...lesson, version: lesson.version }],
   );
 
-  if (written.length > 0 && written.length === course.lessons.length) {
+  const isStarted = course.lessons.some(({ part }) => part);
+
+  if (!isStarted && written.length > 0 && written.length === course.lessons.length) {
     await fixCourse(starting, { ...course, written });
   }
+
+  await db.teamsOwnPart.updateMany({
+    data: { isOptional: true },
+    where: { isCheck: false, workId },
+  });
 }
 
 /** Their part of this lesson, held, starting the course when this is where it starts. */

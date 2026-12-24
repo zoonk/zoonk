@@ -4,6 +4,7 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type OwnDb } from "../access/own-db";
 import { type Edition, getEdition } from "../trainings/get-edition";
 import { getRound } from "./_utils/own-part";
+import { readMissed } from "./_utils/read-missed";
 
 type Row<Table extends "teamsTraining" | "teamsWork"> = NonNullable<
   Awaited<ReturnType<OwnDb[Table]["findFirst"]>>
@@ -49,6 +50,8 @@ export type GivenLesson = {
   id: string;
   /** The last one of a course with a mark. */
   isCheck: boolean;
+  /** Their practice showed they know it, so it's only there to open. */
+  isKnown: boolean;
   /** The same for everybody. */
   minutes: number;
   /** Where they are in it. Null before they start the course. */
@@ -67,10 +70,19 @@ export type OpenedCourse = Given & {
 /** A lesson that left the course since is still theirs to finish. */
 async function toStarted(
   client: TransactionClient,
-  { edition, parts }: { edition: Edition | null; parts: readonly TeamsOwnPart[] },
+  {
+    edition,
+    missed,
+    parts,
+  }: {
+    edition: Edition | null;
+    /** What their last practice says they missed. Null while nothing says it. */
+    missed: ReadonlySet<string> | null;
+    parts: readonly TeamsOwnPart[];
+  },
 ): Promise<GivenLesson[]> {
-  const known = edition?.lessons ?? [];
-  const inCourse = new Set(known.map(({ id }) => id));
+  const current = edition?.lessons ?? [];
+  const inCourse = new Set(current.map(({ id }) => id));
   const gone = parts.map(({ lessonId }) => lessonId).filter((id) => !inCourse.has(id));
 
   const left =
@@ -82,7 +94,7 @@ async function toStarted(
         });
 
   const lessons = [
-    ...known,
+    ...current,
     ...left.map(({ estimatedMinutes, id, title }) => ({ id, minutes: estimatedMinutes, title })),
   ];
 
@@ -94,6 +106,7 @@ async function toStarted(
           {
             id: lesson.id,
             isCheck: part.isCheck,
+            isKnown: !part.isCheck && part.isOptional && missed !== null && !missed.has(lesson.id),
             minutes: lesson.minutes,
             part,
             title: lesson.title,
@@ -126,6 +139,7 @@ async function toFresh(
   return lessons.map(({ id, isWritten, minutes, title }, index) => ({
     id,
     isCheck: training.mark !== null && index === lessons.length - 1,
+    isKnown: false,
     minutes,
     part: null,
     title,
@@ -154,7 +168,8 @@ export async function openCourse(
   const edition = await getEdition({ language, organizationId, trainingId }, client);
 
   if (parts.length > 0) {
-    const lessons = await toStarted(client, { edition, parts });
+    const missed = work ? await readMissed(db, work.id) : null;
+    const lessons = await toStarted(client, { edition, missed, parts });
     return { ...given, language: started ?? "", lessons };
   }
 
@@ -195,8 +210,8 @@ export function isStrict({ lesson, training }: Pick<OpenedLesson, "lesson" | "tr
 }
 
 /** What's left of a course for them. One a practice showed they know is theirs to open and isn't left. */
-export function isLeft({ part }: Pick<GivenLesson, "part">): boolean {
-  return !part?.doneAt && !part?.isOptional;
+export function isLeft({ isKnown, part }: Pick<GivenLesson, "isKnown" | "part">): boolean {
+  return !part?.doneAt && !isKnown;
 }
 
 /** What a course takes, the same for everybody. */

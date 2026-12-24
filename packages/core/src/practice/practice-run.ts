@@ -33,6 +33,8 @@ export const lessonBehindSchema = z.object({
 export type LessonBehind = z.output<typeof lessonBehindSchema>;
 
 const reviewSchema = z.object({
+  /** Whether it says enough of them to call the course's other lessons known. */
+  knowsTheRest: z.boolean().default(false),
   /** The ones about what they missed, from the course this belongs to. */
   lessons: z.array(lessonBehindSchema).default([]),
   /** The position of the person's line that turned it. */

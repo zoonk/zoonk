@@ -148,16 +148,6 @@ describe("what a course waits for", () => {
     expect(needs({ ...onlyCalls, channels: ["chat"] })).toStrictEqual([]);
   });
 
-  it("is the practice alone, however it went, unless a law asks for the lessons", () => {
-    const opened = { channels: ["chat"], training: { mark: null, policyHash: null } };
-    const practiced = { ...opened, work: { practicedOn: new Date() } };
-
-    expect(needs(opened)).toStrictEqual(["practice", "lessons", "check"]);
-    expect(needs({ ...practiced, parts: [] })).toStrictEqual([]);
-    expect(needs(practiced)).toStrictEqual(["check"]);
-    expect(needs({ ...practiced, card: law({}) })).toStrictEqual(["lessons", "check"]);
-  });
-
   it("is never over for a language, whose end the company isn't told", () => {
     expect(needs({ isTicked: true, work: { kind: "language" } })).toStrictEqual(["tick"]);
   });

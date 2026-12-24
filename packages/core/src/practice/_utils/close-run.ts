@@ -54,7 +54,11 @@ export async function closeRun({
   }
 
   if (counts && run.workId) {
-    await startByPractice({ db, now, organizationId, tx }, run.workId);
+    // Nobody heard what two colleagues said, so it's one part of a course and never stands in for its lessons.
+    if (run.channel !== "colleague") {
+      await startByPractice({ db, now, organizationId, tx }, run.workId);
+    }
+
     await finishWork(tx, { facts: { practiced: true }, now, organizationId, workId: run.workId });
   }
 

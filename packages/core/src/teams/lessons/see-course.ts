@@ -121,11 +121,11 @@ export const seeCourse = defineOwnRead({
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
-      lessons: lessons.map(({ id, isCheck, minutes, part, title, version }) => ({
+      lessons: lessons.map(({ id, isCheck, isKnown, minutes, part, title, version }) => ({
         id,
         isCheck,
         isDone: Boolean(part?.doneAt),
-        isKnown: Boolean(part?.isOptional && !part.doneAt),
+        isKnown: isKnown && !part?.doneAt,
         isStarted: Boolean(part?.lastSeenAt ?? part?.place),
         isWritten: version !== null,
         minutes,

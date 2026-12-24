@@ -17,7 +17,6 @@ import {
   runResultSchema,
 } from "./practice-run";
 import { readEnd } from "./see-practice";
-import { sortLessons } from "./sort-lessons";
 
 type Review = z.output<typeof runResultSchema>["review"];
 
@@ -102,8 +101,7 @@ export const savePracticeReview = defineOwnChange({
   name: "savePracticeReview",
   output: z.object({ review: runResultSchema.shape.review.unwrap() }),
   run: async ({ db }, { positions, review, runId }) => {
-    const open = await lockRun(db, runId);
-    const { lines, result } = open;
+    const { lines, result } = await lockRun(db, runId);
     const now = lines.filter(({ isDropped }) => !isDropped).map(({ position }) => position);
 
     if (now.join(",") !== positions.join(",")) {
@@ -114,8 +112,6 @@ export const savePracticeReview = defineOwnChange({
       data: { result: runResultSchema.parse({ ...result, review }) },
       where: { id: runId },
     });
-
-    await sortLessons({ db, workId: open.run.workId }, { end: readEnd(open), review });
 
     return { review };
   },
@@ -153,13 +149,18 @@ export async function reviewRun({
     scene: page.scene,
   });
 
+  const missed = data.lessons.flatMap((index) => lessons[index] ?? []);
+  const didItAll = ending === "agreed" && goalsDone.every(Boolean);
+
   return runOwn({
     capability: savePracticeReview,
     company,
     sent: {
       positions: lines.map(({ position }) => position),
       review: {
-        lessons: data.lessons.flatMap((index) => lessons[index] ?? []),
+        // Something went wrong and no lesson is about it: nothing says what they know.
+        knowsTheRest: missed.length > 0 || didItAll,
+        lessons: missed,
         moment: lines[data.moment]?.position ?? 0,
         note: data.note,
         title: data.title,
