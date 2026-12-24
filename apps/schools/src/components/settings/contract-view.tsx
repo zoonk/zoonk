@@ -227,9 +227,9 @@ async function Terms({
 function PlanNow({ bill, contract: about, schoolId }: PlanProps) {
   const { contract, daysLeft, ends, nextOn, offers, plan, state, until } = about;
 
-  if (bill?.running && plan) {
+  if (bill?.running) {
     const payUrl = bill.invoices.findLast(({ status }) => status === "due")?.url ?? null;
-    return <CardPlan payUrl={payUrl} plan={plan} running={bill.running} schoolId={schoolId} />;
+    return <CardPlan payUrl={payUrl} running={bill.running} schoolId={schoolId} />;
   }
 
   // What it can pay for says the plans and the students itself.
@@ -262,6 +262,7 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
       <PlanNow bill={bill} contract={contract} schoolId={schoolId} />
       {contract.offers && !bill?.running && (
         <PlanOffers
+          firstChargeOn={contract.firstChargeOn}
           isWaiting={Boolean(bill?.waiting)}
           offers={contract.offers}
           schoolId={schoolId}
@@ -281,7 +282,7 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
           <CardInvoices invoices={bill.invoices} />
         </PageSection>
       )}
-      {bill?.running && (
+      {bill?.running && !contract.nextOn && (
         <RenewSwitch schoolId={schoolId} stops={bill.running.stops} until={bill.running.lastDay} />
       )}
     </div>

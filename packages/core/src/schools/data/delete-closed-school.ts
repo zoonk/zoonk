@@ -196,7 +196,7 @@ type Closing = { now: Date; schoolId: string };
  */
 function beginDeleting({ now, schoolId }: Closing): Promise<Held | null> {
   return prisma.$transaction(async (tx) => {
-    const { parentId } = await tx.school.findUniqueOrThrow({ where: { id: schoolId } });
+    const { parentId, timeZone } = await tx.school.findUniqueOrThrow({ where: { id: schoolId } });
     await lockPlanDays(tx, { headId: parentId ?? schoolId, product: "schools" });
     await lockRecords(tx, schoolId);
 
@@ -204,7 +204,9 @@ function beginDeleting({ now, schoolId }: Closing): Promise<Held | null> {
     const plans = await findPlans({ db: tx, holders, now, product: "schools" });
     const held = await actAsOwner(tx, (db) => readHeld(db, { now, schoolId }));
 
-    if (toSchoolPlan({ now, plan: plans.get(schoolId) }).state !== "closed" || held.everyone) {
+    const { state } = toSchoolPlan({ now, plan: plans.get(schoolId), timeZone });
+
+    if (state !== "closed" || held.everyone) {
       return null;
     }
 

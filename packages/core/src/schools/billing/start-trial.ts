@@ -4,8 +4,8 @@ import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
 import { toDay, toMoments } from "../../contracts/shorten-contract";
+import { countStudentsNow } from "../people/count-students";
 import { findSigner } from "../staff/give-school-plan";
-import { countStudents } from "./count-students";
 
 /** The day it starts is the first. */
 const TRIAL_DAYS = 60;
@@ -79,7 +79,7 @@ export async function startTrial({
   person: Person;
   schoolId: string;
 }): Promise<{ problem?: "hasPlan" | "otherWaits" }> {
-  const [family, students] = await Promise.all([findSigner(schoolId), countStudents(schoolId)]);
+  const [family, students] = await Promise.all([findSigner(schoolId), countStudentsNow(schoolId)]);
 
   // A teacher alone has nothing to try, and a network's schools try for themselves.
   if (!family || family.kind !== "school") {

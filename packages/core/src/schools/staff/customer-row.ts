@@ -9,10 +9,9 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import {
   type ContractNeed,
   type ContractStage,
-  getContractStage,
   listContractNeeds,
-  pickContract,
 } from "../../contracts/contract-needs";
+import { type PlanNow } from "../../contracts/find-plans";
 import { readMonthlyUse } from "./monthly-use";
 
 export type CustomerNeed = ContractNeed | { kind: "confirm" | "wantsIn"; since: Date };
@@ -47,7 +46,9 @@ export type StoredCustomer = Pick<
   isConfirmed: boolean;
   /** When somebody asked our team to get into it, or into one of its schools. */
   joinsAsked: Date[];
-  schools: (Pick<School, "confirmedAt" | "monthlyUse"> & { agreements: { createdAt: Date }[] })[];
+  schools: (Pick<School, "confirmedAt" | "id" | "monthlyUse"> & {
+    agreements: { createdAt: Date }[];
+  })[];
   town: string | null;
 };
 
@@ -56,7 +57,7 @@ type Contract = OrganizationContract & {
   subscription: Pick<Subscription, "plan"> | null;
 };
 
-type Card = Pick<Subscription, "endedAt" | "periodEnd" | "plan" | "status">;
+type Card = Pick<Subscription, "id" | "periodEnd">;
 
 /** In the order our team works them. */
 const NEED_ORDER: CustomerNeed["kind"][] = [
@@ -70,17 +71,15 @@ const NEED_ORDER: CustomerNeed["kind"][] = [
   "over",
 ];
 
-export function sumStudents(schools: readonly Pick<School, "monthlyUse">[]): number | null {
-  const counted = schools.flatMap(({ monthlyUse }) => readMonthlyUse(monthlyUse)[0] ?? []);
+/** Only those a plan covers, or all of them when it names none. */
+export function sumStudents(
+  schools: readonly Pick<School, "id" | "monthlyUse">[],
+  coveredIds: readonly string[] = [],
+): number | null {
+  const covered = schools.filter(({ id }) => coveredIds.length === 0 || coveredIds.includes(id));
+
+  const counted = covered.flatMap(({ monthlyUse }) => readMonthlyUse(monthlyUse)[0] ?? []);
   return counted.length > 0 ? counted.reduce((sum, { students }) => sum + students, 0) : null;
-}
-
-function getCardStage({ endedAt, status }: Card): ContractStage {
-  if (endedAt || status === "canceled") {
-    return "ended";
-  }
-
-  return status === "trialing" ? "trial" : "active";
 }
 
 function findWaiting({ agreements, isConfirmed, schools }: StoredCustomer): CustomerNeed[] {
@@ -100,52 +99,74 @@ function findJoins({ joinsAsked }: StoredCustomer): CustomerNeed[] {
   return oldest ? [{ kind: "wantsIn", since: oldest }] : [];
 }
 
-function toPlan({
-  card,
-  contract,
-  today,
-}: {
-  card: Card | undefined;
-  contract: Contract | null;
-  today: string;
-}): Pick<SchoolCustomer, "endsOn" | "payHow" | "plan" | "stage"> {
-  if (contract) {
-    return {
-      endsOn: contract.endsOn,
-      payHow: contract.payHow,
-      plan: contract.subscription?.plan ?? null,
-      stage: getContractStage(contract, today),
-    };
+function getStage({ current, last, next }: PlanNow, isAsking: boolean): SchoolCustomer["stage"] {
+  if (current) {
+    return current.isTrial ? "trial" : "active";
   }
 
-  return card
-    ? { endsOn: card.periodEnd, payHow: "card", plan: card.plan, stage: getCardStage(card) }
-    : { endsOn: null, payHow: null, plan: null, stage: "none" };
+  if (next) {
+    return "upcoming";
+  }
+
+  if (isAsking) {
+    return "asked";
+  }
+
+  return last ? "ended" : "none";
+}
+
+/** What it has, by the same answer that opens it, and only then how it's paid. */
+function toPlan({
+  cards,
+  contracts,
+  plan,
+}: {
+  cards: readonly Card[];
+  contracts: readonly Contract[];
+  plan: PlanNow;
+}): Pick<SchoolCustomer, "endsOn" | "payHow" | "plan" | "stage"> {
+  const isAsking = contracts.some(({ state }) => state === "asked");
+  const shown = plan.current ?? plan.next ?? (isAsking ? null : plan.last);
+  const contract = contracts.find(({ subscriptionId }) => shown && subscriptionId === shown.id);
+  const card = cards.find(({ id }) => id === shown?.id);
+
+  return {
+    endsOn: contract?.endsOn ?? card?.periodEnd ?? shown?.endsAt ?? null,
+    payHow: contract?.payHow ?? (card ? "card" : null),
+    plan: shown?.plan ?? null,
+    stage: getStage(plan, isAsking),
+  };
 }
 
 export function toCustomer({
-  card,
+  cards,
   contracts,
   now,
+  plan,
   school,
 }: {
-  card: Card | undefined;
+  cards: readonly Card[];
   contracts: readonly Contract[];
   now: Date;
+  plan: PlanNow;
   school: StoredCustomer;
 }): SchoolCustomer {
   const { color, crestUrl, id, kind, name, place, schools, timeZone, town } = school;
-  const today = getIsoDay({ now, timeZone });
-  const students = sumStudents(kind === "network" ? schools : [school]);
+  const inside = kind === "network" ? schools : [school];
 
   const needs = [
     ...findJoins(school),
     ...findWaiting(school),
-    ...listContractNeeds({ contracts, people: students, today }),
+    ...listContractNeeds({
+      contracts,
+      people: sumStudents(inside, plan.current?.coveredIds),
+      plan,
+      today: getIsoDay({ now, timeZone }),
+    }),
   ];
 
   return {
-    ...toPlan({ card, contract: pickContract(contracts, today), today }),
+    ...toPlan({ cards, contracts, plan }),
     color,
     crestUrl,
     id,
@@ -154,7 +175,7 @@ export function toCustomer({
     needs: needs.toSorted((a, b) => NEED_ORDER.indexOf(a.kind) - NEED_ORDER.indexOf(b.kind)),
     place,
     schoolCount: schools.length,
-    students,
+    students: sumStudents(inside),
     town,
   };
 }

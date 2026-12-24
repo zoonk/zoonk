@@ -1,13 +1,12 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type ContentWriting, prisma } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { logInfo } from "@zoonk/utils/logger";
 import { sumOf } from "@zoonk/utils/number";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
-import { findPlanSize } from "../../contracts/find-plans";
+import { findPlan, findPlanSize } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS } from "../../contracts/shown-contract";
 import { readSpent } from "../../library/official-units/claim-writing";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -93,7 +92,7 @@ export async function getContentUse(id: string) {
   }
 
   const [school, contracts] = await Promise.all([
-    prisma.school.findUnique({ select: { timeZone: true }, where: { id } }),
+    prisma.school.findUnique({ select: { parentId: true }, where: { id } }),
     prisma.organizationContract.findMany({
       include: SHOWN_CONTRACT_FIELDS,
       where: { organizationId: id, product: "schools" },
@@ -102,8 +101,8 @@ export async function getContentUse(id: string) {
 
   await io();
   const now = new Date();
-  const today = getIsoDay({ now, timeZone: school?.timeZone ?? "UTC" });
-  const contract = pickContract(contracts, today);
+  const holder = { id, lenderId: school?.parentId ?? null };
+  const contract = pickContract(contracts, await findPlan({ holder, now, product: "schools" }));
 
   const { plan: name } = contract?.subscription ?? {};
 

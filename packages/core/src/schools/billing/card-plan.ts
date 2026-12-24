@@ -6,8 +6,8 @@ import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
+import { countStudentsNow } from "../people/count-students";
 import { type SchoolPlanName } from "../plans/school-plan";
-import { countStudents } from "./count-students";
 import { type Quote, quoteYear } from "./quote";
 import type Stripe from "stripe";
 
@@ -54,7 +54,7 @@ export async function quoteSchool({
     isPublic,
     place,
     plan,
-    students: students ?? (await countStudents(schoolId)),
+    students: students ?? (await countStudentsNow(schoolId)),
   });
 }
 

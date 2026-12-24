@@ -92,6 +92,12 @@ export function withProposal(draft: ContractDraft, written: string | undefined):
   };
 }
 
+/** Who asked to talk, or whoever we last knew there. */
+function findContact(contracts: readonly ShownContract[], current: ShownContract | null) {
+  const request = contracts.find(({ state }) => state === "asked");
+  return request ?? current ?? contracts[0] ?? null;
+}
+
 /** What the plan form opens with: what they have, for the year that comes, or who asked to talk. */
 export function toDraft({
   contracts,
@@ -102,7 +108,6 @@ export function toDraft({
 }: SchoolCustomerDetail): ContractDraft {
   const current = contracts.find(({ id }) => id === currentId) ?? null;
   const running = current?.state === "agreed" ? current : null;
-  const request = contracts.find(({ state }) => state === "asked");
   const startsOn = getStart(running, today);
   const currency = getContentCurrency(school.place.slice(0, 2)) ?? "USD";
 
@@ -111,7 +116,7 @@ export function toDraft({
     coveredIds: running?.coveredIds ?? [],
     currency: running?.currency ?? currency.toUpperCase(),
     endsOn: getYearEnd(startsOn),
-    facts: toNextFacts(request ?? current),
+    facts: toNextFacts(findContact(contracts, current)),
     payEveryMonths: running?.payEveryMonths ?? 1,
     payHow: running?.payHow ?? "bankTransfer",
     people: running?.people ?? students,

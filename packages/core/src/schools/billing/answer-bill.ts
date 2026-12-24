@@ -30,8 +30,10 @@ export async function answerBill(input: BillAsk): Promise<BillAnswer> {
     case "read":
       return { bill: await readBill(schoolId) };
 
-    case "renewAgain":
-      return toAnswer(await renewAgain(schoolId));
+    case "renewAgain": {
+      const result = await renewAgain(schoolId);
+      return result === "done" ? {} : { problem: result };
+    }
 
     case "stop":
       return toAnswer(await stopRenewing(schoolId));

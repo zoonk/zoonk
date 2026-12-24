@@ -4,6 +4,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
+import { NO_PLANS, findPlans } from "../../contracts/find-plans";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import {
   type SchoolCustomer,
@@ -24,7 +25,9 @@ const agreements = { select: { createdAt: true }, where: WAITING } as const;
 const SCHOOL_FIELDS = {
   agreements,
   officialSchool: { select: { town: true } },
-  schools: { select: { agreements, confirmedAt: true, joinAskedAt: true, monthlyUse: true } },
+  schools: {
+    select: { agreements, confirmedAt: true, id: true, joinAskedAt: true, monthlyUse: true },
+  },
 } as const;
 
 function findSchools(where: SchoolWhereInput) {
@@ -61,7 +64,7 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
       where: { product: "schools", state: { not: "declined" } },
     }),
     prisma.subscription.findMany({
-      orderBy: { periodStart: "desc" },
+      select: { id: true, periodEnd: true, referenceId: true },
       where: { plan: { in: [...CONTRACT_PLANS.schools] }, provider: "stripe" },
     }),
     prisma.schoolAgreement.findMany({
@@ -92,12 +95,16 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
   ]);
 
   const now = new Date();
+  const schools = [...known, ...withoutPlan];
+  const holders = schools.map(({ id, parentId }) => ({ id, lenderId: parentId }));
+  const plans = await findPlans({ holders, now, product: "schools" });
 
-  const customers = [...known, ...withoutPlan].map((school) =>
+  const customers = schools.map((school) =>
     toCustomer({
-      card: cards.find(({ referenceId }) => referenceId === school.id),
+      cards,
       contracts: contracts.filter(({ organizationId }) => organizationId === school.id),
       now,
+      plan: plans.get(school.id) ?? NO_PLANS,
       school: toStored(school),
     }),
   );
