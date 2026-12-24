@@ -23,5 +23,9 @@
   "plusTwiceIntro": "Zoonk Plusにご登録いただきましたが、このアカウントにはすでにPlusがあるため、料金が二重に発生しています。",
   "plusTwiceSubject": "Zoonk Plusの料金が二重に発生しています",
   "plusWebEndedBesideApple": "App StoreでZoonk Plusをすでにご利用中のため、ウェブサイトでご購入いただいたPlusを解約しました。",
-  "plusWebEndedBesideGoogle": "Google PlayでZoonk Plusをすでにご利用中のため、ウェブサイトでご購入いただいたPlusを解約しました。"
+  "plusWebEndedBesideGoogle": "Google PlayでZoonk Plusをすでにご利用中のため、ウェブサイトでご購入いただいたPlusを解約しました。",
+  "schoolJoinAction": "追加する",
+  "schoolJoinIgnore": "心当たりがなければ、何もしないでください。この人は参加できません。",
+  "schoolJoinIntro": "{school}で働いているという人が、学校向けZoonkへの参加を申し込みました：{person}（{email}）",
+  "schoolJoinSubject": "参加の申し込みがあります：{school}"
 }

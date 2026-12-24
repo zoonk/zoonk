@@ -225,7 +225,7 @@ export const seeTest = defineSchoolRead({
       isFirst: rules.isFirst,
       isGiven,
       languages: given.rules.languages,
-      lists: findSkillLists({ place: school.place, test, yearRules: given.rules }),
+      lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
       mayShare: may("change", "marks") && !rules.isFirst,

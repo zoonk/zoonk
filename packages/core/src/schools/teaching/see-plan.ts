@@ -7,7 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
-import { readInClassNow } from "../attendance/expected-students";
+import { inClassOn, readInClassNow } from "../attendance/expected-students";
 import { roomSchema, roomThingSchema } from "../classes/class-shape";
 import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
@@ -67,12 +67,15 @@ async function readPlanClass({
   db,
   gradeKey,
   now,
+  on = null,
   school,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
   gradeKey: string | null;
   now: Date;
+  /** The day it's planned for, whose students it's counted for. Today's when it has none. */
+  on?: Date | null;
   school: SchoolFacts;
 }): Promise<z.input<typeof classSchema>> {
   const {
@@ -121,7 +124,9 @@ async function readPlanClass({
     school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
     students: await db.enrollment.count({
       where: {
-        ...(await readInClassNow({ classId: subject.classId, db, now, school })),
+        ...(on
+          ? inClassOn({ classId: subject.classId, day: on })
+          : await readInClassNow({ classId: subject.classId, db, now, school })),
         ...(gradeKey !== null && { gradeKey }),
       },
     }),
@@ -284,7 +289,7 @@ export const seePlan = defineSchoolRead({
     const mayChange = isOpen && row.state !== "taught" && may("change", "teaching");
 
     return {
-      class: await readPlanClass({ classSubjectId, db, gradeKey, now, school }),
+      class: await readPlanClass({ classSubjectId, db, gradeKey, now, on: row.day, school }),
       day,
       ends: time?.ends ?? null,
       gradeKey,

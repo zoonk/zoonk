@@ -8,7 +8,14 @@ import { toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
 import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
-import { type Adult, clearJoined, getAdult, isWrittenAsThem, joinPerson } from "./join-person";
+import {
+  type Adult,
+  clearJoined,
+  getAdult,
+  isSamePerson,
+  isWrittenAsThem,
+  joinPerson,
+} from "./join-person";
 import { type Offers, readOffers } from "./offers";
 
 /** A printed code as it was typed, or what the square or the email's link holds. */
@@ -134,11 +141,8 @@ export async function seeInvitation(
 
   const { personId, schoolId } = found;
 
-  const isSomeoneElse = adult?.places.some(
-    (place) => place.schoolId === schoolId && place.personId !== personId,
-  );
-
-  const holder = isSomeoneElse ? await findHolder(found) : null;
+  const ownId = adult?.places.find((place) => place.schoolId === schoolId)?.personId ?? personId;
+  const holder = ownId === personId ? null : await findHolder(found);
 
   const invitation = await workInSchool(schoolId, async ({ db, school }) => {
     if (!(await isStillTheirs({ db, invitation: found }))) {
@@ -146,7 +150,10 @@ export async function seeInvitation(
     }
 
     // One we can send a code to proves it that way when they join.
-    if (isSomeoneElse && !holder && !(await isWrittenAsThem({ db, personId }))) {
+    if (
+      ownId !== personId &&
+      !(await isSamePerson({ db, isProven: holder !== null, ownId, personId }))
+    ) {
       return "otherPerson" as const;
     }
 

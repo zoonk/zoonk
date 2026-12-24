@@ -40,6 +40,8 @@ export const madeFromExamSchema = z.object({
   examBlueprintId: uuidSchema().nullable(),
   /** The list of what it asks, by the publisher's id. Null for one whose notice says it. */
   framework: z.string().nullable(),
+  /** Whose paper it is. The class may have other grades since. */
+  gradeKey: z.string(),
   name: z.string(),
   /** How many the real one asks. */
   questions: z.int().min(1),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isBySkill } from "./passing-rule";
 import {
   areaSchema,
   attendanceSchema,
@@ -70,13 +71,13 @@ function findGradeIssues(year: z.infer<typeof yearShape>): Issue[] {
       const scale = ruleFor({ grade, rules: year.scales, stages });
       const passing = ruleFor({ grade, rules: year.passing, stages });
       const taken = ruleFor({ grade, rules: year.attendance.taken, stages });
-      const isBySkill = ruleFor({ grade, rules: year.reportCard.bySkill, stages }) !== null;
-      const needsMark = passing && passing.kind !== "always" && !isBySkill;
+      const hasSkills = isBySkill({ grade, rules: year });
+      const needsMark = passing && passing.kind !== "always" && !hasSkills;
 
       return [
         !scale && { message: `Grade ${grade} has no scale`, path: ["scales"] },
         !passing && { message: `Grade ${grade} has no way to pass`, path: ["passing"] },
-        isBySkill &&
+        hasSkills &&
           scale?.kind !== "levels" && {
             message: `Grade ${grade} is reported by skill, which takes levels`,
             path: ["reportCard"],

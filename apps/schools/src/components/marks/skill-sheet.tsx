@@ -9,7 +9,7 @@ import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HabitsField, findTermBefore, listTitles, readHabits } from "./habits-field";
-import { marksHabits } from "./sheet-view";
+import { isLine, marksHabits } from "./sheet-view";
 
 function SkillRow({
   isOn,
@@ -35,6 +35,64 @@ function SkillRow({
   );
 }
 
+/** The official skills to tick, starting from what the term before had. Another one starts with none of its own. */
+export function usePickedSkills({
+  grades: { columns, terms },
+  skills,
+  termKey,
+}: {
+  grades: SeenGrades;
+  skills: readonly SkillToGrade[];
+  termKey: string;
+}) {
+  const titlesIn = (key: string | undefined) =>
+    listTitles({ columns, kind: "skill", termKey: key });
+
+  const there = new Set(titlesIn(termKey));
+  const offered = skills.filter(({ title }) => !there.has(title));
+  const isNew = !columns.some(({ kind, termKey: key }) => key === termKey && isLine(kind));
+  const suggested = new Set(isNew ? titlesIn(findTermBefore({ termKey, terms })) : []);
+
+  const [picked, setPicked] = useState<ReadonlySet<string>>(
+    () => new Set(offered.filter(({ title }) => suggested.has(title)).map(({ id }) => id)),
+  );
+
+  const pick = (skillId: string, isOn: boolean) => {
+    const next = new Set(picked);
+
+    if (isOn) {
+      next.add(skillId);
+    } else {
+      next.delete(skillId);
+    }
+
+    setPicked(next);
+  };
+
+  return { itemIds: [...picked], offered, pick, picked };
+}
+
+export function SkillRows({
+  offered,
+  pick,
+  picked,
+}: Omit<ReturnType<typeof usePickedSkills>, "itemIds">) {
+  return (
+    offered.length > 0 && (
+      <ul className="flex flex-col">
+        {offered.map((skill) => (
+          <SkillRow
+            isOn={picked.has(skill.id)}
+            key={skill.id}
+            onChange={(isOn) => pick(skill.id, isOn)}
+            skill={skill}
+          />
+        ))}
+      </ul>
+    )
+  );
+}
+
 /**
  * What a term is reported on where each skill has its own level: the official ones, and how the students work.
  * Another term starts from what the one before had, since a report sets them side by side.
@@ -54,62 +112,30 @@ export function SkillSheet({
   const { classSubjectId, columns, terms } = grades;
   const { change, pending } = useChange({ termClosed: t("These grades are closed.") });
 
-  const titlesIn = (key: string | undefined, kind: "habit" | "skill") =>
-    listTitles({ columns, kind, termKey: key });
+  const { itemIds, ...rows } = usePickedSkills({ grades, skills, termKey });
+  const isNew = !columns.some((column) => column.termKey === termKey && isLine(column.kind));
+  const before = isNew ? findTermBefore({ termKey, terms }) : undefined;
 
-  const before = findTermBefore({ termKey, terms });
-  const isNew = titlesIn(termKey, "skill").length + titlesIn(termKey, "habit").length === 0;
-  const there = new Set(titlesIn(termKey, "skill"));
-  const offered = skills.filter(({ title }) => !there.has(title));
-  const suggested = new Set(isNew ? titlesIn(before, "skill") : []);
-
-  const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () => new Set(offered.filter(({ title }) => suggested.has(title)).map((skill) => skill.id)),
+  const [habits, setHabits] = useState(() =>
+    listTitles({ columns, kind: "habit", termKey: before }).join("\n"),
   );
 
-  const [habits, setHabits] = useState(() => (isNew ? titlesIn(before, "habit") : []).join("\n"));
-
   const ways = marksHabits(grades) ? readHabits(habits) : [];
-
-  const pick = (skillId: string, isOn: boolean) => {
-    const next = new Set(picked);
-
-    if (isOn) {
-      next.add(skillId);
-    } else {
-      next.delete(skillId);
-    }
-
-    setPicked(next);
-  };
 
   return (
     <FormSheet
       action={t({ description: "Saves a new column of marks.", message: "Add" })}
       busy={pending}
-      canSave={picked.size + ways.length > 0}
+      canSave={itemIds.length + ways.length > 0}
       onClose={onClose}
       onSubmit={() =>
-        change(
-          () =>
-            addSkillColumnsAction({ classSubjectId, habits: ways, itemIds: [...picked], termKey }),
-          { onDone: onClose },
-        )
+        change(() => addSkillColumnsAction({ classSubjectId, habits: ways, itemIds, termKey }), {
+          onDone: onClose,
+        })
       }
       title={t("What do you grade?")}
     >
-      {offered.length > 0 && (
-        <ul className="flex flex-col">
-          {offered.map((skill) => (
-            <SkillRow
-              isOn={picked.has(skill.id)}
-              key={skill.id}
-              onChange={(isOn) => pick(skill.id, isOn)}
-              skill={skill}
-            />
-          ))}
-        </ul>
-      )}
+      <SkillRows {...rows} />
       {marksHabits(grades) && <HabitsField onChange={setHabits} text={habits} />}
     </FormSheet>
   );
