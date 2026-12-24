@@ -1,6 +1,7 @@
 /*
  * What every public page has around its posters, on Main's public site and the blog: the header, the
- * goal box, the question a page ends on and the footer. The look itself is `posters.css`.
+ * goal box, the question a page ends on and the band under it. The look itself is `posters.css`, and
+ * a site with columns of links in that band adds `site-footer.css`.
  */
 
 /* ================= header ================= */
@@ -532,98 +533,6 @@
   }
 }
 
-.st-foot {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  padding: 88px 0 56px;
-  font-size: 14px;
-  line-height: 20px;
-
-  @media (width < 64rem) {
-    display: block;
-    columns: 2;
-    column-gap: 20px;
-    padding: 64px 0 40px;
-  }
-}
-
-.st-foot-logo {
-  display: block;
-  grid-column: span 2;
-  color: #fff;
-
-  & svg {
-    width: 30px;
-    height: 30px;
-  }
-
-  @media (width < 64rem) {
-    column-span: all;
-    margin-bottom: 40px;
-
-    & svg {
-      width: 28px;
-      height: 28px;
-    }
-  }
-}
-
-.st-foot-col {
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  & > p {
-    margin-bottom: 4px;
-    font-size: 16px;
-    font-weight: 640;
-    letter-spacing: -0.02em;
-  }
-
-  /* Under a finger each link's 44px reaches its neighbor's and no further. */
-  @media not (pointer: fine) {
-    gap: 24px;
-  }
-
-  & a {
-    @apply hit-area;
-    position: relative;
-    width: fit-content;
-    color: var(--st-muted);
-    border-radius: 4px;
-    outline: none;
-
-    &:hover,
-    &:focus-visible {
-      color: #fff;
-    }
-
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
-  @media (width < 64rem) {
-    break-inside: avoid;
-    margin-bottom: 40px;
-  }
-}
-
-.st-newsletter {
-  --background: var(--st-band);
-  --input: var(--st-line);
-  --ring: #fff;
-  --foreground: #fff;
-  --muted: var(--st-line);
-  --muted-foreground: var(--st-muted);
-  --destructive-text: var(--color-red-300);
-  grid-column: 1 / -1;
-  column-span: all;
-  margin-top: 48px;
-}
-
 .st-legal {
   grid-column: 1 / -1;
   display: flex;
@@ -687,8 +596,4 @@
 .st-top[data-scrolled] .st-logo,
 .st-sheet .st-logo {
   --background: var(--st-paper);
-}
-
-.st-foot-logo {
-  --background: var(--st-band);
 }
