@@ -19,7 +19,7 @@ type MissingPerson = {
 };
 
 export type Coverage = {
-  /** Everybody it was given to who works there, but whoever is excused. */
+  /** Everybody there who's asked for it, or whose record is still good, but whoever is excused. */
   all: number;
   done: number;
   missing: MissingPerson[];
@@ -39,10 +39,19 @@ export async function readCoverage(
 
   const where = { correctedBy: { none: {} }, trainingId: { in: ids } };
 
-  const [people, works, dated, undated] = await Promise.all([
+  const [people, inGroups, given, works, dated, undated] = await Promise.all([
     db.teamsPerson.findMany({
       select: { awayFrom: true, awayUntil: true, id: true, name: true },
       where: { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } },
+    }),
+    db.teamsGroupPerson.findMany({ select: { groupId: true, personId: true } }),
+    db.teamsAssignment.findMany({
+      select: {
+        forEveryone: true,
+        targets: { select: { groupId: true, personId: true } },
+        trainingId: true,
+      },
+      where: { kind: "training", newsVersion: null, stoppedAt: null, trainingId: { in: ids } },
     }),
     db.teamsWork.findMany({
       select: {
@@ -71,11 +80,30 @@ export async function readCoverage(
   ]);
 
   const personOf = new Map(people.map((person) => [person.id, person]));
+  const placesOf = Map.groupBy(inGroups, ({ personId }) => personId);
+  const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
   const datedOf = Map.groupBy(dated, ({ trainingId }) => trainingId);
   const undatedOf = Map.groupBy(undated, ({ trainingId }) => trainingId);
 
   type Open = (typeof works)[number] | undefined;
+
+  /** One that's given to nobody is about whoever has a record of it. */
+  const isGivenTo = (id: string, trainingId: string): boolean => {
+    const givings = givingsOf.get(trainingId);
+    const places = new Set(placesOf.get(id)?.map(({ groupId }) => groupId));
+
+    return (
+      !givings ||
+      givings.some(
+        ({ forEveryone, targets }) =>
+          forEveryone ||
+          targets.some(
+            ({ groupId, personId }) => personId === id || (groupId !== null && places.has(groupId)),
+          ),
+      )
+    );
+  };
 
   const toExcused = (person: (typeof people)[number], open: Open): Excused | null => {
     if (isAwayOn(today, person)) {
@@ -97,8 +125,8 @@ export async function readCoverage(
   });
 
   const count = (trainingId: string): Coverage => {
-    const given = worksOf.get(trainingId) ?? [];
-    const openOf = new Map(given.map((work) => [work.personId, work]));
+    const open = worksOf.get(trainingId) ?? [];
+    const openOf = new Map(open.map((work) => [work.personId, work]));
 
     const proofs = [
       ...(datedOf.get(trainingId) ?? []).map(({ _max, personId }) => ({
@@ -111,9 +139,9 @@ export async function readCoverage(
       }),
     ];
 
-    const reached = new Set(
-      [...given, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? []),
-    );
+    const reached = [
+      ...new Set([...open, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? [])),
+    ];
 
     const covered = new Set(
       proofs
@@ -121,8 +149,11 @@ export async function readCoverage(
         .map(({ personId }) => personId),
     );
 
-    const missing = [...reached]
-      .filter(({ id }) => !covered.has(id))
+    const done = reached.filter(({ id }) => covered.has(id)).length;
+
+    const missing = reached
+      // Whoever changed teams isn't asked again, so theirs only ends.
+      .filter(({ id }) => !covered.has(id) && (openOf.has(id) || isGivenTo(id, trainingId)))
       .map((person) => toMissing(person, openOf.get(person.id)))
       .toSorted(
         (a, b) =>
@@ -131,7 +162,7 @@ export async function readCoverage(
 
     const excused = missing.filter((person) => person.excused).length;
 
-    return { all: reached.size - excused, done: reached.size - missing.length, missing };
+    return { all: done + missing.length - excused, done, missing };
   };
 
   const counted = new Map(ids.map((id) => [id, count(id)]));

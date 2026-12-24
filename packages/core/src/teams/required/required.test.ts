@@ -8,6 +8,7 @@ import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings"
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompanySettings } from "../company/change-company";
 import { takeMessage } from "../messages/send-messages";
+import { changeGroupPeople } from "../people/change-group-people";
 import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
 import { readInspectorFile } from "../proof/inspector";
@@ -854,6 +855,40 @@ describe("a year later", () => {
     await expect(
       get(world, { capability: readRequired, sent: { trainingId } }),
     ).resolves.toMatchObject({ all: 3, done: 2, missing: [{ id: people.priya.id }] });
+  });
+
+  it("leaves out whoever changed teams once theirs is over, since nobody asks them again", async () => {
+    const world = await makeTeamsWorld();
+    const { db, lifting, organizationId, people } = world;
+    const { trainingId } = lifting;
+    const today = getCompanyDay(NEW_YORK, new Date());
+    const doneOn = addMonths(today, -13);
+    const workOf = { [people.carla.id]: "carla", [people.elena.id]: "elena" } as const;
+
+    await db.teamsAssignment.updateMany({ data: { everyMonths: 12 }, where: { trainingId } });
+    await db.teamsWork.updateMany({ data: { doneOn, startedOn: doneOn }, where: { trainingId } });
+
+    await db.teamsProof.createMany({
+      data: Object.entries(workOf).map(([personId, persona]) => ({
+        code: createCertificateCode(),
+        doneOn,
+        personId,
+        personName: persona,
+        source: "here" as const,
+        title: "Safe lifting",
+        trainingId,
+        validUntil: addMonths(doneOn, 12),
+        workId: lifting.workOf(persona),
+      })),
+    });
+
+    const warehouse = { groupId: world.groupId("Warehouse"), remove: [people.carla.id] };
+    await get(world, { capability: changeGroupPeople, sent: { groups: [warehouse] } });
+    await renew({ now: new Date(), organizationId, personIds: [people.carla.id, people.elena.id] });
+
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ all: 1, done: 0, missing: [{ id: people.elena.id }] });
   });
 });
 
