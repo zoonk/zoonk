@@ -10,7 +10,9 @@ import skia
 import uharfbuzz as hb
 from scipy.ndimage import sobel, zoom
 
-WIDTH, HEIGHT, FPS = 1920, 1080, 30
+from layer import HEIGHT, WIDTH, Layer, frame_size
+
+FPS = 30
 FRAME = 1 / FPS
 REPO = Path(__file__).resolve().parents[3]
 GEIST = REPO / "apps/apple/Zoonk/Resources/Fonts"
@@ -159,8 +161,9 @@ def push_in(canvas, moment, starts, end, name, amount):
     if line > 0:
         zoom = between(PUSHES[(line - 1) % 6], zoom, 1 - (1 - share(since / 0.16)) ** 3)
     zoom = 1 + (zoom + 0.022 * max(0, since) / max(1.6, until - starts[line])) * amount
-    x = WIDTH / 2 + math.sin(seed(name) + line * 2.1) * 0.01 * WIDTH
-    y = HEIGHT / 2 + math.cos(seed(name) * 1.7 + line * 1.3) * 0.008 * HEIGHT
+    width, height = frame_size()
+    x = width / 2 + math.sin(seed(name) + line * 2.1) * 0.01 * width
+    y = height / 2 + math.cos(seed(name) * 1.7 + line * 1.3) * 0.008 * height
     canvas.translate(x, y)
     canvas.scale(zoom, zoom)
     canvas.translate(-x, -y)
@@ -266,6 +269,24 @@ def place(canvas, path, x, y, brush):
     canvas.restore()
 
 
+def laid_out(canvas, x, y, lines, size, width, space, leading=0.98):
+    """Where each word of a headline goes: the canvas, the size, and each word with its left and its baseline.
+
+    A vertical video takes a headline off the stage and breaks it again, to fill its narrow frame.
+    """
+    if isinstance(canvas, Layer) and canvas.takes_headline(size):
+        words = [word for line in lines for word in line.split(" ")]
+        canvas, x, y, size, lines = canvas.headline(words, size, width, space)
+        leading = 1.02
+    placed = []
+    for row, line in enumerate(lines):
+        left = x
+        for word in line.split(" "):
+            placed.append((word, left, y + row * size * leading))
+            left += width(word, size) + size * space
+    return canvas, size, placed
+
+
 def slap_words(canvas, t, x, y, lines, size, at, name="black", gap=0.12, leading=0.98, until=None, fit=None):
     """Lines put down word by word. `at` is when the first lands, or a list with a time per word."""
     if until is not None and t >= until:
@@ -274,20 +295,18 @@ def slap_words(canvas, t, x, y, lines, size, at, name="black", gap=0.12, leading
     cue("print", at[0] if timed else at, lines[0])
     if fit:
         size *= min(1, fit / max(text_width(line, size) for line in lines))
-    count = 0
-    for row, line in enumerate(lines):
-        left = x
-        for word in line.split(" "):
-            lands = at[min(count, len(at) - 1)] if timed else at + count * gap
-            if t >= lands - 1e-6:
-                scale = pose(t, lands, PRINT)
-                canvas.save()
-                canvas.translate(left, y + row * size * leading)
-                canvas.scale(scale, scale)
-                text(canvas, 0, 0, word, size, name)
-                canvas.restore()
-            left += text_width(word, size) + size * 0.215
-            count += 1
+    if t < (at[0] if timed else at) - 1e-6:
+        return
+    canvas, size, placed = laid_out(canvas, x, y, lines, size, text_width, 0.215, leading)
+    for i, (word, left, base) in enumerate(placed):
+        lands = at[min(i, len(at) - 1)] if timed else at + i * gap
+        if t >= lands - 1e-6:
+            scale = pose(t, lands, PRINT)
+            canvas.save()
+            canvas.translate(left, base)
+            canvas.scale(scale, scale)
+            text(canvas, 0, 0, word, size, name)
+            canvas.restore()
 
 
 def check_mark(canvas, x, y, size, name):
@@ -299,11 +318,11 @@ def check_mark(canvas, x, y, size, name):
 
 
 @functools.cache
-def _fiber():
-    random, total = np.random.default_rng(4), np.zeros((HEIGHT, WIDTH))
+def _fiber(wide, high):
+    random, total = np.random.default_rng(4), np.zeros((high, wide))
     for grain, amount in ((28, 1), (14, 0.55), (7, 0.35), (3, 0.22)):
-        coarse = random.normal(size=(HEIGHT // grain + 3, int(WIDTH // (grain * 1.4)) + 3))
-        total += zoom(coarse, (grain, grain * 1.4), order=3)[:HEIGHT, :WIDTH] * amount
+        coarse = random.normal(size=(high // grain + 3, int(wide // (grain * 1.4)) + 3))
+        total += zoom(coarse, (grain, grain * 1.4), order=3)[:high, :wide] * amount
     relief = sobel(total, 1) * 0.64 + sobel(total, 0) * 0.77
     value = np.clip(247 + relief / relief.std() * 3.0, 225, 255).astype(np.uint8)
     pixels = np.dstack([value, value, value, np.full_like(value, 255)])
@@ -311,7 +330,7 @@ def _fiber():
 
 
 def paper_grain(canvas, alpha=1.0):
-    canvas.drawImage(_fiber(), 0, 0, SMOOTH, skia.Paint(BlendMode=skia.BlendMode.kMultiply, Alphaf=alpha))
+    canvas.drawImage(_fiber(*frame_size()), 0, 0, SMOOTH, skia.Paint(BlendMode=skia.BlendMode.kMultiply, Alphaf=alpha))
 
 
 MARK = "zoonk.com"
@@ -326,4 +345,7 @@ def watermark(canvas):
 
 def credit(canvas, words, name="black"):
     """A source or a photo's credit, in the corner beside the watermark."""
+    if isinstance(canvas, Layer):
+        canvas.credits.append(words)
+        return
     text(canvas, WIDTH - 94 - text_width(MARK, 31, 600), HEIGHT - 45, words, 26, name, 500, "right", 0.75)

@@ -10,7 +10,6 @@ import paper
 from draw import (
     COLORS,
     FACES,
-    HEIGHT,
     PRINT,
     WIDTH,
     cue,
@@ -26,6 +25,7 @@ from draw import (
     shadow,
     share,
 )
+from layer import backdrop, frame_size
 from paper import SLAP, SLIDE, twitch
 from paper import ring as ring
 from sounds import airport_chime, card_flip, metal_sign, paper_slap, paper_slide, phone_ring
@@ -79,24 +79,26 @@ def finish(canvas):
     """Nothing covers the frame: signs are clean and flat."""
 
 
+@backdrop
 def ground(canvas, name):
     """What every scene draws first."""
-    canvas.drawRect(skia.Rect.MakeWH(WIDTH, HEIGHT), paint(name))
+    canvas.drawRect(skia.Rect.MakeWH(*frame_size()), paint(name))
 
 
 def change(canvas, gone, last_frame, new_frame):
     """The transition: the whole screen turns like one big card of the board."""
+    width, tall = frame_size()
 
     def half(frame, top, height=1.0, dark=0.0):
         if height <= 0.01:
             return
         canvas.save()
-        canvas.translate(0, HEIGHT / 2)
+        canvas.translate(0, tall / 2)
         canvas.scale(1, height)
-        canvas.translate(0, -HEIGHT / 2)
-        canvas.clipRect(skia.Rect.MakeXYWH(0, 0 if top else HEIGHT / 2, WIDTH, HEIGHT / 2))
+        canvas.translate(0, -tall / 2)
+        canvas.clipRect(skia.Rect.MakeXYWH(0, 0 if top else tall / 2, width, tall / 2))
         frame()
-        canvas.drawRect(skia.Rect.MakeWH(WIDTH, HEIGHT), paint("black", dark))
+        canvas.drawRect(skia.Rect.MakeWH(width, tall), paint("black", dark))
         canvas.restore()
 
     gone = ease(gone)
@@ -106,7 +108,7 @@ def change(canvas, gone, last_frame, new_frame):
         half(last_frame, True, math.cos(gone * math.pi), 0.55 * gone)
     else:
         half(new_frame, False, -math.cos(gone * math.pi), 0.55 * (1 - gone))
-    canvas.drawRect(skia.Rect.MakeXYWH(0, HEIGHT / 2 - 3, WIDTH, 6), paint("black", 0.55 * math.sin(gone * math.pi)))
+    canvas.drawRect(skia.Rect.MakeXYWH(0, tall / 2 - 3, width, 6), paint("black", 0.55 * math.sin(gone * math.pi)))
 
 
 # Plain letters, as on an airport's signs

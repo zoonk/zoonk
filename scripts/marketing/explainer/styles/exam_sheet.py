@@ -23,6 +23,7 @@ from draw import (
     share,
     smooth,
 )
+from layer import Layer, backdrop, frame_size
 from paper import SLIDE, twitch
 from sounds import marker, paper_slap, paper_slide, pencil_scratch
 
@@ -56,6 +57,8 @@ SOUNDS = {
 
 PUSH = 0.7
 LANDED = 0.24
+# On a tall frame the sheet's header is over the pictures.
+TALL_TOP = 384
 
 # The pen, the highlighter and the eraser lie over everything, so they wait here until the frame's end.
 _tools = []
@@ -72,6 +75,9 @@ def finish(canvas):
 
 def _hold(canvas, tool, x, y, *more):
     """Puts a tool over a point of the turned sheet. The tool itself stays level."""
+    if isinstance(canvas, Layer):
+        canvas.hold(lambda over: tool(over, 0, 0, *more), x, y)
+        return
     there = canvas.getTotalMatrix().mapXY(x, y)
 
     def show(over):
@@ -89,9 +95,9 @@ def change(canvas, gone, last_frame, new_frame):
     new_frame()
     if _kept:
         return
-    gone, held = gone**1.6, _tools[:]
+    gone, held, (width, height) = gone**1.6, _tools[:], frame_size()
     canvas.save()
-    canvas.translate(-WIDTH * 1.15 * gone, -HEIGHT * 0.25 * gone)
+    canvas.translate(-width * 1.15 * gone, -height * 0.25 * gone)
     canvas.rotate(-13 * gone)
     _leaving = True
     last_frame()
@@ -107,9 +113,15 @@ def desk(canvas, name):
         return
     _tools.clear()
     _kept = False
-    canvas.drawRect(skia.Rect.MakeXYWH(-90, -90, WIDTH + 180, HEIGHT + 180), paint(name))
-    for i in range(-3, 26):
-        canvas.drawLine(-60, i * 62 + 20, WIDTH + 60, i * 62 - 26, paint("black", 0.045, 3))
+    _wood(canvas, name)
+
+
+@backdrop
+def _wood(canvas, name):
+    width, height = frame_size()
+    canvas.drawRect(skia.Rect.MakeXYWH(-90, -90, width + 180, height + 180), paint(name))
+    for i in range(-3, height // 62 + 9):
+        canvas.drawLine(-60, i * 62 + 20, width + 60, i * 62 - 26, paint("black", 0.045, 3))
 
 
 def _letters(words, size, face, weight):
@@ -157,6 +169,37 @@ def sentence(canvas, x, y, words, size, skip=(), name="ink"):
     return places
 
 
+def _blank(canvas, place, box, tag, title, page):
+    """An empty sheet, turned, with its header. Whoever calls it restores the canvas."""
+    (x, y, width, height), (dx, dy, turn) = box, place
+    _turned(canvas, dx, dy, turn, *frame_size())
+    edge = polygon([(x, y), (x + width, y), (x + width, y + height), (x, y + height)])
+    shadow(canvas, edge, 26)
+    canvas.drawPath(edge, paint("paper"))
+    if title:
+        printed(canvas, x + 70, y + 70, title, 30, weight=600)
+        printed(canvas, x + width - 70, y + 70, page, 30, "gray", 600, "right")
+        canvas.drawLine(x + 70, y + 92, x + width - 70, y + 92, paint("ink", 1, 3.5))
+    if tag:
+        wide = printed_width(tag, 40) + 44
+        canvas.drawRect(skia.Rect.MakeXYWH(x + 70, y + 126, wide, 60), paint("ink"))
+        printed(canvas, x + 92, y + 169, tag, 40, "white")
+
+
+def _turned(canvas, dx, dy, turn, width, height):
+    canvas.translate(width / 2 + dx, height / 2 + dy)
+    canvas.rotate(turn)
+    canvas.translate(-width / 2, -height / 2)
+
+
+@backdrop
+def _tall_sheet(canvas, place, *header):
+    width, height = frame_size()
+    canvas.save()
+    _blank(canvas, (place[0], place[1] * height / HEIGHT, place[2]), (30, 172, width - 60, height), *header)
+    canvas.restore()
+
+
 class Sheet:
     """The exam sheet. What's drawn inside `with Sheet(...):` turns with it, in the frame's own coordinates.
 
@@ -187,22 +230,12 @@ class Sheet:
         self.place = (x + start[0] * left, y + start[1] * left, turn + tilt + left * 6)
 
     def __enter__(self):
-        canvas, (x, y, width, height), (dx, dy, turn) = self.canvas, self.box, self.place
-        canvas.save()
-        canvas.translate(WIDTH / 2 + dx, HEIGHT / 2 + dy)
-        canvas.rotate(turn)
-        canvas.translate(-WIDTH / 2, -HEIGHT / 2)
-        page = polygon([(x, y), (x + width, y), (x + width, y + height), (x, y + height)])
-        shadow(canvas, page, 26)
-        canvas.drawPath(page, paint("paper"))
-        if self.title:
-            printed(canvas, x + 70, y + 70, self.title, 30, weight=600)
-            printed(canvas, x + width - 70, y + 70, self.page, 30, "gray", 600, "right")
-            canvas.drawLine(x + 70, y + 92, x + width - 70, y + 92, paint("ink", 1, 3.5))
-        if self.tag:
-            wide = printed_width(self.tag, 40) + 44
-            canvas.drawRect(skia.Rect.MakeXYWH(x + 70, y + 126, wide, 60), paint("ink"))
-            printed(canvas, x + 92, y + 169, self.tag, 40, "white")
+        self.canvas.save()
+        if isinstance(self.canvas, Layer):
+            _tall_sheet(self.canvas, self.place, self.tag, self.title, self.page)
+            _turned(self.canvas, *self.place, WIDTH, HEIGHT)
+        else:
+            _blank(self.canvas, self.place, self.box, self.tag, self.title, self.page)
         return self
 
     def __exit__(self, *_):
