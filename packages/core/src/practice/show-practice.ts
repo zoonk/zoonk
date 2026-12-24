@@ -46,7 +46,7 @@ export const seeWhoToShow = defineOwnRead({
   run: async ({ actor, db }, { runId }) => {
     const { run } = await readRun(db, runId);
     const assignment = await findAssignment({ db, workId: run.workId });
-    const known = await db.names.findMany({ orderBy: [{ name: "asc" }] });
+    const known = await db.colleagues.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }] });
     const others = known.filter(({ id }) => id !== actor.personId);
     const isGiver = ({ id }: { id: string }) => id === assignment?.givenById;
 
@@ -66,7 +66,7 @@ export const showPractice = defineOwnChange({
   output: z.object({ shownId: uuidSchema() }),
   run: async ({ actor, db, now, tx }, { runId, toId }) => {
     const { how, open } = await readShowable({ db, runId });
-    const to = await db.names.findFirst({ where: { id: toId } });
+    const to = await db.colleagues.findFirst({ where: { id: toId } });
 
     if (!to || to.id === actor.personId) {
       return notThere();

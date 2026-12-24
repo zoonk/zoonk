@@ -314,7 +314,7 @@ export const MESSAGE_READERS: Readers = {
     to: "themselves",
   },
 
-  shown: { read: readShown, to: "leads" },
+  shown: { read: readShown, to: "themselves" },
 
   shownAnswer: { read: readShownAnswer, to: "themselves" },
 

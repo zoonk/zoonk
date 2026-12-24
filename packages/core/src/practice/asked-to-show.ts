@@ -56,7 +56,7 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
     db.teamsShownPractice.findMany({
       where: { assignmentId: { in: assignments.map(({ id }) => id) } },
     }),
-    db.names.findMany({
+    db.colleagues.findMany({
       where: { id: { in: assignments.flatMap(({ givenById }) => givenById ?? []) } },
     }),
     db.practiceRun.findMany({
@@ -107,7 +107,7 @@ export async function readWhoAsked(db: OwnDb, workId: string | null): Promise<st
     : null;
 
   const giver = assignment?.givenById
-    ? await db.names.findFirst({ where: { id: assignment.givenById } })
+    ? await db.colleagues.findFirst({ where: { id: assignment.givenById } })
     : null;
 
   return giver?.name ?? null;
