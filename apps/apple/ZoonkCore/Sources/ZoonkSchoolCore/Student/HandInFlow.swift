@@ -37,6 +37,7 @@ public struct FileToSend: Hashable, Sendable {
 public enum PickedFile: Hashable, Sendable {
   /// What one request to the school's side may carry (the web's `MAX_WORK_FILE_MB`).
   public static let mostMegabytes = 4
+  public static let mostFiles = 10
 
   case ready(FileToSend)
   case tooBig

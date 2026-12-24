@@ -113,8 +113,10 @@ extension HandInFlow.Trouble {
     case .otherKind:
       LocalizedStringResource("That kind of file can’t be handed in", table: "Study")
     case .tooBig:
-      LocalizedStringResource("That file is too big. The most is 4 MB.", table: "Study")
-    case .tooMany: LocalizedStringResource("10 files is the most", table: "Study")
+      LocalizedStringResource(
+        "That file is too big. The most is \(PickedFile.mostMegabytes) MB.", table: "Study")
+    case .tooMany:
+      LocalizedStringResource("\(PickedFile.mostFiles) files is the most", table: "Study")
     }
   }
 }
