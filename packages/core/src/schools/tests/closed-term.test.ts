@@ -18,10 +18,12 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { shareTerm } from "../marks/close-term";
 import { addMarkColumn } from "../marks/columns";
 import { closeClassYear, seePapers } from "../marks/papers";
+import { saveMarks } from "../marks/save-marks";
 import { seeGrades } from "../marks/see-grades";
 import { shareYear } from "../marks/share-year";
 import { seeSharedMarks } from "../marks/shared-marks";
 import { readAssignmentContent } from "../work/assignment-content";
+import { checkAnswer } from "../work/check-work";
 import { readYear } from "../years/saved-year";
 import { correctGivenQuestions } from "./correct-given-tests";
 import { countTry, hasTriesToCount } from "./count-try";
@@ -30,7 +32,7 @@ import { giveMoreTime, giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
 import { seeTest } from "./see-test";
 import { swapSheets } from "./swap-sheets";
-import { answerTest, startTest } from "./take-test";
+import { answerTest, handInTest, startTest } from "./take-test";
 
 type Name = typeof ANA;
 
@@ -79,8 +81,8 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
   });
 
   /** The test fills a column of the first term, everyone has 70 in the second, and both are closed. */
-  const closeYear = async (assignmentId: string) => {
-    await ready(
+  const closeYear = async (assignmentId: string, excused: readonly Name[] = []) => {
+    const { columnId } = await ready(
       changeSchool(addMarkColumn, {
         classSubjectId,
         source: { assignmentId, is: "work" },
@@ -98,6 +100,20 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
         termKey: "2",
       },
     ]);
+
+    if (excused.length > 0) {
+      await ready(
+        changeSchool(saveMarks, {
+          classSubjectId,
+          marks: excused.map((name) => ({
+            columnId,
+            enrollmentId: school.enrollmentId(name),
+            typed: { is: "excused" as const },
+            was: { is: "blank" as const },
+          })),
+        }),
+      );
+    }
 
     const { rules } = await school.within((db) => readYear(db, school.yearId));
     vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
@@ -375,5 +391,55 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     await school.signIn();
 
     await expect(termOf(ANA)).resolves.toBe(67);
+  });
+
+  it("asks for the same to put an answer that was read back among those waiting", async () => {
+    const assignmentId = await school.draft([
+      { kind: "way", way: "screens" },
+      {
+        kind: "own",
+        question: { kind: "written", sample: "It has wheels.", text: "Why does a cart roll?" },
+        skillId: null,
+      },
+    ]);
+
+    await ready(
+      changeSchool(giveTest, { assignmentId, when: { day: TEST_DAY, ends: null, starts: null } }),
+    );
+
+    const { questions } = await readContent(assignmentId);
+    const written = questions.find(({ itemId }) => itemId === null);
+
+    const workId = await school.asStudent(ANA, async () => {
+      const started = await ready(changeSchool(startTest, { assignmentId }));
+
+      await ready(
+        changeSchool(answerTest, {
+          answer: { text: "Because of its wheels." },
+          durationMs: 5000,
+          questionId: written?.id ?? "",
+          submissionId: randomUUID(),
+          workId: started.workId,
+        }),
+      );
+
+      await ready(changeSchool(handInTest, { workId: started.workId }));
+      return started.workId;
+    });
+
+    const { id: answerId } = await school.within((db) =>
+      db.workAnswer.findFirstOrThrow({ where: { workId } }),
+    );
+
+    const check = (verdict: "right" | "waiting" | "wrong") =>
+      changeSchool(checkAnswer, { answerId, verdict, words: "", workId });
+
+    await ready(check("right"));
+    await closeYear(assignmentId, [BO, CY]);
+    await signInToSchool(teacher);
+
+    await expect(check("waiting")).resolves.toStrictEqual(NEEDS_SOMEONE);
+    await expect(check("wrong")).resolves.toStrictEqual(NEEDS_SOMEONE);
+    await expect(termOf(ANA)).resolves.toBe(25);
   });
 });

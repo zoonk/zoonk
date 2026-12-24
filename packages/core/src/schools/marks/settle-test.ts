@@ -6,6 +6,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { NOT_OWED } from "./cell";
 import { closeAgain } from "./close-again";
 import { holdSubject } from "./hold-subject";
+import { type BookStudent } from "./read-mark-book";
 import { settleYear } from "./settle-year";
 
 /** The column a test fills by itself. Null when it counts for nothing. */
@@ -43,6 +44,7 @@ export async function settleClosedTest({
   enrollmentIds = null,
   now,
   school,
+  wasWaiting = false,
   who,
 }: {
   assignmentId: string;
@@ -51,6 +53,8 @@ export async function settleClosedTest({
   enrollmentIds?: readonly string[] | null;
   now: Date;
   school: SchoolFacts;
+  /** The answer waited for a teacher before this too, so it was in nobody's mark yet. */
+  wasWaiting?: boolean;
   /** Null for what someone above already allowed, such as more time. */
   who: { mayChangeClosed: boolean; why: string | undefined } | null;
 }): Promise<SchoolFields> {
@@ -70,24 +74,31 @@ export async function settleClosedTest({
 
   const place = { subjectKey, termKey: column.termKey };
 
-  const moved = book.students.filter(({ enrollmentId }) => {
-    const isTouched = enrollmentIds?.includes(enrollmentId) ?? true;
+  const touched = book.students.filter(
+    ({ enrollmentId }) =>
+      (enrollmentIds?.includes(enrollmentId) ?? true) &&
+      book.savedOf({ enrollmentId, ...place })?.closedAt,
+  );
 
-    if (!isTouched || !book.savedOf({ enrollmentId, ...place })?.closedAt) {
-      return false;
-    }
+  /** Something of theirs now waits to be read, and the closed mark stays until it is. */
+  const isWaiting = ({ enrollmentId }: BookStudent) =>
+    book.liveCellOf(enrollmentId, column.id)?.state === "toCheck";
+
+  const moved = touched.filter((student) => {
+    const { enrollmentId } = student;
 
     const before = book.cellOf(enrollmentId, column.id) ?? NOT_OWED;
     const live = book.liveCellOf(enrollmentId, column.id) ?? NOT_OWED;
 
-    // What waits for a teacher to read it moves the mark once it's read.
     return (
-      live.state !== "toCheck" &&
+      !isWaiting(student) &&
       !isDeepStrictEqual([before.from, before.value], [live.from, live.value])
     );
   });
 
-  if (moved.length === 0) {
+  const startsWaiting = !wasWaiting && touched.some((student) => isWaiting(student));
+
+  if (moved.length === 0 && !startsWaiting) {
     return {};
   }
 
@@ -110,5 +121,9 @@ export async function settleClosedTest({
   }
 
   await settleYear({ classId, db, now, personIds: moved.map(({ personId }) => personId), school });
-  return { moved: lines.join(", "), ...(who?.why && { why: who.why }) };
+
+  return {
+    ...(lines.length > 0 && { moved: lines.join(", ") }),
+    ...(who?.why && { why: who.why }),
+  };
 }

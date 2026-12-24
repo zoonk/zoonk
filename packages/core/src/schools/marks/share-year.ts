@@ -63,6 +63,15 @@ export const takeBackYear = defineSchoolChange({
     }
 
     await db.$queryRaw`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`;
+
+    const seen = await db.termResult.count({
+      where: { classId, classSubjectId: null, firstSeenAt: { not: null }, termKey: null },
+    });
+
+    if (seen > 0) {
+      return refuse("alreadySeen");
+    }
+
     await takeBackResults({ db, now, shared: { yearOfClassId: classId } });
     return { after: { shared: false }, before: { shared: true }, output: {} };
   },

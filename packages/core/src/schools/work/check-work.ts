@@ -232,6 +232,7 @@ export const checkAnswer = defineSchoolChange({
       enrollmentIds: [held.work.enrollmentId],
       now,
       school,
+      wasWaiting: answer.verdict === "waiting",
       who: { mayChangeClosed: may("see", "results"), why },
     });
 

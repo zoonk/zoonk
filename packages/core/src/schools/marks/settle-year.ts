@@ -19,8 +19,7 @@ export async function shareYearAgain({
   now: Date;
   school: Pick<SchoolFacts, "settings" | "timeZone">;
 }): Promise<void> {
-  await db.termResult.updateMany({
-    data: planSharing({ now, school }),
+  const shared = await db.termResult.findMany({
     where: {
       classSubjectId: null,
       enrollmentId: { in: [...enrollmentIds] },
@@ -28,6 +27,20 @@ export async function shareYearAgain({
       termKey: null,
     },
   });
+
+  for (const { firstSeenAt, id, studentSeesAt } of shared) {
+    const wasSeen = studentSeesAt && studentSeesAt <= now;
+
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await db.termResult.update({
+      data: {
+        ...planSharing({ now, school }),
+        // What somebody read once can't be taken back while it waits for its new hour.
+        firstSeenAt: firstSeenAt ?? (wasSeen ? studentSeesAt : null),
+      },
+      where: { id },
+    });
+  }
 }
 
 /**

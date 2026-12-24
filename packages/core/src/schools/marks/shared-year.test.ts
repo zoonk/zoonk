@@ -205,6 +205,12 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
     await school.signInAgain();
     await ready(decide("failed", { isShared: true }));
 
+    // Somebody read it, so it can't be taken back to change it again with no second step.
+    await expect(changeSchool(takeBackYear, { classId })).resolves.toStrictEqual({
+      reason: "alreadySeen",
+      status: "refused",
+    });
+
     // Out of sight until the next calm hour, whoever had read it.
     await expect(read()).resolves.toStrictEqual({ family: NOTHING, student: NOTHING });
 
