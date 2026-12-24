@@ -10,6 +10,7 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -57,8 +58,9 @@ function OwnLessonRow({ lesson: { id, state, title, track } }: { lesson: OwnLibr
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
+          {why && state !== "writing" && <ListRowDescription>{why}</ListRowDescription>}
         </ListRowContent>
-        {why && <ListRowTrailing className="font-sans">{why}</ListRowTrailing>}
+        {state === "writing" && <ListRowTrailing className="font-sans">{why}</ListRowTrailing>}
       </ListRowBody>
     </>
   );
