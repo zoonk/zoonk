@@ -2,6 +2,7 @@ import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-cha
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -16,7 +17,6 @@ import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
-import { Suspense } from "react";
 import "../base.css";
 
 /** What a page may read from a request, for the check `next dev` makes. No build of this app makes it. */
@@ -80,9 +80,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         {children}
         <AuthChangeReload />
         <HeldPressCommit />
-        <Suspense fallback={null}>
+        <AfterHydration>
           <RefreshStalePages />
-        </Suspense>
+        </AfterHydration>
       </body>
     </html>
   );
