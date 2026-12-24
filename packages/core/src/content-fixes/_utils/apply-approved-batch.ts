@@ -2,11 +2,13 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
   collectCourseContentTags,
   notifyCourseContent,
   revalidateCourseContent,
 } from "../../cache/revalidate-course-content";
+import { brandTeamTag } from "../../cache/tags";
 import { applyApprovedFix, applyFixesTogether } from "./apply-approved-fix";
 import { getFixCacheTags } from "./apply-content-fix";
 import { logContentFix } from "./content-fix-view";
@@ -124,6 +126,10 @@ export async function applyApprovedBatch({
     isWhole && fixIds.length > 0
       ? await applyWhole({ ...batch, fixIds })
       : await applyInOrder({ ...batch, fixIds });
+
+  if (scope.kind === "company") {
+    revalidateCacheTags([brandTeamTag(scope.organizationId)]);
+  }
 
   return {
     cacheNotified: units.length > 0 ? await notifyApps(units) : null,

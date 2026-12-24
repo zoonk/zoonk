@@ -141,4 +141,5 @@
     <string name="catalog_release">Written for %1$s</string>
     <string name="catalog_release_pinned">Stays on %1$s</string>
     <string name="catalog_this_version_only">This version only</string>
+    <string name="catalog_share">Share</string>
 </resources>

@@ -346,6 +346,28 @@ msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "모의 면접으로 마무리되는 준비 계획."
 
+#: src/components/making-page.tsx
+msgctxt "websiteBox.sGPi0j"
+msgid "Making your page"
+msgstr "페이지 만드는 중"
+
+#. On a page we made for a company from its website, which opens only from its private link.
+#: src/components/making-page.tsx
+msgctxt "websiteBox.LBBI_l"
+msgid "Only people with this link can see this page"
+msgstr "이 링크가 있는 사람만 이 페이지를 볼 수 있어요"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/components/making-page.tsx
+msgctxt "websiteBox.l2xfg6"
+msgid "Your page’s question"
+msgstr "페이지 질문"
+
+#: src/components/making-page.tsx
+msgctxt "websiteBox.exNObQ"
+msgid "Your first course"
+msgstr "첫 코스"
+
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
 msgctxt "ejEGdx"

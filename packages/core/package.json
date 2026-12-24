@@ -1,13 +1,4 @@
 {
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
-  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -114,6 +105,7 @@
     "./brands/following/company-sharing": "./src/brands/following/company-sharing.ts",
     "./brands/following/follow-brand": "./src/brands/following/follow-brand.ts",
     "./brands/following/list-followed-brands": "./src/brands/following/list-followed-brands.ts",
+    "./brands/logo/save-brand-logo": "./src/brands/logo/save-brand-logo.ts",
     "./brands/numbers/get-brand-home": "./src/brands/numbers/get-brand-home.ts",
     "./brands/openings/contract": "./src/brands/openings/contract.ts",
     "./brands/openings/get-company-job": "./src/brands/openings/get-company-job.ts",
@@ -1207,6 +1199,7 @@
     "./teams/proposals/approve-proposal": "./src/teams/proposals/approve-proposal.ts",
     "./teams/proposals/see-proposals": "./src/teams/proposals/see-proposals.ts",
     "./teams/required/keep-our-trainings": "./src/teams/required/keep-our-trainings.ts",
+    "./teams/results/_utils/work-state": "./src/teams/results/_utils/work-state.ts",
     "./teams/results/files": "./src/teams/results/files.ts",
     "./teams/results/make-topics": "./src/teams/results/make-topics.ts",
     "./teams/results/see-home": "./src/teams/results/see-home.ts",
@@ -1214,7 +1207,6 @@
     "./teams/results/see-person": "./src/teams/results/see-person.ts",
     "./teams/results/see-progress": "./src/teams/results/see-progress.ts",
     "./teams/results/see-results": "./src/teams/results/see-results.ts",
-    "./teams/results/work-state": "./src/teams/results/_utils/work-state.ts",
     "./teams/results/write-to-people": "./src/teams/results/write-to-people.ts",
     "./teams/settings/history": "./src/teams/settings/history.ts",
     "./teams/settings/history-kinds": "./src/teams/settings/history-kinds.ts",
@@ -1308,6 +1300,15 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
+  },
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
   },
   "scripts": {
     "requirements:links": "tsx scripts/check-requirement-links.ts",

@@ -8,7 +8,7 @@ import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { seePerson } from "@zoonk/core/teams/results/see-person";
 import { listProgress, seeProgress } from "@zoonk/core/teams/results/see-progress";
 import { seeResults } from "@zoonk/core/teams/results/see-results";
-import { type WorkState } from "@zoonk/core/teams/results/work-state";
+import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 
 export async function getHome(company: string) {
   "use cache: private";
