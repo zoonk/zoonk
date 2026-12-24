@@ -37,7 +37,7 @@ const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
 /** A phone's tab bar has room for five; the others are behind More. */
 const PHONE_TABS = 4;
 
-function usePlaceNames(): Record<PlaceId, string> {
+export function usePlaceNames(): Record<PlaceId, string> {
   const t = useExtracted();
 
   return {

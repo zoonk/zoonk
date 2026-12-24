@@ -1,7 +1,10 @@
 import "server-only";
 import { type TeamsNote, type TransactionClient } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { systemDb } from "../access/system-db";
-import { type TeamsActor } from "../access/teams-actor";
+import { type TeamsActor, holdsNeed } from "../access/teams-actor";
+import { readToday } from "../people/_utils/read-today";
+import { findSharedDay } from "../work/same-without-anyone";
 
 /** "This isn't how we do it." A question about a course has a page of its own (`required/questions.ts`). */
 const WRONG = { kind: "wrong" as const };
@@ -30,6 +33,61 @@ export async function findNotes(
     from: note.showsName ? from.name : null,
     to: to?.name ?? null,
   }));
+}
+
+/**
+ * What people wrote when a course ended, for whoever keeps it right and whoever runs the company. Each sentence
+ * waits until five people or more finished in its days, and leaves without a name, a day or the order they came in.
+ */
+export async function findFeedback(
+  tx: TransactionClient,
+  {
+    actor,
+    keeperId,
+    now,
+    trainingId,
+  }: {
+    actor: Pick<TeamsActor, "leads" | "organizationId" | "personId" | "role" | "seesNames">;
+    keeperId: string | null;
+    now: Date;
+    trainingId: string;
+  },
+): Promise<string[]> {
+  const isTheirs = keeperId === actor.personId || holdsNeed(actor, "runs");
+
+  // Somebody's sentence can name a colleague.
+  if (!isTheirs || !actor.seesNames) {
+    return [];
+  }
+
+  const db = systemDb(tx, actor.organizationId);
+  const { timeZone, today } = await readToday(db, now);
+
+  const [works, notes] = await Promise.all([
+    db.teamsWork.findMany({
+      select: { doneOn: true, personId: true },
+      // A day that isn't over could still bring one more, alone.
+      where: { doneOn: { lt: today }, kind: "training", trainingId },
+    }),
+    db.teamsNote.findMany({
+      select: { createdAt: true, words: true },
+      where: { kind: "feedback", trainingId },
+    }),
+  ]);
+
+  const until = findSharedDay(
+    works.flatMap(({ doneOn, personId }) => (doneOn ? [{ day: doneOn, personId }] : [])),
+  );
+
+  if (!until) {
+    return [];
+  }
+
+  const shown = notes
+    .filter(({ createdAt }) => getDateInTimeZone({ date: createdAt, timeZone }) <= until)
+    .map(({ words }) => words);
+
+  return [...new Set(shown)].toSorted((a, b) => a.localeCompare(b));
 }
 
 /** Its photo, for whoever wrote it too. Null for anybody else, as if it had none. */

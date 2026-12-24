@@ -1,12 +1,15 @@
 import { MarkRead } from "@/components/courses/mark-read";
 import { GiveSituation } from "@/components/practice/give-situation";
+import { PracticeButtons } from "@/components/practice/practice-buttons";
 import { SituationEditor } from "@/components/practice/situation-editor";
+import { TryButton } from "@/components/practice/try-button";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -42,26 +45,36 @@ async function Situation({ params, searchParams }: Props) {
     notFound();
   }
 
-  const { isTested, page, today } = found.data;
-  const mayGive = mine?.leads || mine?.role === "runs" || mine?.role === "owns";
+  const { costs, isTested, page, today } = found.data;
+
+  const canGive = isTested && (mine?.leads || mine?.role === "runs" || mine?.role === "owns");
 
   return (
     <PlaceChildPage
-      actions={
-        mayGive &&
-        isTested && (
-          <GiveSituation
-            company={company}
-            situation={{ id: situationId, title: page.title }}
-            size="bar"
-            today={today}
-          />
-        )
-      }
       back={
         course
           ? { href: getDraftPath({ company, trainingId: course.id }), label: course.title }
           : { href: getCompanyPath(company, "/practice"), label: t("Practice") }
+      }
+      bar={
+        (canGive || costs.chatsOn) && (
+          <BottomBar>
+            <PracticeButtons>
+              {costs.chatsOn && (
+                <TryButton company={company} person={page.person.name} situationId={situationId} />
+              )}
+              {canGive && (
+                <GiveSituation
+                  company={company}
+                  situation={{ id: situationId, title: page.title }}
+                  size="xl"
+                  today={today}
+                  variant="default"
+                />
+              )}
+            </PracticeButtons>
+          </BottomBar>
+        )
       }
       title={page.title}
     >

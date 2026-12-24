@@ -6,6 +6,8 @@ import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-librar
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { toLessonWords } from "../lessons/_utils/lesson-words";
 import { proofRecordSchema, toProofRecord } from "../proof/_utils/proof-record";
+import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { drawingSchema, signatureSchema } from "../work/work-facts";
 
 const PROOFS_AT_ONCE = 200;
 
@@ -57,28 +59,57 @@ export const listCourseWords = defineTeamsRead({
   tool: false,
 });
 
-/** Every proof there is, corrected ones and whoever left included, since it all goes when the company does. */
+/**
+ * Every proof there is, by name and person by person, corrected ones and whoever left included, since it all goes when the
+ * company does.
+ */
 export const listEveryProof = defineTeamsRead({
   input: pageSchema,
   name: "listEveryProof",
   needs: "runs",
   output: z.object({
+    company: z.string(),
+    /** The day it is at the company. */
+    madeOn: z.iso.date(),
     next: uuidSchema().nullable(),
-    proofs: z.array(proofRecordSchema.extend({ title: z.string() })),
+    proofs: z.array(
+      proofRecordSchema.extend({
+        /** What they drew to sign, as the path of an SVG 360 wide and 120 tall. */
+        drawing: drawingSchema.nullable(),
+        /** Another record took its place. */
+        isReplaced: z.boolean(),
+        personId: uuidSchema(),
+        title: z.string(),
+      }),
+    ),
   }),
   reach: "people",
-  run: async ({ db }, { after }) => {
+  run: async ({ db, now }, { after }) => {
+    const [company, { name }] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
+      db.organization.read(),
+    ]);
+
     const found = await db.teamsProof.findMany({
-      orderBy: { id: "asc" },
+      include: { correctedBy: { select: { id: true } } },
+      orderBy: [{ personName: "asc" }, { personId: "asc" }, { doneOn: "asc" }, { id: "asc" }],
       take: PROOFS_AT_ONCE + 1,
-      where: after ? { id: { gt: after } } : {},
+      ...(after && { cursor: { id: after }, skip: 1 }),
     });
 
     const proofs = found.slice(0, PROOFS_AT_ONCE);
 
     return {
+      company: name,
+      madeOn: toIsoDay(getCompanyDay(company, now)),
       next: found.length > PROOFS_AT_ONCE ? (proofs.at(-1)?.id ?? null) : null,
-      proofs: proofs.map((proof) => ({ ...toProofRecord(proof), title: proof.title })),
+      proofs: proofs.map((proof) => ({
+        ...toProofRecord(proof),
+        drawing: signatureSchema.safeParse(proof.signature).data?.policy?.drawing ?? null,
+        isReplaced: proof.correctedBy.length > 0,
+        personId: proof.personId,
+        title: proof.title,
+      })),
     };
   },
   tool: false,

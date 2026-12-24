@@ -2,6 +2,8 @@ import { Faces } from "@/components/app/faces";
 import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
+import { GroupGivenMenu } from "@/components/given/group-given-menu";
+import { FirstPeople } from "@/components/people/group-menu";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
 import { getPathPath } from "@/lib/month-paths";
 import { type seeGroup } from "@zoonk/core/teams/giving/see-group";
@@ -21,7 +23,6 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { StopGiving } from "./stop-giving";
 
 type SeenGroup = z.output<typeof seeGroup.output>;
 type Given = SeenGroup["given"][number];
@@ -63,7 +64,17 @@ function useWhen(today: Date): (given: Given) => string {
   };
 }
 
-function GivenRow({ company, given, today }: { company: string; given: Given; today: Date }) {
+function GivenRow({
+  company,
+  given,
+  runs,
+  today,
+}: {
+  company: string;
+  given: Given;
+  runs: boolean;
+  today: Date;
+}) {
   const titleOf = useGivenTitle();
   const whenOf = useWhen(today);
   const title = titleOf(given);
@@ -89,7 +100,17 @@ function GivenRow({ company, given, today }: { company: string; given: Given; to
         </ListRowTitle>
         {when && <ListRowDescription>{when}</ListRowDescription>}
       </ListRowContent>
-      {!given.forEveryone && <StopGiving assignmentId={given.id} company={company} title={title} />}
+      {(runs || !given.forEveryone) && (
+        <GroupGivenMenu
+          assignmentId={given.id}
+          company={company}
+          day={given}
+          hasDay={given.kind !== "language"}
+          title={title}
+          today={today}
+          whoeverJoins={given.whoeverJoins}
+        />
+      )}
     </ListRow>
   );
 }
@@ -127,16 +148,20 @@ export function Group({
   company,
   faces,
   given,
+  id,
   leads,
+  name,
   paths,
   people,
+  runs,
   today,
   writes,
-}: SeenGroup & { company: string; writes: boolean }) {
+}: SeenGroup & { company: string; runs: boolean; writes: boolean }) {
   const t = useExtracted();
 
   return (
     <>
+      {people === 0 && runs && <FirstPeople company={company} group={{ id, name }} />}
       {people > 0 && <Faces more={people - faces.length} people={faces} size="lg" />}
       <PageSection>
         <PageSectionTitle>
@@ -148,7 +173,7 @@ export function Group({
         {given.length > 0 ? (
           <ListGroup>
             {given.map((item) => (
-              <GivenRow company={company} given={item} key={item.id} today={today} />
+              <GivenRow company={company} given={item} key={item.id} runs={runs} today={today} />
             ))}
           </ListGroup>
         ) : (

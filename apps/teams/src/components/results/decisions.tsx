@@ -1,7 +1,8 @@
 import { Day } from "@/components/given/day";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
-import { getDraftPath } from "@/lib/training-paths";
+import { getRequirementPath } from "@/lib/required-paths";
+import { getDraftPath, getStillRightPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
 import {
   ListGroup,
@@ -77,13 +78,27 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
       };
     }
 
+    if (decision.kind === "yourPart") {
+      return {
+        description: t({
+          description:
+            "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
+          message: "Needs your part",
+        }),
+        href: getRequirementPath(company, decision.id),
+        icon: ShieldCheckIcon,
+        key: decision.id,
+        title: decision.title,
+      };
+    }
+
     if (decision.kind === "stillRight") {
       return {
         description: t({
           description: "Under a course: asks whether what it teaches is still true.",
           message: "Is it still right?",
         }),
-        href: getTrainingPath(company, decision.id),
+        href: getStillRightPath({ company, trainingId: decision.id }),
         icon: RefreshCwIcon,
         key: decision.id,
         title: decision.title,

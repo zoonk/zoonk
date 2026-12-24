@@ -26,7 +26,7 @@ async function readShowable({ db, runId }: { db: OwnDb; runId: string }) {
   const end = readEnd(open);
   const how = shownWordsSchema.shape.how.safeParse(end?.how);
 
-  if (!how.success || open.run.channel === "colleague") {
+  if (!how.success || open.run.channel === "colleague" || open.page.tryOf) {
     return refuse("notToShow");
   }
 

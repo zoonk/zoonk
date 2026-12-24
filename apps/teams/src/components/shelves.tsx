@@ -49,6 +49,15 @@ export function useShelves(): { courses: ShelfCourse[]; name: string }[] {
   ];
 }
 
+/** One or two of each shelf, for a page that has other things on it. */
+export function useFirstShelf(): ShelfCourse[] {
+  const [speaking, numbers, leading] = useShelves().map(({ courses }) => courses);
+  const [english] = speaking ?? [];
+  const [sheets, , ai] = numbers ?? [];
+  const [lead] = leading ?? [];
+  return [sheets, english, lead, ai].filter((course) => course !== undefined);
+}
+
 export function CourseArt({ art }: { art: ShelfCourse["art"] }) {
   return "flag" in art ? (
     <LanguageFlag language={art.flag} />

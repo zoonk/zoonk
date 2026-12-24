@@ -147,13 +147,11 @@ export function PathEditor({
           return (
             <PageSection key={part}>
               <PageSectionTitle>{nameOf[part]}</PageSectionTitle>
-              <div className="divided-rows flex flex-col" data-list="flat">
-                <MovablePart ids={mine.map(({ id }) => id)} part={part}>
-                  {mine.map((row) => (
-                    <EditorRow key={row.id} onOpen={() => setOpened(row)} row={row} />
-                  ))}
-                </MovablePart>
-              </div>
+              <MovablePart ids={mine.map(({ id }) => id)} part={part}>
+                {mine.map((row) => (
+                  <EditorRow key={row.id} onOpen={() => setOpened(row)} row={row} />
+                ))}
+              </MovablePart>
             </PageSection>
           );
         })}

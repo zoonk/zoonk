@@ -2763,6 +2763,9 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "isOurs": {
+                            "type": "boolean"
+                          },
                           "isRequired": {
                             "type": "boolean"
                           },
@@ -2824,6 +2827,7 @@
                         "required": [
                           "documents",
                           "id",
+                          "isOurs",
                           "isRequired",
                           "keeper",
                           "languages",
@@ -2935,6 +2939,9 @@
                         {
                           "type": "object",
                           "properties": {
+                            "canTeach": {
+                              "type": "boolean"
+                            },
                             "done": {
                               "type": "integer",
                               "minimum": -9007199254740991,
@@ -3005,6 +3012,50 @@
                                 "type": "string"
                               }
                             },
+                            "news": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "days": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "done": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "people": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "words": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "days",
+                                    "done",
+                                    "people",
+                                    "words"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "notYet": {
                               "type": "integer",
                               "minimum": -9007199254740991,
@@ -3014,6 +3065,12 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "said": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "started": {
                               "type": "integer",
@@ -3033,6 +3090,7 @@
                             }
                           },
                           "required": [
+                            "canTeach",
                             "done",
                             "dueOn",
                             "hard",
@@ -3040,8 +3098,10 @@
                             "isGoing",
                             "keeper",
                             "languages",
+                            "news",
                             "notYet",
                             "people",
+                            "said",
                             "started",
                             "title",
                             "today",
@@ -3067,12 +3127,29 @@
                                 "format": "uuid",
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
+                              "isFile": {
+                                "type": "boolean"
+                              },
+                              "pages": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "title": {
                                 "type": "string"
                               }
                             },
                             "required": [
                               "id",
+                              "isFile",
+                              "pages",
                               "title"
                             ],
                             "additionalProperties": false
@@ -3188,6 +3265,9 @@
                         "isOwn": {
                           "type": "boolean"
                         },
+                        "isRequired": {
+                          "type": "boolean"
+                        },
                         "keeper": {
                           "anyOf": [
                             {
@@ -3205,6 +3285,58 @@
                               "required": [
                                 "id",
                                 "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "law": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "askIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "cardId": {
+                                  "type": "string"
+                                },
+                                "everyMonths": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "isCompanysChoice": {
+                                  "type": "boolean"
+                                },
+                                "taught": {
+                                  "type": "string",
+                                  "enum": [
+                                    "elsewhere",
+                                    "here",
+                                    "inPerson"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "askIds",
+                                "cardId",
+                                "everyMonths",
+                                "isCompanysChoice",
+                                "taught"
                               ],
                               "additionalProperties": false
                             },
@@ -3258,6 +3390,7 @@
                                 "openQuestions",
                                 "unchecked",
                                 "unread",
+                                "notTested",
                                 "unwritten"
                               ]
                             },
@@ -3315,6 +3448,50 @@
                           ],
                           "additionalProperties": false
                         },
+                        "policy": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "documentId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "isOld": {
+                                  "type": "boolean"
+                                },
+                                "language": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "words": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "documentId",
+                                "isOld",
+                                "language",
+                                "title",
+                                "words"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "questions": {
                           "type": "array",
                           "items": {
@@ -3357,6 +3534,12 @@
                             "additionalProperties": false
                           }
                         },
+                        "said": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "situation": {
                           "anyOf": [
                             {
@@ -3370,6 +3553,9 @@
                                 "isRead": {
                                   "type": "boolean"
                                 },
+                                "isTested": {
+                                  "type": "boolean"
+                                },
                                 "title": {
                                   "type": "string"
                                 }
@@ -3377,6 +3563,7 @@
                               "required": [
                                 "id",
                                 "isRead",
+                                "isTested",
                                 "title"
                               ],
                               "additionalProperties": false
@@ -3394,7 +3581,70 @@
                             "retired"
                           ]
                         },
+                        "test": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "isOld": {
+                                  "type": "boolean"
+                                },
+                                "isPlaced": {
+                                  "type": "boolean"
+                                },
+                                "isRead": {
+                                  "type": "boolean"
+                                },
+                                "mark": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "writing": {
+                                  "type": "string",
+                                  "enum": [
+                                    "failed",
+                                    "notStarted",
+                                    "written",
+                                    "writing"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "isOld",
+                                "isPlaced",
+                                "isRead",
+                                "mark",
+                                "title",
+                                "writing"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "title": {
+                          "type": "string"
+                        },
+                        "today": {
                           "type": "string"
                         },
                         "version": {
@@ -3409,15 +3659,21 @@
                         "id",
                         "isOpen",
                         "isOwn",
+                        "isRequired",
                         "keeper",
+                        "law",
                         "left",
                         "notYet",
                         "official",
                         "points",
+                        "policy",
                         "questions",
+                        "said",
                         "situation",
                         "state",
+                        "test",
                         "title",
+                        "today",
                         "version"
                       ],
                       "additionalProperties": false
@@ -3528,6 +3784,18 @@
                               "null"
                             ]
                           },
+                          "documentId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "earlierWords": {
                             "type": [
                               "string",
@@ -3610,6 +3878,7 @@
                         },
                         "required": [
                           "document",
+                          "documentId",
                           "earlierWords",
                           "id",
                           "isAside",
@@ -3755,6 +4024,9 @@
                           "isReading": {
                             "type": "boolean"
                           },
+                          "isWhole": {
+                            "type": "boolean"
+                          },
                           "pages": {
                             "anyOf": [
                               {
@@ -3820,6 +4092,7 @@
                           "id",
                           "isFile",
                           "isReading",
+                          "isWhole",
                           "pages",
                           "problem",
                           "readAt",
@@ -5215,6 +5488,337 @@
                       "about",
                       "to",
                       "words"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "path": {
+                    "description": "A new person's first month, day by day. Once approved it's saved, and a person gives it to whoever joins",
+                    "type": "object",
+                    "properties": {
+                      "things": {
+                        "minItems": 1,
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "day": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "learn"
+                                },
+                                "trainingId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "day",
+                                "kind",
+                                "trainingId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "day": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "practice"
+                                },
+                                "situationId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "day",
+                                "kind",
+                                "situationId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "day": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "meet"
+                                },
+                                "who": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "buddy"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "lead"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ],
+                                  "type": "object"
+                                },
+                                "words": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                }
+                              },
+                              "required": [
+                                "day",
+                                "kind",
+                                "who",
+                                "words"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "day": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "do"
+                                },
+                                "who": {
+                                  "anyOf": [
+                                    {
+                                      "oneOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "buddy"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "lead"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "words": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                }
+                              },
+                              "required": [
+                                "day",
+                                "kind",
+                                "who",
+                                "words"
+                              ],
+                              "additionalProperties": false,
+                              "description": "who says it's done. null: the new person does"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "day": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "say"
+                                },
+                                "who": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "buddy"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "lead"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ],
+                                  "type": "object"
+                                },
+                                "words": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                }
+                              },
+                              "required": [
+                                "day",
+                                "kind",
+                                "who",
+                                "words"
+                              ],
+                              "additionalProperties": false,
+                              "description": "A question only a person answers about them, such as “Ready for calls?”"
+                            }
+                          ],
+                          "type": "object"
+                        },
+                        "description": "day 1 is each person's first day of work, 2 the next one they work, and 0 the day before they start"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "things",
+                      "title"
                     ],
                     "additionalProperties": false
                   },

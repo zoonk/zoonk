@@ -28,10 +28,12 @@ import {
   type GivenFacts,
   type LeadWeekFacts,
   type NudgeFacts,
+  type StillRightFacts,
   readDueSoon,
   readGiven,
   readLeadWeek,
   readNudge,
+  readStillRight,
 } from "./read-work-messages";
 
 /**
@@ -77,6 +79,8 @@ export type TeamsMessageFacts = {
   shown: ShownFacts;
   /** To whoever showed it: what was said back. */
   shownAnswer: ShownAnswerFacts;
+  /** The day came to ask whoever keeps a course if it's still right. */
+  stillRight: StillRightFacts;
   /** Somebody said a course they keep is wrong. */
   wrong: { from: string | null; path: string; words: string };
   /** Whoever keeps the course answered that. */
@@ -313,6 +317,8 @@ export const MESSAGE_READERS: Readers = {
   shown: { read: readShown, to: "leads" },
 
   shownAnswer: { read: readShownAnswer, to: "themselves" },
+
+  stillRight: { read: readStillRight, to: "themselves" },
 
   wrong: {
     read: async ({ db, message, person }) => {

@@ -115,7 +115,7 @@ describe("a company's morning", () => {
     );
 
     vi.setSystemTime(NEXT_YEAR);
-    const lots = await listRenewalLots(organizationId);
+    const lots = await listRenewalLots({ now: NEXT_YEAR, organizationId });
     const [personIds = []] = lots;
 
     await Promise.all([

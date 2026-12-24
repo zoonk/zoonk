@@ -4,6 +4,7 @@ import { LIBRARY_PATH } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getLibraryChapter } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
+import { leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -58,7 +59,7 @@ async function Chapter({ params }: Pick<Props, "params">) {
       <ChapterChoice
         company={address}
         cost={cost}
-        mayGive={role === "runs" || role === "owns" || leads}
+        mayGive={leadsPeople({ leads, role })}
         seen={seen}
       />
     </PlaceChildPage>

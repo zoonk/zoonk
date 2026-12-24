@@ -2,9 +2,17 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { getWayTaught } from "../../requirements/course-hours";
+import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
+import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
+import { readToday } from "../people/_utils/read-today";
+import { listAsks } from "../required/_utils/list-asks";
+import { getLawDates } from "../required/law-dates";
+import { toRequirementFacts } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -12,6 +20,7 @@ import {
   policySchema,
   readPolicy,
   readTest,
+  situationSchema,
   testSchema,
   toWriting,
   writingSchema,
@@ -63,6 +72,38 @@ const questionSchema = z.object({
   id: uuidSchema(),
   question: z.string(),
 });
+
+const lawSchema = z.object({
+  /** What it asks of a company like this one, by the lines of its card. */
+  askIds: z.array(z.string()),
+  cardId: z.string(),
+  everyMonths: z.int().nullable(),
+  isCompanysChoice: z.boolean(),
+  taught: z.enum(["elsewhere", "here", "inPerson"]),
+});
+
+/** The law a course answers while it's still ours, which has no lessons of the company's to list. */
+function readLaw(
+  { cardId }: { cardId: string },
+  company: Parameters<typeof toRequirementFacts>[0],
+): z.input<typeof lawSchema> | null {
+  const card = findLawCard(cardId);
+
+  if (!card) {
+    return null;
+  }
+
+  const facts = toRequirementFacts(company);
+  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
+
+  return {
+    askIds: listAsks(card, facts).map(({ id }) => id),
+    cardId,
+    everyMonths,
+    isCompanysChoice,
+    taught: getWayTaught(card, facts),
+  };
+}
 
 async function readEdition(
   db: TransactionClient,
@@ -116,7 +157,14 @@ export const seeTraining = defineTeamsRead({
   name: "seeTraining",
   needs: "writes",
   output: z.object({
-    documents: z.array(z.object({ id: uuidSchema(), title: z.string() })),
+    documents: z.array(
+      z.object({
+        id: uuidSchema(),
+        isFile: z.boolean(),
+        pages: z.int().nullable(),
+        title: z.string(),
+      }),
+    ),
     editions: z.array(editionSchema),
     id: uuidSchema(),
     isOpen: z.boolean(),
@@ -125,6 +173,8 @@ export const seeTraining = defineTeamsRead({
     /** A law asks for it. */
     isRequired: z.boolean(),
     keeper: personSchema.nullable(),
+    /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
+    law: lawSchema.nullable(),
     left: z.object({
       isUnchecked: z.boolean(),
       openPoints: z.int(),
@@ -140,25 +190,23 @@ export const seeTraining = defineTeamsRead({
     /** What people read and sign, as it was when somebody put it here. */
     policy: policySchema,
     questions: z.array(questionSchema),
+    /** What people wrote when it ended, for whoever keeps it right and whoever runs the company. */
+    said: z.array(z.string()),
     /** The practice that opens it. */
-    situation: z
-      .object({
-        id: uuidSchema(),
-        isRead: z.boolean(),
-        /** Whether it passed its own test since it last changed. */
-        isTested: z.boolean(),
-        title: z.string(),
-      })
-      .nullable(),
+    situation: situationSchema,
     state: stateSchema,
     /** The questions at its end: the ones people get, or newer ones that wait for a yes. */
     test: testSchema,
     title: z.string(),
+    today: z.date(),
     version: z.int(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId, seesNames }, db }, { trainingId }) => {
-    const [training, left, points] = await Promise.all([
+  run: async ({ actor, db, now }, { trainingId }) => {
+    const { organizationId, seesNames } = actor;
+
+    const [company, training, left, points] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
       db.teamsTraining.findFirst({
         include: {
           editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
@@ -179,39 +227,43 @@ export const seeTraining = defineTeamsRead({
     const { documentIds, questions, untold, words } = readBrief(training.brief);
     const untoldKeys = Object.values(untold).flat();
 
-    const [editions, documents, official, asked, untoldPoints] = await Promise.all([
-      Promise.all(
-        training.editions.map(async (edition) => ({
-          ...(await readEdition(prisma, { ...edition, organizationId })),
-          edition,
-        })),
-      ),
-      prisma.brandDocument.findMany({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, title: true },
-        where: { archivedAt: null, id: { in: documentIds }, organizationId },
-      }),
-      prisma.source.findMany({
-        orderBy: { title: "asc" },
-        select: { title: true, url: true },
-        where: {
-          lessons: {
-            some: {
-              lesson: {
-                homeChapter: {
-                  homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
+    const [editions, documents, official, asked, untoldPoints, said, { today }] = await Promise.all(
+      [
+        Promise.all(
+          training.editions.map(async (edition) => ({
+            ...(await readEdition(prisma, { ...edition, organizationId })),
+            edition,
+          })),
+        ),
+        prisma.brandDocument.findMany({
+          include: WITH_SIZE,
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          where: { archivedAt: null, id: { in: documentIds }, organizationId },
+        }),
+        prisma.source.findMany({
+          orderBy: { title: "asc" },
+          select: { title: true, url: true },
+          where: {
+            lessons: {
+              some: {
+                lesson: {
+                  homeChapter: {
+                    homeCourseId: { in: training.editions.map(({ courseId }) => courseId) },
+                  },
                 },
               },
             },
           },
-        },
-      }),
-      readAsked(prisma, {
-        noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
-        organizationId,
-      }),
-      db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
-    ]);
+        }),
+        readAsked(prisma, {
+          noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
+          organizationId,
+        }),
+        db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
+        findFeedback(prisma, { actor, keeperId: training.keeperId, now, trainingId }),
+        readToday(db, now),
+      ],
+    );
 
     const [first] = editions;
 
@@ -227,10 +279,15 @@ export const seeTraining = defineTeamsRead({
     const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
     const counts = new Map(points.map(({ _count, state }) => [state, _count]));
-    const { id, isOpen, keeper, situation, state, title, version } = training;
+    const { cardId, id, isOpen, keeper, situation, state, title, version } = training;
 
     return {
-      documents,
+      documents: documents.map((document) => ({
+        id: document.id,
+        isFile: document.origin === "upload",
+        pages: countPages(document),
+        title: document.title,
+      })),
       editions: editions.map(({ edition, lessons, naming, waiting }) => ({
         courseId: edition.courseId,
         id: edition.id,
@@ -247,6 +304,7 @@ export const seeTraining = defineTeamsRead({
       isOwn: editions.every(({ isOwn }) => isOwn),
       isRequired: training.cardId !== null,
       keeper: seesNames ? keeper : null,
+      law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
       left: {
         isUnchecked: left.isUnchecked,
         openPoints: left.openPoints,
@@ -268,6 +326,7 @@ export const seeTraining = defineTeamsRead({
         id: questionId,
         question,
       })),
+      said,
       situation: situation && {
         id: situation.id,
         isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
@@ -277,6 +336,7 @@ export const seeTraining = defineTeamsRead({
       state,
       test,
       title,
+      today,
       version,
     };
   },

@@ -1,0 +1,122 @@
+import { randomUUID } from "node:crypto";
+import { type CapabilityCase } from "./capability-case";
+import { sheetOf } from "./files-of";
+
+const RUN = ["maya", "victor"] as const;
+const LEAD = ["elena", "leo", ...RUN] as const;
+/** Whoever leads Support, about somebody in it. */
+const THEIR_LEAD = ["leo", ...RUN] as const;
+const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
+
+/** What a law asks, its proof and who may touch it. */
+export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
+  // One already added, which whoever may add it hears.
+  addPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId, places: {} }) },
+  addSignedSheet: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting, organizationId }) => ({
+      sheet: sheetOf(organizationId),
+      workIds: [lifting.workOf("carla")],
+    }),
+    input: ({ organizationId, refunds }) => ({
+      sheet: sheetOf(organizationId),
+      workIds: [refunds.workOf("noah")],
+    }),
+  },
+  answerCertificate: {
+    can: RUN,
+    input: ({ sentCertificateId }) => ({ certificateId: sentCertificateId, counts: null }),
+  },
+  answerLawQuestion: {
+    can: RUN,
+    input: () => ({ answer: { fact: "takesCards", is: true, kind: "company" } }),
+  },
+  // One of a law only a person teaches, which has no course of ours to change.
+  changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  // Corrected once already, which whoever may correct one hears.
+  correctProof: {
+    can: RUN,
+    input: ({ correctedProofId }) => ({
+      changes: { taughtBy: "Sam Okafor" },
+      proofId: correctedProofId,
+      why: "The name was wrong",
+    }),
+  },
+  excusePerson: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting }) => ({
+      until: "2026-06-01",
+      why: null,
+      workId: lifting.workOf("carla"),
+    }),
+    input: ({ refunds }) => ({
+      until: "2026-06-01",
+      why: "On leave",
+      workId: refunds.workOf("priya"),
+    }),
+  },
+  listInspectorLinks: { can: RUN, input: () => ({}) },
+  listPastLists: { can: RUN, input: () => ({}) },
+  listRequired: { can: RUN, input: () => ({}) },
+  listSentCertificates: { can: RUN, input: () => ({}) },
+  makeInspectorLink: { can: RUN, input: () => ({ days: 7 }) },
+  readInspectorFile: {
+    can: RUN,
+    input: ({ refunds }) => ({ shown: { trainingIds: [refunds.trainingId] } }),
+  },
+  readLawList: { can: RUN, input: () => ({}) },
+  readPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
+  readRequired: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
+  },
+  readSheets: {
+    can: LEAD,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
+  },
+  recordTaught: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting, people }) => ({
+      ...ROOM,
+      personIds: [people.carla.id],
+      trainingId: lifting.trainingId,
+    }),
+    input: ({ people, refunds }) => ({
+      ...ROOM,
+      personIds: [people.marcus.id],
+      trainingId: refunds.trainingId,
+    }),
+  },
+  saveLawPart: {
+    can: RUN,
+    input: ({ forklifts, people }) => ({
+      answererId: people.elena.id,
+      trainingId: forklifts.trainingId,
+    }),
+  },
+  seeLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  seeProofFile: {
+    can: THEIR_LEAD,
+    elsewhere: ({ warehouseProofId }) => ({ id: warehouseProofId }),
+    input: ({ correctedProofId }) => ({ id: correctedProofId }),
+  },
+  seeProofFolder: { can: LEAD, input: () => ({}) },
+  seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
+  setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
+  startPastTraining: {
+    can: RUN,
+    input: () => ({
+      fileName: "2025.csv",
+      rows: [
+        ["Name", "Course", "Completed"],
+        ["Nina Park", "Fire safety", "2025-10-04"],
+      ],
+    }),
+  },
+  stopInspectorLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
+  // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.
+  tellLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  undoPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
+};

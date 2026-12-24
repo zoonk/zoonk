@@ -2,6 +2,8 @@
 
 import { FactSheet } from "@/components/company/fact-sheet";
 import { useDayWords } from "@/components/given/day";
+import { useAway } from "@/components/people/away-sheet";
+import { AwayUntil } from "@/components/results/person";
 import { useChange } from "@/components/use-change";
 import { excusePersonAction } from "@/lib/actions/required-actions";
 import { toIsoDay } from "@/lib/days";
@@ -25,7 +27,7 @@ import {
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { CalendarOffIcon, EllipsisIcon, UndoIcon } from "lucide-react";
+import { CalendarOffIcon, EllipsisIcon, UndoIcon, UserMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type Requirement } from "./part-words";
@@ -63,14 +65,17 @@ function ExcuseSheet({
       onDone={() => onSave({ until, why: why.trim() || null })}
       title={t({
         description:
-          "Title of a sheet: somebody isn't at work for a while, so a training waits for them. {name} is that person.",
-        message: "{name} is on leave",
+          "Title of a sheet that says somebody doesn't need one training until a day, such as since they took it elsewhere. {name} is that person.",
+        message: "Excuse {name}",
         values: { name: person.name },
       })}
     >
       <Field>
         <FieldLabel htmlFor={`${id}-until`}>
-          {t({ description: "Label over the last day of somebody's leave.", message: "Until" })}
+          {t({
+            description: "Label over the day until which somebody is excused from a training.",
+            message: "Until",
+          })}
         </FieldLabel>
         <Input
           id={`${id}-until`}
@@ -99,22 +104,17 @@ function ExcuseSheet({
   );
 }
 
-function PersonMenu({
-  company,
-  person,
-  today,
-  workId,
-}: {
-  company: string;
-  person: Person;
-  today: Date;
-  workId: string;
-}) {
+/** They're out, which stops everything of theirs, or excused from this one alone. */
+function PersonMenu({ company, person, today }: { company: string; person: Person; today: Date }) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const [isOpen, setIsOpen] = useState(false);
+  const { excused, id, name, workId } = person;
+  const isAway = excused?.isAway === true;
+  const away = useAway({ company, person: { id, isAway, name } });
 
   const excuse = (until: string | null, why: string | null) =>
+    workId &&
     change(() => excusePersonAction({ company, input: { until, why, workId } }), {
       onReady: () => setIsOpen(false),
       refusals: {
@@ -134,9 +134,9 @@ function PersonMenu({
               aria-label={t({
                 description: "Names a menu about one person of a company.",
                 message: "More about {name}",
-                values: { name: person.name },
+                values: { name },
               })}
-              busy={pending}
+              busy={pending || away.pending}
               edge="end"
               size="icon-sm"
               variant="ghost"
@@ -146,25 +146,33 @@ function PersonMenu({
           <EllipsisIcon aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          {person.excused ? (
+          <DropdownMenuItem onClick={away.press}>
+            <CalendarOffIcon aria-hidden="true" />
+            {away.label}
+          </DropdownMenuItem>
+          {workId && excused && !isAway && (
             <DropdownMenuItem onClick={() => excuse(null, null)}>
               <UndoIcon aria-hidden="true" />
               {t({
-                description: "Menu item: somebody came back from leave.",
-                message: "They’re back",
+                description:
+                  "Menu item: somebody excused from a training has to take it after all.",
+                message: "Not excused anymore",
               })}
             </DropdownMenuItem>
-          ) : (
+          )}
+          {workId && !excused && (
             <DropdownMenuItem onClick={() => setIsOpen(true)}>
-              <CalendarOffIcon aria-hidden="true" />
+              <UserMinusIcon aria-hidden="true" />
               {t({
-                description: "Menu item: somebody isn't at work for a while.",
-                message: "On leave",
+                description:
+                  "Menu item: somebody doesn't need this training until a day, such as since they took it elsewhere.",
+                message: "Excuse from this one",
               })}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {away.sheet}
       {isOpen && (
         <ExcuseSheet
           busy={pending}
@@ -178,33 +186,35 @@ function PersonMenu({
   );
 }
 
-/** What keeps somebody from having it, or null for a thing they simply still have to do. */
-function usePersonState(person: Person, today: Date): string | null {
+/** What keeps somebody from having it, or nothing for a thing they simply still have to do. */
+function PersonState({ person: { excused, hasStarted }, today }: { person: Person; today: Date }) {
   const t = useExtracted();
   const words = useDayWords(today);
+  const until = excused?.until ? new Date(excused.until) : null;
 
-  if (person.excused) {
-    const until = words(new Date(person.excused.until), "sentence");
+  if (excused?.isAway) {
+    return <AwayUntil awayUntil={until} today={today} />;
+  }
 
+  if (excused && until) {
     return [
       t({
-        description: "Beside somebody a training waits for. {day} is a date.",
-        message: "On leave until {day}",
-        values: { day: until },
+        description: "Beside somebody who doesn't need a training for now. {day} is a date.",
+        message: "Excused until {day}",
+        values: { day: words(until, "sentence") },
       }),
-      person.excused.why,
+      excused.why,
     ]
       .filter(Boolean)
       .join(". ");
   }
 
-  return person.hasStarted
-    ? t({ description: "Beside somebody who began a training.", message: "Started" })
-    : null;
+  return (
+    hasStarted && t({ description: "Beside somebody who began a training.", message: "Started" })
+  );
 }
 
 function MissingRow({ company, person, today }: { company: string; person: Person; today: Date }) {
-  const state = usePersonState(person, today);
   const words = useDayWords(today);
   const due = person.dueOn && !person.excused ? new Date(person.dueOn) : null;
 
@@ -215,13 +225,15 @@ function MissingRow({ company, person, today }: { company: string; person: Perso
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{person.name}</ListRowTitle>
-        {state && <ListRowDescription>{state}</ListRowDescription>}
+        {(person.excused || person.hasStarted) && (
+          <ListRowDescription>
+            <PersonState person={person} today={today} />
+          </ListRowDescription>
+        )}
       </ListRowContent>
       {/* A day that passed isn't said: it's theirs to do, and never late. */}
       {due && due >= today && <ListRowTrailing>{words(due)}</ListRowTrailing>}
-      {person.workId && (
-        <PersonMenu company={company} person={person} today={today} workId={person.workId} />
-      )}
+      <PersonMenu company={company} person={person} today={today} />
     </ListRow>
   );
 }

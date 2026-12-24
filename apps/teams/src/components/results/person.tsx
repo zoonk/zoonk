@@ -1,10 +1,14 @@
 import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
+import { GivenMenuSpace } from "@/components/given/given-menu";
 import { useGivenTitle } from "@/components/given/given-title";
+import { TheirGivenMenu } from "@/components/given/their-given-menu";
 import { getFirstName } from "@/lib/first-name";
 import { getGroupPath, getShownPath } from "@/lib/lead-paths";
+import { getCertificatePath, getProofPhotoPath } from "@/lib/required-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
   ListRowContent,
@@ -15,6 +19,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { AwardIcon, LockIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -23,7 +28,6 @@ import { StateMark } from "./state-mark";
 type SeenPerson = z.output<typeof seePerson.output>;
 type Work = SeenPerson["works"][number];
 
-/** "Ana Souza" is Ana, beside what's Ana's. */
 /** The day it was finished or passed, or the day it's for. A day that went by isn't said. */
 function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work: Work }) {
   const t = useExtracted();
@@ -55,8 +59,27 @@ function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work
     : null;
 }
 
-function WorkRow({ today, work }: { today: Date; work: Work }) {
+/** What's done is done, a first month is changed in it, and what everybody has is for whoever runs the company. */
+function canChange({ by, doneOn }: Work, runs: boolean): boolean {
+  return !doneOn && by !== "firstMonth" && (runs || by !== "everyone");
+}
+
+function WorkRow({
+  company,
+  end,
+  name,
+  today,
+  work,
+}: {
+  company: string;
+  /** What the row ends with. `space` keeps a menu's room, for a list where another row has one. */
+  end: "menu" | "space" | null;
+  name: string;
+  today: Date;
+  work: Work;
+}) {
   const titleOf = useGivenTitle();
+  const title = titleOf(work);
 
   return (
     <ListRow className="items-center">
@@ -64,12 +87,23 @@ function WorkRow({ today, work }: { today: Date; work: Work }) {
         <GivenIcon isRequired={work.isRequired} kind={work.kind} />
       </ListRowIcon>
       <ListRowContent>
-        <ListRowTitle>{titleOf(work)}</ListRowTitle>
+        <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
       <ListRowTrailing>
         <WorkDay today={today} work={work} />
         <StateMark state={work.state} />
       </ListRowTrailing>
+      {end === "space" && <GivenMenuSpace />}
+      {end === "menu" && (
+        <TheirGivenMenu
+          company={company}
+          hasDay={work.kind !== "language"}
+          name={name}
+          title={title}
+          today={today}
+          work={{ ...work, isStarted: work.state === "started" }}
+        />
+      )}
     </ListRow>
   );
 }
@@ -133,18 +167,71 @@ export function PersonFacts({
   );
 }
 
+/** One of ours opens its page, and one from another school its photo. */
+function CertificateRow({
+  certificate: { code, hasFile, id, title, validUntil },
+  company,
+  today,
+}: {
+  certificate: SeenPerson["certificates"][number];
+  company: string;
+  today: Date;
+}) {
+  const t = useExtracted();
+  const words = useDayWords(today);
+
+  const row = (
+    <>
+      <ListRowIcon>
+        <AwardIcon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+      </ListRowContent>
+      {validUntil && (
+        <ListRowTrailing>
+          {t({
+            description: "At the end of a certificate's row. {day} is a date.",
+            message: "until {day}",
+            values: { day: words(validUntil) },
+          })}
+        </ListRowTrailing>
+      )}
+    </>
+  );
+
+  if (code) {
+    return <ListRowLink href={getCertificatePath(code)}>{row}</ListRowLink>;
+  }
+
+  return hasFile ? (
+    <a
+      className={LIST_ROW_INTERACTIVE_CLASS}
+      href={getProofPhotoPath({ company, proofId: id })}
+      rel="noreferrer"
+      target="_blank"
+    >
+      {row}
+      <RowChevron />
+    </a>
+  ) : (
+    <ListRow>{row}</ListRow>
+  );
+}
+
 /** What was given and when it was done. Nothing about how. */
 export function Person({
   certificates,
   company,
   name,
+  runs,
   shown,
   today,
   works,
-}: SeenPerson & { company: string }) {
+}: SeenPerson & { company: string; runs: boolean }) {
   const t = useExtracted();
-  const words = useDayWords(today);
   const firstName = getFirstName(name);
+  const otherEnd = works.some((work) => canChange(work, runs)) ? "space" : null;
 
   return (
     <>
@@ -158,7 +245,14 @@ export function Person({
         {works.length > 0 ? (
           <ListGroup>
             {works.map((work) => (
-              <WorkRow key={work.id} today={today} work={work} />
+              <WorkRow
+                company={company}
+                end={canChange(work, runs) ? "menu" : otherEnd}
+                key={work.id}
+                name={name}
+                today={today}
+                work={work}
+              />
             ))}
           </ListGroup>
         ) : (
@@ -195,24 +289,13 @@ export function Person({
         <PageSection>
           <PageSectionTitle>{t("Certificates")}</PageSectionTitle>
           <ListGroup>
-            {certificates.map(({ id, title, validUntil }) => (
-              <ListRow key={id}>
-                <ListRowIcon>
-                  <AwardIcon aria-hidden="true" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{title}</ListRowTitle>
-                </ListRowContent>
-                {validUntil && (
-                  <ListRowTrailing>
-                    {t({
-                      description: "At the end of a certificate's row. {day} is a date.",
-                      message: "until {day}",
-                      values: { day: words(validUntil) },
-                    })}
-                  </ListRowTrailing>
-                )}
-              </ListRow>
+            {certificates.map((certificate) => (
+              <CertificateRow
+                certificate={certificate}
+                company={company}
+                key={certificate.id}
+                today={today}
+              />
             ))}
           </ListGroup>
         </PageSection>

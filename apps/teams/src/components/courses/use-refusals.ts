@@ -3,7 +3,7 @@
 import { useExtracted } from "next-intl";
 
 /** What a change to a course says when it can't be done, by the reason core gives. */
-export function useCourseRefusals(): Readonly<Record<string, string>> {
+export function useCourseRefusals() {
   const t = useExtracted();
 
   const limitFull = t({

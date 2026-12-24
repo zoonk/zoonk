@@ -6,7 +6,7 @@ import { type TeamsActor } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getKeeperDay } from "../trainings/change-training";
 
-/** Whoever keeps a course right, and whoever runs the company. */
+/** Whoever keeps a course right, whatever else they do there, and whoever runs the company. */
 export function maySayStillRight(
   { personId, role }: Pick<TeamsActor, "personId" | "role">,
   { keeperId }: { keeperId: string | null },
@@ -18,7 +18,7 @@ export function maySayStillRight(
 export const sayStillRight = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "sayStillRight",
-  needs: "leads",
+  needs: "works",
   output: z.object({ askAgainOn: z.date() }),
   reach: "company",
   run: async ({ actor, db, now }, { trainingId }) => {

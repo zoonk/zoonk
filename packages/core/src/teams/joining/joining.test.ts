@@ -102,7 +102,10 @@ describe("a link in a group chat", () => {
     const token = await makeLink(world);
     const stranger = await userFixture();
 
-    await expect(readJoinLink(token)).resolves.toStrictEqual({ company: "Finch Home" });
+    await expect(readJoinLink(token)).resolves.toStrictEqual({
+      company: { color: null, logo: null, name: "Finch Home" },
+    });
+
     await expect(readJoinLink(newToken())).resolves.toBeNull();
 
     await signedInAs(stranger.id, async () => {

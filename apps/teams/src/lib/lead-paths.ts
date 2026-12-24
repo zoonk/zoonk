@@ -15,19 +15,22 @@ export function getTrainingPath(company: string, trainingId: string): string {
   return getCompanyPath(company, `/courses/${trainingId}`);
 }
 
-/** Who is where in a course, by name. */
+/** Who is where in a course, or who knows what changed in it, by name. */
 export function getProgressPath({
+  about,
   after,
   company,
   state,
   trainingId,
 }: {
+  about?: "news";
   after?: string;
   company: string;
   state?: WorkState;
   trainingId: string;
 }): string {
   const query = new URLSearchParams({
+    ...(about && { about }),
     ...(state && { state }),
     ...(after && { after }),
   }).toString();

@@ -1,6 +1,8 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { getGivenPath } from "@/lib/learn-paths";
+import { getSituationPagePath } from "@/lib/practice-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useState, useTransition } from "react";
 import { endAction, reviewAction } from "./practice-actions";
@@ -24,7 +26,16 @@ export function PracticeScreen({
   const [review, setReview] = useState<Review>(null);
   const [isReviewing, startReview] = useTransition();
   const ending = usePracticeAction();
-  const exitHref = getCompanyPath(company, "/practice");
+
+  // Whoever tries a page they're writing goes back to it.
+  // Part of a course, it goes on there: the lessons about what they missed are next.
+  const practiceHref = practice.courseId
+    ? getGivenPath(company, practice.courseId)
+    : getCompanyPath(company, "/practice");
+
+  const exitHref = practice.tryOf
+    ? getSituationPagePath({ company, situationId: practice.tryOf })
+    : practiceHref;
 
   function askForReview() {
     setReview(null);
@@ -71,6 +82,7 @@ export function PracticeScreen({
     <PracticeEndScreen
       company={company}
       end={{ ...practice.end, review: review ?? practice.end.review }}
+      exitHref={exitHref}
       isReviewing={isReviewing}
       onReview={askForReview}
       practice={practice}

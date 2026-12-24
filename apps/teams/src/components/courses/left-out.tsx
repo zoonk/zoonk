@@ -2,8 +2,7 @@
 
 import { useChange } from "@/components/use-change";
 import { addPointsAction, settlePointsAction } from "@/lib/actions/training-actions";
-import { getDraftPath, getLessonEditPath } from "@/lib/training-paths";
-import { type listPoints } from "@zoonk/core/teams/trainings/list-points";
+import { getDraftPath } from "@/lib/training-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -11,47 +10,23 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowLeading,
-  ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
-import { FileMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type z } from "zod";
+import { PlaceLink, type Point, usePlace } from "./place-link";
+import { SettledPoint } from "./settled-point";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 
-type Point = z.output<typeof listPoints.output>["points"][number];
 type OfTraining = { company: string; trainingId: string };
 
 const MAX_WHY = 400;
-
-/** Which page of which document says it. */
-function usePlace(): (point: Pick<Point, "document" | "page">) => string | null {
-  const t = useExtracted();
-
-  return ({ document, page }) => {
-    if (page === null) {
-      return document;
-    }
-
-    return document
-      ? t({
-          description: "Where a document says something, such as “Refund policy, page 4”.",
-          message: "{document}, page {page}",
-          values: { document, page: String(page) },
-        })
-      : t("page {page}", { page: String(page) });
-  };
-}
 
 /** Something the documents say that no lesson does: a person adds it or leaves it out, with their name on it. */
 function OpenPoint({
@@ -80,7 +55,11 @@ function OpenPoint({
           {earlierWords && !isGone && " "}
           {words}
         </ListRowTitle>
-        <ListRowDescription>{toPlace(point)}</ListRowDescription>
+        <ListRowDescription>
+          <PlaceLink company={company} point={point}>
+            {toPlace(point)}
+          </PlaceLink>
+        </ListRowDescription>
       </ListRowContent>
       <span className="flex items-center gap-2 self-center max-sm:basis-full max-sm:ps-7 max-sm:pb-3 sm:py-2">
         {isLaw ? (
@@ -151,69 +130,6 @@ function OpenPoint({
           value=""
         />
       )}
-    </ListRow>
-  );
-}
-
-function SettledPoint({ company, point, trainingId }: OfTraining & { point: Point }) {
-  const t = useExtracted();
-  const toPlace = usePlace();
-  const { lesson, page, settledBy, state, why, words } = point;
-  const isTaught = state === "taught" || state === "practiced";
-
-  const body = (
-    <>
-      <ListRowLeading>
-        {isTaught ? (
-          <StatusMark
-            label={t({ description: "A lesson teaches this rule.", message: "In the course" })}
-            status="done"
-          />
-        ) : (
-          <ListRowIcon>
-            <FileMinusIcon />
-          </ListRowIcon>
-        )}
-      </ListRowLeading>
-      <ListRowContent className={isTaught ? undefined : "py-2.5"}>
-        <ListRowTitle>{words}</ListRowTitle>
-        {!isTaught && (
-          <ListRowDescription>
-            {[
-              settledBy &&
-                t({
-                  description: "Who left something a document says out of a course.",
-                  message: "{name} left it out",
-                  values: { name: settledBy },
-                }),
-              why,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
-    </>
-  );
-
-  const place = page === null ? null : t("page {page}", { page: String(page) });
-
-  return lesson ? (
-    <ListRowLink
-      end={
-        <ListRowTrailing title={toPlace(point) ?? undefined}>
-          {place}
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}
-    >
-      {body}
-    </ListRowLink>
-  ) : (
-    <ListRow>
-      {body}
-      {place && <ListRowTrailing>{place}</ListRowTrailing>}
     </ListRow>
   );
 }

@@ -24,7 +24,7 @@ Nothing else opens these tables, and lint says so.
 
 Everything a page, a file, an email or the company's AI shows comes from one declaration, in [capabilities.ts](capabilities.ts). [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
 
-- **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`.
+- **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`. `works` is anybody there, for what only the capability can say who it's about, such as whoever keeps a course right.
 - **`reach`** is `people` for whatever reads or changes a record, which arrives already cut to whoever this person reaches, or `company` for the rest. Whoever writes courses reaches nobody, so `writes` with `people` doesn't compile. From a table of the company's, a person is their `id` and `name`.
 - **`tool`** is whether the company's own AI may use it. A name goes to one only when `actor.seesNames`.
 - **`output`** is a schema, and what it doesn't declare is dropped.
@@ -40,12 +40,20 @@ In a page, export a function of your own with `"use cache: private"` and plain v
 Two functions decide what's on somebody's list, and nothing else writes a `TeamsWork`.
 
 - **`giveMissing(tx, { now, organizationId, personIds })`** makes a list what it should be today: what reaches them, less what they have. Call it after anything that changes who gets what (an assignment made, changed or stopped, somebody in or out of a team), with the people it touches, from `findReachedPeople` when it's an assignment. Read them **before** you stop one. Up to `GIVE_LOT` people a write; more go in lots, from a workflow. It returns the new works, for whoever writes to those people.
+- **A new day or taking something back** says who it's for: `changeDay` and `stopGiving` are for everybody who has it, `changeTheirDay` and `takeBack` for one person. What a first month gives is changed in that month, and what everybody has only by whoever runs the company.
 - **`finishWork(tx, { facts, now, organizationId, workId })`** is the only writer of "done". Say what your part says in `facts` ([work-facts.ts](work/work-facts.ts)), or nothing when a lesson ended on its own `TeamsOwnPart`, and it answers `done` or what it still waits for. A new kind of part is a fact and a need in [list-needs.ts](work/_utils/list-needs.ts). `startWork` fixes the version and the language first.
 - **A course that opens with a practice is done when the practice is,** however it went. Waiting for the lessons somebody missed would show the company who did well. Those lessons are next for that person and the rest show as known, which is read from their own practice and never written on a work. Two things don't get this: a law's course, which is all of its lessons, and practice with a colleague, which keeps no words.
 - **A course that gains a part asks it of whoever hasn't finished:** a practice and a signature at once, a test only of whoever hasn't begun. After taking a part out, call `finishWhoWaited`.
 - **A document to sign can stand alone:** a training with a policy and no editions. What people sign is a copy of its words that day, so a change to the file changes nothing until somebody puts the new words there.
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
 - **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does.
+
+## Somebody new
+
+- **A first month (`TeamsPath`) is rows, and giving it makes one ordinary assignment for each.** Each row keeps which assignments give it ([path-contract.ts](path/path-contract.ts)), so its day is the row's, never `dueOn` or `dueInDays` on the assignment.
+- **Its days are days of work, from each person's first one** ([month-days.ts](path/_utils/month-days.ts)), and move by the days of work somebody missed. Whoever was there before it was given never gets it, unless they change teams ([month-start.ts](path/_utils/month-start.ts)).
+- **"Their lead" and "their buddy" are worked out when they're read** ([find-who.ts](path/_utils/find-who.ts)), so a new lead has them the same day. Never save whom that was.
+- **Whether somebody is ready is a person's yes.** "Not yet" is kept nowhere: the question comes back a week later.
 
 ## Making a course
 
@@ -57,6 +65,14 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **Another language goes out by itself** once it says every rule the first one says. Until then, people who read it get the first one.
 - **What an AI asks for is a proposal** ([proposals/](proposals/propose.ts)): it changes nothing until somebody opened every part and approved with their own passkey. A new thing an AI may ask for is a part in `apply-part.ts`, never a tool that writes.
 - **"This isn't how we do it" goes to one person,** whoever keeps the course right, and only they can read it. The name goes with it only when it was left on.
+
+## Before an account
+
+[try/](try/run-visitor.ts) is all a visitor may do. Their practice is an ordinary run in our own company, `VISITOR_PLACE` in place of an address, for a guest account that a cookie of its own names.
+
+- **Code reads the sentence first** (`match-need.ts`), and only when it's sure. `decideNeed` asks a model for the rest, at a press.
+- **What costs us is claimed before the work** ([visitor-budget.ts](try/visitor-budget.ts)), from a small day of its own that takes nothing from zoonk.com's visitors or a company page's. Once it's used up something still opens, and nobody reads about a budget.
+- **A visitor opens only our lessons on laws and zoonk.com's public ones** (`try-lesson.ts`), and code alone checks an answer.
 
 ## Tests every capability joins
 

@@ -1,3 +1,4 @@
+import { ProposedPath } from "@/components/path/proposed-path";
 import { toIsoDay } from "@/lib/days";
 import { type getProposal } from "@/lib/my-trainings";
 import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
@@ -183,7 +184,7 @@ export async function Proposal({
 }) {
   const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
   const changes = new Map((review?.changes ?? []).map((change) => [change.id, change]));
-  const { give, message, parts, reason, situation, why } = proposal;
+  const { give, message, parts, path, reason, situation, why } = proposal;
 
   return (
     <>
@@ -242,6 +243,7 @@ export async function Proposal({
           </ListGroup>
         </PageSection>
       )}
+      {path && <ProposedPath path={path} />}
       <ForWhom give={give} message={message} />
     </>
   );

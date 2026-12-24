@@ -76,19 +76,33 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
     isAboutTheirs: true,
   },
   goBackInPractice: aboutRun(() => ({ position: 1 })),
+  // Whoever comes second hears it's taken, which only somebody who got in does.
+  joinColleague: { input: ({ practice }) => ({ code: practice.code }), isAboutTheirs: false },
   listMyPractices: { input: () => ({}), isAboutTheirs: false },
   listMyShown: { input: () => ({}), isAboutTheirs: false },
+  openTry: {
+    input: ({ practice }) => ({
+      channel: "chat",
+      isHard: false,
+      language: "en",
+      page: sofaArrivedTorn.page,
+      situationId: practice.situationId,
+    }),
+    isAboutTheirs: false,
+  },
   readPracticeForModel: aboutRun(),
   savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
   savePracticeReview: aboutRun(() => ({
     positions: [],
     review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
   })),
+  seeColleagueInvite: { input: ({ practice }) => ({ code: practice.code }), isAboutTheirs: false },
   seeColleaguePart: {
     input: ({ practice }, persona) => ({ runId: practice.colleagueRunOf(persona) }),
     isAboutTheirs: true,
   },
   seePractice: aboutRun(),
+  seePracticeHint: aboutRun(),
   seeSituation: {
     input: ({ practice }) => ({ situationId: practice.situationId, workId: null }),
     isAboutTheirs: false,

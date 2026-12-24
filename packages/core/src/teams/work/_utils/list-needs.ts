@@ -96,6 +96,8 @@ function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNee
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { card, facts, hasEditions, training, work } = input;
+  // Whoever was in the room had the lessons of a company's own course there. A law's still asks for the ones on it.
+  const hadItThere = card === null && Boolean(work.taughtOn);
   const isRead = hasEditions || (card !== null && isTaughtHere(card, facts));
   // A handbook to sign is the document alone.
   const isOnlySigned = !hasEditions && card === null && Boolean(training?.policyHash);
@@ -106,7 +108,7 @@ function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
 
   return [
     canPractice(input) && !work.practicedOn && "practice",
-    ...(isRead ? listLessonNeeds(input) : []),
+    ...(isRead && !hadItThere ? listLessonNeeds(input) : []),
     ((!isRead && !isOnlySigned) || inPerson === true) && !work.taughtOn && "inPerson",
     ...listSigningNeeds(input),
   ];

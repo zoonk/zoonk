@@ -6,6 +6,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompany } from "../_test-utils/two-ninas";
+import { systemDb } from "./system-db";
 
 const PRIVATE = "Everything a Teams company owns is private";
 const KEPT = "A proof of training is kept as it is";
@@ -22,6 +23,26 @@ function proof(personId: string, attrs: { importId?: string; keepUntil?: Date } 
     ...attrs,
   };
 }
+
+describe("a door to a company's tables", () => {
+  it("finds and changes nobody when it's asked for nobody", async () => {
+    const { organizationId } = await makeTeamsWorld();
+    const { teamsPerson } = systemDb(prisma, organizationId);
+    const everybody = await teamsPerson.count();
+    const changed = await teamsPerson.updateMany({ data: { name: "Lost" }, where: { OR: [] } });
+
+    const counts = await Promise.all([
+      teamsPerson.count({ where: { OR: [] } }),
+      teamsPerson.count({ where: { AND: [{ OR: [] }] } }),
+      teamsPerson.count({ where: { groups: { some: { OR: [] } } } }),
+      teamsPerson.count({ where: { NOT: { OR: [] } } }),
+    ]);
+
+    expect(everybody).toBeGreaterThan(1);
+    expect(changed).toStrictEqual({ count: 0 });
+    expect(counts).toStrictEqual([0, 0, 0, everybody]);
+  });
+});
 
 describe("a company's tables", () => {
   it("refuse a public course, lesson, question, source, picture or document, and the same turned public", async () => {

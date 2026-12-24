@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../../access/system-db";
+import { findPeopleByName } from "./find-by-name";
 
 const MAX_FOUND = 20;
 
@@ -9,16 +10,6 @@ export async function findPresentNames(
   db: TransactionClient,
   { organizationId, search }: { organizationId: string; search: string },
 ): Promise<{ id: string; name: string }[]> {
-  const people = await systemDb(db, organizationId).teamsPerson.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true },
-    take: MAX_FOUND,
-    where: {
-      approvedAt: { not: null },
-      leftOn: null,
-      name: { contains: search, mode: "insensitive" },
-    },
-  });
-
-  return people.map(({ id, name }) => ({ id, name }));
+  const people = await findPeopleByName(systemDb(db, organizationId), search);
+  return people.slice(0, MAX_FOUND);
 }

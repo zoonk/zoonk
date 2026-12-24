@@ -1,3 +1,4 @@
+import { getCompanyPath } from "@/lib/company-paths";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -8,6 +9,8 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import {
   BookOpenIcon,
   DownloadIcon,
@@ -23,7 +26,7 @@ type Taken = { href: string; icon: LucideIcon; label: string; what: string };
 
 /** Each file is a link of the browser's own, so it downloads with nothing else running. */
 export async function TakeRows({ company }: { company: string }) {
-  const t = await getExtracted();
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   const rows: Taken[] = [
     {
@@ -37,6 +40,16 @@ export async function TakeRows({ company }: { company: string }) {
       icon: UsersIcon,
       label: t("People and what they finished"),
       what: t("A spreadsheet"),
+    },
+    {
+      href: getPathname({ href: getCompanyPath(company, "/settings/data/proof"), locale }),
+      icon: ShieldIcon,
+      label: t("Proof of training"),
+      what: t({
+        description:
+          "Under a company's proof of training, which downloads as a file that opens in any browser.",
+        message: "A page for each person, to read or print",
+      }),
     },
     {
       href: `/api/data/${company}/proof`,

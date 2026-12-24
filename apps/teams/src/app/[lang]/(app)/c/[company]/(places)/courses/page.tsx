@@ -6,6 +6,7 @@ import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
 import { CertificatesRow } from "@/components/required/certificates-row";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCourses } from "@/lib/my-learning";
+import { leadsPeople } from "@/lib/places";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { BookOpenIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Courses({ params }: Pick<Props, "params">) {
-  const [t, { address, role }] = await Promise.all([
+  const [t, { address, leads, role }] = await Promise.all([
     getExtracted(),
     getMyPlace({ params, place: "courses" }),
   ]);
@@ -38,7 +39,7 @@ async function Courses({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      {writes && <CompanyCourses company={address} />}
+      {writes && <CompanyCourses company={address} seesProgress={leadsPeople({ leads, role })} />}
       {!isEmpty && <MyCourses company={address} {...seen.data} />}
       {isEmpty && !writes && <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />}
       <CertificatesRow company={address} />

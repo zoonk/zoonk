@@ -93,6 +93,8 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
   searchLibrary: { can: WRITE, input: () => ({ words: "excel formulas" }) },
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeDocumentFile: { can: WRITE, input: ({ draft }) => ({ documentId: draft.fileId }) },
+  seeDocumentPage: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   seeLibraryChapter: {
     can: WRITE,
     input: ({ draft }) => ({ chapterId: draft.library.chapterIds[0] }),

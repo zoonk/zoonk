@@ -30,6 +30,7 @@ async function Tried({ params }: Pick<Props, "params">) {
       <LessonPreview
         check={checkPreviewAction.bind(null, organizationId)}
         exitHref={getLessonEditPath({ company, lessonId, trainingId })}
+        isHelp
         preview={answer.preview}
       />
       <MarkRead company={company} lessonId={lessonId} trainingId={trainingId} />

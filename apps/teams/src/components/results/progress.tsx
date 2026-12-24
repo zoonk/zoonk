@@ -5,17 +5,21 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
+import { RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { useDayWords } from "../given/day";
@@ -108,6 +112,50 @@ export function Progress({
   );
 }
 
+/** What changed last, and how many know. Once everybody does, how long it took. Its names are one press away. */
+export function News({
+  company,
+  news,
+  trainingId,
+}: InCompany & Pick<SeenProgress, "news" | "trainingId">) {
+  const t = useExtracted();
+
+  if (!news) {
+    return null;
+  }
+
+  const { days, done, people, words } = news;
+
+  return (
+    <ListGroup>
+      <ListRowLink href={getProgressPath({ about: "news", company, trainingId })}>
+        <ListRowIcon>
+          <RefreshCwIcon />
+        </ListRowIcon>
+        <ListRowContent className="py-2.5">
+          <ListRowTitle>
+            {days === null
+              ? t({
+                  description:
+                    "How many people read what changed in a course they took, of everybody who was told: 7 of 9.",
+                  message: "{done, number} of {people, number} know what changed",
+                  values: { done, people },
+                })
+              : t({
+                  description:
+                    "How long it took until everybody who took a course read what changed in it.",
+                  message:
+                    "{days, plural, =0 {Everyone knew the same day} one {Everyone knew in # day} other {Everyone knew in # days}}",
+                  values: { days },
+                })}
+          </ListRowTitle>
+          <ListRowDescription>{words}</ListRowDescription>
+        </ListRowContent>
+      </ListRowLink>
+    </ListGroup>
+  );
+}
+
 /** The subjects most people get wrong at first: an order, no numbers, and never who. `action` is for the hardest. */
 export function HardSubjects({
   action,
@@ -174,6 +222,50 @@ export function Helped({ helped }: Pick<SeenProgress, "helped">) {
   };
 
   return helped ? <p className="text-muted-foreground text-sm">{words[helped]}</p> : null;
+}
+
+const FIRST_SAID = 5;
+
+function SaidRows({ said }: Pick<SeenProgress, "said">) {
+  return (
+    <ListGroup as="ul">
+      {said.map((words) => (
+        <li key={words}>
+          <ListRow>
+            <ListRowContent>
+              <ListRowTitle className="font-normal whitespace-pre-line">{words}</ListRowTitle>
+            </ListRowContent>
+          </ListRow>
+        </li>
+      ))}
+    </ListGroup>
+  );
+}
+
+/** What people wrote when it ended, in no order and with no name or day. */
+export function Said({ said }: Pick<SeenProgress, "said">) {
+  const t = useExtracted();
+
+  return said.length > 0 ? (
+    <PageSection>
+      <PageSectionTitle>
+        {t({
+          description: "Title over what people wrote about a course when it ended, with no names.",
+          message: "What would make it better",
+        })}
+      </PageSectionTitle>
+      <SaidRows said={said.slice(0, FIRST_SAID)} />
+      {said.length > FIRST_SAID && (
+        <QuietDisclosure
+          label={t("{count, plural, one {# more} other {# more}}", {
+            count: said.length - FIRST_SAID,
+          })}
+        >
+          <SaidRows said={said.slice(FIRST_SAID)} />
+        </QuietDisclosure>
+      )}
+    </PageSection>
+  ) : null;
 }
 
 type Names = z.output<typeof listProgress.output>;

@@ -29,7 +29,7 @@ export const MESSAGE_WRITERS: Writers = {
           description: "Button in an email: opens the company's page.",
           message: "Open it",
         }),
-        path: `/c/${company.address}`,
+        path: `/c/${company.address}/first`,
       },
       lines: present([
         by &&
@@ -269,12 +269,19 @@ export const MESSAGE_WRITERS: Writers = {
     return {
       action: { label: await writeOpen(locale), path: `/c/${company.address}` },
       lines: [],
-      subject: t({
-        description:
-          "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
-        message: "{name}: {title}",
-        values: { name: from, title },
-      }),
+      subject:
+        title === null
+          ? t({
+              description: "Email subject. {name} is somebody at the reader's company who wrote.",
+              message: "{name} wrote to you",
+              values: { name: from },
+            })
+          : t({
+              description:
+                "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
+              message: "{name}: {title}",
+              values: { name: from, title },
+            }),
     };
   },
 
@@ -283,6 +290,27 @@ export const MESSAGE_WRITERS: Writers = {
   shown: writeShown,
 
   shownAnswer: writeAnswered,
+
+  stillRight: async ({ company, facts: { path, title }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+      lines: [
+        t({
+          description:
+            "Email to whoever keeps a course right at a company, every six months. The button opens the course.",
+          message: "You keep it right, and it’s been six months since anybody checked.",
+        }),
+      ],
+      subject: t({
+        description:
+          "Email subject. {title} is a course, and whoever keeps it right is asked if what it teaches is still true.",
+        message: "Is {title} still right?",
+        values: { title },
+      }),
+    };
+  },
 
   wrong: writeWrong,
 

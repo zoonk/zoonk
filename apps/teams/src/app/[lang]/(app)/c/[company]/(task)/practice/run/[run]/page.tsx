@@ -1,7 +1,14 @@
 import { ColleagueAnswers, ColleaguePlays } from "@/components/practice/colleague-screens";
+import { OtherPhone } from "@/components/practice/other-phone";
 import { PracticeScreen } from "@/components/practice/practice-screen";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
+import { WaitForColleague } from "@/components/practice/wait-for-colleague";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getColleaguePart, getPractice } from "@/lib/my-practice";
+import { getJoinPath } from "@/lib/practice-paths";
+import { getThisOrigin } from "@/lib/this-origin";
+import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { QrCode } from "@zoonk/ui/components/qr-code";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -22,34 +29,56 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function ColleagueRun({
   company,
+  isStarted,
+  practice,
   runId,
-  side,
 }: {
   company: string;
+  /** Whoever started it didn't wait for the other phone. */
+  isStarted: boolean;
+  practice: SeenPractice;
   runId: string;
-  side: string;
 }) {
-  if (side === "play") {
-    const part = await getColleaguePart({ company, runId });
+  const { code, end, partner, side, title } = practice;
 
-    return part.status === "ready" && !part.data.isEnded ? (
-      <ColleaguePlays company={company} part={part.data} runId={runId} />
-    ) : (
-      notFound()
+  if (end) {
+    notFound();
+  }
+
+  if (code && !isStarted) {
+    const [t, origin] = await Promise.all([getExtracted(), getThisOrigin()]);
+    const url = `${origin}${getJoinPath({ code, company })}`;
+
+    return (
+      <>
+        <OtherPhone
+          code={code}
+          exitHref={getCompanyPath(company, "/practice")}
+          qr={<QrCode className="size-56" label={t("The code for the other phone")} url={url} />}
+          startHref={getCompanyPath(company, `/practice/run/${runId}?started`)}
+          title={title}
+          url={url}
+        />
+        <WaitForColleague />
+      </>
     );
   }
 
-  const found = await getPractice({ company, runId });
+  if (side !== "play") {
+    return <ColleagueAnswers company={company} practice={practice} runId={runId} />;
+  }
 
-  return found.status === "ready" && !found.data.end ? (
-    <ColleagueAnswers company={company} practice={found.data} runId={runId} />
+  const part = await getColleaguePart({ company, runId });
+
+  return part.status === "ready" ? (
+    <ColleaguePlays company={company} part={part.data} partner={partner} runId={runId} />
   ) : (
     notFound()
   );
 }
 
 async function Run({ params, searchParams }: Props) {
-  const [{ company, run: runId }, { side }] = await Promise.all([params, searchParams]);
+  const [{ company, run: runId }, { started }] = await Promise.all([params, searchParams]);
   const found = await getPractice({ company, runId });
 
   if (found.status !== "ready") {
@@ -58,7 +87,12 @@ async function Run({ params, searchParams }: Props) {
 
   if (found.data.channel === "colleague") {
     return (
-      <ColleagueRun company={company} runId={runId} side={side === "play" ? "play" : "answer"} />
+      <ColleagueRun
+        company={company}
+        isStarted={started !== undefined}
+        practice={found.data}
+        runId={runId}
+      />
     );
   }
 

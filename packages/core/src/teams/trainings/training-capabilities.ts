@@ -9,6 +9,7 @@ import {
   takeOutDocument,
 } from "../documents/change-documents";
 import { listDocuments } from "../documents/list-documents";
+import { seeDocumentFile, seeDocumentPage } from "../documents/see-document-page";
 import { addLanguage, updateLanguage } from "../languages/add-language";
 import { searchLibrary } from "../library/search-library";
 import { seeLibraryChapter } from "../library/see-library-chapter";
@@ -74,6 +75,8 @@ export const TRAINING_CAPABILITIES = [
   readDocumentAgain,
   retireTraining,
   seeCourseChanges,
+  seeDocumentFile,
+  seeDocumentPage,
   seeOwnAi,
   seeProposal,
   seeTraining,

@@ -19,6 +19,7 @@ export function PlaceFrame({
   foot,
   identity,
   navigation,
+  search,
   tabs,
 }: {
   account: React.ReactNode;
@@ -27,6 +28,8 @@ export function PlaceFrame({
   foot?: React.ReactNode;
   identity: React.ReactNode;
   navigation: React.ReactNode;
+  /** The box that finds something in this place. */
+  search?: React.ReactNode;
   tabs: React.ReactNode;
 }) {
   const t = useExtracted();
@@ -43,6 +46,7 @@ export function PlaceFrame({
               expandLabel={t("Expand sidebar")}
             />
           </SidebarHeaderRow>
+          {search}
         </SidebarHeader>
         <SidebarBody className="gap-4">{navigation}</SidebarBody>
         <SidebarFooter>

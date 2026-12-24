@@ -25,6 +25,7 @@ export function Give({
   company,
   disabled = false,
   from,
+  onGiven,
   size,
   today,
   variant = "outline",
@@ -36,6 +37,8 @@ export function Give({
   company: string;
   disabled?: boolean;
   from: GiveFrom;
+  /** Once somebody has it. */
+  onGiven?: () => void;
   size?: React.ComponentProps<typeof Button>["size"];
   today: Date;
   variant?: React.ComponentProps<typeof Button>["variant"];
@@ -101,6 +104,7 @@ export function Give({
               onDone={() => {
                 setIsOpen(false);
                 setPicked(null);
+                onGiven?.();
               }}
               today={today}
               what={what}

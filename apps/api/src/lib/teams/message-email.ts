@@ -1,7 +1,8 @@
+import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
 import { type TeamsEmail, getTeamsUrl } from "@zoonk/core/teams/messages/send-messages";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
-import { type MessageWords } from "./message-parts";
+import { type MessageWords, type Written } from "./message-parts";
 import { MESSAGE_WRITERS } from "./message-words";
 
 const FONT = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -67,66 +68,12 @@ function render({
   return `<div style="${FONT};font-size:15px;line-height:1.6;color:${INK};max-width:480px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td>${renderMark(company)}</td><td style="padding-left:12px;font-weight:600">${escapeHtml(company.name)}</td></tr></table><h1 style="font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px">${escapeHtml(title)}</h1>${paragraphs}<p style="margin:24px 0 0"><a href="${escapeHtml(url)}" style="${BUTTON}">${escapeHtml(action.label)}</a></p>${note ? `<p style="margin:28px 0 0;font-size:12px;color:${MUTED}">${escapeHtml(note)}</p>` : ""}</div>`;
 }
 
-function writeMessage(message: TeamsEmail): Promise<MessageWords> {
-  switch (message.kind) {
-    case "answer":
-      return MESSAGE_WRITERS.answer(message);
-
-    case "approved":
-      return MESSAGE_WRITERS.approved(message);
-
-    case "asked":
-      return MESSAGE_WRITERS.asked(message);
-
-    case "askedToPay":
-      return MESSAGE_WRITERS.askedToPay(message);
-
-    case "bill":
-      return MESSAGE_WRITERS.bill(message);
-
-    case "buddy":
-      return MESSAGE_WRITERS.buddy(message);
-
-    case "dueSoon":
-      return MESSAGE_WRITERS.dueSoon(message);
-
-    case "firstMonth":
-      return MESSAGE_WRITERS.firstMonth(message);
-
-    case "given":
-      return MESSAGE_WRITERS.given(message);
-
-    case "invite":
-      return MESSAGE_WRITERS.invite(message);
-
-    case "leadWeek":
-      return MESSAGE_WRITERS.leadWeek(message);
-
-    case "newPeople":
-      return MESSAGE_WRITERS.newPeople(message);
-
-    case "wrong":
-      return MESSAGE_WRITERS.wrong(message);
-
-    case "shown":
-      return MESSAGE_WRITERS.shown(message);
-    case "shownAnswer":
-      return MESSAGE_WRITERS.shownAnswer(message);
-    case "wrongAnswer":
-      return MESSAGE_WRITERS.wrongAnswer(message);
-
-    case "notice":
-      return MESSAGE_WRITERS.notice(message);
-
-    case "nudge":
-      return MESSAGE_WRITERS.nudge(message);
-
-    case "question":
-      return MESSAGE_WRITERS.question(message);
-
-    default:
-      return message satisfies never;
-  }
+/** Its kind's own writer, which takes that kind's own facts. */
+function writeMessage<Kind extends TeamsMessageKind>(
+  kind: Kind,
+  message: Written<Kind>,
+): Promise<MessageWords> {
+  return MESSAGE_WRITERS[kind](message);
 }
 
 /**
@@ -134,7 +81,7 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
  * counts as sent.
  */
 export async function sendTeamsEmail(message: TeamsEmail): Promise<"refused" | "sent"> {
-  const written = await writeMessage(message);
+  const written = await writeMessage(message.kind, message);
   const words = message.words ? { ...written, lines: [message.words] } : written;
   const url = getTeamsUrl(words.action.path);
 

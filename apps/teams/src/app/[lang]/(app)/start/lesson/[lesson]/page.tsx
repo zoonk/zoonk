@@ -28,6 +28,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
     <LessonPreview
       check={checkTriedAnswerAction}
       exitHref={START_PATH}
+      isHelp
       isVisitor
       preview={preview}
     />

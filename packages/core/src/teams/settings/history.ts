@@ -18,8 +18,6 @@ const entrySchema = z.object({
   id: uuidSchema(),
   kind: z.enum(HISTORY_KINDS),
   personName: z.string().nullable(),
-  /** Who something was given to, by team or by name. Nobody here is everybody. */
-  to: z.array(z.string()),
   toolName: z.string().nullable(),
 });
 
@@ -47,7 +45,7 @@ export const readHistory = defineTeamsRead({
 
     const about = { where: { id: { in: ids } } };
 
-    const [people, groups, trainings, situations, documents, given] = await Promise.all([
+    const [people, groups, trainings, situations, documents] = await Promise.all([
       db.teamsPerson.findMany({ select: { id: true, name: true }, ...about }),
       db.teamsGroup.findMany({ select: { id: true, name: true }, ...about }),
       db.teamsTraining.findMany({ select: { id: true, title: true }, ...about }),
@@ -56,28 +54,12 @@ export const readHistory = defineTeamsRead({
         select: { id: true, title: true },
         where: { id: { in: ids }, organizationId },
       }),
-      db.teamsAssignment.findMany({
-        select: {
-          id: true,
-          targets: {
-            select: { group: { select: { name: true } }, person: { select: { name: true } } },
-          },
-        },
-        ...about,
-      }),
     ]);
 
     const nameOf = new Map([
       ...[...people, ...groups].map(({ id, name }) => [id, name] as const),
       ...[...trainings, ...situations, ...documents].map(({ id, title }) => [id, title] as const),
     ]);
-
-    const toOf = new Map(
-      given.map(({ id, targets }) => [
-        id,
-        targets.flatMap(({ group, person }) => group?.name ?? person?.name ?? []),
-      ]),
-    );
 
     return {
       entries: entries.map((entry) => ({
@@ -89,7 +71,6 @@ export const readHistory = defineTeamsRead({
         id: entry.id,
         kind: z.enum(HISTORY_KINDS).parse(entry.what),
         personName: entry.personName,
-        to: toOf.get(entry.aboutId ?? "") ?? [],
         toolName: entry.toolName,
       })),
       next: found.length > PAGE_SIZE ? (entries.at(-1)?.id ?? null) : null,

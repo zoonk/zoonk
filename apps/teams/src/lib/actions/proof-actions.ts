@@ -1,7 +1,9 @@
 "use server";
 
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
-import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { changeTeams, readTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
+import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { correctProof } from "@zoonk/core/teams/proof/correct-proof";
 import { readPastFrom } from "@zoonk/core/teams/proof/past-training";
 import { keepSentFile, removeUnusedFile } from "@zoonk/core/teams/proof/proof-files";
@@ -22,6 +24,39 @@ const taughtSchema = sentTo(recordTaught);
 const sheetSchema = sentTo(addSignedSheet);
 const certificateSchema = sentTo(sendCertificate);
 const answerSchema = sentTo(answerCertificate);
+const teamSchema = z.object({ company: z.string(), groupId: z.string() });
+
+/** As many as one room holds. */
+const MOST_IN_ROOM = 200;
+
+type NamedPeople = TeamsAnswer<{ id: string; name: string }[]>;
+
+/** Everybody in a team this person reaches, to mark who was in the room. */
+async function readTeam(
+  asked: z.output<typeof teamSchema>,
+  { after, before = [] }: { after?: string; before?: { id: string; name: string }[] } = {},
+): Promise<NamedPeople> {
+  const { company, groupId } = asked;
+  const page = await readTeams(listPeople, { company, input: { after, groupId } });
+
+  if (page.status !== "ready") {
+    return page;
+  }
+
+  const { next, people } = page.data;
+  const all = [...before, ...people.map(({ id, name }) => ({ id, name }))];
+
+  return next && all.length < MOST_IN_ROOM
+    ? readTeam(asked, { after: next, before: all })
+    : { data: all.slice(0, MOST_IN_ROOM), status: "ready" };
+}
+
+export async function findGroupPeopleAction(
+  sent: Unchecked<z.input<typeof teamSchema>>,
+): Promise<NamedPeople> {
+  const { data } = teamSchema.safeParse(sent);
+  return data ? readTeam(data) : INVALID;
+}
 
 /** A photo is kept for good before the change that names it, so no record ever points at one that expired. */
 export async function recordTaughtAction(sent: Unchecked<z.input<typeof taughtSchema>>) {

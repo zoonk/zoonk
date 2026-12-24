@@ -21,7 +21,7 @@ export function JoinForm({
   title,
   token,
 }: {
-  company: string;
+  company: { color: string | null; logo: string | null; name: string };
   personName: string;
   title: string;
   token: string;
@@ -49,7 +49,7 @@ export function JoinForm({
             </BottomBarActions>
           </BottomBar>
         }
-        mark={<CompanyName name={company} />}
+        mark={<CompanyName {...company} />}
         title={title}
       >
         <Field>

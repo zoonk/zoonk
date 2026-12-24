@@ -4,15 +4,18 @@ import {
 } from "../practice/practice-capabilities";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { changeLogo, seeLogoFolder } from "./company/change-logo";
 import { seeDayOne } from "./company/day-one";
 import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "./cover/who-learns-alone";
 import { markClosed, openAgain, seeClosing } from "./data/close-company";
 import { listCourseWords, listEveryProof } from "./data/take-out";
+import { changeDay, changeTheirDay } from "./giving/change-day";
 import { give } from "./giving/give";
 import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
+import { seeGiving } from "./giving/see-giving";
 import { seeGroup } from "./giving/see-group";
-import { stopGiving } from "./giving/stop-giving";
+import { stopGiving, takeBack } from "./giving/stop-giving";
 import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
 import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
@@ -80,6 +83,7 @@ import { readSheets } from "./required/read-sheets";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
 import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { listToKeepRight, seeToKeepRight } from "./results/keep-right";
 import { sayStillRight } from "./results/say-still-right";
 import { seeHome } from "./results/see-home";
 import { seeMyTeam } from "./results/see-my-team";
@@ -87,6 +91,9 @@ import { openPerson, seePerson } from "./results/see-person";
 import { listProgress, seeProgress } from "./results/see-progress";
 import { seeResults } from "./results/see-results";
 import { writeToPeople } from "./results/write-to-people";
+import { searchMade } from "./search/search-made";
+import { searchOwn } from "./search/search-own";
+import { searchPeople } from "./search/search-people";
 import { readHistory } from "./settings/history";
 import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
 import { markNoticeRead, seeNotice } from "./settings/own-notice";
@@ -115,11 +122,14 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   authorizePayer,
   bringBackPerson,
   changeCompanySettings,
+  changeDay,
   changeGroupPeople,
   changeLastDay,
   changeLawCourse,
+  changeLogo,
   changeNoticeLine,
   changeRole,
+  changeTheirDay,
   changeWhoLearnsAlone,
   changeWorkingHours,
   correctProof,
@@ -144,6 +154,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listRoles,
   listSentCertificates,
   listTargets,
+  listToKeepRight,
   listWaitingPeople,
   makeGroup,
   makeInspectorLink,
@@ -165,13 +176,17 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   recordTaught,
   renameGroup,
   saveLawPart,
+  searchMade,
+  searchPeople,
   seeAi,
   seeBill,
   seeClosing,
   seeDayOne,
+  seeGiving,
   seeGroup,
   sayStillRight,
   seeHome,
+  seeLogoFolder,
   seeLawChange,
   seeMyTeam,
   seeOffer,
@@ -182,6 +197,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeProofFolder,
   seeResults,
   seeSentFile,
+  seeToKeepRight,
   seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,
@@ -193,6 +209,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   stopInspectorLink,
   stopJoinLink,
   switchUse,
+  takeBack,
   takeOutPerson,
   tellLawChange,
   undoPastTraining,
@@ -216,6 +233,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   openNotePhoto,
   sayItHelped,
   sayItsWrong,
+  searchOwn,
   seeAnswer,
   seeCourse,
   seeLesson,

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { type BrowserContext } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
+import { expect } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { courseOf } from "../../../../packages/core/src/teams/_test-utils/course-of";
@@ -124,6 +125,20 @@ export async function openShop({
   );
 
   return { company, group, trainingId: training.id, worker: names.worker };
+}
+
+/** Gives the shop's course to its team, on the course's own page. */
+export async function giveCourse(
+  page: Page,
+  { company, group, trainingId }: { company: string; group: string; trainingId: string },
+): Promise<void> {
+  await page.goto(`/c/${company}/courses/${trainingId}`);
+  await page.getByRole("button", { name: "Give" }).click();
+  // The row, as a person presses it: its checkbox is only for screen readers, and the sheet slides in first.
+  await page.getByRole("dialog").getByText(group, { exact: true }).click();
+  await page.getByRole("button", { name: /^Give it to/u }).click();
+
+  await expect(page.getByText("2 people have it")).toBeVisible();
 }
 
 /** Puts what somebody answered two days back, once it's saved. Answers how many there were. */

@@ -2,9 +2,11 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { CompanySituations } from "@/components/practice/company-situations";
 import { DueDay } from "@/components/practice/due-day";
+import { HardForTeams } from "@/components/practice/hard-for-teams";
 import { MakeBox, OwnBox } from "@/components/practice/own-box";
 import { GoalMark } from "@/components/practice/practice-parts";
 import { TeamPractice } from "@/components/practice/team-practice";
+import { WaysToPractice } from "@/components/practice/ways-to-practice";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
@@ -181,8 +183,9 @@ async function Practices({ params }: Pick<Props, "params">) {
     getMyPlace({ params, place: "practice" }),
   ]);
 
-  // Whoever runs it finds the same ones in the company's own list.
+  // Whoever writes them finds the same ones in the company's own list.
   const runsCompany = company.role === "runs" || company.role === "owns";
+  const writes = company.role !== "learns";
   const found = await getMyPractices(company.address);
 
   const { canChat, given, mine, open } =
@@ -190,13 +193,13 @@ async function Practices({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      {canChat && runsCompany && <MakeBox company={company.address} />}
-      {canChat && !runsCompany && <OwnBox company={company.address} />}
+      {canChat && writes && <MakeBox company={company.address} />}
+      {canChat && !writes && <OwnBox company={company.address} />}
       {given.length === 0 && open.length === 0 && company.role === "learns" && (
         <EmptyPlace icon={MessagesSquareIcon} title={t("Nothing to practice yet")} />
       )}
       <Given company={company.address} given={given} />
-      {open.length > 0 && !runsCompany && (
+      {open.length > 0 && !writes && (
         <PageSection>
           <PageSectionTitle>{t("Whenever you like")}</PageSectionTitle>
           <ListGroup>
@@ -221,10 +224,15 @@ async function Practices({ params }: Pick<Props, "params">) {
           </ListGroup>
         </PageSection>
       )}
+      <WaysToPractice company={company.address} hasOwn={canChat && writes} />
       {company.leads && !runsCompany && <TeamPractice company={company.address} />}
+      {company.leads && !runsCompany && (
+        <HardForTeams company={company.address} mayWrite={writes} />
+      )}
       <OwnRuns company={company.address} mine={mine} />
       <Shown company={company.address} />
-      {company.role !== "learns" && <CompanySituations company={company.address} />}
+      {writes && <CompanySituations company={company.address} />}
+      {runsCompany && <HardForTeams company={company.address} mayWrite />}
     </>
   );
 }

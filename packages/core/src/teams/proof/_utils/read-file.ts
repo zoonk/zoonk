@@ -21,7 +21,9 @@ export const shownSchema = z.strictObject({
 export type Shown = z.output<typeof shownSchema>;
 
 const missingSchema = z.object({
-  excused: z.object({ until: daySchema, why: z.string().nullable() }).nullable(),
+  excused: z
+    .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
+    .nullable(),
   name: z.string(),
 });
 
@@ -29,7 +31,7 @@ const trainingSchema = z.object({
   cardId: z.string().nullable(),
   id: uuidSchema(),
   law: z.object({ name: z.string(), url: z.string() }).nullable(),
-  /** First in the file: who still has to, and who's on leave, until when and why. */
+  /** First in the file: who still has to, and who's away or excused, until when and why. */
   missing: z.array(missingSchema),
   records: z.array(proofRecordSchema),
   title: z.string(),
@@ -109,7 +111,7 @@ export async function readFile(
       id,
       law: toLaw(cardId ? findLawCard(cardId) : null),
       missing: coverage(id).missing.map(({ excused, name: missing }) => ({
-        excused: excused && { ...excused, until: toIsoDay(excused.until) },
+        excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
         name: missing,
       })),
       records: proofs

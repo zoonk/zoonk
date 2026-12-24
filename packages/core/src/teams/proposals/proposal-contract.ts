@@ -3,6 +3,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { everyMonthsSchema, givenBySchema } from "../giving/_utils/give-contract";
+import { proposedPathSchema } from "../path/path-contract";
 
 const MAX_TASK = 300;
 const MAX_MESSAGE = 1000;
@@ -72,19 +73,20 @@ export const situationSchema = z.strictObject({
   page: practicePageSchema,
 });
 
-/** What an AI asked for besides lessons, in the order it's applied: a conversation, giving and a message. */
+/** What an AI asked for besides lessons, in the order it's applied: a conversation, a first month, giving and a message. */
 export const payloadSchema = z.object({
   give: giveSchema.nullable().default(null),
   message: messageSchema.nullable().default(null),
+  path: proposedPathSchema.nullable().default(null),
   reason: z.string().default(""),
   situation: situationSchema.nullable().default(null),
 });
 
 export type ProposalPayload = z.output<typeof payloadSchema>;
 
-type PartName = "give" | "message" | "situation";
+type PartName = "give" | "message" | "path" | "situation";
 
-const ORDER = ["situation", "give", "message"] as const satisfies readonly PartName[];
+const ORDER = ["situation", "path", "give", "message"] as const satisfies readonly PartName[];
 
 export function listParts(payload: ProposalPayload): PartName[] {
   return ORDER.filter((name) => payload[name] !== null);
@@ -95,7 +97,7 @@ export function reachesPeople(payload: ProposalPayload): boolean {
   return payload.give !== null || payload.message !== null;
 }
 
-const KINDS = { give: "give", message: "reminder", situation: "situation" } as const;
+const KINDS = { give: "give", message: "reminder", path: "path", situation: "situation" } as const;
 
 export function toProposalKind(payload: ProposalPayload) {
   const [first] = listParts(payload);
@@ -117,6 +119,12 @@ export const proposalInput = z
       .meta({
         description: "Goes to whoever in those teams still has it to do, in their working hours",
       }),
+    path: proposedPathSchema
+      .optional()
+      .meta({
+        description:
+          "A new person's first month, day by day. Once approved it's saved, and a person gives it to whoever joins",
+      }),
     reason: z
       .string()
       .trim()
@@ -136,6 +144,6 @@ export const proposalInput = z
           "A conversation to practice. Once approved it's a draft: a person has it tested before anybody gets it",
       }),
   })
-  .refine(({ give, message, situation }) => give || message || situation, {
-    error: "Ask for at least one of give, message or situation.",
+  .refine(({ give, message, path, situation }) => give || message || path || situation, {
+    error: "Ask for at least one of give, message, path or situation.",
   });

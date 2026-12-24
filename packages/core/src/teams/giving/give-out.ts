@@ -6,14 +6,22 @@ import { oweMessages } from "../messages/owe-message";
 import { GIVE_LOT } from "../work/give-lot";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 
-type OneLot = { assignmentId: string; now: Date; organizationId: string; personIds: string[] };
+type OneLot = {
+  assignmentId: string;
+  /** Its day changed, so whoever still has it gets the new one. */
+  isRedated?: boolean;
+  now: Date;
+  organizationId: string;
+  personIds: string[];
+};
 
 /** Gives to these people and owes each a message about what came to be theirs. */
 export async function giveLot(
   tx: TransactionClient,
-  { assignmentId, now, organizationId, personIds }: OneLot,
+  { assignmentId, isRedated = false, now, organizationId, personIds }: OneLot,
 ): Promise<void> {
-  const works = await giveMissing(tx, { now, organizationId, personIds });
+  const redatedId = isRedated ? assignmentId : undefined;
+  const works = await giveMissing(tx, { now, organizationId, personIds, redatedId });
   const got = works.filter((work) => work.assignmentId === assignmentId);
 
   await oweMessages(tx, {
@@ -43,10 +51,11 @@ export async function giveOut(
   tx: TransactionClient,
   {
     assignmentId,
+    isRedated,
     now,
     organizationId,
     userId,
-  }: { assignmentId: string; now: Date; organizationId: string; userId: string },
+  }: Omit<OneLot, "personIds"> & { userId: string },
 ): Promise<{ isGoing: boolean; people: number }> {
   const lots = await listLots(tx, { assignmentId, organizationId });
   const people = lots.flat().length;
@@ -55,7 +64,10 @@ export async function giveOut(
     await oweFollowUps({
       db: tx,
       followUps: [
-        { input: { assignmentId, job: "giveToAll", organizationId }, kind: "teams" as const },
+        {
+          input: { assignmentId, isRedated, job: "giveToAll", organizationId },
+          kind: "teams" as const,
+        },
       ],
       userId,
     });
@@ -63,7 +75,7 @@ export async function giveOut(
     return { isGoing: true, people };
   }
 
-  await giveLot(tx, { assignmentId, now, organizationId, personIds: lots.flat() });
+  await giveLot(tx, { assignmentId, isRedated, now, organizationId, personIds: lots.flat() });
   return { isGoing: false, people };
 }
 
@@ -74,10 +86,12 @@ export function countWhoWorksThere(tx: TransactionClient, { organizationId }: In
   return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
 }
 
-/** Everybody and every team something is for, whoever this person reaches. */
+/** Every team something is for and everybody still there, whoever this person reaches. */
 export function countTargets(
   tx: TransactionClient,
   { assignmentId, organizationId }: InCompany & { assignmentId: string },
 ) {
-  return systemDb(tx, organizationId).teamsAssignmentTarget.count({ where: { assignmentId } });
+  return systemDb(tx, organizationId).teamsAssignmentTarget.count({
+    where: { OR: [{ personId: null }, { person: { leftOn: null } }], assignmentId },
+  });
 }

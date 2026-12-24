@@ -22,6 +22,16 @@ export const testSchema = z
   })
   .nullable();
 
+export const situationSchema = z
+  .object({
+    id: uuidSchema(),
+    isRead: z.boolean(),
+    /** Whether it passed its own test since it last changed. */
+    isTested: z.boolean(),
+    title: z.string(),
+  })
+  .nullable();
+
 export const policySchema = z
   .object({
     documentId: uuidSchema().nullable(),

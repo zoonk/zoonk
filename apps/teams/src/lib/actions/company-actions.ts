@@ -1,8 +1,13 @@
 "use server";
 
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
-import { changeTeams, runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
+import {
+  changeTeams,
+  readTeams,
+  runTeamsCapability,
+} from "@zoonk/core/teams/access/run-teams-capability";
 import { changeCompanySettings } from "@zoonk/core/teams/company/change-company";
+import { sendLogo } from "@zoonk/core/teams/company/change-logo";
 import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
 import {
   addPeopleFromList,
@@ -13,7 +18,7 @@ import { makeJoinLink, stopJoinLink } from "@zoonk/core/teams/joining/join-links
 import { changeLastDay } from "@zoonk/core/teams/leaving/change-last-day";
 import { changeGroupPeople } from "@zoonk/core/teams/people/change-group-people";
 import { changeRole } from "@zoonk/core/teams/people/change-role";
-import { makeGroup } from "@zoonk/core/teams/people/groups";
+import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { takeOutPerson } from "@zoonk/core/teams/people/take-out";
@@ -41,6 +46,15 @@ export async function changeCompanyAction(
   return typeof company === "string"
     ? changeTeams(changeCompanySettings, { company, input: trust(input) })
     : NOT_FOUND;
+}
+
+/** Null takes it off. */
+export async function sendLogoAction(company: Unchecked<string>, file: Unchecked<File | null>) {
+  if (typeof company !== "string" || (file !== null && !(file instanceof File))) {
+    return NOT_FOUND;
+  }
+
+  return sendLogo({ company, image: file && new Uint8Array(await file.arrayBuffer()) });
 }
 
 export async function approvePeopleAction(
@@ -98,6 +112,42 @@ export async function makeGroupAction(company: Unchecked<string>, name: Unchecke
   return typeof company === "string"
     ? changeTeams(makeGroup, { company, input: { name: trust(name) } })
     : NOT_FOUND;
+}
+
+export async function renameGroupAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof renameGroup>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(renameGroup, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+/** Whom a name finds and whether each is in the team. With nothing typed, whoever is in it comes first. */
+export async function findGroupPeopleAction(
+  company: Unchecked<string>,
+  asked: Unchecked<{ groupId: string; search: string }>,
+) {
+  if (typeof company !== "string") {
+    return [];
+  }
+
+  const { groupId, search } = trust(asked);
+
+  const [members, everybody] = await Promise.all([
+    readTeams(listPeople, { company, input: { groupId, search } }),
+    readTeams(listPeople, { company, input: { search } }),
+  ]);
+
+  const inIt = members.status === "ready" ? members.data.people : [];
+  const all = everybody.status === "ready" ? everybody.data.people : [];
+
+  return [
+    ...inIt.map(({ id, name }) => ({ id, isIn: true, name })),
+    ...all
+      .filter(({ groups }) => !groups.some(({ id }) => id === groupId))
+      .map(({ id, name }) => ({ id, isIn: false, name })),
+  ];
 }
 
 export async function inviteAgainAction(company: Unchecked<string>, personId: Unchecked<string>) {

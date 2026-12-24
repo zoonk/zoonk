@@ -1,8 +1,13 @@
 "use client";
 
 import { MY_COMPANY_PATH } from "@/lib/company-paths";
+import {
+  type ContentFeedbackAdapters,
+  ContentFeedbackProvider,
+} from "@zoonk/learn/feedback/content-feedback-provider";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { loadCountries } from "@zoonk/learner-web/lib/countries/load-countries";
+import { readMyEmailAction, writeToUsAction } from "./talk-to-us-actions";
 import { TeamsLink } from "./teams-link";
 
 const ADAPTERS: LearnAdapters = {
@@ -19,7 +24,17 @@ const ADAPTERS: LearnAdapters = {
   },
 };
 
+const FEEDBACK: ContentFeedbackAdapters = {
+  getViewerEmail: readMyEmailAction,
+  platform: "web",
+  sendMessage: writeToUsAction,
+};
+
 /** Around every signed-in screen. */
 export function TeamsProviders({ children }: { children: React.ReactNode }) {
-  return <LearnProvider adapters={ADAPTERS}>{children}</LearnProvider>;
+  return (
+    <LearnProvider adapters={ADAPTERS}>
+      <ContentFeedbackProvider adapters={FEEDBACK}>{children}</ContentFeedbackProvider>
+    </LearnProvider>
+  );
 }

@@ -3,7 +3,7 @@
 import { PickSide } from "@/components/practice/colleague-choice";
 import { AnswererPart, OtherPersonPart } from "@/components/practice/colleague-screens";
 import { START_PATH } from "@/lib/site-paths";
-import { getTogetherPath } from "@/lib/try-paths";
+import { getOtherPhonePath } from "@/lib/try-paths";
 import { type getReadyRoles } from "@zoonk/core/teams/try/practice-with-visitor";
 import { TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -47,7 +47,7 @@ export function Together({
   return (
     <PickSide
       exitHref={START_PATH}
-      onPick={(picked) => router.push(getTogetherPath(readyId, picked))}
+      onPick={(picked) => router.push(getOtherPhonePath(readyId, picked))}
       person={plays.name}
       title={answers.title}
     />

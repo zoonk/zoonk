@@ -3,7 +3,7 @@
 import { FactRows } from "@/components/company/fact-rows";
 import { EditFact, type FactId } from "@/components/company/fact-sheets";
 import { useChange } from "@/components/use-change";
-import { changeCompanyAction } from "@/lib/actions/company-actions";
+import { changeCompanyAction, sendLogoAction } from "@/lib/actions/company-actions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import {
@@ -14,6 +14,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LogoField } from "@zoonk/learn/company/logo-field";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -36,8 +37,9 @@ function toWords(text: string): string[] {
 export function CompanySettings({
   company,
   facts,
+  logo,
   ...words
-}: Record<WordsId, string[]> & { company: string; facts: CompanyFacts }) {
+}: Record<WordsId, string[]> & { company: string; facts: CompanyFacts; logo: string | null }) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const [editing, setEditing] = useState<FactId | null>(null);
@@ -61,6 +63,20 @@ export function CompanySettings({
 
   return (
     <>
+      <LogoField
+        color={facts.color}
+        logo={logo}
+        name={facts.name}
+        onChange={async (file) => {
+          const sent = await sendLogoAction(company, file);
+
+          if (sent.status === "refused") {
+            return sent.reason;
+          }
+
+          return sent.status === "ready" ? "saved" : "failed";
+        }}
+      />
       <FactRows facts={facts} onEdit={setEditing} />
       <PageSection>
         <PageSectionTitle>

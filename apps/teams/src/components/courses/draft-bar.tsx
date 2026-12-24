@@ -1,5 +1,7 @@
 "use client";
 
+import { useCompany } from "@/components/app/company-context";
+import { Give } from "@/components/give/give";
 import { useChange } from "@/components/use-change";
 import {
   approveTrainingAction,
@@ -7,7 +9,7 @@ import {
   setCourseMarkAction,
   writeAgainAction,
 } from "@/lib/actions/training-actions";
-import { getCompanyPath } from "@/lib/company-paths";
+import { leadsPeople } from "@/lib/places";
 import {
   getChangesPath,
   getDraftPath,
@@ -180,7 +182,7 @@ function TestStep({
 
 /** The one thing between a course and somebody's yes, first to last, and then giving it. */
 function NextStep({ company, training }: { company: string; training: SeenTraining }) {
-  const { editions, id: trainingId, left, notYet, state, test } = training;
+  const { editions, id: trainingId, left, notYet, state, test, title, today } = training;
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
@@ -223,12 +225,15 @@ function NextStep({ company, training }: { company: string; training: SeenTraini
 
   if (state === "ready") {
     return (
-      <EnterLink href={getCompanyPath(company, `/courses/${trainingId}`)}>
-        {t({
-          description: "Opens where somebody gives a course to people and sees how it goes.",
-          message: "Give it",
-        })}
-      </EnterLink>
+      <Give
+        company={company}
+        from={{ what: { thing: { kind: "training", trainingId }, title } }}
+        size="lg"
+        today={today}
+        variant="default"
+      >
+        {t({ description: "[button] Gives a course to people.", message: "Give it" })}
+      </Give>
     );
   }
 
@@ -270,14 +275,35 @@ export function DraftBar({
   ...next
 }: React.ComponentProps<typeof NextStep> & { cost: WritingCost }) {
   const { company, training } = next;
+  const { id: trainingId, left, state } = training;
+  const mine = useCompany()?.current;
+  const mayGive = mine !== undefined && leadsPeople(mine);
+  const [first] = training.editions;
+
+  const waits =
+    left.openPoints > 0 ||
+    (first?.waiting ?? 0) > 0 ||
+    first?.naming === "failed" ||
+    first?.lessons.some(({ writing }) => writing === "failed") === true;
+
+  const isDone = state === "ready" && !waits;
+
+  const change = canChange(training) && (
+    <ChangeIt company={company} cost={cost} trainingId={trainingId} />
+  );
+
+  // Whoever writes courses and leads nobody has nothing left to do with a ready one but change it.
+  if (isDone && !mayGive) {
+    return change ? (
+      <BottomBar>
+        <BottomBarActions>{change}</BottomBarActions>
+      </BottomBar>
+    ) : null;
+  }
 
   return (
     <BottomBar>
-      <BottomBarActions
-        secondary={
-          canChange(training) && <ChangeIt company={company} cost={cost} trainingId={training.id} />
-        }
-      >
+      <BottomBarActions secondary={change}>
         <NextStep {...next} />
       </BottomBarActions>
     </BottomBar>
