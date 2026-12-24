@@ -306,8 +306,16 @@ describe("a company's academy", () => {
       },
     });
 
+    const offer = (languages: string[]) =>
+      prisma.brandSite.update({
+        data: { languages },
+        where: { organizationId: place.organizationId },
+      });
+
     const open = (language: string, slug = course.slug) =>
       getAcademyCourse({ ...place, language, slug });
+
+    await offer(["en", "pt"]);
 
     // A poster printed in one language, read by someone whose phone is in another.
     await expect(open("pt")).resolves.toMatchObject({
@@ -316,6 +324,20 @@ describe("a company's academy", () => {
     });
 
     await expect(open("fr", "chegue-seco")).resolves.toMatchObject({ language: "pt" });
+
+    // The company turned a language off: its page never sends anyone there.
+    await offer(["en"]);
+
+    await expect(open("pt", "chegue-seco")).resolves.toMatchObject({
+      id: course.id,
+      slugs: { en: course.slug },
+    });
+
+    await offer(["fr"]);
+
+    await expect(open("en")).resolves.toBeNull();
+
+    await offer(["en", "pt"]);
 
     const both = () => Promise.all([open("en"), open("pt")]);
     const hide = { data: { hiddenAt: new Date() }, where: { courseId: course.id } };

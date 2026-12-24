@@ -27,7 +27,9 @@ async function readCourses({
   which,
 }: {
   organizationId: string;
-  which: { language: string } | { OR: ({ courseId: string } | { originalId: string })[] };
+  which:
+    | { language: string }
+    | { OR: ({ courseId: string } | { originalId: string })[]; language: { in: string[] } };
 }) {
   const rows = await prisma.academyCourse.findMany({
     select: {
@@ -176,9 +178,9 @@ export async function getAcademy({
 export type Academy = Awaited<ReturnType<typeof getAcademy>>;
 
 /**
- * The course at an address, in the reader's language, or in the one it's written in when it has no
- * other. The address in any language finds it, since a printed one opens on every reader's phone.
- * Null once it left the page.
+ * The course at an address, in the reader's language, or in the address's own when it has no other.
+ * The address in any language finds it, since a printed one opens on every reader's phone. Null once
+ * it left the page, or when the company's page is in none of its languages.
  */
 export async function getAcademyCourse({
   language,
@@ -194,7 +196,14 @@ export async function getAcademyCourse({
   cacheTag(siteTag(organizationId));
 
   const named = await prisma.academyCourse.findFirst({
-    select: { courseId: true, language: true, originalId: true },
+    select: {
+      course: {
+        select: { organization: { select: { brandSite: { select: { languages: true } } } } },
+      },
+      courseId: true,
+      language: true,
+      originalId: true,
+    },
     where: { course: { organizationId, slug } },
   });
 
@@ -203,13 +212,14 @@ export async function getAcademyCourse({
   }
 
   const id = named.originalId ?? named.courseId;
+  const offered = named.course.organization?.brandSite?.languages ?? [];
 
   const versions = await readCourses({
     organizationId,
-    which: { OR: [{ courseId: id }, { originalId: id }] },
+    which: { OR: [{ courseId: id }, { originalId: id }], language: { in: offered } },
   });
 
-  const course = [language, named.language]
+  const course = [language, named.language, ...offered]
     .map((wanted) => versions.find((version) => version.language === wanted))
     .find((version) => version !== undefined);
 
