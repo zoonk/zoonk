@@ -42,6 +42,6 @@ export async function readShownCeiling(
     currency: period.currency ?? DEFAULT_CURRENCY,
     state: getCeilingState({ period, terms }),
     until: earlier || period.endsAt <= now ? null : period.endsAt,
-    usedCents: toMonthCents(ceiling.usedBefore + period.settledMicros, period),
+    usedCents: toMonthCents(ceiling.usedElsewhere + period.settledMicros, period),
   };
 }

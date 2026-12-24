@@ -112,7 +112,7 @@ export function getLimitRoom({ period, terms: { fixedMicros, limitMicros } }: Ro
 /** The same of our own ceiling, over every month until the first bill is paid; null without one. */
 export function getCeilingRoom({ period, terms: { ceiling } }: Room): bigint | null {
   return (
-    ceiling && ceiling.micros - ceiling.usedBefore - period.settledMicros - period.reservedMicros
+    ceiling && ceiling.micros - ceiling.usedElsewhere - period.settledMicros - period.reservedMicros
   );
 }
 
