@@ -22,6 +22,18 @@ function toShowable({ channel, endedAt, ending, id, page, result }: PracticeRun)
     : null;
 }
 
+/** A lead who gives it to their whole team has it too, and shows nobody. */
+async function findGivers(db: OwnDb, assignments: readonly { givenById: string | null }[]) {
+  const [me, givers] = await Promise.all([
+    db.teamsPerson.findFirst(),
+    db.colleagues.findMany({
+      where: { id: { in: assignments.flatMap(({ givenById }) => givenById ?? []) } },
+    }),
+  ]);
+
+  return givers.filter(({ id }) => id !== me?.id);
+}
+
 export type AskedToShow = {
   /** The practices they could pick. */
   runs: NonNullable<ReturnType<typeof toShowable>>[];
@@ -56,9 +68,7 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
     db.teamsShownPractice.findMany({
       where: { assignmentId: { in: assignments.map(({ id }) => id) } },
     }),
-    db.colleagues.findMany({
-      where: { id: { in: assignments.flatMap(({ givenById }) => givenById ?? []) } },
-    }),
+    findGivers(db, assignments),
     db.practiceRun.findMany({
       orderBy: [{ createdAt: "desc" }],
       where: { workId: { in: works.map(({ id }) => id) } },
@@ -106,9 +116,7 @@ export async function readWhoAsked(db: OwnDb, workId: string | null): Promise<st
     ? await db.teamsAssignment.findFirst({ where: { id: work.assignmentId, showOne: true } })
     : null;
 
-  const giver = assignment?.givenById
-    ? await db.colleagues.findFirst({ where: { id: assignment.givenById } })
-    : null;
+  const [giver] = assignment ? await findGivers(db, [assignment]) : [];
 
   return giver?.name ?? null;
 }

@@ -1,17 +1,21 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import { type BrandPeriod, type Subscription, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MICROS_PER_CENT } from "../../../brands/billing/_utils/bill-amounts";
 import { countPersonDays, toPeopleCents } from "./people-days";
-import { listMonthStays } from "./teams-bill-settings";
+import { type MonthStay, listStays, pickMonthStays } from "./teams-bill-settings";
+
+type Plan = Pick<Subscription, "canceledAt" | "endedAt" | "periodEnd" | "provider">;
+
+export const PLAN_END = {
+  canceledAt: true,
+  endedAt: true,
+  periodEnd: true,
+  provider: true,
+} as const satisfies Record<keyof Plan, true>;
 
 /** The last moment the plan ran, when it ended before its month did. */
-async function findEnd(tx: TransactionClient, period: BrandPeriod): Promise<Date | undefined> {
-  const { canceledAt, endedAt, periodEnd, provider } = await tx.subscription.findUniqueOrThrow({
-    select: { canceledAt: true, endedAt: true, periodEnd: true, provider: true },
-    where: { id: period.subscriptionId },
-  });
-
+function getEnd({ canceledAt, endedAt, periodEnd, provider }: Plan): Date | undefined {
   if (provider === "stripe") {
     return endedAt ?? undefined;
   }
@@ -20,27 +24,42 @@ async function findEnd(tx: TransactionClient, period: BrandPeriod): Promise<Date
   return canceledAt && periodEnd ? new Date(periodEnd.getTime() - MS_PER_DAY) : undefined;
 }
 
-/** What the month's people cost until now, or in all once it closed. Nobody is named. */
-export async function countMonthPeople(
-  tx: TransactionClient,
-  { period, until }: { period: BrandPeriod; until?: Date },
-): Promise<{ cents: number; personDays: number }> {
-  if (period.personCents === null) {
+/** What a month's people cost until now, or in all once it closed. */
+export function toMonthPeople({
+  period,
+  plan,
+  stays,
+}: {
+  period: BrandPeriod;
+  plan: Plan;
+  stays: readonly MonthStay[];
+}): { cents: number; personDays: number } {
+  const { personCents } = period;
+
+  if (personCents === null) {
     return { cents: 0, personDays: 0 };
   }
-
-  const stays = await listMonthStays(tx, period);
 
   const personDays = countPersonDays({
     month: period,
     stays: stays.map(({ fromDay, toDay }) => ({ from: fromDay, to: toDay })),
-    until: until ?? (await findEnd(tx, period)),
+    until: getEnd(plan),
   });
 
-  return {
-    cents: toPeopleCents({ month: period, personCents: period.personCents, personDays }),
-    personDays,
-  };
+  return { cents: toPeopleCents({ month: period, personCents, personDays }), personDays };
+}
+
+/** The same, read for one month. Nobody is named. */
+export async function countMonthPeople(
+  tx: TransactionClient,
+  { period }: { period: BrandPeriod },
+): Promise<{ cents: number; personDays: number }> {
+  const [stays, plan] = await Promise.all([
+    listStays(tx, [period]),
+    tx.subscription.findUniqueOrThrow({ select: PLAN_END, where: { id: period.subscriptionId } }),
+  ]);
+
+  return toMonthPeople({ period, plan, stays: pickMonthStays(stays, period) });
 }
 
 /**

@@ -29,7 +29,7 @@ const ICONS: Record<PlaceId, LucideIcon> = {
 
 /** Other addresses that belong to a place, after the company's own. A page opened from a place and not under it goes here. */
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
-  courses: ["/learn"],
+  courses: ["/learn", "/approve"],
   settings: ["/history"],
   team: ["/people"],
 };

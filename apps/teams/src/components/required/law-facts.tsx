@@ -111,8 +111,8 @@ export function LawFacts({
             ),
         )}
       </dl>
-      <div className="flex flex-col items-start gap-2 text-sm font-medium">
-        <a className="soft-link" href={text?.url} rel="noreferrer" target="_blank">
+      <div className="-my-3 flex flex-col items-start text-sm font-medium sm:-my-2">
+        <a className="soft-link py-3 sm:py-2" href={text?.url} rel="noreferrer" target="_blank">
           {card.basis === "law"
             ? t({
                 description: "Opens a law's official text, on the government's site.",
@@ -125,7 +125,7 @@ export function LawFacts({
         </a>
         {others.map(({ id, name, url }) => (
           <a
-            className="soft-link text-muted-foreground"
+            className="soft-link text-muted-foreground py-3 sm:py-2"
             href={url}
             key={id}
             rel="noreferrer"

@@ -22,21 +22,36 @@ const courseSchema = z.object({
 
 export type MyCourse = z.output<typeof courseSchema>;
 
+/** What they began alone and didn't finish, there or in what somebody gave them since. */
+async function listBegunIds(db: OwnDb): Promise<string[]> {
+  const [parts, done] = await Promise.all([
+    db.teamsOwnPart.findMany({ where: { doneAt: null, workId: null } }),
+    db.teamsWork.findMany({ where: { doneOn: { not: null }, kind: "training" } }),
+  ]);
+
+  const doneIds = new Set(done.map(({ trainingId }) => trainingId));
+  return parts.map(({ trainingId }) => trainingId).filter((id) => !doneIds.has(id));
+}
+
 /**
  * Every course on somebody's list: what they were given and didn't finish, by its day, then the company's open ones
- * by title. One nobody can open yet is on it too, until `outlineCourses` says so.
+ * by title, with the ones they began while they were open. One nobody can open yet is on it too, until
+ * `outlineCourses` says so.
  */
 export async function listMyCourses(db: OwnDb): Promise<Given[]> {
-  const works = await db.teamsWork.findMany({
-    orderBy: [{ dueOn: "asc" }, { id: "asc" }],
-    where: { doneOn: null, kind: "training" },
-  });
+  const [works, begunIds] = await Promise.all([
+    db.teamsWork.findMany({
+      orderBy: [{ dueOn: "asc" }, { id: "asc" }],
+      where: { doneOn: null, kind: "training" },
+    }),
+    listBegunIds(db),
+  ]);
 
   const givenIds = new Set(works.flatMap(({ trainingId }) => trainingId ?? []));
 
   const trainings = await db.teamsTraining.findMany({
     orderBy: [{ title: "asc" }, { id: "asc" }],
-    where: { OR: [{ isOpen: true, state: "ready" }, { id: { in: [...givenIds] } }] },
+    where: { OR: [{ isOpen: true, state: "ready" }, { id: { in: [...givenIds, ...begunIds] } }] },
   });
 
   const byId = new Map(trainings.map((training) => [training.id, training]));

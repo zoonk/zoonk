@@ -33,18 +33,42 @@ export async function fixTeamsCurrency(
   });
 }
 
-/** The days people were there in a month, and nothing of who they are. */
-export function listMonthStays(
+export type MonthStay = { fromDay: Date; organizationId: string; toDay: Date | null };
+
+/** The days people were at these months' companies, and nothing of who they are. `pickMonthStays` has each month's. */
+export async function listStays(
   tx: TransactionClient,
-  { endsAt, organizationId, startsAt }: BrandPeriod,
-): Promise<{ fromDay: Date; toDay: Date | null }[]> {
-  return systemDb(tx, organizationId).teamsStay.findMany({
-    select: { fromDay: true, toDay: true },
+  periods: readonly BrandPeriod[],
+): Promise<MonthStay[]> {
+  const starts = periods.map(({ startsAt }) => startsAt.getTime());
+  const ends = periods.map(({ endsAt }) => endsAt.getTime());
+
+  if (periods.length === 0) {
+    return [];
+  }
+
+  return everyCompanyDb(tx).teamsStay.findMany({
+    select: { fromDay: true, organizationId: true, toDay: true },
     where: {
-      OR: [{ toDay: null }, { toDay: { gte: toUTCMidnight(startsAt) } }],
-      fromDay: { lt: endsAt },
+      OR: [{ toDay: null }, { toDay: { gte: toUTCMidnight(new Date(Math.min(...starts))) } }],
+      fromDay: { lt: new Date(Math.max(...ends)) },
+      organizationId: { in: periods.map(({ organizationId }) => organizationId) },
     },
   });
+}
+
+export function pickMonthStays(
+  stays: readonly MonthStay[],
+  { endsAt, organizationId, startsAt }: BrandPeriod,
+): MonthStay[] {
+  const firstDay = toUTCMidnight(startsAt);
+
+  return stays.filter(
+    (stay) =>
+      stay.organizationId === organizationId &&
+      stay.fromDay < endsAt &&
+      (stay.toDay === null || stay.toDay >= firstDay),
+  );
 }
 
 async function listIdsByRole(

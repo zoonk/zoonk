@@ -3,11 +3,13 @@ import { type BrandPeriod, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
+import { listBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { getCeilingState } from "../../brands/billing/_utils/note-bill";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
-import { readShownCeiling } from "../money/_utils/read-ceiling";
-import { readTeamMonth } from "../money/_utils/read-team-month";
+import { readTeamMonths } from "../money/_utils/read-team-month";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import {
+  type ListedTeamsCustomer,
   type StoredTeamsCompany,
   type TeamsCustomer,
   compareTeamsCustomers,
@@ -19,45 +21,81 @@ import { countTeams, readCompanies } from "./teams-customers-db";
 export const TEAMS_VIEWS = ["todo", "all", "alone", "active", "ended"] as const;
 export type TeamsView = (typeof TEAMS_VIEWS)[number];
 
-type Running = Pick<StoredTeamsCompany, "ceiling"> & {
-  month: NonNullable<StoredTeamsCompany["month"]>;
-};
+type Company = Awaited<ReturnType<typeof readCompanies>>[number];
 
-async function readMonths(now: Date): Promise<Map<string, Running>> {
-  const running = await prisma.brandPeriod.findMany({
+/** The months that run now, of these companies or of all. */
+function listRunning(now: Date, organizationIds?: string[]): Promise<BrandPeriod[]> {
+  return prisma.brandPeriod.findMany({
     where: {
       closedAt: null,
       endsAt: { gt: now },
       organization: { kind: "teams" },
+      organizationId: organizationIds && { in: organizationIds },
       startsAt: { lte: now },
     },
   });
+}
 
-  const months = await Promise.all(
-    running.map(async (period: BrandPeriod) => {
-      const { organizationId } = period;
+/** How close each is to our ceiling, which only holds whoever never paid a bill. */
+async function readCeilings(
+  now: Date,
+  companies: readonly Company[],
+): Promise<Map<string, StoredTeamsCompany["ceiling"]>> {
+  const unpaid = companies.filter(({ aiCeilingEndedAt }) => aiCeilingEndedAt === null);
 
-      const [{ currency, totalCents }, ceiling] = await Promise.all([
-        readTeamMonth(prisma, { now, period }),
-        readShownCeiling(prisma, { now, organizationId }),
-      ]);
+  if (unpaid.length === 0) {
+    return new Map();
+  }
 
-      return [
-        organizationId,
-        { ceiling: ceiling?.state ?? null, month: { cents: totalCents, currency } },
-      ] as const;
-    }),
+  const ids = unpaid.map(({ organizationId }) => organizationId);
+  const running = await listRunning(now, ids);
+
+  const terms = await listBillTerms(
+    prisma,
+    running.map(({ organizationId }) => organizationId),
   );
 
-  return new Map(months);
+  return new Map(
+    running.map((period) => {
+      const own = terms.get(period.organizationId);
+      return [period.organizationId, own ? getCeilingState({ period, terms: own }) : null] as const;
+    }),
+  );
+}
+
+async function withMonths(
+  now: Date,
+  customers: readonly TeamsCustomer[],
+): Promise<ListedTeamsCustomer[]> {
+  const periods = await listRunning(
+    now,
+    customers.map(({ id }) => id),
+  );
+
+  const months = await readTeamMonths(prisma, { now, periods });
+  const byId = new Map(months.map((month) => [month.id, month]));
+
+  const byCompany = new Map(
+    periods.map(({ id, organizationId }) => [organizationId, byId.get(id)]),
+  );
+
+  return customers.map((customer) => {
+    const month = byCompany.get(customer.id);
+
+    return {
+      ...customer,
+      month: month ? { cents: month.totalCents, currency: month.currency } : null,
+    };
+  });
 }
 
 const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
   await io();
   const now = new Date();
 
-  const [companies, organizations, contracts, cards, counts, months] = await Promise.all([
-    readCompanies(prisma),
+  const companies = await readCompanies(prisma);
+
+  const [organizations, contracts, cards, counts, ceilings] = await Promise.all([
     prisma.organization.findMany({
       select: { id: true, logo: true, name: true },
       where: { kind: "teams" },
@@ -71,7 +109,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
       where: { plan: TEAMS_PLAN.name, provider: "stripe" },
     }),
     countTeams(now),
-    readMonths(now),
+    readCeilings(now, companies),
   ]);
 
   const looks = new Map(organizations.map((organization) => [organization.id, organization]));
@@ -84,13 +122,12 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
           toTeamsCustomer({
             card: cards.find(({ referenceId }) => referenceId === id),
             company: {
-              ceiling: months.get(id)?.ceiling ?? null,
+              ceiling: ceilings.get(id) ?? null,
               color,
               country,
               id,
               learned: counts.learned.get(id) ?? 0,
               logo: look.logo,
-              month: months.get(id)?.month ?? null,
               name: look.name,
               people: counts.people.get(id) ?? 0,
               timeZone,
@@ -151,7 +188,7 @@ export async function listTeamsCustomers({
     .toSorted((a, b) => compareTeamsCustomers(a, b));
 
   return {
-    customers: found.slice(offset, offset + limit),
+    customers: await withMonths(new Date(), found.slice(offset, offset + limit)),
     status: "ready" as const,
     toDo: customers.filter(({ needs }) => needs.length > 0).length,
     total: found.length,

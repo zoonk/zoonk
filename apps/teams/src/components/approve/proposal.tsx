@@ -1,3 +1,4 @@
+import { useTakenOffWords } from "@/components/courses/taken-off-words";
 import { ProposedPath } from "@/components/path/proposed-path";
 import { toIsoDay } from "@/lib/days";
 import { type getProposal } from "@/lib/my-trainings";
@@ -34,6 +35,17 @@ function findLesson(change: Change | undefined, place: number) {
   return change?.items.flatMap((item) => (item.kind === "outline" ? item.lessons : []))[place];
 }
 
+function isTakenOff({ items, unit }: Change): boolean {
+  return (
+    unit === "course" &&
+    items.some((item) => item.kind === "presence" && item.change === "archived")
+  );
+}
+
+function TakenOff() {
+  return <p>{useTakenOffWords()}</p>;
+}
+
 /** Everything a lesson or a change holds, as the page about it would say it. */
 function PartContent({
   change,
@@ -48,6 +60,11 @@ function PartContent({
 
   if (lesson) {
     return <NewLesson items={lesson.items} words={words} />;
+  }
+
+  // For a company's people, a course that goes is taken off the list, not deleted.
+  if (change && isTakenOff(change)) {
+    return <TakenOff />;
   }
 
   return (

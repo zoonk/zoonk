@@ -83,7 +83,7 @@ function HoursRow({
               aria-label={formatWeekdayName({ locale, weekday: day % SUNDAY })}
               aria-pressed={isOn}
               className={cn(
-                "focus-visible:ring-ring/50 flex h-11 w-10 items-center justify-center rounded-lg text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] sm:w-11",
+                "focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-lg text-xs font-medium transition-colors outline-none focus-visible:ring-[3px]",
                 isOn ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
               )}
               key={day}
@@ -101,14 +101,14 @@ function HoursRow({
             description: "When work starts, in a field with a time.",
             message: "From",
           })}
-          className="w-28 font-mono"
+          className="w-36 font-mono"
           onChange={(event) => setTime("from", event.target.value)}
           type="time"
           value={hours.from}
         />
         <Input
           aria-label={t({ description: "When work ends, in a field with a time.", message: "To" })}
-          className="w-28 font-mono"
+          className="w-36 font-mono"
           onChange={(event) => setTime("to", event.target.value)}
           type="time"
           value={hours.to}
