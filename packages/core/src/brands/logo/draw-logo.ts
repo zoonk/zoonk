@@ -1,7 +1,7 @@
 import sharp, { type Sharp } from "sharp";
 import { optimizeImage } from "../../images/optimize-image";
 import { openIco } from "./read-ico";
-import { readPlainSvg } from "./read-plain-svg";
+import { isSvg, readPlainSvg } from "./read-plain-svg";
 
 /** Twice what the largest mark on a page draws. */
 const EDGE = 512;
@@ -53,14 +53,22 @@ async function open(file: Uint8Array, limitInputPixels: number) {
   }
 
   const limits = { limitInputPixels };
-  const { format, height, width } = await sharp(picture, limits).metadata();
 
-  if (format !== "svg") {
+  if (!isSvg(picture)) {
+    const { format } = await sharp(picture, limits).metadata();
+
+    if (format === "svg") {
+      throw new Error("An SVG that isn't plain text");
+    }
+
     return { isVector: false, picture: sharp(picture, limits).autoOrient() };
   }
 
+  const plain = readPlainSvg(picture);
+  const { height, width } = await sharp(plain, limits).metadata();
+
   const density = Math.min((DENSITY.own * EDGE) / Math.max(height, width), DENSITY.max);
-  return { isVector: true, picture: sharp(readPlainSvg(picture), { ...limits, density }) };
+  return { isVector: true, picture: sharp(plain, { ...limits, density }) };
 }
 
 /** The drawing without the empty space around it: see-through or white, never a color of its own. */
