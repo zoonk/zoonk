@@ -19,6 +19,7 @@ import kotlin.time.Duration.Companion.days
 
 private val GRACE = NewSession("grace", SessionKind.Account)
 private val HENRY = NewSession("henry", SessionKind.Account)
+private val MARA = NewSession("mara", SessionKind.School)
 
 @Serializable
 data class Marks(
@@ -58,7 +59,14 @@ class WaitingChangesTest {
     private val school = School()
     private val files = MemoryFiles()
     private val people = MemoryPeople()
-    private val api = FakeSessionApi(mutableMapOf("grace" to who("adult", "Grace", "a"), "henry" to who("adult", "Henry", "a")))
+    private val api =
+        FakeSessionApi(
+            mutableMapOf(
+                "grace" to who("adult", "Grace", "a"),
+                "henry" to who("adult", "Henry", "a"),
+                "mara" to who("family", "Mara", "a"),
+            ),
+        )
     private var now = 0L
 
     private class Phone(
@@ -156,6 +164,25 @@ class WaitingChangesTest {
             it.take("4B")
             it.sessions.signOut()
             assertEquals(emptySet<String>(), files.files.keys)
+        }
+
+    @Test
+    fun `two people on one phone each see only their own, and both are sent`() =
+        app {
+            it.sessions.open(GRACE)
+            school.refusal = OFFLINE
+            it.take("3A")
+            val grace =
+                it.sessions.state.value
+                    .let { state -> (state as SchoolSessionState.SignedIn).person }
+            it.sessions.open(MARA)
+            assertEquals(emptyList<String>(), it.places)
+
+            school.refusal = null
+            it.waiting.sendAll()
+            assertEquals(1, school.saved.size)
+            it.sessions.switchTo(grace, "a")
+            assertEquals(emptyList<String>(), it.places)
         }
 
     @Test

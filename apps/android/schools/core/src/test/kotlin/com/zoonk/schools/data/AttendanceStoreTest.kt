@@ -145,7 +145,7 @@ class AttendanceStoreTest {
             api.refusal = ApiException(ApiError.Unavailable, "REFUSED", 409, details)
             it.take(roll(0), ANA)
             val asked = it.onPhone!!
-            assertEquals("Dana Cole" to 3L, asked.content.theirs!!.takenBy to asked.content.theirs!!.revision)
+            assertEquals("Dana Cole" to 3L, asked.content.theirs?.takenBy to asked.content.theirs?.revision)
             it.waiting.sendAll()
             assertEquals(1, api.sent.size)
 

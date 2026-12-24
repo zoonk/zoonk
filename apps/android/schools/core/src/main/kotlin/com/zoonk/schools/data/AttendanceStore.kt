@@ -183,7 +183,7 @@ class AttendanceStore(
         asked: Waiting<RollOnPhone>,
         marks: Map<String, String>,
     ) {
-        val session = cache.session.current ?: return
+        val session = cache.session.current?.takeIf { it.accountId == asked.accountId } ?: return
         waiting.put(kind, session, asked.place, asked.label) {
             val roll = asked.content
             val seen = roll.input.seen

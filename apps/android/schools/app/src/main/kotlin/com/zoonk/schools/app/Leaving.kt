@@ -42,8 +42,7 @@ internal class Leaving(
 
     private fun waiting() =
         app.waiting
-            .listOwn()
-            .filter { it.accountId == session.accountId }
+            .leftBy(session.accountId)
             .map { it.label }
             .distinct()
 }

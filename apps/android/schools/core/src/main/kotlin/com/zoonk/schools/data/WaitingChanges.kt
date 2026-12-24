@@ -107,7 +107,7 @@ class WaitingChanges(
     private val writing = Mutex()
     private var sending: Deferred<Unit>? = null
 
-    /** What waits here of whoever is signed in. */
+    /** What waits here of whoever's screens these are. Another person signed in on the same phone has theirs sent, and never shown. */
     val waiting: Flow<List<Waiting<*>>> = combine(all, sessions.state) { _, _ -> listOwn() }.distinctUntilChanged()
 
     /** The ones the school turned down, until the screen has said so. */
@@ -117,10 +117,9 @@ class WaitingChanges(
     fun <T : Any> of(kind: WaitingKind<T>): Flow<List<Waiting<T>>> =
         waiting.map { list -> list.filter { it.kind == kind.name } as List<Waiting<T>> }.distinctUntilChanged()
 
-    fun listOwn(): List<Waiting<*>> {
-        val here = sessions.accountsHere
-        return all.value.filter { it.accountId in here }
-    }
+    fun listOwn(): List<Waiting<*>> = sessions.current?.let { leftBy(it.accountId) }.orEmpty()
+
+    fun leftBy(accountId: String): List<Waiting<*>> = all.value.filter { it.accountId == accountId }
 
     fun acknowledge(change: RefusedChange) {
         mutableRefused.value -= change
