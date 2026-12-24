@@ -106,7 +106,7 @@ export async function renderSheets(
     if (opened.length > 0) {
       const openedFile = join(directory, "opened.png");
 
-      // oxlint-disable-next-line no-await-in-loop -- As above.
+      // oxlint-disable-next-line no-await-in-loop -- One full-size sheet at a time, like the two before it.
       await shoot(browser, {
         file: openedFile,
         html: document(`${path}: what a press opens`, opened.join("")),

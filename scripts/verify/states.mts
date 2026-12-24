@@ -77,7 +77,6 @@ async function walk(
 
   const { findings, step, steps } = walkSteps(page, { guard, presses, reload, url });
 
-  /** The presses that led to what's open now, outermost first. */
   const trail: string[] = [];
   const kinPressed = new Set<string>();
 

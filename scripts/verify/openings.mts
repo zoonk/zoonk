@@ -10,7 +10,6 @@ import { type ViewportName } from "./viewports.mts";
 /** A sheet, dialog or menu a press opened: the presses that led to it, and its pictures. */
 export type Opened = { files: string[]; how: string };
 
-/** Where a walk's pictures go, its size, and the menus and pictures the run has seen so far. */
 export type Pressing = { folder: string; seen: Set<string>; size: ViewportName };
 
 const PICTURE_DIGITS = 2;
@@ -44,7 +43,6 @@ function readOpened({ selector, toEnd }: { selector: string; toEnd: boolean }) {
   };
 }
 
-/** The words on the screen, which say whether a press changed it. */
 export async function readScreen(page: Page) {
   return page.evaluate(() => globalThis.zoonkPage.label(document.body, true));
 }
@@ -60,7 +58,6 @@ export function openingAlbum(page: Page, { folder, seen, size }: Pressing) {
 
   return {
     opened,
-    /** Nothing when nothing is open, or this run already pictured it. */
     async picture(how: string) {
       const found = await page.evaluate(readOpened, { selector, toEnd: false });
 
