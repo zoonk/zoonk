@@ -430,7 +430,11 @@ object AppLink {
             }
 
             4 -> {
-                if (first == "b" && third == "jobs") AppRoute.Job(brandSlug = second, slug = path[3]) else null
+                when (third.takeIf { first == "b" }) {
+                    "courses" -> AppRoute.BrandCourse(brandSlug = second, slug = path[3])
+                    "jobs" -> AppRoute.Job(brandSlug = second, slug = path[3])
+                    else -> null
+                }
             }
 
             else -> {

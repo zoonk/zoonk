@@ -9,6 +9,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.value
+import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandFollowState
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
@@ -85,6 +86,10 @@ data class BrandJob(
     val brandSlug: String,
     val slug: String,
 )
+
+/** Every course on the company's page. */
+val BrandProfile.ownCourses: List<BrandCourse>
+    get() = shelves.flatMap { shelf -> shelf.courses + shelf.guides.flatMap { it.courses } } + firstCourses
 
 data class BrandInLanguage(
     val slug: String,
