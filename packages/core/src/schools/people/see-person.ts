@@ -75,7 +75,11 @@ export const seePerson = defineSchoolRead({
     const enrollments = await db.enrollment.findMany({
       include: { schoolClass: { select: { name: true } } },
       orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
-      where: { personId: { in: ids } },
+      // Not a class they left before its first day.
+      where: {
+        OR: [{ endsOn: null }, { endsOn: { gte: db.enrollment.fields.startsOn } }],
+        personId: { in: ids },
+      },
     });
 
     return {

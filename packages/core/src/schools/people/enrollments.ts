@@ -68,7 +68,10 @@ export const moveStudent = defineSchoolChange({
   target,
 });
 
-/** Their last day at the school, which still counts. Everything they did stays, and their way in stops. */
+/**
+ * Their last day at the school, which still counts. Everything they did stays, and their way in stops. One
+ * who leaves in the holidays never starts in the class they had for the new year.
+ */
 export const leaveSchool = defineSchoolChange({
   alsoChanges,
   area: "people",
@@ -83,8 +86,11 @@ export const leaveSchool = defineSchoolChange({
       return refuse("notHere");
     }
 
-    if (open.some(({ startsOn }) => startsOn > day)) {
-      return refuse("tooEarly");
+    for (const { id, startsOn } of open) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      if (startsOn > day && (await isEnrollmentUsed(db, id))) {
+        return refuse("tooEarly");
+      }
     }
 
     await db.enrollment.updateMany({
