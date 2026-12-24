@@ -1,7 +1,8 @@
 import "server-only";
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
+import { getBrandReader } from "../_utils/brand-reader";
 import { getPersonName } from "../_utils/person-name";
 import { holdsRole } from "../team/roles";
 import { readToolAddresses } from "./_utils/tool-address";
@@ -34,7 +35,9 @@ export async function listBrandConnections({
       toolsSeeTeam: boolean | null;
     }
 > {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  "use cache: private";
+
+  const actor = await getBrandReader(organizationId);
 
   if (actor.status !== "ready") {
     return actor;

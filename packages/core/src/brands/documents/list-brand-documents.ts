@@ -1,6 +1,8 @@
 import "server-only";
 import { type BrandDocument, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
@@ -217,6 +219,7 @@ export async function readDocumentAgain({
       })
     : 0;
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return started > 0 ? { status: "started" } : { status: "notFound" };
 }
 
@@ -261,5 +264,6 @@ export async function skipUnreadPages({
       return count > 0;
     }));
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return { status: isStarted ? "started" : "notFound" };
 }
