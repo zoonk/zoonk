@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUIDv7 } from "node:crypto";
 import { type AcademyCourseKind, type TransactionClient } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
@@ -11,7 +12,8 @@ type Page = { language: string; organizationId: string };
 
 /** A shelf's courses, or one product's how-to list, with the places kept for them on the page. */
 export type AcademyGroup = {
-  courses: ClaimedCourse[];
+  /** Each with the id it's saved with, so a group saved again finds it wherever the company moved it. */
+  courses: (ClaimedCourse & { id: string })[];
   kind: AcademyCourseKind;
   shelfId: string;
   start: number;
@@ -62,7 +64,7 @@ async function openShelves(
 /** New courses go after the ones that are there, so nothing the company put in order moves. */
 async function keepPlaces(
   tx: TransactionClient,
-  groups: readonly Omit<AcademyGroup, "start">[],
+  groups: readonly (Omit<AcademyGroup, "courses" | "start"> & { courses: ClaimedCourse[] })[],
 ): Promise<AcademyGroup[]> {
   const placed = await Promise.all(
     groups.map(({ kind, shelfId }) =>
@@ -76,7 +78,11 @@ async function keepPlaces(
       .filter(({ kind, shelfId }) => kind === group.kind && shelfId === group.shelfId)
       .reduce((sum, { courses }) => sum + courses.length, 0);
 
-    return { ...group, start: (placed[index]?._max.position ?? -1) + 1 + before };
+    return {
+      ...group,
+      courses: group.courses.map((course) => ({ ...course, id: randomUUIDv7() })),
+      start: (placed[index]?._max.position ?? -1) + 1 + before,
+    };
   });
 }
 
@@ -173,20 +179,17 @@ export async function saveAcademyGroup(
   const saved: SavedCourse[] = [];
 
   for (const [index, course] of courses.entries()) {
-    const { lessons, line, picture, product, question, title } = course;
+    const { id, lessons, line, picture, product, question, title } = course;
     const productId = products.get(product);
-    const position = start + index;
 
     // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
-    const existing = await tx.academyCourse.findFirst({
-      where: { course: { runId: provenance.runId }, kind, position, shelfId },
-    });
+    const existing = await tx.course.findUnique({ where: { id } });
 
     if (existing) {
-      saved.push({ courseId: existing.courseId, picture });
+      saved.push({ courseId: id, picture });
     } else if (productId) {
       // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
-      const { id } = await tx.course.create({
+      await tx.course.create({
         data: {
           ...home,
           ...toProvenanceData(provenance),
@@ -197,12 +200,13 @@ export async function saveAcademyGroup(
               language,
               line,
               plan: lessons,
-              position,
+              position: start + index,
               productId,
               shelfId,
             },
           },
           description: line,
+          id,
           isPublished: false,
           language,
           normalizedTitle: normalizeString(title),

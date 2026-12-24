@@ -68,13 +68,13 @@ export function keepAcademyClaims({
  * them. `verdicts` are numbered from 1, in the order the courses were sent; one without a verdict
  * was never checked, so it isn't shown.
  */
-export function keepCheckedCourses({
+export function keepCheckedCourses<Course extends ClaimedCourse>({
   courses,
   verdicts,
 }: {
-  courses: readonly ClaimedCourse[];
+  courses: readonly Course[];
   verdicts: readonly AcademyLineVerdict[];
-}): ClaimedCourse[] {
+}): Course[] {
   const byNumber = new Map(verdicts.map((verdict) => [verdict.number, verdict]));
 
   return courses.flatMap((course, index) => {
