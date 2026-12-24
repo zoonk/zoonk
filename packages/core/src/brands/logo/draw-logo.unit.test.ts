@@ -110,6 +110,7 @@ describe(drawLogo, () => {
     ["a filter in a compressed file", gzipSync(svg(FILTER))],
     ["a drawing inside it", svg(`<image href="data:image/svg+xml;base64,PHN2Zy8+"/>`)],
     ["a style split in two", svg("<style>rect{fil<![CDATA[ter]]>:blur(500px)}</style><rect/>")],
+    ["a filter after a long blank", Buffer.concat([Buffer.alloc(200, " "), svg(FILTER)])],
     ["dashes", svg(`<path d="M0 0H64V64Z" stroke="red" stroke-dasharray=".1"/>`)],
     ["a mask of a mask", svg(`<mask id="m"><g mask="url(#m)"/></mask><rect mask="url(#m)"/>`)],
     [
@@ -117,6 +118,6 @@ describe(drawLogo, () => {
       svg(`<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="file:///etc/hosts"/>`),
     ],
   ])("refuses an SVG with %s, which could hold the server for minutes", async (_, file) => {
-    await expect(drawLogo(file)).rejects.toThrow(/plain (?:shapes|text)/u);
+    await expect(drawLogo(file)).rejects.toThrow("plain shapes");
   });
 });

@@ -1,7 +1,8 @@
 import sharp, { type Sharp } from "sharp";
 import { optimizeImage } from "../../images/optimize-image";
+import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { openIco } from "./read-ico";
-import { isSvg, readPlainSvg } from "./read-plain-svg";
+import { readPlainSvg } from "./read-plain-svg";
 
 /** Twice what the largest mark on a page draws. */
 const EDGE = 512;
@@ -9,6 +10,9 @@ const EDGE = 512;
 const MOST_PIXELS = 50_000_000;
 /** The density an SVG's own size is written for, and the most sharp takes. */
 const DENSITY = { max: 100_000, own: 72 };
+/** Known by their first bytes; anything else must pass as an SVG before sharp opens it. */
+const BITMAPS = ["image/jpeg", "image/png", "image/webp"];
+
 const SAMPLE_EDGE = 64;
 const CHANNELS = 4;
 const VISIBLE = 128;
@@ -54,13 +58,7 @@ async function open(file: Uint8Array, limitInputPixels: number) {
 
   const limits = { limitInputPixels };
 
-  if (!isSvg(picture)) {
-    const { format } = await sharp(picture, limits).metadata();
-
-    if (format === "svg") {
-      throw new Error("An SVG that isn't plain text");
-    }
-
+  if (BITMAPS.some((contentType) => matchesSourceImageSignature({ bytes: picture, contentType }))) {
     return { isVector: false, picture: sharp(picture, limits).autoOrient() };
   }
 
