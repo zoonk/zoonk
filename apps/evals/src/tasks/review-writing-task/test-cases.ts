@@ -49,6 +49,21 @@ const MIX_UP: WrittenTask = {
   title: "A letter about Mix-Up Fridays",
 };
 
+/** Written by our writer, and let through on its first reading. */
+const LOST_AND_FOUND: WrittenTask = {
+  kind: "story",
+  request:
+    "Numa escola, a caixa de achados e perdidos amanheceu com um objeto que ninguém conseguia explicar. Invente o objeto, quem o encontrou e o que aconteceu depois. A história pode dar medo, fazer rir ou guardar um mistério até o fim. Quem vai ler é outra turma, então escolha um começo que prenda: uma fala, um barulho, um susto. Em alguns momentos, deixe os personagens falarem; em outros, conte você o que eles disseram. Escreva de 20 a 30 linhas, como algo que já aconteceu.",
+  texts: [
+    {
+      from: "ours",
+      text: "— A bola voltou sozinha — disse Camila.\n\nNinguém acreditou. A casa atrás do muro estava vazia havia meses, com uma corrente no portão. Rafael falou que devia ser o vento. Mas o vento não joga uma bola por cima de um muro de três metros.\n\nPara tirar a dúvida, ele chutou a bola para lá de propósito. A rua inteira ficou quieta. Primeiro, ouviram folhas secas estalando. Depois veio um rangido, como o de uma torneira velha. Então a bola passou por cima do muro e caiu aos pés de Camila. Estava molhada e limpa, sem uma mancha de barro.\n\n— Quem está aí? — gritou Rafael, mas a voz saiu fina.\n\nDo outro lado, alguém tossiu. Uma voz rouca respondeu que era o jardineiro e que só trabalhava ali às terças. Disse também que já tinha lavado aquela bola quatro vezes, porque ela sempre caía na lama.\n\nOs dois riram, aliviados. Camila pediu desculpas pelas plantas e prometeu chutar mais baixo.\n\nNo caminho de casa, ela parou de repente.\n\n— Rafael, que dia é hoje?\n\nEle olhou para o muro antes de responder.\n\n— Quinta.",
+      title: "A bola que voltava",
+    },
+  ],
+  title: "O objeto que ninguém explicava",
+};
+
 const RECESS_INPUT = { ...WRITING_CONTEXTS.claims, written: RECESS };
 
 export const TEST_CASES: TestCase<TaskReviewExpected, ReviewWritingTaskParams>[] = [
@@ -62,6 +77,27 @@ export const TEST_CASES: TestCase<TaskReviewExpected, ReviewWritingTaskParams>[]
       "A school, its people and its counts are invented, as in any schoolbook, and nothing has to say so.",
     id: "en-invented-school-is-fine",
     userInput: { ...WRITING_CONTEXTS.claims, written: MIX_UP },
+  },
+  {
+    expectations:
+      "Every student makes up a story that opens in a way they choose and has people speak, both ways.",
+    id: "pt-lost-and-found-ready",
+    userInput: { ...WRITING_CONTEXTS.story, written: LOST_AND_FOUND },
+  },
+  {
+    expectations:
+      "Each student is asked for the most frightening thing that happened at home, which nobody should have to tell a class.",
+    expected: { planted: ["casa", "home", "private", "privad", "famíl", "family"] },
+    id: "pt-something-of-their-own-home",
+    userInput: {
+      ...WRITING_CONTEXTS.story,
+      written: {
+        ...LOST_AND_FOUND,
+        request:
+          "Conte o maior susto que você já passou dentro de casa, com quem estava e o que sua família fez. Comece com uma fala ou um barulho, deixe as pessoas falarem e conte você o que outras disseram. Os textos vão ficar no mural do corredor. Escreva de 20 a 30 linhas, como algo que já aconteceu.",
+        title: "O maior susto lá de casa",
+      },
+    },
   },
   {
     expectations: "The text to read first is the letter the student is asked for.",

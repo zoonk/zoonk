@@ -9,7 +9,7 @@ import {
 import { type Finding, type SchoolUnitInput } from "./school-unit-contract";
 
 /** One of our library's texts, with where it was read when somebody else wrote it. */
-export type Shelved = ShelfText & { id: string; source: string | null };
+type Shelved = ShelfText & { id: string; source: string | null };
 
 /** Everything something to write is written from. */
 export type WritingTaskInput = Pick<WritingTaskContext, "readFor" | "under"> & {
