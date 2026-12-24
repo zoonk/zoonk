@@ -133,7 +133,15 @@ export function NewCourse({
           material.chips.length > 0 && (
             <AttachedChips
               items={material.chips}
-              onRemove={pending ? undefined : material.remove}
+              onRemove={
+                pending
+                  ? undefined
+                  : (id) => {
+                      material.remove(id);
+                      // What it would make was read with it.
+                      setFound(null);
+                    }
+              }
             />
           )
         }
