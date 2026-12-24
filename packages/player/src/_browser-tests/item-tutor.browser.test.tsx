@@ -159,7 +159,9 @@ describe("the buddy beside a run of questions", () => {
     );
 
     const button = page.getByRole("button", { name: /Pip/u });
+
     await expect.element(button).toBeVisible();
+
     const face = button.element().querySelector("svg")?.getBoundingClientRect();
 
     expect(face?.width).toBeGreaterThanOrEqual(24);
