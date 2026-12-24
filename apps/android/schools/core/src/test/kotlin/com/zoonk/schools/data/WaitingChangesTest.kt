@@ -7,6 +7,7 @@ import com.zoonk.android.data.SessionKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -80,7 +81,7 @@ class WaitingChangesTest {
     /** Opens the app, on the same phone each time. */
     private fun app(use: suspend TestScope.(Phone) -> Unit) =
         runTest(UnconfinedTestDispatcher()) {
-            lateinit var waiting: WaitingChanges
+            val kept = KeptThings(files) { now }
             val sessions =
                 SchoolSessions(
                     api,
@@ -88,10 +89,10 @@ class WaitingChangesTest {
                     backgroundScope,
                     onChange = {},
                     onLeft = {},
-                    onSignedOut = { waiting.forgetAllOf(it.accountId) },
+                    onSignedOut = { backgroundScope.launch { kept.forgetCopiesOf(it.accountId) } },
                     now = { now },
                 )
-            waiting = WaitingChanges(listOf(school), KeptThings(files) { now }, sessions, backgroundScope, onWaiting = {}, now = { now })
+            val waiting = WaitingChanges(listOf(school), kept, sessions, backgroundScope, onWaiting = {}, now = { now })
             sessions.restore()
             waiting.load()
             use(Phone(sessions, waiting))
@@ -143,7 +144,7 @@ class WaitingChangesTest {
         }
 
     @Test
-    fun `it's nobody's but whose it is, and waits for them unless they log out`() =
+    fun `it's nobody's but whose it is, and waits for them however they left`() =
         app {
             it.sessions.open(GRACE)
             school.refusal = OFFLINE
@@ -160,12 +161,29 @@ class WaitingChangesTest {
             assertEquals(listOf("3A"), it.places)
             it.waiting.sendAll()
             assertEquals(1, school.saved.size)
+        }
 
+    @Test
+    fun `a teacher who logged out with no signal finds it again after somebody else, and it's sent once`() {
+        app {
+            it.sessions.open(GRACE)
             school.refusal = OFFLINE
-            it.take("4B")
+            it.take("6A", "Ana")
             it.sessions.signOut()
+            it.sessions.open(HENRY)
+            school.refusal = null
+            it.waiting.sendAll()
+            assertEquals(emptyList<String>() to 0, it.places to school.saved.size)
+        }
+        app {
+            it.sessions.open(GRACE)
+            assertEquals(listOf("6A"), it.places)
+            it.waiting.sendAll()
+            it.waiting.sendAll()
+            assertEquals(listOf(Marks(listOf("Ana"))), school.saved.values.toList())
             assertEquals(emptySet<String>(), files.files.keys)
         }
+    }
 
     @Test
     fun `two people on one phone each see only their own, and both are sent`() =

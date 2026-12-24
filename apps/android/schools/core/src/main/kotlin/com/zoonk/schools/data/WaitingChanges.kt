@@ -85,8 +85,8 @@ data class RefusedChange(
  * Everything done with no signal, sealed on the phone until the school has it. In memory first, so a screen never waits for the
  * disk, and sent one at a time in the order it was said: a slow line carries one.
  *
- * Only the person who did it sees it or sends it. One whose session the school ended finds it again when they're back within two
- * days, and one who logs out leaves nothing.
+ * Only the person who did it sees it or sends it. However they left, logging out too, it's theirs again when they're back within two
+ * days, since a shared tablet with no signal may be logged out of before the school has a morning's attendance.
  *
  * Call it on the main thread, where [scope] runs.
  */
@@ -145,7 +145,7 @@ class WaitingChanges(
     }
 
     private suspend fun <T : Any> read(kind: WaitingKind<T>): List<Waiting<T>> =
-        kept.read("$PREFIX${kind.name}:", Waiting.serializer(kind.content)).map { it.value }
+        kept.read("${KeptThings.UNSENT}${kind.name}:", Waiting.serializer(kind.content)).map { it.value }
 
     /** Keeps what [session]'s person just said and sends it. [content] is given what still waited about the same thing. */
     fun <T : Any> put(
@@ -171,14 +171,6 @@ class WaitingChanges(
         kind: WaitingKind<*>,
         isGone: (place: String) -> Boolean,
     ) = all.value.filter { it.kind == kind.name && isGone(it.place) }.forEach(::remove)
-
-    /** They logged out: what they left goes with them. */
-    fun forgetAllOf(accountId: String) {
-        all.value = all.value.filter { it.accountId != accountId }
-        mutableRefused.value = mutableRefused.value.filter { it.accountId != accountId }
-        if (all.value.isEmpty()) onWaiting(false)
-        onDisk { kept.forgetAllOf(accountId) }
-    }
 
     val hasSomethingToSend: Boolean get() = all.value.any(::canGo)
 
@@ -279,7 +271,7 @@ class WaitingChanges(
     /** Puts on the disk what waits about the same thing as [one] when its turn comes, which is the last thing said. */
     private fun write(one: Waiting<*>) =
         onDisk {
-            val name = "$PREFIX${one.kind}:${one.accountId}:${one.place}"
+            val name = "${KeptThings.UNSENT}${one.kind}:${one.accountId}:${one.place}"
             val latest = latest(one)
             if (latest == null) kept.forget(name) else keep(name, kinds.getValue(one.kind), latest)
         }
@@ -301,10 +293,6 @@ class WaitingChanges(
                 }
             }
         }
-    }
-
-    private companion object {
-        const val PREFIX = "waiting:"
     }
 }
 

@@ -94,7 +94,7 @@ data class NewSession(
 /**
  * The only writer of who is signed in. [onLeft] runs on the main thread for each session that ends here, before anything draws
  * without it, so nothing of one person is left for the next: a phone goes from hand to hand in a classroom. [onSignedOut] runs
- * for one who logged out, whose unsent work goes too. However else a session ends, that stays, sealed, for the same person.
+ * for one who logged out, whose copies of the day go too. What they did and the school doesn't have yet stays, sealed, for them.
  *
  * Call it on the main thread.
  */

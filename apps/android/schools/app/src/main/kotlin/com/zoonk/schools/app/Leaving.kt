@@ -13,7 +13,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Logging out sends what waits first, and asks before it deletes what can't be sent. */
+/** Logging out sends what waits first, and says what can't be, which stays here for whoever did it. */
 @Stable
 internal class Leaving(
     private val app: SchoolsContainer,

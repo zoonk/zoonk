@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
 /** Everything that lives as long as the app, wired once. A session's end reaches each part that holds something of a person's. */
@@ -79,7 +80,7 @@ class SchoolsContainer(
             scope = scope,
             onChange = { cache.followSession() },
             onLeft = { images.forget(it) },
-            onSignedOut = { waiting.forgetAllOf(it.accountId) },
+            onSignedOut = { session -> scope.launch { forgetCopies(session.accountId) } },
         )
     val cache = AppCache(sessions, scope)
 
@@ -99,7 +100,7 @@ class SchoolsContainer(
     private val roomKind = RoomKind(api)
     private val sheetKind: SheetKind = SheetKind(api, onSaved = { tests.settle() })
 
-    private val kept = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
+    private val kept: KeptThings = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
     val waiting: WaitingChanges =
         WaitingChanges(
             kinds = listOf(rollKind, roomKind, sheetKind),
@@ -151,6 +152,13 @@ class SchoolsContainer(
             }
         }
     }
+
+    private suspend fun forgetCopies(accountId: String) =
+        try {
+            kept.forgetCopiesOf(accountId)
+        } catch (_: IOException) {
+            // They're gone within two days.
+        }
 
     private companion object {
         /** A line that says it's there and carries nothing never says when it's back. */
