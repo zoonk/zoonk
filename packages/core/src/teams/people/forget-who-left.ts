@@ -5,7 +5,7 @@ import { addDays } from "../work/_utils/days";
 import { readToday } from "./_utils/read-today";
 
 /** A removal can be undone for this long, and what's theirs waits for them until then. */
-const KEPT_DAYS = 30;
+export const KEPT_DAYS = 30;
 
 /** Everybody ever on the list, by whether they work there, may still come back to what's theirs, or are gone. */
 export async function findWhoIsGone(

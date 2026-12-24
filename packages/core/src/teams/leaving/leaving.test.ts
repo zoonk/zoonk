@@ -13,11 +13,12 @@ const LAST_DAY = "2026-06-12";
 const ON_THE_DAY = new Date("2026-06-12T12:00:00Z");
 const THE_DAY_AFTER = new Date("2026-06-13T12:00:00Z");
 
-function giveCertificate(world: TeamsWorld, title: string) {
+function giveCertificate(world: TeamsWorld, title: string, attrs: { keepUntil?: Date } = {}) {
   const { db, people, refunds } = world;
 
   return db.teamsProof.create({
     data: {
+      ...attrs,
       code: crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase(),
       doneOn: new Date("2026-05-20"),
       personId: people.nina.id,
@@ -38,6 +39,7 @@ describe("somebody who leaves", () => {
     const world = await makeTeamsWorld();
     const { nina } = world.people;
     const { code } = await giveCertificate(world, "Refunds");
+    const asked = await giveCertificate(world, "Lifting", { keepUntil: new Date("2029-05-20") });
 
     await get(world, { capability: changeLastDay, sent: { day: LAST_DAY, personId: nina.id } });
 
@@ -46,7 +48,11 @@ describe("somebody who leaves", () => {
     });
 
     await expect(get(world, { as: "nina", capability: seeLeaving })).resolves.toStrictEqual({
-      certificates: [code],
+      // Thirty days after they leave, or the day its law lets it go.
+      certificates: expect.arrayContaining([
+        { code, opensUntil: new Date("2026-07-12") },
+        { code: asked.code, opensUntil: new Date("2029-05-20") },
+      ]),
       leavesOn: new Date(LAST_DAY),
     });
 
@@ -64,6 +70,21 @@ describe("somebody who leaves", () => {
 
     // Its code still opens it, whoever left.
     await expect(readCertificate(code)).resolves.toMatchObject({ code, title: "Refunds" });
+
+    // The day their page said is the last one, whatever hour the company's morning comes.
+    const closeOn = (now: Date) => {
+      vi.setSystemTime(now);
+      return closeLastDays({ now, organizationId: world.organizationId });
+    };
+
+    await closeOn(new Date("2026-07-12T12:00:00Z"));
+
+    await expect(readCertificate(code)).resolves.not.toBeNull();
+
+    await closeOn(new Date("2026-07-13T12:00:00Z"));
+
+    await expect(readCertificate(code)).resolves.toBeNull();
+    await expect(readCertificate(asked.code)).resolves.not.toBeNull();
   });
 
   it("stays after all", async () => {

@@ -30,7 +30,10 @@ async function Mine({ params }: Pick<Props, "params">) {
   }
 
   const certificates = await Promise.all(
-    seen.data.certificates.map((code) => readCertificate(code)),
+    seen.data.certificates.map(async ({ code, opensUntil }) => {
+      const certificate = await readCertificate(code);
+      return certificate && opensUntil && { ...certificate, opensUntil: toIsoDay(opensUntil) };
+    }),
   );
 
   return (
