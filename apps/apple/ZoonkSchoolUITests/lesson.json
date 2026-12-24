@@ -1,9 +1,7 @@
 {
   "door": "school",
   "lesson": {
-    "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905",
-    "lessonId": "6925802f-526e-89db-8db9-5be51201e481",
-    "version": 1
+    "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905"
   },
   "answers": [
     {
@@ -129,7 +127,7 @@
       "operation": "seeGivenLesson",
       "body": {
         "data": {
-          "learnerId": "399a0647-5594-7eb8-8dc5-f5b20d432ea1",
+          "learnerId": "533123f3-cc16-79a0-82f9-3e710a18d578",
           "given": {
             "isAiOn": true,
             "lesson": {
@@ -190,7 +188,7 @@
                   },
                   "image": null,
                   "imagePending": false,
-                  "pictureWaitStartedAt": 1798124805291,
+                  "pictureWaitStartedAt": 1798143094447,
                   "citation": null,
                   "id": "d906a349-6213-8ef8-8f30-8fa61edb72c8",
                   "kind": "explanation",
@@ -227,7 +225,7 @@
                   },
                   "image": null,
                   "imagePending": false,
-                  "pictureWaitStartedAt": 1798124805460,
+                  "pictureWaitStartedAt": 1798143094449,
                   "citation": null,
                   "id": "67c74d38-9a0f-8cb8-89ee-4d6035624823",
                   "kind": "check",
@@ -273,7 +271,7 @@
                   },
                   "image": null,
                   "imagePending": false,
-                  "pictureWaitStartedAt": 1798124805463,
+                  "pictureWaitStartedAt": 1798143094450,
                   "citation": null,
                   "id": "82f75df8-e869-81dc-8110-0625cfda1999",
                   "kind": "activity",
@@ -303,7 +301,7 @@
                   },
                   "image": null,
                   "imagePending": false,
-                  "pictureWaitStartedAt": 1798124805464,
+                  "pictureWaitStartedAt": 1798143094451,
                   "citation": null,
                   "id": "3ea05ceb-4143-8365-877e-a4a2aa19a9a5",
                   "kind": "typedAnswer",
@@ -327,7 +325,7 @@
                   },
                   "image": null,
                   "imagePending": false,
-                  "pictureWaitStartedAt": 1798124805469,
+                  "pictureWaitStartedAt": 1798143094452,
                   "citation": null,
                   "id": "5708de67-f135-84c5-8b1d-31ce17a47435",
                   "kind": "typedAnswer",
@@ -349,7 +347,7 @@
                   },
                   "image": null,
                   "imagePending": false,
-                  "pictureWaitStartedAt": 1798124805469,
+                  "pictureWaitStartedAt": 1798143094452,
                   "citation": null,
                   "id": "7cbfb15f-feb8-84ae-8041-2178efe57d43",
                   "kind": "summary",
@@ -362,7 +360,8 @@
               "summary": null,
               "targetLanguage": null
             },
-            "run": null
+            "run": null,
+            "signing": null
           }
         }
       }
@@ -406,6 +405,30 @@
             "right": 3,
             "waiting": 1,
             "wrong": 0
+          }
+        }
+      }
+    },
+    {
+      "operation": "seeGivenWork",
+      "body": {
+        "data": {
+          "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
+          "courseId": "7c113ccb-ec9a-82f3-8451-f841af1358a5",
+          "lesson": {
+            "lessonId": "6925802f-526e-89db-8db9-5be51201e481",
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "operation": "seeNextLesson",
+      "body": {
+        "data": {
+          "lesson": {
+            "id": "6925802f-526e-89db-8db9-5be51201e481",
+            "title": "Paint that matches"
           }
         }
       }
