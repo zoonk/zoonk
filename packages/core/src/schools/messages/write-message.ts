@@ -31,6 +31,8 @@ type NewMessage = {
   /** Null when the school's own rules wrote it. */
   senderId: string | null;
   threadId?: string | null;
+  /** Nobody but its sender sees it before then. */
+  undoUntil?: Date;
   /** Recordings by language. */
   voice?: JsonObject;
   words: string;

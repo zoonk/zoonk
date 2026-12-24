@@ -151,11 +151,20 @@ function byMessage(scope: Scope): Where[] {
 
   const own = { in: scope.staffIds };
 
+  // While its sender may still take it back, it's nobody else's.
+  const isOut = {
+    OR: [
+      { message: { undoUntil: null } },
+      { message: { undoUntil: { lte: scope.now } } },
+      { message: { senderId: own } },
+    ],
+  };
+
   const isOwn = {
     OR: [{ message: { senderId: null } }, { message: { senderId: own } }, { personId: own }],
   };
 
-  return [
+  const theirs = [
     { AND: [bySchool, isOwn] },
     ...rest.map((where) => ({ AND: [{ message: { about: where } }, isOwn] })),
     { message: { aboutId: null, senderId: own } },
@@ -172,6 +181,8 @@ function byMessage(scope: Scope): Where[] {
       ...(onlyDeliveryId && { id: onlyDeliveryId }),
     })),
   ];
+
+  return [{ AND: [isOut, { OR: theirs }] }];
 }
 
 const NOTE_AREAS: Partial<Record<SchoolArea, string>> = { health: "health", notes: "notes" };

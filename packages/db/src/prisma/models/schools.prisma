@@ -1056,6 +1056,8 @@ model SchoolMessage {
   thread       SchoolMessage?    @relation("thread", fields: [schoolId, threadId], references: [schoolId, id], onDelete: Cascade)
   replies      SchoolMessage[]   @relation("thread")
   isUrgent     Boolean           @default(false) @map("is_urgent")
+  /// Until then its sender may take it back, and nobody else sees it. Null for what can't be taken back.
+  undoUntil    DateTime?         @map("undo_until")
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
   deliveries   MessageDelivery[]

@@ -257,7 +257,13 @@ async function planStep({
   }
 }
 
-/** Keeps what became of a try. A report that comes later says more than what we were told as it left. */
+/** What a provider only says once it's sure, which being taken by it never undoes. */
+const FAILED = new Set<DeliveryTry["result"]>(["gone", "returned", "stopped"]);
+
+/**
+ * Keeps what became of a try, whichever comes first: a provider may tell us that it came back before it answers that it
+ * took it.
+ */
 export async function saveTryResult({
   db,
   now,
@@ -283,7 +289,8 @@ export async function saveTryResult({
     return null;
   }
 
-  const { providerId = tried.providerId, result } = outcome;
+  const { phone, providerId = tried.providerId } = outcome;
+  const result = tried.result && FAILED.has(tried.result) ? tried.result : outcome.result;
   const isLast = tries.at(-1)?.id === tryId;
   const isWaiting = delivery.state === "sending" || delivery.state === "waiting";
 
@@ -296,7 +303,7 @@ export async function saveTryResult({
     where: { id: rowId },
   });
 
-  await settleReply({ db, outcome, tryId });
+  await settleReply({ db, outcome: { phone, result }, tryId });
 
   if (result === "gone" || result === "stopped") {
     await db.contact.updateMany({

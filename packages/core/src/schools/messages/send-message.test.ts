@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { askByLink, changeByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { listQuestions } from "../families/list-children";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { type FakeChannel, type Sent, makeFakeChannel } from "./_test-utils/fake-channel";
 import { runSchoolWork } from "./_test-utils/run-school-work";
@@ -14,6 +15,7 @@ import { receiveEvents } from "./receive-events";
 import { seeMessage } from "./see-message";
 import { seeSentMessage, seeThread } from "./see-thread";
 import { sendMessage, takeBackMessage } from "./send-message";
+import { TAKE_BACK_MS } from "./write-message";
 import { writeToTeacher } from "./write-to-teacher";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
@@ -182,6 +184,61 @@ describe("a message to families", { timeout: 60_000 }, () => {
     }
 
     expect(mail.sent).toMatchObject([{ words: "Bring a hat." }]);
+  });
+
+  it("is only its sender's while it can be taken back, and stays once somebody read it", async () => {
+    // Late in the evening, so nothing leaves until the morning.
+    vi.setSystemTime(new Date("2026-09-09T02:00:00Z"));
+    const { deliveryId } = await write("Ava forgot her jacket.", { kind: "yesNo" });
+    const listAsked = () => world.as("mother", () => askSchool(listQuestions, {}));
+
+    const readIt = () =>
+      world.as("mother", () =>
+        changeSchool(answerMessage, { choice: "yes", deliveryId, words: null }),
+      );
+
+    await expect(listAsked()).resolves.toMatchObject({ data: [] });
+    await expect(readIt()).resolves.toMatchObject({ status: "notFound" });
+
+    wait(TAKE_BACK_MS);
+
+    await expect(listAsked()).resolves.toMatchObject({ data: [{ deliveryId }] });
+    await expect(readIt()).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      world.as("homeroom", () => changeSchool(takeBackMessage, { deliveryId })),
+    ).resolves.toMatchObject({ reason: "alreadyGone", status: "refused" });
+  });
+
+  it("goes another way when a text comes back before we hear that it was taken", async () => {
+    const phone = "+15125550188";
+
+    const contact = await atHome(async (db) => {
+      const { adultId } = await db.guardian.findFirstOrThrow({
+        where: { childId: world.home.personId, maySee: true },
+      });
+
+      return db.contact.create({ data: { address: phone, channel: "text", personId: adultId } });
+    });
+
+    const { send } = texts.channel;
+
+    texts.channel.send = async (message) => {
+      const report = { kind: "report", reference: message.reference } as const;
+      await receiveEvents([{ ...report, result: "returned" }]);
+      const taken = await send(message);
+      await receiveEvents([{ ...report, result: "sent" }]);
+      return taken;
+    };
+
+    await write("The bus leaves at eight.");
+    wait(MINUTE);
+    await work();
+
+    expect(texts.to(phone)).toHaveLength(1);
+    expect(mail.sent).toMatchObject([{ words: "The bus leaves at eight." }]);
+
+    await atHome((db) => db.contact.delete({ where: { id: contact.id } }));
   });
 
   it("can be taken back until it leaves, and not a moment after", async () => {
