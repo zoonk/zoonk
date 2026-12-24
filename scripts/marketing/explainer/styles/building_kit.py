@@ -23,6 +23,7 @@ from draw import (
     text,
     text_width,
 )
+from layer import backdrop, frame_size
 from sounds import RATE, belt_motor, block, gears, paper_slap, paper_slide, whoop
 
 COLORS.update(
@@ -61,6 +62,8 @@ SOUNDS = {
 
 finish = paper_grain
 
+# The caption's word being said, on a tall frame.
+SPOKEN = "amber"
 UNIT = 100
 ACROSS, DOWN, UP = 0.866, 0.5, 0.95
 DARK_PAGES = ("night", "violet")
@@ -212,30 +215,39 @@ def along(points, progress):
 # The manual's page, flat on the screen
 
 
+@backdrop
 def manual_page(canvas, name="page"):
-    canvas.drawRect(skia.Rect.MakeXYWH(-90, -90, WIDTH + 180, HEIGHT + 180), paint(name))
+    width, height = frame_size()
+    canvas.drawRect(skia.Rect.MakeXYWH(-90, -90, width + 180, height + 180), paint(name))
     grid = paint("grid", 1, 2.5) if name == "page" else paint("white", 0.07 if name in DARK_PAGES else 0.3, 2.5)
-    slant = (HEIGHT + 120) * 1.732
-    for i in range(-14, 34):
-        canvas.drawLine(i * 104 - 900, -60, i * 104 - 900 + slant, HEIGHT + 60, grid)
-        canvas.drawLine(i * 104 + 900, -60, i * 104 + 900 - slant, HEIGHT + 60, grid)
+    slant = (height + 120) * 1.732
+    for i in range(-14 - int(slant / 104), 34 + int(slant / 104)):
+        canvas.drawLine(i * 104 - 900, -60, i * 104 - 900 + slant, height + 60, grid)
+        canvas.drawLine(i * 104 + 900, -60, i * 104 + 900 - slant, height + 60, grid)
 
 
 def turn_page(canvas, t, name="page"):
     """Opens a scene: the manual's next page slides over the last one."""
     cue("page", 0, "page")
-    progress = min(1, t / 0.2)
-    if progress >= 1:
+    if t >= 0.2:
         manual_page(canvas, name)
-        return
+    else:
+        _turning(canvas, t / 0.2, name)
+
+
+@backdrop
+def _turning(canvas, progress, name):
+    width, height = frame_size()
     edge = skia.Path()
-    edge.addRect(skia.Rect.MakeXYWH(-20, -30, WIDTH + 200, HEIGHT + 60))
+    edge.addRect(skia.Rect.MakeXYWH(-20, -30, width + 200, height + 60))
     canvas.save()
-    canvas.translate((WIDTH + 60) * (1 - progress) ** 2, 0)
+    canvas.translate((width + 60) * (1 - progress) ** 2, 0)
     shadow(canvas, edge, 34)
     canvas.clipPath(edge, skia.ClipOp.kIntersect, True)
     manual_page(canvas, name)
     canvas.restore()
+    edge.offset((width + 60) * (1 - progress) ** 2, 0)
+    return edge
 
 
 def step(canvas, t, number, title, at, part=None, until=None, count="1x"):

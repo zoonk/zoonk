@@ -21,6 +21,7 @@ import { type Account, PageOwner } from "./claim-owner";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
 import { PageIsYours } from "./page-is-yours";
+import { useAddress } from "./use-address";
 
 type Step =
   | { href: string; kind: "yours" }
@@ -44,7 +45,8 @@ function useClaim({
   website: string;
 }) {
   const language = useAppLocale();
-  const [slug, setSlug] = useState(initial.slug);
+  const address = useAddress({ initial: initial.slug });
+  const slug = address.name;
   const [name, setName] = useState(initial.name);
   const [method, setMethod] = useState(initialMethod);
   const [step, setStep] = useState<Step>({ kind: "form" });
@@ -65,7 +67,7 @@ function useClaim({
 
   const stop = (reason: Refusal) => {
     // Another address, or a moment later, may still work. Anything else needs proving again.
-    if (!["changed", "failed", "lookalike", "reserved", "taken", "unrelated"].includes(reason)) {
+    if (!["changed", "failed", "full", "reserved", "taken"].includes(reason)) {
       setProven(null);
     }
 
@@ -159,6 +161,7 @@ function useClaim({
   };
 
   return {
+    address,
     begin,
     busy: asking || leaving,
     email,
@@ -174,9 +177,7 @@ function useClaim({
       setMethod(next);
     },
     setName,
-    setSlug,
     showForm,
-    slug,
     step,
     useAnotherAccount,
   };
@@ -189,7 +190,6 @@ function useClaim({
  */
 export function ClaimClient({
   account,
-  addresses,
   emailAllowed,
   hasOwner,
   initial,
@@ -198,12 +198,10 @@ export function ClaimClient({
 }: {
   /** Who's logged in, and so who the page goes to. */
   account: Account | null;
-  /** The names its page can have, which all come from its website. */
-  addresses: string[];
   emailAllowed: boolean;
   /** Whoever takes over a page someone already runs keeps its address. */
   hasOwner: boolean;
-  /** What they had filled in before signing in, or the address we kept for them. */
+  /** What they had filled in before signing in, or the free address we suggest. */
   initial: { method: ClaimMethod | null; name: string; slug: string };
   /** The work address they signed in with just now, which leaves nothing more to prove. */
   provenEmail: string | null;
@@ -319,7 +317,7 @@ export function ClaimClient({
       })}
     >
       <ClaimForm
-        addresses={addresses}
+        address={claim.address}
         busy={busy}
         emailAllowed={emailAllowed}
         error={error}
@@ -328,11 +326,9 @@ export function ClaimClient({
         name={claim.name}
         onMethod={claim.setMethod}
         onName={claim.setName}
-        onSlug={claim.setSlug}
         onSubmit={claim.proven ? () => finish() : claim.begin}
         owner={claim.proven && owner}
         proven={claim.proven}
-        slug={claim.slug}
         website={website}
       />
     </StepScreen>

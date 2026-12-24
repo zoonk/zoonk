@@ -3,6 +3,7 @@
 import { beginBrandClaim } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
+import { checkSiteAddress } from "@zoonk/core/brands/pages/site-address";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -11,6 +12,7 @@ import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { claimSchema } from "./claim-fields";
@@ -76,6 +78,17 @@ export async function beginClaimAction(input: unknown) {
   return result.status === "yours"
     ? { status: "yours" as const, url: siteUrl({ path: DASHBOARD_PATHS.home, slug: site.slug }) }
     : result;
+}
+
+/** Whether this page can have the address someone just typed, before they claim it or change it. */
+export async function checkAddressAction(slug: Unchecked<string>) {
+  const parsed = claimSchema.shape.slug.safeParse(slug);
+
+  if (!parsed.success || (await isBotGuest())) {
+    return "refused" as const;
+  }
+
+  return checkSiteAddress(parsed.data);
 }
 
 const searchSchema = z.object({

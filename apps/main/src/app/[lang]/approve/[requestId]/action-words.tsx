@@ -56,6 +56,16 @@ async function getWordsByKind(): Promise<WordsByKind> {
         language: getLanguageNameInSentence({ targetLanguage: language, userLanguage: locale }),
       }),
     }),
+    changeAddress: ({ from, to }) => ({
+      after: t({
+        description:
+          "Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.",
+        message: "Links to {address} keep working.",
+        values: { address: `${from}.zoonk.app` },
+      }),
+      subject: `${to}.zoonk.app`,
+      title: t("Change your page’s address?"),
+    }),
     exportPeople: ({ people }) => ({
       after: t("You can download the file for an hour."),
       subject: t("{count, plural, one {# person} other {# people}}", { count: people }),
@@ -106,6 +116,17 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
   const t = await getExtracted();
 
   const words: Record<BrandActionProblem, string> = {
+    addressRefused: t("This address can’t be used"),
+    addressTaken: t({
+      description:
+        "When the address someone picked for their company's page belongs to another company, or is a name people know it by.",
+      message: "Someone else goes by this name",
+    }),
+    addressesFull: t({
+      description:
+        "A company's page keeps its old web addresses, and this one has as many as a page can.",
+      message: "This page has too many addresses",
+    }),
     alreadyMember: t({
       description: "Why someone can't be invited. One person, whose gender we don't know.",
       message: "They’re already on the team",
@@ -114,6 +135,7 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
     gone: t("There’s nothing left to approve here"),
     languageAdded: t("Your page is already in this language"),
     lastOwner: t("Make someone else an owner first"),
+    tooManyAddresses: t("Too many tries. Try again in a while."),
     unavailable: t("Subscribing isn’t open yet"),
   };
 

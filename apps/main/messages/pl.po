@@ -1510,6 +1510,21 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Skróty klawiszowe"
 
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Nie można użyć tego adresu. Spróbuj innego."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "Ta nazwa jest już zajęta. Spróbuj innej."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "Ta strona ma już maksymalną liczbę adresów. Napisz na hello@zoonk.com, aby uzyskać kolejny."
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
@@ -1578,6 +1593,11 @@ msgid "Your company needs a subscription to publish changes."
 msgstr "Twoja firma potrzebuje subskrypcji, aby opublikować zmiany."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Wylogowano cię. Odśwież tę stronę, aby się zalogować."
@@ -1643,6 +1663,17 @@ msgctxt "Rj3inU"
 msgid "Add {language} to your page?"
 msgstr "Dodać {language} do twojej strony?"
 
+#. Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "IV-ZIR"
+msgid "Links to {address} keep working."
+msgstr "Linki do {address} nadal działają."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "YwhH8S"
+msgid "Change your page’s address?"
+msgstr "Zmienić adres strony?"
+
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
 msgid "You can download the file for an hour."
@@ -1690,6 +1721,23 @@ msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "Ustawić miesięczny limit rachunku na {price}?"
 
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Qs8L-I"
+msgid "This address can’t be used"
+msgstr "Tego adresu nie można użyć"
+
+#. When the address someone picked for their company's page belongs to another company, or is a name people know it by.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Hx5rr1"
+msgid "Someone else goes by this name"
+msgstr "Ta nazwa jest już używana"
+
+#. A company's page keeps its old web addresses, and this one has as many as a page can.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OMuKRD"
+msgid "This page has too many addresses"
+msgstr "Ta strona ma zbyt wiele adresów"
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
@@ -1715,6 +1763,11 @@ msgstr "Twoja strona jest już dostępna w tym języku"
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
 msgstr "Najpierw wyznacz kogoś innego na właściciela"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"

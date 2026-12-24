@@ -10,6 +10,7 @@ import { setToolsSeeTeam } from "../connections/set-tools-see-team";
 import { connectDomain, disconnectDomain } from "../domains/actions";
 import { payForApplicants } from "../openings/pay-for-applicants";
 import { addPageLanguage } from "../pages/add-page-language";
+import { changeAddress } from "../pages/change-address";
 import { exportPeople } from "../people/export-people";
 import { changeMemberRole, makeOwner } from "../team/change-member-role";
 import { inviteMember, inviteOwner } from "../team/invite-member";
@@ -21,6 +22,7 @@ import { removeMember } from "../team/remove-member";
  */
 export const APPROVED_ACTIONS = {
   addPageLanguage,
+  changeAddress,
   exportPeople,
   inviteOwner,
   makeOwner,

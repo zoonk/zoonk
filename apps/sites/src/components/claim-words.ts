@@ -3,6 +3,7 @@
 import { type FinishedClaim } from "@/lib/finish-claim";
 import { type beginClaimAction } from "@/lib/page-actions";
 import { useExtracted } from "next-intl";
+import { useAddressWords } from "./address-field";
 
 export type WebMethod = "dns" | "file" | "tag";
 
@@ -16,24 +17,15 @@ export type Refusal =
 
 export function useRefusalText(website: string) {
   const t = useExtracted();
+  const addressWords = useAddressWords();
 
   return function refusalText(refusal: Refusal): string {
     switch (refusal) {
       case "taken":
-      case "lookalike":
-        return t({
-          description: "Another company already has this address, or one that looks the same.",
-          message: "Someone else has this address. Try another.",
-        });
       case "reserved":
-        return t("This address can’t be used. Try another.");
-      case "unrelated":
-        return t({
-          description:
-            "When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.",
-          message: "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it.",
-          values: { website },
-        });
+      case "full":
+      case "limited":
+        return addressWords(refusal);
       case "mailLimited":
         return t({
           description:
@@ -42,8 +34,6 @@ export function useRefusalText(website: string) {
             "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways.",
           values: { website },
         });
-      case "limited":
-        return t("Too many tries. Try again in a while.");
       case "expired":
         return t("That took too long. Start again.");
       case "pending":
@@ -71,7 +61,7 @@ export function useRefusalText(website: string) {
         });
       case "changed":
       case "failed":
-        return t("Something went wrong. Try again in a moment.");
+        return addressWords("failed");
       default:
         return refusal satisfies never;
     }

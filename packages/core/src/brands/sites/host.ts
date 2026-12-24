@@ -1,34 +1,12 @@
 import { isLocalhostSupported } from "@zoonk/utils/environment";
-
-const RESERVED = new Set([
-  "admin",
-  "api",
-  "app",
-  "assets",
-  "auth",
-  "blog",
-  "brands",
-  "cdn",
-  "dashboard",
-  "docs",
-  "help",
-  "login",
-  "mail",
-  "new",
-  "preview",
-  "sites",
-  "static",
-  "status",
-  "support",
-  "www",
-]);
+import { ZOONK_HOSTS } from "@zoonk/utils/zoonk-hosts";
 
 const MAX_HOST_LENGTH = 253;
 const MAX_PORT = 65_535;
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
 
 function isSiteSlug(value: string) {
-  return LABEL.test(value) && !RESERVED.has(value);
+  return LABEL.test(value) && !ZOONK_HOSTS.has(value);
 }
 
 export function hostnameOf(authority: string) {

@@ -32,8 +32,8 @@ function AddressMark({ state }: Pick<OwnAddress, "state">) {
   );
 }
 
-/** Where the page lives: the address it always has, then the company's own. */
-export function AddressList({ address, own }: { address: string; own: OwnAddress | null }) {
+/** The company's own domain, once it asked for one, and where connecting it stands. */
+export function AddressList({ own }: { own: OwnAddress }) {
   const t = useExtracted();
 
   const words = {
@@ -45,26 +45,16 @@ export function AddressList({ address, own }: { address: string; own: OwnAddress
 
   return (
     <ListGroup>
-      <ListRow>
+      <ListRow className="items-center">
         <ListRowLeading>
-          <DoneMark />
+          <AddressMark state={own.state} />
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle>{address}</ListRowTitle>
+          <ListRowTitle className="wrap-anywhere">{own.hostname}</ListRowTitle>
+          {words[own.state] && <ListRowDescription>{words[own.state]}</ListRowDescription>}
         </ListRowContent>
+        {own.state !== "removing" && <DisconnectDomain hostname={own.hostname} id={own.id} />}
       </ListRow>
-      {own && (
-        <ListRow className="items-center">
-          <ListRowLeading>
-            <AddressMark state={own.state} />
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle className="wrap-anywhere">{own.hostname}</ListRowTitle>
-            {words[own.state] && <ListRowDescription>{words[own.state]}</ListRowDescription>}
-          </ListRowContent>
-          {own.state !== "removing" && <DisconnectDomain hostname={own.hostname} id={own.id} />}
-        </ListRow>
-      )}
     </ListGroup>
   );
 }

@@ -24,6 +24,9 @@ function useProblemWords() {
     }
 
     return {
+      addressRefused: t("This address can’t be used. Try another."),
+      addressTaken: t("Someone else goes by this name. Try another."),
+      addressesFull: t("This page has too many addresses. Write to hello@zoonk.com for another."),
       alreadyMember: t({
         description: "Why someone can't be invited. One person, whose gender we don't know.",
         message: "They’re already on the team.",
@@ -32,6 +35,7 @@ function useProblemWords() {
       gone: t("This changed since you opened the page. Try again."),
       languageAdded: t("Your page is already in this language."),
       lastOwner: t("Make someone else an owner first."),
+      tooManyAddresses: t("Too many tries. Try again in a while."),
       unavailable: t("Subscribing isn’t open yet. Try again soon."),
     }[answer.problem];
   };
