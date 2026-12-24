@@ -52,7 +52,10 @@ async function readFacts(rows: readonly SchoolRow[]): Promise<SchoolFacts[]> {
   const now = new Date();
   const holders = rows.map(({ id, parentId }) => ({ id, lenderId: parentId }));
   const plans = await findPlans({ holders, now, product: "schools" });
-  return rows.map((row) => toFacts(row, toSchoolPlan({ now, plan: plans.get(row.id) })));
+
+  return rows.map((row) =>
+    toFacts(row, toSchoolPlan({ now, plan: plans.get(row.id), timeZone: row.timeZone })),
+  );
 }
 
 const include = { parent: { select: { confirmedAt: true } } } as const;

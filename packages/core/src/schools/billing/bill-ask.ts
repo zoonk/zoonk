@@ -46,6 +46,8 @@ const billSchema = z.object({
       next: z.object({ amount: z.number(), students: z.number() }),
       /** Null for the smallest bill. */
       perStudent: z.number().nullable(),
+      /** The one it pays for. A trial has everything until it ends. */
+      plan: z.enum(CONTRACT_PLANS.schools),
       /** The day it's paid again. */
       renewsOn: z.iso.date(),
       /** Asked to stop, so it isn't charged again. */

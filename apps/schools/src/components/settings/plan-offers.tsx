@@ -3,7 +3,6 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -85,12 +84,15 @@ async function TrialCard({ schoolId }: { schoolId: string }) {
 
 /** What a school can pay for, each at its own year's price, and the trial while it never had one. */
 export async function PlanOffers({
+  firstChargeOn,
   isWaiting,
   offers,
   schoolId,
   state,
   until,
 }: {
+  /** The day a card pays first, during a trial. */
+  firstChargeOn: SchoolContract["firstChargeOn"];
   /** It bought one already, and its bill waits. */
   isWaiting: boolean;
   offers: readonly Offer[];
@@ -101,10 +103,9 @@ export async function PlanOffers({
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const students = offers[0]?.students ?? 0;
-  const billedOn = state === "active" && until && addIsoDays({ day: until, days: 1 });
 
-  const firstBill =
-    billedOn && formatIsoDate({ isoDate: billedOn, locale, today: billedOn, year: "always" });
+  const toDate = (isoDate: string) =>
+    formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 
   const canTry = state === "none" && !isWaiting;
   const most = offers.at(-1);
@@ -138,14 +139,21 @@ export async function PlanOffers({
             />
           ))}
         </div>
-        {firstBill && (
+        {firstChargeOn && until && (
           <p className="text-muted-foreground text-sm">
-            {t({
-              description:
-                "Under the prices, during a trial: paying now still leaves the trial whole.",
-              message: "Your trial goes on. The first payment is on {day}.",
-              values: { day: firstBill },
-            })}
+            {firstChargeOn > until
+              ? t({
+                  description:
+                    "Under the prices, during a trial: paying now still leaves the trial whole.",
+                  message: "Your trial goes on. The first payment is on {day}.",
+                  values: { day: toDate(firstChargeOn) },
+                })
+              : t({
+                  description:
+                    "Under the prices, in the last two days of a trial: a plan bought now is paid at once.",
+                  message: "Your trial ends on {day}, so you pay today.",
+                  values: { day: toDate(until) },
+                })}
           </p>
         )}
       </PageSection>

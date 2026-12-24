@@ -4,6 +4,7 @@ import { checkPlan, toSchoolPlan } from "./school-plan";
 
 const ENDS = new Date("2028-02-01T03:00:00Z");
 const DAY_MS = 86_400_000;
+const timeZone = "America/Sao_Paulo";
 
 const HELD: HeldPlan = {
   coveredIds: [],
@@ -19,7 +20,7 @@ const HELD: HeldPlan = {
 /** The school's plan some days after its last. */
 function after(days: number) {
   const now = new Date(ENDS.getTime() + days * DAY_MS);
-  return toSchoolPlan({ now, plan: { current: null, last: HELD, next: null } });
+  return toSchoolPlan({ now, plan: { current: null, last: HELD, next: null }, timeZone });
 }
 
 const staff = ["staff"] as const;
@@ -51,8 +52,20 @@ describe("what a plan opens", () => {
     ]);
   });
 
+  it("counts whole days of the school's own clock, where it moves by half an hour too", () => {
+    const lordHowe = "Australia/Lord_Howe";
+    const last = { ...HELD, endsAt: new Date("2027-03-31T13:00:00Z") };
+
+    const states = ["2027-04-30T13:15:00Z", "2027-04-30T13:30:00Z"].map((at) => {
+      const plan = { current: null, last, next: null };
+      return toSchoolPlan({ now: new Date(at), plan, timeZone: lordHowe }).state;
+    });
+
+    expect(states).toStrictEqual(["notice", "readOnly"]);
+  });
+
   it("leaves attendance out for a teacher alone, and lessons out of School", () => {
-    const none = toSchoolPlan({ now: ENDS, plan: undefined });
+    const none = toSchoolPlan({ now: ENDS, plan: undefined, timeZone });
     const school = { name: "school", state: "active" } as const;
     const lessons = { name: "schoolAndLessons", state: "active" } as const;
 

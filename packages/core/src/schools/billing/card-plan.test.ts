@@ -2,14 +2,22 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
 import { recordSecondStep } from "../access/second-step";
+import { seeContract } from "../plans/see-contract";
+import { searchCustomers } from "../staff/list-customers";
+import { makeNextYear } from "../years/next-year";
+import { openSchoolYear } from "../years/open-and-close";
+import { quoteSchool } from "./card-plan";
 import { changeSchoolPlan } from "./change-plan";
+import { readBill } from "./read-bill";
 import { handleSchoolEvent, tendSchoolBill } from "./sync-card-plan";
 import type Stripe from "stripe";
 
@@ -87,6 +95,18 @@ async function pay(schoolId: string, plan: "school" | "schoolAndLessons" = "scho
 async function getPlan(schoolId: string) {
   const facts = await readSchoolFacts(schoolId);
   return facts?.plan;
+}
+
+/** A moment's day by the school's own clock. */
+async function toDay(schoolId: string, now: Date): Promise<string> {
+  const { timeZone } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+  return getIsoDay({ now, timeZone });
+}
+
+/** What our team's list says of it. */
+async function findStage(schoolId: string) {
+  const { customers } = await searchCustomers({ limit: 500, offset: 0, view: "all" });
+  return customers.find(({ id }) => id === schoolId)?.stage;
 }
 
 function readItems(subscriptionId: string) {
@@ -207,6 +227,10 @@ describe("a school that pays by card", () => {
     await change(schoolId, "trial");
     const trial = await getPlan(schoolId);
 
+    await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
+      data: { firstChargeOn: await toDay(schoolId, trial?.endsAt ?? new Date(0)) },
+    });
+
     const subscriptionId = await pay(schoolId);
 
     expect(getCheckout()).toMatchObject({
@@ -258,6 +282,69 @@ describe("a school that pays by card", () => {
     expect(getCheckout().subscription_data).not.toHaveProperty("trial_end");
 
     await expect(getPlan(schoolId)).resolves.toMatchObject({ name: "school", state: "active" });
+  });
+
+  it("says it charges today when too little of a trial is left to wait for", async () => {
+    const { schoolId } = await makeSchool();
+    await change(schoolId, "trial");
+
+    await prisma.subscription.updateMany({
+      data: { periodEnd: daysFromNow(1) },
+      where: { referenceId: schoolId },
+    });
+
+    await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
+      data: { firstChargeOn: await toDay(schoolId, new Date()) },
+    });
+
+    await pay(schoolId);
+
+    expect(getCheckout().subscription_data).not.toHaveProperty("trial_end");
+  });
+
+  it("has everything until its trial's last day, whatever it picked for after", async () => {
+    const { schoolId } = await makeSchool();
+    await change(schoolId, "trial");
+    await pay(schoolId, "school");
+
+    await expect(getPlan(schoolId)).resolves.toMatchObject({
+      isTrial: true,
+      name: "schoolAndLessons",
+    });
+
+    await expect(readBill(schoolId)).resolves.toMatchObject({ running: { plan: "school" } });
+  });
+
+  it("pays once for a child who has a place in this year and in the next", async () => {
+    const school = await makeOneSchool({
+      classes: [
+        { grade: "6", name: "6A", students: STUDENTS, subjects: ["math"] },
+        { grade: "7", name: "7A", students: [], subjects: ["math"] },
+      ],
+    });
+
+    const next = await changeSchool(makeNextYear, {
+      groups: [
+        { classId: school.classId("6A"), gradeKey: "6", to: { classId: school.classId("7A") } },
+      ],
+      yearId: school.yearId,
+    });
+
+    vi.useFakeTimers({ now: new Date("2027-07-20T12:00:00Z"), toFake: ["Date"] });
+
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    await school.signInAgain();
+
+    await expect(
+      changeSchool(openSchoolYear, { yearId: next.status === "ready" ? next.data.yearId : "" }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(quoteSchool({ plan: "school", schoolId: school.schoolId })).resolves.toMatchObject(
+      { students: STUDENTS.length },
+    );
   });
 
   it("counts its students again only when its year is about to end", async () => {
@@ -339,18 +426,52 @@ describe("a school that pays by card", () => {
     await expect(change(schoolId, "stop")).resolves.toMatchObject({ status: "refused" });
     await expect(change(schoolId, "renewAgain")).resolves.toMatchObject({ status: "ready" });
     expect(fake.rows.subscriptions).toMatchObject([{ cancel_at_period_end: false }]);
+
+    // Stopped again, and another plan is agreed for the day after.
+    await change(schoolId, "stop");
+    const end = daysFromNow(DAYS_A_YEAR);
+    fake.set("subscriptions", subscriptionId, { cancel_at: toSeconds(end) });
+    await hear(subscriptionId);
+
+    await prisma.subscription.create({
+      data: {
+        periodEnd: daysFromNow(DAYS_A_YEAR * 2),
+        periodStart: end,
+        plan: "school",
+        provider: "zoonk",
+        referenceId: schoolId,
+        status: "active",
+      },
+    });
+
+    await expect(change(schoolId, "renewAgain")).resolves.toStrictEqual({
+      reason: "hasPlan",
+      status: "refused",
+    });
+
+    expect(fake.rows.subscriptions).toMatchObject([{ cancel_at_period_end: true }]);
   });
 
   it("isn't open while its first bill waits, and paying another way drops that bill", async () => {
     const { schoolId } = await makeSchool();
     await change(schoolId, "checkout", "school");
     const waiting = fake.payCheckout(getCheckout().id);
-    fake.set("subscriptions", waiting, { status: "incomplete" });
+    const url = "https://example.test/pay";
+
+    fake.set("subscriptions", waiting, {
+      latest_invoice: { hosted_invoice_url: url },
+      status: "incomplete",
+    });
+
     await hear(waiting);
 
     await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "none" });
+    await expect(readBill(schoolId)).resolves.toMatchObject({ running: null, waiting: { url } });
+    await expect(findStage(schoolId)).resolves.toBe("none");
 
     await pay(schoolId);
+
+    await expect(findStage(schoolId)).resolves.toBe("active");
 
     expect(fake.rows.subscriptions).toMatchObject([{ id: waiting, status: "canceled" }, {}]);
 

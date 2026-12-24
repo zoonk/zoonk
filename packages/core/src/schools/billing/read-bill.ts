@@ -41,6 +41,7 @@ async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"
     lastDay: toDay(new Date(endsAt.getTime() - 1)),
     next: { amount: next.amount, students: next.students },
     perStudent: isPerStudent ? unit : null,
+    plan: plan.plan,
     renewsOn: toDay(endsAt),
     stops: subscription.cancel_at_period_end || subscription.cancel_at !== null,
     students: plan.students,

@@ -18,11 +18,11 @@ export type RunningPlan = {
   startsOn: string;
 };
 
-type Asked = { coveredIds: readonly string[]; endsOn: string; startsOn: string };
+type Asked = { coveredIds: readonly string[] | null; endsOn: string; startsOn: string };
 
 function isOnSameDays(plan: RunningPlan, { coveredIds, endsOn, startsOn }: Asked): boolean {
   const sharesPlaces =
-    coveredIds.length === 0 ||
+    coveredIds === null ||
     plan.covers.length === 0 ||
     plan.covers.some((id) => coveredIds.includes(id));
 

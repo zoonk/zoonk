@@ -1,14 +1,13 @@
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractPlan } from "../../contracts/contract-terms";
 import { type PlanNow } from "../../contracts/find-plans";
 import { type SchoolAction, type SchoolArea } from "../access/areas";
 import { type SchoolAudience } from "../access/grants";
 
-const DAY_MS = 86_400_000;
 /** How long everything goes on after a plan ends. */
-export const READ_ONLY_AFTER_DAYS = 30;
+const READ_ONLY_AFTER_DAYS = 30;
+/** How long a school can still read and take its records after that. */
 const DOWNLOAD_DAYS = 90;
-/** How long a school can still read and take its records. */
-export const TAKEN_AFTER_DAYS = READ_ONLY_AFTER_DAYS + DOWNLOAD_DAYS;
 
 export type SchoolPlanName = ContractPlan<"schools">;
 
@@ -18,7 +17,7 @@ export type SchoolPlan = {
   /** Paid by card or another way Stripe takes, so it renews by itself. */
   isCard: boolean;
   isTrial: boolean;
-  /** Null for a teacher alone, or a school that never had one. */
+  /** What it has now. Null for a teacher alone, or a school that never had one. */
   name: SchoolPlanName | null;
   /** When the first plan agreed for later starts. */
   nextStartsAt: Date | null;
@@ -31,6 +30,9 @@ export type SchoolPlan = {
   state: "active" | "closed" | "none" | "notice" | "readOnly";
   subscriptionId: string | null;
 };
+
+/** Everything until its last day, whatever was picked for after it. */
+const TRIAL_HAS: SchoolPlanName = "schoolAndLessons";
 
 const NO_PLAN: SchoolPlan = {
   endsAt: null,
@@ -47,17 +49,43 @@ export function isSchoolPlanName(name: string): name is SchoolPlanName {
   return name === "school" || name === "schoolAndLessons";
 }
 
-function getEndedState({ endsAt, hasNext, now }: { endsAt: Date; hasNext: boolean; now: Date }) {
-  const days = (now.getTime() - endsAt.getTime()) / DAY_MS;
+/** Whole days by the school's own clock, which are the ones its page says. */
+export function getLastDays({ endsAt, timeZone }: { endsAt: Date; timeZone: string }) {
+  const endedOn = getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone });
+  const worksUntil = addIsoDays({ day: endedOn, days: READ_ONLY_AFTER_DAYS });
+  return { endedOn, readUntil: addIsoDays({ day: worksUntil, days: DOWNLOAD_DAYS }), worksUntil };
+}
 
-  if (days < READ_ONLY_AFTER_DAYS) {
+function getEndedState({
+  endsAt,
+  hasNext,
+  now,
+  timeZone,
+}: {
+  endsAt: Date;
+  hasNext: boolean;
+  now: Date;
+  timeZone: string;
+}) {
+  const { readUntil, worksUntil } = getLastDays({ endsAt, timeZone });
+  const today = getIsoDay({ now, timeZone });
+
+  if (today <= worksUntil) {
     return "notice" as const;
   }
 
-  return hasNext || days < TAKEN_AFTER_DAYS ? ("readOnly" as const) : ("closed" as const);
+  return hasNext || today <= readUntil ? ("readOnly" as const) : ("closed" as const);
 }
 
-export function toSchoolPlan({ now, plan }: { now: Date; plan: PlanNow | undefined }): SchoolPlan {
+export function toSchoolPlan({
+  now,
+  plan,
+  timeZone,
+}: {
+  now: Date;
+  plan: PlanNow | undefined;
+  timeZone: string;
+}): SchoolPlan {
   const held = plan?.current ?? plan?.last;
   const nextStartsAt = plan?.next?.startsAt ?? null;
 
@@ -69,13 +97,13 @@ export function toSchoolPlan({ now, plan }: { now: Date; plan: PlanNow | undefin
     endsAt: held.endsAt,
     isCard: held.provider === "stripe",
     isTrial: held.isTrial,
-    name: held.plan,
+    name: held.isTrial ? TRIAL_HAS : held.plan,
     nextStartsAt,
     signedById: held.referenceId,
     state:
       plan.current || !held.endsAt
         ? "active"
-        : getEndedState({ endsAt: held.endsAt, hasNext: nextStartsAt !== null, now }),
+        : getEndedState({ endsAt: held.endsAt, hasNext: nextStartsAt !== null, now, timeZone }),
     subscriptionId: held.id,
   };
 }

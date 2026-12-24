@@ -30,7 +30,7 @@ function findLeader(leaders: readonly Leader[], schoolId: string): Leader | null
 /** Everyone still to come in, with what we know of each. Whoever only asked waits on their own card. */
 function listToInvite(customer: SchoolCustomerDetail): ToInvite[] {
   const { contracts, currentId, leaders, school } = customer;
-  const contact = contracts.find(({ id }) => id === currentId);
+  const contact = contracts.find(({ id }) => id === currentId) ?? contracts[0];
 
   return listPlaces(customer).flatMap(({ id, name }) => {
     const leader = findLeader(leaders, id);
