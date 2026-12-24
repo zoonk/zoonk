@@ -5,7 +5,10 @@ import { POST as readAloud } from "@/app/v1/schools/message-voices/route";
 import { CAPABILITY_CASES } from "@zoonk/core/schools/_test-utils/capability-cases";
 import { type SchoolWorld, makeSchoolWorld } from "@zoonk/core/schools/_test-utils/school-world";
 import { workInSchool } from "@zoonk/core/schools/access/work-in-school";
-import { PHONE_OPERATIONS } from "@zoonk/core/schools/phone/run-phone-operation";
+import {
+  PHONE_OPERATIONS,
+  findPhoneOperation,
+} from "@zoonk/core/schools/phone/run-phone-operation";
 import { makeDeliveryLink } from "@zoonk/core/schools/sessions/delivery-link";
 import { MESSAGE_LINK_HEADER } from "@zoonk/core/schools/sessions/message-link-header";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -20,13 +23,34 @@ vi.mock("next/headers", () => ({
   headers: vi.fn(async () => new Headers()),
 }));
 
+/** Neither a model nor the files' store is asked here: what matters is whose message each is given. */
+const given = vi.hoisted(() => ({ files: [] as string[], voices: [] as string[] }));
+
+vi.mock("@zoonk/core/schools/messages/voice-message", () => ({
+  voiceMessage: async ({ id }: { id: string }) => {
+    given.voices.push(id);
+    return new Response("voice").body;
+  },
+}));
+
+vi.mock("@zoonk/core/schools/messages/store-answer-file", () => ({
+  storeSentFile: async ({ deliveryId }: { deliveryId: string }) => {
+    given.files.push(deliveryId);
+    return { file: { pathname: "note.pdf", proof: "sealed" }, status: "ready" };
+  },
+}));
+
+const noise = new File([new Uint8Array(8)], "voice.m4a", { type: "audio/mp4" });
+
 /** Written by hand, never from the code: a new operation isn't a link's until somebody adds it here too. */
 const OPEN = [
   "answerMessage",
   "bookMeeting",
+  "hearMyAnswer",
   "openMessage",
   "seeMeetingTimes",
   "seeMessage",
+  "sendAnswerFile",
   "stopMessages",
 ];
 
@@ -36,14 +60,30 @@ describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
   let world: SchoolWorld;
 
   /** As the app sends it, with the mother's own session beside it, which must open nothing more. */
-  const send = (name: string, input: unknown, link = world.link) =>
+  const withLink = <Answer>(link: string, ask: (both: Headers) => Promise<Answer>) =>
     world.as("motherByPhone", async () => {
-      const session = await headers();
-      const both = new Headers(session);
+      const both = new Headers(await headers());
       both.set(MESSAGE_LINK_HEADER, link);
       vi.mocked(headers).mockResolvedValue(both);
-      return sendToDoor(name, { input, key: randomUUID(), link });
+      return ask(both);
     });
+
+  const send = (name: string, input: unknown, link = world.link) => {
+    const operation = findPhoneOperation(name);
+    const files = operation?.kind === "task" && operation.files ? [noise] : undefined;
+    return withLink(link, () => sendToDoor(name, { files, input, key: randomUUID(), link }));
+  };
+
+  const hear = (deliveryId: string, link = world.link) =>
+    withLink(link, (both) =>
+      readAloud(
+        new NextRequest("http://localhost/v1/schools/message-voices", {
+          body: JSON.stringify({ deliveryId }),
+          headers: both,
+          method: "POST",
+        }),
+      ),
+    );
 
   beforeEach(async () => {
     world = await makeSchoolWorld();
@@ -67,32 +107,37 @@ describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
     ).toStrictEqual(OPEN);
   });
 
-  it("opens no file and no recording by the session beside it", async () => {
+  it("opens no file somebody sent, by the session beside it", async () => {
     const { deliveryId, link } = world;
 
-    const statuses = await world.as("motherByPhone", async () => {
-      const both = new Headers(await headers());
-      both.set(MESSAGE_LINK_HEADER, link);
-      vi.mocked(headers).mockResolvedValue(both);
+    const { status } = await withLink(link, (both) =>
+      openMessageFile(
+        new NextRequest("http://localhost/v1/schools/message-files", { headers: both }),
+        { params: Promise.resolve({ deliveryId, which: "said" }) },
+      ),
+    );
 
-      const answers = await Promise.all([
-        openMessageFile(
-          new NextRequest("http://localhost/v1/schools/message-files", { headers: both }),
-          { params: Promise.resolve({ deliveryId, which: "said" }) },
-        ),
-        readAloud(
-          new NextRequest("http://localhost/v1/schools/message-voices", {
-            body: JSON.stringify({ deliveryId }),
-            headers: both,
-            method: "POST",
-          }),
-        ),
-      ]);
+    expect(status).toBe(404);
+  });
 
-      return answers.map(({ status }) => status);
-    });
+  it("reads its own message aloud and keeps a paper with it, whichever one the request names", async () => {
+    const { deliveryId, link } = world;
+    given.files.length = 0;
+    given.voices.length = 0;
 
-    expect(statuses).toStrictEqual([404, 404]);
+    const heard = await hear(randomUUID());
+    const sent = await send("sendAnswerFile", { deliveryId: randomUUID() });
+
+    expect([heard.status, sent.status]).toStrictEqual([200, 200]);
+    expect(given).toStrictEqual({ files: [deliveryId], voices: [deliveryId] });
+
+    // A link nobody signed gives neither, by the session beside it or not.
+    const madeUp = `${link.slice(0, -2)}AA`;
+    const refused = [await hear(deliveryId, madeUp), await hear(deliveryId, "")];
+    const unsent = await send("sendAnswerFile", { deliveryId }, madeUp);
+
+    expect([...refused, unsent].map(({ status }) => status)).toStrictEqual([404, 404, 404]);
+    expect(given).toStrictEqual({ files: [deliveryId], voices: [deliveryId] });
   });
 
   it("is about its own message, whichever one the request names", async () => {

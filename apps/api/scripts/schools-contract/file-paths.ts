@@ -9,6 +9,7 @@ import {
   messageVoiceRequestSchema,
   papersRequestSchema,
 } from "../../src/lib/schools/file-requests";
+import { ANYONE_WITH_A_MESSAGE } from "./security";
 
 function fileResponse(type: string, description: string) {
   return {
@@ -72,6 +73,7 @@ export const schoolFilePaths: ZodOpenApiPathsObject = {
       operationId: "voiceMessage",
       requestBody: jsonBody(messageVoiceRequestSchema),
       responses: { "200": fileResponse("audio/mpeg", "The message read aloud"), ...fileErrors },
+      security: ANYONE_WITH_A_MESSAGE,
       summary: "Read a message aloud, for a phone with no voice in its language",
     },
   },

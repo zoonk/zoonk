@@ -576,6 +576,9 @@
       "post": {
         "security": [
           {
+            "messageLink": []
+          },
+          {
             "bearerAuth": []
           },
           {
@@ -6683,6 +6686,9 @@
       "post": {
         "operationId": "hearMyAnswer",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },
@@ -18578,6 +18584,9 @@
       "post": {
         "operationId": "sendAnswerFile",
         "security": [
+          {
+            "messageLink": []
+          },
           {
             "bearerAuth": []
           },

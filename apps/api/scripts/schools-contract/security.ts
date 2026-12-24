@@ -1,4 +1,4 @@
-import { opensByMessageLink } from "@zoonk/core/schools/messages/run-by-message-link";
+import { opensByPhoneLink } from "@zoonk/core/schools/phone/run-phone-link";
 import { type PhoneOperation } from "@zoonk/core/schools/phone/run-phone-operation";
 import { MESSAGE_LINK_HEADER } from "@zoonk/core/schools/sessions/message-link-header";
 import { SCHOOL_SESSION_HEADER } from "@zoonk/core/schools/sessions/school-session-token";
@@ -12,6 +12,7 @@ const SCHOOL_SESSION: Requirement = { schoolSession: [] };
 const MESSAGE_LINK: Requirement = { messageLink: [] };
 
 export const ANYONE_SIGNED_IN = [ACCOUNT, SCHOOL_SESSION];
+export const ANYONE_WITH_A_MESSAGE = [MESSAGE_LINK, ...ANYONE_SIGNED_IN];
 
 export const SECURITY_SCHEMES = {
   bearerAuth: {
@@ -35,14 +36,16 @@ export const SECURITY_SCHEMES = {
 } satisfies NonNullable<ZodOpenApiComponentsObject["securitySchemes"]>;
 
 export function getSecurity(operation: PhoneOperation): Requirement[] {
+  const byLink = opensByPhoneLink(operation.name) ? [MESSAGE_LINK] : [];
+
   if (operation.kind === "task") {
-    return [...(operation.beforeSignIn ? [{}] : []), ...ANYONE_SIGNED_IN];
+    return [...(operation.beforeSignIn ? [{}] : []), ...byLink, ...ANYONE_SIGNED_IN];
   }
 
-  const { audiences, name } = operation;
+  const { audiences } = operation;
 
   return [
-    ...(opensByMessageLink(name) ? [MESSAGE_LINK] : []),
+    ...byLink,
     ...(audiences.includes("staff") || audiences.includes("family") ? [ACCOUNT] : []),
     ...(audiences.includes("student") || audiences.includes("family") ? [SCHOOL_SESSION] : []),
   ];

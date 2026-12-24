@@ -16,14 +16,18 @@ export const sendAnswerFile = defineSchoolTask({
   input: toDelivery,
   name: "sendAnswerFile",
   output: storedFileSchema,
-  run: async ({ deliveryId }, { files: [upload] }) => {
-    const message = await readTheirMessage({ deliveryId });
+  run: async ({ deliveryId }, { files: [upload], link }) => {
+    const message = await readTheirMessage({ deliveryId, link });
 
     if (!message?.mayAnswer || !upload) {
       return { status: "notFound" };
     }
 
-    const stored = await storeSentFile({ deliveryId, schoolId: message.schoolId, upload });
+    const stored = await storeSentFile({
+      deliveryId: message.id,
+      schoolId: message.schoolId,
+      upload,
+    });
 
     return stored.status === "ready"
       ? { data: stored.file, status: "ready" }
@@ -42,8 +46,8 @@ export const hearMyAnswer = defineSchoolTask({
     /** Null when nobody could write them down, so the school listens. */
     words: z.string().nullable(),
   }),
-  run: async ({ deliveryId }, { files: [audio] }) => {
-    const message = await readTheirMessage({ deliveryId });
+  run: async ({ deliveryId }, { files: [audio], link }) => {
+    const message = await readTheirMessage({ deliveryId, link });
 
     if (!message?.mayAnswer || !audio) {
       return { status: "notFound" };
