@@ -59,6 +59,10 @@ export const fillTableGuide: GuideBuilder<"fillTable"> = ({
 
   const { calculation, layouts, pieces, view } = layout;
 
+  const factLines = new Map(
+    view.facts.flatMap(({ id, label, text }) => (id && label ? [[id, `${label}: ${text}`]] : [])),
+  );
+
   const shown = new Map(
     [...view.facts, ...view.extras].flatMap(({ id, text }) => (id ? [[id, text]] : [])),
   );
@@ -110,6 +114,7 @@ export const fillTableGuide: GuideBuilder<"fillTable"> = ({
         offer(right, others, { order }).map((piece) => ({
           id: piece.id,
           isCorrect: piece === right,
+          line: piece === right ? null : (factLines.get(piece.id) ?? null),
           scene: piece === right ? filled : null,
           text: shown.get(piece.id) ?? "",
         })),

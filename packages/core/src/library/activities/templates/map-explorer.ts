@@ -137,7 +137,7 @@ export const mapExplorerTemplate = defineActivityTemplate({
       .map((region) => region.id)
       .join(
         ", ",
-      )}. To locate regions use interaction, places: [] and target: { count, ids }. Give every correct region id from MAP_REGION_IDS, even when the learner only picks one. The count is how many different regions to tap. Name the requested number in the prompt. Do not mark or name the solution in hints. Omit data for simple location. Only with confirmed DATA, add target.legend as [{ id }, ...] and data as { table, observations } in matching row order, one column. Code copies each published category or value and the unit. Never invent facts about places. For a clue map or an explanation instead, omit target and give at least two places with coordinates and reveals. Use choice for its check and mark illustrative data as an example.`,
+      )}. To locate regions use interaction, places: [] and target: { count, ids }. Give every correct region id from MAP_REGION_IDS, even when the learner only picks one. The count is how many different regions to tap. Name the requested number in the prompt. Omit data for simple location. Only with confirmed DATA, add target.legend as [{ id }, ...] and data as { table, observations } in matching row order, one column. Code copies each published category or value and the unit. Never invent facts about places. For a clue map or an explanation instead, omit target and give at least two places with coordinates and reveals. Use choice for its check and mark illustrative data as an example.`,
     problems: ({ baseMapId, target }, { cells, language }) => {
       const regions = mapRegions(baseMapId);
       const names = new Intl.DisplayNames([language], { type: "region" });

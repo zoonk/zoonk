@@ -38,7 +38,7 @@ function blockInWords(block: GuideBlock, content: ActivityStepContent): string[]
       return [
         block.title ?? "",
         ...[block.columns, ...block.rows].map((cells) =>
-          cells.map(({ text }) => text ?? GAP).join(" | "),
+          cells.map(({ state, text }) => text ?? (state === "now" ? GAP : "")).join(" | "),
         ),
       ];
     case "tool":

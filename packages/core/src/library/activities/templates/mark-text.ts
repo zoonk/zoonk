@@ -85,6 +85,6 @@ export const markTextTemplate = defineActivityTemplate({
     ].filter((item) => item !== false);
   },
   writtenFields: fields.describe(
-    "Include all context in the excerpt, even on replay. Preserve line breaks. Use neutral IDs and list passages in reading order. Give plausible alternatives of similar length and form. Ask for the exact number of targets. Keep their words out of the prompt, bridge and hints. Give each a short reason and use side only for meaningful groups.",
+    "Preserve the excerpt's line breaks. Use neutral IDs and list passages in reading order. Give plausible alternatives of similar length and form. Use side only for meaningful groups.",
   ),
 });

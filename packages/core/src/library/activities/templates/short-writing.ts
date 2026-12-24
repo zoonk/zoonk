@@ -101,7 +101,7 @@ function writingIssues({ fields, practice, prompt }: CheckContent<Fields>) {
       issue(
         "answerMismatch",
         "fields.parts",
-        "Keep each sample distinct from the case, prompt, bridge and hints.",
+        "Keep each sample distinct from the case, the prompt and the opening.",
       ),
     ];
   }

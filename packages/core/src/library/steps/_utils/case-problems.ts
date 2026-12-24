@@ -47,13 +47,17 @@ function evidenceProblems(evidence: Evidence, { excerpt }: Fields) {
   ];
 }
 
-function answerProblems({ groupId, misses = [], text }: Case, { groups }: Fields) {
-  const said = ` ${words(text)} `;
+function saysAnswer(text: string, label: string): boolean {
+  return label.length >= TELLING_CHARACTERS && ` ${words(text)} `.includes(` ${words(label)} `);
+}
 
-  const saysAnswer = (label: string) =>
-    label.length >= TELLING_CHARACTERS && said.includes(` ${words(label)} `);
+function answerProblems({ groupId, misses = [], text }: Case, { groups, items }: Fields) {
+  const answer = groups.find(({ id }) => id === groupId)?.label ?? "";
 
-  const isGiven = groups.every(({ id, label }) => saysAnswer(label) === (id === groupId));
+  // Words that are in a case with another answer too give nothing away.
+  const isGiven =
+    groups.every(({ id, label }) => saysAnswer(text, label) === (id === groupId)) &&
+    !items.some((item) => item.groupId !== groupId && saysAnswer(item.text, answer));
 
   return [
     ...groups.map(

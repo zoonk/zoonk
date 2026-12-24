@@ -6,11 +6,12 @@ const GROWING_PROGRAM = `
 - It does something a person would really want (greets a customer, adds up a bill), about one situation from start to end, in six lines or fewer. Names, texts and data inside the code are in the lesson's language.
 - \`opening\`: says what the example already does, and for whom.
 - \`steps\`: two to four. Each adds one thing to what's there. They go from recognizing the lesson's idea to using it in a new place, and the last one is the lesson's move, without the example's words in it.
-  - Each step starts from the program the last one finished, and the screen under it still shows what that one printed. Only add to it or change one thing. Never take out a part that worked to ask for it again.
+  - Each step starts from the program the last one finished, and the screen under it still shows what that one printed. So \`tell\` never says something is gone, wrong or different that the screen still shows. Only add to it or change one thing. Never take out a part that worked to ask for it again.
   - \`tell\`: one or two short sentences: what it does now, and what the person still can't see. Never how to write it.
   - \`ask\`: starts with a verb and says what the person should get ("Show the total too.").
   - \`answer\`: most steps need one piece. Put in the pieces everything a beginner could get wrong and nothing else: quotes, brackets and commas come with the piece they belong to.
   - \`others\`: one or two pieces somebody could really pick, that run and show something else. \`line\` says what the person would see with it, worked out from the code.
+- \`free\`: one sentence of 15 words at most: one small thing to change in the finished program, and what to look for.
 - Never describe an output you didn't work out: the app runs every piece, right and wrong.`;
 
 /** What a tool's fields need to read well on its screens. Only its writer gets this, never the apps. */
@@ -61,6 +62,8 @@ export const WRITING_RULES: Partial<Record<ActivityTemplateId, string>> = {
   patternTester: GROWING_PROGRAM,
   processOrder:
     "Four to six steps. Each is one short sentence of ten words at most that answers “And then?”, about the same people and things. No step has a word that tells its place (“first”, “finally”). The opening tells the first step.",
+  randomSimulation:
+    "The guess's screen shows only the check's question and its answers. So that question alone says what one try is and what counts, in one sentence of 20 words at most, with nobody's name (“In how many of 100 evenings does at least one of three buses come late?”). The opening says who wonders and why.",
   scene:
     "Never name a setting the learner must choose or give away an inference. Teach every action and outcome first. The app supplies drawings, None and response choices. Omit views and labels. Give each thing a distinct name, each switch a label and two options in position order. Positions and start are strings of one bit per switch in order. Rows give one state index per thing, in order. Causes are zero-based thing indexes. Predict: one round per assigned position string, one variant with empty causes and only the assigned row, fair true. Use sun (state 0 emits), moon (0 dark, 1 lit) with barrier (0 between, 1 beyond) or indicators (0 dark, 1 lit) with switches. Observe: for every variant fill every combination exactly once, including the start. For strip items use optional fan (0 off, 1 on), then distance (0 far, 1 near without touching). States 0 to 3 lean in 16 degree steps. Only near in still air is fair. Compare with far at the same fan setting. Only the charged rod changes the angle there. Supply alternative variants with identical far rows and different charged rods, the same positive change, and a tie for largest near angle in at least one variant. With wind never change just the charged strip. For personA and personB use two action switches in that order, option 1 naming the check, start 00. One variant, fair only at 11. State 0 eyes closed, 1 opens eyes. Each stays at rest until checked, then keeps that response independently.",
   sourceComparison:
