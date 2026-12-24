@@ -21,6 +21,12 @@ import { listGroups, makeGroup, renameGroup } from "./people/groups";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
+import {
+  addPastTraining,
+  readPastTraining,
+  startPastTraining,
+  undoPastTraining,
+} from "./proof/past-training";
 import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
 import { excusePerson } from "./required/excuse";
 import { answerLawQuestion, readLawList } from "./required/law-list";
@@ -35,6 +41,7 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  addPastTraining,
   addSignedSheet,
   answerLawQuestion,
   applyPeopleList,
@@ -55,6 +62,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   makeJoinLink,
   readCompanySettings,
   readLawList,
+  readPastTraining,
   readPeopleList,
   readRequired,
   recordTaught,
@@ -62,9 +70,11 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   saveLawPart,
   seeProofFolder,
   setUpLaws,
+  startPastTraining,
   startPeopleList,
   stopJoinLink,
   takeOutPerson,
+  undoPastTraining,
   undoPeopleList,
 ];
 

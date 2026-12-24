@@ -47,7 +47,7 @@ function readLanguage(text: string | null): SupportedLocale | null {
   return LANGUAGES.get(normalizeHeader(text)) ?? LANGUAGES.get(code) ?? null;
 }
 
-type DateOrder = "dayFirst" | "monthFirst";
+export type DateOrder = "dayFirst" | "monthFirst";
 
 function splitDate(text: string): [number, number, number] | null {
   const [first = "", second = "", third = ""] = text.split(/[-/.\s]/u);
@@ -57,7 +57,7 @@ function splitDate(text: string): [number, number, number] | null {
 }
 
 /** 3/4 is March or April by the country, unless another line of the list settles it. */
-function findDateOrder(texts: readonly (string | null)[], country: string): DateOrder {
+export function findDateOrder(texts: readonly (string | null)[], country: string): DateOrder {
   const dates = texts.flatMap((text) => {
     const parts = text ? splitDate(text) : null;
     return parts ? [parts] : [];
@@ -78,7 +78,7 @@ const CENTURY = 100;
 const THIS_CENTURY = 2000;
 const FIRST_YEAR = 1950;
 
-function readDate(text: string | null, order: DateOrder): string | null {
+export function readDate(text: string | null, order: DateOrder): string | null {
   const parts = text ? splitDate(text.split(/[T ]/u)[0] ?? text) : null;
 
   if (!parts) {

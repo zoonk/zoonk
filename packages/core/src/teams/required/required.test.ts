@@ -1,11 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { type z } from "zod";
+import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/capability-cases";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { type TeamsCapability } from "../access/define-teams-capability";
-import { runTeamsCapability } from "../access/run-teams-capability";
-import { type TeamsAnswer } from "../access/teams-answer";
 import { excusePerson } from "./excuse";
 import { answerLawQuestion, readLawList } from "./law-list";
 import { listRequired } from "./list-required";
@@ -19,35 +16,6 @@ const PART = {
   reportingChannel: "Write to people@finch.example, or use the form by the lockers.",
   workplaces: "The shop on Grand Street and the warehouse in Queens.",
 };
-
-async function ask<Capability extends TeamsCapability>(
-  world: TeamsWorld,
-  {
-    as = "maya",
-    capability,
-    sent = {},
-  }: { as?: Persona; capability: Capability; sent?: Record<string, unknown> },
-): Promise<TeamsAnswer<z.output<Capability["output"]>>> {
-  const outcome = await world.as(as, () =>
-    runTeamsCapability({ capability, company: world.address, sent }),
-  );
-
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own `output` parsed it.
-  return outcome as TeamsAnswer<z.output<Capability["output"]>>;
-}
-
-async function get<Capability extends TeamsCapability>(
-  world: TeamsWorld,
-  asked: { as?: Persona; capability: Capability; sent?: Record<string, unknown> },
-) {
-  const answer = await ask(world, asked);
-
-  if (answer.status !== "ready") {
-    throw new Error(`${asked.capability.name} answered ${JSON.stringify(answer)}`);
-  }
-
-  return answer.data;
-}
 
 async function setUp(world: TeamsWorld, cardId: string): Promise<string> {
   const { trainings } = await get(world, { capability: setUpLaws, sent: { cardIds: [cardId] } });

@@ -593,6 +593,8 @@
         "packages/core/src/teams/trainings/course-training.ts",
         "packages/core/src/teams/trainings/create-training.ts",
         "packages/core/src/teams/trainings/get-edition.ts",
+        "packages/core/src/teams/proof/_utils/outside-proof.ts",
+        "packages/core/src/teams/proof/past-training.ts",
         "packages/core/src/teams/required/_utils/waiting-sheets.ts",
         "packages/core/src/teams/required/keep-our-trainings.ts",
         "packages/core/src/teams/required/our-trainings.ts",

@@ -232,6 +232,15 @@ export async function makeTeamsWorld() {
     data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
   });
 
+  const pastList = await db.teamsImport.create({
+    data: {
+      appliedAt: new Date(),
+      fileName: "2025.csv",
+      kind: "proofs",
+      rows: { kind: "list", lines: [] },
+    },
+  });
+
   return {
     ...company,
     /** A list that was already added, and can be undone. */
@@ -241,6 +250,8 @@ export async function makeTeamsWorld() {
     forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,
+    /** The same, of past training. */
+    pastListId: pastList.id,
     people,
     /** A situation open to everybody, and for each of Support a chat where they said one line. */
     practice: {

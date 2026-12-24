@@ -24,6 +24,8 @@ export function sheetOf(organizationId: string): string {
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  // One already added, which whoever may add it hears.
+  addPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId, places: {} }) },
   addSignedSheet: {
     can: THEIR_LEAD,
     elsewhere: ({ lifting, organizationId }) => ({
@@ -87,6 +89,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
   readLawList: { can: RUN, input: () => ({}) },
+  readPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   readRequired: { can: LEAD, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
   recordTaught: {
@@ -116,6 +119,16 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
+  startPastTraining: {
+    can: RUN,
+    input: () => ({
+      fileName: "2025.csv",
+      rows: [
+        ["Name", "Course", "Completed"],
+        ["Nina Park", "Fire safety", "2025-10-04"],
+      ],
+    }),
+  },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
@@ -124,6 +137,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
+  undoPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
 };
 
