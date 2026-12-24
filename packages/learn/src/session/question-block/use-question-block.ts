@@ -6,7 +6,7 @@ import { type AnswerSender, getSentDurationMs } from "../../mistakes/drill/drill
 import {
   type StudyAnswerOutcome,
   type StudyBlockDetail,
-  type StudyFinishOutcome,
+  type QuestionsFinishOutcome,
   type StudyQuestionAnswer,
 } from "../session-types";
 import {
@@ -26,7 +26,7 @@ export type QuestionBlockActions = {
     durationMs: number;
     itemId: string;
   }) => Promise<StudyAnswerOutcome>;
-  finish: () => Promise<StudyFinishOutcome>;
+  finish: () => Promise<QuestionsFinishOutcome>;
   refresh: () => void;
 };
 

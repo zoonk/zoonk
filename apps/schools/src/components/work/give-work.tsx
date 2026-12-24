@@ -49,8 +49,10 @@ function PracticeQuestions({
 
   return (
     <QuietDisclosure
-      label={t("{count, plural, one {# question} other {# questions}}", {
-        count: questions.length,
+      label={t({
+        description: "[practice-count] Opens the questions a teacher is about to give.",
+        message: "{count, plural, one {# question} other {# questions}}",
+        values: { count: questions.length },
       })}
     >
       <ol className="flex list-decimal flex-col gap-2 ps-5 pt-3 text-sm">

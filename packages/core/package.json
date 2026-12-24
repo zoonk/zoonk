@@ -1065,7 +1065,6 @@
     "./schools/student/get-my-subjects": "./src/schools/student/get-my-subjects.ts",
     "./schools/student/me": "./src/schools/student/me.ts",
     "./schools/student/plan-day": "./src/schools/student/plan-day.ts",
-    "./schools/work/assignment-content": "./src/schools/work/assignment-content.ts",
     "./schools/work/check-work": "./src/schools/work/check-work.ts",
     "./schools/work/file-answers": "./src/schools/work/file-answers.ts",
     "./schools/work/finish-lesson": "./src/schools/work/finish-lesson.ts",

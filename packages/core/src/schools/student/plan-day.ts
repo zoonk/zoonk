@@ -81,7 +81,7 @@ function toItem({
 }
 
 /** The lessons this subject's class was given or taught, wherever a teacher said so. */
-export function listReachedLessons({
+function listReachedLessons({
   library: { lessonsOfItem },
   subject,
   work,

@@ -16,7 +16,7 @@ import { MomentHeader } from "@zoonk/learn/session/moment-header";
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import {
   type StudyAnswerOutcome,
-  type StudyFinishOutcome,
+  type QuestionsFinishOutcome,
 } from "@zoonk/learn/session/session-types";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -122,7 +122,7 @@ export function Practice({
     return feedback ? { feedback, status: "answered" } : { status: "alreadyAnswered" };
   };
 
-  const finish = async (): Promise<StudyFinishOutcome> => {
+  const finish = async (): Promise<QuestionsFinishOutcome> => {
     const open = await start();
     const ended = open && (await changeOwnWork("finishPractice", { workId: open.id }));
 

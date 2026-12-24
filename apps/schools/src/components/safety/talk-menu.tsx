@@ -6,7 +6,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { HeartHandshakeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export const TALK_PATH = "/talk";
+const TALK_PATH = "/talk";
 
 /** In the menu of every page a student sees, whatever they're in the middle of. */
 export function TalkMenuItem() {

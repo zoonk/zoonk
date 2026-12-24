@@ -171,8 +171,6 @@ const oneSchema = givenSchema.extend({
   today: z.iso.date(),
 });
 
-export type SeenAssignment = z.output<typeof oneSchema>;
-
 /** One thing that was given: who did it, where they got stuck and what waits to be read. */
 export const seeAssignment = defineSchoolRead({
   area: "work",

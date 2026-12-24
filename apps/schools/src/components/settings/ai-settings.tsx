@@ -49,7 +49,10 @@ function useHelpNames(): Record<Help, string> {
 
   return {
     off: t({ description: "AI helps no student of these grades.", message: "Off" }),
-    on: t({ description: "AI helps students of these grades at any time.", message: "On" }),
+    on: t({
+      description: "[setting] AI helps students of these grades at any time.",
+      message: "On",
+    }),
     "with-teacher": t({
       description: "AI helps a student only while a teacher has the class open.",
       message: "With the teacher",
