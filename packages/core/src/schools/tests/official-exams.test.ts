@@ -7,7 +7,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { loadOfficialCurricula } from "../curricula/official-curricula";
 import { findInLibrary } from "../library/find-in-library";
 import { getLibraryPage } from "../library/get-library";
-import { writeExamQuestions } from "../seed/seed-exam";
+import { writeExamQuestions } from "../seed/exam-questions";
 import { getGiveMenu } from "../work/get-to-give";
 import { changeTest } from "./draft-test";
 import { giveTest } from "./give-test";
