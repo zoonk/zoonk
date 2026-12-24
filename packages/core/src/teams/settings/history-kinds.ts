@@ -45,6 +45,8 @@ export const HISTORY_KINDS = [
   "makeInspectorLink",
   "makeJoinLink",
   "makeSentSituation",
+  "markClosed",
+  "openAgain",
   "openCompany",
   "openPerson",
   "openSituation",

@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -223,7 +232,6 @@
     "./contracts/change-contract": "./src/contracts/change-contract.ts",
     "./contracts/contract-file": "./src/contracts/contract-file.ts",
     "./contracts/contract-needs": "./src/contracts/contract-needs.ts",
-    "./contracts/contract-proposal": "./src/contracts/contract-proposal.ts",
     "./contracts/contract-terms": "./src/contracts/contract-terms.ts",
     "./contracts/give-contract": "./src/contracts/give-contract.ts",
     "./contracts/shown-contract": "./src/contracts/shown-contract.ts",
@@ -1135,6 +1143,9 @@
     "./teams/company/open-company": "./src/teams/company/open-company.ts",
     "./teams/company/read-company-site": "./src/teams/company/read-company-site.ts",
     "./teams/cover/who-learns-alone": "./src/teams/cover/who-learns-alone.ts",
+    "./teams/data/close-company": "./src/teams/data/close-company.ts",
+    "./teams/data/delete-company": "./src/teams/data/delete-company.ts",
+    "./teams/data/take-out": "./src/teams/data/take-out.ts",
     "./teams/documents/change-documents": "./src/teams/documents/change-documents.ts",
     "./teams/documents/changed-document": "./src/teams/documents/changed-document.ts",
     "./teams/documents/link-picked-documents": "./src/teams/documents/link-picked-documents.ts",
@@ -1300,15 +1311,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "requirements:links": "tsx scripts/check-requirement-links.ts",

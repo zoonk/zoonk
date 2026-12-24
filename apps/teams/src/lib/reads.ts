@@ -3,6 +3,7 @@ import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { readCompanySettings } from "@zoonk/core/teams/company/change-company";
 import { seeDayOne } from "@zoonk/core/teams/company/day-one";
+import { seeClosing } from "@zoonk/core/teams/data/close-company";
 import { listWaitingPeople } from "@zoonk/core/teams/joining/answer-people";
 import { listJoinLinks } from "@zoonk/core/teams/joining/join-links";
 import { listGroups } from "@zoonk/core/teams/people/groups";
@@ -69,4 +70,9 @@ export async function getOwnNotice(company: string) {
 export async function getHistory(company: string, after?: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(readHistory, { company, input: { after } }));
+}
+
+export async function getClosing(company: string) {
+  "use cache: private";
+  return readyOrMissing(await askTeams(seeClosing, { company, input: {} }));
 }

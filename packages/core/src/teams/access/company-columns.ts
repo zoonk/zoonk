@@ -116,7 +116,6 @@ export const COMPANY_COLUMNS = {
     madeById: "internal",
     maxPeople: "internal",
     organizationId: "internal",
-    personId: "internal",
     shows: "internal",
     stoppedAt: "internal",
     updatedAt: "internal",
