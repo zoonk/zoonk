@@ -65,10 +65,14 @@ export const firstCall: ReadySituation = {
     ],
     starts: "annoyed",
     story:
-      "You’re calling her for the first time. Her clinic books its patients by phone, on paper.",
+      "You’re calling her for the first time. Her clinic books its patients by phone, on paper. You have about a minute, and she won’t pick up a second time.",
     title: "The first call to a new customer",
     wants: "To get back to her patients.",
-    worse: ["“How are you today?”", "A list of what it does", "Being asked for an hour"],
+    worse: [
+      "“When can I call you back?”",
+      "A list of what it does",
+      "Being asked for more than fifteen minutes",
+    ],
   },
   team: "sales",
 };
