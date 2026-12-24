@@ -26,7 +26,7 @@ export function PickList({
               <button
                 aria-current={id === current || undefined}
                 className={cn(
-                  "text-compact hover:bg-muted focus-visible:ring-ring/50 flex min-h-9 w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-1 text-start font-medium outline-none focus-visible:ring-[3px]",
+                  "text-compact hover:bg-muted focus-visible:ring-ring/50 min-h-control flex w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-1 text-start font-medium outline-none focus-visible:ring-[3px]",
                   id === current ? "bg-muted" : "text-muted-foreground",
                 )}
                 onClick={() => onPick(id)}
