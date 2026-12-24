@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutSheet } from "@zoonk/paper-scan/layout-sheet";
+import { type SheetPage, layoutSheet } from "@zoonk/paper-scan/layout-sheet";
 import {
   type FoundSheet,
   type ReadSheet,
@@ -8,25 +8,31 @@ import {
   readSheet,
 } from "@zoonk/paper-scan/read-sheet";
 import { UPRIGHT_FRAME, UPRIGHT_PHOTO, photograph, planFaults } from "./camera.mts";
-import { seededRandom } from "./random.mts";
+import { type Random, seededRandom } from "./random.mts";
 import { type SheetTruth } from "./sheets.mts";
 
-export type SheetScore = {
+type Judged = {
   /** Questions a person is asked about that a person would find clear. */
   doubts: string[];
-  isFound: boolean;
   marks: number;
-  milliseconds: number;
-  notes: SheetTruth["notes"];
-  /** How many it took to find the sheet. */
-  pictures: number;
   /** Two filled, or one half rubbed out: a person has to look. */
   rightlyAsked: number;
   wrong: string[];
 };
 
+export type SheetScore = {
+  /** From the first picture alone. Null when it didn't show whose sheet it is. */
+  first: Judged | null;
+  /** From the picture with the fewest doubts, out of up to three. */
+  kept: Judged | null;
+  milliseconds: number;
+};
+
+type Look = { found: FoundSheet; read: ReadSheet };
+
 const MAX_PICTURES = 3;
 
+/** The phone is still pointed at the sheet when it has a doubt, so it looks again. */
 export async function scoreSheet({
   folder,
   seed,
@@ -38,78 +44,92 @@ export async function scoreSheet({
 }): Promise<SheetScore | null> {
   const name = `sheet-${String(seed).padStart(4, "0")}`;
   const path = join(folder, `${name}.json`);
+  const picture = join(folder, `${name}.jpg`);
 
-  if (!existsSync(path) || !existsSync(join(folder, `${name}.jpg`))) {
+  if (!existsSync(path) || !existsSync(picture)) {
     return null;
   }
 
   // eslint-disable-next-line typescript/no-unsafe-assignment -- sheets.mts writes it beside the picture.
   const truth: SheetTruth = JSON.parse(readFileSync(path, "utf8"));
-  const size = shot === "photo" ? UPRIGHT_PHOTO : UPRIGHT_FRAME;
   const random = seededRandom(seed * 17 + (shot === "photo" ? 0 : 5));
   const [page] = layoutSheet({ paper: truth.paper, questions: truth.questions });
-  const picture = join(folder, `${name}.jpg`);
-  let pictures = 0;
+  const looks: (Look | null)[] = [];
   let milliseconds = 0;
-  let found: FoundSheet | null = null;
-  let read: ReadSheet | null = null;
 
-  // A phone looks again by itself while it can't tell whose sheet it is.
-  while (!found && pictures < MAX_PICTURES) {
-    pictures++;
-    const faults = planFaults(random, size);
-    // eslint-disable-next-line no-await-in-loop -- The next picture is only taken when this one fails.
-    const { image } = await photograph({ faults, picture, random, size });
+  while (looks.length < MAX_PICTURES && countDoubts(looks.at(-1)) > 0) {
+    // eslint-disable-next-line no-await-in-loop -- The next picture is only taken when this one has a doubt.
+    const image = await takePicture({ picture, random, shot });
     const start = performance.now();
-    found = findSheet(image);
-    read = found && readSheet({ image, page: page!, toPicture: found.toPicture });
-    milliseconds = performance.now() - start;
+    looks.push(lookAt({ image, page: page! }));
+    milliseconds ||= performance.now() - start;
   }
 
-  const score: SheetScore = {
-    doubts: [],
-    isFound: Boolean(found),
-    marks: 0,
-    milliseconds,
-    notes: truth.notes,
-    pictures,
-    rightlyAsked: 0,
-    wrong: [],
-  };
+  const kept = looks.toSorted((one, other) => countDoubts(one) - countDoubts(other))[0];
 
-  if (!found || !read) {
-    return score;
-  }
+  const judge = (look?: Look | null) =>
+    look ? judgeLook({ look, name: `${name} ${shot}`, truth }) : null;
 
-  const { page: number, student, test, version } = truth.code;
-  const { code } = found;
-
-  if (
-    code.page !== number ||
-    code.paper !== truth.paper ||
-    code.student !== student ||
-    code.test !== test ||
-    code.version !== version
-  ) {
-    score.wrong.push(`${name} ${shot}: another sheet's code`);
-  }
-
-  countMarks({ name: `${name} ${shot}`, read, score, truth });
-
-  return score;
+  return { first: judge(looks[0]), kept: judge(kept), milliseconds };
 }
 
-function countMarks({
+async function takePicture({
+  picture,
+  random,
+  shot,
+}: {
+  picture: string;
+  random: Random;
+  shot: "photo" | "video";
+}) {
+  const size = shot === "photo" ? UPRIGHT_PHOTO : UPRIGHT_FRAME;
+  const { image } = await photograph({ faults: planFaults(random, size), picture, random, size });
+
+  return image;
+}
+
+function lookAt({
+  image,
+  page,
+}: {
+  image: Parameters<typeof findSheet>[0];
+  page: SheetPage;
+}): Look | null {
+  const found = findSheet(image);
+
+  return found && { found, read: readSheet({ image, page, toPicture: found.toPicture }) };
+}
+
+function countDoubts(look?: Look | null) {
+  return look ? look.read.questions.filter((question) => question.isDoubtful).length : Infinity;
+}
+
+function judgeLook({
+  look: { found, read },
   name,
-  read,
-  score,
   truth,
 }: {
+  look: Look;
   name: string;
-  read: ReadSheet;
-  score: SheetScore;
   truth: SheetTruth;
-}) {
+}): Judged {
+  const { page, paper, student, test, version } = found.code;
+  const { code } = truth;
+
+  const isRightSheet =
+    page === code.page &&
+    paper === truth.paper &&
+    student === code.student &&
+    test === code.test &&
+    version === code.version;
+
+  const judged: Judged = {
+    doubts: [],
+    marks: 0,
+    rightlyAsked: 0,
+    wrong: isRightSheet ? [] : [`${name}: another sheet's code`],
+  };
+
   for (const mark of truth.marks) {
     const question = read.questions.find((other) => other.number === mark.number)!;
     const seen = question.bubbles.map((bubble) => bubble.darkness.toFixed(2)).join(" ");
@@ -117,13 +137,15 @@ function countMarks({
     const needsPerson = mark.kind === "two";
 
     if (question.isDoubtful && (needsPerson || mark.kind === "erased")) {
-      score.rightlyAsked += 1;
+      judged.rightlyAsked += 1;
     } else if (question.isDoubtful) {
-      score.doubts.push(note);
+      judged.doubts.push(note);
     } else if (needsPerson || question.answer !== mark.answer) {
-      score.wrong.push(note);
+      judged.wrong.push(note);
     } else {
-      score.marks += 1;
+      judged.marks += 1;
     }
   }
+
+  return judged;
 }

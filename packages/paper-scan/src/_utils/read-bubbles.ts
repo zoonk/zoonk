@@ -28,7 +28,7 @@ const ERASED_SHARE = 0.5;
 /** A second mark by the same hand is nearly as dark as the first, stain or not. */
 const SECOND_SHARE = 0.6;
 /** A mark can leave its circle a little. What's nearly as dark outside as in is a stain. */
-const MAX_OUTSIDE = 0.75;
+const MAX_OUTSIDE = 0.6;
 /** Clean paper isn't even either. A mark any darker than its unevenness is never called empty. */
 const NOISE_TIMES = 3;
 const MIN_EMPTY = 0.02;

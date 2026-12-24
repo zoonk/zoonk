@@ -176,6 +176,10 @@ function cardReport(results: Result[]) {
     .join("");
 }
 
+function isClean({ doubts, wrong }: { doubts: string[]; wrong: string[] }) {
+  return doubts.length === 0 && wrong.length === 0;
+}
+
 function sheetReport(results: Result[]) {
   return ["video", "photo"]
     .map((shot) => {
@@ -183,14 +187,20 @@ function sheetReport(results: Result[]) {
         result.shot === shot && result.sheet ? [result.sheet] : [],
       );
 
-      const found = scores.filter((score) => score.isFound);
-      const clean = found.filter((score) => score.doubts.length === 0 && score.wrong.length === 0);
-      const wrong = scores.flatMap((score) => score.wrong);
-      const doubts = scores.flatMap((score) => score.doubts);
+      const first = scores.flatMap((score) => score.first ?? []);
+      const kept = scores.flatMap((score) => score.kept ?? []);
+
+      const cleanFirst = first.filter((judged) => isClean(judged)).length;
+      const cleanKept = kept.filter((judged) => isClean(judged)).length;
+      const doubts = kept.flatMap((judged) => judged.doubts);
+      // Any wrong answer from any picture counts, kept or not.
+      const wrong = [...new Set([...first, ...kept].flatMap((judged) => judged.wrong))];
 
       return [
-        `${shot}: ${scores.length} sheets, ${found.filter((score) => score.pictures === 1).length} found at the first picture and ${found.length} within three, ${clean.length} with nothing to ask (${percent(clean.length / scores.length)})`,
-        `  ${scores.reduce((sum, score) => sum + score.marks, 0)} marks read, ${doubts.length} doubts, ${wrong.length} wrong, ${scores.reduce((sum, score) => sum + score.rightlyAsked, 0)} rightly asked`,
+        `${shot}: ${scores.length} sheets, ${wrong.length} wrong`,
+        `  first picture: ${first.length} found, ${cleanFirst} with nothing to ask (${percent(cleanFirst / scores.length)})`,
+        `  up to three:   ${kept.length} found, ${cleanKept} with nothing to ask (${percent(cleanKept / scores.length)})`,
+        `  ${kept.reduce((sum, judged) => sum + judged.marks, 0)} marks read, ${doubts.length} doubts, ${kept.reduce((sum, judged) => sum + judged.rightlyAsked, 0)} rightly asked`,
         `  ${median(scores.map((score) => score.milliseconds)).toFixed(0)} ms a sheet`,
         ...wrong.map((line) => `  WRONG ${line}`),
         ...doubts.map((line) => `  doubt ${line}`),
