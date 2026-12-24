@@ -19,6 +19,7 @@ import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerTurnsValue
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.MistakePracticeAnswerInput
+import com.zoonk.api.models.MistakePracticeAnswerInputStepAnswer.LessonStepAnswerValue
 import com.zoonk.api.models.MistakePracticePracticeInnerSubmitted
 import com.zoonk.api.models.MistakePracticeProgress
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
@@ -137,7 +138,7 @@ class MistakeActivityTest {
             shadowOf(Looper.getMainLooper()).idle()
 
             val sent = (api.rawAnswers.single() as MistakePracticeAnswerInput.MistakePracticeAnswerInputStepValue).value.answer
-            val answer = (sent as LessonStepAnswer.LessonStepAnswerActivityValue).value.answer
+            val answer = ((sent as LessonStepAnswerValue).value as LessonStepAnswer.LessonStepAnswerActivityValue).value.answer
             assertEquals(
                 listOf("case:fern", "case:basil", "case:ivy", "case:lily").zip(listOf("wait", "water", "water", "wait")) { turn, press ->
                     PlayedTurn(turn, listOf(press), false)

@@ -118,40 +118,42 @@ internal fun ToolBlock(
             }
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.fillMaxWidth().focusProperties { canFocus = !isStill }) {
-            ActivityPanelNote(drawn.frame) {
-                CompositionLocalProvider(
-                    LocalPracticeWork provides work,
-                    LocalToolTaps provides if (isTapped) ToolTaps(taps.names, taps.wrong) else null,
-                ) {
-                    renderer.canvas(
-                        ActivityProps(
-                            drawn.content,
-                            answer = answer,
-                            expected = null,
-                            isCorrect = null,
-                            phase = if (block.explores) ActivityPhase.Explore else ActivityPhase.Answering,
-                            isLocked = isStill,
-                            onAnswerChange = { next ->
-                                if (free != null) freeAnswer = next
-                                if (control?.isLive == true) control.positionIn(next)?.let(control.onMove)
-                                next.selectionIds?.let { tap(changedPart(taps.found, it)) }
-                            },
-                            baseMap = content.baseMap,
-                            preview = free == null,
-                            stepId = step.id,
-                            step = step,
-                            navigator = navigator,
-                            codeLanguage = content.codeLanguage,
-                            score = content.score,
-                        ),
-                    )
+            Box(Modifier.fillMaxWidth().focusProperties { canFocus = !isStill }) {
+                ActivityPanelNote(drawn.frame) {
+                    CompositionLocalProvider(
+                        LocalPracticeWork provides work,
+                        LocalToolTaps provides if (isTapped) ToolTaps(taps.names, taps.wrong) else null,
+                    ) {
+                        renderer.canvas(
+                            ActivityProps(
+                                drawn.content,
+                                answer = answer,
+                                expected = null,
+                                isCorrect = null,
+                                phase = if (block.explores) ActivityPhase.Explore else ActivityPhase.Answering,
+                                isLocked = isStill,
+                                onAnswerChange = { next ->
+                                    if (free != null) freeAnswer = next
+                                    if (control?.isLive == true) control.positionIn(next)?.let(control.onMove)
+                                    next.selectionIds?.let { tap(changedPart(taps.found, it)) }
+                                },
+                                baseMap = content.baseMap,
+                                // As the web has it: a tool that asks nothing rounds nothing for an answer.
+                                roundedAnswer = content.roundedAnswer.takeUnless { block.explores },
+                                preview = free == null && control?.isLive != true,
+                                stepId = step.id,
+                                step = step,
+                                navigator = navigator,
+                                codeLanguage = content.codeLanguage,
+                                score = content.score,
+                            ),
+                        )
+                    }
+                }
+                if (isStill) {
+                    Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
                 }
             }
-            if (isStill) {
-                Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
-            }
-        }
             // The lesson's own screen moves a run on from its bar, where a guide keeps Continue.
             val turn = if (free == null) null else renderer.practice.read(content, freeAnswer)?.turn
             turn?.let {

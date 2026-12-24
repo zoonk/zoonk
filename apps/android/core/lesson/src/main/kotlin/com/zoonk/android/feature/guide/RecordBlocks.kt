@@ -103,6 +103,7 @@ internal const val SHORT_TEXT = 48
 @Composable
 internal fun RowsBlock(
     block: GuideRows,
+    later: List<GuideRows>,
     taps: BlockTaps,
 ) {
     val lone =
@@ -130,7 +131,8 @@ internal fun RowsBlock(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            GuideRowCard(row, number = (index + 1).takeIf { block.join == GuideRows.Join.NUMBER }, taps)
+            val others = later.mapNotNull { next -> next.rows.find { it.id == row.id } }
+            GuideRowCard(row, others, number = (index + 1).takeIf { block.join == GuideRows.Join.NUMBER }, taps)
         }
     }
 }
@@ -138,6 +140,7 @@ internal fun RowsBlock(
 @Composable
 private fun GuideRowCard(
     row: GuideRow,
+    later: List<GuideRow>,
     number: Int?,
     taps: BlockTaps,
 ) {
@@ -166,15 +169,20 @@ private fun GuideRowCard(
             row.icon?.value?.let { processIcon(it) }?.let {
                 Icon(painterResource(it), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Column(Modifier.weight(1f)) {
-                row.text?.let { RichInlineText(it, style = MaterialTheme.typography.bodyLarge) }
-                row.note?.let {
-                    RichInlineText(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                    )
-                }
-            }
+            Room(later, held = { RowWords(it) }, Modifier.weight(1f)) { RowWords(row) }
+        }
+    }
+}
+
+@Composable
+private fun RowWords(row: GuideRow) {
+    Column {
+        row.text?.let { RichInlineText(it, style = MaterialTheme.typography.bodyLarge) }
+        row.note?.let {
+            RichInlineText(
+                it,
+                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+            )
         }
     }
 }

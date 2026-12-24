@@ -53,6 +53,7 @@ import com.zoonk.android.feature.player.COLUMN_SPACING
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.steps.StepPicture
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Button
@@ -61,6 +62,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
@@ -163,13 +165,16 @@ fun GuideScreen(
                     showMe = help == IdleHelp.Show,
                     words = { TurnWords(shown) },
                     drawing = {
+                        val taps = shown.taps(isNudged = help != IdleHelp.None, actions)
                         GuideScene(
                             shown.progress.scene,
-                            step,
-                            shown.taps(isNudged = help != IdleHelp.None, actions),
-                            shown.control(actions),
-                            free = if (shown.isWholeTool) PracticeWork(draft, actions::edit) else null,
-                            navigator,
+                            shown.later,
+                            taps,
+                            tool = { tool ->
+                                val free = if (shown.isWholeTool) PracticeWork(draft, actions::edit) else null
+                                ToolBlock(tool, step, shown.control(actions), taps, free, navigator)
+                            },
+                            picture = { StepPicture(step, PictureFrame.Question) },
                         )
                         if (shown.turn.asksInBar && isWideBar()) GuideAnswer(shown, isNudged = help != IdleHelp.None, actions)
                     },
@@ -409,7 +414,7 @@ private fun TurnPages(
                 }
             } else {
                 val page = Modifier.semantics { isTraversalGroup = true }
-                val hasDrawing = shown.progress.scene.isNotEmpty()
+                val hasDrawing = shown.progress.scene.isNotEmpty() || shown.later.any { it.isNotEmpty() }
                 TurnColumn(
                     page.width(fold.start).fillMaxHeight(),
                     Alignment.End,

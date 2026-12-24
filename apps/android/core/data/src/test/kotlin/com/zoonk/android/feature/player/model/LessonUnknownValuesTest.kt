@@ -75,9 +75,10 @@ class LessonUnknownValuesTest {
                 false
             }
 
-            // Without its canvas the step asks for the update.
+            // Without its canvas the step asks for the update. Without its guide the practice is played whole on that canvas.
             is StepContent.Activity -> {
-                content.frame.hasSupportedCanvas && content.frame.canDrawFrom(content.score)
+                val isDrawn = content.frame.hasSupportedCanvas && content.frame.canDrawFrom(content.score)
+                if (field.isInGuide) isDrawn && content.guide != null else isDrawn
             }
 
             is StepContent.Explanation -> {
@@ -115,11 +116,16 @@ class LessonUnknownValuesTest {
             endsWith("Map.baseMapId") || startsWith("PlayableLibraryStepActivityContentPlay") ||
                 startsWith("PlayableLibraryStepExplanationContentExplorePlay") || this in PLAY_DETAILS
 
+    /** A practice's step holds an answer only where its guide shows one. */
+    private val String.isInGuide get() = GUIDE_PARTS.any(::startsWith)
+
     private val String.isExpected get() = endsWith(".exploreExpected") || startsWith("ActivityExpected")
 
     private val StepVisual?.isDrawn get() = this?.recode<StepVisual, LessonVisual>().let { it != null && it != LessonVisual.Unknown }
 
     private companion object {
+        val GUIDE_PARTS = listOf("Guide", "LessonStepAnswerActivityAnswer", "PlayedPart")
+
         val PLAY_DETAILS =
             setOf(
                 "PlayDrawingHoles.holes.finger",

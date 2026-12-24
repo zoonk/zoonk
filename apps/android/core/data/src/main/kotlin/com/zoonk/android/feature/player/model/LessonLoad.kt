@@ -229,8 +229,6 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
             with(value) {
                 // It decides which rounded answers count.
                 if (minTolerance?.knownBy(ActivityTolerance.serializer()) == false) return@with null
-                // A turn drawn or judged as something else could teach something wrong.
-                if (guide?.isReadableFor(content) == false) return@with null
                 teaching(
                     id = id.toString(),
                     skillId = skillId?.toString(),
@@ -244,7 +242,8 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                             minTolerance,
                             codeLanguage,
                             score,
-                            guide,
+                            // A guide from a later version leaves its practice whole, on the tool this app does know.
+                            guide?.takeIf { it.isReadableFor(content) },
                         ),
                     image = image,
                     imagePending = imagePending,
@@ -535,24 +534,23 @@ fun GuideTool.drawnFrom(content: ActivityStepContent): DrawnTool? {
 private fun PracticeGuide.isReadableFor(content: ActivityStepContent): Boolean =
     knownBy(PracticeGuide.serializer()) &&
         turns
-            .flatMap { turn -> turn.scenes }
+            .flatMap { turn -> turn.laterScenes + listOf(turn.scene) }
             .flatten()
             .filterIsInstance<GuideBlock.GuideToolValue>()
             .distinct()
             .all { it.value.drawnFrom(content) != null }
 
-/** Everything a turn can draw, before and after each press. */
-private val GuideTurn.scenes: List<List<GuideBlock>>
+/** Everything a turn can draw once it's pressed, scene by scene. */
+val GuideTurn.laterScenes: List<List<GuideBlock>>
     get() =
-        listOf(scene) +
-            when (val move = move) {
-                is GuideMove.GuideBuildValue -> move.value.order.map { it.scene }
-                is GuideMove.GuideLookValue -> listOfNotNull(move.value.after)
-                is GuideMove.GuidePickValue -> move.value.options.mapNotNull { it.scene }
-                is GuideMove.GuideTapValue -> move.value.places.mapNotNull { it.scene }
-                is GuideMove.GuideTypeValue -> listOfNotNull(move.value.after)
-                is GuideMove.GuideMoveUnknownValue, is GuideMove.GuideSetValue, is GuideMove.GuideWholeToolValue -> emptyList()
-            }
+        when (val move = move) {
+            is GuideMove.GuideBuildValue -> move.value.order.map { it.scene }
+            is GuideMove.GuideLookValue -> listOfNotNull(move.value.after)
+            is GuideMove.GuidePickValue -> move.value.options.mapNotNull { it.scene }
+            is GuideMove.GuideTapValue -> move.value.places.mapNotNull { it.scene }
+            is GuideMove.GuideTypeValue -> listOfNotNull(move.value.after)
+            is GuideMove.GuideMoveUnknownValue, is GuideMove.GuideSetValue, is GuideMove.GuideWholeToolValue -> emptyList()
+        }
 
 private val NOTHING_TO_ASK =
     mapOf(

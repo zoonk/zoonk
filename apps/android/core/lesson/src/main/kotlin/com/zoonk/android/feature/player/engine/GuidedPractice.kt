@@ -9,6 +9,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.api.models.PracticeDraft
 import com.zoonk.api.models.PracticeGuide
 
 val LessonStep.guide: PracticeGuide? get() = (content as? StepContent.Activity)?.guide
@@ -23,12 +24,32 @@ private fun LessonPlayerState.guideWork(guide: PracticeGuide): GuideWork {
 }
 
 /**
+ * Work left by an app from before guides: a tool with a goal opens on it, and a practice that's asked in turns now starts
+ * over.
+ */
+internal fun PracticeDraft.openFor(guide: PracticeGuide?): PracticeDraft {
+    val isStarted = answer != null || work.isNotEmpty()
+    return when {
+        guide == null || !isStarted || GuideWork.KEY in work -> this
+        guide.endsInGoal -> copy(work = work + (GuideWork.KEY to GuideWork(at = guide.turns.lastIndex).encode()))
+        else -> copy(answer = null, shown = 0, work = emptyMap())
+    }
+}
+
+/**
+ * The guide that plays the practice in view. The notebook asks a goal on its own, with the tool it's reached on, and trying a
+ * tool again goes straight to it: the story was read.
+ */
+private val LessonPlayerState.playedGuide: PracticeGuide?
+    get() = currentStep?.guide?.takeIf { phase != LessonPhase.Completed && original == null && !(notebook && it.endsInGoal) }
+
+/**
  * The practice's turn in view, while its guide is what plays it. The whole tool with a goal, and a practice answered without
- * its guide, are the lesson's own screen. The notebook asks a goal on its own, with the tool it's reached on.
+ * its guide, are the lesson's own screen.
  */
 val LessonPlayerState.guided: GuidedTurn?
     get() {
-        val guide = currentStep?.guide?.takeIf { phase != LessonPhase.Completed && !(notebook && it.endsInGoal) } ?: return null
+        val guide = playedGuide ?: return null
         val answer = activityAnswer
         if (answer != null && answer.playedTurns == null && viewedTurn == null) return null
         val work = guideWork(guide)
@@ -45,7 +66,7 @@ fun LessonPlayerState.previousTurn(): LessonPlayerState? {
 
 /** The tool a practice ends on, which the lesson's own screen shows. */
 private fun LessonPlayerState.goalTurn(): Int? {
-    val guide = currentStep?.guide?.takeIf { it.endsInGoal && !notebook } ?: return null
+    val guide = playedGuide?.takeIf { it.endsInGoal } ?: return null
     return guideWork(guide).at.takeIf { guide.turns[it].isGoal }
 }
 

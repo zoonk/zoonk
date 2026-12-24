@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -33,6 +34,7 @@ import com.zoonk.api.models.GuideTable
 @Composable
 internal fun TableBlock(
     block: GuideTable,
+    later: List<GuideTable>,
     taps: BlockTaps,
 ) {
     val state = taps.stateOf(block.id, block.state)
@@ -62,7 +64,7 @@ internal fun TableBlock(
                     Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
                 )
             }
-            Grid(block, taps, words)
+            Grid(block, later, taps, words)
         }
     }
 }
@@ -80,20 +82,20 @@ private fun Modifier.named(
 @Composable
 private fun Grid(
     block: GuideTable,
+    later: List<GuideTable>,
     taps: BlockTaps,
     words: TextStyle,
 ) {
     val count = block.columns.size
+    val laterCells = remember(later) { later.flatMap { it.rows.flatten() }.groupBy({ it.id }, { it.text }) }
     Layout(
         content = {
             block.columns.forEach { ColumnFrame(it, taps) }
             block.columns.forEachIndexed { index, column -> Heading(column, block, index, words) }
             block.rows.forEach { row ->
-                row.take(count).forEachIndexed {
-                    index,
-                    cell,
-                    ->
-                    Cell(cell, block.columns[index], block.isCode, isFirst = index == 0, taps, words)
+                row.take(count).forEachIndexed { index, cell ->
+                    val others = laterCells[cell.id].orEmpty().filterNotNull().distinct()
+                    Cell(cell, others, block.columns[index], block.isCode, isFirst = index == 0, taps, words)
                 }
             }
         },
@@ -170,6 +172,7 @@ private fun Heading(
 @Composable
 private fun Cell(
     cell: GuideCell,
+    later: List<String>,
     column: GuideColumn,
     isCode: Boolean,
     isFirst: Boolean,
@@ -194,13 +197,10 @@ private fun Cell(
     ) {
         val style = words.withTabularFigures().alignedFor(cell.isNumber && !isFirst)
         val isSettled = GuidePartState.DONE in listOf(state, column.state)
-        // An empty cell keeps a line's room, so filling it moves nothing.
-        TableWords(
-            cell.text ?: "",
-            isCode,
-            if (isSettled) style.copy(color = PartLook.settled().ink, fontWeight = FontWeight.Medium) else style,
-            Modifier.fillMaxWidth(),
-        )
+        val settled = style.copy(color = PartLook.settled().ink, fontWeight = FontWeight.Medium)
+        Room(later, held = { TableWords(it, isCode, settled) }) {
+            TableWords(cell.text ?: "", isCode, if (isSettled) settled else style, Modifier.fillMaxWidth())
+        }
     }
 }
 

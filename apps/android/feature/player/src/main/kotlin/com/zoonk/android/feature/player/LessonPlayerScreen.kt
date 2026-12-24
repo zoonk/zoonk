@@ -109,7 +109,6 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
-import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.guided
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
@@ -503,10 +502,9 @@ fun LessonPlayer(
                     {
                         answer,
                         attempt,
-                        helped,
                         retry,
                         ->
-                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
+                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, false, answer, attempt, retry)
                     },
                     { viewModel.uploadSketch(it, exercise.id, deferred.runId) },
                     exits::close,
@@ -936,7 +934,7 @@ private fun Content(
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
-            val screenKey = "${step.id}:${state.position}:${state.bridge}:${step.practice != null && state.phase == LessonPhase.Feedback}"
+            val screenKey = "${step.id}:${state.position}:${step.practice != null && state.phase == LessonPhase.Feedback}"
             // A screen arrives when Continue moves the lesson on to one not answered yet; a reopened lesson, Back or a
             // recreation shows it still.
             var furthest by rememberSaveable { mutableIntStateOf(state.position) }
@@ -1040,9 +1038,7 @@ private fun Content(
                             .focusOnShow(screenKey)
                             .padding(vertical = STEP_PADDING),
                         spacing =
-                            if (step.practice != null && !state.bridge &&
-                                state.phase == LessonPhase.Playing
-                            ) {
+                            if (step.practice != null && state.phase == LessonPhase.Playing) {
                                 4.dp
                             } else {
                                 COLUMN_SPACING
@@ -1272,7 +1268,7 @@ private fun ActionBar(
         LessonStepActions(onBack, backEnabled, ask) { width ->
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
-            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.notebook) {
                 val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
                 SketchPhotoButton(chosen, state.phase == LessonPhase.Playing, { actions.uploadSketch(it, step.id) }) { answer ->
                     actions.select(

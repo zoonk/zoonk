@@ -2,6 +2,8 @@ package com.zoonk.android.feature.guide
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.feature.player.model.laterScenes
+import com.zoonk.api.models.GuideBlock
 import com.zoonk.api.models.GuideMove
 import com.zoonk.api.models.GuideTurn
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
@@ -98,6 +100,9 @@ data class GuidedTurn(
     val turn: GuideTurn = guide.turns[index]
     val done: TurnWork = work.of(turn)
     val progress: TurnProgress = turn.read(done)
+
+    /** Every scene a press can lead to, whose room the drawing holds. */
+    val later: List<List<GuideBlock>> = turn.laterScenes
     val isPast: Boolean = isReviewing || index < work.at
     val isLast: Boolean = index == guide.turns.lastIndex
     val typing: String = work.typing[turn.id].orEmpty()

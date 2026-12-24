@@ -133,6 +133,8 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
     val answer = if (isFirstCopy) firstAttempts[stepId]?.answer ?: answers[stepId] else answers[stepId]
+    // Every screen of a practice played in turns ended right, so it's done, and out of the count at the lesson's end.
+    if (answer.isPlayedTurns) return TaskSegment.Done
     // A Solution the learner asked for counts as a miss, but reads as a reveal, like a guess they didn't make.
     if (verdict == false && (answer as? LessonAnswer.Activity)?.answer.isRevealed) return TaskSegment.Done
 

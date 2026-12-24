@@ -93,16 +93,20 @@ fun LessonPlayerState.nextDraft(previous: PracticeDraft?): PracticeDraft? {
     if (step.practice == null || bridge || phase != LessonPhase.Playing) return null
     val answer = (answers[step.id] as? LessonAnswer.Activity)?.answer
     if (answer.isRevealed) return null
-    val draft = PracticeDraft(answer, (previous?.revision ?: 0) + 1, shown = 0, practiceWork)
+    val draft = PracticeDraft(answer, (previous?.revision ?: 0) + 1, previous?.shown ?: 0, practiceWork)
     return draft.takeIf { ApiRequestJson.encodeToString(PracticeDraft.serializer(), it).encodeToByteArray().size <= 49_152 }
 }
 
 fun LessonPlayerState.restorePractice(draft: PracticeDraft?): LessonPlayerState {
     val step = currentStep ?: return this
     if (step.practice == null || phase != LessonPhase.Playing) return this
+    // Trying a tool again keeps its work: the turns aren't played twice.
+    val opened = if (original == null) draft?.openFor(step.guide) else draft
     return copy(
         startedPractices = startedPractices + step.id,
-        practiceWork = draft?.work.orEmpty(),
-        answers = draft?.answer?.let { answers + (step.id to LessonAnswer.Activity(it)) } ?: answers,
+        practiceWork = opened?.work.orEmpty(),
+        answers = opened?.answer?.let { answers + (step.id to LessonAnswer.Activity(it)) } ?: answers,
+        // An installed app can have shown a hint its practice still carries.
+        helped = if ((opened?.shown ?: 0) > 0) (helped + step.id).distinct() else helped,
     )
 }

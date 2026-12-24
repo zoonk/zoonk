@@ -31,7 +31,8 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
     val id = queue.getOrNull(last)
-    val keepFeedback = id != null && (id in skippedWritingStepIds || steps[id]?.practice != null)
+    val hasResult = steps[id]?.practice != null && !answers[id].isPlayedTurns
+    val keepFeedback = id != null && (id in skippedWritingStepIds || hasResult)
     val afterScore = if (keepFeedback) last else last + 1
     return minOf(bound, maxOf(reached, afterScore))
 }

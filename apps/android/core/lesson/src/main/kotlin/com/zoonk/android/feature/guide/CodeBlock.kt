@@ -45,9 +45,21 @@ import com.zoonk.api.models.GuideValue
 
 /** A program growing line by line, with the space the learner's part goes in. */
 @Composable
-internal fun CodeBlock(block: GuideCode) {
+internal fun CodeBlock(
+    block: GuideCode,
+    later: List<GuideCode>,
+) {
     val scanner = rememberCodeScanner(block.language)
     val lone = block.lines.singleOrNull()
+    val room = { index: Int ->
+        later.maxOfOrNull {
+            it.lines
+                .getOrNull(index)
+                ?.gap
+                ?.text
+                ?.length ?: 0
+        } ?: 0
+    }
 
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
@@ -59,21 +71,27 @@ internal fun CodeBlock(block: GuideCode) {
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
-            if (lone == null) Program(block, scanner) else OneLine(lone, scanner)
+            if (lone == null) Program(block, room, scanner) else OneLine(lone, room(0), scanner)
             if (block.propertyValues.isNotEmpty()) Values(block.propertyValues)
         }
     }
 }
 
-private fun GuideCodeLine.tokens(scanner: CodeScanner): List<CodeToken> {
+/** The gap is as wide as the longest part that can go in it ([room], in characters), so the rest of the line holds still. */
+private fun GuideCodeLine.tokens(
+    scanner: CodeScanner,
+    room: Int,
+): List<CodeToken> {
     val colored = { code: String -> highlightCode(code, scanner).firstOrNull().orEmpty() }
     val gap = gap ?: return colored(text)
     val at = gap.at.toInt().coerceIn(0, text.length)
-    val filled =
-        gap.text?.let { put -> colored(put).map { it.copy(inGap = true) } }
-            ?: listOf(CodeToken(CodeTokenKind.Plain, EMPTY_GAP, inGap = true))
-    return colored(text.take(at)) + filled + colored(text.drop(at))
+    val put = gap.text.orEmpty()
+    val spare = maxOf(room, EMPTY_GAP) - put.length
+    val filled = listOf(space(spare / 2)) + colored(put) + space(spare - spare / 2)
+    return colored(text.take(at)) + filled.map { it.copy(inGap = true) } + colored(text.drop(at))
 }
+
+private fun space(characters: Int) = CodeToken(CodeTokenKind.Plain, NO_BREAK_SPACE.repeat(characters.coerceAtLeast(0)))
 
 private val GuideCodeLine.spoken: String
     get() = gap?.let { text.take(it.at.toInt()) + (it.text ?: SPOKEN_GAP) + text.drop(it.at.toInt()) } ?: text
@@ -93,11 +111,12 @@ private fun GuideCodeLine.gapLook(): CodeGapLook? {
 @Composable
 private fun OneLine(
     line: GuideCodeLine,
+    room: Int,
     scanner: CodeScanner,
 ) {
     val spoken = rememberSpokenCode().snippet(line.spoken)
     CodeLineText(
-        remember(line, scanner) { line.tokens(scanner) },
+        remember(line, room, scanner) { line.tokens(scanner, room) },
         wraps = true,
         modifier = Modifier.litPart(line.state).clearAndSetSemantics { contentDescription = spoken },
         style = MaterialTheme.zoonkType.code.copy(fontSize = 18.sp, lineHeight = 28.sp),
@@ -108,6 +127,7 @@ private fun OneLine(
 @Composable
 private fun Program(
     block: GuideCode,
+    room: (Int) -> Int,
     scanner: CodeScanner,
 ) {
     val digits =
@@ -130,7 +150,7 @@ private fun Program(
                 style = style,
             ) {
                 CodeLineText(
-                    remember(line, scanner) { line.tokens(scanner) },
+                    remember(line, room(index), scanner) { line.tokens(scanner, room(index)) },
                     wraps,
                     Modifier.weight(1f, fill = wraps),
                     style,
@@ -176,6 +196,7 @@ private fun Values(values: List<GuideValue>) {
     }
 }
 
-private val EMPTY_GAP = "\u00A0".repeat(8)
+private const val NO_BREAK_SPACE = "\u00A0"
+private const val EMPTY_GAP = 8
 private const val SPOKEN_GAP = "…"
 private const val DIM_LINE = 0.55f
