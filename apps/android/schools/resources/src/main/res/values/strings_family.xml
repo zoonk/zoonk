@@ -7,6 +7,10 @@
     <string name="school_family_as_written">As it was written</string>
     <string name="school_family_sent">Sent</string>
     <string name="school_family_not_sent">That didn’t get through. Try again.</string>
+    <!-- The school's messages no longer come to this phone or address, by the family's own tap. -->
+    <string name="school_family_stopped">Stopped</string>
+    <!-- A message's link opens nothing: it was taken back, or isn't theirs to read. -->
+    <string name="school_family_message_gone">This message isn’t here anymore</string>
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
     <string name="school_family_send_file">Send a photo or a file</string>
     <string name="school_family_send_another">Send another</string>

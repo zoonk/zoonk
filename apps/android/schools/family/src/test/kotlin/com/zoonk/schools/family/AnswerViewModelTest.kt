@@ -90,6 +90,18 @@ private class FakeAnswers : FamilyMessagesApi {
         voice: FamilyFile,
     ): HearMyAnswerOutput = error("Not asked")
 
+    override suspend fun opened(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+    ) = error("Not asked")
+
+    override suspend fun stop(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+        stops: Boolean,
+        key: UUID,
+    ) = error("Not asked")
+
     override suspend fun voice(
         session: AuthenticatedSession,
         deliveryId: UUID,

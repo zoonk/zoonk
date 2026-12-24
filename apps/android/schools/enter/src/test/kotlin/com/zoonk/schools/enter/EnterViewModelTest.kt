@@ -96,7 +96,7 @@ class EnterViewModelTest {
     private suspend fun TestScope.sessions() =
         SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}, onSignedOut = {}).apply { restore() }
 
-    private fun enter(sessions: SchoolSessions) = EnterViewModel(cards, sessions, SchoolLink.Card("ava"), SavedStateHandle())
+    private fun enter(sessions: SchoolSessions) = EnterViewModel(cards, sessions, EnterStep.Card("ava"), SavedStateHandle())
 
     @Test
     fun `a card's address never takes a phone from whoever is on it`() =
@@ -142,7 +142,7 @@ class EnterViewModelTest {
     @Test
     fun `a family's new code opens the page the first one was for, and another address starts again`() =
         runTest(UnconfinedTestDispatcher()) {
-            val model = EnterViewModel(cards, sessions(), link = null, SavedStateHandle())
+            val model = EnterViewModel(cards, sessions(), start = null, SavedStateHandle())
             model.address.setTextAndPlaceCursorAtEnd(" rosa@example.com ")
             model.sendCodeToAddress()
             model.sendFamilyCode()

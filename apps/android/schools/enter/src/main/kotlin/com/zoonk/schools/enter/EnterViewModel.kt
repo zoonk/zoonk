@@ -36,12 +36,12 @@ import kotlinx.coroutines.launch
 class EnterViewModel(
     private val waysIn: WaysIn,
     private val sessions: SchoolSessions,
-    link: SchoolLink?,
+    start: EnterStep?,
     handle: SavedStateHandle,
 ) : ViewModel() {
     private val known get() = sessions.state.value.classCodes
 
-    var step: EnterStep by handle.saveable(stateSaver = EnterStep.Saver) { mutableStateOf(firstStep(link)) }
+    var step: EnterStep by handle.saveable(stateSaver = EnterStep.Saver) { mutableStateOf(start ?: firstStep) }
         private set
 
     val email = handle.saveable(key = "email", saver = TextFieldState.Saver) { TextFieldState() }
@@ -118,14 +118,7 @@ class EnterViewModel(
         get() = this is EnterStep.Number || this is EnterStep.Pictures || this is EnterStep.CardCode
 
     /** A device a class shares opens on its numbers, never on a grown-up's email. */
-    private fun firstStep(link: SchoolLink?): EnterStep =
-        when (link) {
-            is SchoolLink.Card -> EnterStep.Card(link.link)
-            is SchoolLink.Family -> EnterStep.Family(FamilyProof.Link(link.link))
-            null -> if (known.isEmpty()) EnterStep.Email else EnterStep.Number
-        }
-
-    fun open(link: SchoolLink) = go(firstStep(link))
+    private val firstStep: EnterStep get() = if (known.isEmpty()) EnterStep.Email else EnterStep.Number
 
     fun go(next: EnterStep) {
         // A child who went back may have handed the tablet on: what they asked for signs nobody in.

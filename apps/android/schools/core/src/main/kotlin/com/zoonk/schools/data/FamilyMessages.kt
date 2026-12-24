@@ -12,12 +12,14 @@ import com.zoonk.schools.api.models.BookMeetingInput
 import com.zoonk.schools.api.models.BookTogetherInput
 import com.zoonk.schools.api.models.HearMyAnswerInput
 import com.zoonk.schools.api.models.HearMyAnswerOutput
+import com.zoonk.schools.api.models.OpenMessageInput
 import com.zoonk.schools.api.models.SeeMeetingTimesInput
 import com.zoonk.schools.api.models.SeeMeetingTimesOutput
 import com.zoonk.schools.api.models.SeeMessageInput
 import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.api.models.SendAnswerFileInput
 import com.zoonk.schools.api.models.SendAnswerFileOutput
+import com.zoonk.schools.api.models.StopMessagesInput
 import com.zoonk.schools.api.models.VoiceMessageRequest
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -79,6 +81,20 @@ interface FamilyMessagesApi {
         voice: FamilyFile,
     ): HearMyAnswerOutput
 
+    /** Somebody has it in front of them, which the school sees. */
+    suspend fun opened(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+    )
+
+    /** No more of the school's messages where this one came, or again after all. */
+    suspend fun stop(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+        stops: Boolean,
+        key: UUID,
+    )
+
     /** The message read aloud, for a phone with no voice in its language. */
     suspend fun voice(
         session: AuthenticatedSession,
@@ -132,6 +148,22 @@ class LiveFamilyMessagesApi(
         deliveryId: UUID,
         voice: FamilyFile,
     ): HearMyAnswerOutput = api.ask(session) { tasks.hearMyAnswer(voice.part(), HearMyAnswerInput(deliveryId)) }.data
+
+    override suspend fun opened(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+    ) {
+        api.ask(session) { messages.openMessage(OpenMessageInput(deliveryId)) }
+    }
+
+    override suspend fun stop(
+        session: AuthenticatedSession,
+        deliveryId: UUID,
+        stops: Boolean,
+        key: UUID,
+    ) {
+        api.ask(session) { messages.stopMessages(StopMessagesInput(deliveryId, stops), key) }
+    }
 
     override suspend fun voice(
         session: AuthenticatedSession,

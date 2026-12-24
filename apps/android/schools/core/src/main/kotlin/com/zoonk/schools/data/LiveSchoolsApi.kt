@@ -16,8 +16,16 @@ class LiveSchoolSessionApi(
 
     override suspend fun leave(session: AuthenticatedSession) {
         when (session.kind) {
-            SessionKind.Account -> api.ask(session) { account.deleteCurrentSession() }
-            SessionKind.School -> api.ask(session) { tasks.leaveDevice(NOTHING_SENT) }
+            SessionKind.Account -> {
+                api.ask(session) { account.deleteCurrentSession() }
+            }
+
+            SessionKind.School -> {
+                api.ask(session) { tasks.leaveDevice(NOTHING_SENT) }
+            }
+
+            // Nobody signed in with one.
+            SessionKind.MessageLink -> {}
         }
     }
 }

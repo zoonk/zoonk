@@ -63,7 +63,7 @@ fun isAsked(kind: String): Boolean = kind in ASKS
 fun takesOwnWords(kind: String): Boolean = kind in ASKS && kind !in ONLY_READ
 
 @Composable
-private fun answerModel(
+internal fun answerModel(
     messages: FamilyMessages,
     deliveryId: String,
 ): AnswerViewModel {
