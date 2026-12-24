@@ -41,7 +41,14 @@ export const startReadingPhoto = defineOwnChange({
     }
 
     const { name, organizationId, userId } = actor;
-    const held = await holdForCompany(tx, { id: randomUUID(), now, organizationId, what: "help" });
+
+    const held = await holdForCompany(tx, {
+      id: randomUUID(),
+      now,
+      organizationId,
+      userId,
+      what: "help",
+    });
 
     return held.status === "held"
       ? {

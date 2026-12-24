@@ -1,4 +1,5 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { EEOC_TIME_LIMITS, NYC_COMPLAINTS, NY_MODEL_POLICY, NY_REPORT } from "./lesson-texts";
 import { NEW_YORK, NEW_YORK_CITY } from "./places";
 import { NYC_HARASSMENT_FAQ, NY_HARASSMENT_FAQ, NY_LABOR_201_G } from "./texts";
 
@@ -156,9 +157,18 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       covers: ["where-to-complain", "complain-here", "policy", "written-notice"],
+      from: [
+        { article: "phone and deadline", text: NY_REPORT.id },
+        { article: "how to report", text: NYC_COMPLAINTS.id },
+        { article: "300 days", text: EEOC_TIME_LIMITS.id },
+      ],
       title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
     },
-    { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
+    {
+      covers: ["bystanders"],
+      from: [{ article: "Model policy, Bystander Intervention", text: NY_MODEL_POLICY.id }],
+      title: { en: "When you see it happen", es: "Cuando ves que pasa" },
+    },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
   ],
   name: {
@@ -217,7 +227,15 @@ export const usHarassmentNewYork: Requirement = {
     },
   },
   subject: "harassment",
-  texts: [NY_LABOR_201_G, NY_HARASSMENT_FAQ, NYC_HARASSMENT_FAQ],
+  texts: [
+    NY_LABOR_201_G,
+    NY_HARASSMENT_FAQ,
+    NYC_HARASSMENT_FAQ,
+    NY_MODEL_POLICY,
+    NY_REPORT,
+    NYC_COMPLAINTS,
+    EEOC_TIME_LIMITS,
+  ],
   time: {
     minimum: [],
     words: {

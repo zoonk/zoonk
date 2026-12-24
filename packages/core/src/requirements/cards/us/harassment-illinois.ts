@@ -1,4 +1,5 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { IL_FILING, IL_HELPLINE, IL_OFFICES } from "./lesson-texts";
 import { CHICAGO, ILLINOIS } from "./places";
 import { CHICAGO_HARASSMENT, IL_HARASSMENT, IL_RESTAURANTS } from "./texts";
 
@@ -77,6 +78,19 @@ export const usHarassmentIllinois: Requirement = {
       },
     },
     {
+      by: "lesson",
+      from: [
+        { article: "877-236-7703", text: IL_HELPLINE.id },
+        { article: "2 years", text: IL_FILING.id },
+        { article: "312-814-6200", text: IL_OFFICES.id },
+      ],
+      id: "get-help",
+      words: {
+        en: "Where to get help, inside and outside",
+        es: "Dónde pedir ayuda, dentro y fuera de la empresa",
+      },
+    },
+    {
       by: "company",
       from: [state("Required Workplace Policies"), state("Required Workplace Postings")],
       id: "policy",
@@ -134,7 +148,7 @@ export const usHarassmentIllinois: Requirement = {
       },
     },
     {
-      covers: ["policy", "restaurant-policy", "chicago-policy"],
+      covers: ["get-help", "policy", "restaurant-policy", "chicago-policy"],
       title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
     },
     { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
@@ -191,7 +205,7 @@ export const usHarassmentIllinois: Requirement = {
     },
   },
   subject: "harassment",
-  texts: [IL_HARASSMENT, IL_RESTAURANTS, CHICAGO_HARASSMENT],
+  texts: [IL_HARASSMENT, IL_RESTAURANTS, CHICAGO_HARASSMENT, IL_HELPLINE, IL_FILING, IL_OFFICES],
   time: {
     minimum: [
       { for: { ...inChicago, roles: ["manager"] }, from: [TRAINING], minutes: 3 * HOUR },

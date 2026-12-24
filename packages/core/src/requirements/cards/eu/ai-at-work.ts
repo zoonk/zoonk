@@ -93,13 +93,13 @@ export const euAiAtWork: Requirement = {
       from: [act("art. 5(1)")],
       id: "forbidden",
       words: {
-        de: "Was mit KI verboten ist, etwa Gefühle am Arbeitsplatz auszulesen",
-        en: "What nobody may do with AI, such as reading emotions at work",
-        es: "Lo que está prohibido hacer con IA, como leer emociones en el trabajo",
-        fr: "Ce qui est interdit avec l’IA, comme lire les émotions au travail",
-        it: "Che cosa è vietato fare con l’IA, come leggere le emozioni sul lavoro",
-        pl: "Czego nie wolno robić z AI, na przykład odczytywać emocji w pracy",
-        pt: "O que é proibido fazer com IA, como ler emoções no trabalho",
+        de: "Was mit KI verboten ist, etwa Gefühle am Arbeitsplatz auszulesen oder echte Menschen ohne ihr Ja sexuell darzustellen",
+        en: "What nobody may do with AI, such as reading emotions at work or making sexual images of real people without their yes",
+        es: "Lo que está prohibido hacer con IA, como leer emociones en el trabajo o crear imágenes sexuales de personas reales sin su sí",
+        fr: "Ce qui est interdit avec l’IA, comme lire les émotions au travail ou créer des images sexuelles de vraies personnes sans leur accord",
+        it: "Che cosa è vietato fare con l’IA, come leggere le emozioni sul lavoro o creare immagini sessuali di persone vere senza il loro sì",
+        pl: "Czego nie wolno robić z AI, na przykład odczytywać emocji w pracy ani tworzyć seksualnych obrazów prawdziwych osób bez ich zgody",
+        pt: "O que é proibido fazer com IA, como ler emoções no trabalho ou criar imagens sexuais de pessoas reais sem o sim delas",
       },
     },
     {
@@ -109,7 +109,7 @@ export const euAiAtWork: Requirement = {
       words: {
         de: "Wann du sagen musst, dass ein Bild, ein Video oder ein Text von KI ist",
         en: "When to say that a picture, a video or a text was made with AI",
-        es: "Cuándo decir que una imagen, un video o un texto se hizo con IA",
+        es: "Cuándo decir que una imagen, un vídeo o un texto se ha hecho con IA",
         fr: "Quand dire qu’une image, une vidéo ou un texte vient d’une IA",
         it: "Quando dire che un’immagine, un video o un testo è fatto con l’IA",
         pl: "Kiedy powiedzieć, że obraz, film lub tekst powstał z AI",
@@ -139,10 +139,10 @@ export const euAiAtWork: Requirement = {
     {
       covers: ["what-ai-is"],
       title: {
-        de: "Klingt sicher, ist es aber nicht immer",
+        de: "Klingt sicher, stimmt nicht immer",
         en: "It sounds sure. It isn’t always right",
-        es: "Suena segura, pero no siempre acierta",
-        fr: "Elle a l’air sûre, mais elle se trompe",
+        es: "Suena segura, y a veces falla",
+        fr: "Sûre d’elle, mais elle se trompe",
         it: "Sembra sicura, ma a volte sbaglia",
         pl: "Brzmi pewnie, ale czasem się myli",
         pt: "Parece segura, mas nem sempre acerta",

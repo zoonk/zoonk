@@ -68,7 +68,7 @@ test("what a visitor typed goes with them before any script loads", async ({
   await page.getByRole("textbox").first().fill("atender melhor");
   await page.getByRole("textbox").first().press("Enter");
 
-  await expect(page).toHaveURL(/\/pt\/start\?need=atender\+melhor$/u);
+  await expect(page).toHaveURL(/\/pt\/new\?need=atender\+melhor$/u);
 
   await page.close();
 });

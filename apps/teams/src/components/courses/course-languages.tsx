@@ -79,7 +79,11 @@ function LanguageRow({
     <>
       <ListRowButton onClick={() => setIsOpen(true)}>
         <ListRowLeading>
-          {isGoing ? <Spinner aria-hidden="true" /> : <LanguageFlag language={language} />}
+          {isGoing ? (
+            <Spinner aria-hidden="true" />
+          ) : (
+            <LanguageFlag className="w-5" language={language} />
+          )}
         </ListRowLeading>
         <ListRowContent>
           <ListRowTitle>{name}</ListRowTitle>
@@ -114,7 +118,11 @@ function LanguageRow({
                   size="lg"
                   variant="outline"
                 >
-                  {t("Bring it up to date")}
+                  {t({
+                    description:
+                      "[button] Writes a course's other language again after the course changed.",
+                    message: "Update it",
+                  })}
                 </Button>
                 <p className="text-muted-foreground text-center text-xs">{toPrice()}</p>
               </div>
@@ -162,7 +170,7 @@ function NewLanguage({
   return (
     <ListRowButton chevron={false} disabled={busy} onClick={onPick}>
       <ListRowLeading>
-        <LanguageFlag language={language} />
+        <LanguageFlag className="w-5" language={language} />
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>

@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { isLawPoint } from "../required/_utils/law-lessons";
 import { readBrief } from "./brief";
 
 const pointSchema = z.object({
@@ -12,6 +13,8 @@ const pointSchema = z.object({
   id: uuidSchema(),
   /** It's about something else than the course, as far as our reading can tell. */
   isAside: z.boolean(),
+  /** A law asks for it, and no document says it. */
+  isLaw: z.boolean(),
   lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
   page: z.int().nullable(),
   /** Who left it out or said where it is. Null while only our reading placed it. */
@@ -64,6 +67,7 @@ export const listPoints = defineTeamsRead({
         earlierWords,
         id,
         isAside: aside.has(key),
+        isLaw: isLawPoint({ key }),
         lesson: byId.get(lessonId ?? "") ?? null,
         page,
         settledBy: seesNames ? (settledBy?.name ?? null) : null,

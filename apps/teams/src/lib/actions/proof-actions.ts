@@ -2,6 +2,7 @@
 
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { correctProof } from "@zoonk/core/teams/proof/correct-proof";
 import { readPastFrom } from "@zoonk/core/teams/proof/past-training";
 import { keepSentFile, removeUnusedFile } from "@zoonk/core/teams/proof/proof-files";
 import { readMyCertificatePhoto } from "@zoonk/core/teams/proof/read-certificate-photo";
@@ -116,4 +117,11 @@ export async function readPastListAction(company: Unchecked<string>, form: Unche
           }
         : { fileName: null, text: typeof text === "string" ? text : "" },
   });
+}
+
+const correctSchema = sentTo(correctProof);
+
+export async function correctProofAction(sent: Unchecked<z.input<typeof correctSchema>>) {
+  const { data } = correctSchema.safeParse(sent);
+  return data ? changeTeams(correctProof, data) : INVALID;
 }

@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { findRequirement } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
@@ -12,6 +13,8 @@ import { lockTraining } from "../trainings/lock-training";
 import { hashText } from "../trainings/points/point-pages";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
+import { listAsks } from "./_utils/list-asks";
+import { toRequirementFacts } from "./law-facts";
 
 /** Our course on this law in each language the company reads, its main one first, or in every one there is. */
 async function listOurCourses(
@@ -43,13 +46,18 @@ async function listOurCourses(
  */
 async function savePoints(
   db: CompanyDb,
-  { card, copy, trainingId }: { card: Requirement; copy: CopiedCourse; trainingId: string },
+  {
+    asks,
+    card,
+    copy,
+    trainingId,
+  }: { asks: Requirement["asks"]; card: Requirement; copy: CopiedCourse; trainingId: string },
 ): Promise<void> {
   const { language, lessonIds } = copy;
   const lessons = listLawLessons({ card, language });
 
   await db.teamsPoint.createMany({
-    data: card.asks.flatMap(({ by, id, words }) => {
+    data: asks.flatMap(({ by, id, words }) => {
       const at = card.lessons.findIndex(({ covers }) => covers.includes(id));
       const lessonId = lessonIds.get(lessons[at]?.identityKey ?? "");
       const said = readWords(words, language);
@@ -95,7 +103,9 @@ export const changeLawCourse = defineTeamsChange({
       return { aboutId: trainingId, after: null, before: null, output: { trainingId } };
     }
 
-    const { languages } = await db.teamsCompany.findFirstOrThrow();
+    const company = await db.teamsCompany.findFirstOrThrow();
+    const { languages } = company;
+    const facts = toRequirementFacts(company);
     const courseIds = await listOurCourses(tx, { cardId: training.cardId, languages });
     const copies: CopiedCourse[] = [];
 
@@ -110,7 +120,7 @@ export const changeLawCourse = defineTeamsChange({
 
     const [main] = copies;
 
-    if (!card || !main) {
+    if (!card || !main || !isTaughtHere(card, facts)) {
       return refuse("notWritten");
     }
 
@@ -123,7 +133,8 @@ export const changeLawCourse = defineTeamsChange({
       })),
     });
 
-    await savePoints(db, { card, copy: main, trainingId });
+    const asks = listAsks(card, facts);
+    await savePoints(db, { asks, card, copy: main, trainingId });
 
     await db.teamsTraining.updateMany({
       data: { keeperId: training.keeperId ?? personId },

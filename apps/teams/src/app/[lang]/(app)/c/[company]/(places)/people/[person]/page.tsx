@@ -43,7 +43,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       actions={
         <>
-          <Give company={address} from={{ people: [{ id, name }] }} today={today} />
+          <Give company={address} from={{ people: [{ id, name }] }} size="bar" today={today} />
           {place?.status === "ready" ? (
             <PersonActions company={address} person={{ ...place.data, id, isAway, name }} />
           ) : (

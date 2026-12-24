@@ -1,13 +1,15 @@
 import { LawColumns, LawFacts } from "@/components/required/law-facts";
 import { LawLines } from "@/components/required/law-lines";
+import { AddCity, NoCourseNote } from "@/components/required/no-course";
 import { SetUp } from "@/components/required/set-up";
 import { readWords } from "@/lib/laws";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath, getRequirementPath } from "@/lib/required-paths";
 import { getLawList } from "@/lib/required-reads";
 import { getLibraryTitle } from "@/lib/required-words";
+import { getWayTaught, isTaughtHere } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
+import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -48,7 +50,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
     getCard(params),
   ]);
 
-  const { laws } = await getLawList(address);
+  const { laws, place: here } = await getLawList(address);
   const law = laws.find(({ cardId }) => cardId === card.id);
 
   if (law?.trainingId) {
@@ -58,7 +60,15 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
   const [place] = card.places;
   // A law of another place isn't on this company's list, so its own place says how often.
   const often = law ?? getLawDates(card, { place: place ?? { country: "" } });
-  const isSoon = law?.taught === "soon";
+  const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
+  const isSoon = taught === "soon";
+
+  const isCityMissing =
+    taught === "elsewhere" &&
+    here.city === null &&
+    isTaughtHere(card, {
+      place: { city: "", country: here.country, ...(here.region && { region: here.region }) },
+    });
 
   return (
     <>
@@ -73,16 +83,9 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
             </NoticeCardTitle>
           </NoticeCard>
         )}
-        <LawLines asks={card.asks} card={card} />
-        {!hasLessons(card) && (
-          <p className="text-muted-foreground max-w-prose text-sm">
-            {t({
-              description: "On the page of a training that a person has to teach.",
-              message:
-                "A person has to teach this one. Record who taught it and when, and we’ll keep the dates.",
-            })}
-          </p>
-        )}
+        <LawLines asks={card.asks} card={card} isTaughtHere={taught === "here" || isSoon} />
+        <NoCourseNote card={card} taught={taught} />
+        {isCityMissing && <AddCity company={address} />}
       </LawColumns>
       {!isSoon && <SetUp cardIds={[card.id]} company={address} />}
     </>

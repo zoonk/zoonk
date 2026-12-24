@@ -22,25 +22,32 @@ import { type WritingCost } from "./writing-price";
 
 const MOST_DOCUMENTS = 10;
 
-type Found = { sorted: Sorted; words: string };
+export type Found = { sorted: Sorted; words: string };
 
 /** One sentence, and a file if there is one. What it would make is shown, with its price, before a word is written. */
 export function NewCourse({
   company,
   cost,
   documents,
+  planned = null,
 }: {
   company: string;
   cost: WritingCost;
   /** The company's own, to pick from. */
   documents: readonly Picked[];
+  /** The course they saw for a sentence before they had a company, so nobody reads it twice. */
+  planned?: { found: Found; need: string } | null;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const refusals = useCourseRefusals();
   const material = useCourseMaterial(company);
   const { change, pending } = useChange();
-  const [found, setFound] = useState<Found | null>(null);
+
+  const [found, setFound] = useState(() =>
+    planned && planned.need === readCarriedNeed() ? planned.found : null,
+  );
+
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState(readCarriedNeed);
   const requestId = useMemo(() => crypto.randomUUID(), []);

@@ -125,7 +125,8 @@ export async function writeProof(
       keepUntil: getKeepUntil({ card, doneOn, facts, until }),
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
-      minimumMet: least === null ? null : countSeconds(parts) >= least,
+      // Nobody measured a training given in a room or somewhere else.
+      minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
       personName: person.name,
       personNumber: person.number,

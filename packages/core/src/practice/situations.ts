@@ -7,7 +7,7 @@ import { z } from "zod";
 import { type CompanyDb } from "../teams/access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
-import { READY_SITUATIONS } from "./ready/ready-situations";
+import { READY_SITUATIONS, getReadyPage } from "./ready/ready-situations";
 import { practiceTestSchema } from "./self-test";
 
 const channelSchema = z.enum(["phone", "chat"]);
@@ -30,8 +30,10 @@ export function readTest({ page, test, testedHash }: Tested & { page: PracticePa
 export function hasPassed({ page, ...tested }: Tested & { page: PracticePage }): boolean {
   const ready = READY_SITUATIONS.find(({ id }) => id === tested.readyId);
 
+  const ours = ready ? [ready.page, getReadyPage(ready, "pt").page] : [];
+
   return (
-    (ready !== undefined && hashPage(ready.page) === hashPage(page)) ||
+    ours.some((written) => hashPage(written) === hashPage(page)) ||
     readTest({ ...tested, page })?.problems.length === 0
   );
 }
@@ -59,18 +61,19 @@ export const listSituations = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ db }) => {
-    const [costs, situations] = await Promise.all([
+    const [costs, situations, { languages }] = await Promise.all([
       readCosts(db),
       db.teamsSituation.findMany({ orderBy: { createdAt: "desc" } }),
+      db.teamsCompany.findFirstOrThrow({ select: { languages: true } }),
     ]);
 
     const used = new Set(situations.map(({ readyId }) => readyId));
 
     return {
       costs,
-      ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map(({ id, page }) => ({
-        id,
-        title: page.title,
+      ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map((ready) => ({
+        id: ready.id,
+        title: getReadyPage(ready, languages[0]).page.title,
       })),
       yours: situations.map(({ id, state, title }) => ({ id, isDraft: state !== "ready", title })),
     };
@@ -78,7 +81,7 @@ export const listSituations = defineTeamsRead({
   tool: true,
 });
 
-/** Copies one of ours, which the company can then make its own. */
+/** Copies one of ours in the company's own language, which it can then make its own. Asked twice, there's one. */
 export const addReadySituation = defineTeamsChange({
   input: z.strictObject({ readyId: z.string() }),
   name: "addReadySituation",
@@ -92,11 +95,23 @@ export const addReadySituation = defineTeamsChange({
       return notThere();
     }
 
-    const { channels, language, page } = ready;
+    const { languages } = await db.teamsCompany.findFirstOrThrow({ select: { languages: true } });
+    const { language, page } = getReadyPage(ready, languages[0]);
 
-    const added = await db.teamsSituation.create({
-      data: { channels: [...channels], language, page, readyId, state: "ready", title: page.title },
-    });
+    const earlier = await db.teamsSituation.findFirst({ where: { readyId } });
+
+    const added =
+      earlier ??
+      (await db.teamsSituation.create({
+        data: {
+          channels: [...ready.channels],
+          language,
+          page,
+          readyId,
+          state: "ready",
+          title: page.title,
+        },
+      }));
 
     return {
       aboutId: added.id,

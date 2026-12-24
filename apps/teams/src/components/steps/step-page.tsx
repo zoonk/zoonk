@@ -4,7 +4,7 @@ import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-function ZoonkForTeams() {
+export function ZoonkForTeams() {
   const t = useExtracted();
 
   return (

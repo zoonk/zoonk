@@ -76,6 +76,14 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   openLesson: aboutLesson(() => ({ version: 1 })),
   openNotePhoto: { input: () => ({ fileName: "tape.jpg" }), isAboutTheirs: false },
+  saveMark: aboutLesson(({ refunds }) => ({
+    attemptId: randomUUID(),
+    isCorrect: true,
+    round: 1,
+    score: 1,
+    stepId: refunds.lessons[0]?.steps[1]?.id,
+    version: 1,
+  })),
   sayItHelped: aboutCourse(() => ({ helped: true })),
   sayItsWrong: aboutLesson(() => ({
     noteId: randomUUID(),
@@ -130,6 +138,12 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
     isAboutTheirs: true,
   },
+  startMark: aboutLesson(({ refunds }) => ({
+    attemptId: randomUUID(),
+    round: 1,
+    stepId: refunds.lessons[0]?.steps[1]?.id,
+    version: 1,
+  })),
   startReadingPhoto: {
     input: ({ organizationId, people }, persona) => ({
       url: certificateOf({ organizationId, personId: people[persona].id }),

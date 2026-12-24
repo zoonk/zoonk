@@ -6,7 +6,7 @@ import { type TeamsAnswer } from "../../access/teams-answer";
 import { readFileRows, readPastedRows } from "./read-rows";
 
 /** Bigger than a list of 6,000 people with a photo of the company on top. */
-export const MAX_LIST_BYTES = 5_000_000;
+const MAX_LIST_BYTES = 5_000_000;
 
 export type SentList =
   | { bytes: Uint8Array; contentType: string; fileName: string }

@@ -1,5 +1,5 @@
 import { type LawPath } from "@/lib/laws";
-import { MENU_PATHS, type SitePath } from "@/lib/site-paths";
+import { MENU_PATHS, type OpenPath } from "@/lib/site-paths";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
@@ -10,11 +10,16 @@ import { useExtracted } from "next-intl";
 import { HomeLink } from "./home-link";
 import { TalkToUs } from "./talk-to-us";
 
-function PageLinks({ className, current }: { className: string; current?: LawPath | SitePath }) {
+function PageLinks({ className, current }: { className: string; current?: LawPath | OpenPath }) {
   const t = useExtracted();
 
   const names: Record<(typeof MENU_PATHS)[number], string> = {
     "/courses": t("Courses"),
+    "/docs": t({
+      description:
+        "In the site's menu: leads to the guides for connecting a company's own AI, such as Claude.",
+      message: "Docs",
+    }),
     "/practice": t({
       description:
         "In the site's menu: leads to the page about phone calls people practice with an AI before the real one.",
@@ -45,7 +50,7 @@ function PageLinks({ className, current }: { className: string; current?: LawPat
   ));
 }
 
-export function SiteHeader({ current, tone }: { current?: LawPath | SitePath; tone: Tone }) {
+export function SiteHeader({ current, tone }: { current?: LawPath | OpenPath; tone: Tone }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const menu = t("Menu");

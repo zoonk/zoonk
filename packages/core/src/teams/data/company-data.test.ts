@@ -173,7 +173,6 @@ describe("a company's data", () => {
     const file = `https://store.private.blob.vercel-storage.com/teams/${organizationId}/sheet.jpg`;
 
     vi.mocked(list).mockImplementation(async (options) => ({
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What deletes them reads the address alone.
       blobs: (options?.prefix === `teams/${organizationId}/` ? [{ url: file }] : []) as Awaited<
         ReturnType<typeof list>
       >["blobs"],

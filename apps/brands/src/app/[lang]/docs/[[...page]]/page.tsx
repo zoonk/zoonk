@@ -1,13 +1,21 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { DocArticle } from "@/docs/doc-article";
-import { getDocMap } from "@/docs/doc-map";
-import { DocNav, DocNavBar } from "@/docs/doc-nav";
-import { findDocSlug, readDoc } from "@/docs/docs";
-import { LoadGuide } from "@/docs/load-guide";
-import { DOC_SLUGS, getDocPath } from "@/docs/slugs";
+import { readDoc } from "@/docs/docs";
+import { GuideLink } from "@/docs/docs-link";
+import { DOC_SLUGS } from "@/docs/slugs";
+import { getAppLocale } from "@/i18n/locale";
+import { getPathname } from "@/i18n/navigation";
+import { LoadDocs } from "@zoonk/ui/components/load-docs";
+import { DocArticle, DocNav, DocNavBar } from "@zoonk/ui/components/site-docs";
+import {
+  FIRST_DOC,
+  findDocSlug,
+  getDocMap,
+  getDocPath,
+  readDocHead,
+} from "@zoonk/ui/lib/site-docs";
 import { BRANDS_URL } from "@zoonk/utils/url";
-import { type Metadata } from "next";
+import { type Metadata, type Route } from "next";
 import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/docs/[[...page]]">;
@@ -15,54 +23,62 @@ type Props = PageProps<"/[lang]/docs/[[...page]]">;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return DOC_SLUGS.map((slug) => ({ page: slug === "index" ? [] : [slug] }));
+  return DOC_SLUGS.map((slug) => ({ page: slug === FIRST_DOC ? [] : [slug] }));
 }
 
 async function getDoc(params: Props["params"]) {
   const { page } = await params;
-  const slug = findDocSlug(page);
+  const slug = findDocSlug(DOC_SLUGS, page);
 
   if (!slug) {
     notFound();
   }
 
-  const markdown = await readDoc(slug);
-  const [, title = ""] = /^# (?<title>.+)$/mu.exec(markdown) ?? [];
-  const [, lead = ""] = /^# .+\n+(?<lead>[^#\n].*)$/mu.exec(markdown) ?? [];
-  return { lead, markdown, slug, title };
+  return { markdown: await readDoc(slug), slug };
 }
 
 /** The guide is in English in every language, so each page is one address in search. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lead, slug, title } = await getDoc(params);
-  const path = getDocPath(slug);
+  const { markdown, slug } = await getDoc(params);
+  const { lead, title } = readDocHead(markdown);
 
   return {
     alternates: {
-      canonical: new URL(path, BRANDS_URL).toString(),
+      canonical: new URL(getDocPath(slug), BRANDS_URL).toString(),
       types: { "text/markdown": `/docs/${slug}.md` },
     },
-    description: lead.replaceAll(/[*`]|\[|\]\([^)]*\)/gu, ""),
+    description: lead,
     title,
   };
 }
 
 export default async function DocPage({ params }: Props) {
-  const [{ markdown, slug }, index] = await Promise.all([getDoc(params), readDoc("index")]);
-  const map = getDocMap(index);
+  const [{ markdown, slug }, index, locale] = await Promise.all([
+    getDoc(params),
+    readDoc(FIRST_DOC),
+    getAppLocale(),
+  ]);
+
+  const map = getDocMap(DOC_SLUGS, index);
+
+  const paths = DOC_SLUGS.map((other) => {
+    const href = getDocPath(other);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `href` is typed, and its language in front is plain text.
+    return getPathname({ href, locale }) as Route;
+  });
 
   return (
     <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
       <SiteHeader current="docs" tone="paper" />
-      <DocNavBar current={slug} map={map} />
-      <div className="st-wrap brands-doc-page flex-1">
-        <DocNav current={slug} map={map} />
+      <DocNavBar current={slug} link={GuideLink} map={map} />
+      <div className="st-wrap st-docs-page flex-1">
+        <DocNav current={slug} link={GuideLink} map={map} />
         <main>
-          <DocArticle markdown={markdown} />
+          <DocArticle link={GuideLink} markdown={markdown} />
         </main>
       </div>
       <SiteFooter />
-      <LoadGuide />
+      <LoadDocs paths={paths} />
     </div>
   );
 }

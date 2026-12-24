@@ -36,11 +36,15 @@ export const brPersonalData: Requirement = {
     },
     {
       by: "lesson",
-      from: [GUIDANCE, source("art. 18")],
+      from: [
+        GUIDANCE,
+        source("art. 18 e 19"),
+        { article: "art. 14, I", text: ANPD_SMALL_AGENTS.id },
+      ],
       id: "requests",
       words: {
-        en: "What to do when somebody asks about their own data",
-        pt: "O que fazer quando alguém pede os próprios dados",
+        en: "What to do when somebody asks about their own data, and the 15 days to answer in full",
+        pt: "O que fazer quando alguém pede os próprios dados, e os 15 dias para a resposta completa",
       },
     },
     {

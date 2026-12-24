@@ -1,0 +1,338 @@
+/* The guide: its pages beside the text on a laptop, in a bar under the header on anything smaller. */
+.st-docs-page {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  column-gap: 72px;
+  padding-block: 40px 96px;
+
+  @media (width < 64rem) {
+    display: block;
+    padding-top: 32px;
+  }
+}
+
+.st-docs-nav {
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+
+  & p {
+    margin-block: 28px 8px;
+    font-weight: 600;
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    border-radius: 8px;
+    color: var(--st-muted);
+    outline: none;
+
+    &:hover {
+      color: var(--st-ink);
+    }
+
+    &[aria-current="page"] {
+      color: var(--st-accent);
+      font-weight: 560;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--st-accent);
+    }
+  }
+
+  @media (width < 64rem) {
+    font-size: 17px;
+
+    & a {
+      min-height: 44px;
+    }
+  }
+}
+
+.st-docs-page > .st-docs-nav {
+  position: sticky;
+  top: calc(var(--st-header) + 24px);
+  align-self: start;
+  max-height: calc(100dvh - var(--st-header) - 48px);
+  overflow-y: auto;
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+.st-docs-bar {
+  --bar: 48px;
+  position: sticky;
+  top: var(--st-header);
+  z-index: 30;
+  background: var(--st-paper);
+  box-shadow: 0 1px 0 var(--st-line);
+  color: var(--st-ink);
+
+  @media (width >= 64rem) {
+    display: none;
+  }
+
+  & > button {
+    display: block;
+    width: 100%;
+    height: var(--bar);
+    font-size: 15px;
+    font-weight: 560;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--st-accent);
+    }
+
+    & > .st-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    &:has(+ :popover-open) svg {
+      rotate: 180deg;
+    }
+  }
+}
+
+.st-docs-bar-name {
+  margin-inline-end: 10px;
+  color: var(--st-muted);
+  font-weight: 450;
+}
+
+/* The bar always sits right under the header, so its list opens at one place. */
+.st-docs-sheet {
+  inset: calc(var(--st-header) + var(--bar) + 1px) 0 auto;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - var(--st-header) - var(--bar));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 12px 24px;
+  background: var(--st-paper);
+  box-shadow: 0 24px 40px #00103d1f;
+}
+
+.st-docs {
+  color: var(--st-ink);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+
+  /* Lines to read stay short; a table takes the room there is. */
+  & > :not(table) {
+    max-width: 680px;
+  }
+
+  & h1 {
+    margin-block: 0 16px;
+    font-size: clamp(34px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  & h2 {
+    margin-block: 48px 12px;
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  & p,
+  & ul,
+  & ol,
+  & table {
+    margin-block: 16px;
+  }
+
+  & ul,
+  & ol {
+    padding-inline-start: 24px;
+  }
+
+  & ul {
+    list-style: disc;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
+  & li {
+    margin-block: 8px;
+    padding-inline-start: 4px;
+
+    &::marker {
+      color: var(--st-muted);
+    }
+  }
+
+  /* A list of pages is a list to tap. */
+  & ul > li:has(> a:first-child) {
+    margin-block: 12px;
+
+    @media (width < 64rem) {
+      margin-block: 16px;
+    }
+
+    & > a {
+      @apply hit-area;
+      position: relative;
+    }
+  }
+
+  & a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--st-faint);
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  & strong {
+    font-weight: 600;
+  }
+
+  & :not(pre) > code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--st-fill);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  & table {
+    display: block;
+    overflow-x: auto;
+    font-size: 15px;
+  }
+
+  & th,
+  & td {
+    padding: 10px 20px 10px 0;
+    border-bottom: 1px solid var(--st-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  & th {
+    font-weight: 600;
+  }
+
+  & td code {
+    white-space: nowrap;
+  }
+
+  & td:first-child {
+    min-width: 180px;
+  }
+}
+
+.st-docs-code {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block: 16px;
+  padding: 14px 10px 14px 20px;
+  border-radius: 18px;
+  background: var(--st-fill);
+
+  & pre {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.st-docs-copy {
+  @apply hit-area;
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -4px;
+  border-radius: 8px;
+  color: var(--st-muted);
+  outline: none;
+
+  &:hover {
+    color: var(--st-ink);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* What to say to an AI: a message, outlined like the box it's typed in, never the gray of code. */
+.st-docs-ask {
+  margin-block: 16px;
+  padding: 14px 20px;
+  border: 1px solid var(--st-line2);
+  border-radius: 18px;
+
+  & figcaption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: var(--st-accent);
+    font-size: 14px;
+    font-weight: 560;
+    line-height: 20px;
+
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  & > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    & + div {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--st-line);
+    }
+  }
+
+  & p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* The icon ends on the lines' edge, not its button. */
+  & .st-docs-copy {
+    margin-inline-end: -8px;
+  }
+}

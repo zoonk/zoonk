@@ -16,11 +16,12 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
 
 let fake: ReturnType<typeof createFakeStripe>;
 
-function ask(organizationId: string) {
+function ask(organizationId: string, page?: string) {
   return openTeamsCheckout({
     email: "owner@finch.example",
     locale: "pt",
     organizationId,
+    page,
     words: "R$19 por pessoa",
   });
 }
@@ -57,6 +58,27 @@ describe(openTeamsCheckout, () => {
         custom_text: { submit: { message: "R$19 por pessoa" } },
         subscription_data: { metadata: { kind: "company", organizationId, personCents: "1900" } },
       },
+    ]);
+  });
+
+  it("comes back to the page that asked, and never to another company's or another site", async () => {
+    const [mine, forged] = await Promise.all([makeCompany(), makeCompany()]);
+
+    const [myAddress, forgedAddress] = await Promise.all(
+      [mine, forged].map(async ({ db }) => {
+        const { address } = await db.teamsCompany.findFirstOrThrow();
+        return address;
+      }),
+    );
+
+    await ask(mine.organizationId, "/send?training=1");
+    await ask(forged.organizationId, "/../../c/finch-home/settings");
+
+    const back = fake.rows.checkouts.map(({ success_url: url }) => new URL(String(url)));
+
+    expect(back.map(({ pathname, search }) => pathname + search)).toStrictEqual([
+      `/c/${myAddress}/send?training=1&paid=1`,
+      `/c/${forgedAddress}?paid=1`,
     ]);
   });
 

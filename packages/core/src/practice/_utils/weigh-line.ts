@@ -11,6 +11,8 @@ export type Tally = {
   doubts: number;
   hasOffer: boolean;
   idle: number;
+  /** They said it depends, and nobody asked on what. */
+  isHolding: boolean;
   isSore: boolean;
   justOffered: boolean;
   limitAsks: number;
@@ -34,6 +36,7 @@ export function startTally(isHard: boolean): Tally {
     doubts: isHard ? 2 : 1,
     hasOffer: false,
     idle: 0,
+    isHolding: false,
     isSore: false,
     justOffered: false,
     limitAsks: 0,
@@ -75,6 +78,8 @@ export function findHarm({
     [marks.apologized && !substance && tally.apologies > 0 && !tally.isSore, "emptyApology"],
     [marks.pleaded && !substance && tally.pleas > 0, "pleading"],
     [isIdle && tally.idle > 0, "idle"],
+    // Offering more, or the same, isn't asking.
+    [tally.isHolding && !marks.asked, "holdsBack"],
   ];
 
   if (marks.rude) {
@@ -131,6 +136,7 @@ export function countLine({
     doubts: tally.doubts,
     hasOffer,
     idle: substance ? 0 : tally.idle + 1,
+    isHolding: tally.isHolding && !marks.asked,
     isSore: marks.rude || (tally.isSore && !marks.apologized),
     justOffered: marks.offered,
     limitAsks: tally.limitAsks + Number(marks.askedLimit),

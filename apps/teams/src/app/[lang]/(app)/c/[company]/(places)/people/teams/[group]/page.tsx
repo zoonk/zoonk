@@ -34,7 +34,7 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      actions={<Give company={address} from={{ group: { id, name } }} today={today} />}
+      actions={<Give company={address} from={{ group: { id, name } }} size="bar" today={today} />}
       back={await getPeopleBack(mine)}
       className="gap-10"
       title={name}

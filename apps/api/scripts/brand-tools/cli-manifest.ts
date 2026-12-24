@@ -1,5 +1,6 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
-import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
+import { listCapabilities } from "@zoonk/core/brands/capabilities/registry";
+import { type CompanyProduct } from "@zoonk/core/companies/get-company-editor";
 import { readInputFields } from "../../src/lib/brand-tools/input-fields";
 
 const OPTION_TYPES = ["boolean", "integer", "string"] as const;
@@ -46,7 +47,7 @@ function toCommand({ command, description, input, method, path, summary }: Brand
   };
 }
 
-/** What `zoonk brand` can do. The command line has no dependencies, so it reads this copy. */
-export function createCliManifest() {
-  return BRAND_CAPABILITIES.map((capability) => toCommand(capability));
+/** What `zoonk brand` or `zoonk team` can do. The command line has no dependencies, so it reads this copy. */
+export function createCliManifest(product: CompanyProduct) {
+  return listCapabilities(product).map((capability) => toCommand(capability));
 }

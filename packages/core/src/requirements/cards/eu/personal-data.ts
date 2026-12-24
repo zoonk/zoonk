@@ -195,7 +195,7 @@ export const euPersonalData: Requirement = {
       title: {
         de: "Datenpanne. Und jetzt?",
         en: "It leaked. Now what?",
-        es: "Se filtró. ¿Y ahora?",
+        es: "Se ha filtrado. ¿Y ahora?",
         fr: "Ça a fuité. Et maintenant ?",
         it: "I dati sono usciti. E adesso?",
         pl: "Wyciekło. Co teraz?",

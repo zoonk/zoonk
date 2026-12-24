@@ -29,7 +29,7 @@ export function LedPersonMenu({ company, person }: { company: string; person: Aw
               })}
               busy={away.pending}
               edge="end"
-              size="icon-sm"
+              size="icon-bar"
               variant="ghost"
             />
           }

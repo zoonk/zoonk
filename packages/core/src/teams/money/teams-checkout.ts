@@ -14,12 +14,14 @@ import { findLivePlan } from "../../companies/money/find-live-plan";
 import { getTeamsUrl } from "../messages/send-messages";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY, TEAMS_PLAN } from "./_utils/teams-plan";
-import { PAID_PARAM, getBillingPath } from "./billing-paths";
+import { PAID_PARAM, getBillingPath, getOwnPagePath } from "./billing-paths";
 
 export type Checkout = {
   email: string;
   locale: string;
   organizationId: string;
+  /** One of the company's own pages to come back to, after its address: `/send?training=…`. */
+  page?: string;
   /** Beside the button on Stripe's page, whose own price says zero: what each person costs. */
   words: string;
 };
@@ -118,7 +120,7 @@ async function findPayingTerms(organizationId: string) {
  * we add when each month closes. One checkout at a time, so two tabs can't pay twice, and none beside a plan.
  */
 export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
-  const { locale, organizationId, words } = asked;
+  const { locale, organizationId, page, words } = asked;
   const terms = await findPayingTerms(organizationId);
 
   if (!terms) {
@@ -143,7 +145,12 @@ export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
     return { returnTo: latest.url, status: "done" };
   }
 
-  const billing = getTeamsUrl(getBillingPath(terms.address));
+  const back = new URL(
+    getTeamsUrl(page ? getOwnPagePath(terms.address, page) : getBillingPath(terms.address)),
+  );
+
+  const paid = new URL(back);
+  paid.searchParams.set(PAID_PARAM, "1");
 
   const metadata = {
     [PERSON_CENTS_KEY]: String(terms.personCents),
@@ -156,7 +163,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
       adaptive_pricing: { enabled: false },
       // A boleto leaves the plan unpaid for days each month, and our account has no Pix.
       allowed_payment_method_types: ["card"],
-      cancel_url: billing,
+      cancel_url: back.href,
       currency: terms.currency,
       custom_text: { submit: { message: words } },
       customer,
@@ -167,7 +174,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
       metadata,
       mode: "subscription",
       subscription_data: { billing_mode: { type: "flexible" }, metadata },
-      success_url: `${billing}?${PAID_PARAM}=1`,
+      success_url: paid.href,
       tax_id_collection: { enabled: true },
     },
     { idempotencyKey: `teams-checkout-${customer}-${latest?.id ?? "first"}` },

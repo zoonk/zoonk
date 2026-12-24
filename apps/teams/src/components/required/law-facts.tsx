@@ -1,5 +1,6 @@
 import { readWords } from "@/lib/laws";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { listLawTexts } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { ScaleIcon } from "lucide-react";
@@ -51,7 +52,7 @@ export function LawFacts({
   const format = useFormatter();
   const often = useLawOften();
   const languages = useLanguages(card);
-  const [text, ...others] = card.texts;
+  const [text, ...others] = listLawTexts(card);
   const isoDate = text?.readOn ?? "";
 
   const facts: Fact[] = [

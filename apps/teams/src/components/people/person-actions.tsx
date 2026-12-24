@@ -109,7 +109,7 @@ export function PersonActions({ company, person }: { company: string; person: Pe
               })}
               busy={pending || away.pending}
               edge="end"
-              size="icon-sm"
+              size="icon-bar"
               variant="ghost"
             />
           }

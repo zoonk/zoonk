@@ -61,7 +61,9 @@ const EUROPEAN_UNION: ReadonlySet<string> = new Set([
 
 function covers(place: RequirementPlace, { city, country, region }: RequirementPlace): boolean {
   const sameCountry =
-    place.country === "EU" ? EUROPEAN_UNION.has(country) : place.country === country;
+    place.country === "EU"
+      ? EUROPEAN_UNION.has(country) && !place.except?.includes(country)
+      : place.country === country;
 
   return (
     sameCountry &&

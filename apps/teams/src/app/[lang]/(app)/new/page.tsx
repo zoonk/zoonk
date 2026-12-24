@@ -4,6 +4,7 @@ import { StepPage } from "@/components/steps/step-page";
 import { NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { getRequestPlace } from "@/lib/request-place";
 import { NEED_PARAM } from "@/lib/site-paths";
+import { getVisit } from "@/lib/visit";
 import { getCompanyStart } from "@zoonk/core/teams/company/company-start";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
@@ -21,15 +22,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Start({ searchParams }: Pick<Props, "searchParams">) {
-  const [query, start, place, locale] = await Promise.all([
+  const [query, start, place, locale, visit] = await Promise.all([
     searchParams,
     getCompanyStart(),
     getRequestPlace(),
     getAppLocale(),
+    getVisit(),
   ]);
 
   const typed = query[NEED_PARAM];
-  const need = typeof typed === "string" ? typed : null;
+  const need = typeof typed === "string" ? typed : (visit?.need ?? null);
 
   if (!start) {
     return (

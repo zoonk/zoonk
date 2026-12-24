@@ -121,6 +121,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },
+  listPastLists: { can: RUN, input: () => ({}) },
   listPeople: {
     can: LEAD,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
@@ -205,6 +206,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       answererId: people.elena.id,
       trainingId: forklifts.trainingId,
     }),
+  },
+  sayStillRight: {
+    can: RUN,
+    elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
+    input: ({ lifting }) => ({ trainingId: lifting.trainingId }),
   },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },

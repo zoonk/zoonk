@@ -54,7 +54,7 @@ type ToRead = {
 };
 
 /** Where whoever writes for a company says what its people need. */
-export async function CourseBox({ company }: { company: string }) {
+async function CourseBox({ company }: { company: string }) {
   const t = await getExtracted();
 
   return (
