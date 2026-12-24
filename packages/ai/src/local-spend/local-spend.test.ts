@@ -77,9 +77,10 @@ describe("local AI spend", () => {
 
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
 
-    await expect(checkLocalBudget({ needUsd: 0.4 })).resolves.toBeNull();
+    // A small run just runs, even past the day's amount.
+    await expect(checkLocalBudget({ needUsd: 1 })).resolves.toBeNull();
 
-    await expect(checkLocalBudget({ needUsd: 1 })).resolves.toMatch(
+    await expect(checkLocalBudget({ needUsd: 1.01 })).resolves.toMatch(
       /Stopped before spending.*pnpm ai:spend/u,
     );
 
@@ -98,7 +99,7 @@ describe("local AI spend", () => {
     vi.stubEnv("AI_GATEWAY_API_KEY", "dev-key");
     vi.stubGlobal("fetch", async () => Response.json({}));
 
-    await expect(checkLocalBudget({ needUsd: 1 })).rejects.toThrow(/changed shape/u);
+    await expect(checkLocalBudget({ needUsd: 2 })).rejects.toThrow(/changed shape/u);
   });
 
   it("work known to cost nothing doesn't pay for a report", async () => {

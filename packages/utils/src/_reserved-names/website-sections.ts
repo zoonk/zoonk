@@ -222,4 +222,11 @@ export const websiteSections = [
   "wiki",
   "write",
   "you",
+  "ask",
+  "companies",
+  "company",
+  "demo",
+  "me",
+  "my",
+  "start",
 ];

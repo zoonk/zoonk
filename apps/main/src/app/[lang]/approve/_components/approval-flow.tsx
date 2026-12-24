@@ -21,6 +21,9 @@ function useNotices(): Record<Notice, string> {
   const t = useExtracted("approve");
 
   return {
+    addressRefused: t("This address can’t be used. Try another."),
+    addressTaken: t("Someone else goes by this name. Try another."),
+    addressesFull: t("This page has too many addresses. Write to hello@zoonk.com for another."),
     alreadyMember: t({
       description: "Why someone can't be invited. One person, whose gender we don't know.",
       message: "They’re already on the team.",
@@ -37,6 +40,7 @@ function useNotices(): Record<Notice, string> {
     lastOwner: t("Make someone else an owner first."),
     notSigned: t("Your passkey didn’t confirm, so nothing changed. Try again."),
     subscriptionNeeded: t("Your company needs a subscription to publish changes."),
+    tooManyAddresses: t("Too many tries. Try again in a while."),
     unauthorized: t("You’ve been logged out. Reload this page to log in."),
     unavailable: t("Subscribing isn’t open yet. Try again soon."),
   };

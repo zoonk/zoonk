@@ -40,6 +40,10 @@ import { type BrandCapability } from "./define-capability";
 import { BRAND_CAPABILITIES } from "./registry";
 import { runBrandCapability } from "./run-capability";
 
+vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({
+  checkBrandAddress: () => Promise.resolve({ data: { verdict: "fits" } }),
+}));
+
 vi.mock("@better-auth/cimd/node", async () => {
   const { fetchToolMetadata } = await import("../../_test-utils/brand-tool");
   return { fetchClientMetadataResource: fetchToolMetadata };
@@ -126,6 +130,7 @@ const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   list_problems: NOTHING,
   list_products: NOTHING,
   prepare_monthly_limit: () => ({ limitCents: 7500 }),
+  prepare_page_address: () => ({ name: "learn-with-us" }),
   prepare_page_language: () => ({ language: "es" }),
   prepare_pay_for_applicants: NOTHING,
   propose_changes: renameCourse,

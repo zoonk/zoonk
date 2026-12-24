@@ -38,9 +38,50 @@ async function getRoleWords(): Promise<Record<BrandRole, string>> {
   };
 }
 
+type PageAction = "addPageLanguage" | "changeAddress" | "connectDomain" | "disconnectDomain";
+
+/** What changes where the company's page is, or the languages it's in. */
+async function getPageWords(): Promise<Pick<WordsByKind, PageAction>> {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  return {
+    addPageLanguage: ({ isWritten, language }) => ({
+      after: isWritten ? undefined : t("We write it from your website."),
+      title: t("Add {language} to your page?", {
+        language: getLanguageNameInSentence({ targetLanguage: language, userLanguage: locale }),
+      }),
+    }),
+    changeAddress: ({ from, to }) => ({
+      after: t({
+        description:
+          "Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.",
+        message: "Links to {address} keep working.",
+        values: { address: `${from}.zoonk.app` },
+      }),
+      subject: `${to}.zoonk.app`,
+      title: t("Change your page’s address?"),
+    }),
+    connectDomain: ({ hostname }) => ({
+      after: t("Next, you’ll add a record where you manage this domain."),
+      subject: hostname,
+      title: t("Use this domain for your page?"),
+    }),
+    disconnectDomain: ({ hostname }) => ({
+      after: t("Links to it stop working. Your zoonk.app address stays."),
+      subject: hostname,
+      title: t("Stop using this domain?"),
+    }),
+  };
+}
+
 /** An action without words here doesn't compile. */
 async function getWordsByKind(): Promise<WordsByKind> {
-  const [t, locale, roles] = await Promise.all([getExtracted(), getAppLocale(), getRoleWords()]);
+  const [t, locale, roles, pageWords] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getRoleWords(),
+    getPageWords(),
+  ]);
 
   const price = (cents: number) => formatPrice(cents, "usd", locale);
 
@@ -64,12 +105,7 @@ async function getWordsByKind(): Promise<WordsByKind> {
   };
 
   return {
-    addPageLanguage: ({ isWritten, language }) => ({
-      after: isWritten ? undefined : t("We write it from your website."),
-      title: t("Add {language} to your page?", {
-        language: getLanguageNameInSentence({ targetLanguage: language, userLanguage: locale }),
-      }),
-    }),
+    ...pageWords,
     cancelCompanyPlan: ({ endsAt }) => ({
       after: t(
         "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan.",
@@ -93,16 +129,6 @@ async function getWordsByKind(): Promise<WordsByKind> {
         member: t("Make {name} a member?", { name }),
         owner: t("Make {name} an owner?", { name }),
       }[role],
-    }),
-    connectDomain: ({ hostname }) => ({
-      after: t("Next, you’ll add a record where you manage this domain."),
-      subject: hostname,
-      title: t("Use this domain for your page?"),
-    }),
-    disconnectDomain: ({ hostname }) => ({
-      after: t("Links to it stop working. Your zoonk.app address stays."),
-      subject: hostname,
-      title: t("Stop using this domain?"),
     }),
     exportPeople: ({ people }) => ({
       after: t("You can download the file for an hour."),
@@ -205,6 +231,17 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
   const t = await getExtracted();
 
   const words: Record<BrandActionProblem, string> = {
+    addressRefused: t("This address can’t be used"),
+    addressTaken: t({
+      description:
+        "When the address someone picked for their company's page belongs to another company, or is a name people know it by.",
+      message: "Someone else goes by this name",
+    }),
+    addressesFull: t({
+      description:
+        "A company's page keeps its old web addresses, and this one has as many as a page can.",
+      message: "This page has too many addresses",
+    }),
     alreadyMember: t({
       description: "Why someone can't be invited. One person, whose gender we don't know.",
       message: "They’re already on the team",
@@ -213,6 +250,7 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
     gone: t("There’s nothing left to approve here"),
     languageAdded: t("Your page is already in this language"),
     lastOwner: t("Make someone else an owner first"),
+    tooManyAddresses: t("Too many tries. Try again in a while."),
     unavailable: t("Subscribing isn’t open yet"),
   };
 
