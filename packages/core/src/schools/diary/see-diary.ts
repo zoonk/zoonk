@@ -1,8 +1,10 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolActor, defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
 import { toDay } from "../day/day-date";
 import { readTheirSubjects } from "../day/their-subjects";
@@ -11,6 +13,22 @@ import { yearRulesSchema } from "../places/year-schema";
 import { diaryFactsSchema } from "./diary-schema";
 import { readDiary } from "./read-diary";
 import { WHOLE_YEAR } from "./whole-year";
+
+/** The subjects whose marks and attendance this person may both read. */
+async function readDiarySubjects({
+  actor: { personId },
+  ...asked
+}: {
+  actor: SchoolActor;
+  classId: string;
+  db: SchoolsDb;
+  now: Date;
+  school: SchoolFacts;
+}): Promise<(classSubjectId: string) => boolean> {
+  const hasMarks = await readTheirSubjects({ ...asked, area: "marks", personId });
+  const hasAttendance = await readTheirSubjects({ ...asked, area: "attendance", personId });
+  return (id) => hasMarks(id) && hasAttendance(id);
+}
 
 const seenSchema = diaryFactsSchema.extend({
   classId: z.string(),
@@ -45,7 +63,7 @@ export const seeDiary = defineSchoolRead({
       return null;
     }
 
-    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+    const isTheirs = await readDiarySubjects({ actor, classId, db, now, school });
 
     const { subjects, year } = await db.schoolClass.findUniqueOrThrow({
       select: { subjects: { select: { id: true } }, year: { select: { rules: true } } },
@@ -83,4 +101,18 @@ export const seeDiary = defineSchoolRead({
     };
   },
   target: ({ classId }) => ({ class: classId }),
+});
+
+/** Whether every subject of a class may go in one file, before anything of it is read. */
+export const seeDiaryToPrint = defineSchoolRead({
+  area: "marks",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "seeDiaryToPrint",
+  notOnPhone: "step",
+  output: z.object({ mayPrint: z.boolean(), schoolId: z.string() }),
+  run: async ({ actor, db, now, school }, { classId }) => {
+    const isTheirs = await readDiarySubjects({ actor, classId, db, now, school });
+    return { mayPrint: isTheirs(""), schoolId: school.id };
+  },
+  target: ({ classId }) => ({ wholeClass: classId }),
 });

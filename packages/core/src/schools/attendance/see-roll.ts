@@ -116,7 +116,15 @@ export const seeRoll = defineSchoolRead({
     const date = toDate(day);
     const schoolClass = await readClassDays({ classId, db });
     const { calendar, grade, rules, subjects } = schoolClass;
-    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+
+    const isTheirs = await readTheirSubjects({
+      area: "attendance",
+      classId,
+      db,
+      now,
+      personId: actor.personId,
+      school,
+    });
 
     const slots = listRollSlots({ calendar, date: day, grade, rules, subjects }).filter(
       ({ classSubjectId }) => classSubjectId === null || isTheirs(classSubjectId),

@@ -13,7 +13,7 @@ import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { type YearRules } from "../places/year-schema";
 import { readYear } from "../years/saved-year";
-import { seeDiary } from "./see-diary";
+import { seeDiary, seeDiaryToPrint } from "./see-diary";
 
 const ANA = ["Ana", "Sol"] as const;
 const BO = ["Bo", "Lund"] as const;
@@ -205,5 +205,20 @@ describe("a class diary", () => {
     });
 
     expect(other).toStrictEqual({ data: null, status: "ready" });
+  });
+
+  it("keeps a counselor who also teaches one subject to that one", async () => {
+    await school.within((db) =>
+      db.schoolRole.create({
+        data: { personId: school.personId(["Grace", "Lin"]), reach: "school", role: "counselor" },
+      }),
+    );
+
+    await signInToSchool(teacher);
+    const { subjects } = await read();
+    const file = await askSchool(seeDiaryToPrint, { classId: school.classId(CLASS) });
+
+    expect(subjects.map(({ key }) => key)).toStrictEqual(["math"]);
+    expect(file.status).toBe("notFound");
   });
 });

@@ -38389,15 +38389,15 @@
             "type": "string",
             "minLength": 1
           },
+          "passMark": {
+            "type": "string",
+            "minLength": 1
+          },
           "passed": {
             "type": "string",
             "minLength": 1
           },
           "passedByCouncil": {
-            "type": "string",
-            "minLength": 1
-          },
-          "passMark": {
             "type": "string",
             "minLength": 1
           },
@@ -38487,9 +38487,9 @@
           "noClass",
           "notInClass",
           "notRecorded",
+          "passMark",
           "passed",
           "passedByCouncil",
-          "passMark",
           "plan",
           "present",
           "principal",
@@ -60380,7 +60380,7 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "Written for a student who was there, by the session of the day when they differ"
+                "description": "Someone who was there, by the day's session"
               },
               "signs": {
                 "minItems": 1,

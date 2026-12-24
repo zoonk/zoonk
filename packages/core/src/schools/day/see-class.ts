@@ -86,7 +86,9 @@ export const seeClass = defineSchoolRead({
     const rules = yearRulesSchema.parse(row.year.rules);
     const { languages, subjects } = rules;
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
-    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+    const asked = { classId, db, now, personId: actor.personId, school };
+    const isTheirs = await readTheirSubjects({ ...asked, area: "classes" });
+    const marksAre = await readTheirSubjects({ area: "marks", classId, db, now, personId, school });
     const isClosed = row.year.state === "closed";
 
     const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });
@@ -112,7 +114,7 @@ export const seeClass = defineSchoolRead({
         seeKeys: !isClosed && may("see", "keys"),
         seeLearning: may("see", "learning"),
         seeMarks,
-        seePapers: seeMarks && isTheirs(""),
+        seePapers: seeMarks && marksAre(""),
         seeWork: may("see", "work"),
         writeFamilies: !isClosed && school.keepsRecords && may("change", "messages"),
       },

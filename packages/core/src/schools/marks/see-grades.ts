@@ -226,10 +226,12 @@ export const seeGrades = defineSchoolRead({
     const passing = ruleFor({ grade: book.grade, rules: rules.passing, stages: rules.stages });
 
     const hasWholeClass = await readTheirSubjects({
+      area: "marks",
       classId: book.classId,
       db,
       now,
       personId: actor.personId,
+      school,
     });
 
     const asked = await db.assignment.findMany({

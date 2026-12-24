@@ -5,11 +5,11 @@ import { askApiForFile } from "../../follow-ups/ask-api";
 import { askSchoolNow } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { nameCourses } from "../classes/name-courses";
-import { seeClass } from "../day/see-class";
 import { MOST_CLASSES } from "../marks/papers-to-print";
 import { readCrest } from "../schools/read-crest";
 import { type DiaryFacts } from "./diary-schema";
 import { readDiary } from "./read-diary";
+import { seeDiaryToPrint } from "./see-diary";
 import { type DiaryContent, toDiary } from "./to-diary";
 
 /** A whole school's diaries are many times its report cards. */
@@ -77,14 +77,12 @@ export async function printDiaries(
   asked: Omit<DiariesToPrint, "schoolId">,
 ): Promise<Response | null> {
   const answers = await Promise.all(
-    asked.classIds.map((classId) => askSchoolNow(seeClass, { classId })),
+    asked.classIds.map((classId) => askSchoolNow(seeDiaryToPrint, { classId })),
   );
 
   const schoolIds = new Set(
     answers.map((answer) =>
-      answer.status === "ready" && answer.data.may.seeAttendance && answer.data.may.seePapers
-        ? answer.data.schoolId
-        : null,
+      answer.status === "ready" && answer.data.mayPrint ? answer.data.schoolId : null,
     ),
   );
 
