@@ -363,6 +363,7 @@ describe("a page given to someone else", () => {
         effects: [],
         media: [],
         organizationId,
+        proposerClientId: "dashboard",
         reason: "Our question.",
         status: "applied",
         unit: "item",
