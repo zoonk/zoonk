@@ -8,6 +8,7 @@ import {
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
+import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { toIsoDay } from "../required/_utils/today";
@@ -106,6 +107,19 @@ const mineSchema = z.object({
   validUntil: daySchema.nullable(),
 });
 
+/** What they have a proof of, newest first. A corrected one stands for the one it corrects. */
+export async function readOwnProofs(db: OwnDb) {
+  const proofs = await db.teamsProof.findMany({ orderBy: [{ doneOn: "desc" }, { id: "desc" }] });
+  const replaced = new Set(proofs.map(({ correctsId }) => correctsId));
+
+  return proofs
+    .filter(({ id }) => !replaced.has(id))
+    .map(({ code, source, ...proof }) => ({
+      ...proof,
+      code: source === "here" || source === "inPerson" ? code : null,
+    }));
+}
+
 /** Everything they have a proof of, and what waits for a yes. */
 export const seeMyCertificates = defineOwnRead({
   input: z.strictObject({}),
@@ -113,7 +127,7 @@ export const seeMyCertificates = defineOwnRead({
   output: z.object({ certificates: z.array(mineSchema) }),
   run: async ({ actor, db }) => {
     const [proofs, sent] = await Promise.all([
-      db.teamsProof.findMany({ orderBy: [{ doneOn: "desc" }] }),
+      readOwnProofs(db),
       systemDb(prisma, actor.organizationId).teamsImport.findMany({
         orderBy: { createdAt: "desc" },
         where: {
@@ -125,8 +139,6 @@ export const seeMyCertificates = defineOwnRead({
       }),
     ]);
 
-    const replaced = new Set(proofs.map(({ correctsId }) => correctsId));
-
     const waiting = sent.flatMap(({ id, rows }) => {
       const read = sentSchema.safeParse(rows);
 
@@ -136,16 +148,14 @@ export const seeMyCertificates = defineOwnRead({
     return {
       certificates: [
         ...waiting,
-        ...proofs
-          .filter(({ id }) => !replaced.has(id))
-          .map(({ code, doneOn, id, source, title, validUntil }) => ({
-            code: source === "here" || source === "inPerson" ? code : null,
-            doneOn: toIsoDay(doneOn),
-            id,
-            isWaiting: false,
-            title,
-            validUntil: validUntil && toIsoDay(validUntil),
-          })),
+        ...proofs.map(({ code, doneOn, id, title, validUntil }) => ({
+          code,
+          doneOn: toIsoDay(doneOn),
+          id,
+          isWaiting: false,
+          title,
+          validUntil: validUntil && toIsoDay(validUntil),
+        })),
       ],
     };
   },

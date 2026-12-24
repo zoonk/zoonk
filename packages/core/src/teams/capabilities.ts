@@ -1,35 +1,7 @@
-import { savePracticeAnswer } from "../practice/answer-line";
-import { seeWhatToShow } from "../practice/asked-to-show";
-import { claimPracticeLine } from "../practice/claim-line";
-import { claimSituation, keepSituation } from "../practice/company-situation";
-import { deletePractice } from "../practice/delete-practice";
-import { dropPracticeLine } from "../practice/drop-line";
-import { endPractice } from "../practice/end-practice";
-import { goBackInPractice } from "../practice/go-back";
-import { listMyPractices, seeSituation } from "../practice/list-practices";
-import { claimOwnSituation, fillOwnSituation } from "../practice/own-situation";
-import { seeColleaguePart } from "../practice/play-colleague";
-import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
-import { seePractice } from "../practice/see-practice";
-import { readPracticeForModel } from "../practice/see-run";
-import { seeTeamPractice } from "../practice/see-team";
-import { settlePracticeLine } from "../practice/settle-line";
 import {
-  listMyShown,
-  seeWhoToShow,
-  showPractice,
-  takePracticeBack,
-} from "../practice/show-practice";
-import { answerShownPractice, listShownToMe, seeShownPractice } from "../practice/shown-to-me";
-import {
-  addReadySituation,
-  listSituations,
-  openSituation,
-  saveSituationPage,
-  seeSituationPage,
-} from "../practice/situations";
-import { startPractice } from "../practice/start-practice";
-import { askSituationTest } from "../practice/test-situation";
+  PRACTICE_OWN_CAPABILITIES,
+  PRACTICE_TEAMS_CAPABILITIES,
+} from "../practice/practice-capabilities";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { seeDayOne } from "./company/day-one";
@@ -114,6 +86,9 @@ import { openPerson, seePerson } from "./results/see-person";
 import { listProgress, seeProgress } from "./results/see-progress";
 import { seeResults } from "./results/see-results";
 import { writeToPeople } from "./results/write-to-people";
+import { searchMade } from "./search/search-made";
+import { searchOwn } from "./search/search-own";
+import { searchPeople } from "./search/search-people";
 import { readHistory } from "./settings/history";
 import { changeNoticeLine, readNotice, sendNotice } from "./settings/notice";
 import { markNoticeRead, seeNotice } from "./settings/own-notice";
@@ -129,17 +104,15 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` or `own-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  ...PRACTICE_TEAMS_CAPABILITIES,
   ...TRAINING_CAPABILITIES,
   addPastTraining,
-  addReadySituation,
   addSignedSheet,
   answerCertificate,
   answerLawQuestion,
-  answerShownPractice,
   applyPeopleList,
   approvePeople,
   askOwnerToPay,
-  askSituationTest,
   authorizePayer,
   bringBackPerson,
   changeCompanySettings,
@@ -150,13 +123,11 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   changeRole,
   changeWhoLearnsAlone,
   changeWorkingHours,
-  claimSituation,
   correctProof,
   declinePeople,
   excusePerson,
   give,
   inviteAgain,
-  keepSituation,
   listCourseWords,
   listEveryProof,
   listEverythingGiven,
@@ -173,8 +144,6 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listRolePeople,
   listRoles,
   listSentCertificates,
-  listShownToMe,
-  listSituations,
   listTargets,
   listWaitingPeople,
   makeGroup,
@@ -183,7 +152,6 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   markClosed,
   openAgain,
   openPerson,
-  openSituation,
   previewGiving,
   readCompanySettings,
   readHistory,
@@ -198,7 +166,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   recordTaught,
   renameGroup,
   saveLawPart,
-  saveSituationPage,
+  searchMade,
+  searchPeople,
   seeAi,
   seeBill,
   seeClosing,
@@ -216,9 +185,6 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeProofFolder,
   seeResults,
   seeSentFile,
-  seeShownPractice,
-  seeSituationPage,
-  seeTeamPractice,
   seeWhoLearnsAlone,
   seeWorkingHours,
   sendNotice,
@@ -239,36 +205,20 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
-  claimOwnSituation,
-  deletePractice,
-  fillOwnSituation,
-  listMyShown,
-  seeColleaguePart,
-  seeWhatToShow,
-  seeWhoToShow,
-  showPractice,
-  takePracticeBack,
+  ...PRACTICE_OWN_CAPABILITIES,
   answerLesson,
   answerNote,
   answerReturn,
-  claimPracticeLine,
-  claimPracticeReview,
   countAlone,
-  dropPracticeLine,
-  endPractice,
   finishLesson,
-  goBackInPractice,
-  listMyPractices,
   keepClock,
   keepPlace,
   listNotes,
   openLesson,
   openNotePhoto,
-  readPracticeForModel,
-  savePracticeAnswer,
-  savePracticeReview,
   sayItHelped,
   sayItsWrong,
+  searchOwn,
   seeAnswer,
   seeCourse,
   seeLesson,
@@ -280,16 +230,12 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeWhoKeeps,
   seeMyProofFolder,
   seeMyWork,
-  seePractice,
-  seeSituation,
   seeReturns,
   seeToday,
-  settlePracticeLine,
   saveMark,
   startHelp,
   startMark,
   startLanguage,
-  startPractice,
   tickWork,
   answerQuestionToMe,
   askAboutTraining,

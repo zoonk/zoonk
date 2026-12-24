@@ -210,6 +210,12 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ lifting }) => ({ trainingId: lifting.trainingId }),
   },
+  searchMade: { can: ["maya", "victor", "writer"], input: () => ({ search: "refunds" }) },
+  searchPeople: {
+    can: LEAD,
+    elsewhere: () => ({ search: "carla" }),
+    input: () => ({ search: "n" }),
+  },
   seeAi: { can: RUN, input: () => ({}) },
   seeBill: { can: ["victor"], input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
