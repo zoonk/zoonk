@@ -112,6 +112,13 @@ test("a mother says why her child is away from the message's link, and one forwa
   await expect(page.getByText("This message isn’t here anymore")).toBeVisible();
   await expect(page.getByText("Ava")).toHaveCount(0);
 
+  // Whoever still has a child here gets in another way.
+  await page.getByRole("link", { name: "Send me a code" }).click();
+
+  await expect(
+    page.getByRole("textbox", { name: "Which email or phone does the school have" }),
+  ).toBeVisible();
+
   await phone.close();
 });
 

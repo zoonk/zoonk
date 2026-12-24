@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { StepPage, type StepSchool } from "../setup/step-page";
 import { AccountHere } from "./account-here";
+import { ToFamilyDoor } from "./to-family-door";
 import { useFamilySignIn } from "./use-family-sign-in";
 
 export type CodeProblem = "failed" | "gone" | "notFound" | "tooMany" | "wrong";
@@ -22,7 +23,7 @@ export function useCodeProblems(): Record<CodeProblem, string> {
   return {
     failed: t("That didn’t work. Try again."),
     gone: t("That code no longer works."),
-    notFound: t("This link doesn’t open anything anymore. Ask the school."),
+    notFound: t("This link doesn’t open anything anymore."),
     tooMany: t("Too many tries today. Try again tomorrow."),
     wrong: t("That code isn’t right. Try again."),
   };
@@ -112,20 +113,26 @@ export function FamilyCode({
   }
 
   const isOver = problem === "gone" || problem === "tooMany" || problem === "notFound";
+  const canAsk = !sentTo || problem === "gone";
+
+  const bar =
+    problem === "notFound" ? (
+      <ToFamilyDoor />
+    ) : (
+      canAsk && (
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton busy={isAsking} disabled={problem === "tooMany"} onClick={ask}>
+              {t("Send me a code")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      )
+    );
 
   return (
     <StepPage
-      bar={
-        (!sentTo || problem === "gone") && problem !== "notFound" ? (
-          <BottomBar>
-            <BottomBarActions>
-              <EnterButton busy={isAsking} disabled={problem === "tooMany"} onClick={ask}>
-                {t("Send me a code")}
-              </EnterButton>
-            </BottomBarActions>
-          </BottomBar>
-        ) : undefined
-      }
+      bar={bar}
       school={school}
       start={onBack}
       title={
