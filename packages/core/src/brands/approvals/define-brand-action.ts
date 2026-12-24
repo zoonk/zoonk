@@ -4,11 +4,15 @@ import { type BrandRole } from "../team/roles";
 
 /** Why an action can't run now, for a screen to put in words. */
 export type BrandActionProblem =
+  | "addressRefused"
+  | "addressTaken"
+  | "addressesFull"
   | "alreadyMember"
   | "alreadySubscribed"
   | "gone"
   | "languageAdded"
   | "lastOwner"
+  | "tooManyAddresses"
   | "unavailable";
 
 export type BrandActionRefusal = { problem: BrandActionProblem; status: "refused" };

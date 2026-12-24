@@ -234,6 +234,7 @@ model Organization {
   onboardingDrafts OnboardingDraft[]
   brandSite        BrandSite?
   brandDomain      BrandDomain?
+  pastAddresses    BrandPastAddress[]
   brandClaims      BrandClaimDispute[]
   brandHandovers   BrandHandover[]        @relation("handovers")
   hiddenFrom       BrandHandover?         @relation("hiddenCompany")

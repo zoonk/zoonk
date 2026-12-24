@@ -10,8 +10,6 @@ import paper
 from draw import (
     COLORS,
     FACES,
-    HEIGHT,
-    WIDTH,
     cue,
     ease,
     noise,
@@ -27,6 +25,7 @@ from draw import (
     text,
     text_width,
 )
+from layer import backdrop, frame_size
 from paper import ring as ring
 from sounds import marker, mouse_click, paper_slap, paper_slide, plip
 
@@ -65,7 +64,6 @@ finish = paper_grain
 PUSH = 0.45
 OPENING = 0.34
 SQUARE = 40
-COLUMNS, ROWS = WIDTH // SQUARE, HEIGHT // SQUARE
 
 
 # Squares
@@ -159,28 +157,33 @@ def countdown(canvas, t, x, y, count, start, end, name="white"):
 # The page
 
 
+def _squares():
+    """How many fit across and down the frame."""
+    return tuple(side // SQUARE for side in frame_size())
+
+
 @functools.lru_cache(20)
-def _page(name):
+def _page(name, width, height):
     recorder = skia.PictureRecorder()
-    canvas = recorder.beginRecording(skia.Rect.MakeWH(WIDTH, HEIGHT))
-    canvas.drawRect(skia.Rect.MakeWH(WIDTH, HEIGHT), paint(name or "paper"))
+    canvas = recorder.beginRecording(skia.Rect.MakeWH(width, height))
+    canvas.drawRect(skia.Rect.MakeWH(width, height), paint(name or "paper"))
     if name:
-        canvas.drawRect(skia.Rect.MakeWH(WIDTH, HEIGHT), paint("white", 0.16))
-        for column, row in block(COLUMNS, ROWS):
+        canvas.drawRect(skia.Rect.MakeWH(width, height), paint("white", 0.16))
+        for column, row in block(*_squares()):
             square(canvas, column * SQUARE, row * SQUARE, SQUARE, name)
         return recorder.finishRecordingAsPicture()
-    for i in range(COLUMNS + 1):
+    for i in range(max(_squares()) + 1):
         brush = paint("lines", 0.75, 2) if i % 4 else paint("lines", 1, 3)
-        canvas.drawLine(i * SQUARE, 0, i * SQUARE, HEIGHT, brush)
-        canvas.drawLine(0, i * SQUARE, WIDTH, i * SQUARE, brush)
+        canvas.drawLine(i * SQUARE, 0, i * SQUARE, height, brush)
+        canvas.drawLine(0, i * SQUARE, width, i * SQUARE, brush)
     return recorder.finishRecordingAsPicture()
 
 
 def _spread(gone):
     """The squares of a new page, spreading from the top left corner."""
-    path = skia.Path()
-    for column, row in block(COLUMNS, ROWS):
-        far = column / COLUMNS * 0.62 + row / ROWS * 0.38 + noise(column * 9 + row * 5) * 0.16
+    path, (columns, rows) = skia.Path(), _squares()
+    for column, row in block(columns, rows):
+        far = column / columns * 0.62 + row / rows * 0.38 + noise(column * 9 + row * 5) * 0.16
         grown = share((gone * 1.35 - far) / 0.16)
         if grown > 0:
             side = SQUARE * grown + 0.6
@@ -196,15 +199,22 @@ def page(canvas, t, name=None, first=False):
     """
     if not first:
         cue("page", 0, "page")
-        if t < OPENING:
-            canvas.clipPath(_spread(t / OPENING))
-    canvas.drawPicture(_page(name))
+    _opened(canvas, 1 if first else share(t / OPENING), name)
 
 
+@backdrop
+def _opened(canvas, gone, name):
+    if gone < 1:
+        canvas.clipPath(_spread(gone))
+    canvas.drawPicture(_page(name, *frame_size()))
+
+
+@backdrop
 def drain(canvas, t, name, until):
     """A painted page that empties row by row, for time running out."""
-    for column, row in block(COLUMNS, ROWS):
-        gone = until * row / (ROWS + 1) + noise(column * 5 + row) * 0.12
+    columns, rows = _squares()
+    for column, row in block(columns, rows):
+        gone = until * row / (rows + 1) + noise(column * 5 + row) * 0.12
         square(canvas, column * SQUARE, row * SQUARE, SQUARE, name, 1 - share((t - gone) / 0.1))
 
 

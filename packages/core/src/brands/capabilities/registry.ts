@@ -13,6 +13,7 @@ import { type BrandCapability } from "./define-capability";
 import { describeChanges } from "./describe-changes";
 import {
   prepareMonthlyLimit,
+  preparePageAddress,
   preparePageLanguage,
   preparePayForApplicants,
 } from "./prepared-actions";
@@ -29,7 +30,7 @@ import { getProblem, listProblems } from "./reads/problems";
  * All a company's own AI can do. The brand API, the MCP tools and the CLI are made from it.
  *
  * Approving, subscribing, canceling, the card, the team, the domain and exporting people aren't
- * here, and never go here: a person does those, at the addresses `get_company` answers. The three
+ * here, and never go here: a person does those, at the addresses `get_company` answers. The four
  * actions a tool prepares wait for the passkey of the person it belongs to.
  */
 export const BRAND_CAPABILITIES = [
@@ -59,6 +60,7 @@ export const BRAND_CAPABILITIES = [
   prepareMonthlyLimit,
   preparePayForApplicants,
   preparePageLanguage,
+  preparePageAddress,
   ...TEAMS_TOOLS,
 ] as const;
 

@@ -127,6 +127,18 @@ model BrandDomain {
   @@map("brand_domains")
 }
 
+/// A name before `.zoonk.app` that a company's page had before the one in `Organization.slug`. It still
+/// opens the page, and no other company can ever have it.
+model BrandPastAddress {
+  slug           String       @id
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([organizationId])
+  @@map("brand_past_addresses")
+}
+
 /// A guest has one too, with no `consentedAt`, for the goal they're on at that company's site.
 model BrandPerson {
   organizationId String       @map("organization_id") @db.Uuid

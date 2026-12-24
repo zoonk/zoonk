@@ -1494,6 +1494,21 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Klavye kısayolları"
 
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Bu adres kullanılamaz. Başka bir adres dene."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "Bu adı başka biri kullanıyor. Başka bir ad dene."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "Bu sayfa adres sınırına ulaştı. Yeni bir adres için hello@zoonk.com adresine yaz."
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
@@ -1562,6 +1577,11 @@ msgid "Your company needs a subscription to publish changes."
 msgstr "Şirketinin değişiklikleri yayımlamak için aboneliği olması gerekiyor."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Oturumun kapatıldı. Giriş yapmak için bu sayfayı yeniden yükle."
@@ -1612,6 +1632,47 @@ msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Sahipler; ekip, faturalandırma ve alan adı dâhil her şeyi yönetebilir."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5dQiS1"
+msgid "We write it from your website."
+msgstr "Web sitenden hazırlıyoruz."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Rj3inU"
+msgid "Add {language} to your page?"
+msgstr "Sayfana {language} eklensin mi?"
+
+#. Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "IV-ZIR"
+msgid "Links to {address} keep working."
+msgstr "{address} adresine yönlendiren bağlantılar çalışmaya devam eder."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "YwhH8S"
+msgid "Change your page’s address?"
+msgstr "Sayfanın adresi değiştirilsin mi?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "TSqaQ9"
+msgid "Next, you’ll add a record where you manage this domain."
+msgstr "Sonraki adımda, bu alan adını yönettiğin yerde bir kayıt ekleyeceksin."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
+msgstr "Bu alan adı sayfan için kullanılsın mı?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "Bu alan adına giden bağlantılar çalışmaz. zoonk.app adresin kalır."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Bu alan adını kullanmayı bırakmak istiyor musun?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
 msgstr "Böylece faturan her yeni öğrenciyle artabilir."
@@ -1626,16 +1687,6 @@ msgstr "Dersler için {price} kalıyor. Sonrasında yeni dersler her öğrencini
 msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "Sınır yalnızca sayfanı karşılıyor, bu yüzden yeni dersler her öğrencinin kendi Zoonk paketini kullanır."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "Web sitenden hazırlıyoruz."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "Rj3inU"
-msgid "Add {language} to your page?"
-msgstr "Sayfana {language} eklensin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
@@ -1666,26 +1717,6 @@ msgstr "{name} üye yapılsın mı?"
 msgctxt "_TFp_e"
 msgid "Make {name} an owner?"
 msgstr "{name} sahip yapılsın mı?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "Sonraki adımda, bu alan adını yönettiğin yerde bir kayıt ekleyeceksin."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "Bu alan adı sayfan için kullanılsın mı?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Bu alan adına giden bağlantılar çalışmaz. zoonk.app adresin kalır."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Bu alan adını kullanmayı bırakmak istiyor musun?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
@@ -1792,6 +1823,23 @@ msgctxt "l4MXc5"
 msgid "Start your subscription?"
 msgstr "Aboneliğin başlatılsın mı?"
 
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Qs8L-I"
+msgid "This address can’t be used"
+msgstr "Bu adres kullanılamıyor"
+
+#. When the address someone picked for their company's page belongs to another company, or is a name people know it by.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Hx5rr1"
+msgid "Someone else goes by this name"
+msgstr "Bu adı başka biri kullanıyor"
+
+#. A company's page keeps its old web addresses, and this one has as many as a page can.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OMuKRD"
+msgid "This page has too many addresses"
+msgstr "Bu sayfaya çok fazla adres eklenmiş"
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
@@ -1817,6 +1865,11 @@ msgstr "Sayfan zaten bu dilde"
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
 msgstr "Önce başka birini sahip yap"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"

@@ -1,5 +1,6 @@
 import { AddressList, type OwnAddress } from "@/components/dashboard/settings/address-list";
 import { ConnectDomain, PendingRecords } from "@/components/dashboard/settings/own-domain";
+import { PageAddress } from "@/components/dashboard/settings/page-address";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
@@ -35,7 +36,8 @@ async function Address() {
 
   return (
     <>
-      <AddressList address={`${company.slug}.zoonk.app`} own={own} />
+      <PageAddress slug={company.slug} />
+      {own && <AddressList own={own} />}
       {domain.status === "ready" && own?.state !== "live" && (
         <PendingRecords
           domain={domain.managedAt}
