@@ -8,7 +8,7 @@ export type AnytimeMockAccess = "open" | "plusRequired";
 export async function getAnytimeMockAccess(
   goal: Pick<Goal, "kind"> & Partial<Pick<Goal, "id">>,
 ): Promise<AnytimeMockAccess> {
-  const viewer = await readEntitlementViewer({ goalId: goal.id });
+  const viewer = await readEntitlementViewer(goal.id);
 
   return goal.kind === "exam" && viewer && !getExamPrepAccess(viewer.tier).includesMockExams
     ? "plusRequired"

@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
 import { type Plus } from "../../plus/find-plus";
-import { pickCover } from "../../plus/pick-cover";
+import { CURRENT_GOAL, pickCover } from "../../plus/pick-cover";
 import { type Cover, findCovers } from "../../teams/cover/find-covers";
 import { getRequestInstant } from "./request-instant";
 import { readActiveSubscription } from "./subscription";
@@ -34,6 +34,11 @@ export async function readPlus(userId: string, goalId?: string): Promise<Plus | 
     return { kind: "own" };
   }
 
-  const cover = await pickCover(prisma, { covers, subject: { goalId }, userId });
+  const cover = await pickCover(prisma, {
+    covers,
+    subject: goalId ? { goalId } : CURRENT_GOAL,
+    userId,
+  });
+
   return cover && { kind: "company", organizationId: cover.organizationId };
 }

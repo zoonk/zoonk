@@ -10,7 +10,7 @@ import { toPracticeCallLengths } from "./call-lengths";
 
 export async function readCallAvailability(goalId?: string) {
   "use cache: private";
-  const viewer = await readEntitlementViewer({ goalId });
+  const viewer = await readEntitlementViewer(goalId);
 
   if (!viewer || viewer.tier === "guest") {
     return { call: { ...toPracticeCallLengths({ left: null, tier: "guest" }), paused: false } };

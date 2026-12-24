@@ -14,7 +14,7 @@ import { type Allowance } from "./contract";
 export async function getAllowance(goalId?: string): Promise<Allowance | null> {
   "use cache: private";
 
-  const viewer = await readEntitlementViewer({ goalId });
+  const viewer = await readEntitlementViewer(goalId);
 
   if (!viewer) {
     return null;

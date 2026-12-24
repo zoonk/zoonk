@@ -307,7 +307,10 @@ describe("who has Plus, in every place that asks", () => {
     await expect(listShown(anything)).resolves.toStrictEqual(["Excel", "Spanish"]);
     await expect(listShown(spanish)).resolves.toStrictEqual(["Spanish"]);
 
-    await prisma.subscription.deleteMany({ where: { referenceId: company.organizationId } });
+    await prisma.subscription.update({
+      data: { endedAt: new Date(), status: "canceled" },
+      where: { id: company.subscription.id },
+    });
     await issueCoveredCertificates(anything.user.id);
 
     await expect(listShown(anything)).resolves.toStrictEqual(["Excel", "Spanish"]);

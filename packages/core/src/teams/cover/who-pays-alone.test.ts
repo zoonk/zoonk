@@ -252,7 +252,7 @@ describe("who pays for what somebody learns alone", () => {
     await fillMonth(organizationId);
     await usageRecordsFixture({ count: FREE_MESSAGES, kind: "tutorMessage", userId: user.id });
 
-    await expect(ask({ userId: user.id })).resolves.toMatchObject({ status: "slowDown" });
+    await expect(ask({ userId: user.id })).resolves.toStrictEqual({ status: "allowed" });
 
     await expect(claimCall({ seconds: LONG_CALL, userId: user.id })).resolves.toStrictEqual({
       status: "allowed",
@@ -294,13 +294,38 @@ describe("who pays for what somebody learns alone", () => {
     });
   });
 
-  it("three new plans a day at most, then tomorrow", async () => {
+  it("nothing outside a language they were given, whatever goal is sent or open", async () => {
+    const { organizationId, user } = await coveredLearner({ language: "es", ownCourses: "nobody" });
+    const { spanish } = await ownGoals(user.id);
+    const lesson = await companyLesson({ organizationId: null, written: false });
+
+    await prisma.userLearningProfile.create({
+      data: { activeGoalId: spanish.id, userId: user.id },
+    });
+
+    await askForLesson({ goalId: spanish.id, lessonId: lesson.id, userId: user.id });
+    await ask({ userId: user.id });
+    await claimUsageFor({ kind: "mindMap", targetId: randomUUID(), userId: user.id });
+
+    await expect(findOwnHolds(user.id)).resolves.toStrictEqual([]);
+
+    const spanishLesson = await companyLesson({ organizationId: null, written: false });
+
+    await prisma.lesson.update({ data: { targetLanguage: "es" }, where: { id: spanishLesson.id } });
+
+    await askForLesson({ lessonId: spanishLesson.id, userId: user.id });
+
+    await expect(findOwnHolds(user.id)).resolves.toMatchObject([{ organizationId }]);
+  });
+
+  it("three new plans a day, then what their free plan has, then tomorrow", async () => {
     const { user } = await coveredLearner();
     const start = () => startGoal({ language: null, userId: user.id });
 
     await start();
     await start();
     await start();
+    await usageRecordsFixture({ count: FREE_GOALS, kind: "goal", userId: user.id });
 
     await expect(start()).resolves.toMatchObject({
       limit: { period: "day", resource: "goal", tier: "plus" },

@@ -5,7 +5,7 @@ import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { readCovers } from "../../learner/facts/plus";
 import { readSponsor } from "../../learner/facts/sponsor";
 import { readActiveSubscription } from "../../learner/facts/subscription";
-import { pickCover } from "../../plus/pick-cover";
+import { CURRENT_GOAL, pickCover } from "../../plus/pick-cover";
 import { type Cover, findCovers } from "../../teams/cover/find-covers";
 import { getLearnerSession } from "../../users/get-session";
 import { type EntitlementTier } from "../contract";
@@ -24,6 +24,8 @@ export type EntitlementViewer = {
   userId: string;
 };
 
+type Subject = Parameters<typeof pickCover>[1]["subject"];
+
 type Account = Pick<EntitlementViewer, "organizationId" | "userId">;
 
 /**
@@ -33,7 +35,7 @@ type Account = Pick<EntitlementViewer, "organizationId" | "userId">;
 export async function forSubject(
   db: TransactionClient,
   viewer: EntitlementViewer,
-  subject?: ClaimSubject,
+  subject?: Subject,
 ): Promise<EntitlementViewer> {
   const { covers, userId } = viewer;
 
@@ -53,7 +55,7 @@ function toAccountViewer(
     covers,
     hasOwnPlus,
     subject,
-  }: { account: Account; covers: readonly Cover[]; hasOwnPlus: boolean; subject?: ClaimSubject },
+  }: { account: Account; covers: readonly Cover[]; hasOwnPlus: boolean; subject?: Subject },
 ): Promise<EntitlementViewer> {
   const viewer = { ...account, isGuest: false, tier: hasOwnPlus ? "plus" : "free" } as const;
   return forSubject(db, !hasOwnPlus && covers.length > 0 ? { ...viewer, covers } : viewer, subject);
@@ -115,10 +117,11 @@ export async function getEntitlementViewerFor(
     : findAccountViewer(db, { account: { userId }, subject });
 }
 
-/** Display reads only; writes and workflow starts must use the fresh getEntitlementViewer check. */
-export async function readEntitlementViewer(
-  subject?: ClaimSubject,
-): Promise<EntitlementViewer | null> {
+/**
+ * Display reads only; writes and workflow starts must use the fresh getEntitlementViewer check. Without a goal,
+ * it's for the one they're on.
+ */
+export async function readEntitlementViewer(goalId?: string): Promise<EntitlementViewer | null> {
   const session = await getLearnerSession();
 
   if (!session) {
@@ -143,7 +146,7 @@ export async function readEntitlementViewer(
     account,
     covers,
     hasOwnPlus: subscription !== null,
-    subject,
+    subject: goalId ? { goalId } : CURRENT_GOAL,
   });
 
   const sponsorId = sponsor?.organizationId ?? viewer.payerId;
