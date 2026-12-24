@@ -111,11 +111,15 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   });
 }
 
+function toText(_: string, item: unknown): unknown {
+  return typeof item === "bigint" ? String(item) : item;
+}
+
 /** Two companies are never the same row for row, so ids, addresses and the instant of a write are told apart. */
 export function withoutWhich(world: TeamsWorld, value: unknown): string {
   const names = new Map(Object.entries(world.people).map(([persona, { id }]) => [id, persona]));
 
-  return JSON.stringify(value, null, 2)
+  return JSON.stringify(value, toText, 2)
     .replaceAll(world.address, "<address>")
     .replaceAll(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gu, (id) => names.get(id) ?? "<id>")
     .replaceAll(/\d{4}-\d{2}-\d{2}T(?!00:00:00\.000Z)[\d:.]+Z/gu, "<now>");

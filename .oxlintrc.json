@@ -587,6 +587,7 @@
         "packages/core/src/teams/work/_utils/lock-people.ts",
         "packages/core/src/teams/work/_utils/write-proof.ts",
         "packages/core/src/teams/work/finish-work.ts",
+        "packages/core/src/teams/work/finish-without-practice.ts",
         "packages/core/src/teams/work/give-missing.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/db/src/anonymous-records.ts",

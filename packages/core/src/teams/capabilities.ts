@@ -9,6 +9,8 @@ import { readPracticeForModel } from "../practice/see-run";
 import { settlePracticeLine } from "../practice/settle-line";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
+import { setAiLimit, switchUse } from "./money/change-ai";
+import { seeAi, seeBill } from "./money/see-bill";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -29,6 +31,10 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   listPeople,
   makeGroup,
   renameGroup,
+  seeAi,
+  seeBill,
+  setAiLimit,
+  switchUse,
   takeOutPerson,
 ];
 

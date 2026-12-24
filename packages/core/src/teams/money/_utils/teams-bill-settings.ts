@@ -57,3 +57,8 @@ export async function listOwnerIds(
 
   return owners.map(({ id }) => id);
 }
+
+/** How many work there now. */
+export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
+  return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+}
