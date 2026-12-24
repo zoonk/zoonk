@@ -47,7 +47,7 @@ export function HandInForStudent({
     router.refresh();
   };
 
-  const { add, pending } = useWorkFiles({ assignmentId, enrollmentId, onAdded: done });
+  const uploads = useWorkFiles({ assignmentId, enrollmentId, onAdded: done });
 
   const onPaper = () =>
     startSaving(async () => {
@@ -73,14 +73,14 @@ export function HandInForStudent({
         </SheetHeader>
         <DrawerContent>
           <WorkTiles className="grid-cols-1 *:aspect-video sm:grid-cols-1 lg:grid-cols-1">
-            <AddWorkFile accepts={["photo"]} onPick={add} pending={pending} />
+            <AddWorkFile accepts={["photo"]} uploads={uploads} />
           </WorkTiles>
         </DrawerContent>
         <DrawerFooter>
           <Button
             busy={isSaving}
             className="w-full"
-            disabled={pending > 0}
+            disabled={uploads.pending > 0 || uploads.unsent.length > 0}
             onClick={onPaper}
             size="lg"
             variant="outline"

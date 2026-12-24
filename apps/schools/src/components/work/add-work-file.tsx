@@ -4,11 +4,13 @@ import { type FileAnswer } from "@zoonk/core/schools/work/file-answers";
 import { WORK_DOCUMENTS } from "@zoonk/core/schools/work/work-file-names";
 import { formatClock } from "@zoonk/learn/_utils/clock";
 import { useCanRecord, useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
+import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { CameraIcon, MicIcon, PaperclipIcon, SquareIcon } from "lucide-react";
+import { CameraIcon, MicIcon, PaperclipIcon, SquareIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type WorkUploads } from "./use-work-files";
 import { TILE_CLASS } from "./work-files";
 
 const LONGEST_VOICE_MINUTES = 5;
@@ -87,19 +89,60 @@ function RecordVoice({ onPick }: { onPick: (files: File[]) => void }) {
 /** One tile for each way the teacher asked for, the last ones in the row of what's already in. */
 export function AddWorkFile({
   accepts,
-  onPick,
-  pending,
+  uploads: { add: onPick, discard, pending, unsent },
 }: {
   accepts: readonly FileAnswer[];
-  onPick: (files: File[]) => void;
-  /** Files still on their way. */
-  pending: number;
+  uploads: WorkUploads;
 }) {
   const t = useExtracted();
   const canRecord = useCanRecord();
 
   return (
     <>
+      {unsent.map(({ file, id }) => (
+        <li className={cn(TILE_CLASS, "bg-muted")} key={id}>
+          {file.type.startsWith("image/") ? (
+            // oxlint-disable-next-line nextjs/no-img-element -- This photo is still on the device.
+            <img
+              alt={file.name}
+              className="absolute inset-0 size-full object-cover"
+              ref={(image) => {
+                if (!image) {
+                  return;
+                }
+
+                const src = URL.createObjectURL(file);
+                image.src = src;
+                return () => URL.revokeObjectURL(src);
+              }}
+            />
+          ) : (
+            <span className="max-w-full truncate px-3 text-sm">{file.name}</span>
+          )}
+          <Button
+            className="relative shadow"
+            onClick={() => {
+              discard(id);
+              onPick([file]);
+            }}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t("Try again")}
+          </Button>
+          <Button
+            aria-label={t("Remove {name}", { name: file.name })}
+            className="hit-area bg-background absolute inset-e-2 top-2 rounded-full shadow"
+            onClick={() => discard(id)}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        </li>
+      ))}
       {Array.from({ length: pending }, (_, index) => (
         <li className={cn(TILE_CLASS, "bg-muted")} key={index}>
           <Spinner />

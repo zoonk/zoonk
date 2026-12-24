@@ -27,7 +27,30 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await student.goto("/today");
   await student.getByRole("link", { name: "Start" }).click();
   await student.getByRole("textbox", { name: "Your answer" }).fill("It went pale and fell over.");
-  await student.getByRole("button", { name: "Hand it in" }).click();
+
+  const uploads: boolean[] = [];
+
+  await student.route("**/api/work-files/new", async (route) => {
+    uploads.push(route.request().postDataBuffer()?.includes('filename="apple-icon.') ?? false);
+    await route.fulfill({ status: 500 });
+  });
+
+  await student.getByLabel("Add a photo").setInputFiles("src/app/apple-icon.png");
+  const retry = student.getByRole("button", { name: "Try again" });
+
+  await expect(student.getByRole("img", { name: "apple-icon.png" })).toBeVisible();
+
+  const handIn = student.getByRole("button", { name: "Hand it in" });
+
+  await expect(handIn).toBeDisabled();
+
+  await Promise.all([student.waitForResponse("**/api/work-files/new"), retry.click()]);
+
+  await expect(retry).toBeVisible();
+  expect(uploads).toEqual([true, true]);
+
+  await student.getByRole("button", { name: "Remove apple-icon.png" }).click();
+  await handIn.click();
 
   await expect(student.getByText("Your teacher has it")).toBeVisible();
 

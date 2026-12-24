@@ -4,10 +4,20 @@ import { sendWorkFile } from "@/lib/work/student-work-requests";
 import { type ShownWorkFile } from "@zoonk/core/schools/work/hand-in-task";
 import { MAX_WORK_FILE_MB, MOST_FILES } from "@zoonk/core/schools/work/work-file-names";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 
-/** Sends each file as soon as it's picked, one after the other, so a lost connection loses one at most. */
+type Unsent = { file: File; id: string };
+
+export type WorkUploads = {
+  add: (files: readonly File[]) => void;
+  discard: (id: string) => void;
+  pending: number;
+  unsent: Unsent[];
+};
+
+/** Send in order so the list returned by one upload never replaces a later one. */
 export function useWorkFiles({
   assignmentId,
   enrollmentId,
@@ -16,9 +26,10 @@ export function useWorkFiles({
   assignmentId: string;
   enrollmentId?: string;
   onAdded: (saved: { files: ShownWorkFile[]; workId: string }) => void;
-}): { add: (files: readonly File[]) => void; pending: number } {
+}): WorkUploads {
   const t = useExtracted();
   const [pending, setPending] = useState(0);
+  const [unsent, setUnsent] = useState<Unsent[]>([]);
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   const say = (status: string | undefined, reason?: string) => {
@@ -36,11 +47,18 @@ export function useWorkFiles({
   };
 
   const send = async (file: File) => {
-    const sent = await sendWorkFile({ assignmentId, enrollmentId, file });
+    const { data: sent } = await safeAsync(() =>
+      sendWorkFile({ assignmentId, enrollmentId, file }),
+    );
 
     if (sent?.status === "ready") {
       onAdded(sent.data);
     } else {
+      if (!sent) {
+        const item = { file, id: crypto.randomUUID() };
+        setUnsent((current) => [...current, item]);
+      }
+
       say(sent?.status, sent?.status === "refused" ? sent.reason : undefined);
     }
 
@@ -55,5 +73,7 @@ export function useWorkFiles({
     });
   };
 
-  return { add, pending };
+  const discard = (id: string) => setUnsent((current) => current.filter((item) => item.id !== id));
+
+  return { add, discard, pending, unsent };
 }
