@@ -148,7 +148,7 @@
   > li {
     display: grid;
     grid-template-columns: 9mm 1fr;
-    margin-bottom: 8mm;
+    margin-bottom: 6mm;
   }
 
   img {
@@ -169,6 +169,13 @@
 [data-slot="drawing-room"] {
   margin-top: 3mm;
   border: var(--rule);
+
+  &[data-squares] {
+    background-image:
+      linear-gradient(rgb(0 0 0 / 35%) 0.2mm, transparent 0.2mm),
+      linear-gradient(90deg, rgb(0 0 0 / 35%) 0.2mm, transparent 0.2mm);
+    background-size: 7mm 7mm;
+  }
 }
 
 [data-slot="choices"] {
@@ -185,17 +192,62 @@
   }
 }
 
-/* A class on one page. */
+/* A class on one sheet: the front to glance at from arm's length, the back to read once. */
 [data-kind="class-plan"] {
-  --steps: 175mm;
+  /* What the front holds. The words come first, and the room that's left goes to each step by its minutes. */
+  --front: 262mm;
 
   &[data-paper="letter"] {
-    --steps: 155mm;
+    --front: 244mm;
+  }
+
+  h1 {
+    margin-bottom: 1.5mm;
   }
 
   h2 {
     font-size: 11.5pt;
   }
+
+  b {
+    margin-inline-end: 1mm;
+  }
+
+  [data-slot="school-header"] {
+    margin-bottom: 3mm;
+    padding-bottom: 1.5mm;
+    font-size: 9pt;
+
+    strong {
+      display: inline;
+      margin-inline-end: 2mm;
+      font-size: inherit;
+    }
+  }
+
+  [data-slot="tick-list"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8mm 6mm;
+    margin-block: 0 3mm !important;
+    font-size: 9.5pt;
+    line-height: 1.3;
+
+    li {
+      align-items: baseline;
+    }
+
+    li::before {
+      flex: none;
+      width: 2.8mm;
+      height: 2.8mm;
+    }
+  }
+}
+
+[data-slot="plan-say"] {
+  margin-block: 0.8mm !important;
+  font-weight: 600;
 }
 
 [data-slot="tick-list"] {
@@ -219,14 +271,26 @@
   }
 }
 
+[data-slot="plan-front"] {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--front);
+}
+
 [data-slot="plan-steps"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   border-bottom: var(--rule) !important;
 
-  li {
+  > li {
     display: grid;
-    grid-template-columns: 24mm 1fr;
+    grid-template-columns: 15mm 1fr 58mm;
+    column-gap: 4mm;
     border-top: var(--rule);
-    padding-block: 2.5mm;
+    padding-block: 1.4mm;
+    font-size: 10pt;
+    line-height: 1.34;
   }
 }
 
@@ -234,6 +298,161 @@
   strong {
     display: block;
     font-size: 11.5pt;
+  }
+}
+
+[data-slot="plan-board"] {
+  align-self: start;
+  border: var(--rule);
+  border-radius: 1.5mm;
+  padding: 1mm 2.5mm;
+  font-size: 10pt;
+  line-height: 1.32;
+
+  > b {
+    display: block;
+    font-size: 8.5pt;
+  }
+}
+
+[data-slot="board-text"] {
+  :is(p, td) {
+    white-space: pre-wrap;
+  }
+
+  table {
+    font-size: 0.9em;
+  }
+
+  td {
+    padding-inline-end: 3mm;
+    vertical-align: top;
+  }
+}
+
+[data-slot="plan-back"] {
+  break-before: page;
+  columns: 2;
+  column-gap: 8mm;
+  font-size: 9.25pt;
+  line-height: 1.33;
+
+  section {
+    break-inside: auto;
+    margin-bottom: 4mm;
+  }
+
+  h2 {
+    margin-bottom: 1mm;
+  }
+}
+
+[data-slot="activity-steps"] {
+  counter-reset: step;
+  margin-block: 1.5mm !important;
+
+  li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 5mm 1fr;
+    margin-bottom: 1.2mm;
+  }
+
+  li::before {
+    content: counter(step);
+    font-weight: 600;
+  }
+}
+
+[data-slot="plan-mistake"] {
+  break-inside: avoid;
+  margin-bottom: 2.5mm;
+}
+
+[data-slot="plan-check"] {
+  > ol > li {
+    margin-bottom: 2.4mm;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5mm 4mm;
+  }
+
+  [data-right] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.6mm;
+  }
+
+  [data-slot="class-figure"] {
+    max-height: 30mm;
+    margin-block: 1mm;
+  }
+
+  [data-slot="class-table"] {
+    margin-block: 1mm;
+  }
+
+  [data-slot="class-table"] :is(th, td) {
+    height: auto;
+    min-width: 0;
+    padding: 0.2mm 2mm !important;
+  }
+}
+
+/* What a question draws from its data. */
+[data-slot="class-figure"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60mm;
+  margin-block: 2.5mm;
+}
+
+[data-slot="class-table"] {
+  margin-block: 2.5mm;
+  border-collapse: collapse;
+
+  :is(th, td) {
+    border: var(--rule) !important;
+    min-width: 20mm;
+    height: 7.5mm;
+    padding: 1mm 3mm !important;
+    vertical-align: middle;
+  }
+
+  th {
+    font-weight: 600;
+  }
+}
+
+[data-slot="question-items"] {
+  counter-reset: item;
+  margin-top: 2mm !important;
+
+  [data-slot="tick-list"] {
+    margin-block: 1mm 0 !important;
+  }
+
+  > li {
+    margin-bottom: 3mm;
+  }
+
+  &[data-numbered] > li {
+    counter-increment: item;
+    display: grid;
+    grid-template-columns: 6mm 1fr;
+  }
+
+  &[data-numbered] > li > * {
+    grid-column: 2;
+  }
+
+  &[data-numbered] > li::before {
+    grid-row: 1;
+    content: counter(item, lower-alpha) ")";
   }
 }
 
