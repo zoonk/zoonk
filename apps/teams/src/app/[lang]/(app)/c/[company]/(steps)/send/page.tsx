@@ -1,5 +1,6 @@
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
-import { SendToChat, type Sending } from "@/components/send/send-to-chat";
+import { SendToChat } from "@/components/send/send-to-chat";
+import { type Sending } from "@/components/send/sending";
 import { StepPage } from "@/components/steps/step-page";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";

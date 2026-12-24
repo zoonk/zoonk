@@ -44,6 +44,13 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
 - **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does.
 
+## Somebody new
+
+- **A first month (`TeamsPath`) is rows, and giving it makes one ordinary assignment for each.** Each row keeps which assignments give it ([path-contract.ts](path/path-contract.ts)), so its day is the row's, never `dueOn` or `dueInDays` on the assignment.
+- **Its days are days of work, from each person's first one** ([month-days.ts](path/_utils/month-days.ts)), and move by the days of work somebody missed. Whoever was there before it was given never gets it, unless they change teams ([month-start.ts](path/_utils/month-start.ts)).
+- **"Their lead" and "their buddy" are worked out when they're read** ([find-who.ts](path/_utils/find-who.ts)), so a new lead has them the same day. Never save whom that was.
+- **Whether somebody is ready is a person's yes.** "Not yet" is kept nowhere: the question comes back a week later.
+
 ## Making a course
 
 - **Its brief says what it came from** ([brief.ts](trainings/brief.ts)): the words somebody typed, the documents they picked and the answers they gave. Nothing else of the company's is read for it. With no document, its lessons stand on the laws and guidelines of the country the company works in, which `setCourseCountry` puts on the course, and its page names them or says it had no official text, which also covers a law whose site refused us.
@@ -52,6 +59,14 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **Another language goes out by itself** once it says every rule the first one says. Until then, people who read it get the first one.
 - **What an AI asks for is a proposal** ([proposals/](proposals/propose.ts)): it changes nothing until somebody opened every part and approved with their own passkey. A new thing an AI may ask for is a part in `apply-part.ts`, never a tool that writes.
 - **"This isn't how we do it" goes to one person,** whoever keeps the course right, and only they can read it. The name goes with it only when it was left on.
+
+## Before an account
+
+[try/](try/run-visitor.ts) is all a visitor may do. Their practice is an ordinary run in our own company, `VISITOR_PLACE` in place of an address, for a guest account that a cookie of its own names.
+
+- **Code reads the sentence first** (`match-need.ts`), and only when it's sure. `decideNeed` asks a model for the rest, at a press.
+- **What costs us is claimed before the work** ([visitor-budget.ts](try/visitor-budget.ts)), from a small day of its own that takes nothing from zoonk.com's visitors or a company page's. Once it's used up something still opens, and nobody reads about a budget.
+- **A visitor opens only our lessons on laws and zoonk.com's public ones** (`try-lesson.ts`), and code alone checks an answer.
 
 ## Tests every capability joins
 

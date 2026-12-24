@@ -23,7 +23,14 @@ function toHeldRow(given: GivenRow): HeldRow;
 function toHeldRow(given: GivenRow | undefined): HeldRow | null;
 
 function toHeldRow(given: GivenRow | undefined): HeldRow | null {
-  return given ? { day: given.row.thing.day, pathId: given.pathId, rowId: given.row.id } : null;
+  return given
+    ? {
+        day: given.row.thing.day,
+        kind: given.row.thing.kind,
+        pathId: given.pathId,
+        rowId: given.row.id,
+      }
+    : null;
 }
 
 async function listAssignments(

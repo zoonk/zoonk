@@ -14,7 +14,12 @@ const GIVEN = day("2026-05-04");
 const WEDNESDAY = day("2026-06-03");
 const ROWS = [0, 1, 2, 3, 4, 10];
 
-const held = (number: number) => ({ day: number, pathId: "month", rowId: `row-${number}` });
+const held = (number: number) => ({
+  day: number,
+  kind: "do" as const,
+  pathId: "month",
+  rowId: `row-${number}`,
+});
 
 function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAssignment {
   return {
@@ -67,6 +72,22 @@ const dates = (days: number[], start: Date) =>
 
 const thing = (number: number, at: string | null): { thing: PathThing } => ({
   thing: { at, day: number, kind: "do", who: null, words: `${number} ${at}` },
+});
+
+const heldOn = (number: number, id: string, dueOn: string, kind: PathThing["kind"] = "do") => ({
+  assignmentId: id,
+  createdAt: WEDNESDAY,
+  doneOn: null,
+  dueOn: day(dueOn),
+  id,
+  kind: "task" as const,
+  language: null,
+  round: 1,
+  row: { ...held(number), kind, rowId: id },
+  situationId: null,
+  startedOn: null,
+  trainingId: null,
+  trainingVersion: null,
 });
 
 describe("the days of a first month", () => {
@@ -224,6 +245,20 @@ describe("who gets a first month", () => {
     expect(gets(noah({ works: [later] }), day("2026-06-12"), [row(10), row(12)])).toStrictEqual([
       ["support-12", "2026-06-22"],
     ]);
+  });
+
+  it("adds a row on one day, whatever order the others come in and whichever was put off", () => {
+    const moved = heldOn(10, "moved", "2026-06-25");
+    const there = heldOn(10, "there", "2026-06-16");
+    const askedAgain = heldOn(11, "asked", "2026-06-24", "say");
+
+    const added = [
+      [moved, there],
+      [there, moved],
+      [there, askedAgain],
+    ].map((works) => gets(noah({ works }), day("2026-06-12"), [row(12)])[0]?.[1]);
+
+    expect(added).toStrictEqual(["2026-06-18", "2026-06-18", "2026-06-18"]);
   });
 
   it("starts for one person on the day somebody picked", () => {

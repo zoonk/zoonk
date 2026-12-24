@@ -111,6 +111,7 @@ async function changeRow(
     return refuse("tooMany");
   }
 
+  const { today } = await readToday(db, now);
   const givings = await readGivings(db, path);
   const row = change.kind === "row" ? toChanged(old, change.thing) : null;
 
@@ -134,12 +135,11 @@ async function changeRow(
 
   if (old && saved?.id === old.id) {
     await updateGiven(db, saved);
-    await moveRow(tx, { after: saved, before: old, now, organizationId });
+    await moveRow(tx, { after: saved, before: old, organizationId, today });
   } else if (old) {
     await stopRow(db, { now, row: old });
   }
 
-  const { today } = await readToday(db, now);
   const { inIt, touched } = await findWhoIsInIt(db, { pathId, today });
   await bringUpToDate(tx, { now, organizationId, personIds: touched });
   return inIt.length;

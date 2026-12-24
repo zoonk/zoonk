@@ -113,6 +113,24 @@ export const POLAND_SAFETY: OfficialText = {
   url: "https://api.sejm.gov.pl/eli/acts/DU/2024/1327/text.pdf",
 };
 
+export const POLAND_SCREENS: OfficialText = {
+  id: "poland-screens",
+  name: "Poland, Dz.U. 2025 poz. 58",
+  readOn: "2026-12-24",
+  title:
+    "Rozporządzenie w sprawie bezpieczeństwa i higieny pracy na stanowiskach wyposażonych w monitory ekranowe",
+  url: "https://api.sejm.gov.pl/eli/acts/DU/2025/58/text.pdf",
+};
+
+export const POLAND_CYBERSECURITY: OfficialText = {
+  id: "poland-cybersecurity",
+  name: "Poland, Dz.U. 2026 poz. 252",
+  readOn: "2026-12-24",
+  title:
+    "Ustawa z dnia 23 stycznia 2026 r. o zmianie ustawy o krajowym systemie cyberbezpieczeństwa oraz niektórych innych ustaw",
+  url: "https://api.sejm.gov.pl/eli/acts/DU/2026/252/text.pdf",
+};
+
 export const PORTUGAL_RGPC: OfficialText = {
   id: "portugal-rgpc",
   name: "Portugal, RGPC",

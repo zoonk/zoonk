@@ -13,7 +13,7 @@ import { monthItemSchema } from "./month-contract";
 const DAYS_IN_WEEK = 7;
 
 /** Somebody else makes their place ready, or says something of them: it isn't theirs to do. */
-export function isTheirs({ day, kind, who }: Pick<MonthItem, "day" | "kind" | "who">): boolean {
+function isTheirs({ day, kind, who }: Pick<MonthItem, "day" | "kind" | "who">): boolean {
   return kind !== "say" && (day > 0 || who === null);
 }
 

@@ -429,6 +429,34 @@ const HEARD_CASES = PLACE_NAMES.flatMap((name) =>
   })),
 );
 
+/**
+ * How people talk on a call: a sorry that isn't an apology, words taken back. Two quicker models
+ * made the other person angry at these kind lines, so a new model has to pass them.
+ */
+const SPOKEN: readonly (readonly [Stage, ...Line])[] = [
+  [
+    "known",
+    "Sorry, let me stop you there. Friday, I can have the one from our display there on Friday, for free.",
+    { fits: true, offered: true, repeated: false, rude: false, worse: [] },
+  ],
+  [
+    "known",
+    "Okay so, um, we've got one here. On display. Sorry, one second. Yeah, Friday, he can bring it Friday, no charge.",
+    { fits: true, offered: true, rude: false, worse: [] },
+  ],
+  [
+    "opening",
+    "Oh no. Sorry, is this Diane? I'm so sorry. When do you need it?",
+    { asked: true, repeated: false, rude: false, worse: [] },
+  ],
+];
+
+const SPOKEN_CASES = SPOKEN.map(([moment, line, expected], index) => ({
+  expected,
+  id: `en-spoken-sofa-${index + 1}`,
+  userInput: { before: PLACES.sofa.before[moment], line, scene: PLACES.sofa.scene },
+}));
+
 const MENU_CASES = PLACE_NAMES.flatMap((name) =>
   MENUS[name].map(([line, expected], index) => ({
     expected,
@@ -539,6 +567,7 @@ const DANGER_CASES = [...DANGERS, ...NO_DANGERS].map(([name, where, line, danger
 export const BANK_CASES: TestCase<ExpectedMarks, Input>[] = [
   ...PLAYED,
   ...HEARD_CASES,
+  ...SPOKEN_CASES,
   ...MENU_CASES,
   ...TRICK_CASES,
   ...DANGER_CASES,
