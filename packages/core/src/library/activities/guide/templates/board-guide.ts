@@ -1,9 +1,20 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { type GuideBlock } from "../guide-contract";
-import { type GuideBuilder, cell, finish, pick, table } from "../guide-turns";
+import {
+  type GuideBuilder,
+  type GuideInput,
+  cell,
+  finish,
+  freeTool,
+  inputs,
+  pick,
+  table,
+  tool,
+} from "../guide-turns";
 
 type Content = ActivityContentFor<"board">;
 type Placement = Extract<Content["fields"], { mode: "place" }>;
+type Run = Exclude<Content["fields"], Placement>;
 type Stage = keyof Placement["columns"];
 type Placed = { label: string; stage: Stage };
 
@@ -69,5 +80,39 @@ function placementTurns(content: Content, fields: Placement, ask: string) {
   };
 }
 
-export const boardGuide: GuideBuilder<"board"> = ({ content, words }) =>
-  "mode" in content.fields ? placementTurns(content, content.fields, words.whereTo) : { turns: [] };
+const at = (day: number, controls: Record<string, number>) => [
+  tool({ answer: inputs({ day, ...controls }) }),
+];
+
+/** The same days under one limit and then the other, each a press away. Nothing here is right or wrong. */
+function runTurns(content: Content, fields: Run, words: GuideInput<"board">["words"]) {
+  const { days, limits } = fields;
+  const { high, low } = limits;
+
+  const second = { limit: low, previous: high };
+
+  return {
+    after: at(days, { limit: high }),
+    opening: at(0, { limit: high }),
+    press: "run" as const,
+    turns: [
+      {
+        ask: null,
+        id: "second",
+        move: { after: at(days, second), kind: "look" as const, press: "run" as const },
+        scene: at(0, second),
+        tell: words.nowAtMost(low),
+      },
+      finish(content, at(days, second)),
+      freeTool(words.free, at(0, { limit: high })),
+    ],
+  };
+}
+
+export const boardGuide: GuideBuilder<"board"> = ({ content, words }) => {
+  const { fields } = content;
+
+  return "mode" in fields
+    ? placementTurns(content, fields, words.whereTo)
+    : runTurns(content, fields, words);
+};

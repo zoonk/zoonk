@@ -40,6 +40,7 @@ import { numberLineGuide } from "./templates/number-line-guide";
 import { patternTableGuide } from "./templates/pattern-table-guide";
 import { processOrderGuide } from "./templates/process-order-guide";
 import { randomSimulationGuide } from "./templates/random-simulation-guide";
+import { sceneGuide } from "./templates/scene-guide";
 import { sourceComparisonGuide } from "./templates/source-comparison-guide";
 import { stepSolverGuide } from "./templates/step-solver-guide";
 import { timelineGuide } from "./templates/timeline-guide";
@@ -86,6 +87,7 @@ const builders: { [Id in GuidedTemplateId]?: GuideBuilder<Id> } = {
   patternTester: patternTesterGuide,
   processOrder: processOrderGuide,
   randomSimulation: randomSimulationGuide,
+  scene: sceneGuide,
   sourceComparison: sourceComparisonGuide,
   sqlPlayground: sqlPlaygroundGuide,
   stepSolver: stepSolverGuide,

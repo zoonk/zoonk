@@ -166,15 +166,7 @@ function Result({ fields, runs }: { fields: Simulation; runs: Reading["runs"] })
   );
 }
 
-function RunColumns({
-  fields,
-  reading,
-  preview,
-}: {
-  fields: Simulation;
-  reading: Reading;
-  preview: boolean;
-}) {
+function RunColumns({ fields, reading }: { fields: Simulation; reading: Reading }) {
   const t = useExtracted();
   const format = useFormatter();
   const { columns } = fields;
@@ -192,14 +184,12 @@ function RunColumns({
 
   return (
     <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-3">
-      {!preview && (
-        <p className="text-muted-foreground text-sm">
-          {t("Day {day} of {days}", {
-            day: format.number(reading.day),
-            days: format.number(fields.days),
-          })}
-        </p>
-      )}
+      <p className="text-muted-foreground text-sm">
+        {t("Day {day} of {days}", {
+          day: format.number(reading.day),
+          days: format.number(fields.days),
+        })}
+      </p>
       <Columns
         groups={groups}
         height={`calc(${cards.length} * 3rem - 0.5rem)`}
@@ -263,7 +253,7 @@ export function BoardActivity(props: Props) {
         <Result fields={fields} runs={runs} />
       ) : (
         <>
-          <RunColumns fields={fields} reading={readings} preview={preview} />
+          <RunColumns fields={fields} reading={readings} />
           {!preview && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="wrap-anywhere">{label}</span>
