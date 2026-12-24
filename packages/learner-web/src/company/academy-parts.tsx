@@ -27,8 +27,18 @@ export function PartTitle({ className, ...props }: ComponentProps<"h2">) {
   );
 }
 
-async function getGuideTitle(product: string) {
+/** The page has a list for one product alone, under any kind of customer. */
+function hasOneGuide(shelves: Academy["shelves"]): boolean {
+  return shelves.flatMap((shelf) => shelf.guides).length === 1;
+}
+
+/** Where several products have a list, each one's name says enough, and it reads right in every language. */
+async function getGuideTitle({ isOnly, product }: { isOnly: boolean; product: string }) {
   const t = await getExtracted();
+
+  if (!isOnly) {
+    return product;
+  }
 
   return t({
     description:
@@ -41,24 +51,27 @@ async function getGuideTitle(product: string) {
 const guideId = ({ product }: Guide) => `how-to-${product.slug}`;
 const shelfId = (index: number) => `courses-${index + 1}`;
 
-/** Where each part of the page is, for someone who knows what they came for. */
+/** Where each part of the page is, in its order, for someone who knows what they came for. */
 export async function AcademyPartLinks({ shelves }: Pick<Academy, "shelves">) {
   const t = await getExtracted();
 
-  const guides = await Promise.all(
-    shelves
-      .flatMap((shelf) => shelf.guides)
-      .map(async (guide) => ({
-        id: guideId(guide),
-        title: await getGuideTitle(guide.product.name),
-      })),
+  const isOnly = hasOneGuide(shelves);
+
+  const groups = await Promise.all(
+    shelves.map(async ({ courses, guides, title }, index) => {
+      const lists = await Promise.all(
+        guides.map(async (guide) => ({
+          id: guideId(guide),
+          title: await getGuideTitle({ isOnly, product: guide.product.name }),
+        })),
+      );
+
+      const isNamed = title && courses.length > 0 && shelves.length > 1;
+      return isNamed ? [{ id: shelfId(index), title }, ...lists] : lists;
+    }),
   );
 
-  const groups = shelves.flatMap(({ courses, title }, index) =>
-    title && courses.length > 0 && shelves.length > 1 ? [{ id: shelfId(index), title }] : [],
-  );
-
-  const parts = [...groups, ...guides];
+  const parts = groups.flat();
 
   return (
     parts.length > 1 && (
@@ -119,13 +132,15 @@ function ShelfCourses({
 async function GuideSection({
   coursesPath,
   guide,
+  isOnly,
   wide,
-}: Pick<Place, "coursesPath"> & { guide: Guide; wide: boolean }) {
+}: Pick<Place, "coursesPath"> & { guide: Guide; isOnly: boolean; wide: boolean }) {
   const id = guideId(guide);
+  const title = await getGuideTitle({ isOnly, product: guide.product.name });
 
   return (
     <section aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-5" id={id}>
-      <PartTitle id={`${id}-title`}>{await getGuideTitle(guide.product.name)}</PartTitle>
+      <PartTitle id={`${id}-title`}>{title}</PartTitle>
       <HowToList
         className={cn(wide && "lg:grid-cols-2")}
         courses={guide.courses}
@@ -138,13 +153,15 @@ async function GuideSection({
 function Guides({
   coursesPath,
   guides,
-}: Pick<Place, "coursesPath"> & { guides: readonly Guide[] }) {
+  isOnly,
+}: Pick<Place, "coursesPath"> & { guides: readonly Guide[]; isOnly: boolean }) {
   return (
     <div className={cn("grid gap-10", guides.length > 1 && "lg:grid-cols-2")}>
       {guides.map((guide) => (
         <GuideSection
           coursesPath={coursesPath}
           guide={guide}
+          isOnly={isOnly}
           key={guide.product.id}
           wide={guides.length === 1}
         />
@@ -187,6 +204,8 @@ export function listAcademyParts({
   /** More of them are being written, so what's shown must not change under someone's finger. */
   arriving?: boolean;
 }): { content: ReactNode; id: string }[] {
+  const isOnly = hasOneGuide(shelves);
+
   const parts = shelves.flatMap(({ courses, guides, id, title }, index) => {
     // One kind of customer needs no name: the page is all for them.
     const shown = shelves.length > 1 ? title : null;
@@ -203,7 +222,7 @@ export function listAcademyParts({
       guides.length > 0 && {
         content: (
           <KeepFirst arriving={arriving}>
-            <Guides coursesPath={place.coursesPath} guides={guides} />
+            <Guides coursesPath={place.coursesPath} guides={guides} isOnly={isOnly} />
           </KeepFirst>
         ),
         id: `${id}-guides`,

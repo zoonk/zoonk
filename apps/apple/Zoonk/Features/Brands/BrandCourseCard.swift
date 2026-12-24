@@ -117,6 +117,8 @@ struct BrandCourseRow: View {
 struct BrandCourseSections: View {
   let profile: BrandProfile
 
+  private var guideCount: Int { profile.shelves.reduce(0) { $0 + $1.guides.count } }
+
   var body: some View {
     ForEach(profile.shelves) { shelf in
       if !shelf.courses.isEmpty {
@@ -127,7 +129,7 @@ struct BrandCourseSections: View {
       }
 
       ForEach(shelf.guides) { guide in
-        GuideSection(guide: guide, company: profile.brand)
+        GuideSection(guide: guide, company: profile.brand, isOnly: guideCount == 1)
       }
     }
 
@@ -193,6 +195,7 @@ struct NumberedRow: View {
 private struct GuideSection: View {
   let guide: BrandShelf.Guide
   let company: Brand
+  let isOnly: Bool
 
   var body: some View {
     Section {
@@ -206,8 +209,11 @@ private struct GuideSection: View {
     }
   }
 
+  /// Where several products have a list, each one's name says enough.
   private var title: Text {
-    Text(
+    guard isOnly else { return Text(verbatim: guide.productName) }
+
+    return Text(
       "How to use \(guide.productName)", tableName: "Brands",
       comment:
         "Over the numbered courses that teach one product to someone who has it. The value is its name, like “Halden Pump”."

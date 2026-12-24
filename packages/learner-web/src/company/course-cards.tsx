@@ -1,12 +1,10 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
-import { cn } from "@zoonk/ui/lib/utils";
-import { COURSE_GRID_CLASS } from "@zoonk/ui/patterns/company-page/company-page";
 import { CourseCard, toCourseHref } from "./course-card";
 
-/** How many small cards COURSE_GRID_CLASS puts side by side on a computer. */
-const CARDS_IN_A_LINE = 3;
-
-/** Courses with none leading. Too few to fill a line of cards, they lie two to a line instead. */
+/**
+ * Courses with none leading, each with its picture beside its words, as on a phone. Two to a line on
+ * a computer, any number of them leaves no hole, and they weigh less than the problems above them.
+ */
 export function CourseCards({
   color,
   courses,
@@ -20,10 +18,8 @@ export function CourseCards({
   /** Says each course's product over its title, where the group holds several. */
   namesProduct?: boolean;
 }) {
-  const isShort = courses.length < CARDS_IN_A_LINE;
-
   return (
-    <ul className={cn(COURSE_GRID_CLASS, isShort && "lg:grid-cols-2")}>
+    <ul className="grid gap-6 lg:grid-cols-2 lg:gap-y-10">
       {courses.map((course) => (
         <li key={course.id}>
           <CourseCard
@@ -31,7 +27,7 @@ export function CourseCards({
             course={course}
             eyebrow={namesProduct ? course.product.name : undefined}
             href={toCourseHref({ course, coursesPath })}
-            size={isShort ? "row" : "small"}
+            size="row"
           />
         </li>
       ))}
