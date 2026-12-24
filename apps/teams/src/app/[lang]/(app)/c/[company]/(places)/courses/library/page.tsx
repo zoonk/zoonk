@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { LibrarySearch } from "@/components/library/library-search";
 import { WhoRow } from "@/components/library/who-row";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -37,12 +38,14 @@ async function Library({ params, searchParams }: Props) {
 
   return (
     <>
-      <LibrarySearch
-        company={address}
-        mayGive={leadsPeople({ leads, role })}
-        subject={typeof subject === "string" ? subject : undefined}
-        today={today}
-      />
+      <FreshVisit>
+        <LibrarySearch
+          company={address}
+          mayGive={leadsPeople({ leads, role })}
+          subject={typeof subject === "string" ? subject : undefined}
+          today={today}
+        />
+      </FreshVisit>
       <WhoRow company={address} mayChange={runs} />
     </>
   );

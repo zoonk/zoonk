@@ -5,47 +5,12 @@ import { changeGroupPeopleAction, findGroupPeopleAction } from "@/lib/actions/co
 import { ROW_FOLD_CLASS } from "@zoonk/learn/_components/list-group";
 import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PeopleChecks } from "./people-checks";
 import { SaveSheet } from "./save-sheet";
-
-const PAUSE_MS = 200;
-
-type Found = { id: string; isIn: boolean; name: string };
-
-/** Everybody a name finds, with whoever is in the team first. Null while they're looked for. */
-function useFound({
-  company,
-  groupId,
-  search,
-}: {
-  company: string;
-  groupId: string;
-  search: string;
-}): readonly Found[] | null {
-  const [found, setFound] = useState<readonly Found[] | null>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    const timer = setTimeout(async () => {
-      const { data } = await safeAsync(() => findGroupPeopleAction(company, { groupId, search }));
-
-      if (isCurrent) {
-        setFound(data ?? []);
-      }
-    }, PAUSE_MS);
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [company, groupId, search]);
-
-  return found;
-}
+import { SearchFailed } from "./search-failed";
+import { useFoundPeople } from "./use-found-people";
 
 /** Who's in a team, each with a tick. Ticking puts somebody in, and unticking takes them out. */
 export function GroupPeople({
@@ -61,7 +26,16 @@ export function GroupPeople({
   const { change, pending } = useChange();
   const [search, setSearch] = useState("");
   const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const found = useFound({ company, groupId, search });
+
+  const {
+    failures,
+    people: found,
+    retry,
+  } = useFoundPeople({
+    find: (words) => findGroupPeopleAction(company, { groupId, search: words }),
+    search,
+  });
+
   const people = found ?? [];
 
   const listChanged = (isAdded: boolean) =>
@@ -101,10 +75,15 @@ export function GroupPeople({
         type="search"
         value={search}
       />
-      <div aria-busy={found === null} className={cn(ROW_FOLD_CLASS, "sm:h-80 sm:overflow-y-auto")}>
-        {found?.length === 0 ? (
+      <div
+        aria-busy={found === null && failures === 0}
+        className={cn(ROW_FOLD_CLASS, "sm:h-80 sm:overflow-y-auto")}
+      >
+        {failures > 0 && <SearchFailed failures={failures} onRetry={retry} />}
+        {found?.length === 0 && (
           <p className="text-muted-foreground py-3 text-sm">{t("Nobody by that name")}</p>
-        ) : (
+        )}
+        {found !== null && found.length > 0 && (
           <PeopleChecks
             label={t("People")}
             onChange={(ids) =>

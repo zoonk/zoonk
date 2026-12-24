@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { LazyReturns } from "@/components/lesson/lazy-returns";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getReturns } from "@/lib/my-learning";
@@ -37,7 +38,9 @@ async function Returns({ params }: Pick<Props, "params">) {
 
   return (
     <DrawnMath content={seen.data.questions}>
-      <LazyReturns company={company} {...seen.data} />
+      <FreshVisit>
+        <LazyReturns company={company} {...seen.data} />
+      </FreshVisit>
     </DrawnMath>
   );
 }

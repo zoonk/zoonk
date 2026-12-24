@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { FinishWork } from "@/components/required/finish-work";
 import { getWhatsLeft } from "@/lib/required-reads";
@@ -20,7 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Finish({ params }: Pick<Props, "params">) {
   const { company, work } = await params;
-  return <FinishWork company={company} left={await getWhatsLeft(company, work)} workId={work} />;
+
+  return (
+    <FreshVisit>
+      <FinishWork company={company} left={await getWhatsLeft(company, work)} workId={work} />
+    </FreshVisit>
+  );
 }
 
 export default function FinishPage({ params }: Props) {

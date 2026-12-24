@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { SituationScreen } from "@/components/practice/situation-screen";
 import { getSituation } from "@/lib/my-practice";
@@ -30,12 +31,14 @@ async function Situation({ params, searchParams }: Props) {
   }
 
   return (
-    <SituationScreen
-      company={company}
-      situation={found.data}
-      situationId={situationId}
-      workId={workId}
-    />
+    <FreshVisit>
+      <SituationScreen
+        company={company}
+        situation={found.data}
+        situationId={situationId}
+        workId={workId}
+      />
+    </FreshVisit>
   );
 }
 

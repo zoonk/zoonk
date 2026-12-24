@@ -32,13 +32,13 @@ import { type Input, NOT_FOUND, changeFor } from "./change-for";
 export async function findColleaguesAction(
   company: Unchecked<string>,
   search: Unchecked<string>,
-): Promise<{ id: string; name: string }[]> {
+): Promise<{ id: string; name: string }[] | null> {
   if (typeof company !== "string") {
-    return [];
+    return null;
   }
 
   const found = await runTeamsCapability({ capability: findColleagues, company, sent: { search } });
-  return found.status === "ready" ? findColleagues.output.parse(found.data) : [];
+  return found.status === "ready" ? findColleagues.output.parse(found.data) : null;
 }
 
 /** It calls a model, so only a press asks. */

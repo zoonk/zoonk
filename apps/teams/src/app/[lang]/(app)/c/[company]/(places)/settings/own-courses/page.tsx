@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { WhoForm } from "@/components/library/who-form";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
@@ -40,7 +41,9 @@ async function WhoLearns({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <WhoForm company={address} groups={groups} who={who} />
+      <FreshVisit>
+        <WhoForm company={address} groups={groups} who={who} />
+      </FreshVisit>
       <p className="text-muted-foreground max-w-prose text-sm">
         {t({
           description:

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { GiveMonthSheet } from "@/components/path/give-month";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
@@ -15,11 +16,20 @@ import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
 import { type GiveFrom, type NamedThing } from "./giving";
 
+/** What's picked to give belongs to one opening of its page. */
+export function Give(props: React.ComponentProps<typeof GiveSheet>) {
+  return (
+    <FreshVisit>
+      <GiveSheet {...props} />
+    </FreshVisit>
+  );
+}
+
 /**
  * The one sheet that gives something: a course, a conversation, a language, something to do or somebody to meet.
  * Opened from a course it asks who, and from a person or a team it asks what.
  */
-export function Give({
+function GiveSheet({
   busy = false,
   children,
   company,

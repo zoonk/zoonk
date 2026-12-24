@@ -1,6 +1,7 @@
 "use client";
 
 import { Faces } from "@/components/app/faces";
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { useDayWords } from "@/components/given/day";
 import { NowCard } from "@/components/given/now-card";
 import { useChange } from "@/components/use-change";
@@ -84,8 +85,17 @@ function useToGo({ dueOn, people, title }: Thing, today: Date): string {
       });
 }
 
+/** Once it's sent it says so, until the page is opened again: the next message is a new one. */
+export function WriteTo(props: React.ComponentProps<typeof Message>) {
+  return (
+    <FreshVisit>
+      <Message {...props} />
+    </FreshVisit>
+  );
+}
+
 /** Who still has it and one message for them, already written. It goes to each of them alone. */
-export function WriteTo({ company, thing, today }: { company: string; thing: Thing; today: Date }) {
+function Message({ company, thing, today }: { company: string; thing: Thing; today: Date }) {
   const t = useExtracted();
   const written = useWritten(thing, today);
   const toGo = useToGo(thing, today);

@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { AnswerShown } from "@/components/practice/answer-shown";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getShownPractice } from "@/lib/my-practice";
@@ -27,7 +28,12 @@ async function Title({ params }: Pick<Props, "params">) {
 
 async function Shown({ params }: Pick<Props, "params">) {
   const { company, shown } = await findShown({ params });
-  return <AnswerShown company={company} key={shown.id} shown={shown} />;
+
+  return (
+    <FreshVisit>
+      <AnswerShown company={company} key={shown.id} shown={shown} />
+    </FreshVisit>
+  );
 }
 
 async function Opened({ params }: Props) {

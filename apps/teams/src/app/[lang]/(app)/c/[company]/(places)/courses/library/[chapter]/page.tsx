@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { ChapterChoice } from "@/components/library/chapter-choice";
 import { getCompanyPath } from "@/lib/company-paths";
 import { LIBRARY_PATH } from "@/lib/library-paths";
@@ -56,12 +57,14 @@ async function Chapter({ params }: Pick<Props, "params">) {
       subtitle={course.title === chapter.title ? undefined : course.title}
       title={chapter.title}
     >
-      <ChapterChoice
-        company={address}
-        cost={cost}
-        mayGive={leadsPeople({ leads, role })}
-        seen={seen}
-      />
+      <FreshVisit>
+        <ChapterChoice
+          company={address}
+          cost={cost}
+          mayGive={leadsPeople({ leads, role })}
+          seen={seen}
+        />
+      </FreshVisit>
     </PlaceChildPage>
   );
 }

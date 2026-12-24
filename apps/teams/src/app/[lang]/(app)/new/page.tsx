@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { NewCompany } from "@/components/company/new-company";
 import { StepPage } from "@/components/steps/step-page";
@@ -41,7 +42,11 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
     );
   }
 
-  return <NewCompany language={locale} need={need} place={place} start={start} />;
+  return (
+    <FreshVisit>
+      <NewCompany language={locale} need={need} place={place} start={start} />
+    </FreshVisit>
+  );
 }
 
 export default function NewCompanyPage({ searchParams }: Props) {

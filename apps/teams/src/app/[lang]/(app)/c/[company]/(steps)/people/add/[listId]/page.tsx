@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { PeopleFound } from "@/components/people/people-found";
 import { StepPage } from "@/components/steps/step-page";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -31,7 +32,11 @@ async function Found({ params }: Pick<Props, "params">) {
     redirect({ href: getCompanyPath(company.address, "/people"), locale });
   }
 
-  return <PeopleFound company={company} list={readyOrMissing(answer)} />;
+  return (
+    <FreshVisit>
+      <PeopleFound company={company} list={readyOrMissing(answer)} />
+    </FreshVisit>
+  );
 }
 
 export default function PeopleFoundPage({ params }: Props) {

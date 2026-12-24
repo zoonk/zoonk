@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/components/app/fresh-visit";
 import { MakeScreen } from "@/components/practice/make-screen";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { getSituations } from "@/lib/my-practice";
@@ -22,7 +23,11 @@ async function Make({ params }: Props) {
     notFound();
   }
 
-  return <MakeScreen company={company} />;
+  return (
+    <FreshVisit>
+      <MakeScreen company={company} />
+    </FreshVisit>
+  );
 }
 
 export default function MakePage(props: Props) {

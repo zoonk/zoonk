@@ -12,13 +12,12 @@ import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { SearchFailed } from "./search-failed";
+import { useFoundPeople } from "./use-found-people";
 
 type Person = { id: string; name: string };
-
-const PAUSE_MS = 200;
 
 function FoundPeople({
   busy,
@@ -28,7 +27,7 @@ function FoundPeople({
   busy: boolean;
   onPick: (person: Person) => void;
   /** Null while they're looked for. */
-  people: Person[] | null;
+  people: readonly Person[] | null;
 }) {
   const t = useExtracted();
 
@@ -72,31 +71,18 @@ export function PersonPicker({
   children?: React.ReactNode;
   company: string;
   /** Whoever only writes courses finds people by name alone. */
-  find?: (company: string, search: string) => Promise<Person[]>;
+  find?: (company: string, search: string) => Promise<Person[] | null>;
   onClose: () => void;
   onPick: (person: Person) => void;
   title: string;
 }) {
   const t = useExtracted();
   const [search, setSearch] = useState("");
-  const [people, setPeople] = useState<Person[] | null>(null);
 
-  useEffect(() => {
-    let isCurrent = true;
-
-    const timer = setTimeout(async () => {
-      const { data } = await safeAsync(() => find(company, search));
-
-      if (isCurrent) {
-        setPeople(data ?? []);
-      }
-    }, PAUSE_MS);
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [company, find, search]);
+  const { failures, people, retry } = useFoundPeople({
+    find: (words) => find(company, words),
+    search,
+  });
 
   return (
     <Drawer
@@ -120,8 +106,15 @@ export function PersonPicker({
             type="search"
             value={search}
           />
-          <div aria-busy={people === null || busy} className="sm:h-80 sm:overflow-y-auto">
-            <FoundPeople busy={busy} onPick={onPick} people={people} />
+          <div
+            aria-busy={(people === null && failures === 0) || busy}
+            className="sm:h-80 sm:overflow-y-auto"
+          >
+            {failures > 0 ? (
+              <SearchFailed failures={failures} onRetry={retry} />
+            ) : (
+              <FoundPeople busy={busy} onPick={onPick} people={people} />
+            )}
           </div>
         </DrawerContent>
       </DrawerPopup>

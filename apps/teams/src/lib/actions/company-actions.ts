@@ -1,11 +1,7 @@
 "use server";
 
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
-import {
-  changeTeams,
-  readTeams,
-  runTeamsCapability,
-} from "@zoonk/core/teams/access/run-teams-capability";
+import { changeTeams, readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { changeCompanySettings } from "@zoonk/core/teams/company/change-company";
 import { sendLogo } from "@zoonk/core/teams/company/change-logo";
 import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
@@ -127,9 +123,9 @@ export async function renameGroupAction(
 export async function findGroupPeopleAction(
   company: Unchecked<string>,
   asked: Unchecked<{ groupId: string; search: string }>,
-) {
+): Promise<{ id: string; isIn: boolean; name: string }[] | null> {
   if (typeof company !== "string") {
-    return [];
+    return null;
   }
 
   const { groupId, search } = trust(asked);
@@ -139,12 +135,13 @@ export async function findGroupPeopleAction(
     readTeams(listPeople, { company, input: { search } }),
   ]);
 
-  const inIt = members.status === "ready" ? members.data.people : [];
-  const all = everybody.status === "ready" ? everybody.data.people : [];
+  if (members.status !== "ready" || everybody.status !== "ready") {
+    return null;
+  }
 
   return [
-    ...inIt.map(({ id, name }) => ({ id, isIn: true, name })),
-    ...all
+    ...members.data.people.map(({ id, name }) => ({ id, isIn: true, name })),
+    ...everybody.data.people
       .filter(({ groups }) => !groups.some(({ id }) => id === groupId))
       .map(({ id, name }) => ({ id, isIn: false, name })),
   ];
@@ -242,12 +239,14 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
 }
 
 /** People to pick from by name, as somebody types. */
-export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
+export async function findPeopleAction(
+  company: Unchecked<string>,
+  search: Unchecked<string>,
+): Promise<{ id: string; name: string }[] | null> {
   if (typeof company !== "string" || typeof search !== "string") {
-    return [];
+    return null;
   }
 
-  const found = await runTeamsCapability({ capability: listPeople, company, sent: { search } });
-  const people = found.status === "ready" ? listPeople.output.parse(found.data).people : [];
-  return people.map(({ id, name }) => ({ id, name }));
+  const found = await readTeams(listPeople, { company, input: { search } });
+  return found.status === "ready" ? found.data.people.map(({ id, name }) => ({ id, name })) : null;
 }

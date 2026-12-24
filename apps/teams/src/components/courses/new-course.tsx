@@ -13,7 +13,7 @@ import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { ChosenWay } from "./chosen-way";
 import { StartFrom } from "./start-from";
 import { type Picked, useCourseMaterial } from "./use-course-material";
@@ -50,7 +50,7 @@ export function NewCourse({
 
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState(readCarriedNeed);
-  const requestId = useMemo(() => crypto.randomUUID(), []);
+  const asked = useRef<{ id: string; what: string } | null>(null);
 
   const sort = (words: string) => {
     setHeldWords(words);
@@ -61,6 +61,15 @@ export function NewCourse({
     });
   };
 
+  /** The same course asked for twice is written once. Another one, after going back, is a new one. */
+  const toRequestId = (what: string) => {
+    if (asked.current?.what !== what) {
+      asked.current = { id: crypto.randomUUID(), what };
+    }
+
+    return asked.current.id;
+  };
+
   const goal = useGoalFieldAction({ onSend: sort });
 
   const write = ({ title }: Pick<Sorted, "title">, words: string) => {
@@ -69,7 +78,12 @@ export function NewCourse({
         const documentIds = await material.send();
 
         return documentIds
-          ? startCourseAction(company, { documentIds, requestId, title, words })
+          ? startCourseAction(company, {
+              documentIds,
+              requestId: toRequestId(JSON.stringify([title, words, documentIds])),
+              title,
+              words,
+            })
           : ({ status: "notFound" } as const);
       },
       { onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })), refusals },
