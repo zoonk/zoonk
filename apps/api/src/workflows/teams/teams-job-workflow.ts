@@ -1,4 +1,4 @@
-
+import { type TeamsJob } from "@zoonk/core/teams/jobs";
 import { endCallAtDeadline } from "../calls/end-call-at-deadline";
 import { finishWaiting } from "./finish-waiting";
 import { giveToAll } from "./give-to-all";
@@ -7,7 +7,6 @@ import { testSituation } from "./test-situation";
 import { writeCourse } from "./write-course";
 import { writeLanguage } from "./write-language";
 import { writeAskedLessons } from "./write-lessons";
-import { type TeamsJob } from "@zoonk/core/teams/jobs";
 
 /** One run for each job, whoever asks for it and however many times. */
 export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {

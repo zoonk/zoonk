@@ -1,22 +1,33 @@
 "use client";
 
-
-import { ComesBackRow, LessonRow } from "./after-rows";
-import { deleteAction, dropLineAction, goBackAction, startCallAction, startChatAction } from "./practice-actions";
-import { PracticeButtons } from "./practice-buttons";
-import { PracticeResult } from "./practice-result";
-import { trySituationAction } from "./try-actions";
-import { usePracticeAction } from "./use-practice-action";
-import { useStartCall } from "./use-start-call";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
-import { ListGroup, ListRowContent, ListRowIcon, ListRowLink, ListRowTitle } from "@zoonk/learn/_components/list-group";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ComesBackRow, LessonRow } from "./after-rows";
+import {
+  deleteAction,
+  dropLineAction,
+  goBackAction,
+  startCallAction,
+  startChatAction,
+} from "./practice-actions";
+import { PracticeButtons } from "./practice-buttons";
+import { PracticeResult } from "./practice-result";
+import { trySituationAction } from "./try-actions";
+import { usePracticeAction } from "./use-practice-action";
+import { useStartCall } from "./use-start-call";
 
 /** How it ended, the moment that turned it, and the way back into that moment. */
 export function PracticeEndScreen({
