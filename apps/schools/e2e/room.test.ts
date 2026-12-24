@@ -205,6 +205,7 @@ test("a big screen nobody signed in on follows the teacher, and waits for the an
   const projector = await browser.newContext({ baseURL });
   const wall = await projector.newPage();
   await wall.goto("/board");
+
   await wall
     .getByRole("textbox", { name: "Type the code on your phone" })
     .pressSequentially(typed.replace("-", ""));

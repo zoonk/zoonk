@@ -187,7 +187,7 @@ function toKept(room: RoomToAsk): RoomToAsk {
   };
 }
 
-export async function keepRoomReady(room: RoomToAsk): Promise<void> {
+async function keepRoomReady(room: RoomToAsk): Promise<void> {
   const { error } = await safeAsync(() => keep(getReadyName(room), toKept(room)));
 
   if (error) {

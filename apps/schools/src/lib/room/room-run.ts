@@ -59,7 +59,7 @@ export function findQuestion(set: RoomSet, questionId: string | undefined): Room
   return set.questions.find(({ id }) => id === questionId) ?? null;
 }
 
-export function countOptions({ options }: Pick<RoomQuestion, "options">): number {
+function countOptions({ options }: Pick<RoomQuestion, "options">): number {
   return options?.length ?? 2;
 }
 
