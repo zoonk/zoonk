@@ -18,7 +18,7 @@ const PROVIDERS: Record<LiveConversationModel, LiveCallProvider> = {
 };
 
 /** What a call tries, in the order `LIVE_CONVERSATION_MODELS` says. */
-export const LIVE_CALL_PROVIDERS: readonly LiveCallProvider[] = LIVE_CONVERSATION_MODELS.map(
+const LANGUAGE_PROVIDERS: readonly LiveCallProvider[] = LIVE_CONVERSATION_MODELS.map(
   (model) => PROVIDERS[model],
 );
 
@@ -26,12 +26,12 @@ export const LIVE_CALL_PROVIDERS: readonly LiveCallProvider[] = LIVE_CONVERSATIO
 const PRACTICE_PROVIDERS: readonly LiveCallProvider[] = [gptRealtime];
 
 export function getProvidersFor(purpose: LiveCallPurpose): readonly LiveCallProvider[] {
-  return purpose === "practice" ? PRACTICE_PROVIDERS : LIVE_CALL_PROVIDERS;
+  return purpose === "practice" ? PRACTICE_PROVIDERS : LANGUAGE_PROVIDERS;
 }
 
 /** Calls pause only once no provider can take one. */
 export function areLiveCallsAvailable(): boolean {
-  return LIVE_CALL_PROVIDERS.some((provider) => provider.isAvailable());
+  return LANGUAGE_PROVIDERS.some((provider) => provider.isAvailable());
 }
 
 /** By maker, so a call keeps its provider when its model's version moves on; null is an older row. */

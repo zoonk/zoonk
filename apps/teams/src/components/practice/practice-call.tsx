@@ -38,6 +38,12 @@ type Props = {
   runId: string;
 };
 
+/** "a customer", written to go inside a sentence, on a line of its own. */
+function toSentenceStart(text: string, language: string): string {
+  const [first = "", ...rest] = text;
+  return `${first.toLocaleUpperCase(language)}${rest.join("")}`;
+}
+
 /** Nobody's plan has a say in a practice, so its call never stops for one. */
 function toProblem(error: LiveCallError | null): Problem | null {
   if (error === "dropped") {
@@ -69,9 +75,9 @@ function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
     (situationId || tryOf) && (
       <Button
         busy={chat.isBusy}
-        className="max-lg:flex-1"
+        className="shrink-0"
         onClick={() => chat.run(open)}
-        size="xl"
+        size="lg"
         variant="outline"
       >
         {t("By chat")}
@@ -233,7 +239,7 @@ function CallRun({
           : undefined
       }
       call={call}
-      character={{ detail: person.relation, name }}
+      character={{ detail: toSentenceStart(person.relation, language), name }}
       ending={ending}
       language={language}
       onEnd={end}

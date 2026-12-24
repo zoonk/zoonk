@@ -31,7 +31,7 @@ async function openCall({
   const { company } = await openShop({ baseURL, lead: browserContext, worker });
 
   const { organizationId, userId } = await prisma.teamsPerson.findFirstOrThrow({
-    where: { company: { address: company }, role: "owns" },
+    where: { company: { address: company }, name: { startsWith: "Lena" } },
   });
 
   const {

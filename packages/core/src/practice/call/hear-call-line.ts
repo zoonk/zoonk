@@ -1,5 +1,5 @@
 import "server-only";
-import { type PracticeDanger, practiceMarksSchema } from "@zoonk/ai/tasks/practice/practice-marks";
+import { PRACTICE_MISSES, type PracticeDanger } from "@zoonk/ai/tasks/practice/practice-marks";
 import {
   PRACTICE_MOODS,
   PRACTICE_REASONS,
@@ -22,7 +22,7 @@ import { readCallPerson } from "./open-call";
 const MAX_SAID = 1000;
 
 const turnSchema = z.object({
-  misses: z.enum(practiceMarksSchema.shape.misses.options).optional(),
+  misses: z.enum(PRACTICE_MISSES).optional(),
   mood: z.enum(PRACTICE_MOODS),
   reason: z.enum(PRACTICE_REASONS),
   reveal: z.enum(["all", "none", "part"]),
@@ -33,7 +33,7 @@ const said = z
   .trim()
   .transform((words) => words.slice(0, MAX_SAID));
 
-export const callLineInput = z.strictObject({
+const callLineInput = z.strictObject({
   company: z.string().min(1),
   connectionId: uuidSchema(),
   requestId: uuidSchema(),
