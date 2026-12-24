@@ -39,6 +39,7 @@
     "./auth/purge-expired-verifications": "./src/auth/purge-expired-verifications.ts",
     "./auth/revoke-cli-logins": "./src/auth/revoke-cli-logins.ts",
     "./auth/subscription": "./src/auth/subscription.ts",
+    "./brands/academy/get-academy": "./src/brands/academy/get-academy.ts",
     "./brands/approvals/brand-action-approval": "./src/brands/approvals/brand-action-approval.ts",
     "./brands/approvals/brand-actions": "./src/brands/approvals/brand-actions.ts",
     "./brands/approvals/define-brand-action": "./src/brands/approvals/define-brand-action.ts",

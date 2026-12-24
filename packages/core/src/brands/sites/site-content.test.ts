@@ -120,6 +120,7 @@ describe("what a company's site shows", () => {
     );
 
     await expect(search("fjord")).resolves.toStrictEqual({
+      courses: [],
       lessons: [],
       problems: [],
       products: [],

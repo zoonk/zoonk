@@ -16,26 +16,28 @@ const PLACE = {
   shelfId: true,
 } as const;
 
+/** What a visitor can open: not hidden or archived, and about a product the company still has. */
 async function readCourses({
-  language,
   organizationId,
+  which,
 }: {
-  language: string;
   organizationId: string;
+  which: { language: string } | { OR: ({ courseId: string } | { originalId: string })[] };
 }) {
   const rows = await prisma.academyCourse.findMany({
     select: {
       ...PLACE,
       course: { select: { id: true, imageUrl: true, slug: true, title: true } },
+      language: true,
       line: true,
       original: { select: PLACE },
       plan: true,
     },
-    where: { course: { archivedAt: null, organizationId }, language },
+    where: { ...which, course: { archivedAt: null, organizationId } },
   });
 
   return rows
-    .flatMap(({ course, line, original, plan, ...own }) => {
+    .flatMap(({ course, language, line, original, plan, ...own }) => {
       const place = original ?? { ...own, course };
       const { hiddenAt, kind, position, product, shelfId } = place;
 
@@ -46,6 +48,7 @@ async function readCourses({
               id: course.id,
               imageUrl: place.course.imageUrl,
               kind,
+              language,
               lessons: academyPlanSchema.parse(plan).map(({ title }) => title),
               line,
               position,
@@ -67,6 +70,27 @@ function groupByProduct(courses: readonly AcademyCourse[]) {
   );
 }
 
+/** What the writer is still owed, so a page that shows part of it knows to look again. */
+async function readWriting({
+  language,
+  organizationId,
+}: {
+  language: string;
+  organizationId: string;
+}) {
+  const writes = await prisma.academyWrite.findMany({
+    select: { createdAt: true, status: true },
+    where: { language, product: { organizationId } },
+  });
+
+  const started = Math.max(...writes.map(({ createdAt }) => createdAt.getTime()));
+
+  return {
+    isWriting: writes.some(({ status }) => status === "pending" || status === "running"),
+    startedAt: writes.length > 0 ? new Date(started).toISOString() : null,
+  };
+}
+
 /**
  * The courses on a company's page, as every place that shows them draws them: a shelf for each kind
  * of customer, each followed by the products they use with enough to learn for a list of its own, and
@@ -83,8 +107,9 @@ export async function getAcademy({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const [courses, rows] = await Promise.all([
-    readCourses({ language, organizationId }),
+  const [courses, writing, rows] = await Promise.all([
+    readCourses({ organizationId, which: { language } }),
+    readWriting({ language, organizationId }),
     prisma.academyShelf.findMany({
       orderBy: [{ position: "asc" }, { id: "asc" }],
       select: { id: true, titles: { select: { title: true }, where: { language } } },
@@ -92,12 +117,13 @@ export async function getAcademy({
     }),
   ]);
 
-  const guides = groupByProduct(courses.filter(({ kind }) => kind === "howTo"));
+  const onPage = rows.flatMap(({ id }) => courses.filter(({ shelfId }) => shelfId === id));
+  const guides = groupByProduct(onPage.filter(({ kind }) => kind === "howTo"));
   const own = guides.filter((guide) => guide.courses.length >= OWN_LIST_COURSES);
 
   const shelves = rows
     .map(({ id, titles }) => ({
-      courses: courses.filter(({ kind, shelfId }) => kind === "idea" && shelfId === id),
+      courses: onPage.filter(({ kind, shelfId }) => kind === "idea" && shelfId === id),
       guides: own.filter((guide) => guide.courses[0]?.shelfId === id),
       id,
       title: titles[0]?.title ?? null,
@@ -105,9 +131,59 @@ export async function getAcademy({
     .filter((shelf) => shelf.courses.length > 0 || shelf.guides.length > 0);
 
   return {
+    /** All of them in the page's order, for a place that groups them another way. */
+    courses: onPage,
     firstCourses: guides.filter((guide) => !own.includes(guide)).flatMap((guide) => guide.courses),
     shelves,
+    writing,
   };
 }
 
 export type Academy = Awaited<ReturnType<typeof getAcademy>>;
+
+/**
+ * The course at an address, in the reader's language, or in the one it's written in when it has no
+ * other. The address in any language finds it, since a printed one opens on every reader's phone.
+ * Null once it left the page.
+ */
+export async function getAcademyCourse({
+  language,
+  organizationId,
+  slug,
+}: {
+  language: string;
+  organizationId: string;
+  slug: string;
+}) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(organizationId));
+
+  const named = await prisma.academyCourse.findFirst({
+    select: { courseId: true, language: true, originalId: true },
+    where: { course: { organizationId, slug } },
+  });
+
+  if (!named) {
+    return null;
+  }
+
+  const id = named.originalId ?? named.courseId;
+
+  const versions = await readCourses({
+    organizationId,
+    which: { OR: [{ courseId: id }, { originalId: id }] },
+  });
+
+  const course = [language, named.language]
+    .map((wanted) => versions.find((version) => version.language === wanted))
+    .find((version) => version !== undefined);
+
+  return course
+    ? {
+        ...course,
+        /** Its address in each language it's written in. */
+        slugs: Object.fromEntries(versions.map((version) => [version.language, version.slug])),
+      }
+    : null;
+}

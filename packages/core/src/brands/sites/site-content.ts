@@ -5,6 +5,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
+import { getAcademy } from "../academy/get-academy";
 import { PUBLIC_ANSWER, PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { listCompanyProducts } from "../products/list-company-products";
 
@@ -147,16 +148,17 @@ export type SiteProductPage = NonNullable<Awaited<ReturnType<typeof getSiteProdu
 
 const SEARCH_LIMIT = 5;
 
-/** What a company makes, what people learn to do with it, and its written lessons, by name. */
+/** A company's products, its courses, what people ask it to teach and its written lessons, by name. */
 export async function searchSite({ language, organizationId, query }: Place & { query: string }) {
   const words = normalizeString(query);
 
   if (!words) {
-    return { lessons: [], problems: [], products: [] };
+    return { courses: [], lessons: [], problems: [], products: [] };
   }
 
-  const [products, problems, lessons] = await Promise.all([
+  const [products, academy, problems, lessons] = await Promise.all([
     listSiteProducts({ language, organizationId }),
+    getAcademy({ language, organizationId }),
     listSiteProblems({ language, organizationId }),
     prisma.lesson.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -177,6 +179,9 @@ export async function searchSite({ language, organizationId, query }: Place & { 
     rows.filter((row) => normalizeString(name(row)).includes(words)).slice(0, SEARCH_LIMIT);
 
   return {
+    courses: matches(academy.courses, (course) => `${course.title} ${course.line}`).map(
+      ({ id, slug, title }) => ({ id, slug, title }),
+    ),
     lessons,
     problems: matches(problems, (problem) => problem.title),
     products: matches(products, (product) => `${product.name} ${product.line ?? ""}`),

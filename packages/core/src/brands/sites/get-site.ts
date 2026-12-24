@@ -174,7 +174,14 @@ export async function getSitePage({
   cacheTag(siteTag(organizationId));
 
   const page = await prisma.brandPage.findUnique({
-    select: { createdAt: true, example: true, explorer: true, productLines: true, question: true },
+    select: {
+      createdAt: true,
+      example: true,
+      explorer: true,
+      line: true,
+      productLines: true,
+      question: true,
+    },
     where: {
       organization: {
         brandSite: { languages: { has: language }, removedAt: null, state: "ready" },

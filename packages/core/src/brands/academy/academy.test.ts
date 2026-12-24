@@ -2,7 +2,7 @@ import { type BrandAcademyCourse } from "@zoonk/ai/tasks/brands/write-brand-acad
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
-import { getAcademy } from "./get-academy";
+import { getAcademy, getAcademyCourse } from "./get-academy";
 import { saveAcademy } from "./save-academy";
 
 const PROVENANCE = {
@@ -202,5 +202,55 @@ describe("a company's academy", () => {
       { imageUrl: "https://example.com/chain.webp", title: "PT Climb the hill" },
       { imageUrl: null, title: "PT Arrive dry" },
     ]);
+  });
+
+  it("opens a course at its address in any language, until it leaves the page", async () => {
+    const { add, name, place, product } = await academyFixture();
+    await add({ shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }] });
+
+    const { course } = await prisma.academyCourse.findFirstOrThrow({
+      include: { course: true },
+      where: { course: { organizationId: place.organizationId } },
+    });
+
+    const translated = await prisma.course.create({
+      data: {
+        academyCourse: { create: { language: "pt", line: "", originalId: course.id, plan: [] } },
+        language: "pt",
+        normalizedTitle: "chegue seco",
+        organizationId: place.organizationId,
+        slug: "chegue-seco",
+        title: "Chegue seco",
+      },
+    });
+
+    const open = (language: string, slug = course.slug) =>
+      getAcademyCourse({ ...place, language, slug });
+
+    // A poster printed in one language, read by someone whose phone is in another.
+    await expect(open("pt")).resolves.toMatchObject({
+      id: translated.id,
+      slugs: { en: course.slug, pt: "chegue-seco" },
+    });
+
+    await expect(open("fr", "chegue-seco")).resolves.toMatchObject({ language: "pt" });
+
+    const both = () => Promise.all([open("en"), open("pt")]);
+    const hide = { data: { hiddenAt: new Date() }, where: { courseId: course.id } };
+    const drop = { data: { archivedAt: new Date() }, where: { id: product.id } };
+
+    await prisma.academyCourse.update(hide);
+
+    await expect(both()).resolves.toStrictEqual([null, null]);
+
+    await prisma.academyCourse.update({ ...hide, data: { hiddenAt: null } });
+    await prisma.product.update(drop);
+
+    await expect(both()).resolves.toStrictEqual([null, null]);
+
+    await prisma.product.update({ ...drop, data: { archivedAt: null } });
+    await prisma.course.update({ data: { archivedAt: new Date() }, where: { id: course.id } });
+
+    await expect(open("en")).resolves.toBeNull();
   });
 });
