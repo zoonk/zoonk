@@ -695,6 +695,10 @@
     --glyph-blank: 3;
   }
 
+  &:has(.lucide-trash-2) {
+    --glyph-blank: 2;
+  }
+
   &:has(.lucide-bookmark) {
     --glyph-blank: 4;
   }
