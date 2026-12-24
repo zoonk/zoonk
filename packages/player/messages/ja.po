@@ -1099,7 +1099,7 @@ msgstr "空行"
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "filwqD"
 msgid "Read"
-msgstr "読み込み済み"
+msgstr "既読"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "U-tnkA"
@@ -1324,7 +1324,7 @@ msgstr "開始時"
 #: src/activities/formula-model/formula-model-view.ts
 msgctxt "rnVZYF"
 msgid "{value} before"
-msgstr "変更前は{value}"
+msgstr "前は{value}"
 
 #: src/activities/geometry-board/board-corner.tsx
 msgctxt "TNTtw-"

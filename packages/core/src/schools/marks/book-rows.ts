@@ -147,6 +147,21 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
     },
   });
 
+  const days = new Map<number, Date>();
+
+  function toDayHere(moment: Date) {
+    const time = moment.getTime();
+    const known = days.get(time);
+
+    if (known) {
+      return known;
+    }
+
+    const day = getSchoolDay({ now: moment, timeZone: school.timeZone });
+    days.set(time, day);
+    return day;
+  }
+
   return {
     classId,
     columns,
@@ -162,7 +177,7 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
     rules,
     subjectKeyOf,
     subjects,
-    toDayHere: (moment: Date) => getSchoolDay({ now: moment, timeZone: school.timeZone }),
+    toDayHere,
     work,
     year,
   };

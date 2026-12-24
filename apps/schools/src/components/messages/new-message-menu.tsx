@@ -39,7 +39,10 @@ export function NewMessageMenu({
   return (
     <div className="flex shrink-0 gap-2">
       <LearnLink
-        aria-label={t("Meetings")}
+        aria-label={t({
+          description: "[families] When teachers meet a student's family, one after another.",
+          message: "Meetings",
+        })}
         className={buttonVariants({ size: "icon-lg", variant: "outline" })}
         href={`/messages/meetings?school=${schoolId}`}
       >

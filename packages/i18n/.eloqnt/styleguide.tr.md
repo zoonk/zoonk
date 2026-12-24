@@ -106,17 +106,21 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families.
 
+- Adults (staff, families, the public site) are “siz”; only a student, on their own screens, is “sen”. Buttons keep the bare verb for everyone: “Kaydet”, “Ekle”.
+- A name takes no ending: put it first with a colon (“{name}: yoklama alınmadı”), or let the next word carry it (“{name} sınıfı”, “{name} hakkında”).
+
 - “Zoonk for Schools”: “Okullar için Zoonk”; beside the logo, “for schools”: “okullar için”
-- “class”: the group (“6A”): “sınıf”; the hour a teacher teaches: “ders saati”; our own “lesson” stays “ders”
+- “class”: the group (“6A”): “sınıf”; the hour a teacher teaches: “ders”, or “ders saati” for its place in the timetable; our own “lesson”: “ders”; “course”: “kurs”; a “subject”: “ders”, never “branş”
 - “lesson plan”: “ders planı”
-- “grade”: a year of school: “sınıf düzeyi”; a result: “not”
+- “grade”: a year of school: “sınıf düzeyi”; a result: “not”. A teacher's “note” about a student is a “gözlem”, never a “not”; about health, a “sağlık bilgisi”
+- “curriculum”: “müfredat”; one statement of it: “kazanım”; “skill”: “beceri”; “worksheet”: “çalışma kâğıdı”; “activity”: “etkinlik”; “records”: “kayıtlar”
 - “term”: “dönem”; “close” a term or a year: “kapatmak”
-- “take attendance”: “yoklama almak”; “attendance”: “devam”; “absence”: “devamsızlık”; “late”: “geç geldi”
-- “work” a teacher gives: “ödev”; “hand in”: “teslim etmek”; “check” (a student's work): “değerlendirmek”
+- “take attendance”: “yoklama almak”; “attendance”: “devam”; “absence”: “devamsızlık”; “here” / “away” / “late”: “geldi” / “gelmedi” / “geç geldi”; “excused”: “mazeretli”
+- “work” a teacher gives: “ödev”; “hand in”: “teslim etmek”; “check” (a student's work): “değerlendirmek”; “practice”: “alıştırma”; “point” of a rubric: “ölçüt”
 - “test”: “sınav”; “answer sheet”: “cevap kâğıdı”; “answer key”: “cevap anahtarı”; “answer cards”: “cevap kartları”
-- “report card”: “karne”; a teacher's “comment” in it: “görüş”; “teachers' council”: “öğretmenler kurulu”; “second exam”: “bütünleme”
+- “report card”: “karne”; a teacher's “comment” in it: “görüş”; “teachers' council”: “öğretmenler kurulu”; “second exam”: “bütünleme”; a child's “report” for their family: “rapor”; “share” results: “açıklamak”; the “class record”: “sınıf defteri”
 - “principal”: “müdür”; “office”: “okul sekreterliği”; “coordinator”: “koordinatör”; “counselor”: “rehber öğretmen”; “substitute”: “vekil öğretmen”; “guardian”: “veli”; “families”: “aileler”
-- “board”: “tahta”; “big screen”: “büyük ekran”; “network” (of schools): “okul ağı”; “town”: “ilçe”
+- “board”: “tahta”; “big screen”: “büyük ekran”; “network” (of schools): “okul ağı”; “town”: “ilçe”; a “meeting” with a family: “görüşme”, to “book” it: “randevu almak”
 
 ## Buddy names
 

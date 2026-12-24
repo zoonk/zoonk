@@ -77,7 +77,7 @@ test("a teacher types a column of marks, pastes another, and finds the results a
 
   // Everything typed is sent behind the teacher, so the page is read again once nothing is on its way.
   await expect(
-    page.getByRole("button", { name: "Ask Student 2 and Student 3 for it" }),
+    page.getByRole("button", { name: "Ask Student 2 and Student 3 to hand it in" }),
   ).toBeVisible();
 
   await expect.poll(() => countMarks(schoolId)).toBe(6);

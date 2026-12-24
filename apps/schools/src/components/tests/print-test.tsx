@@ -56,7 +56,12 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
   const versions = Object.keys(layouts);
 
   const versionName = (variant: string) =>
-    t("Version {letter}", { letter: LETTERS[versions.indexOf(variant)] ?? variant });
+    t({
+      description:
+        "[test] One of the versions of a printed test, so neighbors don't share answers.",
+      message: "Version {letter}",
+      values: { letter: LETTERS[versions.indexOf(variant)] ?? variant },
+    });
 
   return (
     <>

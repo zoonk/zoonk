@@ -8,6 +8,7 @@ import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const CACHE_IMAGE_DAYS = 30;
 
@@ -149,5 +150,19 @@ export function createLearnerNextConfig({
     requestConfig: "./src/i18n/request.ts",
   });
 
-  return { nextConfig, withNextIntl };
+  return { nextConfig, withNextIntl, withSiteSheet };
+}
+
+/** The published CSS already contains the classes found at build time. */
+function withSiteSheet(
+  config: NextConfig,
+  writeSources: (options: { everything: boolean }) => void,
+) {
+  return (phase: string) => {
+    if (phase !== PHASE_PRODUCTION_SERVER) {
+      writeSources({ everything: process.env.NODE_ENV === "development" });
+    }
+
+    return config;
+  };
 }

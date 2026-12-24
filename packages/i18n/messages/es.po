@@ -605,6 +605,10 @@ msgctxt "8RCbuD"
 msgid "{count, plural, one {# to fix} other {# to fix}}"
 msgstr "{count, plural, one {# por corregir} other {# por corregir}}"
 
+msgctxt "8TTT9H"
+msgid "Parent or guardian"
+msgstr "Madre, padre o tutor"
+
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
@@ -1033,6 +1037,11 @@ msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "Un ritmo de {count, plural, one {# paso} other {# pasos}} con un pulso cada {arg1}. Toca en los pasos {arg2} mientras suena un clic en cada pulso."
 
+#. A student's days this term.
+msgctxt "HWOZo3"
+msgid "{count, plural, one {# away} other {# away}}"
+msgstr "{count, plural, one {# falta} other {# faltas}}"
+
 #. A triple bond
 msgctxt "HZjlOw"
 msgid "triple bond"
@@ -1175,6 +1184,10 @@ msgstr "{count, plural, one {Practicar {arg1} error} many {Practicar {arg1} erro
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Administrar en el App Store"
+
+msgctxt "JvGJEz"
+msgid "The camera is off here. Turn it on, or use your class’s code."
+msgstr "La cámara está desactivada aquí. Actívala o usa el código de tu grupo."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1764,6 +1777,10 @@ msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "Una línea del tiempo de {arg1} a {arg2}. {arg3}."
 
+msgctxt "TZV7DL"
+msgid "This link doesn’t open anything anymore. Ask the school."
+msgstr "Este enlace ya no abre nada. Pregunte en la escuela."
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1989,6 +2006,11 @@ msgstr "Elegir archivo"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "No contará en tu contra."
+
+#. A student's days this term.
+msgctxt "X7lzVw"
+msgid "{count, plural, one {# late} other {# late}}"
+msgstr "{count, plural, one {# llegada tarde} other {# llegadas tarde}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2316,6 +2338,11 @@ msgstr "Ir con el Tramposo"
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus aún no está activo. Lo intentaremos de nuevo cuando vuelvas."
+
+#. A student's days this term, read by a screen reader.
+msgctxt "bcREKg"
+msgid "{count, plural, one {# here} other {# here}}"
+msgstr "{count, plural, one {# asistencia} other {# asistencias}}"
 
 #. The free plan's limits failed to load on the Plus screen
 msgctxt "bdIG3R"
@@ -2698,6 +2725,10 @@ msgstr "La respuesta no se cargó"
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
 msgstr "{arg1} con {count, plural, one {# lugar} other {# lugares}} para explorar: {arg2}."
+
+msgctxt "hCqmYy"
+msgid "Turn on the camera"
+msgstr "Activar la cámara"
 
 #. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every minute until they can try again.
 msgctxt "hE2TY4"
@@ -3513,6 +3544,11 @@ msgstr "Actualizar"
 msgctxt "xcpjo4"
 msgid "Examiner (AI)"
 msgstr "Examinador (IA)"
+
+#. The app's name, under its icon. "Zoonk" is the company's name and stays as it is.
+msgctxt "xezHFr"
+msgid "Zoonk School"
+msgstr "Zoonk Escuela"
 
 #. Written practice cadence
 msgctxt "xgDPj6"

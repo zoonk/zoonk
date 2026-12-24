@@ -3,7 +3,11 @@ import { type Assignment, type Work } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
-import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
+import {
+  type AssignmentContent,
+  FIRST_VERSION,
+  readAssignmentContent,
+} from "../work/assignment-content";
 import { findLatestTry, isWorkDone } from "../work/work-decision";
 import { type ColumnKind, type WorkSays } from "./cell";
 
@@ -60,11 +64,11 @@ function toScore({
   score,
   variant,
 }: {
-  content: unknown;
+  content: AssignmentContent<"test">;
   score?: Score;
   variant: string;
 }) {
-  const { questions, versions } = readAssignmentContent({ content, kind: "test" });
+  const { questions, versions } = content;
   const asked = new Set(versions[variant]?.map(({ questionId }) => questionId));
   const own = questions.filter(({ id }) => asked.has(id));
   const answered = new Set(score?.answered);
@@ -122,6 +126,20 @@ export async function readWorkSays({
     ({ assignmentId, enrollmentId }) => `${assignmentId}:${enrollmentId}`,
   );
 
+  const contents = new Map<string, AssignmentContent<"test">>();
+
+  function testContent({ id, content }: AskedWork) {
+    const known = contents.get(id);
+
+    if (known) {
+      return known;
+    }
+
+    const parsed = readAssignmentContent({ content, kind: "test" });
+    contents.set(id, parsed);
+    return parsed;
+  }
+
   const isFor = ({ enrollmentIds }: AskedWork, enrollmentId: string) =>
     enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
 
@@ -155,7 +173,11 @@ export async function readWorkSays({
         ? { is: "in" }
         : {
             is: "scored",
-            ...toScore({ content: one.content, score, variant: latest.variant ?? FIRST_VERSION }),
+            ...toScore({
+              content: testContent(one),
+              score,
+              variant: latest.variant ?? FIRST_VERSION,
+            }),
           };
     },
   };

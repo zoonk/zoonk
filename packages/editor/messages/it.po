@@ -299,7 +299,7 @@ msgstr "Compila questo campo."
 #: src/lesson/lesson-editor.tsx
 msgctxt "iwp2S0"
 msgid "Screens"
-msgstr "Schermate"
+msgstr "Schermi"
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"

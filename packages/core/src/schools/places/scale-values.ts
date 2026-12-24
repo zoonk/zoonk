@@ -1,3 +1,4 @@
+import { getCachedNumberFormat } from "@zoonk/utils/localized-number";
 import { type z } from "zod";
 import { type Scale, type levelScaleSchema, type numberScaleSchema } from "./place-schema";
 import { roundToStep } from "./round-to-step";
@@ -167,10 +168,10 @@ export function showMark({
 
   return {
     label: band?.label ?? null,
-    number: value.toLocaleString(language, {
+    number: getCachedNumberFormat(language, {
       maximumFractionDigits: digits,
       minimumFractionDigits: digits,
-    }),
+    }).format(value),
   };
 }
 

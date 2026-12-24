@@ -189,6 +189,11 @@ msgid "I’m a student"
 msgstr "학생이에요"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "보호자예요"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
 msgstr "초대장이 있어요"
