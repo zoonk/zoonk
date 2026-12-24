@@ -18,16 +18,31 @@ export const seeOwnAi = defineTeamsRead({
   output: z.object({
     canAllowNames: z.boolean(),
     canChange: z.boolean(),
+    /** The AI this person connected to the company, the one used last. */
+    connected: z.string().nullable(),
     proposes: z.boolean(),
     seesNames: z.boolean(),
   }),
   reach: "company",
-  run: async ({ actor, db }) => {
-    const { aiProposes, aiSeesNames } = await db.teamsCompany.findFirstOrThrow();
+  run: async ({ actor, db, now }) => {
+    const [{ aiProposes, aiSeesNames }, used] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
+      prisma.oauthRefreshToken.findFirst({
+        include: { client: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+        where: {
+          expiresAt: { gt: now },
+          referenceId: actor.organizationId,
+          revoked: null,
+          userId: actor.userId,
+        },
+      }),
+    ]);
 
     return {
       canAllowNames: holdsNeed(actor, "owns"),
       canChange: holdsNeed(actor, "runs"),
+      connected: used && (used.client.name ?? used.clientId),
       proposes: aiProposes,
       seesNames: aiSeesNames,
     };

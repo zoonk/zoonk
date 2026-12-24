@@ -1,9 +1,12 @@
 import { AiCeiling } from "@/components/billing/ai-ceiling";
 import { AiLines } from "@/components/billing/ai-lines";
 import { MonthTotal } from "@/components/billing/month-total";
+import { OwnAiSettings } from "@/components/own-ai/own-ai-settings";
 import { getAi } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
+import { getOwnAi } from "@/lib/my-trainings";
+import { readyOrMissing } from "@/lib/ready-or-missing";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
@@ -18,10 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function AiCost({ params }: Pick<Props, "params">) {
-  const [{ company }, { role }, ai] = await Promise.all([
-    params,
+  const { company } = await params;
+
+  const [{ role }, ai, ownAi] = await Promise.all([
     getMyPlace({ params, place: "settings" }),
     getAi(params),
+    getOwnAi(company).then(readyOrMissing),
   ]);
 
   return (
@@ -29,6 +34,7 @@ async function AiCost({ params }: Pick<Props, "params">) {
       <MonthTotal cents={ai.aiCents} currency={ai.currency} startsAt={ai.monthStartsAt} />
       {ai.ceiling && <AiCeiling ceiling={ai.ceiling} />}
       <AiLines ai={ai} company={company} isOwner={role === "owns"} />
+      <OwnAiSettings ai={ownAi} company={company} />
     </div>
   );
 }
