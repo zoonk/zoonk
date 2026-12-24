@@ -11,11 +11,17 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Switch } from "@zoonk/ui/components/switch";
-import { ClipboardCheckIcon, FlagIcon, type LucideIcon, MessageCircleIcon } from "lucide-react";
+import {
+  ClipboardCheckIcon,
+  FileTextIcon,
+  FlagIcon,
+  type LucideIcon,
+  MessageCircleIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 
-type Tool = "attendance" | "marks" | "messages";
+type Tool = "attendance" | "marks" | "messages" | "readsPlans";
 
 function useToolWords(marks: string): Record<Tool, { icon: LucideIcon; name: string }> {
   const t = useExtracted();
@@ -24,6 +30,7 @@ function useToolWords(marks: string): Record<Tool, { icon: LucideIcon; name: str
     attendance: { icon: ClipboardCheckIcon, name: t("Attendance") },
     marks: { icon: FlagIcon, name: marks },
     messages: { icon: MessageCircleIcon, name: t("Messages to families") },
+    readsPlans: { icon: FileTextIcon, name: t("Someone reads class plans first") },
   };
 }
 

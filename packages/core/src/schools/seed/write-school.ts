@@ -238,10 +238,11 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       });
 
       await db.schoolClass.createMany({
-        data: classes.map(({ grade, name }) => ({
+        data: classes.map(({ grade, name, room }) => ({
           gradeKeys: [grade],
           id: seededClassId(key, name),
           name,
+          ...(room && { room: { has: [...room] } }),
           yearId,
         })),
         skipDuplicates: true,

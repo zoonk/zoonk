@@ -1,0 +1,94 @@
+import "server-only";
+import { type ClassSession } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { listMeetings } from "../day/class-meets";
+import { toDate } from "../day/day-date";
+import { type ClassDays, readClassDays } from "../day/read-class";
+
+const MOST_IN_A_DAY = 20;
+
+export const placeSchema = z.strictObject({
+  day: z.iso.date(),
+  /** Which of its subject's classes of the day it is, from 1. */
+  slot: z.int().min(1).max(MOST_IN_A_DAY),
+});
+export type PlanPlace = z.output<typeof placeSchema>;
+
+/** A class of several grades plans each on its own. */
+export const gradeKeySchema = z.string().nullable();
+
+/** The class behind one of its subjects, with its days. */
+export async function readPlannedClass({
+  classSubjectId,
+  db,
+}: {
+  classSubjectId: string;
+  db: SchoolsDb;
+}) {
+  const subject = await db.classSubject.findUniqueOrThrow({
+    include: { schoolClass: { select: { gradeKeys: true } } },
+    where: { id: classSubjectId },
+  });
+
+  const { schoolClass, ...own } = subject;
+
+  return {
+    classDays: await readClassDays({ classId: subject.classId, db }),
+    gradeKeys: schoolClass.gradeKeys,
+    subject: own,
+  };
+}
+
+/** Whether the class meets then. A holiday, or a time that isn't its own, takes no plan. */
+export function meetsAt({
+  classDays: { calendar, rules },
+  meets,
+  place: { day, slot },
+}: {
+  classDays: Pick<ClassDays, "calendar" | "rules">;
+  meets: unknown;
+  place: PlanPlace;
+}): boolean {
+  return listMeetings({ calendar, date: day, meets, rules }).length >= slot;
+}
+
+/** The row for that time, made if nothing was there, and held until the change is saved. */
+export async function holdSession({
+  classSubjectId,
+  db,
+  gradeKey,
+  place: { day, slot },
+}: {
+  classSubjectId: string;
+  db: SchoolsDb;
+  gradeKey: string | null;
+  place: PlanPlace;
+}): Promise<ClassSession> {
+  const where = { classSubjectId, day: toDate(day), gradeKey, slot };
+  await db.classSession.createMany({ data: where, skipDuplicates: true });
+  const { id } = await db.classSession.findFirstOrThrow({ select: { id: true }, where });
+  return lockSession(db, id);
+}
+
+/** Two people, or two tabs, changing one plan take turns. */
+export async function lockSession(db: SchoolsDb, id: string): Promise<ClassSession> {
+  await db.$queryRaw`SELECT id FROM class_sessions WHERE id = ${id}::uuid FOR UPDATE`;
+  return db.classSession.findUniqueOrThrow({ where: { id } });
+}
+
+/** A plan that can still change: something is planned, and nobody said the class is over. */
+export async function lockPlan(db: SchoolsDb, id: string): Promise<ClassSession> {
+  const session = await lockSession(db, id);
+
+  if (session.itemIds.length === 0) {
+    return refuse("notThere");
+  }
+
+  return session.state === "taught" ? refuse("taught") : session;
+}
+
+export const onPlan = z.strictObject({ sessionId: uuidSchema() });
+export const aboutPlan = ({ sessionId }: { sessionId: string }) => ({ session: sessionId });

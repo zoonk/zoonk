@@ -124,8 +124,36 @@ export async function findLessonMaterialGoalIds(lessonId: string): Promise<strin
   return goals.map((goal) => goal.id);
 }
 
+/** The file a school's own lesson was asked from, which only that school's lessons read. */
+async function findOwnFile(lessonId: string): Promise<MaterialSource[]> {
+  const lesson = await prisma.lesson.findFirst({
+    select: { organizationId: true },
+    where: { id: lessonId, organizationId: { not: null }, ownerId: null, visibility: "private" },
+  });
+
+  const sources = lesson
+    ? await prisma.source.findMany({
+        select: materialSourceFields,
+        where: {
+          kind: "upload",
+          lessons: { some: { lessonId } },
+          organizationId: lesson.organizationId,
+          ownerId: null,
+          visibility: "private",
+        },
+      })
+    : [];
+
+  return toReadableMaterial(sources);
+}
+
 async function loadLessonMaterial(lessonId: string): Promise<MaterialSource[]> {
-  return findMaterial(await findLessonMaterialGoalIds(lessonId));
+  const [goals, own] = await Promise.all([
+    findLessonMaterialGoalIds(lessonId).then((ids) => findMaterial(ids)),
+    findOwnFile(lessonId),
+  ]);
+
+  return [...goals, ...own];
 }
 
 /** Internal: the lesson must come from the workflow holding its claim. */

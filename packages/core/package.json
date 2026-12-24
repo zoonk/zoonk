@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1084,6 +1093,13 @@
     "./schools/keys/key-pictures": "./src/schools/keys/key-pictures.ts",
     "./schools/keys/sign-in-settings": "./src/schools/keys/sign-in-settings.ts",
     "./schools/keys/sign-in-student": "./src/schools/keys/sign-in-student.ts",
+    "./schools/library/find-in-library": "./src/schools/library/find-in-library.ts",
+    "./schools/library/get-item-standing": "./src/schools/library/get-item-standing.ts",
+    "./schools/library/get-library": "./src/schools/library/get-library.ts",
+    "./schools/library/lesson-pictures": "./src/schools/library/lesson-pictures.ts",
+    "./schools/library/plan-content": "./src/schools/library/plan-content.ts",
+    "./schools/library/shared-items": "./src/schools/library/shared-items.ts",
+    "./schools/library/teacher-file": "./src/schools/library/teacher-file.ts",
     "./schools/marks/calm-time": "./src/schools/marks/calm-time.ts",
     "./schools/marks/cell": "./src/schools/marks/cell.ts",
     "./schools/marks/close-term": "./src/schools/marks/close-term.ts",
@@ -1208,6 +1224,19 @@
     "./schools/student/get-my-day": "./src/schools/student/get-my-day.ts",
     "./schools/student/get-my-subjects": "./src/schools/student/get-my-subjects.ts",
     "./schools/student/plan-day": "./src/schools/student/plan-day.ts",
+    "./schools/teaching/ask-plan-change": "./src/schools/teaching/ask-plan-change.ts",
+    "./schools/teaching/change-plan": "./src/schools/teaching/change-plan.ts",
+    "./schools/teaching/compare-plans": "./src/schools/teaching/compare-plans.ts",
+    "./schools/teaching/get-plan": "./src/schools/teaching/get-plan.ts",
+    "./schools/teaching/get-plan-list": "./src/schools/teaching/get-plan-list.ts",
+    "./schools/teaching/get-plans-to-read": "./src/schools/teaching/get-plans-to-read.ts",
+    "./schools/teaching/get-week": "./src/schools/teaching/get-week.ts",
+    "./schools/teaching/newer-plan": "./src/schools/teaching/newer-plan.ts",
+    "./schools/teaching/plan-for-skill": "./src/schools/teaching/plan-for-skill.ts",
+    "./schools/teaching/plan-news": "./src/schools/teaching/plan-news.ts",
+    "./schools/teaching/review-plans": "./src/schools/teaching/review-plans.ts",
+    "./schools/teaching/save-plan": "./src/schools/teaching/save-plan.ts",
+    "./schools/teaching/see-plan": "./src/schools/teaching/see-plan.ts",
     "./schools/tests/correct-given-tests": "./src/schools/tests/correct-given-tests.ts",
     "./schools/tests/draft-test": "./src/schools/tests/draft-test.ts",
     "./schools/tests/fix-key": "./src/schools/tests/fix-key.ts",
@@ -1382,15 +1411,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",

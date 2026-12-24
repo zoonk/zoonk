@@ -2252,6 +2252,9 @@ importers:
       '@sparticuz/chromium':
         specifier: 158.0.1
         version: 158.0.1
+      '@zoonk/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../learn

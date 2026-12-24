@@ -87,6 +87,7 @@ type Listed =
   | "mastery"
   | "meetingSlot"
   | "messageDelivery"
+  | "ownLesson"
   | "personNote"
   | "schoolClass"
   | "schoolPerson"
@@ -232,6 +233,8 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
     { takenById: { in: recipients.map(({ personId }) => personId) } },
   ],
   messageDelivery: byMessage,
+  // Everyone who teaches there may use it, whichever class it was made for.
+  ownLesson: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
   personNote: byNote,
   schoolClass: (scope) => [...byClass(scope, "id"), { id: { in: ownClassIds(scope) } }],
   schoolPerson: people,

@@ -1,0 +1,77 @@
+import "server-only";
+import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { readSharedLibrary } from "../access/shared-library";
+import { type ItemIndex, buildItemIndex } from "../curricula/find-items";
+import { type SearchedItem } from "./list-own-items";
+
+/** A country's whole curriculum is a few megabytes, and a server rarely serves more than a few countries. */
+const MOST_KEPT = 12;
+
+type Index = ItemIndex<SearchedItem & { hidesText: boolean }>;
+type Kept = { index: Promise<Index>; stamp: string };
+
+/** Made once by each server and kept, since a curriculum never changes between two loads of it. */
+const kept = new Map<string, Kept>();
+
+async function readIndex(frameworkId: string): Promise<Index> {
+  const rows = await readSharedLibrary((db) =>
+    db.curriculumItem.findMany({
+      include: { framework: { select: { publisherId: true, textUse: true } } },
+      orderBy: { position: "asc" },
+      where: { frameworkId, schoolId: SHARED_LIBRARY },
+    }),
+  );
+
+  return buildItemIndex(
+    rows.map((row) => ({
+      code: row.code,
+      curriculum: row.framework.publisherId,
+      grades: row.gradeKeys,
+      hidesText: row.framework.textUse === "ownWords",
+      id: row.id,
+      otherCodes: row.otherCodes,
+      parent: row.parentId,
+      shortTitle: row.shortTitle,
+      subjects: row.subjectKeys,
+      teachable: row.isTeachable,
+      text: row.text,
+    })),
+  );
+}
+
+/** What a search of these official curricula needs, in the order they were named. */
+export async function getSharedIndexes(publisherIds: readonly string[]): Promise<Index[]> {
+  const frameworks = await readSharedLibrary((db) =>
+    db.curriculumFramework.findMany({
+      select: { id: true, publisherId: true, updatedAt: true },
+      where: { publisherId: { in: [...publisherIds] }, schoolId: SHARED_LIBRARY },
+    }),
+  );
+
+  const indexes = publisherIds.flatMap((publisherId) => {
+    const framework = frameworks.find((one) => one.publisherId === publisherId);
+
+    if (!framework) {
+      return [];
+    }
+
+    const stamp = framework.updatedAt.toISOString();
+    const there = kept.get(framework.id);
+    const entry = there?.stamp === stamp ? there : { index: readIndex(framework.id), stamp };
+
+    // The newest at the end, so the one nobody asked for the longest goes first.
+    kept.delete(framework.id);
+    kept.set(framework.id, entry);
+
+    // Whoever asked hears about it, and the next one tries again.
+    void entry.index.then(undefined, () => kept.delete(framework.id));
+
+    return [entry.index];
+  });
+
+  for (const id of [...kept.keys()].slice(0, Math.max(0, kept.size - MOST_KEPT))) {
+    kept.delete(id);
+  }
+
+  return Promise.all(indexes);
+}

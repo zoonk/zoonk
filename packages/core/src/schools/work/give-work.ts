@@ -8,6 +8,7 @@ import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { isAiToolOn } from "../ai/ai-tools";
 import { toInstant } from "../day/school-time";
+import { mayUseLesson } from "../library/own-lessons";
 import { readReadingText } from "../reading/reading-texts";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
@@ -55,15 +56,15 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
 
 type GivenWork = z.infer<typeof givenWorkSchema>;
 
-/** Zoonk's own lesson, open to everyone: never one a person or a company keeps to itself. */
+/** `isShared` is false for one somebody keeps to themselves, which only its own school may give. */
 async function loadLesson(lessonId: string) {
   const [isShared, version] = await Promise.all([
     isSharedLesson(lessonId),
     readCurrentLessonVersion(lessonId),
   ]);
 
-  const loaded = isShared && version ? await loadToPlay({ lessonId, version }) : null;
-  return loaded && version ? { kind: "lesson" as const, ...loaded, version } : null;
+  const loaded = version ? await loadToPlay({ lessonId, version }) : null;
+  return loaded && version ? { isShared, kind: "lesson" as const, ...loaded, version } : null;
 }
 
 async function loadPractice({ itemIds, skillId }: Extract<GivenWork, { kind: "practice" }>) {
@@ -168,6 +169,13 @@ export const giveWork = defineSchoolChange({
     }
 
     if (loaded.kind === "readAloud" && !isAiToolOn(school.settings, "readAloud")) {
+      return refuse("notThere");
+    }
+
+    if (
+      loaded.kind === "lesson" &&
+      !(await mayUseLesson({ db, isShared: loaded.isShared, lessonId: loaded.lesson.id }))
+    ) {
       return refuse("notThere");
     }
 

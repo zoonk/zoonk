@@ -13,25 +13,29 @@ export function getClassSubjectPath({
   return `/classes/${classId}?subject=${subjectId}` as const;
 }
 
+type SkillNeed = { classSubjectId: string; personIds: readonly string[]; skillId: string };
+
+function toSkillQuery({ classSubjectId, personIds, skillId }: SkillNeed): string {
+  return new URLSearchParams({
+    for: personIds.join(","),
+    skill: skillId,
+    subject: classSubjectId,
+  }).toString();
+}
+
 /** Where practice for some of a class starts, with who it's for and what they need. */
 export function getGivePracticePath({
   classId,
   classSubjectId,
   personIds,
   skillId,
-}: {
-  classId: string;
-  classSubjectId: string;
-  personIds: readonly string[];
-  skillId: string;
-}) {
-  const query = new URLSearchParams({
-    for: personIds.join(","),
-    skill: skillId,
-    subject: classSubjectId,
-  });
+}: SkillNeed & { classId: string }) {
+  return `/classes/${classId}/give?${toSkillQuery({ classSubjectId, personIds, skillId })}` as const;
+}
 
-  return `/classes/${classId}/give?${query.toString()}` as const;
+/** The class that would teach a skill again, or practice on it while nobody has written one. */
+export function getSkillPlanPath({ classId, ...needs }: SkillNeed & { classId: string }) {
+  return `/classes/${classId}/plan/skill?${toSkillQuery(needs)}` as const;
 }
 
 /** Today's, whatever day that is at the school. */
@@ -192,6 +196,100 @@ export function getSubjectPath(classSubjectId: string) {
 
 export function getWorkFilePath({ name, workId }: { name: string; workId: string }) {
   return `/api/work-files/${workId}/${name}` as const;
+}
+
+function toQuery(values: Partial<Record<string, number | string | null>>) {
+  const query = new URLSearchParams(
+    Object.entries(values).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])),
+  );
+
+  return query.size > 0 ? (`?${query.toString()}` as const) : ("" as const);
+}
+
+/** One official item, for one of the classes that follow it. */
+export function getItemPath({
+  itemId,
+  subjectId,
+}: {
+  itemId: string;
+  /** The class's subject it was opened for. */
+  subjectId?: string | null;
+}) {
+  return `/library/${itemId}${toQuery({ class: subjectId })}` as const;
+}
+
+export type ItemPiece = "activity" | "check" | "sheet";
+
+/** One thing that's ready for an item, to look at before it's used. */
+export function getPiecePath({
+  itemId,
+  piece,
+  planId,
+  subjectId,
+}: {
+  itemId: string;
+  piece: ItemPiece;
+  /** A version other than the newest, such as one in another language. */
+  planId?: string;
+  subjectId?: string | null;
+}) {
+  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, plan: planId })}` as const;
+}
+
+/** An item about to be planned for a class, on a day or on its next free one. */
+export function getNewPlanPath({
+  again,
+  day,
+  gradeKey,
+  itemId,
+  slot,
+  subjectId,
+}: {
+  /** The class did it before, so its page offers another activity. */
+  again?: boolean;
+  day?: string;
+  gradeKey?: string | null;
+  itemId: string;
+  slot?: number;
+  subjectId: string;
+}) {
+  return `/library/${itemId}/plan${toQuery({ again: again ? 1 : null, class: subjectId, day, grade: gradeKey, slot })}` as const;
+}
+
+/** A class somebody planned. */
+export function getPlanPath(planId: string) {
+  return `/plans/${planId}` as const;
+}
+
+/** Giving a planned class, one step at a time. */
+export function getTeachPath(planId: string) {
+  return `/plans/${planId}/teach` as const;
+}
+
+/** Asking the whole class the quick check of its plan. */
+export function getAskPlanPath({
+  classId,
+  planId,
+  subjectId,
+}: {
+  classId: string;
+  planId: string;
+  subjectId: string;
+}) {
+  return `/classes/${classId}/ask${toQuery({ plan: planId, subject: subjectId })}` as const;
+}
+
+export function getClassPlanPath(classId: string) {
+  return `/classes/${classId}/plan` as const;
+}
+
+/** The week a day is in, or this one. */
+export function getWeekPath(day?: string) {
+  return `/week${toQuery({ day })}` as const;
+}
+
+export function getLibraryPath(find?: string) {
+  return `/library${toQuery({ find })}` as const;
 }
 
 /** One child, as their family sees them. */

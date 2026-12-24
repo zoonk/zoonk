@@ -24,6 +24,8 @@ export type SchoolTaskOptions = {
 type SchoolTask<Data> = Omit<SchoolTaskOptions, "stage"> & {
   /** The model that runs it, then the ones that take over when it can't. */
   chain: readonly [string, ...string[]];
+  /** False when the prompt has something a teacher typed, which no provider may train on. */
+  isShared?: boolean;
   minutes?: number;
   schema: z.ZodType<Data>;
   /** Null for students old enough to read what adults do. */
@@ -35,12 +37,13 @@ type SchoolTask<Data> = Omit<SchoolTaskOptions, "stage"> & {
 };
 
 /**
- * One call about shared school content. Its prompt holds official texts and what we wrote, never
- * anything about a teacher or a student.
+ * One call about school content. Its prompt holds official texts, what we wrote and what a teacher
+ * asked for, never anything about a student.
  */
 export async function runSchoolTask<Data>({
   analytics,
   chain: [defaultModel, ...fallbackModels],
+  isShared = true,
   language,
   minutes,
   model = defaultModel,
@@ -83,7 +86,7 @@ export async function runSchoolTask<Data>({
           reasoning,
         }),
       ),
-    libraryInput: true,
+    libraryInput: isShared,
     systemPrompt,
     task,
   });

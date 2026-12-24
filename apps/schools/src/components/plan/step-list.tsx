@@ -1,0 +1,243 @@
+"use client";
+
+import { type PlanChanges } from "@zoonk/core/schools/teaching/compare-plans";
+import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
+import { BoardText } from "@zoonk/print/board-text";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  FoldChevron,
+} from "@zoonk/ui/components/collapsible";
+import { cn } from "@zoonk/ui/lib/utils";
+import {
+  ListChecksIcon,
+  type LucideIcon,
+  MessagesSquareIcon,
+  PencilLineIcon,
+  PresentationIcon,
+  ScissorsIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { ActivityWords } from "./activity-words";
+
+type Content = NonNullable<PlanPage["content"]>;
+type Step = Content["plan"]["steps"][number];
+
+const ICONS: Record<Step["kind"], LucideIcon> = {
+  activity: ScissorsIcon,
+  check: ListChecksIcon,
+  discuss: MessagesSquareIcon,
+  practice: PencilLineIcon,
+  start: PresentationIcon,
+};
+
+/** A step's room on screen: enough for its words, and then as tall as it is long. */
+const BASE_PX = 44;
+const PX_A_MINUTE = 4.6;
+
+/** What this room has that changes how a step goes. */
+export function findRoomChange({
+  index,
+  plan,
+  room,
+}: {
+  index: number;
+  plan: Content["plan"];
+  room: readonly string[];
+}): string | null {
+  const own = [
+    ...(room.includes("tablets") ? plan.rooms.tablets : []),
+    ...(room.includes("projector") ? plan.rooms.projector : []),
+  ];
+
+  return (
+    own
+      .filter(({ step }) => step === index + 1)
+      .map(({ change }) => change)
+      .join(" ") || null
+  );
+}
+
+function Minutes({ before, now }: { before: number | null; now: number }) {
+  const t = useExtracted();
+
+  return (
+    <span className="text-muted-foreground flex shrink-0 gap-1.5 font-mono text-xs leading-5 tabular-nums">
+      {before !== null && (
+        <s>
+          <span className="sr-only">
+            {t({ description: "How long it was before a change.", message: "Before:" })}
+          </span>
+          {before}
+        </s>
+      )}
+      <span className={cn(before !== null && "text-foreground font-semibold")}>
+        {t("{minutes, number} min", { minutes: now })}
+      </span>
+    </span>
+  );
+}
+
+function StepWords({
+  activity,
+  change,
+  language,
+  links,
+  step: { board, kind, say, watch },
+}: {
+  activity: Content["plan"]["activity"];
+  change: string | null;
+  language: string;
+  links: React.ReactNode;
+  step: Step;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-col gap-4 pt-3" lang={language}>
+      {say && (
+        <p className="text-base leading-6 font-medium text-pretty">
+          <q>{say}</q>
+        </p>
+      )}
+      {board && (
+        <div className="bg-background ring-border/70 flex flex-col gap-1 rounded-lg p-3 text-sm ring-1 ring-inset">
+          <span className="text-muted-foreground text-xs" lang="">
+            {t({ description: "The classroom's chalkboard.", message: "On the board" })}
+          </span>
+          <BoardText text={board} />
+        </div>
+      )}
+      {change && <p className="text-sm leading-6">{change}</p>}
+      <p className="text-sm leading-6">
+        <b className="font-medium">
+          {t({
+            description: "What a teacher sees that says students got it.",
+            message: "Look for",
+          })}
+        </b>{" "}
+        {watch}
+      </p>
+      {kind === "activity" && <ActivityWords activity={activity} />}
+      {links}
+    </div>
+  );
+}
+
+function StepCard({
+  change,
+  content,
+  index,
+  language,
+  links,
+  moved,
+  step,
+}: {
+  change: string | null;
+  content: Content;
+  index: number;
+  language: string;
+  links: React.ReactNode;
+  moved: PlanChanges["steps"][number];
+  step: Step;
+}) {
+  const t = useExtracted();
+  const Icon = ICONS[step.kind];
+  const hasMoved = moved !== null;
+
+  return (
+    <li
+      className={cn(
+        "bg-muted/60 flex flex-col rounded-xl",
+        hasMoved && "ring-success/70 ring-2 ring-inset",
+      )}
+      data-moved={hasMoved || undefined}
+      style={{ minHeight: BASE_PX + step.minutes * PX_A_MINUTE }}
+    >
+      <Collapsible className="flex flex-1 flex-col">
+        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex flex-1 items-start gap-4 rounded-xl p-4 text-start outline-none focus-visible:ring-[3px]">
+          <Icon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
+              <span lang={language}>{step.title}</span>
+              {moved?.isNew && (
+                <span className="text-success text-xs">
+                  {t({ description: "A step that wasn't in the class before.", message: "New" })}
+                </span>
+              )}
+              {moved?.words && <span className="sr-only">{t("Changed")}</span>}
+            </span>
+            <span className="text-muted-foreground text-sm leading-6" lang={language}>
+              {step.do}
+            </span>
+          </span>
+          <Minutes before={moved?.minutes ?? null} now={step.minutes} />
+          <FoldChevron className="mt-0.5 self-start" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="px-4 pb-4 sm:ps-12">
+          <StepWords
+            activity={content.plan.activity}
+            change={change}
+            key={index}
+            language={language}
+            links={links}
+            step={step}
+          />
+        </CollapsibleContent>
+      </Collapsible>
+    </li>
+  );
+}
+
+/** A class drawn to scale: a longer step takes more room. What to say and write is one tap away. */
+export function StepList({
+  changes,
+  content,
+  language,
+  links,
+  room,
+}: {
+  /** What the last change moved. */
+  changes: PlanChanges | null;
+  content: Content;
+  language: string;
+  /** What opens from a step, by its kind. */
+  links: Partial<Record<Step["kind"], React.ReactNode>>;
+  room: readonly string[];
+}) {
+  const t = useExtracted();
+  const { plan } = content;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <ol className="flex flex-col gap-1.5">
+        {plan.steps.map((step, index) => (
+          <StepCard
+            change={findRoomChange({ index, plan, room })}
+            content={content}
+            index={index}
+            key={`${step.kind}:${step.title}`}
+            language={language}
+            links={links[step.kind]}
+            moved={changes?.steps[index] ?? null}
+            step={step}
+          />
+        ))}
+      </ol>
+      {changes && changes.gone.length > 0 && (
+        <ul
+          aria-label={t("Taken out")}
+          className="text-muted-foreground flex flex-col px-4 text-sm"
+        >
+          {changes.gone.map(({ minutes, title }) => (
+            <li className="flex min-h-9 items-center justify-between gap-4" key={title}>
+              <s lang={language}>{title}</s>
+              <s className="font-mono text-xs">{t("{minutes, number} min", { minutes })}</s>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

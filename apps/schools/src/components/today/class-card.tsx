@@ -1,9 +1,16 @@
 "use client";
 
-import { getClassPath, getRollPath } from "@/lib/school-paths";
+import {
+  getClassPath,
+  getNewPlanPath,
+  getPlanPath,
+  getRollPath,
+  getTeachPath,
+} from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { type NextPlan } from "@zoonk/core/schools/teaching/get-plan-list";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectLabel } from "@zoonk/learn/_components/subject-label";
@@ -21,14 +28,14 @@ type School = Today["schools"][number];
 
 type Shown = Pick<
   TodayMeeting,
-  "classId" | "className" | "languages" | "starts" | "subjectKey" | "subjectName"
+  "classId" | "className" | "languages" | "plans" | "starts" | "subjectKey" | "subjectName"
 >;
 
 /** What it is, when, and at which school when there's more than one. */
 function CardHead({
   children,
   day,
-  meeting: { className, languages, starts, subjectKey, subjectName },
+  meeting: { className, languages, plans, starts, subjectKey, subjectName },
   school,
 }: {
   children?: React.ReactNode;
@@ -51,8 +58,72 @@ function CardHead({
         {school && <SchoolCrest className="size-5" isNamed school={school} />}
       </span>
       <h2 className="text-readout wrap-anywhere">{className}</h2>
+      {plans.map(
+        ({ id, title }) =>
+          title && (
+            <LearnLink
+              className="focus-visible:ring-ring/50 hit-area relative w-fit rounded-md text-base font-medium outline-none hover:underline focus-visible:ring-[3px]"
+              href={getPlanPath(id)}
+              key={id}
+            >
+              {title}
+            </LearnLink>
+          ),
+      )}
       {children}
     </div>
+  );
+}
+
+/** What's next for a class with nothing else to do: start what's planned, plan it, or look at the class. */
+function OpenClass({
+  isAhead = false,
+  meeting: { classId, classSubjectId, day, plans, sessionSlot },
+  next,
+}: {
+  /** Not today's, so there's nothing to start yet. */
+  isAhead?: boolean;
+  meeting: Shown & Pick<TodayMeeting, "classSubjectId" | "day" | "sessionSlot">;
+  next: NextPlan | null;
+}) {
+  const t = useExtracted();
+  const [plan] = plans;
+
+  if (plan) {
+    return isAhead ? (
+      <EnterLink href={getPlanPath(plan.id)} size="lg">
+        {t({ description: "[button] Opens the plan of a class.", message: "Open the plan" })}
+      </EnterLink>
+    ) : (
+      <EnterLink href={getTeachPath(plan.id)} size="lg">
+        {t({
+          description: "[button] A teacher starts giving a class.",
+          message: "Start the class",
+        })}
+      </EnterLink>
+    );
+  }
+
+  return next && classSubjectId ? (
+    <EnterLink
+      href={getNewPlanPath({
+        day,
+        gradeKey: next.gradeKey,
+        itemId: next.itemId,
+        slot: sessionSlot,
+        subjectId: classSubjectId,
+      })}
+      size="lg"
+    >
+      {t({ description: "[button] Plans the class this card is about.", message: "Plan it" })}
+    </EnterLink>
+  ) : (
+    <LearnLink
+      className={buttonVariants({ size: "lg", variant: "outline" })}
+      href={getClassPath(classId)}
+    >
+      {t({ description: "Opens the class's own page.", message: "Open the class" })}
+    </LearnLink>
   );
 }
 
@@ -60,12 +131,15 @@ function CardHead({
 export function ClassCard({
   isKept,
   meeting,
+  next,
   onSaidHowItWent,
   school,
   step,
 }: {
   isKept: boolean;
   meeting: TodayMeeting;
+  /** What this class would do next, when nobody planned it. */
+  next: NextPlan | null;
   onSaidHowItWent: () => void;
   school: School | null;
   step: DayStep;
@@ -100,14 +174,7 @@ export function ClassCard({
         </EnterLink>
       )}
       {step === "howItWent" && !isKept && <HowItWent meeting={meeting} onSaved={onSaidHowItWent} />}
-      {step === null && !isKept && (
-        <LearnLink
-          className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={getClassPath(classId)}
-        >
-          {t({ description: "Opens the class's own page.", message: "Open the class" })}
-        </LearnLink>
-      )}
+      {step === null && !isKept && <OpenClass meeting={meeting} next={next} />}
     </CardFrame>
   );
 }
@@ -116,23 +183,22 @@ export function ClassCard({
 export function NextClassCard({
   day,
   meeting,
+  next,
   school,
 }: {
   day: string;
   meeting: NonNullable<Today["next"]>;
+  next: NextPlan | null;
   school: School | null;
 }) {
-  const t = useExtracted();
-
   return (
     <CardFrame>
-      <CardHead day={day} meeting={meeting} school={school} />
-      <LearnLink
-        className={buttonVariants({ size: "lg", variant: "outline" })}
-        href={getClassPath(meeting.classId)}
-      >
-        {t({ description: "Opens the class's own page.", message: "Open the class" })}
-      </LearnLink>
+      <CardHead day={day} meeting={meeting} school={school}>
+        {meeting.plans.length === 0 && next && (
+          <span className="text-muted-foreground text-base">{next.title}</span>
+        )}
+      </CardHead>
+      <OpenClass isAhead meeting={meeting} next={next} />
     </CardFrame>
   );
 }

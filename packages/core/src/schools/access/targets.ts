@@ -11,6 +11,7 @@ export type SchoolTarget =
   | { enrollment: string }
   | { person: string }
   | { school: string }
+  | { session: string }
   /** A time a teacher has for families, which is that teacher's alone. */
   | { slot: string }
   /** Every subject of a class at once, which only whoever has the whole class or school reaches. */
@@ -135,6 +136,22 @@ const FINDERS: Record<
 
     return row && { ...NOTHING, ...row, personId: row.id };
   },
+  session: async (db, id) => {
+    const row = await db.classSession.findUnique({
+      select: { classSubject: { select: { classId: true, id: true } }, id: true, schoolId: true },
+      where: { id },
+    });
+
+    return (
+      row && {
+        ...NOTHING,
+        classId: row.classSubject.classId,
+        classSubjectId: row.classSubject.id,
+        id: row.id,
+        schoolId: row.schoolId,
+      }
+    );
+  },
   slot: async (db, id) => {
     const row = await db.meetingSlot.findUnique({
       select: { id: true, schoolId: true, teacherId: true },
@@ -220,6 +237,10 @@ export async function findTarget({
 
   if ("person" in target) {
     return FINDERS.person(db, target.person);
+  }
+
+  if ("session" in target) {
+    return FINDERS.session(db, target.session);
   }
 
   if ("slot" in target) {

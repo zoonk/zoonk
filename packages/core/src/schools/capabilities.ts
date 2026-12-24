@@ -102,6 +102,7 @@ import {
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
+import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
@@ -306,6 +307,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,
+  ...TEACHING_CAPABILITIES,
   ...TEST_CAPABILITIES,
   ...WRITING_CAPABILITIES,
 ];

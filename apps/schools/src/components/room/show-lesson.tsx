@@ -74,6 +74,7 @@ export function ShowLesson({
           question: null,
           race: null,
           screen,
+          step: null,
           turn: 0,
           until: 0,
         }}

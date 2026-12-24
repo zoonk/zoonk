@@ -1,15 +1,14 @@
 import "server-only";
-import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
 import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
+import { servePrivateFile } from "./serve-private-file";
 
 export type OwnFile =
   | { status: "unauthorized" }
@@ -167,26 +166,7 @@ export async function readOwnFile({
     return { status: "notFound" };
   }
 
-  const result = await get(pathname, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  if (result.stream === null) {
-    return { etag: result.blob.etag, status: "notModified" };
-  }
-
-  return {
-    contentType: result.blob.contentType,
-    etag: result.blob.etag,
-    status: "ready",
-    stream: result.stream,
-  };
+  return servePrivateFile({ ifNoneMatch, pathname });
 }
 
 /** `range` is the request's `Range` header, which a media element sends to play a clip. */

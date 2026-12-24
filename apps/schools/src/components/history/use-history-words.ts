@@ -14,6 +14,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const marks = useMarksHistoryWords();
 
   const calendar = t("School calendar");
+  const plan = t("Class plan");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
   const teacher = t("Teacher changed");
   const test = t("Test being made");
@@ -33,6 +34,8 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
+    answerNewerPlan: plan,
+    answerPlan: t("Class plan read"),
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),
@@ -42,6 +45,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changeGrading: grading,
     changeHelpers: t("Who students can ask for"),
     changePerson: t("Details"),
+    changePlan: plan,
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
     changeSignInSettings: t("How students sign in"),
@@ -74,11 +78,13 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     inviteStaff: t("Staff invited"),
     joinPeople: t("Two records joined"),
     joinSchool: t("Joined the school"),
+    keepOwnLessons: t("Lessons from a file"),
     leaveSchool: t("Left the school"),
     letGoAhead: t("Students can go ahead"),
     makeClass: t("Class added"),
     makeClassCards: t("Cards printed"),
     makeNextYear: t("Next year planned"),
+    movePlan: plan,
     moveStudent: t("Class changed"),
     openBoard: t({
       description: "The class's screen at the front of the room.",
@@ -95,11 +101,13 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     removeGuardian: t("Adult removed"),
     removeNote: t("Note taken back"),
     removeOwnCurriculum: grading,
+    removePlan: plan,
     removeSchoolDays: calendar,
     rereadSheet: t("Answer on paper corrected"),
     saveHealthNote: t("Health note"),
     saveImport: t("List of people brought in"),
     saveNote: t("Note"),
+    savePlans: plan,
     saveRole: t("What a role sees"),
     saveRoom: t({
       description: "What a class did in one lesson, saved from the teacher's phone.",
@@ -114,6 +122,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     }),
     seatNewcomer: t("New student placed"),
     seeCustody: t("What an adult may do"),
+    sendPlans: plan,
     setClassCurriculum: setup,
     setClassTeacher: teacher,
     setDayLength: calendar,
@@ -143,5 +152,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     takeCourseFromGrade: t("Course taken back"),
     undoEnrollmentChange: t("Class change undone"),
     undoImport: t("List of people taken back"),
+    undoPlanChange: plan,
   };
 }

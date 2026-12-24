@@ -4,6 +4,7 @@ import { type RoomBoard } from "@zoonk/core/schools/room/board";
 import { ItemPicture } from "@zoonk/learn/questions/item-picture";
 import { ItemLine, ItemStem, ItemText } from "@zoonk/learn/questions/item-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { BoardText } from "@zoonk/print/board-text";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
@@ -139,6 +140,37 @@ function BoardQuestion({ board }: { board: RoomBoard }) {
   );
 }
 
+/** A step of the class: its question as large as the room needs, and what's written on the board under it. */
+function BoardStep({
+  step: { board, language, say, title },
+}: {
+  step: NonNullable<RoomBoard["step"]>;
+}) {
+  const asked = say ?? title;
+
+  return (
+    <div
+      className="grid min-h-0 flex-1 content-center gap-[3cqw] overflow-hidden"
+      dir="auto"
+      lang={language}
+    >
+      <h1
+        className={cn(
+          "font-semibold tracking-tight text-balance wrap-anywhere",
+          getStemClass(asked.length),
+        )}
+      >
+        {asked}
+      </h1>
+      {board && (
+        <div className="bg-muted/60 rounded-[1.6cqw] p-[2.4cqw] text-[2.8cqw] leading-[1.35]">
+          <BoardText text={board} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** How many have answered, which says nothing about who or what. */
 function BoardCount({ answered, of }: Pick<RoomBoard, "answered" | "of">) {
   return (
@@ -182,7 +214,7 @@ export function RoomBoardView({
   board: RoomBoard;
   exit?: React.ReactNode;
 }) {
-  const { answer, answered, at, className, length, of, question, race, screen } = board;
+  const { answer, answered, at, className, length, of, question, race, screen, step } = board;
 
   return (
     <div
@@ -192,7 +224,7 @@ export function RoomBoardView({
       <div className="flex min-h-0 flex-1 flex-col gap-[2cqw] px-[3cqw] py-[2.2cqw]">
         <header className="flex shrink-0 items-center gap-[1.6cqw]">
           {exit}
-          <BoardSteps at={question || screen ? at : length} length={length} />
+          <BoardSteps at={question || screen || step ? at : length} length={length} />
           <span className="text-muted-foreground ms-auto text-[1.8cqw] leading-none">
             {className}
           </span>
@@ -200,6 +232,7 @@ export function RoomBoardView({
         <main aria-live="polite" className="flex min-h-0 flex-1 flex-col">
           <BoardQuestion board={board} />
           {screen && <FitScreen lesson={screen} />}
+          {step && <BoardStep step={step} />}
           {race && !question && <RaceTrack isOver teams={race.teams} />}
         </main>
         <footer className="flex shrink-0 items-end gap-[3cqw]">

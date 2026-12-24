@@ -14,8 +14,10 @@ import { digestSecret } from "../access/seal";
 import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { deriveCode } from "../keys/derive-key";
+import { type SharedPlan, getSharedPlan } from "../library/shared-items";
 import { toJson } from "../work/to-json";
 import { loadBoardLesson, readClassForLesson } from "./board-lesson";
+import { boardStepSchema, readBoardStep } from "./board-step";
 import { CARD_LETTERS, MOST_TEAMS } from "./room-answers";
 import { type RoomQuestionView, listAsked, openRoomSet, showToRoom } from "./room-set";
 
@@ -60,6 +62,7 @@ const boardSchema = z.object({
   race: raceSchema.nullable(),
   /** One screen of a lesson: the lesson, with only that one in it. */
   screen: z.custom<PlayableLibraryLesson>().nullable(),
+  step: boardStepSchema.nullable().default(null),
   /** Goes up with each change, so an older one that arrives late is dropped. */
   turn: z.int(),
   until: z.int(),
@@ -142,6 +145,13 @@ const shownSchema = z.discriminatedUnion("kind", [
     lessonId: uuidSchema(),
     version: z.int().positive(),
   }),
+  z.strictObject({
+    at: z.int().min(0).max(MOST_SCREENS),
+    kind: z.literal("step"),
+    /** The shared version on the phone, checked against what the class has. */
+    planId: uuidSchema(),
+    sessionId: uuidSchema(),
+  }),
   z.strictObject({ kind: z.literal("count") }),
   z.strictObject({ answer: answerSchema, kind: z.literal("answer"), race: raceSchema.nullable() }),
   z.strictObject({ kind: z.literal("finish"), race: raceSchema }),
@@ -180,8 +190,9 @@ function findQuestion({
 }
 
 type Loaded =
-  | { lesson: PlayableLibraryLesson; length: number; stage: ContentStage | null }
+  | { isShared: boolean; lesson: PlayableLibraryLesson; length: number; stage: ContentStage | null }
   | { question: RoomQuestionView }
+  | { plan: SharedPlan }
   | null;
 
 /** What's to be shown, read before the school's records open. */
@@ -197,23 +208,35 @@ async function loadShown({
     return question && { question };
   }
 
+  if (shown.kind === "step") {
+    const plan = await getSharedPlan(shown.planId);
+    return plan && { plan };
+  }
+
   if (shown.kind !== "screen") {
     return null;
   }
 
-  const [lesson, stage] = await Promise.all([
+  const [loaded, stage] = await Promise.all([
     loadBoardLesson(shown),
     readLessonStage(shown.lessonId),
   ]);
 
-  const step = lesson?.steps[shown.at];
+  const step = loaded?.lesson.steps[shown.at];
 
-  return lesson && step
-    ? { length: lesson.steps.length, lesson: { ...lesson, steps: [step] }, stage }
+  return loaded && step
+    ? {
+        isShared: loaded.isShared,
+        length: loaded.lesson.steps.length,
+        lesson: { ...loaded.lesson, steps: [step] },
+        stage,
+      }
     : null;
 }
 
-type Said = Pick<RoomBoard, "answer" | "at" | "length" | "question" | "race" | "screen">;
+type Said = Pick<RoomBoard, "answer" | "at" | "length" | "question" | "race" | "screen" | "step">;
+
+const EMPTY = { answer: null, question: null, race: null, screen: null, step: null };
 
 /** What changes on the wall. A count or an answer is about the question that's there. */
 function change({
@@ -222,28 +245,26 @@ function change({
   was,
 }: {
   loaded: Loaded;
-  shown: Exclude<Shown, { kind: "nothing" }>;
+  shown: Exclude<Shown, { kind: "nothing" | "step" }>;
   was: RoomBoard | null;
 }): Said | null {
-  const empty = { answer: null, question: null, race: null, screen: null };
-
   switch (shown.kind) {
     case "answer":
       return was && { ...was, answer: shown.answer, race: shown.race };
     case "count":
       return was;
     case "finish":
-      return was && { ...was, ...empty, race: shown.race };
+      return was && { ...was, ...EMPTY, race: shown.race };
     case "question": {
       const { at, length, race } = shown;
 
       return loaded && "question" in loaded
-        ? { ...empty, at, length, question: loaded.question, race }
+        ? { ...EMPTY, at, length, question: loaded.question, race }
         : null;
     }
     case "screen":
       return loaded && "lesson" in loaded
-        ? { ...empty, at: shown.at, length: loaded.length, screen: loaded.lesson }
+        ? { ...EMPTY, at: shown.at, length: loaded.length, screen: loaded.lesson }
         : null;
     default:
       return shown satisfies never;
@@ -268,7 +289,7 @@ export const showOnBoard = defineSchoolChange({
     if (
       loaded &&
       "lesson" in loaded &&
-      !(await readClassForLesson({ classId, db, now, school, stage: loaded.stage }))
+      !(await readClassForLesson({ classId, db, loaded, now, school }))
     ) {
       return refuse("notThere");
     }
@@ -294,7 +315,15 @@ export const showOnBoard = defineSchoolChange({
       return nothing;
     }
 
-    const next = change({ loaded, shown, was });
+    const found =
+      shown.kind === "step" && loaded && "plan" in loaded
+        ? await readBoardStep({ ...shown, classSubjectId, db, plan: loaded.plan })
+        : null;
+
+    const next =
+      shown.kind === "step"
+        ? found && { ...EMPTY, ...found, at: shown.at }
+        : change({ loaded, shown, was });
 
     if (!next) {
       return refuse("notThere");

@@ -1,70 +1,216 @@
+import { type CheckQuestion, type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
+import { BoardText, toBoardBlocks } from "../board-text";
+import { ClassFigureView } from "../class-figure";
 import { type DocumentProps, PrintDocument } from "../print-document";
-import { PrintText, type SpeakMath } from "../print-text";
+import { toChoiceLetter } from "../questions";
 import { type School, SchoolHeader } from "../school-header";
 
-type PlanStep = {
+type PlanStep = Pick<SchoolClass["steps"][number], "board" | "do" | "minutes" | "say" | "title"> & {
+  /** What this room does differently, when it has more than a board. */
+  change: string | null;
   /** In words, such as "5 min". */
   length: string;
-  minutes: number;
-  text: string;
-  /** On the clock, such as "9:05". */
-  time: string;
-  title: string;
+  /** On the clock, such as "9:05". Null for a class nobody gave a time. */
+  time: string | null;
+  watch: string;
+};
+
+/** Every label on the page, in the school's language. */
+export type ClassPlanWords = {
+  ahead: string;
+  ask: string;
+  before: string;
+  behind: string;
+  board: string;
+  bring: string;
+  careful: string;
+  check: string;
+  mistakes: string;
+  theySay: string;
+  trouble: string;
+  watch: string;
 };
 
 type ClassPlanProps = DocumentProps & {
-  /** What to tick off before class. */
-  bring: { items: string[]; title: string };
+  /** Empty when the class has no quick check. */
+  check: readonly CheckQuestion[];
   details: string[];
+  icons: React.ComponentProps<typeof ClassFigureView>["icons"];
+  plan: Pick<SchoolClass, "activity" | "ahead" | "behind" | "bring" | "goal" | "mistakes">;
   school: School;
-  speakMath: SpeakMath;
-  steps: PlanStep[];
+  steps: readonly PlanStep[];
   title: string;
+  words: ClassPlanWords;
 };
 
-/** A class on one page, each step as tall as it is long, so a glance says where the class should be. */
-export function ClassPlan({
-  bring,
-  details,
-  school,
-  speakMath,
-  steps,
-  title,
-  ...document
-}: ClassPlanProps) {
-  const minutes = steps.reduce((total, step) => total + step.minutes, 0);
-
+function Step({ step, words }: { step: PlanStep; words: ClassPlanWords }) {
   return (
-    <PrintDocument {...document} footer={`${school.name} · ${title}`} kind="class-plan">
-      <SchoolHeader details={details} school={school} />
-      <h1>{title}</h1>
-      <section>
-        <h2>{bring.title}</h2>
-        <ul data-slot="tick-list">
-          {bring.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
-      <ol data-slot="plan-steps">
-        {steps.map((step) => (
-          <li
-            key={step.time}
-            style={{ minHeight: `calc(var(--steps) * ${step.minutes / minutes})` }}
-          >
-            <p data-slot="plan-time">
-              <strong>{step.time}</strong>
-              <span>{step.length}</span>
+    <li style={{ flexGrow: step.minutes }}>
+      <p data-slot="plan-time">
+        <strong>{step.time ?? step.length}</strong>
+        {step.time && <span>{step.length}</span>}
+      </p>
+      <div>
+        <h2>{step.title}</h2>
+        <p>{step.do}</p>
+        {step.say && (
+          <p data-slot="plan-say">
+            <q>{step.say}</q>
+          </p>
+        )}
+        {step.change && <p>{step.change}</p>}
+        <p data-slot="plan-watch">
+          <b>{words.watch}</b> {step.watch}
+        </p>
+      </div>
+      {step.board && (
+        <div data-slot="plan-board">
+          <b>{words.board}</b>
+          <BoardText text={step.board} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Labeled({ label, text }: { label: string; text: string | null }) {
+  return (
+    text && (
+      <p>
+        <b>{label}</b> {text}
+      </p>
+    )
+  );
+}
+
+function Activity({
+  activity,
+  words,
+}: {
+  activity: SchoolClass["activity"];
+  words: ClassPlanWords;
+}) {
+  return (
+    <section>
+      <h2>{activity.title}</h2>
+      <p>{activity.groups}</p>
+      <Labeled label={words.before} text={activity.prepare} />
+      <ol data-slot="activity-steps">
+        {activity.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <p data-slot="plan-say">
+        <q>{activity.question}</q>
+      </p>
+      <Labeled label={words.theySay} text={activity.answer} />
+      <Labeled label={words.trouble} text={activity.trouble} />
+      <Labeled label={words.careful} text={activity.safety} />
+    </section>
+  );
+}
+
+/** The table a question is about, already written out for the board. */
+function isOnBoard({ board, figure }: Pick<CheckQuestion, "board" | "figure">): boolean {
+  return (
+    figure?.kind === "table" &&
+    board !== null &&
+    toBoardBlocks(board).some((block) => block.kind === "table" && block.cells.length > 1)
+  );
+}
+
+function Check({
+  check,
+  icons,
+  words,
+}: {
+  check: ClassPlanProps["check"];
+  icons: ClassPlanProps["icons"];
+  words: ClassPlanWords;
+}) {
+  return (
+    <section data-slot="plan-check">
+      <h2>{words.check}</h2>
+      <ol>
+        {check.map(({ board, figure, options, question }, index) => (
+          <li key={question}>
+            <p>
+              <b>{index + 1}</b> {question}
             </p>
-            <div>
-              <h2>{step.title}</h2>
-              <p>
-                <PrintText speakMath={speakMath} text={step.text} />
-              </p>
-            </div>
+            {board && <BoardText text={board} />}
+            {figure && !isOnBoard({ board, figure }) && (
+              <ClassFigureView
+                figure={figure}
+                icons={icons}
+                id={`plan-check-${index}`}
+                label={question}
+              />
+            )}
+            <ul>
+              {options.map(({ isCorrect, text }, option) => (
+                <li data-right={isCorrect || undefined} key={text}>
+                  <b>{toChoiceLetter(option)}</b> {text}
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/**
+ * A class on one sheet. The front is the class at a glance, with what goes on the board beside
+ * each step and more room for the longer ones; the back has what's read once: the activity, the likely mistakes and the quick check.
+ */
+export function ClassPlan({
+  check,
+  details,
+  icons,
+  plan: { activity, ahead, behind, bring, goal, mistakes },
+  school,
+  steps,
+  title,
+  words,
+  ...document
+}: ClassPlanProps) {
+  return (
+    <PrintDocument {...document} footer={`${school.name} · ${title}`} kind="class-plan">
+      <div data-slot="plan-front">
+        <SchoolHeader details={details} school={school} />
+        <h1>{title}</h1>
+        <section>
+          <h2>{words.bring}</h2>
+          <ul data-slot="tick-list">
+            {bring.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+        <ol data-slot="plan-steps">
+          {steps.map((step) => (
+            <Step key={step.title} step={step} words={words} />
+          ))}
+        </ol>
+      </div>
+      <div data-slot="plan-back">
+        <p data-slot="plan-say">{goal}</p>
+        <Activity activity={activity} words={words} />
+        <section>
+          <h2>{words.mistakes}</h2>
+          {mistakes.map(({ ask, noticed, seen }) => (
+            <div data-slot="plan-mistake" key={seen}>
+              <p>{seen}</p>
+              <Labeled label={words.ask} text={ask} />
+              <p>{noticed}</p>
+            </div>
+          ))}
+          <Labeled label={words.behind} text={behind} />
+          <Labeled label={words.ahead} text={ahead} />
+        </section>
+        {check.length > 0 && <Check check={check} icons={icons} words={words} />}
+      </div>
     </PrintDocument>
   );
 }
