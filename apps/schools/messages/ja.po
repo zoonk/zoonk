@@ -4629,7 +4629,7 @@ msgstr "{mark}以下"
 #: src/components/marks/mark-cell.tsx
 msgctxt "fwHwmL"
 msgid "Doesn’t count"
-msgstr "成績に入れない"
+msgstr "対象外"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "W-AUZb"
@@ -5418,7 +5418,7 @@ msgstr "学校に参加"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "この学校に在籍なし"
+msgstr "学校を離れました"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -10919,7 +10919,7 @@ msgstr "最低料金は年{bill}です。"
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "生徒{count}人以上なら、「学校とレッスン」の料金が3分の2になります。"
+msgstr "生徒{count}人以上なら、「学校とレッスン」が約33%引きになります。"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -12004,7 +12004,7 @@ msgstr "出席がまだのクラスはありません"
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, other {人が出席（出席をとった#クラス）}}"
+msgstr "{count, plural, other {出席（出席をとった#クラスの合計）}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
