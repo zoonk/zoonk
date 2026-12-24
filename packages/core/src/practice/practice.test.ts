@@ -350,7 +350,7 @@ describe("a practice", () => {
   });
 
   it("gives an owner with no plan one practice and the ways back into it, and nobody else", async () => {
-    const alone = await makeTeamsWorld();
+    const alone = await makeTeamsWorld({ isPaid: false });
 
     const start = (persona: "nina" | "victor") =>
       alone.as(persona, () =>
@@ -622,7 +622,7 @@ describe("a practice", () => {
   });
 
   it("starts nothing once chats are off, and lets whoever is in one finish", async () => {
-    const other = await makeTeamsWorld();
+    const other = await makeTeamsWorld({ isPaid: false });
     const mine = world;
     world = other;
 
