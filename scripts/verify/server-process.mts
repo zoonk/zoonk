@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getPortlessEnvironment } from "../dev/config.mts";
-import { getPnpmCommand } from "../dev/process.mts";
+import { findServicePort } from "../dev/service-port.mts";
 
 const SECONDS_PER_MINUTE = 60;
 /** Linux's clock ticks per second (`getconf CLK_TCK`), 100 on every common kernel. */
@@ -21,37 +21,20 @@ function parseCpuTime(text: string): number {
   return Math.round(seconds * MS_PER_SECOND);
 }
 
-function read(command: string, args: string[], environment = process.env): string {
+function read(command: string, args: string[]): string {
   try {
-    return execFileSync(command, args, {
-      encoding: "utf8",
-      env: environment,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
+    return execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return "";
   }
 }
 
-/** The local port behind a `pnpm dev` or `pnpm start` route, from `portless list`'s "-> localhost:4242". */
-function findPortlessPort(url: URL): string | undefined {
-  const pnpm = getPnpmCommand(process.env);
-
-  const routes = read(pnpm.command, [...pnpm.args, "exec", "portless", "list"], {
-    ...process.env,
-    ...getPortlessEnvironment(),
-  });
-
-  const route = routes.split("\n").find((line) => line.trim().startsWith(`${url.origin} `));
-  return /->\s+localhost:(?<port>\d+)/u.exec(route ?? "")?.groups?.port;
-}
-
-function findPort(url: URL): string | undefined {
-  if (["127.0.0.1", "localhost"].includes(url.hostname)) {
-    return url.port;
+function findPort(url: URL): number | undefined {
+  if (url.port === getPortlessEnvironment().PORTLESS_PORT) {
+    return findServicePort(url.hostname);
   }
 
-  return url.hostname.endsWith(".localhost") ? findPortlessPort(url) : undefined;
+  return /^127\.0\.0\.1$|(?:^|\.)localhost$/u.test(url.hostname) ? Number(url.port) : undefined;
 }
 
 /** The pid in `ss -ltnpH`'s process column: `users:(("next-server (v1",pid=4297,fd=21))`. */
@@ -61,7 +44,7 @@ function parseListeningPid(listing: string): number | null {
 }
 
 /** On Linux, `lsof` misses the dual-stack socket `next start` listens on; `ss` reports it. */
-function findListeningPid(port: string): number | null {
+function findListeningPid(port: number): number | null {
   return process.platform === "linux"
     ? parseListeningPid(read("ss", ["-ltnpH", `sport = :${port}`]))
     : Number(read("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-t"]).split("\n")[0]) || null;
