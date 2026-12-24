@@ -4,8 +4,8 @@ import { checkDomainAction, requestProtectedAction } from "@/lib/dashboard/setti
 import { type DomainRecord } from "@zoonk/core/brands/domains/actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { Label } from "@zoonk/ui/components/label";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -25,7 +25,6 @@ export function ConnectDomain() {
 
   return (
     <form
-      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -34,23 +33,31 @@ export function ConnectDomain() {
         }
       }}
     >
-      <Label htmlFor={id}>{t("Use your own domain")}</Label>
-      <div className="flex gap-2">
-        <Input
-          autoCapitalize="none"
-          autoComplete="off"
-          className="flex-1"
-          id={id}
-          inputMode="url"
-          onChange={(event) => setHostname(event.target.value)}
-          placeholder={EXAMPLE}
-          spellCheck={false}
-          value={hostname}
-        />
-        <Button busy={pending} disabled={!value} type="submit" variant="outline">
-          {t({ description: "Connects a company's own web address.", message: "Connect" })}
-        </Button>
-      </div>
+      <Field>
+        <FieldLabel htmlFor={id}>{t("Use your own domain")}</FieldLabel>
+        <div className="flex gap-2">
+          <Input
+            autoCapitalize="none"
+            autoComplete="off"
+            className="flex-1"
+            id={id}
+            inputMode="url"
+            onChange={(event) => setHostname(event.target.value)}
+            placeholder={EXAMPLE}
+            spellCheck={false}
+            value={hostname}
+          />
+          <Button
+            busy={pending}
+            className="min-w-24"
+            disabled={!value}
+            type="submit"
+            variant="outline"
+          >
+            {t({ description: "Connects a company's own web address.", message: "Connect" })}
+          </Button>
+        </div>
+      </Field>
     </form>
   );
 }

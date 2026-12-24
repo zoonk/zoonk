@@ -1332,6 +1332,7 @@ msgstr "Własna AI"
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/settings/page-address.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "jvo0vs"
 msgid "Save"
@@ -2056,12 +2057,6 @@ msgstr "Nie udało się wczytać pozostałych rekordów. Wróć za kilka minut."
 msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "Odłącz {hostname}"
-
-#. Moves a company's page to the address typed.
-#: src/components/dashboard/settings/page-address.tsx
-msgctxt "BY343C"
-msgid "Change"
-msgstr "Zmień"
 
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
