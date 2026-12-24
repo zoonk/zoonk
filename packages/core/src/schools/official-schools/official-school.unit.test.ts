@@ -63,7 +63,7 @@ describe("an official list of schools", () => {
     expect(read("gias", england)).toMatchObject({
       isPublic: true,
       place: "GB-ENG",
-      stages: ["1", "2", "3", "4", "5"],
+      stages: ["R", "1", "2", "3", "4", "5", "6"],
     });
 
     expect(read("gias", { ...england, "EstablishmentStatus (name)": "Closed" })).toBeNull();

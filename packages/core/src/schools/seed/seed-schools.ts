@@ -351,7 +351,7 @@ const OAKFIELD: SeededSchool = {
   contract: ENDING_TRIAL,
   key: "seed-oakfield",
   name: "Oakfield Primary",
-  place: "GB",
+  place: "GB-ENG",
   staff: [
     { email: at("priya"), name: ["Priya", "Nair"], role: "principal" },
     { email: at("alun"), name: ["Alun", "Rees"], place: { inClass: "5 Elm" }, role: "teacher" },
