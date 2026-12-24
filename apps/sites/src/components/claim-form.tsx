@@ -16,7 +16,9 @@ import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { AddressField } from "./address-field";
 import { type WebMethod, useMethodNames } from "./claim-words";
+import { type Address } from "./use-address";
 
 const OPTION_CLASS =
   "border-input has-checked:border-foreground has-checked:bg-muted min-h-control flex cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm font-medium";
@@ -103,56 +105,6 @@ function linkToTerms(locale: string) {
   };
 }
 
-function addressOf(name: string) {
-  return `${name}.zoonk.app`;
-}
-
-/** The names their website gives the page. Another one is for us to check. */
-function Addresses({
-  addresses,
-  onChange,
-  value,
-  website,
-}: {
-  addresses: string[];
-  onChange: (slug: string) => void;
-  value: string;
-  website: string;
-}) {
-  const t = useExtracted();
-
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{t("Your page’s address")}</legend>
-      {addresses.length > 1 ? (
-        addresses.map((address) => (
-          <label className={OPTION_CLASS} key={address}>
-            <RadioInput
-              checked={address === value}
-              name="address"
-              onChange={() => onChange(address)}
-              value={address}
-            />
-            <span className="min-w-0 wrap-anywhere">{addressOf(address)}</span>
-          </label>
-        ))
-      ) : (
-        <p className="text-base wrap-anywhere">{addressOf(value)}</p>
-      )}
-      <a
-        className="soft-link text-muted-foreground self-start text-sm"
-        href={`mailto:hello@zoonk.com?subject=${encodeURIComponent(website)}`}
-      >
-        {t({
-          description:
-            "Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.",
-          message: "Ask for another",
-        })}
-      </a>
-    </fieldset>
-  );
-}
-
 /** The address a code just proved, in the place of the field it was typed in. */
 function ProvenEmail({ email }: { email: string }) {
   const t = useExtracted();
@@ -170,7 +122,7 @@ function ProvenEmail({ email }: { email: string }) {
 
 /** The page's address, and how the person shows it's theirs. */
 export function ClaimForm({
-  addresses,
+  address,
   busy,
   emailAllowed,
   error,
@@ -179,14 +131,12 @@ export function ClaimForm({
   name,
   onMethod,
   onName,
-  onSlug,
   onSubmit,
   owner,
   proven,
-  slug,
   website,
 }: {
-  addresses: string[];
+  address: Address;
   busy: boolean;
   /** False for a website whose page waits for proof that only its site can give. */
   emailAllowed: boolean;
@@ -196,13 +146,11 @@ export function ClaimForm({
   name: string;
   onMethod: (method: ClaimMethod) => void;
   onName: (name: string) => void;
-  onSlug: (slug: string) => void;
   onSubmit: () => void;
   /** Who the page goes to, on the way's last step. */
   owner: React.ReactNode;
   /** The address they signed in with, which already shows it's theirs. */
   proven: string | null;
-  slug: string;
   website: string;
 }) {
   const t = useExtracted();
@@ -218,9 +166,7 @@ export function ClaimForm({
         onSubmit();
       }}
     >
-      {!hasOwner && (
-        <Addresses addresses={addresses} onChange={onSlug} value={slug} website={website} />
-      )}
+      {!hasOwner && <AddressField address={address} />}
 
       {proven && <ProvenEmail email={proven} />}
 
@@ -239,7 +185,14 @@ export function ClaimForm({
       {owner}
 
       <div className="flex flex-col gap-3">
-        <EnterButton busy={busy} className="w-full" enter="host" size="lg" type="submit">
+        <EnterButton
+          busy={busy}
+          className="w-full"
+          disabled={address.problem !== null}
+          enter="host"
+          size="lg"
+          type="submit"
+        >
           {proven ? t("Make it yours") : next}
         </EnterButton>
         {error}

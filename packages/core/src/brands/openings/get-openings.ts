@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
@@ -20,8 +20,8 @@ function findPublicCompany(brandSlug: string) {
   return prisma.organization.findFirst({
     select: { brandSite: { select: { paysJobPrep: true } }, id: true },
     where: {
+      ...getAddressWhere(brandSlug),
       brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
-      slug: brandSlug,
     },
   });
 }

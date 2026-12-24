@@ -479,6 +479,48 @@ msgctxt "XoOjvk"
 msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
 msgstr "{count, plural, =0 {Aucune leçon restante} one {# leçon restante} other {# leçons restantes}}"
 
+#. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "Une autre entreprise utilise déjà ce nom. Essaie-en un autre."
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Cette adresse ne peut pas être utilisée. Essaie-en une autre."
+
+#. Under the address someone picks for their company's page. A page keeps its old addresses, and this one already has as many as it can.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "Cette page a déjà trop d’adresses. Écris à hello@zoonk.com pour en obtenir une autre."
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Trop de tentatives. Réessaie dans quelque temps."
+
+#: src/components/address-field.tsx
+#: src/components/keep-going-button.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "Une erreur s’est produite. Réessaie dans un instant."
+
+#: src/components/address-field.tsx
+msgctxt "2WLaH7"
+msgid "Your page’s address"
+msgstr "Adresse de ta page"
+
+#: src/components/address-field.tsx
+msgctxt "g8lxJo"
+msgid "You can use this address"
+msgstr "Tu peux utiliser cette adresse"
+
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
 msgctxt "LBBI_l"
@@ -548,17 +590,6 @@ msgstr "Continuer"
 msgctxt "gVNObT"
 msgid "How to show it’s your website"
 msgstr "Comment prouver que ce site est à toi"
-
-#: src/components/claim-form.tsx
-msgctxt "2WLaH7"
-msgid "Your page’s address"
-msgstr "Adresse de ta page"
-
-#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
-#: src/components/claim-form.tsx
-msgctxt "tEOsXk"
-msgid "Ask for another"
-msgstr "En demander une autre"
 
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
@@ -647,33 +678,11 @@ msgctxt "i0wGyQ"
 msgid "Code for the page’s head"
 msgstr "Code pour la balise head de la page"
 
-#. Another company already has this address, or one that looks the same.
-#: src/components/claim-words.ts
-msgctxt "YLPLDz"
-msgid "Someone else has this address. Try another."
-msgstr "Cette adresse est déjà utilisée par une autre entreprise. Essaie-en une autre."
-
-#: src/components/claim-words.ts
-msgctxt "aw3guc"
-msgid "This address can’t be used. Try another."
-msgstr "Cette adresse ne peut pas être utilisée. Essaie-en une autre."
-
-#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
-#: src/components/claim-words.ts
-msgctxt "zBHSD3"
-msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
-msgstr "Cette adresse ne correspond pas à {website}. Écris à hello@zoonk.com pour la demander."
-
 #. When too many codes were emailed to people at a company today, so only its website can show whose it is.
 #: src/components/claim-words.ts
 msgctxt "cvyX0a"
 msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
 msgstr "Nous avons envoyé trop de codes à {website} aujourd’hui. Prouve que ce site est à toi de l’une de ces façons."
-
-#: src/components/claim-words.ts
-msgctxt "zc4far"
-msgid "Too many tries. Try again in a while."
-msgstr "Trop de tentatives. Réessaie dans quelque temps."
 
 #: src/components/claim-words.ts
 msgctxt "-6jRxa"
@@ -703,12 +712,6 @@ msgstr "Quelqu’un gère déjà cette page. Utilise ton site pour prouver qu’
 msgctxt "60gbuH"
 msgid "That code didn’t work. Send a new one."
 msgstr "Ce code n’a pas fonctionné. Envoie-en un nouveau."
-
-#: src/components/claim-words.ts
-#: src/components/keep-going-button.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "Une erreur s’est produite. Réessaie dans un instant."
 
 #: src/components/claim-words.ts
 msgctxt "JtiPvI"
@@ -2220,6 +2223,12 @@ msgstr "Impossible de charger les autres enregistrements. Reviens dans quelques 
 msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "Déconnecter {hostname}"
+
+#. Moves a company's page to the address typed.
+#: src/components/dashboard/settings/page-address.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr "Modifier"
 
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx

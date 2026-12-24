@@ -25,7 +25,7 @@ export function ConnectDomain() {
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
 

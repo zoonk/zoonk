@@ -6,6 +6,8 @@ import { type BrandActionInput } from "../approvals/brand-actions";
 import { type BrandActionProblem } from "../approvals/define-brand-action";
 import { storeBrandAction } from "../approvals/request-brand-action";
 import { MONTHLY_LIMIT_CENTS } from "../billing/limit-contract";
+import { addressSchema } from "../pages/change-address";
+import { storeAddressChange } from "../pages/request-address-change";
 import { defineCapability } from "./define-capability";
 
 const preparedSchema = z.object({
@@ -19,13 +21,21 @@ const preparedSchema = z.object({
 });
 
 const PROBLEMS: Partial<Record<BrandActionProblem, string>> = {
+  addressRefused:
+    "This address can't be used. Use at least 3 lowercase letters, numbers and dashes, and no word that reads as Zoonk's own, such as login.",
+  addressTaken: "Another company has this address or goes by this name. Pick another.",
+  addressesFull:
+    "This page already holds as many addresses as it can. It can go back to one it had. For a new one, they write to hello@zoonk.com.",
   languageAdded: "The page is already in this language.",
+  tooManyAddresses: "Too many new addresses were tried today. Try again tomorrow.",
 };
 
 /** The tool's own person signs it with a passkey on zoonk.com, as they would from the dashboard. */
 async function prepare(actor: BrandActor, action: BrandActionInput) {
-  const stored = await storeBrandAction(actor, action);
+  return answer(await storeBrandAction(actor, action));
+}
 
+function answer(stored: Awaited<ReturnType<typeof storeBrandAction>>) {
   return stored.status === "approvalNeeded"
     ? {
         data: {
@@ -104,4 +114,25 @@ export const preparePageLanguage = defineCapability({
   run: (actor, { language }) => prepare(actor, { input: { language }, kind: "addPageLanguage" }),
   summary: "Prepare your page in one more language, for an admin to approve",
   title: "Prepare a page language",
+});
+
+export const preparePageAddress = defineCapability({
+  command: "page address",
+  description:
+    "Prepares another address for the company's page: the name before .zoonk.app. The one it has goes on opening the page. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+  effect: "propose",
+  input: z.strictObject({
+    name: addressSchema.meta({
+      description:
+        "The name before .zoonk.app, such as acme for acme.zoonk.app: lowercase letters, numbers and dashes. A name from the company's own website is always fine; no other company's name works",
+    }),
+  }),
+  method: "POST",
+  name: "prepare_page_address",
+  output: preparedSchema,
+  path: "/page/address",
+  role: "owner",
+  run: async (actor, { name }) => answer(await storeAddressChange(actor, name)),
+  summary: "Prepare another address for your page, for an owner to approve",
+  title: "Prepare a page address",
 });

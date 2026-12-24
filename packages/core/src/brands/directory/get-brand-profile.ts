@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
@@ -28,7 +28,7 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
       },
       products: { orderBy: { id: "asc" }, select: { id: true, name: true } },
     },
-    where: { kind: "brand", slug: { equals: brandSlug, not: AI_ORG_SLUG } },
+    where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { not: AI_ORG_SLUG } },
   });
 }
 

@@ -112,7 +112,7 @@ async function requestPage({
 
     // A brand we wrote about before keeps its address only when its own website spells it.
     const keepsName =
-      isNameOfDomain({ domain, name: company.name, slug: company.slug }) &&
+      isNameOfDomain({ domain, slug: company.slug }) &&
       (await checkName({ domain, organizationId: company.id, slug: company.slug, tx })) ===
         "available";
 

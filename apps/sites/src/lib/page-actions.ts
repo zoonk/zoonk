@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
+import { checkSiteAddress } from "@zoonk/core/brands/pages/site-address";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -161,6 +162,17 @@ export async function finishProvenClaimAction(slug: Unchecked<string>) {
   const { organizationId } = site;
   const result = await finishProvenClaim({ organizationId, slug: parsed.data });
   return toClaimAnswer({ result, site });
+}
+
+/** Whether this page can have the address someone just typed, before they claim it or change it. */
+export async function checkAddressAction(slug: Unchecked<string>) {
+  const parsed = slugSchema.safeParse(slug);
+
+  if (!parsed.success || (await isBotGuest())) {
+    return "refused" as const;
+  }
+
+  return checkSiteAddress(parsed.data);
 }
 
 const searchSchema = z.object({

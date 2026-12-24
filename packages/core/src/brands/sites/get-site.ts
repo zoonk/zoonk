@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { BRAND_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
@@ -48,7 +48,7 @@ async function lookup(hostname: string) {
       slug: true,
     },
     where: address.slug
-      ? { slug: address.slug }
+      ? getAddressWhere(address.slug)
       : { brandDomain: { hostname, verifiedAt: { not: null } } },
   });
 
