@@ -61431,6 +61431,9 @@
             ],
             "additionalProperties": false
           },
+          "needsAttendance": {
+            "type": "boolean"
+          },
           "scales": {
             "type": "object",
             "additionalProperties": {
@@ -61659,6 +61662,7 @@
           "hasRecovery",
           "languages",
           "may",
+          "needsAttendance",
           "scales",
           "shownTerm",
           "students",
@@ -62924,6 +62928,50 @@
               "isClosed": {
                 "type": "boolean"
               },
+              "left": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "attendance": {
+                    "type": "boolean"
+                  },
+                  "subjects": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "isUnused": {
+                          "type": "boolean"
+                        },
+                        "owesRecovery": {
+                          "type": "boolean"
+                        },
+                        "terms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "isUnused",
+                        "owesRecovery",
+                        "terms"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "attendance",
+                  "subjects"
+                ],
+                "additionalProperties": false
+              },
               "mayClose": {
                 "type": "boolean"
               },
@@ -62954,6 +63002,7 @@
             },
             "required": [
               "isClosed",
+              "left",
               "mayClose",
               "shown",
               "toDecide",

@@ -13,7 +13,7 @@ import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
 import { findTermToFinish } from "./hold-subject";
-import { judgeYear, readSavedYears, readYearAttendance } from "./judge-year";
+import { judgeYear, readSavedYears, readYearAttendance, waitsForAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
 import { listOpenTests, openTestSchema } from "./open-tests";
 import { listScales } from "./paper-facts";
@@ -79,6 +79,8 @@ const gradesSchema = z.object({
     giveWork: z.boolean(),
     seePapers: z.boolean(),
   }),
+  /** No year ends here without attendance, and nobody took any of somebody in the class. */
+  needsAttendance: z.boolean(),
   /** By grade: these students' own, and the ones they earned a term in. */
   scales: z.record(z.string(), scaleSchema),
   shownTerm: z.string(),
@@ -265,6 +267,12 @@ export const seeGrades = defineSchoolRead({
         giveWork: mayMark && may("change", "work"),
         seePapers: hasWholeClass(""),
       },
+      needsAttendance: students.some(
+        (student) =>
+          !student.hasLeft &&
+          !years.get(student.enrollmentId)?.calculated &&
+          waitsForAttendance(judgeYear({ attendance, book, student })),
+      ),
       scales: listScales(book),
       shownTerm: findTermToFinish({ book, subjectKey: subject.key })?.key ?? "",
       students: students.map((student) => {
