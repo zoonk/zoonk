@@ -1,9 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { type PageRead, readDocumentPage } from "../documents/_utils/document-page";
 import { listOwnWebsites } from "./own-websites";
 import { isLinkedHelp, proveByLinks } from "./prove-by-links";
+
+vi.mock("../documents/_utils/document-page", () => ({ readDocumentPage: vi.fn() }));
+
+/** The front page at `front` has one link. Any other page of it isn't there. */
+function linkFrom(front: string, link: string) {
+  const page = { contentHash: "", mimeType: "text/html", text: "Help", title: "Help", url: front };
+  const read: PageRead = { heading: "", links: [link], page, status: "read" };
+  const gone: PageRead = { links: [], status: "notFound" };
+
+  vi.mocked(readDocumentPage).mockImplementation(async ({ url }) => (url === front ? read : gone));
+}
 
 /** A company that connected the help center it keeps at a host for those. */
 async function connected() {
@@ -31,15 +43,18 @@ describe("a hosted help center", () => {
     expect(isLinkedHelp({ linkedSites: [url], url: `${url}hc/en-us` })).toBe(true);
     expect(isLinkedHelp({ linkedSites: ["https://someone-else.zendesk.com/"], url })).toBe(false);
 
-    await expect(
-      proveByLinks({ ...website, links: ["https://someone-else.example/"] }),
-    ).resolves.toBe(false);
+    linkFrom(url, "https://someone-else.example/");
+
+    await expect(proveByLinks(website)).resolves.toBe(false);
 
     await expect(listOwn(organizationId)).resolves.toStrictEqual([]);
 
-    await expect(
-      proveByLinks({ ...website, links: [`https://www.${ownDomain ?? ""}/`] }),
-    ).resolves.toBe(true);
+    // Asked with a page further in, where anyone can write, it still reads the front one.
+    linkFrom(url, `https://www.${ownDomain ?? ""}/`);
+
+    await expect(proveByLinks({ ...website, url: `${url}hc/community/posts/1` })).resolves.toBe(
+      true,
+    );
 
     await expect(listOwn(organizationId)).resolves.toStrictEqual([documentId]);
   });
@@ -57,8 +72,8 @@ describe("a hosted help center", () => {
       where: { id: theirs.documentId },
     });
 
-    await expect(
-      proveByLinks({ ...mine, links: [`https://${mine.ownDomain ?? ""}/`] }),
-    ).resolves.toBe(false);
+    linkFrom(mine.url, `https://${mine.ownDomain ?? ""}/`);
+
+    await expect(proveByLinks(mine)).resolves.toBe(false);
   });
 });

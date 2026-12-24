@@ -39,39 +39,57 @@ export async function putSetupAway(tx: TransactionClient, { from, to }: Move): P
   });
 }
 
-/** When staff undo that, its academy is there to look over again. What customers ask isn't kept. */
+/**
+ * When staff undo that, its academy is there to look over again. What customers ask isn't kept. A page
+ * the other team took live stays live, so these courses wait, hidden, for their own team to show them.
+ */
 export async function bringSetupBack(tx: TransactionClient, { from, to }: Move): Promise<void> {
+  const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId: to } });
+  const mine = { course: { organizationId: from } };
+  const courses = await tx.academyCourse.count({ where: mine });
+
+  if (state === "ready") {
+    await tx.academyCourse.updateMany({
+      data: { hiddenAt: new Date() },
+      where: { ...mine, hiddenAt: null },
+    });
+  }
+
   await moveMaterial(tx, { from, to });
 
-  await tx.brandSite.updateMany({
-    data: { state: "draft" },
-    where: {
-      organization: { courses: { some: { academyCourse: { isNot: null } } } },
-      organizationId: to,
-      state: "found",
-    },
-  });
+  if (state === "found" && courses > 0) {
+    await tx.brandSite.update({ data: { state: "draft" }, where: { organizationId: to } });
+  }
 }
 
-/** Deletes for good what `putSetupAway` left in a hidden company. Returns the files to delete. */
+/**
+ * Deletes for good what `putSetupAway` left in a hidden company, with the lessons its courses had by
+ * then and the text only those were written from. Returns the files to delete.
+ */
 export async function deleteSetup(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<string[]> {
-  const files = await tx.brandDocument.findMany({ where: { organizationId, origin: "upload" } });
+  const courses = { academyCourse: { isNot: null }, organizationId };
+  const documents = { document: { organizationId } };
 
-  const pages = await tx.source.findMany({
-    select: { id: true },
-    where: {
-      brandDocuments: { every: { document: { organizationId } }, some: {} },
-      lessons: { none: {} },
-    },
-  });
+  const [files, pages] = await Promise.all([
+    tx.brandDocument.findMany({ where: { organizationId, origin: "upload" } }),
+    tx.source.findMany({
+      select: { id: true },
+      where: { brandDocuments: { every: documents, some: {} } },
+    }),
+  ]);
 
-  await tx.course.deleteMany({ where: { academyCourse: { isNot: null }, organizationId } });
+  await tx.lesson.deleteMany({ where: { homeChapter: { homeCourse: courses } } });
+  await tx.chapter.deleteMany({ where: { homeCourse: courses } });
+  await tx.course.deleteMany({ where: courses });
   await tx.academyShelf.deleteMany({ where: { organizationId } });
   await tx.brandDocument.deleteMany({ where: { organizationId } });
-  await tx.source.deleteMany({ where: { id: { in: pages.map(({ id }) => id) } } });
+
+  await tx.source.deleteMany({
+    where: { id: { in: pages.map(({ id }) => id) }, lessons: { none: {} } },
+  });
 
   return files.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat());
 }

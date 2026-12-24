@@ -65,17 +65,14 @@ export async function readWebsitePages({
     return { status: "skipped" };
   }
 
+  if (!isOwn && !(await proveByLinks({ documentId, organizationId, ownDomain, url }))) {
+    return { status: "skipped" };
+  }
+
   const home = await readDocumentPage({ base: url, url });
 
   if (home.status !== "read") {
     return { problem: home.status, status: "failed" };
-  }
-
-  if (
-    !isOwn &&
-    !(await proveByLinks({ documentId, links: home.links, organizationId, ownDomain, url }))
-  ) {
-    return { status: "skipped" };
   }
 
   const links = home.links.filter((link) => isLinkedPageOf({ base: url, url: link }));

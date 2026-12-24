@@ -514,6 +514,18 @@ describe("a page given to someone else", () => {
       files: [file.id],
       state: "draft",
     });
+
+    // The other team can have gone live meanwhile, and nobody showed these courses to everyone.
+    const second = await givePage(organizationId, await userFixture());
+
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+    await undoHandover({ disputeId: second.disputeId });
+
+    await expect(read()).resolves.toMatchObject({ courses: [course.id], state: "ready" });
+
+    await expect(
+      prisma.academyCourse.findUniqueOrThrow({ where: { courseId: course.id } }),
+    ).resolves.toMatchObject({ hiddenAt: expect.any(Date) });
   });
 
   it("names nobody to the next team until they agree again, and gives the first its people back", async () => {

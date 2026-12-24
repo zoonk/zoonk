@@ -87,16 +87,17 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await tx.member.deleteMany({ where: { organizationId } });
   await endConnections(tx, { organizationId });
 
-  const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId } });
-
-  if (state !== "ready") {
-    await putSetupAway(tx, move);
-  }
-
   // Read before its history moves away with it.
   await takeTeamWordsOff(tx, organizationId);
 
   await dropTeamWebsites(tx, organizationId);
+  const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId } });
+
+  // Once its websites count as nobody's, so no proof leaves with them.
+  if (state !== "ready") {
+    await putSetupAway(tx, move);
+  }
+
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
   await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });
