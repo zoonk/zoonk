@@ -22,7 +22,6 @@ export function GivenMenu({
   return (
     <MoreMenu
       busy={busy}
-      className="w-56"
       label={t({
         description: "Names a menu about one thing people were given to do, such as a course.",
         message: "More about {title}",

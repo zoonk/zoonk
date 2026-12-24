@@ -9,6 +9,7 @@ import { PATHS_PATH } from "@/lib/month-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { PencilIcon, Trash2Icon, UndoIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useGiveMonth } from "./open-give-month";
@@ -59,12 +60,16 @@ export function PathMenu({
 
   return (
     <>
-      <MoreMenu busy={pending} className="w-64">
+      <MoreMenu busy={pending}>
         <DropdownMenuItem onClick={() => setOpened("name")}>
-          {t("Change its name")}
+          <PencilIcon aria-hidden="true" />
+          {t("Rename")}
         </DropdownMenuItem>
         {canGive && stops.length > 0 && (
-          <DropdownMenuItem onClick={giveMonth.open}>{giveMonth.label}</DropdownMenuItem>
+          <DropdownMenuItem onClick={giveMonth.open}>
+            <UserPlusIcon aria-hidden="true" />
+            {giveMonth.label}
+          </DropdownMenuItem>
         )}
         {canGive &&
           stops.map(({ from, key, label }) => (
@@ -72,11 +77,13 @@ export function PathMenu({
               key={key}
               onClick={() => change(() => stopPathAction(company, { from, pathId }), { refusals })}
             >
+              <UndoIcon aria-hidden="true" />
               {label}
             </DropdownMenuItem>
           ))}
         {!isGiven && (
           <DropdownMenuItem onClick={() => setOpened("delete")} variant="destructive">
+            <Trash2Icon aria-hidden="true" />
             {t("Delete")}
           </DropdownMenuItem>
         )}
@@ -98,7 +105,7 @@ export function PathMenu({
               { refusals },
             )
           }
-          title={t("Change its name")}
+          title={t("Rename")}
           value={title}
         />
       )}

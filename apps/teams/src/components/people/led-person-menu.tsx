@@ -13,7 +13,6 @@ export function LedPersonMenu({ company, person }: { company: string; person: Aw
     <>
       <MoreMenu
         busy={away.pending}
-        className="w-64"
         label={t({
           description: "Names a menu about one person of a company.",
           message: "More about {name}",

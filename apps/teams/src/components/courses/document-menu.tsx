@@ -8,6 +8,13 @@ import { askToSignAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import {
+  FileMinusIcon,
+  FileSignatureIcon,
+  RefreshCwIcon,
+  Trash2Icon,
+  UploadIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { ACCEPTED_FILES, sendFile, useReadableFiles } from "./send-files";
@@ -74,6 +81,7 @@ export function DocumentMenu({
               })
             }
           >
+            <FileSignatureIcon aria-hidden="true" />
             {t({
               description:
                 "Makes a document, such as a handbook, something a company can give people to read and sign.",
@@ -83,6 +91,7 @@ export function DocumentMenu({
         )}
         {isFile && (
           <DropdownMenuItem onClick={() => input.current?.click()}>
+            <UploadIcon aria-hidden="true" />
             {t({
               description: "Puts a newer file in the place of a document.",
               message: "Send a newer one",
@@ -93,6 +102,7 @@ export function DocumentMenu({
           <DropdownMenuItem
             onClick={() => change(() => readAgainAction(company, { documentId }), { refusals })}
           >
+            <RefreshCwIcon aria-hidden="true" />
             {t("Read it again")}
           </DropdownMenuItem>
         )}
@@ -100,10 +110,14 @@ export function DocumentMenu({
           <DropdownMenuItem
             onClick={() => change(() => skipUnreadAction(company, { documentId }), { refusals })}
           >
+            <FileMinusIcon aria-hidden="true" />
             {t("Use it without those pages")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onClick={() => setIsLeaving(true)}>{t("Take it out")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setIsLeaving(true)} variant="destructive">
+          <Trash2Icon aria-hidden="true" />
+          {t("Take it out")}
+        </DropdownMenuItem>
       </MoreMenu>
       {isLeaving && (
         <ConfirmDialog

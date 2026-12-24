@@ -2351,11 +2351,13 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Un’altra lingua"
 
+#. Menu item: changes a team's name.
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
-msgctxt "plk1w8"
-msgid "Change its name"
-msgstr "Cambia nome"
+#: src/components/people/group-menu.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Rinomina"
 
 #. Opens who makes sure a course stays true. {name} does now.
 #: src/components/courses/course-menu.tsx
@@ -5994,12 +5996,6 @@ msgstr "Altro su {name}"
 msgctxt "Y6eI_G"
 msgid "Who’s in it"
 msgstr "Chi ne fa parte"
-
-#. Menu item: changes a team's name.
-#: src/components/people/group-menu.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "Rinomina"
 
 #: src/components/people/group-menu.tsx
 #: src/components/people/new-team.tsx

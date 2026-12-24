@@ -2,6 +2,7 @@
 
 import { MoreMenu } from "@/components/more-menu";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { SparklesIcon } from "lucide-react";
 import { useState } from "react";
 import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
 
@@ -17,7 +18,10 @@ export function LessonMenu(
   return (
     <>
       <MoreMenu>
-        <DropdownMenuItem onClick={() => setIsAsking(true)}>{label}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setIsAsking(true)}>
+          <SparklesIcon aria-hidden="true" />
+          {label}
+        </DropdownMenuItem>
       </MoreMenu>
       {isAsking && (
         <AskForChangeSheet {...asked} onClose={() => setIsAsking(false)} title={label} />

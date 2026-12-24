@@ -13,12 +13,15 @@ import { useRef, useState } from "react";
 import { type FeedbackFormRequest } from "./feedback-contract";
 import { FeedbackForm } from "./feedback-form";
 
-function FeedbackFormHeader({ isReport }: { isReport: boolean }) {
+function FeedbackFormHeader({
+  isReport,
+  title,
+}: Partial<Pick<FeedbackFormRequest, "isReport" | "title">>) {
   const t = useExtracted("feedback");
 
   return (
     <DrawerHeader closeLabel={t("Close")}>
-      <DrawerTitle>{isReport ? t("Report a problem") : t("Send feedback")}</DrawerTitle>
+      <DrawerTitle>{title ?? (isReport ? t("Report a problem") : t("Send feedback"))}</DrawerTitle>
     </DrawerHeader>
   );
 }
@@ -59,7 +62,7 @@ export function FeedbackFormDialog({
         initialFocus={request?.context.reportType === "saveFailure" ? dialogRef : undefined}
         ref={dialogRef}
       >
-        <FeedbackFormHeader isReport={request?.isReport ?? false} />
+        <FeedbackFormHeader isReport={request?.isReport} title={request?.title} />
 
         {request && (
           <FeedbackForm

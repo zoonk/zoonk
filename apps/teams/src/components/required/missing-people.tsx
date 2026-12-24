@@ -123,7 +123,6 @@ function PersonMenu({ company, person, today }: { company: string; person: Perso
     <>
       <MoreMenu
         busy={pending || away.pending}
-        className="w-56"
         label={t({
           description: "Names a menu about one person of a company.",
           message: "More about {name}",

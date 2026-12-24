@@ -5,6 +5,7 @@ import { useGive } from "@/components/give/give";
 import { MoreMenu } from "@/components/more-menu";
 import { getRequiredPath } from "@/lib/required-paths";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { ArchiveIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 export function RequirementMenu({
@@ -27,13 +28,17 @@ export function RequirementMenu({
       <MoreMenu>
         {from && (
           <DropdownMenuItem onClick={give.press}>
+            <UserPlusIcon aria-hidden="true" />
             {t({
               description: "Gives a course to people or teams at work. The next step asks who.",
               message: "Give it to…",
             })}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onClick={takeOff.press}>{takeOff.label}</DropdownMenuItem>
+        <DropdownMenuItem onClick={takeOff.press}>
+          <ArchiveIcon aria-hidden="true" />
+          {takeOff.label}
+        </DropdownMenuItem>
       </MoreMenu>
       {give.sheet}
       {takeOff.sheet}

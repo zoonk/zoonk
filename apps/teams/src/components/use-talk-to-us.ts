@@ -7,11 +7,14 @@ export function useTalkToUs(screen: string): { label: string; onClick: () => voi
   const t = useExtracted();
   const feedback = useContentFeedback();
 
+  const label = t({
+    description: "A link that opens an email to us, for a company with a question.",
+    message: "Talk to us",
+  });
+
   return {
-    label: t({
-      description: "A link that opens an email to us, for a company with a question.",
-      message: "Talk to us",
-    }),
-    onClick: () => feedback?.openFeedbackForm({ context: { screen }, isReport: false }),
+    label,
+    onClick: () =>
+      feedback?.openFeedbackForm({ context: { screen }, isReport: false, title: label }),
   };
 }

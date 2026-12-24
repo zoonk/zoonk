@@ -21,7 +21,6 @@ export function GroupMenu({ company, group }: { company: string; group: Group })
   return (
     <>
       <MoreMenu
-        className="w-56"
         label={t({
           description: "Names a menu about one team of a company.",
           message: "More about {name}",

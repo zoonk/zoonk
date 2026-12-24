@@ -7,6 +7,7 @@ import { changeTrainingAction, findColleaguesAction } from "@/lib/actions/traini
 import { getCompanyPath } from "@/lib/company-paths";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { DropdownMenuItem, DropdownMenuSwitchItem } from "@zoonk/ui/components/dropdown-menu";
+import { ArchiveIcon, PencilIcon, UserCheckIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type SeenTraining } from "./course-draft";
@@ -38,9 +39,11 @@ export function CourseMenu({
     <>
       <MoreMenu busy={pending}>
         <DropdownMenuItem onClick={() => setOpened("name")}>
-          {t("Change its name")}
+          <PencilIcon aria-hidden="true" />
+          {t("Rename")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setOpened("keeper")}>
+          <UserCheckIcon aria-hidden="true" />
           {keeper
             ? t({
                 description: "Opens who makes sure a course stays true. {name} does now.",
@@ -58,13 +61,17 @@ export function CourseMenu({
               })
             }
           >
+            <UsersIcon aria-hidden="true" />
             {t({
               description: "A switch: anybody at the company may take a course nobody gave them.",
               message: "Anybody can take it",
             })}
           </DropdownMenuSwitchItem>
         )}
-        <DropdownMenuItem onClick={takeOff.press}>{takeOff.label}</DropdownMenuItem>
+        <DropdownMenuItem onClick={takeOff.press}>
+          <ArchiveIcon aria-hidden="true" />
+          {takeOff.label}
+        </DropdownMenuItem>
       </MoreMenu>
       {opened === "name" && (
         <EditTextDialog
@@ -78,7 +85,7 @@ export function CourseMenu({
           onSave={(name) =>
             save(() => changeTrainingAction(company, { title: name, trainingId }), { refusals })
           }
-          title={t("Change its name")}
+          title={t("Rename")}
           value={title}
         />
       )}

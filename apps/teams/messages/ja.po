@@ -2351,10 +2351,12 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "別の言語"
 
+#. Menu item: changes a team's name.
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
-msgctxt "plk1w8"
-msgid "Change its name"
+#: src/components/people/group-menu.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
 msgstr "名前を変更する"
 
 #. Opens who makes sure a course stays true. {name} does now.
@@ -5994,12 +5996,6 @@ msgstr "「{name}」のその他の操作"
 msgctxt "Y6eI_G"
 msgid "Who’s in it"
 msgstr "メンバー"
-
-#. Menu item: changes a team's name.
-#: src/components/people/group-menu.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "名前を変更する"
 
 #: src/components/people/group-menu.tsx
 #: src/components/people/new-team.tsx

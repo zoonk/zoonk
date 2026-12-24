@@ -12,13 +12,11 @@ import { useExtracted } from "next-intl";
 export function MoreMenu({
   busy,
   children,
-  className,
   label,
   row = false,
 }: {
   busy?: boolean;
   children: React.ReactNode;
-  className?: string;
   label?: string;
   row?: boolean;
 }) {
@@ -46,7 +44,7 @@ export function MoreMenu({
           />
         }
       />
-      <DropdownMenuContent align="end" className={className}>
+      <DropdownMenuContent align="end" className="w-64">
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

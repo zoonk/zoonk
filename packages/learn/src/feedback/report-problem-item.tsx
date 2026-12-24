@@ -37,7 +37,9 @@ export function SendFeedbackItem({ label, screen }: { label?: string; screen: st
   return (
     <DropdownMenuItem
       aria-haspopup="dialog"
-      onClick={() => feedback.openFeedbackForm({ context: { screen }, isReport: false })}
+      onClick={() =>
+        feedback.openFeedbackForm({ context: { screen }, isReport: false, title: label })
+      }
     >
       <MessageSquareIcon aria-hidden="true" />
       {label ?? t("Send feedback")}
