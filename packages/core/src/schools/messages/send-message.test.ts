@@ -383,8 +383,11 @@ describe("a message to families", { timeout: 60_000 }, () => {
 
     // A step that died is tried again in ten minutes, so here it would look like nobody was told.
     wait(MINUTE);
+
     await expect(work()).resolves.toMatchObject({ died: [] });
+
     wait(MINUTE);
+
     await expect(work()).resolves.toMatchObject({ died: [] });
 
     expect(mail.sent).toHaveLength(328);
