@@ -14,7 +14,12 @@ import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { SessionFrame } from "../session-frame";
-import { type SayItRenderer, type StoryMoment, type StudyBlockDetail } from "../session-types";
+import {
+  type SayItRenderer,
+  type StoryMoment,
+  type StudyBlockDetail,
+  type StudyMomentView,
+} from "../session-types";
 import { SessionStory } from "../story/session-story";
 import { getBlockStoryBeats } from "../story/story-beats";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
@@ -72,15 +77,21 @@ function FinishedBlock({
   actions,
   buddy,
   detail,
+  end,
   exitHref,
   moment,
 }: {
   actions: SessionActions;
   buddy?: LearnBuddy | null;
   detail: StudyBlockDetail;
+  end?: React.ReactNode;
   exitHref: string;
-  moment: Extract<QuestionBlockPhase, { kind: "finished" }>["moment"];
+  moment: StudyMomentView | null;
 }) {
+  if (!moment) {
+    return end;
+  }
+
   return (
     <SessionStory
       beats={getBlockStoryBeats({ result: moment, taskKind: detail.block.kind })}
@@ -102,20 +113,33 @@ function useBlockFeel({ phase }: { phase: QuestionBlockPhase }) {
   });
 }
 
-type VoteTarget = { contentId: string; contentKind: "item" } | null;
-
-function BlockMenu({ target }: { target: VoteTarget }) {
+/** Null while no question of the bank is on screen, so there's none to report. */
+function BlockMenu({
+  hostMenu,
+  questionId,
+}: {
+  hostMenu?: React.ReactNode;
+  questionId: string | null;
+}) {
   const t = useExtracted();
 
   const label = t("Question options");
   const option = usePlacedQuestionOption();
 
-  if (!target) {
+  if (hostMenu) {
+    return hostMenu;
+  }
+
+  if (!questionId) {
     return <TaskStudyBlockSkipMenu label={label}>{option}</TaskStudyBlockSkipMenu>;
   }
 
   return (
-    <ContentFeedbackMenu label={label} screen="question-block" target={target}>
+    <ContentFeedbackMenu
+      label={label}
+      screen="question-block"
+      target={{ contentId: questionId, contentKind: "item" }}
+    >
       <TaskStudyBlockSkipItem />
     </ContentFeedbackMenu>
   );
@@ -137,7 +161,9 @@ export function QuestionBlock({
   buddy,
   detail: given,
   exitHref,
+  end,
   lessonHref = null,
+  menu,
   renderSayIt,
   title = null,
   tutor,
@@ -146,7 +172,11 @@ export function QuestionBlock({
   buddy?: LearnBuddy | null;
   detail: StudyBlockDetail;
   exitHref: string;
+  /** The host's own end, for when `finish` answers with no moment to tell. */
+  end?: React.ReactNode;
   lessonHref?: LessonHref | null;
+  /** The host's own menu, in place of skipping the block and reporting its question. */
+  menu?: React.ReactNode;
   renderSayIt?: SayItRenderer;
   /** What the stop these questions are is called; without one they go by what they practice. */
   title?: string | null;
@@ -173,12 +203,14 @@ export function QuestionBlock({
     question: bankQuestion,
   });
 
+  const isIdea = blockDrill.stage === "idea";
+
   const aside = useBlockAside({
-    question: blockDrill.stage === "idea" ? null : bankQuestion,
+    question: isIdea ? null : bankQuestion,
     tutor: item ? tutor : null,
   });
 
-  const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;
+  const screen = `${isIdea}:${run.state.index}`;
   useScreenAtTop(phase.kind === "finished" ? "finished" : screen);
 
   if (phase.kind === "finished") {
@@ -187,6 +219,7 @@ export function QuestionBlock({
         actions={actions}
         buddy={buddy}
         detail={detail}
+        end={end}
         exitHref={exitHref}
         moment={phase.moment}
       />
@@ -203,11 +236,8 @@ export function QuestionBlock({
           index={run.state.index}
           menu={
             <BlockMenu
-              target={
-                blockDrill.stage === "idea" || !bankQuestion
-                  ? null
-                  : { contentId: bankQuestion.itemId, contentKind: "item" }
-              }
+              hostMenu={menu}
+              questionId={isIdea ? null : (bankQuestion?.itemId ?? null)}
             />
           }
           segments={getQuestionSegments({ detail, sayIt, state: run.state })}

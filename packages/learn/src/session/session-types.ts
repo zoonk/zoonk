@@ -41,8 +41,8 @@ export type SayItListenOutcome =
   | { status: "failed" };
 
 export type StudyFinishOutcome =
-  | { moment: StudyMomentView; status: "finished" }
-  | { status: "failed" };
+  /** Null for a host that ends the questions with a screen of its own. */
+  { moment: StudyMomentView | null; status: "finished" } | { status: "failed" };
 
 /** As saved: `generating` is a claim only the API's readiness can confirm. */
 export type LessonStatus = NonNullable<StudyBlock["lesson"]>["status"];

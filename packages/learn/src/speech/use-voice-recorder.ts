@@ -99,10 +99,12 @@ function finishRecording(active: ActiveRecording) {
 // A Bluetooth input can stay muted after the recorder starts.
 function createRecording({
   level,
+  maxMs,
   onStopped,
   stream,
 }: {
   level: MicrophoneLevel | null;
+  maxMs: number;
   onStopped: (recording: Omit<Recording, "micStartupMs">) => void;
   stream: MediaStream;
 }): ActiveRecording {
@@ -119,7 +121,7 @@ function createRecording({
     released: false,
     startedAt: null,
     stream,
-    timeout: globalThis.setTimeout(() => finishRecording(active), MAX_RECORDING_MS),
+    timeout: globalThis.setTimeout(() => finishRecording(active), maxMs),
   };
 
   const goLive = () => {
@@ -180,7 +182,14 @@ function getStartupMs(take: Take): number | undefined {
   return startupMs === null || startupMs > MAX_STARTUP_MS ? undefined : Math.round(startupMs);
 }
 
-export function useVoiceRecorder({ onRecorded }: { onRecorded: (recording: Recording) => void }) {
+export function useVoiceRecorder({
+  maxMs = MAX_RECORDING_MS,
+  onRecorded,
+}: {
+  /** Only for a recording longer than an answer. */
+  maxMs?: number;
+  onRecorded: (recording: Recording) => void;
+}) {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [elapsedMs, setElapsedMs] = useState(0);
   const takeRef = useRef<Take | null>(null);
@@ -215,6 +224,7 @@ export function useVoiceRecorder({ onRecorded }: { onRecorded: (recording: Recor
       try {
         const active = createRecording({
           level: listenSafely(take.context, stream),
+          maxMs,
           onStopped: (recording) => {
             if (takeRef.current !== take) {
               return;
@@ -241,7 +251,7 @@ export function useVoiceRecorder({ onRecorded }: { onRecorded: (recording: Recor
         return "unavailable";
       }
     },
-    [onRecorded, release],
+    [maxMs, onRecorded, release],
   );
 
   const stop = useCallback(() => {

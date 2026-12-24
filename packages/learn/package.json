@@ -105,6 +105,7 @@
     "./_components/verdict-explain": "./src/_components/verdict-explain.tsx",
     "./_components/week-days-row": "./src/_components/week-days-row.tsx",
     "./_components/week-row": "./src/_components/week-row.tsx",
+    "./_utils/clock": "./src/_utils/clock.ts",
     "./_utils/count-of": "./src/_utils/count-of.ts",
     "./_utils/device-storage": "./src/_utils/device-storage.ts",
     "./_utils/is-focus-lost": "./src/_utils/is-focus-lost.ts",
