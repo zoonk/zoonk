@@ -1,80 +1,67 @@
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { GlobeIcon, LanguagesIcon, LinkIcon, type LucideIcon, TicketIcon } from "lucide-react";
+"use client";
+
+import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
+import { Button } from "@zoonk/ui/components/button";
+import { Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { CopyButton } from "./copy-button";
-import { PagePreview } from "./page-preview";
+import { type HomePictureCourse } from "./home-card-pictures";
 
-function NextRow({
-  children,
-  href,
-  icon: Icon,
-}: {
-  children: string;
-  href: string;
-  icon: LucideIcon;
-}) {
-  return (
-    <ListRowLink href={href}>
-      <ListRowIcon>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-    </ListRowLink>
-  );
-}
-
-/** Before anyone comes: the page to share, and what makes it better. The page works without any of it. */
+/** Before anyone comes: the academy as people get it from the company, and the way to send it. */
 export function FreshHome({
   address,
-  canManage,
-  isOwner,
-  ...preview
-}: Omit<React.ComponentProps<typeof PagePreview>, "className"> & {
+  color,
+  course,
+  title,
+}: {
   address: string;
-  canManage: boolean;
-  isOwner: boolean;
+  color: string | null;
+  /** The first one on the academy; the title stands for it while there's none. */
+  course?: HomePictureCourse;
+  /** What the academy is called. */
+  title: string;
 }) {
   const t = useExtracted();
+  const share = useShareLink();
+  const url = `https://${address}`;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="bg-muted flex flex-col gap-5 rounded-2xl p-4 sm:p-8">
-        <span className="bg-background border-input flex min-h-9 w-fit max-w-full items-center gap-2 rounded-lg border ps-3 pe-1 text-sm font-medium">
-          <GlobeIcon aria-hidden="true" className="size-4 shrink-0" />
-          <a className="truncate outline-offset-4" href="/" rel="noopener" target="_blank">
-            {address}
-          </a>
-          <CopyButton label={t("address")} value={`https://${address}`} />
+    <section className="bg-muted flex max-w-5xl flex-col items-start gap-6 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-10 lg:p-8">
+      <a
+        className="bg-background focus-visible:ring-ring/50 press flex w-full shrink-0 flex-col overflow-hidden rounded-xl shadow-md outline-none [--press-scale:0.99] focus-visible:ring-[3px] sm:w-64"
+        href="/"
+        rel="noopener"
+        target="_blank"
+      >
+        <CoursePicture
+          className="aspect-3/2 w-full rounded-none"
+          color={color}
+          imageUrl={course?.imageUrl ?? null}
+        />
+        <span className="flex flex-col gap-1 p-4">
+          <span className="font-semibold tracking-tight text-balance wrap-anywhere">
+            {course?.title ?? title}
+          </span>
+          <span className="text-muted-foreground truncate text-sm">{address}</span>
         </span>
-        <PagePreview {...preview} />
+      </a>
+      <div className="flex min-w-0 flex-col items-start gap-5">
+        <h2 className="text-2xl font-semibold tracking-tight text-balance">
+          {t({
+            description:
+              "Over the button that shares a company's academy, which nobody has opened yet.",
+            message: "Send it to your customers",
+          })}
+        </h2>
+        <div className="flex items-center gap-1">
+          <Button onClick={() => void share({ title, url })} size="lg">
+            <Share2Icon aria-hidden="true" data-icon="inline-start" />
+            {t("Share")}
+          </Button>
+          <CopyButton label={t("address")} value={url} />
+        </div>
       </div>
-      {canManage && (
-        <PageSection>
-          <PageSectionTitle>{t("Make it better")}</PageSectionTitle>
-          <ListGroup>
-            <NextRow href="/dashboard/problems/tickets" icon={TicketIcon}>
-              {t("Add your support tickets")}
-            </NextRow>
-            <NextRow href="/dashboard/settings/languages" icon={LanguagesIcon}>
-              {t("Choose your languages")}
-            </NextRow>
-            {isOwner && (
-              <NextRow href="/dashboard/settings/domain" icon={LinkIcon}>
-                {t("Use your own domain")}
-              </NextRow>
-            )}
-          </ListGroup>
-        </PageSection>
-      )}
-    </div>
+    </section>
   );
 }

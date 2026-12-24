@@ -2,6 +2,7 @@ import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { PageRoom } from "@/components/dashboard/dashboard-page";
+import { PrivateBar } from "@/components/private-bar";
 import { SetupGate } from "@/components/setup/setup-gate";
 import { TeamSiteProvider } from "@/lib/site-provider";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
@@ -49,7 +50,9 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
   return (
     <DashboardProvider dashboard={{ companiesUrl, company, person, subscribed }}>
       <LearnerClock>
-        <DashboardFrame>{children}</DashboardFrame>
+        <DashboardFrame bar={isPrivateSite(site) && <PrivateBar over="dashboard" />}>
+          {children}
+        </DashboardFrame>
       </LearnerClock>
     </DashboardProvider>
   );

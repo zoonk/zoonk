@@ -1,6 +1,7 @@
 import { getAcademyName } from "@/lib/academy-name";
-import { getCompanySite, toCompany } from "@/lib/site";
+import { toCompany } from "@/lib/site";
 import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
+import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { type NextRequest } from "next/server";
@@ -14,9 +15,9 @@ export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/[host]/[lang]/share-card">,
 ) {
-  const site = await getCompanySite();
+  const site = await getRequestSite();
 
-  if (!site.claimed) {
+  if (!site?.claimed) {
     return new Response(null, { status: 404 });
   }
 

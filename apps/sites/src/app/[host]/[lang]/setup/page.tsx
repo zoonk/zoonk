@@ -1,10 +1,13 @@
 import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DescribePage } from "@/components/describe-page";
-import { AcademyMaterial } from "@/components/setup/academy-material";
+import { AcademyWriting } from "@/components/setup/academy-writing";
+import { MaterialStep } from "@/components/setup/material-step";
 import { SetupGate } from "@/components/setup/setup-gate";
 import { SetupScreen } from "@/components/setup/setup-screen";
 import { WebsiteArriving } from "@/components/setup/website-arriving";
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getPageProgress } from "@/lib/page-progress";
+import { getAcademyMaterial } from "@zoonk/core/brands/pages/get-academy-material";
 import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { type LiveSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -21,8 +24,14 @@ async function Step({ company, site }: Pick<BrandDashboard, "company"> & { site:
 
   switch (site.state) {
     case "found":
+      return (
+        <MaterialStep
+          company={company}
+          material={await getAcademyMaterial().then(readyOrMissing)}
+        />
+      );
     case "draft":
-      return <AcademyMaterial company={company} />;
+      return <AcademyWriting site={site} />;
     // A claimed page needs no more proof.
     case "needsProof":
     case "reading":

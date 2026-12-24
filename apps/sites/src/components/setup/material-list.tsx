@@ -132,7 +132,7 @@ function AddAddress({ kind, onClose }: { kind: "help" | "website"; onClose: () =
 }
 
 /** Sends the files someone picked, and shows each in the list until it's there for real. */
-function useSendFiles() {
+export function useSendFiles() {
   const router = useRouter();
   const addDocument = useAddDocument();
   const readFiles = useReadableFiles();
@@ -258,15 +258,16 @@ function AddRows({
 /** What we've read of the company, what we still could, and what that adds up to. */
 export function MaterialList({
   company,
+  files: { send, sending },
   material,
 }: {
   company: Company;
+  files: ReturnType<typeof useSendFiles>;
   material: AcademyMaterial;
 }) {
   const t = useExtracted();
   const [adding, setAdding] = useState<Adding | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
-  const { send, sending } = useSendFiles();
   const { sources } = material;
   const source = sources.find(({ id }) => id === opened);
   const close = () => setAdding(null);

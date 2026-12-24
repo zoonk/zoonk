@@ -120,6 +120,7 @@
     "./_utils/use-poll": "./src/_utils/use-poll.ts",
     "./_utils/use-press-guard": "./src/_utils/use-press-guard.ts",
     "./_utils/use-report-shown-failure": "./src/_utils/use-report-shown-failure.ts",
+    "./_utils/use-share-link": "./src/_utils/use-share-link.ts",
     "./_utils/use-side-column": "./src/_utils/use-side-column.ts",
     "./_utils/verdict-reason": "./src/_utils/verdict-reason.ts",
     "./appearance/appearance-screen": "./src/appearance/appearance-screen.tsx",

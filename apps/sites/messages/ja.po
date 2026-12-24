@@ -225,6 +225,11 @@ msgctxt "ejEGdx"
 msgid "Home"
 msgstr "ホーム"
 
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
 #: src/components/dashboard/settings/invite-form.tsx
@@ -1372,6 +1377,7 @@ msgstr "自社のAIに作成してもらう"
 
 #: src/components/dashboard/courses/page-course-row.tsx
 #: src/components/dashboard/jobs/job-actions.tsx
+#: src/components/private-bar.tsx
 #: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
@@ -1560,31 +1566,83 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr "ダウンロード"
 
+#. Over the button that shares a company's academy, which nobody has opened yet.
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "ykxqoF"
+msgid "Send it to your customers"
+msgstr ""
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr ""
+
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
 msgid "address"
 msgstr "アドレス"
 
-#: src/components/dashboard/fresh-home.tsx
-msgctxt "HNr65B"
-msgid "Make it better"
-msgstr "さらに充実させる"
+#. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "1bl-Uc"
+msgid "Add our new prices"
+msgstr ""
 
-#: src/components/dashboard/fresh-home.tsx
-msgctxt "Xm26Lc"
-msgid "Add your support tickets"
-msgstr "サポートチケットを追加する"
+#. Drawn as the AI assistant's answer: the change it made waits for the person to say yes.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "Ek5KZp"
+msgid "Ready for you to approve"
+msgstr ""
 
-#: src/components/dashboard/fresh-home.tsx
-msgctxt "J2vjEC"
-msgid "Choose your languages"
-msgstr "対応言語を選ぶ"
+#. An example of a job at any kind of company, drawn in a small picture.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "Jahf7l"
+msgid "Customer support"
+msgstr ""
 
-#: src/components/dashboard/fresh-home.tsx
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "ayl9xI"
-msgid "Use your own domain"
-msgstr "独自ドメインを使用する"
+#. Drawn as a button beside a job: someone who wants it learns what it asks for.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr ""
+
+#. What a company can do with its academy: connect the AI assistant it already uses, which then changes courses for it.
+#: src/components/dashboard/home-cards.tsx
+msgctxt "UU1Uon"
+msgid "Let your own AI run it"
+msgstr ""
+
+#: src/components/dashboard/home-cards.tsx
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "yFe6xf"
+msgid "Help people prepare for your jobs"
+msgstr "求人への応募準備をサポートしましょう"
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "5r7zpu"
+msgid "Change any lesson"
+msgstr ""
+
+#. What a company can do with its academy: read which problems its customers bring most.
+#: src/components/dashboard/home-cards.tsx
+msgctxt "z18W2R"
+msgid "See where people get stuck"
+msgstr ""
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "6g-RkT"
+msgid "Invite your team"
+msgstr ""
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "S_wfyK"
+msgid "What else you can do"
+msgstr ""
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "uUSyIN"
+msgid "Hide {title}"
+msgstr ""
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -1752,11 +1810,6 @@ msgstr "このページから取得した求人は募集終了になります。
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
-
-#: src/components/dashboard/jobs/no-jobs.tsx
-msgctxt "yFe6xf"
-msgid "Help people prepare for your jobs"
-msgstr "求人への応募準備をサポートしましょう"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "nMOMEy"
@@ -2044,6 +2097,11 @@ msgstr "主言語"
 msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, other {#人がこの言語で書きました}}"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "独自ドメインを使用する"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2834,29 +2892,49 @@ msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "このページのオーナーになりました"
 
-#. Under “What else should we read?”: nothing more is needed, and what a company adds makes its courses better.
-#: src/components/setup/academy-material.tsx
-msgctxt "SA-8ql"
-msgid "Your website is enough. More makes better courses."
+#. On a company's academy before it goes live, for its team: nobody else can open it yet.
+#: src/components/private-bar.tsx
+msgctxt "ShnU8G"
+msgid "Only you see this"
 msgstr ""
 
-#. Title over a company's websites, files and guides that we read before writing its courses.
-#: src/components/setup/academy-material.tsx
-msgctxt "tgdVy0"
-msgid "What else should we read?"
+#. The button in a company's dashboard that opens its academy as customers will see it.
+#: src/components/private-bar.tsx
+msgctxt "Tj-WUd"
+msgid "See it"
+msgstr ""
+
+#. The button that shows a company's academy to everyone.
+#: src/components/private-bar.tsx
+#: src/components/setup/go-live.tsx
+msgctxt "IHq0Pe"
+msgid "Go live"
+msgstr ""
+
+#: src/components/setup/academy-writing.tsx
+#: src/components/setup/add-questions.tsx
+#: src/components/setup/known-so-far.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "Rkd_93"
+msgid "What customers ask you"
+msgstr ""
+
+#. Under “Writing your academy”: whoever waits can close the page, and gets an email once the courses are written.
+#: src/components/setup/academy-writing.tsx
+msgctxt "QN_-9E"
+msgid "You can leave. We’ll email you when it’s ready."
+msgstr ""
+
+#. Title while a company's courses are written, over the list where each one shows up.
+#: src/components/setup/academy-writing.tsx
+msgctxt "H_prue"
+msgid "Writing your academy"
 msgstr ""
 
 #. When what a company typed or sent has no question about using what it sells.
 #: src/components/setup/add-questions.tsx
 msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
-msgstr ""
-
-#: src/components/setup/add-questions.tsx
-#: src/components/setup/known-so-far.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "Rkd_93"
-msgid "What customers ask you"
 msgstr ""
 
 #: src/components/setup/add-questions.tsx
@@ -2895,12 +2973,6 @@ msgstr ""
 #: src/components/setup/finish-later.tsx
 msgctxt "c6IvRW"
 msgid "Finish later"
-msgstr ""
-
-#. The button that shows a company's academy to everyone.
-#: src/components/setup/go-live.tsx
-msgctxt "IHq0Pe"
-msgid "Go live"
 msgstr ""
 
 #. Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.
@@ -3040,6 +3112,24 @@ msgstr ""
 #: src/components/setup/material-list.tsx
 msgctxt "C2CIgC"
 msgid "Sending"
+msgstr ""
+
+#. The button that has a company's courses written from its website and everything it added.
+#: src/components/setup/material-step.tsx
+msgctxt "KUC89m"
+msgid "Build my academy"
+msgstr ""
+
+#. Under “What else should we read?”: nothing more is needed, and what a company adds makes its courses better.
+#: src/components/setup/material-step.tsx
+msgctxt "SA-8ql"
+msgid "Your website is enough. More makes better courses."
+msgstr ""
+
+#. Title over a company's websites, files and guides that we read before writing its courses.
+#: src/components/setup/material-step.tsx
+msgctxt "tgdVy0"
+msgid "What else should we read?"
 msgstr ""
 
 #. Title while we read the website of a company that just typed its address, before we show who we think it is.

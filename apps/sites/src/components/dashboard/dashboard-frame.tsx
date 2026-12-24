@@ -22,7 +22,14 @@ import {
 } from "./dashboard-navigation";
 
 /** The team's frame: the same sidebar, bars and tabs as the learner's app, with the company's pages. */
-export async function DashboardFrame({ children }: { children: React.ReactNode }) {
+export async function DashboardFrame({
+  bar,
+  children,
+}: {
+  /** Over every page, such as while the academy isn't live yet. */
+  bar?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const t = await getExtracted();
 
   return (
@@ -48,6 +55,7 @@ export async function DashboardFrame({ children }: { children: React.ReactNode }
       </Sidebar>
 
       <LearnShellContent>
+        {bar}
         <LearnShellMain>{children}</LearnShellMain>
         <DashboardTabBar />
       </LearnShellContent>

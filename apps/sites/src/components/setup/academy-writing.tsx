@@ -1,0 +1,105 @@
+import { getPageProgress } from "@/lib/page-progress";
+import { getMainLanguage } from "@/lib/site";
+import { type AcademyCourse, getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
+import { CoursePicture } from "@zoonk/learner-web/company/course-card";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { getExtracted } from "next-intl/server";
+import { FinishLater } from "./finish-later";
+import { SetupScreen } from "./setup-screen";
+import { WritingWait } from "./writing-wait";
+
+/** Rows the list starts with, so the first courses land where they were awaited. */
+const ROOM = 5;
+
+function Row({ children, picture }: { children: React.ReactNode; picture: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-4">
+      {picture}
+      <span className="flex min-w-0 flex-1 flex-col gap-1">{children}</span>
+    </li>
+  );
+}
+
+async function WrittenCourse({ color, course }: { color: string | null; course: AcademyCourse }) {
+  const t = await getExtracted();
+  const { imageUrl, source, title } = course;
+
+  return (
+    <Row picture={<CoursePicture className="size-20" color={color} imageUrl={imageUrl} />}>
+      <span className="text-base leading-snug font-semibold wrap-anywhere">{title}</span>
+      {source && (
+        <span className="text-muted-foreground text-sm wrap-anywhere">
+          {source.kind === "question" ? t("What customers ask you") : source.name}
+        </span>
+      )}
+    </Row>
+  );
+}
+
+function CourseRoom({ writing }: { writing: boolean }) {
+  return (
+    <Row
+      picture={
+        <span className="bg-muted flex size-20 shrink-0 items-center justify-center rounded-xl">
+          {writing && <Spinner aria-hidden="true" className="size-5" />}
+        </span>
+      }
+    >
+      <Skeleton as="span" className="h-4 w-4/5 rounded-sm" />
+      <Skeleton as="span" className="h-3.5 w-2/5 rounded-sm" />
+    </Row>
+  );
+}
+
+/** A company's courses, each as it's written and what it came from, then the academy they make. */
+export async function AcademyWriting({ site }: { site: LiveSite }) {
+  const language = getMainLanguage(site);
+
+  const [t, progress, { courses, writing }] = await Promise.all([
+    getExtracted(),
+    getPageProgress({ language, site }),
+    getAcademy({ language, organizationId: site.organizationId }),
+  ]);
+
+  if (!writing.isWriting && courses.length > 0) {
+    return redirect({ href: "/", locale: language });
+  }
+
+  const rooms = writing.isWriting ? Math.max(ROOM - courses.length, 1) : 0;
+
+  return (
+    <SetupScreen
+      aria-busy={writing.isWriting}
+      end={<FinishLater />}
+      line={
+        writing.isWriting &&
+        t({
+          description:
+            "Under “Writing your academy”: whoever waits can close the page, and gets an email once the courses are written.",
+          message: "You can leave. We’ll email you when it’s ready.",
+        })
+      }
+      step="academy"
+      title={t({
+        description:
+          "Title while a company's courses are written, over the list where each one shows up.",
+        message: "Writing your academy",
+      })}
+    >
+      {(courses.length > 0 || rooms > 0) && (
+        <ul className="flex flex-col gap-5">
+          {courses.map((course) => (
+            <WrittenCourse color={site.color} course={course} key={course.id} />
+          ))}
+          {Array.from({ length: rooms }, (_, index) => (
+            <CourseRoom key={courses.length + index} writing={index === 0} />
+          ))}
+        </ul>
+      )}
+      <WritingWait progress={progress} writing={writing.isWriting} />
+    </SetupScreen>
+  );
+}

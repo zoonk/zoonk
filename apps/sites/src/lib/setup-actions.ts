@@ -1,5 +1,6 @@
 "use server";
 
+import { buildAcademy } from "@zoonk/core/brands/academy/build-academy";
 import { goLive } from "@zoonk/core/brands/pages/go-live";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
@@ -19,6 +20,11 @@ const addressSchema = z.string().trim().toLowerCase().min(1).max(MAX_ADDRESS);
 async function getPageLocale() {
   const request = await headers();
   return getSupportedLocaleFromLanguage(request.get(LOCALE_HEADER) ?? "");
+}
+
+/** Has the courses written, or written again when they couldn't be. */
+export async function buildAcademyAction() {
+  return buildAcademy();
 }
 
 /** Shows the academy to everyone, at the address its owner picked. */

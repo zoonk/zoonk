@@ -1,5 +1,6 @@
 import {
   getSiteLanguages,
+  hasAcademy,
   keepToAddress,
   keepToClaim,
   keepToSiteLanguages,
@@ -8,7 +9,9 @@ import {
 } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
-import { getRequestSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { LearnerSpeechProvider } from "@zoonk/learner-web/components/speech/learner-speech-provider";
@@ -17,15 +20,17 @@ import { host } from "next/root-params";
 import { NoCompany } from "./no-company";
 import { SitePalette } from "./site-palette";
 
+const NAMELESS = { color: null, logo: null };
+
 /** The company around its pages, once it's known whose address this is. */
 export async function SiteFrame({ children }: { children: React.ReactNode }) {
-  const [live, waiting, segment] = await Promise.all([
-    getRequestSite(),
+  const [visited, waiting, segment] = await Promise.all([
+    getVisitedSite(),
     getRequestTeamSite(),
     host(),
   ]);
 
-  const site = live ?? waiting;
+  const site = visited ?? waiting;
 
   if (segment !== "site") {
     notFound();
@@ -35,14 +40,16 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
     return <NoCompany />;
   }
 
-  if (!live) {
+  const isOpen = visited !== null && (!isPrivateSite(visited) || hasAcademy(visited));
+
+  if (!isOpen) {
     await keepToClaim();
   }
 
   await keepToAddress(site);
 
-  // Until a page is ready, whoever sets it up reads here, in their own language.
-  if (site.state === "ready") {
+  // Until there's an academy, whoever sets it up reads here, in their own language.
+  if (hasAcademy(site)) {
     await keepToSiteLanguages(site);
   }
 
@@ -57,18 +64,19 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <SiteProvider
       company={{
-        ...toCompany(site),
+        // Whoever proves a website that isn't live yet reads only which one it is.
+        ...(isOpen ? toCompany(site) : { ...NAMELESS, name: site.website ?? site.hostname }),
         dashboardHref: getDashboardHref(site.slug),
         languages: getSiteLanguages(site),
-        pages: live?.claimed ? pages : [],
+        pages: isOpen && site.claimed ? pages : [],
       }}
-      searchable={site.state === "ready"}
+      searchable={isOpen && hasAcademy(site)}
     >
       <LearnerProvider>
         <LearnerSpeechProvider>
           <LearnerFeedbackProvider>{children}</LearnerFeedbackProvider>
         </LearnerSpeechProvider>
-        {site.state === "ready" && <SitePalette companySlug={site.slug} />}
+        {isOpen && hasAcademy(site) && <SitePalette companySlug={site.slug} />}
       </LearnerProvider>
     </SiteProvider>
   );

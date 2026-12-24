@@ -60,7 +60,7 @@ export function GoLive({ address: suggested }: { address: string }) {
           "Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.",
         message: "Free. People learn on their own Zoonk plan.",
       })}
-      mark={<SetupBack to="/setup" />}
+      mark={<SetupBack to="/" />}
       note={problem && <ChangeSaveError>{words(problem)}</ChangeSaveError>}
       title={t({
         description: "Title over the web address people will open a company's academy at.",

@@ -12,7 +12,7 @@ export function noteWait(): void {
 }
 
 /** Whether this visit watched that wait. */
-export function useHasWaited(): boolean {
+function useHasWaited(): boolean {
   return useFirstValue(() => waited);
 }
 
