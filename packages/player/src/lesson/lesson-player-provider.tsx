@@ -142,6 +142,7 @@ export type LessonPlayerProviderProps = {
   resume?: LessonRunAnswers;
   saved?: boolean;
   routes: LessonPlayerRoutes;
+  showsStreak?: boolean;
   slots?: LessonPlayerSlots;
   soundsEnabled?: boolean;
   track?: TrackEvent;
@@ -173,6 +174,7 @@ export function LessonPlayerProvider({
   resume = NO_ANSWERS,
   saved = false,
   routes,
+  showsStreak,
   slots = NO_SLOTS,
   soundsEnabled = false,
   takeNavigationStart,
@@ -285,6 +287,7 @@ export function LessonPlayerProvider({
       saved,
       savingSounds: sounds.isSaving,
       setSoundsEnabled: sounds.change,
+      showsStreak,
       slots,
       soundsEnabled: sounds.isOn,
       track,
@@ -300,6 +303,7 @@ export function LessonPlayerProvider({
       practiceTakes,
       saved,
       routes,
+      showsStreak,
       slots,
       sounds.change,
       sounds.isOn,
