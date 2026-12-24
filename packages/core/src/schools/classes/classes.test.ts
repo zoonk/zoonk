@@ -6,7 +6,12 @@ import { signInToSchool } from "../_test-utils/sign-in";
 import { readSchoolReader } from "../access/reader";
 import { runChange } from "../access/run-change";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { giveCourseToClass, giveCourseToGrade, takeCourseFromGrade } from "../courses/give-course";
+import {
+  giveCourseToClass,
+  giveCourseToGrade,
+  takeCourseFromClass,
+  takeCourseFromGrade,
+} from "../courses/give-course";
 import { getMyAreas } from "../schools/my-schools";
 import { switchSchoolTool } from "../settings/change-tools";
 import { changeClass, removeClassSubject, setSubjectHours } from "./change-class";
@@ -273,6 +278,27 @@ describe("classes", () => {
         subject: null,
       }),
     ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
+  });
+
+  it("still owes a mixed class the course its other grade waits for", async () => {
+    const school = await makeOneSchool({ classes: CLASSES });
+    const classId = school.classId("6A");
+    await changeSchool(changeClass, { classId, gradeKeys: ["6", "7"] });
+
+    const course = { classId, courseId: null, subject: "math" };
+    await changeSchool(giveCourseToClass, { ...course, grade: "6" });
+    await changeSchool(giveCourseToClass, { ...course, grade: "7" });
+
+    const owed = () =>
+      school.within((db) => db.schoolDue.count({ where: { kind: "writeCourse" } }));
+
+    await changeSchool(takeCourseFromClass, { ...course, grade: "6" });
+
+    await expect(owed()).resolves.toBe(1);
+
+    await changeSchool(takeCourseFromClass, { ...course, grade: "7" });
+
+    await expect(owed()).resolves.toBe(0);
   });
 
   it("lets a subject's teacher change that subject's course and no other's", async () => {
