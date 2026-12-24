@@ -1,0 +1,67 @@
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { PageTitle } from "@zoonk/ui/components/page-top";
+import { SiteLogo } from "@zoonk/ui/components/site-logo";
+import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
+
+function ZoonkForTeams() {
+  const t = useExtracted();
+
+  return (
+    <span className="flex items-center gap-2.5">
+      <SiteLogo className="size-7" />
+      <span className="text-sm font-semibold">
+        {t({
+          description:
+            "Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.",
+          message: "for teams",
+        })}
+      </span>
+    </span>
+  );
+}
+
+/** A full screen for one job: opening a company, joining one, bringing its people. */
+export function StepPage({
+  bar,
+  children,
+  end,
+  mark,
+  title,
+  wide = false,
+}: {
+  /** The one action, in a `BottomBar`. */
+  bar?: React.ReactNode;
+  children?: React.ReactNode;
+  /** Ends the row over the title, such as the way out. */
+  end?: React.ReactNode;
+  /** Whose job it is, in place of our own mark. */
+  mark?: React.ReactNode;
+  title: React.ReactNode;
+  /** Two columns of words side by side on a laptop. */
+  wide?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "bg-background text-foreground flex min-h-dvh flex-col px-(--page-gutter)",
+        FRAME_GUTTER_CLASS,
+      )}
+    >
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4">
+        {mark ?? <ZoonkForTeams />}
+        {end}
+      </header>
+      <main
+        className={cn(
+          "mx-auto flex w-full max-w-155 flex-1 flex-col pt-4 pb-10 lg:pt-14",
+          wide && "lg:max-w-240",
+        )}
+      >
+        <PageTitle variant="headline">{title}</PageTitle>
+        {children && <div className="mt-8 flex flex-col gap-10">{children}</div>}
+      </main>
+      {bar}
+    </div>
+  );
+}

@@ -1,0 +1,184 @@
+"use server";
+
+import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
+import { changeTeams, runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
+import { changeCompanySettings } from "@zoonk/core/teams/company/change-company";
+import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
+import {
+  addPeopleFromList,
+  readPeopleFrom,
+  undoPeopleFromList,
+} from "@zoonk/core/teams/joining/import-people";
+import { makeJoinLink, stopJoinLink } from "@zoonk/core/teams/joining/join-links";
+import { changeGroupPeople } from "@zoonk/core/teams/people/change-group-people";
+import { changeRole } from "@zoonk/core/teams/people/change-role";
+import { makeGroup } from "@zoonk/core/teams/people/groups";
+import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
+import { listPeople } from "@zoonk/core/teams/people/list-people";
+import { takeOutPerson } from "@zoonk/core/teams/people/take-out";
+import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
+import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { type z } from "zod";
+import { writeNotice } from "../notice-words";
+
+type Input<Capability extends { input: z.ZodObject }> = z.input<Capability["input"]>;
+
+const NOT_FOUND = { status: "notFound" } as const;
+
+/** What's sent is anything: the capability's own schema reads it, and its runner who may. */
+function trust<Sent>(input: Unchecked<Sent>): Sent {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
+  return input as Sent;
+}
+
+export async function changeCompanyAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof changeCompanySettings>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(changeCompanySettings, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+export async function approvePeopleAction(
+  company: Unchecked<string>,
+  personIds: Unchecked<string[]>,
+) {
+  return typeof company === "string"
+    ? changeTeams(approvePeople, { company, input: { personIds: trust(personIds) } })
+    : NOT_FOUND;
+}
+
+export async function declinePeopleAction(
+  company: Unchecked<string>,
+  personIds: Unchecked<string[]>,
+) {
+  return typeof company === "string"
+    ? changeTeams(declinePeople, { company, input: { personIds: trust(personIds) } })
+    : NOT_FOUND;
+}
+
+export async function makeLinkAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof makeJoinLink>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(makeJoinLink, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+export async function stopLinkAction(company: Unchecked<string>, linkId: Unchecked<string>) {
+  return typeof company === "string"
+    ? changeTeams(stopJoinLink, { company, input: { linkId: trust(linkId) } })
+    : NOT_FOUND;
+}
+
+export async function changeRoleAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof changeRole>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(changeRole, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+export async function changeGroupPeopleAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof changeGroupPeople>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(changeGroupPeople, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+export async function makeGroupAction(company: Unchecked<string>, name: Unchecked<string>) {
+  return typeof company === "string"
+    ? changeTeams(makeGroup, { company, input: { name: trust(name) } })
+    : NOT_FOUND;
+}
+
+export async function inviteAgainAction(company: Unchecked<string>, personId: Unchecked<string>) {
+  return typeof company === "string"
+    ? changeTeams(inviteAgain, { company, input: { personId: trust(personId) } })
+    : NOT_FOUND;
+}
+
+export async function takeOutAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof takeOutPerson>>,
+) {
+  return typeof company === "string"
+    ? changeTeams(takeOutPerson, { company, input: trust(input) })
+    : NOT_FOUND;
+}
+
+export async function changeNoticeLineAction(company: Unchecked<string>, line: Unchecked<string>) {
+  return typeof company === "string"
+    ? changeTeams(changeNoticeLine, { company, input: { line: trust(line) } })
+    : NOT_FOUND;
+}
+
+export async function sendNoticeAction(company: Unchecked<string>) {
+  return typeof company === "string" ? changeTeams(sendNotice, { company, input: {} }) : NOT_FOUND;
+}
+
+/** The words kept are the ones our server writes for the version they had on screen, never any that are sent. */
+export async function markNoticeReadAction(company: Unchecked<string>, version: Unchecked<string>) {
+  if (typeof company !== "string" || typeof version !== "string") {
+    return NOT_FOUND;
+  }
+
+  const [language, words] = await Promise.all([getAppLocale(), writeNotice(company)]);
+  return changeOwn(markNoticeRead, { company, input: { language, version, words } });
+}
+
+export async function readListAction(company: Unchecked<string>, form: Unchecked<FormData>) {
+  if (typeof company !== "string" || !(form instanceof FormData)) {
+    return NOT_FOUND;
+  }
+
+  const file = form.get("file");
+  const text = form.get("text");
+
+  if (file instanceof File) {
+    return readPeopleFrom({
+      company,
+      list: {
+        bytes: new Uint8Array(await file.arrayBuffer()),
+        contentType: file.type,
+        fileName: file.name,
+      },
+    });
+  }
+
+  return readPeopleFrom({
+    company,
+    list: { fileName: null, text: typeof text === "string" ? text : "" },
+  });
+}
+
+export async function addListAction(
+  company: Unchecked<string>,
+  input: Unchecked<{ answers: Record<string, boolean>; left: string[]; listId: string }>,
+) {
+  return typeof company === "string" ? addPeopleFromList({ company, ...trust(input) }) : NOT_FOUND;
+}
+
+export async function undoListAction(company: Unchecked<string>, listId: Unchecked<string>) {
+  return typeof company === "string"
+    ? undoPeopleFromList({ company, listId: trust(listId) })
+    : NOT_FOUND;
+}
+
+/** People to pick from by name, as somebody types. */
+export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
+  if (typeof company !== "string" || typeof search !== "string") {
+    return [];
+  }
+
+  const found = await runTeamsCapability({ capability: listPeople, company, sent: { search } });
+  const people = found.status === "ready" ? listPeople.output.parse(found.data).people : [];
+  return people.map(({ id, name }) => ({ id, name }));
+}
