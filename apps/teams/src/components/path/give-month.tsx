@@ -7,6 +7,7 @@ import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { givePathAction } from "@/lib/actions/path-actions";
 import { toIsoDay } from "@/lib/days";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -23,7 +24,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -316,9 +316,9 @@ export function GiveMonth(props: Omit<Props, "onClose" | "person">) {
 
   return (
     <>
-      <Button onClick={open} size="xl">
+      <EnterButton onClick={open}>
         {t({ description: "[button] Gives a course to whoever joins later.", message: "Give it" })}
-      </Button>
+      </EnterButton>
       {isOpen && <GiveMonthSheet {...props} onClose={() => setIsOpen(false)} targets={targets} />}
     </>
   );

@@ -1,3 +1,4 @@
+import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { readWords } from "@/lib/laws";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { listLawTexts } from "@zoonk/core/requirements/requirements";
@@ -148,8 +149,8 @@ export function LawColumns({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
-      <div className="flex min-w-0 flex-col gap-9">{children}</div>
+    <div className={SIDE_COLUMN_CLASS}>
+      <div className="flex min-w-0 flex-col gap-7">{children}</div>
       {aside}
     </div>
   );

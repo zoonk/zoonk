@@ -2,9 +2,9 @@
 
 import { useChange } from "@/components/use-change";
 import { recordTaughtAction } from "@/lib/actions/proof-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
@@ -200,7 +200,6 @@ export function RecordTaught({
             busy={pending}
             disabled={there.length === 0 || !at.trim() || !by.trim() || !day}
             onClick={record}
-            size="xl"
           >
             {t({
               description: "[button] Records a training that a person taught in a room.",

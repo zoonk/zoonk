@@ -12,6 +12,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -21,7 +22,6 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { startCallAction, startChatAction } from "./practice-actions";
-import { PracticeButtons } from "./practice-buttons";
 import { GoalRow, OtherPerson, QuietLine } from "./practice-parts";
 import { usePracticeAction } from "./use-practice-action";
 import { useStartCall } from "./use-start-call";
@@ -48,22 +48,13 @@ function StartBar({
   }
 
   return (
-    <PracticeButtons>
+    <TaskActions>
       {canCall && canChat ? (
-        <Button
-          busy={chat.isBusy}
-          className="max-lg:flex-1"
-          onClick={startChat}
-          size="xl"
-          variant="outline"
-        >
+        <Button busy={chat.isBusy} onClick={startChat} variant="outline">
           {t("By chat")}
         </Button>
       ) : (
-        <LearnLink
-          className={buttonVariants({ className: "max-lg:flex-1", size: "xl", variant: "outline" })}
-          href={colleagueHref}
-        >
+        <LearnLink className={buttonVariants({ variant: "outline" })} href={colleagueHref}>
           {t("With a colleague")}
         </LearnLink>
       )}
@@ -80,7 +71,7 @@ function StartBar({
           {t("Start chat")}
         </TaskMainButton>
       )}
-    </PracticeButtons>
+    </TaskActions>
   );
 }
 

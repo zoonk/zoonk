@@ -9,7 +9,7 @@ export function ReturnToZoonk({ children, href }: { children: string; href: stri
     <div className="mt-auto w-full [--page-measure:360px]">
       <BottomBar className="mx-auto">
         <BottomBarActions>
-          <EnterLink href={href} link={DocumentLink} size="lg">
+          <EnterLink href={href} link={DocumentLink}>
             {children}
           </EnterLink>
         </BottomBarActions>

@@ -107,7 +107,6 @@ async function ReadyLawFrame({ params }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getRequiredPath(company, "/library"), label: library }}
-      className="gap-9"
       title={
         <Suspense fallback={<PendingTitle />}>
           <Title params={params} />

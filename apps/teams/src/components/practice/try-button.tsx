@@ -65,7 +65,6 @@ export function TryButton({
       busy={pending}
       icon={byPhone ? <PhoneIcon aria-hidden="true" /> : <MessageCircleIcon aria-hidden="true" />}
       onClick={() => void talk()}
-      size="xl"
       variant="outline"
     >
       {t({

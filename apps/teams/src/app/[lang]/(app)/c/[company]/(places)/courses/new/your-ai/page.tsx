@@ -76,7 +76,7 @@ async function YourAi({ params }: Pick<Props, "params">) {
             <ListRowIcon>
               <PlugIcon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle>{t("ChatGPT, Grok, Muse and others")}</ListRowTitle>
               <ListRowDescription>
                 {t({
@@ -110,7 +110,6 @@ async function YourAiPart({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, NEW_COURSE_PATH), label: t("New course") }}
-      className="gap-10"
       title={t({
         description:
           "Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.",

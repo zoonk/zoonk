@@ -76,7 +76,6 @@ async function Today({ params }: Pick<Props, "params">) {
 export default function TodayPage({ params }: Props) {
   return (
     <CompanyRootPage
-      className="gap-10"
       title={
         <Suspense fallback={<Skeleton className="h-10 w-40" />}>
           <Title params={params} />

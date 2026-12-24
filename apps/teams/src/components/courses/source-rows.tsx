@@ -8,7 +8,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { ExternalLinkIcon, FileTextIcon, GlobeIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type SeenTraining } from "./course-draft";
@@ -44,21 +43,14 @@ export function SourceRows({ company, documents, official }: Sources & { company
   return (
     <>
       {documents.map(({ id: documentId, isFile, pages, title }) => (
-        <ListRowLink
-          end={
-            <ListRowTrailing>
-              {pages !== null &&
-                t("{count, plural, one {# page} other {# pages}}", { count: pages })}
-              <RowChevron />
-            </ListRowTrailing>
-          }
-          href={getDocumentPath({ company, documentId })}
-          key={documentId}
-        >
+        <ListRowLink href={getDocumentPath({ company, documentId })} key={documentId}>
           <ListRowIcon>{isFile ? <FileTextIcon /> : <GlobeIcon />}</ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{title}</ListRowTitle>
           </ListRowContent>
+          <ListRowTrailing>
+            {pages !== null && t("{count, plural, one {# page} other {# pages}}", { count: pages })}
+          </ListRowTrailing>
         </ListRowLink>
       ))}
       {official?.map((source) => (

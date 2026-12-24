@@ -49,7 +49,7 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
   await addColleagues(company, [ana, bo, cy]);
 
   const open = () => page.getByRole("link", { name: "Record who was taught in person" }).click();
-  const tick = (name: string) => page.getByRole("button", { name }).click();
+  const tick = (name: string) => page.getByRole("checkbox", { name }).click();
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
   await open();

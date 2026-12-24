@@ -31,7 +31,7 @@ export default async function ResultsPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage action={<ExportButton />} className="gap-10" title={t("Results")}>
+    <CompanyRootPage action={<ExportButton />} title={t("Results")}>
       <Suspense fallback={<RowsSkeleton />}>
         <SeenResults params={params} />
       </Suspense>

@@ -47,14 +47,7 @@ export async function GiveBar({
     <BottomBar>
       <BottomBarActions>
         {isSecond ? (
-          <LearnLink
-            className={buttonVariants({
-              className: "w-full lg:w-auto",
-              size: "xl",
-              variant: "outline",
-            })}
-            href={href}
-          >
+          <LearnLink className={buttonVariants({ variant: "outline" })} href={href}>
             {label}
           </LearnLink>
         ) : (

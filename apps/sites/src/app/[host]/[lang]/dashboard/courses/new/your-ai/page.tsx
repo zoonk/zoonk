@@ -49,7 +49,6 @@ export default async function YourAIPage() {
   return (
     <PlaceChildPage
       back={{ href: "/dashboard/courses/new", label: t("New course") }}
-      className="gap-10"
       measure="column"
       title={t({
         description:

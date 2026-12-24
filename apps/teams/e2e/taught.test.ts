@@ -38,7 +38,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
   await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
 
-  await page.getByRole("button", { name: worker }).click();
+  await page.getByRole("checkbox", { name: worker }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();
@@ -84,7 +84,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await page.getByRole("button", { name: "Add people" }).click();
   await page.getByRole("dialog").getByRole("button", { name: group }).click();
-  await page.getByRole("button", { name: worker }).click();
+  await page.getByRole("checkbox", { name: worker }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   await expect(page.getByRole("heading", { name: "1 person still has to sign" })).toBeVisible();

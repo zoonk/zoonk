@@ -10,7 +10,7 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
+  ListRowNumber,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -87,9 +87,7 @@ export async function HardForTeams({ company, mayWrite }: { company: string; may
         {topics.map((topic, index) => (
           <li key={topic.title + topic.goal}>
             <ListRow className="items-center">
-              <ListRowLeading className="text-muted-foreground font-mono text-xs">
-                {index + 1}
-              </ListRowLeading>
+              <ListRowNumber>{index + 1}</ListRowNumber>
               <ListRowContent>
                 <ListRowTitle>{topic.goal}</ListRowTitle>
                 <ListRowDescription>{topic.title}</ListRowDescription>

@@ -22,7 +22,7 @@ export function TriedLanguage({ language }: { language: SupportedLocale }) {
         <ListRowIcon>
           <LanguagesIcon />
         </ListRowIcon>
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle className="text-base first-letter:uppercase">
             {new Intl.DisplayNames(locale, { type: "language" }).of(language)}
           </ListRowTitle>

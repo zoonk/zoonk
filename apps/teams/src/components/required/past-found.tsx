@@ -5,6 +5,7 @@ import { useChange } from "@/components/use-change";
 import { addPastTrainingAction, undoPastTrainingAction } from "@/lib/actions/required-actions";
 import { getRequiredPath } from "@/lib/required-paths";
 import { type readPastTraining } from "@zoonk/core/teams/proof/past-training";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -17,7 +18,6 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
@@ -285,7 +285,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
       ) : (
         <BottomBar>
           <BottomBarActions>
-            <EnterButton busy={pending} disabled={picked.length === 0} onClick={add} size="xl">
+            <EnterButton busy={pending} disabled={picked.length === 0} onClick={add}>
               {t({
                 description: "[button] Adds trainings people took before to the company's records.",
                 message: "Add them",

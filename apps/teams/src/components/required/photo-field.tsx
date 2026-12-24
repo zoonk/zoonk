@@ -34,6 +34,7 @@ export function PhotoField({
   company,
   onChange,
   photo,
+  size = "lg",
   whose,
 }: {
   /** What it's a photo of. */
@@ -41,6 +42,8 @@ export function PhotoField({
   company: string;
   onChange: (photo: Photo) => void;
   photo: Photo | null;
+  /** `sm` at the end of a row. */
+  size?: "lg" | "sm";
   whose: "company" | "person";
 }) {
   const t = useExtracted();
@@ -100,7 +103,7 @@ export function PhotoField({
             void send(file);
           }
         }}
-        size="lg"
+        size={size}
       >
         <PhotoMark isSending={sending} isSent={photo !== null} />
         {children}

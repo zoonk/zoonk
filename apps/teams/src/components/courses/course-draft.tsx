@@ -13,7 +13,6 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -80,22 +79,17 @@ export function DraftLessons({
       {start}
       {taught.map((lesson, index) => (
         <li key={lesson.id}>
-          <ListRowLink
-            end={
-              <ListRowTrailing>
-                {lesson.writing === "written" &&
-                  t("{minutes} min", { minutes: String(lesson.minutes) })}
-                <RowChevron />
-              </ListRowTrailing>
-            }
-            href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}
-          >
+          <ListRowLink href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}>
             <ListRowLeading>
               <LessonMark lesson={lesson} place={index + 1} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{lesson.title}</ListRowTitle>
             </ListRowContent>
+            <ListRowTrailing>
+              {lesson.writing === "written" &&
+                t("{minutes} min", { minutes: String(lesson.minutes) })}
+            </ListRowTrailing>
           </ListRowLink>
         </li>
       ))}

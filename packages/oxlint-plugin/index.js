@@ -1,4 +1,5 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
+import barDecidesSize from "./rules/bar-decides-size.js";
 import buddyInAsk from "./rules/buddy-in-ask.js";
 import callerSlotWins from "./rules/caller-slot-wins.js";
 import disableReason from "./rules/disable-reason.js";
@@ -38,6 +39,7 @@ import oneStage from "./rules/one-stage.js";
 import oneStartNote from "./rules/one-start-note.js";
 import paddingAroundMultilineStatements from "./rules/padding-around-multiline-statements.js";
 import quietOtherAction from "./rules/quiet-other-action.js";
+import rowDrawsChevron from "./rules/row-draws-chevron.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
@@ -51,6 +53,7 @@ import visibleMistakes from "./rules/visible-mistakes.js";
 export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
+    "bar-decides-size": barDecidesSize,
     "buddy-in-ask": buddyInAsk,
     "caller-slot-wins": callerSlotWins,
     "disable-reason": disableReason,
@@ -89,6 +92,7 @@ export default eslintCompatPlugin({
     "one-stage": oneStage,
     "quiet-other-action": quietOtherAction,
     "one-start-note": oneStartNote,
+    "row-draws-chevron": rowDrawsChevron,
     "shortcut-keys": shortcutKeys,
     "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,

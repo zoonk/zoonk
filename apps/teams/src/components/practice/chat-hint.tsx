@@ -57,7 +57,8 @@ export function HintButton({ isBusy, onAsk }: { isBusy: boolean; onAsk: () => vo
         message: "Help",
       })}
       busy={isBusy}
-      className="size-12 shrink-0"
+      className="[--control-size:--spacing(12)]"
+      edge="start"
       icon={<LightbulbIcon aria-hidden="true" />}
       onClick={onAsk}
       size="icon"

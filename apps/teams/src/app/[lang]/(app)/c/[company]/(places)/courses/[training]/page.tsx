@@ -210,7 +210,6 @@ async function Training({ params }: Pick<Props, "params">) {
         </>
       }
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
       title={title}
     >
       <Going company={company} making={making} seen={seen} />

@@ -70,7 +70,6 @@ export default async function SigningInPage({ params }: Props) {
 
   return (
     <SettingsPage
-      measure="column"
       params={params}
       render={async ({ address }) => (
         <>

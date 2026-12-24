@@ -49,7 +49,6 @@ async function PastFrame({ params }: Props) {
   return (
     <PlaceChildPage
       back={{ href: getRequiredPath(company), label: required }}
-      className="gap-9"
       measure="column"
       title={title}
     >

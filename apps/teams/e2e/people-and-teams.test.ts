@@ -120,7 +120,7 @@ test("a day changes for one person or for a team, and what's taken back leaves w
 
   await expect(page.getByText(/^Only .* day changes\.$/u)).toBeVisible();
 
-  await page.getByRole("button", { name: "No date" }).click();
+  await page.getByText("No date", { exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -219,7 +219,7 @@ test("a list with a misspelled team asks once, and one press puts them in the ri
   // Two pasted names say nothing of everybody else.
   await expect(page.getByRole("heading", { name: "Not on this list" })).toHaveCount(0);
 
-  await page.getByRole("button", { exact: true, name: "Yes" }).click();
+  await page.getByRole("radiogroup").getByText("Yes", { exact: true }).click();
 
   await expect(page.getByText("New team: Night crew")).toBeVisible();
 

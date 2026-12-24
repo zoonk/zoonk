@@ -60,7 +60,6 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
         </>
       }
       back={await getPeopleBack(mine)}
-      className="gap-9"
       subtitle={
         <PersonFacts
           company={address}
@@ -69,8 +68,8 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
         />
       }
       title={
-        <span className="flex items-center gap-4">
-          <PersonAvatar className="size-11" person={{ name }} size="default" />
+        <span className="flex items-center gap-3">
+          <PersonAvatar className="size-7" person={{ name }} />
           {name}
         </span>
       }

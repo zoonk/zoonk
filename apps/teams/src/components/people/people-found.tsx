@@ -10,7 +10,7 @@ import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { type getPeopleList } from "@zoonk/core/teams/joining/import-people";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
@@ -20,10 +20,8 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ListNotes, useNames } from "./list-notes";
@@ -213,9 +211,7 @@ export function PeopleFound({
         >
           <BottomBarActions>
             {isSame ? (
-              <LearnLink className={buttonVariants({ size: "xl" })} href={toPeople}>
-                {t("Back to people")}
-              </LearnLink>
+              <EnterLink href={toPeople}>{t("Back to people")}</EnterLink>
             ) : (
               <EnterButton busy={pending} onClick={apply}>
                 {addWords}
@@ -224,14 +220,7 @@ export function PeopleFound({
           </BottomBarActions>
         </BottomBar>
       }
-      end={
-        <LearnLink
-          className={buttonVariants({ variant: "ghost" })}
-          href={getCompanyPath(address, "/people/add")}
-        >
-          {t("Another list")}
-        </LearnLink>
-      }
+      end={{ href: getCompanyPath(address, "/people/add"), label: t("Another list") }}
       mark={<CompanyName {...company} />}
       title={isSame ? t("Nothing changed") : t("We read your list")}
     >

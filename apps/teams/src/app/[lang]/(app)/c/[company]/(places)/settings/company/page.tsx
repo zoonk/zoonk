@@ -17,7 +17,6 @@ export default async function CompanySettingsPage({ params }: Props) {
 
   return (
     <SettingsPage
-      measure="column"
       params={params}
       render={async ({ address }) => {
         const { logo, wordsItAvoids, wordsItUses, ...saved } = await getSettings(address);

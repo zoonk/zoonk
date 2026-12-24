@@ -79,6 +79,8 @@ export function GivenMenuSpace() {
         size: "icon-sm",
         variant: "ghost",
       })}
-    />
+    >
+      <EllipsisIcon />
+    </span>
   );
 }

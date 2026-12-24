@@ -158,7 +158,6 @@ export function AboutYouQuestionScreen({
               disabled={isPending}
               focusableWhenDisabled
               onClick={() => send("skip", declineProfileQuestion(question.id))}
-              size="xl"
               variant="ghost"
             >
               {t("Skip")}

@@ -2,6 +2,7 @@ import { Faces } from "@/components/app/faces";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type ShownProof, getProofFilePath } from "@/lib/shown-proof";
 import { type InspectorFile } from "@zoonk/core/teams/proof/inspector";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowContent,
@@ -17,10 +18,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { FileRecords } from "./file-records";
 import { InspectorLinks, ShareProof } from "./inspector-links";
@@ -146,16 +144,12 @@ export function InspectorView({
       {links.length > 0 && <InspectorLinks company={company} links={links} />}
       <BottomBar>
         <BottomBarActions secondary={<ShareProof company={company} shown={shown} />}>
-          <LearnLink
-            className={buttonVariants({ size: "xl" })}
-            href={getProofFilePath(company, shown)}
-          >
-            <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+          <EnterLink href={getProofFilePath(company, shown)}>
             {t({
               description: "[button] Opens the whole file of training records, to save or print.",
               message: "Download",
             })}
-          </LearnLink>
+          </EnterLink>
         </BottomBarActions>
       </BottomBar>
     </>
