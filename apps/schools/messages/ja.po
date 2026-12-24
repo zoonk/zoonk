@@ -1241,7 +1241,7 @@ msgstr "校長の朝の画面。電話が必要な家庭が先に、待ってい
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "始業のチャイムの前に、<em>することがわかる。</em>"
+msgstr "待っている人が、<em>始業前にわかる。</em>"
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
