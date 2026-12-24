@@ -122,8 +122,8 @@ export async function companyWorld() {
       data: {
         example: "receber dos clientes em dia",
         language: "pt",
-        organizationId,
         line: "Faturas para quem trabalha por conta própria.",
+        organizationId,
       },
     }),
   ]);

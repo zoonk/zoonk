@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type BrandClaimProof, type BrandDomain, type TransactionClient } from "@zoonk/db";
+import { hideTeamCourses } from "../academy/team-courses";
 import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
 import { oweDomain } from "../domains/lifecycle";
@@ -84,10 +85,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await endConnections(tx, { organizationId });
 
   // What this team wrote on the page speaks for it, so the next one decides whether it shows.
-  await tx.academyCourse.updateMany({
-    data: { hiddenAt: new Date() },
-    where: { course: { model: null, organizationId }, hiddenAt: null },
-  });
+  await hideTeamCourses(tx, organizationId);
 
   await dropTeamProofs(tx, organizationId);
   const domain = await oweDomain(tx, organizationId);

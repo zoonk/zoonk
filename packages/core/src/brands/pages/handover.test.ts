@@ -314,7 +314,28 @@ describe("a page given to someone else", () => {
     const product = await prisma.product.findFirstOrThrow({ where: { organizationId } });
     const ours = await companyAcademy({ organizationId, productId: product.id });
 
-    await prisma.course.update({ data: { model: "test" }, where: { id: ours.courses.other.id } });
+    const { last, lead, other } = ours.courses;
+
+    // They wrote one whole and changed another's translation. Zoonk wrote the third.
+    await Promise.all([
+      prisma.course.update({ data: { model: "company" }, where: { id: lead.id } }),
+      prisma.course.updateMany({
+        data: { model: "test" },
+        where: { id: { in: [last.id, other.id] } },
+      }),
+      prisma.course.create({
+        data: {
+          academyCourse: {
+            create: { language: "pt", line: "Deles", originalId: last.id, plan: [] },
+          },
+          language: "pt",
+          normalizedTitle: "deles",
+          organizationId,
+          slug: "deles",
+          title: "Deles",
+        },
+      }),
+    ]);
 
     const { disputeId, hiddenId } = await givePage(organizationId, winner);
 

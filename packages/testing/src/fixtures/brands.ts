@@ -110,7 +110,6 @@ export async function brandSiteFixture({
     prisma.brandPage.create({
       data: {
         example: "get paid by my customers on time",
-        line: "Invoices for people who work for themselves.",
         language: "en",
         organizationId,
         productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],
