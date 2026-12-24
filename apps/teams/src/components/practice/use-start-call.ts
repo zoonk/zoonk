@@ -15,7 +15,7 @@ export function useStartCall() {
     setIsAsking(false);
 
     start.run(async () => {
-      const answer = await open();
+      const answer = await open().catch((): PracticeAnswer => ({ isFailed: true }));
 
       if (!answer || "isFailed" in answer) {
         releaseMicrophone();
