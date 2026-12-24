@@ -192,9 +192,10 @@ async function getExamPage(itemId: string): Promise<SchoolAnswer<LibraryPage>> {
 
   return {
     data: {
-      asksAbout: covered.map(({ code, gradeKeys: [gradeKey = null], id, title }) => ({
+      asksAbout: covered.map(({ code, gradeKeys, id, title }) => ({
         code,
-        gradeKey,
+        // One of several grades says so by its code.
+        gradeKey: gradeKeys.length === 1 ? (gradeKeys[0] ?? null) : null,
         id,
         isWritten: written.has(id),
         title,

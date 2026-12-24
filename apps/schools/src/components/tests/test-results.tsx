@@ -10,16 +10,17 @@ import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { ClockPlusIcon, PrinterIcon, ScanLineIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
+import { BySkill } from "./by-skill";
 import { FirstResults } from "./first-results";
 import { MoreTime } from "./more-time";
 import { QuestionTally } from "./question-tally";
 import { TestQuestions } from "./test-questions";
 import { TestSteps, isPileUnread } from "./test-steps";
 import { TestStudents } from "./test-students";
+import { useTestLength } from "./use-test-length";
 
 /** The class's part of all the points, once somebody has some. */
 function getShare({ students }: TestPage): { count: number; share: number } | null {
@@ -49,35 +50,6 @@ function MostMissed({ test: { missedId, questions } }: { test: TestPage }) {
           </p>
           <QuestionTally question={question} />
         </div>
-      </PageSection>
-    )
-  );
-}
-
-function BySkill({ skills }: Pick<TestPage, "skills">) {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  return (
-    skills.length > 0 && (
-      <PageSection className="gap-4">
-        <PageSectionTitle>{t("By skill")}</PageSectionTitle>
-        <ul className="flex flex-col gap-4">
-          {skills.map(({ name, of, right, skillId }) => (
-            <li
-              className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-2 text-sm sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_2.75rem]"
-              key={skillId}
-            >
-              <span className="leading-snug max-sm:col-span-2">{name}</span>
-              <Meter>
-                <MeterFill className="bg-success" share={of > 0 ? right / of : 0} />
-              </Meter>
-              <span className="text-muted-foreground text-end font-mono text-xs tabular-nums">
-                {format.number(of > 0 ? right / of : 0, { style: "percent" })}
-              </span>
-            </li>
-          ))}
-        </ul>
       </PageSection>
     )
   );
@@ -159,12 +131,15 @@ export function TestResults({
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatter();
+  const showLength = useTestLength();
 
   const {
     classId,
     className,
     day,
+    exam,
     isFirst,
+    lists,
     mayChange,
     minutes,
     questions,
@@ -207,8 +182,8 @@ export function TestResults({
         !hasAnswers &&
         [
           day && day >= today && showComingDay({ day, locale, today }),
-          t("{count, plural, one {# question} other {# questions}}", { count: questions.length }),
-          way === "screens" && minutes && t("{minutes, number} min", { minutes }),
+          showLength({ of: exam?.questions, questions: questions.length }),
+          minutes && t("{minutes, number} min", { minutes }),
         ]
           .filter(Boolean)
           .join(" · ")
@@ -219,7 +194,7 @@ export function TestResults({
       {hasAnswers && !isFirst && (
         <>
           <MostMissed test={test} />
-          <BySkill skills={skills} />
+          <BySkill exam={exam} lists={lists} mayOpen={mayChange} skills={skills} />
           <TestQuestions assignmentId={assignmentId} mayChange={mayChange} questions={questions} />
         </>
       )}

@@ -7,31 +7,36 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { type GiveMenu } from "@zoonk/core/schools/work/get-to-give";
 import {
   ListGroup,
+  ListRowBody,
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { ClipboardCheckIcon, PencilIcon, SproutIcon } from "lucide-react";
+import { ClipboardCheckIcon, LandmarkIcon, PencilIcon, SproutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useTestLength } from "./use-test-length";
 import { useTestReasons } from "./use-test-reasons";
 
-/** A new test, drafted from what was taught, the year's first one, and those still being made. */
+/** A new test, drafted from what was taught or as an official exam, the year's first one, and those still being made. */
 export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; menu: GiveMenu }) {
   const t = useExtracted();
   const router = useRouter();
   const language = useAppLocale();
   const { change, pending } = useChange(useTestReasons());
-  const { className, hadFirstTest, languages, subjectName, testDrafts } = menu;
+  const showLength = useTestLength();
+  const { className, exams, hadFirstTest, languages, subjectName, testDrafts } = menu;
   const subject = readName({ language, languages, name: subjectName });
   const hasFirst = hadFirstTest || testDrafts.some(({ isFirst }) => isFirst);
 
-  const make = ({ isFirst, title }: { isFirst: boolean; title: string }) =>
-    change(() => makeTestAction({ classSubjectId, isFirst, title }), {
+  const make = (made: { examKey?: string; isFirst: boolean; title: string }) =>
+    change(() => makeTestAction({ classSubjectId, ...made }), {
       onDone: ({ assignmentId }) => router.push(getTestPath(assignmentId)),
     });
 
@@ -77,6 +82,28 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
             <ListRowTitle>{t("New test")}</ListRowTitle>
           </ListRowContent>
         </ListRowButton>
+        {exams.map(({ key, minutes, name, part, questions, realQuestions }) => (
+          <ListRowButton
+            aria-busy={pending || undefined}
+            disabled={pending}
+            key={key}
+            onClick={() => make({ examKey: key, isFirst: false, title: name })}
+          >
+            <ListRowIcon>
+              <LandmarkIcon />
+            </ListRowIcon>
+            <ListRowBody>
+              <ListRowContent>
+                <ListRowTitle>{name}</ListRowTitle>
+                {part && <ListRowDescription>{part}</ListRowDescription>}
+              </ListRowContent>
+              <ListRowTrailing>
+                {showLength({ of: realQuestions, questions })}
+                <span>{t("{minutes, number} min", { minutes })}</span>
+              </ListRowTrailing>
+            </ListRowBody>
+          </ListRowButton>
+        ))}
         {!hasFirst && (
           <ListRowButton
             aria-busy={pending || undefined}

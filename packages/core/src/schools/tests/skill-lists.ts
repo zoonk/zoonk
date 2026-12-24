@@ -19,7 +19,16 @@ export const skillListSchema = z
     /** The exam's, or null for the curriculum. */
     name: z.string().nullable(),
     rows: z.array(
-      z.object({ code: z.string().nullable(), of: z.int(), right: z.int(), title: z.string() }),
+      z
+        .object({
+          code: z.string().nullable(),
+          /** Its page in the library. Null for an exam whose notice has no codes. */
+          itemId: z.string().nullable(),
+          of: z.int(),
+          right: z.int(),
+          title: z.string(),
+        })
+        .meta({ id: "SkillListRow" }),
     ),
     subjectKey: z.string(),
   })
@@ -78,7 +87,7 @@ export function findSkillLists({
   ];
 }
 
-type Asked = { code: string | null; skillIds: readonly string[]; title: string };
+type Asked = { code: string | null; id: string | null; skillIds: readonly string[]; title: string };
 
 async function readAsked({
   language,
@@ -95,6 +104,7 @@ async function readAsked({
     // In the words its notice uses. It gives them no codes.
     return [...new Set(skills.flatMap(({ topics }) => topics))].map((title) => ({
       code: null,
+      id: null,
       skillIds: skills.flatMap(({ skillId, topics }) => (topics.includes(title) ? [skillId] : [])),
       title,
     }));
@@ -126,13 +136,14 @@ export async function fillSkillLists({
     lists.map(async (list) => {
       const asked = await readAsked({ language: getBaseLanguage(language), list, skillIds });
 
-      const rows = asked.flatMap(({ code, skillIds: own, title }) => {
+      const rows = asked.flatMap(({ code, id, skillIds: own, title }) => {
         const tallies = skills.filter(({ skillId }) => own.includes(skillId));
 
         return tallies.length > 0
           ? [
               {
                 code,
+                itemId: id,
                 of: tallies.reduce((sum, { of }) => sum + of, 0),
                 right: tallies.reduce((sum, { right }) => sum + right, 0),
                 title,
