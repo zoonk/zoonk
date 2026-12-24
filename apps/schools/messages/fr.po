@@ -2350,7 +2350,7 @@ msgstr "{name} : l’appel n’a pas été enregistré. Refaites-le."
 #: src/components/app/left-school.tsx
 msgctxt "-gzLzM"
 msgid "You’re not at {school} anymore."
-msgstr "Vous ne faites plus partie de {school}."
+msgstr "Vous n’avez plus accès à {school}."
 
 #: src/components/app/offline-app.tsx
 #: src/components/room/followed-board.tsx
@@ -12040,7 +12040,7 @@ msgstr "Choisir quelqu’un"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "P8N_Cl"
 msgid "Who can students ask for instead of {name}?"
-msgstr "À qui les élèves peuvent-ils demander de l’aide à la place de {name} ?"
+msgstr "Qui remplace {name} auprès des élèves qui demandent de l’aide ?"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "YAxfAb"
