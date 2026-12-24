@@ -100,7 +100,10 @@ export function useCamera({ isOn }: { isOn: boolean }): {
         logWarning("The camera opened and its picture didn't start:", stopped);
       }
 
-      setState("live");
+      // It may have stopped while it was starting.
+      if (!closing.signal.aborted) {
+        setState("live");
+      }
     };
 
     void open();
