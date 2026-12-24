@@ -30,6 +30,10 @@ async function learnerWithGoals() {
   return { goal, other, user };
 }
 
+function at(day: number, time: string) {
+  return new Date(`2026-10-${day}T${time}Z`);
+}
+
 describe(getWeeklyRecap, () => {
   afterEach(() => vi.useRealTimers());
 
@@ -99,48 +103,46 @@ describe(getWeeklyRecap, () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const [studied, fresh] = await Promise.all([
+    const [studied, started, skill] = await Promise.all([
       goalFixture({ timezone: "UTC", userId: user.id }),
       goalFixture({ timezone: "UTC", userId: user.id }),
+      skillFixture(),
     ]);
 
-    const [skill, otherSkill] = await Promise.all([skillFixture(), skillFixture()]);
+    const graph = { skills: plannedSkills([skill]) };
 
     const [{ items }] = await Promise.all([
-      planFixture({
-        goalId: studied.id,
-        graph: { skills: plannedSkills([skill]) },
-        items: [{ kind: "boss", skillId: skill.id }],
-      }),
-      planFixture({ goalId: fresh.id, graph: { skills: plannedSkills([otherSkill]) } }),
+      planFixture({ goalId: studied.id, graph, items: [{ kind: "boss", skillId: skill.id }] }),
+      planFixture({ goalId: started.id, graph }),
     ]);
 
-    const at = new Date("2026-10-13T12:00:00Z");
+    const fixedAt = at(13, "12:01:00");
     const badgeKey = `trapHunter:${items[0]?.id}`;
 
-    const answer = (day: number, isCorrect: boolean) =>
-      attemptFixture({
-        answeredAt: new Date(`2026-10-${day}T12:00:00Z`),
-        isCorrect,
-        skillId: skill.id,
-        userId: user.id,
-      });
-
-    await Promise.all([
-      answer(12, false),
-      answer(13, true),
-      answer(14, true),
-      learnerSkillFixture({ createdAt: at, reps: 1, skillId: skill.id, userId: user.id }),
+    const review = (goalId: string, endedAt: Date) =>
       learningEventFixture({
-        correctAnswers: 3,
-        endedAt: at,
-        goalId: studied.id,
+        correctAnswers: 1,
+        endedAt,
+        goalId,
         kind: "review",
         lessonKind: "capsule",
         userId: user.id,
-      }),
-      milestoneFixture({ earnedAt: at, key: badgeKey, userId: user.id }),
-      mistakeFixture({ fixedAt: at, skillId: skill.id, status: "fixed", userId: user.id }),
+      });
+
+    const answer = (answeredAt: Date, isCorrect: boolean) =>
+      attemptFixture({ answeredAt, isCorrect, skillId: skill.id, userId: user.id });
+
+    await Promise.all([
+      review(studied.id, at(12, "12:02:00")),
+      review(studied.id, at(13, "12:02:00")),
+      review(studied.id, at(14, "12:02:00")),
+      review(started.id, at(13, "15:00:00")),
+      answer(at(12, "12:01:00"), false),
+      answer(fixedAt, true),
+      answer(at(14, "12:01:00"), true),
+      learnerSkillFixture({ createdAt: fixedAt, reps: 3, skillId: skill.id, userId: user.id }),
+      milestoneFixture({ earnedAt: fixedAt, key: badgeKey, userId: user.id }),
+      mistakeFixture({ fixedAt, status: "fixed", userId: user.id }),
     ]);
 
     const all = {
@@ -154,19 +156,19 @@ describe(getWeeklyRecap, () => {
     ).resolves.toMatchObject({ recap: all });
 
     await expect(
-      getWeeklyRecap({ goalId: fresh.id, weekStart: "2026-10-12" }),
+      getWeeklyRecap({ goalId: started.id, weekStart: "2026-10-12" }),
     ).resolves.toMatchObject({
       recap: {
         badges: [],
-        buddyAte: { fixes: 0, newIdeas: 0, reviews: 0 },
+        buddyAte: { fixes: 0, newIdeas: 0, reviews: 1 },
         turnaround: null,
-        week: { daysStudied: [], minutes: 0, questions: 0 },
+        week: { daysStudied: [TUESDAY], questions: 1 },
       },
     });
 
     await expect(
       getWeeklyRecap({ timeZone: "UTC", weekStart: "2026-10-12" }),
-    ).resolves.toMatchObject({ recap: all });
+    ).resolves.toMatchObject({ recap: { ...all, buddyAte: { ...all.buddyAte, reviews: 4 } } });
   });
 
   it("marks a day studied by what was finished on it, with nothing planned, hit or missed", async () => {

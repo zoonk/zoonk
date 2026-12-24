@@ -5,7 +5,6 @@ import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLocalDateInstants } from "../learner/_utils/local-time";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { loadPlannedSkillIds } from "../learner/_utils/plan-entries";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedPlan } from "../learner/facts/saved-plan";
 import { readPathItems } from "../plans/path/path-items";
@@ -14,6 +13,7 @@ import { LEARN_KINDS } from "../plans/path/plan-item-rules";
 import {
   type StudiedDay,
   finishedActivities,
+  loadGoalStudyTimes,
   loadStudiedDays,
 } from "../progress/_utils/studied-days";
 import { toStudiedMinutes } from "../progress/studied-minutes";
@@ -68,29 +68,24 @@ function getReason(state: MasteryState): TurnaroundReason {
   return state === "solid" ? "solid" : "practice";
 }
 
-/** The skills and fights of the goal's plan: answers, mistakes and badges name no goal themselves. */
-async function loadScope({ id, userId }: Goal) {
-  const [plan, skillIds] = await Promise.all([
-    readSavedPlan(userId, id),
-    loadPlannedSkillIds([id], { sharedLibrary: true }),
+/** What was studied in the goal that week; a win names the fight of the plan it was in. */
+async function loadScope({ goal, weekStart }: { goal: Goal; weekStart: Date }) {
+  const { id: goalId, userId } = goal;
+  const until = new Date(weekStart.getTime() + MS_PER_WEEK);
+
+  const [plan, isStudyTime] = await Promise.all([
+    readSavedPlan(userId, goalId),
+    loadGoalStudyTimes({ from: weekStart, goalId, until, userId }),
   ]);
 
   return {
     badgeKeys: plan?.items.map((item) => getTrapHunterBadge(item.id).key) ?? [],
-    id,
-    skillIds,
+    goalId,
+    isStudyTime,
   };
 }
 
-async function loadTurnaround({
-  skillIds,
-  userId,
-  weekStart,
-}: {
-  skillIds?: string[];
-  userId: string;
-  weekStart: Date;
-}) {
+async function loadAnswers({ userId, weekStart }: { userId: string; weekStart: Date }) {
   const weekDates = { gte: weekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) };
 
   const answers = await prisma.attempt.findMany({
@@ -98,17 +93,26 @@ async function loadTurnaround({
     where: {
       answeredAt: getLocalDateInstants({ from: weekDates.gte, until: weekDates.lt }),
       localDate: weekDates,
-      skillId: skillIds ? { in: skillIds } : { not: null },
+      skillId: { not: null },
       userId,
     },
   });
 
-  const turnaround = findBiggestTurnaround({
-    answers: answers.flatMap((answer) =>
-      answer.skillId ? [{ ...answer, skillId: answer.skillId }] : [],
-    ),
-    weekStart,
-  });
+  return answers.flatMap((answer) =>
+    answer.skillId ? [{ ...answer, skillId: answer.skillId }] : [],
+  );
+}
+
+async function loadTurnaround({
+  answers,
+  userId,
+  weekStart,
+}: {
+  answers: Awaited<ReturnType<typeof loadAnswers>>;
+  userId: string;
+  weekStart: Date;
+}) {
+  const turnaround = findBiggestTurnaround({ answers, weekStart });
 
   if (!turnaround) {
     return null;
@@ -237,12 +241,7 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const userId = session.user.id;
   const goal = owned?.status === "ready" ? owned.goal : null;
   const now = await getRequestInstant();
-
-  const [timeZone, scope] = await Promise.all([
-    getStudyTimeZone({ goal, now, timeZone: input.timeZone }),
-    goal && loadScope(goal),
-  ]);
-
+  const timeZone = await getStudyTimeZone({ goal, now, timeZone: input.timeZone });
   const goalId = goal?.id ?? null;
   const today = getDateInTimeZone({ date: now, timeZone });
 
@@ -254,10 +253,19 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const from = getStartOfLocalDay({ localDate: weekStart, timeZone });
   const to = getStartOfLocalDay({ localDate: new Date(weekEnd.getTime() + MS_PER_DAY), timeZone });
 
+  const [scope, weekAnswers] = await Promise.all([
+    goal && loadScope({ goal, weekStart }),
+    loadAnswers({ userId, weekStart }),
+  ]);
+
+  const answers = scope
+    ? weekAnswers.filter((answer) => scope.isStudyTime(answer.answeredAt))
+    : weekAnswers;
+
   const [weeks, turnaround, badges, challengeWins, buddyAte, stagesCompleted, nextFocus] =
     await Promise.all([
       loadWeeks({ goalId, today, userId, weekStart }),
-      loadTurnaround({ skillIds: scope?.skillIds, userId, weekStart }),
+      loadTurnaround({ answers, userId, weekStart }),
       prisma.milestone.findMany({
         orderBy: { earnedAt: "asc" },
         where: {
@@ -268,7 +276,12 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
         },
       }),
       countChallengeWinsBefore(userId, to),
-      loadBuddyDiet({ from, goal: scope, to, userId }),
+      loadBuddyDiet({
+        from,
+        scope: scope && { ...scope, skillIds: answers.map((answer) => answer.skillId) },
+        to,
+        userId,
+      }),
       goal ? loadStagesCompleted({ from, goalId: goal.id, to }) : [],
       loadNextFocus(goal),
     ]);
