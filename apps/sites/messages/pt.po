@@ -2853,7 +2853,7 @@ msgstr "Resposta de exemplo"
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "QX-gfi"
 msgid "Groups of courses"
-msgstr "Grupos de aulas"
+msgstr "Grupos de cursos"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "lM1Dyj"

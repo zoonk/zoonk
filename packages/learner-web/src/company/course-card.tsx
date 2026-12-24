@@ -13,10 +13,16 @@ export function CoursePicture({
   className,
   color,
   imageUrl,
+  isMain = false,
 }: {
   className?: string;
   color: string | null;
   imageUrl: string | null;
+  /**
+   * The page's one large picture, which comes first. React asks for every other picture as soon as
+   * a link to its page is prefetched, unless it's low priority, so one course would load them all.
+   */
+  isMain?: boolean;
 }) {
   const style: CSSPropertiesWithVariables = {
     "--course-color": color ?? "var(--muted-foreground)",
@@ -34,7 +40,12 @@ export function CoursePicture({
     >
       {imageUrl && (
         // oxlint-disable-next-line next/no-img-element -- It's a picture we already store at its size.
-        <img alt="" className="absolute inset-0 size-full object-cover" src={imageUrl} />
+        <img
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+          fetchPriority={isMain ? "high" : "low"}
+          src={imageUrl}
+        />
       )}
     </span>
   );
@@ -57,9 +68,22 @@ export function toCourseHref({
   return `${coursesPath}/${course.slug}`;
 }
 
+const CARD_CLASS = {
+  lead: "h-full flex-col gap-4 lg:gap-5",
+  row: "items-center gap-4 lg:gap-6",
+  small: "items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3",
+};
+
+const PICTURE_CLASS = {
+  lead: "aspect-3/2 w-full lg:grow",
+  row: "size-24 lg:aspect-3/2 lg:h-auto lg:w-56",
+  small: "size-24 lg:aspect-3/2 lg:h-auto lg:w-full",
+};
+
 /**
  * A course on a company's page, wherever it's drawn. `lead` is a group's one large thing. The small
- * one has its picture beside the words on a phone and over them on a computer.
+ * one has its picture beside the words on a phone and over them on a computer, and `row` keeps it
+ * beside them on both, for a group too short to fill a line of cards.
  */
 export function CourseCard<const Href extends string>({
   color,
@@ -73,24 +97,17 @@ export function CourseCard<const Href extends string>({
   /** What the course is about, where its group doesn't say. */
   eyebrow?: string;
   href: AppRoute<Href>;
-  size?: "lead" | "small";
+  size?: keyof typeof CARD_CLASS;
 }) {
   const lead = size === "lead";
 
   return (
-    <Link
-      className={cn(
-        LINK_CLASS,
-        lead
-          ? "h-full flex-col gap-4 lg:gap-5"
-          : "items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3",
-      )}
-      href={href}
-    >
+    <Link className={cn(LINK_CLASS, CARD_CLASS[size])} href={href}>
       <CoursePicture
-        className={lead ? "aspect-3/2 w-full lg:grow" : "size-24 lg:aspect-3/2 lg:h-auto lg:w-full"}
+        className={PICTURE_CLASS[size]}
         color={color}
         imageUrl={course.imageUrl}
+        isMain={lead}
       />
       <span className={cn("flex min-w-0 flex-col", lead ? "gap-1.5" : "gap-1")}>
         {eyebrow && <span className="text-muted-foreground text-sm font-medium">{eyebrow}</span>}

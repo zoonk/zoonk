@@ -130,6 +130,7 @@ filter:
     - followBrand
     - getBaseMap
     - getBrand
+    - getBrandCourse
     - getBrandFollow
     - getBrandOpening
     - getBrandRequest

@@ -49,6 +49,7 @@ import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.BrandCourse
+import com.zoonk.api.models.BrandProfile
 import kotlinx.coroutines.launch
 
 /**
@@ -67,35 +68,63 @@ fun BrandCourseScreen(
     val state by profile.collectShown()
     val scope = rememberCoroutineScope()
 
+    val link = CourseInLanguage(brandSlug, slug, language)
+    val address = app.brands.course[link]
+
     ResourceScaffold(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { profile.refresh() } },
         onGoHome = { navigator.showRoot(AppTab.Today) },
     ) { brand ->
-        val course = brand.ownCourses.find { it.slug == slug }
-        if (course == null) {
-            BrandProfileScreen(brand, app, navigator)
-        } else {
-            val plan =
-                viewModel(key = "brand-course-${course.id}") {
-                    CompanyPlanViewModel(createSavedStateHandle()) { agreed ->
-                        app.brandRequests.startCourse(brand.slug, course.id, agreed, language).also {
-                            if (it is WriteOutcome.Done && it.value == CompanyPlanStart.CourseGone) profile.refresh()
-                        }
-                    }
-                }
-            CompanyPlanVisit(plan, brand.mark, app, navigator)
-            BrandCoursePage(
-                course = course,
-                company = brand.mark,
-                plan = plan,
-                navigate = navigator::open,
-                onBack = { navigator.back() },
-                actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
-            )
+        val read = if (brand.holds(slug)) null else address.collectShown().value
+        when (val opening = brand.openingOf(slug, read)) {
+            BrandCourseOpening.Company -> {
+                BrandProfileScreen(brand, app, navigator)
+            }
+
+            is BrandCourseOpening.Course -> {
+                StartableCourse(opening.course, link, brand, app, navigator)
+            }
+
+            is BrandCourseOpening.Reading -> {
+                ResourceScaffold(
+                    opening.state,
+                    onBack = { navigator.back() },
+                    onRetry = { scope.launch { address.refresh() } },
+                    onGoHome = { navigator.showRoot(AppTab.Today) },
+                ) {}
+            }
         }
     }
+}
+
+/** Once the company took the course away, reading it again shows the company's page. */
+@Composable
+private fun StartableCourse(
+    course: BrandCourse,
+    link: CourseInLanguage,
+    brand: BrandProfile,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val plan =
+        viewModel(key = "brand-course-${course.id}") {
+            CompanyPlanViewModel(createSavedStateHandle()) { agreed ->
+                app.brandRequests.startCourse(brand.slug, course.id, agreed, link.language).also {
+                    if (it is WriteOutcome.Done && it.value == CompanyPlanStart.CourseGone) app.brands.refreshCourse(link)
+                }
+            }
+        }
+    CompanyPlanVisit(plan, brand.mark, app, navigator)
+    BrandCoursePage(
+        course = course,
+        company = brand.mark,
+        plan = plan,
+        navigate = navigator::open,
+        onBack = { navigator.back() },
+        actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
+    )
 }
 
 @Composable

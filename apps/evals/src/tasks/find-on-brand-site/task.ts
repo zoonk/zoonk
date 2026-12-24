@@ -32,6 +32,12 @@ const checkFindings: TaskCodeChecks<FindOnBrandSiteExpected> = ({ output, testCa
       passed: kept.every(({ lines }) => languages.every((language) => lines[language])),
       problem: "A line is missing in one of the page's languages",
     },
+    {
+      passed: kept.every(({ lines, name }) =>
+        Object.values(lines).every((line) => !line.startsWith(name)),
+      ),
+      problem: "A line repeats the name it's read under",
+    },
   ];
 
   return {

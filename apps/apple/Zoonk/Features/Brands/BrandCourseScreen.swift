@@ -11,20 +11,36 @@ struct BrandCourseScreen: View {
   let brandSlug: String
 
   var body: some View {
-    let profile = store.profile(slug: brandSlug)
+    let reads = store.reads(ofCourse: slug, brandSlug: brandSlug)
 
-    if let loaded = profile.value, let course = loaded.ownCourses.first(where: { $0.slug == slug })
-    {
-      BrandCoursePage(course: course, company: loaded.brand, start: start)
-        .loads(profile)
-        .companyPlanStart(start, .course(course.id), at: loaded.brand)
-        .onChange(of: start.stop) { _, stop in
-          if stop == .gone { Task { await profile.refresh() } }
-        }
-        .barTitleAfterHero(course.title)
-        .visitorLogIn()
-    } else {
-      BrandScreen(slug: brandSlug)
+    Group {
+      switch store.opening(ofCourse: slug, brandSlug: brandSlug) {
+      case .course(let course, let company):
+        BrandCoursePage(course: course, company: company, start: start)
+          .companyPlanStart(start, .course(course.id), at: company)
+          .onChange(of: start.stop) { _, stop in
+            if stop == .gone { Task { await refresh(reads) } }
+          }
+          .barTitleAfterHero(course.title)
+          .visitorLogIn()
+      case .company:
+        BrandScreen(slug: brandSlug)
+      case .failed:
+        BrandPageFailure { await refresh(reads) }
+          .barTitleAfterHero("")
+          .visitorLogIn()
+      case .loading:
+        PageLoading()
+          .barTitleAfterHero("")
+          .visitorLogIn()
+      }
+    }
+    .loads(reads)
+  }
+
+  private func refresh(_ reads: [any CachedResource]) async {
+    for read in reads {
+      await read.refresh()
     }
   }
 }

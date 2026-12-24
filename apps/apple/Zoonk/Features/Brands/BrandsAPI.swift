@@ -32,6 +32,18 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
+  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {
+    try await clients.perform(token: nil) { client in
+      switch try await client.getBrandCourse(
+        path: .init(brandSlug: brandSlug, courseSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response): return BrandCourse(try response.body.json)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func jobs(slug: String) async throws -> [BrandJobSummary] {
     try await clients.perform(token: nil) { client in
       switch try await client.listBrandOpenings(path: .init(brandSlug: slug)) {

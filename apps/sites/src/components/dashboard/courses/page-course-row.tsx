@@ -144,6 +144,7 @@ export function PageCourseRow({
             }
             color={color}
             imageUrl={imageUrl}
+            isMain={isLead}
           />
         ) : (
           <ListRowLeading className="text-muted-foreground w-4 justify-end font-mono text-xs tabular-nums">
