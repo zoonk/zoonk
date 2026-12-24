@@ -9,6 +9,7 @@ import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
+import { isForWholeClass } from "../work/whole-class";
 import { findLatestTry, isWorkDone } from "../work/work-decision";
 
 /** After this, a day away is a while ago and what's left of it is ordinary work. */
@@ -116,7 +117,7 @@ export const listMyWork = defineSchoolList({
     });
 
     const assignments = await reach.assignment.findMany({
-      omit: { content: true, rules: true },
+      omit: { content: true },
       orderBy: { createdAt: "asc" },
     });
 
@@ -178,7 +179,7 @@ export const listMyWork = defineSchoolList({
           givenOn: toSchoolDay(row.createdAt, timeZone),
           id: row.id,
           isDone: isWorkDone(tries),
-          isForClass: row.enrollmentIds.length === 0,
+          isForClass: isForWholeClass(row),
           isGiven: row.givenById !== null,
           isStarted: latest?.state === "started",
           kind: row.kind,

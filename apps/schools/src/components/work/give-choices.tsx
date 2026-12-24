@@ -100,11 +100,6 @@ export function DueChoices({
 /** `these` are the ones the teacher came here for. */
 export type Receivers = { ids: string[]; kind: "all" | "picked" | "these" };
 
-/** Everyone. No ids means the whole class, whoever joins it later too. */
-export function pickAll({ isForAll, students }: Pick<ToGive, "isForAll" | "students">): Receivers {
-  return { ids: isForAll ? [] : students.map(({ enrollmentId }) => enrollmentId), kind: "all" };
-}
-
 /** The group they came for, the whole class, or a few by name. */
 export function WhoChoices({
   given: { className, isForAll, students },
@@ -133,7 +128,7 @@ export function WhoChoices({
           </Toggle>
         )}
         <Toggle
-          onPressedChange={() => onPick(pickAll({ isForAll, students }))}
+          onPressedChange={() => onPick({ ids: [], kind: "all" })}
           pressed={kind === "all"}
           size="lg"
           variant="outline"

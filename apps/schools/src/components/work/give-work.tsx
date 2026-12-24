@@ -10,7 +10,7 @@ import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { DueChoices, type Receivers, WhoChoices, pickAll } from "./give-choices";
+import { DueChoices, type Receivers, WhoChoices } from "./give-choices";
 import { type OwnWork, OwnWorkFields } from "./own-work-fields";
 import { useGiveWork } from "./use-give-work";
 
@@ -89,9 +89,10 @@ export function GiveWork({
     .filter(({ personId }) => forIds.includes(personId))
     .map(({ enrollmentId }) => enrollmentId);
 
-  const [receivers, setReceivers] = useState<Receivers>(
-    these.length > 0 ? { ids: these, kind: "these" } : pickAll(given),
-  );
+  const [receivers, setReceivers] = useState<Receivers>({
+    ids: these,
+    kind: these.length > 0 ? "these" : "all",
+  });
 
   const [dueOn, setDueOn] = useState<string | null>(dueDays[0] ?? null);
 
