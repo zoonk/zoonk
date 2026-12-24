@@ -11,6 +11,8 @@ export type PlanNow = {
   current: HeldPlan | null;
   /** The one that ended last, when it has none now. */
   last: HeldPlan | null;
+  /** The first of those agreed for later. */
+  next: HeldPlan | null;
 };
 
 export async function readHeldPlans({
@@ -49,7 +51,11 @@ function pickNow(plans: readonly HeldPlan[], now: Date): PlanNow {
     .filter(({ endsAt, startsAt }) => endsAt !== null && startsAt < endsAt && endsAt <= now)
     .toSorted((a, b) => Number(b.endsAt) - Number(a.endsAt));
 
-  return { current, last: current ? null : (over[0] ?? null) };
+  const [next] = plans
+    .filter(({ endsAt, startsAt }) => startsAt > now && (endsAt === null || startsAt < endsAt))
+    .toSorted((a, b) => Number(a.startsAt) - Number(b.startsAt));
+
+  return { current, last: current ? null : (over[0] ?? null), next: next ?? null };
 }
 
 /**

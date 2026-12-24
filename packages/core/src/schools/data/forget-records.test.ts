@@ -1,21 +1,28 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { put } from "@vercel/blob";
+import { type SchoolDue, prisma } from "@zoonk/db";
+import { closedSchoolModels } from "@zoonk/db/school-models";
 import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
+import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
-import { seal } from "../access/seal";
+import { readSchoolFacts } from "../access/school-facts";
+import { seal, unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
+import { isSealed } from "../history/shown-changes";
+import { sealContent } from "../imports/import-content";
 import { sealWords } from "../work/own-words";
 import { deleteAsOwner } from "./as-owner";
+import { CHILD_RECORDS } from "./child-records";
 import { deleteClosedSchool, tendClosedSchool } from "./delete-closed-school";
 import { readDeletions } from "./deletion-log";
 import { deleteAboutChild, forgetChild, forgetChildRecords } from "./forget-child";
 import { forgetOldRecords } from "./forget-old-records";
 import { holdRecords } from "./hold-records";
 import { readTables } from "./read-tables";
+import { repeatDeletions } from "./repeat-deletions";
 
 const DAY = new Date("2026-09-08");
 /** Long after the world's school year, by every kind's time. */
@@ -56,6 +63,11 @@ async function writeLife(
       data: {
         assignmentId: assignment.id,
         classId,
+        decision: {
+          again: false,
+          byId: personId,
+          points: [{ id: assignment.id, level: 3, reason: word, span: null }],
+        },
         enrollmentId,
         fileUrls: [workFile],
         personId,
@@ -104,6 +116,160 @@ async function writeLife(
   }).then((files) => files ?? []);
 }
 
+/** The rest of what's here about a student and their family: `word` is in every table that forgets them. */
+async function writeFamily(world: SchoolWorld, word: string) {
+  const { enrollmentId, classId, classSubjectId, personId, schoolId } = world.home;
+  const skillId = randomUUID();
+  const about = { childIds: [personId] };
+  const file = `schools/${schoolId}/messages/${randomUUID()}/signed.pdf`;
+
+  const replaced = await workInSchool(schoolId, async ({ db }) => {
+    const { adultId } = await db.guardian.findFirstOrThrow({
+      where: { childId: personId, maySee: true },
+    });
+
+    const [benId = ""] = world.others.classmate.ids;
+    const teacherId = world.staffId("homeroom");
+
+    const ofBen = await db.schoolPerson.create({ data: { givenName: "Pat", searchName: "pat" } });
+    await db.guardian.create({ data: { adultId: ofBen.id, childId: benId, relation: "mother" } });
+
+    await db.schoolPerson.update({ data: { familyName: word }, where: { id: adultId } });
+    await db.guardian.updateMany({ data: { relation: word }, where: { childId: personId } });
+
+    await db.contact.createMany({
+      data: [adultId, personId].map((id) => ({ address: word, channel: "call", personId: id })),
+    });
+
+    await db.absence.create({
+      data: { endsOn: DAY, personId, startsOn: DAY, state: "explained", words: seal(word) },
+    });
+
+    await db.mastery.create({ data: { personId, skillId } });
+
+    await db.meetingSlot.create({
+      data: { childId: personId, endsAt: DAY, how: "video", place: word, startsAt: DAY, teacherId },
+    });
+
+    await db.recordHold.create({
+      data: { askedBy: "A court", endedAt: DAY, personId, until: DAY, why: word },
+    });
+
+    await db.schoolConsent.create({
+      data: { answer: true, answeredAt: DAY, answeredBy: word, personId, proof: {}, purpose: "x" },
+    });
+
+    await db.schoolRole.create({
+      data: { personId: teacherId, reach: "student", role: word, studentId: personId },
+    });
+
+    await db.termResult.create({
+      data: { classId, classSubjectId, commentDraft: word, enrollmentId, termKey: "1" },
+    });
+
+    await db.schoolReceipt.create({
+      data: {
+        asked: seal(JSON.stringify({ sent: { enrollmentId, word } })),
+        capability: "saveSheet",
+        digest: "x",
+        key: randomUUID(),
+        outcome: "held",
+        personId: teacherId,
+      },
+    });
+
+    await db.schoolImport.create({
+      data: {
+        content: sealContent({
+          answers: { classes: {}, rows: {}, samePerson: {} },
+          chosen: {},
+          filled: [],
+          leftOut: [],
+          sheets: [{ name: null, rows: [["Moss, Ava", word]] }],
+        }),
+        fileName: "6A.csv",
+      },
+    });
+
+    // To the whole class: each family answers its own copy, and Ben's writes back.
+    const { deliveries, id: threadId } = await db.schoolMessage.create({
+      data: {
+        deliveries: {
+          create: [
+            { ...about, answer: { choice: "file", file, words: seal(word) }, personId: adultId },
+            { answer: { choice: "BENTAP", words: null }, childIds: [benId], personId: ofBen.id },
+          ],
+        },
+        language: "en",
+        senderId: teacherId,
+        words: "CLASSWORD",
+      },
+      include: { deliveries: true },
+    });
+
+    const copyId = deliveries.find((copy) => copy.personId === adultId)?.id ?? "";
+
+    const reply = { fromFamily: true, language: "en", threadId };
+
+    await db.schoolMessage.createMany({
+      data: [
+        { ...reply, aboutId: personId, senderId: adultId, words: word },
+        { ...reply, aboutId: benId, senderId: ofBen.id, words: "BENWORD" },
+      ],
+    });
+
+    // A talk about both of somebody's children, found by whichever came first.
+    await db.schoolMessage.create({
+      data: {
+        aboutId: personId,
+        deliveries: { create: { childIds: [personId, benId], personId: ofBen.id } },
+        language: "en",
+        senderId: teacherId,
+        words: "BOTHWORD",
+      },
+    });
+
+    await db.schoolHistory.create({
+      data: {
+        action: "change",
+        actorName: "Maya",
+        actorRole: "family",
+        after: { words: seal(word) },
+        area: "messages",
+        capability: "answerMessage",
+        targetId: copyId,
+      },
+    });
+
+    return `schools/${schoolId}/messages/${copyId}/replaced.pdf`;
+  });
+
+  return { files: [file, replaced ?? ""], skillId };
+}
+
+/** Every table that says any of these, with what's sealed opened. */
+async function listTablesSaying(schoolId: string, words: readonly string[]): Promise<string[]> {
+  return deleteAsOwner(async (db) => {
+    const found: string[] = [];
+
+    for (const { table } of closedSchoolModels) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      const rows = await db.$queryRawUnsafe<{ row: unknown }[]>(
+        `SELECT to_jsonb(one) AS row FROM ${table} AS one WHERE school_id = $1::uuid`,
+        schoolId,
+      );
+
+      const text = JSON.stringify(rows, (_key, value: unknown) =>
+        typeof value === "string" && isSealed(value) ? unseal(value) : value,
+      );
+
+      found.push(...(words.some((word) => text.includes(word)) ? [table] : []));
+    }
+
+    return found.toSorted();
+  });
+}
+
 /** All a school has, opened as its download opens it. */
 async function readEverything(schoolId: string): Promise<string> {
   return JSON.stringify(await Array.fromAsync(readTables(schoolId)));
@@ -144,6 +310,14 @@ async function findInDatabase(words: string): Promise<string[]> {
 describe("records whose time is over", () => {
   let world: SchoolWorld;
   let blobs: ReturnType<typeof keepBlobStoreInMemory>;
+
+  const hold = (personId: string) => ({
+    askedBy: "The county court",
+    personId,
+    schoolId: world.home.schoolId,
+    until: "2031-06-30",
+    why: "An open case",
+  });
 
   beforeEach(async () => {
     blobs = keepBlobStoreInMemory();
@@ -195,15 +369,7 @@ describe("records whose time is over", () => {
     keepFiles(await writeLife(world.homeElsewhere, "FREEWORD"));
 
     await expect(
-      world.as("principal", () =>
-        changeSchool(holdRecords, {
-          askedBy: "The county court",
-          personId: world.home.personId,
-          schoolId,
-          until: "2031-06-30",
-          why: "An open case",
-        }),
-      ),
+      world.as("principal", () => changeSchool(holdRecords, hold(world.home.personId))),
     ).resolves.toMatchObject({ status: "ready" });
 
     await forgetOldRecords({ now: YEARS_LATER, schoolId });
@@ -223,21 +389,71 @@ describe("records whose time is over", () => {
   it("are forgotten when a family asks, once the child left, and again on a restored backup", async () => {
     const { enrollmentId, personId, schoolId } = world.home;
     keepFiles(await writeLife(world.home, "CHILDWORD"));
+    const { files, skillId } = await writeFamily(world, "CHILDWORD");
+    keepFiles(files);
 
+    const theirs = ["CHILDWORD", skillId];
     const ask = () => world.as("office", () => changeSchool(forgetChildRecords, { personId }));
+
+    const leave = (endsOn: Date) =>
+      workInSchool(schoolId, ({ db }) =>
+        db.enrollment.update({ data: { endsOn, whyEnded: "left" }, where: { id: enrollmentId } }),
+      );
 
     await expect(ask()).resolves.toMatchObject({ reason: "stillHere", status: "refused" });
 
-    await workInSchool(schoolId, ({ db }) =>
-      db.enrollment.update({ data: { endsOn: DAY }, where: { id: enrollmentId } }),
-    );
+    // Their last day is written down and hasn't come.
+    await leave(new Date(Date.now() + 10 * MS_PER_DAY));
+
+    await expect(ask()).resolves.toMatchObject({ reason: "stillHere", status: "refused" });
+
+    await leave(DAY);
 
     await expect(ask()).resolves.toMatchObject({ status: "ready" });
 
+    await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual(
+      Object.entries(CHILD_RECORDS)
+        .filter(([, place]) => place !== "nobodys" && place !== "stays")
+        .map(([table]) => table)
+        .toSorted(),
+    );
+
+    // Someone asks to keep them once they're on their way out, and a backup is made at that very moment.
+    const store = vi.mocked(put).getMockImplementation();
+    const due: SchoolDue[] = [];
+
+    vi.mocked(put).mockImplementationOnce(async (pathname, ...file) => {
+      due.push(...(await prisma.schoolDue.findMany({ where: { kind: "forgetChild", schoolId } })));
+
+      await expect(
+        world.as("principal", () => changeSchool(holdRecords, hold(world.homeElsewhere.personId))),
+      ).resolves.toMatchObject({ reason: "beingDeleted", status: "refused" });
+
+      return store ? store(pathname, ...file) : storedAt({ pathname, url: pathname });
+    });
+
     await forgetChild({ personId, schoolId });
 
+    const madeAt = new Date();
+
+    expect(due).toHaveLength(1);
+
+    await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual([]);
+
+    expect([...blobs.keys()].filter((path) => path.startsWith("schools/"))).toStrictEqual([]);
+
+    const left = await readEverything(schoolId);
+
+    for (const words of ["Ava Moss", "CLASSWORD", "BENTAP", "BENWORD", "BOTHWORD"]) {
+      expect(left).toContain(words);
+    }
+
+    // A copy of the database from the middle of it ends what had begun.
+    await writeLife(world.home, "CHILDWORD");
+    await prisma.schoolDue.createMany({ data: due });
+    await repeatDeletions({ madeAt });
+
     await expect(readEverything(schoolId)).resolves.not.toContain("CHILDWORD");
-    await expect(readEverything(schoolId)).resolves.toContain("Ava Moss");
 
     // The log has ids alone, and is all a backup from before needs.
     const log = [...blobs].find(([path]) => path.startsWith("deleted-schools/"));
@@ -347,6 +563,38 @@ describe("records whose time is over", () => {
     expect(left).not.toContain("OTHERFAMILY");
     expect(left).not.toContain("FREEWORD");
     expect(left).not.toContain("Noah Reyes");
+  });
+
+  it("aren't deleted from a school whose next plan is agreed, and can be read until it starts", async () => {
+    const { schoolId } = world.home;
+
+    await prisma.subscription.updateMany({
+      data: { periodEnd: new Date(Date.now() - 121 * MS_PER_DAY) },
+      where: { referenceId: { in: [schoolId, world.townId] } },
+    });
+
+    await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
+
+    const later = new Date(Date.now() + 15 * MS_PER_DAY);
+
+    await prisma.subscription.create({
+      data: {
+        periodEnd: new Date(Date.now() + 400 * MS_PER_DAY),
+        periodStart: new Date(Date.now() + 40 * MS_PER_DAY),
+        plan: "school",
+        provider: "zoonk",
+        referenceId: world.townId,
+        status: "active",
+      },
+    });
+
+    await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("stays");
+
+    await expect(readSchoolFacts(schoolId)).resolves.toMatchObject({ plan: { state: "readOnly" } });
+
+    await expect(
+      prisma.schoolDue.count({ where: { kind: "deleteSchool", schoolId } }),
+    ).resolves.toBe(0);
   });
 
   it("aren't deleted from a school that came back in its last days", async () => {

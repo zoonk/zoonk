@@ -23,6 +23,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
 import { TalkMenuItem } from "../safety/talk-menu";
+import { HelpMenuItem } from "./help-link";
 import { SettingsMenuItem } from "./settings-link";
 
 type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
@@ -77,6 +78,7 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
       <Account onLogout={() => void sendThenLeave()} person={person}>
         {kind === "student" && <TalkMenuItem />}
         {hasSettings && <SettingsMenuItem />}
+        {kind === "adult" && <HelpMenuItem />}
       </Account>
       <AlertDialog onOpenChange={(open) => !open && setUnsent([])} open={unsent.length > 0}>
         <AlertDialogContent>

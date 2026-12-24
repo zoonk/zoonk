@@ -51,15 +51,7 @@ export async function OfficeParts({ person }: { person: SeenPerson }) {
       )}
       {person.keepsRecords && noes.status === "ready" && <PersonAi {...noes.data} personId={id} />}
       {areas.exports && person.keepsRecords && (
-        <FamilyAsks
-          hasLeft={
-            person.enrollments.length > 0 &&
-            person.enrollments.every(({ endsOn }) => endsOn !== null)
-          }
-          name={person.name}
-          personId={id}
-          schoolId={schoolId}
-        />
+        <FamilyAsks hasLeft={person.hasLeft} name={person.name} personId={id} schoolId={schoolId} />
       )}
       <SamePerson person={person} />
     </>

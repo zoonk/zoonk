@@ -6,6 +6,7 @@ const ID = /^[\da-f]{8}-[\da-f]{4}-/u;
 /** What each page that a menu opens needs in a school. The rest are about one thing of one school. */
 const OPENS: Record<string, (areas: SchoolAreas) => boolean> = {
   "/classes": ({ classes }) => classes !== undefined,
+  "/help": () => true,
   "/people": ({ people }) => people === "change",
   "/people/invite": ({ roles }) => roles === "change",
   "/results": ({ results }) => results !== undefined,

@@ -113,14 +113,15 @@ Two mistakes hurt a child here: a message to an adult who may no longer hear abo
 
 ## A school's records, out and gone
 
-- **[record-tables.ts](data/record-tables.ts) names every table with records.** A new one goes there, with its reader in [table-readers.ts](data/table-readers.ts), or the test fails: what a school takes out is whole.
+- **[record-tables.ts](data/record-tables.ts) names every table with records.** A new one goes there, with its reader in [table-readers.ts](data/table-readers.ts) and what forgetting a student does to it in [child-records.ts](data/child-records.ts), or a test fails: what a school takes out is whole, and nothing of a family is left where nobody looked.
 - **The school's download holds what few may open there too,** messages between a teacher and a family, custody, health and who asked for help, since the school answers for them. It takes `exports` and the second step, the history says so, and the page inside it says what's private.
 - **A family gets a page and its child's files, never a table:** only marks shared with it, notes marked for it, and no word of one adult to another.
 - **How long each kind stays** is the place's `keeps`, read live.
 - **Each night deletes what's too old** ([forget-old-records.ts](data/forget-old-records.ts)), found by its own dates, with its files and what the history said of it. An answer's words go and whether it was right stays, so a grade never changes. A new kind of record gets its place there.
-- **A hold stops it** for the student or the school it names, and is read again right before anything is deleted.
-- **A school goes four months after its plan ends,** 14 days after someone who answers for it was told ([delete-closed-school.ts](data/delete-closed-school.ts)). What it paid stays for our books, without a name. The certificate goes by email, and we keep none.
-- **What somebody chose to delete is logged by id, outside the database.** A restored backup is cleaned with `pnpm --filter @zoonk/core schools:clean-backup <when it's from>` before any app reads it.
+- **A hold stops it** for the student or the school it names. A hold and a deletion take one lock (`lockRecords`). What's old goes in batches that each ask for the holds (`deleteBatch`), and a deletion somebody chose has a moment it begins (`beginSchoolWork`): before it a hold wins, and after it the hold is refused.
+- **Whether a student may be forgotten** is `whyNotForget` ([may-forget.ts](data/may-forget.ts)), for the page, the request and the deletion.
+- **A school goes four months after its plan ends,** 14 days after someone who answers for it was told ([delete-closed-school.ts](data/delete-closed-school.ts)), unless a later plan is agreed: then it can be read until that one starts. What it paid stays for our books, without a name. The certificate goes by email, and we keep none.
+- **What somebody chose to delete is logged by id, outside the database.** A restored backup is cleaned, and what had begun in it ended, with `pnpm --filter @zoonk/core schools:clean-backup <when it's from>` before any app reads it.
 - [as-owner.ts](data/as-owner.ts) is the only way past row security, and only for deleting.
 
 ## A school's plan

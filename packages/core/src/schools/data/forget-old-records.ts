@@ -2,14 +2,13 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readSchoolFacts } from "../access/school-facts";
-import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { type Kept } from "../places/place-schema";
+import { type Deleting, deleteBatch } from "./delete-batch";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages } from "./forget-messages";
-import { findWhoLeft, forgetAboutPeople } from "./forget-people";
+import { forgetWhoLeft } from "./forget-people";
 import { forgetWork } from "./forget-work";
-import { readHeld } from "./hold-records";
 
 /** What a device sent twice is only needed while it may send it again. */
 const RECEIPT_DAYS = 90;
@@ -20,10 +19,10 @@ function monthsBefore(now: Date, months: number): Date {
   return day;
 }
 
-async function forgetReceipts({ now, schoolId }: { now: Date; schoolId: string }): Promise<void> {
-  const before = new Date(now.getTime() - RECEIPT_DAYS * MS_PER_DAY);
+async function forgetReceipts(deleting: Deleting): Promise<void> {
+  const before = new Date(deleting.now.getTime() - RECEIPT_DAYS * MS_PER_DAY);
 
-  await workInSchool(schoolId, ({ db }) =>
+  await deleteBatch(deleting, ({ db }) =>
     db.schoolReceipt.deleteMany({
       // One that's held waits for the office, however long it takes.
       where: { createdAt: { lt: before }, outcome: { not: "held" } },
@@ -43,14 +42,13 @@ export async function forgetOldRecords({
   schoolId: string;
 }): Promise<Partial<Record<Kept, number>>> {
   const school = await readSchoolFacts(schoolId);
-  const held = school && (await workInSchool(schoolId, ({ db }) => readHeld(db, now)));
 
-  if (!school || !held || held.everyone) {
+  if (!school) {
     return {};
   }
 
   const { keeps } = findPlace({ code: school.place });
-  const { ids: heldIds } = held;
+  const deleting = { now, schoolId };
 
   /** Null for a kind that stays as long as the school does. */
   const beforeOf = (kind: Kept) => {
@@ -65,21 +63,13 @@ export async function forgetOldRecords({
     beforeOf("history"),
   ];
 
-  await forgetReceipts({ now, schoolId });
+  await forgetReceipts(deleting);
 
   return {
-    ...(work && {
-      work: await forgetWork({ endedBefore: work, heldIds, personIds: null, schoolId }),
-    }),
-    ...(notes && {
-      notes: await forgetAboutPeople({
-        heldIds,
-        ids: await findWhoLeft({ before: notes, heldIds, schoolId }),
-        schoolId,
-      }),
-    }),
-    ...(messages && { messages: await forgetMessages({ before: messages, heldIds, schoolId }) }),
-    ...(history && { history: await forgetOldHistory({ before: history, heldIds, schoolId }) }),
+    ...(work && { work: await forgetWork({ endedBefore: work, personIds: null, ...deleting }) }),
+    ...(notes && { notes: await forgetWhoLeft({ before: notes, ...deleting }) }),
+    ...(messages && { messages: await forgetMessages({ before: messages, ...deleting }) }),
+    ...(history && { history: await forgetOldHistory({ before: history, ...deleting }) }),
   };
 }
 

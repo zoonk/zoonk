@@ -1,47 +1,32 @@
 import "server-only";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
 import {
+  beginSchoolWork,
   delaySchoolWork,
   finishSchoolWork,
+  hasDueSchoolWork,
   oweSchoolWork,
   takeDueSchoolWork,
 } from "../due/school-due";
 import { listWholePerson } from "../people/person-ids";
 import { logDeletion } from "./deletion-log";
-import { forgetMessages } from "./forget-messages";
-import { forgetAboutPeople } from "./forget-people";
+import { forgetChildMessages } from "./forget-child-messages";
+import { forgetChildAndFamily } from "./forget-people";
 import { forgetWork } from "./forget-work";
-import { readHeld } from "./hold-records";
+import { lockRecords, readHeld } from "./hold-records";
+import { whyNotForget } from "./may-forget";
 
-/** They still study there, or someone needs their records kept. Asked again right before anything goes. */
-async function findWhyNot(
-  db: SchoolsDb,
-  { now, personId }: { now: Date; personId: string },
-): Promise<"held" | "notFound" | "stillHere" | null> {
-  const ids = await listWholePerson(db, personId);
-  const classes = await db.enrollment.findMany({ where: { personId: { in: ids } } });
-
-  // An adult never studied here, and their records aren't a child's to forget.
-  if (classes.length === 0) {
-    return "notFound";
-  }
-
-  if (classes.some(({ endsOn }) => endsOn === null)) {
-    return "stillHere";
-  }
-
-  const held = await readHeld(db, now);
-  return held.everyone || ids.some((id) => held.ids.includes(id)) ? "held" : null;
-}
+const KIND = "forgetChild";
+/** For whoever asked to do it at once, before a sweep does it for them. */
+const HEAD_START_MS = 10 * MS_PER_MINUTE;
 
 /**
  * A family asks the school to forget its child, once they left. Their name, classes, grades and attendance
@@ -54,13 +39,14 @@ export const forgetChildRecords = defineSchoolChange({
   name: "forgetChildRecords",
   output: z.object({ schoolId: uuidSchema() }),
   run: async ({ db, now, school }, { personId }) => {
-    const why = await findWhyNot(db, { now, personId });
+    const why = await whyNotForget(db, { now, personId, school });
 
     if (why) {
       return refuse(why);
     }
 
-    await oweSchoolWork(db, { dueAt: now, kind: "forgetChild", rowId: personId });
+    const dueAt = new Date(now.getTime() + HEAD_START_MS);
+    await oweSchoolWork(db, { dueAt, kind: KIND, rowId: personId });
     return { after: { forgotten: true }, before: null, output: { schoolId: school.id } };
   },
   target: ({ personId }) => ({ person: personId }),
@@ -70,40 +56,72 @@ type Child = { personId: string; schoolId: string };
 
 /** The deletion itself. Run again after it died halfway, or on a restored backup, it ends in the same place. */
 export async function deleteAboutChild({ personId, schoolId }: Child): Promise<void> {
-  const ids = (await workInSchool(schoolId, ({ db }) => listWholePerson(db, personId))) ?? [];
-
-  await forgetWork({ endedBefore: null, heldIds: [], personIds: ids, schoolId });
-  await forgetMessages({ aboutIds: ids, before: new Date(), heldIds: [], schoolId });
-  await forgetAboutPeople({ heldIds: [], ids, schoolId });
-}
-
-/** What's owed once a family asked, unless they came back or a hold came in since. */
-export async function forgetChild({ personId, schoolId }: Child): Promise<void> {
-  const work = { kind: "forgetChild", rowId: personId } as const;
   const now = new Date();
-  const why = await workInSchool(schoolId, ({ db }) => findWhyNot(db, { now, personId }));
 
-  if (why === "held") {
-    await workInSchool(schoolId, ({ db }) =>
-      delaySchoolWork(db, { ...work, dueAt: new Date(now.getTime() + MS_PER_DAY) }),
-    );
+  const whose = await workInSchool(schoolId, async ({ db }) => {
+    const ids = await listWholePerson(db, personId);
+    const held = await readHeld(db, { now, schoolId });
+    return { heldIds: held.ids.filter((id) => !ids.includes(id)), ids };
+  });
 
+  if (!whose) {
     return;
   }
 
-  if (!why) {
-    await logDeletion({ personId, schoolId });
-    await deleteAboutChild({ personId, schoolId });
+  await forgetWork({ endedBefore: null, isBegun: true, now, personIds: whose.ids, schoolId });
+  await forgetChildMessages({ ...whose, schoolId });
+  await forgetChildAndFamily({ ...whose, schoolId });
+}
+
+/** The last look, under the lock a hold takes. Whoever came back is left alone, and one that's held waits. */
+async function beginForgetting({ personId, schoolId }: Child): Promise<boolean> {
+  const work = { kind: KIND, rowId: personId } as const;
+  const now = new Date();
+
+  const mayGo = await workInSchool(schoolId, async ({ db, school }) => {
+    await lockRecords(db, schoolId);
+    const why = await whyNotForget(db, { now, personId, school });
+
+    if (!why) {
+      await beginSchoolWork(db, { ...work, now });
+      return true;
+    }
+
+    await (why === "held"
+      ? delaySchoolWork(db, { ...work, dueAt: new Date(now.getTime() + MS_PER_DAY) })
+      : finishSchoolWork(db, work));
+
+    return false;
+  });
+
+  return mayGo ?? false;
+}
+
+/** What's owed once a family asked. False when they came back or a hold came in since. */
+export async function forgetChild(child: Child): Promise<boolean> {
+  if (!(await beginForgetting(child))) {
+    return false;
   }
 
-  await workInSchool(schoolId, ({ db }) => finishSchoolWork(db, work));
+  await logDeletion(child);
+  await deleteAboutChild(child);
+
+  await workInSchool(child.schoolId, ({ db }) =>
+    finishSchoolWork(db, { kind: KIND, rowId: child.personId }),
+  );
+
+  return true;
+}
+
+export function hasChildrenToForget(now: Date): Promise<boolean> {
+  return hasDueSchoolWork({ kind: KIND, now });
 }
 
 const BATCH = 50;
 
-/** Those that died before their end, for the nightly sweep. */
+/** Those that died before their end. */
 export async function forgetOwedChildren({ now = new Date() }: { now?: Date } = {}): Promise<void> {
-  const due = await takeDueSchoolWork({ kind: "forgetChild", limit: BATCH, now });
+  const due = await takeDueSchoolWork({ kind: KIND, limit: BATCH, now });
 
   for (const { rowId, schoolId } of due) {
     // oxlint-disable-next-line no-await-in-loop -- Each is many small transactions of its own.
@@ -112,8 +130,8 @@ export async function forgetOwedChildren({ now = new Date() }: { now?: Date } = 
 }
 
 /**
- * Asked, written down and done in one go. What dies halfway is still owed: the night's sweep ends it, and
- * `isGone` says so.
+ * Asked, written down and done in one go. What dies halfway is still owed: a sweep ends it, and `isGone`
+ * says so.
  */
 export async function forgetChildNow(
   sent: z.input<typeof forgetChildRecords.input>,
@@ -124,7 +142,7 @@ export async function forgetChildNow(
     return answer;
   }
 
-  const { error } = await safeAsync(() =>
+  const { data: isGone, error } = await safeAsync(() =>
     forgetChild({ personId: sent.personId, schoolId: answer.data.schoolId }),
   );
 
@@ -132,5 +150,5 @@ export async function forgetChildNow(
     reportFailure("A student's records weren't deleted at once", { error, key: sent.personId });
   }
 
-  return { data: { isGone: !error }, status: "ready" };
+  return { data: { isGone: isGone ?? false }, status: "ready" };
 }

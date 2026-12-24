@@ -20,11 +20,13 @@ export type SchoolPlan = {
   isTrial: boolean;
   /** Null for a teacher alone, or a school that never had one. */
   name: SchoolPlanName | null;
+  /** When the first plan agreed for later starts. */
+  nextStartsAt: Date | null;
   /** The school or network that signed. */
   signedById: string | null;
   /**
    * `notice`: over, and everything still works. `readOnly`: nothing changes, and everything can be read and
-   * taken. `closed`: past that too.
+   * taken, for as long as another plan is on its way. `closed`: past that too.
    */
   state: "active" | "closed" | "none" | "notice" | "readOnly";
   subscriptionId: string | null;
@@ -35,6 +37,7 @@ const NO_PLAN: SchoolPlan = {
   isCard: false,
   isTrial: false,
   name: null,
+  nextStartsAt: null,
   signedById: null,
   state: "none",
   subscriptionId: null,
@@ -44,21 +47,22 @@ export function isSchoolPlanName(name: string): name is SchoolPlanName {
   return name === "school" || name === "schoolAndLessons";
 }
 
-function getEndedState({ endsAt, now }: { endsAt: Date; now: Date }) {
+function getEndedState({ endsAt, hasNext, now }: { endsAt: Date; hasNext: boolean; now: Date }) {
   const days = (now.getTime() - endsAt.getTime()) / DAY_MS;
 
   if (days < READ_ONLY_AFTER_DAYS) {
     return "notice" as const;
   }
 
-  return days < TAKEN_AFTER_DAYS ? ("readOnly" as const) : ("closed" as const);
+  return hasNext || days < TAKEN_AFTER_DAYS ? ("readOnly" as const) : ("closed" as const);
 }
 
 export function toSchoolPlan({ now, plan }: { now: Date; plan: PlanNow | undefined }): SchoolPlan {
   const held = plan?.current ?? plan?.last;
+  const nextStartsAt = plan?.next?.startsAt ?? null;
 
   if (!plan || !held || !isSchoolPlanName(held.plan)) {
-    return NO_PLAN;
+    return { ...NO_PLAN, nextStartsAt };
   }
 
   return {
@@ -66,8 +70,12 @@ export function toSchoolPlan({ now, plan }: { now: Date; plan: PlanNow | undefin
     isCard: held.provider === "stripe",
     isTrial: held.isTrial,
     name: held.plan,
+    nextStartsAt,
     signedById: held.referenceId,
-    state: plan.current || !held.endsAt ? "active" : getEndedState({ endsAt: held.endsAt, now }),
+    state:
+      plan.current || !held.endsAt
+        ? "active"
+        : getEndedState({ endsAt: held.endsAt, hasNext: nextStartsAt !== null, now }),
     subscriptionId: held.id,
   };
 }
