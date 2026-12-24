@@ -6,7 +6,10 @@ struct RegionPractice: View {
   let target: RegionFields.Target
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
   @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.colorScheme) private var scheme
   @Environment(\.locale) private var locale
+  /// Land against the page, clear enough in dark to tell one region from the next.
+  private var land: Color { Color(.foreground).opacity(scheme == .dark ? 0.25 : 0.15) }
   private var picked: [String] { context.answer?.ids ?? [] }
   private var checked: Bool { if case .checked = context.phase { true } else { false } }
 
@@ -31,7 +34,7 @@ struct RegionPractice: View {
                 if picked.contains(region.id) { return .destructive.opacity(0.2) }
               }
               if region.id == context.wrongPart { return .destructive.opacity(0.2) }
-              return picked.contains(region.id) ? .vizAccent : Color(.foreground).opacity(0.1)
+              return picked.contains(region.id) ? .vizAccent : land
             }
             for region in geometry.regions {
               let wrong = region.id == context.wrongPart

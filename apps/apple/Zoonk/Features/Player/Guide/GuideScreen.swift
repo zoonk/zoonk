@@ -32,6 +32,8 @@ struct GuideScreen<Ask: View>: View {
 
   /// How long a control stays where the turn asks before it counts: passing over isn't stopping.
   private static var rest: Duration { .milliseconds(450) }
+  /// A table finds out that it's wider than the screen, and scrolls, once it's been laid out.
+  private static var layoutPass: Duration { .milliseconds(50) }
   /// How long the bar takes to rise to a verdict.
   private static var verdictRise: Duration { .milliseconds(250) }
 
@@ -74,13 +76,20 @@ struct GuideScreen<Ask: View>: View {
         Task {
           try? await Task.sleep(for: Self.verdictRise)
           withAnimation(reduceMotion ? nil : .default) {
-            scroll.scrollTo(added.isEmpty ? GuideLit.id : GuideLit.added)
+            if added.isEmpty {
+              showLit(scroll)
+            } else {
+              scroll.scrollTo(GuideLit.added)
+            }
           }
         }
       }
       // With no sentence to read first, what the turn asks about is in sight from the start.
       .task(id: turn.id) {
-        if turn.tell == nil, play.done.presses.isEmpty { scroll.scrollTo(GuideLit.id) }
+        guard turn.tell == nil, play.done.presses.isEmpty,
+          (try? await Task.sleep(for: Self.layoutPass)) != nil
+        else { return }
+        showLit(scroll)
       }
     }
     .overlay(alignment: .bottomTrailing) {
@@ -114,6 +123,13 @@ struct GuideScreen<Ask: View>: View {
       play.press(play.typing)
     }
     .onChange(of: turn.id) { isRead = true }
+  }
+
+  private func showLit(_ scroll: ScrollViewProxy) {
+    scroll.scrollTo(GuideLit.id)
+    if let share = play.progress.scene.lazy.compactMap(\.litShare).first {
+      scroll.scrollTo(GuideLit.block, anchor: UnitPoint(x: 0.5, y: share))
+    }
   }
 
   private func scene(_ blocks: [GuideBlock], later: [[GuideBlock]]) -> some View {
@@ -241,6 +257,7 @@ struct GuideScreen<Ask: View>: View {
 enum GuideLit {
   static let id = "guide-lit"
   static let added = "guide-added"
+  static let block = "guide-lit-block"
 }
 
 extension EnvironmentValues {
@@ -252,14 +269,17 @@ extension EnvironmentValues {
 private struct Lit: ViewModifier {
   @Environment(\.holdsRoom) private var holdsRoom
   let isLit: Bool
+  let id: String
 
   func body(content: Content) -> some View {
-    if isLit, !holdsRoom { content.id(GuideLit.id) } else { content }
+    if isLit, !holdsRoom { content.id(id) } else { content }
   }
 }
 
 extension View {
-  func guideLit(_ isLit: Bool) -> some View { modifier(Lit(isLit: isLit)) }
+  func guideLit(_ isLit: Bool, as id: String = GuideLit.id) -> some View {
+    modifier(Lit(isLit: isLit, id: id))
+  }
 }
 
 /// Each press on a keyboard's turn sounds the keys that are down now, the same way Listen does.

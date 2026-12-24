@@ -70,6 +70,25 @@ struct GuideScene: View {
 }
 
 extension GuideBlock {
+  /// How far down a text or a table its lit part is. The page scrolls to that point of the block: a
+  /// text's words aren't a view of their own, and a wide table scrolls sideways by itself.
+  var litShare: Double? {
+    switch self {
+    case .passage(let passage):
+      passage.marks.first { $0.state == .now }.map {
+        Double($0.start + $0.end) / 2 / Double(max(passage.text.utf16.count, 1))
+      }
+    case .table(let table):
+      [GuidePartState.now, .wrong, .done].lazy
+        .compactMap { state in
+          table.rows.firstIndex { row in row.contains { $0.state == state } }
+        }
+        .first
+        .map { (Double($0) + 1.5) / Double(table.rows.count + 1) }
+    default: nil
+    }
+  }
+
   /// A canvas keeps its own size, and two copies of a picture or a sound would load twice.
   fileprivate var holdsRoom: Bool {
     switch self {
@@ -457,6 +476,7 @@ private struct GuideTableView: View {
       .accessibilityValue(state.verdict)
     } else {
       board.guideFrame(state: state == .done ? .now : state)
+        .guideLit(GuideBlock.table(table).litShare != nil, as: GuideLit.block)
     }
   }
 
@@ -691,11 +711,7 @@ private struct GuideCodeView: View {
     for index in filled.indices {
       filled[index].gap = line.state == .wrong ? .wrong : gap.text == nil ? .open : .filled
     }
-    let rest = String(line.text[cut...])
-    // Blanks at a line's end draw no line under them, so something unseen ends it.
-    let end =
-      rest.isEmpty ? [CodeHighlight.Token(kind: .plain, text: "\u{2060}")] : highlighted(rest)
-    return highlighted(String(line.text[..<cut])) + filled + end
+    return highlighted(String(line.text[..<cut])) + filled + highlighted(String(line.text[cut...]))
   }
 
   private func spoken(_ line: GuideBlock.Code.Line) -> String {
@@ -769,6 +785,7 @@ private struct GuidePassageView: View {
     .padding(.leading, 14)
     .frame(maxWidth: .infinity, alignment: .leading)
     .overlay(alignment: .leading) { Rectangle().fill(.vizAccent).frame(width: 3) }
+    .guideLit(GuideBlock.passage(passage).litShare != nil, as: GuideLit.block)
   }
 
   private var pieces: [TappableText.Piece] {

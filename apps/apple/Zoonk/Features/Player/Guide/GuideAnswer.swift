@@ -100,13 +100,17 @@ private struct GuideChoices<Content: View>: View {
 
   private var sharesLine: Bool {
     let longest = texts.map(\.utf16.count).max() ?? 0
-    return !isStacked && (longest <= 6 || (texts.count == 2 && longest <= 16))
+    return longest <= 6 || (texts.count == 2 && longest <= 16)
   }
 
   var body: some View {
-    let layout =
-      sharesLine
-      ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 8))
+    let layout: AnyLayout =
+      switch (sharesLine, isStacked) {
+      case (true, false): AnyLayout(HStackLayout(spacing: 8))
+      // Large words take as many lines as they need, so the drawing keeps its room.
+      case (true, true): AnyLayout(FlowLayout(spacing: 8, fillsRows: true))
+      case (false, _): AnyLayout(VStackLayout(spacing: 8))
+      }
 
     layout { content }
       .fixedSize(horizontal: false, vertical: true)
