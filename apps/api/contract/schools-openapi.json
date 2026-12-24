@@ -28553,11 +28553,15 @@
               "wrong"
             ],
             "additionalProperties": false
+          },
+          "hadEnded": {
+            "type": "boolean"
           }
         },
         "required": [
           "certificate",
-          "finished"
+          "finished",
+          "hadEnded"
         ],
         "additionalProperties": false
       },
