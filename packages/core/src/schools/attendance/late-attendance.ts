@@ -1,4 +1,5 @@
 import "server-only";
+import { type SchoolReceipt } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { refuseClosedYear } from "../access/closed-year";
@@ -31,6 +32,14 @@ const lateSchema = z.object({
 });
 
 export type LateAttendance = z.output<typeof lateSchema>;
+
+type HeldRow = Pick<SchoolReceipt, "asked" | "personId">;
+
+/** Null for one whose sender says somebody else took it, which is nobody's to keep. */
+function readHeld({ asked, personId }: HeldRow) {
+  const { sent } = heldSchema.parse(JSON.parse(unseal(asked ?? "")));
+  return sent.by === personId ? sent : null;
+}
 
 async function nameMarks(
   db: SchoolsDb,
@@ -75,13 +84,13 @@ export const seeLateAttendance = defineSchoolRead({
     const receipts = await db.schoolReceipt.findMany({ include: { person: true }, where: HELD });
     const found: LateAttendance[] = [];
 
-    for (const { asked, id, person } of receipts) {
-      const { sent } = heldSchema.parse(JSON.parse(unseal(asked ?? "")));
+    for (const receipt of receipts) {
+      const sent = readHeld(receipt);
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const said = await nameMarks(db, sent);
+      const said = sent && (await nameMarks(db, sent));
 
       if (said) {
-        found.push({ ...said, by: getFullName(person), id });
+        found.push({ ...said, by: getFullName(receipt.person), id: receipt.id });
       }
     }
 
@@ -91,7 +100,11 @@ export const seeLateAttendance = defineSchoolRead({
 });
 
 /** Takes it off the list in the same change that answers it, so two people never both do. */
-async function takeHeld(db: SchoolsDb, id: string) {
+async function takeHeld({ db, id, mayAnswer }: { db: SchoolsDb; id: string; mayAnswer: boolean }) {
+  if (!mayAnswer) {
+    return refuse("notFound");
+  }
+
   const receipt = await db.schoolReceipt.findFirst({
     include: { person: true },
     where: { ...HELD, id },
@@ -99,12 +112,8 @@ async function takeHeld(db: SchoolsDb, id: string) {
 
   const { count } = await db.schoolReceipt.deleteMany({ where: { ...HELD, id } });
 
-  return receipt?.asked && count === 1
-    ? {
-        by: getFullName(receipt.person),
-        sent: heldSchema.parse(JSON.parse(unseal(receipt.asked))).sent,
-      }
-    : refuse("alreadyAnswered");
+  const sent = receipt && count === 1 ? readHeld(receipt) : null;
+  return receipt && sent ? { by: getFullName(receipt.person), sent } : refuse("alreadyAnswered");
 }
 
 const input = z.strictObject({ id: uuidSchema(), schoolId: uuidSchema() });
@@ -122,10 +131,10 @@ export const keepLateAttendance = defineSchoolChange({
   output: z.object({}),
   run: async (given, { id }) => {
     const { actor, db, may, school } = given;
-    const { by, sent } = await takeHeld(db, id);
+    const { by, sent } = await takeHeld({ db, id, mayAnswer: may("change", "attendance") });
     const prepared = takeAttendance.prepare({ ...sent, by: actor.personId });
 
-    if (prepared.status === "invalid" || !may("change", "attendance")) {
+    if (prepared.status === "invalid") {
       return refuse("notFound");
     }
 
@@ -162,8 +171,8 @@ export const dropLateAttendance = defineSchoolChange({
   input,
   name: "dropLateAttendance",
   output: z.object({}),
-  run: async ({ db }, { id }) => {
-    const { by } = await takeHeld(db, id);
+  run: async ({ db, may }, { id }) => {
+    const { by } = await takeHeld({ db, id, mayAnswer: may("change", "attendance") });
     return { after: { by }, before: null, output: {} };
   },
   target,
