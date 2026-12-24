@@ -24,6 +24,11 @@ export function TalkMenuItem() {
   );
 }
 
+/** For the shared player's menu, which takes it as a slot. */
+export function renderTalkMenuItem() {
+  return <TalkMenuItem />;
+}
+
 /** For a full-screen task, which has no account menu. */
 export function TalkMenu() {
   return (
