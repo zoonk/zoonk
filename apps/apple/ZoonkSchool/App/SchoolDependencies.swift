@@ -64,6 +64,7 @@ final class SchoolDependencies {
       student.forget()
       schoolFiles.forgetAll()
     }
+    sessions.whenSignedOut(LessonDefaults.forget)
   }
 
   static func live() -> SchoolDependencies {
