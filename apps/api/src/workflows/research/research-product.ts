@@ -5,8 +5,10 @@ import {
 } from "@zoonk/ai/tasks/research/source-research-plan";
 import { type GoalProductLink } from "@zoonk/core/library/products/link-goal-product";
 import { toNameKey } from "@zoonk/core/library/products/product-keys";
+import { deliverCourseContent } from "../_shared/course-content-notification";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { saveBrandLogoStep } from "../brands/steps/logo-steps";
 import { readProductReleases, readUnreadReleasesPage } from "../products/product-releases";
 import { findTiedPages, keepOwnersPages } from "./product-tie";
 import { readReleasePage } from "./release-page";
@@ -16,7 +18,6 @@ import { linkGoalToSourcesStep } from "./steps/link-goal-step";
 import { planSharedSourceSearchStep, planSourceResearchStep } from "./steps/plan-research-step";
 import {
   type KnownProduct,
-  copyBrandLogoStep,
   copyProductImageStep,
   findCourseProductStep,
   findProductByIdStep,
@@ -78,19 +79,17 @@ async function storePages({
 }
 
 async function copyMedia({
-  iconUrl,
   imageUrl,
   organizationId,
   productId,
 }: {
-  iconUrl: string | null;
   imageUrl: string | null;
   organizationId: string;
   productId: string;
 }): Promise<void> {
   // A missing logo or picture never costs the learner their product.
   await settle("productMedia", [
-    iconUrl ? copyBrandLogoStep({ iconUrl, organizationId }) : null,
+    deliverCourseContent(saveBrandLogoStep(organizationId)),
     imageUrl ? copyProductImageStep({ imageUrl, productId }) : null,
   ]);
 }
@@ -179,7 +178,6 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
   }
 
   await copyMedia({
-    iconUrl: sites.brand.iconUrl,
     imageUrl: sites.product.imageUrl,
     organizationId: saved.organizationId,
     productId: saved.link.productId,

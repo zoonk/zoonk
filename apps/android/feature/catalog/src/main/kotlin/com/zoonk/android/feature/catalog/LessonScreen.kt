@@ -86,6 +86,7 @@ fun LessonScreen(
         detail,
         shown,
         outlineLesson?.title,
+        shareUrl = outlineLesson?.let { state.value?.course?.shareUrl(place.chapter.slug, it.slug) },
         alsoShown = listOf(lesson),
     ) { value, layout ->
         placeOf(value, route.chapterId)
