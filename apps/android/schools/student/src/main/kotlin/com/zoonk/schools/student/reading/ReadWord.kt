@@ -1,6 +1,5 @@
 package com.zoonk.schools.student.reading
 
-
 private val WORD = Regex("\\S*[\\p{L}\\p{N}]\\S*")
 private val PARAGRAPHS = Regex("\\n{2,}")
 

@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** The schools' side answers with a word's number: counted another way, the wrong word lights up as a child reads. */
-class TextWordsTest {
+class ReadWordTest {
     @Test
     fun wordsAreCountedAcrossParagraphsAndMarksAloneAreNone() {
         val words = readParagraphs("“Olá!” — disse Ana.\nEla riu.\n\nO rio 3 subiu.")

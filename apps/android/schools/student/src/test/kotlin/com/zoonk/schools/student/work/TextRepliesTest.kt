@@ -28,7 +28,7 @@ class TextRepliesTest {
 
     @Test
     fun `moving their own words around is never a paste, and somebody else's is`() {
-        val own = "The river rose for three days before anyone in the valley noticed that the old bridge had begun to lean toward the mill. "
+        val own = "The river rose for three days before anyone in the valley noticed that the old bridge leaned toward the mill, slowly. "
         val watch = PasteWatch()
         watch.note(own)
         watch.note("")
