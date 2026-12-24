@@ -56,6 +56,7 @@ export function AskAnswer() {
               change: { before: 0.77, is: "fell", value: 0.61 },
               comparedWith: null,
               is: "answer",
+              notBySubject: false,
               parts,
               period: null,
               pointKey: parts[FELL]?.key ?? null,

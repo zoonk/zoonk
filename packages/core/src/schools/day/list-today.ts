@@ -204,10 +204,10 @@ export const listToday = defineSchoolList({
           state: over?.state ?? ("planned" as const),
         };
       }),
-      newcomers: await listNewcomers({ classIds, now, reach }),
+      newcomers: await listNewcomers({ classIds, now, reach, schools }),
       next: next && { ...next, plans: listPlans(next) },
       schools: schools.filter(({ id }) => taughtSchools.has(id)),
-      toCheck: await listToCheck({ reach, taught }),
+      toCheck: await listToCheck({ now, reach, schools, taught }),
     };
   },
 });

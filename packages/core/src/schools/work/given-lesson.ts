@@ -1,5 +1,4 @@
 import "server-only";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { loadScreensToFinish } from "../../lesson-player/_utils/completion-steps";
 import { findCompletionLesson } from "../../lesson-player/_utils/lesson-rows";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
@@ -7,9 +6,6 @@ import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson"
 import { toAskedQuestion } from "./asked-question";
 import { type AssignmentContent } from "./assignment-content";
 import { playsInSchool } from "./plays-in-school";
-
-/** Longer than anyone keeps one lesson open without loading it again. */
-const LONGEST_SITTING_MS = 30 * MS_PER_DAY;
 
 /**
  * The lesson at the version it was given, with what was corrected in place since. Its screens hold their
@@ -49,26 +45,39 @@ export async function loadGivenRows({ lessonId, version }: { lessonId: string; v
   return given?.steps ?? [];
 }
 
-/** What deciding that a lesson is finished needs, read before the school's transaction opens. */
-export async function loadGivenScreens({
-  lesson,
+export async function loadPlayedVersion({
+  lessonId,
   version,
 }: {
-  lesson: PlayableLibraryLesson;
+  lessonId: string;
   version: number;
 }) {
-  const given = await findCompletionLesson({ lessonId: lesson.id, userId: null, version });
+  const [lesson, given] = await Promise.all([
+    loadGivenLesson({ lessonId, version }),
+    findCompletionLesson({ lessonId, userId: null, version }),
+  ]);
 
-  if (!given) {
+  if (!lesson || !given) {
     return null;
   }
 
   const played = new Set(lesson.steps.map((step) => step.id));
 
-  return loadScreensToFinish({
-    lesson: { ...given, steps: given.steps.filter((step) => played.has(step.id)) },
-    since: new Date(Date.now() - LONGEST_SITTING_MS),
-  });
+  return { given: { ...given, steps: given.steps.filter((step) => played.has(step.id)) }, lesson };
+}
+
+/** What deciding that a lesson is finished needs, read before the school's transaction opens. */
+export async function loadGivenScreens({
+  lessonId,
+  since,
+  version,
+}: {
+  lessonId: string;
+  since: Date;
+  version: number;
+}) {
+  const played = await loadPlayedVersion({ lessonId, version });
+  return played && loadScreensToFinish({ lesson: played.given, since });
 }
 
 export type GivenScreens = NonNullable<Awaited<ReturnType<typeof loadGivenScreens>>>;

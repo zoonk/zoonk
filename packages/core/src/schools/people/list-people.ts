@@ -133,7 +133,7 @@ export const listPeople = defineSchoolList({
         ...NAMES,
         adults: { orderBy: { createdAt: "asc" }, select: { adult: { select: NAMES } }, take: 1 },
         enrollments: {
-          orderBy: { kind: "asc" },
+          orderBy: [{ kind: "asc" }, { startsOn: "asc" }],
           select: { number: true, schoolClass: { select: { name: true } } },
           where: enrolled,
         },

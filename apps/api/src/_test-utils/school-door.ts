@@ -7,13 +7,18 @@ import { z } from "zod";
 
 type Sent = { files?: readonly File[]; input: unknown; key?: string; link?: string };
 
+/** As an iPhone writes it: a field with no value isn't there at all, never `null`. */
+function toJson(input: unknown): string {
+  return JSON.stringify(input, (_, value: unknown) => value ?? undefined);
+}
+
 function toBody({ files, input }: Sent): { body: BodyInit; type?: string } {
   if (!files) {
-    return { body: JSON.stringify(input), type: "application/json" };
+    return { body: toJson(input), type: "application/json" };
   }
 
   const form = new FormData();
-  form.set("input", JSON.stringify(input));
+  form.set("input", toJson(input));
   files.forEach((file) => form.append("file", file));
   return { body: form };
 }

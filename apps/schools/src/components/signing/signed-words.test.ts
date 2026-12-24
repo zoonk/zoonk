@@ -15,6 +15,13 @@ describe(readQuestionWords, () => {
   /** The translator signs "um quarto" as a bedroom, and "1/4" as a fraction. */
   it.each([
     [String.raw`\frac{1}{4}`, "1/4"],
+    [String.raw`\frac{2+4}{3}`, "(2+4)/3"],
+    [String.raw`\frac{1}{2+3}`, "1/(2+3)"],
+    [String.raw`\frac{12}{2 \times 3}`, "12/(2 x 3)"],
+    [String.raw`2\frac{1}{4}`, "2 1/4"],
+    [String.raw`\frac{1}{2}x`, "(1/2)x"],
+    [String.raw`\frac{x^{2}}{\frac{1}{3}}`, "(x^2)/(1/3)"],
+    [String.raw`\frac{\text{distância}}{\text{tempo}}`, "distância/tempo"],
     [String.raw`3 \times 4 = 12`, "3 x 4 = 12"],
     [String.raw`25\%`, "25%"],
     [String.raw`12 \div 3`, "12 ÷ 3"],

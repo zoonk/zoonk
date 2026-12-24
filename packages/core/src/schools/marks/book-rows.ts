@@ -5,7 +5,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
-import { HOMEWORK_KINDS, isHomework } from "./mark-columns";
+import { HOMEWORK_KINDS, isHomework, toSkillItemId } from "./mark-columns";
 import { type AskedWork, readWorkSays } from "./read-work-says";
 
 export type BookSubject = { id: string; key: string; name: Localized };
@@ -42,16 +42,39 @@ type SavedColumn = Awaited<ReturnType<typeof readColumns>>[number];
 
 /** A column with its marks at hand by student, since every cell of the class asks for its own. */
 export type ColumnRow = Omit<SavedColumn, "marks"> & {
+  /** The grades its official skill is of. Null for a column that isn't a skill's. */
+  gradeKeys: readonly string[] | null;
   hasMarks: boolean;
   markOf: ReadonlyMap<string, SavedColumn["marks"][number]>;
 };
 
-function toColumnRow({ marks, ...column }: SavedColumn): ColumnRow {
+function toColumnRow(
+  { marks, ...column }: SavedColumn,
+  gradesOf: ReadonlyMap<string, readonly string[]>,
+): ColumnRow {
+  const itemId = toSkillItemId(column);
+
   return {
     ...column,
+    gradeKeys: itemId === null ? null : (gradesOf.get(itemId) ?? []),
     hasMarks: marks.some(({ level, number }) => (level ?? number) !== null),
     markOf: new Map(marks.map((mark) => [mark.enrollmentId, mark])),
   };
+}
+
+/** Which grades each official skill with a column is of. */
+async function readSkillGrades(db: SchoolsDb, columns: readonly SavedColumn[]) {
+  const ids = new Set(columns.flatMap((column) => toSkillItemId(column) ?? []));
+
+  const items =
+    ids.size > 0
+      ? await db.curriculumItem.findMany({
+          select: { gradeKeys: true, id: true },
+          where: { id: { in: [...ids] } },
+        })
+      : [];
+
+  return new Map(items.map(({ gradeKeys, id }) => [id, gradeKeys]));
 }
 
 function readHomework(db: SchoolsDb, classSubjectIds: string[]): Promise<AskedWork[]> {
@@ -129,7 +152,8 @@ export async function readBookRows({ classId, classSubjectIds, db, now, school }
 
   const subjectIds = [...subjectKeyOf.keys()];
   const saved = await readColumns(db, subjectIds);
-  const columns = saved.map((column) => toColumnRow(column));
+  const gradesOf = await readSkillGrades(db, saved);
+  const columns = saved.map((column) => toColumnRow(column, gradesOf));
 
   const homework = columns.some((column) => isHomework(column))
     ? await readHomework(db, subjectIds)

@@ -19,8 +19,8 @@ export function useFamilySignIn({
 }) {
   const locale = useAppLocale();
   const [problem, setProblem] = useState<CodeProblem | null>(null);
-  /** Who is signed in here, and the code they typed. */
-  const [adult, setAdult] = useState<{ code: string; name: string } | null>(null);
+  /** Who is signed in here, the code they typed, and whether the school has them as somebody else already. */
+  const [adult, setAdult] = useState<{ code: string; isOther: boolean; name: string } | null>(null);
   const [isChecking, startChecking] = useTransition();
 
   const check = (code: string, joinsAccount = false) =>
@@ -30,8 +30,8 @@ export function useFamilySignIn({
       if (answer?.status === "ready" || answer?.status === "joined") {
         announceAuthChange();
         location.replace(getPathname({ href: next, locale }));
-      } else if (answer?.status === "adultSignedIn") {
-        setAdult({ code, name: answer.name });
+      } else if (answer?.status === "adultSignedIn" || answer?.status === "otherPerson") {
+        setAdult({ code, isOther: answer.status === "otherPerson", name: answer.name });
       } else {
         setAdult(null);
         setProblem(answer?.status ?? "failed");
@@ -42,6 +42,7 @@ export function useFamilySignIn({
     check: (code: string) => check(code),
     /** What asking that person takes, or null when nobody is. */
     here: adult && {
+      isOther: adult.isOther,
       name: adult.name,
       onEnded: () => check(adult.code),
       onJoin: () => check(adult.code, true),

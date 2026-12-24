@@ -118,7 +118,7 @@ import {
 import { answerPractice, finishPractice, seePractice, startPractice } from "./work/practice";
 import { seeAssignment, seeClassWork } from "./work/see-class-work";
 import { seeHandIn } from "./work/see-hand-in";
-import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
+import { seeGivenLesson, seeGivenWork, seeLessonStart, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
 import { WRITING_CAPABILITIES } from "./writing-capabilities";
@@ -167,6 +167,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeHealth,
   seeImport,
   seeLastImport,
+  seeLessonStart,
   seeNextLesson,
   seePerson,
   seeSchoolLook,

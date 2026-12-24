@@ -12,21 +12,25 @@ const TIMES = ["today", "thisWeek", "lastWeek", "thisMonth", "year"] as const;
 /** Each choice is the whole question with only what was missing put in, so choosing asks no model again. */
 export function askBack({ facts, query, say }: QueryContext, gap: AskBack["gap"]): AskBack {
   const { classes, grades } = facts;
+
+  const isInGrades = (gradeKeys: readonly string[]) =>
+    query.gradeKeys.length === 0 || gradeKeys.some((key) => query.gradeKeys.includes(key));
+
   const graded = facts.areas.results ? classes : listGraded(facts);
 
   const subjects = new Map(
     graded
-      .filter(({ id }) => query.classIds.length === 0 || query.classIds.includes(id))
+      .filter(
+        ({ gradeKeys, id }) =>
+          (query.classIds.length === 0 || query.classIds.includes(id)) && isInGrades(gradeKeys),
+      )
       .flatMap((one) => one.subjects)
       .map(({ key, name }) => [key, name]),
   );
 
   const isPlans = query.kind === "nextFree" || query.kind === "plans";
 
-  const inPlans = listPlanned(facts).filter(
-    ({ gradeKeys }) =>
-      query.gradeKeys.length === 0 || gradeKeys.some((key) => query.gradeKeys.includes(key)),
-  );
+  const inPlans = listPlanned(facts).filter(({ gradeKeys }) => isInGrades(gradeKeys));
 
   const places =
     facts.areas.results && !isPlans

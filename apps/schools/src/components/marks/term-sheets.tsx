@@ -11,6 +11,7 @@ import {
   type GradeStudent,
   getCellScale,
   getTermScale,
+  isAllBySkill,
   toResult,
   toSaved,
 } from "./sheet-view";
@@ -46,11 +47,8 @@ export function TermSheets({
   }
 
   if (sheet.is === "add") {
-    return grades.isBySkill ? (
-      <SkillSheet grades={grades} onClose={onClose} skills={skills} termKey={term.key} />
-    ) : (
-      <AddColumnSheet grades={grades} onClose={onClose} termKey={term.key} />
-    );
+    const Sheet = isAllBySkill(grades) ? SkillSheet : AddColumnSheet;
+    return <Sheet grades={grades} onClose={onClose} skills={skills} termKey={term.key} />;
   }
 
   if (sheet.is === "column") {

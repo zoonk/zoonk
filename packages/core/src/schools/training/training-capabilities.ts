@@ -6,7 +6,12 @@ import {
   keepTrainingPlace,
   startTraining,
 } from "./play-training";
-import { listTrainingHours, seeTraining, seeTrainingLesson } from "./see-training";
+import {
+  listTrainingHours,
+  seeTraining,
+  seeTrainingLesson,
+  seeTrainingStart,
+} from "./see-training";
 
 export const TRAINING_CAPABILITIES: readonly SchoolCapability[] = [
   answerTraining,
@@ -16,5 +21,6 @@ export const TRAINING_CAPABILITIES: readonly SchoolCapability[] = [
   listTrainingHours,
   seeTraining,
   seeTrainingLesson,
+  seeTrainingStart,
   startTraining,
 ];

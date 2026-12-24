@@ -1,3 +1,4 @@
+import { type Enrollment } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 
 /** How long a year that's over and not closed keeps its students: its last marks, and the holidays. */
@@ -13,9 +14,30 @@ export function getSchoolDay({ now, timeZone }: { now: Date; timeZone: string })
 /** Why an enrollment ended when it's only the year that did, so nobody left. */
 export const YEAR_ENDED = "yearEnded";
 
-/** Who's in a class on a day, or was when its year ended. */
-export function inClassOn(day: Date) {
+/**
+ * Places somebody has on a day, the first and last ones included. The place with no last day is where they'll
+ * be, and not where they are, from the moment a move is planned.
+ */
+export function openOnDay(day: Date) {
+  return { OR: [{ endsOn: null }, { endsOn: { gte: day } }], startsOn: { lte: day } };
+}
+
+/** The same, of a place already read. */
+export function isOpenOnDay(
+  { endsOn, startsOn }: Pick<Enrollment, "endsOn" | "startsOn">,
+  day: Date,
+): boolean {
+  return startsOn <= day && (endsOn === null || endsOn >= day);
+}
+
+/** Whoever hasn't left by a day: who's there, who is still to come, and who was there when the year ended. */
+export function notLeftOn(day: Date) {
   return { OR: [{ endsOn: null }, { endsOn: { gte: day } }, { whyEnded: YEAR_ENDED }] };
+}
+
+/** The last day of the oldest year there's still time to finish. */
+export function getOldestToFinish(day: string): Date {
+  return toDate(addIsoDays({ day, days: -DAYS_TO_FINISH }));
 }
 
 /**
@@ -34,11 +56,11 @@ export function openOn({
     OR: schools.map(({ id, timeZone }) => {
       const today = getIsoDay({ now, timeZone });
       const day = toDate(today);
-      const lastToFinish = toDate(addIsoDays({ day: today, days: -DAYS_TO_FINISH }));
+      const lastToFinish = getOldestToFinish(today);
 
       return {
         OR: [
-          { OR: [{ endsOn: null }, { endsOn: { gte: day } }], startsOn: { lte: day } },
+          openOnDay(day),
           {
             // Whoever left the year after it is out of this one too, though its marks aren't finished.
             person: {

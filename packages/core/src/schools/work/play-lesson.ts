@@ -10,16 +10,18 @@ import { lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { askSchoolNow } from "../access/run-school-capability";
 import { shaped } from "../access/shaped";
 import { answerLesson } from "./answer-given-lesson";
 import { loadScreen } from "./answer-lesson";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { finishGivenLesson } from "./finish-lesson";
 import { openClassLesson } from "./give-lesson";
-import { loadGivenRows } from "./given-lesson";
+import { loadGivenRows, loadGivenScreens } from "./given-lesson";
 import { loadToPlay } from "./load-to-play";
 import { moveLessonClock, saveLessonPlace } from "./move-in-lesson";
 import { isOldEnough } from "./old-enough";
+import { seeLessonStart } from "./see-lesson";
 import { startGivenLesson, toGivenRun } from "./start-lesson";
 import { findStudentInClass } from "./student-in-class";
 
@@ -62,8 +64,8 @@ export const startLesson = defineSchoolChange({
       return refuse("notForYou");
     }
 
-    const { lesson, screens } = loaded;
-    const run = await toGivenRun({ ...started, lesson, screens });
+    const { lesson, rows } = loaded;
+    const run = await toGivenRun({ ...started, lesson, rows });
     return { after: {}, before: null, output: { clockId: started.clockId, run } };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
@@ -212,7 +214,13 @@ export const finishLesson = defineSchoolChange({
   audiences: STUDENT,
   input: z.strictObject({ ...inWork, skippedWritingStepIds: z.array(uuidSchema()).optional() }),
   isOwnWork: true,
-  load: loadToPlay,
+  load: async ({ lessonId, version, workId }) => {
+    const start = await askSchoolNow(seeLessonStart, { workId });
+
+    return start.status === "ready"
+      ? loadGivenScreens({ lessonId, since: start.data, version })
+      : null;
+  },
   name: "finishLesson",
   output: z.object({
     /** Null when an answer they gave never arrived, so the lesson goes back to it. */
@@ -220,14 +228,7 @@ export const finishLesson = defineSchoolChange({
   }),
   run: async ({ db, loaded, now }, { skippedWritingStepIds, workId, ...given }) => {
     const outcome = loaded
-      ? await finishGivenLesson({
-          db,
-          given,
-          now,
-          screens: loaded.screens,
-          skippedWritingStepIds,
-          workId,
-        })
+      ? await finishGivenLesson({ db, given, now, screens: loaded, skippedWritingStepIds, workId })
       : { status: "notFound" as const };
 
     if (outcome.status === "notFound") {

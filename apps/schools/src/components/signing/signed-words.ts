@@ -8,20 +8,51 @@ type Question = {
 };
 
 const MARKS: readonly (readonly [RegExp, string])[] = [
-  [/\\[dt]?frac\s*\{(?<top>[^{}]*)\}\s*\{(?<bottom>[^{}]*)\}/gu, "$<top>/$<bottom>"],
   [/\\(?:times|cdot)(?![a-z])/giu, " x "],
   [/\\div(?![a-z])/giu, " ÷ "],
-  [/\\(?:text|mathrm|operatorname)\s*\{(?<words>[^{}]*)\}/gu, "$<words>"],
   [/\\(?:left|right|,|;|!|quad)/gu, " "],
   [/[{}]|\\(?=[%$ ])/gu, ""],
 ];
+
+/** The innermost one, whose top and bottom hold no braces of their own. */
+const FRACTION =
+  /(?<before>\d\s*)?\\[dt]?frac\s*\{(?<top>[^{}]*)\}\s*\{(?<bottom>[^{}]*)\}(?<after>\s*[\p{L}\d(])?/u;
+
+/** A number, a letter or a word: what a fraction's line can stand beside with no doubt of where it ends. */
+const ONE_TERM = /^(?:[\d.,]+(?:\\?%)?|\p{L}+)$/u;
+
+const group = (words: string) => (ONE_TERM.test(words) ? words : `(${words})`);
+
+/**
+ * Each fraction on one line. Its line says what's above and what's below, so a top or a bottom of more than one
+ * term is in brackets here: 2+4 over 3 is (2+4)/3, and 2+4/3 is another number. A whole number before one stays
+ * apart from it, as in 2 1/4.
+ */
+function writeFractionLines(latex: string): string {
+  const found = FRACTION.exec(latex);
+
+  if (!found?.groups) {
+    return latex;
+  }
+
+  const { after = "", before = "", bottom = "", top = "" } = found.groups;
+  const line = `${group(top.trim())}/${group(bottom.trim())}`;
+
+  const said = `${before.trimEnd()}${before && " "}${after ? `(${line})` : line}${after}`;
+  return writeFractionLines(latex.replace(FRACTION, () => said));
+}
 
 /**
  * A formula as digits. The translator signs "1/4" as a fraction and "um quarto" as a bedroom, so it never
  * gets the words a screen reader would say.
  */
 function writeFormula(latex: string): string {
-  return MARKS.reduce((text, [from, to]) => text.replaceAll(from, to), latex)
+  // Words and powers let go of their braces first, so a fraction that holds one can be read.
+  const flat = latex
+    .replaceAll(/\\(?:text|mathrm|operatorname)\s*\{(?<words>[^{}]*)\}/gu, "$<words>")
+    .replaceAll(/\^\{(?<power>[^{}]*)\}/gu, (_, power: string) => `^${group(power.trim())}`);
+
+  return MARKS.reduce((text, [from, to]) => text.replaceAll(from, to), writeFractionLines(flat))
     .replaceAll(/\s+/gu, " ")
     .trim();
 }

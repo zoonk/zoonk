@@ -394,18 +394,12 @@ describe("a lesson given to a student", () => {
 
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });
     const { work } = await startAs(schoolClass, given);
-    const { screens } = await loadGiven(given);
+    const { rows: steps } = await loadGiven(given);
     const [first, second] = rows;
 
     const move = (stepId: string) =>
       asSchool(schoolClass.schoolId, (db) =>
-        saveLessonPlace({
-          db,
-          given,
-          place: lessonPlace(stepId),
-          steps: screens.rows,
-          workId: work.id,
-        }),
+        saveLessonPlace({ db, given, place: lessonPlace(stepId), steps, workId: work.id }),
       );
 
     await expect(move(second?.id ?? "")).resolves.toStrictEqual({ status: "updated" });

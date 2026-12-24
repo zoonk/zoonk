@@ -54,6 +54,7 @@ export const LESSON_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ given: { assignmentId, lessonId } }) => ({ assignmentId, lessonId, version: 1 }),
   },
   seeGivenWork: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  seeLessonStart: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
   seeNextLesson: {
     ...OWN,
     input: ({ classSubjectId, given: { courseId } }) => ({ classSubjectId, courseId }),
