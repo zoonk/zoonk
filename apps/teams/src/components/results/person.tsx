@@ -30,26 +30,13 @@ import { StateMark } from "./state-mark";
 type SeenPerson = z.output<typeof seePerson.output>;
 type Work = SeenPerson["works"][number];
 
-/** A day that went by isn't said. */
-function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work: Work }) {
+/** Its mark says when it's done, so that day stands alone. A day that went by isn't said. */
+function WorkDay({ today, work: { doneOn, dueOn } }: { today: Date; work: Work }) {
   const t = useExtracted();
   const words = useDayWords(today);
 
   if (doneOn) {
-    const day = words(doneOn);
-
-    return passed === "passed"
-      ? t({
-          description: "At the end of a row: the day somebody passed a test, such as Jan 5.",
-          message: "passed {day}",
-          values: { day },
-        })
-      : t({
-          description:
-            "[finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.",
-          message: "finished {day}",
-          values: { day },
-        });
+    return words(doneOn);
   }
 
   return dueOn && dueOn >= today

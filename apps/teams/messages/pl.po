@@ -2742,17 +2742,11 @@ msgctxt "RfxEjS"
 msgid "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}"
 msgstr "{count, plural, one {Może brakować # wymogu prawnego} few {Może brakować # wymogów prawnych} many {Może brakować # wymogów prawnych} other {Może brakować # wymogu prawnego}}"
 
-#. What a company's one file says that its course doesn't.
+#. Rules a company gave for a course, in its files or in its own words, that the finished course doesn't say.
 #: src/components/courses/open-points-words.tsx
-msgctxt "7cvZ0A"
-msgid "{count, plural, one {# thing in your file isn’t in the course} other {# things in your file aren’t in the course}}"
-msgstr "{count, plural, one {W kursie brakuje # informacji z twojego pliku} few {W kursie brakuje # informacji z twojego pliku} many {W kursie brakuje # informacji z twojego pliku} other {W kursie brakuje # informacji z twojego pliku}}"
-
-#. What a company's files say that its course doesn't.
-#: src/components/courses/open-points-words.tsx
-msgctxt "hbMT6b"
-msgid "{count, plural, one {# thing in your files isn’t in the course} other {# things in your files aren’t in the course}}"
-msgstr "{count, plural, one {W kursie brakuje # informacji z twoich plików} few {W kursie brakuje # informacji z twoich plików} many {W kursie brakuje # informacji z twoich plików} other {W kursie brakuje # informacji z twoich plików}}"
+msgctxt "WQ8M5-"
+msgid "{count, plural, one {# thing you gave us isn’t in the course} other {# things you gave us aren’t in the course}}"
+msgstr "{count, plural, one {W kursie brakuje # informacji od ciebie} few {W kursie brakuje # informacji od ciebie} many {W kursie brakuje # informacji od ciebie} other {W kursie brakuje # informacji od ciebie}}"
 
 #. Where a document says something, such as “Refund policy, page 4”.
 #: src/components/courses/place-link.tsx
@@ -2964,9 +2958,9 @@ msgid "Its practice changed. Test it again first."
 msgstr "Ćwiczenia w kursie się zmieniły. Najpierw przetestuj je ponownie."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Xlx4aY"
-msgid "Your document says something the course doesn’t. Decide on that first."
-msgstr "W twoim dokumencie jest coś, czego nie ma w kursie. Najpierw zdecyduj, co z tym zrobić."
+msgctxt "uJNQ6f"
+msgid "Something you gave us isn’t in the course. Decide on that first."
+msgstr "W kursie brakuje czegoś od ciebie. Najpierw zdecyduj, co z tym zrobić."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "9AX-Bd"
@@ -6324,7 +6318,7 @@ msgid "not in yet"
 msgstr "jeszcze nie w aplikacji"
 
 #. At the end of a person's row: how many things they have left to do.
-#. At the end of a course's row: people who still have it.
+#. Under a course: how many people still have it.
 #. How many people still have a course.
 #: src/components/people/person-rows.tsx
 #: src/components/results/decisions.tsx
@@ -6546,16 +6540,16 @@ msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# osoba chce dołączyć} few {# osoby chcą dołączyć} many {# osób chce dołączyć} other {# osoby chce dołączyć}}"
 
-#. A button. Puts somebody who left a company back in it.
+#. Names the button “Let back in”. {name} is somebody who left the company.
 #: src/components/people/who-left.tsx
-msgctxt "EPpsBW"
-msgid "Bring back {name}"
+msgctxt "v8Clof"
+msgid "Let back in: {name}"
 msgstr "Przywróć: {name}"
 
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/who-left.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
+msgctxt "vG3Vp9"
+msgid "Let back in"
 msgstr "Przywróć"
 
 #. Title over whoever left a company not long ago, who can still be brought back.
@@ -8794,17 +8788,17 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "Treść szkoleń słowo w słowo"
 
+#. Shows the records of every training laws ask a company for.
+#: src/components/required/proof-filters.tsx
+msgctxt "6SvWi2"
+msgid "Everything the law asks"
+msgstr "Wszystkie obowiązkowe"
+
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
 msgctxt "g4TrhA"
 msgid "Which training"
 msgstr "Które szkolenie"
-
-#. Shows the records of every training laws ask a company for.
-#: src/components/required/proof-filters.tsx
-msgctxt "6SvWi2"
-msgid "Everything the law asks"
-msgstr "Wszystko, czego wymaga prawo"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9343,18 +9337,6 @@ msgstr "Nic jeszcze nie przydzielono"
 msgctxt "YE7Lj3"
 msgid "Hard for your team"
 msgstr "Trudne dla twojego zespołu"
-
-#. At the end of a row: the day somebody passed a test, such as Jan 5.
-#: src/components/results/person.tsx
-msgctxt "1M8YNr"
-msgid "passed {day}"
-msgstr "zaliczono {day}"
-
-#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
-#: src/components/results/person.tsx
-msgctxt "-V3eKh"
-msgid "finished {day}"
-msgstr "ukończono {day}"
 
 #. Beside a person's name. {day} is a weekday or a date.
 #: src/components/results/person.tsx
@@ -10627,12 +10609,12 @@ msgstr "przywraca: {name}"
 #: src/lib/history/people-words.ts
 msgctxt "history.q-d0Xe"
 msgid "made {buddy} the buddy of {name}"
-msgstr "wyznacza kumpla dla osoby {name}: {buddy}"
+msgstr "wyznacza opiekuna dla osoby {name}: {buddy}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
-msgstr "zaznacza, że {name} nie ma kumpla"
+msgstr "zaznacza, że {name} nie ma opiekuna"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"

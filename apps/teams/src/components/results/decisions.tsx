@@ -108,16 +108,12 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 
     if (decision.kind === "due") {
       return {
-        end: (
-          <>
-            {t({
-              description: "At the end of a course's row: people who still have it.",
-              message: "{count, number} to go",
-              values: { count: decision.toGo },
-            })}
-            {decision.dueOn >= today && <Day day={decision.dueOn} today={today} />}
-          </>
-        ),
+        description: t({
+          description: "Under a course: how many people still have it.",
+          message: "{count, number} to go",
+          values: { count: decision.toGo },
+        }),
+        end: decision.dueOn >= today && <Day day={decision.dueOn} today={today} />,
         href: getTrainingPath(company, decision.id),
         icon: ShieldCheckIcon,
         key: decision.id,

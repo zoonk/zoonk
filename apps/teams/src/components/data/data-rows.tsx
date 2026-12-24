@@ -7,7 +7,6 @@ import {
   ListRowDescription,
   ListRowIcon,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
@@ -102,8 +101,8 @@ export async function KeptRows() {
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{label}</ListRowTitle>
+            <ListRowDescription>{long}</ListRowDescription>
           </ListRowContent>
-          <ListRowTrailing>{long}</ListRowTrailing>
         </ListRow>
       ))}
     </ListGroup>

@@ -62,6 +62,7 @@
 - “Keep Plus” (turns a stopped renewal back on): “Plus’ı koru”
 - “Zoonk for Brands” (our service for companies): “Şirketler için Zoonk”; beside the logo, “for brands”: “şirketler için”
 - “Zoonk for Teams” (employee training for companies): “Ekipler için Zoonk”; beside the logo, “for teams”: “ekipler için”
+- “buddy” at a company in Zoonk for Teams (whoever helps somebody new settle in): “yol arkadaşı” (“{name}, yol arkadaşın”), never “arkadaş” alone
 - “give” (a course or a practice, to people at work): “atamak”, never “kurs vermek”, which is teaching one
 - “claim” (a company's page, by proving the website is theirs): “sahiplenmek”; “take down” (a page): “kaldırmak”
 - “owner” / “admin” (of a company's page): “sahip” / “yönetici”

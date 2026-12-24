@@ -2742,17 +2742,11 @@ msgctxt "RfxEjS"
 msgid "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}"
 msgstr "{count, plural, one {Potrebbe mancare # punto richiesto dalla legge} many {Potrebbero mancare # di punti richiesti dalla legge} other {Potrebbero mancare # punti richiesti dalla legge}}"
 
-#. What a company's one file says that its course doesn't.
+#. Rules a company gave for a course, in its files or in its own words, that the finished course doesn't say.
 #: src/components/courses/open-points-words.tsx
-msgctxt "7cvZ0A"
-msgid "{count, plural, one {# thing in your file isn’t in the course} other {# things in your file aren’t in the course}}"
-msgstr "{count, plural, one {# punto del tuo file non è nel corso} many {# di punti del tuo file non sono nel corso} other {# punti del tuo file non sono nel corso}}"
-
-#. What a company's files say that its course doesn't.
-#: src/components/courses/open-points-words.tsx
-msgctxt "hbMT6b"
-msgid "{count, plural, one {# thing in your files isn’t in the course} other {# things in your files aren’t in the course}}"
-msgstr "{count, plural, one {# punto dei tuoi file non è nel corso} many {# di punti dei tuoi file non sono nel corso} other {# punti dei tuoi file non sono nel corso}}"
+msgctxt "WQ8M5-"
+msgid "{count, plural, one {# thing you gave us isn’t in the course} other {# things you gave us aren’t in the course}}"
+msgstr "{count, plural, one {# punto che ci hai dato non è nel corso} many {# di punti che ci hai dato non sono nel corso} other {# punti che ci hai dato non sono nel corso}}"
 
 #. Where a document says something, such as “Refund policy, page 4”.
 #: src/components/courses/place-link.tsx
@@ -2964,9 +2958,9 @@ msgid "Its practice changed. Test it again first."
 msgstr "La parte pratica è cambiata. Prima provala di nuovo."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Xlx4aY"
-msgid "Your document says something the course doesn’t. Decide on that first."
-msgstr "Il tuo documento dice qualcosa che nel corso non c’è. Prima decidi come procedere."
+msgctxt "uJNQ6f"
+msgid "Something you gave us isn’t in the course. Decide on that first."
+msgstr "Qualcosa che ci hai dato non è nel corso. Prima decidi come procedere."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "9AX-Bd"
@@ -5826,7 +5820,7 @@ msgstr "Scegli un’esercitazione"
 #: src/components/path/row-words.ts
 msgctxt "JobvJd"
 msgid "Their buddy"
-msgstr "La sua guida"
+msgstr "Chi affianca ogni persona"
 
 #. Whoever leads a new person's team, for each new person.
 #: src/components/path/row-words.ts
@@ -5905,7 +5899,7 @@ msgstr "È tanto per un solo mese. Prima togli qualcosa."
 #: src/components/path/who-words.ts
 msgctxt "qt-z66"
 msgid "{name}, your buddy"
-msgstr "{name}, la tua guida"
+msgstr "{name}, che ti affianca"
 
 #. Title of a sheet that says somebody at work is out for some days. {name} is them.
 #: src/components/people/away-sheet.tsx
@@ -6324,7 +6318,7 @@ msgid "not in yet"
 msgstr "ancora nessun accesso"
 
 #. At the end of a person's row: how many things they have left to do.
-#. At the end of a course's row: people who still have it.
+#. Under a course: how many people still have it.
 #. How many people still have a course.
 #: src/components/people/person-rows.tsx
 #: src/components/results/decisions.tsx
@@ -6546,17 +6540,17 @@ msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# persona vuole entrare} other {# persone vogliono entrare}}"
 
-#. A button. Puts somebody who left a company back in it.
+#. Names the button “Let back in”. {name} is somebody who left the company.
 #: src/components/people/who-left.tsx
-msgctxt "EPpsBW"
-msgid "Bring back {name}"
-msgstr "Fai rientrare {name}"
+msgctxt "v8Clof"
+msgid "Let back in: {name}"
+msgstr "Fai rientrare: {name}"
 
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/who-left.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
-msgstr "Ripristina"
+msgctxt "vG3Vp9"
+msgid "Let back in"
+msgstr "Fai rientrare"
 
 #. Title over whoever left a company not long ago, who can still be brought back.
 #: src/components/people/who-left.tsx
@@ -8794,17 +8788,17 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "Cosa è stato insegnato, parola per parola"
 
+#. Shows the records of every training laws ask a company for.
+#: src/components/required/proof-filters.tsx
+msgctxt "6SvWi2"
+msgid "Everything the law asks"
+msgstr "Tutti gli obbligatori"
+
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
 msgctxt "g4TrhA"
 msgid "Which training"
 msgstr "Quale formazione"
-
-#. Shows the records of every training laws ask a company for.
-#: src/components/required/proof-filters.tsx
-msgctxt "6SvWi2"
-msgid "Everything the law asks"
-msgstr "Tutto ciò che chiede la legge"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9343,18 +9337,6 @@ msgstr "Ancora niente di assegnato"
 msgctxt "YE7Lj3"
 msgid "Hard for your team"
 msgstr "Difficile per il tuo team"
-
-#. At the end of a row: the day somebody passed a test, such as Jan 5.
-#: src/components/results/person.tsx
-msgctxt "1M8YNr"
-msgid "passed {day}"
-msgstr "superato: {day}"
-
-#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
-#: src/components/results/person.tsx
-msgctxt "-V3eKh"
-msgid "finished {day}"
-msgstr "completato: {day}"
 
 #. Beside a person's name. {day} is a weekday or a date.
 #: src/components/results/person.tsx
@@ -10627,12 +10609,12 @@ msgstr "ha reinserito {name}"
 #: src/lib/history/people-words.ts
 msgctxt "history.q-d0Xe"
 msgid "made {buddy} the buddy of {name}"
-msgstr "ha scelto {buddy} come persona di riferimento per {name}"
+msgstr "ha scelto {buddy} per affiancare {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
-msgstr "ha indicato che {name} non ha una persona di riferimento"
+msgstr "ha indicato che nessuno affianca {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"

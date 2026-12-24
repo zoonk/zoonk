@@ -60,6 +60,7 @@
 - “Keep Plus” (turns a stopped renewal back on): “Manter o Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
 - “Zoonk for Teams” (employee training for companies): “Zoonk para equipes”; beside the logo, “for teams”: “para equipes”
+- “buddy” at a company in Zoonk for Teams (whoever helps somebody new settle in): “quem acompanha” (“Nina acompanha Noah”, “{name}, que te acompanha”), never “colega”, which everybody there is
 - “give” (a course or a practice, to people at work): “enviar” or “passar”, never “dar um curso”, which is teaching one
 - “claim” (a company's page, by proving the website is theirs): “assumir”, not “reivindicar”; “take down” (a page): “retirar do ar”
 - “owner” / “admin” (of a company's page): “proprietário” / “administrador”

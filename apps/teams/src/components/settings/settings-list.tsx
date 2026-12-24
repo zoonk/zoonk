@@ -3,6 +3,7 @@ import { getRoles } from "@/lib/reads";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
   ListGroup,
+  ListRowBody,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
@@ -26,10 +27,12 @@ function SettingsRows({
           <ListRowIcon>
             <Icon aria-hidden="true" />
           </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{label}</ListRowTitle>
-          </ListRowContent>
-          {answers[path] && <ListRowTrailing>{answers[path]}</ListRowTrailing>}
+          <ListRowBody>
+            <ListRowContent>
+              <ListRowTitle>{label}</ListRowTitle>
+            </ListRowContent>
+            {answers[path] && <ListRowTrailing>{answers[path]}</ListRowTrailing>}
+          </ListRowBody>
         </ListRowLink>
       ))}
     </ListGroup>

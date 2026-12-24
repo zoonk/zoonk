@@ -7,6 +7,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRow,
+  ListRowBody,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -105,16 +106,18 @@ export function WaitingPeople({ company, people }: { company: string; people: Pe
             <ListRowLeading>
               <PersonAvatar person={person} />
             </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{person.name}</ListRowTitle>
-              <ListRowDescription>
-                {[person.group, formatDate(person.askedAt)].filter(Boolean).join(", ")}
-              </ListRowDescription>
-            </ListRowContent>
-            <span className="flex shrink-0 items-center gap-1 self-center">
-              <Decline company={company} person={person} />
-              <LetIn company={company} person={person} />
-            </span>
+            <ListRowBody>
+              <ListRowContent>
+                <ListRowTitle>{person.name}</ListRowTitle>
+                <ListRowDescription>
+                  {[person.group, formatDate(person.askedAt)].filter(Boolean).join(", ")}
+                </ListRowDescription>
+              </ListRowContent>
+              <span className="ms-auto flex flex-wrap items-center justify-end gap-1">
+                <Decline company={company} person={person} />
+                <LetIn company={company} person={person} />
+              </span>
+            </ListRowBody>
           </ListRow>
         ))}
       </ListGroup>

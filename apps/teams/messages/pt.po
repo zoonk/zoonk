@@ -2742,17 +2742,11 @@ msgctxt "RfxEjS"
 msgid "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}"
 msgstr "{count, plural, one {# item que a lei exige pode estar faltando} other {# itens que a lei exige podem estar faltando}}"
 
-#. What a company's one file says that its course doesn't.
+#. Rules a company gave for a course, in its files or in its own words, that the finished course doesn't say.
 #: src/components/courses/open-points-words.tsx
-msgctxt "7cvZ0A"
-msgid "{count, plural, one {# thing in your file isn’t in the course} other {# things in your file aren’t in the course}}"
-msgstr "{count, plural, one {# item do seu arquivo não está no curso} other {# itens do seu arquivo não estão no curso}}"
-
-#. What a company's files say that its course doesn't.
-#: src/components/courses/open-points-words.tsx
-msgctxt "hbMT6b"
-msgid "{count, plural, one {# thing in your files isn’t in the course} other {# things in your files aren’t in the course}}"
-msgstr "{count, plural, one {# item dos seus arquivos não está no curso} other {# itens dos seus arquivos não estão no curso}}"
+msgctxt "WQ8M5-"
+msgid "{count, plural, one {# thing you gave us isn’t in the course} other {# things you gave us aren’t in the course}}"
+msgstr "{count, plural, one {# item que você passou não está no curso} other {# itens que você passou não estão no curso}}"
 
 #. Where a document says something, such as “Refund policy, page 4”.
 #: src/components/courses/place-link.tsx
@@ -2964,9 +2958,9 @@ msgid "Its practice changed. Test it again first."
 msgstr "A prática mudou. Teste de novo primeiro."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Xlx4aY"
-msgid "Your document says something the course doesn’t. Decide on that first."
-msgstr "Seu documento diz algo que o curso não diz. Decida isso primeiro."
+msgctxt "uJNQ6f"
+msgid "Something you gave us isn’t in the course. Decide on that first."
+msgstr "Algo que você passou não está no curso. Decida isso primeiro."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "9AX-Bd"
@@ -5439,13 +5433,13 @@ msgstr "Como conectar"
 #: src/components/path/buddy-row.tsx
 msgctxt "9roDrd"
 msgid "They can’t be their own buddy. Pick somebody else."
-msgstr "A pessoa não pode ser colega de si mesma. Escolha outra."
+msgstr "Ninguém pode acompanhar a si mesmo. Escolha outra pessoa."
 
 #. Title of a sheet about who helps a new person settle in.
 #: src/components/path/buddy-row.tsx
 msgctxt "ak1DxB"
 msgid "{name}’s buddy"
-msgstr "Colega de {name}"
+msgstr "Quem acompanha {name}"
 
 #. Label over a day: somebody is reminded each week to meet a new person, up to it.
 #: src/components/path/buddy-row.tsx
@@ -5465,7 +5459,7 @@ msgstr "Remover"
 #: src/components/path/buddy-row.tsx
 msgctxt "oKhXjS"
 msgid "{buddy} is {name}’s buddy"
-msgstr "{buddy} é colega de {name}"
+msgstr "{buddy} acompanha {name}"
 
 #: src/components/path/buddy-row.tsx
 msgctxt "xIeSst"
@@ -5477,7 +5471,7 @@ msgstr "{count, plural, =1 {se encontraram uma vez} one {se encontraram # vez} o
 #: src/components/path/buddy-row.tsx
 msgctxt "E0cLqB"
 msgid "Pick a buddy for {name}"
-msgstr "Escolha um colega para {name}"
+msgstr "Escolher quem acompanha {name}"
 
 #. Row that opens a new person's first month.
 #: src/components/path/first-month-row.tsx
@@ -5826,7 +5820,7 @@ msgstr "Escolha uma prática"
 #: src/components/path/row-words.ts
 msgctxt "JobvJd"
 msgid "Their buddy"
-msgstr "Colega de cada pessoa"
+msgstr "Quem acompanha cada pessoa"
 
 #. Whoever leads a new person's team, for each new person.
 #: src/components/path/row-words.ts
@@ -5905,7 +5899,7 @@ msgstr "É muita coisa para um mês só. Tire algo primeiro."
 #: src/components/path/who-words.ts
 msgctxt "qt-z66"
 msgid "{name}, your buddy"
-msgstr "{name}, seu colega"
+msgstr "{name}, que te acompanha"
 
 #. Title of a sheet that says somebody at work is out for some days. {name} is them.
 #: src/components/people/away-sheet.tsx
@@ -6324,7 +6318,7 @@ msgid "not in yet"
 msgstr "ainda não entrou"
 
 #. At the end of a person's row: how many things they have left to do.
-#. At the end of a course's row: people who still have it.
+#. Under a course: how many people still have it.
 #. How many people still have a course.
 #: src/components/people/person-rows.tsx
 #: src/components/results/decisions.tsx
@@ -6546,16 +6540,16 @@ msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# pessoa quer entrar} many {# de pessoas querem entrar} other {# pessoas querem entrar}}"
 
-#. A button. Puts somebody who left a company back in it.
+#. Names the button “Let back in”. {name} is somebody who left the company.
 #: src/components/people/who-left.tsx
-msgctxt "EPpsBW"
-msgid "Bring back {name}"
-msgstr "Trazer {name} de volta"
+msgctxt "v8Clof"
+msgid "Let back in: {name}"
+msgstr "Trazer de volta: {name}"
 
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/who-left.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
+msgctxt "vG3Vp9"
+msgid "Let back in"
 msgstr "Trazer de volta"
 
 #. Title over whoever left a company not long ago, who can still be brought back.
@@ -8003,7 +7997,7 @@ msgstr "Ainda não foi feito"
 #: src/components/required/duties.tsx
 msgctxt "1dGndm"
 msgid "Yours to do"
-msgstr "Por conta da empresa"
+msgstr "Sua parte"
 
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/file-records.tsx
@@ -8759,7 +8753,7 @@ msgstr "{name}, com dispensa até {day}"
 #: src/components/required/proof-document.tsx
 msgctxt "NzZSdo"
 msgid "Missing, {count, number}:"
-msgstr "Faltam, {count, number}:"
+msgstr "Quem falta ({count, number}):"
 
 #. In proof of training, over what a law asks of the company itself, such as hanging a poster, and who said it's done.
 #: src/components/required/proof-document.tsx
@@ -8794,17 +8788,17 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "O que foi ensinado, palavra por palavra"
 
-#. Names a choice: which training's records are shown.
-#: src/components/required/proof-filters.tsx
-msgctxt "g4TrhA"
-msgid "Which training"
-msgstr "Qual treinamento"
-
 #. Shows the records of every training laws ask a company for.
 #: src/components/required/proof-filters.tsx
 msgctxt "6SvWi2"
 msgid "Everything the law asks"
 msgstr "Tudo o que a lei pede"
+
+#. Names a choice: which training's records are shown.
+#: src/components/required/proof-filters.tsx
+msgctxt "g4TrhA"
+msgid "Which training"
+msgstr "Qual treinamento"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9343,18 +9337,6 @@ msgstr "Nada enviado ainda"
 msgctxt "YE7Lj3"
 msgid "Hard for your team"
 msgstr "Difícil para sua equipe"
-
-#. At the end of a row: the day somebody passed a test, such as Jan 5.
-#: src/components/results/person.tsx
-msgctxt "1M8YNr"
-msgid "passed {day}"
-msgstr "passou em {day}"
-
-#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
-#: src/components/results/person.tsx
-msgctxt "-V3eKh"
-msgid "finished {day}"
-msgstr "concluiu em {day}"
 
 #. Beside a person's name. {day} is a weekday or a date.
 #: src/components/results/person.tsx
@@ -10627,12 +10609,12 @@ msgstr "trouxe {name} de volta"
 #: src/lib/history/people-words.ts
 msgctxt "history.q-d0Xe"
 msgid "made {buddy} the buddy of {name}"
-msgstr "escolheu {buddy} como colega de {name}"
+msgstr "escolheu {buddy} para acompanhar {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
-msgstr "disse que {name} não tem colega"
+msgstr "disse que ninguém acompanha {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"

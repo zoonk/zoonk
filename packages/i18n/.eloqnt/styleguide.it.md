@@ -51,6 +51,7 @@
 - “Keep Plus” (turns a stopped renewal back on): “Mantieni Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk per le aziende”; beside the logo, “for brands”: “per le aziende”
 - “Zoonk for Teams” (employee training for companies): “Zoonk per i team”; beside the logo, “for teams”: “per i team”
+- “buddy” at a company in Zoonk for Teams (whoever helps somebody new settle in): “chi affianca” (“Nina affianca Noah”, “{name}, che ti affianca”), never “socio”, which is Zoonk’s own buddy
 - “claim” (a company's page, by proving the website is theirs): “rivendicare”; “take down” (a page): “rimuovere”
 - “owner” / “admin” (of a company's page): “proprietario” / “amministratore”
 - “jobs” (a company's openings): “offerte di lavoro”; one opening: “offerta”; who applies: “candidato”

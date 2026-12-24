@@ -683,7 +683,7 @@ msgstr "Confidentialité"
 #: src/components/settings/settings-places.ts
 msgctxt "LH7jP6"
 msgid "Who can learn anything they want"
-msgstr "Qui peut apprendre ce qu’il veut"
+msgstr "Qui peut apprendre ce qui lui plaît"
 
 #. On the setting of who may learn any subject at a company. {price} is a price, such as $0.60.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/own-courses/page.tsx
@@ -2742,17 +2742,11 @@ msgctxt "RfxEjS"
 msgid "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}"
 msgstr "{count, plural, one {# point exigé par la loi manque peut-être} many {# de points exigés par la loi manquent peut-être} other {# points exigés par la loi manquent peut-être}}"
 
-#. What a company's one file says that its course doesn't.
+#. Rules a company gave for a course, in its files or in its own words, that the finished course doesn't say.
 #: src/components/courses/open-points-words.tsx
-msgctxt "7cvZ0A"
-msgid "{count, plural, one {# thing in your file isn’t in the course} other {# things in your file aren’t in the course}}"
-msgstr "{count, plural, one {# point de ton fichier n’est pas dans le cours} many {# de points de ton fichier ne sont pas dans le cours} other {# points de ton fichier ne sont pas dans le cours}}"
-
-#. What a company's files say that its course doesn't.
-#: src/components/courses/open-points-words.tsx
-msgctxt "hbMT6b"
-msgid "{count, plural, one {# thing in your files isn’t in the course} other {# things in your files aren’t in the course}}"
-msgstr "{count, plural, one {# point de tes fichiers n’est pas dans le cours} many {# de points de tes fichiers ne sont pas dans le cours} other {# points de tes fichiers ne sont pas dans le cours}}"
+msgctxt "WQ8M5-"
+msgid "{count, plural, one {# thing you gave us isn’t in the course} other {# things you gave us aren’t in the course}}"
+msgstr "{count, plural, one {# point que tu nous as donné n’est pas dans le cours} many {# de points que tu nous as donnés ne sont pas dans le cours} other {# points que tu nous as donnés ne sont pas dans le cours}}"
 
 #. Where a document says something, such as “Refund policy, page 4”.
 #: src/components/courses/place-link.tsx
@@ -2964,9 +2958,9 @@ msgid "Its practice changed. Test it again first."
 msgstr "Ses exercices ont changé. Teste-les d’abord à nouveau."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Xlx4aY"
-msgid "Your document says something the course doesn’t. Decide on that first."
-msgstr "Ton document dit quelque chose que le cours ne dit pas. Décide d’abord quoi en faire."
+msgctxt "uJNQ6f"
+msgid "Something you gave us isn’t in the course. Decide on that first."
+msgstr "Quelque chose que tu nous as donné n’est pas dans le cours. Décide d’abord quoi en faire."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "9AX-Bd"
@@ -6324,7 +6318,7 @@ msgid "not in yet"
 msgstr "pas encore là"
 
 #. At the end of a person's row: how many things they have left to do.
-#. At the end of a course's row: people who still have it.
+#. Under a course: how many people still have it.
 #. How many people still have a course.
 #: src/components/people/person-rows.tsx
 #: src/components/results/decisions.tsx
@@ -6546,16 +6540,16 @@ msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# personne veut rejoindre l’entreprise} other {# personnes veulent rejoindre l’entreprise}}"
 
-#. A button. Puts somebody who left a company back in it.
+#. Names the button “Let back in”. {name} is somebody who left the company.
 #: src/components/people/who-left.tsx
-msgctxt "EPpsBW"
-msgid "Bring back {name}"
-msgstr "Réintégrer {name}"
+msgctxt "v8Clof"
+msgid "Let back in: {name}"
+msgstr "Réactiver : {name}"
 
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/who-left.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
+msgctxt "vG3Vp9"
+msgid "Let back in"
 msgstr "Réactiver"
 
 #. Title over whoever left a company not long ago, who can still be brought back.
@@ -8794,17 +8788,17 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "Ce qui leur a été enseigné, mot pour mot"
 
+#. Shows the records of every training laws ask a company for.
+#: src/components/required/proof-filters.tsx
+msgctxt "6SvWi2"
+msgid "Everything the law asks"
+msgstr "Tous les obligatoires"
+
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
 msgctxt "g4TrhA"
 msgid "Which training"
 msgstr "Quelle formation"
-
-#. Shows the records of every training laws ask a company for.
-#: src/components/required/proof-filters.tsx
-msgctxt "6SvWi2"
-msgid "Everything the law asks"
-msgstr "Tout ce que la loi demande"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9343,18 +9337,6 @@ msgstr "Rien d’attribué pour l’instant"
 msgctxt "YE7Lj3"
 msgid "Hard for your team"
 msgstr "Difficile pour ton équipe"
-
-#. At the end of a row: the day somebody passed a test, such as Jan 5.
-#: src/components/results/person.tsx
-msgctxt "1M8YNr"
-msgid "passed {day}"
-msgstr "réussi le {day}"
-
-#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
-#: src/components/results/person.tsx
-msgctxt "-V3eKh"
-msgid "finished {day}"
-msgstr "terminé le {day}"
 
 #. Beside a person's name. {day} is a weekday or a date.
 #: src/components/results/person.tsx

@@ -683,7 +683,7 @@ msgstr "Datenschutz"
 #: src/components/settings/settings-places.ts
 msgctxt "LH7jP6"
 msgid "Who can learn anything they want"
-msgstr "Wer alles lernen kann, was er will"
+msgstr "Wer alles lernen darf"
 
 #. On the setting of who may learn any subject at a company. {price} is a price, such as $0.60.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/own-courses/page.tsx
@@ -2742,17 +2742,11 @@ msgctxt "RfxEjS"
 msgid "{count, plural, one {# thing the law asks may be missing} other {# things the law asks may be missing}}"
 msgstr "{count, plural, one {# gesetzlich vorgeschriebener Punkt fehlt möglicherweise} other {# gesetzlich vorgeschriebene Punkte fehlen möglicherweise}}"
 
-#. What a company's one file says that its course doesn't.
+#. Rules a company gave for a course, in its files or in its own words, that the finished course doesn't say.
 #: src/components/courses/open-points-words.tsx
-msgctxt "7cvZ0A"
-msgid "{count, plural, one {# thing in your file isn’t in the course} other {# things in your file aren’t in the course}}"
-msgstr "{count, plural, one {# Punkt aus deiner Datei fehlt im Kurs} other {# Punkte aus deiner Datei fehlen im Kurs}}"
-
-#. What a company's files say that its course doesn't.
-#: src/components/courses/open-points-words.tsx
-msgctxt "hbMT6b"
-msgid "{count, plural, one {# thing in your files isn’t in the course} other {# things in your files aren’t in the course}}"
-msgstr "{count, plural, one {# Punkt aus deinen Dateien fehlt im Kurs} other {# Punkte aus deinen Dateien fehlen im Kurs}}"
+msgctxt "WQ8M5-"
+msgid "{count, plural, one {# thing you gave us isn’t in the course} other {# things you gave us aren’t in the course}}"
+msgstr "{count, plural, one {# Punkt von dir fehlt im Kurs} other {# Punkte von dir fehlen im Kurs}}"
 
 #. Where a document says something, such as “Refund policy, page 4”.
 #: src/components/courses/place-link.tsx
@@ -2964,9 +2958,9 @@ msgid "Its practice changed. Test it again first."
 msgstr "Die Übung zum Kurs hat sich geändert. Teste sie zuerst noch einmal."
 
 #: src/components/courses/use-refusals.ts
-msgctxt "Xlx4aY"
-msgid "Your document says something the course doesn’t. Decide on that first."
-msgstr "In deinem Dokument steht etwas, das im Kurs fehlt. Entscheide zuerst, was damit passieren soll."
+msgctxt "uJNQ6f"
+msgid "Something you gave us isn’t in the course. Decide on that first."
+msgstr "Im Kurs fehlt etwas von dir. Entscheide zuerst, was damit passieren soll."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "9AX-Bd"
@@ -5826,13 +5820,13 @@ msgstr "Übung auswählen"
 #: src/components/path/row-words.ts
 msgctxt "JobvJd"
 msgid "Their buddy"
-msgstr "Eigener Buddy"
+msgstr "Jeweiliger Buddy"
 
 #. Whoever leads a new person's team, for each new person.
 #: src/components/path/row-words.ts
 msgctxt "qhwb4T"
 msgid "Their lead"
-msgstr "Eigene Teamleitung"
+msgstr "Jeweilige Teamleitung"
 
 #. Under a question about a new person, such as “Ready for calls?”: who answers it.
 #: src/components/path/row-words.ts
@@ -6324,7 +6318,7 @@ msgid "not in yet"
 msgstr "noch nicht dabei"
 
 #. At the end of a person's row: how many things they have left to do.
-#. At the end of a course's row: people who still have it.
+#. Under a course: how many people still have it.
 #. How many people still have a course.
 #: src/components/people/person-rows.tsx
 #: src/components/results/decisions.tsx
@@ -6546,16 +6540,16 @@ msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# Person möchte beitreten} other {# Personen möchten beitreten}}"
 
-#. A button. Puts somebody who left a company back in it.
+#. Names the button “Let back in”. {name} is somebody who left the company.
 #: src/components/people/who-left.tsx
-msgctxt "EPpsBW"
-msgid "Bring back {name}"
-msgstr "{name} zurückholen"
+msgctxt "v8Clof"
+msgid "Let back in: {name}"
+msgstr "Zurückholen: {name}"
 
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/who-left.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
+msgctxt "vG3Vp9"
+msgid "Let back in"
 msgstr "Zurückholen"
 
 #. Title over whoever left a company not long ago, who can still be brought back.
@@ -8794,17 +8788,17 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "Vermittelte Inhalte im Wortlaut"
 
+#. Shows the records of every training laws ask a company for.
+#: src/components/required/proof-filters.tsx
+msgctxt "6SvWi2"
+msgid "Everything the law asks"
+msgstr "Alle Pflichtschulungen"
+
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
 msgctxt "g4TrhA"
 msgid "Which training"
 msgstr "Welche Schulung"
-
-#. Shows the records of every training laws ask a company for.
-#: src/components/required/proof-filters.tsx
-msgctxt "6SvWi2"
-msgid "Everything the law asks"
-msgstr "Alles, was das Gesetz verlangt"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9082,7 +9076,7 @@ msgstr "Das Gesetz dazu ändert sich am {day}"
 #: src/components/required/required-list.tsx
 msgctxt "DIz-L5"
 msgid "Needs your part"
-msgstr "Braucht noch etwas von dir"
+msgstr "Angaben fehlen"
 
 #. Row that opens what a company hands to a government inspector who asks for proof of training.
 #: src/components/required/required-list.tsx
@@ -9343,18 +9337,6 @@ msgstr "Noch nichts zugewiesen"
 msgctxt "YE7Lj3"
 msgid "Hard for your team"
 msgstr "Schwer für dein Team"
-
-#. At the end of a row: the day somebody passed a test, such as Jan 5.
-#: src/components/results/person.tsx
-msgctxt "1M8YNr"
-msgid "passed {day}"
-msgstr "bestanden am {day}"
-
-#. [finished-day] At the end of a row: the day somebody finished a course, such as Nov 12.
-#: src/components/results/person.tsx
-msgctxt "-V3eKh"
-msgid "finished {day}"
-msgstr "abgeschlossen am {day}"
 
 #. Beside a person's name. {day} is a weekday or a date.
 #: src/components/results/person.tsx
@@ -10074,7 +10056,7 @@ msgstr "Oder probier eins davon aus"
 #: src/components/try/visitor-practice.tsx
 msgctxt "plO4Qa"
 msgid "Give it to my team"
-msgstr "Meinem Team geben"
+msgstr "Meinem Team zuweisen"
 
 #. Ends the page somebody tries before they make an account. {price} is a price, such as $5.
 #: src/components/try/give-bar.tsx

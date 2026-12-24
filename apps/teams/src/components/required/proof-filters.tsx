@@ -31,6 +31,11 @@ export function ProofFilters({
   const [training = ""] = shown.trainingIds ?? [];
   const year = shown.from?.slice(0, "2027".length) ?? "";
 
+  const everything = t({
+    description: "Shows the records of every training laws ask a company for.",
+    message: "Everything the law asks",
+  });
+
   const show = (next: { training: string; year: string }) =>
     startTransition(() =>
       router.replace(
@@ -51,13 +56,9 @@ export function ProofFilters({
         })}
         onChange={(event) => show({ training: event.target.value, year })}
         value={training}
+        wrappingValue={trainings.find(({ id }) => id === training)?.title ?? everything}
       >
-        <NativeSelectOption value="">
-          {t({
-            description: "Shows the records of every training laws ask a company for.",
-            message: "Everything the law asks",
-          })}
-        </NativeSelectOption>
+        <NativeSelectOption value="">{everything}</NativeSelectOption>
         {trainings.map(({ id, title }) => (
           <NativeSelectOption key={id} value={id}>
             {title}
