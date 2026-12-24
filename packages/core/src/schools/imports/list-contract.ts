@@ -66,6 +66,8 @@ export type ListAnswers = {
   /** The class of everyone the list gives none, such as a teacher's own list of names. */
   classForRest?: { gradeKeys: string[]; name: string };
   classes: Record<string, string[]>;
+  /** What "Red" is beside several grades: one class, or one in each. */
+  names?: "byGrade" | "together";
   /** What "6/7" is in this list. */
   pairs?: "grades" | "section";
   rows: Record<

@@ -4520,6 +4520,75 @@
         }
       }
     },
+    "/schools/findPeople": {
+      "post": {
+        "operationId": "findPeople",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Find people",
+        "tags": [
+          "people"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindPeopleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FindPeopleOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/findPlanForSkill": {
       "post": {
         "operationId": "findPlanForSkill",
@@ -4555,6 +4624,78 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/FindPlanForSkillOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/findTopics": {
+      "post": {
+        "operationId": "findTopics",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Find topics",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindTopicsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FindTopicsOutput"
                     }
                   },
                   "required": [
@@ -8960,6 +9101,78 @@
         }
       }
     },
+    "/schools/openOwnSearch": {
+      "post": {
+        "operationId": "openOwnSearch",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Open own search",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenOwnSearchInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OpenOwnSearchOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/openPlan": {
       "post": {
         "operationId": "openPlan",
@@ -9221,6 +9434,78 @@
                           "$ref": "#/components/schemas/RoomToAsk"
                         }
                       ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/openSearch": {
+      "post": {
+        "operationId": "openSearch",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Open search",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenSearchInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OpenSearchOutput"
                     }
                   },
                   "required": [
@@ -24518,6 +24803,108 @@
         ],
         "additionalProperties": false
       },
+      "FindPeopleInput": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "typed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "schoolId",
+          "typed"
+        ],
+        "additionalProperties": false
+      },
+      "FindPeopleOutput": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "classes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "family": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "hasLeft": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "isStudent": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "named": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "children",
+                "classes",
+                "family",
+                "hasLeft",
+                "id",
+                "isStudent",
+                "name",
+                "named",
+                "roles"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "additionalProperties": false
+      },
       "FindPlanForSkillInput": {
         "type": "object",
         "properties": {
@@ -24574,6 +24961,41 @@
         },
         "required": [
           "plan"
+        ],
+        "additionalProperties": false
+      },
+      "FindTopicsInput": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "typed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "schoolId",
+          "typed"
+        ],
+        "additionalProperties": false
+      },
+      "FindTopicsOutput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundTopic"
+            }
+          }
+        },
+        "required": [
+          "items"
         ],
         "additionalProperties": false
       },
@@ -24939,6 +25361,36 @@
         "required": [
           "board",
           "className"
+        ],
+        "additionalProperties": false
+      },
+      "FoundTopic": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "gradeKey": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isWritten": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "gradeKey",
+          "id",
+          "isWritten",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -35809,6 +36261,78 @@
         ],
         "additionalProperties": false
       },
+      "OpenOwnSearchInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ]
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "OpenOwnSearchOutput": {
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "words": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceWords"
+              }
+            ]
+          },
+          "work": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItem"
+            }
+          }
+        },
+        "required": [
+          "subjects",
+          "words",
+          "work"
+        ],
+        "additionalProperties": false
+      },
       "OpenPlanDraftInput": {
         "type": "object",
         "properties": {
@@ -36157,6 +36681,101 @@
         },
         "required": [
           "classId"
+        ],
+        "additionalProperties": false
+      },
+      "OpenSearchInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ]
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "language",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "OpenSearchOutput": {
+        "type": "object",
+        "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "areas": {
+                  "$ref": "#/components/schemas/SchoolAreas"
+                },
+                "hasAll": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "areas",
+                "hasAll",
+                "id",
+                "name",
+                "subjects"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "words": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceWords"
+              }
+            ]
+          }
+        },
+        "required": [
+          "classes",
+          "words"
         ],
         "additionalProperties": false
       },
@@ -57146,6 +57765,19 @@
         ],
         "additionalProperties": false
       },
+      "SchoolAreaAction": {
+        "type": "string",
+        "enum": [
+          "change",
+          "see"
+        ]
+      },
+      "SchoolAreas": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/SchoolAreaAction"
+        }
+      },
       "ScreenPicture": {
         "nullable": true,
         "description": "The screen's own picture, drawn or not (`image` once it's drawn). Null when the screen has none; option pictures are in `content`",
@@ -57196,34 +57828,7 @@
           "items": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "gradeKey": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "id": {
-                  "type": "string"
-                },
-                "isWritten": {
-                  "type": "boolean"
-                },
-                "title": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "gradeKey",
-                "id",
-                "isWritten",
-                "title"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/FoundTopic"
             }
           }
         },
@@ -57338,6 +57943,41 @@
           "className": {
             "type": "string"
           },
+          "counted": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "from": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "label": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "days",
+              "from",
+              "label",
+              "to"
+            ],
+            "additionalProperties": false
+          },
           "done": {
             "type": "object",
             "properties": {
@@ -57413,6 +58053,7 @@
           "attendance",
           "birthDate",
           "className",
+          "counted",
           "done",
           "grade",
           "language",
@@ -72761,14 +73402,7 @@
               "type": "object",
               "properties": {
                 "areas": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string",
-                    "enum": [
-                      "change",
-                      "see"
-                    ]
-                  }
+                  "$ref": "#/components/schemas/SchoolAreas"
                 },
                 "color": {
                   "nullable": true,

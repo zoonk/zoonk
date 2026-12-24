@@ -535,6 +535,92 @@ describe("a class of several grades", () => {
   });
 });
 
+function readNames(text: string, options: Partial<Parameters<typeof understand>[0]> = {}) {
+  const { classes, doubts } = understand({ code: "US", read: readListText(text), ...options });
+
+  return {
+    asked: doubts.sharedName?.name ?? null,
+    classes: classes.map(({ gradeKeys, name }) => [name, gradeKeys.join("+")]),
+  };
+}
+
+/** Red in grades 1 and 2, with whoever teaches each. */
+const withTeachers = (first: string, second: string) =>
+  `Name,Class,Grade,Teacher\nAva Moss,Red,1,${first}\nBen Ito,Red,2,${second}\nCal Reid,Red,2,${second}`;
+
+describe("one name beside several grades", () => {
+  const RED = "Name,Class,Grade\nAva Moss,Red,1\nBen Ito,Red,2\nCal Reid,Red,2";
+
+  const EACH = [
+    ["1 Red", "1"],
+    ["2 Red", "2"],
+  ];
+
+  it("asks once if it's one class, and reads every name by the answer", () => {
+    const list = `${RED}\nDee Park,Blue,1\nEli Fox,Blue,2`;
+
+    expect(readNames(list).asked).toBe("Red");
+
+    expect(readNames(list, { answers: { names: "byGrade" } })).toStrictEqual({
+      asked: null,
+      classes: [...EACH, ["1 Blue", "1"], ["2 Blue", "2"]],
+    });
+
+    expect(readNames(list, { answers: { names: "together" } })).toStrictEqual({
+      asked: null,
+      classes: [
+        ["Red", "1+2"],
+        ["Blue", "1+2"],
+      ],
+    });
+  });
+
+  it("asks nothing when its teachers, its numbers or the school's own classes tell", () => {
+    expect(readNames(withTeachers("Grace Lin", "Theo Park"))).toStrictEqual({
+      asked: null,
+      classes: EACH,
+    });
+
+    expect(readNames(withTeachers("Grace Lin", "Grace Lin"))).toStrictEqual({
+      asked: null,
+      classes: [["Red", "1+2"]],
+    });
+
+    expect(
+      readNames("Name,Class,Grade,Roll\nAva Moss,Red,1,1\nBen Ito,Red,2,1\nCal Reid,Red,2,2"),
+    ).toStrictEqual({ asked: null, classes: EACH });
+
+    const existing = { classes: [{ gradeKeys: ["1"], key: "1 red" }], staff: [], students: [] };
+
+    expect(readNames(RED, { existing })).toStrictEqual({ asked: null, classes: EACH });
+  });
+
+  it("asks nothing of a name in one grade, or of a letter", () => {
+    expect(readNames("Name,Class,Grade\nAva Moss,Red,1\nBen Ito,A,1\nCal Reid,A,2")).toStrictEqual({
+      asked: null,
+      classes: [
+        ["Red", "1"],
+        ["1A", "1"],
+        ["2A", "2"],
+      ],
+    });
+  });
+
+  it("asks the grade of a child whose line leaves it out", () => {
+    const list = `${RED}\nDee Park,Red,`;
+    const names = "byGrade" as const;
+
+    const { doubts } = understand({ answers: { names }, code: "US", read: readListText(list) });
+
+    expect(doubts.classes).toStrictEqual([{ key: "red", name: "Red", students: 1 }]);
+
+    expect(readNames(list, { answers: { classes: { red: ["2"] }, names } })).toStrictEqual({
+      asked: null,
+      classes: EACH,
+    });
+  });
+});
+
 describe("a list someone pastes", () => {
   it.each([
     ["Ana\nBruno\nCarla"],

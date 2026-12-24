@@ -5,11 +5,12 @@ import { Notice } from "@zoonk/print/documents/notice";
 import { getPaper } from "@zoonk/print/paper";
 import { PrintNow } from "@zoonk/print/print-now";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { fillSlot } from "@zoonk/utils/locale";
 import { type AbsenceNotice } from "./talk-actions";
 
 /** The letter in the school's own language, whatever the reader's. */
 export function PrintNotice({ notice, onDone }: { notice: AbsenceNotice; onDone: () => void }) {
-  const { absences, adults, attendance, birthDate, done, grade, language, today } = notice;
+  const { absences, adults, attendance, birthDate, counted, done, grade, language, today } = notice;
 
   const say = (name: AbsenceNotice["title"]) => readName({ language, languages: [language], name });
 
@@ -28,6 +29,18 @@ export function PrintNotice({ notice, onDone }: { notice: AbsenceNotice; onDone:
           ...(attendance.value === null
             ? []
             : [{ label: attendance.label, value: percent.format(attendance.value) }]),
+          ...(counted
+            ? [
+                {
+                  label: fillSlot(
+                    fillSlot(say(counted.label), "{from}", sayDay(counted.from)),
+                    "{to}",
+                    sayDay(counted.to),
+                  ),
+                  value: counted.days.toLocaleString(language),
+                },
+              ]
+            : []),
         ]}
         id="notice"
         lang={language}

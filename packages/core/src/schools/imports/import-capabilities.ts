@@ -120,6 +120,7 @@ function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers 
   return {
     classForRest: given.classForRest ?? old.classForRest,
     classes: { ...old.classes, ...given.classes },
+    names: given.names ?? old.names,
     pairs: given.pairs ?? old.pairs,
     rows: { ...old.rows, ...Object.fromEntries(rows) },
     samePerson: { ...old.samePerson, ...given.samePerson },
@@ -178,7 +179,7 @@ export const saveImport = defineSchoolChange({
       return refuse("classWithoutGrade");
     }
 
-    if (list.doubts.pair || list.doubts.grades.length > 0) {
+    if (list.doubts.pair || list.doubts.sharedName || list.doubts.grades.length > 0) {
       return refuse("whichGrade");
     }
 

@@ -14,14 +14,16 @@ import { readOwnItems } from "./teaching-tracks";
 
 const MOST_FOUND = 12;
 
-const foundItemSchema = z.object({
-  code: z.string().nullable(),
-  /** Null when everything found is of one grade. */
-  gradeKey: z.string().nullable(),
-  id: z.string(),
-  isWritten: z.boolean(),
-  title: z.string(),
-});
+export const foundItemSchema = z
+  .object({
+    code: z.string().nullable(),
+    /** Null when everything found is of one grade. */
+    gradeKey: z.string().nullable(),
+    id: z.string(),
+    isWritten: z.boolean(),
+    title: z.string(),
+  })
+  .meta({ id: "FoundTopic" });
 export type FoundItem = z.output<typeof foundItemSchema>;
 
 /**
