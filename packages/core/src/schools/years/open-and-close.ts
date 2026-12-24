@@ -36,24 +36,22 @@ async function moveIn(db: SchoolsDb, { id, rules }: Pick<SavedYear, "id" | "rule
   if (last) {
     const inLast = { schoolClass: { yearId: last.id } };
 
-    // They left after this year was planned.
-    await db.enrollment.deleteMany({
-      where: {
-        ...planned,
-        person: {
-          enrollments: {
-            none: { ...inLast, OR: [{ endsOn: null }, { whyEnded: YEAR_ENDED }] },
-            some: { ...inLast, whyEnded: "left" },
-          },
-        },
-      },
-    });
-
     await db.enrollment.updateMany({
       data: { endsOn: last.endsOn, whyEnded: YEAR_ENDED },
       where: { ...inLast, endsOn: null },
     });
+
+    // Someone who leaves in the middle of the new one is only in that one from here on, and still leaving.
+    await db.enrollment.updateMany({
+      data: { endsOn: last.endsOn },
+      where: { ...inLast, endsOn: { gte: new Date(rules.starts) } },
+    });
   }
+
+  // Planned for someone who left, or for another class, before the year began.
+  await db.enrollment.deleteMany({
+    where: { endsOn: { lt: db.enrollment.fields.startsOn }, schoolClass: { yearId: id } },
+  });
 
   await db.enrollment.updateMany({ data: { endsOn: null }, where: planned });
 }
@@ -64,6 +62,7 @@ export const openSchoolYear = defineSchoolChange({
   area: "classes",
   input,
   name: "openSchoolYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, target }) => {
     const { id, name, rules, state } = await holdYear(db, target.id);
@@ -85,6 +84,7 @@ export const closeSchoolYear = defineSchoolChange({
   area: "settings",
   input,
   name: "closeSchoolYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, school, target }) => {
     const { id, name, rules, state } = await holdYear(db, target.id);
@@ -126,6 +126,7 @@ export const dropDraftYear = defineSchoolChange({
   area: "classes",
   input,
   name: "dropDraftYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, target }) => {
     const { id, name, state } = await holdYear(db, target.id);

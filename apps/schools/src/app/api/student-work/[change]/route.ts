@@ -9,7 +9,6 @@ import {
   takeBackHandIn,
 } from "@zoonk/core/schools/work/hand-in";
 import { answerPractice, finishPractice, startPractice } from "@zoonk/core/schools/work/practice";
-import { startFirstRead } from "@zoonk/core/schools/writing/read-writing";
 import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
@@ -46,12 +45,6 @@ export const POST = appPostRoute<{ change: string }>(
       return { status: "invalid" };
     }
 
-    const answer = await changeSchool(capability, sent.data);
-
-    if (answer.status === "ready" && handIn.output.safeParse(answer.data).data?.isToRead) {
-      startFirstRead();
-    }
-
-    return answer;
+    return changeSchool(capability, sent.data);
   },
 );

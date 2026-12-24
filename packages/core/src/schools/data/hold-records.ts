@@ -84,6 +84,7 @@ export const holdRecords = defineSchoolChange({
   area: "exports",
   input: holdSchema,
   name: "holdRecords",
+  notOnPhone: "records",
   output: z.object({ id: uuidSchema() }),
   run: async ({ actor, db, now, school }, { askedBy, personId, until, why }) => {
     await lockRecords(db, school.id);
@@ -112,6 +113,7 @@ export const endHold = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ holdId: uuidSchema(), schoolId: uuidSchema() }),
   name: "endHold",
+  notOnPhone: "records",
   output: z.object({}),
   run: async ({ db, now }, { holdId }) => {
     const { count } = await db.recordHold.updateMany({

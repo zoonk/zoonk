@@ -102,10 +102,6 @@ async function takeFromClasses({
     where: { classId: { in: classIds }, subjectKey: toGivenSubject(given) },
   });
 
-  await db.schoolDue.deleteMany({
-    where: { kind: "writeCourse", rowId: { in: subjects.map(({ id }) => id) } },
-  });
-
   await subjects.reduce(async (earlier, { _count, grades, id }) => {
     await earlier;
 
@@ -114,6 +110,11 @@ async function takeFromClasses({
       grade: given.grade,
       grades: subjectGradesSchema.parse(grades),
     });
+
+    // One row is owed for the whole subject, so it stays while another grade waits for its course.
+    if (!left.some(({ wantsCourse }) => wantsCourse)) {
+      await db.schoolDue.deleteMany({ where: { kind: "writeCourse", rowId: id } });
+    }
 
     const isUsed = Object.values(_count).some((count) => count > 0);
 
@@ -213,6 +214,7 @@ export const giveCourseToGrade = defineSchoolChange({
   input: toGrade,
   load: loadCourse,
   name: "giveCourseToGrade",
+  notOnPhone: "setup",
   output: z.object({ classes: z.number() }),
   run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
     const { classIds, yearId } = await findGradeClasses({ db, grade: given.grade, now, school });
@@ -239,6 +241,7 @@ export const takeCourseFromGrade = defineSchoolChange({
   input: toGrade,
   load: loadCourse,
   name: "takeCourseFromGrade",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
     const { classIds } = await findGradeClasses({ db, grade: given.grade, now, school });
@@ -255,6 +258,7 @@ export const giveCourseToClass = defineSchoolChange({
   input: toClass,
   load: loadCourse,
   name: "giveCourseToClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
     const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
@@ -324,6 +328,7 @@ export const takeCourseFromClass = defineSchoolChange({
   input: toClass,
   load: loadCourse,
   name: "takeCourseFromClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
     await holdOwnSubject({ actor, classId, db, given, now });

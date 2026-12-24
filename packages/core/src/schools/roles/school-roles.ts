@@ -51,6 +51,7 @@ export const seeRoles = defineSchoolRead({
   area: "roles",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeRoles",
+  notOnPhone: "setup",
   output: z.object({
     canChange: z.boolean(),
     /** What this reader could give someone, since nobody gives what they don't have. */
@@ -132,6 +133,7 @@ export const saveRole = defineSchoolChange({
     schoolId: uuidSchema(),
   }),
   name: "saveRole",
+  notOnPhone: "setup",
   output: z.object({ role: z.string() }),
   run: async ({ db, may, now, school }, { access, own, role: asked }) => {
     const held = await holdRoles({ db, school });
@@ -185,6 +187,7 @@ export const dropRole = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ role: z.string(), schoolId: uuidSchema() }),
   name: "dropRole",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, may, now, school }, { role }) => {
     const held = await holdRoles({ db, school });

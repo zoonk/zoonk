@@ -1,6 +1,6 @@
 "use client";
 
-import { type DayItem, type StudentDay } from "@zoonk/core/schools/student/plan-day";
+import { type DayItem, type StudentDay } from "@zoonk/core/schools/student/day-contract";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

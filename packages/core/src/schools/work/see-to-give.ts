@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { isToolForGrades } from "../ai/may-use-ai";
 import { listExpectedStudents } from "../attendance/expected-students";
+import { nameCourse } from "../classes/name-courses";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
 import { listOwnLessonIds } from "../library/own-lessons";
@@ -15,7 +16,7 @@ import { listAskedItems, listClassLessons } from "./class-place";
 import { listDueDays } from "./due-days";
 import { readClassToGive } from "./given-to";
 
-const toGiveSchema = z.object({
+export const toGiveSchema = z.object({
   /** The bank's questions this class was already asked in this subject. */
   askedItemIds: z.array(z.string()),
   /** The school lets students of a grade in this class be heard reading aloud. */
@@ -37,18 +38,22 @@ const toGiveSchema = z.object({
   ownLessonIds: z.array(z.string()),
   schoolId: z.string(),
   students: z.array(
-    z.object({
-      /** How old their grade is. */
-      age: z.int().nullable(),
-      enrollmentId: z.string(),
-      name: shownNameSchema,
-      personId: z.string(),
-    }),
+    z
+      .object({
+        /** How old their grade is. */
+        age: z.int().nullable(),
+        enrollmentId: z.string(),
+        name: shownNameSchema,
+        personId: z.string(),
+      })
+      .meta({ id: "StudentToGive" }),
   ),
   subjectKey: z.string(),
   subjectName: localizedSchema,
   /** Tests someone is still making. */
-  testDrafts: z.array(z.object({ id: z.string(), isFirst: z.boolean(), title: z.string() })),
+  testDrafts: z.array(
+    z.object({ id: z.string(), isFirst: z.boolean(), title: z.string() }).meta({ id: "TestDraft" }),
+  ),
   today: z.iso.date(),
 });
 
@@ -63,8 +68,10 @@ function isGiven({ givenById }: { givenById: string | null }): boolean {
 /** What's needed to pick what to give a class in one subject, to whom and by when. */
 export const seeToGive = defineSchoolRead({
   area: "work",
+  complete: async (seen) => seen && nameCourse(seen),
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeToGive",
+  notOnPhone: "step",
   output: toGiveSchema.nullable(),
   run: async ({ db, may, now, school, target }, { classSubjectId }) => {
     const { classId } = target;

@@ -47,15 +47,17 @@ export const chosenSchema = z.record(
   }),
 ) satisfies z.ZodType<ChosenColumns>;
 
-/** What someone the school already had got from the list, to take back if it's undone. */
+/** What someone the school already had got from the list, exactly as written, to take back if it's undone. */
 const filledSchema = z.object({
   birthDate: z.iso.date().optional(),
-  givenName: z.string().optional(),
   id: z.string(),
-  numberDigest: z.string().optional(),
-  /** The first name it had alone, before the list brought the rest. */
-  wasNamed: z.string().optional(),
+  /** Its last name, and the first name it had alone before the list brought the rest. */
+  name: z
+    .object({ familyName: z.string(), givenName: z.string(), wasGivenName: z.string() })
+    .optional(),
+  numbers: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
 });
+
 export type Filled = z.infer<typeof filledSchema>;
 
 export type ImportContent = {

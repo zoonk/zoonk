@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
 import { digestSecret } from "./seal";
 
@@ -103,6 +104,9 @@ export async function sendCode(
 
   return sending !== "tooMany";
 }
+
+/** A code as somebody types it. */
+export const sixDigitsSchema = z.string().regex(/^\d{6}$/u);
 
 /** `gone`: it ended, was used or was missed too often, so only a new one opens. */
 export type TriedCode = "gone" | "right" | "tooMany" | "wrong";

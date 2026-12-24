@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { normalizeString } from "@zoonk/utils/string";
 import { listSubjectKeys } from "../classes/subject-keys";
+import { goingPast } from "../people/enroll";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
 import { readYear } from "../years/saved-year";
@@ -115,17 +116,35 @@ export async function saveEnrollments({
   saving: Saving;
 }): Promise<string[]> {
   const newClasses = new Set(classes.made.map(({ id }) => id));
+  const firstDay = today < year.startsOn ? year.startsOn : today;
 
-  const open = await db.enrollment.findMany({
-    select: { classId: true, kind: true, number: true, personId: true },
-    where: { endsOn: null },
+  const inYear = await db.enrollment.findMany({
+    orderBy: { startsOn: "asc" },
+    select: {
+      classId: true,
+      endsOn: true,
+      gradeKey: true,
+      kind: true,
+      number: true,
+      personId: true,
+    },
+    where: { ...goingPast(db, new Date(0)), schoolClass: { yearId: year.id } },
   });
 
+  const elsewhere = await db.enrollment.findMany({
+    select: { personId: true },
+    where: { endsOn: null, kind: "main", schoolClass: { yearId: { not: year.id } } },
+  });
+
+  // Whoever leaves next week is in their class until then, and whoever left last week isn't.
+  const still = inYear.filter(({ endsOn }) => endsOn === null || endsOn >= firstDay);
+
   const placed = new Set(
-    open.filter(({ kind }) => kind === "main").map(({ personId }) => personId),
+    [...still.filter(({ kind }) => kind === "main"), ...elsewhere].map(({ personId }) => personId),
   );
 
-  const inClass = new Set(open.map(({ classId, personId }) => `${classId} ${personId}`));
+  const inClass = new Set(still.map(({ classId, personId }) => `${classId} ${personId}`));
+  const gradeBefore = new Map(inYear.map(({ gradeKey, personId }) => [personId, gradeKey]));
 
   const wanted = list.students.flatMap((student) => {
     const personId = ids.get(student.id) ?? student.id;
@@ -144,27 +163,39 @@ export async function saveEnrollments({
   const byClass = Map.groupBy(wanted, ({ classId }) => classId);
 
   const rows = [...byClass].flatMap(([classId, entries]) => {
+    // A class that wasn't here had these students since the year began. Anyone new in another came today.
+    const classStarts = newClasses.has(classId) ? year.startsOn : firstDay;
+
     const numbers = numberStudents({
       rollOrder: place.rollOrder,
       students: entries.map(({ student }) => student),
       taken: new Set(
-        open.flatMap((one) => (one.classId === classId && one.number ? [one.number] : [])),
+        inYear.flatMap(({ endsOn, number, ...one }) =>
+          one.classId === classId && number && (endsOn === null || endsOn >= classStarts)
+            ? [number]
+            : [],
+        ),
       ),
     });
 
     const gradeKeys = list.classes.find(({ key }) => key === entries[0]?.key)?.gradeKeys ?? [];
-    // A class that wasn't here had these students since the year began. Anyone new in another came today.
-    const startsOn = newClasses.has(classId) || today < year.startsOn ? year.startsOn : today;
 
-    return entries.map(({ isMain, personId, student }) => ({
-      classId,
-      gradeKey: gradeKeys[0] ?? "",
-      id: randomUUIDv7(),
-      kind: isMain ? ("main" as const) : ("extra" as const),
-      number: numbers.get(student.id),
-      personId,
-      startsOn,
-    }));
+    return entries.map(({ isMain, personId, student }) => {
+      const before = gradeBefore.get(personId);
+
+      return {
+        classId,
+        // A draft's places open with it.
+        endsOn: year.state === "draft" ? year.endsOn : null,
+        gradeKey: before && gradeKeys.includes(before) ? before : (gradeKeys[0] ?? ""),
+        id: randomUUIDv7(),
+        kind: isMain ? ("main" as const) : ("extra" as const),
+        number: numbers.get(student.id),
+        personId,
+        // Someone who had a class this year already comes into this one today.
+        startsOn: before === undefined ? classStarts : firstDay,
+      };
+    });
   });
 
   await db.enrollment.createMany({ data: rows });

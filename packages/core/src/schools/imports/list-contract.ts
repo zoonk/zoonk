@@ -24,12 +24,14 @@ export type ListStudent = ListPerson & {
   rollNumber: number | null;
 };
 
+/** One line of a staff list: a class with what this person teaches there. Either may be missing. */
+type ListTeaching = { classKeys: string[]; subjects: string[] };
+
 export type ListStaff = ListPerson & {
-  classKeys: string[];
   role: ListRole | null;
   /** The list's own words for a job we have no role for. */
   roleText: string | null;
-  subjects: string[];
+  teaches: ListTeaching[];
 };
 
 export type ListClass = { gradeKeys: string[]; key: string; name: string; shift: string | null };

@@ -6,7 +6,8 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { classMeetsSchema } from "../day/class-meets";
-import { readYear } from "../years/saved-year";
+import { goingPast, inClassFrom } from "../people/enroll";
+import { holdUnclosedYear, readYear } from "../years/saved-year";
 import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
 import { addTypedStudents, takesTypedNames } from "./make-class";
 import { hasGrade, listSubjectKeys } from "./subject-keys";
@@ -32,8 +33,9 @@ export const changeClass = defineSchoolChange({
     shift: shiftSchema.nullable().optional(),
   }),
   name: "changeClass",
+  notOnPhone: "setup",
   output: z.object({}),
-  run: async ({ db }, { classId, gradeKeys, name, room, shift }) => {
+  run: async ({ db, now, school }, { classId, gradeKeys, name, room, shift }) => {
     const facts = { gradeKeys: true, name: true, room: true, shift: true } as const;
 
     const before = await db.schoolClass.findUniqueOrThrow({
@@ -61,7 +63,11 @@ export const changeClass = defineSchoolChange({
 
       const left = await db.enrollment.findFirst({
         select: { id: true },
-        where: { classId, endsOn: null, gradeKey: { notIn: gradeKeys } },
+        where: {
+          ...inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
+          classId,
+          gradeKey: { notIn: gradeKeys },
+        },
       });
 
       if (left) {
@@ -99,20 +105,29 @@ export const addStudentsToClass = defineSchoolChange({
     students: z.string().min(1).max(MOST_WORDS),
   }),
   name: "addStudentsToClass",
+  notOnPhone: "setup",
   output: z.object({ students: z.number() }),
   run: async ({ db, now, school }, { classId, gradeKey, students }) => {
     if (!takesTypedNames(school)) {
       return refuse("bringPeople");
     }
 
-    const { enrollments, gradeKeys } = await db.schoolClass.findUniqueOrThrow({
-      select: { enrollments: { select: { number: true } }, gradeKeys: true },
+    const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
+      select: { gradeKeys: true, yearId: true },
       where: { id: classId },
     });
 
     if (!gradeKeys.includes(gradeKey)) {
       return refuse("notFound");
     }
+
+    // Two boxes sent at once would give the same numbers.
+    await holdUnclosedYear(db, yearId);
+
+    const enrollments = await db.enrollment.findMany({
+      select: { number: true },
+      where: { classId },
+    });
 
     const added = await addTypedStudents({
       classId,
@@ -134,11 +149,14 @@ export const removeClass = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "removeClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classId }) => {
+    const wasThere = goingPast(db, new Date(0));
+
     const { _count, name, subjects } = await db.schoolClass.findUniqueOrThrow({
       select: {
-        _count: { select: { enrollments: true, rolls: true } },
+        _count: { select: { enrollments: { where: wasThere }, rolls: true } },
         name: true,
         subjects: { select: { id: true } },
       },
@@ -156,6 +174,8 @@ export const removeClass = defineSchoolChange({
       return refuse("inUse");
     }
 
+    // Only somebody put in by mistake, who never had a day here.
+    await db.enrollment.deleteMany({ where: { classId } });
     await db.schoolClass.delete({ where: { id: classId } });
     return { after: { name: null }, before: { name }, output: {} };
   },
@@ -186,6 +206,7 @@ export const addClassSubject = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema(), subjectKey: z.string() }),
   name: "addClassSubject",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classId, subjectKey }) => {
     const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
@@ -211,6 +232,7 @@ export const removeClassSubject = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "removeClassSubject",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now }, { classSubjectId }) => {
     const teacher = await db.schoolRole.findFirst({
@@ -238,6 +260,7 @@ export const setSubjectHours = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classSubjectId: uuidSchema(), meets: classMeetsSchema }),
   name: "setSubjectHours",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classSubjectId, meets }) => {
     const { meets: before, schoolClass } = await db.classSubject.findUniqueOrThrow({
@@ -273,6 +296,7 @@ export const setClassCurriculum = defineSchoolChange({
     grade: z.string(),
   }),
   name: "setClassCurriculum",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classSubjectId, curriculum, grade }) => {
     const row = await db.classSubject.findUniqueOrThrow({

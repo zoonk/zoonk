@@ -14,8 +14,8 @@ import {
   oweSchoolWork,
   takeDueSchoolWork,
 } from "../due/school-due";
+import { startTellingHelpers } from "../due/start-due-work";
 import { reportWords } from "../safety/open-asks";
-import { startTellingHelpers } from "../safety/tell-helpers";
 import { loadScreen } from "../work/answer-lesson";
 import { readAssignmentContent } from "../work/assignment-content";
 import { openWords } from "../work/own-words";

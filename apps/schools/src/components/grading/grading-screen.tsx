@@ -90,6 +90,18 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
   const { attendance, passing, scale } = group;
   const open = (sheet: Sheet) => onOpen && (() => onOpen(sheet));
 
+  const toAttendanceWords = (minimum: GradingGroup["attendance"]) => {
+    if (!minimum) {
+      return t("Nobody counts it");
+    }
+
+    const share = formatShare(minimum.share);
+
+    return minimum.decides
+      ? t("{share} or more", { share })
+      : t("{share}, but nobody fails", { share });
+  };
+
   const secondChances =
     passing?.kind === "marks"
       ? [
@@ -155,11 +167,7 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
           icon={ClipboardCheckIcon}
           label={t("Attendance")}
           onOpen={open("attendance")}
-          value={
-            attendance
-              ? t("{share} or more", { share: formatShare(attendance.share) })
-              : t("Your school decides")
-          }
+          value={toAttendanceWords(attendance)}
         />
       </ListGroup>
     </PageSection>

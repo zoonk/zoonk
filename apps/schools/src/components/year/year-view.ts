@@ -9,6 +9,8 @@ type Calendar = SavedYear["calendars"][number];
 /** One calendar with its names in the reader's language. */
 export type YearCalendar = Omit<Calendar, "days" | "names"> & {
   days: (Omit<Calendar["days"][number], "holiday"> & { holiday: string | null })[];
+  /** The stages or grades it's for. Empty when the whole school keeps it. */
+  for: string[];
   /** Whose it is, when the school keeps more than one. */
   name: string;
 };

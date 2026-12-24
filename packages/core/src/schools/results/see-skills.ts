@@ -1,6 +1,7 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { toDate } from "../day/day-date";
@@ -20,12 +21,26 @@ const MOST_SKILLS = 40;
 /** What a grade was asked in one subject in a term, the least known first, since that's what to teach again. */
 export const seeResultSkills = defineSchoolRead({
   area: "results",
+  complete: async ({ skills, ...seen }) => {
+    const rows = await getSkillNameRows(toIdKey(skills.map(({ skillId }) => skillId)));
+    const names = new Map(rows.map(({ id, name }) => [id, name]));
+
+    return {
+      ...seen,
+      skills: skills.flatMap((skill) => {
+        const name = names.get(skill.skillId);
+        return name ? [{ ...skill, name }] : [];
+      }),
+    };
+  },
   input: square,
   name: "seeResultSkills",
   output: z.object({
     /** Whether this person may also see who. */
     canSeeStudents: z.boolean(),
-    skills: z.array(z.object({ share: z.number(), skillId: z.string(), students: z.int() })),
+    skills: z.array(
+      z.object({ name: z.string(), share: z.number(), skillId: z.string(), students: z.int() }),
+    ),
   }),
   run: async ({ db, may, now, school }, { gradeKey, subjectKey, termKey }) => {
     const year = await readResultsYear({ db, now, school });
@@ -38,7 +53,12 @@ export const seeResultSkills = defineSchoolRead({
       canSeeStudents: may("see", "learning") && may("see", "people"),
       skills: rows
         .filter(({ students }) => students >= FEWEST_STUDENTS)
-        .map(({ count, right, skillId, students }) => ({ share: right / count, skillId, students }))
+        .map(({ count, right, skillId, students }) => ({
+          name: "",
+          share: right / count,
+          skillId,
+          students,
+        }))
         .toSorted((a, b) => a.share - b.share || a.skillId.localeCompare(b.skillId))
         .slice(0, MOST_SKILLS),
     };

@@ -1,8 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { inClassOn } from "../attendance/expected-students";
+import { changeClass } from "../classes/change-class";
+import { closeSchoolYear } from "../years/open-and-close";
 import { addStudent, changePerson } from "./change-person";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./enrollments";
 import { addContact, addGuardian, changeCustody, seeContacts, seeCustody } from "./family";
@@ -20,6 +24,7 @@ function readEnrollments(world: SchoolWorld, personId: string) {
       select: {
         endsOn: true,
         id: true,
+        number: true,
         schoolClass: { select: { name: true } },
         startsOn: true,
         whyEnded: true,
@@ -39,6 +44,13 @@ async function showEnrollments(world: SchoolWorld, personId: string) {
   return rows.map(({ endsOn, schoolClass, startsOn, whyEnded }) =>
     [schoolClass.name, day(startsOn), day(endsOn), whyEnded].filter(Boolean).join(" "),
   );
+}
+
+type Change = { status: string } & { data?: { changeId: string } };
+
+function undo(world: SchoolWorld, { change, personId }: { change: Change; personId: string }) {
+  const changeId = change.data?.changeId ?? "";
+  return world.as("office", () => changeSchool(undoEnrollmentChange, { changeId, personId }));
 }
 
 describe("the people of a school", () => {
@@ -122,9 +134,11 @@ describe("the people of a school", () => {
       });
     });
 
-    await expect(
-      world.as("office", () => changeSchool(leaveSchool, { lastDay: "2026-09-16", personId })),
-    ).resolves.toStrictEqual(READY);
+    const left = await world.as("office", () =>
+      changeSchool(leaveSchool, { lastDay: "2026-09-16", personId }),
+    );
+
+    expect(left).toStrictEqual(READY);
 
     const arrived = await world.as("office", () =>
       changeSchool(addStudent, {
@@ -147,8 +161,14 @@ describe("the people of a school", () => {
       inSchools({ read: [schoolId] }, (db) => db.attendanceMark.count({ where: { classId } })),
     ).resolves.toBe(1);
 
-    // Both were there that Wednesday, and Ava's number is free only once she's gone.
-    await world.as("office", () => changeSchool(undoEnrollmentChange, { personId }));
+    // Both were there that Wednesday, so Ava's number is still hers.
+    await expect(
+      inSchools({ read: [schoolId] }, (db) =>
+        db.enrollment.count({ where: { classId, number: first?.number } }),
+      ),
+    ).resolves.toBe(1);
+
+    await undo(world, { change: left, personId });
 
     await expect(showEnrollments(world, personId)).resolves.toStrictEqual([
       expect.stringMatching(/^6A \S+ now$/u),
@@ -170,9 +190,11 @@ describe("the people of a school", () => {
     const personId = added.status === "ready" ? added.data.personId : "";
     const see = () => world.as("office", () => askSchool(seePerson, { personId }));
 
-    await expect(
-      world.as("office", () => changeSchool(leaveSchool, { lastDay: "2026-09-16", personId })),
-    ).resolves.toStrictEqual(READY);
+    const left = await world.as("office", () =>
+      changeSchool(leaveSchool, { lastDay: "2026-09-16", personId }),
+    );
+
+    expect(left).toStrictEqual(READY);
 
     await expect(see()).resolves.toMatchObject({ data: { enrollments: [] } });
 
@@ -182,7 +204,7 @@ describe("the people of a school", () => {
 
     expect(JSON.stringify(list)).not.toContain("Jun");
 
-    await world.as("office", () => changeSchool(undoEnrollmentChange, { personId }));
+    await undo(world, { change: left, personId });
 
     await expect(see()).resolves.toMatchObject({
       data: { enrollments: [{ className: "6A", endsOn: null, startsOn: "2026-10-05" }] },
@@ -194,7 +216,9 @@ describe("the people of a school", () => {
     const { classId } = world.homeElsewhere;
     const move = () => changeSchool(moveStudent, { classId, from: "2026-10-05", personId });
 
-    await expect(world.as("office", move)).resolves.toStrictEqual(READY);
+    const moved = await world.as("office", move);
+
+    expect(moved).toStrictEqual(READY);
 
     await expect(world.as("office", move)).resolves.toStrictEqual({
       reason: "sameClass",
@@ -206,7 +230,7 @@ describe("the people of a school", () => {
       "7B 2026-10-05 now",
     ]);
 
-    await world.as("office", () => changeSchool(undoEnrollmentChange, { personId }));
+    await undo(world, { change: moved, personId });
 
     await expect(showEnrollments(world, personId)).resolves.toStrictEqual([
       expect.stringMatching(/^6A \S+ now$/u),
@@ -429,6 +453,186 @@ describe("the people of a school", () => {
       await expect(
         changeSchool(changePerson, { facts, personId: principal.id }),
       ).resolves.toStrictEqual(READY);
+    });
+  });
+});
+
+const ANA = ["Ana", "Silva"] as const;
+
+async function openSchoolWithAna() {
+  const school = await makeOneSchool({
+    classes: [
+      { grade: "6", name: "6A", students: [ANA], subjects: ["math"] },
+      { grade: "6", name: "6B", students: [], subjects: ["math"] },
+    ],
+    place: "BR",
+    timeZone: "UTC",
+  });
+
+  const personId = school.personId(ANA);
+
+  /** Who a teacher would call on a day, by name and number. */
+  const callRoll = (name: string, on: string) =>
+    school.within(async (db) => {
+      const rows = await db.enrollment.findMany({
+        include: { person: true },
+        orderBy: { number: "asc" },
+        where: inClassOn({ classId: school.classId(name), day: new Date(on) }),
+      });
+
+      return rows.map(({ number, person }) => `${number} ${person.givenName}`);
+    });
+
+  return {
+    ...school,
+    callRoll,
+    leave: (lastDay: string) => changeSchool(leaveSchool, { lastDay, personId }),
+    move: (name: string, from: string, gradeKey?: string) =>
+      changeSchool(moveStudent, { classId: school.classId(name), from, gradeKey, personId }),
+    undo: (change: Change) =>
+      changeSchool(undoEnrollmentChange, { changeId: change.data?.changeId ?? "", personId }),
+  };
+}
+
+describe("a child's place in a class", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("ends with a departure, a move planned after it too, and comes back whole", async () => {
+    const { callRoll, leave, move, undo: takeBack } = await openSchoolWithAna();
+    await move("6B", "2026-10-12");
+    const left = await leave("2026-10-02");
+
+    await expect(callRoll("6A", "2026-10-02")).resolves.toStrictEqual(["1 Ana"]);
+    await expect(callRoll("6A", "2026-10-05")).resolves.toStrictEqual([]);
+    await expect(callRoll("6B", "2026-10-12")).resolves.toStrictEqual([]);
+
+    await expect(takeBack(left)).resolves.toStrictEqual(READY);
+
+    await expect(callRoll("6A", "2026-10-05")).resolves.toStrictEqual(["1 Ana"]);
+    await expect(callRoll("6B", "2026-10-12")).resolves.toStrictEqual(["1 Ana"]);
+  });
+
+  it("keeps its number until its last day", async () => {
+    const { callRoll, classId, leave, schoolId } = await openSchoolWithAna();
+    await leave("2026-10-09");
+
+    const add = (givenName: string, startsOn: string) =>
+      changeSchool(addStudent, {
+        classId: classId("6A"),
+        facts: { givenName },
+        schoolId,
+        startsOn,
+      });
+
+    await add("Bob", "2026-10-01");
+    await add("Cid", "2026-10-12");
+
+    await expect(callRoll("6A", "2026-10-09")).resolves.toStrictEqual(["1 Ana", "2 Bob"]);
+    await expect(callRoll("6A", "2026-10-12")).resolves.toStrictEqual(["1 Cid", "2 Bob"]);
+  });
+
+  it("keeps the child's grade in a class of several, and asks when it isn't there", async () => {
+    const { classId, move, undo: takeBack, within } = await openSchoolWithAna();
+
+    const setGrades = (gradeKeys: string[]) =>
+      changeSchool(changeClass, { classId: classId("6B"), gradeKeys });
+
+    const readGrade = async () => {
+      const row = await within((db) =>
+        db.enrollment.findFirstOrThrow({ where: { classId: classId("6B") } }),
+      );
+
+      return row.gradeKey;
+    };
+
+    await setGrades(["5", "6"]);
+    const moved = await move("6B", "2026-10-02");
+
+    await expect(readGrade()).resolves.toBe("6");
+
+    await takeBack(moved);
+    await setGrades(["7", "8"]);
+
+    await expect(move("6B", "2026-10-02")).resolves.toStrictEqual({
+      reason: "whichGrade",
+      status: "refused",
+    });
+
+    await move("6B", "2026-10-02", "8");
+
+    await expect(readGrade()).resolves.toBe("8");
+  });
+
+  it("takes back the very change that was made, and nothing before or after it", async () => {
+    const { callRoll, leave, move, undo: takeBack } = await openSchoolWithAna();
+    const left = await leave("2026-09-30");
+    const returned = await move("6B", "2026-10-01");
+
+    await expect(takeBack(left)).resolves.toStrictEqual({
+      reason: "changedSince",
+      status: "refused",
+    });
+
+    await expect(takeBack(returned)).resolves.toStrictEqual(READY);
+
+    await expect(callRoll("6B", "2026-10-01")).resolves.toStrictEqual([]);
+    await expect(callRoll("6A", "2026-10-01")).resolves.toStrictEqual([]);
+
+    await expect(takeBack(returned)).resolves.not.toMatchObject({ status: "ready" });
+    await expect(takeBack(left)).resolves.toStrictEqual(READY);
+    await expect(callRoll("6A", "2026-10-01")).resolves.toStrictEqual(["1 Ana"]);
+  });
+
+  it("keeps the last day of a second record that's joined and taken apart", async () => {
+    const { classId, personId, schoolId, within } = await openSchoolWithAna();
+
+    const twin = await changeSchool(addStudent, {
+      classId: classId("6A"),
+      facts: { familyName: "Silva", givenName: "Ana J." },
+      schoolId,
+      startsOn: "2026-09-20",
+    });
+
+    const otherId = twin.status === "ready" ? twin.data.personId : "";
+    await changeSchool(leaveSchool, { lastDay: "2026-10-30", personId: otherId });
+    await changeSchool(joinPeople, { otherId, personId: personId(ANA) });
+    await changeSchool(splitPeople, { otherId, personId: personId(ANA) });
+
+    const [place] = await within((db) => db.enrollment.findMany({ where: { personId: otherId } }));
+
+    expect([day(place?.endsOn ?? null), place?.whyEnded]).toStrictEqual(["2026-10-30", "left"]);
+  });
+
+  it("goes on when somebody who was leaving stays", async () => {
+    const { callRoll, leave, move } = await openSchoolWithAna();
+    await leave("2026-10-30");
+
+    await expect(move("6A", "2026-10-01")).resolves.toStrictEqual(READY);
+    await expect(callRoll("6A", "2026-11-03")).resolves.toStrictEqual(["1 Ana"]);
+  });
+
+  it("is never opened again in a year that closed", async () => {
+    const { leave, signInAgain, undo: takeBack, within, yearId } = await openSchoolWithAna();
+
+    const { endsOn } = await within((db) =>
+      db.schoolYear.findUniqueOrThrow({ where: { id: yearId } }),
+    );
+
+    vi.setSystemTime(new Date(endsOn.getTime() + 15 * 60 * 60 * 1000));
+    await signInAgain();
+    const left = await leave(day(endsOn));
+
+    await expect(changeSchool(closeSchoolYear, { yearId })).resolves.toStrictEqual(READY);
+
+    await expect(takeBack(left)).resolves.toStrictEqual({
+      reason: "closedYear",
+      status: "refused",
     });
   });
 });

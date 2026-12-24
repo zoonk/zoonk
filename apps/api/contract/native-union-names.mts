@@ -41,6 +41,7 @@ function tagSuffix(key: string, values: unknown[]) {
 
 const TAG_FIELDS = [
   "kind",
+  "is",
   "status",
   "format",
   "template",

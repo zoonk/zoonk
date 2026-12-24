@@ -2,12 +2,15 @@ import "server-only";
 import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutStudent } from "../ai/ask-about-student";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { toJson } from "../work/to-json";
 import { followReading, listTextWords } from "./follow-reading";
-import { type PieceOfVoice, measurePiece } from "./piece-of-voice";
+import { MAX_PIECE_BYTES, type PieceOfVoice, measurePiece } from "./piece-of-voice";
 import { seeReadingPlace } from "./read-aloud";
 import { type ReadingPlace, addPiece, readPlace, takePiece } from "./reading-place";
 
@@ -134,3 +137,29 @@ export async function hearPiece({
 
   return saved ? { at: (saved.next ?? saved.place).at, status: "heard" } : { status: "notThere" };
 }
+
+const MOST_PIECES = 1000;
+
+/** A few seconds of a student reading aloud, heard and gone. */
+export const sendPieceOfVoice = defineSchoolTask({
+  files: "one",
+  input: z.strictObject({ number: z.int().min(0).max(MOST_PIECES), workId: uuidSchema() }),
+  name: "sendPieceOfVoice",
+  /** How many words of the text are behind them. */
+  output: z.object({ at: z.int() }),
+  run: async (sent, { files: [audio] }) => {
+    if (!audio || audio.bytes.byteLength > MAX_PIECE_BYTES) {
+      return { reason: "unreadable", status: "refused" };
+    }
+
+    const heard = await hearPiece({ ...sent, audio: audio.bytes });
+
+    if (heard.status === "heard") {
+      return { data: { at: heard.at }, status: "ready" };
+    }
+
+    return heard.status === "notThere"
+      ? { status: "notFound" }
+      : { reason: heard.status, status: "refused" };
+  },
+});

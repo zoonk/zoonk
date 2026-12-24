@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
+import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { readAlerts } from "./read-alerts";
@@ -66,6 +67,7 @@ export const seeStudent = defineSchoolRead({
 /** How much of what they met in each subject a student knows now, in the class they're in. */
 export const seeStudentLearning = defineSchoolRead({
   area: "learning",
+  complete: async (seen) => ({ ...seen, subjects: await nameCourses(seen.subjects) }),
   input: ofPerson,
   name: "seeStudentLearning",
   output: z.object({

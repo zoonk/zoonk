@@ -4,12 +4,16 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { classMeetsSchema } from "../day/class-meets";
+import { findPlace } from "../places/find-place";
 import { matchTermChoice, openTerms } from "../places/open-year";
-import { type Cycle, cycleSchema, dayLengthSchema } from "../places/place-schema";
+import { type Cycle, type Stage, cycleSchema, dayLengthSchema } from "../places/place-schema";
+import { ruleFor } from "../places/rule-for";
 import { type YearRules } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { changeSettings } from "../settings/change-settings";
+import { setRuleForGrades } from "../settings/rule-by-grade";
 import { holdUnclosedYear, saveYearRules } from "./saved-year";
 
 const yearOf = ({ yearId }: { yearId: string }) => ({ year: yearId });
@@ -22,6 +26,25 @@ const toDates = ({ ends, starts, terms }: Pick<YearRules, "ends" | "starts" | "t
   terms: terms.map((term) => ({ ends: term.ends, key: term.key, starts: term.starts })),
 });
 
+/** Whoever was in a class for the whole year is there for the whole of it still. A day somebody chose stays. */
+async function movePlaces(
+  db: SchoolsDb,
+  { from, id, to }: { from: YearRules; id: string; to: YearRules },
+): Promise<void> {
+  const schoolClass = { yearId: id };
+
+  await db.enrollment.updateMany({
+    data: { startsOn: new Date(to.starts) },
+    where: { schoolClass, startsOn: new Date(from.starts) },
+  });
+
+  // Only a draft's places have a last day and no reason for it.
+  await db.enrollment.updateMany({
+    data: { endsOn: new Date(to.ends) },
+    where: { endsOn: new Date(from.ends), schoolClass, whyEnded: null },
+  });
+}
+
 /** The first and last day of the year and of each of its terms. */
 export const setYearDates = defineSchoolChange({
   alsoChanges: DAY_AREAS,
@@ -32,6 +55,7 @@ export const setYearDates = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "setYearDates",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, target }, { ends, starts, terms }) => {
     const { id, rules } = await holdUnclosedYear(db, target.id);
@@ -42,6 +66,7 @@ export const setYearDates = defineSchoolChange({
     });
 
     const after = await saveYearRules(db, { id, rules: { ...rules, ends, starts, terms: moved } });
+    await movePlaces(db, { from: rules, id, to: after });
     return { after: toDates(after), before: toDates(rules), output: {} };
   },
   target: yearOf,
@@ -70,6 +95,7 @@ export const splitYear = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ into: z.string(), yearId: uuidSchema() }),
   name: "splitYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { into, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
@@ -103,7 +129,30 @@ export const splitYear = defineSchoolChange({
   target: yearOf,
 });
 
-/** How long a school day is, for the hours a place's law counts. */
+function readFuture({
+  place,
+  school,
+}: {
+  place: SchoolFacts["settings"]["place"];
+  school: SchoolFacts;
+}) {
+  const { dayLength = [], stages } = findPlace({ changes: place, code: school.place });
+  return { dayLength, stages };
+}
+
+function isReached({
+  key,
+  reach,
+  stage,
+}: {
+  key: string;
+  reach: readonly string[] | undefined;
+  stage: Stage;
+}): boolean {
+  return !reach || reach.includes(key) || reach.includes(stage.key);
+}
+
+/** How long a school day is, for the hours a place's law counts. Grades nobody named keep theirs. */
 export const setDayLength = defineSchoolChange({
   alsoChanges: ["settings"],
   area: "classes",
@@ -114,26 +163,39 @@ export const setDayLength = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "setDayLength",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { for: reach, minutes, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
 
-    const others = rules.dayLength.filter(
-      (one) => one.for?.every((key) => !reach?.includes(key)) ?? true,
+    const grades = rules.stages.flatMap((stage) =>
+      stage.grades.map(({ key }) => key).filter((key) => isReached({ key, reach, stage })),
     );
 
-    const dayLength = reach ? [{ for: reach, minutes }, ...others] : [{ minutes }];
+    const [grade] = grades;
 
+    if (!grade) {
+      return refuse("notFound");
+    }
+
+    const toDayLength = ({ dayLength, stages }: Pick<YearRules, "dayLength" | "stages">) =>
+      setRuleForGrades({ grades, rule: { minutes }, rules: dayLength, stages });
+
+    // The years to come may already say something else for the other grades.
     await changeSettings(db, {
       schoolId: school.id,
-      toNext: (settings) => ({ place: { ...settings.place, dayLength } }),
+      toNext: ({ place }) => ({
+        place: { ...place, dayLength: toDayLength(readFuture({ place, school })) },
+      }),
     });
 
-    await saveYearRules(db, { id, rules: { ...rules, dayLength } });
+    await saveYearRules(db, { id, rules: { ...rules, dayLength: toDayLength(rules) } });
 
     return {
       after: { minutes },
-      before: { minutes: rules.dayLength[0]?.minutes ?? null },
+      before: {
+        minutes: ruleFor({ grade, rules: rules.dayLength, stages: rules.stages })?.minutes ?? null,
+      },
       output: {},
     };
   },
@@ -167,6 +229,7 @@ export const setSchoolCycle = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ cycle: cycleSchema, yearId: uuidSchema() }),
   name: "setSchoolCycle",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { cycle, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
