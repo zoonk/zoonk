@@ -3,6 +3,7 @@
 import { type GuideMove } from "@zoonk/core/library/activities/guide/guide-contract";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { focusOnPointer, putAwayOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
@@ -10,6 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useEffect, useRef } from "react";
 import { usePlayerInteractionState } from "../player-context";
 import { NUDGE_CLASS } from "./blocks/guide-block";
 import { type GuidePlay } from "./use-guide";
@@ -160,6 +162,10 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
   const locale = useAppLocale();
   const number = parseLocalizedNumber({ locale, text: play.typing });
   const isAnswered = play.progress.isDone || play.isPast;
+  const fieldRef = useRef<HTMLInputElement>(null);
+
+  // On a phone the keyboard would cover the drawing the answer is read from.
+  useEffect(() => focusOnPointer(fieldRef.current), []);
 
   return (
     <form
@@ -168,6 +174,7 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
         event.preventDefault();
 
         if (number !== null) {
+          putAwayOnScreenKeyboard();
           play.press(String(number));
         }
       }}
@@ -183,13 +190,13 @@ function TypeAnswer({ move, play }: AnswerProps<"type">) {
         </span>
         <input
           autoComplete="off"
-          autoFocus
           className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent outline-none"
           data-slot="guide-field"
           enterKeyHint="send"
           inputMode="decimal"
           onChange={(event) => play.type(event.target.value)}
           readOnly={isAnswered}
+          ref={fieldRef}
           value={play.typing}
         />
         {move.unit && <span className="text-muted-foreground shrink-0">{move.unit}</span>}
