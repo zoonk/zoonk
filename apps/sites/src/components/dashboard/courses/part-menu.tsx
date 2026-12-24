@@ -12,12 +12,15 @@ import { useExtracted } from "next-intl";
 
 /** What can be done with a course, a chapter or a lesson. */
 export function PartMenu({
+  isPage = false,
   label,
   onDelete,
   onMap,
   onOrder,
   onEdit,
 }: {
+  /** The page's own, at the end of its bar, not a row's. */
+  isPage?: boolean;
   label: string;
   /** Left out where it can't go alone. */
   onDelete?: () => void;
@@ -33,7 +36,12 @@ export function PartMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button aria-label={label} className="shrink-0" size="icon" variant="ghost">
+          <Button
+            aria-label={label}
+            edge="end"
+            size={isPage ? "icon-bar" : "icon-sm"}
+            variant="ghost"
+          >
             <EllipsisIcon aria-hidden="true" />
           </Button>
         }

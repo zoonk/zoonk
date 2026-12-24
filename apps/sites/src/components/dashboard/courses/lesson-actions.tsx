@@ -36,6 +36,7 @@ export function LessonActions({
       )}
       {canEdit && (
         <PartMenu
+          isPage
           label={t("Change “{title}”", { title })}
           onDelete={
             isOnly
