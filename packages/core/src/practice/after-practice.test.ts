@@ -1,6 +1,6 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
-import { DbNull } from "@zoonk/db";
+import { DbNull, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../teams/_test-utils/ask-teams";
@@ -9,11 +9,13 @@ import { askOwn } from "../teams/access/run-own-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { seeCourse } from "../teams/lessons/see-course";
 import { readShown, readShownAnswer } from "../teams/messages/read-practice-messages";
+import { endStay } from "../teams/people/stays";
 import { seeToday } from "../teams/today/see-today";
 import { runOwn } from "./_utils/run-own";
 import { seeWhatToShow } from "./asked-to-show";
 import { endPractice } from "./end-practice";
 import { reviewRun } from "./review-run";
+import { seeTeamPractice } from "./see-team";
 import { seeWhoToShow, showPractice, takePracticeBack } from "./show-practice";
 import { answerShownPractice, listShownToMe, seeShownPractice } from "./shown-to-me";
 
@@ -180,6 +182,40 @@ describe("after a practice", () => {
     expect(facts).toStrictEqual({ from: "Priya Raman", path: `/practice/to-me/${shownId}` });
     expect(offeredLater.people.map(({ id }) => id)).not.toContain(toId);
     expect(shownLater).toStrictEqual({ status: "notFound" });
+  });
+
+  it("counts who was given a practice once, whatever the year, and nobody who left", async () => {
+    const team = await makeTeamsWorld();
+    const { db, organizationId, people, practice } = team;
+    const { situationId } = practice;
+
+    const { id: assignmentId } = await db.teamsAssignment.create({
+      data: { everyMonths: 12, kind: "situation", situationId },
+    });
+
+    const lastYear = new Date("2025-04-01");
+    const round = { assignmentId, kind: "situation" as const, situationId };
+    const done = { ...round, doneOn: lastYear, practicedOn: lastYear, startedOn: lastYear };
+
+    await db.teamsWork.createMany({
+      data: [
+        { ...done, personId: people.noah.id },
+        { ...done, personId: people.nina.id },
+        { ...done, personId: people.priya.id },
+        // This year's, which Priya still has to practice.
+        { ...round, personId: people.priya.id },
+      ],
+    });
+
+    await prisma.$transaction((tx) =>
+      endStay(tx, { now: new Date(), organizationId, personId: people.noah.id }),
+    );
+
+    const { situations } = await get(team, { as: "leo", capability: seeTeamPractice });
+
+    expect(situations).toStrictEqual([
+      expect.objectContaining({ done: 1, given: 2, id: situationId }),
+    ]);
   });
 
   it("comes back on Today days later with somebody new, and only once", async () => {

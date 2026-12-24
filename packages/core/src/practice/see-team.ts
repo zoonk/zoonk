@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../teams/access/define-teams-capability";
 import { readToday } from "../teams/results/_utils/read-today";
+import { countStates } from "../teams/results/_utils/work-state";
 import { hardTopicsSchema } from "./hard-topics";
 
 const hardTopicSchema = hardTopicsSchema.element.extend({
@@ -10,7 +11,7 @@ const hardTopicSchema = hardTopicsSchema.element.extend({
 });
 
 /**
- * For a lead: how many of the people they reach have practiced each thing they were given. Never who hasn't, how
+ * For a lead: how many of the people they reach have practiced each thing they were given, each person once. Never who hasn't, how
  * it went or how often.
  */
 export const seeTeamPractice = defineTeamsRead({
@@ -30,7 +31,7 @@ export const seeTeamPractice = defineTeamsRead({
     const [works, topics, trainings, today] = await Promise.all([
       db.teamsWork.findMany({
         include: { situation: { select: { title: true } } },
-        where: { kind: "situation" },
+        where: { kind: "situation", person: { leftOn: null } },
       }),
       db.teamsTopics.findMany({
         include: { group: { select: { name: true } } },
@@ -65,18 +66,13 @@ export const seeTeamPractice = defineTeamsRead({
             ]
           : [],
       ),
-      situations: [...given].flatMap(([id, ofIt]) =>
-        id
-          ? [
-              {
-                done: ofIt.filter(({ practicedOn }) => practicedOn !== null).length,
-                given: ofIt.length,
-                id,
-                title: ofIt[0]?.situation?.title ?? "",
-              },
-            ]
-          : [],
-      ),
+      situations: [...given].flatMap(([id, ofIt]) => {
+        const { done, people } = countStates(
+          ofIt.map((work) => ({ ...work, doneOn: work.practicedOn })),
+        );
+
+        return id ? [{ done, given: people, id, title: ofIt[0]?.situation?.title ?? "" }] : [];
+      }),
       today,
     };
   },
