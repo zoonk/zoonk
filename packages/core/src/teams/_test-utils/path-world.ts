@@ -37,6 +37,9 @@ export async function makeFirstMonth({
     data: { rows: [], title: "First month in Support" },
   });
 
+  // Every row of a month is given at one instant, which is what tells one giving from another.
+  const createdAt = new Date();
+
   const made = await Promise.all(
     Object.entries(CHECKS).map(async ([checker, about]) => {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `CHECKS`.
@@ -45,7 +48,7 @@ export async function makeFirstMonth({
       const words = "Listen to three calls";
 
       const { id: assignmentId } = await db.teamsAssignment.create({
-        data: { checkerId, kind: "task", pathId, whoeverJoins: false, words },
+        data: { checkerId, createdAt, kind: "task", pathId, whoeverJoins: false, words },
       });
 
       await db.teamsAssignmentTarget.create({ data: { assignmentId, personId } });

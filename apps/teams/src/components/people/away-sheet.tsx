@@ -22,7 +22,7 @@ import { useId, useState } from "react";
 export type AwayPerson = { id: string; isAway: boolean; name: string };
 
 /** Somebody is out, from a day until the one they're back. Why is never asked. */
-export function AwaySheet({
+function AwaySheet({
   company,
   onClose,
   person: { id: personId, name },

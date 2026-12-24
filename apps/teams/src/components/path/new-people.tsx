@@ -7,6 +7,7 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -20,16 +21,39 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
+import { MonthIcon } from "./month-icon";
 import { RoundTick, SayButtons } from "./round-tick";
 
 type Asked = Extract<Awaited<ReturnType<typeof getNewPeopleToMe>>, { status: "ready" }>["data"];
 
+/** Whoever leads somebody opens their month from their name. */
+function PersonLink({
+  children,
+  company,
+  row: { leads, personId },
+}: {
+  children: React.ReactNode;
+  company: string;
+  row: Pick<Asked["rows"][number], "leads" | "personId">;
+}) {
+  return leads ? (
+    <LearnLink className="hover:underline" href={getFirstMonthPath(company, personId)}>
+      {children}
+    </LearnLink>
+  ) : (
+    children
+  );
+}
+
 function AskedRow({
   company,
+  isOnlyOne,
   row: { at, dueOn, isBefore, kind, leads, personId, personName, title, workId },
   today,
 }: {
   company: string;
+  /** The title over the rows says who it's for. */
+  isOnlyOne: boolean;
   row: Asked["rows"][number];
   today: Date;
 }) {
@@ -38,20 +62,24 @@ function AskedRow({
 
   return (
     <ListRow className="items-center">
-      <ListRowLeading>
-        <PersonAvatar person={{ name: personName }} />
-      </ListRowLeading>
-      <ListRowContent className="py-2.5">
+      {isOnlyOne ? (
+        <ListRowIcon>
+          <MonthIcon day={isBefore ? 0 : 1} kind={kind} />
+        </ListRowIcon>
+      ) : (
+        <ListRowLeading>
+          <PersonAvatar person={{ name: personName }} />
+        </ListRowLeading>
+      )}
+      <ListRowContent className={isOnlyOne ? undefined : "py-2.5"}>
         <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription>
-          {leads ? (
-            <LearnLink className="hover:underline" href={getFirstMonthPath(company, personId)}>
+        {!isOnlyOne && (
+          <ListRowDescription>
+            <PersonLink company={company} row={{ leads, personId }}>
               {personName}
-            </LearnLink>
-          ) : (
-            personName
-          )}
-        </ListRowDescription>
+            </PersonLink>
+          </ListRowDescription>
+        )}
       </ListRowContent>
       {(isBefore || (at && Number(dueOn) === Number(today))) && (
         <ListRowTrailing>
@@ -89,21 +117,31 @@ function AskedRows({ company, rows, today }: Asked & { company: string }) {
   return (
     <PageSection>
       <PageSectionTitle>
-        {people.size === 1 && first
-          ? t({
+        {people.size === 1 && first ? (
+          <PersonLink company={company} row={first}>
+            {t({
               description:
                 "Title over what somebody does today for a new person at work. {name} is the new person.",
               message: "For {name}, who’s new",
               values: { name: getFirstName(first.personName) },
-            })
-          : t({
-              description: "Title over what somebody does today for people who are new at work.",
-              message: "For people who are new",
             })}
+          </PersonLink>
+        ) : (
+          t({
+            description: "Title over what somebody does today for people who are new at work.",
+            message: "For people who are new",
+          })
+        )}
       </PageSectionTitle>
       <ListGroup>
         {rows.map((row) => (
-          <AskedRow company={company} key={row.workId} row={row} today={today} />
+          <AskedRow
+            company={company}
+            isOnlyOne={people.size === 1}
+            key={row.workId}
+            row={row}
+            today={today}
+          />
         ))}
       </ListGroup>
     </PageSection>
