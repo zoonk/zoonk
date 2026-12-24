@@ -226,3 +226,5 @@ export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+// Temporary: a preview of the api as main has it, to time two pages against #4906.
