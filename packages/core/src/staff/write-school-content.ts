@@ -1,0 +1,147 @@
+import "server-only";
+import {
+  type WantedItem,
+  type WritingKey,
+  claimWriting,
+  forecastItems,
+  readZoonkSpent,
+} from "../library/official-units/claim-writing";
+import { readSharedLibrary } from "../schools/access/shared-library";
+import { readContentState } from "../schools/content/content-state";
+import { listGradeItems } from "../schools/library/shared-items";
+import { findPlace } from "../schools/places/find-place";
+import { getTeachingLanguage } from "../schools/teaching/teaching-days";
+import { pickStage } from "../schools/work/old-enough";
+import { getRepairActor } from "./_utils/repair-actor";
+
+/** A month's, for everything our team has written ahead. */
+const MONTH_USD = 50;
+/** One unit, as a class gets it. */
+const UNIT_ITEMS = 5;
+const MINUTES = 50;
+
+export type SchoolContentRequest = {
+  /** The publisher's id of the curriculum, as the list of loaded ones names it. */
+  curriculum: string;
+  /** The first code to write. Without one, the first nobody has written. */
+  from: string | null;
+  grade: string;
+  subject: string;
+};
+
+type Asked = { code: string | null; isWritten: boolean; title: string };
+
+type SchoolContentWriting =
+  | { forecastUsd: number; items: Asked[]; leftUsd: number; status: "preview" }
+  | { runs: WritingKey[]; status: "start" }
+  | { message: string; status: "invalid" }
+  | { status: "forbidden" | "missingScope" | "unauthorized" };
+
+async function findUnit({ curriculum, from, grade, subject }: SchoolContentRequest) {
+  const framework = await readSharedLibrary((db) =>
+    db.curriculumFramework.findFirst({
+      select: { language: true, place: true },
+      where: { publisherId: curriculum },
+    }),
+  );
+
+  const items = await listGradeItems({ curriculum, gradeKey: grade, subjectKey: subject });
+
+  const age = framework?.place
+    ? findPlace({ code: framework.place })
+        .stages.flatMap(({ grades }) => grades)
+        .find(({ key }) => key === grade)?.age
+    : undefined;
+
+  const stage = age === undefined ? undefined : pickStage(age);
+
+  if (!framework || items.length === 0 || stage === undefined) {
+    return null;
+  }
+
+  const language = getTeachingLanguage([framework.language]);
+  const itemIds = items.map(({ id }) => id);
+  const state = await readContentState({ itemIds, language, stage });
+  const isOpen = (id: string) => Object.values(state.get(id) ?? {}).includes("none");
+
+  const start = items.findIndex(({ code, id }) => (from ? code === from : isOpen(id)));
+  const unit = start === -1 ? [] : items.slice(start, start + UNIT_ITEMS);
+
+  const wanted = unit.flatMap(({ id }): WantedItem[] => {
+    const own = state.get(id);
+    const pieces = (["classPlan", "lessons"] as const).filter((piece) => own?.[piece] === "none");
+
+    return pieces.length > 0
+      ? [
+          {
+            gradeKey: grade,
+            itemId: id,
+            language,
+            minutes: MINUTES,
+            pieces,
+            stage,
+            subjectKey: subject,
+          },
+        ]
+      : [];
+  });
+
+  return {
+    items: unit.map(({ code, id, title }) => ({ code, isWritten: !isOpen(id), title })),
+    wanted,
+  };
+}
+
+/** One unit for a school we want to show, on our own money. It says what it would cost before it writes. */
+export async function requestSchoolContent({
+  apply,
+  now,
+  ...target
+}: SchoolContentRequest & { apply: boolean; now: Date }): Promise<SchoolContentWriting> {
+  const { actor, audit } = await getRepairActor({
+    apply,
+    event: "staff.write-school-content",
+    target,
+  });
+
+  if (actor.status !== "ready") {
+    audit({ status: actor.status });
+    return { status: actor.status };
+  }
+
+  const unit = await findUnit(target);
+
+  if (!unit) {
+    audit({ status: "invalid" });
+
+    return {
+      message:
+        "No curriculum of ours has that grade and subject, or nobody writes for that age yet.",
+      status: "invalid",
+    };
+  }
+
+  if (!apply) {
+    audit({ status: "preview" });
+
+    return {
+      forecastUsd: forecastItems(unit.wanted),
+      items: unit.items,
+      leftUsd: Math.max(0, MONTH_USD - (await readZoonkSpent(now))),
+      status: "preview",
+    };
+  }
+
+  const claim = await claimWriting({
+    canWait: false,
+    items: unit.wanted,
+    now,
+    payment: { limitUsd: MONTH_USD, payer: "zoonk" },
+  });
+
+  audit({ status: claim.status });
+
+  return claim.status === "full"
+    ? { message: "That would go past this month's limit for our own writing.", status: "invalid" }
+    : { runs: claim.status === "claimed" ? claim.runs : [], status: "start" };
+}

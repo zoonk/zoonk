@@ -2,7 +2,7 @@ import "server-only";
 import { type ContentPiece } from "@zoonk/db";
 import { findPlanContract } from "../../contracts/find-plans";
 import { type ContentPayment } from "../../library/official-units/claim-writing";
-import { type SchoolFacts } from "../access/school-facts";
+import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
 import { ALONE_MONTH_USD, ALONE_TEACHER_USD, getPlanLimit } from "./content-limits";
 
 /** Null while its plan is over: what's owed waits for the next one. */
@@ -16,8 +16,8 @@ export async function findPayment({
     return {
       limitUsd: ALONE_MONTH_USD,
       organizationId: id,
-      ownLimitUsd: ALONE_TEACHER_USD,
       payer: "alone",
+      share: { limitUsd: ALONE_TEACHER_USD, organizationIds: await listSchoolsOfItsPeople(id) },
       subscriptionId: null,
     };
   }

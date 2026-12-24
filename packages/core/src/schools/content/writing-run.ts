@@ -5,11 +5,8 @@ import { type WritingKey } from "../../library/official-units/claim-writing";
 import { type SchoolUnitInput } from "../../library/official-units/school-unit-contract";
 import { takeWriting } from "../../library/official-units/writing-rows";
 import { readSharedLibrary } from "../access/shared-library";
-import { findPlace } from "../places/find-place";
-import { readName } from "../places/read-name";
+import { nameCourse } from "./name-course";
 import { toCategory } from "./subject-category";
-
-const DEFAULT_PLACE = "default";
 
 export type WritingRun = {
   /** Whether what's written goes out at the cheaper price, hours later. */
@@ -40,28 +37,6 @@ async function readItem(itemId: string) {
       where: { id: itemId, schoolId: SHARED_LIBRARY },
     }),
   );
-}
-
-/** A grade and a subject as their own country names them. */
-function nameCourse({
-  gradeKey,
-  language,
-  placeCode,
-  subjectKey,
-}: {
-  gradeKey: string;
-  language: string;
-  placeCode: string | null;
-  subjectKey: string;
-}) {
-  const { languages, stages, subjects } = findPlace({ code: placeCode ?? DEFAULT_PLACE });
-  const grade = stages.flatMap(({ grades }) => grades).find(({ key }) => key === gradeKey);
-  const subject = subjects.find(({ key }) => key === subjectKey);
-
-  return {
-    grade: grade ? readName({ language, languages, name: grade.name }) : gradeKey,
-    subject: subject ? readName({ language, languages, name: subject.name }) : subjectKey,
-  };
 }
 
 type Claimed = {

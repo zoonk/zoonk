@@ -15,8 +15,8 @@ export const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lesson
 export type ContentPayment = {
   limitUsd: number;
   organizationId: string;
-  /** The most of a shared pot that goes to one school. */
-  ownLimitUsd?: number;
+  /** Of a shared pot, the most that goes to one person, whichever of these schools they ask from. */
+  share?: { limitUsd: number; organizationIds: readonly string[] };
   payer: Exclude<ContentPayer, "zoonk">;
   subscriptionId: string | null;
 };
@@ -47,19 +47,15 @@ type Claim =
 type Payment = ContentPayment | { limitUsd: number; payer: "zoonk" };
 
 function getPayerWhere({ payment, now }: { now: Date; payment: Payment }) {
-  if (payment.payer === "alone") {
-    return { createdAt: { gte: getPotMonth(now) }, payer: "alone" as ContentPayer };
-  }
-
-  return payment.payer === "zoonk"
-    ? { payer: "zoonk" as ContentPayer }
+  return payment.payer === "alone" || payment.payer === "zoonk"
+    ? { createdAt: { gte: getPotMonth(now) }, payer: payment.payer }
     : { subscriptionId: payment.subscriptionId };
 }
 
 type SpentRow = { costUsd: number | null; forecastUsd: number; organizationId: string | null };
 
 /** What was spent, with what's set aside for whatever is still being written. */
-function sumSpent(rows: readonly SpentRow[]): number {
+export function sumSpent(rows: readonly SpentRow[]): number {
   return sumOf(rows.map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd));
 }
 
@@ -83,12 +79,26 @@ async function isFull({
     return true;
   }
 
-  if (payment.payer === "zoonk" || payment.ownLimitUsd === undefined) {
+  if (payment.payer === "zoonk" || !payment.share) {
     return false;
   }
 
-  const own = rows.filter(({ organizationId }) => organizationId === payment.organizationId);
-  return sumSpent(own) + forecast > payment.ownLimitUsd;
+  const { limitUsd, organizationIds } = payment.share;
+  const own = rows.filter(({ organizationId: id }) => id !== null && organizationIds.includes(id));
+  return sumSpent(own) + forecast > limitUsd;
+}
+
+/** What our own team had written this month. */
+export async function readZoonkSpent(now: Date): Promise<number> {
+  return sumSpent(
+    await prisma.contentWriting.findMany({
+      where: getPayerWhere({ now, payment: { limitUsd: 0, payer: "zoonk" } }),
+    }),
+  );
+}
+
+export function forecastItems(items: readonly Pick<WantedItem, "pieces">[]): number {
+  return sumOf(items.flatMap(({ pieces }) => pieces.map((piece) => FORECAST_USD[piece])));
 }
 
 /**
