@@ -9,10 +9,9 @@ import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { systemDb } from "../teams/access/system-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
+import { HOLD_REFUSALS } from "./_utils/hold-refusals";
 import { type PracticeTestResult, planSelfTest } from "./self-test";
 import { hasPassed, hashPage, readTest } from "./situations";
-
-const REASONS = { full: "full", off: "off", personFull: "full", unpaid: "noPlan" } as const;
 
 type AskedTest = { hash: string; organizationId: string; situationId: string };
 
@@ -60,7 +59,7 @@ export const askSituationTest = defineTeamsChange({
     });
 
     if (held.status !== "held") {
-      return refuse(REASONS[held.status]);
+      return refuse(HOLD_REFUSALS[held.status]);
     }
 
     await oweFollowUps({
