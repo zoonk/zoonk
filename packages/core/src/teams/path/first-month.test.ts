@@ -490,6 +490,37 @@ describe("somebody's first month", () => {
     });
   });
 
+  it.each([
+    { name: "everybody", to: () => ({ kind: "everyone" }) },
+    {
+      name: "two teams",
+      to: ({ groupId }: TeamsWorld) => ({
+        groupIds: [groupId("Support"), groupId("Warehouse")],
+        kind: "groups",
+      }),
+    },
+  ])("given to one team and then to $name, reaches each new person once", async ({ to }) => {
+    const world = await makeTeamsWorld();
+    const pathId = await makeMonth(world, "First month", [todo("Day one", { day: 1 })]);
+    await giveTo(world, pathId, "Support");
+    const sent = { pathId, to: to(world) };
+    await get(world, { capability: givePath, sent });
+
+    await expect(ask(world, { capability: givePath, sent })).resolves.toStrictEqual({
+      reason: "givenAlready",
+      status: "refused",
+    });
+
+    const firstDay = "2026-06-01";
+    const ana = await hire(world, { firstDay, name: "Ana Lima" });
+    const bruno = await hire(world, { firstDay, group: "Warehouse", name: "Bruno Reis" });
+    setDay(firstDay);
+    await letWaitingIn(world.organizationId);
+
+    await expect(listDays(world, ana.id)).resolves.toStrictEqual([["Day one", firstDay]]);
+    await expect(listDays(world, bruno.id)).resolves.toStrictEqual([["Day one", firstDay]]);
+  });
+
   it("goes on for whoever is in it once nobody new gets it", async () => {
     const world = await makeTeamsWorld();
 

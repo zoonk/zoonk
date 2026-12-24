@@ -72,19 +72,25 @@ function toGivings(
     : [...new Set(to.groupIds)].map((groupId) => ({ ...giving, groupIds: [groupId] }));
 }
 
-function isGiven(givings: readonly { giving: Giving }[], to: PathTo): boolean {
-  const live = givings.map(({ giving }) => giving).filter(({ whoeverJoins }) => whoeverJoins);
-
-  if (to.kind === "everyone") {
-    return live.length > 0;
+/** Whoever of them doesn't get it yet, or null when they all do. */
+function findWhoLacksIt(givings: readonly { giving: Giving }[], to: PathTo): PathTo | null {
+  if (to.kind === "person") {
+    return to;
   }
 
-  return (
-    to.kind === "groups" &&
-    live.some(
-      ({ forEveryone, groupIds }) => forEveryone || groupIds.some((id) => to.groupIds.includes(id)),
-    )
-  );
+  const live = givings.map(({ giving }) => giving).filter(({ whoeverJoins }) => whoeverJoins);
+
+  if (live.some(({ forEveryone }) => forEveryone)) {
+    return null;
+  }
+
+  if (to.kind === "everyone") {
+    return to;
+  }
+
+  const have = new Set(live.flatMap(({ groupIds }) => groupIds));
+  const groupIds = to.groupIds.filter((id) => !have.has(id));
+  return groupIds.length > 0 ? { groupIds, kind: "groups" } : null;
 }
 
 async function prepareWhoIsComing(
@@ -130,7 +136,7 @@ export const givePath = defineTeamsChange({
   needs: "leads",
   output: z.object({ pathId: uuidSchema() }),
   reach: "people",
-  run: async ({ actor, db: people, now, tx }, { pathId, to }) => {
+  run: async ({ actor, db: people, now, tx }, { pathId, to: asked }) => {
     const { organizationId, personId: givenById } = actor;
     const path = await people.teamsPath.findFirst({ where: { id: pathId } });
 
@@ -138,7 +144,7 @@ export const givePath = defineTeamsChange({
       return notThere();
     }
 
-    await checkTargets({ actor, db: people }, toTargets(to));
+    await checkTargets({ actor, db: people }, toTargets(asked));
     await checkPlan({ db: people, organizationId, tx });
 
     const db = systemDb(tx, organizationId);
@@ -158,7 +164,9 @@ export const givePath = defineTeamsChange({
       findWhoIsInIt(db, { pathId, today }),
     ]);
 
-    if (isGiven(givings, to) || (to.kind === "person" && inIt.includes(to.personId))) {
+    const to = findWhoLacksIt(givings, asked);
+
+    if (!to || (to.kind === "person" && inIt.includes(to.personId))) {
       return refuse("givenAlready");
     }
 
