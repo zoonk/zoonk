@@ -28,7 +28,7 @@ export function CountIt({
           size="lg"
         >
           {t({
-            description: "[button] A course they already took becomes the one their company gave.",
+            description: "A button. A course they already took becomes the one their company gave.",
             message: "Count it",
           })}
         </Button>

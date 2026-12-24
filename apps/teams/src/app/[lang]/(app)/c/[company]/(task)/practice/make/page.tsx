@@ -11,7 +11,13 @@ type Props = PageProps<"/[lang]/c/[company]/practice/make">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Practice") };
+
+  return {
+    title: t({
+      description: "[noun] The page of calls and chats somebody practices before the real ones.",
+      message: "Practice",
+    }),
+  };
 }
 
 async function Make({ params }: Props) {

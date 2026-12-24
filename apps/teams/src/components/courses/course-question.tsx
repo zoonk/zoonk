@@ -97,7 +97,8 @@ export function CourseQuestion({
       {opened === "words" && (
         <EditTextDialog
           label={t({
-            description: "Label of a field: the answer to a question about a course.",
+            description: "[lesson-answer] Label of a field: what somebody answers to a question.",
+            id: "answerHint",
             message: "Answer",
           })}
           maxLength={MAX_ANSWER}

@@ -50,7 +50,7 @@ export function TriedPractice({
           size="xl"
         >
           {t({
-            description: "[button] Starts a chat with an invented person, such as Diane.",
+            description: "A button. Starts a chat with an invented person, such as Diane.",
             message: "Answer {name}",
             values: { name },
           })}

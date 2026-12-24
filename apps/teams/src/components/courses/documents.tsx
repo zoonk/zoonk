@@ -63,7 +63,7 @@ function MakeCourse({ company, documentId }: { company: string; documentId: stri
       href={getCourseFromPath(company, documentId)}
     >
       {t({
-        description: "[button] Beside a document no course was written from yet.",
+        description: "A button. Beside a document no course was written from yet.",
         message: "Make a course",
       })}
     </LearnLink>

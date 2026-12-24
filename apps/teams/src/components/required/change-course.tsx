@@ -27,7 +27,7 @@ export function ChangeCourse({
   const draft = getDraftPath({ company, trainingId });
 
   const label = t({
-    description: "[button] Opens a course so the company can edit its lessons.",
+    description: "A button. Opens a course so the company can edit its lessons.",
     message: "Change it",
   });
 

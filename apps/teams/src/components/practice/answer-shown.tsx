@@ -60,10 +60,10 @@ export function AnswerShown({
               }
             >
               {isSaved
-                ? t({ description: "[button] The answer to a colleague left.", message: "Sent" })
+                ? t({ description: "A button. The answer to a colleague left.", message: "Sent" })
                 : t({
                     description:
-                      "[button] Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
+                      "A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
                     message: "Send to {name}",
                     values: { name: shown.by },
                   })}

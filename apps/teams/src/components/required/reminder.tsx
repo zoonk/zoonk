@@ -32,7 +32,7 @@ export function Reminder({
 
   const label = t({
     description:
-      "[button] Opens a message, already written, to the people who still have a training.",
+      "A button. Opens a message, already written, to the people who still have a training.",
     message: "{count, plural, one {Remind # person} other {Remind # people}}",
     values: { count: people.length },
   });

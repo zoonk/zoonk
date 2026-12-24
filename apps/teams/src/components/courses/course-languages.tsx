@@ -120,7 +120,7 @@ function LanguageRow({
                 >
                   {t({
                     description:
-                      "[button] Writes a course's other language again after the course changed.",
+                      "A button. Writes a course's other language again after the course changed.",
                     message: "Update it",
                   })}
                 </Button>
@@ -208,7 +208,11 @@ export function CourseLanguages({
   return (
     <PageSection>
       <PageSectionTitle>
-        {t({ description: "Title over the languages a course is in.", message: "Languages" })}
+        {t({
+          description: "[language-list] Title over the languages a course is in.",
+          id: "languageList",
+          message: "Languages",
+        })}
       </PageSectionTitle>
       <ListGroup>
         {others.map((edition) => (

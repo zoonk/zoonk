@@ -39,11 +39,15 @@ async function Names({ params, searchParams }: Props) {
 
   const names = {
     done: t({
-      description: "Where somebody is in something they were given: they finished it.",
+      description:
+        "[completion-status] Where somebody is in something they were given: they finished it.",
+      id: "studyItemDone",
       message: "Done",
     }),
     notYet: t({
-      description: "Where somebody is in something they were given: they haven't begun it.",
+      description:
+        "[goal-status] Where somebody is in something they were given: they haven't begun it.",
+      id: "notYet",
       message: "Not yet",
     }),
     started: t({

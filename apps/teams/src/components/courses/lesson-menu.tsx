@@ -29,7 +29,11 @@ export function LessonMenu(
         <DropdownMenuTrigger
           render={
             <Button
-              aria-label={t("More")}
+              aria-label={t({
+                description:
+                  "[other-options] A menu or section of other options and links, like an app’s “More” menu.",
+                message: "More",
+              })}
               edge="end"
               icon={<EllipsisIcon aria-hidden="true" />}
               size="icon-bar"

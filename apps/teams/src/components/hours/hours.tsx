@@ -111,7 +111,7 @@ function HoursRow({
         {groupId ? (
           <Button
             aria-label={t({
-              description: "[button] A team stops having working hours of its own.",
+              description: "A button. A team stops having working hours of its own.",
               message: "Use everyone’s hours for {name}",
               values: { name },
             })}

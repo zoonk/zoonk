@@ -44,10 +44,16 @@ export function OwnScreen({ company }: { company: string }) {
       exitHref={getCompanyPath(company, "/practice")}
       footer={
         <TaskMainButton busy={start.isBusy} disabled={description.trim() === ""} onClick={send}>
-          {t("Start")}
+          {t({
+            description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+            message: "Start",
+          })}
         </TaskMainButton>
       }
-      headerTitle={t("Practice")}
+      headerTitle={t({
+        description: "[noun] The page of calls and chats somebody practices before the real ones.",
+        message: "Practice",
+      })}
     >
       <h1 className="text-title text-balance">
         <label htmlFor={id}>

@@ -195,7 +195,7 @@ export function RowSheet({
                   variant="outline"
                 >
                   {t({
-                    description: "[button] Takes something out of a new person's first month.",
+                    description: "A button. Takes something out of a new person's first month.",
                     message: "Take it out",
                   })}
                 </Button>

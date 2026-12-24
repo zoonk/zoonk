@@ -87,7 +87,10 @@ export function TeamsSheet({
         }),
       {
         onReady: () => {
-          showSuccessToast(t({ description: "People's teams were changed.", message: "Saved" }));
+          showSuccessToast(
+            t({ description: "[item-status] People's teams were changed.", message: "Saved" }),
+          );
+
           onSaved();
         },
       },

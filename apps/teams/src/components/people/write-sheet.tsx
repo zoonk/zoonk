@@ -39,7 +39,7 @@ export function WriteSheet({
       busy={pending}
       disabled={words.trim() === ""}
       done={t({
-        description: "[button] Sends a message to the people counted beside it.",
+        description: "A button. Sends a message to the people counted beside it.",
         message: "{count, plural, one {Send} other {Send to the #}}",
         values: { count: people.length },
       })}

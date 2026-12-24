@@ -55,9 +55,19 @@ function useFacts(certificate: Certificate): { name: string; value: string | nul
       }),
       value: technicalLead && `${technicalLead.name}, ${technicalLead.qualification}`,
     },
-    { name: t("Language"), value: language(certificate.language) || null },
     {
-      name: t({ description: "Over whether people passed a training's test.", message: "Test" }),
+      name: t({
+        description: "[language-label] Over the language somebody took a training in.",
+        message: "Language",
+      }),
+      value: language(certificate.language) || null,
+    },
+    {
+      name: t({
+        description: "[step-kind] Over whether people passed a training's test.",
+        id: "trainingTest",
+        message: "Test",
+      }),
       value: passed
         ? t({ description: "Beside somebody who passed a course's test.", message: "Passed" })
         : null,

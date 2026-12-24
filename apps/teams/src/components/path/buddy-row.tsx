@@ -129,7 +129,11 @@ function BuddySheet({
         <DrawerFooter>
           {first !== null && (
             <Button disabled={pending} onClick={() => save(null)} size="lg" variant="outline">
-              {t({ description: "[button] A new person has no buddy anymore.", message: "Remove" })}
+              {t({
+                description: "[company-content] A new person has no buddy anymore.",
+                id: "removeCompanyContent",
+                message: "Remove",
+              })}
             </Button>
           )}
           <EnterButton

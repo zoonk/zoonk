@@ -41,7 +41,7 @@ async function Required({ params }: Pick<Props, "params">) {
         href={getRequiredPath(address, "/check")}
       >
         {t({
-          description: "[button] Opens the list of trainings laws ask of this company.",
+          description: "A button. Opens the list of trainings laws ask of this company.",
           message: "See what the law asks",
         })}
       </LearnLink>
@@ -63,7 +63,7 @@ async function Add({ params }: Pick<Props, "params">) {
     >
       <PlusIcon aria-hidden="true" data-icon="inline-start" />
       {t({
-        description: "[button] Opens the mandatory courses a company can add to its list.",
+        description: "A button. Opens the mandatory courses a company can add to its list.",
         message: "Add",
       })}
     </LearnLink>

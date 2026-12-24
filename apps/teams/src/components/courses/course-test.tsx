@@ -136,10 +136,10 @@ function TestSheet({
             >
               {test
                 ? t({
-                    description: "[button] Has a test's questions written again.",
+                    description: "A button. Has a test's questions written again.",
                     message: "Write it again",
                   })
-                : t({ description: "[button] Has a course's test written.", message: "Write it" })}
+                : t({ description: "A button. Has a course's test written.", message: "Write it" })}
             </Button>
             <p className="text-muted-foreground text-center text-xs">{toPrice(editions.length)}</p>
           </div>
@@ -154,7 +154,10 @@ function TestSheet({
               size="lg"
               variant="ghost"
             >
-              {t({ description: "[button] Takes a part out of a course.", message: "Take it out" })}
+              {t({
+                description: "A button. Takes a part out of a course.",
+                message: "Take it out",
+              })}
             </Button>
           </DrawerFooter>
         )}
@@ -217,7 +220,7 @@ export function CourseTest({
           action={
             <Button
               aria-label={t({
-                description: "[button] Opens what it takes to pass a course's test.",
+                description: "A button. Opens what it takes to pass a course's test.",
                 message: "Change the test",
               })}
               edge="end"

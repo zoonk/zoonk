@@ -39,7 +39,7 @@ export function FileRecords({
       {!isWhole && records.length > FEW && (
         <Button className="self-start" onClick={() => setIsWhole(true)} variant="outline">
           {t({
-            description: "[button] Shows every record of a training, not only the first ones.",
+            description: "A button. Shows every record of a training, not only the first ones.",
             message: "Show all {count, number}",
             values: { count: records.length },
           })}

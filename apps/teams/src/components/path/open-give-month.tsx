@@ -31,7 +31,7 @@ export function useGiveMonth(
 
   return {
     label: t({
-      description: "[button] Opens who gets a course, a conversation to practice or a language.",
+      description: "A button. Opens who gets a course, a conversation to practice or a language.",
       message: "Give it to…",
     }),
     open,

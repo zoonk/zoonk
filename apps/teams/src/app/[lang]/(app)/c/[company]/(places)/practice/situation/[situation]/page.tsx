@@ -56,7 +56,14 @@ async function Situation({ params, searchParams }: Props) {
       back={
         course
           ? { href: getDraftPath({ company, trainingId: course.id }), label: course.title }
-          : { href: getCompanyPath(company, "/practice"), label: t("Practice") }
+          : {
+              href: getCompanyPath(company, "/practice"),
+              label: t({
+                description:
+                  "[noun] The page of calls and chats somebody practices before the real ones.",
+                message: "Practice",
+              }),
+            }
       }
       bar={
         (canGive || canCall || costs.chatsOn) && (

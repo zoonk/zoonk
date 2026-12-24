@@ -80,7 +80,10 @@ function PolicySheet({ busy, label, onClose, onSave, part: { policy } }: SheetPr
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-language`}>
-          {t({ description: "Label over the language a text is in.", message: "Language" })}
+          {t({
+            description: "[language-label] Label over the language a text is in.",
+            message: "Language",
+          })}
         </FieldLabel>
         <NativeSelect
           id={`${id}-language`}
@@ -119,7 +122,9 @@ function LeadSheet({ busy, label, onClose, onSave, part: { technicalLead } }: Sh
       title={label}
     >
       <Field>
-        <FieldLabel htmlFor={`${id}-name`}>{t("Name")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-name`}>
+          {t({ description: "[profile-or-buddy-name] A field: somebody's name.", message: "Name" })}
+        </FieldLabel>
         <Input
           id={`${id}-name`}
           maxLength={MAX_NAME}

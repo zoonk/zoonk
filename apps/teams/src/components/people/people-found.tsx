@@ -66,9 +66,15 @@ function Doubts({
             <YesNo
               isYes={answers[id] ?? false}
               label={`${first}, ${second}`}
-              no={t("No")}
+              no={t({
+                description: "[pass-option] Answers a question with yes or no.",
+                message: "No",
+              })}
               onChange={(isSame) => onAnswer(id, isSame)}
-              yes={t("Yes")}
+              yes={t({
+                description: "[pass-option] Answers a question with yes or no.",
+                message: "Yes",
+              })}
             />
           </ListRow>
         ))}
@@ -181,7 +187,7 @@ export function PeopleFound({
 
   const addWords = isOnlyNew
     ? t({
-        description: "[button] Adds the people somebody just pasted or typed to their company.",
+        description: "A button. Adds the people somebody just pasted or typed to their company.",
         message: "{count, plural, one {Add # person} other {Add # people}}",
         values: { count: coming.length },
       })

@@ -123,9 +123,10 @@ function LeftOutRow({ children, names }: { children: string; names: readonly str
     ...(more > 0
       ? [
           t({
-            description: "Ends a list of names with how many more there are.",
-            message: "{count} more",
-            values: { count: String(more) },
+            description: "[more-people] Ends a list of names that goes on.",
+            id: "morePeople",
+            message: "{count, number} more",
+            values: { count: more },
           }),
         ]
       : []),
@@ -201,7 +202,7 @@ function AddedBar({ company, list }: { company: string; list: List }) {
           variant="outline"
         >
           {t({
-            description: "[button] Takes back a whole list of past training that was added.",
+            description: "A button. Takes back a whole list of past training that was added.",
             message: "Take this list back",
           })}
         </Button>
@@ -292,9 +293,15 @@ export function PastFound({ company, list }: { company: string; list: List }) {
                 <YesNo
                   isYes={answers[doubt] ?? null}
                   label={`${person.name}, ${listed}`}
-                  no={t("No")}
+                  no={t({
+                    description: "[pass-option] Answers a question with yes or no.",
+                    message: "No",
+                  })}
                   onChange={(isSame) => setAnswers({ ...answers, [doubt]: isSame })}
-                  yes={t("Yes")}
+                  yes={t({
+                    description: "[pass-option] Answers a question with yes or no.",
+                    message: "Yes",
+                  })}
                 />
               </ListRow>
             ))}
@@ -309,7 +316,8 @@ export function PastFound({ company, list }: { company: string; list: List }) {
           <BottomBarActions>
             <EnterButton busy={pending} disabled={picked.length === 0 || !isAnswered} onClick={add}>
               {t({
-                description: "[button] Adds trainings people took before to the company's records.",
+                description:
+                  "A button. Adds trainings people took before to the company's records.",
                 message: "Add them",
               })}
             </EnterButton>

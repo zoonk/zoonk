@@ -52,7 +52,10 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
           </BottomBarActions>
         </BottomBar>
       }
-      end={{ href: getCompanyPath(company.address), label: t("Done") }}
+      end={{
+        href: getCompanyPath(company.address),
+        label: t({ description: "[button] Leaves a finished screen.", message: "Done" }),
+      }}
       mark={<CompanyName {...company} />}
       title={t("Your link is ready")}
     >

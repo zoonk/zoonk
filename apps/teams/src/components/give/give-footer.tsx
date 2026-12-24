@@ -25,11 +25,11 @@ export function GiveFooter({
 
   const whoeverLabel = canGive
     ? t({
-        description: "[button] Gives a course to whoever joins later.",
+        description: "A button. Gives a course to whoever joins later.",
         message: "Give it to whoever joins",
       })
     : t({
-        description: "[button] Opens who gets a course, a conversation to practice or a language.",
+        description: "A button. Opens who gets a course, a conversation to practice or a language.",
         message: "Give it to…",
       });
 

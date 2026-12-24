@@ -87,7 +87,7 @@ function OpenPoint({
           >
             {t({
               description:
-                "[button] Somebody read a lesson they changed, and it still teaches what the law asks.",
+                "A button. Somebody read a lesson they changed, and it still teaches what the law asks.",
               message: "It’s still there",
             })}
           </Button>

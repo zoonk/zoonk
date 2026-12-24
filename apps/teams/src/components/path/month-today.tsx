@@ -103,7 +103,13 @@ function TodayRow({
       )}
       {!item.doneOn && href && (
         <LearnLink className={buttonVariants({ size: "sm" })} href={href}>
-          {item.startedOn ? t("Continue") : t("Start")}
+          {item.startedOn
+            ? t("Continue")
+            : t({
+                description:
+                  "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+                message: "Start",
+              })}
         </LearnLink>
       )}
     </ListRow>

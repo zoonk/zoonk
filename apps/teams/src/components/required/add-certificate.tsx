@@ -132,7 +132,7 @@ export function AddCertificate({ company }: { company: string }) {
         >
           <TaskActionLabel>
             {t({
-              description: "[button] Sends a certificate for the company to check.",
+              description: "A button. Sends a certificate for the company to check.",
               message: "Add it",
             })}
           </TaskActionLabel>
@@ -158,7 +158,7 @@ export function AddCertificate({ company }: { company: string }) {
       >
         {photo
           ? t({
-              description: "[button] Takes the photo of a certificate again.",
+              description: "A button. Takes the photo of a certificate again.",
               message: "Another photo",
             })
           : t({

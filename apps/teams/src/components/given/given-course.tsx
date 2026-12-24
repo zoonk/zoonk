@@ -286,7 +286,15 @@ export function CourseBar({
     href && (
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href={href}>{isStarted ? t("Continue") : t("Start")}</EnterLink>
+          <EnterLink href={href}>
+            {isStarted
+              ? t("Continue")
+              : t({
+                  description:
+                    "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+                  message: "Start",
+                })}
+          </EnterLink>
         </BottomBarActions>
       </BottomBar>
     )

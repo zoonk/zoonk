@@ -84,7 +84,15 @@ async function SituationWords({ page }: { page: NonNullable<SeenProposal["situat
 
   const lines = [
     { label: t("Who they are"), words: `${person.name}, ${person.relation}. ${person.about}` },
-    { label: t("What happened"), words: story },
+    {
+      label: t({
+        description:
+          "[story-label] Over the story of a situation people practice, such as a sofa that arrived torn.",
+        id: "situationStory",
+        message: "What happened",
+      }),
+      words: story,
+    },
     { label: t("How they start"), words: opening },
     { label: t("What they want"), words: wants },
     { label: t("What they hide"), words: secrets.map(({ hides }) => hides).join("\n") },
@@ -141,7 +149,11 @@ async function ForWhom({ give, message }: Pick<SeenProposal, "give" | "message">
   return (
     <PageSection>
       <PageSectionTitle>
-        {t({ description: "Title over who gets what an AI made.", message: "For" })}
+        {t({
+          description: "[audience] Title over who gets what an AI made.",
+          id: "documentAudience",
+          message: "For",
+        })}
       </PageSectionTitle>
       <ListGroup>
         {give && (

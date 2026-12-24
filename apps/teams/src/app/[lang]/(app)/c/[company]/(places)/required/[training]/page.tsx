@@ -53,7 +53,7 @@ async function Requirement({ params }: Pick<Props, "params">) {
               >
                 <DownloadIcon aria-hidden="true" data-icon="inline-start" />
                 {t({
-                  description: "[button] Opens the proof that people took this training.",
+                  description: "A button. Opens the proof that people took this training.",
                   message: "Proof",
                 })}
               </LearnLink>

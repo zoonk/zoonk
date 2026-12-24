@@ -144,7 +144,7 @@ export function InspectorView({
         <BottomBarActions secondary={<ShareProof company={company} shown={shown} />}>
           <EnterLink href={getProofFilePath(company, shown)}>
             {t({
-              description: "[button] Opens the whole file of training records, to save or print.",
+              description: "A button. Opens the whole file of training records, to save or print.",
               message: "Download",
             })}
           </EnterLink>

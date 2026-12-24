@@ -38,7 +38,7 @@ export function useAskLabel(): string {
 
   return t({
     description:
-      "[button] Has a course changed by saying what to change. A lesson is written again for them.",
+      "A button. Has a course changed by saying what to change. A lesson is written again for them.",
     message: "Ask for a change",
   });
 }
@@ -69,7 +69,7 @@ export function AskForChangeSheet({
     <EditTextDialog
       {...useAskWords()}
       action={t({
-        description: "[button] Has AI write a lesson again, with what somebody asked for in it.",
+        description: "A button. Has AI write a lesson again, with what somebody asked for in it.",
         message: "Write it again",
       })}
       description={t({
@@ -128,7 +128,7 @@ export function ExplainBetter({
       <Button onClick={() => setIsOpen(true)} size="sm" variant="outline">
         {t({
           description:
-            "[button] Beside a subject most people who took a course get wrong: has its lesson written again.",
+            "A button. Beside a subject most people who took a course get wrong: has its lesson written again.",
           message: "Explain it better",
         })}
       </Button>

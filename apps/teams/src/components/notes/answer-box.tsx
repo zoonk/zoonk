@@ -36,7 +36,12 @@ export function AnswerBox({
                 message: "Answer {name}",
                 values: { name: from },
               })
-            : t("Answer")}
+            : t({
+                description:
+                  "[lesson-answer] Label of a field: what somebody answers to a question.",
+                id: "answerHint",
+                message: "Answer",
+              })}
         </Label>
         <Textarea
           className="min-h-28"

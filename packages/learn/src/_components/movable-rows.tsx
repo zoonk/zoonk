@@ -167,7 +167,7 @@ export function MovableRow({
         {...attributes}
         {...listeners}
         aria-label={t({
-          description: "[button] Drags a row of a list to another place. {item} is the row.",
+          description: "A button. Drags a row of a list to another place. {item} is the row.",
           message: "Move {item}",
           values: { item: label },
         })}

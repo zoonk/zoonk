@@ -31,7 +31,7 @@ export function FillNext({
             ? t("Continue")
             : t({
                 description:
-                  "[button] Opens the first of the things a company fills in before it can give a course.",
+                  "[start-button] A button. Opens the first of the things a company fills in before it can give a course.",
                 message: "Start",
               })}
         </EnterButton>

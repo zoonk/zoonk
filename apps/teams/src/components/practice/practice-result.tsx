@@ -127,7 +127,7 @@ function WholeTalk({
                   variant="ghost"
                 >
                   {t({
-                    description: "[button] Takes out a line of a practice that was heard wrong.",
+                    description: "A button. Takes out a line of a practice that was heard wrong.",
                     message: "I didn’t say that",
                   })}
                 </Button>
@@ -204,7 +204,7 @@ export function PracticeResult({
       {!isReviewing && !end.review && hasSaid && (
         <Button className="self-start" onClick={onReview} variant="outline">
           {t({
-            description: "[button] Opens the lines where a practice started to go well or wrong.",
+            description: "A button. Opens the lines where a practice started to go well or wrong.",
             message: "Show me the moment it turned",
           })}
         </Button>

@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t({
-      description: "The page of calls and chats somebody practices before the real ones.",
+      description: "[noun] The page of calls and chats somebody practices before the real ones.",
       message: "Practice",
     }),
   };
@@ -254,7 +254,12 @@ async function Practices({ params }: Pick<Props, "params">) {
                             description: "Beside a conversation the reader practiced already.",
                             message: "Practiced",
                           })
-                        : t("Not yet")
+                        : t({
+                            description:
+                              "[goal-status] Somebody hasn't done it, or hasn't passed it, so far.",
+                            id: "notYet",
+                            message: "Not yet",
+                          })
                     }
                   />
                 </ListRowTrailing>
@@ -292,7 +297,7 @@ export default async function PracticePage({ params }: Props) {
   return (
     <CompanyRootPage
       title={t({
-        description: "The page of calls and chats somebody practices before the real ones.",
+        description: "[noun] The page of calls and chats somebody practices before the real ones.",
         message: "Practice",
       })}
     >

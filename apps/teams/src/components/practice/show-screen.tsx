@@ -41,7 +41,7 @@ export function ShowScreen({
             onClick={() => send.run(() => showAction({ company, runId, toId: to.id }))}
           >
             {t({
-              description: "[button] Shows one practice to a colleague. {name} is the colleague.",
+              description: "A button. Shows one practice to a colleague. {name} is the colleague.",
               message: "Show it to {name}",
               values: { name: to.name },
             })}

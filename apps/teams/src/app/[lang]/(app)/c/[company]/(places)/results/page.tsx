@@ -35,7 +35,7 @@ async function SeenResults({ params }: Pick<Props, "params">) {
       href={getCompanyPath(address, "/courses")}
     >
       {t({
-        description: "[button] Opens a company's courses, to give people the first one.",
+        description: "A button. Opens a company's courses, to give people the first one.",
         message: "Give a course",
       })}
     </LearnLink>

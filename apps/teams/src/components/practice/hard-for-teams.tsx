@@ -55,7 +55,7 @@ async function TeachIt({
     >
       {t({
         description:
-          "[button] Beside what's hard for a team in practice: opens a new course about it.",
+          "A button. Beside what's hard for a team in practice: opens a new course about it.",
         message: "Make a lesson",
       })}
     </NeedLink>

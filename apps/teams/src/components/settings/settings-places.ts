@@ -43,7 +43,9 @@ export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPl
     {
       icon: EyeIcon,
       label: t({
-        description: "Setting: the page that tells people what the company sees of them.",
+        description:
+          "[privacy-settings] Setting: the page that tells people what the company sees of them.",
+        id: "settingsPrivacy",
         message: "Privacy",
       }),
       path: "/settings/notice",

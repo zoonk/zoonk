@@ -33,7 +33,10 @@ export function JoinColleague({
           busy={join.isBusy}
           onClick={() => join.run(() => joinColleagueAction({ code, company }))}
         >
-          {t("Start")}
+          {t({
+            description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+            message: "Start",
+          })}
         </TaskMainButton>
       }
       headerTitle={t("With {name}", { name: by })}

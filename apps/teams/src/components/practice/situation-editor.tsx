@@ -37,7 +37,16 @@ function useFields(page: Page) {
   const { name } = page.person;
 
   const about: Field[] = [
-    { change: (story) => ({ ...page, story }), label: t("What happened"), words: page.story },
+    {
+      change: (story) => ({ ...page, story }),
+      label: t({
+        description:
+          "[story-label] Over the story of a situation people practice, such as a sofa that arrived torn.",
+        id: "situationStory",
+        message: "What happened",
+      }),
+      words: page.story,
+    },
     {
       change: (offer) => ({ ...page, offer }),
       label: t("What your people can offer"),

@@ -69,7 +69,14 @@ async function Opened({ params }: Props) {
 
   return (
     <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/practice"), label: t("Practice") }}
+      back={{
+        href: getCompanyPath(company, "/practice"),
+        label: t({
+          description:
+            "[noun] The page of calls and chats somebody practices before the real ones.",
+          message: "Practice",
+        }),
+      }}
       title={
         <Suspense fallback={<PendingTitle />}>
           <Title params={params} />

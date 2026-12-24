@@ -54,7 +54,13 @@ async function getBack({ params, searchParams }: Props) {
     return { href: getPersonPath(company, shown.byId), label: shown.by };
   }
 
-  return { href: getCompanyPath(company, "/practice"), label: t("Practice") };
+  return {
+    href: getCompanyPath(company, "/practice"),
+    label: t({
+      description: "[noun] The page of calls and chats somebody practices before the real ones.",
+      message: "Practice",
+    }),
+  };
 }
 
 async function Opened(props: Props) {

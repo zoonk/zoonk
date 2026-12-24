@@ -68,7 +68,14 @@ export function LawFacts({
       }),
       value: often({ everyMonths, isCompanysChoice }),
     },
-    { name: t("Languages"), value: languages },
+    {
+      name: t({
+        description: "[language-list] Beside the languages a law asks a training to be in.",
+        id: "languageList",
+        message: "Languages",
+      }),
+      value: languages,
+    },
     {
       name: t({
         description: "For how long a law wants the record of a training kept.",

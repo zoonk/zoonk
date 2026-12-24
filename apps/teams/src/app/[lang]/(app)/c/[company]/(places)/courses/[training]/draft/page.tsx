@@ -29,7 +29,17 @@ async function readTraining({ params }: Pick<Props, "params">) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [t, { seen }] = await Promise.all([getExtracted(), readTraining({ params })]);
-  return { title: seen.status === "ready" ? seen.data.title : t("Course") };
+
+  return {
+    title:
+      seen.status === "ready"
+        ? seen.data.title
+        : t({
+            description: "[lesson-course] A company's course of lessons.",
+            id: "lessonCourse",
+            message: "Course",
+          }),
+  };
 }
 
 /** A law's course of ours has nothing to edit: whoever runs the company has a page for it, and others read it here. */

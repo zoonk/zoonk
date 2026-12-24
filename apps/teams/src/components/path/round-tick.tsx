@@ -38,7 +38,7 @@ export function RoundTick({
   const press = () => change(() => tick(company, { by, workId }));
 
   const label = t({
-    description: "[button] Says something on a list is done. {title} is that thing.",
+    description: "A button. Says something on a list is done. {title} is that thing.",
     message: "Done: {title}",
     values: { title },
   });
@@ -86,7 +86,8 @@ export function SayButtons({
       >
         {t({
           description:
-            "[button] Answers whether a new person is ready for something. It's asked again a week later.",
+            "[goal-status] A button. Answers whether a new person is ready for something. It's asked again a week later.",
+          id: "notYet",
           message: "Not yet",
         })}
       </Button>
@@ -96,7 +97,7 @@ export function SayButtons({
         onClick={() => yes.change(() => act(company, { answer: "yes", workId }))}
         size="sm"
       >
-        {t("Yes")}
+        {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
       </Button>
     </span>
   );

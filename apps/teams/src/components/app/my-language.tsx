@@ -90,7 +90,10 @@ export function LanguageSheet({ company, onClose }: { company: MyCompany; onClos
       <DrawerPopup>
         <SheetHeader>
           <DrawerTitle>
-            {t({ description: "What language somebody reads the app in.", message: "Language" })}
+            {t({
+              description: "[language-label] What language somebody reads the app in.",
+              message: "Language",
+            })}
           </DrawerTitle>
         </SheetHeader>
         <DrawerContent>

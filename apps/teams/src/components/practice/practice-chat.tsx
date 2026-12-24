@@ -143,7 +143,7 @@ export function PracticeChat({
         isOver ? (
           <TaskMainButton busy={isEnding} onClick={onEnd}>
             {t({
-              description: "[button] Opens how a practice went, once it ended.",
+              description: "A button. Opens how a practice went, once it ended.",
               message: "See how it went",
             })}
           </TaskMainButton>
@@ -171,7 +171,7 @@ export function PracticeChat({
         hasSaid &&
         !isOver && (
           <Button busy={isEnding} edge="end" onClick={onEnd} size="sm" variant="ghost">
-            {t({ description: "[button] Ends a practice by chat.", message: "End" })}
+            {t({ description: "A button. Ends a practice by chat.", message: "End" })}
           </Button>
         )
       }
