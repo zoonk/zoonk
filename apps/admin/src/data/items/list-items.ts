@@ -1,19 +1,31 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { ITEM_PROMPT_KEYS } from "@/lib/item-label";
-import { type ItemFormat, prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import {
+  type Filter,
+  type ItemFormat,
+  countRows,
+  likePattern,
+  or,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
-/** A question's own words: its `question`, or the claim a true-or-false one states. */
-function promptContains(search: string) {
-  return ITEM_PROMPT_KEYS.map((key) => ({
-    content: { mode: "insensitive" as const, path: [key], string_contains: escapeLike(search) },
-  }));
-}
+/** Matches a question's own words (its `question`, or the claim a true-or-false one states) or its skill's name. */
+function matchesSearch(search: string): Filter<"Item"> {
+  const inPrompt = likePattern.contains(search);
+  const inSkillName = likePattern.contains(normalizeString(search));
 
-function skillNameContains(search: string) {
-  return { skill: { normalizedName: { contains: escapeLike(normalizeString(search)) } } };
+  return (item, { fns }) =>
+    or(
+      ...ITEM_PROMPT_KEYS.map((key) =>
+        fns.raw`(jsonb_typeof(${item.content} -> ${key}::text) = 'string' AND ${item.content} ->> ${key}::text ILIKE ${inPrompt}::text)`.returns(
+          "pg/bool@1",
+        ),
+      ),
+      item.skill.some((skill) => skill.normalizedName.like(inSkillName)),
+    );
 }
 
 const cachedListItems = cacheAdminData(
@@ -24,27 +36,24 @@ const cachedListItems = cacheAdminData(
     language?: string,
     search?: string,
   ) => {
-    const where = {
-      format,
-      language,
-      ...(search ? { OR: [...promptContains(search), skillNameContains(search)] } : {}),
-    };
+    const matching = prisma.orm.public.Item.with(
+      (items) => format !== undefined && items.where({ format }),
+    )
+      .with((items) => language !== undefined && items.where({ language }))
+      .with((items) => search && items.where(matchesSearch(search)));
 
     const [items, total] = await Promise.all([
-      prisma.item.findMany({
-        include: {
-          examBlueprint: { select: { id: true, name: true } },
-          skill: { select: { id: true, name: true } },
-        },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.item.count({ where }),
+      matching
+        .orderBy([(item) => item.createdAt.desc(), (item) => item.id.desc()])
+        .offset(offset)
+        .limit(limit)
+        .include("examBlueprint", (exam) => exam.select("id", "name"))
+        .include("skill", (skill) => skill.select("id", "name"))
+        .all(),
+      countRows(matching),
     ]);
 
-    return { items, total };
+    return { items: items.map((item) => ({ ...item, skill: related(item.skill) })), total };
   },
 );
 

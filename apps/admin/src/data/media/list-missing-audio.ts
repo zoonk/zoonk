@@ -1,15 +1,13 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getSilentAudioWhere } from "@zoonk/core/library/language/silent-audio";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, countRows, prisma, related } from "@zoonk/db";
 
 export const MAX_MISSING_AUDIO_ROWS = 100;
 
 const MAX_LESSONS_PER_ROW = 5;
 
-const lessonLinkSelect = { lesson: { select: { id: true, title: true } } } as const;
-
-type LessonLink = { lesson: Pick<Lesson, "id" | "title"> };
+type LessonLink = { lesson: Pick<Lesson, "id" | "title"> | null };
 
 function toMissingAudioResource({
   id,
@@ -24,15 +22,21 @@ function toMissingAudioResource({
   targetLanguage: string;
   text: string;
 }) {
-  return { id, lessonCount, lessons: lessonLinks.map((link) => link.lesson), targetLanguage, text };
+  return {
+    id,
+    lessonCount,
+    lessons: lessonLinks.map((link) => related(link.lesson)),
+    targetLanguage,
+    text,
+  };
 }
 
 export const countMissingAudio = cacheAdminData(async () => {
   const where = await getSilentAudioWhere();
 
   const [words, sentences] = await Promise.all([
-    prisma.word.count({ where }),
-    prisma.sentence.count({ where }),
+    countRows(prisma.orm.public.Word.where(where)),
+    countRows(prisma.orm.public.Sentence.where(where)),
   ]);
 
   return words + sentences;
@@ -42,54 +46,46 @@ const cachedListMissingAudio = cacheAdminData(async () => {
   const where = await getSilentAudioWhere();
 
   const [words, wordTotal, sentences, sentenceTotal] = await Promise.all([
-    prisma.word.findMany({
-      include: {
-        lessonWords: {
-          orderBy: { createdAt: "asc" },
-          select: lessonLinkSelect,
-          take: MAX_LESSONS_PER_ROW,
-        },
-      },
-      orderBy: [{ targetLanguage: "asc" }, { word: "asc" }],
-      take: MAX_MISSING_AUDIO_ROWS,
-      where,
-    }),
-    prisma.word.count({ where }),
-    prisma.sentence.findMany({
-      include: {
-        lessonSentences: {
-          orderBy: { createdAt: "asc" },
-          select: lessonLinkSelect,
-          take: MAX_LESSONS_PER_ROW,
-        },
-      },
-      orderBy: [{ targetLanguage: "asc" }, { sentence: "asc" }],
-      take: MAX_MISSING_AUDIO_ROWS,
-      where,
-    }),
-    prisma.sentence.count({ where }),
+    prisma.orm.public.Word.where(where)
+      .orderBy([(word) => word.targetLanguage.asc(), (word) => word.word.asc()])
+      .limit(MAX_MISSING_AUDIO_ROWS)
+      .include("lessonWords", (links) =>
+        links
+          .orderBy((link) => link.createdAt.asc())
+          .limit(MAX_LESSONS_PER_ROW)
+          .select("lessonId")
+          .include("lesson", (lesson) => lesson.select("id", "title")),
+      )
+      .all(),
+    countRows(prisma.orm.public.Word.where(where)),
+    prisma.orm.public.Sentence.where(where)
+      .orderBy([(sentence) => sentence.targetLanguage.asc(), (sentence) => sentence.sentence.asc()])
+      .limit(MAX_MISSING_AUDIO_ROWS)
+      .include("lessonSentences", (links) =>
+        links
+          .orderBy((link) => link.createdAt.asc())
+          .limit(MAX_LESSONS_PER_ROW)
+          .select("lessonId")
+          .include("lesson", (lesson) => lesson.select("id", "title")),
+      )
+      .all(),
+    countRows(prisma.orm.public.Sentence.where(where)),
   ]);
 
-  // Counted for the listed words and sentences only: a relation `_count` would count every
-  // word's and sentence's lessons.
   const [wordLessons, sentenceLessons] = await Promise.all([
-    prisma.lessonWord.groupBy({
-      _count: { lessonId: true },
-      by: ["wordId"],
-      where: { wordId: { in: words.map((word) => word.id) } },
-    }),
-    prisma.lessonSentence.groupBy({
-      _count: { lessonId: true },
-      by: ["sentenceId"],
-      where: { sentenceId: { in: sentences.map((sentence) => sentence.id) } },
-    }),
+    prisma.orm.public.LessonWord.where((link) => link.wordId.in(words.map((word) => word.id)))
+      .groupBy("wordId")
+      .aggregate((aggregate) => ({ lessons: aggregate.count() })),
+    prisma.orm.public.LessonSentence.where((link) =>
+      link.sentenceId.in(sentences.map((sentence) => sentence.id)),
+    )
+      .groupBy("sentenceId")
+      .aggregate((aggregate) => ({ lessons: aggregate.count() })),
   ]);
 
-  const lessonsByWord = new Map(wordLessons.map((row) => [row.wordId, row._count.lessonId]));
+  const lessonsByWord = new Map(wordLessons.map((row) => [row.wordId, row.lessons]));
 
-  const lessonsBySentence = new Map(
-    sentenceLessons.map((row) => [row.sentenceId, row._count.lessonId]),
-  );
+  const lessonsBySentence = new Map(sentenceLessons.map((row) => [row.sentenceId, row.lessons]));
 
   return {
     sentenceTotal,

@@ -2,10 +2,10 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
-import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
+import { toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 export const getActivationRateTrend = cacheAdminData(
@@ -18,7 +18,8 @@ export const getActivationRateTrend = cacheAdminData(
       timeZone,
     });
 
-    const results = await prisma.$queryRaw<RateTrendRow[]>`
+    const results = await queryRows(
+      sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*) FILTER (
@@ -38,7 +39,9 @@ export const getActivationRateTrend = cacheAdminData(
         AND users.created_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `,
+      { date: "zoonk/day@1", denominator: "pg/int8@1", numerator: "pg/int8@1" },
+    );
 
     return toRateTrendPoints(results);
   },

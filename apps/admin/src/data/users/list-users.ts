@@ -3,30 +3,29 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { type UserSort } from "@/lib/user-sort";
 import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
-import { type Subscription, prisma } from "@zoonk/db";
+import { type Subscription, countRows, prisma } from "@zoonk/db";
 
 const cachedListUsers = cacheAdminData(
   async (limit: number, offset: number, sort: UserSort, search?: string) => {
-    const where = getSignedUpUserWhere({ search });
+    const matching = signedUpUsers({ search });
 
     const [users, total] = await Promise.all([
       sort === "brain-power"
-        ? findUsersByBrainPower({ limit, offset, where })
-        : prisma.user.findMany({
-            include: { progress: true },
-            orderBy: NEWEST_FIRST,
-            skip: offset,
-            take: limit,
-            where,
-          }),
-      prisma.user.count({ where }),
+        ? findUsersByBrainPower({ limit, matching, offset })
+        : matching
+            .orderBy([(user) => user.createdAt.desc(), (user) => user.id.asc()])
+            .offset(offset)
+            .limit(limit)
+            .include("progress")
+            .all(),
+      countRows(matching),
     ]);
 
     const userIds = users.map((user) => user.id);
 
     const subscriptions =
       userIds.length > 0
-        ? await prisma.subscription.findMany({ where: { referenceId: { in: userIds } } })
+        ? await prisma.orm.public.Subscription.where((row) => row.referenceId.in(userIds)).all()
         : [];
 
     const subscriptionsByUserId = groupSubscriptionsByUser({ subscriptions });
@@ -46,11 +45,13 @@ export async function listUsers(params: {
   return cachedListUsers(params.limit, params.offset, params.sort, params.search);
 }
 
-function getSignedUpUserWhere({ search }: { search?: string }) {
-  return { ...getUserSearchWhere({ search }), isAnonymous: false };
-}
+function signedUpUsers({ search }: { search?: string }) {
+  const matchesSearch = getUserSearchWhere({ search });
 
-const NEWEST_FIRST = [{ createdAt: "desc" as const }, { id: "asc" as const }];
+  return prisma.orm.public.User.where({ isAnonymous: false }).with(
+    (users) => matchesSearch && users.where(matchesSearch),
+  );
+}
 
 /**
  * Postgres sorts a missing progress row above every number, so a plain descending order would open
@@ -58,36 +59,39 @@ const NEWEST_FIRST = [{ createdAt: "desc" as const }, { id: "asc" as const }];
  */
 async function findUsersByBrainPower({
   limit,
+  matching,
   offset,
-  where,
 }: {
   limit: number;
+  matching: ReturnType<typeof signedUpUsers>;
   offset: number;
-  where: ReturnType<typeof getSignedUpUserWhere>;
 }) {
-  const ranked = { ...where, progress: { isNot: null } };
+  const ranked = matching.where((user) => user.progress.some());
 
-  const rankedUsers = await prisma.user.findMany({
-    include: { progress: true },
-    orderBy: [{ progress: { totalBrainPower: "desc" } }, ...NEWEST_FIRST],
-    skip: offset,
-    take: limit,
-    where: ranked,
-  });
+  const rankedUsers = await ranked
+    .orderBy([
+      (user) => user.progress.totalBrainPower.desc(),
+      (user) => user.createdAt.desc(),
+      (user) => user.id.asc(),
+    ])
+    .offset(offset)
+    .limit(limit)
+    .include("progress")
+    .all();
 
   if (rankedUsers.length === limit) {
     return rankedUsers;
   }
 
-  const rankedTotal = await prisma.user.count({ where: ranked });
+  const rankedTotal = await countRows(ranked);
 
-  const unrankedUsers = await prisma.user.findMany({
-    include: { progress: true },
-    orderBy: NEWEST_FIRST,
-    skip: Math.max(0, offset - rankedTotal),
-    take: limit - rankedUsers.length,
-    where: { ...where, progress: null },
-  });
+  const unrankedUsers = await matching
+    .where((user) => user.progress.none())
+    .orderBy([(user) => user.createdAt.desc(), (user) => user.id.asc()])
+    .offset(Math.max(0, offset - rankedTotal))
+    .limit(limit - rankedUsers.length)
+    .include("progress")
+    .all();
 
   return [...rankedUsers, ...unrankedUsers];
 }

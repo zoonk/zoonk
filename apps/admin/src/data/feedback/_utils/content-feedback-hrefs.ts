@@ -15,7 +15,7 @@ function readIds(refs: ContentRef[], kind: FeedbackContentKind): string[] {
   return refs.filter((ref) => ref.contentKind === kind).map((ref) => ref.contentId);
 }
 
-async function findWhenAny<Row>(ids: string[], find: (ids: string[]) => Promise<Row[]>) {
+async function findWhenAny<Row>(ids: string[], find: (ids: string[]) => PromiseLike<Row[]>) {
   return ids.length > 0 ? find(ids) : [];
 }
 
@@ -33,16 +33,20 @@ function toAnswerExplanationHref(explanation: {
 async function findContentParents(refs: ContentRef[]): Promise<ContentParents> {
   const [libraryLessons, steps, explanations] = await Promise.all([
     findWhenAny(readIds(refs, "lesson"), (ids) =>
-      prisma.lesson.findMany({ select: { id: true }, where: { id: { in: ids } } }),
+      prisma.orm.public.Lesson.where((row) => row.id.in(ids))
+        .select("id")
+        .all(),
     ),
     findWhenAny(readIds(refs, "step"), (ids) =>
-      prisma.step.findMany({ select: { id: true, lessonId: true }, where: { id: { in: ids } } }),
+      prisma.orm.public.Step.where((row) => row.id.in(ids))
+        .select("id", "lessonId")
+        .all(),
     ),
     findWhenAny(readIds(refs, "answerExplanation"), (ids) =>
-      prisma.answerExplanation.findMany({
-        select: { id: true, itemId: true, step: { select: { lessonId: true } } },
-        where: { id: { in: ids } },
-      }),
+      prisma.orm.public.AnswerExplanation.where((row) => row.id.in(ids))
+        .select("id", "itemId")
+        .include("step", (step) => step.select("lessonId"))
+        .all(),
     ),
   ]);
 

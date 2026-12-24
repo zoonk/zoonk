@@ -6,36 +6,40 @@ import { loadContentFixLocations } from "./content-fix-locations";
 const MAX_PENDING = 100;
 const MAX_DECIDED = 50;
 
-const fixSelect = {
-  batchId: true,
-  createdAt: true,
-  decidedAt: true,
-  decider: { select: { name: true } },
-  id: true,
-  proposer: { select: { name: true } },
-  reason: true,
-  revertedBy: { select: { id: true, status: true }, where: { status: "applied" } },
-  revertsId: true,
-  status: true,
-  unit: true,
-  unitId: true,
-} as const;
+const listedFix = prisma.orm.public.ContentFix.fragment((fixes) =>
+  fixes
+    .select(
+      "batchId",
+      "createdAt",
+      "decidedAt",
+      "id",
+      "reason",
+      "revertsId",
+      "status",
+      "unit",
+      "unitId",
+    )
+    .include("decider", (decider) => decider.select("name"))
+    .include("proposer", (proposer) => proposer.select("name"))
+    .include("revertedBy", (reverts) =>
+      reverts.where({ status: "applied" }).select("id", "status"),
+    ),
+);
 
 /** Every staff fix waiting for a decision, then the latest decisions. A company reviews its own. */
 export const listContentFixes = cacheAdminData(async () => {
   const [pending, decided] = await Promise.all([
-    prisma.contentFix.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: fixSelect,
-      take: MAX_PENDING,
-      where: { organizationId: null, status: "proposed" },
-    }),
-    prisma.contentFix.findMany({
-      orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-      select: fixSelect,
-      take: MAX_DECIDED,
-      where: { organizationId: null, status: { not: "proposed" } },
-    }),
+    prisma.orm.public.ContentFix.where({ organizationId: null, status: "proposed" })
+      .orderBy([(fix) => fix.createdAt.desc(), (fix) => fix.id.desc()])
+      .limit(MAX_PENDING)
+      .with(listedFix)
+      .all(),
+    prisma.orm.public.ContentFix.where({ organizationId: null })
+      .where((fix) => fix.status.neq("proposed"))
+      .orderBy([(fix) => fix.decidedAt.desc(), (fix) => fix.id.desc()])
+      .limit(MAX_DECIDED)
+      .with(listedFix)
+      .all(),
   ]);
 
   const fixes = [...pending, ...decided];

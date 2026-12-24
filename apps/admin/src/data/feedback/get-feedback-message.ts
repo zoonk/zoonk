@@ -5,12 +5,9 @@ import { findContentFeedbackHrefs, toContentKey } from "./_utils/content-feedbac
 import { parseFeedbackMessageContext } from "./_utils/feedback-message-context";
 
 export const getFeedbackMessage = cacheAdminData(async (id: string) => {
-  const feedback = await prisma.feedback.findUnique({
-    include: {
-      user: { select: { email: true, id: true, isAnonymous: true, name: true, username: true } },
-    },
-    where: { id },
-  });
+  const feedback = await prisma.orm.public.Feedback.where({ id })
+    .include("user", (user) => user.select("email", "id", "isAnonymous", "name", "username"))
+    .first();
 
   if (!feedback) {
     return null;

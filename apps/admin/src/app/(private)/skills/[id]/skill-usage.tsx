@@ -34,7 +34,7 @@ export async function SkillUsage({ skillId }: { skillId: string }) {
   "use cache: private";
 
   const [skill, usage] = await Promise.all([getSkill(skillId), getSkillUsage(skillId)]);
-  const counts = skill?._count ?? { chapters: 0, items: 0, lessons: 0 };
+  const counts = skill ?? { chapters: 0, items: 0, lessons: 0 };
 
   return (
     <div className="flex flex-col gap-8">

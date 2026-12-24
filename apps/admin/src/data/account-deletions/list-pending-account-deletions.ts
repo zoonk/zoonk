@@ -5,9 +5,8 @@ import { prisma } from "@zoonk/db";
 const MAX_PENDING_DELETIONS = 200;
 
 export const listPendingAccountDeletions = cacheAdminData(async () =>
-  prisma.accountDeletion.findMany({
-    orderBy: [{ deletedAt: "desc" }, { id: "asc" }],
-    take: MAX_PENDING_DELETIONS,
-    where: { analyticsRemovedAt: null },
-  }),
+  prisma.orm.public.AccountDeletion.where({ analyticsRemovedAt: null })
+    .orderBy([(row) => row.deletedAt.desc(), (row) => row.id.asc()])
+    .limit(MAX_PENDING_DELETIONS)
+    .all(),
 );

@@ -3,19 +3,20 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { prisma } from "@zoonk/db";
 
 export const getRunAiUsage = cacheAdminData(async (runId: string) => {
-  const usage = await prisma.aiCall.aggregate({
-    _count: { id: true },
-    _sum: { costUsd: true, inputTokens: true, outputTokens: true },
-    where: { runId },
-  });
+  const usage = await prisma.orm.public.AiCall.where({ runId }).aggregate((aggregate) => ({
+    calls: aggregate.count(),
+    costUsd: aggregate.sum("costUsd"),
+    inputTokens: aggregate.sum("inputTokens"),
+    outputTokens: aggregate.sum("outputTokens"),
+  }));
 
-  if (usage._count.id === 0) {
+  if (usage.calls === 0) {
     return null;
   }
 
   return {
-    costUsd: usage._sum.costUsd,
-    inputTokens: usage._sum.inputTokens ?? 0,
-    outputTokens: usage._sum.outputTokens ?? 0,
+    costUsd: usage.costUsd,
+    inputTokens: usage.inputTokens ?? 0,
+    outputTokens: usage.outputTokens ?? 0,
   };
 });

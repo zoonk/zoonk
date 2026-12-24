@@ -1,10 +1,11 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 
 export const countSubscribersByPlan = cacheAdminData(async () => {
-  const results = await prisma.$queryRaw<{ count: bigint; plan: string }[]>`
+  const results = await queryRows(
+    sql`
     WITH current_subscriptions AS (
       SELECT
         subscriptions.plan,
@@ -23,7 +24,9 @@ export const countSubscribersByPlan = cacheAdminData(async () => {
     WHERE subscription_rank = 1
     GROUP BY plan
     ORDER BY plan ASC
-  `;
+  `,
+    { count: "pg/int8@1", plan: "pg/text@1" },
+  );
 
   return results.map((row) => ({ count: Number(row.count), plan: row.plan }));
 });

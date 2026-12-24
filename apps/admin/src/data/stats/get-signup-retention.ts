@@ -4,7 +4,7 @@ import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-f
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 export type SignupRetentionRow = {
@@ -35,7 +35,8 @@ export const getSignupRetention = cacheAdminData(
       start: new Date(range.start.getTime() - MS_PER_DAY),
     });
 
-    return prisma.$queryRaw<SignupRetentionRow[]>`
+    return queryRows(
+      sql`
     WITH valid_zones AS MATERIALIZED (SELECT name FROM pg_timezone_names),
     cohort AS (
       SELECT
@@ -87,6 +88,21 @@ export const getSignupRetention = cacheAdminData(
     FROM retention
     GROUP BY signup_week
     ORDER BY signup_week DESC
-  `;
+  `,
+      {
+        d1Eligible: "pg/int4@1",
+        d1Retained: "pg/int4@1",
+        d30Eligible: "pg/int4@1",
+        d30Retained: "pg/int4@1",
+        d7Eligible: "pg/int4@1",
+        d7Retained: "pg/int4@1",
+        signupWeek: "zoonk/day@1",
+        signups: "pg/int4@1",
+        week2Eligible: "pg/int4@1",
+        week2Retained: "pg/int4@1",
+        week5Eligible: "pg/int4@1",
+        week5Retained: "pg/int4@1",
+      },
+    );
   },
 );

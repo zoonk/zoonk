@@ -1,23 +1,13 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
-
-type TaskSpendRow = {
-  calls: bigint;
-  cache_read_tokens: bigint;
-  cost_usd: number | null;
-  flex_calls: bigint;
-  input_tokens: bigint;
-  p50_latency_ms: number | null;
-  personal_cost_usd: number | null;
-  task: string;
-};
 
 export const listAiSpendByTask = cacheAdminData(async (days: number) => {
   const since = await getAiSpendSince(days);
 
-  const rows = await prisma.$queryRaw<TaskSpendRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT
       task,
       COUNT(*) AS calls,
@@ -31,7 +21,18 @@ export const listAiSpendByTask = cacheAdminData(async (days: number) => {
     WHERE created_at >= ${since}
     GROUP BY task
     ORDER BY SUM(cost_usd) DESC NULLS LAST
-  `;
+  `,
+    {
+      cache_read_tokens: "pg/int8@1",
+      calls: "pg/int8@1",
+      cost_usd: { codecId: "pg/float8@1", nullable: true },
+      flex_calls: "pg/int8@1",
+      input_tokens: "pg/int8@1",
+      p50_latency_ms: { codecId: "pg/float8@1", nullable: true },
+      personal_cost_usd: { codecId: "pg/float8@1", nullable: true },
+      task: "pg/text@1",
+    },
+  );
 
   return rows.map((row) => ({
     cacheReadTokens: Number(row.cache_read_tokens),

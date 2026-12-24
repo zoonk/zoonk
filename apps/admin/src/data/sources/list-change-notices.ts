@@ -1,19 +1,22 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 
 const MAX_CHANGE_NOTICES = 50;
 
 type ChangeNoticeOwner = "exam" | "source";
 
-const cachedListChangeNotices = cacheAdminData(async (owner: ChangeNoticeOwner, id: string) =>
-  prisma.sourceChangeNotice.findMany({
-    include: { examBlueprint: { select: { id: true, name: true } } },
-    orderBy: { createdAt: "desc" },
-    take: MAX_CHANGE_NOTICES,
-    where: owner === "exam" ? { examBlueprintId: id } : { sourceId: id },
-  }),
-);
+const cachedListChangeNotices = cacheAdminData(async (owner: ChangeNoticeOwner, id: string) => {
+  const notices = await prisma.orm.public.SourceChangeNotice.where(
+    owner === "exam" ? { examBlueprintId: id } : { sourceId: id },
+  )
+    .orderBy((notice) => notice.createdAt.desc())
+    .limit(MAX_CHANGE_NOTICES)
+    .include("examBlueprint", (exam) => exam.select("id", "name"))
+    .all();
+
+  return notices.map((notice) => ({ ...notice, fields: listOf(notice.fields) }));
+});
 
 export type AdminChangeNotice = Awaited<ReturnType<typeof listChangeNotices>>[number];
 

@@ -1,40 +1,37 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
-import { MasteryState, prisma } from "@zoonk/db";
+import { MasteryState, prisma, related } from "@zoonk/db";
 
 export const MAX_SKILL_USAGE_ROWS = 50;
 
 const cachedGetSkillUsage = cacheAdminData(async (skillId: string) => {
   const [lessons, chapters, items] = await Promise.all([
-    prisma.lessonSkill.findMany({
-      orderBy: { createdAt: "asc" },
-      select: {
-        lesson: {
-          select: { contentStatus: true, id: true, level: true, title: true, visibility: true },
-        },
-      },
-      take: MAX_SKILL_USAGE_ROWS,
-      where: { skillId },
-    }),
-    prisma.chapterSkill.findMany({
-      orderBy: { createdAt: "asc" },
-      select: { chapter: { select: { id: true, level: true, title: true, visibility: true } } },
-      take: MAX_SKILL_USAGE_ROWS,
-      where: { skillId },
-    }),
-    prisma.item.findMany({
-      orderBy: { createdAt: "asc" },
-      select: { content: true, field: true, format: true, id: true, language: true },
-      take: MAX_SKILL_USAGE_ROWS,
-      where: { skillId },
-    }),
+    prisma.orm.public.LessonSkill.where({ skillId })
+      .orderBy((row) => row.createdAt.asc())
+      .limit(MAX_SKILL_USAGE_ROWS)
+      .select("lessonId")
+      .include("lesson", (lesson) =>
+        lesson.select("contentStatus", "id", "level", "title", "visibility"),
+      )
+      .all(),
+    prisma.orm.public.ChapterSkill.where({ skillId })
+      .orderBy((row) => row.createdAt.asc())
+      .limit(MAX_SKILL_USAGE_ROWS)
+      .select("chapterId")
+      .include("chapter", (chapter) => chapter.select("id", "level", "title", "visibility"))
+      .all(),
+    prisma.orm.public.Item.where({ skillId })
+      .orderBy((row) => row.createdAt.asc())
+      .limit(MAX_SKILL_USAGE_ROWS)
+      .select("content", "field", "format", "id", "language")
+      .all(),
   ]);
 
   return {
-    chapters: chapters.map((row) => row.chapter),
+    chapters: chapters.map((row) => related(row.chapter)),
     items,
-    lessons: lessons.map((row) => row.lesson),
+    lessons: lessons.map((row) => related(row.lesson)),
   };
 });
 
@@ -43,14 +40,13 @@ export async function getSkillUsage(skillId: string) {
 }
 
 const cachedCountSkillLearnersByState = cacheAdminData(async (skillId: string) => {
-  const rows = await prisma.learnerSkill.groupBy({
-    _count: { id: true },
-    by: ["state"],
-    where: { skillId, ...trackedAnalyticsUserRelationWhere },
-  });
+  const rows = await prisma.orm.public.LearnerSkill.where({ skillId })
+    .where(trackedAnalyticsUserRelationWhere)
+    .groupBy("state")
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
 
   return Object.values(MasteryState).map((state) => ({
-    count: rows.find((row) => row.state === state)?._count.id ?? 0,
+    count: rows.find((row) => row.state === state)?.count ?? 0,
     state,
   }));
 });

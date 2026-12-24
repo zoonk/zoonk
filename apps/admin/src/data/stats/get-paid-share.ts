@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
+import { type Sql, queryRows, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 /**
@@ -77,7 +77,8 @@ export const getPaidShare = cacheAdminData(
 
     const activePaidSubscriptionSql = getActivePaidSubscriptionAtSql(sql`buckets.bucket_end`);
 
-    const results = await prisma.$queryRaw<RateTrendRow[]>`
+    const results = await queryRows(
+      sql`
       WITH buckets AS (
         ${bucketSeriesSql}
       )
@@ -99,7 +100,9 @@ export const getPaidShare = cacheAdminData(
         ) AS denominator
       FROM buckets
       ORDER BY buckets.bucket_start ASC
-    `;
+    `,
+      { date: "zoonk/day@1", denominator: "pg/int8@1", numerator: "pg/int8@1" },
+    );
 
     const trend = toRateTrendPoints(results);
     const last = results.at(-1);

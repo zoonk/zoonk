@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentFixUnit, prisma } from "@zoonk/db";
+import { type ContentFixUnit, prisma, related } from "@zoonk/db";
 import { getMainPageUrl } from "@zoonk/utils/url";
 
 export type ContentFixLocation = {
@@ -14,21 +14,17 @@ export type ContentFixLocation = {
 
 type Unit = { unit: ContentFixUnit; unitId: string };
 
-const courseSelect = {
-  id: true,
-  language: true,
-  organization: { select: { slug: true } },
-  slug: true,
-  title: true,
-} as const;
+const coursePlace = prisma.orm.public.Course.fragment((courses) =>
+  courses
+    .select("id", "language", "slug", "title")
+    .include("organization", (organization) => organization.select("slug")),
+);
 
-const chapterSelect = {
-  homeCourse: { select: courseSelect },
-  id: true,
-  language: true,
-  slug: true,
-  title: true,
-} as const;
+const chapterPlace = prisma.orm.public.Chapter.fragment((chapters) =>
+  chapters
+    .select("id", "language", "slug", "title")
+    .include("homeCourse", (course) => course.with(coursePlace)),
+);
 
 type CourseRow = {
   id: string;
@@ -82,16 +78,10 @@ function idsOf(units: readonly Unit[], kind: ContentFixUnit): string[] {
 }
 
 async function loadLessons(ids: string[]) {
-  const lessons = await prisma.lesson.findMany({
-    select: {
-      homeChapter: { select: chapterSelect },
-      id: true,
-      language: true,
-      targetLanguage: true,
-      title: true,
-    },
-    where: { id: { in: ids } },
-  });
+  const lessons = await prisma.orm.public.Lesson.where((lesson) => lesson.id.in(ids))
+    .select("id", "language", "targetLanguage", "title")
+    .include("homeChapter", (chapter) => chapter.with(chapterPlace))
+    .all();
 
   return lessons.map((lesson): [string, ContentFixLocation] => [
     lesson.id,
@@ -109,10 +99,9 @@ async function loadLessons(ids: string[]) {
 }
 
 async function loadChapters(ids: string[]) {
-  const chapters = await prisma.chapter.findMany({
-    select: chapterSelect,
-    where: { id: { in: ids } },
-  });
+  const chapters = await prisma.orm.public.Chapter.where((chapter) => chapter.id.in(ids))
+    .with(chapterPlace)
+    .all();
 
   return chapters.map((chapter): [string, ContentFixLocation] => [
     chapter.id,
@@ -121,36 +110,38 @@ async function loadChapters(ids: string[]) {
 }
 
 async function loadCourses(ids: string[]) {
-  const courses = await prisma.course.findMany({
-    select: courseSelect,
-    where: { id: { in: ids } },
-  });
+  const courses = await prisma.orm.public.Course.where((course) => course.id.in(ids))
+    .with(coursePlace)
+    .all();
 
   return courses.map((course): [string, ContentFixLocation] => [course.id, courseLocation(course)]);
 }
 
 async function loadItems(ids: string[]) {
-  const items = await prisma.item.findMany({
-    select: { id: true, skill: { select: { language: true, name: true } } },
-    where: { id: { in: ids } },
-  });
+  const items = await prisma.orm.public.Item.where((row) => row.id.in(ids))
+    .select("id")
+    .include("skill", (relation) => relation.select("language", "name"))
+    .all();
 
-  return items.map((item): [string, ContentFixLocation] => [
-    item.id,
-    {
-      adminHref: `/items/${item.id}`,
-      language: item.skill.language,
-      mainUrl: null,
-      trail: [item.skill.name, "Practice question"],
-    },
-  ]);
+  return items.map((item): [string, ContentFixLocation] => {
+    const skill = related(item.skill);
+
+    return [
+      item.id,
+      {
+        adminHref: `/items/${item.id}`,
+        language: skill.language,
+        mainUrl: null,
+        trail: [skill.name, "Practice question"],
+      },
+    ];
+  });
 }
 
 async function loadLevelTests(ids: string[]) {
-  const banks = await prisma.languageLevelTest.findMany({
-    select: { id: true, language: true, targetLanguage: true },
-    where: { id: { in: ids } },
-  });
+  const banks = await prisma.orm.public.LanguageLevelTest.where((row) => row.id.in(ids))
+    .select("id", "language", "targetLanguage")
+    .all();
 
   return banks.map((bank): [string, ContentFixLocation] => [
     bank.id,
@@ -166,30 +157,24 @@ async function loadLevelTests(ids: string[]) {
 
 async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLocation][]> {
   const [skills, sources, exams, assets, sets, maps] = await Promise.all([
-    prisma.skill.findMany({
-      select: { id: true, language: true, name: true },
-      where: { id: { in: idsOf(units, "skill") } },
-    }),
-    prisma.source.findMany({
-      select: { id: true, language: true, title: true },
-      where: { id: { in: idsOf(units, "source") } },
-    }),
-    prisma.examBlueprint.findMany({
-      select: { id: true, language: true, name: true },
-      where: { id: { in: idsOf(units, "examBlueprint") } },
-    }),
-    prisma.mediaAsset.findMany({
-      select: { alt: true, id: true, language: true },
-      where: { id: { in: idsOf(units, "mediaAsset") } },
-    }),
-    prisma.itemSet.findMany({
-      select: { id: true, language: true },
-      where: { id: { in: idsOf(units, "itemSet") } },
-    }),
-    prisma.mindMap.findMany({
-      select: { id: true, language: true, title: true },
-      where: { id: { in: idsOf(units, "mindMap") } },
-    }),
+    prisma.orm.public.Skill.where((row) => row.id.in(idsOf(units, "skill")))
+      .select("id", "language", "name")
+      .all(),
+    prisma.orm.public.Source.where((row) => row.id.in(idsOf(units, "source")))
+      .select("id", "language", "title")
+      .all(),
+    prisma.orm.public.ExamBlueprint.where((row) => row.id.in(idsOf(units, "examBlueprint")))
+      .select("id", "language", "name")
+      .all(),
+    prisma.orm.public.MediaAsset.where((row) => row.id.in(idsOf(units, "mediaAsset")))
+      .select("alt", "id", "language")
+      .all(),
+    prisma.orm.public.ItemSet.where((row) => row.id.in(idsOf(units, "itemSet")))
+      .select("id", "language")
+      .all(),
+    prisma.orm.public.MindMap.where((row) => row.id.in(idsOf(units, "mindMap")))
+      .select("id", "language", "title")
+      .all(),
   ]);
 
   return [
@@ -207,14 +192,12 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
 
 async function loadVocabulary(units: readonly Unit[]): Promise<[string, ContentFixLocation][]> {
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany({
-      select: { id: true, targetLanguage: true, word: true },
-      where: { id: { in: idsOf(units, "word") } },
-    }),
-    prisma.sentence.findMany({
-      select: { id: true, sentence: true, targetLanguage: true },
-      where: { id: { in: idsOf(units, "sentence") } },
-    }),
+    prisma.orm.public.Word.where((row) => row.id.in(idsOf(units, "word")))
+      .select("id", "targetLanguage", "word")
+      .all(),
+    prisma.orm.public.Sentence.where((row) => row.id.in(idsOf(units, "sentence")))
+      .select("id", "sentence", "targetLanguage")
+      .all(),
   ]);
 
   return [
@@ -228,31 +211,30 @@ async function loadVocabulary(units: readonly Unit[]): Promise<[string, ContentF
 
 async function loadBrands(units: readonly Unit[]): Promise<[string, ContentFixLocation][]> {
   const [products, brands, pages, problems] = await Promise.all([
-    prisma.product.findMany({
-      select: { id: true, name: true, organization: { select: { name: true } } },
-      where: { id: { in: idsOf(units, "product") } },
-    }),
-    prisma.organization.findMany({
-      select: { id: true, name: true },
-      where: { id: { in: idsOf(units, "organization") } },
-    }),
-    prisma.brandPage.findMany({
-      select: { id: true, language: true, organization: { select: { name: true } } },
-      where: { id: { in: idsOf(units, "brandPage") } },
-    }),
-    prisma.brandProblem.findMany({
-      select: { id: true, organization: { select: { name: true } }, title: true },
-      where: { id: { in: idsOf(units, "brandProblem") } },
-    }),
+    prisma.orm.public.Product.where((row) => row.id.in(idsOf(units, "product")))
+      .select("id", "name")
+      .include("organization", (relation) => relation.select("name"))
+      .all(),
+    prisma.orm.public.Organization.where((row) => row.id.in(idsOf(units, "organization")))
+      .select("id", "name")
+      .all(),
+    prisma.orm.public.BrandPage.where((row) => row.id.in(idsOf(units, "brandPage")))
+      .select("id", "language")
+      .include("organization", (relation) => relation.select("name"))
+      .all(),
+    prisma.orm.public.BrandProblem.where((row) => row.id.in(idsOf(units, "brandProblem")))
+      .select("id", "title")
+      .include("organization", (relation) => relation.select("name"))
+      .all(),
   ]);
 
   return [
-    ...products.map((row) => ({ id: row.id, trail: [row.organization.name, row.name] })),
+    ...products.map((row) => ({ id: row.id, trail: [related(row.organization).name, row.name] })),
     ...brands.map((row) => ({ id: row.id, trail: [row.name] })),
-    ...problems.map((row) => ({ id: row.id, trail: [row.organization.name, row.title] })),
+    ...problems.map((row) => ({ id: row.id, trail: [related(row.organization).name, row.title] })),
     ...pages.map((row) => ({
       id: row.id,
-      trail: [row.organization.name, `Page · ${row.language}`],
+      trail: [related(row.organization).name, `Page · ${row.language}`],
     })),
   ].map((row) => [row.id, { adminHref: null, language: null, mainUrl: null, trail: row.trail }]);
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, and, prisma, queryRows, sql } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 
 type ActivityKindTotals = {
@@ -18,23 +18,24 @@ export type UserLearningKindStat = {
 };
 
 export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
-  const [totals] = await prisma.$queryRaw<
-    [{ completedLessons: number; learningDays: number; totalLearningSeconds: number }]
-  >`
+  const [totals] = await queryRows(
+    sql`
     SELECT COALESCE(SUM(lessons_completed), 0)::int AS "completedLessons",
       COUNT(*)::int AS "learningDays",
       COALESCE(SUM(time_spent_seconds), 0)::int AS "totalLearningSeconds"
     FROM (${getLearnerActivityDaysSql()}) days
     WHERE days.user_id = ${userId}::uuid
-  `;
+  `,
+    { completedLessons: "pg/int4@1", learningDays: "pg/int4@1", totalLearningSeconds: "pg/int4@1" },
+  );
 
-  return totals;
+  return totals ?? { completedLessons: 0, learningDays: 0, totalLearningSeconds: 0 };
 });
 
 export const listUserActivityKinds = cacheAdminData(async (userId: string) => {
-  const completedActivities = await prisma.learningEvent.findMany({
-    where: { endedAt: { not: null }, kind: { not: "session" }, userId },
-  });
+  const completedActivities = await prisma.orm.public.LearningEvent.where((row) =>
+    and(row.endedAt.isNotNull(), row.kind.neq("session"), row.userId.eq(userId)),
+  ).all();
 
   return buildActivityKindStats(completedActivities);
 });

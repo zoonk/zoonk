@@ -2,7 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { type SubscriptionFilter } from "@/lib/subscription";
-import { type Subscription, prisma, sql } from "@zoonk/db";
+import { type Subscription, prisma, queryRows, sql } from "@zoonk/db";
 
 type SubscriptionUser = Awaited<ReturnType<typeof findSubscriptionUsers>>[number];
 type SubscriptionWithUser = Subscription & { user: SubscriptionUser };
@@ -20,7 +20,9 @@ const cachedListSubscriptions = cacheAdminData(
     }
 
     const [subscriptionRows, users] = await Promise.all([
-      prisma.subscription.findMany({ where: { id: { in: getSubscriptionIds(pageReferences) } } }),
+      prisma.orm.public.Subscription.where((row) =>
+        row.id.in(getSubscriptionIds(pageReferences)),
+      ).all(),
       findSubscriptionUsers({ subscriptions: pageReferences }),
     ]);
 
@@ -67,7 +69,8 @@ async function findSubscriptionPageReferences({
 }) {
   const whereCondition = getSubscriptionWhereCondition(filter);
 
-  return prisma.$queryRaw<SubscriptionPageReference[]>`
+  return queryRows(
+    sql`
     SELECT subscriptions.id, subscriptions.reference_id AS "referenceId"
     FROM subscriptions
     INNER JOIN users ON users.id = subscriptions.reference_id
@@ -78,20 +81,25 @@ async function findSubscriptionPageReferences({
       subscriptions.id DESC
     LIMIT ${limit}
     OFFSET ${offset}
-  `;
+  `,
+    { id: "pg/text@1", referenceId: "pg/text@1" },
+  );
 }
 
 async function countUserSubscriptions(filter: SubscriptionFilter) {
   const whereCondition = getSubscriptionWhereCondition(filter);
 
-  const result = await prisma.$queryRaw<[{ count: bigint }]>`
+  const [row] = await queryRows(
+    sql`
     SELECT COUNT(*) AS count
     FROM subscriptions
     INNER JOIN users ON users.id = subscriptions.reference_id
     WHERE ${whereCondition}
-  `;
+  `,
+    { count: "pg/int8@1" },
+  );
 
-  return Number(result[0].count);
+  return Number(row?.count ?? 0);
 }
 
 function getSubscriptionWhereCondition(filter: SubscriptionFilter) {
@@ -137,7 +145,7 @@ async function findSubscriptionUsers<T extends { referenceId: string }>({
     return [];
   }
 
-  return prisma.user.findMany({ where: { id: { in: userIds } } });
+  return prisma.orm.public.User.where((user) => user.id.in(userIds)).all();
 }
 
 function addUserToSubscription({

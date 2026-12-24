@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { type PlanItemStatus, prisma } from "@zoonk/db";
+import { type PlanItemStatus, and, prisma } from "@zoonk/db";
 
 const RECENT_PLAN_CHANGES = 20;
 
@@ -9,52 +9,55 @@ const PLANNED_STATUSES: PlanItemStatus[] = ["done", "testedOut", "todo"];
 
 /** The stage of a plan's first item still to do, with its lessons in order; null once none is left. */
 async function findCurrentStage(planId: string) {
-  const next = await prisma.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { id: true, stage: true, titleSnapshot: true },
-    where: { planId, status: "todo" },
-  });
+  const next = await prisma.orm.public.PlanItem.where({ planId, status: "todo" })
+    .orderBy((row) => row.position.asc())
+    .select("id", "stage", "titleSnapshot")
+    .first();
 
   if (!next || next.stage === null) {
     return null;
   }
 
-  const lessons = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: { id: true, status: true },
-    where: { kind: "lesson", planId, stage: next.stage, status: { in: PLANNED_STATUSES } },
-  });
+  const lessons = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.planId.eq(planId),
+      row.stage.eq(next.stage),
+      row.status.in(PLANNED_STATUSES),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("id", "status")
+    .all();
 
   return { lessons, nextId: next.id, title: next.titleSnapshot };
 }
 
 export const listUserGoals = cacheAdminData(async (userId: string) => {
-  const goals = await prisma.goal.findMany({
-    include: {
-      examBlueprint: { select: { id: true, name: true } },
-      plan: {
-        include: { changes: { orderBy: { createdAt: "desc" }, take: RECENT_PLAN_CHANGES } },
-        omit: { graph: true, settings: true },
-      },
-      primaryCourse: { select: { id: true, title: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    where: { userId },
-  });
+  const goals = await prisma.orm.public.Goal.where({ userId })
+    .orderBy((goal) => goal.createdAt.desc())
+    .include("examBlueprint", (exam) => exam.select("id", "name"))
+    .include("plan", (plan) =>
+      plan
+        .select("id", "version")
+        .include("changes", (changes) =>
+          changes.orderBy((change) => change.createdAt.desc()).limit(RECENT_PLAN_CHANGES),
+        ),
+    )
+    .include("primaryCourse", (course) => course.select("id", "title"))
+    .all();
 
   const planIds = goals.flatMap((goal) => (goal.plan ? [goal.plan.id] : []));
 
-  // Counted for these plans only: a relation `_count` would count every plan's items.
-  const itemCounts = await prisma.planItem.groupBy({
-    _count: { id: true },
-    by: ["planId", "status"],
-    where: { kind: "lesson", planId: { in: planIds } },
-  });
+  const itemCounts = await prisma.orm.public.PlanItem.where({ kind: "lesson" })
+    .where((item) => item.planId.in(planIds))
+    .groupBy("planId", "status")
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
 
   const countItems = (planId: string, statuses: readonly string[]) =>
     itemCounts
       .filter((row) => row.planId === planId && statuses.includes(row.status))
-      .reduce((total, row) => total + row._count.id, 0);
+      .reduce((total, row) => total + row.count, 0);
 
   const currentStages = new Map(
     await Promise.all(

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { type User, prisma } from "@zoonk/db";
+import { type User, and, countRows, prisma, queryRows, sql } from "@zoonk/db";
 
 export type BrainPowerLeader = {
   brainPower: number;
@@ -21,21 +21,35 @@ const cachedListBrainPowerLeaders = cacheAdminData(
 
     const [brainPowerByUser, total] = await Promise.all([
       listBrainPowerByUser({ ...days, limit, offset }),
-      prisma.user.count({ where: { dailyProgress: { some: getBrainPowerProgressWhere(days) } } }),
+      countRows(
+        prisma.orm.public.User.where((user) =>
+          user.dailyProgress.some((day) =>
+            and(
+              day.brainPowerEarned.gt(0),
+              day.date.gte(days.startDate),
+              day.date.lte(days.endDate),
+            ),
+          ),
+        ),
+      ),
     ]);
 
     const userIds = brainPowerByUser.map((row) => row.userId);
 
     const [users, lastActivityDays] = await Promise.all([
-      prisma.user.findMany({ where: { id: { in: userIds } } }),
-      prisma.dailyProgress.groupBy({
-        _max: { date: true },
-        by: ["userId"],
-        where: { lessonsCompleted: { gt: 0 }, userId: { in: userIds } },
-      }),
+      prisma.orm.public.User.where((row) => row.id.in(userIds)).all(),
+      queryRows(
+        sql`
+          SELECT user_id AS "userId", MAX(date) AS "lastDay"
+          FROM daily_progress
+          WHERE lessons_completed > 0 AND user_id = ANY(${userIds}::uuid[])
+          GROUP BY user_id
+        `,
+        { lastDay: "zoonk/day@1", userId: "pg/text@1" },
+      ),
     ]);
 
-    const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row._max.date]));
+    const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row.lastDay]));
 
     const leaders = mergeBrainPowerWithUsers({
       brainPowerByUser,
@@ -66,7 +80,8 @@ export function listBrainPowerLeaders({
   return cachedListBrainPowerLeaders(startDate.toISOString(), endDate.toISOString(), limit, offset);
 }
 
-function listBrainPowerByUser({
+/** Prisma can group by learner but not order or page the groups by a total. */
+async function listBrainPowerByUser({
   endDate,
   limit,
   offset,
@@ -77,23 +92,30 @@ function listBrainPowerByUser({
   offset: number;
   startDate: Date;
 }) {
-  return prisma.dailyProgress.groupBy({
-    _sum: { brainPowerEarned: true, lessonsCompleted: true, timeSpentSeconds: true },
-    by: ["userId"],
-    having: { brainPowerEarned: { _sum: { gt: 0 } } },
-    orderBy: [{ _sum: { brainPowerEarned: "desc" } }, { userId: "asc" }],
-    skip: offset,
-    take: limit,
-    // Every day in the period, so activities and time on a day without Brain Power still count.
-    where: { date: { gte: startDate, lte: endDate } },
-  });
+  // Every day in the period, so activities and time on a day without Brain Power still count.
+  return queryRows(
+    sql`
+      SELECT
+        user_id AS "userId",
+        SUM(brain_power_earned) AS "brainPower",
+        SUM(lessons_completed) AS "activitiesCompleted",
+        SUM(time_spent_seconds) AS "timeSpentSeconds"
+      FROM daily_progress
+      WHERE date >= ${startDate}::date AND date <= ${endDate}::date
+      GROUP BY user_id
+      HAVING SUM(brain_power_earned) > 0
+      ORDER BY SUM(brain_power_earned) DESC, user_id ASC
+      LIMIT ${limit} OFFSET ${offset}
+    `,
+    {
+      activitiesCompleted: "pg/int8number@1",
+      brainPower: "pg/int8number@1",
+      timeSpentSeconds: "pg/int8number@1",
+      userId: "pg/text@1",
+    },
+  );
 }
 
-function getBrainPowerProgressWhere({ endDate, startDate }: { endDate: Date; startDate: Date }) {
-  return { brainPowerEarned: { gt: 0 }, date: { gte: startDate, lte: endDate } };
-}
-
-/** Prisma can rank the grouped totals but can't include each user in the same group query. */
 function mergeBrainPowerWithUsers({
   brainPowerByUser,
   lastActivityDates,
@@ -101,7 +123,7 @@ function mergeBrainPowerWithUsers({
   users,
 }: {
   brainPowerByUser: BrainPowerByUser[];
-  lastActivityDates: Map<string, Date | null>;
+  lastActivityDates: Map<string, Date>;
   offset: number;
   users: User[];
 }): BrainPowerLeader[] {
@@ -117,11 +139,11 @@ function mergeBrainPowerWithUsers({
 
     return [
       {
-        activitiesCompleted: row._sum.lessonsCompleted ?? 0,
-        brainPower: row._sum.brainPowerEarned ?? 0,
+        activitiesCompleted: row.activitiesCompleted,
+        brainPower: row.brainPower,
         lastActivityDate: lastActivityDates.get(row.userId) ?? null,
         rank: offset + index + 1,
-        timeSpentSeconds: row._sum.timeSpentSeconds ?? 0,
+        timeSpentSeconds: row.timeSpentSeconds,
         user,
       },
     ];

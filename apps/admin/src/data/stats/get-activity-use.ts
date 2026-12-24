@@ -2,7 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getZonedRange } from "@/lib/zoned-range";
 import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
 
 export type ActivityUseRow = {
@@ -26,8 +26,6 @@ export type ActivityUse = {
 
 const LANGUAGE_SUBJECT: CourseCategory = "languages";
 
-type ActivityUseSqlRow = ActivityUseRow & { allSubjects: boolean; subject: string | null };
-
 const EMPTY_ROW: ActivityUseRow = {
   activityScreens: 0,
   keptActivities: 0,
@@ -48,7 +46,8 @@ const EMPTY_ROW: ActivityUseRow = {
 export const getActivityUse = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
   const range = getZonedRange({ end, start, timeZone });
 
-  const rows = await prisma.$queryRaw<ActivityUseSqlRow[]>(sql`
+  const rows = await queryRows(
+    sql`
     WITH dated AS (
       SELECT
         lesson_id,
@@ -135,7 +134,18 @@ export const getActivityUse = cacheAdminData(async (start: Date, end: Date, time
     LEFT JOIN course_categories categories
       ON categories.course_id = lessons.course_id AND NOT lessons.language
     GROUP BY subject
-  `);
+  `,
+    {
+      activityScreens: "pg/int4@1",
+      allSubjects: "pg/bool@1",
+      keptActivities: "pg/int4@1",
+      lessons: "pg/int4@1",
+      lessonsWithActivity: "pg/int4@1",
+      plannedActivities: "pg/int4@1",
+      screens: "pg/int4@1",
+      subject: { codecId: "pg/text@1", nullable: true },
+    },
+  );
 
   return {
     all: rows.find((row) => row.allSubjects) ?? EMPTY_ROW,

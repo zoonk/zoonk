@@ -8,12 +8,11 @@ import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { CompanyLogo } from "@/components/company-logo";
 import { AdminPagination } from "@/components/pagination";
 import { StateMark } from "@/components/state-mark";
-import { listCompanies } from "@/data/companies/list-companies";
+import { type ListedCompany, listCompanies } from "@/data/companies/list-companies";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { type StaffBrandPage } from "@zoonk/core/brands/pages/manage";
 import { TableCell } from "@zoonk/ui/components/table";
 import { CompanyMenu } from "./company-menu";
 import { CopyLinkButton } from "./copy-link-button";
@@ -26,7 +25,7 @@ const COLUMNS: AdminTableColumn[] = [
 ];
 
 /** The furthest thing that happened to it, since each one makes the ones before old news. */
-function PageState({ page, timeZone }: { page: StaffBrandPage; timeZone: string }) {
+function PageState({ page, timeZone }: { page: ListedCompany; timeZone: string }) {
   if (page.removedAt) {
     return <StateMark state="deleted">Taken down</StateMark>;
   }
@@ -64,7 +63,7 @@ function PageState({ page, timeZone }: { page: StaffBrandPage; timeZone: string 
   );
 }
 
-function CompanyRow({ page, timeZone }: { page: StaffBrandPage; timeZone: string }) {
+function CompanyRow({ page, timeZone }: { page: ListedCompany; timeZone: string }) {
   const { link, organization, organizationId, removedAt } = page;
   const website = organization.domain ?? organization.slug;
 

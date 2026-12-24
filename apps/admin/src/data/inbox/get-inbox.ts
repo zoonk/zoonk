@@ -6,8 +6,6 @@ import { prisma } from "@zoonk/db";
 
 type InboxQueue = { count: number; oldest: Date | null };
 
-const waiting = { _count: { id: true }, _min: { createdAt: true } } as const;
-
 /**
  * How much waits in each queue, and since when. The sidebar and Home both read it, once per
  * request.
@@ -21,24 +19,28 @@ export const getInbox = cacheAdminData(async () => {
     accountDeletions,
     pageDisputes,
   ] = await Promise.all([
-    prisma.feedback.aggregate({ ...waiting, where: { status: "new" } }),
+    prisma.orm.public.Feedback.where({ status: "new" }).aggregate((aggregate) => ({
+      count: aggregate.count(),
+      oldest: aggregate.min("createdAt"),
+    })),
     listDisputedTakesForAdmin({ labelState: "unlabeled" }),
-    prisma.contentFix.aggregate({ ...waiting, where: { status: "proposed" } }),
-    prisma.contentReviewFlag.aggregate({ ...waiting, where: { status: "open" } }),
-    prisma.accountDeletion.aggregate({
-      _count: { id: true },
-      _min: { deletedAt: true },
-      where: { analyticsRemovedAt: null },
-    }),
+    prisma.orm.public.ContentFix.where({ status: "proposed" }).aggregate((aggregate) => ({
+      count: aggregate.count(),
+      oldest: aggregate.min("createdAt"),
+    })),
+    prisma.orm.public.ContentReviewFlag.where({ status: "open" }).aggregate((aggregate) => ({
+      count: aggregate.count(),
+      oldest: aggregate.min("createdAt"),
+    })),
+    prisma.orm.public.AccountDeletion.where({ analyticsRemovedAt: null }).aggregate(
+      (aggregate) => ({ count: aggregate.count(), oldest: aggregate.min("deletedAt") }),
+    ),
     countClaimDisputes(),
   ]);
 
   return {
-    accountDeletions: {
-      count: accountDeletions._count.id,
-      oldest: accountDeletions._min.deletedAt,
-    },
-    contentFixes: { count: contentFixes._count.id, oldest: contentFixes._min.createdAt },
+    accountDeletions,
+    contentFixes,
     // Unlabeled recordings are listed oldest dispute first.
     disputedRecordings:
       disputedRecordings.status === "ready"
@@ -47,9 +49,9 @@ export const getInbox = cacheAdminData(async () => {
             oldest: disputedRecordings.takes[0]?.disputedAt ?? null,
           }
         : { count: 0, oldest: null },
-    feedback: { count: feedback._count.id, oldest: feedback._min.createdAt },
-    pageDisputes: { count: pageDisputes._count.id, oldest: pageDisputes._min.createdAt },
-    sourceChanges: { count: sourceChanges._count.id, oldest: sourceChanges._min.createdAt },
+    feedback,
+    pageDisputes,
+    sourceChanges,
   } satisfies Record<string, InboxQueue>;
 });
 

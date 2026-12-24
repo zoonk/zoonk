@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 
 const RECENT_DAYS = 14;
 
@@ -9,11 +9,17 @@ const RECENT_BLOCKS = 400;
 
 /** What a learner finished, by the local day they finished it on and its goal, newest first. */
 export const listUserStudyDays = cacheAdminData(async (userId: string) => {
-  const blocks = await prisma.studySessionBlock.findMany({
-    include: { session: { include: { goal: true } } },
-    orderBy: { completedAt: "desc" },
-    take: RECENT_BLOCKS,
-    where: { finishedOn: { not: null }, session: { userId }, status: "completed" },
+  const rows = await prisma.orm.public.StudySessionBlock.where((row) =>
+    and(row.finishedOn.isNotNull(), row.session.some({ userId }), row.status.eq("completed")),
+  )
+    .orderBy((row) => row.completedAt.desc())
+    .limit(RECENT_BLOCKS)
+    .include("session", (session) => session.include("goal"))
+    .all();
+
+  const blocks = rows.map((block) => {
+    const session = related(block.session);
+    return { ...block, session: { ...session, goal: related(session.goal) } };
   });
 
   const days = Map.groupBy(

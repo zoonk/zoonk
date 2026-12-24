@@ -7,25 +7,36 @@ const SOURCE_EXCERPT_LENGTH = 3000;
 
 const cachedGetSource = cacheAdminData(async (sourceId: string) => {
   const [source, publicText] = await Promise.all([
-    prisma.source.findUnique({
-      include: {
-        _count: {
-          select: {
-            changeNotices: true,
-            examBlueprints: true,
-            items: true,
-            learnerSources: { where: trackedAnalyticsUserRelationWhere },
-          },
-        },
-        owner: { select: { email: true, id: true, name: true } },
-      },
-      omit: { blobUrl: true, extractedText: true },
-      where: { id: sourceId },
-    }),
-    prisma.source.findFirst({
-      select: { extractedText: true },
-      where: { id: sourceId, visibility: "public" },
-    }),
+    prisma.orm.public.Source.where({ id: sourceId })
+      .select(
+        "contentHash",
+        "createdAt",
+        "fetchedAt",
+        "id",
+        "kind",
+        "language",
+        "mimeType",
+        "nextCheckAt",
+        "publisher",
+        "reusePolicy",
+        "structure",
+        "title",
+        "updatedAt",
+        "url",
+        "validUntil",
+        "visibility",
+      )
+      .include("changeNotices", (notices) => notices.count())
+      .include("examBlueprints", (exams) => exams.count())
+      .include("items", (items) => items.count())
+      .include("learnerSources", (sources) =>
+        sources.where(trackedAnalyticsUserRelationWhere).count(),
+      )
+      .include("owner", (owner) => owner.select("email", "id", "name"))
+      .first(),
+    prisma.orm.public.Source.where({ id: sourceId, visibility: "public" })
+      .select("extractedText")
+      .first(),
   ]);
 
   if (!source) {
@@ -34,12 +45,14 @@ const cachedGetSource = cacheAdminData(async (sourceId: string) => {
 
   if (source.visibility === "private") {
     return {
-      _count: source._count,
       createdAt: source.createdAt,
+      examBlueprints: source.examBlueprints,
       fetchedAt: source.fetchedAt,
       id: source.id,
+      items: source.items,
       kind: source.kind,
       language: source.language,
+      learnerSources: source.learnerSources,
       owner: source.owner,
       updatedAt: source.updatedAt,
       visibility: "private" as const,

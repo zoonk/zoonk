@@ -1,7 +1,7 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { FeedbackStatus, prisma } from "@zoonk/db";
+import { FeedbackStatus, found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -32,7 +32,7 @@ export async function updateMessageStatusAction(
   }
 
   const { error } = await safeAsync(() =>
-    prisma.feedback.update({ data: { status }, where: { id: messageId } }),
+    found(prisma.orm.public.Feedback.where({ id: messageId }).updateAll({ status })),
   );
 
   if (error) {

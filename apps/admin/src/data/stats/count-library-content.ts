@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 
 export const countLibraryContent = cacheAdminData(async () => {
   const [
@@ -17,17 +17,17 @@ export const countLibraryContent = cacheAdminData(async () => {
     sources,
     examBlueprints,
   ] = await Promise.all([
-    prisma.course.count({ where: { courseChapters: { some: {} } } }),
-    prisma.chapter.count({ where: { outlineStatus: "completed" } }),
-    prisma.lesson.count({ where: { contentStatus: "completed" } }),
-    prisma.lesson.count(),
-    prisma.step.count({ where: CURRENT_STEPS }),
-    prisma.skill.count({ where: { mergedIntoId: null } }),
-    prisma.item.count(),
-    prisma.mediaAsset.count({ where: { kind: "image" } }),
-    prisma.mediaAsset.count({ where: { kind: "audio" } }),
-    prisma.source.count(),
-    prisma.examBlueprint.count(),
+    countRows(prisma.orm.public.Course.where((row) => row.courseChapters.some())),
+    countRows(prisma.orm.public.Chapter.where({ outlineStatus: "completed" })),
+    countRows(prisma.orm.public.Lesson.where({ contentStatus: "completed" })),
+    countRows(prisma.orm.public.Lesson),
+    countRows(prisma.orm.public.Step.where(CURRENT_STEPS)),
+    countRows(prisma.orm.public.Skill.where({ mergedIntoId: null })),
+    countRows(prisma.orm.public.Item),
+    countRows(prisma.orm.public.MediaAsset.where({ kind: "image" })),
+    countRows(prisma.orm.public.MediaAsset.where({ kind: "audio" })),
+    countRows(prisma.orm.public.Source),
+    countRows(prisma.orm.public.ExamBlueprint),
   ]);
 
   return {

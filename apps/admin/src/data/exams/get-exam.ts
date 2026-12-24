@@ -6,28 +6,15 @@ import { prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 
 const cachedGetExam = cacheAdminData(async (examBlueprintId: string) => {
-  const exam = await prisma.examBlueprint.findUnique({
-    include: {
-      _count: {
-        select: {
-          changeNotices: true,
-          goals: { where: trackedAnalyticsUserRelationWhere },
-          items: true,
-        },
-      },
-      skillGraphs: {
-        select: {
-          generatedAt: true,
-          graph: true,
-          language: true,
-          model: true,
-          promptVersion: true,
-        },
-      },
-      source: { select: { id: true, title: true, visibility: true } },
-    },
-    where: { id: examBlueprintId },
-  });
+  const exam = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+    .include("changeNotices", (notices) => notices.count())
+    .include("goals", (goals) => goals.where(trackedAnalyticsUserRelationWhere).count())
+    .include("items", (items) => items.count())
+    .include("skillGraphs", (graphs) =>
+      graphs.select("generatedAt", "graph", "language", "model", "promptVersion"),
+    )
+    .include("source", (source) => source.select("id", "title", "visibility"))
+    .first();
 
   if (!exam) {
     return null;

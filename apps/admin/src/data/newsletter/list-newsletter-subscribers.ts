@@ -1,24 +1,24 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { countRows, likePattern, prisma } from "@zoonk/db";
 import { type NewsletterSource } from "@zoonk/db/enums";
-import { escapeLike } from "@zoonk/db/utils";
 
 export type NewsletterFilters = { language?: string; search?: string; source?: NewsletterSource };
 
 /** The list and its CSV read the same rows: addresses still subscribed, narrowed by the page's filters. */
-function getActiveSubscriberWhere({ language, search, source }: NewsletterFilters) {
+function activeSubscribers({ language, search, source }: NewsletterFilters) {
   const email = search?.trim().toLowerCase();
 
-  return {
-    ...(email && { email: { contains: escapeLike(email) } }),
-    ...(language && { locale: language }),
-    ...(source && { source }),
-    unsubscribedAt: null,
-  };
+  return prisma.orm.public.NewsletterSubscriber.where({ unsubscribedAt: null })
+    .with(
+      (subscribers) =>
+        email && subscribers.where((row) => row.email.like(likePattern.contains(email))),
+    )
+    .with((subscribers) => language && subscribers.where({ locale: language }))
+    .with((subscribers) => source && subscribers.where({ source }));
 }
 
-const SUBSCRIBER_FIELDS = { email: true, id: true, locale: true, source: true, subscribedAt: true };
+const SUBSCRIBER_FIELDS = ["email", "id", "locale", "source", "subscribedAt"] as const;
 
 const cachedListNewsletterSubscribers = cacheAdminData(
   async (
@@ -28,17 +28,16 @@ const cachedListNewsletterSubscribers = cacheAdminData(
     search?: string,
     source?: NewsletterSource,
   ) => {
-    const where = getActiveSubscriberWhere({ language, search, source });
+    const matching = activeSubscribers({ language, search, source });
 
     const [subscribers, total] = await Promise.all([
-      prisma.newsletterSubscriber.findMany({
-        orderBy: [{ subscribedAt: "desc" }, { id: "asc" }],
-        select: SUBSCRIBER_FIELDS,
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.newsletterSubscriber.count({ where }),
+      matching
+        .orderBy([(row) => row.subscribedAt.desc(), (row) => row.id.asc()])
+        .offset(offset)
+        .limit(limit)
+        .select(...SUBSCRIBER_FIELDS)
+        .all(),
+      countRows(matching),
     ]);
 
     return { subscribers, total };
@@ -65,6 +64,15 @@ export async function listNewsletterSubscribers({
 
 const EXPORT_BATCH_SIZE = 1000;
 
+async function readExportBatch(filters: NewsletterFilters, afterId?: string) {
+  return activeSubscribers(filters)
+    .with((subscribers) => afterId && subscribers.where((row) => row.id.gt(afterId)))
+    .orderBy((row) => row.id.asc())
+    .limit(EXPORT_BATCH_SIZE)
+    .select(...SUBSCRIBER_FIELDS)
+    .all();
+}
+
 /**
  * Every row the list shows across all its pages, read in id order a batch at a time. It runs while
  * the CSV streams, after the request's own scope has ended, so the export route checks staff access
@@ -75,12 +83,7 @@ export async function* readNewsletterSubscribersForExport(filters: NewsletterFil
 
   while (true) {
     // oxlint-disable-next-line no-await-in-loop -- each batch starts after the last one's id
-    const batch = await prisma.newsletterSubscriber.findMany({
-      orderBy: { id: "asc" },
-      select: SUBSCRIBER_FIELDS,
-      take: EXPORT_BATCH_SIZE,
-      where: { ...getActiveSubscriberWhere(filters), ...(afterId && { id: { gt: afterId } }) },
-    });
+    const batch = await readExportBatch(filters, afterId);
 
     yield* batch;
 

@@ -7,12 +7,10 @@ import {
   readContentFixEffects,
 } from "@zoonk/core/content-fixes/contract";
 import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
-import { prisma } from "@zoonk/db";
+import { type Filter, countRows, prisma, related } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { loadContentFixLocations } from "./content-fix-locations";
-
-const person = { select: { email: true, id: true, name: true } } as const;
 
 function idsOf(changes: readonly StoredChange[], model: StoredChange["model"]): string[] {
   return changes.filter((change) => change.model === model).map((change) => change.id);
@@ -34,24 +32,27 @@ async function loadVocabularyLabels(changes: readonly StoredChange[]) {
   const lessonSentences = lessonRowIds(changes, "LessonSentence");
 
   const [words, sentences, guides, lessons] = await Promise.all([
-    prisma.word.findMany({
-      select: { id: true, word: true },
-      where: { id: { in: [...idsOf(changes, "Word"), ...lessonWords.map((row) => row.id)] } },
-    }),
-    prisma.sentence.findMany({
-      select: { id: true, sentence: true },
-      where: {
-        id: { in: [...idsOf(changes, "Sentence"), ...lessonSentences.map((row) => row.id)] },
-      },
-    }),
-    prisma.wordPronunciation.findMany({
-      select: { id: true, userLanguage: true, word: { select: { word: true } } },
-      where: { id: { in: idsOf(changes, "WordPronunciation") } },
-    }),
-    prisma.lesson.findMany({
-      select: { id: true, title: true },
-      where: { id: { in: [...lessonWords, ...lessonSentences].map((row) => row.lessonId) } },
-    }),
+    prisma.orm.public.Word.where((word) =>
+      word.id.in([...idsOf(changes, "Word"), ...lessonWords.map((row) => row.id)]),
+    )
+      .select("id", "word")
+      .all(),
+    prisma.orm.public.Sentence.where((sentence) =>
+      sentence.id.in([...idsOf(changes, "Sentence"), ...lessonSentences.map((row) => row.id)]),
+    )
+      .select("id", "sentence")
+      .all(),
+    prisma.orm.public.WordPronunciation.where((row) =>
+      row.id.in(idsOf(changes, "WordPronunciation")),
+    )
+      .select("id", "userLanguage")
+      .include("word", (relation) => relation.select("word"))
+      .all(),
+    prisma.orm.public.Lesson.where((lesson) =>
+      lesson.id.in([...lessonWords, ...lessonSentences].map((row) => row.lessonId)),
+    )
+      .select("id", "title")
+      .all(),
   ]);
 
   const texts = new Map([
@@ -66,7 +67,7 @@ async function loadVocabularyLabels(changes: readonly StoredChange[]) {
     ...sentences.map((row): [string, string] => [row.id, `Sentence “${row.sentence}”`]),
     ...guides.map((guide): [string, string] => [
       guide.id,
-      `How to say “${guide.word.word}” · for ${guide.userLanguage} speakers`,
+      `How to say “${related(guide.word).word}” · for ${guide.userLanguage} speakers`,
     ]),
     ...[...lessonWords, ...lessonSentences].map(({ id, lessonId }): [string, string] => [
       `${lessonId}:${id}`,
@@ -121,13 +122,19 @@ async function loadStructureNames(changes: readonly StoredChange[]): Promise<Map
     return new Map();
   }
 
-  const where = { id: { in: ids } };
-
   const [chapters, lessons, skills, courses] = await Promise.all([
-    prisma.chapter.findMany({ select: { id: true, title: true }, where }),
-    prisma.lesson.findMany({ select: { id: true, title: true }, where }),
-    prisma.skill.findMany({ select: { id: true, name: true }, where }),
-    prisma.course.findMany({ select: { id: true, title: true }, where }),
+    prisma.orm.public.Chapter.where((chapter) => chapter.id.in(ids))
+      .select("id", "title")
+      .all(),
+    prisma.orm.public.Lesson.where((lesson) => lesson.id.in(ids))
+      .select("id", "title")
+      .all(),
+    prisma.orm.public.Skill.where((skill) => skill.id.in(ids))
+      .select("id", "name")
+      .all(),
+    prisma.orm.public.Course.where((course) => course.id.in(ids))
+      .select("id", "title")
+      .all(),
   ]);
 
   return new Map([
@@ -139,14 +146,15 @@ async function loadStructureNames(changes: readonly StoredChange[]): Promise<Map
 /** What each changed row is, in the reviewer's terms. A row deleted since has no label. */
 async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<string, string>> {
   const [steps, explanations, vocabulary] = await Promise.all([
-    prisma.step.findMany({
-      select: { id: true, kind: true, position: true },
-      where: { id: { in: idsOf(changes, "Step") } },
-    }),
-    prisma.answerExplanation.findMany({
-      select: { id: true, step: { select: { kind: true, position: true } } },
-      where: { id: { in: idsOf(changes, "AnswerExplanation") } },
-    }),
+    prisma.orm.public.Step.where((row) => row.id.in(idsOf(changes, "Step")))
+      .select("id", "kind", "position")
+      .all(),
+    prisma.orm.public.AnswerExplanation.where((row) =>
+      row.id.in(idsOf(changes, "AnswerExplanation")),
+    )
+      .select("id")
+      .include("step", (relation) => relation.select("kind", "position"))
+      .all(),
     loadVocabularyLabels(changes),
   ]);
 
@@ -188,29 +196,26 @@ async function loadPictures(changes: readonly StoredChange[]) {
 
   const assets =
     ids.length > 0
-      ? await prisma.mediaAsset.findMany({
-          select: { alt: true, id: true, url: true },
-          where: { id: { in: ids } },
-        })
+      ? await prisma.orm.public.MediaAsset.where((asset) => asset.id.in(ids))
+          .select("alt", "id", "url")
+          .all()
       : [];
 
   return new Map(assets.map((asset) => [asset.id, asset]));
 }
 
-const fixInclude = {
-  decider: person,
-  feedback: { select: { createdAt: true, id: true, message: true } },
-  proposer: person,
-  revertedBy: { orderBy: { createdAt: "desc" }, select: { id: true, status: true } },
-  reverts: { select: { id: true } },
-} as const;
-
-function findFixes(where: { batchId: string } | { id: string }) {
-  return prisma.contentFix.findMany({
-    include: fixInclude,
-    orderBy: { id: "asc" },
-    where: { ...where, organizationId: null },
-  });
+async function findFixes(matching: Filter<"ContentFix">) {
+  return prisma.orm.public.ContentFix.where(matching)
+    .where({ organizationId: null })
+    .orderBy((fix) => fix.id.asc())
+    .include("decider", (person) => person.select("email", "id", "name"))
+    .include("feedback", (feedback) => feedback.select("createdAt", "id", "message"))
+    .include("proposer", (person) => person.select("email", "id", "name"))
+    .include("revertedBy", (reverts) =>
+      reverts.orderBy((fix) => fix.createdAt.desc()).select("id", "status"),
+    )
+    .include("reverts", (fix) => fix.select("id"))
+    .all();
 }
 
 type FixRow = Awaited<ReturnType<typeof findFixes>>[number];
@@ -242,7 +247,7 @@ async function toDetails(fixes: readonly FixRow[]) {
 export type ContentFixDetail = Awaited<ReturnType<typeof toDetails>>[number];
 
 export const getContentFix = cacheAdminData(async (id: string) => {
-  const [fix] = await findFixes({ id });
+  const [fix] = await findFixes((row) => row.id.eq(id));
 
   if (!fix) {
     return null;
@@ -250,7 +255,7 @@ export const getContentFix = cacheAdminData(async (id: string) => {
 
   const [[detail], batchSize] = await Promise.all([
     toDetails([fix]),
-    prisma.contentFix.count({ where: { batchId: fix.batchId } }),
+    countRows(prisma.orm.public.ContentFix.where({ batchId: fix.batchId })),
   ]);
 
   return detail ? { ...detail, batchSize } : null;
@@ -258,7 +263,7 @@ export const getContentFix = cacheAdminData(async (id: string) => {
 
 /** Every fix proposed together, in the order the proposal listed them. */
 export const getContentFixBatch = cacheAdminData(async (batchId: string) => {
-  const fixes = await findFixes({ batchId });
+  const fixes = await findFixes((fix) => fix.batchId.eq(batchId));
 
   return fixes.length > 0 ? toDetails(fixes) : null;
 });

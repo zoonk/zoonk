@@ -1,9 +1,9 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, queryRows, sql } from "@zoonk/db";
 import {
+  PROMPT_OUTCOME_COLUMNS,
   type PromptOutcome,
-  type PromptOutcomeRow,
   loadPrompts,
   promptOutcomesSql,
 } from "./_utils/prompt-outcomes";
@@ -56,15 +56,18 @@ const cachedListPrompts = cacheAdminData(
     const outcomeFilter = outcome ? sql`outcome = ${outcome}` : sql`TRUE`;
 
     const [rows, [count]] = await Promise.all([
-      prisma.$queryRaw<PromptOutcomeRow[]>(promptPageSql({ limit, offset, outcome, where })),
-      prisma.$queryRaw<[{ total: bigint }]>`
+      queryRows(promptPageSql({ limit, offset, outcome, where }), PROMPT_OUTCOME_COLUMNS),
+      queryRows(
+        sql`
         SELECT COUNT(*) AS total
         FROM (${promptOutcomesSql({ where })}) prompts
         WHERE ${outcomeFilter}
       `,
+        { total: "pg/int8@1" },
+      ),
     ]);
 
-    return { prompts: await loadPrompts(rows), total: Number(count.total) };
+    return { prompts: await loadPrompts(rows), total: Number(count?.total ?? 0) };
   },
 );
 

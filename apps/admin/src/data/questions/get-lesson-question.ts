@@ -2,32 +2,25 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { prisma } from "@zoonk/db";
-import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
+import { reviewedQuestion, toReviewedQuestion } from "./_utils/question-review";
 
 export const getLessonQuestion = cacheAdminData(async (id: string) => {
-  const question = await prisma.lessonQuestion.findUnique({
-    include: lessonQuestionReviewInclude,
-    omit: { contextSnapshot: true },
-    where: { id },
-  });
+  const row = await prisma.orm.public.LessonQuestion.where({ id }).with(reviewedQuestion).first();
 
-  if (!question) {
+  if (!row) {
     return null;
   }
 
+  const question = toReviewedQuestion(row);
   const status = readAnswerStatus({ now: new Date(), question });
 
   const dismissal =
     status === "failed"
-      ? await prisma.aiFailureDismissal.findUnique({
-          where: {
-            workflow_targetId_run: {
-              run: String(question.generationRevision),
-              targetId: question.id,
-              workflow: "lessonQuestion",
-            },
-          },
-        })
+      ? await prisma.orm.public.AiFailureDismissal.where({
+          run: String(question.generationRevision),
+          targetId: question.id,
+          workflow: "lessonQuestion",
+        }).first()
       : null;
 
   return { ...question, failureDismissedAt: dismissal?.dismissedAt ?? null, status };

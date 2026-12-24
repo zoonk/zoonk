@@ -1,12 +1,11 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
-import { type LibraryVisibility, type SourceKind, prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import { type LibraryVisibility, type SourceKind, countRows, likePattern, prisma } from "@zoonk/db";
 import { redactSourceTitle } from "./_utils/source-title";
 
 /** A private upload's title can be personal data, so it's never searchable. */
-function buildSourceWhere({
+function matchingSources({
   kind,
   search,
   visibility,
@@ -15,33 +14,31 @@ function buildSourceWhere({
   search?: string;
   visibility?: LibraryVisibility;
 }) {
-  const searchWhere = search
-    ? {
-        title: { contains: escapeLike(search), mode: "insensitive" as const },
-        visibility: "public" as const,
-      }
-    : {};
-
-  return { AND: [{ kind, visibility }, searchWhere] };
+  return prisma.orm.public.Source.with((sources) => kind !== undefined && sources.where({ kind }))
+    .with((sources) => visibility !== undefined && sources.where({ visibility }))
+    .with(
+      (sources) =>
+        search &&
+        sources
+          .where({ visibility: "public" })
+          .where((source) => source.title.ilike(likePattern.contains(search))),
+    );
 }
 
-/** A relation `_count` would count every source's rows, not only the page's. */
+/** Counted for the page's sources in one query each. */
 async function countSourceRows(sourceIds: string[]) {
   const [examBlueprints, learnerSources] = await Promise.all([
-    prisma.examBlueprint.groupBy({
-      _count: { id: true },
-      by: ["sourceId"],
-      where: { sourceId: { in: sourceIds } },
-    }),
-    prisma.learnerSource.groupBy({
-      _count: { id: true },
-      by: ["sourceId"],
-      where: { sourceId: { in: sourceIds }, ...trackedAnalyticsUserRelationWhere },
-    }),
+    prisma.orm.public.ExamBlueprint.where((exam) => exam.sourceId.in(sourceIds))
+      .groupBy("sourceId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
+    prisma.orm.public.LearnerSource.where((row) => row.sourceId.in(sourceIds))
+      .where(trackedAnalyticsUserRelationWhere)
+      .groupBy("sourceId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
   ]);
 
-  const examsBySource = new Map(examBlueprints.map((row) => [row.sourceId, row._count.id]));
-  const learnersBySource = new Map(learnerSources.map((row) => [row.sourceId, row._count.id]));
+  const examsBySource = new Map(examBlueprints.map((row) => [row.sourceId, row.count]));
+  const learnersBySource = new Map(learnerSources.map((row) => [row.sourceId, row.count]));
 
   return (sourceId: string) => ({
     examBlueprints: examsBySource.get(sourceId) ?? 0,
@@ -57,17 +54,25 @@ const cachedListSources = cacheAdminData(
     visibility?: LibraryVisibility,
     search?: string,
   ) => {
-    const where = buildSourceWhere({ kind, search, visibility });
+    const matching = matchingSources({ kind, search, visibility });
 
     const [sources, total] = await Promise.all([
-      prisma.source.findMany({
-        omit: { blobUrl: true, extractedText: true, reusePolicy: true, structure: true },
-        orderBy: [{ fetchedAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.source.count({ where }),
+      matching
+        .orderBy([(source) => source.fetchedAt.desc(), (source) => source.id.desc()])
+        .offset(offset)
+        .limit(limit)
+        .select(
+          "fetchedAt",
+          "id",
+          "kind",
+          "language",
+          "publisher",
+          "title",
+          "validUntil",
+          "visibility",
+        )
+        .all(),
+      countRows(matching),
     ]);
 
     const counts = await countSourceRows(sources.map((source) => source.id));

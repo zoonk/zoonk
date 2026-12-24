@@ -7,17 +7,10 @@ export type StepProvenanceOption = { model: string; promptVersion: string; scree
 
 export const listStepProvenanceOptions = cacheAdminData(
   async (): Promise<StepProvenanceOption[]> => {
-    const rows = await prisma.step.groupBy({
-      _count: { id: true },
-      by: ["model", "promptVersion"],
-      orderBy: { _count: { id: "desc" } },
-      where: CURRENT_STEPS,
-    });
+    const rows = await prisma.orm.public.Step.where(CURRENT_STEPS)
+      .groupBy("model", "promptVersion")
+      .aggregate((aggregate) => ({ screens: aggregate.count() }));
 
-    return rows.map((row) => ({
-      model: row.model,
-      promptVersion: row.promptVersion,
-      screens: row._count.id,
-    }));
+    return rows.toSorted((a, b) => b.screens - a.screens);
   },
 );

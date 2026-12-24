@@ -2,29 +2,27 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 
 function readEditionYear(edition: unknown): number | null {
   return examEditionSchema.safeParse(edition).data?.year ?? null;
 }
 
-/** A relation `_count` would count every exam's rows, not only the page's. */
+/** Counted for the page's exams in one query each. */
 async function countExamRows(examIds: string[]) {
   const [goals, items] = await Promise.all([
-    prisma.goal.groupBy({
-      _count: { id: true },
-      by: ["examBlueprintId"],
-      where: { examBlueprintId: { in: examIds }, ...trackedAnalyticsUserRelationWhere },
-    }),
-    prisma.item.groupBy({
-      _count: { id: true },
-      by: ["examBlueprintId"],
-      where: { examBlueprintId: { in: examIds } },
-    }),
+    prisma.orm.public.Goal.where((goal) =>
+      and(goal.examBlueprintId.in(examIds), trackedAnalyticsUserRelationWhere(goal)),
+    )
+      .groupBy("examBlueprintId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
+    prisma.orm.public.Item.where((item) => item.examBlueprintId.in(examIds))
+      .groupBy("examBlueprintId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
   ]);
 
-  const goalsByExam = new Map(goals.map((row) => [row.examBlueprintId, row._count.id]));
-  const itemsByExam = new Map(items.map((row) => [row.examBlueprintId, row._count.id]));
+  const goalsByExam = new Map(goals.map((row) => [row.examBlueprintId, row.count]));
+  const itemsByExam = new Map(items.map((row) => [row.examBlueprintId, row.count]));
 
   return (examId: string) => ({
     goals: goalsByExam.get(examId) ?? 0,
@@ -34,13 +32,26 @@ async function countExamRows(examIds: string[]) {
 
 const cachedListExams = cacheAdminData(async (limit: number, offset: number) => {
   const [exams, total] = await Promise.all([
-    prisma.examBlueprint.findMany({
-      omit: { structure: true, topicFrequency: true },
-      orderBy: [{ name: "asc" }, { language: "asc" }, { id: "asc" }],
-      skip: offset,
-      take: limit,
-    }),
-    prisma.examBlueprint.count(),
+    prisma.orm.public.ExamBlueprint.orderBy([
+      (exam) => exam.name.asc(),
+      (exam) => exam.language.asc(),
+      (exam) => exam.id.asc(),
+    ])
+      .offset(offset)
+      .limit(limit)
+      .select(
+        "board",
+        "country",
+        "edition",
+        "examDate",
+        "id",
+        "language",
+        "name",
+        "nextCheckAt",
+        "role",
+      )
+      .all(),
+    countRows(prisma.orm.public.ExamBlueprint),
   ]);
 
   const counts = await countExamRows(exams.map((exam) => exam.id));

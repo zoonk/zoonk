@@ -3,14 +3,17 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, queryRows, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const EARLIER_DAYS_IN_WEEK = 6;
 
-type ActiveLearnerRhythm = { daily: number | null; weekly: number | null };
+const RHYTHM_COLUMNS = {
+  daily: { codecId: "pg/float8@1", nullable: true },
+  weekly: { codecId: "pg/float8@1", nullable: true },
+} as const;
 
 /**
  * Days before anyone was active are left out, so an all-time average isn't diluted, and so are days
@@ -55,12 +58,15 @@ function getRhythmSeriesSql({
 
 export const getActiveLearnerAverages = cacheAdminData(
   async (start: Date, end: Date, timeZone: string) => {
-    const [averages] = await prisma.$queryRaw<[ActiveLearnerRhythm]>`
+    const [averages] = await queryRows(
+      sql`
     SELECT AVG(rhythm.daily)::float AS daily, AVG(rhythm.weekly)::float AS weekly
     FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
-  `;
+  `,
+      RHYTHM_COLUMNS,
+    );
 
-    return { daily: averages.daily ?? 0, weekly: averages.weekly ?? 0 };
+    return { daily: averages?.daily ?? 0, weekly: averages?.weekly ?? 0 };
   },
 );
 
@@ -68,7 +74,8 @@ export const getActiveLearnerRhythmTrend = cacheAdminData(
   async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
     const dateBucketSql = getStatsDateBucketSql({ date: sql`rhythm.day`, period });
 
-    return prisma.$queryRaw<(ActiveLearnerRhythm & { date: Date })[]>`
+    return queryRows(
+      sql`
       SELECT
         ${dateBucketSql} AS date,
         AVG(rhythm.daily)::float AS daily,
@@ -76,6 +83,8 @@ export const getActiveLearnerRhythmTrend = cacheAdminData(
       FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
       GROUP BY ${dateBucketSql}
       ORDER BY ${dateBucketSql} ASC
-    `;
+    `,
+      { ...RHYTHM_COLUMNS, date: "zoonk/day@1" },
+    );
   },
 );

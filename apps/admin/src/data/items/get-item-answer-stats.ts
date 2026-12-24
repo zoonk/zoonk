@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 
 export type ItemAnswerStats = { attempts: number; correct: number };
 
@@ -14,16 +14,16 @@ const cachedGetItemAnswerStats = cacheAdminData(async (itemIdsKey: string) => {
     return new Map<string, ItemAnswerStats>();
   }
 
-  const rows = await prisma.attempt.groupBy({
-    _count: { id: true },
-    by: ["itemId", "isCorrect"],
-    where: { itemId: { in: itemIds }, ...trackedAnalyticsUserRelationWhere },
-  });
+  const rows = await prisma.orm.public.Attempt.where((attempt) =>
+    and(attempt.itemId.in(itemIds), trackedAnalyticsUserRelationWhere(attempt)),
+  )
+    .groupBy("itemId", "isCorrect")
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
 
   return rows.reduce((stats, row) => {
     const itemId = row.itemId ?? "";
     const current = stats.get(itemId) ?? EMPTY_STATS;
-    const count = row._count.id;
+    const count = row.count;
 
     return stats.set(itemId, {
       attempts: current.attempts + count,

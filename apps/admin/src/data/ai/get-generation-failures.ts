@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { ABANDONED_ANSWER_MS } from "@zoonk/core/lesson-questions/answer-status";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, executeSql, queryRows, sql } from "@zoonk/db";
 
 export const STUCK_RUNNING_MINUTES = 60;
 
@@ -16,8 +16,6 @@ export const GENERATION_WORKFLOWS = [
 ] as const;
 
 export type GenerationWorkflow = (typeof GENERATION_WORKFLOWS)[number];
-
-type WorkflowCountRow = { failed: bigint; stuck: bigint; workflow: GenerationWorkflow };
 
 export type GenerationFailure = {
   id: string;
@@ -117,7 +115,7 @@ function unionAll(queries: Sql[]): Sql {
 }
 
 function countFailures() {
-  return prisma.$queryRaw<WorkflowCountRow[]>(
+  return queryRows(
     unionAll(
       GENERATION_WORKFLOWS.map((workflow) => {
         const source = CURRENT_SOURCES[workflow];
@@ -129,11 +127,12 @@ function countFailures() {
         WHERE ${openFailureSql({ workflow })}`;
       }),
     ),
+    { failed: "pg/int8@1", stuck: "pg/int8@1", workflow: "pg/text@1" },
   );
 }
 
 function listLatestFailures() {
-  return prisma.$queryRaw<GenerationFailure[]>(
+  return queryRows(
     unionAll(
       GENERATION_WORKFLOWS.map((workflow) => {
         const source = CURRENT_SOURCES[workflow];
@@ -147,6 +146,15 @@ function listLatestFailures() {
         ORDER BY updated_at DESC LIMIT ${LATEST_FAILURES_PER_WORKFLOW})`;
       }),
     ),
+    {
+      id: "pg/text@1",
+      label: "pg/text@1",
+      parentId: { codecId: "pg/text@1", nullable: true },
+      run: "pg/text@1",
+      status: "pg/text@1",
+      updatedAt: "pg/timestamp-date@1",
+      workflow: "pg/text@1",
+    },
   );
 }
 
@@ -176,13 +184,13 @@ export async function dismissGenerationFailures(dismissal: FailureDismissal): Pr
           ? sql`AND id = ${dismissal.attempt.targetId}::uuid AND ${source.run} = ${dismissal.attempt.run}`
           : sql``;
 
-      return prisma.$executeRaw`
+      return executeSql(sql`
         INSERT INTO ai_failure_dismissals (workflow, target_id, run, dismissed_at)
         SELECT ${workflow}::text, id, ${source.run}, ${NOW_UTC}
         FROM ${source.table}
         WHERE ${openFailureSql({ shownAt, workflow })} ${attempt}
         ON CONFLICT DO NOTHING
-      `;
+      `);
     }),
   );
 }
@@ -190,22 +198,28 @@ export async function dismissGenerationFailures(dismissal: FailureDismissal): Pr
 export const countGenerationFailures = cacheAdminData(async () => {
   const counts = await countFailures();
 
-  return counts
-    .map((row) => ({
-      failed: Number(row.failed),
-      stuck: Number(row.stuck),
-      workflow: row.workflow,
-    }))
-    .toSorted(
-      (a, b) => GENERATION_WORKFLOWS.indexOf(a.workflow) - GENERATION_WORKFLOWS.indexOf(b.workflow),
-    );
+  return GENERATION_WORKFLOWS.flatMap((workflow) =>
+    counts
+      .filter((row) => row.workflow === workflow)
+      .map((row) => ({ failed: Number(row.failed), stuck: Number(row.stuck), workflow })),
+  );
 });
 
 export const getGenerationFailures = cacheAdminData(async () => {
   const [counts, latest] = await Promise.all([countGenerationFailures(), listLatestFailures()]);
 
+  const failures = GENERATION_WORKFLOWS.flatMap((workflow) =>
+    latest
+      .filter((row) => row.workflow === workflow)
+      .map((row): GenerationFailure => ({
+        ...row,
+        status: row.status === "failed" ? "failed" : "running",
+        workflow,
+      })),
+  );
+
   return {
     counts,
-    latest: latest.toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()),
+    latest: failures.toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()),
   };
 });

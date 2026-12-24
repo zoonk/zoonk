@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getStripePrices } from "@zoonk/auth/stripe/prices";
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
 import { getAiSpendMonthStart } from "./_utils/ai-spend-since";
@@ -13,16 +13,7 @@ const GOALS_PER_LEARNER = 3;
 
 export type PlusBilling = "granted" | "monthly" | "trial" | "yearly";
 
-type PlusLearnerRow = {
-  billing_interval: string | null;
-  calls: bigint;
-  cost_usd: number | null;
-  id: string;
-  provider: string;
-  status: string;
-};
-
-type GoalCostRow = { cost_usd: number | null; goal_id: string; user_id: string };
+type PlusLearnerRow = { billing_interval: string | null; provider: string; status: string };
 
 function toBilling(row: PlusLearnerRow): PlusBilling {
   if (row.status === "trialing") {
@@ -60,7 +51,8 @@ export const listPlusLearnerCosts = cacheAdminData(async (timeZone: string) => {
   const since = await getAiSpendMonthStart(timeZone);
 
   const [rows, prices] = await Promise.all([
-    prisma.$queryRaw<PlusLearnerRow[]>`
+    queryRows(
+      sql`
       WITH plus AS (
         SELECT DISTINCT ON (reference_id)
           reference_id AS id, billing_interval, provider, status
@@ -77,29 +69,45 @@ export const listPlusLearnerCosts = cacheAdminData(async (timeZone: string) => {
       GROUP BY plus.id, plus.billing_interval, plus.provider, plus.status
       ORDER BY SUM(ai_calls.cost_usd) DESC NULLS LAST, plus.id
     `,
+      {
+        billing_interval: { codecId: "pg/text@1", nullable: true },
+        calls: "pg/int8@1",
+        cost_usd: { codecId: "pg/float8@1", nullable: true },
+        id: "pg/text@1",
+        provider: "pg/text@1",
+        status: "pg/text@1",
+      },
+    ),
     loadMonthlyPrices(),
   ]);
 
   const userIds = rows.map((row) => row.id);
 
   const [users, goalCosts] = await Promise.all([
-    prisma.user.findMany({
-      select: { email: true, id: true, name: true },
-      where: { id: { in: userIds } },
-    }),
-    prisma.$queryRaw<GoalCostRow[]>`
+    prisma.orm.public.User.where((user) => user.id.in(userIds))
+      .select("email", "id", "name")
+      .all(),
+    queryRows(
+      sql`
       SELECT user_id, goal_id, SUM(cost_usd) AS cost_usd
       FROM ai_calls
       WHERE created_at >= ${since} AND goal_id IS NOT NULL AND user_id = ANY(${userIds}::uuid[])
       GROUP BY user_id, goal_id
       ORDER BY SUM(cost_usd) DESC NULLS LAST
     `,
+      {
+        cost_usd: { codecId: "pg/float8@1", nullable: true },
+        goal_id: "pg/text@1",
+        user_id: "pg/text@1",
+      },
+    ),
   ]);
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true, kind: true, title: true },
-    where: { id: { in: goalCosts.map((row) => row.goal_id) } },
-  });
+  const goals = await prisma.orm.public.Goal.where((goal) =>
+    goal.id.in(goalCosts.map((row) => row.goal_id)),
+  )
+    .select("id", "kind", "title")
+    .all();
 
   const usersById = new Map(users.map((user) => [user.id, user]));
   const goalsById = new Map(goals.map((goal) => [goal.id, goal]));

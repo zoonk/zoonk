@@ -15,10 +15,10 @@ export async function markAnalyticsRemovedAction(formData: FormData) {
     throw new Error("Invalid account deletion");
   }
 
-  await prisma.accountDeletion.updateMany({
-    data: { analyticsRemovedAt: new Date() },
-    where: { analyticsRemovedAt: null, id: deletionId },
-  });
+  await prisma.orm.public.AccountDeletion.where({
+    analyticsRemovedAt: null,
+    id: deletionId,
+  }).updateAndCount({ analyticsRemovedAt: new Date() });
 
   revalidatePath("/account-deletions");
 }

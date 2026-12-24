@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 
 const provenanceTables = [
   "lessons",
@@ -17,16 +17,10 @@ const provenanceTables = [
 
 export type ProvenanceTable = (typeof provenanceTables)[number];
 
-type ProvenanceCountRow = {
-  model: string;
-  promptVersion: string | null;
-  rows: bigint;
-  table: ProvenanceTable;
-};
-
 /** Memory facts and plan changes only carry provenance when a model wrote them. */
 export const listProvenanceCounts = cacheAdminData(async (periodDays: number) => {
-  const rows = await prisma.$queryRaw<ProvenanceCountRow[]>`
+  const rows = await queryRows(
+    sql`
     WITH period AS (
       SELECT (NOW() AT TIME ZONE 'UTC') - make_interval(days => ${periodDays}::int) AS since
     ),
@@ -46,12 +40,19 @@ export const listProvenanceCounts = cacheAdminData(async (periodDays: number) =>
     FROM provenance, period
     WHERE model IS NOT NULL AND generated_at >= period.since
     GROUP BY provenance."table", model, prompt_version
-  `;
+  `,
+    {
+      model: "pg/text@1",
+      promptVersion: { codecId: "pg/text@1", nullable: true },
+      rows: "pg/int8@1",
+      table: "pg/text@1",
+    },
+  );
 
-  return rows
-    .map((row) => ({ ...row, rows: Number(row.rows) }))
-    .toSorted(
-      (a, b) =>
-        provenanceTables.indexOf(a.table) - provenanceTables.indexOf(b.table) || b.rows - a.rows,
-    );
+  return provenanceTables.flatMap((table) =>
+    rows
+      .filter((row) => row.table === table)
+      .map((row) => ({ ...row, rows: Number(row.rows), table }))
+      .toSorted((a, b) => b.rows - a.rows),
+  );
 });

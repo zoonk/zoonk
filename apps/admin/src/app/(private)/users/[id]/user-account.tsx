@@ -71,9 +71,9 @@ export async function UserAccount({ userId }: { userId: string }) {
           </DetailField>
         ) : null}
 
-        {user._count.ownedCourses > 0 ? (
+        {user.ownedCourses > 0 ? (
           <DetailField icon={<BookLockIcon aria-hidden="true" />} label="Private courses">
-            {user._count.ownedCourses}
+            {user.ownedCourses}
           </DetailField>
         ) : null}
       </DetailFields>

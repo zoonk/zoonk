@@ -1,33 +1,30 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { getSubscriptionOrderBy } from "@/data/subscriptions/_utils/subscription-order";
 import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 
 export const getUserSubscriptions = cacheAdminData(async (userId: string) => {
   const [activeSubscriptions, canceled, incomplete] = await Promise.all([
-    prisma.subscription.findMany({
-      where: { referenceId: userId, status: { in: ["active", "trialing"] } },
-    }),
-    prisma.subscription.findFirst({
-      orderBy: getCanceledSubscriptionOrderBy(),
-      where: { referenceId: userId, status: "canceled" },
-    }),
-    prisma.subscription.findFirst({
-      orderBy: getSubscriptionOrderBy(),
-      where: { referenceId: userId, status: "incomplete" },
-    }),
+    prisma.orm.public.Subscription.where((row) =>
+      and(row.referenceId.eq(userId), row.status.in(["active", "trialing"])),
+    ).all(),
+    // End dates only break ties for legacy rows without a recorded cancellation time.
+    prisma.orm.public.Subscription.where({ referenceId: userId, status: "canceled" })
+      .orderBy([
+        (row) => row.canceledAt.desc({ nulls: "last" }),
+        (row) => row.endedAt.desc({ nulls: "last" }),
+        (row) => row.periodEnd.desc({ nulls: "last" }),
+        (row) => row.id.desc(),
+      ])
+      .first(),
+    prisma.orm.public.Subscription.where({ referenceId: userId, status: "incomplete" })
+      .orderBy([
+        (row) => row.periodStart.desc({ nulls: "last" }),
+        (row) => row.periodEnd.desc({ nulls: "last" }),
+        (row) => row.id.desc(),
+      ])
+      .first(),
   ]);
 
   return { active: findUserActiveSubscription(activeSubscriptions), canceled, incomplete };
 });
-
-/** End dates only break ties for legacy rows without a recorded cancellation time. */
-function getCanceledSubscriptionOrderBy() {
-  return [
-    { canceledAt: { nulls: "last" as const, sort: "desc" as const } },
-    { endedAt: { nulls: "last" as const, sort: "desc" as const } },
-    { periodEnd: { nulls: "last" as const, sort: "desc" as const } },
-    { id: "desc" as const },
-  ];
-}

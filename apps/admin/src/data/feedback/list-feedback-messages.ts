@@ -1,25 +1,22 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { type FeedbackStatus, prisma } from "@zoonk/db";
+import { type FeedbackStatus, countRows, prisma } from "@zoonk/db";
 import { parseFeedbackMessageContext } from "./_utils/feedback-message-context";
 
 const cachedListFeedbackMessages = cacheAdminData(
   async (limit: number, offset: number, status?: FeedbackStatus) => {
-    const where = { status };
+    const matching = prisma.orm.public.Feedback.with(
+      (messages) => status !== undefined && messages.where({ status }),
+    );
 
     const [rows, total] = await Promise.all([
-      prisma.feedback.findMany({
-        include: {
-          user: {
-            select: { email: true, id: true, isAnonymous: true, name: true, username: true },
-          },
-        },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.feedback.count({ where }),
+      matching
+        .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+        .offset(offset)
+        .limit(limit)
+        .include("user", (user) => user.select("email", "id", "isAnonymous", "name", "username"))
+        .all(),
+      countRows(matching),
     ]);
 
     const messages = rows.map((row) => ({

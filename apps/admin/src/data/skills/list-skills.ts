@@ -1,42 +1,32 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import { type LibraryVisibility, countRows, likePattern, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
-/** A relation `_count` would count every skill's rows, not only the page's. */
+/** Counted for the page's skills in one query each. */
 async function countSkillRows(skillIds: string[]) {
   const [items, learnerSkills, lessons, prerequisites] = await Promise.all([
-    prisma.item.groupBy({
-      _count: { id: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds } },
-    }),
-    prisma.learnerSkill.groupBy({
-      _count: { id: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds }, ...trackedAnalyticsUserRelationWhere },
-    }),
-    prisma.lessonSkill.groupBy({
-      _count: { lessonId: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds } },
-    }),
-    prisma.skillPrerequisite.groupBy({
-      _count: { prerequisiteId: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds } },
-    }),
+    prisma.orm.public.Item.where((row) => row.skillId.in(skillIds))
+      .groupBy("skillId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
+    prisma.orm.public.LearnerSkill.where((row) => row.skillId.in(skillIds))
+      .where(trackedAnalyticsUserRelationWhere)
+      .groupBy("skillId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
+    prisma.orm.public.LessonSkill.where((row) => row.skillId.in(skillIds))
+      .groupBy("skillId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
+    prisma.orm.public.SkillPrerequisite.where((row) => row.skillId.in(skillIds))
+      .groupBy("skillId")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
   ]);
 
-  const itemsBySkill = new Map(items.map((row) => [row.skillId, row._count.id]));
-  const learnersBySkill = new Map(learnerSkills.map((row) => [row.skillId, row._count.id]));
-  const lessonsBySkill = new Map(lessons.map((row) => [row.skillId, row._count.lessonId]));
+  const itemsBySkill = new Map(items.map((row) => [row.skillId, row.count]));
+  const learnersBySkill = new Map(learnerSkills.map((row) => [row.skillId, row.count]));
+  const lessonsBySkill = new Map(lessons.map((row) => [row.skillId, row.count]));
 
-  const prerequisitesBySkill = new Map(
-    prerequisites.map((row) => [row.skillId, row._count.prerequisiteId]),
-  );
+  const prerequisitesBySkill = new Map(prerequisites.map((row) => [row.skillId, row.count]));
 
   return (skillId: string) => ({
     items: itemsBySkill.get(skillId) ?? 0,
@@ -55,21 +45,26 @@ const cachedListSkills = cacheAdminData(
     visibility?: LibraryVisibility,
     search?: string,
   ) => {
-    const where = {
-      language,
-      visibility,
-      ...(includeMerged ? {} : { mergedIntoId: null }),
-      ...(search ? { normalizedName: { contains: escapeLike(normalizeString(search)) } } : {}),
-    };
+    const matching = prisma.orm.public.Skill.with(
+      (skills) => language !== undefined && skills.where({ language }),
+    )
+      .with((skills) => visibility !== undefined && skills.where({ visibility }))
+      .with((skills) => !includeMerged && skills.where({ mergedIntoId: null }))
+      .with(
+        (skills) =>
+          search &&
+          skills.where((skill) =>
+            skill.normalizedName.like(likePattern.contains(normalizeString(search))),
+          ),
+      );
 
     const [skills, total] = await Promise.all([
-      prisma.skill.findMany({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: offset,
-        take: limit,
-        where,
-      }),
-      prisma.skill.count({ where }),
+      matching
+        .orderBy([(skill) => skill.createdAt.desc(), (skill) => skill.id.desc()])
+        .offset(offset)
+        .limit(limit)
+        .all(),
+      countRows(matching),
     ]);
 
     const counts = await countSkillRows(skills.map((skill) => skill.id));

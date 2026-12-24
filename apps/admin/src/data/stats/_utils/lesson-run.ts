@@ -1,15 +1,14 @@
-import { sql } from "@zoonk/db";
+import { type Filter, and, or, sql } from "@zoonk/db";
 
 /** Completing a replay changes its kind to review. The library marker distinguishes it from practice. */
-export const lessonRunWhere = { OR: [{ kind: "lesson" as const }, { lessonKind: "library" }] };
+export const lessonRunWhere: Filter<"LearningEvent"> = (event) =>
+  or(event.kind.eq("lesson"), event.lessonKind.eq("library"));
+
 export const lessonRunSql = sql`(learning_events.kind = 'lesson' OR learning_events.lesson_kind = 'library')`;
 
 /** Finished lessons with recorded time; zero-second sittings don't contribute to averages. */
-export const timedLessonWhere = {
-  endedAt: { not: null },
-  ...lessonRunWhere,
-  seconds: { gt: 0 },
-} as const;
+export const timedLessonWhere: Filter<"LearningEvent"> = (event, tools) =>
+  and(event.endedAt.isNotNull(), lessonRunWhere(event, tools), event.seconds.gt(0));
 
 export const timedLessonSql = sql`(
   ${lessonRunSql}

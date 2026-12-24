@@ -37,16 +37,12 @@ export async function ExamTotals({ exam }: { exam: AdminExam }) {
 
   return (
     <div className={STAT_TILES_CLASS}>
-      <StatTile
-        icon={<TargetIcon />}
-        title="Goals"
-        value={exam._count.goals.toLocaleString("en")}
-      />
+      <StatTile icon={<TargetIcon />} title="Goals" value={exam.goals.toLocaleString("en")} />
 
       <StatTile
         icon={<ListChecksIcon />}
         title="Practice questions"
-        value={exam._count.items.toLocaleString("en")}
+        value={exam.items.toLocaleString("en")}
       />
 
       <StatTile

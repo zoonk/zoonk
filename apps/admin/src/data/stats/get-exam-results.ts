@@ -2,23 +2,13 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma } from "@zoonk/db";
-
-type ExamResultRow = {
-  /** Official score minus the middle of the estimate, on reports with both on the same scale. */
-  avgEstimateError: number | null;
-  avgMocks: number;
-  examName: string;
-  passed: number;
-  reports: number;
-  withEstimate: number;
-  withinEstimate: number;
-};
+import { queryRows, sql } from "@zoonk/db";
 
 export const getExamResults = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
   const range = getZonedRange({ end, start, timeZone });
 
-  return prisma.$queryRaw<ExamResultRow[]>`
+  return queryRows(
+    sql`
     SELECT
       exam_results.exam_name AS "examName",
       COUNT(*)::int AS reports,
@@ -41,5 +31,16 @@ export const getExamResults = cacheAdminData(async (start: Date, end: Date, time
       AND exam_results.reported_at <= ${range.end}
     GROUP BY exam_results.exam_name
     ORDER BY reports DESC
-  `;
+  `,
+    {
+      /** Official score minus the middle of the estimate, on reports with both on the same scale. */
+      avgEstimateError: { codecId: "pg/float8@1", nullable: true },
+      avgMocks: "pg/float8@1",
+      examName: "pg/text@1",
+      passed: "pg/int4@1",
+      reports: "pg/int4@1",
+      withEstimate: "pg/int4@1",
+      withinEstimate: "pg/int4@1",
+    },
+  );
 });

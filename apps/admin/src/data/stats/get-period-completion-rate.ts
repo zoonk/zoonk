@@ -3,21 +3,19 @@ import "server-only";
 import { registeredAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { lessonRunWhere } from "@/data/stats/_utils/lesson-run";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 
 export const getPeriodCompletionRate = cacheAdminData(
   async (start: Date, end: Date, timeZone: string) => {
     const range = getZonedRange({ end, start, timeZone });
 
-    const where = {
-      ...registeredAnalyticsUserRelationWhere,
-      ...lessonRunWhere,
-      startedAt: { gte: range.start, lte: range.end },
-    } as const;
+    const runs = prisma.orm.public.LearningEvent.where(registeredAnalyticsUserRelationWhere)
+      .where(lessonRunWhere)
+      .where((event) => and(event.startedAt.gte(range.start), event.startedAt.lte(range.end)));
 
     const [started, completed] = await Promise.all([
-      prisma.learningEvent.count({ where }),
-      prisma.learningEvent.count({ where: { ...where, endedAt: { not: null } } }),
+      countRows(runs),
+      countRows(runs.where((event) => event.endedAt.isNotNull())),
     ]);
 
     return started === 0 ? null : (completed / started) * 100;

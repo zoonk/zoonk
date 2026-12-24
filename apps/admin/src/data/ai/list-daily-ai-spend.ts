@@ -2,7 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
@@ -15,7 +15,8 @@ export const listDailyAiSpendBetween = cacheAdminData(
     const range = getZonedRange({ end, start, timeZone });
     const createdAtSql = getZonedTimestampSql({ column: sql`created_at`, timeZone });
 
-    const rows = await prisma.$queryRaw<{ cost_usd: number | null; day: Date }[]>`
+    const rows = await queryRows(
+      sql`
       SELECT days.day, spend.cost_usd
       FROM generate_series(
         ${start}::date::timestamp,
@@ -29,7 +30,9 @@ export const listDailyAiSpendBetween = cacheAdminData(
         GROUP BY 1
       ) spend ON spend.day = days.day::date
       ORDER BY days.day
-    `;
+    `,
+      { cost_usd: { codecId: "pg/float8@1", nullable: true }, day: "pg/timestamp-date@1" },
+    );
 
     return rows.map((row) => ({ costUsd: row.cost_usd ?? 0, day: row.day }));
   },

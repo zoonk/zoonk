@@ -72,12 +72,10 @@ export function LessonAbout({ lesson }: { lesson: Lesson }) {
 
       <AdminSection title="Learners">
         <DetailFields>
-          <DetailField label="Plans">{lesson._count.planItems.toLocaleString("en")}</DetailField>
-          <DetailField label="Sessions">
-            {lesson._count.studyBlocks.toLocaleString("en")}
-          </DetailField>
+          <DetailField label="Plans">{lesson.planItems.toLocaleString("en")}</DetailField>
+          <DetailField label="Sessions">{lesson.studyBlocks.toLocaleString("en")}</DetailField>
           <DetailField label="Buddy questions">
-            {lesson._count.questionThreads.toLocaleString("en")}
+            {lesson.questionThreads.toLocaleString("en")}
           </DetailField>
         </DetailFields>
       </AdminSection>

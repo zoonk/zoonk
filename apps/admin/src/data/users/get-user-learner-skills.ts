@@ -1,23 +1,24 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 
 const RECENT_SKILLS = 25;
 
 export const getUserLearnerSkills = cacheAdminData(async (userId: string) => {
   const [states, recent] = await Promise.all([
-    prisma.learnerSkill.groupBy({ _count: { id: true }, by: ["state"], where: { userId } }),
-    prisma.learnerSkill.findMany({
-      include: { skill: { select: { id: true, name: true } } },
-      orderBy: { updatedAt: "desc" },
-      take: RECENT_SKILLS,
-      where: { userId },
-    }),
+    prisma.orm.public.LearnerSkill.where({ userId })
+      .groupBy("state")
+      .aggregate((aggregate) => ({ count: aggregate.count() })),
+    prisma.orm.public.LearnerSkill.where({ userId })
+      .orderBy((row) => row.updatedAt.desc())
+      .limit(RECENT_SKILLS)
+      .include("skill", (skill) => skill.select("id", "name"))
+      .all(),
   ]);
 
   return {
-    recent,
-    states: states.map((row) => ({ count: row._count.id, state: row.state })),
-    total: states.reduce((total, row) => total + row._count.id, 0),
+    recent: recent.map((row) => ({ ...row, skill: related(row.skill) })),
+    states,
+    total: states.reduce((total, row) => total + row.count, 0),
   };
 });

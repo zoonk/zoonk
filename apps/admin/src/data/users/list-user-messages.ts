@@ -8,17 +8,15 @@ const RECENT = 5;
 /** What a person wrote to us and asked their buddy, newest first. */
 export const listUserMessages = cacheAdminData(async (userId: string) => {
   const [feedback, questions] = await Promise.all([
-    prisma.feedback.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: RECENT,
-      where: { userId },
-    }),
-    prisma.lessonQuestion.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { createdAt: true, id: true, question: true },
-      take: RECENT,
-      where: { thread: { userId } },
-    }),
+    prisma.orm.public.Feedback.where({ userId })
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .limit(RECENT)
+      .all(),
+    prisma.orm.public.LessonQuestion.where((row) => row.thread.some({ userId }))
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .limit(RECENT)
+      .select("createdAt", "id", "question")
+      .all(),
   ]);
 
   return {

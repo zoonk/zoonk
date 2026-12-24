@@ -2,6 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { sortByCost } from "./_utils/sort-by-cost";
 
 const USER_SPEND_DAYS = 30;
 
@@ -12,20 +13,13 @@ const USER_SPEND_DAYS = 30;
 export const getUserAiSpend = cacheAdminData(async (userId: string) => {
   const since = new Date(Date.now() - USER_SPEND_DAYS * MS_PER_DAY);
 
-  const rows = await prisma.aiCall.groupBy({
-    _count: { id: true },
-    _sum: { costUsd: true },
-    by: ["task"],
-    orderBy: { _sum: { costUsd: "desc" } },
-    where: { createdAt: { gte: since }, userId },
-  });
+  const rows = await prisma.orm.public.AiCall.where({ userId })
+    .where((call) => call.createdAt.gte(since))
+    .groupBy("task")
+    .aggregate((aggregate) => ({ calls: aggregate.count(), costUsd: aggregate.sum("costUsd") }));
 
   return {
     days: USER_SPEND_DAYS,
-    tasks: rows.map((row) => ({
-      calls: row._count.id,
-      costUsd: row._sum.costUsd ?? 0,
-      task: row.task,
-    })),
+    tasks: sortByCost(rows).map((row) => ({ ...row, costUsd: row.costUsd ?? 0 })),
   };
 });

@@ -1,31 +1,24 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 
 export const MAX_SOURCE_CITATION_ROWS = 50;
 
 const cachedListSourceCitations = cacheAdminData(async (sourceId: string) => {
   const [examBlueprints, items] = await Promise.all([
-    prisma.examBlueprint.findMany({
-      orderBy: { name: "asc" },
-      select: { country: true, id: true, language: true, name: true },
-      where: { sourceId },
-    }),
-    prisma.item.findMany({
-      orderBy: { createdAt: "desc" },
-      select: {
-        format: true,
-        id: true,
-        language: true,
-        skill: { select: { id: true, name: true } },
-        sourceCitation: true,
-      },
-      take: MAX_SOURCE_CITATION_ROWS,
-      where: { sourceId },
-    }),
+    prisma.orm.public.ExamBlueprint.where({ sourceId })
+      .orderBy((row) => row.name.asc())
+      .select("country", "id", "language", "name")
+      .all(),
+    prisma.orm.public.Item.where({ sourceId })
+      .orderBy((row) => row.createdAt.desc())
+      .limit(MAX_SOURCE_CITATION_ROWS)
+      .select("format", "id", "language", "sourceCitation")
+      .include("skill", (skill) => skill.select("id", "name"))
+      .all(),
   ]);
 
-  return { examBlueprints, items };
+  return { examBlueprints, items: items.map((item) => ({ ...item, skill: related(item.skill) })) };
 });
 
 export async function listSourceCitations(sourceId: string) {

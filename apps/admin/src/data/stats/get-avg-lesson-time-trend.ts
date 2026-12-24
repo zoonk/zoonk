@@ -4,7 +4,7 @@ import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-f
 import { timedLessonSql } from "@/data/stats/_utils/lesson-run";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 export const getAvgLessonTimeTrend = cacheAdminData(
@@ -17,7 +17,8 @@ export const getAvgLessonTimeTrend = cacheAdminData(
       timeZone,
     });
 
-    const results = await prisma.$queryRaw<{ count: number; date: Date }[]>`
+    const results = await queryRows(
+      sql`
       SELECT
         ${dateBucketSql} AS date,
         AVG(learning_events.seconds)::float AS count
@@ -30,7 +31,9 @@ export const getAvgLessonTimeTrend = cacheAdminData(
         AND learning_events.ended_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `,
+      { count: "pg/float8@1", date: "zoonk/day@1" },
+    );
 
     return results;
   },

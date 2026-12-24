@@ -4,7 +4,7 @@ import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-f
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
 import { PASS_SHARE } from "@zoonk/core/checkpoints/checkpoint-rules";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 type CheckpointOutcomeKind = "checkpoint" | "mock";
@@ -34,7 +34,8 @@ export const getCheckpointOutcomeTrend = cacheAdminData(
       timeZone,
     });
 
-    return prisma.$queryRaw<CheckpointOutcomeRow[]>`
+    return queryRows(
+      sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*)::int AS finished,
@@ -55,6 +56,14 @@ export const getCheckpointOutcomeTrend = cacheAdminData(
         AND learning_events.ended_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `,
+      {
+        answers: "pg/int4@1",
+        correct: "pg/int4@1",
+        date: "zoonk/day@1",
+        finished: "pg/int4@1",
+        passed: "pg/int4@1",
+      },
+    );
   },
 );

@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { CLI_CLIENT_ID } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 
 const MAX_LOGINS = 200;
 
@@ -11,14 +11,19 @@ const MAX_LOGINS = 200;
  * at most a day. One ends by itself after 30 days without use.
  */
 export const listCliLoginsByPerson = cacheAdminData(async () => {
-  const logins = await prisma.oauthRefreshToken.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    select: { createdAt: true, user: { select: { email: true, id: true, name: true } } },
-    take: MAX_LOGINS,
-    where: { clientId: CLI_CLIENT_ID, revoked: null },
-  });
+  const logins = await prisma.orm.public.OauthRefreshToken.where({
+    clientId: CLI_CLIENT_ID,
+    revoked: null,
+  })
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.asc()])
+    .limit(MAX_LOGINS)
+    .select("createdAt")
+    .include("user", (user) => user.select("email", "id", "name"))
+    .all();
 
-  return [...Map.groupBy(logins, (login) => login.user.id).values()].flatMap(([latest, ...older]) =>
+  const people = logins.map((login) => ({ ...login, user: related(login.user) }));
+
+  return [...Map.groupBy(people, (login) => login.user.id).values()].flatMap(([latest, ...older]) =>
     latest
       ? [
           // A login renews itself while it's used, so the newest token's date is its last use.

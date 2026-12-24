@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 
-/** A relation `_count` would count every chapter's and lesson's places, not only these. */
+/** How many courses hold each chapter, and how many chapters each lesson. */
 async function countPlaces({
   chapterIds,
   lessonIds,
@@ -11,48 +11,42 @@ async function countPlaces({
   lessonIds: string[];
 }) {
   const [chapterPlaces, lessonPlaces] = await Promise.all([
-    prisma.courseChapter.groupBy({
-      _count: { courseId: true },
-      by: ["chapterId"],
-      where: { chapterId: { in: chapterIds } },
-    }),
-    prisma.chapterLesson.groupBy({
-      _count: { chapterId: true },
-      by: ["lessonId"],
-      where: { lessonId: { in: lessonIds } },
-    }),
+    prisma.orm.public.CourseChapter.where((placement) => placement.chapterId.in(chapterIds))
+      .groupBy("chapterId")
+      .aggregate((aggregate) => ({ courses: aggregate.count() })),
+    prisma.orm.public.ChapterLesson.where((placement) => placement.lessonId.in(lessonIds))
+      .groupBy("lessonId")
+      .aggregate((aggregate) => ({ chapters: aggregate.count() })),
   ]);
 
   return {
-    chaptersByLesson: new Map(lessonPlaces.map((row) => [row.lessonId, row._count.chapterId])),
-    coursesByChapter: new Map(chapterPlaces.map((row) => [row.chapterId, row._count.courseId])),
+    chaptersByLesson: new Map(lessonPlaces.map((row) => [row.lessonId, row.chapters])),
+    coursesByChapter: new Map(chapterPlaces.map((row) => [row.chapterId, row.courses])),
   };
 }
 
 export const getCourseCurriculum = cacheAdminData(async (courseId: string) => {
-  const placements = await prisma.courseChapter.findMany({
-    include: {
-      chapter: {
-        select: {
-          homeCourse: { select: { id: true, title: true } },
-          id: true,
-          lessons: {
-            orderBy: { position: "asc" },
-            select: {
-              lesson: {
-                select: { contentStatus: true, homeChapterId: true, id: true, title: true },
-              },
-              position: true,
-            },
-          },
-          outlineStatus: true,
-          title: true,
-          visibility: true,
-        },
-      },
-    },
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    where: { courseId },
+  const rows = await prisma.orm.public.CourseChapter.where({ courseId })
+    .orderBy([(placement) => placement.level.asc(), (placement) => placement.position.asc()])
+    .include("chapter", (chapter) =>
+      chapter
+        .select("id", "outlineStatus", "title", "visibility")
+        .include("homeCourse", (course) => course.select("id", "title"))
+        .include("lessons", (lessons) =>
+          lessons
+            .orderBy((placement) => placement.position.asc())
+            .select("position")
+            .include("lesson", (lesson) =>
+              lesson.select("contentStatus", "homeChapterId", "id", "title"),
+            ),
+        ),
+    )
+    .all();
+
+  const placements = rows.map((placement) => {
+    const chapter = related(placement.chapter);
+    const lessons = chapter.lessons.map((row) => ({ ...row, lesson: related(row.lesson) }));
+    return { ...placement, chapter: { ...chapter, lessons } };
   });
 
   const { chaptersByLesson, coursesByChapter } = await countPlaces({

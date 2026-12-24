@@ -71,7 +71,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
         facts={[
           asset.kind === "audio" ? "Audio" : "Picture",
           asset.language ? languageName(asset.language) : "Any language",
-          formatMediaUsage(asset._count.steps),
+          formatMediaUsage(asset.stepCount),
           `Made ${formatDate(asset.createdAt, { timeZone })}`,
         ]}
         parents={MEDIA_PARENTS}

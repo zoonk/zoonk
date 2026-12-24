@@ -28,9 +28,9 @@ export function SkillUsedIn({ skill }: { skill: AdminSkill }) {
   const href = `/skills/${skill.id}?tab=used` as const;
 
   const rows = [
-    { count: skill._count.lessons, label: "Lessons" },
-    { count: skill._count.chapters, label: "Chapters" },
-    { count: skill._count.items, label: "Practice questions" },
+    { count: skill.lessons, label: "Lessons" },
+    { count: skill.chapters, label: "Chapters" },
+    { count: skill.items, label: "Practice questions" },
   ];
 
   return (

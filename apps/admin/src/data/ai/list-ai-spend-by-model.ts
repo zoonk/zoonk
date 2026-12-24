@@ -2,34 +2,29 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { prisma } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
+import { sortByCost } from "./_utils/sort-by-cost";
 
 export const listAiSpendByModel = cacheAdminData(async (days: number) => {
   const since = await getAiSpendSince(days);
 
-  const rows = await prisma.aiCall.groupBy({
-    _count: { id: true },
-    _sum: {
-      cacheReadTokens: true,
-      cacheWriteTokens: true,
-      costUsd: true,
-      gatewayCostUsd: true,
-      inputTokens: true,
-      outputTokens: true,
-    },
-    by: ["model", "serviceTier"],
-    orderBy: { _sum: { costUsd: "desc" } },
-    where: { createdAt: { gte: since } },
-  });
+  const rows = await prisma.orm.public.AiCall.where((call) => call.createdAt.gte(since))
+    .groupBy("model", "serviceTier")
+    .aggregate((aggregate) => ({
+      cacheReadTokens: aggregate.sum("cacheReadTokens"),
+      cacheWriteTokens: aggregate.sum("cacheWriteTokens"),
+      calls: aggregate.count(),
+      costUsd: aggregate.sum("costUsd"),
+      gatewayCostUsd: aggregate.sum("gatewayCostUsd"),
+      inputTokens: aggregate.sum("inputTokens"),
+      outputTokens: aggregate.sum("outputTokens"),
+    }));
 
-  return rows.map((row) => ({
-    cacheReadTokens: row._sum.cacheReadTokens ?? 0,
-    cacheWriteTokens: row._sum.cacheWriteTokens ?? 0,
-    calls: row._count.id,
-    costUsd: row._sum.costUsd ?? 0,
-    gatewayCostUsd: row._sum.gatewayCostUsd,
-    inputTokens: row._sum.inputTokens ?? 0,
-    model: row.model,
-    outputTokens: row._sum.outputTokens ?? 0,
-    serviceTier: row.serviceTier,
+  return sortByCost(rows).map((row) => ({
+    ...row,
+    cacheReadTokens: row.cacheReadTokens ?? 0,
+    cacheWriteTokens: row.cacheWriteTokens ?? 0,
+    costUsd: row.costUsd ?? 0,
+    inputTokens: row.inputTokens ?? 0,
+    outputTokens: row.outputTokens ?? 0,
   }));
 });
