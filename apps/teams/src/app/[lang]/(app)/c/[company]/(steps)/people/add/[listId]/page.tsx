@@ -1,6 +1,6 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { PeopleFound } from "@/components/people/people-found";
-import { StepPage } from "@/components/steps/step-page";
+import { StepSkeleton } from "@/components/steps/step-page";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -41,7 +41,7 @@ async function Found({ params }: Pick<Props, "params">) {
 
 export default function PeopleFoundPage({ params }: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<StepSkeleton />}>
       <Found params={params} />
     </Suspense>
   );

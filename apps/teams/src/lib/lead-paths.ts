@@ -38,7 +38,20 @@ export function getProgressPath({
   return `${getTrainingPath(company, trainingId)}/people${query ? `?${query}` : ""}`;
 }
 
+/** The page a shown practice was opened from, which its way back leads to. Practice when it says none. */
+export const SHOWN_FROM_PARAM = "from";
+export type ShownFrom = "person" | "team";
+
 /** A practice somebody picked to show to whoever leads them. */
-export function getShownPath(company: string, shownId: string): string {
-  return getCompanyPath(company, `/practice/to-me/${shownId}`);
+export function getShownPath({
+  company,
+  from,
+  shownId,
+}: {
+  company: string;
+  from?: ShownFrom;
+  shownId: string;
+}): string {
+  const path = getCompanyPath(company, `/practice/to-me/${shownId}`);
+  return from ? `${path}?${SHOWN_FROM_PARAM}=${from}` : path;
 }

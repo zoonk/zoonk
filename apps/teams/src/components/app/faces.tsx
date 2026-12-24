@@ -1,5 +1,6 @@
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
+import { useFormatter } from "next-intl";
 
 /** The people something is for, one over the next. Their names are read out, since nothing beside them says who. */
 export function Faces({
@@ -12,6 +13,8 @@ export function Faces({
   people: readonly { id: string; name: string }[];
   size?: "default" | "lg" | "sm";
 }) {
+  const format = useFormatter();
+
   return (
     <span className="flex shrink-0 items-center">
       {people.map((person) => (
@@ -28,7 +31,7 @@ export function Faces({
       ))}
       {more > 0 && (
         <span className="text-muted-foreground ms-2 font-mono text-xs tabular-nums">
-          {`+${more}`}
+          {`+${format.number(more)}`}
         </span>
       )}
       <span className="sr-only">{people.map(({ name }) => name).join(", ")}</span>
