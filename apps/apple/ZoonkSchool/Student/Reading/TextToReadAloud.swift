@@ -40,9 +40,11 @@ struct LiveReadingAPI: ReadingAPI {
   let assignmentID: String
   let client: SchoolsClient
   let cache: SchoolCache
+  /// Whoever opened the page.
+  let owner: AuthenticatedSession?
 
   func start() async throws -> ReadingTry {
-    try await cache.changed { session in
+    try await cache.changed(as: owner) { session in
       let started = try await client.change(session) {
         try await $0.startReading(
           headers: .init(idempotencyKey: $1), body: .json(.init(assignmentId: assignmentID))
@@ -53,7 +55,7 @@ struct LiveReadingAPI: ReadingAPI {
   }
 
   func hear(_ voice: Data, number: Int, in reading: ReadingTry) async throws -> Int {
-    try await cache.changed { session in
+    try await cache.changed(as: owner) { session in
       try await client.change(session) { client, _ in
         try await client.sendPieceOfVoice(
           body: .multipartForm([
@@ -70,7 +72,7 @@ struct LiveReadingAPI: ReadingAPI {
   }
 
   func finish(_ reading: ReadingTry) async throws -> ReadingResult {
-    try await cache.changed(invalidating: .ownWork) { session in
+    try await cache.changed(as: owner, invalidating: .ownWork) { session in
       let finished = try await client.change(session) {
         try await $0.finishReading(
           headers: .init(idempotencyKey: $1),

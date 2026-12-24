@@ -54,9 +54,11 @@ struct LiveHandInAPI: HandInAPI {
   let assignmentID: String
   let client: SchoolsClient
   let cache: SchoolCache
+  /// Whoever opened the page.
+  let owner: AuthenticatedSession?
 
   func keepDraft(_ text: String, pasted: Bool) async throws {
-    try await cache.changed { session in
+    try await cache.changed(as: owner) { session in
       _ = try await client.change(session) {
         try await $0.keepDraft(
           headers: .init(idempotencyKey: $1),
@@ -67,7 +69,7 @@ struct LiveHandInAPI: HandInAPI {
   }
 
   func send(_ file: FileToSend) async throws -> (files: [HandedInFile], workID: String) {
-    let sent = try await cache.changed { session in
+    let sent = try await cache.changed(as: owner) { session in
       try await client.change(session) { client, _ in
         try await client.sendWorkFile(
           body: .multipartForm([
@@ -82,7 +84,7 @@ struct LiveHandInAPI: HandInAPI {
   }
 
   func remove(_ name: String) async throws -> [HandedInFile] {
-    try await cache.changed { session in
+    try await cache.changed(as: owner) { session in
       try await client.change(session) {
         try await $0.removeWorkFile(
           headers: .init(idempotencyKey: $1),
@@ -93,7 +95,7 @@ struct LiveHandInAPI: HandInAPI {
   }
 
   func handIn(_ text: String?, pasted: Bool) async throws {
-    try await cache.changed(invalidating: .ownWork) { session in
+    try await cache.changed(as: owner, invalidating: .ownWork) { session in
       _ = try await client.change(session) {
         try await $0.handIn(
           headers: .init(idempotencyKey: $1),
@@ -104,7 +106,7 @@ struct LiveHandInAPI: HandInAPI {
   }
 
   func takeBack(_ workID: String) async throws {
-    try await cache.changed(invalidating: .ownWork) { session in
+    try await cache.changed(as: owner, invalidating: .ownWork) { session in
       _ = try await client.change(session) {
         try await $0.takeBackHandIn(
           headers: .init(idempotencyKey: $1), body: .json(.init(workId: workID))
@@ -114,7 +116,7 @@ struct LiveHandInAPI: HandInAPI {
   }
 
   func readPage(_ name: String, in workID: String) async throws -> String? {
-    try await cache.changed { session in
+    try await cache.changed(as: owner) { session in
       try await client.ask(session) {
         try await $0.readPhotoText(body: .json(.init(name: name, workId: workID)))
           .ok.body.json.data.text

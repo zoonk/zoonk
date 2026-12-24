@@ -19,7 +19,11 @@ struct ZoonkSchoolApp: App {
       SchoolWindow()
         .environment(dependencies)
         .environment(dependencies.sessions)
+        .environment(dependencies.waiting)
         .zoonkStyles()
+    }
+    .backgroundTask(.urlSession(SignalWake.identifier)) {
+      await dependencies.waiting.sendAll()
     }
   }
 }
@@ -53,8 +57,17 @@ private struct SchoolWindow: View {
     }
     .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { flow = nil } }
     .onChange(of: scenePhase, initial: true) {
-      if scenePhase == .active { Task { await sessions.askAgain() } }
+      switch scenePhase {
+      case .active: Task { await sessions.askAgain() }
+      case .background: Task { await dependencies.finishSending() }
+      default: break
+      }
     }
+    .task(id: SendsNow(session: sessions.authenticatedSession, isOpen: scenePhase == .active)) {
+      if scenePhase == .active { await dependencies.sendWhileOpen() }
+    }
+    .task(id: sessions.authenticatedSession) { await dependencies.today.restore() }
+    .onReconnect { dependencies.waiting.send() }
     .task(id: scenePhase) { if scenePhase == .active { await dependencies.clock.run() } }
     .onOpenURL(perform: open)
     .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { $0.webpageURL.map(open) }
@@ -72,4 +85,10 @@ private struct SchoolWindow: View {
   private func newFlow() -> EnterFlow {
     EnterFlow(waysIn: dependencies.waysIn, sessions: sessions)
   }
+}
+
+/// Somebody signed in or the app came back: what waits goes at once.
+private struct SendsNow: Equatable {
+  let session: AuthenticatedSession?
+  let isOpen: Bool
 }

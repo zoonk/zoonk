@@ -50,7 +50,8 @@ private struct OwnWorkScreen: View {
       flow
       ?? HandInFlow(
         api: LiveHandInAPI(
-          assignmentID: page.assignmentID, client: dependencies.client, cache: dependencies.cache),
+          assignmentID: page.assignmentID, client: dependencies.client, cache: dependencies.cache,
+          owner: dependencies.sessions.authenticatedSession),
         draft: dependencies.drafts.draft("handIn.\(page.assignmentID)"))
     self.flow = flow
     await flow.take(HandInTask(work))

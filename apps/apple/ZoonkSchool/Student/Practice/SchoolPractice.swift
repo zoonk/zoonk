@@ -37,6 +37,8 @@ struct SchoolPracticeAPI: PracticeAPI {
   let assignmentID: String
   let client: SchoolsClient
   let cache: SchoolCache
+  /// Whoever opened the page.
+  let owner: AuthenticatedSession?
 
   static func read(
     _ assignmentID: String, client: SchoolsClient, _ session: AuthenticatedSession?
@@ -56,7 +58,7 @@ struct SchoolPracticeAPI: PracticeAPI {
   }
 
   func start() async throws -> String {
-    try await cache.changed { session in
+    try await cache.changed(as: owner) { session in
       try await client.change(session) {
         try await $0.startPractice(
           headers: .init(idempotencyKey: $1), body: .json(.init(assignmentId: assignmentID))
@@ -68,7 +70,7 @@ struct SchoolPracticeAPI: PracticeAPI {
   func answer(_ given: PracticeSubmission<PracticeAnswer>) async throws -> SchoolFeedback? {
     let answer: SchoolSchemas.QuestionAnswer = try PracticeJSON.recode(given.answer)
 
-    return try await cache.changed { session in
+    return try await cache.changed(as: owner) { session in
       try await client.change(session, key: given.submissionID) {
         try await $0.answerPractice(
           headers: .init(idempotencyKey: $1),
@@ -82,7 +84,7 @@ struct SchoolPracticeAPI: PracticeAPI {
   }
 
   func finish(_ workID: String) async throws -> StudyMarks? {
-    try await cache.changed(invalidating: .ownWork) { session in
+    try await cache.changed(as: owner, invalidating: .ownWork) { session in
       try await client.change(session) {
         try await $0.finishPractice(
           headers: .init(idempotencyKey: $1), body: .json(.init(workId: workID))

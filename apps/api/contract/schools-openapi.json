@@ -64586,6 +64586,15 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "way": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "paper",
+                    "screens",
+                    "cards"
+                  ]
                 }
               },
               "required": [
@@ -64599,7 +64608,8 @@
                 "title",
                 "done",
                 "of",
-                "toCheck"
+                "toCheck",
+                "way"
               ],
               "additionalProperties": false
             }

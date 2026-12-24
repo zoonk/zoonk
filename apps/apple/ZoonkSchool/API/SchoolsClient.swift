@@ -39,7 +39,11 @@ struct SchoolsClient: Sendable {
     _ session: AuthenticatedSession?,
     _ operation: (ZoonkSchoolsAPI.Client) async throws -> Value
   ) async throws -> Value {
-    try await secondStep.around { try await send(as: session, operation) }
+    do {
+      return try await secondStep.around { try await send(as: session, operation) }
+    } catch let refusal as SchoolRefusal where refusal.isUnfit {
+      throw APIError.unavailable
+    }
   }
 
   /// A change carries `key` in its `Idempotency-Key`, so however often it's sent it's saved once. One
@@ -73,6 +77,16 @@ struct SchoolsClient: Sendable {
     } catch {
       throw apiError(from: error)
     }
+  }
+
+  /// One that waited on the device, sent with nobody asked to prove it's them. Here one that doesn't fit
+  /// what the operation takes is a refusal too, since sending it again can't help.
+  @MainActor
+  func sendLate<Value: Sendable>(
+    _ session: AuthenticatedSession, key: UUID,
+    _ operation: (ZoonkSchoolsAPI.Client, _ key: String) async throws -> Value
+  ) async throws -> Value {
+    try await send(as: session) { try await operation($0, key.uuidString.lowercased()) }
   }
 
   @MainActor
@@ -200,14 +214,11 @@ private struct SchoolAnswerMiddleware: ClientMiddleware {
       refusal = try? JSONDecoder().decode(SchoolRefusal.self, from: data)
     }
 
-    if let refusal, response.status.code != 400 || refusal.code != "VALIDATION_ERROR",
-      response.status.code < 500
-    {
-      throw refusal
-    }
+    if let refusal, !refusal.isUnfit, response.status.code < 500 { throw refusal }
 
     FailedRequests.shared.heard(
       FailedRequest(operation: operationID, status: response.status.code, code: refusal?.code))
+    if let refusal, refusal.isUnfit { throw refusal }
     throw APIError.unavailable
   }
 }

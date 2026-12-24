@@ -16,13 +16,15 @@ private struct SubjectScreen: View {
 
   @Environment(SchoolDependencies.self) private var dependencies
   @State private var opener = ItemOpener()
+  @State private var certificate = OneChange()
 
   let page: SubjectPage
 
   var body: some View {
     OwnPage(page.name, dependencies.student.subject[page.classSubjectID]) { subject in
       if let course = subject.finishedCourseId {
-        OwnCertificateRow(classSubjectID: page.classSubjectID, courseID: course)
+        OwnCertificateRow(
+          opening: certificate, classSubjectID: page.classSubjectID, courseID: course)
       }
 
       ForEach(subject.units, id: \.id) { unit in
@@ -49,7 +51,10 @@ private struct SubjectScreen: View {
       }
     }
     .detailLayout()
-    .onVisitEnd { opener.leave() }
+    .onVisitEnd {
+      opener.leave()
+      certificate.leave()
+    }
   }
 
   @ViewBuilder
@@ -129,8 +134,8 @@ private struct OwnCertificateRow: View {
 
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @State private var opening = OneChange()
 
+  let opening: OneChange
   let classSubjectID: String
   let courseID: String
 
@@ -146,7 +151,6 @@ private struct OwnCertificateRow: View {
       .tint(.primary)
       .padsItselfAsDividedRow()
       .accessibilityBusy(opening.running != nil)
-      .onVisitEnd { opening.leave() }
 
       if opening.problem != nil { NotSavedLine() }
     }

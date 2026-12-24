@@ -6,6 +6,8 @@ struct StudyTask<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
 
   var title: String?
+  /// What VoiceOver calls it, when the title alone doesn't say.
+  var titleName: String?
   var signing: SigningChoice?
   @ViewBuilder let content: Content
 
@@ -14,7 +16,9 @@ struct StudyTask<Content: View>: View {
       content
         .background(Color(.background).ignoresSafeArea())
         .taskTitle(
-          title.map { Text(verbatim: $0) }, name: Text(verbatim: title ?? ""),
+          title.map {
+            Text(verbatim: $0).accessibilityLabel(Text(verbatim: titleName ?? $0))
+          }, name: Text(verbatim: titleName ?? title ?? ""),
           reservesActions: true
         )
         .taskClose {
@@ -45,6 +49,24 @@ struct StudyMenuItems: View {
 
   var body: some View {
     if let signing { SigningItem(choice: signing) }
+    TalkItem()
+  }
+}
+
+/// A student's own lines in the account's menu.
+struct StudentMenuItems: View {
+  @Environment(SchoolRouter.self) private var router
+
+  var body: some View {
+    Button {
+      router.show(sheet: BuddySheet())
+    } label: {
+      Label {
+        Text("Your buddy", tableName: "Buddy", comment: "Title of the buddy editor")
+      } icon: {
+        Image(systemName: "face.smiling")
+      }
+    }
     TalkItem()
   }
 }

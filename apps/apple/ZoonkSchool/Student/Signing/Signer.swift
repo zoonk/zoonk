@@ -167,7 +167,7 @@ private struct TranslatorView: UIViewRepresentable {
 
   func updateUIView(_ room: UIView, context: Context) {
     guard translator.view.superview !== room else { return }
-    room.subviews.forEach { $0.removeFromSuperview() }
+    for old in room.subviews { old.removeFromSuperview() }
     translator.view.frame = room.bounds
     translator.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     room.addSubview(translator.view)

@@ -13,7 +13,7 @@ struct TodayScreen: View {
 
     switch person.kind {
     case .student:
-      DayPage(store.student) { StudentDay(day: $0) }
+      StudentDayPage(day: store.student)
     case .family,
       .adult where person.hasFamily && !worksHere:
       DayPage(store.family) { FamilyDay(day: $0, schools: person.schools, isOnly: true) }
@@ -42,7 +42,7 @@ struct TodayScreen: View {
   }
 }
 
-private struct DayPage<Value: Equatable & Sendable, Content: View>: View {
+struct DayPage<Value: Equatable & Sendable, Content: View>: View {
   let day: Resource<Value>
   let others: [any CachedResource]
   @ViewBuilder let content: (Value) -> Content
@@ -83,6 +83,8 @@ private struct DayPage<Value: Equatable & Sendable, Content: View>: View {
 
 /// The one thing Today puts first.
 struct TopCard<Content: View>: View {
+  @Environment(\.standingBuddy) private var buddy
+
   @ViewBuilder let content: Content
 
   var body: some View {
@@ -93,7 +95,14 @@ struct TopCard<Content: View>: View {
         .overlay {
           RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border))
         }
-        .accessibilityElement(children: .combine)
+        .overlay(alignment: .topTrailing) {
+          if let buddy {
+            OwnBuddy(buddy: buddy, height: 64)
+              .alignmentGuide(.top) { $0[.bottom] }
+              .padding(.trailing, 20)
+          }
+        }
+        .accessibilityElement(children: .contain)
         .listBlock()
     }
   }

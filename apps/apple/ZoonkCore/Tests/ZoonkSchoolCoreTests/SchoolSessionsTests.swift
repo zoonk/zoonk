@@ -208,7 +208,7 @@ private final class FullStore: PeopleHereStoring {
 }
 
 @MainActor
-private final class SessionAPI: SchoolSessionAPI {
+final class SessionAPI: SchoolSessionAPI {
   var people: [String: SchoolPerson] = [:]
   var failure: APIError?
   private var left: Set<String> = []
@@ -229,20 +229,20 @@ private final class SessionAPI: SchoolSessionAPI {
 }
 
 extension SchoolPerson {
-  fileprivate static let teacher = SchoolPerson(
+  static let teacher = SchoolPerson(
     kind: .adult, accountID: "account", name: "Grace Lin", schools: [.named("riverbend")])
 
-  fileprivate static func student(_ name: String) -> SchoolPerson {
+  static func student(_ name: String) -> SchoolPerson {
     SchoolPerson(kind: .student, name: name, schools: [.named("riverbend", person: name)])
   }
 
-  fileprivate static func family(_ name: String) -> SchoolPerson {
+  static func family(_ name: String) -> SchoolPerson {
     SchoolPerson(kind: .family, name: name, schools: [.named("school-\(name)", person: name)])
   }
 }
 
 extension SchoolHere {
-  fileprivate static func named(_ id: String, person: String = "person") -> SchoolHere {
+  static func named(_ id: String, person: String = "person") -> SchoolHere {
     SchoolHere(id: id, name: id, personID: person, place: "US-OR", timeZone: "America/Los_Angeles")
   }
 }

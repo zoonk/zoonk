@@ -1,4 +1,5 @@
 #if DEBUG
+  import CryptoKit
   import Foundation
   import HTTPTypes
   import OpenAPIRuntime
@@ -80,7 +81,8 @@
       }
 
       return SchoolDependencies(
-        client: client, people: people, clock: SchoolClock(stoppedAt: now),
+        client: client, people: people,
+        files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: SchoolClock(stoppedAt: now),
         fetch: { _ in throw URLError(.notConnectedToInternet) })
     }
 
@@ -125,6 +127,19 @@
         try answer.body.map { HTTPBody(try JSONEncoder().encode($0)) }
       )
     }
+  }
+
+  extension SealedFolder {
+    /// Another run of the app finds nothing in it.
+    fileprivate static func empty() -> SealedFolder {
+      SealedFolder(
+        folder: .temporaryDirectory.appending(path: UUID().uuidString), keys: ThisRunsKey())
+    }
+  }
+
+  private struct ThisRunsKey: SealKeyStoring {
+    private let key = SymmetricKey(size: .bits256)
+    func open() -> SymmetricKey { key }
   }
 
   extension JSONValue {

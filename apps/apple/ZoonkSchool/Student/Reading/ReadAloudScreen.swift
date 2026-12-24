@@ -30,7 +30,8 @@ private struct ReadAloudScreen: View {
       guard reading == nil else { return }
       reading = ReadingAloud(
         api: LiveReadingAPI(
-          assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache),
+          assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache,
+          owner: dependencies.sessions.authenticatedSession),
         microphone: SchoolMicrophone())
     }
   }

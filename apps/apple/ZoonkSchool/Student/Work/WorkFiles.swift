@@ -280,7 +280,7 @@ private struct PhotoTile: View {
     .accessibilityLabel(Text(verbatim: label))
     .accessibilityAddTraits([.isButton, .isImage])
     .task(id: path) {
-      image = await dependencies.files.image(path)
+      image = await dependencies.schoolFiles.image(path)
       hasFailed = image == nil && !Task.isCancelled
     }
     .fullScreenCover(isPresented: $isWhole) {
@@ -319,7 +319,7 @@ private struct VoiceTile: View {
           loading: voice.state == .loading, playing: voice.state == .playing,
           retries: voice.state == .failed
         ) {
-          let files = dependencies.files
+          let files = dependencies.schoolFiles
           voice.toggle { try await files.data(path) }
         } label: {
           Text(verbatim: label)
@@ -347,7 +347,7 @@ private struct DocumentTile: View {
 
   var body: some View {
     Button {
-      let files = dependencies.files
+      let files = dependencies.schoolFiles
       opening.run {
         opened = await files.document(path, named: name)
         return opened != nil
@@ -379,7 +379,7 @@ private struct DocumentTile: View {
     .quickLookPreview($opened)
     // The copy it's shown from goes as soon as it's closed.
     .onChange(of: opened) { shown, _ in
-      if let shown { dependencies.files.forget(shown) }
+      if let shown { dependencies.schoolFiles.forget(shown) }
     }
     .onVisitEnd { opening.leave() }
   }

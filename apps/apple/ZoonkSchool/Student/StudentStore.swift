@@ -61,6 +61,9 @@ final class StudentStore {
   @ObservationIgnored let practice: ReadsByID<String, SchoolPractice>
   @ObservationIgnored let handIn: ReadsByID<String, OwnWork>
   @ObservationIgnored let reading: ReadsByID<String, TextToReadAloud>
+  @ObservationIgnored let test: ReadsByID<String, TestRead>
+  /// The school's, which says how much of a test is left.
+  @ObservationIgnored let serverClock = ServerClock()
 
   @ObservationIgnored private(set) lazy var lesson = ReadsByID<GivenLesson, LessonLoad> {
     [client, cache, weak self] given in
@@ -76,10 +79,12 @@ final class StudentStore {
 
   let client: SchoolsClient
   let cache: SchoolCache
+  private let kept: KeptThings
 
-  init(client: SchoolsClient, cache: SchoolCache) {
+  init(client: SchoolsClient, cache: SchoolCache, kept: KeptThings) {
     self.client = client
     self.cache = cache
+    self.kept = kept
     let sessions = cache.session
 
     subjects = cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
@@ -144,11 +149,60 @@ final class StudentStore {
         try await TextToReadAloud.read(id, client: client, session)
       }
     }
+    // Each opening asks again: it may have opened, closed or been handed in since.
+    test = ReadsByID { [serverClock] id in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
+        let seen = try await client.ask(session) {
+          try await $0.seeTestToTake(body: .json(.init(assignmentId: id))).ok.body.json.data
+        }
+        let shown = try (seen?.value1).orNotFound()
+        serverClock.hear(shown.now)
+
+        // The open one goes on with no signal, also after the app was closed.
+        if let owner = sessions.current?.ownerID, sessions.authenticatedSession == session {
+          let name = Self.name(ofTest: id, of: owner)
+          if shown.open == nil { kept.forget(name) } else { kept.keep(shown, as: name, of: owner) }
+        }
+
+        return try TestRead(shown)
+      }
+    }
   }
 
   /// Whoever these were left. The reads drop theirs by themselves.
   func forget() {
     lessonFacts = [:]
+  }
+
+  private static func name(ofTest id: String, of owner: String) -> String {
+    "test:\(owner):\(id)"
+  }
+
+  /// Puts on the screen the open test an earlier run of the app left, until the school answers.
+  func restoreTest(_ id: String) async {
+    guard let owner = cache.session.current?.ownerID, test[id].value == nil else { return }
+    let left = try? await kept.read(
+      TestToTake.self, prefix: Self.name(ofTest: id, of: owner)
+    ).first
+    guard let left, let read = try? TestRead(left), cache.session.current?.ownerID == owner else {
+      return
+    }
+    test[id].offer(read)
+  }
+
+  func startTest(_ id: String, key: UUID) async -> MutationResult<SchoolAnswer<Void>> {
+    let started = await cache.change { [client] session in
+      _ = try await client.change(session, key: key) {
+        try await $0.startTest(
+          headers: .init(idempotencyKey: $1), body: .json(.init(assignmentId: id))
+        ).ok
+      }
+    }
+
+    // Started, or no longer possible: the test read again says which.
+    guard case .done = started else { return started }
+    await test[id].refresh()
+    return .done(.done(()))
   }
 
   /// Reads what a press on `item` opens before it's pressed, so its first screen is there at once.

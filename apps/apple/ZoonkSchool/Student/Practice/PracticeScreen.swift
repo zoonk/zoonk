@@ -48,7 +48,8 @@ private struct PracticeScreen: View {
         asked: practice.questions.map { .init(id: $0.itemId, isRight: $0.answered?.isCorrect) },
         workID: practice.workID,
         api: SchoolPracticeAPI(
-          assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache),
+          assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache,
+          owner: dependencies.sessions.authenticatedSession),
         isRight: \.isCorrect))
   }
 
