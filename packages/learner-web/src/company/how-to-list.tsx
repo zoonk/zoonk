@@ -5,17 +5,15 @@ import { COURSE_TITLE_CLASS, toCourseHref } from "./course-card";
 
 /** A product's courses in the order someone needs them, so they're numbered instead of pictured. */
 export function HowToList({
-  className,
   courses,
   coursesPath,
 }: {
-  className?: string;
   courses: readonly BrandCourse[];
   /** Where this app keeps a company's courses, before each one's slug. */
   coursesPath: string;
 }) {
   return (
-    <ol className={cn("grid gap-x-10 gap-y-6", className)}>
+    <ol className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
       {courses.map((course, index) => (
         <li key={course.id}>
           <Link

@@ -21,6 +21,12 @@ const PLACE = {
   shelfId: true,
 } as const;
 
+/** One language's courses, while the page is in it: they stay when the company turns it off, for when it's back. */
+const inLanguage = (language: string) => ({
+  course: { organization: { brandSite: { languages: { has: language } } } },
+  language,
+});
+
 /** What a visitor can open: not hidden or archived, and about a product the company still has. */
 async function readCourses({
   organizationId,
@@ -28,7 +34,7 @@ async function readCourses({
 }: {
   organizationId: string;
   which:
-    | { language: string }
+    | ReturnType<typeof inLanguage>
     | { OR: ({ courseId: string } | { originalId: string })[]; language: { in: string[] } };
 }) {
   const rows = await prisma.academyCourse.findMany({
@@ -135,7 +141,7 @@ export async function getAcademy({
   cacheTag(siteTag(organizationId));
 
   const [courses, writing, rows] = await Promise.all([
-    readCourses({ organizationId, which: { language } }),
+    readCourses({ organizationId, which: inLanguage(language) }),
     readWriting({ language, organizationId }),
     prisma.academyShelf.findMany({
       orderBy: [{ position: "asc" }, { id: "asc" }],

@@ -48,6 +48,15 @@ describe(getBrandProfile, () => {
       line: null,
       shelves: [],
     });
+
+    // A language it turned off leaves its page too, and opens nothing in the apps.
+    await prisma.brandSite.update({ data: { languages: ["pt"] }, where: { organizationId } });
+
+    await expect(getBrandProfile({ brandSlug, language })).resolves.toMatchObject({
+      example: null,
+      line: null,
+      shelves: [],
+    });
   });
 
   it("never shows a private page, not even beside a course Zoonk wrote", async () => {
