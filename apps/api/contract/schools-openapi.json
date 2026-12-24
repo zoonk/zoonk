@@ -63851,12 +63851,7 @@
             "additionalProperties": {
               "type": "array",
               "items": {
-                "type": "string",
-                "enum": [
-                  "full",
-                  "half",
-                  "empty"
-                ]
+                "$ref": "#/components/schemas/SkillState"
               }
             }
           }
@@ -73285,6 +73280,14 @@
           "title"
         ],
         "additionalProperties": false
+      },
+      "SkillState": {
+        "type": "string",
+        "enum": [
+          "full",
+          "half",
+          "empty"
+        ]
       },
       "StartLessonInput": {
         "type": "object",
