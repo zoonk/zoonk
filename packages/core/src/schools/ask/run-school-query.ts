@@ -176,8 +176,7 @@ export async function runSchoolQuery({
 
   const context: QueryContext = { facts, query, say, schoolId };
 
-  // Whether it changed is about the year when nobody says since when.
-  if (gap && !(gap === "when" && asksOfChange(query))) {
+  if (gap) {
     const asked = askBack(context, gap);
 
     // With one thing to choose there's nothing to ask.

@@ -60,7 +60,7 @@ const choiceSchema = z.object({
 
 export const askBackSchema = z.object({
   choices: z.array(choiceSchema),
-  gap: z.enum(QUESTION_GAPS),
+  gap: z.enum([...QUESTION_GAPS, "subject", "when"]),
   is: z.literal("askBack"),
 });
 

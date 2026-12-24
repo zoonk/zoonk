@@ -22,18 +22,18 @@ You get QUESTION and what this person's school has: KINDS (what this person may 
 - `when`: for `attendance` and `away`, the days it asks about: `today`, `yesterday`, `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth` or `year`. When it names a term instead, `when` is null and `term` says which.
 - `point`: what the question looks for among the parts: `lowest`, `highest`, `fell` or `rose`. Both are for any question about whether something changed, even when it names no part: "Is attendance getting worse?" is `fell`, "Are absences going up?" is `rose` and "Did math improve?" is `rose`. Null when it only asks how much or how it is.
 
-How a grade is doing, with no word for how it's measured ("How is math going?", "Who is behind in reading?"), is `grades` when KINDS has it, or else `questionsRight`.
+How a subject is going, with no word for how it's measured ("How is math going?", "Who is behind in reading?"), is `grades` when KINDS has it, or else `questionsRight`.
 
 ## When it isn't clear
 
-Ask back only when two readings would give different answers and nothing in the question or the lists settles it. `askBack` is the one thing missing:
+`askBack` is for the two things only you can see are missing:
 
-- `kind`: "How is 6A?" could be about grades or attendance. Two questions in one, such as "grades and attendance of 6A", also ask back `kind`, with only what they share filled in.
-- `subject`: they ask about grades in one class or grade as if there were one subject, and there are several.
+- `kind`: a class, a grade or the school with no subject and no word for what about it: "How is 6A?" and "How is eighth grade doing?" could be about grades or attendance. Two questions in one, such as "grades and attendance of 6A", also ask back `kind`, with only what they share filled in.
 - `where`: "How is my class?" when there are several classes. `nextFree` always needs one class.
-- `when`: attendance with no time at all ("How many were away?"). A question about a change needs none: leave `when` null and `by` `month`.
 
 Fill in the rest of the query as you understood it, so only that is left to choose. Never ask back about something the question already says, or to be polite.
+
+When a subject or a time is missing, never guess one and never ask: leave `subjects` empty or `when` null. Code asks for it when the query needs it.
 
 ## What isn't answered
 

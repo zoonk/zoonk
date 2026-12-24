@@ -14,15 +14,25 @@ const WRONG = 1;
 const say = (value: SchoolQuestionSchema[keyof SchoolQuestionSchema]) =>
   Array.isArray(value) ? value.toSorted().join(",") : value;
 
-/** The same query said two ways is one to our code: no term is the one now, and no split is the whole. */
-const toRun = (query: SchoolQuestionSchema): SchoolQuestionSchema => ({
-  ...query,
-  by: query.by ?? "whole",
-  term: query.term === TERM_NOW ? null : query.term,
-  // A change nobody dated is told over the year.
-  when:
-    query.when === "year" && (query.point === "fell" || query.point === "rose") ? null : query.when,
-});
+/**
+ * The same query said two ways is one to our code: no term is the one now, no split is the whole, and a change
+ * nobody dated is told by month over the year.
+ */
+function toRun(query: SchoolQuestionSchema): SchoolQuestionSchema {
+  const asksOfChange = query.point === "fell" || query.point === "rose";
+  const isOfChange = asksOfChange && (query.when === null || query.when === "year");
+  const isOfDays = query.kind === "attendance" || query.kind === "away";
+
+  return {
+    ...query,
+    by:
+      isOfChange && isOfDays && query.by !== "class" && query.by !== "grade"
+        ? "month"
+        : (query.by ?? "whole"),
+    term: query.term === TERM_NOW ? null : query.term,
+    when: isOfChange ? null : query.when,
+  };
+}
 
 /**
  * Asking back or refusing what it could have answered costs a tap. Answering another question, or one that's
