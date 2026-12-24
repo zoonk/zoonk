@@ -52,8 +52,10 @@ describe(hideNames, () => {
     ["Dr. Baker helped the baker", ["Baker"]],
     ["A professora costa e a costa do Brasil", ["costa"]],
     ["森先生は森にいる", ["森"]],
+    ["A tia ana e miss Grace saw grace. Grace won.", ["ana", "Grace"]],
   ])("takes a teacher's name out of %j where it's a name, and leaves the word", (text, names) => {
     const hidden = hideNames(text, [], {
+      afterTitles: ["Ana", "Grace"],
       alsoWords: ["Green", "Baker", "Costa", "森"],
       of: "text",
     });

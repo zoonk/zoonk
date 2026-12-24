@@ -43,23 +43,21 @@ const isSpaced = (word: string) => !NO_SPACES.test(word);
 const isShort = (word: string) =>
   isSpaced(word) && word.normalize("NFC").length < FOUND_IN_ANY_CASE;
 
-/** A name that's a word too, such as Ms. Green's: hers after a title, or written as a name is. */
-function toWordNames(words: readonly string[]): { anyCase: string[]; asWritten: string[] } {
+const byLength = (words: Iterable<string>) =>
+  [...new Set(words)].toSorted((a, b) => b.length - a.length);
+
+/** A name that's a word too, such as Ms. Green's: hers right after a title, in any case. */
+function toTitled(words: readonly string[]): string[] {
   const spaced = words.filter((word) => isSpaced(word)).map((word) => toPattern(word));
   const joined = words.filter((word) => !isSpaced(word)).map((word) => toPattern(word));
-  const edge = String.raw`(?![\p{L}\p{M}\p{N}])`;
+  const title = String.raw`(?<=(?<![\p{L}\p{M}])(?:${TITLES_PATTERN})\.?\s)`;
 
-  return {
-    anyCase: [
-      ...(spaced.length > 0
-        ? [
-            String.raw`(?<=(?<![\p{L}\p{M}])(?:${TITLES_PATTERN})\.?\s)(?:${spaced.join("|")})${edge}`,
-          ]
-        : []),
-      ...(joined.length > 0 ? [`(?:${joined.join("|")})(?=${TITLES_AFTER})`] : []),
-    ],
-    asWritten: toSpaced(words.filter((word) => isSpaced(word))),
-  };
+  return [
+    ...(spaced.length > 0
+      ? [String.raw`${title}(?:${spaced.join("|")})(?![\p{L}\p{M}\p{N}])`]
+      : []),
+    ...(joined.length > 0 ? [`(?:${joined.join("|")})(?=${TITLES_AFTER})`] : []),
+  ];
 }
 
 /** Whole words only, so "Omar" isn't found in "Omaro". */
@@ -90,14 +88,18 @@ export type HiddenText = {
  * Takes every name of the school's people out of what somebody wrote, with their phones and addresses, before
  * a model translates or reads it. "Will" may be a word and not a boy: hiding it costs a word, and showing it
  * would send a child's name out of the school. `alsoWords` are names taken for one only where they're written
- * as one, for people a text is seldom about.
+ * as one, for people a text is seldom about, and `afterTitles` only after a title: "tia Ana", and never "grace".
  */
 export function hideNames(
   text: string,
   words: Iterable<string>,
-  { alsoWords = [], of = "message" }: { alsoWords?: readonly string[]; of?: WordsOf } = {},
+  {
+    afterTitles = [],
+    alsoWords = [],
+    of = "message",
+  }: { afterTitles?: readonly string[]; alsoWords?: readonly string[]; of?: WordsOf } = {},
 ): HiddenText {
-  const known = [...new Set(words)].toSorted((a, b) => b.length - a.length);
+  const known = byLength(words);
   const names: string[] = [];
 
   const hide = (name: string) => {
@@ -111,15 +113,15 @@ export function hideNames(
     text: text.replaceAll(/[⟦⟧]/gu, "").replaceAll(ADDRESSES, (address) => hide(address)),
   });
 
-  const wordNames = toWordNames([...new Set(alsoWords)].toSorted((a, b) => b.length - a.length));
+  const written = byLength(alsoWords).filter((word) => isSpaced(word));
 
   const inAnyCase = [
     ...toSpaced(known.filter((word) => isSpaced(word) && !isShort(word))),
     ...known.filter((word) => !isSpaced(word)).map((word) => toPattern(word)),
-    ...wordNames.anyCase,
+    ...toTitled(byLength([...alsoWords, ...afterTitles])),
   ];
 
-  const asWritten = [...toSpaced(known.filter((word) => isShort(word))), ...wordNames.asWritten];
+  const asWritten = toSpaced([...known.filter((word) => isShort(word)), ...written]);
 
   const hidden = [
     { flags: "giu", parts: inAnyCase },

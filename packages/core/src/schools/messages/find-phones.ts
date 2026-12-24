@@ -21,8 +21,8 @@ const GROUPED = [
 ];
 
 /** Not cut out of a longer number, a decimal or a sum. */
-const BEFORE = String.raw`(?<![\d.,+*/×÷=^-]\s?|\d\s)`;
-const AFTER = String.raw`(?![.,]?\d|\s\d|\s?[+*/×÷=%^]|\s-\s)`;
+const BEFORE = String.raw`(?<!\d[.,]?\s?|[+*/×÷=^]\s?|\d\s?-\s?|[.,-])`;
+const AFTER = String.raw`(?![.,]?\d|\s\d|\s?[+*/×÷=%^]|\s-\s\d)`;
 
 const ONLY_A_PHONE = {
   answer: new RegExp(`${WITH_PLUS}|${WITH_AREA}`, "gu"),

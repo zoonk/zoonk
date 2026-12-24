@@ -4,12 +4,13 @@ import { leaveOut, takeNamesOut } from "./names-around";
 const NAMES = {
   near: ["Ava", "Moss", "Will Green", "Will", "Carl Yoon"],
   staff: ["Green", "Yoon"],
+  staffFirst: ["Will", "Carl"],
 };
 
 describe(takeNamesOut, () => {
   it("leaves the numbers of an answer, and puts the names of a model's answer back", () => {
     const { putBack, texts } = takeNamesOut({
-      names: { near: ["Ava"], staff: ["Yoon"] },
+      names: { near: ["Ava"], staff: ["Yoon"], staffFirst: [] },
       of: "answer",
       texts: ["Ava says 1939-1945", "503-555-0143", "Ask Carl Yoon at (503) 555-0143"],
     });
@@ -29,6 +30,7 @@ describe(leaveOut, () => {
     expect(leaveOut(NAMES, "Ava has 3 apples. What color is a leaf? green")).toStrictEqual({
       near: ["Moss", "Will Green", "Will", "Carl Yoon"],
       staff: ["Yoon"],
+      staffFirst: ["Will", "Carl"],
     });
   });
 });

@@ -8,6 +8,8 @@ export type NamesAround = {
   near: string[];
   /** The school's staff, by last name: only where it's written as a name, since it's often a word too. */
   staff: string[];
+  /** Their first names, only after a title: "tia Ana". */
+  staffFirst: string[];
 };
 
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
@@ -61,14 +63,20 @@ export async function listNamesAround(db: SchoolsDb, enrollmentId: string): Prom
       ...staff.flatMap((person) => toWholeNames(person)),
     ],
     staff: toNameWords(staff.map(({ familyName }) => familyName)),
+    staffFirst: toNameWords(staff.flatMap(({ calledName, givenName }) => [calledName, givenName])),
   };
 }
 
 /** The same without the names a question is about, such as an Ava who shares her apples. */
-export function leaveOut({ near, staff }: NamesAround, asked: string): NamesAround {
-  const ofQuestion = listNamesIn(asked, [...near, ...staff]);
-  const isLeft = (name: string) => !ofQuestion.has(name);
-  return { near: near.filter((name) => isLeft(name)), staff: staff.filter((name) => isLeft(name)) };
+export function leaveOut(names: NamesAround, asked: string): NamesAround {
+  const ofQuestion = listNamesIn(asked, Object.values(names).flat());
+  const listLeft = (some: readonly string[]) => some.filter((name) => !ofQuestion.has(name));
+
+  return {
+    near: listLeft(names.near),
+    staff: listLeft(names.staff),
+    staffFirst: listLeft(names.staffFirst),
+  };
 }
 
 /** Nothing anyone types, so texts can be read as one and cut apart again. */
@@ -80,7 +88,7 @@ const BETWEEN = "\n\u0000\n";
  * student's own words again. Null when it made a mark up.
  */
 export function takeNamesOut({
-  names: { near, staff },
+  names: { near, staff, staffFirst },
   of,
   texts,
 }: {
@@ -90,7 +98,12 @@ export function takeNamesOut({
   texts: readonly string[];
 }): { putBack: <Answer>(answer: Answer) => Answer | null; texts: string[] } {
   const whole = texts.map((text) => text.replaceAll("\u0000", "")).join(BETWEEN);
-  const { names, text: hidden } = hideNames(whole, near, { alsoWords: staff, of });
+
+  const { names, text: hidden } = hideNames(whole, near, {
+    afterTitles: staffFirst,
+    alsoWords: staff,
+    of,
+  });
 
   return {
     putBack: <Answer>(answer: Answer) => {

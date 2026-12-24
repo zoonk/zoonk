@@ -53,6 +53,15 @@ describe(replacePhones, () => {
     expect(without(phone, "answer")).toBe(phone);
   });
 
+  it.each([", ", ". ", ": ", " - ", "-- ", "\n"])(
+    "takes a phone out after %j and before it",
+    (mark) => {
+      expect(without(`Call me${mark}503-555-0143${mark}please`, "text")).toBe(
+        `Call me${mark}#${mark}please`,
+      );
+    },
+  );
+
   it.each(NUMBERS)("leaves %j as the student wrote it", (words) => {
     expect(without(words, "text")).toBe(words);
     expect(without(words, "answer")).toBe(words);
