@@ -24,16 +24,18 @@ function CodeHero({ page }: { page: PublicCodePage }) {
   return (
     <SplitHero
       scene={
-        <div className="st-card bg-background text-foreground mt-6 mb-24 flex flex-col gap-8 rounded-3xl p-6 sm:p-9 lg:my-0 lg:ms-10">
-          <OfficialText item={item} />
-          <ReadyList
-            isOnPage
-            item={item}
-            lessons={lessons}
-            moreLessons={false}
-            plan={plan}
-            track={null}
-          />
+        <div className="pt-6 pb-24 lg:py-0 lg:ps-10">
+          <div className="st-card bg-background text-foreground flex flex-col gap-8 rounded-3xl p-6 sm:p-9">
+            <OfficialText item={item} />
+            <ReadyList
+              isOnPage
+              item={item}
+              lessons={lessons}
+              moreLessons={false}
+              plan={plan}
+              track={null}
+            />
+          </div>
         </div>
       }
       title={
