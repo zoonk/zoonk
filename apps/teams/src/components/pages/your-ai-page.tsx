@@ -1,9 +1,9 @@
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { getStartHref } from "@/lib/start-path";
+import { DOCS_PATH } from "@/lib/site-paths";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
@@ -135,13 +135,13 @@ export function YourAiPage({ currency }: { currency: BillCurrency }) {
             "Connect Claude, ChatGPT, Grok, Muse or Antigravity once. It writes the course from your documents, and you approve it.",
         })}
       >
-        <a className="st-button teams-start" href={getStartHref({ locale: useAppLocale() })}>
+        <Link className="st-button teams-start" href={DOCS_PATH}>
           {t({
             description:
               "The button that starts connecting an AI assistant the company already has.",
             message: "Connect your AI",
           })}
-        </a>
+        </Link>
       </SplitHero>
       <AskField />
       <ApproveIdea />

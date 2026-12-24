@@ -50,28 +50,49 @@ function LawSources({ card }: { card: LawCard }) {
   );
 }
 
-function useCourseQuestions(card: LawCard): Question[] {
+type OfLaw = {
+  card: LawCard;
+  /** Ours, once every lesson is written in the page's language. */
+  course: Requirement | null;
+};
+
+/** Why there's no course of ours to give, and what the company can still do here. */
+function useWithoutCourse(card: LawCard): string {
+  const t = useExtracted();
+
+  if (!hasLessons(card)) {
+    return t({
+      description: "Answers “What does it have to cover?”, over the list.",
+      message:
+        "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates.",
+    });
+  }
+
+  return findLawCourse(card)
+    ? t({
+        description:
+          "Answers “What does it have to cover?”, over the list, for a training whose course we haven't finished writing.",
+        message:
+          "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates.",
+      })
+    : t({
+        description:
+          "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.",
+        message:
+          "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
+      });
+}
+
+function useCourseQuestions({ card, course }: OfLaw): Question[] {
   const t = useExtracted();
   const locale = useAppLocale();
-  const more = <LawAsks card={card} />;
-
-  const course = findLawCourse(card);
+  const more = <LawAsks card={card} course={course} />;
+  const withoutCourse = useWithoutCourse(card);
 
   if (!course) {
     return [
       {
-        answer: hasLessons(card)
-          ? t({
-              description:
-                "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.",
-              message:
-                "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
-            })
-          : t({
-              description: "Answers “What does it have to cover?”, over the list.",
-              message:
-                "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates.",
-            }),
+        answer: withoutCourse,
         more,
         open: true,
         question: t({
@@ -159,11 +180,10 @@ function CourseLength({ course }: { course: Requirement }) {
 }
 
 /** What a company asks about a law, answered from its card. */
-export function LawQuestions({ card }: { card: LawCard }) {
+export function LawQuestions({ card, course }: OfLaw) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const course = useCourseQuestions(card);
-  const ours = findLawCourse(card);
+  const aboutCourse = useCourseQuestions({ card, course });
 
   const ordered = (card.orderedFor ?? []).map(({ words }) => readWords(words, locale));
 
@@ -208,7 +228,7 @@ export function LawQuestions({ card }: { card: LawCard }) {
     },
     {
       answer: readWords(card.time.words, locale),
-      more: ours && <CourseLength course={ours} />,
+      more: course && <CourseLength course={course} />,
       open: true,
       question: t({
         description: "A company asking how long a training has to take.",
@@ -229,7 +249,7 @@ export function LawQuestions({ card }: { card: LawCard }) {
         message: "What do I have to keep?",
       }),
     },
-    ...course,
+    ...aboutCourse,
   ];
 
   return (
