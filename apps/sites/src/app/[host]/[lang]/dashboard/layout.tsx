@@ -2,6 +2,7 @@ import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { PageRoom } from "@/components/dashboard/dashboard-page";
+import { KeepSignedIn } from "@/components/dashboard/keep-signed-in";
 import { PrivateBar } from "@/components/private-bar";
 import { SetupGate } from "@/components/setup/setup-gate";
 import { TeamSiteProvider } from "@/lib/site-provider";
@@ -54,6 +55,7 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
           {children}
         </DashboardFrame>
       </LearnerClock>
+      <KeepSignedIn />
     </DashboardProvider>
   );
 }

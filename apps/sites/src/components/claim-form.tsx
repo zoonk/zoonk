@@ -1,7 +1,6 @@
 "use client";
 
 import { type ClaimMethod } from "@/lib/claim-methods";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import {
@@ -12,11 +11,11 @@ import {
 } from "@zoonk/ui/components/input-group";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type WebMethod, useMethodNames } from "./claim-words";
+import { linkCompanyTerms } from "./company-terms-link";
 
 const OPTION_CLASS =
   "border-input has-checked:border-foreground has-checked:bg-muted min-h-control flex cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm font-medium";
@@ -96,16 +95,6 @@ export function WebMethods({
   );
 }
 
-function linkToTerms(locale: string) {
-  return function TermsLink(chunks: React.ReactNode) {
-    return (
-      <a className="soft-link" href={getCompanyTermsUrl(locale)} rel="noopener" target="_blank">
-        {chunks}
-      </a>
-    );
-  };
-}
-
 /** The address a code just proved, in the place of the field it was typed in. */
 function ProvenEmail({ email }: { email: string }) {
   const t = useExtracted();
@@ -151,7 +140,6 @@ export function ClaimForm({
   website: string;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const byEmail = method === "email";
 
   return (
@@ -198,7 +186,7 @@ export function ClaimForm({
           description:
             "Under the way someone shows a company is theirs. <terms> is a link to what the company agrees to.",
           message: "By continuing, you agree to our <terms>terms for companies</terms>.",
-          values: { terms: linkToTerms(locale) },
+          values: { terms: linkCompanyTerms },
         })}
       </p>
     </form>

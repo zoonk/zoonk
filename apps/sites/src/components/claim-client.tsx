@@ -1,6 +1,6 @@
 "use client";
 
-import { type ClaimMethod } from "@/lib/claim-methods";
+import { type ClaimMethod, getFirstMethod } from "@/lib/claim-methods";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useExtracted } from "next-intl";
@@ -12,7 +12,7 @@ import { ProofLines } from "./claim-proof";
 import { useMethodNames, useRefusalText } from "./claim-words";
 import { PageIsYours } from "./page-is-yours";
 import { SetupScreen } from "./setup/setup-screen";
-import { getFirstMethod, useClaim } from "./use-claim";
+import { useClaim } from "./use-claim";
 
 /** Two people showed the page is theirs, so we look at it by hand. */
 function DisputedClaim() {
@@ -85,7 +85,7 @@ export function ClaimClient({
   );
 
   if (step.kind === "yours") {
-    return <PageIsYours href={step.href} leaving={claim.leaving} />;
+    return <PageIsYours href={step.href} />;
   }
 
   if (step.kind === "disputed") {

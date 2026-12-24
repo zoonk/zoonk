@@ -13,9 +13,9 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { describe, expect, it, vi } from "vitest";
 import { refreshTool } from "../../../../auth/src/_test-utils/brand-tools";
 import {
-  approveOnZoonk,
   brandMemberFixture,
   openBrandAction,
+  pressAsOwner,
   signBrandAction,
   signInAs,
   signInWithPasskey,
@@ -28,7 +28,8 @@ import {
 } from "../../_test-utils/brand-tool";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import { approveBrandAction } from "../approvals/brand-action-approval";
-import { requestBrandAction } from "../approvals/request-brand-action";
+import { type BrandActionInput } from "../approvals/brand-actions";
+import { runBrandAction } from "../approvals/run-brand-action";
 import {
   approveBrandChanges,
   rejectBrandChanges,
@@ -527,7 +528,7 @@ async function asMember({ organizationId }: Scene) {
 }
 
 function letToolsSeeTeam({ organizationId, owner }: Scene, allowed: boolean) {
-  return approveOnZoonk({
+  return pressAsOwner({
     action: { input: { allowed }, kind: "setToolsSeeTeam" },
     organizationId,
     owner,
@@ -767,7 +768,7 @@ describe("what only the company's team sees", () => {
     await signInAs(user);
 
     await expect(
-      requestBrandAction({
+      runBrandAction({
         action: { input: { allowed: true }, kind: "setToolsSeeTeam" },
         organizationId: own.organizationId,
       }),
@@ -805,12 +806,22 @@ describe("what a tool may do", () => {
     );
   });
 
-  it("never approves, publishes, turns down or asks for what needs a passkey, even as an owner", async () => {
+  it("never approves, publishes, turns down or presses anything of its person's, even as an owner", async () => {
     const own = await scene();
     const { batchId, courseId, organizationId } = own;
     const teammate = await brandMemberFixture({ organizationId, role: "member" });
     const key = await signInWithPasskey(own.owner);
-    const action = { input: { memberId: teammate.member.id }, kind: "removeMember" as const };
+    const memberId = teammate.member.id;
+    const action = { input: { memberId }, kind: "makeOwner" as const };
+
+    const presses: BrandActionInput[] = [
+      action,
+      { input: { memberId }, kind: "removeMember" },
+      { input: {}, kind: "subscribeCompany" },
+      { input: { slug: "learn-with-us" }, kind: "changeAddress" },
+      { input: {}, kind: "payForApplicants" },
+      { input: { limitCents: null }, kind: "setMonthlyLimit" },
+    ];
 
     const signed = await signBrandAction({
       key,
@@ -827,8 +838,8 @@ describe("what a tool may do", () => {
       resumeBrandChanges({ batchId, organizationId }),
       publishBrandChanges({ input, organizationId }),
       undoBrandChanges({ input: { batchId }, organizationId }),
-      requestBrandAction({ action, organizationId }),
       approveBrandAction(signed),
+      ...presses.map((press) => runBrandAction({ action: press, organizationId })),
     ]);
 
     expect(answers).toStrictEqual(answers.map(() => ({ status: "unauthorized" })));
@@ -860,7 +871,7 @@ describe("what a tool may do", () => {
       await connectTool({ organizationId: other.organizationId, user }),
     ];
 
-    await approveOnZoonk({
+    await pressAsOwner({
       action: { input: { memberId: member.id }, kind: "removeMember" },
       organizationId,
       owner: own.owner,

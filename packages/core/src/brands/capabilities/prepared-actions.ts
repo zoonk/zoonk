@@ -2,9 +2,9 @@ import "server-only";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
-import { type BrandActionInput } from "../approvals/brand-actions";
+import { type ApprovedActionInput } from "../approvals/brand-actions";
 import { type BrandActionProblem } from "../approvals/define-brand-action";
-import { storeBrandAction } from "../approvals/request-brand-action";
+import { storeBrandAction } from "../approvals/store-brand-action";
 import { MONTHLY_LIMIT_CENTS } from "../billing/limit-contract";
 import { addressSchema, readAddressOwner, refuseAddress } from "../pages/change-address";
 import { checkPickedAddress } from "../pages/check-picked-address";
@@ -30,8 +30,8 @@ const PROBLEMS: Partial<Record<BrandActionProblem, string>> = {
   tooManyAddresses: "Too many new addresses were tried today. Try again tomorrow.",
 };
 
-/** The tool's own person signs it with a passkey on zoonk.com, as they would from the dashboard. */
-async function prepare(actor: BrandActor, action: BrandActionInput) {
+/** The tool's own person signs it with a passkey on zoonk.com: only their own press goes without one. */
+async function prepare(actor: BrandActor, action: ApprovedActionInput) {
   return answer(await storeBrandAction(actor, action));
 }
 

@@ -1,11 +1,6 @@
 "use server";
 
-import {
-  beginBrandClaim,
-  finishBrandClaim,
-  finishProvenClaim,
-} from "@zoonk/core/brands/pages/claim";
-import { companyCorrectionsSchema } from "@zoonk/core/brands/pages/corrections-contract";
+import { beginBrandClaim } from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
 import { checkSiteAddress } from "@zoonk/core/brands/pages/site-address";
@@ -21,7 +16,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { CLAIM_METHODS } from "./claim-methods";
+import { claimSchema } from "./claim-fields";
 
 const MAX_WORDS = 2000;
 const MAX_FILES = 5;
@@ -62,11 +57,6 @@ export async function resumePageAction() {
   }
 }
 
-const claimSchema = z.object({
-  email: z.string().max(MAX_FIELD).optional(),
-  method: z.enum(CLAIM_METHODS),
-});
-
 /** Someone with no account is mailed a code too, so a bot is turned away first. */
 export async function beginClaimAction(input: unknown) {
   const parsed = claimSchema.safeParse(input);
@@ -86,54 +76,6 @@ export async function beginClaimAction(input: unknown) {
   return result.status === "yours"
     ? { status: "yours" as const, url: siteUrl({ path: SETUP_PATH, slug: site.slug }) }
     : result;
-}
-
-type Finished = Awaited<ReturnType<typeof finishBrandClaim | typeof finishProvenClaim>>;
-
-/** Where the person goes once the page is theirs, or already was, such as in another tab. */
-function toClaimAnswer({ result, slug }: { result: Finished; slug: string }) {
-  return result.status === "claimed" || result.status === "yours"
-    ? { status: "claimed" as const, url: siteUrl({ path: SETUP_PATH, slug }) }
-    : { status: result.status };
-}
-
-const correctedSchema = z.object({ corrections: companyCorrectionsSchema.nullable() });
-
-const proofSchema = claimSchema.extend({
-  ...correctedSchema.shape,
-  id: uuidSchema(),
-  token: z.string().max(MAX_FIELD),
-});
-
-export async function finishClaimAction(input: unknown) {
-  const parsed = proofSchema.safeParse(input);
-  const site = await getRequestTeamSite();
-
-  if (!parsed.success || !site) {
-    await logRefusedInput("finishClaimAction", parsed.error);
-    return { status: "refused" as const };
-  }
-
-  const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
-  return toClaimAnswer({ result, slug: site.slug });
-}
-
-/** Takes the page for someone whose sign-in proved they're from the company. */
-export async function finishProvenClaimAction(input: unknown) {
-  const parsed = correctedSchema.safeParse(input);
-  const site = await getRequestTeamSite();
-
-  if (!parsed.success || !site) {
-    await logRefusedInput("finishProvenClaimAction", parsed.error);
-    return { status: "refused" as const };
-  }
-
-  const { organizationId, slug } = site;
-
-  return toClaimAnswer({
-    result: await finishProvenClaim({ ...parsed.data, organizationId }),
-    slug,
-  });
 }
 
 const slugSchema = z.string().trim().toLowerCase().max(MAX_FIELD);

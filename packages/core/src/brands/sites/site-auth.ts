@@ -47,7 +47,8 @@ export async function siteAccount({ host, request }: SiteRequest) {
 
   const account = await auth.api.getSession({
     headers: request,
-    query: { disableCookieCache: true },
+    // The browser's own read of the session renews it, with its cookie (`KeepSignedIn`).
+    query: { disableCookieCache: true, disableRefresh: true },
   });
 
   return account && !account.user.banned ? { ...account, ...about } : null;

@@ -1,7 +1,8 @@
 "use client";
 
 import { type ClaimMethod } from "@/lib/claim-methods";
-import { beginClaimAction, finishClaimAction, finishProvenClaimAction } from "@/lib/page-actions";
+import { beginClaimAction } from "@/lib/page-actions";
+import { sendClaim } from "@/lib/send-claim";
 import { forgetCorrections, readCorrections } from "@/lib/use-corrections";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { leaveAccount } from "@zoonk/learner-web/lib/logout";
@@ -18,21 +19,6 @@ type Step =
   | { kind: "disputed" }
   | { kind: "form" }
   | { kind: "proof"; proof: Proof };
-
-/** The way they had picked, when this page still takes it. */
-export function getFirstMethod({
-  chosen,
-  emailAllowed,
-}: {
-  chosen: ClaimMethod | null;
-  emailAllowed: boolean;
-}): ClaimMethod {
-  if (chosen && (emailAllowed || chosen !== "email")) {
-    return chosen;
-  }
-
-  return emailAllowed ? "email" : "dns";
-}
 
 /** The claim as it goes: what's being proved, what stopped it, and the two requests it makes. */
 export function useClaim({
@@ -131,18 +117,13 @@ export function useClaim({
   /** Without a `proof`, the address they signed in with is the one that counts. */
   const take = (proof?: { id: string; token: string }) =>
     startTransition(async () => {
-      const corrections = readCorrections();
-
       const { data } = await safeAsync(() =>
-        proof
-          ? finishClaimAction({ ...claim, ...proof, corrections })
-          : finishProvenClaimAction({ corrections }),
+        sendClaim({ corrections: readCorrections(), proof: proof && { ...claim, ...proof } }),
       );
 
       if (data?.status === "claimed") {
         forgetCorrections();
         setStep({ href: data.url, kind: "yours" });
-        leave(data.url);
         return;
       }
 
@@ -188,7 +169,6 @@ export function useClaim({
     busy: asking || leaving,
     email,
     finish,
-    leaving,
     method,
     name,
     owner: other,

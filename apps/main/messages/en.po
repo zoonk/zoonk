@@ -1633,19 +1633,25 @@ msgid "Go to the home page"
 msgstr "Go to the home page"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5HkIPP"
-msgid "Admins edit content, approve changes and download the list of people."
-msgstr "Admins edit content, approve changes and download the list of people."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OqDP9t"
-msgid "Members edit content and suggest changes."
-msgstr "Members edit content and suggest changes."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Owners can do everything, including the team, billing and the domain."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OZL20I"
+msgid "Your bill can then grow with every new learner."
+msgstr "Your bill can then grow with every new learner."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "v7Vi4R"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+msgstr "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+
+#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "aG_1vT"
+msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
+msgstr "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1669,72 +1675,6 @@ msgid "Change your page’s address?"
 msgstr "Change your page’s address?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "Next, you’ll add a record where you manage this domain."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "Use this domain for your page?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Links to it stop working. Your zoonk.app address stays."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Stop using this domain?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OZL20I"
-msgid "Your bill can then grow with every new learner."
-msgstr "Your bill can then grow with every new learner."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "v7Vi4R"
-msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-
-#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "aG_1vT"
-msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
-msgstr "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "t9avXI"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "KiHDv6"
-msgid "Keep subscription"
-msgstr "Keep subscription"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gVhMNv"
-msgid "Cancel your subscription?"
-msgstr "Cancel your subscription?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "HKRG5d"
-msgid "Make {name} an admin?"
-msgstr "Make {name} an admin?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "ro6BIr"
-msgid "Make {name} a member?"
-msgstr "Make {name} a member?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "_TFp_e"
-msgid "Make {name} an owner?"
-msgstr "Make {name} an owner?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
 msgid "You can download the file for an hour."
 msgstr "You can download the file for an hour."
@@ -1750,41 +1690,20 @@ msgid "Download names and emails?"
 msgstr "Download names and emails?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "O371c_"
-msgid "Invite an admin?"
-msgstr "Invite an admin?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "p9vHmz"
-msgid "Invite a member?"
-msgstr "Invite a member?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Invite an owner?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "fDk6x6"
-msgid "Open your card and invoices?"
-msgstr "Open your card and invoices?"
+msgctxt "_TFp_e"
+msgid "Make {name} an owner?"
+msgstr "Make {name} an owner?"
 
 #. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "D6GNlN"
 msgid "Pay for applicants’ lessons?"
 msgstr "Pay for applicants’ lessons?"
-
-#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8qaepB"
-msgid "They lose access to your dashboard right away."
-msgstr "They lose access to your dashboard right away."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "dmrInH"
-msgid "Remove {name} from the team?"
-msgstr "Remove {name} from the team?"
 
 #. The monthly limit a company has today, under the new one it's asked to approve.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1801,43 +1720,6 @@ msgstr "Remove your monthly limit?"
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "Limit your bill to {price} a month?"
-
-#. Under “Let your AI tools see team-only courses and docs?”.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "avqzSA"
-msgid "Everything in those courses and docs can then reach the companies that make the tools."
-msgstr "Everything in those courses and docs can then reach the companies that make the tools."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gYn2xN"
-msgid "Let your AI tools see team-only courses and docs?"
-msgstr "Let your AI tools see team-only courses and docs?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "nLtY2J"
-msgid "It applies to every tool right away."
-msgstr "It applies to every tool right away."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xTLGjp"
-msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr "Keep team-only courses and docs away from your AI tools?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "CLcjcZ"
-msgid "Keep your subscription?"
-msgstr "Keep your subscription?"
-
-#. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "sREtPZ"
-msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "l4MXc5"
-msgid "Start your subscription?"
-msgstr "Start your subscription?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Qs8L-I"
@@ -2233,7 +2115,6 @@ msgid "Log in first. You’ll come back here to approve it."
 msgstr "Log in first. You’ll come back here to approve it."
 
 #: src/app/[lang]/error.tsx
-#: src/components/errors/global-error-content.tsx
 msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "Go to the home page"

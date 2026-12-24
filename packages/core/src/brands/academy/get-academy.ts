@@ -105,11 +105,12 @@ async function readWriting({
   organizationId: string;
 }) {
   const writes = await prisma.academyWrite.findMany({
-    select: { createdAt: true, status: true },
+    select: { status: true, updatedAt: true },
     where: { language, product: { archivedAt: null, organizationId } },
   });
 
-  const started = Math.max(...writes.map(({ createdAt }) => createdAt.getTime()));
+  // A lost start is taken up again hours later, and its courses arrive from then on.
+  const started = Math.max(...writes.map(({ updatedAt }) => updatedAt.getTime()));
 
   return {
     isWriting: writes.some(({ status }) => status === "pending" || status === "running"),

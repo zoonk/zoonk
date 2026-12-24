@@ -1,10 +1,10 @@
 import { getDevelopmentTrustedOrigins } from "@zoonk/utils/origin";
 import { betterAuth } from "better-auth/minimal";
-import { nextCookies } from "better-auth/next-js";
 import { oneTimeToken } from "better-auth/plugins";
 import { SHARED_IP_SIGN_IN_RATE_LIMIT } from "./config";
 import { createEmailDeletionReauthentication } from "./email-deletion-reauthentication";
 import { createEmailOTPPlugin } from "./email-otp-plugin";
+import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import {
   baseAuthConfig,
@@ -37,7 +37,7 @@ export const auth = betterAuth({
     createEmailOTPPlugin({ storeOTP: "plain" }),
     oneTimeToken({ storeToken: "plain" }),
     sessionHintPlugin(),
-    nextCookies(),
+    nextCookiesPlugin(),
   ],
   rateLimit: {
     // oxlint-disable-next-line eslint/sort-keys -- Better Auth uses the first matching rule; the catch-all must stay last.

@@ -3,10 +3,10 @@
 import { goLiveAction } from "@/lib/setup-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
-import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
+import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { AddressField, useAddressWords } from "../address-field";
 import { type AddressProblem, useAddress } from "../use-address";
@@ -20,19 +20,13 @@ export function GoLive({ address: suggested }: { address: string }) {
   const address = useAddress({ initial: suggested });
   const [problem, setProblem] = useState<AddressProblem | null>(null);
   const [pending, startTransition] = useTransition();
-  const { leave, leaving } = useLeavePage();
 
   function goLive() {
     setProblem(null);
 
     startTransition(async () => {
-      const { data } = await safeAsync(() => goLiveAction(address.name));
-
-      if (data?.status === "live") {
-        leave(data.url);
-        return;
-      }
-
+      const { data, error } = await safeAsync(() => goLiveAction(address.name));
+      unstable_rethrow(error);
       setProblem(data?.status ?? "failed");
     });
   }
@@ -41,7 +35,7 @@ export function GoLive({ address: suggested }: { address: string }) {
     <StepScreen
       actions={
         <EnterButton
-          busy={pending || leaving}
+          busy={pending}
           className="grow lg:grow-0"
           disabled={address.status !== "available"}
           enter="host"

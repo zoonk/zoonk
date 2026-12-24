@@ -6,6 +6,7 @@ import {
   resumeBrandChanges,
 } from "@zoonk/core/brands/changes/decide-brand-changes";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -74,7 +75,5 @@ async function finishDecision({
 }): Promise<ApprovalResult> {
   const review = isWhole ? await getBrandChangeReview({ batchId }) : null;
 
-  return review?.status === "ready"
-    ? { returnTo: review.returnTo, status: "done" }
-    : { status: "partly" };
+  return review?.status === "ready" ? leaveFromAction(review.returnTo) : { status: "partly" };
 }
