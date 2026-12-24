@@ -66,7 +66,7 @@ msgstr "Kto cię potrzebuje"
 #: src/components/student-app/top-card.tsx
 msgctxt "3pvEUP"
 msgid "While you were away"
-msgstr "Podczas twojej nieobecności"
+msgstr "Gdy cię nie było"
 
 #: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
 #: src/components/student-app/own-certificate-row.tsx
@@ -1047,7 +1047,7 @@ msgstr "Wiadomości i podsumowania ze szkoły dla rodzin"
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "XSZVGS"
 msgid "Not at school? <em>Families know in minutes.</em>"
-msgstr "Dziecka nie ma w szkole? <em>Rodzina wie w kilka minut.</em>"
+msgstr "Kogoś nie ma? <em>Rodzina wie w kilka minut.</em>"
 
 #. Under “Not at school? Families know in minutes.”
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -1412,7 +1412,7 @@ msgstr "Sprawdzanie obecności: stuka się tylko w nieobecnych."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "gYKbHs"
 msgid "Point at the pile. <em>See what to teach again.</em>"
-msgstr "Skieruj telefon na stos. <em>Zobacz, co powtórzyć.</em>"
+msgstr "Telefon nad stos. <em>Widać, co powtórzyć.</em>"
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1446,7 +1446,7 @@ msgstr "Coś do napisania. <em>Gotowe od razu.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f-NMlY"
 msgid "What to ask, what to read first and a sheet to print, for your grade."
-msgstr "Polecenie, tekst do przeczytania przed pisaniem i kartka do druku, dla twojego poziomu."
+msgstr "Polecenie, tekst do przeczytania przed pisaniem i kartka do druku, na poziomie twojej klasy."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1930,7 +1930,7 @@ msgstr "Gotowe zajęcia do kodu z brazylijskiej podstawy programowej."
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "6eLwgq"
 msgid "One phone <em>is enough.</em>"
-msgstr "Jeden telefon <em>w zupełności wystarczy.</em>"
+msgstr "Jeden telefon <em>wystarczy.</em>"
 
 #. Under “One phone is enough.”
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -10699,7 +10699,7 @@ msgstr "Brazylia <em>EF06MA07</em>"
 #: src/components/site/home-countries.tsx
 msgctxt "xVe9CG"
 msgid "Your country. <em>Your curriculum.</em>"
-msgstr "Twój kraj. <em>Twoja podstawa.</em>"
+msgstr "Twój kraj. <em>Twój program.</em>"
 
 #. Names a row of posters, one per country, for screen readers.
 #: src/components/site/home-countries.tsx
@@ -10759,7 +10759,7 @@ msgstr "Każdy uczeń odpowiada na kartce. Jeden telefon odczytuje cały stos, w
 #: src/components/site/home-ideas.tsx
 msgctxt "fozjAN"
 msgid "Tap who’s missing. <em>Done.</em>"
-msgstr "Zaznacz nieobecnych. <em>Obecność sprawdzona.</em>"
+msgstr "Zaznacz nieobecnych. <em>I gotowe.</em>"
 
 #. Under “Tap who’s missing. Done.”
 #: src/components/site/home-ideas.tsx
@@ -10801,7 +10801,7 @@ msgstr "dla szkół"
 #: src/components/site/home-school-ideas.tsx
 msgctxt "1V7kRq"
 msgid "Families know. <em>No app needed.</em>"
-msgstr "Rodziny wiedzą. <em>Bez żadnej aplikacji.</em>"
+msgstr "Rodziny wiedzą. <em>Bez aplikacji.</em>"
 
 #. Under “Families know. No app needed.”
 #: src/components/site/home-school-ideas.tsx
@@ -10867,7 +10867,7 @@ msgstr "Rodziny <em>wiedzą, co ważne</em>"
 #: src/components/site/person-posters.tsx
 msgctxt "ZlZCQ0"
 msgid "Principals <em>see who needs them</em>"
-msgstr "Dyrekcja <em>widzi, kto jej potrzebuje</em>"
+msgstr "Dyrekcja <em>widzi, kto czeka</em>"
 
 #. On a price card, for a small school: the least a school pays.
 #: src/components/site/price-board.tsx
@@ -10920,7 +10920,7 @@ msgstr "Najniższy rachunek to {bill} rocznie."
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "Od {count} uczniów „Szkoła i lekcje” są o jedną trzecią tańsze."
+msgstr "Od {count} uczniów pakiet „Szkoła i lekcje” jest o jedną trzecią tańszy."
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -11061,7 +11061,7 @@ msgstr "Zobacz ze swoją podstawą programową. Od {price} za ucznia rocznie."
 #: src/components/site/site-closing.tsx
 msgctxt "jBLrWo"
 msgid "So, which one is <em>your school?</em>"
-msgstr "A jak nazywa się <em>twoja szkoła?</em>"
+msgstr "A która jest <em>twoja szkoła?</em>"
 
 #: src/components/site/site-footer.tsx
 msgctxt "k7JNE3"
