@@ -1,13 +1,18 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
-import { type SystemDb, systemDb } from "../access/system-db";
+import { systemDb } from "../access/system-db";
+import { lockTraining } from "./lock-training";
 import { reopenUntaughtPoints } from "./points/place-points";
+import { putAway } from "./put-away";
 
 type Changed = {
   /** Somebody typed it, so they saw what they changed. */
   byHand: boolean;
   changes: readonly { id: string; model: string; op: string }[];
+  /** Who said yes to it. */
+  deciderId: string;
+  now: Date;
   organizationId: string;
   /** What it touched, the course and the chapters around it included. */
   units: readonly FixUnit[];
@@ -24,23 +29,25 @@ function listWholeCourses(changes: Changed["changes"]): string[] {
   );
 }
 
-/** A training goes with its last course and comes back with it, as a draft somebody reads again. */
-async function followArchive(
+type Whole = Pick<Changed, "changes" | "deciderId" | "now" | "organizationId">;
+
+/** The trainings of the courses this did one thing to whole, by whether one of their languages is still there. */
+async function readWholeTrainings(
   tx: TransactionClient,
-  { changes, db }: { changes: Changed["changes"]; db: SystemDb },
-): Promise<void> {
-  const courseIds = listWholeCourses(changes);
+  { changes, op, organizationId }: Whole & { op: "archive" | "restore" },
+) {
+  const courseIds = listWholeCourses(changes.filter((change) => change.op === op));
 
   if (courseIds.length === 0) {
-    return;
+    return [];
   }
 
-  const trainings = await db.teamsTraining.findMany({
+  const trainings = await systemDb(tx, organizationId).teamsTraining.findMany({
     include: { editions: true },
     where: { editions: { some: { courseId: { in: courseIds } } } },
   });
 
-  const open = await tx.course.findMany({
+  const there = await tx.course.findMany({
     select: { id: true },
     where: {
       archivedAt: null,
@@ -48,22 +55,32 @@ async function followArchive(
     },
   });
 
-  const openIds = new Set(open.map(({ id }) => id));
+  const ids = new Set(there.map(({ id }) => id));
 
-  const isKept = ({ editions }: (typeof trainings)[number]) =>
-    editions.some(({ courseId }) => openIds.has(courseId));
+  return trainings.map(({ editions, id, state }) => ({
+    id,
+    isRetired: state === "retired",
+    isThere: editions.some(({ courseId }) => ids.has(courseId)),
+  }));
+}
 
-  const kept = trainings.filter((training) => isKept(training)).map(({ id }) => id);
-  const ids = trainings.map(({ id }) => id);
+/** A training is put away with its last course and comes back with it, as a draft somebody reads again. */
+async function followArchive(tx: TransactionClient, whole: Whole): Promise<void> {
+  const { deciderId: userId, now, organizationId } = whole;
+  const archived = await readWholeTrainings(tx, { ...whole, op: "archive" });
+  const gone = archived.filter(({ isRetired, isThere }) => !isRetired && !isThere);
 
-  await db.teamsTraining.updateMany({
-    data: { state: "retired" },
-    where: { id: { in: ids, notIn: kept } },
-  });
+  await gone.reduce<Promise<void>>(async (earlier, { id: trainingId }) => {
+    await earlier;
+    await lockTraining(tx, { organizationId, trainingId });
+    await putAway(tx, { now, organizationId, trainingId, userId });
+  }, Promise.resolve());
 
-  await db.teamsTraining.updateMany({
+  const restored = await readWholeTrainings(tx, { ...whole, op: "restore" });
+
+  await systemDb(tx, organizationId).teamsTraining.updateMany({
     data: { state: "draft" },
-    where: { id: { in: kept }, state: "retired" },
+    where: { id: { in: restored.map(({ id }) => id) }, state: "retired" },
   });
 }
 
@@ -73,11 +90,11 @@ async function followArchive(
  */
 export async function noteCourseChange(
   tx: TransactionClient,
-  { byHand, changes, organizationId, units }: Changed,
+  { byHand, changes, deciderId, now, organizationId, units }: Changed,
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
   const lessonIds = idsOf(units, "lesson");
-  await followArchive(tx, { changes, db });
+  await followArchive(tx, { changes, deciderId, now, organizationId });
   await reopenUntaughtPoints(tx, { lessonIds, organizationId });
 
   const courses = await tx.course.findMany({

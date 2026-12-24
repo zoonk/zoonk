@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { systemDb } from "../access/system-db";
+import { isAsked } from "../required/_utils/is-asked";
 import { addEdition, createTraining } from "./create-training";
 
 function isTeams(scope: FixScope) {
@@ -30,19 +31,36 @@ export async function findJoinProblem(
     : null;
 }
 
-/** Why a course can't be taken out: somebody has it, and what they started they finish. */
-export async function findGivenProblem(
+/**
+ * Why a course can't be taken out this way: the law asks the company for it, or people have it and whoever asks
+ * doesn't run the company. Null when it can.
+ */
+export async function findArchiveProblem(
   db: TransactionClient,
   { courseId, scope }: { courseId: string; scope: FixScope },
 ): Promise<string | null> {
-  const given =
-    scope.kind === "company" && isTeams(scope)
-      ? await systemDb(db, scope.organizationId).teamsTraining.count({
-          where: { editions: { some: { courseId } }, works: { some: {} } },
-        })
-      : 0;
+  if (scope.kind !== "company" || !isTeams(scope)) {
+    return null;
+  }
 
-  return given > 0 ? "People at the company have this course. A person retires it in Zoonk." : null;
+  const teams = systemDb(db, scope.organizationId);
+
+  const training = await teams.teamsTraining.findFirst({
+    include: { _count: { select: { works: true } } },
+    where: { editions: { some: { courseId } }, state: { not: "retired" } },
+  });
+
+  if (!training) {
+    return null;
+  }
+
+  if (isAsked(await teams.teamsCompany.findFirstOrThrow(), training)) {
+    return "A law asks the company for this course, so it stays. If that law isn't about the company, somebody who runs it changes its answers in Required.";
+  }
+
+  return training._count.works > 0 && !scope.runs
+    ? "People at the company have this course, so only somebody who runs the company takes it out."
+    : null;
 }
 
 /**

@@ -23,7 +23,7 @@ const rowSchema = z.object({
   id: uuidSchema(),
   /** Nobody was given it yet, and its law leaves how often to the company. */
   isCompanysChoice: z.boolean(),
-  /** A law orders it for them, so it counts in the number at the top. */
+  /** A law orders it for them, or may while something about them isn't known. */
   isOrdered: z.boolean(),
   /** What the company has to say first is missing, so it can't be given. */
   isWaiting: z.boolean(),

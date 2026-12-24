@@ -21,7 +21,12 @@ import {
 export type CompanyProduct = "brands" | "teams";
 
 /** What a change to a company's content needs to know of whoever makes, reads or decides it. */
-export type CompanyAuthor = CompanyCaller & { product: CompanyProduct; seesTeam: boolean };
+export type CompanyAuthor = CompanyCaller & {
+  product: CompanyProduct;
+  /** Left out, it's somebody who may do the least. */
+  role?: BrandRole;
+  seesTeam: boolean;
+};
 
 export type CompanyEditor = CompanyAuthor &
   Pick<BrandActor, "role"> & {

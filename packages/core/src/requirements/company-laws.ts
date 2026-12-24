@@ -1,6 +1,7 @@
 import {
   type MissingFact,
   type RequirementFacts,
+  appliesTo,
   decideConditions,
   decideReach,
 } from "./applies-to";
@@ -37,9 +38,14 @@ function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
   );
 }
 
-/** A law orders it for a company like this one. What isn't known doesn't count as an order. */
+/** A law orders it, and may reach a company like this one. What isn't known doesn't count as an order. */
 export function isOrderedFor(card: LawCard, facts: RequirementFacts): boolean {
-  return decideOrder(card, facts).reaches === "yes";
+  return decideOrder(card, facts).reaches === "yes" && decideReach(card, facts).reaches !== "no";
+}
+
+/** The same, once we know it reaches them. */
+export function isAskedOf(card: LawCard, facts: RequirementFacts): boolean {
+  return appliesTo(card, facts) && isOrderedFor(card, facts);
 }
 
 /** Everything there's a card for that reaches a company like this one, in the cards' order. */

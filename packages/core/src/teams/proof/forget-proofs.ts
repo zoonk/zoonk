@@ -3,7 +3,8 @@ import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { findWhoIsGone } from "../people/forget-who-left";
+import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
+import { addDays, latest } from "../work/_utils/days";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
 
@@ -45,6 +46,14 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly Over[]): Promise<s
   ]);
 
   return files.filter((file) => !used.has(file));
+}
+
+/** The last day a record can be opened by somebody who leaves on this one, as `forgetProofs` decides it. */
+export function getLastKeptDay(
+  { keepUntil }: Pick<TeamsProof, "keepUntil">,
+  { leavesOn }: { leavesOn: Date },
+): Date {
+  return latest(addDays(leavesOn, KEPT_DAYS), keepUntil ?? leavesOn);
 }
 
 /**
