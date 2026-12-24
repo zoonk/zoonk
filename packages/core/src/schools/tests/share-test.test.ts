@@ -6,6 +6,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addMarkColumn } from "../marks/columns";
 import { seeGrades } from "../marks/see-grades";
 import { seeOwnTest } from "../marks/see-own-test";
+import { fixKey } from "./fix-key";
 import { giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
 import { seeTest } from "./see-test";
@@ -107,6 +108,60 @@ describe("sharing what a test gave", () => {
 
     await expect(changeSchool(takeBackTest, { assignmentId })).resolves.toMatchObject({
       reason: "alreadySeen",
+    });
+  });
+
+  it("keeps the right answers until a student's last try, and says who was right and who was given the point", async () => {
+    const assignmentId = await school.draft([
+      { kind: "way", way: "screens" },
+      { kind: "tries", tries: 2 },
+    ]);
+
+    await ready(
+      changeSchool(giveTest, {
+        assignmentId,
+        when: { day: "2026-09-18", ends: null, starts: null },
+      }),
+    );
+
+    vi.setSystemTime(new Date("2026-09-18T15:00:00Z"));
+    await school.signIn();
+    await take({ assignmentId, handsIn: true });
+
+    const { questions } = await ready(askSchool(seeTest, { assignmentId }));
+    const [first] = questions;
+    const picked = first?.choices.findIndex(({ count }) => count > 0) ?? 0;
+    const right = [0, 1, 2, 3].find((place) => place !== picked) ?? 0;
+
+    // The key was wrong, and what Bo picked is wrong by the new one too.
+    await ready(changeSchool(fixKey, { assignmentId, questionId: first?.id ?? "", right }));
+    const { studentSeesAt } = await ready(changeSchool(shareTest, { assignmentId }));
+
+    // The hour comes while the test is still open for another try.
+    await school.within((db) =>
+      db.assignment.update({
+        data: { dueAt: new Date(new Date(studentSeesAt).getTime() + 3_600_000) },
+        where: { id: assignmentId },
+      }),
+    );
+
+    vi.setSystemTime(new Date(studentSeesAt));
+    const see = () => school.asStudent(BO, () => ready(askSchool(seeOwnTest, { assignmentId })));
+    const early = await see();
+
+    expect(early).toMatchObject({ mayTryAgain: true, outOf: 3, questions: [] });
+
+    vi.setSystemTime(new Date(new Date(studentSeesAt).getTime() + 3_700_000));
+    const { points, questions: shown } = await see();
+
+    expect(points).toBe(early.points);
+
+    expect(shown[0]).toMatchObject({
+      everyoneGot: true,
+      points: 1,
+      right: first?.choices[right]?.text,
+      went: "wrong",
+      yours: first?.choices[picked]?.text,
     });
   });
 

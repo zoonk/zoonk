@@ -118,11 +118,13 @@ export async function makeTestSchool({
       return result;
     },
     draft,
-    /** A sheet as a phone sends it, with the right bubble filled on every row but the ones named. */
+    /** The sheet with their name on it as a phone sends it, with the right bubble filled on every row but the ones named. */
     fill: async (assignmentId: string, name: Name, { wrong = [] }: { wrong?: number[] } = {}) => {
       const { layouts, seenBy, sheets } = await pileOf(assignmentId);
       const enrollmentId = school.enrollmentId(name);
-      const sheet = sheets.find((one) => one.enrollmentId === enrollmentId);
+      const { sheets: printed } = await paperOf(assignmentId);
+      const own = printed.find((one) => one.enrollmentId === enrollmentId);
+      const sheet = sheets.find(({ number }) => number === own?.number);
       const rows = layouts[sheet?.variant ?? ""] ?? [];
 
       return {

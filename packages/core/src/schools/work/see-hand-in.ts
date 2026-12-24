@@ -62,7 +62,7 @@ export const seeHandIn = defineSchoolRead({
   output: handInSchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
+    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
     const task = await readHandInTask(db, assignmentId);
 
     if (!found || !task) {

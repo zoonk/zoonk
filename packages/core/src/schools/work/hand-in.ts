@@ -51,7 +51,7 @@ async function findOwnTask({
   student: HandInStudent;
   task: NonNullable<Awaited<ReturnType<typeof readHandInTask>>>;
 }> {
-  const found = await findStudentInClass({ classId, db, personId, now, school });
+  const found = await findStudentInClass({ classId, db, now, personId, school });
 
   const task = await readHandInTask(db, assignmentId);
 
@@ -115,6 +115,7 @@ export const addWorkFile = defineSchoolChange({
       personId,
       school,
     });
+
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const claimed = claimFile({ accepts: task.accepts, ending, schoolId: school.id, work });
 
@@ -190,6 +191,7 @@ export const handIn = defineSchoolChange({
       personId,
       school,
     });
+
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const written = text ?? readWorkText(work);
 

@@ -106,7 +106,7 @@ export const startPractice = defineSchoolChange({
   output: z.object({ workId: uuidSchema() }),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
+    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
 
     if (!found || !(await readPractice(db, assignmentId))) {
       return refuse("notForYou");

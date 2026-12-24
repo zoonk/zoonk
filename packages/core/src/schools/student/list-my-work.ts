@@ -185,7 +185,7 @@ export const listMyWork = defineSchoolList({
         const latest = findLatestTry(tries);
         const replied = tries.filter((one) => hasReply(one));
         const isTest = row.kind === "test";
-        const rules = isTest ? readTestRules(row.rules) : null;
+        const testRules = isTest ? readTestRules(row.rules) : null;
 
         // Words about a test are read with its results.
         const seesReply = !isTest || (row.resultsAt !== null && row.resultsAt <= now);
@@ -203,9 +203,9 @@ export const listMyWork = defineSchoolList({
             !readWorkDecision(latest)?.again,
           isForClass: isForWholeClass(row),
           isGiven: row.givenById !== null,
-          isOpen: rules
-            ? rules.way === "screens" &&
-              findOwnTestState({ now, rules, test: row, works: tries }) === "open"
+          isOpen: testRules
+            ? testRules.way === "screens" &&
+              findOwnTestState({ now, rules: testRules, test: row, works: tries }) === "open"
             : true,
           isStarted: latest?.state === "started",
           kind: row.kind,

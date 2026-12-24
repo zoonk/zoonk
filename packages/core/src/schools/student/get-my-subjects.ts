@@ -112,12 +112,12 @@ export async function getMySubject({
 
   const others = mine.work
     .filter(
-      ({ classSubjectId: id, isGiven, isOpen, kind, lessonId }) =>
+      ({ classSubjectId: id, isGiven, isOpen: canTake, kind, lessonId }) =>
         id === subject.id &&
         isGiven &&
         kind !== "quickCheck" &&
         // A test shows while they can take it. How it went is with their marks.
-        (kind !== "test" || isOpen) &&
+        (kind !== "test" || canTake) &&
         !(lessonId && inCourse.has(lessonId)),
     )
     .toReversed();
