@@ -1,12 +1,17 @@
 import "server-only";
+import { findAtHomeProblems } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { translateSchoolMessage } from "@zoonk/ai/tasks/schools/translate-school-message";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import { changeSharedLibrary } from "../access/shared-library";
 import { type HomeTranslation } from "./home-idea";
 
-/** Internal workflow bridge: one call, once for each plan and language, and kept for every family after. */
+/**
+ * Internal workflow bridge: one call, once for each plan and language, and kept for every family after. It
+ * passes what the idea it came from passed, or families go on reading that one.
+ */
 export async function translateHomeIdea({
   from,
   idea,
@@ -21,13 +26,18 @@ export async function translateHomeIdea({
     words: idea.do,
   });
 
-  const [ask] = data.options;
+  const translated = { ask: data.options[0] ?? "", do: data.words };
+  const problems = findAtHomeProblems(translated, { isTranslated: true });
 
-  if (!ask?.trim() || !data.words.trim()) {
-    throw new Error("The idea for home came back without its words.");
+  if (problems.length > 0) {
+    logWarning("A translated idea for home was left out", {
+      extra: { planId, problems: problems.map(({ problem }) => problem), to },
+    });
+
+    return;
   }
 
-  const said = JSON.stringify({ [to]: { ask, do: data.words } });
+  const said = JSON.stringify({ [to]: translated });
 
   await changeSharedLibrary(
     (db) => db.$queryRaw`
