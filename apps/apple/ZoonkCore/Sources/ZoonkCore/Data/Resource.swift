@@ -10,6 +10,8 @@ public protocol CachedResource: AnyObject, Sendable {
   var failedReads: Int { get }
   /// It couldn't be shown because the answer needs a newer version of the app.
   var needsUpdate: Bool { get }
+  /// Whose session it reads with now; nil while nobody is signed in.
+  var reader: AnyHashable? { get }
   func load() async
   func show() async
   func prepare() async
@@ -42,7 +44,7 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
   @ObservationIgnored private let isEmpty: (Value) -> Bool
   @ObservationIgnored private let maxAge: Duration
   @ObservationIgnored private let now: () -> ContinuousClock.Instant
-  @ObservationIgnored private let session: SessionStore
+  @ObservationIgnored private let session: any CacheSession
   public private(set) var isInvalidated = false
   /// Keeps a persistent failure (a 5xx, an undecodable response) from refetching on every redraw.
   @ObservationIgnored private var hasSettledOnFailure = false
@@ -58,7 +60,7 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     domains: Set<DataDomain>,
     maxAge: Duration,
     now: @escaping () -> ContinuousClock.Instant,
-    session: SessionStore,
+    session: any CacheSession,
     isEmpty: @escaping (Value) -> Bool,
     fetch: @escaping Fetch
   ) {
@@ -96,6 +98,10 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
 
   public var needsUpdate: Bool {
     if case .failed(.updateNeeded) = state { true } else { false }
+  }
+
+  public var reader: AnyHashable? {
+    session.authenticatedSession.map { AnyHashable($0) }
   }
 
   /// The last read failed, whatever is still shown from before it.

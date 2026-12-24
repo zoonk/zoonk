@@ -123,7 +123,8 @@ jobs:
           name: ${{ steps.zoonkcore-cache.outputs.name }}
           fingerprint: ${{ steps.zoonkcore-cache.outputs.fingerprint }}
 
-      - name: Build iPhone and iPad app
+      # Zoonk School compiles ZoonkShared too, so a change to a lesson is checked in both.
+      - name: Build both iPhone and iPad apps
         env:
           # CI only checks that the app compiles, so it skips debug info.
           XCODEBUILD_ARGUMENTS: >-
@@ -132,7 +133,9 @@ jobs:
             -skipPackageUpdates
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        run: make -C apps/apple build
+        run: |
+          make -C apps/apple build
+          make -C apps/apple build APP_SCHEME=ZoonkSchool
 
       - name: Report what was compiled
         if: always()
@@ -167,7 +170,9 @@ jobs:
           name: ${{ steps.last.outputs.api-client-key }}
 
       - name: Check String Catalogs
-        run: make -C apps/apple strings-check
+        run: |
+          make -C apps/apple strings-check
+          make -C apps/apple strings-check APP_SCHEME=ZoonkSchool
 
       - name: Trim build cache bloat
         if: steps.last.outputs.save-build == 'true'

@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Connection lost" : {
+      "comment" : "A wait that stopped getting updates"
+    },
+    "Photo Library" : {
+      "comment" : "In the goal box's paperclip menu: picks photos to add as material"
+    },
+    "Take Photo" : {
+      "comment" : "In the goal box's paperclip menu: takes a photo to add as material"
+    },
+    "The audio didn’t play." : {
+      "comment" : "A level test listening question's message failed to play"
+    }
+  },
+  "version" : "1.0"
+}

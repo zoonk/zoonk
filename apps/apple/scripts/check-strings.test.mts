@@ -44,6 +44,7 @@ function checkCatalogs({
 
     mkdirSync(scripts);
     mkdirSync(path.dirname(sourceFile));
+    mkdirSync(path.join(fixture, "ZoonkShared"));
     mkdirSync(objects, { recursive: true });
     copyFileSync(path.join(import.meta.dirname, "check-strings.mts"), check);
     copyFileSync(path.join(import.meta.dirname, stamp), path.join(scripts, stamp));

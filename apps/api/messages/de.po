@@ -181,17 +181,17 @@ msgstr "Wenn du fortfährst, stimmst du unseren <terms>Nutzungsbedingungen</term
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
 msgid "Other ways in"
-msgstr ""
+msgstr "Weitere Anmeldemöglichkeiten"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr ""
+msgstr "Ich bin Schüler oder Schülerin"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
-msgstr ""
+msgstr "Ich habe eine Einladung"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
@@ -206,7 +206,7 @@ msgstr "Mit Apple fortfahren"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr ""
+msgstr "Mit Microsoft fortfahren"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"

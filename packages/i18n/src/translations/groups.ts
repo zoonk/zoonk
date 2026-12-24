@@ -122,6 +122,23 @@ export function groupsOf<CatalogType extends Catalog>(catalogs: CatalogType[]) {
   }));
 }
 
+/** Where “you” is another word for an adult one isn't close to. A school's app says that one, and Zoonk's own never does. */
+const FORMAL_AT_SCHOOL = new Set(["de", "fr", "tr"]);
+
+function isSchools({ catalog: { name, packageName } }: Occurrence) {
+  return packageName === "schools" || (packageName === "android" && name.startsWith("schools/"));
+}
+
+/** The copies of one string that owe each other the same words in this language. */
+export function alikeIn<CatalogType extends Catalog>(
+  occurrences: Occurrence<CatalogType>[],
+  locale: string,
+): Occurrence<CatalogType>[][] {
+  return FORMAL_AT_SCHOOL.has(locale)
+    ? [...Map.groupBy(occurrences, (occurrence) => isSchools(occurrence)).values()]
+    : [occurrences];
+}
+
 export function hasTranslation(occurrence: Occurrence, locale: string) {
   return Boolean(occurrence.message.translations[locale]?.trim());
 }

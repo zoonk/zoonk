@@ -8,7 +8,7 @@ import { readPalette } from "../../../scripts/theme/read-palette.mts";
 import { subjectPalette } from "../../../scripts/theme/subject-palette.mts";
 
 const appleRoot = process.argv[2] ?? fileURLToPath(new URL("../", import.meta.url));
-const assets = join(appleRoot, "Zoonk/Resources/Assets.xcassets");
+const assets = join(appleRoot, "ZoonkShared/Resources/Colors.xcassets");
 const output = join(assets, "Palette");
 const { palette, posterField, radii, subjects, tokens } = readPalette();
 
@@ -47,7 +47,7 @@ const modes = MODES.map(({ appearances, mode }) => ({ appearances, colors: color
 const info = { author: "xcode", version: 1 };
 const COMPONENT_PRECISION = 6;
 
-const radiusFolder = join(appleRoot, "Zoonk/DesignSystem");
+const radiusFolder = join(appleRoot, "ZoonkShared/DesignSystem");
 mkdirSync(radiusFolder, { recursive: true });
 
 writeFileSync(

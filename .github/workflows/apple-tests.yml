@@ -1,6 +1,6 @@
 name: Apple Unit Tests
 
-# Runs the full iPhone suite on demand. Main runs the same tests on Mac after each merge, where
+# Runs the full iPhone suite and Zoonk School's lesson on demand. Main runs the same tests on Mac after each merge, where
 # the few that need an iPhone skip themselves.
 on:
   workflow_dispatch:
@@ -38,6 +38,16 @@ jobs:
           # The app's own log lines would bury the test names.
           TEST_RUNNER_OS_ACTIVITY_MODE: disable
         run: make -C apps/apple test
+
+      - name: Play a school's lesson to its end
+        env:
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: make -C apps/apple ui-test APP_SCHEME=ZoonkSchool
 
       - name: Report unit test results
         if: always()

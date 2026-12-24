@@ -1470,7 +1470,7 @@ msgstr "Doğru!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "Öğretmenin bunu okuyacak"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2280,7 +2280,7 @@ msgstr "Bağlantıyı kopyala"
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
-msgstr ""
+msgstr "Okul"
 
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
@@ -2455,7 +2455,7 @@ msgstr "Derslerinin en az yarısını çalışarak bu seviyeyi tamamladığın i
 #: src/certificates/certificate-meaning.tsx
 msgctxt "aUSMRh"
 msgid "For finishing every lesson of this course at school."
-msgstr ""
+msgstr "Bu kurstaki tüm dersleri okulda tamamladığın için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
@@ -2465,7 +2465,7 @@ msgstr "Zoonk’ta tamamladığın eğitimi belgeler, akademik kredi sağlamaz."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "lvXzxX"
 msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgstr "Bu kurstaki tüm dersleri tamamladığın için. Çalışma süresi, derslerde geçirilen süredir; açık bırakılan bir sayfa süreye dahil edilmez."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -12687,7 +12687,7 @@ msgstr "Çıkış yap"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "{name} hesabı"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"

@@ -48,7 +48,7 @@ const APPS: Record<Store, { folders: string[]; source: RegExp; unknownValues: st
     unknownValues: "apps/android/unknown-values.json",
   },
   ios: {
-    folders: ["apps/apple/Zoonk", "apps/apple/ZoonkCore/Sources"],
+    folders: ["apps/apple/Zoonk", "apps/apple/ZoonkShared", "apps/apple/ZoonkCore/Sources"],
     source: /\.swift$/u,
     unknownValues: "apps/apple/unknown-values.json",
   },

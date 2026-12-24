@@ -1,4 +1,5 @@
 import path from "node:path";
+import { SOURCE_FOLDERS } from "./app-sources.mts";
 import {
   FORMATTING_MODULE,
   FORMATTING_SEVERITY,
@@ -8,16 +9,17 @@ import {
 
 const root = path.join(import.meta.dirname, "..");
 
-const [appViolations, coreFormattingViolations, purityViolations] = await Promise.all([
-  scanFormatting(path.join(root, "Zoonk")),
-  scanFormatting(path.join(root, "ZoonkCore/Sources")),
+const [formattingViolations, purityViolations] = await Promise.all([
+  Promise.all(
+    [...SOURCE_FOLDERS, "ZoonkCore/Sources"].map(async (prefix) => {
+      const found = await scanFormatting(path.join(root, prefix));
+      return found.map((violation) => ({ ...violation, prefix }));
+    }),
+  ),
   scanCorePurity(path.join(root, "ZoonkCore/Sources")),
 ]);
 
-const violations = [
-  ...appViolations.map((violation) => ({ ...violation, prefix: "Zoonk" })),
-  ...coreFormattingViolations.map((violation) => ({ ...violation, prefix: "ZoonkCore/Sources" })),
-];
+const violations = formattingViolations.flat();
 
 for (const violation of violations) {
   process.stderr.write(

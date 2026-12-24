@@ -96,8 +96,8 @@ export const electronCloudLesson: SeedLesson = {
               "Onde é mais provável encontrar o elétron",
             ),
             t(
-              "Right. The cloud is a map of chances: thick where finding the electron is likely, thin where it's rare.",
-              "Isso. A nuvem é um mapa de probabilidades: densa onde é provável encontrar o elétron, rala onde é raro.",
+              "The cloud is a map of chances: thick where finding the electron is likely, thin where it's rare.",
+              "A nuvem é um mapa de probabilidades: densa onde é provável encontrar o elétron, rala onde é raro.",
             ),
             true,
           ),
@@ -159,8 +159,8 @@ export const electronCloudLesson: SeedLesson = {
               "Ele já está no estado de menor energia possível",
             ),
             t(
-              "Yes. A smaller cloud would jitter more and cost more energy than it gains, so the ground state is the floor.",
-              "Isso. Uma nuvem menor se agitaria mais e custaria mais energia do que ganharia, então o estado fundamental é o piso.",
+              "A smaller cloud would jitter more and cost more energy than it gains, so the ground state is the floor.",
+              "Uma nuvem menor se agitaria mais e custaria mais energia do que ganharia, então o estado fundamental é o piso.",
             ),
             true,
           ),

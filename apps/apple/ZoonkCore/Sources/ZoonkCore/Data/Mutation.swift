@@ -9,7 +9,7 @@ public enum MutationResult<Value: Sendable>: Sendable {
   case obsolete
 }
 
-extension AppCache {
+extension SessionCache {
   /// Signs the session out on `unauthorized` and invalidates `domains` once the write succeeds. A
   /// write whose session changed or whose task was cancelled comes back `.obsolete`. A sent write
   /// cancelled in the same session still invalidates `domains`: the server may have made it, as a

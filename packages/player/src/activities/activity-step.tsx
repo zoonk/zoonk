@@ -198,6 +198,7 @@ export function ActivityStep({
   isLocked,
   onAnswerChange,
   phase,
+  hasPicture = false,
   picture,
   readings,
   recap,
@@ -292,6 +293,7 @@ export function ActivityStep({
   function pages(canvas: React.ReactNode, turn?: React.ReactNode) {
     return (
       <QuestionPages
+        fillsPage={separateCheck || hasPicture}
         support={
           <>
             <div

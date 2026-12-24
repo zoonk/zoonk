@@ -1088,9 +1088,9 @@
   /// `ZOONK_DEBUG_GALLERY=lessonWait` (or `lessonUnwritten`, `lessonFailed`, `lessonSetAside`) opens
   /// a lesson's wait as the player shows it, with a run's first minute already reported.
   private struct DebugLessonWait: View {
-    let writing: LessonPlayerStore.LessonWriting
+    let writing: LessonWriting
 
-    static func writing(_ section: String) -> LessonPlayerStore.LessonWriting? {
+    static func writing(_ section: String) -> LessonWriting? {
       switch section {
       case "lessonWait": .writing
       case "lessonUnwritten": .notStarted

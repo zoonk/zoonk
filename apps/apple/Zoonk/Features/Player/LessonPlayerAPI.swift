@@ -1,95 +1,6 @@
 import Foundation
 import OpenAPIRuntime
 
-struct PlayableLesson: Hashable, Sendable {
-  let id: String
-  let title: String
-  let language: String
-  let targetLanguage: String?
-  let chapterTitle: String?
-  var chapterID: String?
-  let steps: [LessonStep]
-  let summary: LessonSummary?
-  let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
-  var guestRuns: [String: String] = [:]
-  var resume: [LessonRunAnswer] = []
-  var place: LessonPlace?
-  var saved: Bool? = nil
-  /// Nil for a lesson whose language is written one way.
-  var scripts: ReadingScripts? = nil
-  /// The learner's goal asks one narrow question and this lesson settles part of it, so its tutor
-  /// also offers to say why they're studying it.
-  var tutorAsksWhy = false
-  var appliedFigures: [Components.Schemas.AppliedFigure] = []
-  var pendingChangeId: String? = nil
-  var deferredPractice:
-    Components.Schemas.PlayableLibraryLessonResponseReady.LessonPayload.DeferredPracticePayload?
-}
-
-private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
-{
-  var result = LessonStepResult(answer.result, answerText: answer.result.answerText)
-
-  if answer.result.disputed == true {
-    result.countNeitherWay()
-  }
-
-  return LessonRunAnswer(
-    stepId: answer.stepId, answeredAt: answer.answeredAt,
-    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1, result: result,
-    isCorrect: answer.isCorrect, counted: answer.counted)
-}
-
-struct LessonOutline: Hashable, Sendable {
-  let id: String
-  let title: String
-  let description: String
-}
-
-enum LessonLoad: Hashable, Sendable {
-  case ready(PlayableLesson)
-  case notGenerated(LessonOutline)
-  /// A visitor: the screens load only with a session, a guest's included.
-  case sessionRequired(LessonOutline)
-}
-
-extension LessonLoad {
-  func applying(_ answer: Components.Schemas.TeachingChangeDecision, to stepId: String) -> Self {
-    guard case .ready(var lesson) = self else { return self }
-    let id = answer.change.id
-    lesson.appliedFigures.removeAll { $0.changeId == id }
-    if lesson.pendingChangeId == id { lesson.pendingChangeId = nil }
-    if answer.change.status == .applied {
-      lesson.appliedFigures.removeAll { $0.stepId != stepId }
-      lesson.pendingChangeId = id
-    }
-    if answer.change.status == .applied, let content = answer.figure?.value1.content?.value1 {
-      lesson.appliedFigures.insert(.init(changeId: id, content: content, stepId: stepId), at: 0)
-    }
-    return .ready(lesson)
-  }
-}
-
-enum LessonStartOutcome: Sendable {
-  case success(LessonRunStart)
-  case setupRequired
-  case failure(LessonRunRefusal)
-}
-
-struct LessonRunStart: Hashable, Sendable {
-  let runId: String
-  var sessionId: String? = nil
-  var clockId: String? = nil
-  /// When this sitting's run started: earlier answers came from sittings before it.
-  let startedAt: Date
-  let answers: [LessonRunAnswer]
-  var place: LessonPlace?
-  let hyperdrive: LessonHyperdriveStart
-  let optionalStepIds: [String]
-  /// The learner saved the lesson to do again.
-  var saved = false
-}
-
 struct LessonFit: Hashable, Sendable {
   struct Course: Hashable, Sendable {
     let id: String
@@ -104,33 +15,12 @@ struct LessonFit: Hashable, Sendable {
   let course: Course?
 }
 
-enum LessonCheckOutcome: Hashable, Sendable {
-  case checked(LessonStepResult)
-  /// Worth sending again (the connection, the server).
-  case failed
-  /// Never worth sending again: the run finished, or the answer doesn't fit the screen.
-  case refused
-}
-
-enum LessonCompletionOutcome: Equatable, Sendable {
-  case completed(LessonCompletionSummary)
-  /// An answer the screens show never reached the server.
-  case incomplete
-  case failed
-}
-
 /// Only asked on the learner's tap.
 enum LessonWritingOutcome: Hashable, Sendable {
   case ready
   case writing(run: String?)
   /// Every draft was held back by its checks; plans moved on without it.
   case setAside
-  case refused(LessonRunRefusal)
-  case failed
-}
-
-enum AnswerExplanationOutcome: Hashable, Sendable {
-  case explained(String)
   case refused(LessonRunRefusal)
   case failed
 }
@@ -170,13 +60,16 @@ struct LessonPlayerAPI: Sendable {
             guestRuns: Dictionary(
               (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
               uniquingKeysWith: { first, _ in first }),
-            resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
+            resume: (ready.resume ?? []).map(LessonRunAnswer.init), place: ready.place?.value1,
             saved: ready.saved,
             scripts: ReadingScripts(
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
             tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? [],
-            pendingChangeId: lesson.pendingChangeId, deferredPractice: lesson.deferredPractice))
+            pendingChangeId: lesson.pendingChangeId,
+            deferredPractice: lesson.deferredPractice.map {
+              .init(runId: $0.runId, stepId: $0.stepId)
+            }))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(
@@ -217,7 +110,7 @@ struct LessonPlayerAPI: Sendable {
         LessonRunStart(
           runId: run.runId, sessionId: run.sessionId, clockId: run.clockId,
           startedAt: run.startedAt,
-          answers: run.answers.map(lessonRunAnswer), place: run.place?.value1,
+          answers: run.answers.map(LessonRunAnswer.init), place: run.place?.value1,
           hyperdrive: LessonHyperdriveStart(
             knownStepIds: Set(run.hyperdrive.knownStepIds), streak: run.hyperdrive.streak),
           optionalStepIds: run.optionalStepIds ?? [], saved: run.saved))
@@ -636,88 +529,5 @@ struct LessonPlayerAPI: Sendable {
         }
       return .limitReached(tier: tier, period: period)
     }
-  }
-}
-
-/// A live check's result and a saved answer's restored one share these fields, so both read into
-/// the player's result the same way.
-protocol CheckResultPayload {
-  var checkedActivity: Components.Schemas.ActivityExpected? { get }
-  var activityReadings: Components.Schemas.ActivityReadings? { get }
-  var checked: Bool { get }
-  var correctAnswer: String? { get }
-  var feedback: String? { get }
-  var isCorrect: Bool { get }
-  var savedMistake: Bool { get }
-  var score: Double? { get }
-  var spelling: String? { get }
-  var resultCorrections: [LessonStepResult.Correction] { get }
-  var resultKeyPoints: [LessonStepResult.KeyPoint]? { get }
-}
-
-extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
-  var checkedActivity: Components.Schemas.ActivityExpected? { expected?.value1 }
-  var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
-  var resultCorrections: [LessonStepResult.Correction] {
-    corrections.map { .init(wrong: $0.wrong, right: $0.right) }
-  }
-
-  var resultKeyPoints: [LessonStepResult.KeyPoint]? {
-    keyPoints?.map { .init(text: $0.text, met: $0.met) }
-  }
-}
-
-extension Components.Schemas.LessonRunAnswerResult: CheckResultPayload {
-  var checkedActivity: Components.Schemas.ActivityExpected? { expected?.value1 }
-  var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
-  var resultCorrections: [LessonStepResult.Correction] {
-    corrections.map { .init(wrong: $0.wrong, right: $0.right) }
-  }
-
-  var resultKeyPoints: [LessonStepResult.KeyPoint]? {
-    keyPoints?.map { .init(text: $0.text, met: $0.met) }
-  }
-}
-
-extension LessonStepResult {
-  init(_ payload: some CheckResultPayload, answerText: String? = nil) {
-    self.init(
-      isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
-      feedback: payload.feedback)
-    if case .ActivityExpectedInteraction(let result) = payload.checkedActivity,
-      case .ActivityExpectedAssignment(let assignment) = result.answer
-    {
-      expectedPairs = assignment.pairs.additionalProperties
-      reasons = result.reasons?.additionalProperties
-    }
-    if case .SetupReadings(let result) = payload.activityReadings {
-      setupReadings = try? JSONValue(encoding: result)
-    }
-    if case .SceneReadings(let result) = payload.activityReadings {
-      sceneOutcomes = try? JSONValue(encoding: result.outcomes)
-    }
-    if case .SketchReadings(let drawing) = payload.activityReadings,
-      let value = try? JSONValue(encoding: drawing)
-    {
-      sketch = ActivityAnswer(value: value)
-    }
-    if case .ActivityReadingsSpeak(let result) = payload.activityReadings {
-      self.answerText = result.transcript
-      if let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)
-      {
-        practiceFeedback = .init(kind: kind, quote: note.quote, explanation: note.explanation)
-      }
-    }
-    if case .ActivityReadingsShortWriting(let result) = payload.activityReadings,
-      let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)
-    {
-      practiceFeedback = .init(kind: kind, quote: note.quote, explanation: note.explanation)
-    }
-    checked = payload.checked
-    corrections = payload.resultCorrections
-    keyPoints = payload.resultKeyPoints
-    score = payload.score
-    spelling = payload.spelling
-    savedMistake = payload.savedMistake
   }
 }

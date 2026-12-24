@@ -7,6 +7,7 @@ import {
   type Catalog,
   type NativePlatform,
   addressOf,
+  alikeIn,
   groupsOf,
   isStored,
 } from "../translations/groups.ts";
@@ -70,7 +71,9 @@ export async function generateTranslations(platform: NativePlatform, app?: Andro
       const to = { english: shown.message.english, shape: shown.shape };
 
       for (const locale of TARGET_LOCALES) {
-        const text = translationFor({ copies: occurrences, locale, storesExact: false, to });
+        const alike = alikeIn(occurrences, locale).find((copies) => copies.includes(shown)) ?? [];
+        const copies = [...alike, ...occurrences];
+        const text = translationFor({ copies, locale, storesExact: false, to });
 
         if (text === undefined) {
           missing.push(`${addressOf(shown)} · ${locale}`);

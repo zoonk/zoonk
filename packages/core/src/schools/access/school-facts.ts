@@ -88,6 +88,20 @@ export async function listSchoolIds(): Promise<string[]> {
   return rows.map(({ id }) => id);
 }
 
+/** Every place that has a school, for a phone typed with no country. */
+export async function listSchoolPlaces(): Promise<string[]> {
+  const rows = await prisma.school.groupBy({ by: ["place"] });
+  return rows.map(({ place }) => place);
+}
+
+/** The schools that wrote down this very phone or email, for its owner's way in. Never whose it is. */
+export async function findSchoolsWithAddress(address: string): Promise<string[]> {
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT find_schools_with_address(${address}) AS id`;
+
+  return rows.map(({ id }) => id);
+}
+
 /** This school and every other one the same accounts open, for what's given once to a person. */
 export async function listSchoolsOfItsPeople(id: string): Promise<string[]> {
   const logins = await prisma.schoolLogin.findMany({

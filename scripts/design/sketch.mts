@@ -27,7 +27,7 @@ tests use: pnpm exec playwright install chromium.`;
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const UI = join(ROOT, "packages/ui");
-const FONTS = join(ROOT, "apps/apple/Zoonk/Resources/Fonts");
+const FONTS = join(ROOT, "apps/apple/ZoonkShared/Resources/Fonts");
 
 const TAILWIND_CLI = join(
   dirname(fileURLToPath(import.meta.resolve("@tailwindcss/cli/package.json"))),

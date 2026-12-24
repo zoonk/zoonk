@@ -180,7 +180,7 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      hasPassage: replay.step.hasPassage, segments: segments, index: index,
+      reading: replay.step.reading, segments: segments, index: index,
       note: recordInBar.note ?? dispute?.barNote,
       band: band,
       fillsHeight: replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
@@ -344,18 +344,22 @@ struct MistakeLessonQuestionView: View {
       step: replay.step, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
       waitForRun: waitForAnswer,
-      mistake: SpokenMistakeTarget(
-        mistakeId: entry.mistakeId, attemptId: attemptId,
-        run: run, onStale: onStale, questionStartedAt: shownAt),
-      onPracticeGraded: { feedback in
-        if let result = try? MistakePracticeGrade(feedback) { show(result) }
-      },
       onCheckingChanged: { busy in
         speechChecking = busy
         if busy { checking() } else if grade == nil { failed() }
       }
     )
     .id(state.rounds[replay.step.id])
+    .environment(
+      \.spokenMistake,
+      SpokenMistake(
+        target: SpokenMistakeTarget(
+          mistakeId: entry.mistakeId, attemptId: attemptId,
+          run: run, onStale: onStale, questionStartedAt: shownAt)
+      ) { feedback in
+        if let result = try? MistakePracticeGrade(feedback) { show(result) }
+      }
+    )
     .environment(\.lessonLanguage, replay.targetLanguage)
   }
 

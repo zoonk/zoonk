@@ -83,17 +83,16 @@ export async function startStudentSession({
   return started;
 }
 
+/** The phone or address somebody proved is theirs, at one school. */
+export type ProvenContact = { contactId: string; schoolId: string };
+
 /**
- * For whoever checked a code sent to that phone or address. Each proof gets a token of its own, and what the
- * device proved before comes along.
+ * For whoever checked a code sent to that phone or address, at each school that has it. Each proof gets a token of
+ * its own, and what the device proved before comes along.
  */
-export async function startFamilySession({
-  contactId,
-  schoolId,
-}: {
-  contactId: string;
-  schoolId: string;
-}): Promise<StartedSchoolSession> {
+export async function startFamilySession(
+  contacts: readonly ProvenContact[],
+): Promise<StartedSchoolSession> {
   const adult = await getMyAccount();
 
   if (adult) {
@@ -103,34 +102,42 @@ export async function startFamilySession({
   const token = makeToken();
   const request = await headers();
   const earlier = readSchoolSessionToken(request);
-  const id = randomUUID();
   const endsAt = new Date(Date.now() + OWN_DEVICE_MS);
 
-  const personId = await workInSchool(schoolId, async ({ db }) => {
-    const contact = await db.contact.findUnique({ where: { id: contactId, stoppedAt: null } });
+  const started = await Promise.all(
+    contacts.map(({ contactId, schoolId }) =>
+      workInSchool(schoolId, async ({ db }) => {
+        const contact = await db.contact.findUnique({ where: { id: contactId, stoppedAt: null } });
 
-    if (!contact) {
-      return null;
-    }
+        if (!contact) {
+          return null;
+        }
 
-    const own = { kind: "family" as const, personId: contact.personId };
+        const id = randomUUID();
+        const own = { kind: "family" as const, personId: contact.personId };
 
-    if (earlier) {
-      await db.schoolSession.deleteMany({ where: { ...own, tokenDigest: digestToken(earlier) } });
-    }
+        if (earlier) {
+          await db.schoolSession.deleteMany({
+            where: { ...own, tokenDigest: digestToken(earlier) },
+          });
+        }
 
-    await db.schoolSession.createMany({
-      data: { ...own, contactId, endsAt, id, tokenDigest: digestToken(token) },
-    });
+        await db.schoolSession.createMany({
+          data: { ...own, contactId, endsAt, id, tokenDigest: digestToken(token) },
+        });
 
-    return contact.personId;
-  });
+        return { id, personId: contact.personId };
+      }),
+    ),
+  );
 
-  if (!personId) {
+  const sessions = started.filter((session) => session !== null);
+
+  if (sessions.length === 0) {
     return { status: "notFound" };
   }
 
-  await recordAccess({ id, personId, request });
+  await Promise.all(sessions.map((session) => recordAccess({ ...session, request })));
 
   if (earlier) {
     await moveFamilySession({ from: earlier, to: token });
