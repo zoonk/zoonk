@@ -275,12 +275,14 @@ describe(searchCourses, () => {
       searchCourses({ language: "en", query: `General bookkeeping ${word}` }),
       searchCourses({ language: "en", query: `bookkeeping ${word}` }),
       searchCourses({ language: "en", query: word }),
+      searchCourses({ language: "en", query: `eeping ${word}` }),
     ]);
 
     expect(found.map((courses) => courses.map(({ id }) => id))).toStrictEqual([
       [course.id],
       [course.id],
       [course.id],
+      [],
     ]);
 
     await expect(searchCourses({ language: "en", offset: 1, query: word })).resolves.toStrictEqual(

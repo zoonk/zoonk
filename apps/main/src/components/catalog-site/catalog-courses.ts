@@ -16,8 +16,8 @@ export type CourseCardData = {
   id: string;
   imageUrl: string | null;
   instrumentArt: string | null;
-  /** `titles` also has those the catalog lists under this course. */
-  match: { line: string; titles: string[] };
+  /** `listedTitles` are those of the courses the catalog lists as this one. */
+  match: { line: string; listedTitles: string[]; title: string };
   subject: Subject;
   targetLanguage: string | null;
   title: string;
@@ -77,7 +77,8 @@ export async function getCatalogCards({
       instrumentArt: getInstrumentArt(course),
       match: {
         line: normalizeString(course.promise ?? course.description ?? ""),
-        titles: [course, ...course.listsCourses].map(({ title }) => normalizeString(title)),
+        listedTitles: course.listsCourses.map(({ title }) => normalizeString(title)),
+        title: normalizeString(course.title),
       },
       subject: getSubject(course.categories),
       targetLanguage: course.targetLanguage,
