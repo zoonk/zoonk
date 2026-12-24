@@ -8,6 +8,7 @@ import { type SchoolCaller, getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
 import { toFullName } from "../keys/key-students";
+import { liveRole } from "../roles/role-rules";
 import { joinRecords } from "./join-records";
 
 const NAMES = { calledName: true, familyName: true, givenName: true } as const;
@@ -146,9 +147,12 @@ export async function joinProvenPerson({ personId, schoolId }: Invited): Promise
 
   const joined =
     adult &&
-    (await workInSchool(schoolId, ({ db }) =>
-      joinPerson({ adult, db, isProven: true, personId, schoolId }),
-    ));
+    (await workInSchool(schoolId, async ({ db }) => {
+      const roles = await db.schoolRole.count({ where: { ...liveRole(new Date()), personId } });
+
+      // A phone proves whose family it is. A job here comes only with an invitation made for it.
+      return roles === 0 && joinPerson({ adult, db, isProven: true, personId, schoolId });
+    }));
 
   if (joined === "ready") {
     clearJoined(schoolId);

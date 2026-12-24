@@ -147,6 +147,27 @@ describe("a letter that goes home in a child's bag", () => {
     );
   });
 
+  it("looks at every child it opens, not only the one in this class", async () => {
+    const personId = await addAdult(null, world.homeElsewhere.personId);
+    const { classId } = world.homeElsewhere;
+
+    await expect(print(personId, { classId })).resolves.toHaveLength(1);
+
+    // Her other grandchild is Ava, whose father may not see her.
+    await atHome((db) =>
+      db.guardian.create({
+        data: {
+          adultId: personId,
+          childId: world.home.personId,
+          maySee: true,
+          relation: "grandmother",
+        },
+      }),
+    );
+
+    await expect(print(personId, { classId })).resolves.toStrictEqual([]);
+  });
+
   it("opens as it is when nothing the school has reaches that adult", async () => {
     const personId = await addAdult(null);
     const [letter] = await print(personId, { inPerson: true });

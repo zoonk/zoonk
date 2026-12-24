@@ -1,20 +1,31 @@
 import "server-only";
+import { type SchoolsDb } from "../access/in-schools";
 import { openChannels } from "../messages/channels/open-channels";
 import { type ReachableContact, listWaysToReach } from "../messages/plan-delivery";
 
 /**
- * Whether a letter may go home in a child's bag. Not when nothing else could tell whose hands it's in: we can't
- * send this adult a code, and another adult of the same child may not see them.
+ * Whose letters don't go home in a child's bag, because nothing else could tell whose hands they're in: we can't
+ * send these adults a code, and another adult of a child of theirs may not see that child. It opens every child
+ * they have here, so a brother in another class counts too.
  */
-export function mayGoHome({
-  children,
-  contacts,
-}: {
-  children: readonly { child: { adults: readonly { maySee: boolean }[] } }[];
-  contacts: readonly ReachableContact[];
-}): boolean {
-  const canBeAsked =
-    listWaysToReach({ channels: new Set(openChannels().keys()), contacts }).length > 0;
+export async function listHandedOver(
+  db: SchoolsDb,
+  people: readonly { contacts: readonly ReachableContact[]; id: string }[],
+): Promise<ReadonlySet<string>> {
+  const channels = new Set(openChannels().keys());
 
-  return canBeAsked || children.every(({ child }) => child.adults.every(({ maySee }) => maySee));
+  const unreached = people.filter(
+    ({ contacts }) => listWaysToReach({ channels, contacts }).length === 0,
+  );
+
+  const risky = await db.guardian.findMany({
+    select: { adultId: true },
+    where: {
+      adultId: { in: unreached.map(({ id }) => id) },
+      child: { adults: { some: { maySee: false } } },
+      maySee: true,
+    },
+  });
+
+  return new Set(risky.map(({ adultId }) => adultId));
 }

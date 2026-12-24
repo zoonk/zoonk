@@ -10,7 +10,7 @@ import { toFullName } from "../keys/key-students";
 import { ensureKeys, listLiveKeys, stopKeys } from "../keys/live-keys";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
-import { mayGoHome } from "./may-go-home";
+import { listHandedOver } from "./may-go-home";
 import { type Offers, readOffers } from "./offers";
 
 const INVITATION_DAYS = 14;
@@ -256,7 +256,7 @@ async function listFamiliesNotIn({
   return db.schoolPerson.findMany({
     include: {
       children: {
-        include: { child: { select: { ...NAMES, adults: { select: { maySee: true } } } } },
+        include: { child: { select: NAMES } },
         where: { child: { enrollments: inClass }, maySee: true },
       },
       contacts: true,
@@ -292,13 +292,14 @@ export const seeFamiliesToInvite = defineSchoolRead({
 
     const owners = people.map(({ id }) => ({ personId: id }));
     const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
+    const handedOver = await listHandedOver(db, people);
 
     return people.map((person) => ({
       children: person.children.map(({ child, relation }) => ({
         name: toFullName(child),
         relation,
       })),
-      goesHome: mayGoHome(person),
+      goesHome: !handedOver.has(person.id),
       name: toFullName(person),
       personId: person.id,
       until: keys.find(({ personId }) => personId === person.id)?.endsAt?.toISOString() ?? null,
@@ -324,9 +325,8 @@ export const inviteFamilies = defineSchoolChange({
 
     const everyone = await listFamiliesNotIn({ classId, db, now, school });
 
-    const people = everyone.filter(
-      (person) => asked.has(person.id) && (inPerson || mayGoHome(person)),
-    );
+    const handedOver = inPerson ? new Set<string>() : await listHandedOver(db, everyone);
+    const people = everyone.filter(({ id }) => asked.has(id) && !handedOver.has(id));
 
     const invited = await makeInvitations({
       db,

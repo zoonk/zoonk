@@ -115,13 +115,33 @@ describe("the code that opens a family's page", () => {
     const teacher = world.accounts.mathTeacher;
     await signInToSchool(teacher);
 
-    await expect(pass(code)).resolves.toStrictEqual({
+    // Whoever adds a phone to a principal who's also a mother doesn't become the principal with it.
+    const { adultId, contactId } = await findMother();
+
+    const role = await workInSchool(world.home.schoolId, ({ db }) =>
+      db.schoolRole.create({
+        data: { personId: adultId, reach: "school", role: "principal", startsAt: new Date(0) },
+      }),
+    );
+
+    await expect(pass(code, true)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(seeChildren()).resolves.toStrictEqual([]);
+
+    await atHome((db) => db.schoolRole.delete({ where: { id: role?.id ?? "" } }));
+
+    await prisma.verification.deleteMany({ where: { identifier: { contains: contactId } } });
+
+    await askFamilyCode(world.link);
+
+    const again = codeSent();
+
+    await expect(pass(again)).resolves.toStrictEqual({
       name: teacher.name,
       status: "adultSignedIn",
     });
 
     await expect(seeChildren()).resolves.toStrictEqual([]);
-    await expect(pass(code, true)).resolves.toStrictEqual({ status: "joined" });
+    await expect(pass(again, true)).resolves.toStrictEqual({ status: "joined" });
     await expect(seeChildren()).resolves.toStrictEqual([world.home.personId]);
   });
 });
