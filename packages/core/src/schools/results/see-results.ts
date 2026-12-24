@@ -18,7 +18,7 @@ export const FEWEST_STUDENTS = 5;
 
 /** The first is what a page opens with. */
 const MEASURES = ["marks", "answers"] as const;
-const measure = z.enum(MEASURES);
+const measure = z.enum(MEASURES).meta({ id: "ResultsMeasure" });
 export type Measure = z.output<typeof measure>;
 
 const shareSchema = z.object({

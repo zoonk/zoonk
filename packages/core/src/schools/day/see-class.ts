@@ -12,11 +12,9 @@ import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { readTheirSubjects } from "./their-subjects";
 
-export const shownNameSchema = z.object({
-  full: z.string(),
-  initials: z.string(),
-  short: z.string(),
-});
+export const shownNameSchema = z
+  .object({ full: z.string(), initials: z.string(), short: z.string() })
+  .meta({ id: "ShownName" });
 
 const classSchema = z.object({
   id: z.string(),

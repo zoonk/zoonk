@@ -1,21 +1,28 @@
 import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { defineSchoolTask } from "../phone/define-school-task";
+import { dayItemSchema, ownSubjectSchema } from "./day-contract";
 import { getMyLibrary } from "./get-my-day";
-import { type MyWork, listMyWork } from "./list-my-work";
-import { type DayItem, openCourse, toLessonItem } from "./plan-day";
+import { listMyWork, myWorkSchema } from "./list-my-work";
+import { openCourse, toLessonItem } from "./plan-day";
 
-type Subject = Pick<MyWork["subjects"][number], "id" | "key" | "name">;
+const mySubjectsSchema = z.object({
+  languages: myWorkSchema.shape.languages,
+  subjects: z.array(
+    ownSubjectSchema.extend({
+      /** How far along the course they are. Null before the class follows one. */
+      share: z.number().nullable(),
+    }),
+  ),
+});
 
-export type MySubject = Subject & {
-  /** How far along the course they are. Null before the class follows one. */
-  share: number | null;
-};
+type MySubject = z.output<typeof mySubjectsSchema>["subjects"][number];
 
 /** A student's subjects that hold something for them: a course, or work a teacher gave. */
-export async function getMySubjects(): Promise<
-  SchoolAnswer<Pick<MyWork, "languages"> & { subjects: MySubject[] }>
-> {
+export async function getMySubjects(): Promise<SchoolAnswer<z.output<typeof mySubjectsSchema>>> {
   "use cache: private";
 
   const answer = await askSchool(listMyWork, {});
@@ -42,20 +49,25 @@ export async function getMySubjects(): Promise<
   return { data: { languages: mine.languages, subjects }, status: "ready" };
 }
 
-export type SubjectLesson = {
+const subjectLessonSchema = z.object({
   /** Null for one the class hasn't reached. */
-  item: DayItem | null;
-  key: string;
-  state: "ahead" | "done" | "next" | "open";
-  title: string;
-};
+  item: dayItemSchema.nullable(),
+  key: z.string(),
+  state: z.enum(["ahead", "done", "next", "open"]),
+  title: z.string(),
+});
+export type SubjectLesson = z.output<typeof subjectLessonSchema>;
 
-export type MySubjectPage = Pick<MyWork, "languages"> & {
+const mySubjectPageSchema = z.object({
+  languages: myWorkSchema.shape.languages,
   /** Work of the subject that isn't one of its lessons, newest first. */
-  others: (DayItem & { isDone: boolean })[];
-  subject: Subject;
-  units: { id: string; lessons: SubjectLesson[]; title: string }[];
-};
+  others: z.array(dayItemSchema.extend({ isDone: z.boolean() })),
+  subject: ownSubjectSchema,
+  units: z.array(
+    z.object({ id: z.string(), lessons: z.array(subjectLessonSchema), title: z.string() }),
+  ),
+});
+export type MySubjectPage = z.output<typeof mySubjectPageSchema>;
 
 /** One subject in the course's own order: what's done, what's next and what the class hasn't reached. */
 export async function getMySubject({
@@ -147,3 +159,17 @@ export async function getMySubject({
     status: "ready",
   };
 }
+
+export const openMySubjects = defineSchoolTask({
+  input: z.strictObject({}),
+  name: "openMySubjects",
+  output: mySubjectsSchema,
+  run: getMySubjects,
+});
+
+export const openMySubject = defineSchoolTask({
+  input: z.strictObject({ classSubjectId: uuidSchema() }),
+  name: "openMySubject",
+  output: mySubjectPageSchema,
+  run: getMySubject,
+});

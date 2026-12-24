@@ -11,10 +11,12 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
+import { shaped } from "../access/shaped";
 import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { deriveCode } from "../keys/derive-key";
-import { type SharedPlan, getSharedPlan } from "../library/shared-items";
+import { type SharedPlan } from "../library/library-contract";
+import { getSharedPlan } from "../library/shared-items";
 import { toJson } from "../work/to-json";
 import { loadBoardLesson, readClassForLesson } from "./board-lesson";
 import { boardStepSchema, readBoardStep } from "./board-step";
@@ -48,7 +50,7 @@ const answerSchema = z.strictObject({
  * `ClassSession.board`: what's on the wall, with no name, no score and no answer to a room's question before the
  * teacher shows it.
  */
-const boardSchema = z.object({
+export const boardSchema = z.object({
   /** Null until the teacher shows it. */
   answer: answerSchema.nullable(),
   /** How many have answered, of how many here. */
@@ -58,10 +60,10 @@ const boardSchema = z.object({
   length: z.int().min(1),
   of: countSchema,
   /** Null at the end of a race, and while a lesson is there. */
-  question: z.custom<RoomQuestionView>().nullable(),
+  question: shaped<RoomQuestionView>("RoomQuestionView").nullable(),
   race: raceSchema.nullable(),
   /** One screen of a lesson: the lesson, with only that one in it. */
-  screen: z.custom<PlayableLibraryLesson>().nullable(),
+  screen: shaped<PlayableLibraryLesson>("PlayableLesson").nullable(),
   step: boardStepSchema.nullable().default(null),
   /** Goes up with each change, so an older one that arrives late is dropped. */
   turn: z.int(),

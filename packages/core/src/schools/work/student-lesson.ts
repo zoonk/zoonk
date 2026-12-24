@@ -1,9 +1,13 @@
 import "server-only";
-import { type z } from "zod";
-import { type LessonStepCheckResult } from "../../lesson-player/contract";
+import { z } from "zod";
+import {
+  type LessonStepCheckResult,
+  lessonStepCheckResultSchema,
+} from "../../lesson-player/contract";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readWaitingAnswer } from "../ai/help-with-answer";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { answerGivenLesson, finishLesson } from "./play-lesson";
 import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./see-lesson";
 
@@ -96,3 +100,20 @@ async function readNextLesson(input: { classSubjectId: string; courseId: string 
   const next = await askSchool(seeNextLesson, input);
   return next.status === "ready" ? next.data.lesson : null;
 }
+
+export const checkLessonAnswer = defineSchoolTask({
+  input: answerGivenLesson.input,
+  name: "checkLessonAnswer",
+  output: z.object({ result: lessonStepCheckResultSchema }),
+  run: async (sent) => {
+    const answer = await checkStudentAnswer(sent);
+
+    if (answer.status === "checked") {
+      return { data: { result: answer.result }, status: "ready" };
+    }
+
+    return answer.status === "failed"
+      ? { status: "signedOut" }
+      : { reason: "notForYou", status: "refused" };
+  },
+});

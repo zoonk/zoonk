@@ -1,14 +1,17 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { cacheLife } from "next/cache";
+import { z } from "zod";
 import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseUnits } from "../../library/courses/load-course-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { listLessonsOfItems } from "../work/class-place";
-import { type MyWork, listMyWork } from "./list-my-work";
-import { type Library, type StudentCourse, type StudentDay, planDay } from "./plan-day";
+import { type StudentDay, studentDaySchema } from "./day-contract";
+import { type MyWork, listMyWork, myWorkSchema } from "./list-my-work";
+import { type Library, type StudentCourse, planDay } from "./plan-day";
 
 const EMPTY_COURSE: StudentCourse = { stage: null as ContentStage | null, units: [] };
 
@@ -71,3 +74,13 @@ export async function getMyDay(): Promise<
   const { languages, today } = mine;
   return { data: { ...planDay({ library, mine }), languages, today }, status: "ready" };
 }
+
+export const openMyDay = defineSchoolTask({
+  input: z.strictObject({}),
+  name: "openMyDay",
+  output: studentDaySchema.extend({
+    languages: myWorkSchema.shape.languages,
+    today: myWorkSchema.shape.today,
+  }),
+  run: getMyDay,
+});

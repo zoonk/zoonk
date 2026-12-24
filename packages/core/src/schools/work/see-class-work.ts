@@ -1,5 +1,4 @@
 import "server-only";
-import { AssignmentKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -12,6 +11,7 @@ import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { assignmentKindSchema } from "./assignment-kind";
 import { readSubjectGrades } from "./class-course";
 import { getStudentWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
@@ -38,7 +38,7 @@ const givenSchema = z.object({
   dueOn: z.iso.date().nullable(),
   givenOn: z.iso.date(),
   id: z.string(),
-  kind: z.enum(AssignmentKind),
+  kind: assignmentKindSchema,
   /** Whose title a lesson goes by. */
   lessonId: z.string().nullable(),
   subjectKey: z.string(),

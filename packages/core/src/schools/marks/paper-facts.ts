@@ -45,20 +45,22 @@ const studentSchema = z.object({
 });
 
 /** Everything a report card is made of, in any country. Which of it is printed is the place's own template. */
-export const paperFactsSchema = z.object({
-  className: z.string(),
-  crestUrl: z.string().nullable(),
-  language: z.string(),
-  languages: z.array(z.string()),
-  place: z.string(),
-  schoolName: z.string(),
-  students: z.array(studentSchema),
-  subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
-  template: reportCardSchema,
-  terms: z.array(z.object({ key: z.string(), name: localizedSchema })),
-  words: wordsSchema,
-  yearName: z.string(),
-});
+export const paperFactsSchema = z
+  .object({
+    className: z.string(),
+    crestUrl: z.string().nullable(),
+    language: z.string(),
+    languages: z.array(z.string()),
+    place: z.string(),
+    schoolName: z.string(),
+    students: z.array(studentSchema),
+    subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
+    template: reportCardSchema,
+    terms: z.array(z.object({ key: z.string(), name: localizedSchema })),
+    words: wordsSchema,
+    yearName: z.string(),
+  })
+  .meta({ id: "PaperFacts" });
 
 export type PaperFacts = z.output<typeof paperFactsSchema>;
 export type PaperStudent = PaperFacts["students"][number];

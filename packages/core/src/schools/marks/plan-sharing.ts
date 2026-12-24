@@ -28,7 +28,7 @@ export function showSharing(studentSeesAt: Date): z.output<typeof sharingSchema>
   };
 }
 
-export const shownSchema = sharingSchema.extend({ isOut: z.boolean() });
+export const shownSchema = sharingSchema.extend({ isOut: z.boolean() }).meta({ id: "SharedWhen" });
 
 /** The same, and whether the first students see it already: from then on nobody can hold it back. */
 export function showShown({

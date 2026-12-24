@@ -1,38 +1,54 @@
 import "server-only";
-import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type ItemWait, getItemWait } from "../content/get-item-wait";
+import { getItemWait } from "../content/get-item-wait";
 import { listItemLessons } from "../library/item-lessons";
-import { nameItems } from "../library/name-items";
 import {
+  type ItemWait,
   type LibraryItem,
   type SharedPlan,
-  getSharedPlan,
-  listItemPlans,
-  pickPlan,
-} from "../library/shared-items";
+  itemWaitSchema,
+  libraryItemSchema,
+  sharedPlanSchema,
+  writtenLessonSchema,
+} from "../library/library-contract";
+import { nameItems } from "../library/name-items";
+import { getSharedPlan, listItemPlans, pickPlan } from "../library/shared-items";
 import { readLibraryItem } from "../library/teaching-tracks";
-import { type PlanChanges, comparePlans } from "./compare-plans";
-import { type NewerPlan, findNewer } from "./newer-plan";
-import { toClassContent, toOwnClass } from "./own-plan";
-import { type PlanClass, type SeenPlan, seeClassToPlan, seePlan } from "./see-plan";
+import { defineSchoolTask } from "../phone/define-school-task";
+import { type PlanChanges, comparePlans, planChangesSchema } from "./compare-plans";
+import { findNewer, newerPlanSchema } from "./newer-plan";
+import { classContentSchema, toClassContent, toOwnClass } from "./own-plan";
+import { gradeKeySchema } from "./plan-place";
+import {
+  type PlanClass,
+  type SeenPlan,
+  classSchema,
+  planSchema,
+  seeClassToPlan,
+  seePlan,
+} from "./see-plan";
 import { getTeachingLanguage } from "./teaching-days";
 
-export type PlanPage = {
-  changes: PlanChanges | null;
-  content: ReturnType<typeof toClassContent> | null;
-  item: LibraryItem;
-  lessons: WrittenLesson[];
+const planPageSchema = z.object({
+  changes: planChangesSchema.nullable(),
+  content: classContentSchema.nullable(),
+  item: libraryItemSchema,
+  lessons: z.array(writtenLessonSchema),
   /** Each time's other plan, by its item. */
-  names: Record<string, string>;
-  newer: NewerPlan | null;
+  names: z.record(z.string(), z.string()),
+  newer: newerPlanSchema.nullable(),
   /** The same class written in the languages some of its students read at home. */
-  otherLanguages: { language: string; planId: string }[];
-  shared: SharedPlan | null;
+  otherLanguages: z.array(
+    z.object({ language: z.string(), planId: z.string() }).meta({ id: "PlanLanguage" }),
+  ),
+  shared: sharedPlanSchema.nullable(),
   /** Null when there's a class to give. */
-  wait: ItemWait | null;
-};
+  wait: itemWaitSchema.nullable(),
+});
+export type PlanPage = z.output<typeof planPageSchema>;
 
 function pickFor({ plans, schoolClass }: { plans: readonly SharedPlan[]; schoolClass: PlanClass }) {
   return pickPlan({
@@ -205,3 +221,21 @@ export async function getPlanDraft({
     status: "ready",
   };
 }
+
+export const openPlan = defineSchoolTask({
+  input: z.strictObject({ sessionId: uuidSchema() }),
+  name: "openPlan",
+  output: planPageSchema.extend({ seen: planSchema }),
+  run: getPlan,
+});
+
+export const openPlanDraft = defineSchoolTask({
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    gradeKey: gradeKeySchema,
+    itemId: uuidSchema(),
+  }),
+  name: "openPlanDraft",
+  output: planPageSchema.extend({ class: classSchema }),
+  run: getPlanDraft,
+});

@@ -25,13 +25,11 @@ export async function findClassAction(code: Unchecked<string>) {
   return typeof code === "string" ? findSignInClass(code.slice(0, MAX_CODE)) : null;
 }
 
-/** Whoever was in on this device is out first, so nobody's answers are saved as somebody else's. */
 async function enter(signIn: StudentSignIn): Promise<EnterStatus> {
   if (signIn.status !== "ready") {
     return signIn.status;
   }
 
-  await endSchoolSession();
   const jar = await cookies();
 
   jar.set(SCHOOL_SESSION_COOKIE, signIn.token, {

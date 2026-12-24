@@ -4,6 +4,7 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
+import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
@@ -39,11 +40,11 @@ const todayMeetingSchema = meetingSchema.extend({
     })
     .nullable(),
   /** What the class diary says so far. */
-  state: z.enum(["planned", "skipped", "taught"]),
+  state: classStateSchema,
 });
 export type TodayMeeting = z.output<typeof todayMeetingSchema>;
 
-const todaySchema = z.object({
+export const todaySchema = z.object({
   asOf: z.iso.datetime(),
   /** Tests they gave with a question whose key we found wrong, in the last few days. */
   fixedTests: z.array(

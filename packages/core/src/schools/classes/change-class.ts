@@ -32,6 +32,7 @@ export const changeClass = defineSchoolChange({
     shift: shiftSchema.nullable().optional(),
   }),
   name: "changeClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classId, gradeKeys, name, room, shift }) => {
     const facts = { gradeKeys: true, name: true, room: true, shift: true } as const;
@@ -99,6 +100,7 @@ export const addStudentsToClass = defineSchoolChange({
     students: z.string().min(1).max(MOST_WORDS),
   }),
   name: "addStudentsToClass",
+  notOnPhone: "setup",
   output: z.object({ students: z.number() }),
   run: async ({ db, now, school }, { classId, gradeKey, students }) => {
     if (!takesTypedNames(school)) {
@@ -134,6 +136,7 @@ export const removeClass = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "removeClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classId }) => {
     const { _count, name, subjects } = await db.schoolClass.findUniqueOrThrow({
@@ -186,6 +189,7 @@ export const addClassSubject = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema(), subjectKey: z.string() }),
   name: "addClassSubject",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classId, subjectKey }) => {
     const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
@@ -211,6 +215,7 @@ export const removeClassSubject = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "removeClassSubject",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now }, { classSubjectId }) => {
     const teacher = await db.schoolRole.findFirst({
@@ -238,6 +243,7 @@ export const setSubjectHours = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ classSubjectId: uuidSchema(), meets: classMeetsSchema }),
   name: "setSubjectHours",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classSubjectId, meets }) => {
     const { meets: before, schoolClass } = await db.classSubject.findUniqueOrThrow({
@@ -273,6 +279,7 @@ export const setClassCurriculum = defineSchoolChange({
     grade: z.string(),
   }),
   name: "setClassCurriculum",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db }, { classSubjectId, curriculum, grade }) => {
     const row = await db.classSubject.findUniqueOrThrow({

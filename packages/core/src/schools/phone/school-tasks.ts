@@ -1,0 +1,98 @@
+import { proveSecondStep, sendSecondStepCode } from "../access/second-step-tasks";
+import { askWhyWrong } from "../ai/help-with-answer";
+import { sayContentIsWrong } from "../content/report-content";
+import { openKeptDay } from "../day/get-kept-day";
+import { openReport } from "../families/get-family";
+import { askForNewContact, proveNewContact } from "../families/own-contacts";
+import { askForFamilyCode, signInFamily } from "../families/sign-in-tasks";
+import { acceptInvitation, openInvitation } from "../invitations/invitation-tasks";
+import {
+  findClass,
+  leaveDevice,
+  signInWithPictures,
+  signInWithScan,
+  signOutEverywhere,
+} from "../keys/sign-in-tasks";
+import { searchLibrary } from "../library/find-in-library";
+import { openItemStanding } from "../library/get-item-standing";
+import { listFileClasses, openLibrary, openLibraryItem } from "../library/get-library";
+import { askForOwnLessons, sendTeacherFile } from "../library/teacher-file";
+import { hearMyAnswer, sendAnswerFile } from "../messages/message-tasks";
+import { sendPieceOfVoice } from "../reading/hear-piece";
+import { openRoom, openTestRoom } from "../room/get-room";
+import { whoAmI } from "../schools/who-am-i";
+import { openMyDay } from "../student/get-my-day";
+import { openMySubject, openMySubjects } from "../student/get-my-subjects";
+import { askToChangePlan } from "../teaching/ask-plan-change";
+import { openPlan, openPlanDraft } from "../teaching/get-plan";
+import { listPlans, listWhatsNext } from "../teaching/get-plan-list";
+import { openWeek } from "../teaching/get-week";
+import { findPlanForSkill } from "../teaching/plan-for-skill";
+import { listPlanNews } from "../teaching/plan-news";
+import { makeTest, openTestBank, swapQuestion } from "../tests/make-test";
+import { askForTestQuestion } from "../tests/write-question";
+import { listTextsToGive, openGiveMenu, openToGive } from "../work/get-to-give";
+import { handInForThem, sendTestSheet, sendWorkFile } from "../work/store-work-file";
+import { checkLessonAnswer } from "../work/student-lesson";
+import { readPhotoText } from "../writing/read-photo";
+import { type SchoolTask } from "./define-school-task";
+
+/**
+ * What a phone app asks for that isn't one capability. One capability with something added belongs in the
+ * list of capabilities, with a `complete` of its own.
+ */
+export const SCHOOL_TASKS: readonly SchoolTask[] = [
+  acceptInvitation,
+  askForFamilyCode,
+  askForNewContact,
+  askForOwnLessons,
+  askForTestQuestion,
+  askToChangePlan,
+  askWhyWrong,
+  checkLessonAnswer,
+  findClass,
+  findPlanForSkill,
+  handInForThem,
+  hearMyAnswer,
+  leaveDevice,
+  listFileClasses,
+  listPlanNews,
+  listPlans,
+  listTextsToGive,
+  listWhatsNext,
+  makeTest,
+  openGiveMenu,
+  openInvitation,
+  openItemStanding,
+  openKeptDay,
+  openLibrary,
+  openLibraryItem,
+  openMyDay,
+  openMySubject,
+  openMySubjects,
+  openPlan,
+  openPlanDraft,
+  openReport,
+  openRoom,
+  openTestBank,
+  openTestRoom,
+  openToGive,
+  openWeek,
+  proveNewContact,
+  proveSecondStep,
+  readPhotoText,
+  sayContentIsWrong,
+  searchLibrary,
+  sendAnswerFile,
+  sendPieceOfVoice,
+  sendSecondStepCode,
+  sendTeacherFile,
+  sendTestSheet,
+  sendWorkFile,
+  signInFamily,
+  signInWithPictures,
+  signInWithScan,
+  signOutEverywhere,
+  swapQuestion,
+  whoAmI,
+];

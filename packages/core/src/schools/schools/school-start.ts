@@ -98,6 +98,7 @@ export const seeSchoolStart = defineSchoolRead({
   area: "settings",
   input: onSchool,
   name: "seeSchoolStart",
+  notOnPhone: "setup",
   output: startSchema,
   run: async ({ db, now, school }) => {
     const { isDone, rules } = await readRules({ db, now, school });
@@ -167,6 +168,7 @@ export const changeSchoolStart = defineSchoolChange({
     town: z.string().trim().min(1).max(MAX_TEXT).optional(),
   }),
   name: "changeSchoolStart",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { dates, grades, name, terms, town }) => {
     if ((dates ?? grades ?? terms) && (await db.schoolYear.count({ where: { state: "open" } }))) {
@@ -232,6 +234,7 @@ export const openFirstYear = defineSchoolChange({
   area: "settings",
   input: onSchool,
   name: "openFirstYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, school }) => {
     const { id } = await findOrOpenYear({ db, now, school });

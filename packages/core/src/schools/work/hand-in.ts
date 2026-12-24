@@ -96,6 +96,7 @@ export const addWorkFile = defineSchoolChange({
   input: inAssignment.extend({ ending: z.enum(WORK_FILE_ENDINGS) }),
   isOwnWork: true,
   name: "addWorkFile",
+  notOnPhone: "step",
   output: withFiles.extend({ claimed: claimedFileSchema }),
   run: async (
     { actor: { personId }, db, now, school, target: { classId } },

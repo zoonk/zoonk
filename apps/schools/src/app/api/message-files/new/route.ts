@@ -1,4 +1,4 @@
-import { readTheirMessage } from "@/lib/message-target";
+import { readTheirMessage } from "@zoonk/core/schools/messages/read-their-message";
 import { storeSentFile } from "@zoonk/core/schools/messages/store-answer-file";
 import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
 

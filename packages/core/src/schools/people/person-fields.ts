@@ -36,6 +36,8 @@ const MOST_NUMBERS = 6;
 
 export const numbersSchema = z
   .array(
-    z.object({ label: z.string().trim().min(1).max(60), value: z.string().trim().min(1).max(60) }),
+    z
+      .object({ label: z.string().trim().min(1).max(60), value: z.string().trim().min(1).max(60) })
+      .meta({ id: "PersonNumber" }),
   )
   .max(MOST_NUMBERS);

@@ -22,7 +22,7 @@ export type SchoolFields = Record<string, JsonValue>;
  * Why no app on a phone asks for it: `setup`, `money`, `import` and `records` are an office's work at a desk,
  * and a `step` is part of something the server does, with an input nobody else may make up.
  */
-export type NotOnPhone = "import" | "money" | "records" | "setup" | "step";
+type NotOnPhone = "import" | "money" | "records" | "setup" | "step";
 
 type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
   area: Area;

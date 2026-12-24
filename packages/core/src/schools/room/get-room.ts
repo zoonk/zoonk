@@ -1,5 +1,6 @@
 import "server-only";
-import { type z } from "zod";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import {
   getLessonNameRows,
   getLessonSkillRows,
@@ -9,7 +10,9 @@ import {
 import { listSkillsToPractice, readPracticeSkill } from "../../library/items/practice-bank";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { shaped } from "../access/shaped";
 import { listItemSkills } from "../library/item-lessons";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { getCourseUnits } from "../student/get-my-day";
 import { getPlan } from "../teaching/get-plan";
 import { seeCardTest } from "../tests/see-card-test";
@@ -28,7 +31,7 @@ import {
   sealRoomSet,
   toRoomQuestion,
 } from "./room-set";
-import { seeRoom } from "./see-room";
+import { roomViewSchema, seeRoom } from "./see-room";
 
 const RECENT_LESSONS = 6;
 const NEXT_LESSONS = 3;
@@ -37,23 +40,30 @@ const MOST_SKILLS = 6;
 /** What a paper card can answer. */
 const CARD_FORMATS = ["multipleChoice", "trueFalse"] as const;
 
-type Seen = NonNullable<z.output<typeof seeRoom.output>>;
+type Seen = z.output<typeof roomViewSchema>;
 
-export type RoomToAsk = Omit<Seen, "askedItemIds" | "courses" | "lessonIds"> & {
-  /** Lessons of the class to put on the board: its latest first, and then the next ones. */
-  lessons: { id: string; title: string }[];
-  /** Null when no skill of the class has a question a card can answer. */
-  set: {
-    questions: RoomQuestion[];
-    sealed: string;
-    /** The skill it's on, or the planned class whose check it is. */
-    skillId: string;
-    /** Set when they're a test, which says no answer in front of the class. */
-    testId?: string;
-    title: string;
-  } | null;
-  skills: { id: string; name: string }[];
-};
+const roomToAskSchema = roomViewSchema
+  .omit({ askedItemIds: true, courses: true, lessonIds: true })
+  .extend({
+    /** Lessons of the class to put on the board: its latest first, and then the next ones. */
+    lessons: z.array(z.object({ id: z.string(), title: z.string() })),
+    /** Null when no skill of the class has a question a card can answer. */
+    set: z
+      .object({
+        questions: z.array(shaped<RoomQuestion>("RoomQuestion")),
+        /** Goes back as it is with what the room answered. */
+        sealed: z.string(),
+        /** The skill it's on, or the planned class whose check it is. */
+        skillId: z.string(),
+        /** Set when they're a test, which says no answer in front of the class. */
+        testId: z.string().optional(),
+        title: z.string(),
+      })
+      .nullable(),
+    skills: z.array(z.object({ id: z.string(), name: z.string() })),
+  })
+  .meta({ id: "RoomToAsk" });
+export type RoomToAsk = z.output<typeof roomToAskSchema>;
 
 /** The lessons a class is at, its latest first, and then the next ones, to see what it already knows. */
 async function listLessonsNow(room: Seen): Promise<string[]> {
@@ -287,3 +297,23 @@ export async function getRoom({
     status: "ready",
   };
 }
+
+export const openRoom = defineSchoolTask({
+  input: z.strictObject({
+    classId: uuidSchema(),
+    classSubjectId: uuidSchema().optional(),
+    /** Asks the quick check of this planned class instead of a skill's questions. */
+    sessionId: uuidSchema().optional(),
+    skillId: uuidSchema().optional(),
+  }),
+  name: "openRoom",
+  output: roomToAskSchema.nullable(),
+  run: getRoom,
+});
+
+export const openTestRoom = defineSchoolTask({
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "openTestRoom",
+  output: roomToAskSchema.nullable(),
+  run: ({ assignmentId }) => getTestRoom(assignmentId),
+});

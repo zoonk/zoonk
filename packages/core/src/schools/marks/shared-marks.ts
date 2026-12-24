@@ -14,32 +14,38 @@ import { readWorkSays } from "./read-work-says";
 
 const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
 
-const subjectSchema = z.object({
-  comment: z.string().nullable(),
-  id: z.string(),
-  key: z.string(),
-  name: localizedSchema,
-  parts: z.array(partSchema),
-  value: z.number().nullable(),
-});
+const subjectSchema = z
+  .object({
+    comment: z.string().nullable(),
+    id: z.string(),
+    key: z.string(),
+    name: localizedSchema,
+    parts: z.array(partSchema),
+    value: z.number().nullable(),
+  })
+  .meta({ id: "SharedSubject" });
 
-const sharedSchema = z.object({
+export const sharedSchema = z.object({
   /** What their official paper is made of, with the shared terms alone. */
   paper: paperFactsSchema,
   scale: scaleSchema.nullable(),
   /** The newest first: how each term of each subject was made. */
   terms: z.array(
-    z.object({ key: z.string(), name: localizedSchema, subjects: z.array(subjectSchema) }),
+    z
+      .object({ key: z.string(), name: localizedSchema, subjects: z.array(subjectSchema) })
+      .meta({ id: "SharedTerm" }),
   ),
   /** Tests whose results are out, the newest first. */
   tests: z.array(
-    z.object({
-      assignmentId: z.string(),
-      outOf: z.number(),
-      points: z.number(),
-      subjectKey: z.string(),
-      title: z.string(),
-    }),
+    z
+      .object({
+        assignmentId: z.string(),
+        outOf: z.number(),
+        points: z.number(),
+        subjectKey: z.string(),
+        title: z.string(),
+      })
+      .meta({ id: "SharedTest" }),
   ),
 });
 

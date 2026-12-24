@@ -107,6 +107,7 @@ export const saveSheet = defineSchoolChange({
   input: saveSheetInput,
   name: "saveSheet",
   needsSecondStep: ({ why }) => why !== undefined,
+  notOnPhone: "step",
   output: z.object({
     /** False when this sheet had been read before. */
     isNew: z.boolean(),

@@ -37,6 +37,7 @@ export const seeHelperSettings = defineSchoolRead({
   area: "settings",
   input: inSchool,
   name: "seeHelperSettings",
+  notOnPhone: "setup",
   output: settingsSchema,
   run: async ({ db, now, school }) => {
     const { helperMinutes, helperPlaces, helpers } = school.settings;
@@ -69,6 +70,7 @@ export const changeHelpers = defineSchoolChange({
   name: "changeHelpers",
   // Whoever is named reads what students ask for, the one naming included.
   needsSecondStep: () => true,
+  notOnPhone: "setup",
   output: z.object({ saved: z.literal(true) }),
   run: async ({ db, now, school }, { helpers, minutes }) => {
     const ids = helpers.map(({ personId }) => personId);

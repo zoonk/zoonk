@@ -43,6 +43,7 @@ export const seeClassSetup = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClassSetup",
+  notOnPhone: "setup",
   output: z.object({
     /** Subjects of its grades that it doesn't have. */
     canAdd: z.array(named),

@@ -5,6 +5,7 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
+import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
 import { readAsks, readTranslations } from "../messages/message-asks";
 import { pickLanguage } from "../messages/read-message";
@@ -75,10 +76,15 @@ function readToday(rolls: readonly { mark: Mark; takenAt: Date }[]) {
 export const listChildren = defineSchoolList({
   area: "people",
   audiences: ["family"],
-  complete: (children) =>
-    Promise.all(
-      children.map(async (child) => ({ ...child, coming: await nameLessons(child.coming) })),
-    ),
+  complete: async (children) => {
+    const named = await nameLessons(children.flatMap(({ coming }) => coming));
+    const inOrder = named.values();
+
+    return children.map((child) => ({
+      ...child,
+      coming: child.coming.map((one) => inOrder.next().value ?? one),
+    }));
+  },
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listChildren",
@@ -179,7 +185,7 @@ export const listChildren = defineSchoolList({
 });
 
 const questionSchema = z.object({
-  choices: z.array(z.object({ key: z.string(), label: z.string() })),
+  choices: z.array(answerChoiceSchema),
   deliveryId: z.string(),
   kind: z.string(),
   language: z.string(),

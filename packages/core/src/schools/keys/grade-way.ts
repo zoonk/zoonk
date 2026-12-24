@@ -3,7 +3,8 @@ import { type Grade } from "../places/place-schema";
 import { type SchoolSettings } from "../schools/school-settings";
 
 /** After their number in the class, a child taps their pictures. An older one types their card's code. */
-export type SignInWay = "card" | "pictures";
+export const SIGN_IN_WAYS = ["card", "pictures"] as const;
+export type SignInWay = (typeof SIGN_IN_WAYS)[number];
 
 /** Children younger than this get pictures, until the school says otherwise. */
 const TYPES_FROM_AGE = 12;

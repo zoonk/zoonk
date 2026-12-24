@@ -8,7 +8,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { digestSecret } from "../access/seal";
-import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
+import { type CodeFor, sendCode, sixDigitsSchema, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { type TakenWork, finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { startSendingMessages } from "../due/start-due-work";
@@ -18,6 +18,7 @@ import { openChannels } from "../messages/channels/open-channels";
 import { fillWords, getFamilyWords } from "../messages/family-words/family-words";
 import { type ReachableContact, listWaysToReach } from "../messages/plan-delivery";
 import { getSchoolLanguage, pickLanguage } from "../messages/read-message";
+import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { hideAddress, sendFamilyCode, writeToContact } from "./family-code";
 
 export const CONTACT_WORK = "tellNewContact";
@@ -90,6 +91,7 @@ export const addOwnContact = defineSchoolChange({
     proof: z.string().nullable(),
   }),
   name: "addOwnContact",
+  notOnPhone: "step",
   output: z.object({ contactId: z.string() }),
   run: async ({ actor, db, now, school }, { address, personId, proof }) => {
     const found = readAddress(address, school.place);
@@ -188,7 +190,7 @@ const codeFor = ({ address, personId }: Asked): CodeFor => ({
   what: "new-contact",
 });
 
-type NewContactAnswer = SchoolAnswer<unknown> | { status: "cantReach" | "tooMany" | "unreadable" };
+type NewContactAnswer = SchoolAnswer<never> | { status: "cantReach" | "tooMany" | "unreadable" };
 
 /** Sends a code to a new phone or address, to prove it's theirs. Nothing is saved yet. */
 export async function askNewContact({
@@ -315,3 +317,25 @@ export async function tellNewContact({
 
   await workInSchool(schoolId, ({ db }) => finishSchoolWork(db, { kind: CONTACT_WORK, rowId }));
 }
+
+const typedSchema = aboutChild.extend({ address: z.string().trim().min(1).max(MAX_ADDRESS) });
+
+export const askForNewContact = defineSchoolTask({
+  input: typedSchema,
+  name: "askForNewContact",
+  output: z.object({ sentTo: z.string() }),
+  run: async (asked) => {
+    const answer = await askNewContact(asked);
+
+    return answer.status === "sent"
+      ? { data: { sentTo: answer.sentTo }, status: "ready" }
+      : toTaskAnswer(answer);
+  },
+});
+
+export const proveNewContact = defineSchoolTask({
+  input: typedSchema.extend({ code: sixDigitsSchema }),
+  name: "proveNewContact",
+  output: addOwnContact.output,
+  run: async (proof) => toTaskAnswer(await passNewContact(proof)),
+});

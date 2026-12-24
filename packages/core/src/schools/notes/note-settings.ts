@@ -33,6 +33,7 @@ export const seeNoteSettings = defineSchoolRead({
   area: "settings",
   input: inSchool,
   name: "seeNoteSettings",
+  notOnPhone: "setup",
   output: settingsSchema,
   run: async ({ db, now, school }) => {
     const [first] = await listHelpers({ db, now, school });
@@ -74,6 +75,7 @@ export const changeNoteKinds = defineSchoolChange({
   name: "changeNoteKinds",
   // It can also stop somebody from hearing that a child was hurt.
   needsSecondStep: () => true,
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { kinds }) => {
     if (new Set(kinds.map(({ key }) => key.toLowerCase())).size !== kinds.length) {

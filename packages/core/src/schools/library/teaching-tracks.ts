@@ -2,8 +2,9 @@ import "server-only";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type TeachingTrack, listTeaching } from "../teaching/list-teaching";
+import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
-import { type LibraryItem, type ListedItem, getSharedItem, listGradeItems } from "./shared-items";
+import { getSharedItem, listGradeItems } from "./shared-items";
 
 /** A school's own curriculum, in the shape a list of everyone's has. Nobody has written from one. */
 function pickOwnItems({

@@ -8,14 +8,16 @@ const MAX_NAME = 120;
 const MAX_LANGUAGES = 5;
 const name = z.string().trim().min(1).max(MAX_NAME);
 
-const factsSchema = z.strictObject({
-  birthDate: z.iso.date().nullable().default(null),
-  calledName: name.nullable().default(null),
-  familyName: name.nullable().default(null),
-  givenName: name,
-  languages: z.array(z.string().min(2).max(10)).max(MAX_LANGUAGES).default([]),
-  numbers: numbersSchema.default([]),
-});
+const factsSchema = z
+  .strictObject({
+    birthDate: z.iso.date().nullable().default(null),
+    calledName: name.nullable().default(null),
+    familyName: name.nullable().default(null),
+    givenName: name,
+    languages: z.array(z.string().min(2).max(10)).max(MAX_LANGUAGES).default([]),
+    numbers: numbersSchema.default([]),
+  })
+  .meta({ id: "PersonFacts" });
 
 type Facts = z.output<typeof factsSchema>;
 

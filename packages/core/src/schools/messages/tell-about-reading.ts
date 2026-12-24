@@ -24,6 +24,7 @@ export const tellAboutReading = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "tellAboutReading",
+  notOnPhone: "setup",
   output: z.object({ people: z.int() }),
   run: async ({ actor, db, now, school }) => {
     // Held until this is saved, so the second of two at once sees the first one's.

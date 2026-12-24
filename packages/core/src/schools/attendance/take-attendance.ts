@@ -25,7 +25,11 @@ const MINUTES_IN_A_DAY = 1440;
 const MOST_STUDENTS = 200;
 
 const marksSchema = z
-  .array(z.strictObject({ code: z.string().min(1), enrollmentId: uuidSchema() }))
+  .array(
+    z
+      .strictObject({ code: z.string().min(1), enrollmentId: uuidSchema() })
+      .meta({ id: "RollMark" }),
+  )
   .max(MOST_STUDENTS);
 
 const takeAttendanceInput = z.strictObject({

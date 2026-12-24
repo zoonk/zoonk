@@ -9,6 +9,8 @@ import { type NativeDocument } from "./native-union-names.mts";
 export type NativePlatform = "android" | "apple";
 
 export const CONTRACT_PATH = path.join(import.meta.dirname, "openapi.json");
+/** The schools' own apps read this one, and no learner's app loads it. */
+export const SCHOOLS_CONTRACT_PATH = path.join(import.meta.dirname, "schools-openapi.json");
 
 /** A contract with the names and shapes one platform's client generator needs. */
 export function prepareContract(contract: object, platform: NativePlatform): NativeDocument {
@@ -29,12 +31,18 @@ export function projectContract(contract: string, platform: NativePlatform): str
 }
 
 if (import.meta.main) {
-  const [platform, output] = process.argv.slice(2);
+  const [platform, output, whose = "learners"] = process.argv.slice(2);
 
-  if ((platform !== "android" && platform !== "apple") || !output) {
-    throw new Error("Usage: node project.mts <android|apple> <output file>");
+  if (
+    (platform !== "android" && platform !== "apple") ||
+    !output ||
+    (whose !== "learners" && whose !== "schools")
+  ) {
+    throw new Error("Usage: node project.mts <android|apple> <output file> [learners|schools]");
   }
 
+  const contract = whose === "schools" ? SCHOOLS_CONTRACT_PATH : CONTRACT_PATH;
+
   mkdirSync(path.dirname(output), { recursive: true });
-  writeFileSync(output, projectContract(readFileSync(CONTRACT_PATH, "utf8"), platform));
+  writeFileSync(output, projectContract(readFileSync(contract, "utf8"), platform));
 }

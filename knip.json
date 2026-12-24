@@ -50,7 +50,7 @@
         "scripts/school-unit/run.mts"
       ],
       "ignoreDependencies": ["@tailwindcss/turbopack"],
-      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "scripts/**/*.ts", "!**/_test-utils/**!"]
     },
     "apps/blog": { "entry": ["src/lib/markdown-site.ts!"], "project": ["src/**/*.{ts,tsx,mdx}!"] },
     "apps/brands": {

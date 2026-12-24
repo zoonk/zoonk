@@ -19,13 +19,15 @@ import { pickLanguage } from "./read-message";
 import { TAKE_BACK_MS, listFamilies, writeMessage } from "./write-message";
 import { writeReply } from "./write-reply";
 
-const asksSchema = z.union([
-  z.strictObject({ kind: z.enum(["file", "signature", "yesNo"]) }),
-  z.strictObject({
-    kind: z.literal("choice"),
-    options: z.array(z.string().trim().min(1).max(MAX_OPTION)).min(2).max(MOST_OPTIONS),
-  }),
-]);
+const asksSchema = z
+  .union([
+    z.strictObject({ kind: z.enum(["file", "signature", "yesNo"]) }),
+    z.strictObject({
+      kind: z.literal("choice"),
+      options: z.array(z.string().trim().min(1).max(MAX_OPTION)).min(2).max(MOST_OPTIONS),
+    }),
+  ])
+  .meta({ id: "MessageAsks" });
 
 const written = {
   asks: asksSchema.nullable().default(null),

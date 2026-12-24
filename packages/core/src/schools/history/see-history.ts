@@ -104,6 +104,7 @@ export const seeHistory = defineSchoolRead({
     schoolId: uuidSchema(),
   }),
   name: "seeHistory",
+  notOnPhone: "records",
   output: z.object({
     canExport: z.boolean(),
     hasMore: z.boolean(),
@@ -162,6 +163,7 @@ export const exportHistory = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ day: z.iso.date(), schoolId: uuidSchema() }),
   name: "exportHistory",
+  notOnPhone: "records",
   output: z.object({ rows: z.array(z.array(z.string())) }),
   run: async ({ db, may, school }, { day }) => {
     const { timeZone } = school;

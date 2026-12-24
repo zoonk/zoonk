@@ -1,32 +1,45 @@
 import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { z } from "zod";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { listItemPlans, pickPlan } from "../library/shared-items";
 import { listTrackItems } from "../library/teaching-tracks";
-import { type Teaching, type TeachingTrack, listTeaching } from "./list-teaching";
+import { defineSchoolTask } from "../phone/define-school-task";
+import {
+  type TeachingTrack,
+  listTeaching,
+  plannedSchema,
+  teachingSchema,
+  timeSchema,
+  trackSchema,
+} from "./list-teaching";
 import { type Suggestion, getTeachingLanguage, listSuggestions } from "./teaching-days";
 
-export type WeekClass = {
+const weekClassSchema = z.object({
   /** What it's planned on, or what's suggested. */
-  itemIds: string[];
-  planned: TeachingTrack["planned"][number] | null;
+  itemIds: z.array(z.string()),
+  planned: plannedSchema.nullable(),
   /** The version a suggestion would be saved with. */
-  suggestedPlanId: string | null;
-  time: TeachingTrack["times"][number];
-  title: string | null;
-  track: number;
-};
+  suggestedPlanId: z.string().nullable(),
+  time: timeSchema,
+  title: z.string().nullable(),
+  /** Its place in `tracks`. */
+  track: z.int(),
+});
+export type WeekClass = z.output<typeof weekClassSchema>;
 
-export type Week = {
-  classes: WeekClass[];
-  days: Teaching["days"];
+const weekSchema = z.object({
+  classes: z.array(weekClassSchema),
+  days: teachingSchema.shape.days,
   /** Its first day. */
-  from: string;
+  from: z.string(),
   /** How far through the year each track is. */
-  progress: { of: number; taught: number }[];
-  schools: Teaching["schools"];
-  tracks: Omit<TeachingTrack, "planned" | "taughtItemIds" | "times">[];
-};
+  progress: z.array(z.object({ of: z.number(), taught: z.number() })),
+  schools: teachingSchema.shape.schools,
+  tracks: z.array(trackSchema.omit({ planned: true, taughtItemIds: true, times: true })),
+});
+export type Week = z.output<typeof weekSchema>;
 
 /** Which plan each suggestion would be saved with, so what's kept is what was on the page. */
 async function findSuggestedPlans({
@@ -133,3 +146,15 @@ export async function getWeek({
     status: "ready",
   };
 }
+
+export const openWeek = defineSchoolTask({
+  input: z.strictObject({
+    /** Any day of it. Null for this week. */
+    day: z.iso.date().nullable(),
+    /** From 1 for Monday to 7. */
+    firstWeekday: z.int().min(1).max(DAYS_PER_WEEK),
+  }),
+  name: "openWeek",
+  output: weekSchema,
+  run: getWeek,
+});

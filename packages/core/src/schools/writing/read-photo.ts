@@ -6,6 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutStudent } from "../ai/ask-about-student";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { readAssignmentContent } from "../work/assignment-content";
 import { getWorkFileName } from "../work/hand-in-task";
 import { holdWork } from "../work/hold-work";
@@ -19,6 +20,7 @@ export const seePhotoToRead = defineSchoolRead({
   audiences: ["student"],
   input: z.strictObject({ name: z.string(), workId: uuidSchema() }),
   name: "seePhotoToRead",
+  notOnPhone: "step",
   output: z
     .object({ language: z.string(), pathname: z.string(), schoolId: uuidSchema() })
     .nullable(),
@@ -120,3 +122,11 @@ export async function readPhoto({
 
   return read?.data.text.trim() || null;
 }
+
+export const readPhotoText = defineSchoolTask({
+  input: seePhotoToRead.input,
+  name: "readPhotoText",
+  /** Null when the photo is handed in as it is. */
+  output: z.object({ text: z.string().nullable() }),
+  run: async (asked) => ({ data: { text: await readPhoto(asked) }, status: "ready" }),
+});
