@@ -910,7 +910,7 @@ msgstr "{correct, plural, =0 {<number>#</number> sur {answered} sans erreur} one
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
-msgstr "Ton binôme t’appelle par ce nom, qui figure sur tous tes certificats."
+msgstr "Le binôme et tous les certificats utilisent ce nom."
 
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
@@ -920,7 +920,7 @@ msgstr "150 caractères au maximum."
 #: src/_components/opening-wait-line.tsx
 msgctxt "bSuhQp"
 msgid "Opening your next step…"
-msgstr "Ouverture de ta prochaine étape…"
+msgstr "Ouverture de la prochaine étape…"
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "dsj2WM"
@@ -2379,12 +2379,12 @@ msgstr "{course}, cours terminé sur Zoonk"
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "B-Co6Y"
 msgid "Add to your LinkedIn profile"
-msgstr "Ajouter à ton profil LinkedIn"
+msgstr "Ajouter au profil LinkedIn"
 
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "bv21CP"
 msgid "LinkedIn opens its form to add a license or certification. Copy each field into it."
-msgstr "LinkedIn ouvre son formulaire d’ajout de licence ou de certification. Copie les informations dans les champs correspondants."
+msgstr "LinkedIn ouvre son formulaire d’ajout de licence ou de certification. Il suffit d’y copier chaque information."
 
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "Gsc9HO"
@@ -2495,17 +2495,17 @@ msgstr "Savoir-faire"
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Nom sur tes certificats"
+msgstr "Nom sur les certificats"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "Zeqtwb"
 msgid "Your name, as it should appear"
-msgstr "Ton nom, tel qu’il doit apparaître"
+msgstr "Le nom, tel qu’il doit apparaître"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Ton nom complet"
+msgstr "Nom complet"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -2575,22 +2575,22 @@ msgstr "Je viens de terminer {course} sur Zoonk : {lessons, plural, =0 {# leço
 #: src/certificates/certificate-share.tsx
 msgctxt "DquYTO"
 msgid "Text copied. Paste it into your LinkedIn post."
-msgstr "Texte copié. Colle-le dans ta publication LinkedIn."
+msgstr "Texte copié, à coller dans la publication LinkedIn."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "31QcAi"
 msgid "Text copied. Paste it into your Facebook post."
-msgstr "Texte copié. Colle-le dans ta publication Facebook."
+msgstr "Texte copié, à coller dans la publication Facebook."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tXB0F9"
 msgid "Share your certificate"
-msgstr "Partager ton certificat"
+msgstr "Partager le certificat"
 
 #: src/certificates/certificate-share.tsx
 msgctxt "bD8I9_"
 msgid "Your post shows this picture and links to your certificate’s page."
-msgstr "Ta publication affiche cette image et contient un lien vers la page de ton certificat."
+msgstr "La publication affiche cette image et contient un lien vers la page du certificat."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tfBQnN"
@@ -12146,7 +12146,7 @@ msgstr "Impossible d’ouvrir la prochaine étape. Réessaie."
 #: src/session/failed-moment.tsx
 msgctxt "37tDXQ"
 msgid "Your lesson isn’t saved yet"
-msgstr "Ta leçon n’est pas encore enregistrée"
+msgstr "La leçon n’est pas encore enregistrée"
 
 #: src/session/level-check-offer.tsx
 msgctxt "I6gFfo"

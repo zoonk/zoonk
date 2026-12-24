@@ -512,7 +512,7 @@ msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Bir sorun oluştu. Birazdan tekrar dene."
+msgstr "Bir sorun oluştu. Birazdan tekrar denemek gerekiyor."
 
 #: src/components/address-field.tsx
 msgctxt "2WLaH7"

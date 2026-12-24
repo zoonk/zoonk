@@ -3473,7 +3473,7 @@ msgstr "Bu sınıf düzeyinin dersleri için müfredat seçin, kursları burada 
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
 msgid "Take your records"
-msgstr "Verilerinizi alın"
+msgstr "Kayıtlarınızı alın"
 
 #: src/components/data/data-view.tsx
 #: src/components/settings/contract-view.tsx
@@ -4763,7 +4763,7 @@ msgstr "Geçmek için"
 #: src/components/grading/level-fields.tsx
 msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
-msgstr "Geçmeyi belirlemez"
+msgstr "Sınıf geçmeyi etkilemez"
 
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
@@ -9224,7 +9224,7 @@ msgstr "notlarım, notum, not, notlar, puan, puanım, sınav sonucu, sonuç, ort
 #: src/components/search/use-own-pages.ts
 msgctxt "454ixX"
 msgid "help, talk, someone, adult, teacher, counselor, nurse, sad, unhappy, scared, afraid, worried, anxious, hurt, hurts, alone, lonely, nobody, friends, ignored, bullied, bully, bullying, teasing, laugh, laughing, laughed, insulted, hit, hits, punched, kicked, pushed, fight, mean, threatened, touched, touching, abuse, hate, cry, crying, problem, trouble, secret, unsafe, danger, die, dead, kill, suicide, cutting"
-msgstr "yardım, yardim, imdat, konuş, konuşmak, konusmak, biri, büyük, öğretmen, ogretmen, öğretmenim, müdür, rehber, rehberlik, psikolog, hemşire, revir, üzgün, üzgünüm, mutsuz, kötüyüm, korku, korkuyorum, korktum, acı, acıyor, canım, canımı, yaralı, yaralandım, yalnız, yalnizim, yalnızım, zorbalık, zorbalik, zorba, dövdü, dövüyor, dövüyorlar, vurdu, vuruyor, vuruyorlar, itti, kavga, küfür, alay, dalga, tehdit, dokundu, dokunuyor, taciz, şiddet, ağlıyorum, ağlamak, sorun, dert, sır, tehlike, güvende değilim, ölmek, ölüm, ölmek istiyorum, intihar, hasta, gülüyorlar, gülüyor, kimse, arkadaşım"
+msgstr "yardım, yardim, imdat, konuş, konuşmak, konusmak, biri, büyük, öğretmen, ogretmen, öğretmenim, müdür, rehber, rehberlik, psikolog, hemşire, revir, üzgün, üzgünüm, mutsuz, kötüyüm, korku, korkuyorum, korktum, endişe, endişeli, acı, acıyor, canım, canımı, yaralı, yaralandım, yalnız, yalnizim, yalnızım, kimse, arkadaşım, arkadaşlarım, dışlıyorlar, zorbalık, zorbalik, zorba, gülüyorlar, gülüyor, alay, dalga, küfür, dövdü, dövüyor, dövüyorlar, vurdu, vuruyor, vuruyorlar, itti, itiyor, itiyorlar, tekme, yumruk, kavga, tehdit, dokundu, dokunuyor, taciz, şiddet, nefret, ağlıyorum, ağlamak, sorun, dert, sır, tehlike, güvende değilim, ölmek, ölüm, ölmek istiyorum, öldürmek, intihar, kesmek, hasta"
 
 #. [search-words] What teachers type to find their classes of the week. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
