@@ -1894,7 +1894,7 @@ msgstr "Telão"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Perguntar à turma"
+msgstr "Perguntar"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx

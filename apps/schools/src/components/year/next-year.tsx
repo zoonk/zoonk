@@ -55,11 +55,11 @@ function GroupRow({
 
   return (
     <ListRow className="items-center">
-      <ListRowContent>
+      <ListRowContent className="min-w-14">
         <ListRowTitle>{group.className}</ListRowTitle>
         {group.gradeName && <ListRowDescription>{group.gradeName}</ListRowDescription>}
       </ListRowContent>
-      <Button onClick={onOpen} size="sm" variant="ghost">
+      <Button className="shrink" onClick={onOpen} size="sm" variant="ghost">
         {apart > 0
           ? t("{count, plural, one {# student} other {# students}}, {apart} apart", {
               apart: String(apart),
