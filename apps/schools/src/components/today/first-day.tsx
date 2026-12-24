@@ -126,7 +126,7 @@ export async function FirstDay({
     facts.needsTeam &&
       facts.students > 0 && {
         action: t({
-          description: "[button] Opens the page that invites a school's staff.",
+          description: "Opens the page that lets staff and families in.",
           message: "Invite",
         }),
         href: "/people/invite",

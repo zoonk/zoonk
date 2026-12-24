@@ -130,7 +130,7 @@ export function HealthNoteSheet({
           }
           variant="outline"
         >
-          {t("Remove")}
+          {t("Take this note out")}
         </Button>
       )}
     </FormSheet>
