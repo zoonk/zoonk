@@ -2,7 +2,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { writesFromPlan } from "../../library/curriculum/lesson-needs-plan";
 import { readStagedLessonVersion } from "../../library/lessons/lesson-versions";
 import { type StoredChange } from "../contract";
-import { type FixScope, isPrivateTo } from "./fix-scope";
+import { type FixScope, isOurTeamsLesson, isPrivateTo } from "./fix-scope";
 import { PRIVATE_CONTENT } from "./resolved-change";
 
 /** What a lesson's writer reads when it starts, so an unwritten lesson can still fix it. */
@@ -36,7 +36,7 @@ export async function lessonProblem(
     outline?: boolean;
     plan?: boolean;
     scope: FixScope;
-    /** All of its screens at once, which a company may write before our AI does. */
+    /** All of its screens at once, which a company may write before our AI does, and staff for our own company. */
     whole?: boolean;
   },
 ): Promise<string | null> {
@@ -44,6 +44,7 @@ export async function lessonProblem(
     select: {
       contentStatus: true,
       identityKey: true,
+      organization: { select: { slug: true } },
       ownerId: true,
       setAsideAt: true,
       specStatus: true,
@@ -57,7 +58,9 @@ export async function lessonProblem(
     return `No Lesson with id ${lessonId}.`;
   }
 
-  if (isPrivateTo(scope, lesson)) {
+  const isOurs = whole && scope.kind === "staff" && isOurTeamsLesson(lesson);
+
+  if (!isOurs && isPrivateTo(scope, lesson)) {
     return PRIVATE_CONTENT;
   }
 
@@ -65,7 +68,7 @@ export async function lessonProblem(
     return "This lesson is being written right now; read it again and fix it once it's published.";
   }
 
-  if (whole && scope.kind === "company" && lesson.contentStatus !== "completed") {
+  if (whole && (scope.kind === "company" || isOurs) && lesson.contentStatus !== "completed") {
     return null;
   }
 
