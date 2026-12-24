@@ -6,6 +6,168 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Students who asked for this adult.
+#: src/app/[lang]/(app)/asks/page.tsx
+msgctxt "yeR8k0"
+msgid "Who needs you"
+msgstr ""
+
+#. The day's page, where the app opens.
+#: src/app/[lang]/(app)/asks/page.tsx
+#: src/app/[lang]/(app)/catch-up/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/work/page.tsx
+#: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
+#: src/app/[lang]/(app)/given/[assignmentId]/page.tsx
+#: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
+#: src/app/[lang]/(app)/not-found.tsx
+#: src/app/[lang]/(app)/people/[personId]/page.tsx
+#: src/app/[lang]/(app)/talk/page.tsx
+#: src/app/[lang]/(app)/today/page.tsx
+#: src/app/[lang]/(app)/work/[assignmentId]/page.tsx
+#: src/components/app/offline-app.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/class/class-page.tsx
+#: src/components/lesson/lesson-stops.tsx
+#: src/components/site/site-header.tsx
+#: src/components/work/hand-in.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr ""
+
+#: src/app/[lang]/(app)/catch-up/page.tsx
+#: src/components/student-app/top-card.tsx
+msgctxt "3pvEUP"
+msgid "While you were away"
+msgstr ""
+
+#: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/grading/grading-screen.tsx
+#: src/components/grading/passing-sheets.tsx
+#: src/components/settings/tool-switches.tsx
+#: src/components/student/student-days.tsx
+#: src/components/today/class-card.tsx
+msgctxt "nZEB7q"
+msgid "Attendance"
+msgstr ""
+
+#. The page that sets up one class.
+#: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
+msgctxt "9IrLfB"
+msgid "Class setup"
+msgstr ""
+
+#. The groups of students a school teaches.
+#: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
+#: src/app/[lang]/(app)/classes/new/page.tsx
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/app/[lang]/(app)/library/courses/page.tsx
+#: src/components/app/school-navigation.tsx
+msgctxt "bl-aGA"
+msgid "Classes"
+msgstr ""
+
+#. [button] A teacher gives a class something to do.
+#: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/work/give-work.tsx
+msgctxt "2KSXxU"
+msgid "Give work"
+msgstr ""
+
+#. A page about one class.
+#. A day of the school year with classes.
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/people/add-people.tsx
+#: src/components/people/person-classes.tsx
+#: src/components/year/year-months.tsx
+msgctxt "nraEHM"
+msgid "Class"
+msgstr ""
+
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
+#: src/app/[lang]/(app)/subjects/page.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/classes/class-setup.tsx
+#: src/components/room/room-start.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "ay-crl"
+msgid "Subjects"
+msgstr ""
+
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+msgctxt "GyCdzi"
+msgid "No students yet"
+msgstr ""
+
+#. [noun] What a class was given to do.
+#. [noun] Work a teacher gave.
+#: src/app/[lang]/(app)/classes/[classId]/work/page.tsx
+#: src/app/[lang]/(app)/given/[assignmentId]/page.tsx
+#: src/app/[lang]/(app)/work/[assignmentId]/page.tsx
+#: src/components/class/class-page.tsx
+msgctxt "GcPFLS"
+msgid "Work"
+msgstr ""
+
+#: src/app/[lang]/(app)/classes/new/page.tsx
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/components/classes/no-classes.tsx
+msgctxt "tDHouT"
+msgid "New class"
+msgstr ""
+
+#. Over the classes someone teaches, when they also see their school's others.
+#: src/app/[lang]/(app)/classes/page.tsx
+msgctxt "PeLLG7"
+msgid "Yours"
+msgstr ""
+
+#. [button] A teacher reads students' work.
+#: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
+msgctxt "RDZVQL"
+msgid "Check"
+msgstr ""
+
+#: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
+msgctxt "KLdAMi"
+msgid "New student"
+msgstr ""
+
+#. {name} is a new student and {className} the class.
+#: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
+#: src/components/today/teacher-day.tsx
+msgctxt "lRqMEO"
+msgid "{name} joins {className}"
+msgstr ""
+
+#: src/app/[lang]/(app)/library/courses/page.tsx
+msgctxt "xjC_4f"
+msgid "Add courses"
+msgstr ""
+
+#: src/app/[lang]/(app)/library/courses/page.tsx
+msgctxt "wivscR"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr ""
+
+#: src/app/[lang]/(app)/library/courses/page.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr ""
+
+#: src/app/[lang]/(app)/not-found.tsx
+#: src/app/global-not-found.tsx
+#: src/components/site/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr ""
+
 #. A page about one person at a school.
 #: src/app/[lang]/(app)/people/[personId]/page.tsx
 msgctxt "1mnmBr"
@@ -33,6 +195,10 @@ msgid "Bring your people"
 msgstr ""
 
 #: src/app/[lang]/(app)/people/page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/classes/names-field.tsx
+#: src/components/work/give-choices.tsx
+#: src/components/work/given-students.tsx
 msgctxt "uhwf-D"
 msgid "Students"
 msgstr ""
@@ -58,15 +224,45 @@ msgid "Previous"
 msgstr ""
 
 #: src/app/[lang]/(app)/people/page.tsx
+#: src/components/room/show-lesson.tsx
+#: src/components/student-app/subject-units.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr ""
 
+#: src/app/[lang]/(app)/settings/ai/page.tsx
+#: src/components/settings/settings-list.tsx
+msgctxt "5qPAxv"
+msgid "Artificial intelligence"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/ai/page.tsx
 #: src/app/[lang]/(app)/settings/page.tsx
 #: src/app/[lang]/(app)/settings/school/page.tsx
+#: src/app/[lang]/(app)/settings/talk/page.tsx
 #: src/components/app/settings-link.tsx
+#: src/components/settings/settings-page.tsx
 msgctxt "D3idYv"
 msgid "Settings"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/grading/bring/page.tsx
+msgctxt "SFAIXZ"
+msgid "Bring your own curriculum"
+msgstr ""
+
+#. A school's settings: the official curriculum it follows and how it marks.
+#: src/app/[lang]/(app)/settings/grading/bring/page.tsx
+#: src/app/[lang]/(app)/settings/grading/curriculum/page.tsx
+#: src/app/[lang]/(app)/settings/grading/page.tsx
+#: src/components/settings/settings-list.tsx
+msgctxt "MAbdL9"
+msgid "Curriculum and grading"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/grading/curriculum/page.tsx
+msgctxt "uNVpgV"
+msgid "What each subject follows"
 msgstr ""
 
 #. The page where someone starts.
@@ -77,12 +273,58 @@ msgctxt "IEptVK"
 msgid "Your school"
 msgstr ""
 
-#: src/app/[lang]/(app)/today/page.tsx
-#: src/components/app/school-navigation.tsx
-#: src/components/lesson/lesson-stops.tsx
-#: src/components/site/site-header.tsx
-msgctxt "zWgbGg"
-msgid "Today"
+#: src/app/[lang]/(app)/settings/talk/page.tsx
+#: src/components/settings/settings-list.tsx
+msgctxt "FOLqGg"
+msgid "Who students can ask for"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/tools/page.tsx
+msgctxt "LuYJtx"
+msgid "What does your school use?"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/year/next/page.tsx
+#: src/components/year/year-steps.tsx
+msgctxt "NbzvTY"
+msgid "Next year"
+msgstr ""
+
+#. The months a school teaches in.
+#: src/app/[lang]/(app)/settings/year/next/page.tsx
+#: src/app/[lang]/(app)/settings/year/page.tsx
+#: src/components/settings/settings-list.tsx
+msgctxt "oC-gQ2"
+msgid "School year"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/year/page.tsx
+msgctxt "DWaHct"
+msgid "School years"
+msgstr ""
+
+#. [noun] A school subject, such as math.
+#: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
+#: src/components/grading/sheet-columns.tsx
+msgctxt "LLtKhp"
+msgid "Subject"
+msgstr ""
+
+#: src/app/[lang]/(app)/subjects/page.tsx
+msgctxt "KjR3ZD"
+msgid "Nothing here yet"
+msgstr ""
+
+#: src/app/[lang]/(app)/subjects/page.tsx
+msgctxt "GoPlMl"
+msgid "{share, number, percent} done"
+msgstr ""
+
+#. Where a student asks for a person at school to talk to, with no reason asked.
+#: src/app/[lang]/(app)/talk/page.tsx
+#: src/components/safety/talk-menu.tsx
+msgctxt "xI7xvP"
+msgid "Need to talk?"
 msgstr ""
 
 #: src/app/[lang]/(app)/today/page.tsx
@@ -450,6 +692,12 @@ msgctxt "stC8Vu"
 msgid "Print the cards once and use them all year. Your phone reads them from the front of the room, and no picture is kept."
 msgstr ""
 
+#. Under “Everyone answers. On paper.”, where a class answers on a sheet
+#: src/app/[lang]/(site)/features/teachers/page.tsx
+msgctxt "GThBGI"
+msgid "Print one short sheet for each student. Your phone reads the whole pile, and no picture is kept."
+msgstr ""
+
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -492,6 +740,7 @@ msgstr ""
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
+#: src/components/site/paper-check.tsx
 msgctxt "1TvXPR"
 msgid "A phone reading a paper test."
 msgstr ""
@@ -499,6 +748,7 @@ msgstr ""
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
+#: src/components/site/paper-check.tsx
 msgctxt "B_fwLh"
 msgid "The test’s results, with the question to teach again first."
 msgstr ""
@@ -745,11 +995,11 @@ msgstr ""
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "HUIIDz"
-msgid "Nothing. Cards and answer sheets are read on the teacher’s phone, and no picture of the class is kept or sent."
+msgctxt "vN4lKa"
+msgid "Nothing. Paper answers are read on the teacher’s phone, and no picture of the class is kept or sent."
 msgstr ""
 
-#. A parent asks about the phone camera that reads the printed cards a class holds up.
+#. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WUATFR"
 msgid "What does the camera keep?"
@@ -844,8 +1094,8 @@ msgstr ""
 
 #. Answers “Our schools have few computers.” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "Ers3Lv"
-msgid "One phone and a printer are enough for a class. Students answer with printed cards and paper tests, and the phone reads them."
+msgctxt "0_kSPi"
+msgid "One phone and a printer are enough for a class. Students answer on paper, and the phone reads it."
 msgstr ""
 
 #. A worry a town brings, said as a statement.
@@ -904,8 +1154,8 @@ msgstr ""
 
 #. Under “One phone is enough.”
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "R9KmNf"
-msgid "Attendance, printed cards and paper tests need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
+msgctxt "yVOTyV"
+msgid "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
 msgstr ""
 
 #. On the page for towns: each school's students come from the lists the town has. <em> marks the part on its own line.
@@ -920,6 +1170,39 @@ msgctxt "LhOO-P"
 msgid "Bringing in students and classes, and teaching your teams online, is part of the price. From 2,000 students, lessons cost less."
 msgstr ""
 
+#. What a class sees on a big screen.
+#: src/app/[lang]/(task)/board/[code]/page.tsx
+#: src/app/[lang]/(task)/board/page.tsx
+msgctxt "5hUPMv"
+msgid "Board"
+msgstr ""
+
+#. A teacher asks the whole class at once.
+#: src/app/[lang]/(task)/classes/[classId]/ask/page.tsx
+#: src/components/class/class-page.tsx
+msgctxt "206h46"
+msgid "Ask everyone"
+msgstr ""
+
+#: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
+#: src/components/room/room-start.tsx
+msgctxt "yXe6li"
+msgid "Show a lesson"
+msgstr ""
+
+#: src/app/[lang]/(task)/lesson/[assignmentId]/page.tsx
+#: src/components/room/show-lesson.tsx
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr ""
+
+#. [noun] A few questions a teacher gave.
+#: src/app/[lang]/(task)/practice/[assignmentId]/page.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr ""
+
 #. The product's name. Zoonk is the company's name and stays as it is.
 #: src/app/[lang]/layout.tsx
 #: src/components/app/school-identity.tsx
@@ -927,15 +1210,82 @@ msgctxt "K92tsq"
 msgid "Zoonk for Schools"
 msgstr ""
 
-#: src/app/[lang]/lesson/[assignmentId]/page.tsx
-msgctxt "PJivSX"
-msgid "Lesson"
+#: src/camera/camera-view.tsx
+msgctxt "lKybrY"
+msgid "Opening the camera"
 msgstr ""
 
-#: src/app/global-not-found.tsx
-#: src/components/site/not-found-page.tsx
-msgctxt "QRccCM"
-msgid "Page not found"
+#: src/camera/camera-view.tsx
+msgctxt "8B9RUZ"
+msgid "Let this site use the camera in your browser’s settings, then try again."
+msgstr ""
+
+#: src/camera/camera-view.tsx
+msgctxt "7bWnbB"
+msgid "No camera here"
+msgstr ""
+
+#: src/camera/camera-view.tsx
+msgctxt "FnZf1n"
+msgid "The camera stopped"
+msgstr ""
+
+#: src/camera/camera-view.tsx
+#: src/components/safety/asks.tsx
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr ""
+
+#: src/components/app/account-menu.tsx
+msgctxt "RORTHL"
+msgid "Not everything is sent yet"
+msgstr ""
+
+#: src/components/app/account-menu.tsx
+msgctxt "84R3sg"
+msgid "What you did with {names} is only on this phone. Logging out deletes it."
+msgstr ""
+
+#: src/components/app/account-menu.tsx
+msgctxt "r5QD8t"
+msgid "Stay"
+msgstr ""
+
+#: src/components/app/account-menu.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr ""
+
+#: src/components/app/form-sheet.tsx
+#: src/components/attendance/which-is-right.tsx
+#: src/components/notes/quick-note.tsx
+#: src/components/people/form-sheet.tsx
+#: src/components/settings/ai-settings.tsx
+#: src/components/settings/helper-settings.tsx
+#: src/components/settings/look-form.tsx
+#: src/components/setup/row-doubts.tsx
+#: src/components/today/how-it-went.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr ""
+
+#: src/components/app/keep-the-day.tsx
+#: src/components/room/use-room-sync.ts
+msgctxt "rXmbCm"
+msgid "What {name} answered couldn’t be saved."
+msgstr ""
+
+#: src/components/app/keep-the-day.tsx
+#: src/components/attendance/attendance-screen.tsx
+msgctxt "BhndI8"
+msgid "{name}’s attendance couldn’t be saved. Take it again."
+msgstr ""
+
+#: src/components/app/offline-app.tsx
+#: src/components/room/followed-board.tsx
+msgctxt "4LFL-c"
+msgid "No internet"
 msgstr ""
 
 #. Names the app's main navigation for screen readers.
@@ -958,25 +1308,1063 @@ msgctxt "odXlk8"
 msgid "Log in"
 msgstr ""
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "KM8RgK"
-msgid "{count, plural, one {# right answer} other {# right answers}}"
+#: src/components/attendance/attendance-day.tsx
+#: src/components/work/give-choices.tsx
+msgctxt "FjXjZg"
+msgid "Another day"
 msgstr ""
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "2T_YHJ"
-msgid "{count, plural, one {# to see again} other {# to see again}}"
+#. Said by a screen reader after a student's name in the attendance list.
+#: src/components/attendance/attendance-face.tsx
+msgctxt "acEP8o"
+msgid "their family told the school"
 msgstr ""
 
-#: src/components/lesson/lesson-end.tsx
-msgctxt "66cCwR"
-msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
+#. When a class is at school.
+#: src/components/attendance/attendance-screen.tsx
+#: src/components/classes/class-sheets.tsx
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr ""
+
+#. When a class is at school.
+#: src/components/attendance/attendance-screen.tsx
+#: src/components/classes/class-sheets.tsx
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr ""
+
+#. When a class is at school.
+#: src/components/attendance/attendance-screen.tsx
+#: src/components/classes/class-sheets.tsx
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr ""
+
+#: src/components/attendance/attendance-screen.tsx
+msgctxt "_wHs5y"
+msgid "Everyone’s here"
+msgstr ""
+
+#: src/components/attendance/attendance-screen.tsx
+msgctxt "Xnn5fD"
+msgid "Not taken yet"
 msgstr ""
 
 #. [button] Leaves a finished lesson for the Today page.
+#. [button] Leaves a screen where nothing is left.
+#: src/components/attendance/attendance-screen.tsx
 #: src/components/lesson/lesson-end.tsx
+#: src/components/practice/practice.tsx
+#: src/components/room/room-end.tsx
+#: src/components/room/show-lesson.tsx
+#: src/components/student-app/subject-units.tsx
+#: src/components/work/check-work.tsx
+#: src/components/work/given-students.tsx
+#: src/components/year/next-year-students.tsx
 msgctxt "JXdbo8"
 msgid "Done"
+msgstr ""
+
+#. How many students are here, of how many in the class.
+#. How many students answered, of how many in the class.
+#: src/components/attendance/attendance-screen.tsx
+#: src/components/room/room-cards-screen.tsx
+#: src/components/today/class-card.tsx
+msgctxt "4R2Lii"
+msgid "{here, number} of {of, number}"
+msgstr ""
+
+#: src/components/attendance/attendance-screen.tsx
+msgctxt "5TfgmK"
+msgid "Who’s missing?"
+msgstr ""
+
+#: src/components/attendance/attendance-screen.tsx
+msgctxt "vGBfVh"
+msgid "No class this day"
+msgstr ""
+
+#: src/components/attendance/picked-student.tsx
+msgctxt "D1cXis"
+msgid "Why…"
+msgstr ""
+
+#: src/components/attendance/saved-on-phone.tsx
+msgctxt "2jhMbM"
+msgid "Saved on this phone"
+msgstr ""
+
+#: src/components/attendance/which-is-right.tsx
+msgctxt "9XODvv"
+msgid "Here"
+msgstr ""
+
+#: src/components/attendance/which-is-right.tsx
+msgctxt "uBJaNj"
+msgid "{name}: {mark}, as you said"
+msgstr ""
+
+#: src/components/attendance/which-is-right.tsx
+msgctxt "QlQMA5"
+msgid "{name}: {mark}, as they said"
+msgstr ""
+
+#: src/components/attendance/which-is-right.tsx
+msgctxt "KllSbw"
+msgid "Which is right?"
+msgstr ""
+
+#: src/components/attendance/which-is-right.tsx
+msgctxt "kJ5W29"
+msgid "You"
+msgstr ""
+
+#: src/components/attendance/which-is-right.tsx
+#: src/components/people/same-person.tsx
+msgctxt "PYDot-"
+msgid "Someone else"
+msgstr ""
+
+#: src/components/class/stuck-group.tsx
+msgctxt "p-u32v"
+msgid "Needs a hand"
+msgstr ""
+
+#. What some students answered: {question} is what they were asked and {picked} the wrong answer they all gave.
+#: src/components/class/stuck-group.tsx
+msgctxt "8dZh7o"
+msgid "{question} They said {picked}"
+msgstr ""
+
+#: src/components/class/stuck-group.tsx
+msgctxt "V8BHD9"
+msgid "Two wrong answers in a row"
+msgstr ""
+
+#: src/components/class/stuck-group.tsx
+msgctxt "U_dC4_"
+msgid "Give practice"
+msgstr ""
+
+#: src/components/class/student-list.tsx
+msgctxt "3pHM53"
+msgid "Write a note about {name}"
+msgstr ""
+
+#: src/components/class/student-list.tsx
+msgctxt "MJNE_x"
+msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
+msgstr ""
+
+#: src/components/classes/class-facts.tsx
+msgctxt "ZLJjE_"
+msgid "Ask someone else to give you a class to mark."
+msgstr ""
+
+#. The teacher who has a class for everything.
+#: src/components/classes/class-facts.tsx
+msgctxt "P7HmfN"
+msgid "Class teacher"
+msgstr ""
+
+#. A class that has no teacher for everything.
+#: src/components/classes/class-facts.tsx
+msgctxt "ZPunf4"
+msgid "Nobody"
+msgstr ""
+
+#. A setting nobody filled in yet.
+#: src/components/classes/class-facts.tsx
+msgctxt "p5LNtB"
+msgid "Not set"
+msgstr ""
+
+#. What a classroom has: nothing but a board to write on.
+#: src/components/classes/class-facts.tsx
+#: src/components/classes/class-sheets.tsx
+msgctxt "inSeVe"
+msgid "Only a board"
+msgstr ""
+
+#: src/components/classes/class-facts.tsx
+#: src/components/classes/class-sheets.tsx
+#: src/components/classes/new-class.tsx
+#: src/components/grading/bring-curriculum.tsx
+#: src/components/people/person-facts.tsx
+#: src/components/settings/look-form.tsx
+#: src/components/setup/start-forms.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#. A column of a curriculum: the grade each statement is for.
+#. An empty box where a school year is picked.
+#: src/components/classes/class-facts.tsx
+#: src/components/classes/class-setup.tsx
+#: src/components/classes/class-sheets.tsx
+#: src/components/classes/new-class.tsx
+#: src/components/grading/sheet-columns.tsx
+#: src/components/setup/class-doubts.tsx
+msgctxt "qXTiEd"
+msgid "Grade"
+msgstr ""
+
+#: src/components/classes/class-facts.tsx
+#: src/components/classes/class-sheets.tsx
+msgctxt "98b4l9"
+msgid "When they’re at school"
+msgstr ""
+
+#: src/components/classes/class-facts.tsx
+#: src/components/classes/class-sheets.tsx
+msgctxt "p5Uo0N"
+msgid "What the room has"
+msgstr ""
+
+#. For screen readers, on a class: how much of the year's curriculum was taught.
+#: src/components/classes/class-list.tsx
+msgctxt "ajUnbQ"
+msgid "{share} taught"
+msgstr ""
+
+#: src/components/classes/class-list.tsx
+#: src/components/classes/class-setup.tsx
+msgctxt "LdbbXy"
+msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
+msgstr ""
+
+#: src/components/classes/class-setup.tsx
+msgctxt "0vPBRg"
+msgid "{teacher} has {name} at that time too"
+msgstr ""
+
+#. A subject that has no teacher.
+#: src/components/classes/class-setup.tsx
+#: src/components/classes/subject-sheet.tsx
+msgctxt "u3HDMR"
+msgid "Nobody yet"
+msgstr ""
+
+#: src/components/classes/class-setup.tsx
+msgctxt "KPsV_g"
+msgid "Add a subject"
+msgstr ""
+
+#. Puts more students in a class.
+#. Gives a course to a class.
+#. Saves a day someone is adding to the school year.
+#: src/components/classes/class-setup.tsx
+#: src/components/courses/course-card.tsx
+#: src/components/people/add-people.tsx
+#: src/components/people/person-family.tsx
+#: src/components/year/add-days.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr ""
+
+#: src/components/classes/class-setup.tsx
+msgctxt "DnJbWK"
+msgid "Add students"
+msgstr ""
+
+#: src/components/classes/class-setup.tsx
+msgctxt "wjem3L"
+msgid "Someone was in this class, so it stays with its record."
+msgstr ""
+
+#: src/components/classes/class-setup.tsx
+msgctxt "03IYhy"
+msgid "Remove class"
+msgstr ""
+
+#. When a class is at school.
+#: src/components/classes/class-sheets.tsx
+msgctxt "c8fC8Z"
+msgid "Full day"
+msgstr ""
+
+#. What a classroom has: only the teacher's phone.
+#: src/components/classes/class-sheets.tsx
+msgctxt "4zEipf"
+msgid "One phone"
+msgstr ""
+
+#. What a classroom has.
+#: src/components/classes/class-sheets.tsx
+msgctxt "wcyVay"
+msgid "Projector"
+msgstr ""
+
+#. What a classroom has for students.
+#: src/components/classes/class-sheets.tsx
+msgctxt "0RN_9V"
+msgid "Tablets or computers"
+msgstr ""
+
+#: src/components/classes/class-sheets.tsx
+#: src/components/classes/new-class.tsx
+#: src/components/year/next-year.tsx
+msgctxt "P3TLTH"
+msgid "There’s already a class with that name."
+msgstr ""
+
+#: src/components/classes/class-sheets.tsx
+msgctxt "aP6SOJ"
+msgid "Someone in this class is in the grade you took out."
+msgstr ""
+
+#: src/components/classes/hours-field.tsx
+msgctxt "VdTeoE"
+msgid "When it meets"
+msgstr ""
+
+#. An example of hours for a timetable of A and B days. Keep the letters A and B.
+#: src/components/classes/hours-field.tsx
+msgctxt "-1nhG_"
+msgid "A at 9:00, B at 10:15"
+msgstr ""
+
+#: src/components/classes/hours-field.tsx
+msgctxt "z1Dkva"
+msgid "Mon and Wed at 9:00"
+msgstr ""
+
+#: src/components/classes/hours-field.tsx
+msgctxt "vBGRG1"
+msgid "We didn’t get “{words}”"
+msgstr ""
+
+#: src/components/classes/names-field.tsx
+msgctxt "ya9g8K"
+msgid "First names, or just how many there are"
+msgstr ""
+
+#: src/components/classes/names-field.tsx
+#: src/components/setup/class-doubts.tsx
+#: src/components/year/next-year.tsx
+msgctxt "jWH4Ql"
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr ""
+
+#: src/components/classes/new-class.tsx
+msgctxt "AbPVIa"
+msgid "{name} is ready"
+msgstr ""
+
+#: src/components/classes/new-class.tsx
+msgctxt "rUopbf"
+msgid "What do you teach them?"
+msgstr ""
+
+#: src/components/classes/new-class.tsx
+msgctxt "aRpuLB"
+msgid "Make the class"
+msgstr ""
+
+#: src/components/classes/no-classes.tsx
+msgctxt "i6hasU"
+msgid "Make your first class"
+msgstr ""
+
+#: src/components/classes/no-classes.tsx
+msgctxt "ecdjtw"
+msgid "You don’t have a class yet"
+msgstr ""
+
+#. A class that follows the curriculum its whole school does.
+#: src/components/classes/subject-sheet.tsx
+msgctxt "qVrDuQ"
+msgid "The school’s"
+msgstr ""
+
+#. A job at a school.
+#: src/components/classes/subject-sheet.tsx
+#: src/components/people/role-name.ts
+msgctxt "u7E3Yk"
+msgid "Teacher"
+msgstr ""
+
+#: src/components/classes/subject-sheet.tsx
+msgctxt "5lWynl"
+msgid "{name}, the class teacher"
+msgstr ""
+
+#. Which curriculum one grade of a class follows.
+#: src/components/classes/subject-sheet.tsx
+msgctxt "PYX2M4"
+msgid "Curriculum, {grade}"
+msgstr ""
+
+#: src/components/classes/subject-sheet.tsx
+#: src/components/grading/curriculum-list.tsx
+msgctxt "UHgAi0"
+msgid "Curriculum"
+msgstr ""
+
+#: src/components/classes/subject-sheet.tsx
+msgctxt "BYCJp3"
+msgid "Something was already planned or marked in it, so it stays."
+msgstr ""
+
+#. Takes a subject out of a class.
+#: src/components/classes/subject-sheet.tsx
+msgctxt "h2OFRv"
+msgid "Remove from this class"
+msgstr ""
+
+#: src/components/courses/course-card.tsx
+msgctxt "zFIIyo"
+msgid "{course} added"
+msgstr ""
+
+#: src/components/courses/course-card.tsx
+msgctxt "UlEps8"
+msgid "{course} added. We’re writing its first lessons."
+msgstr ""
+
+#: src/components/courses/course-card.tsx
+#: src/components/notes/quick-note.tsx
+#: src/components/people/person-classes.tsx
+#: src/components/people/same-person.tsx
+#: src/components/people/undo-import.tsx
+#: src/components/safety/asks.tsx
+#: src/components/work/use-give-work.ts
+#: src/components/year/add-days.tsx
+#: src/components/year/day-list.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr ""
+
+#. A course whose lessons nobody has written.
+#: src/components/courses/course-card.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr ""
+
+#. For screen readers: the classes already have this course.
+#: src/components/courses/course-card.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr ""
+
+#: src/components/courses/course-card.tsx
+msgctxt "ndf4g-"
+msgid "Add {course}"
+msgstr ""
+
+#: src/components/courses/course-shelf.tsx
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/grading-screen.tsx
+#: src/components/settings/ai-settings.tsx
+#: src/components/year/year-screen.tsx
+msgctxt "bRxa7J"
+msgid "Grades"
+msgstr ""
+
+#: src/components/courses/course-shelf.tsx
+msgctxt "MiEnAy"
+msgid "More from Zoonk"
+msgstr ""
+
+#: src/components/courses/course-shelf.tsx
+msgctxt "eLphsq"
+msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
+msgstr ""
+
+#: src/components/grading/bring-curriculum.tsx
+msgctxt "e0ZgOF"
+msgid "We found nothing to bring in that file."
+msgstr ""
+
+#: src/components/grading/bring-curriculum.tsx
+msgctxt "yP-7Er"
+msgid "You already have one with that name."
+msgstr ""
+
+#: src/components/grading/bring-curriculum.tsx
+msgctxt "HIZNj2"
+msgid "Say which subject it’s for."
+msgstr ""
+
+#: src/components/grading/bring-curriculum.tsx
+msgctxt "UQ9juO"
+msgid "{count, plural, one {# thing to learn} other {# things to learn}}"
+msgstr ""
+
+#: src/components/grading/bring-curriculum.tsx
+msgctxt "0M9tlj"
+msgid "{count, plural, one {# has no subject we know} other {# have no subject we know}}"
+msgstr ""
+
+#. Saves a curriculum a school brought.
+#: src/components/grading/bring-curriculum.tsx
+msgctxt "8owE4V"
+msgid "Add it"
+msgstr ""
+
+#. [button] Goes on with work already begun.
+#: src/components/grading/bring-curriculum.tsx
+#: src/components/second-step/second-step-sheet.tsx
+#: src/components/setup/agreement-step.tsx
+#: src/components/setup/class-doubts.tsx
+#: src/components/setup/ready-step.tsx
+#: src/components/setup/text-step.tsx
+#: src/components/student-app/catch-up.tsx
+#: src/components/student-app/top-card.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr ""
+
+#. A subject that follows no official curriculum.
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "450Fty"
+msgid "None"
+msgstr ""
+
+#. A subject whose grades follow different curricula.
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "YUil_H"
+msgid "Different by grade"
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/level-fields.tsx
+#: src/components/grading/number-fields.tsx
+#: src/components/settings/helper-settings.tsx
+#: src/components/work/work-files.tsx
+#: src/components/year/day-list.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "cE7V7e"
+msgid "Remove {name}?"
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "TjU1Td"
+msgid "Subjects that follow it won’t follow any curriculum until you pick another."
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/use-grading-change.tsx
+#: src/components/people/undo-import.tsx
+#: src/components/year/year-steps.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "CDGbbk"
+msgid "Classes already taught from it, so it stays."
+msgstr ""
+
+#. Deletes a curriculum the school brought.
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "G_yZLu"
+msgid "Remove"
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
+msgctxt "n47VHr"
+msgid "Your school’s own"
+msgstr ""
+
+#: src/components/grading/curriculum-list.tsx
+msgctxt "qzLvGI"
+msgid "Pick what each subject follows"
+msgstr ""
+
+#. A school adding a curriculum of its own.
+#: src/components/grading/curriculum-list.tsx
+msgctxt "2HcJJ0"
+msgid "Bring your own"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "ppWDAE"
+msgid "{mark} or more"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "CJPR2C"
+msgid "{mark} or less"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "ifXil_"
+msgid "Second exam"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "3DsTUo"
+msgid "{count, plural, one {# failed subject goes along} other {# failed subjects go along}}"
+msgstr ""
+
+#. Teachers decide a student's year together.
+#: src/components/grading/grading-screen.tsx
+msgctxt "nrstsa"
+msgid "Teachers decide"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "lmM7sl"
+msgid "To pass the year"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+#: src/components/grading/passing-sheets.tsx
+msgctxt "Mie1N6"
+msgid "Everyone moves on"
+msgstr ""
+
+#. What a student has to pass: every group of subjects.
+#: src/components/grading/grading-screen.tsx
+msgctxt "zZsgum"
+msgid "In each area"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "Qn8Ita"
+msgid "In each subject"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "nmwXqA"
+msgid "On the year’s average"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "fM9CDa"
+msgid "If they don’t pass"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "eIoTRd"
+msgid "They repeat the grade"
+msgstr ""
+
+#. What a high school student collects to graduate.
+#: src/components/grading/grading-screen.tsx
+msgctxt "S8uwiB"
+msgid "Credits to graduate"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "bNq2Xk"
+msgid "Your school decides"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "W-AUZb"
+msgid "{share} or more"
+msgstr ""
+
+#. Opens how a school gives marks, to change it.
+#. Opens a fact about the school to change it.
+#: src/components/grading/grading-screen.tsx
+#: src/components/setup/confirm-school.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr ""
+
+#: src/components/grading/grading-screen.tsx
+msgctxt "R3TOFv"
+msgid "Teachers write how each student is doing."
+msgstr ""
+
+#: src/components/grading/level-fields.tsx
+msgctxt "1jkXHj"
+msgid "From the lowest to the highest"
+msgstr ""
+
+#: src/components/grading/level-fields.tsx
+msgctxt "F6E-0c"
+msgid "Mark {number}"
+msgstr ""
+
+#. Adds one more word to a scale, such as “Excellent”.
+#: src/components/grading/level-fields.tsx
+msgctxt "z7yzMC"
+msgid "Add one"
+msgstr ""
+
+#. The mark from which a student passes.
+#: src/components/grading/level-fields.tsx
+#: src/components/grading/number-fields.tsx
+msgctxt "LQYgrr"
+msgid "To pass"
+msgstr ""
+
+#: src/components/grading/level-fields.tsx
+msgctxt "owbCuA"
+msgid "It doesn’t decide"
+msgstr ""
+
+#. The smallest number a mark can be.
+#. The first of the days being added.
+#. The date a school term starts.
+#: src/components/grading/number-fields.tsx
+#: src/components/people/person-classes.tsx
+#: src/components/setup/start-forms.tsx
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "dM-p3_"
+msgid "From"
+msgstr ""
+
+#. The largest number a mark can be.
+#. The last of the days being added.
+#. The date a school term ends.
+#: src/components/grading/number-fields.tsx
+#: src/components/setup/start-forms.tsx
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "9j3hXO"
+msgid "To"
+msgstr ""
+
+#. The smallest difference between two marks, such as 0.5.
+#: src/components/grading/number-fields.tsx
+msgctxt "hdudXE"
+msgid "In steps of"
+msgstr ""
+
+#: src/components/grading/number-fields.tsx
+msgctxt "x0t6fJ"
+msgid "The best mark is"
+msgstr ""
+
+#: src/components/grading/number-fields.tsx
+msgctxt "koLnPf"
+msgid "The highest number"
+msgstr ""
+
+#: src/components/grading/number-fields.tsx
+msgctxt "DX-hzX"
+msgid "The lowest number"
+msgstr ""
+
+#. Letters shown for a number, such as A from 90.
+#: src/components/grading/number-fields.tsx
+msgctxt "rroAxK"
+msgid "Letters"
+msgstr ""
+
+#: src/components/grading/number-fields.tsx
+msgctxt "VWLX2B"
+msgid "Letter {number}"
+msgstr ""
+
+#. Between a letter and the lowest mark that earns it: “A from 90”.
+#: src/components/grading/number-fields.tsx
+msgctxt "G9uF7o"
+msgid "from"
+msgstr ""
+
+#. Between a letter and the highest mark that earns it: “A up to 1.5”.
+#: src/components/grading/number-fields.tsx
+msgctxt "-iEuMN"
+msgid "up to"
+msgstr ""
+
+#: src/components/grading/number-fields.tsx
+msgctxt "1SyRST"
+msgid "The mark for {letter}"
+msgstr ""
+
+#: src/components/grading/number-fields.tsx
+msgctxt "GVGXpx"
+msgid "Add a letter"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "SsP-Hh"
+msgid "There’s a minimum to pass"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "Uh9J0s"
+msgid "It doesn’t decide who passes"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "47zILk"
+msgid "At least, in %"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "haLyPD"
+msgid "Who passes"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "OolMKG"
+msgid "Marks decide"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "Piu9D2"
+msgid "They have to pass"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "MZ5Dlx"
+msgid "Every subject"
+msgstr ""
+
+#. Groups of subjects, such as sciences, averaged together.
+#: src/components/grading/passing-sheets.tsx
+msgctxt "q4P5Wh"
+msgid "Every area"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "giPlm-"
+msgid "The year’s average"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "qVNkJX"
+msgid "If they don’t, a second exam"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+#: src/components/grading/sheet-columns.tsx
+msgctxt "gyVUtp"
+msgid "There isn’t one"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "fTy_JP"
+msgid "Counts when it’s better"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "D6H_Zi"
+msgid "Is averaged with the mark"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "chD02M"
+msgid "Takes the mark’s place"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "4bagjv"
+msgid "Failed subjects they can take to the next grade"
+msgstr ""
+
+#: src/components/grading/passing-sheets.tsx
+msgctxt "aXIqJu"
+msgid "Teachers can decide together"
+msgstr ""
+
+#: src/components/grading/pick-sheet.tsx
+msgctxt "92tQyY"
+msgid "That file is too big. Try one under 4 MB."
+msgstr ""
+
+#: src/components/grading/pick-sheet.tsx
+msgctxt "3iRnbT"
+msgid "We can’t read a photo or a scan. Try a spreadsheet."
+msgstr ""
+
+#: src/components/grading/pick-sheet.tsx
+msgctxt "5YO7zl"
+msgid "We couldn’t read that file. Try a spreadsheet, saved again."
+msgstr ""
+
+#: src/components/grading/pick-sheet.tsx
+msgctxt "l6GZWO"
+msgid "A spreadsheet with one row for each thing students learn, and its grade. Only your school sees it."
+msgstr ""
+
+#: src/components/grading/pick-sheet.tsx
+#: src/components/setup/bring-people.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr ""
+
+#. The lowest of three words a teacher marks with.
+#. [button] A student's answer isn't right yet.
+#: src/components/grading/scale-sheet.tsx
+#: src/components/work/check-work.tsx
+msgctxt "lO7wKc"
+msgid "Not yet"
+msgstr ""
+
+#. The middle of three words a teacher marks with.
+#: src/components/grading/scale-sheet.tsx
+msgctxt "oUT5Xq"
+msgid "Nearly there"
+msgstr ""
+
+#. The highest of three words a teacher marks with.
+#: src/components/grading/scale-sheet.tsx
+msgctxt "NYTGIb"
+msgid "Got it"
+msgstr ""
+
+#: src/components/grading/scale-sheet.tsx
+msgctxt "YL6Hqs"
+msgid "Numbers"
+msgstr ""
+
+#. Marks given as words or letters instead of numbers.
+#: src/components/grading/scale-sheet.tsx
+msgctxt "zWnfNz"
+msgid "Words or letters"
+msgstr ""
+
+#. Marks given only as what the teacher writes.
+#: src/components/grading/scale-sheet.tsx
+msgctxt "nu5Nf3"
+msgid "Only comments"
+msgstr ""
+
+#. A column of a curriculum: each statement's code.
+#: src/components/grading/sheet-columns.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr ""
+
+#. A column of a curriculum: what each statement sits under.
+#: src/components/grading/sheet-columns.tsx
+msgctxt "jT6_da"
+msgid "Heading"
+msgstr ""
+
+#. A column of a curriculum: what students learn.
+#: src/components/grading/sheet-columns.tsx
+msgctxt "wywK1z"
+msgid "What they learn"
+msgstr ""
+
+#: src/components/grading/sheet-columns.tsx
+msgctxt "aeaHyd"
+msgid "Your columns"
+msgstr ""
+
+#: src/components/grading/sheet-columns.tsx
+msgctxt "NBtyLE"
+msgid "Pick a column"
+msgstr ""
+
+#: src/components/grading/sheet-columns.tsx
+msgctxt "WptHSS"
+msgid "Column {number}"
+msgstr ""
+
+#: src/components/grading/sheet-columns.tsx
+msgctxt "I2DONC"
+msgid "Which subject is it for?"
+msgstr ""
+
+#: src/components/grading/sheet-columns.tsx
+msgctxt "Aquzh6"
+msgid "Pick a subject"
+msgstr ""
+
+#: src/components/grading/sheet-problems.tsx
+msgctxt "npCB01"
+msgid "{count, plural, one {# row will be left out} other {# rows will be left out}}"
+msgstr ""
+
+#: src/components/grading/sheet-problems.tsx
+msgctxt "SXEbZU"
+msgid "It doesn’t say what they learn"
+msgstr ""
+
+#: src/components/grading/sheet-problems.tsx
+msgctxt "l_WGqx"
+msgid "“{value}” isn’t a grade here"
+msgstr ""
+
+#. Which line of a spreadsheet.
+#: src/components/grading/sheet-problems.tsx
+msgctxt "up-Lh8"
+msgid "Row {number}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "DdNF-N"
+msgid "{count, plural, one {# mark that passed won’t anymore.} other {# marks that passed won’t anymore.}}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "AaV9hO"
+msgid "{count, plural, one {# mark that didn’t pass now does.} other {# marks that didn’t pass now do.}}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "7PagoN"
+msgid "{count, plural, one {# mark gets another letter.} other {# marks get another letter.}}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "X6jSHE"
+msgid "{count, plural, one {# student falls under the attendance line.} other {# students fall under the attendance line.}}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "oXaVfP"
+msgid "{count, plural, one {# student is over the attendance line again.} other {# students are over the attendance line again.}}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "U9wtIf"
+msgid "Start with next year?"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "up75cx"
+msgid "Change marks already given?"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "YlIMAG"
+msgid "{count, plural, one {# mark was already given this way, so this year stays as it is.} other {# marks were already given this way, so this year stays as it is.}}"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "70AtEu"
+msgid "Start next year"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "_Gh282"
+msgid "Change them"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+#: src/components/notes/quick-note.tsx
+#: src/components/settings/helper-settings.tsx
+#: src/components/settings/look-form.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "WBHjxl"
+msgid "Saved for next year"
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "LzQanR"
+msgid "Someone gave a mark meanwhile. Try again to see what changes."
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "00nrV5"
+msgid "The law here asks for at least {least}."
+msgstr ""
+
+#: src/components/grading/use-grading-change.tsx
+msgctxt "FNagvu"
+msgid "Those numbers don’t fit together. Check the lowest, the highest and the pass mark."
 msgstr ""
 
 #: src/components/lesson/lesson-end.tsx
@@ -989,10 +2377,66 @@ msgctxt "jLFDyL"
 msgid "This lesson isn’t here"
 msgstr ""
 
-#: src/components/people/add-people.tsx
-#: src/components/people/person-family.tsx
-msgctxt "2_2yg-"
-msgid "Add"
+#: src/components/notes/note-kind-name.ts
+msgctxt "6u4Lme"
+msgid "Helped someone"
+msgstr ""
+
+#: src/components/notes/note-kind-name.ts
+msgctxt "P5uIr8"
+msgid "Hurt someone"
+msgstr ""
+
+#: src/components/notes/note-kind-name.ts
+msgctxt "2ykK_-"
+msgid "Left the room"
+msgstr ""
+
+#: src/components/notes/note-kind-name.ts
+msgctxt "TkWRDz"
+msgid "On the phone"
+msgstr ""
+
+#: src/components/notes/note-kind-name.ts
+msgctxt "bm5EHn"
+msgid "Worked hard"
+msgstr ""
+
+#: src/components/notes/quick-note.tsx
+msgctxt "SY3uaE"
+msgid "The note is still there. Try again."
+msgstr ""
+
+#: src/components/notes/quick-note.tsx
+msgctxt "Xup5P8"
+msgid "What happened"
+msgstr ""
+
+#: src/components/notes/quick-note.tsx
+msgctxt "VjkOVI"
+msgid "Say more"
+msgstr ""
+
+#: src/components/notes/quick-note.tsx
+msgctxt "m_6CrR"
+msgid "Who can read it"
+msgstr ""
+
+#. Who can read a note about a student: only the people who teach them.
+#: src/components/notes/quick-note.tsx
+msgctxt "Q1UmcX"
+msgid "Their teachers"
+msgstr ""
+
+#. Who can read a note about a student: their teachers and their family.
+#: src/components/notes/quick-note.tsx
+msgctxt "WsdYlU"
+msgid "Their family too"
+msgstr ""
+
+#: src/components/notes/quick-note.tsx
+msgctxt "av4hej"
+msgid "The school’s contact is told too"
 msgstr ""
 
 #: src/components/people/add-people.tsx
@@ -1017,12 +2461,6 @@ msgstr ""
 #: src/components/people/person-family.tsx
 msgctxt "txUL0F"
 msgid "Last name"
-msgstr ""
-
-#: src/components/people/add-people.tsx
-#: src/components/people/person-classes.tsx
-msgctxt "nraEHM"
-msgid "Class"
 msgstr ""
 
 #: src/components/people/add-people.tsx
@@ -1107,13 +2545,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr ""
 
-#: src/components/people/form-sheet.tsx
-#: src/components/settings/look-form.tsx
-#: src/components/setup/row-doubts.tsx
-msgctxt "jvo0vs"
-msgid "Save"
-msgstr ""
-
 #: src/components/people/office-parts.tsx
 msgctxt "oyIJgz"
 msgid "Home phone"
@@ -1132,13 +2563,6 @@ msgid "Name or number"
 msgstr ""
 
 #: src/components/people/person-classes.tsx
-#: src/components/people/same-person.tsx
-#: src/components/people/undo-import.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr ""
-
-#: src/components/people/person-classes.tsx
 msgctxt "euo9vn"
 msgid "{name} is in {class}"
 msgstr ""
@@ -1151,12 +2575,6 @@ msgstr ""
 #: src/components/people/person-classes.tsx
 msgctxt "7GuEC7"
 msgid "Put in a class"
-msgstr ""
-
-#: src/components/people/person-classes.tsx
-#: src/components/setup/start-forms.tsx
-msgctxt "dM-p3_"
-msgid "From"
 msgstr ""
 
 #: src/components/people/person-classes.tsx
@@ -1211,13 +2629,6 @@ msgid "Speaks"
 msgstr ""
 
 #: src/components/people/person-facts.tsx
-#: src/components/settings/look-form.tsx
-#: src/components/setup/start-forms.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr ""
-
-#: src/components/people/person-facts.tsx
 msgctxt "Lv0zJu"
 msgid "Details"
 msgstr ""
@@ -1261,11 +2672,13 @@ msgstr ""
 
 #. An example of who an adult is to a child, in an empty box.
 #: src/components/people/person-family.tsx
+#: src/components/people/role-name.ts
 msgctxt "pvf84C"
 msgid "Grandmother"
 msgstr ""
 
 #: src/components/people/person-family.tsx
+#: src/components/student/student-family.tsx
 msgctxt "rzCvRt"
 msgid "Family"
 msgstr ""
@@ -1313,12 +2726,6 @@ msgctxt "rgyqO4"
 msgid "Substitute"
 msgstr ""
 
-#. A job at a school.
-#: src/components/people/role-name.ts
-msgctxt "u7E3Yk"
-msgid "Teacher"
-msgstr ""
-
 #. A job over a town's schools.
 #: src/components/people/role-name.ts
 msgctxt "NqRKBQ"
@@ -1326,8 +2733,18 @@ msgid "Education office"
 msgstr ""
 
 #: src/components/people/role-name.ts
+msgctxt "Fi7Rqi"
+msgid "Aunt"
+msgstr ""
+
+#: src/components/people/role-name.ts
 msgctxt "c4OPAc"
 msgid "Father"
+msgstr ""
+
+#: src/components/people/role-name.ts
+msgctxt "-vx9T4"
+msgid "Grandfather"
 msgstr ""
 
 #. An adult who answers for a child.
@@ -1339,6 +2756,11 @@ msgstr ""
 #: src/components/people/role-name.ts
 msgctxt "nZyvr1"
 msgid "Mother"
+msgstr ""
+
+#: src/components/people/role-name.ts
+msgctxt "osw-9O"
+msgid "Uncle"
 msgstr ""
 
 #: src/components/people/same-person.tsx
@@ -1361,11 +2783,6 @@ msgctxt "XjKZ5k"
 msgid "{name} is someone else"
 msgstr ""
 
-#: src/components/people/same-person.tsx
-msgctxt "PYDot-"
-msgid "Someone else"
-msgstr ""
-
 #. Someone was added to a school twice. Opens a search for their other entry, to make them one.
 #: src/components/people/same-person.tsx
 msgctxt "SWx0t1"
@@ -1378,6 +2795,7 @@ msgid "Who else is {name}?"
 msgstr ""
 
 #: src/components/people/undo-import.tsx
+#: src/components/work/take-back-menu.tsx
 msgctxt "J2RR_D"
 msgid "Taken back"
 msgstr ""
@@ -1397,12 +2815,9 @@ msgctxt "mA_HFx"
 msgid "Everyone it added goes, except those someone has written about since. You can do this until {date}."
 msgstr ""
 
+#. [button] A teacher takes back work they gave, before anyone opened it.
 #: src/components/people/undo-import.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr ""
-
-#: src/components/people/undo-import.tsx
+#: src/components/work/take-back-menu.tsx
 msgctxt "DAUzcC"
 msgid "Take it back"
 msgstr ""
@@ -1452,6 +2867,314 @@ msgctxt "jq86sX"
 msgid "We can’t read that phone or email."
 msgstr ""
 
+#: src/components/room/board-code.tsx
+msgctxt "FTmDD1"
+msgid "Type the code on your phone"
+msgstr ""
+
+#: src/components/room/board-code.tsx
+msgctxt "3HHTur"
+msgid "That code isn’t right, or it’s from another day."
+msgstr ""
+
+#: src/components/room/followed-board.tsx
+msgctxt "LM-SbQ"
+msgid "The first question shows up here."
+msgstr ""
+
+#: src/components/room/followed-board.tsx
+msgctxt "FZBGji"
+msgid "Full screen"
+msgstr ""
+
+#: src/components/room/hold-card.tsx
+msgctxt "LQiACV"
+msgid "A card held up in four ways. The letter at the top is the answer: A, B, C or D."
+msgstr ""
+
+#: src/components/room/open-board.tsx
+msgctxt "AzJxQS"
+msgid "It needs the internet. Your questions don’t."
+msgstr ""
+
+#: src/components/room/open-board.tsx
+msgctxt "mMp7hg"
+msgid "Show on a big screen"
+msgstr ""
+
+#: src/components/room/open-board.tsx
+msgctxt "pMSXOK"
+msgid "Use this screen"
+msgstr ""
+
+#: src/components/room/pick-teams.tsx
+msgctxt "TWrhCD"
+msgid "Table {table, number}"
+msgstr ""
+
+#: src/components/room/pick-teams.tsx
+msgctxt "rBMq1W"
+msgid "Move {name} to the next table"
+msgstr ""
+
+#. Groups of a class in a race.
+#: src/components/room/pick-teams.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr ""
+
+#: src/components/room/pick-teams.tsx
+msgctxt "G3GOMn"
+msgid "{count, plural, one {# table} other {# tables}}"
+msgstr ""
+
+#: src/components/room/print-answer-cards.tsx
+msgctxt "3FxlkT"
+msgid "Answer cards for {name}"
+msgstr ""
+
+#. [button] Prints the paper cards a class holds up to answer questions.
+#: src/components/room/print-answer-cards.tsx
+msgctxt "xaDSlL"
+msgid "Print answer cards"
+msgstr ""
+
+#. Tables of a class racing by what they know.
+#: src/components/room/race-track.tsx
+#: src/components/room/room-start.tsx
+msgctxt "jOQGTB"
+msgid "Race"
+msgstr ""
+
+#. How far one table got in a race.
+#: src/components/room/race-track.tsx
+msgctxt "GaLz7Z"
+msgid "Table {table, number}: {percent, number}%"
+msgstr ""
+
+#. [button] A student's answer is right.
+#: src/components/room/room-board.tsx
+#: src/components/room/room-question-sheet.tsx
+#: src/components/work/check-work.tsx
+#: src/components/work/teacher-reply.tsx
+msgctxt "gAnLDP"
+msgid "Right"
+msgstr ""
+
+#: src/components/room/room-camera.tsx
+msgctxt "WDqg2I"
+msgid "The class, through this phone’s camera"
+msgstr ""
+
+#: src/components/room/room-cards-screen.tsx
+msgctxt "qOLTI7"
+msgid "Not answered yet"
+msgstr ""
+
+#: src/components/room/room-cards-screen.tsx
+msgctxt "_lLCta"
+msgid "See the question"
+msgstr ""
+
+#. [button] A teacher taps the answer of a student who has no card.
+#: src/components/room/room-cards-screen.tsx
+msgctxt "4etghu"
+msgid "Tap a student"
+msgstr ""
+
+#: src/components/room/room-cards-screen.tsx
+#: src/components/room/room-screen.tsx
+msgctxt "yvhcdb"
+msgid "Show the answer"
+msgstr ""
+
+#. [button] Asks a class more questions.
+#: src/components/room/room-end.tsx
+msgctxt "Lt527-"
+msgid "Ask more"
+msgstr ""
+
+#: src/components/room/room-end.tsx
+msgctxt "xflVZ5"
+msgid "Saved on this phone. It sends when there’s internet."
+msgstr ""
+
+#: src/components/room/room-question-sheet.tsx
+msgctxt "0OIVm8"
+msgid "How many hands for {letter}?"
+msgstr ""
+
+#: src/components/room/room-screen.tsx
+msgctxt "vLYtPv"
+msgid "How many at table {table, number} got it?"
+msgstr ""
+
+#: src/components/room/room-screen.tsx
+msgctxt "vdq4Hg"
+msgid "Next question"
+msgstr ""
+
+#. [button] Ends the questions.
+#: src/components/room/room-screen.tsx
+msgctxt "2O2sfp"
+msgid "Finish"
+msgstr ""
+
+#: src/components/room/room-screen.tsx
+msgctxt "WMgEi4"
+msgid "Read the cards"
+msgstr ""
+
+#. Asks a class a few questions.
+#: src/components/room/room-screen.tsx
+#: src/components/room/room-start.tsx
+msgctxt "KV_9Hv"
+msgid "Questions"
+msgstr ""
+
+#: src/components/room/room-screen.tsx
+#: src/components/room/show-lesson.tsx
+msgctxt "fGb8JG"
+msgid "Leave the big screen"
+msgstr ""
+
+#: src/components/room/room-start.tsx
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr ""
+
+#: src/components/room/room-start.tsx
+msgctxt "vETeHr"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr ""
+
+#. [button] Starts asking a class.
+#. [button] Begins a lesson, a practice or a task.
+#. Opens the first step of setting a school up.
+#: src/components/room/room-start.tsx
+#: src/components/student-app/catch-up.tsx
+#: src/components/student-app/top-card.tsx
+#: src/components/today/first-day.tsx
+#: src/components/work/teacher-reply.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr ""
+
+#: src/components/room/room-start.tsx
+msgctxt "eyYrQ7"
+msgid "How to play"
+msgstr ""
+
+#: src/components/room/room-start.tsx
+msgctxt "Y6UDgw"
+msgid "How the class answers"
+msgstr ""
+
+#. Paper cards a class holds up to answer.
+#: src/components/room/room-start.tsx
+msgctxt "d9iNyj"
+msgid "Cards"
+msgstr ""
+
+#. Students raise their hands to answer.
+#: src/components/room/room-start.tsx
+msgctxt "fjpaMl"
+msgid "Hands"
+msgstr ""
+
+#. How many students got a question right, of how many answered.
+#: src/components/room/room-tally.tsx
+msgctxt "5XDjDm"
+msgid "{got, number} of {of, number}"
+msgstr ""
+
+#: src/components/room/show-lesson.tsx
+#: src/components/setup/step-back.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr ""
+
+#: src/components/room/tap-students.tsx
+msgctxt "Czzbig"
+msgid "Who has answered"
+msgstr ""
+
+#. To an adult at school whom students asked for.
+#: src/components/safety/asks-card.tsx
+msgctxt "AdhnsI"
+msgid "{count, plural, one {A student needs you} other {# students need you}}"
+msgstr ""
+
+#. [button] Opens who asked for this person.
+#: src/components/safety/asks-card.tsx
+msgctxt "IKaBOt"
+msgid "See who"
+msgstr ""
+
+#: src/components/safety/asks.tsx
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr ""
+
+#. Over a student's own words from a lesson, which made us think an adult should read them.
+#: src/components/safety/asks.tsx
+msgctxt "fG8gu4"
+msgid "Wrote this in a lesson"
+msgstr ""
+
+#. Another adult said they're going to the student who asked.
+#: src/components/safety/asks.tsx
+msgctxt "IDIHud"
+msgid "{name} is going"
+msgstr ""
+
+#. [button] The adult and the student have talked.
+#: src/components/safety/asks.tsx
+msgctxt "dDeCFU"
+msgid "We talked"
+msgstr ""
+
+#. [button] An adult says they're on their way to the student who asked.
+#: src/components/safety/asks.tsx
+msgctxt "XuoCcx"
+msgid "I’m going"
+msgstr ""
+
+#: src/components/safety/asks.tsx
+msgctxt "M4FvpH"
+msgid "Nobody is waiting"
+msgstr ""
+
+#. To a student who asked for a person. {name} is an adult at school.
+#: src/components/safety/talk.tsx
+msgctxt "-eIFnl"
+msgid "{name} is coming to find you"
+msgstr ""
+
+#. To a student who asked for a person. {names} are the adults at school who know now, one or more.
+#: src/components/safety/talk.tsx
+msgctxt "EkHiJh"
+msgid "{count, plural, one {{names} knows} other {{names} know}}"
+msgstr ""
+
+#. Under a country's free help line. {name} is what it's called.
+#: src/components/safety/talk.tsx
+msgctxt "JC3LGG"
+msgid "{name}, any time, free"
+msgstr ""
+
+#. Under a country's free help line. {name} is what it's called.
+#: src/components/safety/talk.tsx
+msgctxt "YjYoNE"
+msgid "{name}, free"
+msgstr ""
+
+#. [button] A student asks an adult at school to come and talk. {name} is the adult.
+#: src/components/safety/talk.tsx
+msgctxt "oEdAKz"
+msgid "Ask {name} to find me"
+msgstr ""
+
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -1478,15 +3201,6 @@ msgid "Send a new code"
 msgstr ""
 
 #: src/components/second-step/second-step-sheet.tsx
-#: src/components/setup/agreement-step.tsx
-#: src/components/setup/class-doubts.tsx
-#: src/components/setup/ready-step.tsx
-#: src/components/setup/text-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr ""
-
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
 msgstr ""
@@ -1497,11 +3211,6 @@ msgid "Use your passkey"
 msgstr ""
 
 #: src/components/second-step/second-step-sheet.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr ""
-
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "xeS9wb"
 msgid "Confirm it’s you"
 msgstr ""
@@ -1509,6 +3218,89 @@ msgstr ""
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "AmelVC"
 msgid "Enter the code we sent to {email}."
+msgstr ""
+
+#. AI helps no student of these grades.
+#: src/components/settings/ai-settings.tsx
+msgctxt "OvzONl"
+msgid "Off"
+msgstr ""
+
+#. [setting] AI helps students of these grades at any time.
+#: src/components/settings/ai-settings.tsx
+msgctxt "Zh-5A6"
+msgid "On"
+msgstr ""
+
+#. AI helps a student only while a teacher has the class open.
+#: src/components/settings/ai-settings.tsx
+msgctxt "IR0NY6"
+msgid "With the teacher"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "2V5Ehf"
+msgid "Students can ask for help in a lesson"
+msgstr ""
+
+#. Something AI never does in any school.
+#: src/components/settings/ai-settings.tsx
+msgctxt "dD6Md-"
+msgid "Gives a final grade"
+msgstr ""
+
+#. Something AI never does in any school.
+#: src/components/settings/ai-settings.tsx
+msgctxt "4SNqqd"
+msgid "Labels a student"
+msgstr ""
+
+#. Something AI never does in any school: no model is trained on it.
+#: src/components/settings/ai-settings.tsx
+msgctxt "eaATbn"
+msgid "Learns from students’ work"
+msgstr ""
+
+#. Something AI never does in any school.
+#: src/components/settings/ai-settings.tsx
+msgctxt "vhDPwT"
+msgid "Reads faces or moods"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "GsB-OL"
+msgid "Never, in any school"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "euJJqW"
+msgid "Drafts plans and tests"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "rJIo2e"
+msgid "Drafts report comments"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "Dv9UhI"
+msgid "Reads handwriting"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "RgGFUP"
+msgid "Listens to students read aloud"
+msgstr ""
+
+#. A link to the law that limits what AI may do with students of some grades.
+#: src/components/settings/ai-settings.tsx
+msgctxt "dSrjYy"
+msgid "Your country’s rules set the most each grade can have"
+msgstr ""
+
+#: src/components/settings/ai-settings.tsx
+msgctxt "zXAMy7"
+msgid "For teachers"
 msgstr ""
 
 #: src/components/settings/color-field.tsx
@@ -1599,9 +3391,52 @@ msgctxt "removeSchoolCrest"
 msgid "Remove"
 msgstr ""
 
-#: src/components/settings/look-form.tsx
-msgctxt "fsB_4p"
-msgid "Saved"
+#: src/components/settings/helper-settings.tsx
+msgctxt "h4fm4a"
+msgid "Move {name} up"
+msgstr ""
+
+#: src/components/settings/helper-settings.tsx
+msgctxt "lhDdW3"
+msgid "Where to find {name}"
+msgstr ""
+
+#. Where a student finds this adult, such as a room.
+#: src/components/settings/helper-settings.tsx
+msgctxt "mE5gEO"
+msgid "Where to find them"
+msgstr ""
+
+#: src/components/settings/helper-settings.tsx
+msgctxt "LyQse5"
+msgid "Add someone"
+msgstr ""
+
+#. How long the first adult has to answer a student before the next one is told.
+#: src/components/settings/helper-settings.tsx
+msgctxt "yG5Vw4"
+msgid "If nobody answers, tell the next one after"
+msgstr ""
+
+#: src/components/settings/helper-settings.tsx
+msgctxt "eN3B1l"
+msgid "{count, plural, one {# minute} other {# minutes}}"
+msgstr ""
+
+#: src/components/settings/helper-settings.tsx
+msgctxt "1jU2pO"
+msgid "Name two people. Until then no student can sign in."
+msgstr ""
+
+#. A school's settings: which parts of the app it uses.
+#: src/components/settings/settings-list.tsx
+msgctxt "kJqAqk"
+msgid "What your school uses"
+msgstr ""
+
+#: src/components/settings/tool-switches.tsx
+msgctxt "P9M8Ln"
+msgid "Messages to families"
 msgstr ""
 
 #: src/components/setup/agreement-step.tsx
@@ -1792,29 +3627,13 @@ msgid "Drop any list"
 msgstr ""
 
 #: src/components/setup/bring-people.tsx
-msgctxt "h_ftND"
-msgid "Choose a file"
-msgstr ""
-
-#: src/components/setup/bring-people.tsx
 msgctxt "Ahm0HD"
 msgid "Or paste it"
-msgstr ""
-
-#. An empty box where a school year is picked.
-#: src/components/setup/class-doubts.tsx
-msgctxt "qXTiEd"
-msgid "Grade"
 msgstr ""
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "WHDGwP"
 msgid "Which grade are these classes?"
-msgstr ""
-
-#: src/components/setup/class-doubts.tsx
-msgctxt "jWH4Ql"
-msgid "{count, plural, one {# student} other {# students}}"
 msgstr ""
 
 #: src/components/setup/class-doubts.tsx
@@ -1841,12 +3660,6 @@ msgstr ""
 #: src/components/setup/class-doubts.tsx
 msgctxt "F6zB-x"
 msgid "The class’s grade"
-msgstr ""
-
-#. Opens a fact about the school to change it.
-#: src/components/setup/confirm-school.tsx
-msgctxt "BY343C"
-msgid "Change"
 msgstr ""
 
 #: src/components/setup/confirm-school.tsx
@@ -2059,11 +3872,6 @@ msgid "Your grades"
 msgstr ""
 
 #: src/components/setup/start-forms.tsx
-msgctxt "9j3hXO"
-msgid "To"
-msgstr ""
-
-#: src/components/setup/start-forms.tsx
 msgctxt "QWwe7a"
 msgid "Your school year"
 msgstr ""
@@ -2077,11 +3885,6 @@ msgstr ""
 #: src/components/site/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
-msgstr ""
-
-#: src/components/setup/step-back.tsx
-msgctxt "cyR7Kh"
-msgid "Back"
 msgstr ""
 
 #: src/components/setup/taken-step.tsx
@@ -2184,6 +3987,12 @@ msgstr ""
 #: src/components/site/home-ideas.tsx
 msgctxt "5b76NP"
 msgid "Every student holds up a paper card. One phone reads the whole class, so everyone answers, not only the loudest."
+msgstr ""
+
+#. Under “No tablets? No problem.”, where a class answers on paper
+#: src/components/site/home-ideas.tsx
+msgctxt "05Cqa0"
+msgid "Every student answers on a sheet. One phone reads the whole pile, so you know what everyone thinks, not only the loudest."
 msgstr ""
 
 #. Taking attendance: the teacher taps only the students who aren't there. <em> marks the part on its own line.
@@ -2376,8 +4185,8 @@ msgid "Lessons and plans for your curriculum"
 msgstr ""
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.qt3V_g"
-msgid "Worksheets, tests and paper cards"
+msgctxt "prices.d6fuvN"
+msgid "Worksheets and tests on paper"
 msgstr ""
 
 #: src/components/site/price-board.tsx
@@ -2544,10 +4353,114 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr ""
 
-#. Opens the first step of setting a school up.
-#: src/components/today/first-day.tsx
-msgctxt "mOFG3K"
-msgid "Start"
+#. A student who was away has done everything their class did.
+#: src/components/student-app/catch-up.tsx
+msgctxt "M35rhM"
+msgid "You’re back with your class"
+msgstr ""
+
+#: src/components/student-app/catch-up.tsx
+#: src/components/student-app/top-card.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "8jbBlb"
+msgid "{minutes, number} min"
+msgstr ""
+
+#. On a student's Today when nothing is left to do.
+#: src/components/student-app/student-day.tsx
+msgctxt "kLKmZf"
+msgid "All done"
+msgstr ""
+
+#: src/components/student-app/student-day.tsx
+msgctxt "g9pEhE"
+msgid "Due"
+msgstr ""
+
+#: src/components/student-app/student-day.tsx
+#: src/components/student-app/subject-units.tsx
+#: src/components/work/hand-in.tsx
+#: src/components/work/teacher-reply.tsx
+msgctxt "i2VJvX"
+msgid "From your teacher"
+msgstr ""
+
+#: src/components/student-app/student-day.tsx
+msgctxt "kw2Kuy"
+msgid "Tests"
+msgstr ""
+
+#: src/components/student-app/student-day.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "cD9Yz0"
+msgid "Next lessons"
+msgstr ""
+
+#: src/components/student-app/subject-units.tsx
+msgctxt "bOMlw8"
+msgid "Your class isn’t there yet"
+msgstr ""
+
+#: src/components/student/seat-beside.tsx
+msgctxt "a_Xhs5"
+msgid "Who sits beside them?"
+msgstr ""
+
+#: src/components/student/seat-beside.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr ""
+
+#. A student's days this term.
+#: src/components/student/student-days.tsx
+msgctxt "8R0PHU"
+msgid "{away, number} away, {late, number} late"
+msgstr ""
+
+#: src/components/student/student-days.tsx
+msgctxt "m0BHUW"
+msgid "{here, number} here"
+msgstr ""
+
+#: src/components/student/student-family.tsx
+msgctxt "SS8KSq"
+msgid "can pick up"
+msgstr ""
+
+#: src/components/student/student-learning.tsx
+msgctxt "BkpBqH"
+msgid "Learning"
+msgstr ""
+
+#: src/components/student/student-notes.tsx
+msgctxt "7-Domh"
+msgid "Notes"
+msgstr ""
+
+#: src/components/student/student-notes.tsx
+msgctxt "dTW4m3"
+msgid "Add a note"
+msgstr ""
+
+#: src/components/student/student-notes.tsx
+msgctxt "lTGyNy"
+msgid "Their family can read it"
+msgstr ""
+
+#: src/components/student/teacher-parts.tsx
+msgctxt "G_e8HE"
+msgid "Good to know"
+msgstr ""
+
+#: src/components/today/class-card.tsx
+msgctxt "zGwzu1"
+msgid "Take attendance"
+msgstr ""
+
+#. Opens the class's own page.
+#: src/components/today/class-card.tsx
+msgctxt "63qDlU"
+msgid "Open the class"
 msgstr ""
 
 #: src/components/today/first-day.tsx
@@ -2585,6 +4498,797 @@ msgstr ""
 #: src/components/today/first-day.tsx
 msgctxt "qzo7q8"
 msgid "We’re checking with your school. Until then it keeps first names only."
+msgstr ""
+
+#: src/components/today/how-it-went.tsx
+msgctxt "yMXlRJ"
+msgid "How did it go?"
+msgstr ""
+
+#: src/components/today/how-it-went.tsx
+msgctxt "GJmoEC"
+msgid "We had class"
+msgstr ""
+
+#: src/components/today/how-it-went.tsx
+msgctxt "MnYjTC"
+msgid "No class today"
+msgstr ""
+
+#: src/components/today/how-it-went.tsx
+msgctxt "5VXMWH"
+msgid "For next class"
+msgstr ""
+
+#: src/components/today/teacher-day.tsx
+msgctxt "rqvrlJ"
+msgid "Same time as another class"
+msgstr ""
+
+#: src/components/today/teacher-day.tsx
+#: src/components/work/given-students.tsx
+msgctxt "zeRX9M"
+msgid "To check"
+msgstr ""
+
+#. A class whose attendance nobody took yet. {name} is the class.
+#: src/components/today/teacher-day.tsx
+msgctxt "jAzLfX"
+msgid "Attendance not taken, {name}"
+msgstr ""
+
+#: src/components/today/teacher-day.tsx
+msgctxt "MtrTNy"
+msgid "Tomorrow"
+msgstr ""
+
+#: src/components/today/teacher-day.tsx
+msgctxt "5w4HAJ"
+msgid "No classes coming up"
+msgstr ""
+
+#: src/components/today/teacher-day.tsx
+msgctxt "yn8pUN"
+msgid "Nothing to do today"
+msgstr ""
+
+#: src/components/today/teacher-day.tsx
+msgctxt "uQDRsY"
+msgid "Later"
+msgstr ""
+
+#: src/components/work/add-work-file.tsx
+msgctxt "sCBCDq"
+msgid "Stop recording"
+msgstr ""
+
+#: src/components/work/add-work-file.tsx
+msgctxt "3fIk1e"
+msgid "Record your voice"
+msgstr ""
+
+#: src/components/work/add-work-file.tsx
+msgctxt "Kpi_mH"
+msgid "The microphone is off for this page"
+msgstr ""
+
+#: src/components/work/add-work-file.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr ""
+
+#: src/components/work/add-work-file.tsx
+msgctxt "f0Sf6g"
+msgid "Add a file"
+msgstr ""
+
+#: src/components/work/answer-marks.tsx
+msgctxt "KM8RgK"
+msgid "{count, plural, one {# right answer} other {# right answers}}"
+msgstr ""
+
+#: src/components/work/answer-marks.tsx
+msgctxt "2T_YHJ"
+msgid "{count, plural, one {# to see again} other {# to see again}}"
+msgstr ""
+
+#: src/components/work/answer-marks.tsx
+msgctxt "66cCwR"
+msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
+msgstr ""
+
+#: src/components/work/check-work.tsx
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr ""
+
+#. An answer the lesson would accept, for the teacher who compares.
+#: src/components/work/check-work.tsx
+msgctxt "vCB3Gm"
+msgid "Such as: {answer}"
+msgstr ""
+
+#. A teacher's answer about a student's work didn't get through.
+#: src/components/work/check-work.tsx
+msgctxt "udH3f_"
+msgid "{name} wasn’t saved. Check it again."
+msgstr ""
+
+#: src/components/work/check-work.tsx
+msgctxt "UlK0h7"
+msgid "Undo the last one"
+msgstr ""
+
+#: src/components/work/check-work.tsx
+msgctxt "nGAkXy"
+msgid "All checked"
+msgstr ""
+
+#: src/components/work/check-work.tsx
+#: src/components/work/given-students.tsx
+msgctxt "7_FxLY"
+msgid "Another try"
+msgstr ""
+
+#. [button] A student's work is done.
+#: src/components/work/check-work.tsx
+msgctxt "FCMhCA"
+msgid "It’s done"
+msgstr ""
+
+#: src/components/work/check-work.tsx
+msgctxt "-HTKTB"
+msgid "{current, number} of {total, number}"
+msgstr ""
+
+#: src/components/work/check-work.tsx
+msgctxt "uWNMmM"
+msgid "Words for {name}"
+msgstr ""
+
+#: src/components/work/check-work.tsx
+msgctxt "GNAoPA"
+msgid "Say something to {name}"
+msgstr ""
+
+#: src/components/work/class-work-list.tsx
+msgctxt "WyFVT8"
+msgid "Nothing given yet"
+msgstr ""
+
+#. When work is due. {day} is a weekday or a date.
+#: src/components/work/class-work-list.tsx
+#: src/components/work/given-work.tsx
+msgctxt "A7P3Er"
+msgid "By {day}"
+msgstr ""
+
+#: src/components/work/class-work-list.tsx
+msgctxt "X7ESCB"
+msgid "{count, plural, one {# to check} other {# to check}}"
+msgstr ""
+
+#: src/components/work/class-work-list.tsx
+msgctxt "syznXi"
+msgid "{done, number} of {all, number} did it"
+msgstr ""
+
+#. The day work is due by.
+#: src/components/work/give-choices.tsx
+msgctxt "SgToND"
+msgid "By"
+msgstr ""
+
+#: src/components/work/give-choices.tsx
+msgctxt "cwmQSC"
+msgid "Any day"
+msgstr ""
+
+#: src/components/work/give-choices.tsx
+msgctxt "o8KenS"
+msgid "Who"
+msgstr ""
+
+#: src/components/work/give-choices.tsx
+msgctxt "Q0XHAs"
+msgid "These {count, number}"
+msgstr ""
+
+#. The whole class. {name} is its name, such as 6A.
+#: src/components/work/give-choices.tsx
+msgctxt "CHK0la"
+msgid "All of {name}"
+msgstr ""
+
+#. [button] Picks a few students by name.
+#: src/components/work/give-choices.tsx
+msgctxt "jWNkHR"
+msgid "Pick…"
+msgstr ""
+
+#: src/components/work/give-menu.tsx
+msgctxt "SJxfD9"
+msgid "Your own"
+msgstr ""
+
+#: src/components/work/give-menu.tsx
+#: src/components/work/give-work.tsx
+msgctxt "oitVVR"
+msgid "Something to hand in"
+msgstr ""
+
+#. [noun] A text for students to write.
+#: src/components/work/give-menu.tsx
+#: src/components/work/give-work.tsx
+msgctxt "GoReDj"
+msgid "Writing"
+msgstr ""
+
+#. [practice-count] Opens the questions a teacher is about to give.
+#: src/components/work/give-work.tsx
+msgctxt "UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr ""
+
+#: src/components/work/give-work.tsx
+msgctxt "434Gm9"
+msgid "Nothing to practice this with yet"
+msgstr ""
+
+#. [button] Gives the work to the students.
+#: src/components/work/give-work.tsx
+msgctxt "fivYeE"
+msgid "Give it"
+msgstr ""
+
+#: src/components/work/given-students.tsx
+msgctxt "Rr2D-n"
+msgid "{right, number} right, {wrong, number} to see again"
+msgstr ""
+
+#. A student who wasn't at school the day work was given.
+#: src/components/work/given-students.tsx
+msgctxt "OnxICu"
+msgid "Was away"
+msgstr ""
+
+#. A student who began the work and hasn't ended it.
+#: src/components/work/given-students.tsx
+msgctxt "TDUfVk"
+msgid "Started"
+msgstr ""
+
+#: src/components/work/given-work.tsx
+msgctxt "hq7FRm"
+msgid "Where they got stuck"
+msgstr ""
+
+#: src/components/work/given-work.tsx
+msgctxt "lJn7b1"
+msgid "{count, plural, one {Check #} other {Check #}}"
+msgstr ""
+
+#: src/components/work/given-work.tsx
+msgctxt "NiRv_5"
+msgid "What everyone answered"
+msgstr ""
+
+#. A switch: students may open lessons their class hasn't reached. {subject} is a school subject.
+#: src/components/work/go-ahead-switches.tsx
+msgctxt "zIWcT1"
+msgid "Students can go ahead in {subject}"
+msgstr ""
+
+#. A switch: students may open lessons their class hasn't reached.
+#: src/components/work/go-ahead-switches.tsx
+msgctxt "HKePf_"
+msgid "Students can go ahead"
+msgstr ""
+
+#: src/components/work/hand-in-for-student.tsx
+msgctxt "QT1r8L"
+msgid "Handed in"
+msgstr ""
+
+#: src/components/work/hand-in-for-student.tsx
+msgctxt "zo35R2"
+msgid "Hand in for {name}"
+msgstr ""
+
+#. [button] The student gave the teacher a sheet of paper, with no photo.
+#: src/components/work/hand-in-for-student.tsx
+msgctxt "kIPnz8"
+msgid "I have it on paper"
+msgstr ""
+
+#. A student handed something in and their teacher has it now.
+#: src/components/work/hand-in.tsx
+msgctxt "WSXYSD"
+msgid "Your teacher has it"
+msgstr ""
+
+#: src/components/work/hand-in.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr ""
+
+#: src/components/work/hand-in.tsx
+msgctxt "1TfSYy"
+msgid "Write here"
+msgstr ""
+
+#: src/components/work/hand-in.tsx
+msgctxt "cZNsyh"
+msgid "Your teacher has read it already"
+msgstr ""
+
+#: src/components/work/hand-in.tsx
+msgctxt "0d-NHm"
+msgid "Hand it in"
+msgstr ""
+
+#. [button] Takes back something already handed in, to change it.
+#: src/components/work/hand-in.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr ""
+
+#. [noun] A document a student hands in.
+#: src/components/work/own-work-fields.tsx
+msgctxt "gyrIEl"
+msgid "File"
+msgstr ""
+
+#. [noun] A picture a student hands in.
+#: src/components/work/own-work-fields.tsx
+msgctxt "_b3UL8"
+msgid "Photo"
+msgstr ""
+
+#. [noun] Words a student types to hand in.
+#: src/components/work/own-work-fields.tsx
+msgctxt "aA8bDw"
+msgid "Text"
+msgstr ""
+
+#. [noun] A recording a student hands in.
+#: src/components/work/own-work-fields.tsx
+msgctxt "mnJYBQ"
+msgid "Voice"
+msgstr ""
+
+#: src/components/work/own-work-fields.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr ""
+
+#: src/components/work/own-work-fields.tsx
+msgctxt "PVF3BE"
+msgid "What to do"
+msgstr ""
+
+#: src/components/work/own-work-fields.tsx
+msgctxt "-zHvC3"
+msgid "They hand in"
+msgstr ""
+
+#: src/components/work/take-back-menu.tsx
+#: src/components/work/use-give-work.ts
+msgctxt "uW3Sc9"
+msgid "Someone has opened it already"
+msgstr ""
+
+#: src/components/work/teacher-reply.tsx
+msgctxt "lcPmos"
+msgid "To see again"
+msgstr ""
+
+#: src/components/work/use-give-work.ts
+msgctxt "7H8Fvk"
+msgid "That day has passed. Pick another."
+msgstr ""
+
+#: src/components/work/use-give-work.ts
+msgctxt "qc-zSv"
+msgid "Someone you picked isn’t in the class anymore"
+msgstr ""
+
+#: src/components/work/use-give-work.ts
+msgctxt "i2iCMK"
+msgid "This is for older students"
+msgstr ""
+
+#: src/components/work/use-give-work.ts
+msgctxt "EgsN8R"
+msgid "This year is closed"
+msgstr ""
+
+#: src/components/work/use-give-work.ts
+msgctxt "aJC9Hf"
+msgid "Given"
+msgstr ""
+
+#: src/components/work/use-work-files.ts
+msgctxt "Q2NYBJ"
+msgid "That file is too big. The most is {size, number} MB."
+msgstr ""
+
+#: src/components/work/use-work-files.ts
+msgctxt "bcoH_X"
+msgid "{count, number} files is the most"
+msgstr ""
+
+#: src/components/work/use-work-files.ts
+msgctxt "O1jBCQ"
+msgid "That kind of file can’t be handed in"
+msgstr ""
+
+#: src/components/work/use-work-files.ts
+msgctxt "0BCBlo"
+msgid "That file didn’t get through. Try again."
+msgstr ""
+
+#: src/components/work/work-files.tsx
+msgctxt "ZubWN6"
+msgid "File {number, number}"
+msgstr ""
+
+#: src/components/work/work-files.tsx
+msgctxt "ybD1gn"
+msgid "Photo {number, number}"
+msgstr ""
+
+#: src/components/work/work-files.tsx
+msgctxt "9KXk-_"
+msgid "Recording {number, number}"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "hL3G5X"
+msgid "{days, plural, one {Day added} other {# days added}}"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "FdIewa"
+msgid "That day isn’t in this school year."
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "7AgTA1"
+msgid "Add a day"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+#: src/components/year/day-list.tsx
+#: src/components/year/year-months.tsx
+msgctxt "sVQQlP"
+msgid "No class"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "eaXiK3"
+msgid "Class to make up for a lost day"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "HBMewu"
+msgid "Event, with class as usual"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "Wszf5V"
+msgid "What kind of day is it?"
+msgstr ""
+
+#. Why a school has no class on a day, or what's happening.
+#: src/components/year/add-days.tsx
+msgctxt "cD-K7a"
+msgid "What is it?"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "pwpaUV"
+msgid "Science fair"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "PZquQB"
+msgid "Storm"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "nsF93G"
+msgid "Who it’s for"
+msgstr ""
+
+#: src/components/year/add-days.tsx
+msgctxt "lSKSBv"
+msgid "The whole school"
+msgstr ""
+
+#. Something happening on a day with class.
+#: src/components/year/day-list.tsx
+msgctxt "m1czzY"
+msgid "Event"
+msgstr ""
+
+#: src/components/year/day-list.tsx
+msgctxt "RffXsT"
+msgid "Holiday"
+msgstr ""
+
+#: src/components/year/day-list.tsx
+msgctxt "gAFdXe"
+msgid "Day made up"
+msgstr ""
+
+#: src/components/year/day-list.tsx
+msgctxt "kRBLwq"
+msgid "{name} removed"
+msgstr ""
+
+#. Over a school year's holidays, days off, days made up and events.
+#: src/components/year/day-list.tsx
+msgctxt "Qf9lhg"
+msgid "Special days"
+msgstr ""
+
+#. A student who goes where their class goes.
+#: src/components/year/next-year-students.tsx
+msgctxt "M1xAQW"
+msgid "With the class"
+msgstr ""
+
+#. A student who repeats the same grade.
+#: src/components/year/next-year-students.tsx
+msgctxt "Nmvktw"
+msgid "Same grade again"
+msgstr ""
+
+#. A student who won't be at this school.
+#: src/components/year/next-year-students.tsx
+msgctxt "qVpyGg"
+msgid "Leaves the school"
+msgstr ""
+
+#: src/components/year/next-year.tsx
+msgctxt "gT9uBn"
+msgid "{count, plural, one {# student} other {# students}}, {apart} apart"
+msgstr ""
+
+#: src/components/year/next-year.tsx
+msgctxt "onVDxt"
+msgid "Where {name} goes"
+msgstr ""
+
+#. Over the classes a group can go to next year.
+#: src/components/year/next-year.tsx
+msgctxt "a708y9"
+msgid "Pick a class"
+msgstr ""
+
+#. A class that would be made for next year, such as 8B.
+#: src/components/year/next-year.tsx
+msgctxt "QGaeri"
+msgid "{name}, new"
+msgstr ""
+
+#: src/components/year/next-year.tsx
+msgctxt "-ClKsa"
+msgid "Finish here"
+msgstr ""
+
+#: src/components/year/next-year.tsx
+msgctxt "6eDjAY"
+msgid "{year} is already there."
+msgstr ""
+
+#. Makes the next school year with the classes shown.
+#: src/components/year/next-year.tsx
+msgctxt "kdN-vC"
+msgid "Make {year}"
+msgstr ""
+
+#: src/components/year/no-year.tsx
+msgctxt "6q4llg"
+msgid "Your school year isn’t set up yet"
+msgstr ""
+
+#: src/components/year/no-year.tsx
+msgctxt "xcgR05"
+msgid "Set it up"
+msgstr ""
+
+#: src/components/year/year-counts.tsx
+msgctxt "o1T2SI"
+msgid "{count, plural, one {{shown} day} other {{shown} days}}"
+msgstr ""
+
+#: src/components/year/year-counts.tsx
+msgctxt "tnu3ad"
+msgid "{count, plural, one {{shown} hour} other {{shown} hours}}"
+msgstr ""
+
+#: src/components/year/year-counts.tsx
+msgctxt "-nieGP"
+msgid "{count, plural, one {{shown} minute} other {{shown} minutes}}"
+msgstr ""
+
+#. Half days of school, where a place takes attendance twice a day.
+#: src/components/year/year-counts.tsx
+msgctxt "E0A5kn"
+msgid "{count, plural, one {{shown} session} other {{shown} sessions}}"
+msgstr ""
+
+#: src/components/year/year-counts.tsx
+msgctxt "8V06G6"
+msgid "{days, plural, one {# day to make up} other {# days to make up}}"
+msgstr ""
+
+#. Under how much of a school year there is, such as “1,056 hours”.
+#: src/components/year/year-counts.tsx
+msgctxt "CAhxTG"
+msgid "the law asks for {need}"
+msgstr ""
+
+#. Under how much of a school year there is, such as “1,056 hours”.
+#: src/components/year/year-counts.tsx
+msgctxt "97W7hu"
+msgid "your school asks for {need}"
+msgstr ""
+
+#: src/components/year/year-counts.tsx
+msgctxt "PPeWv2"
+msgid "with class"
+msgstr ""
+
+#. Over a school year's dates, terms and timetable.
+#: src/components/year/year-details.tsx
+msgctxt "DTcxmX"
+msgid "How it’s set up"
+msgstr ""
+
+#. Beside a holiday whose date isn't announced.
+#: src/components/year/year-details.tsx
+msgctxt "WSlITd"
+msgid "No date yet"
+msgstr ""
+
+#: src/components/year/year-details.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "D6b0Au"
+msgid "Dates"
+msgstr ""
+
+#: src/components/year/year-details.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "yaVYBa"
+msgid "How the year is split"
+msgstr ""
+
+#: src/components/year/year-details.tsx
+msgctxt "BhVI8n"
+msgid "School day"
+msgstr ""
+
+#: src/components/year/year-details.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "F3Q089"
+msgid "Timetable"
+msgstr ""
+
+#. A day with classes that makes up for one the school lost.
+#: src/components/year/year-months.tsx
+msgctxt "2cCClL"
+msgid "Made up"
+msgstr ""
+
+#: src/components/year/year-months.tsx
+msgctxt "oRig4Z"
+msgid "{days, plural, =0 {No days with class} one {# day with class} other {# days with class}}"
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "CsFFVV"
+msgid "Each part of the year has to start after the last one ends."
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "mWlMzT"
+msgid "Marks were already given this year, so it stays as it is."
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "Q1omQI"
+msgid "How long is a school day?"
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "j9Y9nu"
+msgid "Hours"
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "FY6igM"
+msgid "Minutes"
+msgstr ""
+
+#. A school timetable whose days take turns, whatever the weekday.
+#: src/components/year/year-sheets.tsx
+msgctxt "SSU_YT"
+msgid "A and B days"
+msgstr ""
+
+#. A school timetable that comes round every two weeks.
+#: src/components/year/year-sheets.tsx
+msgctxt "4dAuxO"
+msgid "Two weeks that alternate"
+msgstr ""
+
+#. A school timetable that's the same every week.
+#: src/components/year/year-sheets.tsx
+msgctxt "UoyZQo"
+msgid "The same every week"
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "7Msr_I"
+msgid "The hours your classes already have will be cleared."
+msgstr ""
+
+#: src/components/year/year-sheets.tsx
+msgctxt "P7PLVj"
+msgid "Date"
+msgstr ""
+
+#: src/components/year/year-steps.tsx
+msgctxt "9X8g_9"
+msgid "{year} is over"
+msgstr ""
+
+#. Ends a school year for good.
+#: src/components/year/year-steps.tsx
+msgctxt "RTKTjr"
+msgid "Close the year"
+msgstr ""
+
+#: src/components/year/year-steps.tsx
+msgctxt "D4njXd"
+msgid "Close {year}?"
+msgstr ""
+
+#: src/components/year/year-steps.tsx
+msgctxt "HN7eIy"
+msgid "Everyone can still read it. Nobody can change its marks, attendance or classes again."
+msgstr ""
+
+#. On a school year being prepared: teachers and students don't see it yet.
+#: src/components/year/year-steps.tsx
+msgctxt "NMkiBR"
+msgid "Only the office sees {year} until you open it"
+msgstr ""
+
+#. Turns a school year that was being prepared into the one everyone uses.
+#: src/components/year/year-steps.tsx
+msgctxt "3enYSD"
+msgid "Open the year"
+msgstr ""
+
+#: src/components/year/year-steps.tsx
+msgctxt "HazYaU"
+msgid "Someone already planned a class in it, so it stays."
+msgstr ""
+
+#. Throws away a school year that was being prepared, to make it again.
+#: src/components/year/year-steps.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr ""
+
+#: src/components/year/year-steps.tsx
+msgctxt "iaud7v"
+msgid "Move everyone up and get it ready"
 msgstr ""
 
 #. Describes the picture a shared link to the schools' site shows.

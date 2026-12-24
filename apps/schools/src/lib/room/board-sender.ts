@@ -13,6 +13,8 @@ import {
 /** A count goes up card by card, and once a second is as often as a board asks. */
 const REST_MS = 1000;
 const TRY_AGAIN_MS = 2000;
+/** One the line lost never holds back the next: the board drops an older one that arrives late. */
+const GIVE_UP_MS = 5000;
 
 /** A screen of a lesson. */
 type ScreenWish = { at: number; lessonId: string; version: number };
@@ -87,14 +89,18 @@ function getQuestionStep(
   return says.answered === wish.answered ? null : { kind: "count" };
 }
 
+/** What the board says before this phone has said anything: maybe the last lesson's. */
+const UNKNOWN = "unknown";
+
+type Says = BoardWish | typeof UNKNOWN | null;
+
 /** The one step that takes the board from what it says to what it should. Null when it's there. */
-export function getNextStep(
-  says: BoardWish | null,
-  wish: BoardWish | null,
-): ShowOnBoard["shown"] | null {
+export function getNextStep(said: Says, wish: BoardWish | null): ShowOnBoard["shown"] | null {
   if (!wish) {
-    return says ? { kind: "nothing" } : null;
+    return said ? { kind: "nothing" } : null;
   }
+
+  const says = said === UNKNOWN ? null : said;
 
   if ("lessonId" in wish) {
     return says && "lessonId" in says && says.at === wish.at ? null : { ...wish, kind: "screen" };
@@ -113,6 +119,12 @@ function toSaid(shown: ShowOnBoard["shown"], wish: BoardWish | null): BoardWish 
     : wish;
 }
 
+function giveUp(): Promise<null> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(null), GIVE_UP_MS);
+  });
+}
+
 /**
  * Keeps a class's board saying what the teacher's phone says: one request at a time, and always the latest, so
  * a slow line skips counts and never a question.
@@ -121,7 +133,7 @@ export function makeBoardSender(classSubjectId: string): {
   stop: () => void;
   wish: (next: BoardWish | null) => void;
 } {
-  let says: BoardWish | null = null;
+  let says: Says = UNKNOWN;
   let wanted: BoardWish | null = null;
   let isSending = false;
   let isStopped = false;
@@ -138,7 +150,7 @@ export function makeBoardSender(classSubjectId: string): {
     const sent = wanted;
     turn = Math.max(turn + 1, Date.now());
 
-    const answer = await postToApp<{ status: string }>({
+    const sending = postToApp<{ status: string }>({
       body: {
         change: "showOnBoard",
         input: {
@@ -152,13 +164,15 @@ export function makeBoardSender(classSubjectId: string): {
       path: "/api/room",
     });
 
+    const answer = await Promise.race([sending, giveUp()]);
+
     isSending = false;
 
     if (answer?.status === "ready") {
       says = toSaid(shown, sent);
     } else if (answer?.status === "refused") {
       // The board forgot the question, so it's said again from the start.
-      says = null;
+      says = UNKNOWN;
     }
 
     // Left behind on a line that's gone, the board clears itself.

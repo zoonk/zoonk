@@ -398,6 +398,11 @@
     stroke-dasharray: 2 2;
   }
 
+  :is(h2, p) {
+    max-width: none;
+    text-align: center;
+  }
+
   h2 {
     margin-top: 9mm;
     font-size: 26pt;

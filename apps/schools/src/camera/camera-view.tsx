@@ -59,7 +59,7 @@ export function CameraView({
 }) {
   return (
     <div
-      className={cn("dark text-foreground relative overflow-hidden bg-neutral-900", className)}
+      className={cn("relative overflow-hidden bg-neutral-900 text-white", className)}
       data-camera={state}
       data-slot="camera"
     >
