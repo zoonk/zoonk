@@ -271,6 +271,15 @@ export const schoolChangesSchema = z
   .partial();
 export type SchoolChanges = z.input<typeof schoolChangesSchema>;
 
+/** What a school keeps, in the kinds its page about students' data lists. */
+export const KEPT = ["records", "work", "notes", "messages", "history"] as const;
+export type Kept = (typeof KEPT)[number];
+
+const keepSchema = z.strictObject({
+  months: z.int().positive().nullable().describe("Null for as long as the school uses Zoonk"),
+  source: sourceSchema.optional().describe("The law that asks for it, when one does"),
+});
+
 export const placeFileSchema = schoolChangesSchema.extend({
   absenceNotice: z
     .strictObject({
@@ -309,6 +318,12 @@ export const placeFileSchema = schoolChangesSchema.extend({
       }),
     )
     .optional(),
+  keeps: z
+    .partialRecord(z.enum(KEPT), keepSchema)
+    .optional()
+    .describe(
+      "How long each kind stays: work after its school year ends, notes and what they know after the student leaves, the rest after it's written. Read live, never copied into a year",
+    ),
   name: z.string().optional().describe("Only for a region: Intl names countries"),
   parent: z.string().nullable(),
   privacy: z

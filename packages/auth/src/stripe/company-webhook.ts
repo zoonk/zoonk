@@ -1,7 +1,7 @@
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { z } from "zod";
 import { stripeClient } from "./client";
-import { COMPANY_KIND } from "./company-events";
+import { type OrganizationKind, findOrganizationKind } from "./company-events";
 import type Stripe from "stripe";
 
 const metadata = z.object({ kind: z.string().optional() }).nullish();
@@ -12,12 +12,13 @@ const companyObject = z.object({
   parent: z.object({ subscription_details: z.object({ metadata }).nullish() }).nullish(),
 });
 
-function isCompanyEvent(event: Stripe.Event): boolean {
+/** Whose event it is, or undefined for a learner's. */
+function readKind(event: Stripe.Event): OrganizationKind | undefined {
   const { data } = companyObject.safeParse(event.data.object);
 
-  return [data?.metadata, data?.parent?.subscription_details?.metadata].some(
-    (entry) => entry?.kind === COMPANY_KIND,
-  );
+  return [data?.metadata, data?.parent?.subscription_details?.metadata]
+    .map((entry) => findOrganizationKind(entry?.kind))
+    .find((kind) => kind !== undefined);
 }
 
 async function readEvent({ request, secret }: { request: Request; secret: string }) {
@@ -29,7 +30,7 @@ async function readEvent({ request, secret }: { request: Request; secret: string
 }
 
 /**
- * Takes a company's events before Better Auth sees them: it would save the company's subscription
+ * Takes a company's and a school's events before Better Auth sees them: it would save their subscription
  * as a learner's Plus. An event it can't read goes on to Better Auth, which refuses it. A failure
  * fails the webhook, so Stripe delivers the event again.
  */
@@ -41,7 +42,9 @@ export function companyWebhook(secret: string) {
           await readEvent({ request: context.request, secret }).catch(() => null)
         : null;
 
-      if (!event || !isCompanyEvent(event)) {
+      const kind = event && readKind(event);
+
+      if (!event || !kind) {
         return;
       }
 
@@ -53,7 +56,7 @@ export function companyWebhook(secret: string) {
         });
       }
 
-      await handler(event);
+      await handler(event, kind);
       return context.json({ success: true });
     }),
     matcher: (context: { path?: string }) => context.path === "/stripe/webhook",

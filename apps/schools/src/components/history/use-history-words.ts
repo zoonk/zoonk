@@ -2,7 +2,9 @@
 
 import { useExtracted } from "next-intl";
 import { useFamilyHistoryWords } from "./use-family-history-words";
+import { useLeaderHistoryWords } from "./use-leader-history-words";
 import { useMarksHistoryWords } from "./use-marks-history-words";
+import { useRecordsHistoryWords } from "./use-records-history-words";
 
 /**
  * What each change or read is called in the history, as few words as say it. One that isn't here shows the
@@ -11,8 +13,9 @@ import { useMarksHistoryWords } from "./use-marks-history-words";
 export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const families = useFamilyHistoryWords();
+  const leader = useLeaderHistoryWords();
   const marks = useMarksHistoryWords();
-  const talk = t("Weekly talk");
+  const records = useRecordsHistoryWords();
 
   const calendar = t("School calendar");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
@@ -26,7 +29,9 @@ export function useHistoryWords(): Partial<Record<string, string>> {
 
   return {
     ...families,
+    ...leader,
     ...marks,
+    ...records,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,
     addContact: t("Phone or email added"),
@@ -34,7 +39,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
-    addToTalk: talk,
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),
@@ -43,10 +47,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
     changeHelpers: t("Who students can ask for"),
-    changeNoteKinds: t({
-      description: "A school's settings: the few choices of a note a teacher writes with one tap.",
-      message: "Quick notes",
-    }),
     changePerson: t("Details"),
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
@@ -60,9 +60,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     dropRole: t("Role put back or deleted"),
     dropTest: t("Test deleted"),
     endRole: t("Role taken away"),
-    endTalk: talk,
     exportHistory: t("History downloaded"),
-    exportResults: t("Results downloaded"),
     fixKey: t("Answer key of a test corrected"),
     giveCourseToClass: t("Course given"),
     giveCourseToGrade: t("Course given"),
@@ -98,7 +96,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     openSchoolYear: t("School year opened"),
     openStudentCard: t("Card printed"),
     openStudentPictures: t("Pictures shown"),
-    planTalk: talk,
     removeClass: t("Class removed"),
     removeClassSubject: setup,
     removeGuardian: t("Adult removed"),
@@ -116,19 +113,13 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     }),
     saveSheet: t("Paper test read"),
     sayHowItWent: t("How a lesson went"),
-    sayItHelped: talk,
     sayWeTalked: t({
       description:
         "After a student's name: an adult wrote that they talked, since the student asked to.",
       message: "Someone talked with them",
     }),
     seatNewcomer: t("New student placed"),
-    seeAbsenceNotice: t({
-      description: "[history] The letter the law asks for about a student's absences.",
-      message: "Notice of absences",
-    }),
     seeCustody: t("What an adult may do"),
-    seeToTalk: talk,
     setClassCurriculum: setup,
     setClassTeacher: teacher,
     setDayLength: calendar,
@@ -156,7 +147,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     takeBackWork: t("Work taken back"),
     takeCourseFromClass: t("Course taken back"),
     takeCourseFromGrade: t("Course taken back"),
-    tickTalk: talk,
     undoEnrollmentChange: t("Class change undone"),
     undoImport: t("List of people taken back"),
   };

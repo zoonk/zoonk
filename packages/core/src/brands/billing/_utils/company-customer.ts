@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
+import { COMPANY_KIND, type OrganizationKind } from "@zoonk/auth/stripe/company-events";
 import { type TransactionClient } from "@zoonk/db";
 
 /**
@@ -10,7 +10,11 @@ import { type TransactionClient } from "@zoonk/db";
  */
 export async function ensureCompanyCustomer(
   tx: TransactionClient,
-  { email, organizationId }: { email: string; organizationId: string },
+  {
+    email,
+    kind = COMPANY_KIND,
+    organizationId,
+  }: { email: string; kind?: OrganizationKind; organizationId: string },
 ): Promise<string> {
   const organization = await tx.organization.findUniqueOrThrow({
     select: { brandSite: { select: { claimedAt: true } }, name: true, stripeCustomerId: true },
@@ -27,7 +31,7 @@ export async function ensureCompanyCustomer(
   const customer = await stripeClient.customers.create(
     {
       email,
-      metadata: { customerType: "organization", kind: COMPANY_KIND, organizationId },
+      metadata: { customerType: "organization", kind, organizationId },
       name: organization.name,
     },
     { idempotencyKey: `company-customer-${organizationId}-${claimedAt}` },

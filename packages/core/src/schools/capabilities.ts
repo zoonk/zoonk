@@ -4,6 +4,7 @@ import { seeAiHelp } from "./ai/see-ai-help";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
+import { MONEY_CAPABILITIES } from "./billing/money-capabilities";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -25,6 +26,7 @@ import {
   takeCourseFromClass,
   takeCourseFromGrade,
 } from "./courses/give-course";
+import { DATA_CAPABILITIES } from "./data/data-capabilities";
 import { listToday } from "./day/list-today";
 import { seatNewcomer, seeNewcomer } from "./day/newcomer";
 import { sayHowItWent } from "./day/say-how-it-went";
@@ -74,7 +76,6 @@ import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-n
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
-import { seeContract } from "./plans/see-contract";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
@@ -165,7 +166,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   saveImport,
   seeAgreement,
   seeAiHelp,
-  seeContract,
   seeClassChoices,
   seeContacts,
   seeCustody,
@@ -301,6 +301,8 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
+  ...DATA_CAPABILITIES,
+  ...MONEY_CAPABILITIES,
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,

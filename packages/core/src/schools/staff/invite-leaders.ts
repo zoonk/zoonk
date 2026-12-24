@@ -2,7 +2,6 @@ import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -21,6 +20,7 @@ import { toFullName } from "../keys/key-students";
 import { stopKeys } from "../keys/live-keys";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { canSomeoneGiveRoles } from "../roles/role-rules";
+import { getSchoolsApp } from "../schools-app";
 import { findSchoolPlace } from "../schools/school-place";
 import { LEADER_ROLES, listLeaders } from "./leaders";
 
@@ -62,10 +62,6 @@ export type InviteLeadersResult =
   | { status: "invalid" }
   /** `skipped` are places somebody already runs, who invites the rest, and ones that are gone. */
   | { invited: InvitedLeader[]; skipped: string[]; status: "invited" };
-
-function getSchoolsApp(): string {
-  return process.env.SCHOOLS_APP_URL ?? SCHOOLS_URL;
-}
 
 type Person = Awaited<ReturnType<typeof listLeaders>>[number];
 type NewPerson = { db: SchoolsDb; kind: keyof typeof LEADER_ROLES; language: string; name: string };

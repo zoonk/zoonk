@@ -3,7 +3,7 @@ import { seeAbsenceNotice } from "../attention/absence-notice";
 import { addToTalk, endTalk, planTalk, sayItHelped, tickTalk } from "../attention/change-talks";
 import { listMySteps } from "../attention/my-steps";
 import { countToTalk, seeToTalk } from "../attention/see-to-talk";
-import { exportHistory, seeHistory } from "../history/see-history";
+import { seeHistory } from "../history/see-history";
 import { changeNoteKinds, seeNoteSettings } from "../notes/note-settings";
 import { exportResults } from "../results/export-results";
 import { seeResults } from "../results/see-results";
@@ -17,7 +17,6 @@ export const LEADER_CAPABILITIES = [
   changeNoteKinds,
   countToTalk,
   endTalk,
-  exportHistory,
   exportResults,
   listMySteps,
   planTalk,

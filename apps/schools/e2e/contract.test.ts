@@ -4,6 +4,8 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { signInNewPerson } from "./account";
 import { makeSchool } from "./school";
 
+const HOUR_MS = 3_600_000;
+
 test("whoever handles the money sees what was agreed and what's late, and a teacher sees neither", async ({
   baseURL,
   browser,
@@ -43,7 +45,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
 
   await page.goto("/today");
   await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByRole("main").getByRole("link", { name: "Contract" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Plan and billing" }).click();
 
   const main = page.getByRole("main");
 
@@ -64,6 +66,46 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await expect(teacherPage.getByText("$4,800")).toHaveCount(0);
 
   await teacher.close();
+});
+
+test("a school that never had a plan starts its trial from Today, and what a plan opens is there", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { email, id: userId } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+
+  await makeSchool({
+    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    contract: null,
+    name: "Riverbend School",
+    staff: [{ email, name: ["Dana", "Cole"], role: "principal" }],
+  });
+
+  // Who they are was just checked, as after a code by email.
+  const { id: sessionId } = await prisma.session.findFirstOrThrow({ where: { userId } });
+
+  await prisma.verification.create({
+    data: {
+      expiresAt: new Date(Date.now() + HOUR_MS),
+      identifier: `school-second-step:${sessionId}`,
+      value: userId,
+    },
+  });
+
+  await page.goto("/today");
+
+  await expect(page.getByRole("heading", { name: "Try everything for 60 days" })).toBeVisible();
+
+  await page.getByRole("link", { exact: true, name: "See" }).click();
+  await page.getByRole("button", { name: "Start today" }).click();
+
+  await expect(page.getByText(/^left in your trial, until/u)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay for a year" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Today" }).click();
+
+  await expect(page.getByRole("heading", { name: "Try everything for 60 days" })).toHaveCount(0);
 });
 
 test("a town that wants to talk waits for our team, with what it said", async ({ page }) => {
