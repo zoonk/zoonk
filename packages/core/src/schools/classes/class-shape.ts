@@ -11,7 +11,8 @@ export const shiftSchema = z.enum(SHIFTS);
 const ROOM_THINGS = ["projector", "tablets", "phone"] as const;
 
 /** What a plan can count on. An empty `has` is only a board, and none at all is a room nobody described. */
-export const roomSchema = z.object({ has: z.array(z.enum(ROOM_THINGS)).optional() });
+export const roomThingSchema = z.enum(ROOM_THINGS).meta({ id: "RoomThing" });
+export const roomSchema = z.object({ has: z.array(roomThingSchema).optional() });
 
 /**
  * What one subject follows in each grade of its class. A grade that isn't here follows the year's own

@@ -135,13 +135,15 @@ export const openClassCode = defineSchoolChange({
   target: ({ classId }) => ({ class: classId }),
 });
 
-const cardSchema = z.object({
-  code: z.string(),
-  enrollmentId: z.string(),
-  link: z.string(),
-  name: z.string(),
-  number: z.number().nullable(),
-});
+const cardSchema = z
+  .object({
+    code: z.string(),
+    enrollmentId: z.string(),
+    link: z.string(),
+    name: z.string(),
+    number: z.number().nullable(),
+  })
+  .meta({ id: "StudentCard" });
 
 type CardStudent = Awaited<ReturnType<typeof listKeyStudents>>[number];
 

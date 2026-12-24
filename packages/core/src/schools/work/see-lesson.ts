@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { shaped } from "../access/shaped";
 import { mayUseAi } from "../ai/may-use-ai";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { loadToPlay } from "./load-to-play";
@@ -55,9 +56,9 @@ export const seeGivenLesson = defineSchoolRead({
       .object({
         /** Whether a model may help with it now, asked again before each time it does. */
         isAiOn: z.boolean(),
-        lesson: z.custom<PlayableLibraryLesson>(),
+        lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
         /** Null before they start. */
-        run: z.custom<GivenLessonRun>().nullable(),
+        run: shaped<GivenLessonRun>("GivenLessonRun").nullable(),
       })
       .nullable(),
     learnerId: uuidSchema(),

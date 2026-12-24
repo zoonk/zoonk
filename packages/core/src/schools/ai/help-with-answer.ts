@@ -2,6 +2,8 @@ import "server-only";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { type WorkAnswer } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
@@ -9,6 +11,7 @@ import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answ
 import { type LessonStepCheckResult } from "../../lesson-player/contract";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { loadScreen } from "../work/answer-lesson";
 import { holdWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
@@ -260,3 +263,14 @@ function readExplanation({
     return (answer && readSavedAnswer(answer.answer).explanation) ?? null;
   });
 }
+
+export const askWhyWrong = defineSchoolTask({
+  input: z.strictObject({ stepId: uuidSchema(), workId: uuidSchema() }),
+  name: "askWhyWrong",
+  /** Null when nobody may say it, or it couldn't be worked out. */
+  output: z.object({ explanation: z.string().nullable() }),
+  run: async (asked) => ({
+    data: { explanation: await explainGivenAnswer(asked) },
+    status: "ready",
+  }),
+});

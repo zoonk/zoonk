@@ -65,6 +65,7 @@ export const seeStaffToInvite = defineSchoolRead({
   area: "roles",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeStaffToInvite",
+  notOnPhone: "setup",
   output: z.array(staffSchema),
   run: async ({ db, may, now, school }) => {
     // Only whoever could invite them has a use for who isn't in.
@@ -127,6 +128,7 @@ export const inviteStaff = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ isNew: z.boolean(), personIds: personIdsSchema, schoolId: uuidSchema() }),
   name: "inviteStaff",
+  notOnPhone: "setup",
   output: z.object({ invited: z.array(invitedSchema) }),
   run: async ({ db, may, now, school }, { isNew, personIds }) => {
     const people = await listStaffNotIn({ db, now, personIds });
@@ -154,7 +156,9 @@ export const inviteStaff = defineSchoolChange({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
-const childSchema = z.object({ name: z.string(), relation: z.string() });
+const childSchema = z
+  .object({ name: z.string(), relation: z.string() })
+  .meta({ id: "InvitedChild" });
 
 /** The adults who may see a child of this class and have no way in yet. */
 async function listFamiliesNotIn({

@@ -62,6 +62,7 @@ export const openSchoolYear = defineSchoolChange({
   area: "classes",
   input,
   name: "openSchoolYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, target }) => {
     const { id, name, rules, state } = await holdYear(db, target.id);
@@ -83,6 +84,7 @@ export const closeSchoolYear = defineSchoolChange({
   area: "settings",
   input,
   name: "closeSchoolYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, school, target }) => {
     const { id, name, rules, state } = await holdYear(db, target.id);
@@ -124,6 +126,7 @@ export const dropDraftYear = defineSchoolChange({
   area: "classes",
   input,
   name: "dropDraftYear",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, target }) => {
     const { id, name, state } = await holdYear(db, target.id);

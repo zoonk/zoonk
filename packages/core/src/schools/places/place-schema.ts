@@ -100,11 +100,9 @@ export const levelScaleSchema = z.strictObject({
 
 const commentScaleSchema = z.strictObject({ ...reach, key, kind: z.literal("comment") });
 
-export const scaleSchema = z.discriminatedUnion("kind", [
-  numberScaleSchema,
-  levelScaleSchema,
-  commentScaleSchema,
-]);
+export const scaleSchema = z
+  .discriminatedUnion("kind", [numberScaleSchema, levelScaleSchema, commentScaleSchema])
+  .meta({ id: "MarkScale" });
 export type Scale = z.infer<typeof scaleSchema>;
 
 const recoverySchema = z.strictObject({

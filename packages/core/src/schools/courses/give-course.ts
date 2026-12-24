@@ -214,6 +214,7 @@ export const giveCourseToGrade = defineSchoolChange({
   input: toGrade,
   load: loadCourse,
   name: "giveCourseToGrade",
+  notOnPhone: "setup",
   output: z.object({ classes: z.number() }),
   run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
     const { classIds, yearId } = await findGradeClasses({ db, grade: given.grade, now, school });
@@ -240,6 +241,7 @@ export const takeCourseFromGrade = defineSchoolChange({
   input: toGrade,
   load: loadCourse,
   name: "takeCourseFromGrade",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
     const { classIds } = await findGradeClasses({ db, grade: given.grade, now, school });
@@ -256,6 +258,7 @@ export const giveCourseToClass = defineSchoolChange({
   input: toClass,
   load: loadCourse,
   name: "giveCourseToClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
     const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
@@ -325,6 +328,7 @@ export const takeCourseFromClass = defineSchoolChange({
   input: toClass,
   load: loadCourse,
   name: "takeCourseFromClass",
+  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
     await holdOwnSubject({ actor, classId, db, given, now });

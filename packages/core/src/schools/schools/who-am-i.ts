@@ -1,0 +1,63 @@
+import "server-only";
+import { z } from "zod";
+import { SCHOOL_AREAS } from "../access/areas";
+import { readSchoolReader } from "../access/reader";
+import { defineSchoolTask } from "../phone/define-school-task";
+import { getMyName } from "./my-name";
+import { getMyAreas, getMySchools } from "./my-schools";
+
+const schoolSchema = z.object({
+  /** What the staff may open here. Empty for a student and a family. */
+  areas: z.partialRecord(z.enum(Object.keys(SCHOOL_AREAS)), z.enum(["change", "see"])),
+  color: z.string().nullable(),
+  crestUrl: z.string().nullable(),
+  id: z.string(),
+  /** Whether they get in here as a child's family. */
+  isFamily: z.boolean(),
+  /** False for a practice space, which holds first names and no family. */
+  keepsRecords: z.boolean(),
+  kind: z.enum(["network", "school", "solo"]),
+  name: z.string(),
+  /** Their own id at this school. */
+  personId: z.string(),
+  place: z.string(),
+  roles: z.array(z.object({ name: z.string().nullable(), role: z.string() })),
+  timeZone: z.string(),
+});
+
+/** Who this is and the schools they're in. What an app asks first, and again when it comes back. */
+export const whoAmI = defineSchoolTask({
+  input: z.strictObject({}),
+  name: "whoAmI",
+  output: z.object({
+    kind: z.enum(["adult", "family", "student"]),
+    /** Null for an adult's account, which has its own. */
+    name: z.string().nullable(),
+    schools: z.array(schoolSchema),
+  }),
+  run: async () => {
+    const [reader, mine, named] = await Promise.all([
+      readSchoolReader(),
+      getMySchools(),
+      getMyName(),
+    ]);
+
+    if (!reader || !mine) {
+      return { status: "signedOut" };
+    }
+
+    const personIds = new Map(
+      reader.caller.places.map(({ personId, schoolId }) => [schoolId, personId]),
+    );
+
+    const schools = await Promise.all(
+      mine.schools.map(async (school) => ({
+        ...school,
+        areas: await getMyAreas({ schoolId: school.id }),
+        personId: personIds.get(school.id) ?? "",
+      })),
+    );
+
+    return { data: { kind: mine.kind, name: named?.name ?? null, schools }, status: "ready" };
+  },
+});

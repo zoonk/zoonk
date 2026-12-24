@@ -1,23 +1,12 @@
 import "server-only";
 import { listFullLimits } from "../../library/official-units/claim-writing";
 import { readSchoolFacts } from "../access/school-facts";
+import { type ItemWait } from "../library/library-contract";
 import { pickStage } from "../work/old-enough";
 import { findPayment, listPieces } from "./content-payment";
 import { readContentState } from "./content-state";
 
 /** Why an item has no class to give yet. Whoever asks was already let into this school's teaching. */
-export type ItemWait =
-  /** Nobody asked for it. `opensOn` is the day it could be written, when the money for this month is gone. */
-  | { kind: "notWritten"; opensOn: string | null }
-  /** The school's plan has nothing left for new ones. */
-  | { kind: "noneLeft" }
-  /** From the school's own curriculum, which nobody else reads. */
-  | { kind: "own" }
-  /** It didn't pass its readers, so our team looks at it. */
-  | { kind: "stopped" }
-  | { kind: "tooYoung" }
-  | { kind: "writing" };
-
 /** `opensAt` is when it has room again. Null when its plan has nothing left. */
 type Room = { isFull: false } | { isFull: true; opensAt: Date | null };
 

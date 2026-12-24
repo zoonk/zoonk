@@ -82,16 +82,17 @@ export async function translateMessage({
   rowId,
   schoolId,
 }: MessageWork & { language: string }): Promise<void> {
-  const asked = await workInSchool(schoolId, async ({ db }) => {
+  const asked = await workInSchool(schoolId, async ({ db, school }) => {
     const message = await db.schoolMessage.findUnique({ where: { id: rowId } });
-    return message && { message, names: await listNameWords(db) };
+    const country = school.place.slice(0, 2);
+    return message && { country, message, names: await listNameWords(db) };
   });
 
   if (!asked) {
     return;
   }
 
-  const { message, names } = asked;
+  const { country, message, names } = asked;
   const options = listOptions(readAsks(message.asks));
   const hidden = hideNames([message.words, ...options].join("\n␞\n"), names);
   const [words = "", ...hiddenOptions] = hidden.text.split("\n␞\n");
@@ -99,6 +100,7 @@ export async function translateMessage({
   const { data } = await askAboutMessage(schoolId, () =>
     translateSchoolMessage({
       analytics: { contentScope: "personal", schoolId },
+      country,
       from: message.language,
       options: hiddenOptions,
       to: language,

@@ -1,17 +1,20 @@
 import "server-only";
+import { z } from "zod";
 import { getSchoolReader } from "../access/reader";
 import { getRoll } from "../attendance/get-attendance";
-import { type Roll } from "../attendance/see-roll";
+import { type Roll, rollSchema } from "../attendance/see-roll";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { getToday } from "./get-day";
-import { type Today } from "./list-today";
+import { todaySchema } from "./list-today";
 
 /** What a teacher's phone keeps for a day with no signal. */
-export type KeptDay = {
+const keptDaySchema = z.object({
   /** Who the phone keeps it for: their ids at each of their schools. */
-  personIds: string[];
-  rolls: Roll[];
-  today: Today;
-};
+  personIds: z.array(z.string()),
+  rolls: z.array(rollSchema),
+  today: todaySchema,
+});
+export type KeptDay = z.output<typeof keptDaySchema>;
 
 /** First names only, and nothing about anyone's health or what a family said. */
 function toKept(roll: Roll): Roll {
@@ -57,3 +60,11 @@ export async function getKeptDay(): Promise<KeptDay | null> {
     today,
   };
 }
+
+export const openKeptDay = defineSchoolTask({
+  input: z.strictObject({}),
+  name: "openKeptDay",
+  /** Null for anyone who teaches nothing today. */
+  output: keptDaySchema.nullable(),
+  run: async () => ({ data: await getKeptDay(), status: "ready" }),
+});

@@ -1,43 +1,10 @@
 import "server-only";
-import { type z } from "zod";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameCourses } from "../classes/name-courses";
-import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
+import { type TeachingTrack, listTeaching } from "../teaching/list-teaching";
+import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
-import { type LibraryItem, type ListedItem, getSharedItem, listGradeItems } from "./shared-items";
-
-/** What someone teaches, with every subject by its name. */
-export async function askTeaching(
-  input: z.input<typeof listTeaching.input>,
-): Promise<SchoolAnswer<Teaching>> {
-  const answer = await askSchool(listTeaching, input);
-
-  if (answer.status !== "ready") {
-    return answer;
-  }
-
-  const { tracks, ...teaching } = answer.data;
-
-  const named = await nameCourses(
-    tracks.map(({ classSubjectId, subjectKey, subjectName }) => ({
-      classSubjectId,
-      key: subjectKey,
-      name: subjectName,
-    })),
-  );
-
-  return {
-    data: {
-      ...teaching,
-      tracks: tracks.map((track, index) => ({
-        ...track,
-        subjectName: named[index]?.name ?? track.subjectName,
-      })),
-    },
-    status: "ready",
-  };
-}
+import { getSharedItem, listGradeItems } from "./shared-items";
 
 /** A school's own curriculum, in the shape a list of everyone's has. Nobody has written from one. */
 function pickOwnItems({

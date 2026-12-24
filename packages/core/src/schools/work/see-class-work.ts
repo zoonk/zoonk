@@ -1,19 +1,21 @@
 import "server-only";
-import { AssignmentKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
+import { nameCourse, nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { assignmentKindSchema } from "./assignment-kind";
 import { readSubjectGrades } from "./class-course";
 import { getStudentWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
+import { nameLessons } from "./name-lessons";
 import { findLatestTry } from "./work-decision";
 
 /** Newest first, more than a class gets in a month. */
@@ -36,11 +38,11 @@ const givenSchema = z.object({
   dueOn: z.iso.date().nullable(),
   givenOn: z.iso.date(),
   id: z.string(),
-  kind: z.enum(AssignmentKind),
+  kind: assignmentKindSchema,
   /** Whose title a lesson goes by. */
   lessonId: z.string().nullable(),
   subjectKey: z.string(),
-  title: z.string().nullable(),
+  title: z.string(),
 });
 
 const classWorkSchema = z.object({
@@ -71,6 +73,14 @@ const classWorkSchema = z.object({
 /** What a class was given, newest first, with how many did it. Never who's behind. */
 export const seeClassWork = defineSchoolRead({
   area: "work",
+  complete: async (seen) => {
+    const [subjects, work] = await Promise.all([
+      nameCourses(seen.subjects),
+      nameLessons(seen.work),
+    ]);
+
+    return { ...seen, subjects, work };
+  },
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClassWork",
   output: classWorkSchema,
@@ -142,7 +152,7 @@ export const seeClassWork = defineSchoolRead({
           lessonId: row.lessonId,
           of: present.length,
           subjectKey: own.find(({ id }) => id === row.classSubjectId)?.subjectKey ?? "",
-          title: row.title,
+          title: row.title ?? "",
           toCheck: states.filter((state) => state === "toCheck").length,
         };
       }),
@@ -190,6 +200,10 @@ const oneSchema = givenSchema.extend({
 /** One thing that was given: who did it, where they got stuck and what waits to be read. */
 export const seeAssignment = defineSchoolRead({
   area: "work",
+  complete: async (seen) => {
+    const [named, [lesson]] = await Promise.all([nameCourse(seen), nameLessons([seen])]);
+    return { ...named, title: lesson?.title ?? "" };
+  },
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeAssignment",
   output: oneSchema,
@@ -305,7 +319,7 @@ export const seeAssignment = defineSchoolRead({
         }),
       subjectKey,
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
-      title: row.title,
+      title: row.title ?? "",
       today: toSchoolDay(now, school.timeZone),
     };
   },

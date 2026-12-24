@@ -8,11 +8,13 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { inClassOn } from "../attendance/expected-students";
-import { roomSchema } from "../classes/class-shape";
+import { roomSchema, roomThingSchema } from "../classes/class-shape";
+import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
 import { nameClassmates } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
+import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { type OwnPlan, ownClassSchema, readOwnPlan } from "./own-plan";
 import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
@@ -29,29 +31,31 @@ const timeSchema = placeSchema.extend({
   starts: z.string().nullable(),
 });
 
-const classSchema = z.object({
-  age: z.int().nullable(),
-  /** Whether their school lets them ask AI to change a plan or write from a file. */
-  asksAi: z.boolean(),
-  classId: z.string(),
-  className: z.string(),
-  classSubjectId: z.string(),
-  gradeKey: z.string(),
-  gradeName: localizedSchema,
-  languages: z.array(z.string()),
-  place: z.string(),
-  readsPlans: z.boolean(),
-  room: z.array(z.enum(["phone", "projector", "tablets"])),
-  school: z.object({ crestUrl: z.string().nullable(), id: z.string(), name: z.string() }),
-  students: z.int(),
-  subjectKey: z.string(),
-  subjectName: localizedSchema,
-  /** The last things the class was taught in it, the latest last. */
-  taughtItemIds: z.array(z.string()),
-  /** The class's next times, its own included. */
-  times: z.array(timeSchema),
-  today: z.iso.date(),
-});
+export const classSchema = z
+  .object({
+    age: z.int().nullable(),
+    /** Whether their school lets them ask AI to change a plan or write from a file. */
+    asksAi: z.boolean(),
+    classId: z.string(),
+    className: z.string(),
+    classSubjectId: z.string(),
+    gradeKey: z.string(),
+    gradeName: localizedSchema,
+    languages: z.array(z.string()),
+    place: z.string(),
+    readsPlans: z.boolean(),
+    room: z.array(roomThingSchema),
+    school: z.object({ crestUrl: z.string().nullable(), id: z.string(), name: z.string() }),
+    students: z.int(),
+    subjectKey: z.string(),
+    subjectName: localizedSchema,
+    /** The last things the class was taught in it, the latest last. */
+    taughtItemIds: z.array(z.string()),
+    /** The class's next times, its own included. */
+    times: z.array(timeSchema),
+    today: z.iso.date(),
+  })
+  .meta({ id: "PlanClass" });
 export type PlanClass = z.output<typeof classSchema>;
 
 async function readPlanClass({
@@ -137,15 +141,17 @@ async function readPlanClass({
 /** A class somebody is about to plan. */
 export const seeClassToPlan = defineSchoolRead({
   area: "teaching",
+  complete: nameCourse,
   forChangers: true,
   input: z.strictObject({ classSubjectId: uuidSchema(), gradeKey: gradeKeySchema }),
   name: "seeClassToPlan",
+  notOnPhone: "step",
   output: classSchema,
   run: ({ db, now, school }, input) => readPlanClass({ ...input, db, now, school }),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-const planSchema = z.object({
+export const planSchema = z.object({
   class: classSchema,
   day: z.iso.date(),
   ends: z.string().nullable(),
@@ -171,7 +177,7 @@ const planSchema = z.object({
   review: z
     .object({
       changedSince: z.boolean(),
-      state: z.enum(["approved", "asked", "sent"]),
+      state: planReviewStateSchema,
       words: z.array(
         z.object({ at: z.iso.datetime(), by: z.string(), isMine: z.boolean(), text: z.string() }),
       ),
@@ -183,7 +189,7 @@ const planSchema = z.object({
   seenPlanId: z.string().nullable(),
   slot: z.int(),
   starts: z.string().nullable(),
-  state: z.enum(["planned", "skipped", "taught"]),
+  state: classStateSchema,
   /** Whether there's an earlier copy to go back to. */
   undoes: z.boolean(),
 });
@@ -223,6 +229,7 @@ function showReview({
 /** One planned class, as its school gives it. Null for a time with nothing planned. */
 export const seePlan = defineSchoolRead({
   area: "teaching",
+  complete: async (seen) => seen && { ...seen, class: await nameCourse(seen.class) },
   input: onPlan,
   name: "seePlan",
   output: planSchema.nullable(),
