@@ -9,13 +9,19 @@ import com.zoonk.android.data.resolveApiBaseUrl
 
 class SchoolsApplication :
     Application(),
+    HoldsSchoolsContainer,
     SingletonImageLoader.Factory {
-    lateinit var container: SchoolsContainer
+    override lateinit var container: SchoolsContainer
         private set
 
     override fun onCreate() {
         super.onCreate()
-        container = SchoolsContainer(this, resolveApiBaseUrl(BuildConfig.API_BASE_URL, BuildConfig.DEBUG))
+        container =
+            SchoolsContainer(
+                this,
+                resolveApiBaseUrl(BuildConfig.API_BASE_URL, BuildConfig.DEBUG),
+                client = "android-school/${BuildConfig.VERSION_NAME}".takeUnless { BuildConfig.DEBUG },
+            )
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = container.images.loader

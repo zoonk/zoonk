@@ -1,3 +1,4 @@
+import { ListCredits } from "@/components/library/official-text";
 import { ComingPlans } from "@/components/plan/plan-rows";
 import { showNearDay } from "@/lib/school-clock";
 import { type PlansAnswer } from "@zoonk/core/schools/ask/query-answer";
@@ -45,6 +46,7 @@ export function PlansFound({
         plans={{ coming: isFree ? [] : coming, suggested, today }}
         showsClass={classNames.length > 1}
       />
+      <ListCredits items={suggested.map(({ item }) => item)} />
     </div>
   );
 }

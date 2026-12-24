@@ -127,4 +127,14 @@ final class BarLinesTests: XCTestCase {
         .map { $0.map(\.0) },
       [[0, 1]])
   }
+
+  func testARowInsideAWideBarAsksForRoomThatKeepsItsMainLabelWhole() {
+    // Explain's Continue and the buddy's ask on iPad, at 2 pixels a point.
+    let width = BarLinesLayout.oneLineWidth([111.3, 44.1], gap: 8, scale: 2)
+    let slots = [Slot(oneLine: 111.3, isMain: true), Slot(oneLine: 44.1, isGlyph: true)]
+
+    for isWide in [false, true] {
+      XCTAssertEqual(widths(slots, width: width, isWide: isWide, scale: 2), [[111.5, 44.5]])
+    }
+  }
 }

@@ -80,6 +80,9 @@ const CASES: Record<string, TaskCase> = {
     input: (world) => ({ ...inSchool(world), language: "en", said: "How many came today?" }),
     says: "failed",
   },
+  askForCodeByAddress: {
+    input: () => ({ address: "nobody@example.com", attemptId: randomUUID() }),
+  },
   askForFamilyCode: { input: () => ({ link: "made-up" }), says: "NOT_FOUND" },
   askForNewContact: {
     ...MOTHER,
@@ -205,6 +208,7 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSchool(world), place: "US-TX", typed: "river" }),
   },
+  seeFamilyDoor: {},
   sendAnswerFile: {
     ...MOTHER,
     files: [new File([], "empty.txt")],
@@ -241,6 +245,15 @@ const CASES: Record<string, TaskCase> = {
   signInFamily: {
     input: () => ({ code: "123456", joinsAccount: false, link: "made-up" }),
     says: "NOT_FOUND",
+  },
+  signInFamilyByAddress: {
+    input: () => ({
+      address: "nobody@example.com",
+      attemptId: randomUUID(),
+      code: "123456",
+      joinsAccount: false,
+    }),
+    says: "gone",
   },
   signInWithPictures: {
     input: () => ({ classCode: "NOPE", given: "sun", isSharedDevice: true, number: 1 }),
