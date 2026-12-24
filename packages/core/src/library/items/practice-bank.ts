@@ -1,6 +1,6 @@
 import "server-only";
 import { ContentStage, type Item, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { type ParsedItemContent, parseItemContent } from "./item-content";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
@@ -77,28 +77,47 @@ export async function readBankQuestion(itemId: string): Promise<ParsedItemConten
 
 /** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */
 const TEST_FORMATS = ["multipleChoice", "numeric", "trueFalse"] as const;
-const MOST_IN_A_TEST = 400;
-/** An exam asks about a whole subject. */
-const MOST_IN_AN_EXAM = 1200;
+/** The newest of each kind on a skill, and more than any test asks of one. */
+const MOST_OF_A_KIND = 40;
 
-export type BankCandidate = PracticeCandidate & { content: unknown };
+const FORMAT_NAMES = {
+  multiple_choice: "multipleChoice",
+  numeric: "numeric",
+  true_false: "trueFalse",
+} as const;
 
-/** Every question these skills could have in a test for these ages, with an official exam's own when it's one. */
-export async function readTestCandidates({
-  examBlueprintId = null,
-  isExam = examBlueprintId !== null,
-  skillIds,
-  stages,
-}: {
-  examBlueprintId?: string | null;
-  isExam?: boolean;
+const candidateSchema = z.object({
+  difficulty: z.number().nullable(),
+  /** How its number is written, for one that asks for a number. */
+  entry: z.unknown(),
+  format: z
+    .enum(["multiple_choice", "numeric", "true_false"])
+    .transform((name) => FORMAT_NAMES[name]),
+  id: z.string(),
+  /** How many choices. Null for one with none to pick. */
+  options: z.number().nullable(),
+  skillId: z.string(),
+  stage: z.enum(ContentStage).nullable(),
+});
+
+/** What picking a test needs to know of a question: everything but its words. */
+export type BankCandidate = z.output<typeof candidateSchema>;
+
+type TestBank = {
+  /** An official exam whose own questions may be asked too. */
+  examBlueprintId: string | null;
   skillIds: readonly string[];
   stages: readonly (ContentStage | null)[];
-}): Promise<BankCandidate[]> {
-  const rows = await prisma.item.findMany({
-    orderBy: { id: "asc" },
-    select: { content: true, difficulty: true, format: true, id: true, skillId: true, stage: true },
-    take: isExam ? MOST_IN_AN_EXAM : MOST_IN_A_TEST,
+};
+
+/** Every question these skills could have in a test for these ages. */
+export async function readTestCandidates({
+  examBlueprintId,
+  skillIds,
+  stages,
+}: TestBank): Promise<BankCandidate[]> {
+  const found = await prisma.item.findMany({
+    select: { id: true },
     where: {
       ...askableWhere(stages, examBlueprintId),
       format: { in: [...TEST_FORMATS] },
@@ -107,12 +126,25 @@ export async function readTestCandidates({
     },
   });
 
-  return rows.filter(({ content }) => hasOneRight(content));
-}
+  // A question's words are nearly all of its row, and picking reads none of them. One with two right answers
+  // stays out: two marks on one row of a sheet would be a doubt.
+  const rows = await prisma.$queryRaw<unknown[]>`
+    SELECT id, skill_id AS "skillId", difficulty, format::text, stage::text, options, entry
+    FROM (
+      SELECT *, row_number() OVER (
+        PARTITION BY skill_id, format, options, stage ORDER BY id DESC) AS nth
+      FROM (
+        SELECT id, skill_id, difficulty, format, stage, content->'entry' AS entry,
+          CASE WHEN jsonb_typeof(content->'options') = 'array'
+            THEN jsonb_array_length(content->'options') END AS options
+        FROM items
+        WHERE id = ANY(${found.map(({ id }) => id)}::uuid[])
+          AND COALESCE(content->'select', '1'::jsonb) = '1'::jsonb
+      ) AS kinds
+    ) AS ranked
+    WHERE nth <= ${MOST_OF_A_KIND} ORDER BY id`;
 
-/** Most choices ask for one. Two marks on one row of a sheet would be a doubt, not an answer. */
-function hasOneRight(content: unknown): boolean {
-  return !isJsonObject(content) || !("select" in content) || content.select === 1;
+  return z.array(candidateSchema).parse(rows);
 }
 
 /** The questions themselves, an exam's too, for a copy of their own. One that can't be asked anymore is left out. */
