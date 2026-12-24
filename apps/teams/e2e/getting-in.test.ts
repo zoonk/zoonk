@@ -8,24 +8,26 @@ import { startPaying } from "./paying";
 
 test.use({ viewport: { height: 844, width: 390 } });
 
-/** From "Is this your company?" to its first day, which is how each of these starts. */
+/** From the company's address to its first day, which is how each of these starts. */
 async function openCompany(page: Page): Promise<{ address: string; name: string }> {
-  // A site that doesn't answer still names the company.
-  await page.getByRole("textbox").fill(`finch-${uniqueTag()}.invalid`);
+  const name = `Finch ${uniqueTag()}`;
+
+  // Nobody has this address, so it asks for the name instead of reading a site.
+  await page.getByRole("textbox").fill("finch.invalid");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Looks right" }).click();
+
+  const asked = page.getByRole("dialog", { name: "Company name" });
+  await asked.getByRole("textbox").fill(name);
+  await asked.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Bring your people" })).toBeVisible();
 
   await page.getByRole("link", { name: "Later" }).click();
 
-  const title = page.getByRole("heading", { level: 1, name: /is open$/u });
+  await expect(page.getByRole("heading", { level: 1, name: `${name} is open` })).toBeVisible();
 
-  await expect(title).toBeVisible();
-
-  const name = await title.innerText();
-  const address = new URL(page.url()).pathname.split("/").at(-1) ?? "";
-  return { address, name: name.replace(/ is open$/u, "") };
+  return { address: new URL(page.url()).pathname.split("/").at(-1) ?? "", name };
 }
 
 test("somebody opens a company from the first page, and a colleague comes in by a link", async ({
@@ -34,10 +36,21 @@ test("somebody opens a company from the first page, and a colleague comes in by 
   context,
   page,
 }) => {
-  await signInNewPerson({ baseURL, context, name: "Maya Torres" });
   await page.goto("/");
-  await page.getByRole("textbox", { name: "Our team needs" }).fill("to calm angry customers");
-  await page.getByRole("button", { name: "See it" }).click();
+
+  // The page ends with the same box.
+  await page
+    .getByRole("textbox", { name: "Our team needs" })
+    .first()
+    .fill("to calm angry customers");
+
+  await page.getByRole("button", { name: "See it" }).first().click();
+
+  // Signing in happens at our other app, and brings them back to this same address.
+  await expect(page.getByRole("link", { name: "Continue" })).toBeVisible();
+
+  await signInNewPerson({ baseURL, context, name: "Maya Torres" });
+  await page.reload();
 
   const { address, name } = await openCompany(page);
 
