@@ -46,8 +46,6 @@ internal fun BrandCourses(
 ) {
     val open = { course: BrandCourse -> navigate(AppRoute.BrandCourse(brand.slug, course.slug)) }
 
-    val hasOneGuide = brand.shelves.sumOf { it.guides.size } == 1
-
     brand.shelves.forEach { shelf ->
         if (shelf.courses.isNotEmpty()) {
             // One kind of customer needs no name: the page is all for them.
@@ -57,11 +55,7 @@ internal fun BrandCourses(
                 }
             }
         }
-        shelf.guides.forEach { guide ->
-            // Where several products have a list, each one's name says enough.
-            val name = guide.product.name
-            Guide(if (hasOneGuide) stringResource(R.string.brands_how_to_use, name) else name, guide.courses, open)
-        }
+        shelf.guides.forEach { guide -> Guide(guide.product.name, guide.courses, open) }
     }
 
     if (brand.firstCourses.isNotEmpty()) {
@@ -139,11 +133,11 @@ private fun CourseWords(
 /** A product's courses in the order someone needs them, so they're numbered instead of pictured. */
 @Composable
 private fun Guide(
-    title: String,
+    product: String,
     courses: List<BrandCourse>,
     open: (BrandCourse) -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    PartTitle(title)
+    PartTitle(stringResource(R.string.brands_how_to_use, product))
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         courses.forEachIndexed { index, course ->
             if (index > 0) ListDivider()

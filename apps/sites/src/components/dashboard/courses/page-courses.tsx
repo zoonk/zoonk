@@ -108,8 +108,6 @@ export function PageCourses({
   const edits = { ...look, onHide: hide, onReorder: reorder };
   const pageName = t("Courses");
 
-  const listed = shelves.flatMap(({ guides }) => guides).filter(({ lists }) => lists.length > 0);
-
   const toGuideName = (product: string) =>
     t({
       description:
@@ -117,9 +115,6 @@ export function PageCourses({
       message: "How to use {product}",
       values: { product },
     });
-
-  /** As on the page: where several products have a list, each one's name says enough. */
-  const toGuideTitle = (product: string) => (listed.length > 1 ? product : toGuideName(product));
 
   const startName = t({
     description:
@@ -152,7 +147,7 @@ export function PageCourses({
             .filter(({ lists }) => lists.length > 0)
             .map(({ lists, product }) => (
               <PageSection key={`${id}:${product.id}`}>
-                <PageSectionTitle>{toGuideTitle(product.name)}</PageSectionTitle>
+                <PageSectionTitle>{toGuideName(product.name)}</PageSectionTitle>
                 {lists.map((list, position) => (
                   <ListGroup key={list.shelfId}>
                     <CourseRows
