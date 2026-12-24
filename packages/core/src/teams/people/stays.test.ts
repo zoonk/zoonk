@@ -395,6 +395,27 @@ describe("somebody who comes and goes", () => {
     });
   });
 
+  it("never gives back a role taken away since they were last back", async () => {
+    const { db, organizationId, people } = world;
+    const { id: personId } = people.noah;
+
+    await run(changeRole, { personId, role: "runs" });
+    await run(takeOutPerson, { personId });
+    await run(bringBackPerson, { personId });
+    await run(changeRole, { personId, role: "learns" });
+
+    // The same day, by something that isn't that press, such as a list.
+    await prisma.$transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
+
+    await expect(run(bringBackPerson, { personId })).resolves.toMatchObject({
+      data: { lost: { leads: [], role: null } },
+    });
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      role: "learns",
+    });
+  });
+
   it("is back another day as somebody who learns, and says what they did before", async () => {
     const { db, people } = world;
     const { id: personId } = people.leo;

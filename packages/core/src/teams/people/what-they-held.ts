@@ -110,6 +110,9 @@ export async function readHeld(
   };
 }
 
+/** What the history says of somebody's place there. Only the last of them counts. */
+const ABOUT_THEIR_PLACE = ["bringBackPerson", "changeRole", "takeOutPerson"] as const;
+
 const takenOutSchema = z.object({ held: heldSchema, role: z.enum(ROLES) });
 
 export type TakenOut = z.output<typeof takenOutSchema> & {
@@ -128,14 +131,15 @@ export async function readTakenOut(
     db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } }),
     db.teamsHistory.findFirst({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      where: { aboutId: personId, what: "takeOutPerson" },
+      where: { aboutId: personId, what: { in: [...ABOUT_THEIR_PLACE] } },
     }),
     db.teamsStay.findFirst({ orderBy: { fromDay: "desc" }, where: { personId } }),
   ]);
 
   const taken = takenOutSchema.safeParse(entry?.before).data;
 
-  if (!entry || !taken) {
+  // Back since, or given another role, what an earlier press took says nothing of now.
+  if (entry?.what !== "takeOutPerson" || !taken) {
     return null;
   }
 
