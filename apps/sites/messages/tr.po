@@ -1057,6 +1057,7 @@ msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "isteği"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -2238,6 +2239,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "{name} için değişiklik yap"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"

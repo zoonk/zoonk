@@ -538,7 +538,7 @@ msgstr "Parcialmente certo"
 #: src/lib/mock-export/export-words.ts
 msgctxt "mockExportOutcomeRight"
 msgid "Right"
-msgstr "Certo"
+msgstr "Certa"
 
 #. [answer-status] How an answer went, in a learner's exported mock exam file.
 #: src/lib/mock-export/export-words.ts

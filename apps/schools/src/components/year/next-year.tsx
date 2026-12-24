@@ -212,7 +212,7 @@ export function NextYear({
             size="lg"
           >
             {t({
-              description: "Makes the next school year with the classes shown.",
+              description: "[create] Makes the next school year with the classes shown.",
               message: "Make {year}",
               values: { year: name },
             })}

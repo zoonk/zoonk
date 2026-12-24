@@ -121,7 +121,12 @@ export function OwnQuestionForm({
   return (
     <>
       <Field>
-        <FieldLabel htmlFor={textId}>{t("Your question")}</FieldLabel>
+        <FieldLabel htmlFor={textId}>
+          {t({
+            description: "A question a teacher writes for a test.",
+            message: "Your own question",
+          })}
+        </FieldLabel>
         <Textarea
           autoFocus
           className="min-h-24"

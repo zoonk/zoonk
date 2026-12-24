@@ -126,6 +126,14 @@ The app a school uses. Its readers are teachers, principals, the office, student
 - “full day”: “período integral”; “morning”, “afternoon”, “evening” as when a class is at school: “manhã”, “tarde”, “noite”
 - “agreement” on a school's data: “termo”; “trial”: “teste grátis”; “plan” a school pays for: “plano”
 - “log in”: “entrar”; “log out”: “sair”; “login”: “acesso”
+- “call” a family: “ligar”, never “conversar”, which is our own practice calls
+- “device”: “aparelho”; “phone”: “celular”; “record” of a person, when two are the same one: “cadastro”
+- “class teacher”: “professor regente” (“{name}, regente da turma”); a subject a student carries to the next year: “dependência”
+- When a class is at school: “turno”, never “período”, which is a term
+- “question” of a test: “questão”; one a person asks: “pergunta”
+- “to talk about” (students the staff look out for): “para acompanhar”; “private”: “reservado”
+- “their child” to a family: “seu filho ou filha”; “your children”: “seus filhos”
+- “doing” (“How {name} is doing”): “está indo”
 - “crest”: “logo”; “code” of a class: “código da turma”; “board” in “code for the board”: “lousa”
 - “Next year”, “school year”: “próximo ano”, “ano letivo”; a year is “fechado” or “aberto”
 - Words for students and families stay short and spoken: a child of seven and a mother who left school early read them. “O código não deu certo”, never “O código informado é inválido”. Nothing scolds: say what to do next

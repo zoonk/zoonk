@@ -70,8 +70,9 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
           {t({
             description:
               "A child, or several, isn't at school and the family didn't know. Nobody knows where they are.",
-            message: "Where is {names}?",
+            message: "{count, plural, one {Where is {names}?} other {Where are {names}?}}",
             values: {
+              count: alarms.length,
               names: format.list(
                 alarms.map(({ className, name }) => (className ? `${name} (${className})` : name)),
               ),
@@ -79,7 +80,10 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
           })}
         </span>
         <EnterLink className="shrink-0" href={`/absences?school=${schoolId}`} size="lg">
-          {t({ description: "Opens whom to call for a missing child.", message: "Call now" })}
+          {t({
+            description: "Opens whom to phone about a missing child.",
+            message: "Call home now",
+          })}
         </EnterLink>
       </section>
     )

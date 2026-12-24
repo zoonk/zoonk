@@ -57,7 +57,11 @@ function Points({
     <TextField
       // oxlint-disable-next-line react/no-array-index-key -- A map keeps how many points it has, in place.
       key={index}
-      label={t("Point {number, number}", { number: index + 1 })}
+      label={t({
+        description: "[map-point] One point of a chapter's map, by its number.",
+        message: "Point {number, number}",
+        values: { number: index + 1 },
+      })}
       maxLength={MAX_WORDS}
       onChange={(text) => onChange(points.with(index, text))}
       value={point}

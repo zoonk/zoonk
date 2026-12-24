@@ -2108,15 +2108,15 @@ msgstr ""
 
 #. A child, or several, isn't at school and the family didn't know. Nobody knows where they are.
 #: src/components/absences/alarm-bar.tsx
-msgctxt "WXrQbt"
-msgid "Where is {names}?"
+msgctxt "uLPsRI"
+msgid "{count, plural, one {Where is {names}?} other {Where are {names}?}}"
 msgstr ""
 
-#. Opens whom to call for a missing child.
+#. Opens whom to phone about a missing child.
 #: src/components/absences/alarm-bar.tsx
-msgctxt "ujkMRA"
-msgid "Call now"
-msgstr "Llamar ahora"
+msgctxt "GHUx_g"
+msgid "Call home now"
+msgstr ""
 
 #. [button] An adult of a missing child answered the school's phone call.
 #: src/components/absences/family-calls.tsx
@@ -4033,9 +4033,9 @@ msgid "No classes today"
 msgstr ""
 
 #: src/components/family/family-day.tsx
-msgctxt "lJ7_om"
-msgid "Not known yet"
-msgstr "Aún no lo sabes"
+msgctxt "P6s7B_"
+msgid "We don’t know yet"
+msgstr ""
 
 #. A family's page, when no school asks them anything.
 #: src/components/family/family-day.tsx
@@ -7273,8 +7273,8 @@ msgid "Who said no?"
 msgstr ""
 
 #: src/components/people/person-classes.tsx
-msgctxt "euo9vn"
-msgid "{name} is in {class}"
+msgctxt "2zD8LV"
+msgid "{name} is in class {class}"
 msgstr ""
 
 #: src/components/people/person-classes.tsx
@@ -8520,10 +8520,11 @@ msgctxt "pMSXOK"
 msgid "Use this screen"
 msgstr ""
 
+#. A table students sit at, by its number.
 #: src/components/room/pick-teams.tsx
-msgctxt "TWrhCD"
-msgid "Table {table, number}"
-msgstr "Tabla {table, number}"
+msgctxt "0ay7Db"
+msgid "Table number {table, number}"
+msgstr ""
 
 #: src/components/room/pick-teams.tsx
 msgctxt "rBMq1W"
@@ -11000,17 +11001,20 @@ msgctxt "YEBlS4"
 msgid "Add to the test"
 msgstr ""
 
+#. A question a teacher wrote for a test.
+#. A question a teacher writes for a test.
 #: src/components/tests/add-question.tsx
 #: src/components/tests/own-question-form.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
-msgstr "Tu pregunta"
+msgctxt "2AjhLQ"
+msgid "Your own question"
+msgstr ""
 
+#. [test-question] Puts one more question in a test.
 #: src/components/tests/add-question.tsx
 #: src/components/tests/test-draft.tsx
-msgctxt "PmnsLm"
+msgctxt "addTestQuestion"
 msgid "Add a question"
-msgstr "Agregar una pregunta"
+msgstr ""
 
 #: src/components/tests/add-question.tsx
 msgctxt "fTfcPY"
@@ -11956,11 +11960,11 @@ msgctxt "FCMhCA"
 msgid "It’s done"
 msgstr ""
 
-#. [pass-status] A student's answer isn't right yet.
+#. [work-status] A student's answer isn't right yet.
 #: src/components/work/check-work.tsx
-msgctxt "lO7wKc"
+msgctxt "workNotYet"
 msgid "Not yet"
-msgstr "Aún no"
+msgstr ""
 
 #: src/components/work/check-work.tsx
 #: src/components/work/given-students.tsx
@@ -12224,11 +12228,11 @@ msgctxt "2tW4-Z"
 msgid "What your teacher looks for"
 msgstr ""
 
-#. One thing a teacher reads a text for, by its number.
+#. [criterion] One thing a teacher reads a text for, by its number.
 #: src/components/writing/rubric-fields.tsx
-msgctxt "CH4Ec8"
+msgctxt "rubricPoint"
 msgid "Point {number, number}"
-msgstr "Punto {number, number}"
+msgstr ""
 
 #: src/components/writing/rubric-fields.tsx
 msgctxt "N4kvAd"
@@ -12306,7 +12310,7 @@ msgctxt "SN1NMD"
 msgid "Read first"
 msgstr ""
 
-#. [button] Takes a text out of what a class reads first.
+#. Takes a text out of what a class reads first.
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "G5e8UX"
 msgid "Remove {title}"
@@ -12490,7 +12494,7 @@ msgctxt "6eDjAY"
 msgid "{year} is already there."
 msgstr ""
 
-#. Makes the next school year with the classes shown.
+#. [create] Makes the next school year with the classes shown.
 #: src/components/year/next-year.tsx
 msgctxt "kdN-vC"
 msgid "Make {year}"

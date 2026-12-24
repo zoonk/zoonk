@@ -57,7 +57,7 @@ async function TodayMark({
     },
     unknown: {
       icon: <CircleDashedIcon aria-hidden="true" className="text-muted-foreground size-5" />,
-      label: t("Not known yet"),
+      label: t("We don’t know yet"),
     },
   };
 

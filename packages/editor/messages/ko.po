@@ -391,6 +391,7 @@ msgctxt "u7KQSQ"
 msgid "That’s {count, number} questions changed. Publish them, then go on."
 msgstr "문제 {count, number}개가 변경됐어요. 게시한 다음 계속 진행하세요."
 
+#. [practice-question] Puts one more question in a lesson's practice.
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
 msgid "Add a question"

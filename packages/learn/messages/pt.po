@@ -8833,7 +8833,7 @@ msgstr "Parcialmente certo"
 #: src/mock/mock-review-row.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
-msgstr "Certo"
+msgstr "Certa"
 
 #. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review-row.tsx
