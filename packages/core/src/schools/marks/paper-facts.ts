@@ -3,10 +3,10 @@ import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getAttendanceShare } from "../places/attendance";
+import { findPassing } from "../places/passing-rule";
 import { type Scale, localizedSchema, reportCardSchema, scaleSchema } from "../places/place-schema";
 import { getWords } from "../places/place-words";
 import { wordsSchema } from "../places/place-words-schema";
-import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
 import { findColumnScale } from "./book-cell";
 import { type BookTerm } from "./book-term";
@@ -183,7 +183,7 @@ export async function readPaperFacts({
     students: students.map((student) => {
       const { enrollmentId, gradeKey, hasLeft, name, personId, scale } = student;
       const count = attendance.allOf(personId);
-      const passing = ruleFor({ grade: gradeKey, rules: rules.passing, stages: rules.stages });
+      const passing = findPassing({ grade: gradeKey, rules });
       const saved = years.get(enrollmentId) ?? null;
 
       const shownTerms = subjects.map(({ key }) =>
@@ -205,6 +205,10 @@ export async function readPaperFacts({
 
       const ended = isWhole ? yearOf() : [];
       const calculated = saved?.calculated === "waiting" ? null : (saved?.calculated ?? null);
+
+      // Where no mark holds anybody back, saying that they passed says nothing. Too many days missed still says a lot.
+      const saysNothing = passing?.kind === "always" && calculated === "passed";
+
       // Sent to a second exam, they ended the year by its mark.
       // Someone who passes by the rules after all has nobody's word to thank for it.
       const decided =
@@ -219,8 +223,7 @@ export async function readPaperFacts({
         gradeName: grades.get(gradeKey) ?? null,
         hasLeft,
         name: name.full,
-        // Where nobody is held back, saying that they passed says nothing.
-        outcome: isWhole && passing?.kind !== "always" ? (decided ?? calculated) : null,
+        outcome: isWhole && !saysNothing ? (decided ?? calculated) : null,
         personId,
         scale,
         subjects: subjects.map(({ id, key }, index) => {
