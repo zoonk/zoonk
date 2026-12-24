@@ -22,7 +22,8 @@ const toOne = (value: string | string[] | undefined) =>
   typeof value === "string" && isUuid(value) ? value : null;
 
 async function Writing({ searchParams }: Pick<Props, "searchParams">) {
-  const [{ class: asked, for: forPerson, school }, mine] = await Promise.all([
+  const [t, { class: asked, for: forPerson, school, welcome }, mine] = await Promise.all([
+    getExtracted(),
     searchParams,
     getMySchools(),
   ]);
@@ -37,12 +38,26 @@ async function Writing({ searchParams }: Pick<Props, "searchParams">) {
   if (classId) {
     const recipients = readyOrMissing(await getRecipients({ classId }));
 
+    const forPersonId = toOne(forPerson) ?? undefined;
+    const newcomer = recipients.students.find(({ personId }) => personId === forPersonId);
+
     return (
       <NewMessage
         classId={classId}
-        forPersonId={toOne(forPerson) ?? undefined}
+        forPersonId={forPersonId}
         recipients={recipients}
         schoolId={recipients.schoolId}
+        startsWith={
+          welcome && newcomer
+            ? t({
+                description:
+                  "A message a school may send the family of a new student. {name} is the student and {className} the class.",
+                message:
+                  "Welcome! {name} is in {className} from now on. Write to me here whenever you need to.",
+                values: { className: recipients.className, name: newcomer.name },
+              })
+            : undefined
+        }
       />
     );
   }

@@ -134,12 +134,15 @@ export function NewMessage({
   forPersonId,
   recipients,
   schoolId,
+  startsWith = "",
 }: {
   /** Null for a message to the whole school. */
   classId: string | null;
   forPersonId?: string;
   recipients: Recipients | null;
   schoolId: string;
+  /** What's written already, for them to change. */
+  startsWith?: string;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -158,7 +161,7 @@ export function NewMessage({
     () => new Set(forPersonId ? [forPersonId] : []),
   );
 
-  const [words, setWords] = useState("");
+  const [words, setWords] = useState(startsWith);
   const [asks, setAsks] = useState<Asks>("nothing");
   const [options, setOptions] = useState<string[]>(["", ""]);
 

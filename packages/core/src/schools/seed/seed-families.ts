@@ -1,0 +1,208 @@
+import "server-only";
+import { type SchoolMessageCreateManyInput } from "@zoonk/db";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { workInSchool } from "../access/work-in-school";
+import { toDate } from "../day/day-date";
+import { cutIntoTimes } from "../meetings/meeting-times";
+import { toJson } from "../work/to-json";
+import {
+  type SeededName,
+  seededClassId,
+  seededEnrollmentId,
+  seededId,
+  seededPersonId,
+} from "./seeded-ids";
+import { type SeededSchool } from "./write-school";
+
+/** What the names of a school's people stand for below. */
+type Place = {
+  adults: { reads: string; who: SeededName }[];
+  away: SeededName;
+  child: SeededName;
+  className: string;
+  mother: SeededName;
+  school: SeededSchool;
+  teacher: SeededName;
+};
+
+const TRIP = {
+  ar: "نزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30. نرجو إرسال الغداء وسترة.",
+  en: "We visit the science museum on Friday. The bus leaves at 8:30. Please send lunch and a jacket.",
+};
+
+const MEETING = { ends: "19:00", minutes: 10, starts: "18:00" };
+
+/**
+ * A week of a class's talk with its families: a trip one signed and another hasn't opened, a question waiting on a
+ * mother's page, a talk with her, times to meet, and a child nobody explained today. Written as sent, so nothing
+ * leaves for anybody.
+ */
+export async function seedFamilies({
+  adults,
+  away,
+  child,
+  className,
+  mother,
+  school: { key },
+  teacher,
+}: Place): Promise<void> {
+  const now = new Date();
+  const ago = (hours: number) => new Date(now.getTime() - hours * MS_PER_HOUR);
+  const personId = (name: SeededName) => seededPersonId(key, name);
+  const messageId = (name: string) => seededId(key, "message", name);
+
+  await workInSchool(seededId(key, "school"), async ({ db, school }) => {
+    for (const { reads, who } of adults) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db.contact.updateMany({
+        data: { language: reads },
+        where: { personId: personId(who) },
+      });
+    }
+
+    const today = getIsoDay({ now, timeZone: school.timeZone });
+    const absenceId = seededId(key, "absence", ...away);
+
+    await db.absence.createMany({
+      data: {
+        endsOn: toDate(today),
+        id: absenceId,
+        personId: personId(away),
+        startsOn: toDate(today),
+        state: "asked",
+      },
+      skipDuplicates: true,
+    });
+
+    const byTeacher = { language: "en", senderId: personId(teacher) };
+
+    const messages: SchoolMessageCreateManyInput[] = [
+      {
+        ...byTeacher,
+        asks: toJson({ kind: "signature" }),
+        audience: { className, count: 2, isAll: false, withoutAdult: [] },
+        createdAt: ago(50),
+        id: messageId("trip"),
+        translations: toJson({ ar: { options: [], words: TRIP.ar } }),
+        words: TRIP.en,
+      },
+      {
+        aboutId: personId(child),
+        createdAt: ago(26),
+        fromFamily: true,
+        id: messageId("question"),
+        language: "en",
+        senderId: personId(mother),
+        words: `Hi! ${child[0]} forgot the science book at school. Is the homework online too?`,
+      },
+      {
+        ...byTeacher,
+        aboutId: personId(child),
+        createdAt: ago(25),
+        id: messageId("reply"),
+        threadId: messageId("question"),
+        words: "It is, all of it. The book will be on the front desk tomorrow.",
+      },
+      {
+        ...byTeacher,
+        aboutId: personId(child),
+        asks: toJson({ kind: "yesNo" }),
+        createdAt: ago(3),
+        id: messageId("poster"),
+        words: `Can ${child[0]} stay until 4:30 on Thursday to finish the science poster?`,
+      },
+      {
+        ...byTeacher,
+        aboutId: personId(child),
+        asks: toJson({ kind: "meeting", teacherId: personId(teacher) }),
+        createdAt: ago(2),
+        id: messageId("meeting"),
+        words: "",
+      },
+      {
+        aboutId: personId(away),
+        absenceId,
+        asks: toJson({ kind: "absence" }),
+        createdAt: ago(1),
+        id: messageId("absence"),
+        isUrgent: true,
+        language: "en",
+        words: "",
+      },
+    ];
+
+    await db.schoolMessage.createMany({ data: messages, skipDuplicates: true });
+
+    const grandparent = adults.find(({ who }) => who !== mother)?.who ?? mother;
+    const signed = { answer: { choice: "signed", file: null, voice: null, words: null } };
+
+    const copies = [
+      { child, message: "trip", person: mother, ...signed, answeredAt: ago(48), openedAt: ago(48) },
+      { child: away, message: "trip", person: grandparent },
+      { child, message: "question", openedAt: ago(25), person: teacher },
+      { child, message: "reply", openedAt: ago(24), person: mother },
+      { child, message: "poster", person: mother },
+      { child, message: "meeting", person: mother },
+      { child: away, message: "absence", person: grandparent },
+    ];
+
+    await db.messageDelivery.createMany({
+      data: copies.map(({ child: about, message, person, ...copy }) => ({
+        ...copy,
+        childIds: [personId(about)],
+        id: seededId(key, "delivery", message, ...person),
+        messageId: messageId(message),
+        personId: personId(person),
+        state: "sent" as const,
+      })),
+      skipDuplicates: true,
+    });
+
+    const evening = { ...MEETING, day: addIsoDays({ day: today, days: 3 }) };
+
+    await db.meetingSlot.createMany({
+      data: cutIntoTimes({ ...evening, timeZone: school.timeZone }).map((slot, index) => ({
+        ...slot,
+        how: "inPerson",
+        id: seededId(key, "slot", String(index)),
+        place: "Room 4",
+        teacherId: personId(teacher),
+      })),
+      skipDuplicates: true,
+    });
+
+    // The class said who's away, which is why anybody asks.
+    const classId = seededClassId(key, className);
+    const rollId = seededId(key, "roll", "absence");
+
+    const taken = await db.attendanceRoll.count({ where: { classId, day: toDate(today) } });
+
+    if (taken === 0) {
+      const enrolled = await db.enrollment.findMany({ select: { id: true }, where: { classId } });
+
+      await db.attendanceRoll.createMany({
+        data: {
+          classId,
+          day: toDate(today),
+          expected: enrolled.map(({ id }) => id),
+          id: rollId,
+          takenAt: ago(1),
+          takenById: personId(teacher),
+        },
+        skipDuplicates: true,
+      });
+
+      await db.attendanceMark.createMany({
+        data: {
+          classId,
+          code: "unexcused",
+          enrollmentId: seededEnrollmentId(key, away),
+          meaning: "unexcused",
+          rollId,
+        },
+        skipDuplicates: true,
+      });
+    }
+  });
+}

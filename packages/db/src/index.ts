@@ -232,8 +232,8 @@ export type { AbsenceWhereInput } from "./generated/prisma/models/Absence";
 export type {
   MessageDeliveryGetPayload,
   MessageDeliveryInclude,
-  MessageDeliveryUpdateInput,
 } from "./generated/prisma/models/MessageDelivery";
+export type { SchoolMessageCreateManyInput } from "./generated/prisma/models/SchoolMessage";
 export type { SchoolCreateManyInput, SchoolWhereInput } from "./generated/prisma/models/School";
 export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";

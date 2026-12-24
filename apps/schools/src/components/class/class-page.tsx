@@ -6,6 +6,7 @@ import {
   getClassWorkPath,
   getGivePath,
   getGradesPath,
+  getNewMessagePath,
 } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
@@ -14,7 +15,13 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { ClipboardCheckIcon, HandIcon, KeyRoundIcon, PlusIcon } from "lucide-react";
+import {
+  ClipboardCheckIcon,
+  HandIcon,
+  KeyRoundIcon,
+  MessageCircleIcon,
+  PlusIcon,
+} from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 /** The top of every page about one class. */
@@ -46,6 +53,15 @@ export async function ClassPage({
     <PlaceChildPage
       actions={
         <>
+          {may.writeFamilies && (
+            <LearnLink
+              aria-label={t("Write to the families")}
+              className={buttonVariants({ size: "icon-bar", variant: "outline" })}
+              href={getNewMessagePath({ classId: id })}
+            >
+              <MessageCircleIcon aria-hidden="true" />
+            </LearnLink>
+          )}
           {may.seeKeys && (
             <LearnLink
               aria-label={t("How students sign in")}
