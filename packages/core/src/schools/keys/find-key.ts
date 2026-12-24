@@ -1,7 +1,7 @@
 import "server-only";
 import { type SchoolKey, type SchoolKeyKind, prisma } from "@zoonk/db";
 import { digestCode, readKeyLink } from "./derive-key";
-import { readTypedCode } from "./key-code";
+import { CODE_LENGTH, INVITATION_LENGTH, readTypedCode } from "./key-code";
 
 /** The key a typed code opens, live or not, in whichever school it is. */
 export function findKeyByCode({
@@ -11,9 +11,8 @@ export function findKeyByCode({
   code: string;
   kind: "classCode" | "invitation";
 }): Promise<SchoolKey | null> {
-  return prisma.schoolKey.findUnique({
-    where: { digest: digestCode({ code: readTypedCode(code), kind }) },
-  });
+  const typed = readTypedCode(code, kind === "invitation" ? INVITATION_LENGTH : CODE_LENGTH);
+  return prisma.schoolKey.findUnique({ where: { digest: digestCode({ code: typed, kind }) } });
 }
 
 /** The same for what a square or an email's link holds. Null for one nobody signed. */

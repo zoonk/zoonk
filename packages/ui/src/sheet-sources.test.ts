@@ -26,7 +26,7 @@ const FILES = {
   "app/pricing/page.tsx": `import "@/site.css"; import { Plans } from "@/screens/plans"; export default Plans;`,
   "app/today/layout.tsx": `import "@/app/utilities.css"; export default function Layout() { return null; }`,
   "app/today/page.tsx": `import { Today } from "@/screens/today"; export default Today;`,
-  "app/utilities.css": `@source "./"; @source "../screens"; @source "../node_modules/charts/dist/*.js";`,
+  "app/utilities.css": `@source "./"; @source "../screens"; @source "../shared/badge.tsx"; @source "../node_modules/charts/dist/*.js";`,
   "screens/frame.tsx": `export function Frame() { return null; }`,
   "screens/kinds.ts": `export type Kind = "free";`,
   "screens/lost.tsx": `import "@/site.css"; export default function Lost() { return null; }`,
@@ -36,6 +36,9 @@ const FILES = {
   "screens/terms.mdx": `import { Table } from "@/screens/table";\n\n# Terms\n\n<Table />\n`,
   "screens/today.tsx": TODAY,
   "server/prices.ts": `export const prices = [];`,
+  // The one file of its folder the app scans.
+  "shared/badge.tsx": `export function Badge() { return <i className="lined!" />; }`,
+  "shared/crown.tsx": `export function Crown() { return <i className="gilded!" />; }`,
   "site.css": "",
 };
 
@@ -84,6 +87,7 @@ describe(findSheetSources, () => {
     expect(found.important).toStrictEqual([
       "!done",
       "data-[held=checked]:tinted!",
+      "lined!",
       "padded-0!",
       "pinned!",
     ]);

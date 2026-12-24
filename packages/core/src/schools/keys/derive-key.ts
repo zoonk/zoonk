@@ -3,7 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { type SchoolKeyKind } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { digestSecret } from "../access/seal";
-import { CODE_LENGTH, CODE_LETTERS } from "./key-code";
+import { CODE_LENGTH, CODE_LETTERS, INVITATION_LENGTH } from "./key-code";
 import { KEY_PICTURES, type KeyPicture, PICTURES_TO_TAP } from "./key-pictures";
 
 /**
@@ -26,7 +26,9 @@ function drawNumbers({ count, key, size }: { count: number; key: Key; size: numb
 }
 
 export function deriveCode(key: Key): string {
-  return drawNumbers({ count: CODE_LENGTH, key, size: CODE_LETTERS.length })
+  const count = key.kind === "invitation" ? INVITATION_LENGTH : CODE_LENGTH;
+
+  return drawNumbers({ count, key, size: CODE_LETTERS.length })
     .map((index) => CODE_LETTERS[index])
     .join("");
 }

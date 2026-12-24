@@ -8,19 +8,29 @@ import {
   InputOTPSlot,
 } from "@zoonk/ui/components/input-otp";
 
-const PLACES = Array.from({ length: CODE_LENGTH }, (_, index) => index);
-const HALF = CODE_LENGTH / 2;
-
 type Props = Pick<InputOTPProps, "autoFocus" | "disabled"> & {
   code: string;
   isWrong: boolean;
   label: string;
+  /** How many letters it has. A class's or a card's, unless it says. */
+  length?: number;
   onChange: (code: string) => void;
   onComplete: (code: string) => void;
 };
 
 /** A code from a board, a card or a letter: `K7M-2QP`, in any case, pasted with or without its dash. */
-export function LetterCode({ code, isWrong, label, onChange, onComplete, ...props }: Props) {
+export function LetterCode({
+  code,
+  isWrong,
+  label,
+  length = CODE_LENGTH,
+  onChange,
+  onComplete,
+  ...props
+}: Props) {
+  const read = (typed: string) => readTypedCode(typed, length);
+  const places = Array.from({ length }, (_, index) => index);
+
   return (
     <InputOTP
       aria-invalid={isWrong}
@@ -29,23 +39,23 @@ export function LetterCode({ code, isWrong, label, onChange, onComplete, ...prop
       autoComplete="off"
       autoCorrect="off"
       inputMode="text"
-      maxLength={CODE_LENGTH}
+      maxLength={length}
       name="code"
-      onChange={(typed) => onChange(readTypedCode(typed))}
-      onComplete={(typed: string) => onComplete(readTypedCode(typed))}
-      pasteTransformer={readTypedCode}
+      onChange={(typed) => onChange(read(typed))}
+      onComplete={(typed: string) => onComplete(read(typed))}
+      pasteTransformer={read}
       required
       value={code}
       {...props}
     >
       <InputOTPGroup>
-        {PLACES.slice(0, HALF).map((index) => (
+        {places.slice(0, length / 2).map((index) => (
           <InputOTPSlot aria-invalid={isWrong} index={index} key={index} />
         ))}
       </InputOTPGroup>
       <span aria-hidden="true" className="bg-foreground/30 h-0.5 w-3 shrink-0 rounded-full" />
       <InputOTPGroup>
-        {PLACES.slice(HALF).map((index) => (
+        {places.slice(length / 2).map((index) => (
           <InputOTPSlot aria-invalid={isWrong} index={index} key={index} />
         ))}
       </InputOTPGroup>

@@ -1,5 +1,6 @@
 "use server";
 
+import { runChange } from "@/lib/run-change";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { changeAiSettings } from "@zoonk/core/schools/ai/ai-settings";
 import { changeHelpers } from "@zoonk/core/schools/safety/helper-settings";
@@ -14,15 +15,6 @@ export async function changeAiAction(
   return answer?.status === "ready";
 }
 
-/** `reason` is set when the school's own rules refused it. */
-export async function changeHelpersAction(
-  input: Unchecked<z.input<typeof changeHelpers.input>>,
-): Promise<{ isSaved: boolean; reason: string | null }> {
-  const sent = changeHelpers.input.safeParse(input);
-  const answer = sent.success ? await changeSchool(changeHelpers, sent.data) : null;
-
-  return {
-    isSaved: answer?.status === "ready",
-    reason: answer?.status === "refused" ? answer.reason : null,
-  };
+export async function changeHelpersAction(sent: Unchecked<z.input<typeof changeHelpers.input>>) {
+  return runChange(changeHelpers, sent);
 }

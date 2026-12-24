@@ -77,14 +77,14 @@ async function SignInIdea() {
       })}
       lead={t({
         description: "Under “No email. No password.”",
-        message: "They sign in with a printed card, or with their number and three pictures.",
+        message: "They sign in with a printed card, or with their number and their pictures.",
       })}
       scene={
         <Scene height={760} phone={540}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A child signing in by picking three pictures.",
+              message: "A child signing in by picking their pictures.",
             })}
             at={[110, 60, 380, 4]}
             cut={580}

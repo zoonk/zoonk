@@ -6,8 +6,9 @@ import { changeSchool } from "../access/run-school-capability";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { findPlace } from "../places/find-place";
 import { toJson } from "../work/to-json";
+import { ASKED, WHY } from "./ask-reasons";
 import { listHelpers } from "./helpers";
-import { ASKED, WHY, findGoing, holdAsks, openAsk, whoKnows } from "./open-asks";
+import { findGoing, holdAsks, openAsk, whoKnows } from "./open-asks";
 import { readTold } from "./plan-telling";
 import { startTellingHelpers } from "./tell-helpers";
 

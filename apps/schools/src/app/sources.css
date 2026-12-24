@@ -1,7 +1,5 @@
 @import "@zoonk/player/questions/sources.css";
+@import "./kit.sources.css";
 
+/* `kit.sources.css` lists the shared files to scan and is written before each build (`site-sheet.ts`). */
 @source "../";
-@source "../../../../packages/learn/src";
-@source "../../../../packages/learner-web/src";
-@source "../../../../packages/player/src";
-@source "../../../../packages/ui/src";

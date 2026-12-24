@@ -43,8 +43,24 @@ export async function signInStudent({
   await nameHelpers(schoolId);
   const token = randomUUID();
 
+  const card = await asSchool(schoolId, async (db) => {
+    const { id } = await db.enrollment.findFirstOrThrow({ where: { endsOn: null, personId } });
+
+    return db.schoolKey.create({
+      data: { digest: randomUUID(), enrollmentId: id, kind: "card" },
+      select: { id: true },
+    });
+  });
+
   await prisma.schoolSession.create({
-    data: { endsAt: FAR, kind: "student", personId, schoolId, tokenDigest: digestToken(token) },
+    data: {
+      endsAt: FAR,
+      keyId: card.id,
+      kind: "student",
+      personId,
+      schoolId,
+      tokenDigest: digestToken(token),
+    },
   });
 
   await context.addCookies([

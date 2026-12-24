@@ -8,17 +8,9 @@ import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listNoteKinds } from "../notes/note-kinds";
 import { openWords } from "../work/own-words";
+import { ASKED, HURT, WHY, WROTE } from "./ask-reasons";
 import { listHelpers } from "./helpers";
-import {
-  ASKED,
-  HURT,
-  WHY,
-  WROTE,
-  findGoing,
-  openAsks,
-  seenNotesSchema,
-  whoKnows,
-} from "./open-asks";
+import { findGoing, openAsks, seenNotesSchema, whoKnows } from "./open-asks";
 import { readTold } from "./plan-telling";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });

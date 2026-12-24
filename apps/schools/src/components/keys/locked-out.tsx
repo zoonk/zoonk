@@ -10,17 +10,34 @@ import {
 import { CircleAlertIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
-/** On Today: a child who can't get in, and the page that lets them. Nothing when everyone can. */
+/** On Today: a child who can't get in, or a class somebody may be guessing at, and the page that settles it. */
 export async function LockedOut() {
   const [t, answer] = await Promise.all([getExtracted(), getLockedOut()]);
 
-  if (answer.status !== "ready" || answer.data.length === 0) {
+  if (answer.status !== "ready") {
+    return null;
+  }
+
+  const { guessedAt, students } = answer.data;
+
+  if (guessedAt.length + students.length === 0) {
     return null;
   }
 
   return (
     <ListGroup>
-      {answer.data.map(({ classId, className, enrollmentId, name }) => (
+      {guessedAt.map(({ classId, className }) => (
+        <ListRowLink href={`/classes/${classId}/keys`} key={classId}>
+          <ListRowIcon>
+            <CircleAlertIcon aria-hidden="true" className="text-warning" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Too many wrong tries to sign in today")}</ListRowTitle>
+          </ListRowContent>
+          <ListRowTrailing>{className}</ListRowTrailing>
+        </ListRowLink>
+      ))}
+      {students.map(({ classId, className, enrollmentId, name }) => (
         <ListRowLink href={`/classes/${classId}/keys`} key={enrollmentId}>
           <ListRowIcon>
             <CircleAlertIcon aria-hidden="true" className="text-warning" />

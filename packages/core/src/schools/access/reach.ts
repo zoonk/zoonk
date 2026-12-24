@@ -1,4 +1,5 @@
 import "server-only";
+import { ASKED, WROTE } from "../safety/ask-reasons";
 import { type SchoolArea } from "./areas";
 import { type Grant } from "./grants";
 import { type SchoolsDb } from "./in-schools";
@@ -176,8 +177,11 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
     { classSubject: { classId: { in: ownClassIds(scope) } } },
   ],
   classSubject: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
-  // Who asked for someone is read in its own area alone.
-  concern: (scope) => (scope.area === "care" ? byPerson(scope) : []),
+  // Who asked for someone is read by the people the school named, in a query of their own.
+  concern: (scope) =>
+    scope.area === "care"
+      ? byPerson(scope).map((where) => ({ AND: [where, { why: { notIn: [ASKED, WROTE] } }] }))
+      : [],
   contact: byPerson,
   // A school's own curriculum. What's official is everyone's, and read from the shared library.
   curriculumFramework: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],

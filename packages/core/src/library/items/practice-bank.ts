@@ -1,28 +1,24 @@
 import "server-only";
-import { type Item, prisma } from "@zoonk/db";
-import { ContentStage } from "@zoonk/db/enums";
+import { ContentStage, type Item, prisma } from "@zoonk/db";
+import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
-import { LIBRARY_BANK } from "./question-bank";
+import { lessonBank } from "./question-bank";
 
 /** Code grades each of these alone, so practice never waits for a person. */
 const FORMATS = ["matchPairs", "multipleChoice", "numeric", "order", "trueFalse"] as const;
 const MOST_CANDIDATES = 80;
 
+/** Null is zoonk.com's own, for teens and adults. */
 const EVERY_STAGE = [null, ...Object.values(ContentStage)];
 
-/**
- * Checked questions of Zoonk's own library, open to anyone and in use, for readers of any age unless `stages`
- * says which. Whoever picks from them keeps to what the class is old enough for.
- */
+/** Checked questions of Zoonk's own library, written for these ages, open to anyone and in use. */
 function askableWhere(stages: readonly (ContentStage | null)[] = EVERY_STAGE) {
-  return {
-    AND: [
-      { OR: stages.map((stage) => getItemAudienceFilter({ bank: { ...LIBRARY_BANK, stage } })) },
-      getPublicItemFilter(),
-    ],
-    format: { in: [...FORMATS] },
-  };
+  const byStage = stages.map((stage) =>
+    getItemAudienceFilter({ bank: lessonBank({ owner: LIBRARY_OWNER, stage }) }),
+  );
+
+  return { AND: [{ OR: byStage }, getPublicItemFilter()], format: { in: [...FORMATS] } };
 }
 
 export type PracticeCandidate = Pick<Item, "difficulty" | "format" | "id" | "skillId" | "stage">;

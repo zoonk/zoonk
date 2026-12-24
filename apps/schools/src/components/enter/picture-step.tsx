@@ -59,7 +59,7 @@ function TappedDots({ count, isWrong }: { count: number; isWrong: boolean }) {
 }
 
 /**
- * Three pictures in order. None stays marked after the tap, so whoever sits beside them learns nothing from
+ * Their pictures in order. None stays marked after the tap, so whoever sits beside them learns nothing from
  * the screen.
  */
 export function PictureStep({
@@ -125,7 +125,7 @@ export function PictureStep({
       </header>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center px-(--page-gutter) pb-8 sm:max-w-xl sm:pt-6">
         <h1 className="flex flex-col items-center gap-2">
-          <span className="sr-only">{t("Tap your three pictures")}</span>
+          <span className="sr-only">{t("Tap your pictures")}</span>
           <span className="bg-muted flex size-20 items-center justify-center rounded-full text-3xl font-semibold tabular-nums">
             {number}
           </span>

@@ -6,16 +6,9 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { toJson } from "../work/to-json";
+import { HURT, WHY, WROTE } from "./ask-reasons";
 import { type Helper } from "./helpers";
 import { type ToldStep, listWhoKnows, readTold } from "./plan-telling";
-
-/** `Concern.why` of what reaches the people the school named, and nobody else. */
-export const ASKED = "askedForPerson";
-export const WROTE = "wroteSomething";
-/** An adult wrote down something serious, such as that they hurt someone. */
-export const HURT = "hurtSomeone";
-
-export const WHY = [ASKED, WROTE, HURT] as const;
 
 /** `Concern.seen` of something serious: the notes that say it. */
 export const seenNotesSchema = z.array(z.object({ noteId: z.string() }));
