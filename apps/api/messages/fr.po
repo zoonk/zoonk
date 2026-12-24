@@ -30,6 +30,16 @@ msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "Consulte tes e-mails"
 
+#: src/app/auth/[locale]/claim/page.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr ""
+
+#: src/app/auth/[locale]/claim/page.tsx
+msgctxt "KPL2U8"
+msgid "Step {current, number} of {total, number}"
+msgstr ""
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -360,6 +370,42 @@ msgstr "Le total atteint {total} pour le moment. Tu peux fixer une limite mensue
 msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "La facture de {company} est bien plus élevée que le mois dernier"
+
+#. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
+#: src/lib/brands/setup-email.ts
+msgctxt "3HRWWL"
+msgid "We wrote your courses. Only you can see them until you go live."
+msgstr ""
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr ""
+
+#. Email subject. {company} is the company whose courses are written.
+#: src/lib/brands/setup-email.ts
+msgctxt "luw6Cx"
+msgid "The {company} academy is ready"
+msgstr ""
+
+#. Email to a company's owners who started making its academy a day ago and stopped halfway.
+#: src/lib/brands/setup-email.ts
+msgctxt "a2qO9Q"
+msgid "Everything you added is saved. Go on from where you stopped."
+msgstr ""
+
+#. Button in an email to a company's owners. Opens the step where they stopped making its academy.
+#: src/lib/brands/setup-email.ts
+msgctxt "RTVXrA"
+msgid "Go on"
+msgstr ""
+
+#. Email subject. {company} is a company whose academy isn't open to its customers yet.
+#: src/lib/brands/setup-email.ts
+msgctxt "XrTxP9"
+msgid "The {company} academy isn’t live yet"
+msgstr ""
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

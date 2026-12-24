@@ -1721,6 +1721,12 @@ msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "밴드 {score}"
 
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "링크를 복사했어요"
+
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
 msgctxt "BkpBqH"
@@ -7271,12 +7277,6 @@ msgstr "맵을 만들면 무료 레슨 이용 횟수에 포함돼요."
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "모두 만들기"
-
-#: src/mind-maps/own-map-controls.tsx
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "링크를 복사했어요"
 
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "Uc2GWH"
