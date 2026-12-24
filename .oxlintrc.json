@@ -585,7 +585,7 @@
           {
             "patterns": [
               {
-                "group": ["@prisma/orm-*/**", "arktype", "arktype/**"],
+                "group": ["@prisma/orm-*/**"],
                 "allowTypeImports": true,
                 "message": "Take Prisma's code from ./shared-prisma, and add what's missing to prisma-code.ts. A server holds several copies of this package, and Prisma refuses a value another copy of its code made."
               }
@@ -595,11 +595,7 @@
       }
     },
     {
-      "files": [
-        "packages/db/src/interpret-schemas.ts",
-        "packages/db/src/migrations/**",
-        "packages/db/src/prisma-code.ts"
-      ],
+      "files": ["packages/db/src/migrations/**", "packages/db/src/prisma-code.ts"],
       "rules": { "eslint/no-restricted-imports": "off" }
     },
     {

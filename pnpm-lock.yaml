@@ -344,6 +344,10 @@ overrides:
   ai-sdk-provider-codex-cli>@openai/codex: '-'
   katex: 0.19.1
   '@better-auth/passkey>@simplewebauthn/server': 14.2.1
+  '@prisma/orm-family-sql>arktype': 3.0.11
+  '@prisma/orm-framework>arktype': 3.0.11
+  '@prisma/orm-postgres>arktype': 3.0.11
+  '@prisma/orm-target-postgres>arktype': 3.0.11
   '@swc/core': 1.16.30
   '@hono/node-server@>=1.19.10 <2.1.6': ^2.1.6
   diff@>=5.0.0 <5.2.2: ^5.2.2
@@ -1618,9 +1622,6 @@ importers:
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
-      arktype:
-        specifier: 2.2.10
-        version: 2.2.10
       next:
         specifier: 'catalog:'
         version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7160,6 +7161,10 @@ packages:
 
   arktype@2.2.10:
     resolution: {integrity: sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA==}
+
+  arktype@3.0.11:
+    resolution: {integrity: sha512-mkhguHJrbhTv6QOT4uJR4u/kvrSS33kpyU5ams9ZOTIQN6Nnv8OP3OjDFNjMd1PJJHsM+UYNqII0CO6t1TEknQ==}
+    hasBin: true
 
   asn1js@3.1.0:
     resolution: {integrity: sha512-HWYi1THkOqguCiO+vwj09ZkQFD2kKEsejYHAYCtX0D80WVdoDnvRc9IukXX/jeb0T9NRWJnRtqwdbHltnFjwXA==}
@@ -13191,7 +13196,7 @@ snapshots:
       '@prisma/orm-framework': 8.0.1(typescript@7.1.2)
       '@prisma/orm-toolchain': 8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
       '@standard-schema/spec': 1.1.0
-      arktype: 2.2.10
+      arktype: 3.0.11
       pathe: 2.0.3
       pluralize: 8.0.0
       tinyglobby: 0.2.17
@@ -13202,7 +13207,7 @@ snapshots:
   '@prisma/orm-framework@8.0.1(typescript@7.1.2)':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      arktype: 2.2.10
+      arktype: 3.0.11
       bignumber.js: 11.1.5
       pathe: 2.0.3
       temporal-spec: 1.0.1
@@ -13219,7 +13224,7 @@ snapshots:
       '@prisma/orm-toolchain': 8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
       '@types/node': 26.1.2
       '@types/pg': 8.23.1
-      arktype: 2.2.10
+      arktype: 3.0.11
       bignumber.js: 11.1.5
       pathe: 2.0.3
       pg: 8.23.1
@@ -13238,7 +13243,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       '@types/node': 26.1.2
       '@types/pg': 8.23.1
-      arktype: 2.2.10
+      arktype: 3.0.11
       pathe: 2.0.3
       pg: 8.23.1
       pg-connection-string: 2.14.0
@@ -15345,6 +15350,8 @@ snapshots:
       '@ark/schema': 0.56.9
       '@ark/util': 0.56.9
       arkregex: 0.0.15
+
+  arktype@3.0.11: {}
 
   asn1js@3.1.0:
     dependencies:
