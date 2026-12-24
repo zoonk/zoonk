@@ -5,6 +5,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { settleHold } from "../../brands/billing/holds";
 import { renderPdfPage } from "../../library/sources/render-pdf-page";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
@@ -109,6 +110,9 @@ export async function readMyCertificatePhoto({
 
     return toCertificateReading(data, whose);
   });
+
+  // A photo that couldn't be opened made no call, and only a call ends a hold by itself.
+  await settleHold(holdId);
 
   if (error) {
     reportFailure("A certificate's photo couldn't be read", { error });

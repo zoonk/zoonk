@@ -3,6 +3,7 @@ import { readCertificatePhoto } from "@zoonk/ai/tasks/teams/read-certificate-pho
 import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { certificateOf, sheetOf } from "../_test-utils/files-of";
+import { readMonth, startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { keepSentFile, storeProofFile } from "./proof-files";
@@ -86,5 +87,20 @@ describe("the photo of a sheet or a certificate", () => {
 
     await expect(read(nina.id)).resolves.toStrictEqual({ reason: "off", status: "refused" });
     expect(readCertificatePhoto).not.toHaveBeenCalled();
+  });
+
+  it("that can’t be opened costs the company nothing, and sets nothing aside", async () => {
+    await startPaying(world);
+    const { organizationId } = world;
+    const url = certificateOf({ organizationId, personId: world.people.nina.id });
+
+    await expect(
+      world.as("nina", () => readMyCertificatePhoto({ company: company(), url })),
+    ).resolves.toStrictEqual({ reason: "notRead", status: "refused" });
+
+    await expect(readMonth(organizationId)).resolves.toMatchObject({
+      reservedMicros: 0n,
+      settledMicros: 0n,
+    });
   });
 });
