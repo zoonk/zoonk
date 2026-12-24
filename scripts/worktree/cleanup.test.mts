@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { stopProcessesInRemovedDirectories } from "./cleanup.mts";
+import { run } from "./postgres.mts";
 
 const hasLsof = !spawnSync("lsof", ["-v"]).error;
 const children: ChildProcess[] = [];
@@ -61,5 +62,15 @@ describe.skipIf(!hasLsof)(stopProcessesInRemovedDirectories, () => {
     expect(inRecreated.exitCode).toBeNull();
 
     rmSync(root, { force: true, recursive: true });
+  });
+});
+
+describe(run, () => {
+  it("lets go of a command that never answers, so a setup still ends", async () => {
+    const code = `process.on("SIGTERM", () => {}); setInterval(() => {}, 1000)`;
+
+    await expect(
+      run({ args: ["--eval", code], command: process.execPath, limitMs: 200 }),
+    ).rejects.toThrow("didn't answer");
   });
 });

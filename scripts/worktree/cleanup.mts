@@ -5,6 +5,9 @@ import { worktreeDatabasePrefix } from "../../packages/db/src/local-database-nam
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { postgresEnvironment, query, run, sqlLiteral } from "./postgres.mts";
 
+/** It looks at every process, so one that's stuck inside macOS makes it wait forever. */
+const LSOF_LIMIT_MS = 10_000;
+
 /** Every copy a worktree owns, the ones an agent made by hand from its own included. */
 const WORKTREE_DATABASES = "'^zoonk_wt_[a-f0-9]{12}_'";
 
@@ -43,6 +46,7 @@ export async function listProcessDirectories(): Promise<{ directory: string; pid
   const listing = await run({
     args: ["-a", "-d", "cwd", "-u", userInfo().username, "-Fpn"],
     command: "lsof",
+    limitMs: LSOF_LIMIT_MS,
   });
 
   return listing.split(/^p/mu).flatMap((record) => {
