@@ -343,6 +343,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       return ready(
         changeSchool(answerTest, {
           answer: { selectedIndex: choices.indexOf(right) },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId,
           submissionId: randomUUID(),
@@ -401,6 +402,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       await ready(
         changeSchool(answerTest, {
           answer: { text: "Because of its wheels." },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: written?.id ?? "",
           submissionId: randomUUID(),

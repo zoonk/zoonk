@@ -58,11 +58,13 @@ export const seePractice = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seePractice",
   output: practiceSchema.nullable(),
-  run: async ({ actor, db, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const found = await findStudentInClass({
       classId: target.classId,
       db,
+      now,
       personId: actor.personId,
+      school,
     });
 
     const practice = await readPractice(db, assignmentId);
@@ -102,9 +104,9 @@ export const startPractice = defineSchoolChange({
   isOwnWork: true,
   name: "startPractice",
   output: z.object({ workId: uuidSchema() }),
-  run: async ({ actor, db, now, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
 
     if (!found || !(await readPractice(db, assignmentId))) {
       return refuse("notForYou");

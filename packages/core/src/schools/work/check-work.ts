@@ -10,11 +10,13 @@ import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
+import { endTry } from "../tests/end-try";
+import { isTryOver } from "../tests/test-clock";
 import { MOST_POINTS } from "../writing/rubric-point";
 import { type DecidedPoint, decidedPointSchema } from "../writing/writing-points";
 import { toWritingToCheck, writingToCheckSchema } from "../writing/writing-to-check";
 import { type RubricRow } from "./assignment-content";
-import { listQuestionTexts } from "./given-rows";
+import { WAITING_ANSWERS, findWorkState, listQuestionTexts } from "./given-rows";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
 import { holdWork } from "./hold-work";
 import { openWords } from "./own-words";
@@ -77,10 +79,6 @@ function toAnswerFiles({ answer }: Pick<WorkAnswer, "answer">) {
   return picture ? [{ kind: getWorkFileKind(picture), name: picture }] : [];
 }
 
-function findWorks(personId: string | undefined) {
-  return { answers: { some: { verdict: "waiting" as const } }, personId };
-}
-
 /** What only a teacher can read, one question at a time and all its students together. */
 export const seeToCheck = defineSchoolRead({
   area: "work",
@@ -94,18 +92,23 @@ export const seeToCheck = defineSchoolRead({
     const isHandIn = task !== null;
 
     const all = await db.work.findMany({
-      include: { answers: { where: { verdict: "waiting" } } },
-      where: { assignmentId, ...(isHandIn ? { personId } : findWorks(personId)) },
+      include: { ...WAITING_ANSWERS, answers: { where: { verdict: "waiting" } } },
+      where: { assignmentId, personId },
     });
 
-    // For one student, also what they handed in and was read already.
-    const found = isHandIn
-      ? all.filter(({ state }) => (personId ? state !== "started" : state === "handedIn"))
-      : all;
+    const works = [...Map.groupBy(all, ({ enrollmentId }) => enrollmentId).values()].flatMap(
+      (tries) => {
+        const state = findWorkState({ asked: assignment, now, tries });
+        const latest = findLatestTry(tries.filter((one) => !isHandIn || one.state !== "started"));
 
-    // An older try was already answered with "another try".
-    const works = [...Map.groupBy(found, ({ enrollmentId }) => enrollmentId).values()].flatMap(
-      (tries) => (task ? (findLatestTry(tries) ?? []) : tries),
+        // For one student, also what they handed in and was read already.
+        if (!latest || (state !== "toCheck" && !(isHandIn && personId))) {
+          return [];
+        }
+
+        // An older try of a task was answered with "another try", and of a test only the latest counts.
+        return isHandIn || assignment.kind === "test" ? [latest] : tries;
+      },
     );
 
     const students = await listExpectedStudents({
@@ -207,10 +210,20 @@ export const checkAnswer = defineSchoolChange({
       return refuse("notTheirs");
     }
 
-    const closed = await holdClosedTest({ assignmentId: held.assignment.id, db, now, school });
+    const { assignment, work } = held;
+    const closed = await holdClosedTest({ assignmentId: assignment.id, db, now, school });
+
+    // Until a test is over, what they wrote can still become something else.
+    if (assignment.kind === "test") {
+      if (!isTryOver({ closesAt: assignment.dueAt, now, work })) {
+        return refuse("notHandedIn");
+      }
+
+      await endTry({ db, finishedAt: work.endsAt ?? now, workId });
+    }
 
     const { questionKey } = answer;
-    const worth = getPoints({ content: held.assignment.content, questionKey });
+    const worth = getPoints({ content: assignment.content, questionKey });
     const isUndone = verdict === "waiting";
     const points = { right: worth, waiting: null, wrong: worth && 0 }[verdict];
 
@@ -232,7 +245,7 @@ export const checkAnswer = defineSchoolChange({
 
     return {
       after: { verdict, words: words || null, ...settled },
-      before: { verdict: answer.verdict, words: held.work.reply },
+      before: { verdict: answer.verdict, words: work.reply },
       output: { verdict },
     };
   },

@@ -37,6 +37,7 @@ describe("sharing what a test gave", () => {
       await ready(
         changeSchool(answerTest, {
           answer: { selectedIndex: 0 },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: open?.questions[0]?.questionId ?? "",
           submissionId: randomUUID(),

@@ -33,9 +33,9 @@ export const seeOwnReply = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeOwnReply",
   output: replySchema.nullable(),
-  run: async ({ actor, db, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
     const { kind, lessonId, title } = assignment;
 

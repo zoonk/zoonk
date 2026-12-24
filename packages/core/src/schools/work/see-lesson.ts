@@ -27,12 +27,18 @@ export const seeGivenWork = defineSchoolRead({
     courseId: uuidSchema().nullable(),
     lesson: z.object(lessonAtVersion).nullable(),
   }),
-  run: async ({ actor, db, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const { classId, classSubjectId, lessonId, lessonVersion } =
       await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
 
     const { personId } = actor;
-    const found = await findStudentInClass({ classId: target.classId ?? classId, db, personId });
+    const found = await findStudentInClass({
+      classId: target.classId ?? classId,
+      db,
+      personId,
+      now,
+      school,
+    });
 
     return {
       classSubjectId,
@@ -66,7 +72,7 @@ export const seeGivenLesson = defineSchoolRead({
   run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { personId } = actor;
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
-    const found = await findStudentInClass({ classId: target.classId, db, personId });
+    const found = await findStudentInClass({ classId: target.classId, db, personId, now, school });
 
     if (
       !loaded ||
@@ -102,9 +108,9 @@ export const seeNextLesson = defineSchoolRead({
   load: ({ courseId }) => loadCourseLessons(courseId),
   name: "seeNextLesson",
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
-  run: async ({ actor, db, loaded, target }, { classSubjectId, courseId }) => {
+  run: async ({ actor, db, loaded, now, school, target }, { classSubjectId, courseId }) => {
     const { classId } = target;
-    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const found = await findStudentInClass({ classId, db, personId: actor.personId, now, school });
     const { gradeKey = "", id: enrollmentId = "" } = found?.student ?? {};
 
     if (!found || (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId) {

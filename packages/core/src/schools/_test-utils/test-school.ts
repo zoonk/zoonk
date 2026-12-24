@@ -5,6 +5,7 @@ import { type SeededAdult } from "../seed/write-school";
 import { type TestChange, changeTest, draftTest } from "../tests/draft-test";
 import { giveTest } from "../tests/give-test";
 import { seeTestPaper } from "../tests/see-paper";
+import { seePile } from "../tests/see-pile";
 import { seeTest } from "../tests/see-test";
 import { makeOneSchool } from "./one-school";
 import { signInWithSchoolSession } from "./sign-in";
@@ -64,6 +65,10 @@ function paperOf(assignmentId: string) {
   return ready(askSchool(seeTestPaper, { assignmentId }));
 }
 
+function pileOf(assignmentId: string) {
+  return ready(askSchool(seePile, { assignmentId }));
+}
+
 /** A school whose 6A can be given a test of three questions on one skill, with its principal signed in. */
 export async function makeTestSchool({
   more = [],
@@ -115,7 +120,7 @@ export async function makeTestSchool({
     draft,
     /** A sheet as a phone sends it, with the right bubble filled on every row but the ones named. */
     fill: async (assignmentId: string, name: Name, { wrong = [] }: { wrong?: number[] } = {}) => {
-      const { layouts, seenBy, sheets } = await paperOf(assignmentId);
+      const { layouts, seenBy, sheets } = await pileOf(assignmentId);
       const enrollmentId = school.enrollmentId(name);
       const sheet = sheets.find((one) => one.enrollmentId === enrollmentId);
       const rows = layouts[sheet?.variant ?? ""] ?? [];
@@ -140,6 +145,7 @@ export async function makeTestSchool({
     },
     itemIds,
     paperOf,
+    pileOf,
     scoreOf: async (assignmentId: string, name: Name) => {
       const { students } = await ready(askSchool(seeTest, { assignmentId }));
       return students.find(({ personId }) => personId === school.personId(name))?.score;
