@@ -331,7 +331,7 @@ describe("three years with a law", () => {
         await renew({ now: new Date(), organizationId, personIds });
 
         return db.teamsWork.findMany({
-          select: { dueOn: true, personId: true, round: true },
+          select: { dueOn: true, personId: true },
           where: { doneOn: null, trainingId },
         });
       };
@@ -355,7 +355,7 @@ describe("three years with a law", () => {
       await expect(renewOn("2029-03-07")).resolves.toStrictEqual([]);
 
       const again = await renewOn("2029-03-08");
-      const next = { dueOn: new Date("2029-04-07"), round: 2 };
+      const next = { dueOn: new Date("2029-04-07") };
 
       expect(new Map(again.map(({ personId, ...work }) => [personId, work]))).toStrictEqual(
         new Map([

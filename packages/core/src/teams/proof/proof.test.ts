@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
@@ -78,18 +80,43 @@ describe("a proof", () => {
   });
 
   it("can’t be changed or deleted before its day, whatever asks the database", async () => {
-    const { proofOf, world } = await makeTrained("carla");
-    const { id, keepUntil } = await proofOf("carla");
+    const { db, people } = await makeTeamsWorld();
 
-    expect(Number(keepUntil)).toBeGreaterThan(Date.now());
+    const keep = (keepUntil: Date) =>
+      db.teamsProof.create({
+        data: {
+          code: randomUUID(),
+          doneOn: new Date("2020-03-20"),
+          keepUntil,
+          personId: people.carla.id,
+          personName: "Carla Mendes",
+          source: "inPerson",
+          title: "Heights",
+        },
+      });
 
-    const [changed, deleted] = await Promise.allSettled([
-      prisma.teamsProof.update({ data: { personName: "Somebody else" }, where: { id } }),
-      prisma.teamsProof.delete({ where: { id } }),
+    const [kept, over] = [
+      await keep(new Date(Date.now() + MS_PER_DAY)),
+      await keep(new Date("2025-03-20")),
+    ];
+
+    const where = { id: kept.id };
+
+    const answers = await Promise.allSettled([
+      prisma.teamsProof.update({ data: { personName: "Somebody else" }, where }),
+      prisma.teamsProof.delete({ where }),
+      prisma.teamsProof.delete({ where: { id: over.id } }),
     ]);
 
-    expect([changed.status, deleted.status]).toStrictEqual(["rejected", "rejected"]);
-    await expect(world.db.teamsProof.count({ where: { id } })).resolves.toBe(1);
+    expect(answers.map(({ status }) => status)).toStrictEqual([
+      "rejected",
+      "rejected",
+      "fulfilled",
+    ]);
+
+    await expect(db.teamsProof.findFirst({ where })).resolves.toMatchObject({
+      personName: "Carla Mendes",
+    });
   });
 
   it("is corrected by a new one that says why, once, and never the day we measured", async () => {
