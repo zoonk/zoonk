@@ -135,7 +135,7 @@ export async function markNoticeReadAction(
 
   const { locale, version } = seen;
 
-  if (typeof version !== "string" || !isValidLocale(String(locale))) {
+  if (typeof version !== "string" || !isValidLocale(locale)) {
     return NOT_FOUND;
   }
 

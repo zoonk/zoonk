@@ -92,6 +92,30 @@ describe("reading a list of people", () => {
     ]);
   });
 
+  it("reads addresses with numbers in them beside names alone", async () => {
+    await expect(
+      readList("Beto Lima, beto2@ipe.example\nCamila Rocha\nDavi Souza <davi.77@ipe.example>"),
+    ).resolves.toMatchObject([
+      { email: "beto2@ipe.example", name: "Beto Lima" },
+      { email: null, name: "Camila Rocha" },
+      { email: "davi.77@ipe.example", name: "Davi Souza" },
+    ]);
+  });
+
+  it.each([
+    [
+      "Nina Park <nina@finch.example>, Leo Martins <leo@finch.example>",
+      ["Nina Park", "Leo Martins"],
+    ],
+    ["Nina Park, nina@finch.example; Leo Martins, leo@finch.example", ["Nina Park", "Leo Martins"]],
+    ["Nina Park, Leo Martins, Ada Cole", ["Nina Park", "Leo Martins", "Ada Cole"]],
+    ["Nina Park, nina@finch.example", ["Nina Park"]],
+  ])("reads everybody in one line: %s", async (line, names) => {
+    const people = await readList(line);
+
+    expect(people.map(({ name }) => name)).toStrictEqual(names);
+  });
+
   it("never takes a column nobody asked for, such as pay", async () => {
     const people = await readList(
       "Name,Salary band,CPF\nNina Park,Senior,123.456\nLeo Martins,Lead,456.789",

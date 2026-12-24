@@ -45,6 +45,12 @@ function share(cells: readonly string[], test: (cell: string) => boolean): numbe
 
 const MOST = 0.6;
 
+/** Digits tell a code from a name, except in an address beside it: "Nina Park, nina2@finch.example". */
+function isWhoSomebodyIs(cell: string): boolean {
+  const { email, name } = splitAddress(cell);
+  return (email !== null || LETTERS.test(name)) && !/\d/u.test(name);
+}
+
 /** What a column holds by what's in it, when nothing over it says. */
 function readContent(cells: readonly string[]): Column | null {
   const distinct = new Set(cells.filter((cell) => cell.trim() !== "")).size;
@@ -61,7 +67,7 @@ function readContent(cells: readonly string[]): Column | null {
     return "number";
   }
 
-  const hasNames = share(cells, (cell) => LETTERS.test(cell) && !/\d/u.test(cell)) >= MOST;
+  const hasNames = share(cells, isWhoSomebodyIs) >= MOST;
 
   if (!hasNames) {
     return null;

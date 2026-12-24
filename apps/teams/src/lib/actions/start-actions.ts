@@ -28,7 +28,7 @@ function readAsked(asked: Unchecked<Asked>): Asked | null {
   }
 
   const { locale, name } = asked;
-  return { locale: isValidLocale(String(locale)) ? locale : DEFAULT_LOCALE, name };
+  return { locale: isValidLocale(locale) ? locale : DEFAULT_LOCALE, name };
 }
 
 export async function joinByDomainAction(address: Unchecked<string>, asked: Unchecked<Asked>) {

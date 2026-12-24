@@ -31,9 +31,26 @@ function parseText(text: string, delimiter: string): string[][] {
   });
 }
 
+const AFTER_ADDRESS = /(?<=@[^\s@<>,;]+>?)\s*[,;]\s*/u;
+const NAMES_IN_A_LINE = 3;
+
+/** Everybody in one line, as an email's "To" has them, is a line for each. */
+function splitOneLine(text: string): string {
+  const line = text.trim();
+
+  if (line.includes("\n") || line.includes("\t")) {
+    return text;
+  }
+
+  const byAddress = line.split(AFTER_ADDRESS).filter((part) => part.includes("@"));
+  const byName = line.includes("@") ? [] : line.split(/\s*[,;]\s*/u).filter(Boolean);
+  const people = byName.length >= NAMES_IN_A_LINE ? byName : byAddress;
+  return people.length > 1 ? people.join("\n") : text;
+}
+
 /** A list pasted from a spreadsheet, an email or a chat. */
 export async function readPastedRows(text: string): Promise<Rows> {
-  const pasted = text.slice(0, MAX_TEXT);
+  const pasted = splitOneLine(text.slice(0, MAX_TEXT));
   const delimiter = findDelimiter(pasted);
 
   if (delimiter === "\n") {

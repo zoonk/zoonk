@@ -27,8 +27,13 @@ import { useState } from "react";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
+/** A number nobody has to think about, such as no teams, isn't there. */
 function Count({ children, count }: { children: string; count: number }) {
   const format = useFormatter();
+
+  if (count === 0) {
+    return null;
+  }
 
   return (
     <span className="flex flex-col gap-1">
